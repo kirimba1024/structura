@@ -244,7 +244,21 @@ private final class QuarantineFixture: Sendable {
         let records = try XCTUnwrap(NBTListRecords.read(payload, at: blockPath))
         XCTAssertEqual(try (0..<records.count).map { try records.record($0) }, blockRecords, label)
         XCTAssertEqual(try Data(contentsOf: base.world.appendingPathComponent("entities/r.0.0.mca")), entityBytes, label)
-        XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(reader.source(SaveWorldFixture.neighbor))), base.neighborPayload, label)
+        var originalNeighbor = NBTReader(base.neighborPayload)
+        guard case .compound(var expectedNeighbor) = try originalNeighbor.read(),
+            case .list(let sectionType, let sections)? = expectedNeighbor["sections"]
+        else { throw WorldError.invalid("Invalid neighbour fixture") }
+        expectedNeighbor["isLightOn"] = .byte(0)
+        expectedNeighbor["sections"] = .list(
+            type: sectionType,
+            try sections.map { section in
+                guard case .compound(var fields) = section else { throw WorldError.invalid("Invalid neighbour section fixture") }
+                fields["SkyLight"] = nil
+                fields["BlockLight"] = nil
+                return .compound(fields)
+            })
+        var actualNeighbor = NBTReader(try AnvilReader.payload(XCTUnwrap(reader.source(SaveWorldFixture.neighbor))))
+        XCTAssertEqual(try actualNeighbor.read(), .compound(expectedNeighbor), label)
         XCTAssertEqual(try Data(contentsOf: base.profile), base.profileBytes, label)
         XCTAssertEqual(try base.root()["test:foreign"], SaveWorldFixture.typed, label)
     }
@@ -259,6 +273,8 @@ private final class QuarantineFixture: Sendable {
         XCTAssertEqual(source.column.blockEntities, original.column.blockEntities, label)
         XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(AnvilReader(world: base.world).source(SaveWorldFixture.first))), terrainPayload, label)
         XCTAssertEqual(try Data(contentsOf: base.world.appendingPathComponent("poi/r.0.0.mca")), poiBytes, label)
+        XCTAssertEqual(
+            try AnvilReader.payload(XCTUnwrap(AnvilReader(world: base.world).source(SaveWorldFixture.neighbor))), base.neighborPayload, label)
         if fault == .mismatchedPosition {
             XCTAssertEqual(
                 try AnvilReader.payload(XCTUnwrap(AnvilReader(world: base.world).source(SaveWorldFixture.first, folder: "entities"))),

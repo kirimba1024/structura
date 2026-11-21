@@ -1,0 +1,200 @@
+{
+  "status": "accepted for retrying malformed terrain/entity receipts without recreating WorldStore; historical UX04 reasons remain unknown",
+  "baseline_commit": "523f304abba5c6767e3acef9d49c825041315753",
+  "problem": "Raw terrain/entity bytes were retained before parsing. A failed decode left that receipt cached, so repairing the file could still return the old parse failure on the next read. Cartography also needed to release the matching primary receipt while keeping its existing unavailable/backoff state.",
+  "fix": "Discard only the failing column receipt with matching terrain and optional entity digests, after read-scope/generation validation. Update byte accounting and recency together. Preserve the original error and the existing notGenerated, cancellation and scheduling-error behavior.",
+  "files_sha256": {
+    "Modules/Engine/Streaming/AGENTS.md": "65e5c29ca3c8678eaaefdf5d7d4fcd3b35d6022b179c340237a30f14b4603704",
+    "Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift": "f22d853cdb2dee03470b9a48f8e784020c360668187008e13aaa4802f37e4fd0",
+    "Modules/Engine/Streaming/Sources/Delivery/WorldStoreCartography.swift": "1e9c335e4f7ee0caf532b097f0e46bc3e13c9092cf8aa8ac04b45d1a67d52c36",
+    "Modules/Engine/Streaming/Tests/WorldStoreInvalidationTests.swift": "690e95ef4d456a34a039c0d04f156500f43a53ea484d8c50ca535126cef6fa1c",
+    "Modules/Engine/WorldFiles/Tests/WorldQuarantineTests.swift": "45ac44472e28b61c83edadfbde252c7f659cfe0babb94705ea2f184f4a7ece2b",
+    "docs/decisions/0654-retry-malformed-chunk-reads.md": "6e78d9b58e5a204f0b5eb0e843387cae94202ac4829d9bc5b6478d13e852170f",
+    "docs/product/open-and-fly.md": "ee2f46530a1ca3d480d0f6c2a9ce5bd37d3a901ae59e840f2ed2ad552037defc"
+  },
+  "shared_staged_file_sha256": {
+    "docs/plan.md": "e64a8cb8297f585a4887af3f689cd41d43db617304ab3ea286bb59c7dce88241",
+    "docs/decisions/README.md": "c738c431efa89e4f6b096eae36d0111cc176c68db6d75bfd3260c33469c2c890"
+  },
+  "owned_production_diff_sha256": "8a57bf292863e8c0fc6208c1dc69439053e9cbe98a73c4e9c79ac041547200d4",
+  "owned_test_diff_sha256": "72f68818f29e0f9f1f22ab2c17ce35ba227a3e70126df84565497a4ac34344c7",
+  "verification": {
+    "runs": [
+      {
+        "status": "failed",
+        "command": "test --asan WorldStoreInvalidationTests MapIssueTests MapIssueDeliveryTests WorldQuarantineTests/testHealthyEntityEditsPreserveTheQuarantinedTree WorldQuarantineTests/testHealthyBlocksCanBeEditedAndSavedWithoutDroppingMalformedRecords WorldQuarantineTests/testChangedSourceRejectsRemovalEvenWhenTheDocumentReaderIsCached",
+        "pid": 94508,
+        "seconds": 7.214,
+        "source_sha256": "5f6c8b7126eb611bce37410baca9f8f437e202ba66e4957ba3cfb2e04aefe302",
+        "head": "523f304abba5c6767e3acef9d49c825041315753",
+        "directory": "build/dev/runs/20261121T013813.664673Z-dc5bd6",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "failed",
+            "pid": 94518,
+            "seconds": 6.928,
+            "tests": null
+          }
+        ]
+      },
+      {
+        "status": "failed",
+        "command": "test --asan WorldStoreInvalidationTests MapIssueTests MapIssueDeliveryTests WorldQuarantineTests/testHealthyEntityEditsPreserveTheQuarantinedTree WorldQuarantineTests/testHealthyBlocksCanBeEditedAndSavedWithoutDroppingMalformedRecords WorldQuarantineTests/testChangedSourceRejectsRemovalEvenWhenTheDocumentReaderIsCached",
+        "pid": 94676,
+        "seconds": 22.259,
+        "source_sha256": "304d6d87bfee0633ed8d1b5552edc77c235fc26c038f9b906418eda07ffd2730",
+        "head": "523f304abba5c6767e3acef9d49c825041315753",
+        "directory": "build/dev/runs/20261121T014124.502269Z-8a121e",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "failed",
+            "pid": 94689,
+            "seconds": 21.969,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 31,
+              "passedTests": 30,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "assertionFailures": 11,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[WorldFilesTests.WorldQuarantineTests testHealthyBlocksCanBeEditedAndSavedWithoutDroppingMalformedRecords]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "status": "passed",
+        "command": "test --asan WorldQuarantineTests/testExplicitRemovalSaveUndoAndRedoPreserveEveryOtherRawRecord WorldQuarantineTests/testHealthyEntityEditsPreserveTheQuarantinedTree WorldQuarantineTests/testHealthyBlocksCanBeEditedAndSavedWithoutDroppingMalformedRecords MapIssueDeliveryTests",
+        "pid": 94975,
+        "seconds": 51.584,
+        "source_sha256": "36e6ba7fbec836df2dd44ebe285987698ca2bee75a5fc0e0b9fa597e15aa5b8e",
+        "head": "523f304abba5c6767e3acef9d49c825041315753",
+        "directory": "build/dev/runs/20261121T015122.460959Z-c5abd6",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "passed",
+            "pid": 94985,
+            "seconds": 17.7,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 3,
+              "passedTests": 3,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 95130,
+            "seconds": 33.549,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 3,
+              "passedTests": 3,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      }
+    ],
+    "accepted_unique_debug_asan_methods": 35,
+    "accepted_unique_package_methods": 32,
+    "accepted_unique_app_methods": 3,
+    "skipped_methods": 0,
+    "compile_failure": "The first run stopped before tests because the new notGenerated test repeated its repair block and let declaration. Removed the duplicate; only WorldStoreInvalidationTests.swift changed.",
+    "runtime_failure": "30/31 package methods passed. The existing WorldQuarantine test still required byte-identical neighboring terrain after block Save, contradicting the explicit lighting refinement in decision 0495. Updated only that test oracle and added a byte-identical neighbor guard for metadata/entity-only restoration.",
+    "runtime_failure_assertions": [
+      "<PROJECT>/Modules/Engine/WorldFiles/Tests/WorldQuarantineTests.swift:247: error: -[WorldFilesTests.WorldQuarantineTests testHealthyBlocksCanBeEditedAndSavedWithoutDroppingMalformedRecords] : XCTAssertEqual failed: (\"6052 bytes\") is not equal to (\"12243 bytes\") - nonFiniteEntity",
+      "<PROJECT>/Modules/Engine/WorldFiles/Tests/WorldQuarantineTests.swift:247: error: -[WorldFilesTests.WorldQuarantineTests testHealthyBlocksCanBeEditedAndSavedWithoutDroppingMalformedRecords] : XCTAssertEqual failed: (\"6052 bytes\") is not equal to (\"12243 bytes\") - foreignBlockEntity",
+      "<PROJECT>/Modules/Engine/WorldFiles/Tests/WorldQuarantineTests.swift:247: error: -[WorldFilesTests.WorldQuarantineTests testHealthyBlocksCanBeEditedAndSavedWithoutDroppingMalformedRecords] : XCTAssertEqual failed: (\"6052 bytes\") is not equal to (\"12243 bytes\") - foreignBlockEntity",
+      "<PROJECT>/Modules/Engine/WorldFiles/Tests/WorldQuarantineTests.swift:247: error: -[WorldFilesTests.WorldQuarantineTests testHealthyBlocksCanBeEditedAndSavedWithoutDroppingMalformedRecords] : XCTAssertEqual failed: (\"6052 bytes\") is not equal to (\"12243 bytes\") - legacyNamedBlockEntities",
+      "<PROJECT>/Modules/Engine/WorldFiles/Tests/WorldQuarantineTests.swift:247: error: -[WorldFilesTests.WorldQuarantineTests testHealthyBlocksCanBeEditedAndSavedWithoutDroppingMalformedRecords] : XCTAssertEqual failed: (\"6052 bytes\") is not equal to (\"12243 bytes\") - legacyNamedBlockEntities",
+      "<PROJECT>/Modules/Engine/WorldFiles/Tests/WorldQuarantineTests.swift:247: error: -[WorldFilesTests.WorldQuarantineTests testHealthyBlocksCanBeEditedAndSavedWithoutDroppingMalformedRecords] : XCTAssertEqual failed: (\"6052 bytes\") is not equal to (\"12243 bytes\") - fractionalBlockEntity",
+      "<PROJECT>/Modules/Engine/WorldFiles/Tests/WorldQuarantineTests.swift:247: error: -[WorldFilesTests.WorldQuarantineTests testHealthyBlocksCanBeEditedAndSavedWithoutDroppingMalformedRecords] : XCTAssertEqual failed: (\"6052 bytes\") is not equal to (\"12243 bytes\") - fractionalBlockEntity",
+      "<PROJECT>/Modules/Engine/WorldFiles/Tests/WorldQuarantineTests.swift:247: error: -[WorldFilesTests.WorldQuarantineTests testHealthyBlocksCanBeEditedAndSavedWithoutDroppingMalformedRecords] : XCTAssertEqual failed: (\"6052 bytes\") is not equal to (\"12243 bytes\") - mismatchedPosition",
+      "<PROJECT>/Modules/Engine/WorldFiles/Tests/WorldQuarantineTests.swift:247: error: -[WorldFilesTests.WorldQuarantineTests testHealthyBlocksCanBeEditedAndSavedWithoutDroppingMalformedRecords] : XCTAssertEqual failed: (\"6052 bytes\") is not equal to (\"12243 bytes\") - mismatchedPosition",
+      "<PROJECT>/Modules/Engine/WorldFiles/Tests/WorldQuarantineTests.swift:247: error: -[WorldFilesTests.WorldQuarantineTests testHealthyBlocksCanBeEditedAndSavedWithoutDroppingMalformedRecords] : XCTAssertEqual failed: (\"6052 bytes\") is not equal to (\"12243 bytes\") - manyEntities",
+      "<PROJECT>/Modules/Engine/WorldFiles/Tests/WorldQuarantineTests.swift:247: error: -[WorldFilesTests.WorldQuarantineTests testHealthyBlocksCanBeEditedAndSavedWithoutDroppingMalformedRecords] : XCTAssertEqual failed: (\"6052 bytes\") is not equal to (\"12243 bytes\") - manyEntities"
+    ],
+    "retry_scope": "Three helper-dependent package methods, including the failed one, and three application methods that had not run after the package failure. Other successful methods were not rerun.",
+    "production_unchanged_between_runtime_sets": true,
+    "only_source_change_between_runtime_sets": "Modules/Engine/WorldFiles/Tests/WorldQuarantineTests.swift",
+    "after_tests_source_changes": [
+      "Modules/Engine/Streaming/AGENTS.md"
+    ],
+    "compiled_sources_unchanged_after_tests": true,
+    "quick": "Repository pre-commit hook runs ./dev check --quick before accepting the commit."
+  },
+  "coverage": {
+    "new_methods": [
+      "WorldStoreInvalidationTests/testMalformedTerrainReceiptsRetryAfterRepairWithoutEvictingHealthyColumns",
+      "WorldStoreInvalidationTests/testMalformedEntityReceiptRetriesWithItsTypedDataAfterRepair",
+      "WorldStoreInvalidationTests/testNotGeneratedRetainsItsKnownReceiptUntilExplicitRefresh",
+      "WorldStoreInvalidationTests/testMapDecodeFailureKeepsItsIssueAndRecoversWithFreshBytesWithoutAReadStorm"
+    ],
+    "new_scenarios": [
+      "Invalid zlib and invalid NBT root x readTerrain/read/documentSource: six variants, each rejected twice, then repaired and read using the same store.",
+      "NSError domain/code/message match the direct AnvilReader failure. The healthy cached neighbor and its accounted bytes survive. Four source reads and four terrain decodes per variant include one healthy warmup, two failures and one repair.",
+      "Malformed entities container after successful terrain read: error remains visible, then the same store reads the repaired pig with exact typed long, empty list, UUID and Pos fields.",
+      "notGenerated retains its known receipt across two requests with one source read; repair plus explicit refresh allows the same store to read the column.",
+      "Cartography: three requests against one failed snapshot produce one decode/read/Issue and unknown coverage; a fresh source after repair allows cartography to recover."
+    ],
+    "related": "WorldStoreInvalidationTests and MapIssueTests cover pending sharing, byte budgets, local/full refresh, stale work, source/configuration changes, unknown coverage, original read causes and no notGenerated retry storm. MapIssueDeliveryTests cover visible IssueLog delivery, original WorkMetrics/SessionReport causes, repair and retirement. Quarantine tests cover source conflicts, raw-record preservation, Save/Undo/Redo and metadata-only neighbor preservation.",
+    "save_oracle": "Decision 0495 explicitly refines 0404: block Save may set neighboring isLightOn to byte zero and remove SkyLight/BlockLight. The updated oracle compares all other typed NBT fields against the original neighbor; metadata/entity-only restoration still requires exact neighbor payload bytes. Writer code was not changed."
+  },
+  "resources": {
+    "cache": [
+      "build/dev/derived/swift-debug-asan",
+      "build/dev/derived/debug-asan"
+    ],
+    "parallel_build_jobs": 2,
+    "post_test_build_bytes": 12811366400,
+    "new_cache_worker_download_or_source_copy": false,
+    "fixtures": "Existing fourColumnWorld/makeTestWorld and SaveWorldFixture generate tiny temporary regions; raw payload mutation and repair stay inside those worlds, removed by defer. No World A access or source-world write.",
+    "windows": false,
+    "release": false,
+    "successful_xcresults_retained": false
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/preview-working-set-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "shared_files_verified_after_removing_only_0654_changes": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "08c8861827a13c3f8f22340c1c193821a6de1e90812d19c024ee7ed215c8fcc5",
+      "docs/decisions/README.md": "007147ca462848b1b22e7981470cc666f5d975dee697c7b7bb6973fd91f96d22",
+      "docs/plan.md": "41e081ec1e406588eae4ea8ab603616cb96ceec6839b8a00ac6244ebff9fca57",
+      "docs/product/editing.md": "91761d9935e0bc4a49c731a97c083624a0c1280a3b73dc76b245841afc28e197",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "4dae9b4eaa026e36664db5cc1bb7c94873240c34f250259020aeada69d77f70f",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "a33495778229e75ce69d84f8f1bdfdac68acca19c2025b2b9592f8b6f97dfad2",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true
+  },
+  "limits": [
+    "This is not evidence for the causes of the historical 4943 World reading failures: the old counter retained no per-failure reasons.",
+    "Individual malformed records already handled by quarantine retain their existing preservation behavior; this change addresses thrown container/payload decode errors.",
+    "No live UI, physical tooltip, native focus/dialog, game tick, CPU/GPU energy or memory-pressure acceptance is claimed."
+  ]
+}

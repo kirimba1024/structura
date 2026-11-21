@@ -6,6 +6,7 @@ import Foundation
 import MapsCore
 import Meshing
 import Streaming
+import Synchronization
 import TestSupport
 import WorldFiles
 import WorldModel
@@ -13,6 +14,175 @@ import XCTest
 
 final class WorldStoreInvalidationTests: XCTestCase {
     private enum Invalidation { case refresh, cancel, move }
+    private enum RecoveryRead: CaseIterable { case terrain, full, document }
+
+    func testMalformedTerrainReceiptsRetryAfterRepairWithoutEvictingHealthyColumns() async throws {
+        let address = ColumnAddress(x: 0, z: 0)
+        let neighbor = ColumnAddress(x: 1, z: 0)
+        for compression in [UInt8(2), UInt8(3)] {
+            for mode in RecoveryRead.allCases {
+                let world = try fourColumnWorld()
+                defer { try? FileManager.default.removeItem(at: world) }
+                let file = world.appendingPathComponent("region/r.0.0.mca")
+                let original = try Data(contentsOf: file)
+                let expectedColumn = try XCTUnwrap(try AnvilReader(world: world).read(address))
+                try rewriteRecoveryPayload(Data([1, 0, 0]), compression: compression, in: file)
+                let expected: NSError
+                do {
+                    _ = try AnvilReader(world: world).read(address)
+                    XCTFail("Malformed fixture was readable")
+                    continue
+                } catch { expected = error as NSError }
+                let store = WorldStore(world: world)
+                let healthy = try await store.read(neighbor)
+                let healthyEntry = await store.entries[neighbor]
+                let retained = try XCTUnwrap(healthyEntry)
+                for _ in 0..<2 {
+                    do {
+                        _ = try await recoveryColumn(store, at: address, mode: mode)
+                        XCTFail("Malformed terrain became readable or absent")
+                    } catch {
+                        XCTAssertEqual((error as NSError).domain, expected.domain)
+                        XCTAssertEqual((error as NSError).code, expected.code)
+                        XCTAssertEqual(error.localizedDescription, expected.localizedDescription)
+                    }
+                    let failed = await store.entries[address]
+                    let kept = await store.entries[neighbor]
+                    let stats = await store.statistics()
+                    XCTAssertNil(failed)
+                    XCTAssertEqual(kept?.terrain?.fingerprint, healthy?.fingerprint)
+                    XCTAssertEqual(stats.bytes, retained.bytes)
+                }
+                try original.write(to: file)
+                let repaired = try await recoveryColumn(store, at: address, mode: mode)
+                XCTAssertEqual(repaired?.fingerprint, expectedColumn.fingerprint)
+                let stable = try await store.read(neighbor)
+                XCTAssertEqual(stable?.fingerprint, healthy?.fingerprint)
+                let stats = await store.statistics()
+                XCTAssertEqual(stats.reads, 4)
+                XCTAssertEqual(stats.decodes, 4)
+            }
+        }
+    }
+
+    func testMalformedEntityReceiptRetriesWithItsTypedDataAfterRepair() async throws {
+        let world = try fourColumnWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let address = ColumnAddress(x: 0, z: 0)
+        let folder = world.appendingPathComponent("entities")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = folder.appendingPathComponent("r.0.0.mca")
+        let entity: NBT = .compound([
+            "id": .string("minecraft:pig"), "UUID": .ints([1, 2, 3, 4]),
+            "Pos": .list(type: 6, [.double(0.5), .double(1), .double(0.5)]),
+            "Foreign": .long(9_007_199_254_740_993), "Empty": .list(type: 4, []),
+        ])
+        let root: NBT = .compound(["DataVersion": .int(3955), "Position": .ints([0, 0]), "Entities": .list(type: 10, [entity])])
+        try rewriteRecoveryPayload(try NBTWriter.encode(root), compression: 3, in: file)
+        let original = try Data(contentsOf: file)
+        try rewriteRecoveryPayload(Data([1, 0, 0]), compression: 3, in: file)
+        let store = WorldStore(world: world)
+        let terrain = try await store.readTerrain(address)
+        for _ in 0..<2 {
+            do {
+                _ = try await store.read(address)
+                XCTFail("Malformed entities became empty or readable")
+            } catch { XCTAssertEqual(error.localizedDescription, "NBT root must be a compound") }
+            let entry = await store.entries[address]
+            XCTAssertNil(entry)
+        }
+        try original.write(to: file)
+        let repaired = try await store.read(address)
+        XCTAssertEqual(repaired?.fingerprint, terrain?.fingerprint)
+        XCTAssertEqual(repaired?.entities.map(\.data), [entity])
+    }
+
+    func testNotGeneratedRetainsItsKnownReceiptUntilExplicitRefresh() async throws {
+        let world = try fourColumnWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let address = ColumnAddress(x: 0, z: 0)
+        let file = world.appendingPathComponent("region/r.0.0.mca")
+        let original = try Data(contentsOf: file)
+        let source = try XCTUnwrap(try AnvilReader(world: world).source(address))
+        var reader = NBTReader(try AnvilReader.payload(source))
+        guard case .compound(var root) = try reader.read() else { return XCTFail("Expected fixture compound") }
+        root["Status"] = .string("minecraft:structure_starts")
+        try rewriteRecoveryPayload(try NBTWriter.encode(.compound(root)), compression: 3, in: file)
+        let store = WorldStore(world: world)
+        for _ in 0..<2 {
+            do {
+                _ = try await store.readTerrain(address)
+                XCTFail("A partial chunk became readable")
+            } catch WorldError.notGenerated {} catch { XCTFail("Unexpected error: \(error)") }
+            let entry = await store.entries[address]
+            XCTAssertNotNil(entry?.source)
+        }
+        let before = await store.statistics()
+        XCTAssertEqual(before.reads, 1)
+        try original.write(to: file)
+        await store.refresh(DocumentPersistence.world(world), affected: [address])
+        let repaired = try await store.readTerrain(address)
+        XCTAssertNotNil(repaired)
+    }
+
+    func testMapDecodeFailureKeepsItsIssueAndRecoversWithFreshBytesWithoutAReadStorm() async throws {
+        let world = try fourColumnWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let address = ColumnAddress(x: 0, z: 0)
+        let file = world.appendingPathComponent("region/r.0.0.mca")
+        let original = try Data(contentsOf: file)
+        try rewriteRecoveryPayload(Data([1, 0, 0]), compression: 3, in: file)
+        let materials = MaterialLibrary(textures: [], layers: [:])
+        let store = WorldStore(world: world)
+        let overview = MapOverview(store: store, materials: materials)
+        let messages = Mutex([String]())
+        await store.configureCartography(materials: materials, history: overview, view: DocumentView()) { issue in
+            messages.withLock { $0.append(issue.description) }
+        }
+        _ = try await store.source(address)
+        for _ in 0..<3 {
+            let columns = try await store.cartographyColumns([address])
+            XCTAssertTrue(columns.isEmpty)
+        }
+        let failed = await store.entries[address]
+        let known = await store.knownCartographySources([address])
+        let before = await store.statistics()
+        let decoding = await store.cartographyStatistics()
+        XCTAssertNil(failed)
+        XCTAssertEqual(known, 0)
+        XCTAssertEqual(before.reads, 1)
+        XCTAssertEqual(decoding.decodes, 1)
+        XCTAssertEqual(messages.withLock { $0.count }, 1)
+        XCTAssertEqual(messages.withLock { $0.first?.contains("NBT root must be a compound") }, true)
+        try original.write(to: file)
+        _ = try await store.source(address)
+        let repaired = try await store.cartographyColumns([address])
+        XCTAssertEqual(repaired[address]?.address, address)
+        XCTAssertEqual(messages.withLock { $0.count }, 1)
+    }
+
+    private func recoveryColumn(_ store: WorldStore, at address: ColumnAddress, mode: RecoveryRead) async throws -> ChunkColumn? {
+        switch mode {
+        case .terrain: try await store.readTerrain(address)
+        case .full: try await store.read(address)
+        case .document: try await store.documentSource(address)?.column
+        }
+    }
+
+    private func rewriteRecoveryPayload(_ payload: Data, compression: UInt8, in file: URL) throws {
+        var region = FileManager.default.fileExists(atPath: file.path) ? try Data(contentsOf: file) : Data(repeating: 0, count: 12_288)
+        if region.prefix(4).allSatisfy({ $0 == 0 }) { region.replaceSubrange(0..<4, with: [0, 0, 2, 1]) }
+        let sector = Int(region[0]) << 16 | Int(region[1]) << 8 | Int(region[2])
+        let count = payload.count + 1
+        var record = Data([
+            UInt8(truncatingIfNeeded: count >> 24), UInt8(truncatingIfNeeded: count >> 16), UInt8(truncatingIfNeeded: count >> 8),
+            UInt8(truncatingIfNeeded: count), compression,
+        ])
+        record.append(payload)
+        guard record.count <= 4096, sector >= 2, sector * 4096 + record.count <= region.count else { throw WorldError.invalid("Invalid recovery fixture") }
+        region.replaceSubrange((sector * 4096)..<(sector * 4096 + record.count), with: record)
+        try region.write(to: file)
+    }
 
     func testEntityRequestsAwaitAndShareThePendingTerrainRead() async throws {
         let world = try makeTestWorld()

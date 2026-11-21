@@ -179,7 +179,13 @@ package actor WorldStore {
         }
         decoded[version] = task
         defer { if scope.valid { decoded[version] = nil } }
-        let result = try await task.value
+        let result: Decoded
+        do { result = try await task.value } catch WorldError.notGenerated {
+            throw WorldError.notGenerated
+        } catch let error as WorldError {
+            if scope.valid { discardFailedReceipt(terrain: source.digest, entities: entities?.digest, at: address) }
+            throw error
+        }
         let column = result.column
         guard scope.valid else { throw CancellationError() }
         if entities != nil {
@@ -225,7 +231,13 @@ package actor WorldStore {
         terrainDecoded[version] = task
         decodes += 1
         defer { if scope.valid { terrainDecoded[version] = nil } }
-        let column = try await task.value
+        let column: ChunkColumn
+        do { column = try await task.value } catch WorldError.notGenerated {
+            throw WorldError.notGenerated
+        } catch let error as WorldError {
+            if scope.valid { discardFailedReceipt(terrain: source.digest, at: address) }
+            throw error
+        }
         guard scope.valid else { throw CancellationError() }
         acceptCartographyFingerprint(column.fingerprint, at: address, terrain: source.digest)
         if var entry = entries[address], entry.source?.digest == source.digest {
@@ -467,6 +479,14 @@ package actor WorldStore {
     }
 
     package func statistics() -> (reads: Int, hits: Int, bytes: Int, decodes: Int) { (reads, hits, bytes, decodes) }
+
+    func discardFailedReceipt(terrain: Data, entities: Data? = nil, at address: ColumnAddress) {
+        guard let entry = entries[address], entry.source?.digest == terrain, entities == nil || entry.entities?.digest == entities else { return }
+        bytes -= entry.bytes
+        entries[address] = nil
+        order.remove(address)
+        cachedRevision &+= 1
+    }
 
     package func retain(_ entry: Entry, at address: ColumnAddress) {
         bytes += entry.bytes - (entries[address]?.bytes ?? 0)

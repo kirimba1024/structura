@@ -106,6 +106,7 @@ extension WorldStore {
             var columns: [ColumnAddress: Entry] = [:]
             var volumes: [ColumnAddress: MapColumnVolume] = [:]
             var unavailable = Set<ColumnAddress>()
+            var failed = Set<ColumnAddress>()
             var issues: [MapIssue] = []
             for request in missing {
                 try check()
@@ -127,10 +128,13 @@ extension WorldStore {
                     throw CancellationError()
                 } catch {
                     unavailable.insert(request.address)
-                    if let issue = MapIssue(error, at: request.address) { issues.append(issue) }
+                    if let issue = MapIssue(error, at: request.address) {
+                        failed.insert(request.address)
+                        issues.append(issue)
+                    }
                 }
             }
-            return (columns: columns, volumes: volumes, unavailable: unavailable, issues: issues)
+            return (columns: columns, volumes: volumes, unavailable: unavailable, failed: failed, issues: issues)
         }
         try Task.checkCancellation()
         guard generation == epoch else { throw CancellationError() }
@@ -142,6 +146,9 @@ extension WorldStore {
         var retained: [ColumnAddress: Entry] = [:]
         for request in missing {
             if decoded.unavailable.contains(request.address) {
+                if decoded.failed.contains(request.address) {
+                    discardFailedReceipt(terrain: request.source.terrain.digest, entities: request.source.entities?.digest, at: request.address)
+                }
                 cartographySources.markUnavailable(at: request.address, revision: request.source.revision)
                 continue
             }
