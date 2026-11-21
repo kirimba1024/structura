@@ -680,5 +680,134 @@
       "Fresh native capture reads registry defaults, tool flags and table aliases; it does not simulate coral survival or harvest in a world.",
       "Other resource families, loot calculations and external reference pictures remain open."
     ]
+  },
+  "vines_and_aquatic_followup": {
+    "date": "2026-11-22",
+    "result": "18 articles, 30 resources, 52 typed pages and 151 meaningful Related entries. Eight families and ten individual resources revised.",
+    "source": {
+      "base_commit": "1a149027cfd878bb2556df033b30c512e5b5bd94",
+      "baseline_working_source_sha256": "6292c172fcd644d8878b2ac1f822605d2a58f853224279ad8ca2bfc0657536f8",
+      "tested_working_source_sha256": "927d7db0cf82e9f8c7c9bc87da0923f36ea8caf7490b6ed3fc48cc6b4fc673d7",
+      "owned_file_sha256": {
+        "Modules/Engine/Assets/Sources/Wiki/articles/006-reference.json": "f123de97ebe354748f922c01512ed53f6c9895e7ce62f60b77bd3c366f0871e6",
+        "Modules/Engine/Assets/Sources/Wiki/articles/008-reference.json": "f1a08c4c541e4b499c06c096c977db4e7dafbab17984d09c4664daf81ab00102",
+        "Modules/Engine/Assets/Sources/Wiki/articles/009-reference.json": "26dc001d7ee8ffa00621dae58eea279edded3b613887d88f38921e9386ae384c",
+        "Modules/Engine/Assets/Sources/Wiki/articles/012-reference.json": "b18295b9d141c7f3f2a3bf812fcdf2adc77ae4cf88060d623524b6b58e72e873",
+        "Modules/Engine/Assets/Sources/Wiki/catalog.json": "cdd80fae5ef92bfa4c6fae0a13b4ff8a7697332912aa9e3d695642017b606c1b"
+      },
+      "foreign_files_byte_identical": 58
+    },
+    "articles": [
+      "minecraft:block/sponge",
+      "minecraft:block/wet_sponge",
+      "minecraft:block/moss_block",
+      "minecraft:block/moss_carpet",
+      "minecraft:block/hanging_roots",
+      "minecraft:block/spore_blossom",
+      "minecraft:block/mangrove_propagule",
+      "minecraft:topic/nylium",
+      "minecraft:topic/nether_plants",
+      "minecraft:topic/nether_vines",
+      "minecraft:topic/cave_vines",
+      "minecraft:topic/kelp",
+      "minecraft:topic/seagrass",
+      "minecraft:topic/dripleaves",
+      "minecraft:topic/chorus",
+      "minecraft:block/vine",
+      "minecraft:block/sea_pickle",
+      "minecraft:item/glow_berries"
+    ],
+    "content": [
+      "Nylium, roots and sprouts distinguish their surfaces, potting and collection tools.",
+      "Nether/cave vines and kelp distinguish growing tips, established stems and actual planting/harvest items.",
+      "Tall seagrass yields two normal seagrass items; small dripleaf needs shears, while a big stem drops the normal big-dripleaf item.",
+      "Chorus flowers are collected directly for replanting; plant stems yield fruit instead of a Survival chorus-plant item.",
+      "Sponge obtaining distinguishes drying a wet sponge from collecting wet sponges in monuments or after a player kills an elder guardian.",
+      "Lush-cave resources, mangrove propagules, sea pickles and glow berries name concrete obtaining routes and interactions.",
+      "Spore Blossom has no filler Related links; previously visible Glow Berries destinations are retained with concrete reasons."
+    ],
+    "evidence": {
+      "native_client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "reused_registry_snapshot": "coral_family_followup.evidence.native_registry",
+      "blocks_snapshot_sha256": "1c4f98e308d6c90ba93beae766b5c2217368fc65946d2102dc7e3eba96f4187e",
+      "native_block_rows": 29,
+      "native_loot_table_sha256": {
+        "minecraft:blocks/big_dripleaf": "9f0b3cf06bb809c433c3e0c74eeabb3279b6001472c28304a29383daccf3712d",
+        "minecraft:blocks/big_dripleaf_stem": "4a98567d7909283ad4c94937b1c5b8f39f773adcac5b1d44132602d6319251e7",
+        "minecraft:blocks/cave_vines": "d8f1f75ff9bd50960ce8e113383d2b5e7fe4c3a3d490e6d712fad235e99f6f92",
+        "minecraft:blocks/cave_vines_plant": "e46eeb417887de48ec03b8ade9b2d0f04cfc71e1f5d9f4658c6d51f962e4b549",
+        "minecraft:blocks/chorus_flower": "36fed6d40400e4ceb8f4d297c7320e7524aa3c10f3da649ed3f4febff8847b22",
+        "minecraft:blocks/chorus_plant": "13c416acd75487156febc8942800796c5cf954fc3a39068d4083cff292307f15",
+        "minecraft:blocks/crimson_nylium": "2b43825254a0a175d42cc42378dc99539ab0e5965697e2435b9d4939432c4573",
+        "minecraft:blocks/crimson_roots": "5a94598f47b8e57009696c4411f37816eea6a769e81785e59272cc840846b7ac",
+        "minecraft:blocks/hanging_roots": "f7aafc1607b308602324564ddd466394731ee1637e4d813ad3fa55b3b7f6f444",
+        "minecraft:blocks/kelp": "12f0cfa421021b9cc351c8b46684ab455165155ead9340e32439165aaf3e5133",
+        "minecraft:blocks/kelp_plant": "fb843c2c016c5a9275b7631f52ad94e44ef4b3d09d0bab0444fb03782ea93d9f",
+        "minecraft:blocks/mangrove_propagule": "d6dd374b463a9bb8043aa2089bc658cd3d60bd97b035201bb22de1a57f95c25e",
+        "minecraft:blocks/moss_block": "b8cd1aa4baba825ab5e8a009ee95225ab6aa6ca9acc6757ea7173fa41fc1a480",
+        "minecraft:blocks/moss_carpet": "fb72331863707ac7e9b0fb9976180378789526f55ab28333f531b8e0db52940f",
+        "minecraft:blocks/nether_sprouts": "a47714715cf2f165b48b884a47cc4628f4153bfe1c693655f8a824bab89cdd41",
+        "minecraft:blocks/sea_pickle": "e9c9f619ca26975b7134b9e621d95c668fddd5c62373d1fae4edcaa10b4aced0",
+        "minecraft:blocks/seagrass": "327141e8bf8f337533ffd82b42121390d0f992fcfa90ebcfbc981b480c084797",
+        "minecraft:blocks/small_dripleaf": "28754fc615f2d65766af4bf363a7e9690ece03185e1b84b8f816e56511495081",
+        "minecraft:blocks/sponge": "4a123e8710865cc4bba63f6337ab6b4dde168830b890ca9aa69dde5d53cf1655",
+        "minecraft:blocks/spore_blossom": "e1a207a9fa2d6a75f2f557420f50d87e6338d2a870245c61c5d0f4804f23b66d",
+        "minecraft:blocks/tall_seagrass": "667dea152b244fd68318662de638f8d0a4a584f05d8891292ed9f44f851a2581",
+        "minecraft:blocks/twisting_vines": "f03ad4782a0e7650aa56f8f1d2e297bb241ca939f26a84382df00e63fe26116a",
+        "minecraft:blocks/twisting_vines_plant": "9be4d7291d9e35b6b3f5a8f70192a5e67c8f16203cc720150250560618345270",
+        "minecraft:blocks/vine": "82963ce5ac1c948cc1b5b9c7a343ba5c838de3584d96a7afd7dd7115e0db4c3b",
+        "minecraft:blocks/warped_nylium": "9bbf4509368a3846ff99a18f8eebd07e5a0a9b0fc19810254cd0a8b9109eacb7",
+        "minecraft:blocks/warped_roots": "2f21a6f3a9c5fd51db7a57a7d24fe67a0c033d7cfe98a2c5e218efda092be4f0",
+        "minecraft:blocks/weeping_vines": "ceb842cc02b1a412c08a3d6b199eefc805b659f3659802357a5b2e6d5326471d",
+        "minecraft:blocks/weeping_vines_plant": "14f57f07adfee83f826f60cbf3b643c147d8b968fda505524687867fca8122bc",
+        "minecraft:blocks/wet_sponge": "88078e4b3a77977f97dc6d73bb75395d36c6ad33d89f1caed2d6c285869df4f4",
+        "minecraft:entities/elder_guardian": "3eb357d84dbb3db796ce1cf4f85b3f183b2f2fe8d9c5f21719ee6a1340b19ae0"
+      },
+      "fresh_jvm_run": false,
+      "new_gameplay_world_run": false,
+      "downloads": false,
+      "primary_sources": [
+        "https://www.minecraft.net/en-us/article/block-week-sponge",
+        "https://www.minecraft.net/en-us/article/caves---cliffs--part-i-out-today-java",
+        "https://www.minecraft.net/en-us/article/nether-update-java",
+        "https://www.minecraft.net/en-us/article/sea-pickle",
+        "https://www.minecraft.net/en-us/article/taking-inventory--kelp",
+        "https://www.minecraft.net/en-us/article/taking-inventory--seagrass",
+        "https://www.minecraft.net/en-us/article/the-wild-update-out-today-java"
+      ]
+    },
+    "verification": {
+      "command": "./dev test WikiLibraryTests/testPreparedScopeVariantsAndReviewStatesStayExplicit WikiLibraryTests/testEveryPreparedRecipeAndTagAlternativeMatchesTheInstalledClient --configuration Debug",
+      "run": "20261121T222045.894592Z-648051",
+      "runner_pid": 202,
+      "process_pid": 210,
+      "seconds": 12.619,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "sources_unchanged_during_and_after_run": true,
+      "coverage": "Whole bundled set: 598 articles, 2562 typed pages, 1290 recipes and checked ingredient tags.",
+      "existing_resource_scope_recipes_preview_and_details_preserved": true,
+      "unrelated_articles_byte_identical": true,
+      "source_code_changed": false,
+      "new_tests": 0,
+      "visible_windows": 0,
+      "repository_check": "Required existing pre-commit ./dev check --quick; no duplicate run."
+    },
+    "cost": {
+      "preflight_free_bytes": 210944000000,
+      "preflight_build_kib": 12691996,
+      "article_package_bytes": 2811739,
+      "article_packages": 21,
+      "maximum_package_bytes": 438252,
+      "maximum_build_jobs": 2,
+      "new_infrastructure": false,
+      "cache_limit_changed": false
+    },
+    "limits": [
+      "Targeted WIKI14-01/02 data work; independent editorial/visual acceptance remains deferred.",
+      "Obtaining gives supported routes rather than an exhaustive biome/loot atlas.",
+      "Other resource families, broader loot calculations and external reference pictures remain open."
+    ]
   }
 }
