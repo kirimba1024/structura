@@ -809,5 +809,148 @@
       "Obtaining gives supported routes rather than an exhaustive biome/loot atlas.",
       "Other resource families, broader loot calculations and external reference pictures remain open."
     ]
+  },
+  "wood_materials_followup": {
+    "date": "2026-11-22",
+    "result": "5 articles, 54 resource IDs, 108 typed pages and 454 meaningful Related entries.",
+    "source": {
+      "base_commit": "16e5c83946b98830d384057f122b646b7b3bd5cd",
+      "baseline_working_source_sha256": "927d7db0cf82e9f8c7c9bc87da0923f36ea8caf7490b6ed3fc48cc6b4fc673d7",
+      "tested_working_source_sha256": "a126fc888ce8e00d2cf80667381f57c35b6a50e2101254990d1c2a9e3325c04c",
+      "owned_file_sha256": {
+        "Modules/Engine/Assets/Sources/Wiki/articles/001-exemplars.json": "8bae971d27d990bb23e065bb951f43ac1228556234f838b5b4d8f27408a84afa",
+        "Modules/Engine/Assets/Sources/Wiki/articles/002-reference.json": "255d4abc916c4b23bd4f0f2570136762dfe2d49d0b677bb01af3efacceb92441",
+        "Modules/Engine/Assets/Sources/Wiki/articles/009-reference.json": "79dc0dfdb3efb1ac48b781fb2579259d6b50d91cd0382e545aeb7314b7f5e9e7",
+        "Modules/Engine/Assets/Sources/Wiki/catalog.json": "3b21f17bbdfec2b95de191bc93bea6fe51cc071fd2831b2eb2d3539dcc60dbcc"
+      },
+      "foreign_files_byte_identical": 58
+    },
+    "articles": [
+      "minecraft:topic/planks",
+      "minecraft:topic/logs",
+      "minecraft:topic/nether_stems",
+      "minecraft:topic/bamboo_blocks",
+      "minecraft:block/bamboo_mosaic"
+    ],
+    "content": [
+      "Tree logs, all-sided wood, Nether stems/hyphae and stripped forms each describe their own surfaces and obtaining routes.",
+      "Four matching logs or stems craft three all-sided blocks; timber yields four matching planks, while either bamboo block yields two.",
+      "Nine bamboo items craft one block; two vertically arranged bamboo slabs craft one mosaic. Mosaic is not a general planks ingredient.",
+      "Existing useful plank overview destinations and exact recipe/preview/identity data are retained; exact links connect source materials, stripping, growth sources and construction shapes."
+    ],
+    "evidence": {
+      "native_client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "reused_registry_snapshot": "coral_family_followup.evidence.native_registry",
+      "blocks_snapshot_sha256": "1c4f98e308d6c90ba93beae766b5c2217368fc65946d2102dc7e3eba96f4187e",
+      "native_blocks": 54,
+      "self_drop_tables": 54,
+      "recipe_yields": {
+        "minecraft:oak_planks": 4,
+        "minecraft:spruce_planks": 4,
+        "minecraft:birch_planks": 4,
+        "minecraft:jungle_planks": 4,
+        "minecraft:acacia_planks": 4,
+        "minecraft:dark_oak_planks": 4,
+        "minecraft:mangrove_planks": 4,
+        "minecraft:cherry_planks": 4,
+        "minecraft:bamboo_planks": 2,
+        "minecraft:crimson_planks": 4,
+        "minecraft:warped_planks": 4,
+        "minecraft:acacia_wood": 3,
+        "minecraft:birch_wood": 3,
+        "minecraft:cherry_wood": 3,
+        "minecraft:dark_oak_wood": 3,
+        "minecraft:jungle_wood": 3,
+        "minecraft:mangrove_wood": 3,
+        "minecraft:oak_wood": 3,
+        "minecraft:spruce_wood": 3,
+        "minecraft:stripped_acacia_wood": 3,
+        "minecraft:stripped_birch_wood": 3,
+        "minecraft:stripped_cherry_wood": 3,
+        "minecraft:stripped_dark_oak_wood": 3,
+        "minecraft:stripped_jungle_wood": 3,
+        "minecraft:stripped_mangrove_wood": 3,
+        "minecraft:stripped_oak_wood": 3,
+        "minecraft:stripped_spruce_wood": 3,
+        "minecraft:crimson_hyphae": 3,
+        "minecraft:stripped_crimson_hyphae": 3,
+        "minecraft:stripped_warped_hyphae": 3,
+        "minecraft:warped_hyphae": 3,
+        "minecraft:bamboo_block": 1,
+        "minecraft:bamboo_mosaic": 1
+      },
+      "tags": {
+        "axe_selected_blocks": 54,
+        "tree_timber_in_logs_that_burn": 32,
+        "non_flammable_selected_resources": 10,
+        "plank_tag_selected": 11,
+        "mosaic_in_planks_tag": false
+      },
+      "native_entry_hash_map": {
+        "count": 92,
+        "sha256": "3b5981da1a472dca653fe62cd70798255907d9c29055712208b156f2f751ae6d",
+        "definition": "SHA-256 of sorted JSON mapping paths to entry SHA-256: 54 registered loot tables, 33 selected recipes, item tags logs_that_burn/non_flammable_wood/planks/bamboo_blocks, block tag mineable/axe."
+      },
+      "primary_sources": [
+        "https://www.minecraft.net/en-us/article/block-week--planks",
+        "https://www.minecraft.net/en-us/article/nether-update-java",
+        "https://feedback.minecraft.net/hc/en-us/articles/16499677456781-Minecraft-Java-Edition-1-20-Trails-Tales"
+      ]
+    },
+    "verification": {
+      "command": "./dev test WikiLibraryTests/testPreparedScopeVariantsAndReviewStatesStayExplicit WikiLibraryTests/testEveryPreparedRecipeAndTagAlternativeMatchesTheInstalledClient --configuration Debug",
+      "run_id": "20261121T223754.985832Z-acbfc0",
+      "runner_pid": 2176,
+      "test_pid": 2184,
+      "seconds": 9.516,
+      "step_seconds": 9.196,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 2,
+        "passedTests": 2,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      },
+      "sources_unchanged": true,
+      "log": {
+        "path": "build/dev/runs/20261121T223754.985832Z-acbfc0/package-tests.log",
+        "bytes": 10522,
+        "sha256": "5981329244fce4b66b6abd58ad0d0396ab4dc71cfc980835672505110dc7f3f2"
+      },
+      "invocation_retry": {
+        "run_id": "20261121T223734.804150Z-07c1c8",
+        "runner_pid": 2148,
+        "compiler_pid": 2156,
+        "seconds": 1.982,
+        "reason": "Sandbox denied writing the shared Clang ModuleCache while compiling the package manifest. No XCTest started. The identical command passed with cache access; no source edit.",
+        "log_path": "build/dev/runs/20261121T223734.804150Z-07c1c8/package-tests.log",
+        "log_sha256": "7477f63e0fb6b623b049d161fb6d175f119cf51b5900c586c8df491ba4a82dfd"
+      },
+      "unselected_article_lines_byte_identical": true,
+      "existing_useful_planks_links_preserved": true,
+      "existing_harvesting_facts_preserved": true,
+      "visible_windows": 0,
+      "new_tests": 0,
+      "new_runtime_code": false,
+      "repository_check": "Required existing pre-commit ./dev check --quick; no duplicate run."
+    },
+    "cost": {
+      "preflight_free_bytes": 217760530432,
+      "preflight_build_bytes": 12997578752,
+      "article_package_bytes": 2924167,
+      "article_packages": 21,
+      "maximum_package_bytes": 508512,
+      "maximum_build_jobs": 2,
+      "new_infrastructure": false,
+      "cache_limit_changed": false,
+      "new_jvm_run": false
+    },
+    "limits": [
+      "Targeted WIKI14-01/02 content work. Full editorial and independent visual acceptance remain open; all articles remain drafted.",
+      "Obtaining gives supported routes rather than an exhaustive structure/biome atlas.",
+      "Other Wiki families, joint loot probabilities/components and external reference pictures remain open."
+    ]
   }
 }

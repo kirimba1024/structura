@@ -4,12 +4,12 @@
   "clientSHA256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
   "files": {
     "articles/001-exemplars.json": {
-      "bytes": 36673,
-      "sha256": "43369b34ac9f380af2f1d46a44211ca80e42233e88498aa56e56382aed121688"
+      "bytes": 68195,
+      "sha256": "8bae971d27d990bb23e065bb951f43ac1228556234f838b5b4d8f27408a84afa"
     },
     "articles/002-reference.json": {
-      "bytes": 430850,
-      "sha256": "c532a3b8fe617ec185c8703085369ac6816838cbde1b4636f2b2d767bc735425"
+      "bytes": 508512,
+      "sha256": "255d4abc916c4b23bd4f0f2570136762dfe2d49d0b677bb01af3efacceb92441"
     },
     "articles/003-reference.json": {
       "bytes": 438252,
@@ -36,8 +36,8 @@
       "sha256": "f1a08c4c541e4b499c06c096c977db4e7dafbab17984d09c4664daf81ab00102"
     },
     "articles/009-reference.json": {
-      "bytes": 140368,
-      "sha256": "26dc001d7ee8ffa00621dae58eea279edded3b613887d88f38921e9386ae384c"
+      "bytes": 143612,
+      "sha256": "79dc0dfdb3efb1ac48b781fb2579259d6b50d91cd0382e545aeb7314b7f5e9e7"
     },
     "articles/010-reference.json": {
       "bytes": 128276,
