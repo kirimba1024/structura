@@ -3,9 +3,11 @@ import json
 from itertools import product
 from pathlib import Path
 import struct
+import tempfile
 import unittest
+from unittest import mock
 
-from server_bone_meal import bone_meal_cases, bone_meal_edits, bone_meal_commands, inspect_bone_meal
+from server_bone_meal import bone_meal_cases, bone_meal_edits, bone_meal_commands, inspect_bone_meal, apply_player_bone_meal
 from probe_plant_soils import paint_batches
 
 
@@ -135,6 +137,29 @@ class ServerBoneMealTests(unittest.TestCase):
         self.assertEqual(setup, [])
         self.assertEqual(pulse, [])
         self.assertGreaterEqual(len(ready), 54)
+
+    def test_existing_player_cases_keep_one_teleport_and_three_explicit_bursts(self):
+        client = mock.Mock(name="player")
+        client.name, client.teleports = "StructuraGrowth", 1
+        sequence = 0
+        def use(point, count, face):
+            nonlocal sequence
+            sequence += count
+            return {"sent": count, "sequence": sequence, "acknowledged": sequence}
+        client.use_on.side_effect = use
+        commands = []
+        def send(command):
+            commands.append(command)
+            if command.startswith("tp "):
+                client.teleports += 1
+        case = self.case("wheat")
+        with tempfile.TemporaryDirectory() as directory:
+            record = Path(directory) / "player.json"
+            apply_player_bone_meal(client, [case], send, mock.Mock(), record)
+            self.assertEqual(json.loads(record.read_text())["status"], "passed")
+        self.assertEqual(client.use_on.call_args_list, [mock.call(case["point"], count=11, face=1)] * 3)
+        self.assertEqual(len([c for c in commands if c.startswith("tp ")]), 1)
+        self.assertEqual(sequence, 33)
 
     def testNativePreparationChecksTheSavedInputsAndFullBoneMealStack(self):
         setup, ready, pulse = bone_meal_commands(bone_meal_cases())

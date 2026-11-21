@@ -67,6 +67,17 @@ class GrowthClientTests(unittest.TestCase):
         client.handle_play(0x26, token)
         client.connection.sendall.assert_called_with(b"\x09\x18" + token)
 
+    def test_each_horizontal_face_encodes_its_surface_hit_coordinates(self):
+        for face, cursor in [(2, (0.5, 0.5, 0.0)), (3, (0.5, 0.5, 1.0)), (4, (0.0, 0.5, 0.5)), (5, (1.0, 0.5, 0.5))]:
+            client = GrowthClient(mock.Mock())
+            client.play = True
+            client.connection = mock.Mock()
+            client.connection.sendall.side_effect = lambda _, value=client: value.handle_play(0x05, b"\x01")
+            client.use_on((1, 64, 1), face=face)
+            wire = client.connection.sendall.call_args.args[0]
+            self.assertEqual(wire[11], face)
+            self.assertEqual(struct.unpack(">fff", wire[12:24]), cursor)
+
     def test_an_unexpected_action_acknowledgement_or_closed_player_cannot_look_ready(self):
         client = GrowthClient(mock.Mock())
         with self.assertRaisesRegex(ValueError, "unexpected block-action sequence"):

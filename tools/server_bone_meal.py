@@ -6,6 +6,7 @@ import math
 import struct
 
 from dev_runs import write_json
+from server_growth_client import FACE_OFFSETS
 from world_contracts import decode
 
 
@@ -191,16 +192,25 @@ def apply_player_bone_meal(client, cases, send, confirm, record):
         send("gamemode survival " + client.name)
         send("data modify storage structura:player_bone_meal cases set value {}")
         for case in cases:
-            x, y, z = case["point"]
             path = "cases." + case["id"]
             send("data modify storage structura:player_bone_meal " + path + " set value {before:{},after:{},complete:0b}")
             send("item replace entity " + client.name + " weapon.mainhand with minecraft:bone_meal 64")
-            previous = client.teleports
-            send(f"tp {client.name} {x + 0.5} {y + 2.0} {z + 0.5} 0 90")
-            send("data modify storage structura:player_bone_meal " + path + ".before set from entity " + client.name + " SelectedItem")
-            confirm(['execute if data entity ' + client.name + ' {SelectedItem:{id:"minecraft:bone_meal",count:64}}'])
-            client.wait_teleport(previous)
-            actions = [client.use_on(case["point"], count=11) for _ in range(3)]
+            actions = []
+            face = case.get("face", 1)
+            for index, point in enumerate(case.get("targets", [case["point"]])):
+                x, y, z = point
+                previous = client.teleports
+                if "targets" in case:
+                    dx, dy, dz = FACE_OFFSETS[face]
+                    py = y + 2.0 * dy if dy else y
+                    send(f"tp {client.name} {x + 0.5 + 2 * dx} {py} {z + 0.5 + 2 * dz} facing {x + 0.5} {y + 0.5} {z + 0.5}")
+                else:
+                    send(f"tp {client.name} {x + 0.5} {y + 2.0} {z + 0.5} 0 90")
+                if index == 0:
+                    send("data modify storage structura:player_bone_meal " + path + ".before set from entity " + client.name + " SelectedItem")
+                    confirm(['execute if data entity ' + client.name + ' {SelectedItem:{id:"minecraft:bone_meal",count:64}}'])
+                client.wait_teleport(previous)
+                actions.extend(client.use_on(point, count=11, face=face) for _ in range(1 if "targets" in case else 3))
             send("data modify storage structura:player_bone_meal " + path + ".after set from entity " + client.name + " SelectedItem")
             send("data modify storage structura:player_bone_meal " + path + ".complete set value 1b")
             confirm(["execute if data storage structura:player_bone_meal {cases:{" + case["id"] + ":{complete:1b}}}"])
@@ -218,6 +228,27 @@ def apply_player_bone_meal(client, cases, send, confirm, record):
 def read_player_bone_meal(world):
     root = decode(gzip.decompress((world / "data/command_storage_structura.dat").read_bytes()))
     return root["data"][1]["contents"][1]["player_bone_meal"][1]["cases"][1]
+
+
+def player_bone_meal_remaining(case, player_items):
+    entry = player_items.get(case["id"])
+    if entry is None or entry[0] != 10 or entry[1].get("complete") != (1, 1):
+        raise ValueError("Player bone meal has no completed hand record: " + case["id"])
+    hands = entry[1]
+    for label in ("before", "after"):
+        hand = hands.get(label)
+        if hand is None or hand[0] != 10 or hand[1].get("id") != (8, "minecraft:bone_meal"):
+            raise ValueError("Player bone meal has an invalid typed hand: " + case["id"])
+    if hands["before"][1].get("count") != (3, 64):
+        raise ValueError("Player bone meal did not start with the supplied full stack: " + case["id"])
+    count = hands["after"][1].get("count")
+    if count is None or count[0] != 3 or not 31 <= count[1] <= 64:
+        raise ValueError("Player bone meal has an invalid typed remaining count: " + case["id"])
+    if not case["stopped"] and count[1] == 64:
+        raise ValueError("Growth did not consume the supplied bone meal: " + case["id"])
+    if case["stopped"] and count[1] != 64:
+        raise ValueError("Unsupported bone meal input consumed items: " + case["id"])
+    return count[1]
 
 
 def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None, player_items=None):
@@ -337,20 +368,8 @@ def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None,
                     raise ValueError("Bone meal inventory changed its slot or item: " + case["id"])
                 count = items[0].get("count") if items else (3, 0)
         elif grown:
-            entry = player_items.get(case["id"])
-            if entry is None or entry[0] != 10 or entry[1].get("complete") != (1, 1):
-                raise ValueError("Player bone meal has no completed hand record: " + case["id"])
-            hands = entry[1]
-            for label in ("before", "after"):
-                hand = hands.get(label)
-                if hand is None or hand[0] != 10 or hand[1].get("id") != (8, "minecraft:bone_meal"):
-                    raise ValueError("Player bone meal has an invalid typed hand: " + case["id"])
-            if hands["before"][1].get("count") != (3, 64):
-                raise ValueError("Player bone meal did not start with the supplied full stack: " + case["id"])
-            count = hands["after"][1].get("count")
-            if count is None or count[0] != 3 or not 31 <= count[1] <= 64:
-                raise ValueError("Player bone meal has an invalid typed remaining count: " + case["id"])
-        if grown:
+            remaining = player_bone_meal_remaining(case, player_items)
+        if grown and player_items is None:
             if count is None or count[0] != 3 or not 0 <= count[1] <= 64:
                 raise ValueError("Bone meal inventory has an invalid typed count: " + case["id"])
             remaining = count[1]

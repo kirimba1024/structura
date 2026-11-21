@@ -16,6 +16,7 @@ from server_growth_client import GrowthClient
 from server_growth_cases import growth_cases, growth_edits, inspect_growth
 from server_ecosystem_growth import ecosystem_cases, ecosystem_edits, inspect_ecosystem
 from server_bone_meal import bone_meal_cases, bone_meal_edits, bone_meal_commands, inspect_bone_meal, apply_player_bone_meal, read_player_bone_meal
+from server_coral_growth import coral_cases, coral_edits, coral_conditions, prepare_coral_biomes, inspect_corals
 
 
 def plants(profile):
@@ -126,10 +127,15 @@ def paint(args):
             edits.append({"lower": lower, "upper": upper, "block": "minecraft:stone", "paint": False})
     extended = growth_cases() if args.profile == "other-growth" else None
     ecosystem = ecosystem_cases() if args.profile == "ecosystem-growth" else None
-    bone_meal = bone_meal_cases(args.profile) if args.profile.startswith("bone-meal") else None
+    coral = args.profile == "bone-meal-corals"
+    bone_meal = coral_cases() if coral else bone_meal_cases(args.profile) if args.profile.startswith("bone-meal") else None
     if bone_meal:
         cases = bone_meal
-        edits += [edit for case in cases for edit in bone_meal_edits(case, dispenser=not args.player)]
+        if coral:
+            prepare_coral_biomes(world, cases)
+            edits += [edit for case in cases for edit in coral_edits(case)]
+        else:
+            edits += [edit for case in cases for edit in bone_meal_edits(case, dispenser=not args.player)]
     if ecosystem:
         cases = ecosystem
         edits += [edit for case in cases for edit in ecosystem_edits(case)]
@@ -179,6 +185,8 @@ def paint(args):
         if bone_meal:
             entities = roots(world, "entities", columns) if any(case.get("drops") for case in cases) else None
             player_items = (read_player_bone_meal(world) if grown else {}) if args.player else None
+            if coral:
+                return inspect_corals(cases, terrain, lambda point: block_state(terrain, point, cache), defaults, grown, player_items)
             return inspect_bone_meal(cases, lambda point: block_state(terrain, point, cache), defaults, terrain,
                                      grown=grown, entities=entities, player_items=player_items)
         if ecosystem:
@@ -230,6 +238,8 @@ def paint(args):
     bone_ready = []
     if bone_meal:
         setup, bone_ready, pulse = bone_meal_commands(cases, dispenser=not args.player)
+        if coral:
+            bone_ready += coral_conditions(cases)
         load = ["tick freeze", *load, *setup]
     for case in [] if extended or ecosystem or bone_meal else cases:
         x, y, z = case["point"]
@@ -283,7 +293,7 @@ def main():
     parser.add_argument("--eula-file", type=Path, required=True)
     parser.add_argument("--java", required=True)
     parser.add_argument("--version", choices=["1.21.1"], default="1.21.1")
-    parser.add_argument("--profile", choices=["berry", "ground", "special", "supports", "paired-supports", "dependent-supports", "growth", "dark-growth", "other-growth", "ecosystem-growth", "bone-meal", "bone-meal-plants", "bone-meal-trees"], default="berry")
+    parser.add_argument("--profile", choices=["berry", "ground", "special", "supports", "paired-supports", "dependent-supports", "growth", "dark-growth", "other-growth", "ecosystem-growth", "bone-meal", "bone-meal-plants", "bone-meal-trees", "bone-meal-corals"], default="berry")
     parser.add_argument("--paint-world", type=Path)
     parser.add_argument("--oracle", type=Path)
     parser.add_argument("--inspect-existing", action="store_true")
@@ -299,6 +309,8 @@ def main():
         raise ValueError("The installed-client runtime requires --paint-world")
     if args.player and (not args.profile.startswith("bone-meal") or not args.paint_world):
         raise ValueError("Player item use requires a saved bone-meal profile")
+    if args.profile == "bone-meal-corals" and not args.player:
+        raise ValueError("Water coral growth requires the saved --player route")
     if bool(args.paint_world) != bool(args.oracle) or args.paint_world and args.inspect_existing:
         raise ValueError("Paint verification requires both --paint-world and --oracle, without --inspect-existing")
     if (args.profile in ["growth", "dark-growth", "other-growth", "ecosystem-growth"] or args.profile.startswith("bone-meal")) and not args.paint_world:

@@ -8,6 +8,9 @@ import uuid
 import zlib
 
 
+FACE_OFFSETS = ((0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1), (-1, 0, 0), (1, 0, 0))
+
+
 def varint(value):
     result = bytearray()
     while value > 127:
@@ -72,12 +75,13 @@ class GrowthClient:
     def wait_teleport(self, previous):
         self.wait_for(lambda: self.teleports > previous)
 
-    def use_on(self, point, count=1):
-        if not self.play or self.closed or not 1 <= count <= 64:
+    def use_on(self, point, count=1, face=1):
+        if not self.play or self.closed or not 1 <= count <= 64 or not 0 <= face < len(FACE_OFFSETS):
             raise ValueError("Item use requires a connected player and a bounded action count")
         x, y, z = point
         position = ((x & 0x3ffffff) << 38) | ((z & 0x3ffffff) << 12) | (y & 0xfff)
-        hit = b"\0" + struct.pack(">Q", position) + varint(1) + struct.pack(">fff?", 0.5, 1.0, 0.5, False)
+        cursor = [0.5 + offset * 0.5 for offset in FACE_OFFSETS[face]]
+        hit = b"\0" + struct.pack(">Q", position) + varint(face) + struct.pack(">fff?", *cursor, False)
         first = self.sequence + 1
         self.sequence += count
         for sequence in range(first, self.sequence + 1):

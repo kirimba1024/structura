@@ -1,0 +1,3319 @@
+{
+  "task": "Native water coral propagation after saved application edits",
+  "date": "2026-11-21",
+  "status": "passed",
+  "parent_commit": "b57db6365cdf54aef768c3022fd47c24bc92dc63",
+  "source_before_sha256": "6c9eea8594e0c1605e808c7828d017265b8c889dee859c118ef28e0618d33b63",
+  "tested_source_sha256": "e10d86ab3b3f561339ebbc2bf00b3e6cb3faadb48c38a65d0e524dfb0d32c49a",
+  "source_proof": {
+    "source_sha256": "e10d86ab3b3f561339ebbc2bf00b3e6cb3faadb48c38a65d0e524dfb0d32c49a",
+    "files": {
+      "tools/server_coral_growth.py": "18085ad3d9726871583fd696d3d103dbe2ebd39fcaf75b2db2ed68dc13a3047b",
+      "tools/server_bone_meal.py": "e5bf66e1940e5741dea0d6cb73b1c8f0516cc69ed80ef4d1074ffcb3d888b91e",
+      "tools/server_growth_client.py": "61f9008e52481b6421a00400bc0a08288c9279becf038405bcfbcd0d24b9653f",
+      "tools/probe_plant_soils.py": "f2186fc2a08a32e5555968d5d88d8675acdca09a4b26f9b4664cad5ffb277e61",
+      "tools/test_server_coral_growth.py": "805c92a8ecc28b24994b600b9e3c4910fab4757be4a3932550c0036090a1a2d5",
+      "tools/test_server_bone_meal.py": "94cac9472bc2dfa3083533eac0d3e35a3f55d8aada351628ce024f5ab46e1398",
+      "tools/test_server_growth_client.py": "4ca37d70a9c1ad6a95639b90f3ffd186035f30f4502a0735a7ed33273a9318b4",
+      "tools/README.md": "0d673a43a0fcce7b60ff1069a33d38da193e57dcde7199331e5a80741f9e6e6b"
+    },
+    "reused_binary_sha256": "0d4275b12e529087592ac66f6ef20d9dd138d40df59ab0da123fd22ad733dc2c",
+    "non_tools_match": "build/dev/runs/20261121T181055.634840Z-eb25c4/sources.json",
+    "cases": [
+      {
+        "id": "warm_up",
+        "point": [
+          503,
+          147,
+          15
+        ],
+        "targets": [
+          [
+            503,
+            147,
+            15
+          ],
+          [
+            511,
+            147,
+            15
+          ],
+          [
+            519,
+            147,
+            15
+          ]
+        ],
+        "seeds": [
+          [
+            503,
+            147,
+            15
+          ],
+          [
+            511,
+            147,
+            15
+          ],
+          [
+            519,
+            147,
+            15
+          ]
+        ],
+        "face": 1,
+        "block": "stone",
+        "biome": "minecraft:warm_ocean",
+        "fluid": "minecraft:water[level=0]",
+        "water_y": 148,
+        "bounds": [
+          497,
+          147,
+          1,
+          525,
+          153,
+          29
+        ],
+        "stopped": false
+      },
+      {
+        "id": "warm_north",
+        "point": [
+          503,
+          165,
+          29
+        ],
+        "targets": [
+          [
+            503,
+            165,
+            29
+          ],
+          [
+            511,
+            165,
+            29
+          ],
+          [
+            519,
+            165,
+            29
+          ]
+        ],
+        "seeds": [
+          [
+            503,
+            165,
+            29
+          ],
+          [
+            511,
+            165,
+            29
+          ],
+          [
+            519,
+            165,
+            29
+          ]
+        ],
+        "face": 2,
+        "block": "stone",
+        "biome": "minecraft:warm_ocean",
+        "fluid": "minecraft:water[level=0]",
+        "water_y": 164,
+        "bounds": [
+          497,
+          163,
+          1,
+          525,
+          169,
+          29
+        ],
+        "stopped": false
+      },
+      {
+        "id": "warm_south",
+        "point": [
+          503,
+          181,
+          1
+        ],
+        "targets": [
+          [
+            503,
+            181,
+            1
+          ],
+          [
+            511,
+            181,
+            1
+          ],
+          [
+            519,
+            181,
+            1
+          ]
+        ],
+        "seeds": [
+          [
+            503,
+            181,
+            1
+          ],
+          [
+            511,
+            181,
+            1
+          ],
+          [
+            519,
+            181,
+            1
+          ]
+        ],
+        "face": 3,
+        "block": "stone",
+        "biome": "minecraft:warm_ocean",
+        "fluid": "minecraft:water[level=0]",
+        "water_y": 180,
+        "bounds": [
+          497,
+          179,
+          1,
+          525,
+          185,
+          29
+        ],
+        "stopped": false
+      },
+      {
+        "id": "warm_west",
+        "point": [
+          525,
+          197,
+          7
+        ],
+        "targets": [
+          [
+            525,
+            197,
+            7
+          ],
+          [
+            525,
+            197,
+            15
+          ],
+          [
+            525,
+            197,
+            23
+          ]
+        ],
+        "seeds": [
+          [
+            525,
+            197,
+            7
+          ],
+          [
+            525,
+            197,
+            15
+          ],
+          [
+            525,
+            197,
+            23
+          ]
+        ],
+        "face": 4,
+        "block": "stone",
+        "biome": "minecraft:warm_ocean",
+        "fluid": "minecraft:water[level=0]",
+        "water_y": 196,
+        "bounds": [
+          497,
+          195,
+          1,
+          525,
+          201,
+          29
+        ],
+        "stopped": false
+      },
+      {
+        "id": "warm_east",
+        "point": [
+          497,
+          213,
+          7
+        ],
+        "targets": [
+          [
+            497,
+            213,
+            7
+          ],
+          [
+            497,
+            213,
+            15
+          ],
+          [
+            497,
+            213,
+            23
+          ]
+        ],
+        "seeds": [
+          [
+            497,
+            213,
+            7
+          ],
+          [
+            497,
+            213,
+            15
+          ],
+          [
+            497,
+            213,
+            23
+          ]
+        ],
+        "face": 5,
+        "block": "stone",
+        "biome": "minecraft:warm_ocean",
+        "fluid": "minecraft:water[level=0]",
+        "water_y": 212,
+        "bounds": [
+          497,
+          211,
+          1,
+          525,
+          217,
+          29
+        ],
+        "stopped": false
+      },
+      {
+        "id": "plains_up",
+        "point": [
+          503,
+          227,
+          15
+        ],
+        "targets": [
+          [
+            503,
+            227,
+            15
+          ],
+          [
+            511,
+            227,
+            15
+          ],
+          [
+            519,
+            227,
+            15
+          ]
+        ],
+        "seeds": [
+          [
+            503,
+            227,
+            15
+          ],
+          [
+            511,
+            227,
+            15
+          ],
+          [
+            519,
+            227,
+            15
+          ]
+        ],
+        "face": 1,
+        "block": "stone",
+        "biome": "minecraft:plains",
+        "fluid": "minecraft:water[level=0]",
+        "water_y": 228,
+        "bounds": [
+          497,
+          227,
+          1,
+          525,
+          233,
+          29
+        ],
+        "stopped": false
+      },
+      {
+        "id": "flowing",
+        "point": [
+          503,
+          243,
+          15
+        ],
+        "targets": [
+          [
+            503,
+            243,
+            15
+          ],
+          [
+            511,
+            243,
+            15
+          ],
+          [
+            519,
+            243,
+            15
+          ]
+        ],
+        "seeds": [
+          [
+            503,
+            243,
+            15
+          ],
+          [
+            511,
+            243,
+            15
+          ],
+          [
+            519,
+            243,
+            15
+          ]
+        ],
+        "face": 1,
+        "block": "stone",
+        "biome": "minecraft:warm_ocean",
+        "fluid": "minecraft:water[level=1]",
+        "water_y": 244,
+        "bounds": [
+          497,
+          243,
+          1,
+          525,
+          249,
+          29
+        ],
+        "stopped": true
+      },
+      {
+        "id": "dry",
+        "point": [
+          503,
+          259,
+          15
+        ],
+        "targets": [
+          [
+            503,
+            259,
+            15
+          ],
+          [
+            511,
+            259,
+            15
+          ],
+          [
+            519,
+            259,
+            15
+          ]
+        ],
+        "seeds": [
+          [
+            503,
+            259,
+            15
+          ],
+          [
+            511,
+            259,
+            15
+          ],
+          [
+            519,
+            259,
+            15
+          ]
+        ],
+        "face": 1,
+        "block": "stone",
+        "biome": "minecraft:warm_ocean",
+        "fluid": "minecraft:air",
+        "water_y": 260,
+        "bounds": [
+          497,
+          259,
+          1,
+          525,
+          265,
+          29
+        ],
+        "stopped": true
+      }
+    ],
+    "edits": 49,
+    "cells_per_read": 47096,
+    "first_source_sha256": "e9cfb6c7cb157a1c47a67386daaacd3152e5033c9d9757712e86b35c1e4ed33f",
+    "correction": "Native if-biome rejected the middle seed at (511,144,15) despite uniform warm section 9. Local dcz/ddy bytecode confirms subtract-2 and adjacent-quart sampling. Move all water layers four blocks inward, preserving the native biome gate and all expectations."
+  },
+  "summary": {
+    "unique_native_cases": 8,
+    "warm_coral_cases": 5,
+    "plain_non_coral_growth_cases": 1,
+    "stopped_flowing_or_dry_cases": 2,
+    "native_item_use_packets": 264,
+    "edits": 49,
+    "cells_checked_before": 47096,
+    "cells_checked_after": 47096,
+    "coral_families": [
+      "brain",
+      "bubble",
+      "fire",
+      "horn",
+      "tube"
+    ],
+    "coral_forms": [
+      "fan",
+      "plant",
+      "wall_fan"
+    ],
+    "coral_cells": 56,
+    "coral_counts": {
+      "minecraft:brain_coral": 2,
+      "minecraft:brain_coral_fan": 3,
+      "minecraft:brain_coral_wall_fan": 5,
+      "minecraft:bubble_coral": 1,
+      "minecraft:bubble_coral_fan": 1,
+      "minecraft:bubble_coral_wall_fan": 3,
+      "minecraft:fire_coral": 2,
+      "minecraft:fire_coral_fan": 5,
+      "minecraft:fire_coral_wall_fan": 5,
+      "minecraft:horn_coral": 3,
+      "minecraft:horn_coral_fan": 9,
+      "minecraft:horn_coral_wall_fan": 3,
+      "minecraft:tube_coral": 7,
+      "minecraft:tube_coral_fan": 5,
+      "minecraft:tube_coral_wall_fan": 2
+    },
+    "wall_seed_directions_checked": 12,
+    "retained_original_states": 42,
+    "source_fixture_unchanged": true,
+    "unit_tests_unique": 34,
+    "swift_builds": 0,
+    "errors": 0,
+    "unclassified_warnings": 0
+  },
+  "mechanism": {
+    "input": "Eight closed stone tanks. Only the managed temporary copy receives explicit uniform biome layers before WorldOracle; the app saves stone/water/air and must preserve biome data. No coral or seagrass is seeded in these tanks.",
+    "route": "Survival player, 64 bone meal per case, three distinct support targets eight blocks apart, 11 use-item-on attempts per target. Native teleport and block-action acknowledgements required.",
+    "controls": "Native execute-if-block and execute-if-biome before all actions. Warm ocean must generate coral, plains seagrass without coral, flowing level=1 water and dry air keep the full stack. randomTickSpeed remains zero.",
+    "reader": "Independent Anvil/NBT validates 47096 cells before/after, biome layers, five coral families, three forms, waterlogged, real supports, 12 wall-seed faces, seagrass halves and native typed hand records.",
+    "source_world": "fixtures/vanilla-server/1.21.1-plants",
+    "source_inventory": {
+      "provenance.json": "78cb93a7f8aa9685373ef62505ea7ca539da744d7f8e1c28f9ed8930ca6b1073",
+      "level.dat": "e0e68973328c630b03287ecfcc6015b35b4664352ebd06a2a96418d2f7a7dd75",
+      "region/r.0.0.mca": "3aa21ea0fb9be8da62077faeaebaaf413e140a58fce02685582146abeca31662",
+      "region/r.1.0.mca": "891b025d96ab528bf9c97a01d7252709a67bbc413f5431ae8fcc584232b6ef34"
+    }
+  },
+  "runtime": {
+    "client": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "manifest_sha256": "5603a965deddb519da59866f3df784ed11c4fef81953d22781e76cebefeac8c3",
+    "entry_point": "net.minecraft.server.Main --nogui",
+    "java": "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+    "java_heap_limit_bytes": 1073741824,
+    "active_java_processors": 2,
+    "eula": {
+      "path": "build/minecraft-runtime/1.21.1/eula.txt",
+      "sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+      "bytes": 10,
+      "authorization": "Existing previously user-accepted input reused unchanged"
+    },
+    "primary_classes_sha256": {
+      "csq.class": "95a39712244fb3b5701552ceeead73f79bd0687385e79c4cd8f33ccac783bc59",
+      "dcz.class": "6a69579bedfbdd1a5c749474959e4a3851438d769cf9abd68e5c0fa2ac7d9c2c",
+      "ddy.class": "a3d23565fde5d78e7c9042c5831ccf0d34856ff76678f5903e7b66fe9af0d7be",
+      "awe.class": "84af5d6aeeb25c08cb97070b73205e87b44f3156e347352aaec4b9469048c2cf"
+    },
+    "primary_native_tags": {
+      "worldgen/biome/produces_corals_from_bonemeal": {
+        "values": [
+          "minecraft:warm_ocean"
+        ]
+      },
+      "block/coral_plants": {
+        "values": [
+          "minecraft:tube_coral",
+          "minecraft:brain_coral",
+          "minecraft:bubble_coral",
+          "minecraft:fire_coral",
+          "minecraft:horn_coral"
+        ]
+      },
+      "block/wall_corals": {
+        "values": [
+          "minecraft:tube_coral_wall_fan",
+          "minecraft:brain_coral_wall_fan",
+          "minecraft:bubble_coral_wall_fan",
+          "minecraft:fire_coral_wall_fan",
+          "minecraft:horn_coral_wall_fan"
+        ]
+      },
+      "block/underwater_bonemeals": {
+        "values": [
+          "minecraft:seagrass",
+          "#minecraft:corals",
+          "#minecraft:wall_corals"
+        ]
+      }
+    }
+  },
+  "unit_tests": {
+    "growth_client": {
+      "passed": 7,
+      "log": {
+        "path": "build/dev/runs/20261121T184153.496846Z-1789e5/test_server_growth_client.log",
+        "bytes": 105,
+        "sha256": "74c03fc16fde9a2dfeff03db0ec8f472a5a8dfed04e9e982a912b4b7f64faee3"
+      }
+    },
+    "bone_meal": {
+      "passed": 20,
+      "log": {
+        "path": "build/dev/runs/20261121T184153.496846Z-1789e5/test_server_bone_meal.log",
+        "bytes": 119,
+        "sha256": "cfae663d6c97b78c6749df2599ac807a276976c73e5c88d90a06d3b81f36b459"
+      }
+    },
+    "coral_growth": {
+      "passed": 7,
+      "log": {
+        "path": "build/dev/runs/20261121T184614.408255Z-049eba/coral-input-tests.log",
+        "bytes": 105,
+        "sha256": "fb0a99a251f7b55e95cb477392051bc524ca6ed137c18f227dad49cbdfd1bf52"
+      }
+    }
+  },
+  "final_run": {
+    "command": "Native coral growth after keeping biome sampling inside its intended layer",
+    "status": "passed",
+    "pid": 80457,
+    "head": "b57db6365cdf54aef768c3022fd47c24bc92dc63",
+    "source_sha256": "e10d86ab3b3f561339ebbc2bf00b3e6cb3faadb48c38a65d0e524dfb0d32c49a",
+    "sources_unchanged": true,
+    "seconds": 19.672,
+    "started_utc": "20261121T184614.408255Z",
+    "steps": [
+      {
+        "name": "coral-input-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_server_coral_growth.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261121T184614.408255Z-049eba/coral-input-tests.log",
+        "pid": 80462,
+        "seconds": 0.146,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "corals",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "tools/probe_plant_soils.py",
+          "--player",
+          "--profile",
+          "bone-meal-corals",
+          "--paint-world",
+          "fixtures/vanilla-server/1.21.1-plants",
+          "--oracle",
+          "build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "build/minecraft-runtime/1.21.1/eula.txt",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261121T184614.408255Z-049eba/corals"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261121T184614.408255Z-049eba/corals.log",
+        "pid": 80463,
+        "seconds": 19.046,
+        "exit_code": 0,
+        "tests": null
+      }
+    ],
+    "directory": "<PROJECT>/build/dev/runs/20261121T184614.408255Z-049eba"
+  },
+  "profile": {
+    "plant_result": {
+      "status": "passed",
+      "profile": "bone-meal-corals",
+      "cases": [
+        {
+          "id": "warm_up",
+          "point": [
+            503,
+            147,
+            15
+          ],
+          "targets": [
+            [
+              503,
+              147,
+              15
+            ],
+            [
+              511,
+              147,
+              15
+            ],
+            [
+              519,
+              147,
+              15
+            ]
+          ],
+          "seeds": [
+            [
+              503,
+              147,
+              15
+            ],
+            [
+              511,
+              147,
+              15
+            ],
+            [
+              519,
+              147,
+              15
+            ]
+          ],
+          "face": 1,
+          "block": "stone",
+          "biome": "minecraft:warm_ocean",
+          "fluid": "minecraft:water[level=0]",
+          "water_y": 148,
+          "bounds": [
+            497,
+            147,
+            1,
+            525,
+            153,
+            29
+          ],
+          "stopped": false
+        },
+        {
+          "id": "warm_north",
+          "point": [
+            503,
+            165,
+            29
+          ],
+          "targets": [
+            [
+              503,
+              165,
+              29
+            ],
+            [
+              511,
+              165,
+              29
+            ],
+            [
+              519,
+              165,
+              29
+            ]
+          ],
+          "seeds": [
+            [
+              503,
+              165,
+              29
+            ],
+            [
+              511,
+              165,
+              29
+            ],
+            [
+              519,
+              165,
+              29
+            ]
+          ],
+          "face": 2,
+          "block": "stone",
+          "biome": "minecraft:warm_ocean",
+          "fluid": "minecraft:water[level=0]",
+          "water_y": 164,
+          "bounds": [
+            497,
+            163,
+            1,
+            525,
+            169,
+            29
+          ],
+          "stopped": false
+        },
+        {
+          "id": "warm_south",
+          "point": [
+            503,
+            181,
+            1
+          ],
+          "targets": [
+            [
+              503,
+              181,
+              1
+            ],
+            [
+              511,
+              181,
+              1
+            ],
+            [
+              519,
+              181,
+              1
+            ]
+          ],
+          "seeds": [
+            [
+              503,
+              181,
+              1
+            ],
+            [
+              511,
+              181,
+              1
+            ],
+            [
+              519,
+              181,
+              1
+            ]
+          ],
+          "face": 3,
+          "block": "stone",
+          "biome": "minecraft:warm_ocean",
+          "fluid": "minecraft:water[level=0]",
+          "water_y": 180,
+          "bounds": [
+            497,
+            179,
+            1,
+            525,
+            185,
+            29
+          ],
+          "stopped": false
+        },
+        {
+          "id": "warm_west",
+          "point": [
+            525,
+            197,
+            7
+          ],
+          "targets": [
+            [
+              525,
+              197,
+              7
+            ],
+            [
+              525,
+              197,
+              15
+            ],
+            [
+              525,
+              197,
+              23
+            ]
+          ],
+          "seeds": [
+            [
+              525,
+              197,
+              7
+            ],
+            [
+              525,
+              197,
+              15
+            ],
+            [
+              525,
+              197,
+              23
+            ]
+          ],
+          "face": 4,
+          "block": "stone",
+          "biome": "minecraft:warm_ocean",
+          "fluid": "minecraft:water[level=0]",
+          "water_y": 196,
+          "bounds": [
+            497,
+            195,
+            1,
+            525,
+            201,
+            29
+          ],
+          "stopped": false
+        },
+        {
+          "id": "warm_east",
+          "point": [
+            497,
+            213,
+            7
+          ],
+          "targets": [
+            [
+              497,
+              213,
+              7
+            ],
+            [
+              497,
+              213,
+              15
+            ],
+            [
+              497,
+              213,
+              23
+            ]
+          ],
+          "seeds": [
+            [
+              497,
+              213,
+              7
+            ],
+            [
+              497,
+              213,
+              15
+            ],
+            [
+              497,
+              213,
+              23
+            ]
+          ],
+          "face": 5,
+          "block": "stone",
+          "biome": "minecraft:warm_ocean",
+          "fluid": "minecraft:water[level=0]",
+          "water_y": 212,
+          "bounds": [
+            497,
+            211,
+            1,
+            525,
+            217,
+            29
+          ],
+          "stopped": false
+        },
+        {
+          "id": "plains_up",
+          "point": [
+            503,
+            227,
+            15
+          ],
+          "targets": [
+            [
+              503,
+              227,
+              15
+            ],
+            [
+              511,
+              227,
+              15
+            ],
+            [
+              519,
+              227,
+              15
+            ]
+          ],
+          "seeds": [
+            [
+              503,
+              227,
+              15
+            ],
+            [
+              511,
+              227,
+              15
+            ],
+            [
+              519,
+              227,
+              15
+            ]
+          ],
+          "face": 1,
+          "block": "stone",
+          "biome": "minecraft:plains",
+          "fluid": "minecraft:water[level=0]",
+          "water_y": 228,
+          "bounds": [
+            497,
+            227,
+            1,
+            525,
+            233,
+            29
+          ],
+          "stopped": false
+        },
+        {
+          "id": "flowing",
+          "point": [
+            503,
+            243,
+            15
+          ],
+          "targets": [
+            [
+              503,
+              243,
+              15
+            ],
+            [
+              511,
+              243,
+              15
+            ],
+            [
+              519,
+              243,
+              15
+            ]
+          ],
+          "seeds": [
+            [
+              503,
+              243,
+              15
+            ],
+            [
+              511,
+              243,
+              15
+            ],
+            [
+              519,
+              243,
+              15
+            ]
+          ],
+          "face": 1,
+          "block": "stone",
+          "biome": "minecraft:warm_ocean",
+          "fluid": "minecraft:water[level=1]",
+          "water_y": 244,
+          "bounds": [
+            497,
+            243,
+            1,
+            525,
+            249,
+            29
+          ],
+          "stopped": true
+        },
+        {
+          "id": "dry",
+          "point": [
+            503,
+            259,
+            15
+          ],
+          "targets": [
+            [
+              503,
+              259,
+              15
+            ],
+            [
+              511,
+              259,
+              15
+            ],
+            [
+              519,
+              259,
+              15
+            ]
+          ],
+          "seeds": [
+            [
+              503,
+              259,
+              15
+            ],
+            [
+              511,
+              259,
+              15
+            ],
+            [
+              519,
+              259,
+              15
+            ]
+          ],
+          "face": 1,
+          "block": "stone",
+          "biome": "minecraft:warm_ocean",
+          "fluid": "minecraft:air",
+          "water_y": 260,
+          "bounds": [
+            497,
+            259,
+            1,
+            525,
+            265,
+            29
+          ],
+          "stopped": true
+        }
+      ],
+      "states": [
+        {
+          "id": "warm_up",
+          "point": [
+            503,
+            147,
+            15
+          ],
+          "stopped": false,
+          "biome": "minecraft:warm_ocean",
+          "face": 1,
+          "cells_checked": 5887,
+          "counts": {
+            "minecraft:brain_coral": 1,
+            "minecraft:bubble_coral": 1,
+            "minecraft:bubble_coral_fan": 1,
+            "minecraft:fire_coral": 1,
+            "minecraft:fire_coral_fan": 3,
+            "minecraft:horn_coral_fan": 3,
+            "minecraft:seagrass": 42,
+            "minecraft:stone": 2242,
+            "minecraft:tall_seagrass": 18,
+            "minecraft:tube_coral": 2,
+            "minecraft:tube_coral_fan": 1,
+            "minecraft:water": 3572
+          },
+          "states_sha256": "46b2c4287c14e7f47d662287dac01c9957f570181e7eaf8539c481ae7cd7ce26",
+          "coral_families": [
+            "brain",
+            "bubble",
+            "fire",
+            "horn",
+            "tube"
+          ],
+          "coral_forms": [
+            "fan",
+            "plant"
+          ],
+          "bone_meal_remaining": 61
+        },
+        {
+          "id": "warm_north",
+          "point": [
+            503,
+            165,
+            29
+          ],
+          "stopped": false,
+          "biome": "minecraft:warm_ocean",
+          "face": 2,
+          "cells_checked": 5887,
+          "counts": {
+            "minecraft:brain_coral_wall_fan": 1,
+            "minecraft:bubble_coral_wall_fan": 1,
+            "minecraft:fire_coral_wall_fan": 2,
+            "minecraft:seagrass": 15,
+            "minecraft:stone": 2242,
+            "minecraft:tube_coral": 1,
+            "minecraft:tube_coral_fan": 3,
+            "minecraft:water": 3622
+          },
+          "states_sha256": "a6ec0d75731be07e2d40e94dec43d71aaf78324fc789d121affc9970a562a071",
+          "coral_families": [
+            "brain",
+            "bubble",
+            "fire",
+            "tube"
+          ],
+          "coral_forms": [
+            "fan",
+            "plant",
+            "wall_fan"
+          ],
+          "bone_meal_remaining": 61
+        },
+        {
+          "id": "warm_south",
+          "point": [
+            503,
+            181,
+            1
+          ],
+          "stopped": false,
+          "biome": "minecraft:warm_ocean",
+          "face": 3,
+          "cells_checked": 5887,
+          "counts": {
+            "minecraft:brain_coral_fan": 1,
+            "minecraft:brain_coral_wall_fan": 1,
+            "minecraft:bubble_coral_wall_fan": 1,
+            "minecraft:horn_coral": 3,
+            "minecraft:horn_coral_fan": 5,
+            "minecraft:horn_coral_wall_fan": 1,
+            "minecraft:seagrass": 19,
+            "minecraft:stone": 2242,
+            "minecraft:tall_seagrass": 2,
+            "minecraft:tube_coral": 1,
+            "minecraft:tube_coral_wall_fan": 1,
+            "minecraft:water": 3610
+          },
+          "states_sha256": "62667da220ee6a734c0d4675116d1c14725290e761cba9f17826ace6c7bf89a9",
+          "coral_families": [
+            "brain",
+            "bubble",
+            "horn",
+            "tube"
+          ],
+          "coral_forms": [
+            "fan",
+            "plant",
+            "wall_fan"
+          ],
+          "bone_meal_remaining": 61
+        },
+        {
+          "id": "warm_west",
+          "point": [
+            525,
+            197,
+            7
+          ],
+          "stopped": false,
+          "biome": "minecraft:warm_ocean",
+          "face": 4,
+          "cells_checked": 5887,
+          "counts": {
+            "minecraft:brain_coral": 1,
+            "minecraft:brain_coral_wall_fan": 2,
+            "minecraft:bubble_coral_wall_fan": 1,
+            "minecraft:fire_coral": 1,
+            "minecraft:fire_coral_fan": 1,
+            "minecraft:fire_coral_wall_fan": 2,
+            "minecraft:seagrass": 17,
+            "minecraft:stone": 2242,
+            "minecraft:tube_coral": 2,
+            "minecraft:water": 3618
+          },
+          "states_sha256": "c19b843c7505dd4144593f2d0b85596220d9eda1ce22e16d5ae66bb4a09c73c8",
+          "coral_families": [
+            "brain",
+            "bubble",
+            "fire",
+            "tube"
+          ],
+          "coral_forms": [
+            "fan",
+            "plant",
+            "wall_fan"
+          ],
+          "bone_meal_remaining": 61
+        },
+        {
+          "id": "warm_east",
+          "point": [
+            497,
+            213,
+            7
+          ],
+          "stopped": false,
+          "biome": "minecraft:warm_ocean",
+          "face": 5,
+          "cells_checked": 5887,
+          "counts": {
+            "minecraft:brain_coral_fan": 2,
+            "minecraft:brain_coral_wall_fan": 1,
+            "minecraft:fire_coral_fan": 1,
+            "minecraft:fire_coral_wall_fan": 1,
+            "minecraft:horn_coral_fan": 1,
+            "minecraft:horn_coral_wall_fan": 2,
+            "minecraft:seagrass": 18,
+            "minecraft:stone": 2242,
+            "minecraft:tall_seagrass": 4,
+            "minecraft:tube_coral": 1,
+            "minecraft:tube_coral_fan": 1,
+            "minecraft:tube_coral_wall_fan": 1,
+            "minecraft:water": 3612
+          },
+          "states_sha256": "678c1abffa504ad8b723c96c9ee445d83da11d090bd97ff27f85a14659c3b88d",
+          "coral_families": [
+            "brain",
+            "fire",
+            "horn",
+            "tube"
+          ],
+          "coral_forms": [
+            "fan",
+            "plant",
+            "wall_fan"
+          ],
+          "bone_meal_remaining": 61
+        },
+        {
+          "id": "plains_up",
+          "point": [
+            503,
+            227,
+            15
+          ],
+          "stopped": false,
+          "biome": "minecraft:plains",
+          "face": 1,
+          "cells_checked": 5887,
+          "counts": {
+            "minecraft:seagrass": 67,
+            "minecraft:stone": 2242,
+            "minecraft:tall_seagrass": 16,
+            "minecraft:water": 3562
+          },
+          "states_sha256": "c23ca8388d95e77abb5c1efea4672d1e9f9a9071142c1f33247fdedc1044a0ec",
+          "coral_families": [],
+          "coral_forms": [],
+          "bone_meal_remaining": 61
+        },
+        {
+          "id": "flowing",
+          "point": [
+            503,
+            243,
+            15
+          ],
+          "stopped": true,
+          "biome": "minecraft:warm_ocean",
+          "face": 1,
+          "cells_checked": 5887,
+          "counts": {
+            "minecraft:air": 3645,
+            "minecraft:stone": 2242
+          },
+          "states_sha256": "26a1f8aefe698f915e9cd17fb7f59e0567441656e0c015fb4a63130bbb9bd268",
+          "coral_families": [],
+          "coral_forms": [],
+          "bone_meal_remaining": 64
+        },
+        {
+          "id": "dry",
+          "point": [
+            503,
+            259,
+            15
+          ],
+          "stopped": true,
+          "biome": "minecraft:warm_ocean",
+          "face": 1,
+          "cells_checked": 5887,
+          "counts": {
+            "minecraft:air": 3645,
+            "minecraft:stone": 2242
+          },
+          "states_sha256": "3c29e723376777cfe6fb4b656517852fb82bd3578d0088cf1877a2e57d751005",
+          "coral_families": [],
+          "coral_forms": [],
+          "bone_meal_remaining": 64
+        }
+      ],
+      "case_count": 8,
+      "states_checked": 8,
+      "retained_original": {
+        "plant_states_checked": 42,
+        "cases": 32,
+        "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+        "reader": "independent Python Anvil/NBT"
+      },
+      "source_inventory": {
+        "provenance.json": "78cb93a7f8aa9685373ef62505ea7ca539da744d7f8e1c28f9ed8930ca6b1073",
+        "level.dat": "e0e68973328c630b03287ecfcc6015b35b4664352ebd06a2a96418d2f7a7dd75",
+        "region/r.0.0.mca": "3aa21ea0fb9be8da62077faeaebaaf413e140a58fce02685582146abeca31662",
+        "region/r.1.0.mca": "891b025d96ab528bf9c97a01d7252709a67bbc413f5431ae8fcc584232b6ef34"
+      },
+      "cells_checked": 47096,
+      "initial_edits": 49,
+      "edit_batches": [
+        49
+      ],
+      "support_removals": 0,
+      "growth_checked": true,
+      "bone_meal_checked": true,
+      "darkness_checked": false,
+      "initial_states": [
+        {
+          "id": "warm_up",
+          "point": [
+            503,
+            147,
+            15
+          ],
+          "stopped": false,
+          "biome": "minecraft:warm_ocean",
+          "face": 1,
+          "cells_checked": 5887,
+          "counts": {
+            "minecraft:stone": 2242,
+            "minecraft:water": 3645
+          },
+          "states_sha256": "64de5761d02f1341dcf46c56cac2b60a909cd1162c18a2823292a6345054f2e2",
+          "coral_families": [],
+          "coral_forms": [],
+          "bone_meal_remaining": null
+        },
+        {
+          "id": "warm_north",
+          "point": [
+            503,
+            165,
+            29
+          ],
+          "stopped": false,
+          "biome": "minecraft:warm_ocean",
+          "face": 2,
+          "cells_checked": 5887,
+          "counts": {
+            "minecraft:stone": 2242,
+            "minecraft:water": 3645
+          },
+          "states_sha256": "17621c2fb3ebab5f51074be95f1c8b79faf17983c98afb9271eee1084de30329",
+          "coral_families": [],
+          "coral_forms": [],
+          "bone_meal_remaining": null
+        },
+        {
+          "id": "warm_south",
+          "point": [
+            503,
+            181,
+            1
+          ],
+          "stopped": false,
+          "biome": "minecraft:warm_ocean",
+          "face": 3,
+          "cells_checked": 5887,
+          "counts": {
+            "minecraft:stone": 2242,
+            "minecraft:water": 3645
+          },
+          "states_sha256": "88d048c993a09f7868e226b1d4dc6d15f882fefa61fae4befbf2a4586374a312",
+          "coral_families": [],
+          "coral_forms": [],
+          "bone_meal_remaining": null
+        },
+        {
+          "id": "warm_west",
+          "point": [
+            525,
+            197,
+            7
+          ],
+          "stopped": false,
+          "biome": "minecraft:warm_ocean",
+          "face": 4,
+          "cells_checked": 5887,
+          "counts": {
+            "minecraft:stone": 2242,
+            "minecraft:water": 3645
+          },
+          "states_sha256": "f09d119f00781872d82d193620f993768e2b27501e083b6c9a60308bb40dbd66",
+          "coral_families": [],
+          "coral_forms": [],
+          "bone_meal_remaining": null
+        },
+        {
+          "id": "warm_east",
+          "point": [
+            497,
+            213,
+            7
+          ],
+          "stopped": false,
+          "biome": "minecraft:warm_ocean",
+          "face": 5,
+          "cells_checked": 5887,
+          "counts": {
+            "minecraft:stone": 2242,
+            "minecraft:water": 3645
+          },
+          "states_sha256": "8e7b3e08933e3c90ff70f9035e5cafd9050da6a2ca7da4c665b415d37c546d38",
+          "coral_families": [],
+          "coral_forms": [],
+          "bone_meal_remaining": null
+        },
+        {
+          "id": "plains_up",
+          "point": [
+            503,
+            227,
+            15
+          ],
+          "stopped": false,
+          "biome": "minecraft:plains",
+          "face": 1,
+          "cells_checked": 5887,
+          "counts": {
+            "minecraft:stone": 2242,
+            "minecraft:water": 3645
+          },
+          "states_sha256": "782f74135ac97d1aa9c21934287dac2b8e77743d0bb5dabb0d37dba2a0875fc3",
+          "coral_families": [],
+          "coral_forms": [],
+          "bone_meal_remaining": null
+        },
+        {
+          "id": "flowing",
+          "point": [
+            503,
+            243,
+            15
+          ],
+          "stopped": true,
+          "biome": "minecraft:warm_ocean",
+          "face": 1,
+          "cells_checked": 5887,
+          "counts": {
+            "minecraft:stone": 2242,
+            "minecraft:water": 3645
+          },
+          "states_sha256": "9edbdb927375fd3112fec4ee4dfcee9ee31f42f8c85022bd1a51d3ec240057ed",
+          "coral_families": [],
+          "coral_forms": [],
+          "bone_meal_remaining": null
+        },
+        {
+          "id": "dry",
+          "point": [
+            503,
+            259,
+            15
+          ],
+          "stopped": true,
+          "biome": "minecraft:warm_ocean",
+          "face": 1,
+          "cells_checked": 5887,
+          "counts": {
+            "minecraft:air": 3645,
+            "minecraft:stone": 2242
+          },
+          "states_sha256": "3c29e723376777cfe6fb4b656517852fb82bd3578d0088cf1877a2e57d751005",
+          "coral_families": [],
+          "coral_forms": [],
+          "bone_meal_remaining": null
+        }
+      ],
+      "stopped_growth_cases": 2,
+      "source_unchanged": true,
+      "review": {
+        "errors": [],
+        "unclassified_warnings": []
+      },
+      "oracle_sha256": "0d4275b12e529087592ac66f6ef20d9dd138d40df59ab0da123fd22ad733dc2c",
+      "player_bone_meal": true,
+      "installed_client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99"
+    },
+    "player_actions": {
+      "status": "passed",
+      "player": "StructuraGrowth",
+      "uses_per_case": 33,
+      "cases": [
+        {
+          "id": "warm_up",
+          "point": [
+            503,
+            147,
+            15
+          ],
+          "teleports": 4,
+          "actions": [
+            {
+              "sent": 11,
+              "sequence": 11,
+              "acknowledged": 11
+            },
+            {
+              "sent": 11,
+              "sequence": 22,
+              "acknowledged": 22
+            },
+            {
+              "sent": 11,
+              "sequence": 33,
+              "acknowledged": 33
+            }
+          ]
+        },
+        {
+          "id": "warm_north",
+          "point": [
+            503,
+            165,
+            29
+          ],
+          "teleports": 7,
+          "actions": [
+            {
+              "sent": 11,
+              "sequence": 44,
+              "acknowledged": 44
+            },
+            {
+              "sent": 11,
+              "sequence": 55,
+              "acknowledged": 55
+            },
+            {
+              "sent": 11,
+              "sequence": 66,
+              "acknowledged": 66
+            }
+          ]
+        },
+        {
+          "id": "warm_south",
+          "point": [
+            503,
+            181,
+            1
+          ],
+          "teleports": 10,
+          "actions": [
+            {
+              "sent": 11,
+              "sequence": 77,
+              "acknowledged": 77
+            },
+            {
+              "sent": 11,
+              "sequence": 88,
+              "acknowledged": 88
+            },
+            {
+              "sent": 11,
+              "sequence": 99,
+              "acknowledged": 99
+            }
+          ]
+        },
+        {
+          "id": "warm_west",
+          "point": [
+            525,
+            197,
+            7
+          ],
+          "teleports": 13,
+          "actions": [
+            {
+              "sent": 11,
+              "sequence": 110,
+              "acknowledged": 110
+            },
+            {
+              "sent": 11,
+              "sequence": 121,
+              "acknowledged": 121
+            },
+            {
+              "sent": 11,
+              "sequence": 132,
+              "acknowledged": 132
+            }
+          ]
+        },
+        {
+          "id": "warm_east",
+          "point": [
+            497,
+            213,
+            7
+          ],
+          "teleports": 16,
+          "actions": [
+            {
+              "sent": 11,
+              "sequence": 143,
+              "acknowledged": 143
+            },
+            {
+              "sent": 11,
+              "sequence": 154,
+              "acknowledged": 154
+            },
+            {
+              "sent": 11,
+              "sequence": 165,
+              "acknowledged": 165
+            }
+          ]
+        },
+        {
+          "id": "plains_up",
+          "point": [
+            503,
+            227,
+            15
+          ],
+          "teleports": 19,
+          "actions": [
+            {
+              "sent": 11,
+              "sequence": 176,
+              "acknowledged": 176
+            },
+            {
+              "sent": 11,
+              "sequence": 187,
+              "acknowledged": 187
+            },
+            {
+              "sent": 11,
+              "sequence": 198,
+              "acknowledged": 198
+            }
+          ]
+        },
+        {
+          "id": "flowing",
+          "point": [
+            503,
+            243,
+            15
+          ],
+          "teleports": 22,
+          "actions": [
+            {
+              "sent": 11,
+              "sequence": 209,
+              "acknowledged": 209
+            },
+            {
+              "sent": 11,
+              "sequence": 220,
+              "acknowledged": 220
+            },
+            {
+              "sent": 11,
+              "sequence": 231,
+              "acknowledged": 231
+            }
+          ]
+        },
+        {
+          "id": "dry",
+          "point": [
+            503,
+            259,
+            15
+          ],
+          "teleports": 25,
+          "actions": [
+            {
+              "sent": 11,
+              "sequence": 242,
+              "acknowledged": 242
+            },
+            {
+              "sent": 11,
+              "sequence": 253,
+              "acknowledged": 253
+            },
+            {
+              "sent": 11,
+              "sequence": 264,
+              "acknowledged": 264
+            }
+          ]
+        }
+      ]
+    },
+    "native_hand_records": {
+      "warm_up": [
+        10,
+        {
+          "complete": [
+            1,
+            1
+          ],
+          "before": [
+            10,
+            {
+              "count": [
+                3,
+                64
+              ],
+              "id": [
+                8,
+                "minecraft:bone_meal"
+              ]
+            }
+          ],
+          "after": [
+            10,
+            {
+              "count": [
+                3,
+                61
+              ],
+              "id": [
+                8,
+                "minecraft:bone_meal"
+              ]
+            }
+          ]
+        }
+      ],
+      "warm_west": [
+        10,
+        {
+          "complete": [
+            1,
+            1
+          ],
+          "before": [
+            10,
+            {
+              "count": [
+                3,
+                64
+              ],
+              "id": [
+                8,
+                "minecraft:bone_meal"
+              ]
+            }
+          ],
+          "after": [
+            10,
+            {
+              "count": [
+                3,
+                61
+              ],
+              "id": [
+                8,
+                "minecraft:bone_meal"
+              ]
+            }
+          ]
+        }
+      ],
+      "warm_east": [
+        10,
+        {
+          "complete": [
+            1,
+            1
+          ],
+          "before": [
+            10,
+            {
+              "count": [
+                3,
+                64
+              ],
+              "id": [
+                8,
+                "minecraft:bone_meal"
+              ]
+            }
+          ],
+          "after": [
+            10,
+            {
+              "count": [
+                3,
+                61
+              ],
+              "id": [
+                8,
+                "minecraft:bone_meal"
+              ]
+            }
+          ]
+        }
+      ],
+      "warm_north": [
+        10,
+        {
+          "complete": [
+            1,
+            1
+          ],
+          "before": [
+            10,
+            {
+              "count": [
+                3,
+                64
+              ],
+              "id": [
+                8,
+                "minecraft:bone_meal"
+              ]
+            }
+          ],
+          "after": [
+            10,
+            {
+              "count": [
+                3,
+                61
+              ],
+              "id": [
+                8,
+                "minecraft:bone_meal"
+              ]
+            }
+          ]
+        }
+      ],
+      "warm_south": [
+        10,
+        {
+          "complete": [
+            1,
+            1
+          ],
+          "before": [
+            10,
+            {
+              "count": [
+                3,
+                64
+              ],
+              "id": [
+                8,
+                "minecraft:bone_meal"
+              ]
+            }
+          ],
+          "after": [
+            10,
+            {
+              "count": [
+                3,
+                61
+              ],
+              "id": [
+                8,
+                "minecraft:bone_meal"
+              ]
+            }
+          ]
+        }
+      ],
+      "dry": [
+        10,
+        {
+          "complete": [
+            1,
+            1
+          ],
+          "before": [
+            10,
+            {
+              "count": [
+                3,
+                64
+              ],
+              "id": [
+                8,
+                "minecraft:bone_meal"
+              ]
+            }
+          ],
+          "after": [
+            10,
+            {
+              "count": [
+                3,
+                64
+              ],
+              "id": [
+                8,
+                "minecraft:bone_meal"
+              ]
+            }
+          ]
+        }
+      ],
+      "plains_up": [
+        10,
+        {
+          "complete": [
+            1,
+            1
+          ],
+          "before": [
+            10,
+            {
+              "count": [
+                3,
+                64
+              ],
+              "id": [
+                8,
+                "minecraft:bone_meal"
+              ]
+            }
+          ],
+          "after": [
+            10,
+            {
+              "count": [
+                3,
+                61
+              ],
+              "id": [
+                8,
+                "minecraft:bone_meal"
+              ]
+            }
+          ]
+        }
+      ],
+      "flowing": [
+        10,
+        {
+          "complete": [
+            1,
+            1
+          ],
+          "before": [
+            10,
+            {
+              "count": [
+                3,
+                64
+              ],
+              "id": [
+                8,
+                "minecraft:bone_meal"
+              ]
+            }
+          ],
+          "after": [
+            10,
+            {
+              "count": [
+                3,
+                64
+              ],
+              "id": [
+                8,
+                "minecraft:bone_meal"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "server": {
+      "command": [
+        "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+        "-Xms256M",
+        "-Xmx1G",
+        "-XX:ActiveProcessorCount=2",
+        "-Djava.awt.headless=true",
+        "-cp",
+        "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+        "net.minecraft.server.Main",
+        "--nogui"
+      ],
+      "pid": 80472,
+      "cwd": "<PROJECT>/build/dev/runs/20261121T184614.408255Z-049eba/corals/server",
+      "status": "passed",
+      "commands": [
+        "tick freeze",
+        "forceload add 496 0 527 31",
+        "gamerule randomTickSpeed 0",
+        "gamerule doMobSpawning false",
+        "gamerule doWeatherCycle false",
+        "gamerule doDaylightCycle false",
+        "weather clear",
+        "time set day",
+        "setworldspawn 510 112 16",
+        "say StructuraGrowthReady",
+        "execute if loaded 496 112 0 run say STRUCTURA_77da460c7944498fac02a94a110b820d",
+        "execute if loaded 496 112 0 run say STRUCTURA_77da460c7944498fac02a94a110b820d",
+        "execute if loaded 496 112 0 run say STRUCTURA_77da460c7944498fac02a94a110b820d",
+        "execute if loaded 496 112 0 run say STRUCTURA_77da460c7944498fac02a94a110b820d",
+        "execute if loaded 496 112 0 run say STRUCTURA_77da460c7944498fac02a94a110b820d",
+        "execute if loaded 496 112 0 run say STRUCTURA_77da460c7944498fac02a94a110b820d",
+        "execute if loaded 512 112 0 run say STRUCTURA_51526a9162cf4470b22c6a0625767fad",
+        "execute if loaded 496 112 16 run say STRUCTURA_68b0f7d857804dd4bf288272c3ffa722",
+        "execute if loaded 512 112 16 run say STRUCTURA_cac0ba5585df49ffa0fd27f3b8231116",
+        "execute if block 503 147 15 minecraft:stone run say STRUCTURA_aa236057611f4483ba02a2a21eb4db8e",
+        "execute if block 511 147 15 minecraft:stone run say STRUCTURA_363186435b7448c6a1d3b40946159d71",
+        "execute if block 519 147 15 minecraft:stone run say STRUCTURA_27bdfcc028da492fa2ad2c26c62674e3",
+        "execute if block 503 165 29 minecraft:stone run say STRUCTURA_b9a1e2ba2c1e4a5984c840c92655e463",
+        "execute if block 511 165 29 minecraft:stone run say STRUCTURA_6d8587f619fb47609e3f6b8da8bdef32",
+        "execute if block 519 165 29 minecraft:stone run say STRUCTURA_4d2b201f6da1462c84621bd2f49fd275",
+        "execute if block 503 181 1 minecraft:stone run say STRUCTURA_04901d8b9453418faa10481b0a40e437",
+        "execute if block 511 181 1 minecraft:stone run say STRUCTURA_e4c58265b4ae41bf9a21636b357fb5d1",
+        "execute if block 519 181 1 minecraft:stone run say STRUCTURA_eb375c22eece43e3b9ea78913cfabfbc",
+        "execute if block 525 197 7 minecraft:stone run say STRUCTURA_eae371e64eb2455da3a02e30a0f92434",
+        "execute if block 525 197 15 minecraft:stone run say STRUCTURA_422764ee4e5144288ab1f3d068b195a8",
+        "execute if block 525 197 23 minecraft:stone run say STRUCTURA_308676355eff485b9a22cc3a02da7389",
+        "execute if block 497 213 7 minecraft:stone run say STRUCTURA_afe547693c434b3bba1fc7091676dc75",
+        "execute if block 497 213 15 minecraft:stone run say STRUCTURA_2e29ee5c781e46ec900ae201c447acca",
+        "execute if block 497 213 23 minecraft:stone run say STRUCTURA_c175be6df7ff47e797218e0f017d3557",
+        "execute if block 503 227 15 minecraft:stone run say STRUCTURA_963fb39ce9c748fdb4e18572bd8b4e04",
+        "execute if block 511 227 15 minecraft:stone run say STRUCTURA_5b946da9bc064d47972fc0ed8717ca7f",
+        "execute if block 519 227 15 minecraft:stone run say STRUCTURA_09fa116e79c34d699fb079eee475c2c2",
+        "execute if block 503 243 15 minecraft:stone run say STRUCTURA_c8a4a8731bc945789ce12cdcde0c81f9",
+        "execute if block 511 243 15 minecraft:stone run say STRUCTURA_a7d57f612ea5416ebc05077e5537235c",
+        "execute if block 519 243 15 minecraft:stone run say STRUCTURA_c7fa39550d2a4514aa04dfd07e517e2d",
+        "execute if block 503 259 15 minecraft:stone run say STRUCTURA_a7129ba92e4946279a639bb0be6518e8",
+        "execute if block 511 259 15 minecraft:stone run say STRUCTURA_80936777a06b4f45a4780d3aa890c5fe",
+        "execute if block 519 259 15 minecraft:stone run say STRUCTURA_1a10ddcf18c34f9bb14072778b967f2e",
+        "execute if block 503 148 15 minecraft:water[level=0] run say STRUCTURA_5f5179554c114c9d955336ad007c808e",
+        "execute if biome 503 148 15 minecraft:warm_ocean run say STRUCTURA_bad4fdf84b21443796b65f5aba26fe29",
+        "execute if block 511 148 15 minecraft:water[level=0] run say STRUCTURA_fe697ac3c14942c683c2fde45bd8f383",
+        "execute if biome 511 148 15 minecraft:warm_ocean run say STRUCTURA_109a479f2be5440285954c2b4b52b685",
+        "execute if block 519 148 15 minecraft:water[level=0] run say STRUCTURA_c2493a6e94eb4ec3b3180bac777cf2b7",
+        "execute if biome 519 148 15 minecraft:warm_ocean run say STRUCTURA_d70b84ef13ba49f4abc7318289e6376b",
+        "execute if block 503 165 28 minecraft:water[level=0] run say STRUCTURA_f23fa528efdb4c3bb3dd643df548e33a",
+        "execute if biome 503 165 28 minecraft:warm_ocean run say STRUCTURA_fa9dff6cd12f4bafbdccc693745094b9",
+        "execute if block 511 165 28 minecraft:water[level=0] run say STRUCTURA_d8cbf99cd21c444cae0faf34a18fd89a",
+        "execute if biome 511 165 28 minecraft:warm_ocean run say STRUCTURA_39503e96ce5040b2ac85678327b02119",
+        "execute if block 519 165 28 minecraft:water[level=0] run say STRUCTURA_20bf3fdc277141a4a9e69a0b927fde38",
+        "execute if biome 519 165 28 minecraft:warm_ocean run say STRUCTURA_6bb77014166543efa9fa1e11ac38f26e",
+        "execute if block 503 181 2 minecraft:water[level=0] run say STRUCTURA_00f5aa48c55a4b69bee18ec1a9a59d36",
+        "execute if biome 503 181 2 minecraft:warm_ocean run say STRUCTURA_8540c24d459b4c2b89fffac75090712a",
+        "execute if block 511 181 2 minecraft:water[level=0] run say STRUCTURA_0a65add9936e4853b92e0d9db44ad9be",
+        "execute if biome 511 181 2 minecraft:warm_ocean run say STRUCTURA_e078516949d54527b4b86017cc9051d4",
+        "execute if block 519 181 2 minecraft:water[level=0] run say STRUCTURA_13006ab90114443880ffe1f7eab74666",
+        "execute if biome 519 181 2 minecraft:warm_ocean run say STRUCTURA_2ddec0657cfb42c189a9c9984d941bee",
+        "execute if block 524 197 7 minecraft:water[level=0] run say STRUCTURA_ef92450e2de040c6be7c39f893af041c",
+        "execute if biome 524 197 7 minecraft:warm_ocean run say STRUCTURA_89b6057f7621477ca1e5e9c8e214b8eb",
+        "execute if block 524 197 15 minecraft:water[level=0] run say STRUCTURA_702b96fbf9234da1ba2ab1e878348dfe",
+        "execute if biome 524 197 15 minecraft:warm_ocean run say STRUCTURA_0d32356f4ea54a8fb06a0217a85c0ce6",
+        "execute if block 524 197 23 minecraft:water[level=0] run say STRUCTURA_f8df83db63f644a18acfe0f07e59fb74",
+        "execute if biome 524 197 23 minecraft:warm_ocean run say STRUCTURA_bceae49aaecc482abd642fb39b73fdf9",
+        "execute if block 498 213 7 minecraft:water[level=0] run say STRUCTURA_6b064f4b31e64d558e8ae103828b2031",
+        "execute if biome 498 213 7 minecraft:warm_ocean run say STRUCTURA_4dd75902ac364599991a794a10536ed9",
+        "execute if block 498 213 15 minecraft:water[level=0] run say STRUCTURA_76e7ec519c704302a2272c31c76ebfaf",
+        "execute if biome 498 213 15 minecraft:warm_ocean run say STRUCTURA_65071ee83928489cafb6a89ff6f40f4e",
+        "execute if block 498 213 23 minecraft:water[level=0] run say STRUCTURA_9abe84059df1407e85adb7e1e16231aa",
+        "execute if biome 498 213 23 minecraft:warm_ocean run say STRUCTURA_e18f1285adcb42a78d5e4234bf9fea57",
+        "execute if block 503 228 15 minecraft:water[level=0] run say STRUCTURA_f08929933c724e27a3393e2692d9a3e4",
+        "execute if biome 503 228 15 minecraft:plains run say STRUCTURA_b431b824b2a04a56bc338b21377fe710",
+        "execute if block 511 228 15 minecraft:water[level=0] run say STRUCTURA_f084e1a159754f148001c395c7492ce7",
+        "execute if biome 511 228 15 minecraft:plains run say STRUCTURA_d6fb54b7d964441da54862d4d07d88d8",
+        "execute if block 519 228 15 minecraft:water[level=0] run say STRUCTURA_c64845dd847d4cfe97191a78e95c39c7",
+        "execute if biome 519 228 15 minecraft:plains run say STRUCTURA_71e88e903b0e47ac98e9c4d4401a095f",
+        "execute if block 503 244 15 minecraft:water[level=1] run say STRUCTURA_ef794062d3c5496cb509d52dbe275ead",
+        "execute if biome 503 244 15 minecraft:warm_ocean run say STRUCTURA_b9b6a16f9f17410caa9ff62735ab0f93",
+        "execute if block 511 244 15 minecraft:water[level=1] run say STRUCTURA_87721c19366e4719bb080e0796a5bbbc",
+        "execute if biome 511 244 15 minecraft:warm_ocean run say STRUCTURA_a835c849b25b480cb05953d7c3371c61",
+        "execute if block 519 244 15 minecraft:water[level=1] run say STRUCTURA_3bf60934b0a047569251b4bfea86d391",
+        "execute if biome 519 244 15 minecraft:warm_ocean run say STRUCTURA_15af48832a474a3eb57228825017e4fb",
+        "execute if block 503 260 15 minecraft:air run say STRUCTURA_6271bd4a4770455590f75a27c3adbb33",
+        "execute if biome 503 260 15 minecraft:warm_ocean run say STRUCTURA_48a0531a2c7940a1bf930757c57e40be",
+        "execute if block 511 260 15 minecraft:air run say STRUCTURA_ae79844016c8497ab26d6a488f3ffac7",
+        "execute if biome 511 260 15 minecraft:warm_ocean run say STRUCTURA_9bed436fbf6c415898e11d5a8a8af929",
+        "execute if block 519 260 15 minecraft:air run say STRUCTURA_687d4ce8fc484dc79bbfd502493fa090",
+        "execute if biome 519 260 15 minecraft:warm_ocean run say STRUCTURA_f52042e69cfe4ad1aa1786a0753324f6",
+        "execute if entity @a[name=StructuraGrowth] run say STRUCTURA_d1474035860e47e9982561583cdd7319",
+        "gamemode survival StructuraGrowth",
+        "data modify storage structura:player_bone_meal cases set value {}",
+        "data modify storage structura:player_bone_meal cases.warm_up set value {before:{},after:{},complete:0b}",
+        "item replace entity StructuraGrowth weapon.mainhand with minecraft:bone_meal 64",
+        "tp StructuraGrowth 503.5 149.0 15.5 facing 503.5 147.5 15.5",
+        "data modify storage structura:player_bone_meal cases.warm_up.before set from entity StructuraGrowth SelectedItem",
+        "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}} run say STRUCTURA_ff8962551fa74d4e8dc2b44d8f2120de",
+        "tp StructuraGrowth 511.5 149.0 15.5 facing 511.5 147.5 15.5",
+        "tp StructuraGrowth 519.5 149.0 15.5 facing 519.5 147.5 15.5",
+        "data modify storage structura:player_bone_meal cases.warm_up.after set from entity StructuraGrowth SelectedItem",
+        "data modify storage structura:player_bone_meal cases.warm_up.complete set value 1b",
+        "execute if data storage structura:player_bone_meal {cases:{warm_up:{complete:1b}}} run say STRUCTURA_fe77eb009226440697c22167144bdcbb",
+        "data modify storage structura:player_bone_meal cases.warm_north set value {before:{},after:{},complete:0b}",
+        "item replace entity StructuraGrowth weapon.mainhand with minecraft:bone_meal 64",
+        "tp StructuraGrowth 503.5 165 27.5 facing 503.5 165.5 29.5",
+        "data modify storage structura:player_bone_meal cases.warm_north.before set from entity StructuraGrowth SelectedItem",
+        "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}} run say STRUCTURA_889d7c194759474d85145615287a560b",
+        "tp StructuraGrowth 511.5 165 27.5 facing 511.5 165.5 29.5",
+        "tp StructuraGrowth 519.5 165 27.5 facing 519.5 165.5 29.5",
+        "data modify storage structura:player_bone_meal cases.warm_north.after set from entity StructuraGrowth SelectedItem",
+        "data modify storage structura:player_bone_meal cases.warm_north.complete set value 1b",
+        "execute if data storage structura:player_bone_meal {cases:{warm_north:{complete:1b}}} run say STRUCTURA_65bde96f8932413f9cfc81dee6d510bd",
+        "data modify storage structura:player_bone_meal cases.warm_south set value {before:{},after:{},complete:0b}",
+        "item replace entity StructuraGrowth weapon.mainhand with minecraft:bone_meal 64",
+        "tp StructuraGrowth 503.5 181 3.5 facing 503.5 181.5 1.5",
+        "data modify storage structura:player_bone_meal cases.warm_south.before set from entity StructuraGrowth SelectedItem",
+        "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}} run say STRUCTURA_25cd0973161e46e2a08c34f2addf1fed",
+        "tp StructuraGrowth 511.5 181 3.5 facing 511.5 181.5 1.5",
+        "tp StructuraGrowth 519.5 181 3.5 facing 519.5 181.5 1.5",
+        "data modify storage structura:player_bone_meal cases.warm_south.after set from entity StructuraGrowth SelectedItem",
+        "data modify storage structura:player_bone_meal cases.warm_south.complete set value 1b",
+        "execute if data storage structura:player_bone_meal {cases:{warm_south:{complete:1b}}} run say STRUCTURA_3d0aec65676c4fd687a9c5906fb5ece4",
+        "data modify storage structura:player_bone_meal cases.warm_west set value {before:{},after:{},complete:0b}",
+        "item replace entity StructuraGrowth weapon.mainhand with minecraft:bone_meal 64",
+        "tp StructuraGrowth 523.5 197 7.5 facing 525.5 197.5 7.5",
+        "data modify storage structura:player_bone_meal cases.warm_west.before set from entity StructuraGrowth SelectedItem",
+        "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}} run say STRUCTURA_eaa47e8917de402da87c69f873763bd0",
+        "tp StructuraGrowth 523.5 197 15.5 facing 525.5 197.5 15.5",
+        "tp StructuraGrowth 523.5 197 23.5 facing 525.5 197.5 23.5",
+        "data modify storage structura:player_bone_meal cases.warm_west.after set from entity StructuraGrowth SelectedItem",
+        "data modify storage structura:player_bone_meal cases.warm_west.complete set value 1b",
+        "execute if data storage structura:player_bone_meal {cases:{warm_west:{complete:1b}}} run say STRUCTURA_c1ef13590ac84b2199de28674a012ffe",
+        "data modify storage structura:player_bone_meal cases.warm_east set value {before:{},after:{},complete:0b}",
+        "item replace entity StructuraGrowth weapon.mainhand with minecraft:bone_meal 64",
+        "tp StructuraGrowth 499.5 213 7.5 facing 497.5 213.5 7.5",
+        "data modify storage structura:player_bone_meal cases.warm_east.before set from entity StructuraGrowth SelectedItem",
+        "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}} run say STRUCTURA_60de17194e2e4de78757e7a3c6369b1e",
+        "tp StructuraGrowth 499.5 213 15.5 facing 497.5 213.5 15.5",
+        "tp StructuraGrowth 499.5 213 23.5 facing 497.5 213.5 23.5",
+        "data modify storage structura:player_bone_meal cases.warm_east.after set from entity StructuraGrowth SelectedItem",
+        "data modify storage structura:player_bone_meal cases.warm_east.complete set value 1b",
+        "execute if data storage structura:player_bone_meal {cases:{warm_east:{complete:1b}}} run say STRUCTURA_40c00d917c26483699e935985652eeb8",
+        "data modify storage structura:player_bone_meal cases.plains_up set value {before:{},after:{},complete:0b}",
+        "item replace entity StructuraGrowth weapon.mainhand with minecraft:bone_meal 64",
+        "tp StructuraGrowth 503.5 229.0 15.5 facing 503.5 227.5 15.5",
+        "data modify storage structura:player_bone_meal cases.plains_up.before set from entity StructuraGrowth SelectedItem",
+        "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}} run say STRUCTURA_3b8640cea5fd40dab48281253b0ed863",
+        "tp StructuraGrowth 511.5 229.0 15.5 facing 511.5 227.5 15.5",
+        "tp StructuraGrowth 519.5 229.0 15.5 facing 519.5 227.5 15.5",
+        "data modify storage structura:player_bone_meal cases.plains_up.after set from entity StructuraGrowth SelectedItem",
+        "data modify storage structura:player_bone_meal cases.plains_up.complete set value 1b",
+        "execute if data storage structura:player_bone_meal {cases:{plains_up:{complete:1b}}} run say STRUCTURA_68e8a136b6ed4512b24732f7516bffdf",
+        "data modify storage structura:player_bone_meal cases.flowing set value {before:{},after:{},complete:0b}",
+        "item replace entity StructuraGrowth weapon.mainhand with minecraft:bone_meal 64",
+        "tp StructuraGrowth 503.5 245.0 15.5 facing 503.5 243.5 15.5",
+        "data modify storage structura:player_bone_meal cases.flowing.before set from entity StructuraGrowth SelectedItem",
+        "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}} run say STRUCTURA_a4fed7faac504082a1f37c0b021aef32",
+        "tp StructuraGrowth 511.5 245.0 15.5 facing 511.5 243.5 15.5",
+        "tp StructuraGrowth 519.5 245.0 15.5 facing 519.5 243.5 15.5",
+        "data modify storage structura:player_bone_meal cases.flowing.after set from entity StructuraGrowth SelectedItem",
+        "data modify storage structura:player_bone_meal cases.flowing.complete set value 1b",
+        "execute if data storage structura:player_bone_meal {cases:{flowing:{complete:1b}}} run say STRUCTURA_b85a0287fc0542908b64565cc4e38657",
+        "data modify storage structura:player_bone_meal cases.dry set value {before:{},after:{},complete:0b}",
+        "item replace entity StructuraGrowth weapon.mainhand with minecraft:bone_meal 64",
+        "tp StructuraGrowth 503.5 261.0 15.5 facing 503.5 259.5 15.5",
+        "data modify storage structura:player_bone_meal cases.dry.before set from entity StructuraGrowth SelectedItem",
+        "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}} run say STRUCTURA_9a137758743248b798c0fdc56d4971a8",
+        "tp StructuraGrowth 511.5 261.0 15.5 facing 511.5 259.5 15.5",
+        "tp StructuraGrowth 519.5 261.0 15.5 facing 519.5 259.5 15.5",
+        "data modify storage structura:player_bone_meal cases.dry.after set from entity StructuraGrowth SelectedItem",
+        "data modify storage structura:player_bone_meal cases.dry.complete set value 1b",
+        "execute if data storage structura:player_bone_meal {cases:{dry:{complete:1b}}} run say STRUCTURA_44422a390c9042a08ff40cde41d7a655",
+        "time query gametime",
+        "tick sprint 200t",
+        "time query gametime",
+        "save-all flush",
+        "say STRUCTURA_FLUSH_f64443e5caff4eb087ce032e26ca367e",
+        "stop"
+      ],
+      "version": "1.21.1",
+      "preparation_conditions": [
+        {
+          "condition": "execute if loaded 496 112 0",
+          "attempts": 6,
+          "seconds": 0.710309
+        },
+        {
+          "condition": "execute if loaded 512 112 0",
+          "attempts": 1,
+          "seconds": 0.000513
+        },
+        {
+          "condition": "execute if loaded 496 112 16",
+          "attempts": 1,
+          "seconds": 0.042499
+        },
+        {
+          "condition": "execute if loaded 512 112 16",
+          "attempts": 1,
+          "seconds": 0.049519
+        },
+        {
+          "condition": "execute if block 503 147 15 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.050708
+        },
+        {
+          "condition": "execute if block 511 147 15 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.045723
+        },
+        {
+          "condition": "execute if block 519 147 15 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.04963
+        },
+        {
+          "condition": "execute if block 503 165 29 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.049702
+        },
+        {
+          "condition": "execute if block 511 165 29 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.050152
+        },
+        {
+          "condition": "execute if block 519 165 29 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.049791
+        },
+        {
+          "condition": "execute if block 503 181 1 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.049975
+        },
+        {
+          "condition": "execute if block 511 181 1 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.050031
+        },
+        {
+          "condition": "execute if block 519 181 1 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.050117
+        },
+        {
+          "condition": "execute if block 525 197 7 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.049844
+        },
+        {
+          "condition": "execute if block 525 197 15 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.049854
+        },
+        {
+          "condition": "execute if block 525 197 23 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.050069
+        },
+        {
+          "condition": "execute if block 497 213 7 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.053074
+        },
+        {
+          "condition": "execute if block 497 213 15 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.046838
+        },
+        {
+          "condition": "execute if block 497 213 23 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.050222
+        },
+        {
+          "condition": "execute if block 503 227 15 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.049502
+        },
+        {
+          "condition": "execute if block 511 227 15 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.050198
+        },
+        {
+          "condition": "execute if block 519 227 15 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.049906
+        },
+        {
+          "condition": "execute if block 503 243 15 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.050064
+        },
+        {
+          "condition": "execute if block 511 243 15 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.049726
+        },
+        {
+          "condition": "execute if block 519 243 15 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.049927
+        },
+        {
+          "condition": "execute if block 503 259 15 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.050107
+        },
+        {
+          "condition": "execute if block 511 259 15 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.051057
+        },
+        {
+          "condition": "execute if block 519 259 15 minecraft:stone",
+          "attempts": 1,
+          "seconds": 0.048815
+        },
+        {
+          "condition": "execute if block 503 148 15 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.051531
+        },
+        {
+          "condition": "execute if biome 503 148 15 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.048766
+        },
+        {
+          "condition": "execute if block 511 148 15 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.049519
+        },
+        {
+          "condition": "execute if biome 511 148 15 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.049856
+        },
+        {
+          "condition": "execute if block 519 148 15 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.049969
+        },
+        {
+          "condition": "execute if biome 519 148 15 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.049941
+        },
+        {
+          "condition": "execute if block 503 165 28 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.05002
+        },
+        {
+          "condition": "execute if biome 503 165 28 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.049921
+        },
+        {
+          "condition": "execute if block 511 165 28 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.051509
+        },
+        {
+          "condition": "execute if biome 511 165 28 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.048439
+        },
+        {
+          "condition": "execute if block 519 165 28 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.051008
+        },
+        {
+          "condition": "execute if biome 519 165 28 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.048803
+        },
+        {
+          "condition": "execute if block 503 181 2 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.050138
+        },
+        {
+          "condition": "execute if biome 503 181 2 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.049974
+        },
+        {
+          "condition": "execute if block 511 181 2 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.05016
+        },
+        {
+          "condition": "execute if biome 511 181 2 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.049741
+        },
+        {
+          "condition": "execute if block 519 181 2 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.049968
+        },
+        {
+          "condition": "execute if biome 519 181 2 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.049977
+        },
+        {
+          "condition": "execute if block 524 197 7 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.050027
+        },
+        {
+          "condition": "execute if biome 524 197 7 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.049903
+        },
+        {
+          "condition": "execute if block 524 197 15 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.050075
+        },
+        {
+          "condition": "execute if biome 524 197 15 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.050091
+        },
+        {
+          "condition": "execute if block 524 197 23 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.049577
+        },
+        {
+          "condition": "execute if biome 524 197 23 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.050091
+        },
+        {
+          "condition": "execute if block 498 213 7 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.049909
+        },
+        {
+          "condition": "execute if biome 498 213 7 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.050002
+        },
+        {
+          "condition": "execute if block 498 213 15 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.05054
+        },
+        {
+          "condition": "execute if biome 498 213 15 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.049703
+        },
+        {
+          "condition": "execute if block 498 213 23 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.049769
+        },
+        {
+          "condition": "execute if biome 498 213 23 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.049715
+        },
+        {
+          "condition": "execute if block 503 228 15 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.050048
+        },
+        {
+          "condition": "execute if biome 503 228 15 minecraft:plains",
+          "attempts": 1,
+          "seconds": 0.050789
+        },
+        {
+          "condition": "execute if block 511 228 15 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.049445
+        },
+        {
+          "condition": "execute if biome 511 228 15 minecraft:plains",
+          "attempts": 1,
+          "seconds": 0.049798
+        },
+        {
+          "condition": "execute if block 519 228 15 minecraft:water[level=0]",
+          "attempts": 1,
+          "seconds": 0.049709
+        },
+        {
+          "condition": "execute if biome 519 228 15 minecraft:plains",
+          "attempts": 1,
+          "seconds": 0.049873
+        },
+        {
+          "condition": "execute if block 503 244 15 minecraft:water[level=1]",
+          "attempts": 1,
+          "seconds": 0.050174
+        },
+        {
+          "condition": "execute if biome 503 244 15 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.050637
+        },
+        {
+          "condition": "execute if block 511 244 15 minecraft:water[level=1]",
+          "attempts": 1,
+          "seconds": 0.049313
+        },
+        {
+          "condition": "execute if biome 511 244 15 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.049783
+        },
+        {
+          "condition": "execute if block 519 244 15 minecraft:water[level=1]",
+          "attempts": 1,
+          "seconds": 0.050051
+        },
+        {
+          "condition": "execute if biome 519 244 15 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.050413
+        },
+        {
+          "condition": "execute if block 503 260 15 minecraft:air",
+          "attempts": 1,
+          "seconds": 0.049418
+        },
+        {
+          "condition": "execute if biome 503 260 15 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.051377
+        },
+        {
+          "condition": "execute if block 511 260 15 minecraft:air",
+          "attempts": 1,
+          "seconds": 0.048662
+        },
+        {
+          "condition": "execute if biome 511 260 15 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.050356
+        },
+        {
+          "condition": "execute if block 519 260 15 minecraft:air",
+          "attempts": 1,
+          "seconds": 0.049493
+        },
+        {
+          "condition": "execute if biome 519 260 15 minecraft:warm_ocean",
+          "attempts": 1,
+          "seconds": 0.050072
+        },
+        {
+          "condition": "execute if entity @a[name=StructuraGrowth]",
+          "attempts": 1,
+          "seconds": 0.051176
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}}",
+          "attempts": 1,
+          "seconds": 0.053037
+        },
+        {
+          "condition": "execute if data storage structura:player_bone_meal {cases:{warm_up:{complete:1b}}}",
+          "attempts": 1,
+          "seconds": 0.049426
+        },
+        {
+          "condition": "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}}",
+          "attempts": 1,
+          "seconds": 0.048264
+        },
+        {
+          "condition": "execute if data storage structura:player_bone_meal {cases:{warm_north:{complete:1b}}}",
+          "attempts": 1,
+          "seconds": 0.049311
+        },
+        {
+          "condition": "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}}",
+          "attempts": 1,
+          "seconds": 0.048507
+        },
+        {
+          "condition": "execute if data storage structura:player_bone_meal {cases:{warm_south:{complete:1b}}}",
+          "attempts": 1,
+          "seconds": 0.049063
+        },
+        {
+          "condition": "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}}",
+          "attempts": 1,
+          "seconds": 0.048515
+        },
+        {
+          "condition": "execute if data storage structura:player_bone_meal {cases:{warm_west:{complete:1b}}}",
+          "attempts": 1,
+          "seconds": 0.050246
+        },
+        {
+          "condition": "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}}",
+          "attempts": 1,
+          "seconds": 0.047826
+        },
+        {
+          "condition": "execute if data storage structura:player_bone_meal {cases:{warm_east:{complete:1b}}}",
+          "attempts": 1,
+          "seconds": 0.049352
+        },
+        {
+          "condition": "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}}",
+          "attempts": 1,
+          "seconds": 0.048199
+        },
+        {
+          "condition": "execute if data storage structura:player_bone_meal {cases:{plains_up:{complete:1b}}}",
+          "attempts": 1,
+          "seconds": 0.049083
+        },
+        {
+          "condition": "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}}",
+          "attempts": 1,
+          "seconds": 0.048362
+        },
+        {
+          "condition": "execute if data storage structura:player_bone_meal {cases:{flowing:{complete:1b}}}",
+          "attempts": 1,
+          "seconds": 0.050394
+        },
+        {
+          "condition": "execute if data entity StructuraGrowth {SelectedItem:{id:\"minecraft:bone_meal\",count:64}}",
+          "attempts": 1,
+          "seconds": 0.045908
+        },
+        {
+          "condition": "execute if data storage structura:player_bone_meal {cases:{dry:{complete:1b}}}",
+          "attempts": 1,
+          "seconds": 0.04872
+        }
+      ],
+      "ticks": {
+        "before": 246,
+        "after": 447,
+        "minimum": 200
+      },
+      "exit_code": 0
+    },
+    "stdout": {
+      "path": "build/dev/runs/20261121T184614.408255Z-049eba/corals/server.log",
+      "bytes": 18824,
+      "sha256": "6a27b98ffd09cf04ea8c991e070704a9002d5c67ff4c5b06439e96e29308e066"
+    },
+    "latest_log": {
+      "path": "build/dev/runs/20261121T184614.408255Z-049eba/corals/server/logs/latest.log",
+      "bytes": 18824,
+      "sha256": "6a27b98ffd09cf04ea8c991e070704a9002d5c67ff4c5b06439e96e29308e066"
+    },
+    "latest_log_review": {
+      "errors": [],
+      "unclassified_warnings": []
+    }
+  },
+  "first_failure": {
+    "run": {
+      "command": "Native water coral growth: five coral families, four wall faces and biome/water controls",
+      "status": "failed",
+      "pid": 80274,
+      "head": "b57db6365cdf54aef768c3022fd47c24bc92dc63",
+      "source_sha256": "e9cfb6c7cb157a1c47a67386daaacd3152e5033c9d9757712e86b35c1e4ed33f",
+      "sources_unchanged": true,
+      "seconds": 42.656,
+      "started_utc": "20261121T184153.496846Z",
+      "steps": [
+        {
+          "name": "test_server_growth_client",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tools",
+            "-p",
+            "test_server_growth_client.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261121T184153.496846Z-1789e5/test_server_growth_client.log",
+          "pid": 80279,
+          "seconds": 0.057,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "test_server_bone_meal",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tools",
+            "-p",
+            "test_server_bone_meal.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261121T184153.496846Z-1789e5/test_server_bone_meal.log",
+          "pid": 80280,
+          "seconds": 0.478,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "test_server_coral_growth",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tools",
+            "-p",
+            "test_server_coral_growth.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261121T184153.496846Z-1789e5/test_server_coral_growth.log",
+          "pid": 80282,
+          "seconds": 0.126,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "corals",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "tools/probe_plant_soils.py",
+            "--player",
+            "--profile",
+            "bone-meal-corals",
+            "--paint-world",
+            "fixtures/vanilla-server/1.21.1-plants",
+            "--oracle",
+            "build/dev/derived/swift-debug/debug/structura-world-oracle",
+            "--installed-client",
+            "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+            "--java",
+            "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+            "--eula-file",
+            "build/minecraft-runtime/1.21.1/eula.txt",
+            "--run-directory",
+            "<PROJECT>/build/dev/runs/20261121T184153.496846Z-1789e5/corals"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261121T184153.496846Z-1789e5/corals.log",
+          "pid": 80284,
+          "seconds": 41.751,
+          "exit_code": 1,
+          "tests": null
+        }
+      ],
+      "directory": "<PROJECT>/build/dev/runs/20261121T184153.496846Z-1789e5"
+    },
+    "server_pid": 80291,
+    "reason": "Server did not complete the expected console phase",
+    "passed_preparation_conditions": 31,
+    "last_failed_condition": "execute if biome 511 144 15 minecraft:warm_ocean run say STRUCTURA_c129ba0074c9477d9cb9d188040611e4",
+    "command_count": 338,
+    "saved_biome_layers": {
+      "(31, 0)": {
+        "8": [
+          10,
+          {
+            "palette": [
+              9,
+              [
+                8,
+                [
+                  "minecraft:plains"
+                ]
+              ]
+            ]
+          }
+        ],
+        "9": [
+          10,
+          {
+            "palette": [
+              9,
+              [
+                8,
+                [
+                  "minecraft:warm_ocean"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "(32, 0)": {
+        "8": [
+          10,
+          {
+            "palette": [
+              9,
+              [
+                8,
+                [
+                  "minecraft:plains"
+                ]
+              ]
+            ]
+          }
+        ],
+        "9": [
+          10,
+          {
+            "palette": [
+              9,
+              [
+                8,
+                [
+                  "minecraft:warm_ocean"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "(31, 1)": {
+        "8": [
+          10,
+          {
+            "palette": [
+              9,
+              [
+                8,
+                [
+                  "minecraft:plains"
+                ]
+              ]
+            ]
+          }
+        ],
+        "9": [
+          10,
+          {
+            "palette": [
+              9,
+              [
+                8,
+                [
+                  "minecraft:warm_ocean"
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "(32, 1)": {
+        "8": [
+          10,
+          {
+            "palette": [
+              9,
+              [
+                8,
+                [
+                  "minecraft:plains"
+                ]
+              ]
+            ]
+          }
+        ],
+        "9": [
+          10,
+          {
+            "palette": [
+              9,
+              [
+                8,
+                [
+                  "minecraft:warm_ocean"
+                ]
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    "stdout": {
+      "path": "build/dev/runs/20261121T184153.496846Z-1789e5/corals/server.log",
+      "bytes": 5393,
+      "sha256": "f29397890dae3a7d803933938d82e534ef99865de2109f275ce4bd466e195bb3"
+    },
+    "oracle_log": {
+      "path": "build/dev/runs/20261121T184153.496846Z-1789e5/corals.log",
+      "bytes": 1136,
+      "sha256": "ed9468c0a591fab698bae62a4fa2e1c6fbec5282a1ccc8699059e7c92aed9332"
+    },
+    "correction": "Native if-biome rejected the middle seed at (511,144,15) despite uniform warm section 9. Local dcz/ddy bytecode confirms subtract-2 and adjacent-quart sampling. Move all water layers four blocks inward, preserving the native biome gate and all expectations.",
+    "repeat": "Only seven changed-input tests and the eight coral cases; unchanged wire/hand tests reused and the previous 54 native cases were not repeated."
+  },
+  "foreign_inputs": {
+    "files": [
+      {
+        "status": " M",
+        "path": "Modules/Features/Editing/Composition/ClipboardPanel.swift",
+        "sha256": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690"
+      },
+      {
+        "status": " M",
+        "path": "Modules/Features/Editing/Composition/PlacementSettings.swift",
+        "sha256": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c"
+      },
+      {
+        "status": " M",
+        "path": "Modules/Features/Editing/Composition/TerrainBrushPanel.swift",
+        "sha256": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858"
+      },
+      {
+        "status": " M",
+        "path": "Modules/Features/Editing/Sources/EditingPreview.swift",
+        "sha256": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78"
+      },
+      {
+        "status": " M",
+        "path": "Modules/Features/Editing/Sources/EditingSession.swift",
+        "sha256": "124369e0f11726dc6aa2006976a4803868ec4cbbdc06f23489cca5fad4b0a09a"
+      },
+      {
+        "status": " M",
+        "path": "Modules/UI/PixelUI/AGENTS.md",
+        "sha256": "a18531b2d16117d535ad12c69988058bccab1a0cecfd7dbfca940d305f3624d0"
+      },
+      {
+        "status": " M",
+        "path": "docs/decisions/README.md",
+        "sha256": "71586b2409caff5da7479da43dc553f228282206f454df08792cfb64aee1911b"
+      },
+      {
+        "status": " M",
+        "path": "docs/plan.md",
+        "sha256": "2c445221ace305f63959c219d4ed3af365e8630ae326613f5a2a40c95ea23838"
+      },
+      {
+        "status": " M",
+        "path": "docs/product/editing.md",
+        "sha256": "644cff9624283977756aae6f8160b6487e2393f5e5944acc85215afc29eb8df8"
+      },
+      {
+        "status": " M",
+        "path": "docs/research/2026-11-11-editor-simplification.md",
+        "sha256": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314"
+      },
+      {
+        "status": " M",
+        "path": "docs/ui.md",
+        "sha256": "aee279072a8d3d804bbcf7c66edac3efbd04013461bd0d7c46001e88679d561f"
+      },
+      {
+        "status": " M",
+        "path": "docs/ui/editing.md",
+        "sha256": "8eba3cb16dd9812001a13638b1814373ca5571c07cea34ecff0b6fb250349d1d"
+      },
+      {
+        "status": " M",
+        "path": "tools/minecraft/extract-idle-families.py",
+        "sha256": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+      },
+      {
+        "status": "??",
+        "path": "docs/decisions/0572-stable-tool-controls-and-current-hints.md",
+        "sha256": "d8923c9468fba434a7f29e20c440925a5f126c057ba196c963a926c6bdab3d25"
+      },
+      {
+        "status": "??",
+        "path": "docs/decisions/0671-gradual-author-pixel-command-icons.md",
+        "sha256": "6d8385ff81d860851b645a87238cd56b65898ceffacc969f39724a1791050546"
+      },
+      {
+        "status": "??",
+        "path": "measurements/automatic-connections-input-2026-11-10.patch",
+        "sha256": "2b1464aa355ca489a6d88c5e18bf87289ef26d732c3a512405dcec95f7b74aab"
+      },
+      {
+        "status": "??",
+        "path": "measurements/berry-paint-soil-2026-11-10.patch",
+        "sha256": "f402d5a2b0e2d5540b1e29e781366cd3820c01a7b8b168b4b8cd256e7b42cd99"
+      },
+      {
+        "status": "??",
+        "path": "measurements/berry-soil-native-probe-2026-11-10.patch",
+        "sha256": "ac32ae60c8d9034f1b9fd529c79cea7444ac1d53cdb027232fb9ddc74e5b00ac"
+      },
+      {
+        "status": "??",
+        "path": "measurements/catalog-preview-2026-11-10.patch",
+        "sha256": "0ab2f25510c0912d1c8cfc21b6954a04740be37c440c471b47bafa616999c103"
+      },
+      {
+        "status": "??",
+        "path": "measurements/clipboard-preflight-2026-11-10.patch",
+        "sha256": "b71ac0a8d001d641f645281d4526015f88abf60860067d256d4beaece3f8fb8f"
+      },
+      {
+        "status": "??",
+        "path": "measurements/crop-paint-support-2026-11-10.patch",
+        "sha256": "2a64fc5b8b398a58de7b91de0d362ff67d27def2cfd151de8c5efd38a99c1c7c"
+      },
+      {
+        "status": "??",
+        "path": "measurements/dimension-fluid-semantics-2026-11-09.patch",
+        "sha256": "7eaa6d08d12cc173505bcd1ed8dd58daa1c482e7eb9d7eef483bc394e72cea9e"
+      },
+      {
+        "status": "??",
+        "path": "measurements/document-column-state-2026-11-09.patch",
+        "sha256": "00b86e86ea31b6874217fe269bb02caf85d961e2a43efc4f61e0e0daa24319e2"
+      },
+      {
+        "status": "??",
+        "path": "measurements/document-shutdown-2026-11-10.patch",
+        "sha256": "0755794ffe64b118b4bb88b66c53d9471ecb1e7627f0fcbd11572d0bbcd8f813"
+      },
+      {
+        "status": "??",
+        "path": "measurements/entity-patch-columns-2026-11-10.patch",
+        "sha256": "48a4553463ac3bff1e5f165f1dd8bd712e0375ecf0711280ce5a2fbfea2fe35b"
+      },
+      {
+        "status": "??",
+        "path": "measurements/entity-patch-scope-2026-11-10.patch",
+        "sha256": "f91eac195b0a422d2e621e115d8192064d53135d7ec276a0e8b340800badae80"
+      },
+      {
+        "status": "??",
+        "path": "measurements/file-bookmarks-2026-11-09.patch",
+        "sha256": "54fde8cb0c950d7b5dc9f3740eb7a524e23a92b49325ef65540a9fce9f1c9479"
+      },
+      {
+        "status": "??",
+        "path": "measurements/fluid-levels-2026-11-09.patch",
+        "sha256": "23773d0ee58e0fb8a4ec3dd04001444b2e24d46e29d9407bfc1fc0aa42622d3d"
+      },
+      {
+        "status": "??",
+        "path": "measurements/fluid-semantics-2026-11-09.patch",
+        "sha256": "c2c24102bf85a0784301c5b90960e193f3e3e938ea1872ba361a34f9c7ff6e87"
+      },
+      {
+        "status": "??",
+        "path": "measurements/fox-sleeping-idle-2026-11-10.patch",
+        "sha256": "eb114edd3d8576379fadbfe1062f832e7c39b6d0764a99ca5adcfeb337100fb2"
+      },
+      {
+        "status": "??",
+        "path": "measurements/ground-plant-soil-2026-11-10.patch",
+        "sha256": "63e30e70bab67289ce55da15d19b15737f3231d4ba6cb60f05f3e16c8933d6b4"
+      },
+      {
+        "status": "??",
+        "path": "measurements/individual-catalog-2026-11-10.patch",
+        "sha256": "4c7bf43b4e8396370938eff29efd076ac5a1b9b5e6fa382fe25cd5a0e2940f3d"
+      },
+      {
+        "status": "??",
+        "path": "measurements/isolate-capture-freshness-2026-11-10.patch",
+        "sha256": "42ca2461315a6e4691184994eb79db9b4e66772d48f6fc18ef22423024de6b62"
+      },
+      {
+        "status": "??",
+        "path": "measurements/isolate-entity-growth-2026-11-10.patch",
+        "sha256": "2b6ca4c0b2734439140a890bae5d5be1aaff02763dd5c0e4815b94849f192c0c"
+      },
+      {
+        "status": "??",
+        "path": "measurements/layout-ready-callback-2026-11-10.patch",
+        "sha256": "930f07c44d7a073d35945cad8f4fa1c49cbf290ea2f7032f1c5317e82cee8e13"
+      },
+      {
+        "status": "??",
+        "path": "measurements/map-coloring-2026-11-10.patch",
+        "sha256": "31f708a1ec83caeec8e46c23f03f6aea3c4bc36643cdca05eff32cad40a8f219"
+      },
+      {
+        "status": "??",
+        "path": "measurements/map-raster-owner-2026-11-10.patch",
+        "sha256": "2bcc9d0572498a9ff42beb8b9600c2ca0da48f4b6379072d303b3decb922d19c"
+      },
+      {
+        "status": "??",
+        "path": "measurements/material-cache-2026-11-10.patch",
+        "sha256": "db61f4b93323f639bee8c8e46c805712b7d1af0e5a707f276f0bf9a9afc1256d"
+      },
+      {
+        "status": "??",
+        "path": "measurements/material-catalog-2026-11-10.patch",
+        "sha256": "9efc2c0477470a3adc3115d5c12b8d4bd36cdfc39824a5bcdbb554b99032cf36"
+      },
+      {
+        "status": "??",
+        "path": "measurements/material-replacement-input-2026-11-09.patch",
+        "sha256": "421ecfbec2b0e6e7c33241df6541fa05242e1bedcf5ec72f456579d39ee13cdc"
+      },
+      {
+        "status": "??",
+        "path": "measurements/native-help-2026-11-09.patch",
+        "sha256": "a2f1c17d779913db795d25552fe0eb59fb64e3cbb90d320c213238d9c030a85e"
+      },
+      {
+        "status": "??",
+        "path": "measurements/native-pane-2026-11-10.patch",
+        "sha256": "0426ec647cc6f1e82076a61e571fe10758ecf239e1a58a3fb4b58340bf01d000"
+      },
+      {
+        "status": "??",
+        "path": "measurements/native-toolbar-2026-11-10.patch",
+        "sha256": "695e9962424cf345c9698961ac546e5cec30bb2701f195d839cd3e88286c3004"
+      },
+      {
+        "status": "??",
+        "path": "measurements/nether-wart-soil-2026-11-10.patch",
+        "sha256": "30dde169a8d3983764c4f529a42583ddb0c69460cc84b32a4b390c6138ce67c2"
+      },
+      {
+        "status": "??",
+        "path": "measurements/plant-support-removal-2026-11-10.patch",
+        "sha256": "f84b3fdef9af366ebfbf32c88e109b56a66c3cacbfebd4015838796f024562af"
+      },
+      {
+        "status": "??",
+        "path": "measurements/plant-support-semantics-2026-11-10.patch",
+        "sha256": "7c1d04cf1e862add66d8648903ab1986a1265616454b487c2e4396d5c882d934"
+      },
+      {
+        "status": "??",
+        "path": "measurements/projection-refresh-2026-11-10.patch",
+        "sha256": "f6494aab16e870a3c10e4ff9a087bafba696dc95214ea685605fe55de35fbc25"
+      },
+      {
+        "status": "??",
+        "path": "measurements/r1-apply-2026-11-08.patch",
+        "sha256": "1aabd2f91ca3d32feaf8135d8c47908636406aea5e33e098a383e9304eaf53bc"
+      },
+      {
+        "status": "??",
+        "path": "measurements/readability-2026-11-11.patch",
+        "sha256": "ccef5f701f10ec9d6933dc60c97965d447ab1bfa47d3a1bb597700b5bf492429"
+      },
+      {
+        "status": "??",
+        "path": "measurements/readability-continuation-2026-11-11.patch",
+        "sha256": "3a96a27cc9fc6fb8e06db68338902b23d3ff9dabe5e7abc3f1da12e8829bf364"
+      },
+      {
+        "status": "??",
+        "path": "measurements/reference-warning-2026-11-09.patch",
+        "sha256": "f82512b234bb74190012a4832a49a5ab0822fae28bc7bbce2f329ac6abecbcde"
+      },
+      {
+        "status": "??",
+        "path": "measurements/region-edit-input-2026-11-10.patch",
+        "sha256": "febc182884e28f3d681db89869e53fa44dceb056af4d2b418c3e03fa3cea9c81"
+      },
+      {
+        "status": "??",
+        "path": "measurements/reliability-semantics-map-2026-11-10.patch",
+        "sha256": "bd00054e014628c3a559d295659ec92519fc1de0a967ac13c8f82fff2082fb14"
+      },
+      {
+        "status": "??",
+        "path": "measurements/scene-guide-stages-2026-11-10.patch",
+        "sha256": "edf06ac787434399ab95204d83af24fc52b45b0f6a324b147fa2c7cb51aa336b"
+      },
+      {
+        "status": "??",
+        "path": "measurements/special-plant-soil-2026-11-10.patch",
+        "sha256": "ea2b4584e6785ab102e88eb4ed80ea98cab83f6110497c5373f1db85f1a405a8"
+      },
+      {
+        "status": "??",
+        "path": "measurements/stroke-geometry-stage-2026-11-10.patch",
+        "sha256": "f88b2f00e2d59b41fdcba75d33133011843e20c3dd1451e1722ae3665e69d642"
+      },
+      {
+        "status": "??",
+        "path": "measurements/trait-catalog-2026-11-10.patch",
+        "sha256": "7e025e8f38100c518d1b77a3fd2ed5d2b02beff986542ec24f01edf28bb4011a"
+      },
+      {
+        "status": "??",
+        "path": "tools/minecraft/ExtractSleepingRoots.java",
+        "sha256": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+      }
+    ],
+    "scope": "58 pre-existing WIP files preserved; completed coral wording removed from the existing unstaged queue summary, own status changes staged separately."
+  },
+  "limits": [
+    "Java 1.21.1 vanilla, eight bounded cases and five tested click faces: up and four horizontal sides. Coral forms/families are witnessed collectively, not as a full face-by-family matrix.",
+    "Verifies preserved fixture biomes through block edits, not graphical biome editing, Minecraft mouse input, custom packs or other versions. Other growth variants remain open.",
+    "No application source changes, windows, downloads, dependencies or user-world writes. Current unchanged Debug oracle reused."
+  ],
+  "cleanup": {
+    "temporary_server_directories": [
+      "build/dev/runs/20261121T184614.408255Z-049eba/corals/server",
+      "build/dev/runs/20261121T184153.496846Z-1789e5/corals/server"
+    ],
+    "temporary_server_bytes": 14995987,
+    "removed": true,
+    "retained": "Compact run metadata/logs and result; useful shared Debug cache and existing accepted 10-byte EULA input."
+  }
+}
