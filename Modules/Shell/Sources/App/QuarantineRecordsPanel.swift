@@ -21,17 +21,18 @@ struct QuarantineRecordsPanel: View {
     }
 
     var body: some View {
+        let pageBusyReason: String? = review.loading ? "Reading nearby records…" : nil
         VStack(alignment: .leading, spacing: 8) {
             Text(summary).font(Appearance.note)
-            if review.canGoBack || review.canGoForward {
+            if review.offset > 0 || review.query.map({ $0.entries.count < $0.total }) == true {
                 PixelActionGroup {
                     IconActionButton(
                         "chevron.left", title: "Previous records", detail: "Show the previous page of unreadable records. World data stays unchanged.",
-                        disabledReason: review.canGoBack ? nil : "This is the first page"
+                        disabledReason: review.canGoBack ? nil : pageBusyReason ?? "This is the first page"
                     ) { review.previousPage() }
                     IconActionButton(
                         "chevron.right", title: "Next records", detail: "Show the next page of unreadable records. World data stays unchanged.",
-                        disabledReason: review.canGoForward ? nil : "This is the last page"
+                        disabledReason: review.canGoForward ? nil : pageBusyReason ?? "This is the last page"
                     ) { review.nextPage() }
                 }
             }
@@ -105,19 +106,22 @@ struct QuarantineRecordsPanel: View {
                         }.disabled(reason: removalUnavailable)
                     }.frame(maxWidth: .infinity, alignment: .leading)
                 } else {
-                    Text(review.loading ? "Reading nearby records…" : "No unreadable records nearby.").frame(maxWidth: .infinity, alignment: .leading)
+                    Text(review.selectionMessage).frame(maxWidth: .infinity, alignment: .leading)
                 }
             }.frame(height: 320)
             if !review.problem.isEmpty { Text(review.problem).font(Appearance.note).lineLimit(2).hoverHint(review.problem) }
         }
-        .task(id: review.offset) { await review.load(document: editing.document, center: center) }
+        .task(id: review.requestedOffset) { await review.load(document: editing.document, center: center) }
         .task(id: InspectionRequest(record: review.chosen?.record, expanded: review.expanded)) { await review.inspect() }
     }
 
     private var summary: String {
         guard let query = review.query else { return "Reading 9 columns around chunk \(center.x), \(center.z)…" }
+        let first = query.entries.isEmpty ? 0 : review.offset + 1
+        let last = query.entries.isEmpty ? 0 : review.offset + query.entries.count
+        let total = query.errors.isEmpty ? query.total.formatted() : "at least \(query.total.formatted())"
         return
-            "Showing \(query.entries.isEmpty ? 0 : review.offset+1)–\(review.offset+query.entries.count) of \(query.total.formatted()) records in \(query.columns) nearby columns. Move to another chunk and reopen Issues to review that area."
+            "Showing \(first)–\(last) of \(total) records in \(query.columns) nearby columns. Move to another chunk and reopen Issues to review that area."
     }
 
     private var removalUnavailable: String? {

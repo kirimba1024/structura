@@ -34,6 +34,7 @@ import WorldModel
     }
     package var expanded = Set<[NBTPath.Component]>()
     package private(set) var offset = 0
+    package private(set) var requestedOffset = 0
     private var previousOffsets: [Int] = []
     private var loadID = UUID()
     private let worker: WorkPool
@@ -42,12 +43,24 @@ import WorldModel
 
     package func load(document: WorldDocument, center: ColumnAddress) async {
         let id = UUID()
+        let requestedOffset = requestedOffset
         loadID = id
         loading = true
-        defer { if loadID == id { loading = false } }
+        defer {
+            if loadID == id {
+                self.requestedOffset = offset
+                loading = false
+            }
+        }
         do {
-            let query = try await document.quarantined(around: center, offset: offset)
+            let query = try await document.quarantined(around: center, offset: requestedOffset)
             guard !Task.isCancelled, loadID == id else { return }
+            if requestedOffset > offset {
+                previousOffsets.append(offset)
+            } else if requestedOffset < offset, previousOffsets.last == requestedOffset {
+                previousOffsets.removeLast()
+            }
+            offset = requestedOffset
             self.query = query
             chosen = query.entries.first
             loadProblem = query.errors.joined(separator: "\n")
@@ -60,10 +73,22 @@ import WorldModel
     package var canGoForward: Bool { !loading && query.map { !$0.entries.isEmpty && offset + $0.entries.count < $0.total } == true }
     package func nextPage() {
         guard canGoForward, let query else { return }
-        previousOffsets.append(offset)
-        offset += query.entries.count
+        requestedOffset = offset + query.entries.count
+        loading = true
     }
-    package func previousPage() { if canGoBack, let previous = previousOffsets.popLast() { offset = previous } }
+    package func previousPage() {
+        guard canGoBack, let previous = previousOffsets.last else { return }
+        requestedOffset = previous
+        loading = true
+    }
+
+    package var selectionMessage: String {
+        guard let query, !loading else { return "Reading nearby records…" }
+        if !query.entries.isEmpty { return "Select a record to inspect." }
+        if !query.errors.isEmpty { return "Some nearby columns could not be read. See the errors below." }
+        if query.total > 0 { return "No records on this page. Return to the previous page." }
+        return "No unreadable records nearby."
+    }
 
     package func inspect() async {
         guard let record = chosen?.record else {

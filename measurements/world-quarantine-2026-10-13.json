@@ -913,5 +913,125 @@
       "whitespace_only": true,
       "reason": "Commit hook rejected the module card for exceeding its 40-line limit; two blank lines were removed without changing any instruction."
     }
+  },
+  "pagination_followup": {
+    "date": "2026-11-21",
+    "base_commit": "7fa7a4503797b2ca7d509909e4da1e7663a539cb",
+    "source_sha256": "82c1a9b48164ed30b1a4f7aa09c4892faab22eeef6f96b1bec5a018a3bf1e43b",
+    "source_files": {
+      "Modules/Features/Editing/Sources/QuarantineReview.swift": "089b9e745aef0dfa4fdcb95575a5d658c44eadeec10e3ff82467afe21b24e3d9",
+      "Modules/Features/Editing/Tests/QuarantineReviewTests.swift": "0e44b702dde6f286d762d71198d5bcd0fc74755da7efa6368e3ae95c6346911a",
+      "Modules/Shell/Sources/App/QuarantineRecordsPanel.swift": "6406274c328e82d3b77c2bd18074eadcd7d2c2ed80ccae3a436239f2a809fc94"
+    },
+    "source_diff_sha256": "852c3d6ee11367a05a64f06cb34290fe918355f0bee30f3a9de780b2d8ea5584",
+    "change": "Requested and published page offsets are separate. Navigation waits for the pending page; accepted results alone update page history. Cancellation preserves the accepted page, and an older request cannot reset newer work. Failed columns remain unknown; incomplete totals say at least and out-of-range pages offer Back.",
+    "verification": {
+      "command": "test QuarantineReviewTests QuarantineWorkflowTests InterfaceTests/testQuarantinedRecordsAndRawNBTFitTheIssuesPanelOffscreen --asan",
+      "run": "build/dev/runs/20261121T135852.289115Z-3fbce3/run.json",
+      "pid": 57640,
+      "status": "passed",
+      "seconds": 41.606,
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "EditingTests\\.QuarantineReviewTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 57648,
+          "status": "passed",
+          "seconds": 20.451,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261121T135852.289115Z-3fbce3/package-tests.log",
+          "log_sha256": "0bfb1c244420924e013b133c0cd00c42e7214679e93eca0fd6453e1878be3ce7",
+          "log_bytes": 12146
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261121T135852.289115Z-3fbce3/debug-asan.xcresult",
+            "-only-testing:StructuraTests/InterfaceTests/testQuarantinedRecordsAndRawNBTFitTheIssuesPanelOffscreen",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests",
+            "test"
+          ],
+          "pid": 57819,
+          "status": "passed",
+          "seconds": 20.501,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261121T135852.289115Z-3fbce3/tests.log",
+          "log_sha256": "f364b689b0800b0cad6ce834e4730b7527bb0617985bd0cf143b83fc70590066",
+          "log_bytes": 2313
+        }
+      ],
+      "passed_methods": 13,
+      "skipped_methods": 0
+    },
+    "coverage": [
+      "700 in-memory records: 256/256/188 pages, repeated clicks before the task starts, published rows/details/range and Back history.",
+      "Cancellation in both directions; delayed old completion while a newer request is pending; unknown versus known-empty results; empty page after the count shrinks to five.",
+      "All previous selection/error-ownership package tests, five existing Preview/Cancel/Apply/Save/Undo/cache workflows and the offscreen Issues panel passed again."
+    ],
+    "foreign_work": {
+      "files_checked": 58,
+      "unchanged": true,
+      "working_file_hash_map_sha256": "91ff23c119d47ba61e6249b0aa8c5ead3e4847f75e7f059ced26912d40256b0e"
+    },
+    "resources": {
+      "free_kib_before": 210800000,
+      "build_kib_before": 12712292,
+      "build_kib_after": 12642812,
+      "compiler_jobs": 2,
+      "runner_jobs": 1
+    },
+    "limits": [
+      "No visible windows or computer use. Model state and the existing offscreen panel were checked; physical clicks, hints and intermediate presented frames were not.",
+      "No Release or performance claim. The shared cache was reused; user worlds and sources were untouched. Paused 0572, animations and broad layout tests remain outside this block."
+    ]
   }
 }
