@@ -43,6 +43,45 @@ final class WikiSchemaTests: XCTestCase {
         for mutate in mutations { XCTAssertThrowsError(try article(mutate).validate(in: manifest)) }
     }
 
+    func testRelatedResourcesCanShareAnArticleWithoutMergingTheirTypedTargets() throws {
+        let manifest = try XCTUnwrap(WikiManifest.bundled(clientVersion: "1.21.1"))
+        let links: [[String: Any]] = [("spruce_planks", "block"), ("birch_planks", "block"), ("spruce_planks", "item")].map { id, kind in
+            ["articleID": "minecraft:topic/planks", "reason": "Another wood resource.", "resource": ["resourceID": "minecraft:" + id, "kind": kind]]
+        }
+        let value = try article { raw in
+            var variants = raw["variantFacts"] as! [[String: Any]]
+            variants[0]["related"] = links
+            raw["variantFacts"] = variants
+        }
+        try value.validate(in: manifest)
+        let related = try XCTUnwrap(value.variantFacts.first?.related)
+        XCTAssertEqual(related.count, 3)
+        XCTAssertEqual(Set(related.map(\.id)).count, 3)
+        XCTAssertEqual(Set(related.map(\.articleID)), ["minecraft:topic/planks"])
+    }
+
+    func testRelatedRejectsUntypedSelfLinksCurrentResourcesDuplicatesAndBorrowedArticles() throws {
+        let manifest = try XCTUnwrap(WikiManifest.bundled(clientVersion: "1.21.1"))
+        let sibling: [String: Any] = [
+            "articleID": "minecraft:topic/planks", "reason": "Another wood resource.",
+            "resource": ["resourceID": "minecraft:spruce_planks", "kind": "block"],
+        ]
+        let invalid: [[[String: Any]]] = [
+            [["articleID": "minecraft:topic/planks", "reason": "Untyped self link."]],
+            [["articleID": "minecraft:topic/planks", "reason": "Current resource.", "resource": ["resourceID": "minecraft:oak_planks", "kind": "block"]]],
+            [sibling, sibling.merging(["reason": "Same destination, different words."]) { _, new in new }],
+            [["articleID": "minecraft:topic/planks", "reason": "Wrong article.", "resource": ["resourceID": "minecraft:stone", "kind": "block"]]],
+        ]
+        for links in invalid {
+            XCTAssertThrowsError(
+                try article { raw in
+                    var variants = raw["variantFacts"] as! [[String: Any]]
+                    variants[0]["related"] = links
+                    raw["variantFacts"] = variants
+                }.validate(in: manifest))
+        }
+    }
+
     func testSchemaValidationCannotSubstituteForIndependentEditorialAndVisualReview() throws {
         let manifest = try XCTUnwrap(WikiManifest.bundled(clientVersion: "1.21.1"))
         XCTAssertThrowsError(

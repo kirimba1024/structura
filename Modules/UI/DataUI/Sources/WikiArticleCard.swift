@@ -63,7 +63,7 @@ package struct WikiArticleCard: View {
             if !page.related.isEmpty {
                 Text("Related").font(Appearance.body.weight(.semibold))
                 PixelActionLayout {
-                    ForEach(page.related, id: \.articleID) { target in
+                    ForEach(page.related) { target in
                         let name = target.resource.flatMap { library.manifest.record($0)?.name } ?? library.title(for: target.articleID) ?? target.articleID
                         Button {
                             if let resource = target.resource { openResource(resource) } else { open(target.articleID) }

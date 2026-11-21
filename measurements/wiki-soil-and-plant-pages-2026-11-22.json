@@ -1,0 +1,195 @@
+{
+  "date": "2026-11-22",
+  "result": "27 distinct Debug methods passed without skips, plus a final whole-bundle validation after a text-only obtaining correction.",
+  "scope": {
+    "resources": 13,
+    "typed_pages": 26,
+    "new_summaries": 21,
+    "related_entries": 60,
+    "accepted_articles": 0,
+    "independent_editorial_review": "Still deferred; this is targeted WIKI14-01/02 work."
+  },
+  "changes": [
+    "Exact soil and ground-plant summaries for block and item pages.",
+    "Related identity uses resource kind/ID, or article ID for an overview; sibling resources may share an article. Duplicate destinations, current-resource links and untyped article self-links remain rejected or filtered.",
+    "Correct automatic spawn egg is not hidden by another egg in the same editorial article.",
+    "Large Fern and Tall Grass distinguish planted growth, two small-form shears drops and the large-form items found in village house chests."
+  ],
+  "source": {
+    "base_commit": "da010f39ea3297b683b5bd745b982bc849a48575",
+    "baseline_working_source_sha256": "90412f2226f3289ff68e757b810861c9f70cae9668c625dfe70d8074f8024c27",
+    "final_working_source_sha256": "b4f7510f95a9c8969cf432845256d23529834dfae858c16c80f0b94bc1f2ed4b",
+    "owned_file_sha256": {
+      "Modules/Engine/Assets/Sources/Wiki/articles/004-reference.json": "6a5ce1313fe0f34393c55d26516439c2d7a22eda3afd07f43a1df14155da8305",
+      "Modules/Engine/Assets/Sources/Wiki/articles/005-reference.json": "4e5e35acc37a89c8ef0541cc1811c855236312da6bf286418e5b2d2966c9884c",
+      "Modules/Engine/Assets/Sources/Wiki/catalog.json": "ed3e0245a3d9ec455649f3250ec18766b9f9fc6e8da53fc905340a9f5b8a14b9",
+      "Modules/Engine/Assets/Sources/WikiLibrary.swift": "e92833bdddb4ce6d044b428bfbb56bc11fc531b711714a6d48a9092b64dbe25e",
+      "Modules/Engine/Assets/Sources/WikiSchema.swift": "1e6ab4178c36584c3055451383a7b0f5b0c34c71bc4a73d0f1c0f15ddc9a8bcc",
+      "Modules/Engine/Assets/Tests/WikiLibraryTests.swift": "23a650c2f770441e17cccbf4bda77acc2aeac3eada2ad0564475658e78a95efb",
+      "Modules/Engine/Assets/Tests/WikiResourceIdentityTests.swift": "aa42bfa05778ae7d8381165c39b61d0a99a95fc56eb9bf55fd0f2e6eb6ab6bbd",
+      "Modules/Engine/Assets/Tests/WikiSchemaTests.swift": "cdc58d0775878baac40bbbbd2a154fdf483a30591a9e205e1dfc747142a7168f",
+      "Modules/Shell/Tests/WikiArticleTests.swift": "baf47602387230a0be37e0c981a91d37d967723f0b471617adc4d682985ee5ae",
+      "Modules/UI/DataUI/Sources/WikiArticleCard.swift": "6541f2ff11b669ca94a2c861585433f3413b9886f2a22552e1a1436f50f19bd2"
+    },
+    "foreign_files_byte_identical": 58,
+    "restoring_owned_hashes_reproduces_baseline": true
+  },
+  "articles": [
+    {
+      "id": "minecraft:topic/soil",
+      "package": "Modules/Engine/Assets/Sources/Wiki/articles/004-reference.json",
+      "bytes": 245406,
+      "typed_pages": 16,
+      "related_entries": 36,
+      "sources": [
+        "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+        "https://www.minecraft.net/en-us/article/block-week-dirt",
+        "https://www.minecraft.net/en-us/article/block-week-podzol",
+        "https://www.minecraft.net/en-us/article/block-week--rooted-dirt",
+        "https://www.minecraft.net/en-us/article/block-week-farmland",
+        "https://www.minecraft.net/en-us/article/block-week-mycelium"
+      ]
+    },
+    {
+      "id": "minecraft:topic/ground_plants",
+      "package": "Modules/Engine/Assets/Sources/Wiki/articles/005-reference.json",
+      "bytes": 115168,
+      "typed_pages": 10,
+      "related_entries": 24,
+      "sources": [
+        "https://piston-data.mojang.com/v1/objects/30c73b1c5da787909b2f73340419fdf13b9def88/client.jar",
+        "https://www.minecraft.net/en-us/article/fern",
+        "https://www.minecraft.net/en-us/article/taking-inventory-dead-bush"
+      ]
+    }
+  ],
+  "native": {
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "entry_sha256": {
+      "data/minecraft/loot_table/blocks/fern.json": "b65f53475a85fed601d8ef3be8481b3936e8c53f5e9a96446ae0b54f825faf5c",
+      "data/minecraft/loot_table/blocks/large_fern.json": "8ad3dfcd38476197a73ddfae407bb1bfd8200b4f362e37dd91af5a61a015abfa",
+      "data/minecraft/loot_table/blocks/short_grass.json": "42fb3dc22af8f27da0465428ea966a2b2a385e98247b08e955ad0f56f2cb3ec4",
+      "data/minecraft/loot_table/blocks/tall_grass.json": "dbbab7231ac03a16d1c4642c33a29d3e6733852ebebf7123f3a4825f521a6871",
+      "data/minecraft/loot_table/blocks/dead_bush.json": "37ce40742e25b5f63d52ee43dcc13f22f92389288d801534f671ce928fb18bf0",
+      "data/minecraft/loot_table/chests/village/village_taiga_house.json": "49f3d7c1d463e698e72e76894b22645fc9d6046a0f54065770e59fe51e01dbd1",
+      "data/minecraft/loot_table/chests/village/village_savanna_house.json": "e7a38f927feb0eb2264e495351b330c59129e8279bc66a0813fa9791b95ae4a2"
+    },
+    "client_copied_or_downloaded": false
+  },
+  "verification": {
+    "runs": [
+      {
+        "run": "20261121T211358.184962Z-be6594",
+        "command": "test WikiSchemaTests WikiResourceIdentityTests WikiLibraryTests WikiArticleTests --configuration Debug",
+        "pid": 92489,
+        "seconds": 140.309,
+        "status": "failed",
+        "source_sha256": "87d7aba26d3f0192294f73e3e04cb5fd503a161a138a6aff5e678ef418f32ec8",
+        "sources_unchanged": true,
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 92497,
+            "seconds": 139.401,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 18,
+              "passedTests": 17,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "assertionFailures": 2,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[AssetsTests.WikiLibraryTests testSharedFamilyLinksOmitTheCurrentResourceAndPreserveBlockAndItemTargets]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "run": "20261121T211653.038599Z-2790fc",
+        "command": "test WikiLibraryTests/testSharedFamilyLinksOmitTheCurrentResourceAndPreserveBlockAndItemTargets WikiLibraryTests/testAnotherSpawnEggInTheSameArticleDoesNotHideTheCreaturesOwnEgg WikiArticleTests --configuration Debug",
+        "pid": 93752,
+        "seconds": 59.08,
+        "status": "passed",
+        "source_sha256": "7560f1e1c534033b41be974c7e6e921fc349c1dd893cf61c54246bbc438149c1",
+        "sources_unchanged": true,
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 93766,
+            "seconds": 13.804,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 2,
+              "passedTests": 2,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          },
+          {
+            "name": "tests",
+            "pid": 93927,
+            "seconds": 44.574,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 9,
+              "passedTests": 9,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      },
+      {
+        "run": "20261121T211951.120177Z-8ad035",
+        "command": "test WikiLibraryTests/testPreparedScopeVariantsAndReviewStatesStayExplicit --configuration Debug",
+        "pid": 94149,
+        "seconds": 8.066,
+        "status": "passed",
+        "source_sha256": "b4f7510f95a9c8969cf432845256d23529834dfae858c16c80f0b94bc1f2ed4b",
+        "sources_unchanged": true,
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 94157,
+            "seconds": 7.747,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      }
+    ],
+    "initial_failure": "One new in-memory test fixture omitted the existing ingredientTags index; the safety check rejected its plank recipe. Production code was unchanged.",
+    "retry": "Only the two methods using the corrected fixture were repeated; nine hosted methods had not yet run. The other 16 package methods were not repeated.",
+    "final_text_correction": "Card review found generic Collect with shears could imply obtaining tall-form items. Added four typed obtaining overrides using verified village chest tables, then repeated only full bundled Wiki validation. No app rebuild for this text-only correction.",
+    "coverage": [
+      "All 598 articles and 2562 typed resources remain drafted and validate; 1290 recipes and ingredient tags match installed client data.",
+      "Sibling block/item links retain distinct IDs; untyped self, duplicate destination, current resource and borrowed article are rejected.",
+      "A shared overview filters the current resource and keeps other exact block/item targets.",
+      "Three same-article navigation routes plus same-ID block/item transitions and Back retain the exact source and scroll.",
+      "Existing local Wiki/index/book/isolation routes pass without external HTTP or document writes."
+    ],
+    "repository_check": "Existing pre-commit ./dev check --quick is required; no separate duplicate run.",
+    "maximum_build_jobs": 2,
+    "visible_windows": 0,
+    "shared_cache": true
+  },
+  "limits": [
+    "Only two resource families edited; full WIKI14-01/02 editorial coverage remains open.",
+    "No independent editorial/visual acceptance, external reference pictures or physical pointer/focus test.",
+    "No screenshots, source archive, new cache or new dependencies; common runner retains compact reports/logs under its existing policy."
+  ]
+}

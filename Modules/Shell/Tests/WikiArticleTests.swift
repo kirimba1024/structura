@@ -63,6 +63,37 @@ import XCTest
         XCTAssertFalse(wiki.goBack())
     }
 
+    func testRelatedWithinFamilyOpensExactBlockOrItemAndBackRestoresTheSource() async throws {
+        for (source, destination, kind) in [("fern", "large_fern", WikiSchema.Kind.block), ("dirt", "farmland", .block), ("large_fern", "fern", .item)] {
+            let wiki = WikiSession()
+            defer { wiki.retire() }
+            let origin = WikiSchema.Resource(resourceID: "minecraft:" + source, kind: .block)
+            let target = WikiSchema.Resource(resourceID: "minecraft:" + destination, kind: kind)
+            wiki.open(origin)
+            await wiki.load(materials: nil)
+            let page = try XCTUnwrap(wiki.article, wiki.failure)
+            let related = try XCTUnwrap(page.related.first { $0.resource == target })
+            wiki.scrollOffset = 73
+            wiki.open(try XCTUnwrap(related.resource))
+            await wiki.load(materials: nil)
+            XCTAssertEqual(wiki.article?.resource, target)
+            XCTAssertEqual(wiki.article?.article.identity.articleID, page.article.identity.articleID)
+            XCTAssertNotNil(wiki.article?.summary)
+            XCTAssertTrue(wiki.goBack())
+            await wiki.load(materials: nil)
+            XCTAssertEqual(wiki.article?.resource, origin)
+            XCTAssertEqual(wiki.scrollOffset, 73)
+            let blockPageID = wiki.pageID
+            wiki.open(.init(resourceID: origin.resourceID, kind: .item))
+            await wiki.load(materials: nil)
+            XCTAssertEqual(wiki.article?.resource?.kind, .item)
+            XCTAssertNotEqual(wiki.pageID, blockPageID)
+            XCTAssertTrue(wiki.goBack())
+            await wiki.load(materials: nil)
+            XCTAssertEqual(wiki.article?.resource, origin)
+        }
+    }
+
     func testWikiIndexUsesCompactNamedStaticIconsAndOneHeader() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

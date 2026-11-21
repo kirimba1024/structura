@@ -231,5 +231,64 @@ final class WikiLibraryTests: XCTestCase {
             })
     }
 
+    func testSharedFamilyLinksOmitTheCurrentResourceAndPreserveBlockAndItemTargets() throws {
+        let original = try XCTUnwrap(WikiLibrary.bundled(clientVersion: "1.21.1"))
+        let id = "minecraft:topic/planks"
+        let article = try XCTUnwrap(original.article(id))
+        let links = [("oak_planks", "block"), ("spruce_planks", "block"), ("spruce_planks", "item")].map { name, kind in
+            ["articleID": id, "reason": "A specific wood resource.", "resource": ["resourceID": "minecraft:" + name, "kind": kind]] as [String: Any]
+        }
+        let library = try relatedFixture(original, article: article, links: links)
+        let oak = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:oak_planks", kind: .block)))
+        XCTAssertEqual(
+            oak.related.compactMap(\.resource),
+            [
+                .init(resourceID: "minecraft:spruce_planks", kind: .block), .init(resourceID: "minecraft:spruce_planks", kind: .item),
+            ])
+        XCTAssertEqual(Set(oak.related.map(\.id)).count, 2)
+        let spruce = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:spruce_planks", kind: .block)))
+        XCTAssertEqual(
+            spruce.related.compactMap(\.resource),
+            [
+                .init(resourceID: "minecraft:oak_planks", kind: .block), .init(resourceID: "minecraft:spruce_planks", kind: .item),
+            ])
+        XCTAssertEqual(try library.page(articleID: id)?.related.count, 3)
+    }
+
+    func testAnotherSpawnEggInTheSameArticleDoesNotHideTheCreaturesOwnEgg() throws {
+        let original = try XCTUnwrap(WikiLibrary.bundled(clientVersion: "1.21.1"))
+        let article = try XCTUnwrap(original.article("minecraft:entity/chicken"))
+        let other = WikiSchema.Resource(resourceID: "minecraft:zombie_spawn_egg", kind: .item)
+        let own = WikiSchema.Resource(resourceID: "minecraft:chicken_spawn_egg", kind: .item)
+        let record = try XCTUnwrap(original.manifest.record(other))
+        let links: [[String: Any]] = [
+            [
+                "articleID": record.articleID, "resource": ["resourceID": other.resourceID, "kind": other.kind.rawValue],
+                "reason": "A different creature's spawn egg for comparison.",
+            ]
+        ]
+        let library = try relatedFixture(original, article: article, links: links)
+        let page = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:chicken", kind: .entity)))
+        XCTAssertEqual(page.related.compactMap(\.resource), [own, other])
+        XCTAssertEqual(Set(page.related.map(\.id)).count, 2)
+        XCTAssertEqual(Set(page.related.map(\.articleID)).count, 1)
+    }
+
+    private func relatedFixture(_ original: WikiLibrary, article: WikiSchema.Article, links: [[String: Any]]) throws -> WikiLibrary {
+        var raw = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(article)) as? [String: Any])
+        raw["related"] = links
+        var variants = raw["variantFacts"] as! [[String: Any]]
+        for index in variants.indices { variants[index].removeValue(forKey: "related") }
+        raw["variantFacts"] = variants
+        let data = try JSONSerialization.data(withJSONObject: [raw])
+        let file = "articles/related-fixture.json"
+        return try WikiLibrary(
+            index: .init(
+                schemaVersion: 1, clientVersion: "1.21.1", clientSHA256: original.index.clientSHA256,
+                files: [file: .init(bytes: data.count, sha256: hash(data))], articles: [article.identity.articleID: file],
+                ingredientTags: original.index.ingredientTags), manifest: original.manifest
+        ) { _ in data }
+    }
+
     private func hash(_ data: Data) -> String { SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() }
 }

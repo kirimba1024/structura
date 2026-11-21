@@ -155,10 +155,12 @@ package enum WikiSchema {
         package let paragraphs: [String]
         package let sourceRefs: [Int]
     }
-    package struct Related: Codable, Sendable {
+    package struct Related: Codable, Sendable, Identifiable {
         package let articleID: String
         package let reason: String
         package let resource: Resource?
+
+        package var id: String { resource.map { $0.kind.rawValue + ":" + $0.resourceID } ?? articleID }
     }
     package struct Article: Codable, Sendable {
         package let schemaVersion: Int
@@ -272,11 +274,12 @@ extension WikiSchema.Article {
                 try recipeRefs(method.recipeRefs)
             }
         }
-        func links(_ values: [WikiSchema.Related]) throws {
-            try WikiSchema.require(values.count <= 8 && Set(values.map(\.articleID)).count == values.count, "Wiki related links repeat or exceed their limit")
+        func links(_ values: [WikiSchema.Related], from source: WikiSchema.Resource? = nil) throws {
+            try WikiSchema.require(values.count <= 8 && Set(values.map(\.id)).count == values.count, "Wiki related links repeat or exceed their limit")
             for link in values {
                 try WikiSchema.require(
-                    articles.contains(link.articleID) && link.articleID != identity.articleID && WikiSchema.text(link.reason, limit: 256),
+                    articles.contains(link.articleID) && WikiSchema.text(link.reason, limit: 256)
+                        && (link.articleID != identity.articleID || (link.resource != nil && link.resource != source)),
                     "Wiki article has invalid related links")
                 if let target = link.resource {
                     try WikiSchema.require(manifest.record(target)?.articleID == link.articleID, "Wiki related link borrows another resource or kind")
@@ -346,7 +349,7 @@ extension WikiSchema.Article {
             try recipeRefs(variant.recipeRefs)
             try WikiSchema.require(Set(variant.recipeRefs).isSubset(of: preparedRecipes), "Wiki variant refers to a recipe outside its article")
             if let obtaining = variant.obtaining { try methods(obtaining) }
-            if let related = variant.related { try links(related) }
+            if let related = variant.related { try links(related, from: variant.resource) }
             if let image = variant.preview {
                 try preview(image)
                 try WikiSchema.require(image.resource == nil || image.resource == variant.resource, "Wiki variant preview borrows another resource")

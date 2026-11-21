@@ -6,11 +6,14 @@ final class WikiResourceIdentityTests: XCTestCase {
     func testExactPlantAndSoilDescriptionsDoNotBecomeFamilyInstructions() throws {
         let library = try XCTUnwrap(WikiLibrary.bundled(clientVersion: "1.21.1"))
         for (id, phrase) in [("fern", "fern-shaped"), ("grass_block", "grassy top"), ("dead_bush", "dry")] {
-            let page = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:" + id, kind: .block)))
-            XCTAssertTrue(page.summary?.lowercased().contains(phrase) == true, id)
-            XCTAssertNotEqual(page.summary, page.overview)
-            XCTAssertNotNil(page.overview)
-            XCTAssertEqual(page.preview.resource?.resourceID, "minecraft:" + id)
+            for kind in [WikiSchema.Kind.block, .item] {
+                let page = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:" + id, kind: kind)))
+                XCTAssertTrue(page.summary?.lowercased().contains(phrase) == true, id)
+                XCTAssertNotEqual(page.summary, page.overview)
+                XCTAssertNotNil(page.overview)
+                XCTAssertEqual(page.preview.resource?.resourceID, "minecraft:" + id)
+                XCTAssertEqual(page.preview.resource?.kind, kind)
+            }
         }
     }
 
