@@ -1,0 +1,1636 @@
+{
+  "status": "accepted",
+  "baseline_commit": "663a6de0cc16312ead714db49209bcbc9d4ba2c4",
+  "scope": "ICE1: bounded read-only replay of the saved world A ice viewpoint, camera rotation and projected world-point color correspondence. Original black-ice defect remains open.",
+  "production_changed": false,
+  "files_sha256": {
+    "Modules/Shell/Tests/ReportedIceReplayTests.swift": "7086f7626e6013351be5e05dd0a977844b29d4eb3d5b7765f82f65464af007c0",
+    "docs/decisions/0662-reported-ice-offscreen-replay.md": "a1003107cd0e2b0e90f79c7d19f153ad35fff63bcc867c7bfbd2ee2c2e3d5c95",
+    "docs/research/2026-11-04-claude-ice-blend-fps.md": "e77e0543341e63487314bf00f40ef5a1c610a3f4fe6db5515c14ffda7e7ef700",
+    "docs/research/2026-11-10-live-editor-fixes.md": "d0ff33d50a11551e43d9522910681d1f01a2d7cb51a8d1aeb03e14f11672f527"
+  },
+  "shared_staged_file_sha256": {
+    "docs/decisions/README.md": "7632ebd26c6832d17911a14406a78288ba2adb14f4171684147ca6ea334a9b35"
+  },
+  "owned_test_diff_sha256": "27162d6205c757a2953480cbb81b04fc4dbd66a875bfecd1ced697e38a54d6db",
+  "verification": {
+    "accepted_unique_tests": 1,
+    "skipped_tests": 0,
+    "runtime_failures": 0,
+    "compile_failures": 0,
+    "final_tested_source_sha256": "4abf5a53f2bbb96a0dac2eca5275946dc7544bca38c35625e255ac61092e07d4",
+    "entire_source_snapshot_unchanged_after_tests": true,
+    "repeat_reason": "The exploratory rotation/return measurement did not compare corresponding world rays during rotation. Add projected ice-surface samples and the proposed ±10-degree poses, then repeat only this opt-in test.",
+    "phases": [
+      {
+        "name": "exploratory",
+        "verification": {
+          "command": "test --asan ReportedIceReplayTests",
+          "status": "passed",
+          "pid": 8427,
+          "seconds": 42.782,
+          "source_sha256": "c55d16b83c7a4e2f379d8f63a949e76b3accb2e2906381187bd82b8328aba092",
+          "id": "20261121T043220.468960Z-d79388",
+          "run_json_sha256": "a5ea5b264c6bccf8f642414aab2a0fcdd57083f1a022b9347d787e439ffc1260",
+          "phase": "exploratory",
+          "environment": {
+            "STRUCTURA_ICE_REPLAY_OUTPUT": "/private/tmp/structura-0662-ice",
+            "TEST_RUNNER_STRUCTURA_ICE_REPLAY_OUTPUT": "/private/tmp/structura-0662-ice"
+          },
+          "steps": [
+            {
+              "name": "tests",
+              "pid": 8437,
+              "seconds": 42.446,
+              "exit_code": 0,
+              "tests": {
+                "result": "Passed",
+                "totalTestCount": 1,
+                "passedTests": 1,
+                "failedTests": 0,
+                "skippedTests": 0,
+                "testFailures": []
+              },
+              "log": "build/dev/runs/20261121T043220.468960Z-d79388/tests.log",
+              "log_bytes": 2310,
+              "log_sha256": "ead2952e7b5878652fe6feb784e9dff82ae7ea2e25faeba8c7ff877cdbf96f57"
+            }
+          ]
+        },
+        "measurement": {
+          "block_counts": {
+            "minecraft:blue_ice": 516,
+            "minecraft:ice": 7575,
+            "minecraft:packed_ice": 43355,
+            "minecraft:snow_block": 33,
+            "minecraft:water": 260953
+          },
+          "brightness": 0,
+          "comparison": "Count a pixel when any RGB byte differs by more than 8; ignore alpha.",
+          "data_versions": [
+            3955
+          ],
+          "day_time": 6000,
+          "eye": [
+            3038.2,
+            72.7,
+            -645.6
+          ],
+          "frames": [
+            {
+              "draw_and_readback_ms": 115.1782083325088,
+              "gpu_ms": 3.3972083328990266,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": false,
+              "repeat": false,
+              "saved_lighting": false,
+              "sort_cpu_ms": 103.25779,
+              "yaw": 20.4,
+              "temporary_capture_name": "ice-editor-0.png"
+            },
+            {
+              "different_pixels_between_terrain_paths": 0,
+              "draw_and_readback_ms": 7.530458329711109,
+              "gpu_ms": 2.811875005136244,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": true,
+              "repeat": false,
+              "saved_lighting": false,
+              "sort_cpu_ms": 0.41179,
+              "yaw": 20.4
+            },
+            {
+              "draw_and_readback_ms": 10.098083323100582,
+              "gpu_ms": 1.1511250049807131,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": false,
+              "repeat": false,
+              "saved_lighting": false,
+              "sort_cpu_ms": 5.134086,
+              "yaw": 5.4,
+              "temporary_capture_name": "ice-editor-1.png"
+            },
+            {
+              "different_pixels_between_terrain_paths": 0,
+              "draw_and_readback_ms": 6.705333333229646,
+              "gpu_ms": 2.5326250033685938,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": true,
+              "repeat": false,
+              "saved_lighting": false,
+              "sort_cpu_ms": 0.390334,
+              "yaw": 5.4
+            },
+            {
+              "draw_and_readback_ms": 8.921000000555068,
+              "gpu_ms": 1.2508749932749197,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": false,
+              "repeat": false,
+              "saved_lighting": false,
+              "sort_cpu_ms": 3.796918,
+              "yaw": 35.4,
+              "temporary_capture_name": "ice-editor-2.png"
+            },
+            {
+              "different_pixels_between_terrain_paths": 0,
+              "draw_and_readback_ms": 7.010000001173466,
+              "gpu_ms": 2.8937499882886186,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": true,
+              "repeat": false,
+              "saved_lighting": false,
+              "sort_cpu_ms": 0.439753,
+              "yaw": 35.4
+            },
+            {
+              "different_pixels_after_return": 0,
+              "draw_and_readback_ms": 5.392291670432314,
+              "gpu_ms": 1.2616250023711473,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": false,
+              "repeat": true,
+              "saved_lighting": false,
+              "sort_cpu_ms": 0.409953,
+              "yaw": 20.4
+            },
+            {
+              "different_pixels_after_return": 0,
+              "different_pixels_between_terrain_paths": 0,
+              "draw_and_readback_ms": 7.00220832368359,
+              "gpu_ms": 2.8080000047339126,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": true,
+              "repeat": true,
+              "saved_lighting": false,
+              "sort_cpu_ms": 0.415415,
+              "yaw": 20.4
+            },
+            {
+              "draw_and_readback_ms": 5.355541667086072,
+              "gpu_ms": 1.2311250029597431,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": false,
+              "repeat": false,
+              "saved_lighting": true,
+              "sort_cpu_ms": 0.42454000000000003,
+              "yaw": 20.4,
+              "temporary_capture_name": "ice-world-0.png"
+            },
+            {
+              "different_pixels_between_terrain_paths": 0,
+              "draw_and_readback_ms": 6.493083332316019,
+              "gpu_ms": 2.8055000002495944,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": true,
+              "repeat": false,
+              "saved_lighting": true,
+              "sort_cpu_ms": 0.428128,
+              "yaw": 20.4
+            },
+            {
+              "draw_and_readback_ms": 5.458416664623655,
+              "gpu_ms": 1.145375004853122,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": false,
+              "repeat": false,
+              "saved_lighting": true,
+              "sort_cpu_ms": 0.381291,
+              "yaw": 5.4,
+              "temporary_capture_name": "ice-world-1.png"
+            },
+            {
+              "different_pixels_between_terrain_paths": 0,
+              "draw_and_readback_ms": 6.7045416799373925,
+              "gpu_ms": 2.5163749960483983,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": true,
+              "repeat": false,
+              "saved_lighting": true,
+              "sort_cpu_ms": 0.387411,
+              "yaw": 5.4
+            },
+            {
+              "draw_and_readback_ms": 5.572208334342577,
+              "gpu_ms": 1.2779583339579403,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": false,
+              "repeat": false,
+              "saved_lighting": true,
+              "sort_cpu_ms": 0.41809,
+              "yaw": 35.4,
+              "temporary_capture_name": "ice-world-2.png"
+            },
+            {
+              "different_pixels_between_terrain_paths": 0,
+              "draw_and_readback_ms": 7.270333328051493,
+              "gpu_ms": 2.8437500004656613,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": true,
+              "repeat": false,
+              "saved_lighting": true,
+              "sort_cpu_ms": 0.44483000000000006,
+              "yaw": 35.4
+            },
+            {
+              "different_pixels_after_return": 0,
+              "draw_and_readback_ms": 5.538333338336088,
+              "gpu_ms": 1.2484583276091143,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": false,
+              "repeat": true,
+              "saved_lighting": true,
+              "sort_cpu_ms": 0.42620800000000003,
+              "yaw": 20.4
+            },
+            {
+              "different_pixels_after_return": 0,
+              "different_pixels_between_terrain_paths": 0,
+              "draw_and_readback_ms": 7.1952916769078,
+              "gpu_ms": 2.824625000357628,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": true,
+              "repeat": true,
+              "saved_lighting": true,
+              "sort_cpu_ms": 0.411916,
+              "yaw": 20.4
+            }
+          ],
+          "gpu": "Apple M4 Pro",
+          "loaded_columns_with_neighbor_halo": 121,
+          "opaque_quads": 312106,
+          "packet_bytes": 7732876,
+          "pid": 8486,
+          "pitch": 33.4,
+          "rendered_columns": 81,
+          "resident_renderer_bytes": 10472764,
+          "scope": "Read-only bounded terrain replay of the reported world A ice coordinates; no entities, world edits, windows, live FPS or original screenshot comparison.",
+          "translucent_quads": 57330,
+          "viewport": [
+            800,
+            600
+          ],
+          "world": "<LOCAL>/Library/Application Support/minecraft/saves/A"
+        },
+        "raw_measurement_sha256": "3fa5b06a4b0b8ba4df1bbee2773f5f762ff1f1d7bd539505d61e762c9b30eb5d",
+        "captures": {
+          "ice-editor-0.png": {
+            "bytes": 785981,
+            "sha256": "59e65187804b4860e54da9fd05de0818f3271927488827d58ac9fb1a6a17cfdd",
+            "retained": false,
+            "visually_reviewed": true
+          },
+          "ice-editor-1.png": {
+            "bytes": 764961,
+            "sha256": "77e6e3ce6dad0379b4f2b4a015074d0fa490e309533fb23143afb6066493822c",
+            "retained": false,
+            "visually_reviewed": true
+          },
+          "ice-editor-2.png": {
+            "bytes": 780869,
+            "sha256": "ae35c73d10de600b9fead3a8a012b9df6e9649ebfd444d276f729f13cd2915e7",
+            "retained": false,
+            "visually_reviewed": true
+          },
+          "ice-world-0.png": {
+            "bytes": 725844,
+            "sha256": "022f820ee090283efb3e6f8c42dddcf0fb460779a90c63d422bca6ae58902535",
+            "retained": false,
+            "visually_reviewed": true
+          },
+          "ice-world-1.png": {
+            "bytes": 709631,
+            "sha256": "2d6af6b1cc90341aadbbb2c9b39cf2fa740ad32ae1a31a8ecd0a8dc9266f33d0",
+            "retained": false,
+            "visually_reviewed": true
+          },
+          "ice-world-2.png": {
+            "bytes": 695317,
+            "sha256": "49663bc55e7f8702f1af8bfaacc70729140051b9db28aead10f006aacb464b8d",
+            "retained": false,
+            "visually_reviewed": true
+          }
+        }
+      },
+      {
+        "name": "final",
+        "verification": {
+          "command": "test --asan ReportedIceReplayTests",
+          "status": "passed",
+          "pid": 8575,
+          "seconds": 43.156,
+          "source_sha256": "4abf5a53f2bbb96a0dac2eca5275946dc7544bca38c35625e255ac61092e07d4",
+          "id": "20261121T043954.958355Z-e4d4fe",
+          "run_json_sha256": "5ebf4f85255ae7516856401a8f16af5681a31876b8706bb912a6ddf60394e3cd",
+          "phase": "final",
+          "environment": {
+            "STRUCTURA_ICE_REPLAY_OUTPUT": "/private/tmp/structura-0662-ice-correspondence",
+            "TEST_RUNNER_STRUCTURA_ICE_REPLAY_OUTPUT": "/private/tmp/structura-0662-ice-correspondence"
+          },
+          "steps": [
+            {
+              "name": "tests",
+              "pid": 8585,
+              "seconds": 42.829,
+              "exit_code": 0,
+              "tests": {
+                "result": "Passed",
+                "totalTestCount": 1,
+                "passedTests": 1,
+                "failedTests": 0,
+                "skippedTests": 0,
+                "testFailures": []
+              },
+              "log": "build/dev/runs/20261121T043954.958355Z-e4d4fe/tests.log",
+              "log_bytes": 2309,
+              "log_sha256": "b21de03dddc5f270c375942377e9ae53784612a18667b69c6054b61a9e59349f"
+            }
+          ]
+        },
+        "measurement": {
+          "block_counts": {
+            "minecraft:blue_ice": 516,
+            "minecraft:ice": 7575,
+            "minecraft:packed_ice": 43355,
+            "minecraft:snow_block": 33,
+            "minecraft:water": 260953
+          },
+          "brightness": 0,
+          "comparison": "Count a pixel when any RGB byte differs by more than 8; ignore alpha.",
+          "data_versions": [
+            3955
+          ],
+          "day_time": 6000,
+          "eye": [
+            3038.2,
+            72.7,
+            -645.6
+          ],
+          "frames": [
+            {
+              "draw_and_readback_ms": 116.57066666521132,
+              "gpu_ms": 3.3386249997420236,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": false,
+              "repeat": false,
+              "saved_lighting": false,
+              "sort_cpu_ms": 104.62616700000001,
+              "yaw": 20.4,
+              "temporary_capture_name": "ice-editor-0.png"
+            },
+            {
+              "different_pixels_between_terrain_paths": 0,
+              "draw_and_readback_ms": 7.637500006239861,
+              "gpu_ms": 2.818416658556089,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": true,
+              "repeat": false,
+              "saved_lighting": false,
+              "sort_cpu_ms": 0.409251,
+              "yaw": 20.4
+            },
+            {
+              "draw_and_readback_ms": 10.149416659260169,
+              "gpu_ms": 1.210416667163372,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": false,
+              "repeat": false,
+              "saved_lighting": false,
+              "sort_cpu_ms": 4.989541,
+              "yaw": 10.4,
+              "temporary_capture_name": "ice-editor-1.png"
+            },
+            {
+              "different_pixels_between_terrain_paths": 0,
+              "draw_and_readback_ms": 6.910750002134591,
+              "gpu_ms": 2.70137500774581,
+              "ice_surface_correspondence": {
+                "common_samples": 2354,
+                "maximum_rgb_delta_maximum": 30.693695068359375,
+                "maximum_rgb_delta_p50": 1.5674591064453125,
+                "maximum_rgb_delta_p95": 8.883987426757812,
+                "strong_darkening_points": [],
+                "strong_darkening_samples": 0
+              },
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": true,
+              "repeat": false,
+              "saved_lighting": false,
+              "sort_cpu_ms": 0.411001,
+              "yaw": 10.4
+            },
+            {
+              "draw_and_readback_ms": 7.381875009741634,
+              "gpu_ms": 1.2754166673403233,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": false,
+              "repeat": false,
+              "saved_lighting": false,
+              "sort_cpu_ms": 2.3187049999999996,
+              "yaw": 30.4,
+              "temporary_capture_name": "ice-editor-2.png"
+            },
+            {
+              "different_pixels_between_terrain_paths": 0,
+              "draw_and_readback_ms": 7.169916658313014,
+              "gpu_ms": 2.854500009561889,
+              "ice_surface_correspondence": {
+                "common_samples": 2480,
+                "maximum_rgb_delta_maximum": 78.11575317382812,
+                "maximum_rgb_delta_p50": 1.3949813842773438,
+                "maximum_rgb_delta_p95": 7.890785217285156,
+                "strong_darkening_points": [],
+                "strong_darkening_samples": 0
+              },
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": true,
+              "repeat": false,
+              "saved_lighting": false,
+              "sort_cpu_ms": 0.431833,
+              "yaw": 30.4
+            },
+            {
+              "different_pixels_after_return": 0,
+              "draw_and_readback_ms": 5.568041655351408,
+              "gpu_ms": 1.2332083424553275,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": false,
+              "repeat": true,
+              "saved_lighting": false,
+              "sort_cpu_ms": 0.41208300000000003,
+              "yaw": 20.4
+            },
+            {
+              "different_pixels_after_return": 0,
+              "different_pixels_between_terrain_paths": 0,
+              "draw_and_readback_ms": 7.183749999967404,
+              "gpu_ms": 2.821999994921498,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": true,
+              "repeat": true,
+              "saved_lighting": false,
+              "sort_cpu_ms": 0.417914,
+              "yaw": 20.4
+            },
+            {
+              "draw_and_readback_ms": 5.4623333271592855,
+              "gpu_ms": 1.2437499972293153,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": false,
+              "repeat": false,
+              "saved_lighting": true,
+              "sort_cpu_ms": 0.411372,
+              "yaw": 20.4,
+              "temporary_capture_name": "ice-world-0.png"
+            },
+            {
+              "different_pixels_between_terrain_paths": 0,
+              "draw_and_readback_ms": 6.958250000025146,
+              "gpu_ms": 2.8098750044591725,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": true,
+              "repeat": false,
+              "saved_lighting": true,
+              "sort_cpu_ms": 0.406084,
+              "yaw": 20.4
+            },
+            {
+              "draw_and_readback_ms": 5.386416669352911,
+              "gpu_ms": 1.1897499935002998,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": false,
+              "repeat": false,
+              "saved_lighting": true,
+              "sort_cpu_ms": 0.419416,
+              "yaw": 10.4,
+              "temporary_capture_name": "ice-world-1.png"
+            },
+            {
+              "different_pixels_between_terrain_paths": 0,
+              "draw_and_readback_ms": 6.907458329806104,
+              "gpu_ms": 2.7363333356333897,
+              "ice_surface_correspondence": {
+                "common_samples": 2354,
+                "maximum_rgb_delta_maximum": 29.742584228515625,
+                "maximum_rgb_delta_p50": 1.5109939575195312,
+                "maximum_rgb_delta_p95": 8.549026489257812,
+                "strong_darkening_points": [],
+                "strong_darkening_samples": 0
+              },
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": true,
+              "repeat": false,
+              "saved_lighting": true,
+              "sort_cpu_ms": 0.42850200000000005,
+              "yaw": 10.4
+            },
+            {
+              "draw_and_readback_ms": 5.478208331624046,
+              "gpu_ms": 1.2680833315243945,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": false,
+              "repeat": false,
+              "saved_lighting": true,
+              "sort_cpu_ms": 0.414752,
+              "yaw": 30.4,
+              "temporary_capture_name": "ice-world-2.png"
+            },
+            {
+              "different_pixels_between_terrain_paths": 0,
+              "draw_and_readback_ms": 7.0665000093868,
+              "gpu_ms": 2.8488333337008953,
+              "ice_surface_correspondence": {
+                "common_samples": 2480,
+                "maximum_rgb_delta_maximum": 76.68563842773438,
+                "maximum_rgb_delta_p50": 1.3498077392578125,
+                "maximum_rgb_delta_p95": 7.879150390625,
+                "strong_darkening_points": [],
+                "strong_darkening_samples": 0
+              },
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": true,
+              "repeat": false,
+              "saved_lighting": true,
+              "sort_cpu_ms": 0.431581,
+              "yaw": 30.4
+            },
+            {
+              "different_pixels_after_return": 0,
+              "draw_and_readback_ms": 5.4154583340277895,
+              "gpu_ms": 1.2510000087786466,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": false,
+              "repeat": true,
+              "saved_lighting": true,
+              "sort_cpu_ms": 0.40575100000000003,
+              "yaw": 20.4
+            },
+            {
+              "different_pixels_after_return": 0,
+              "different_pixels_between_terrain_paths": 0,
+              "draw_and_readback_ms": 6.9575833331327885,
+              "gpu_ms": 2.8371250082273036,
+              "image_pixels_with_rgb_max_under_10": 0,
+              "reference_terrain": true,
+              "repeat": true,
+              "saved_lighting": true,
+              "sort_cpu_ms": 0.414249,
+              "yaw": 20.4
+            }
+          ],
+          "gpu": "Apple M4 Pro",
+          "ice_surface_probes": 5462,
+          "loaded_columns_with_neighbor_halo": 121,
+          "opaque_quads": 312106,
+          "packet_bytes": 7732876,
+          "pid": 8614,
+          "pitch": 33.4,
+          "rendered_columns": 81,
+          "resident_renderer_bytes": 10472764,
+          "scope": "Read-only bounded terrain replay of the reported world A ice coordinates; no entities, world edits, windows, live FPS or original screenshot comparison.",
+          "translucent_quads": 57330,
+          "viewport": [
+            800,
+            600
+          ],
+          "world": "<LOCAL>/Library/Application Support/minecraft/saves/A"
+        },
+        "raw_measurement_sha256": "d008a3c4c568dada4f7816dc2b39628694a3baa6a4dcaaf660a10812f3139d0c",
+        "captures": {
+          "ice-editor-0.png": {
+            "bytes": 785981,
+            "sha256": "59e65187804b4860e54da9fd05de0818f3271927488827d58ac9fb1a6a17cfdd",
+            "retained": false,
+            "visually_reviewed": true
+          },
+          "ice-editor-1.png": {
+            "bytes": 777283,
+            "sha256": "0a137608fb045bf8a32f69c8f091b0aac005922f12a3e8fc0bb9d3d914fb5a7f",
+            "retained": false,
+            "visually_reviewed": true
+          },
+          "ice-editor-2.png": {
+            "bytes": 780635,
+            "sha256": "2ba3224739b8cbd26e2b650362ac3dac0cd3af7dfadbce65df9a8fa13afb9109",
+            "retained": false,
+            "visually_reviewed": true
+          },
+          "ice-world-0.png": {
+            "bytes": 725844,
+            "sha256": "022f820ee090283efb3e6f8c42dddcf0fb460779a90c63d422bca6ae58902535",
+            "retained": false,
+            "visually_reviewed": true
+          },
+          "ice-world-1.png": {
+            "bytes": 726826,
+            "sha256": "a01c8fb6f3b85aa914410da35d8524e999d3235cf2d2945c1b1fab8d72da0c33",
+            "retained": false,
+            "visually_reviewed": true
+          },
+          "ice-world-2.png": {
+            "bytes": 701144,
+            "sha256": "fd618041687a53d898c7dec65782ec3fa54bbc28186d10bedb245364f2af773f",
+            "retained": false,
+            "visually_reviewed": true
+          }
+        }
+      }
+    ],
+    "quick": "Repository pre-commit hook runs ./dev check --quick before accepting the commit."
+  },
+  "findings": {
+    "final_frames": 16,
+    "exploratory_frames": 16,
+    "ice_surface_probes": 5462,
+    "corresponding_samples_per_rotated_pose": [
+      2354,
+      2480
+    ],
+    "strong_darkening_samples": 0,
+    "strong_darkening_definition": "Bilinear sRGB-byte luminance at the original projection >140 and at the rotated projection <70, using 0.2126 R + 0.7152 G + 0.0722 B. An investigative threshold, not a native oracle.",
+    "sampling": "Center 0.01 above the top face of ordinary ice, with ice/air in its four horizontal neighbor pairs; project into NDC ±0.94, bilinearly sample the normal terrain captures. No depth-based visibility classification. Metadata is attached to each paired reference record, but sampled colors come from the normal capture.",
+    "rgb_delta_p50_range": [
+      1.3498,
+      1.5675
+    ],
+    "rgb_delta_p95_range": [
+      7.8792,
+      8.884
+    ],
+    "maximum_rgb_delta": 78.1158,
+    "outliers": "At +10 degrees, two points per lighting mode have maximum RGB delta >32 and one >64. The largest is a brightening at (2978.5,63.01,-608.5), not a dark band. At -10 degrees none exceed 32. Cause of the remaining differences is not established.",
+    "independent_capture_analysis": {
+      "scope": "Read-only independent NBT decode and bilinear analysis of existing PNG captures; no GPU rerun. Double precision projection approximates Swift SIMD Float; counts and maxima cross-checked against runtime output.",
+      "points": 5462,
+      "cases": [
+        {
+          "mode": "editor",
+          "yaw": 10.4,
+          "common_samples": 2354,
+          "samples_delta_over_32": 0,
+          "samples_delta_over_64": 0,
+          "largest_deltas": [
+            {
+              "point": [
+                3020.5,
+                63.01,
+                -579.5
+              ],
+              "rgb_delta": 30.6938,
+              "first_rgb": [
+                124.8148,
+                159.3565,
+                221.7618
+              ],
+              "rotated_rgb": [
+                155.5086,
+                183.8289,
+                236.2068
+              ],
+              "first_pixel": [
+                355.0716,
+                96.9339
+              ],
+              "rotated_pixel": [
+                437.1783,
+                96.8426
+              ]
+            },
+            {
+              "point": [
+                3003.5,
+                63.01,
+                -598.5
+              ],
+              "rgb_delta": 27.6255,
+              "first_rgb": [
+                140.7236,
+                174.0407,
+                235.2541
+              ],
+              "rotated_rgb": [
+                168.349,
+                193.8856,
+                238.9588
+              ],
+              "first_pixel": [
+                531.473,
+                112.1006
+              ],
+              "rotated_pixel": [
+                622.4929,
+                117.9884
+              ]
+            },
+            {
+              "point": [
+                2982.5,
+                63.01,
+                -580.5
+              ],
+              "rgb_delta": 24.3261,
+              "first_rgb": [
+                115.344,
+                143.6739,
+                213.2054
+              ],
+              "rotated_rgb": [
+                133.0112,
+                168.0,
+                236.988
+              ],
+              "first_pixel": [
+                573.9594,
+                85.6009
+              ],
+              "rotated_pixel": [
+                673.9291,
+                91.012
+              ]
+            },
+            {
+              "point": [
+                2974.5,
+                63.01,
+                -588.5
+              ],
+              "rgb_delta": 23.9679,
+              "first_rgb": [
+                113.7297,
+                143.0321,
+                212.7526
+              ],
+              "rotated_rgb": [
+                133.0,
+                167.0,
+                235.5662
+              ],
+              "first_pixel": [
+                648.2584,
+                89.536
+              ],
+              "rotated_pixel": [
+                762.279,
+                97.4338
+              ]
+            },
+            {
+              "point": [
+                2983.5,
+                63.01,
+                -586.5
+              ],
+              "rgb_delta": 23.5667,
+              "first_rgb": [
+                114.2276,
+                143.4333,
+                213.146
+              ],
+              "rotated_rgb": [
+                132.9483,
+                167.0,
+                235.9366
+              ],
+              "first_pixel": [
+                594.1725,
+                90.6689
+              ],
+              "rotated_pixel": [
+                697.0517,
+                97.0634
+              ]
+            },
+            {
+              "point": [
+                3023.5,
+                63.01,
+                -581.5
+              ],
+              "rgb_delta": 22.9676,
+              "first_rgb": [
+                148.9092,
+                179.4094,
+                235.9655
+              ],
+              "rotated_rgb": [
+                125.9416,
+                162.8666,
+                231.075
+              ],
+              "first_pixel": [
+                338.1006,
+                100.1946
+              ],
+              "rotated_pixel": [
+                420.0538,
+                99.6213
+              ]
+            },
+            {
+              "point": [
+                3002.5,
+                63.01,
+                -599.5
+              ],
+              "rgb_delta": 22.6891,
+              "first_rgb": [
+                153.9172,
+                183.2781,
+                237.9063
+              ],
+              "rotated_rgb": [
+                131.2281,
+                167.9693,
+                235.0347
+              ],
+              "first_pixel": [
+                543.3617,
+                113.0031
+              ],
+              "rotated_pixel": [
+                635.84,
+                119.3825
+              ]
+            },
+            {
+              "point": [
+                3017.5,
+                63.01,
+                -585.5
+              ],
+              "rgb_delta": 21.4453,
+              "first_rgb": [
+                125.4612,
+                162.2345,
+                232.275
+              ],
+              "rotated_rgb": [
+                146.9066,
+                179.9133,
+                237.9749
+              ],
+              "first_pixel": [
+                388.1446,
+                102.1668
+              ],
+              "rotated_pixel": [
+                469.9939,
+                103.0238
+              ]
+            }
+          ]
+        },
+        {
+          "mode": "editor",
+          "yaw": 30.4,
+          "common_samples": 2480,
+          "samples_delta_over_32": 2,
+          "samples_delta_over_64": 1,
+          "largest_deltas": [
+            {
+              "point": [
+                2978.5,
+                63.01,
+                -608.5
+              ],
+              "rgb_delta": 78.1194,
+              "first_rgb": [
+                152.1268,
+                182.1229,
+                242.5576
+              ],
+              "rotated_rgb": [
+                230.2462,
+                240.9346,
+                252.5689
+              ],
+              "first_pixel": [
+                755.7849,
+                113.1113
+              ],
+              "rotated_pixel": [
+                644.271,
+                103.8264
+              ]
+            },
+            {
+              "point": [
+                2977.5,
+                63.01,
+                -593.5
+              ],
+              "rgb_delta": 35.2967,
+              "first_rgb": [
+                129.4085,
+                163.2477,
+                232.2402
+              ],
+              "rotated_rgb": [
+                102.4988,
+                127.9511,
+                201.1848
+              ],
+              "first_pixel": [
+                659.7445,
+                94.9802
+              ],
+              "rotated_pixel": [
+                562.0765,
+                89.5976
+              ]
+            },
+            {
+              "point": [
+                3010.5,
+                63.01,
+                -608.5
+              ],
+              "rgb_delta": 31.3417,
+              "first_rgb": [
+                168.9927,
+                193.9844,
+                238.2359
+              ],
+              "rotated_rgb": [
+                137.651,
+                171.976,
+                234.9642
+              ],
+              "first_pixel": [
+                531.0943,
+                134.2088
+              ],
+              "rotated_pixel": [
+                449.6175,
+                130.6574
+              ]
+            },
+            {
+              "point": [
+                2983.5,
+                63.01,
+                -586.5
+              ],
+              "rgb_delta": 23.5667,
+              "first_rgb": [
+                114.2276,
+                143.4333,
+                213.146
+              ],
+              "rotated_rgb": [
+                132.7339,
+                167.0,
+                235.9648
+              ],
+              "first_pixel": [
+                594.1725,
+                90.6689
+              ],
+              "rotated_pixel": [
+                503.7339,
+                87.0352
+              ]
+            },
+            {
+              "point": [
+                2982.5,
+                63.01,
+                -580.5
+              ],
+              "rgb_delta": 22.8918,
+              "first_rgb": [
+                115.344,
+                143.6739,
+                213.2054
+              ],
+              "rotated_rgb": [
+                133.2095,
+                166.5657,
+                232.4611
+              ],
+              "first_pixel": [
+                573.9594,
+                85.6009
+              ],
+              "rotated_pixel": [
+                484.911,
+                82.6492
+              ]
+            },
+            {
+              "point": [
+                2984.5,
+                63.01,
+                -602.5
+              ],
+              "rgb_delta": 21.913,
+              "first_rgb": [
+                167.736,
+                189.3731,
+                234.7846
+              ],
+              "rotated_rgb": [
+                145.823,
+                173.838,
+                232.3649
+              ],
+              "first_pixel": [
+                676.1279,
+                107.9282
+              ],
+              "rotated_pixel": [
+                577.2972,
+                101.2008
+              ]
+            },
+            {
+              "point": [
+                3001.5,
+                63.01,
+                -598.5
+              ],
+              "rgb_delta": 21.3498,
+              "first_rgb": [
+                159.9986,
+                187.3393,
+                237.128
+              ],
+              "rotated_rgb": [
+                138.6488,
+                172.6164,
+                235.2318
+              ],
+              "first_pixel": [
+                545.2114,
+                111.0536
+              ],
+              "rotated_pixel": [
+                460.6915,
+                107.8163
+              ]
+            },
+            {
+              "point": [
+                3003.5,
+                63.01,
+                -598.5
+              ],
+              "rgb_delta": 19.876,
+              "first_rgb": [
+                140.7236,
+                174.0407,
+                235.2541
+              ],
+              "rotated_rgb": [
+                160.5995,
+                188.5386,
+                238.6424
+              ],
+              "first_pixel": [
+                531.473,
+                112.1006
+              ],
+              "rotated_pixel": [
+                447.9408,
+                109.2398
+              ]
+            }
+          ]
+        },
+        {
+          "mode": "world",
+          "yaw": 10.4,
+          "common_samples": 2354,
+          "samples_delta_over_32": 0,
+          "samples_delta_over_64": 0,
+          "largest_deltas": [
+            {
+              "point": [
+                3020.5,
+                63.01,
+                -579.5
+              ],
+              "rgb_delta": 29.7427,
+              "first_rgb": [
+                122.8148,
+                156.3565,
+                217.7666
+              ],
+              "rotated_rgb": [
+                152.5575,
+                180.0071,
+                231.3851
+              ],
+              "first_pixel": [
+                355.0716,
+                96.9339
+              ],
+              "rotated_pixel": [
+                437.1783,
+                96.8426
+              ]
+            },
+            {
+              "point": [
+                3003.5,
+                63.01,
+                -598.5
+              ],
+              "rgb_delta": 27.1098,
+              "first_rgb": [
+                138.2451,
+                170.5146,
+                230.728
+              ],
+              "rotated_rgb": [
+                165.3549,
+                189.8915,
+                233.9647
+              ],
+              "first_pixel": [
+                531.473,
+                112.1006
+              ],
+              "rotated_pixel": [
+                622.4929,
+                117.9884
+              ]
+            },
+            {
+              "point": [
+                2974.5,
+                63.01,
+                -588.5
+              ],
+              "rgb_delta": 24.5342,
+              "first_rgb": [
+                110.3322,
+                139.0321,
+                207.4085
+              ],
+              "rotated_rgb": [
+                129.6873,
+                163.5662,
+                230.5662
+              ],
+              "first_pixel": [
+                648.2584,
+                89.536
+              ],
+              "rotated_pixel": [
+                762.279,
+                97.4338
+              ]
+            },
+            {
+              "point": [
+                2982.5,
+                63.01,
+                -580.5
+              ],
+              "rgb_delta": 24.3261,
+              "first_rgb": [
+                111.3847,
+                139.6739,
+                208.2054
+              ],
+              "rotated_rgb": [
+                130.0,
+                164.0,
+                231.9759
+              ],
+              "first_pixel": [
+                573.9594,
+                85.6009
+              ],
+              "rotated_pixel": [
+                673.9291,
+                91.012
+              ]
+            },
+            {
+              "point": [
+                2983.5,
+                63.01,
+                -586.5
+              ],
+              "rgb_delta": 23.8979,
+              "first_rgb": [
+                110.9536,
+                139.1021,
+                207.2614
+              ],
+              "rotated_rgb": [
+                129.8882,
+                163.0,
+                230.8731
+              ],
+              "first_pixel": [
+                594.1725,
+                90.6689
+              ],
+              "rotated_pixel": [
+                697.0517,
+                97.0634
+              ]
+            },
+            {
+              "point": [
+                3023.5,
+                63.01,
+                -581.5
+              ],
+              "rgb_delta": 22.4069,
+              "first_rgb": [
+                145.9902,
+                176.2343,
+                231.9655
+              ],
+              "rotated_rgb": [
+                123.5833,
+                159.2249,
+                227.075
+              ],
+              "first_pixel": [
+                338.1006,
+                100.1946
+              ],
+              "rotated_pixel": [
+                420.0538,
+                99.6213
+              ]
+            },
+            {
+              "point": [
+                3002.5,
+                63.01,
+                -599.5
+              ],
+              "rgb_delta": 22.3521,
+              "first_rgb": [
+                150.6414,
+                180.2761,
+                232.9083
+              ],
+              "rotated_rgb": [
+                128.2893,
+                164.3894,
+                230.8747
+              ],
+              "first_pixel": [
+                543.3617,
+                113.0031
+              ],
+              "rotated_pixel": [
+                635.84,
+                119.3825
+              ]
+            },
+            {
+              "point": [
+                3036.5,
+                63.01,
+                -594.5
+              ],
+              "rgb_delta": 21.9632,
+              "first_rgb": [
+                120.1126,
+                153.5031,
+                213.261
+              ],
+              "rotated_rgb": [
+                107.8219,
+                137.6856,
+                191.2978
+              ],
+              "first_pixel": [
+                247.826,
+                125.5387
+              ],
+              "rotated_pixel": [
+                331.4497,
+                121.5753
+              ]
+            }
+          ]
+        },
+        {
+          "mode": "world",
+          "yaw": 30.4,
+          "common_samples": 2480,
+          "samples_delta_over_32": 2,
+          "samples_delta_over_64": 1,
+          "largest_deltas": [
+            {
+              "point": [
+                2978.5,
+                63.01,
+                -608.5
+              ],
+              "rgb_delta": 76.6892,
+              "first_rgb": [
+                148.9043,
+                178.9004,
+                236.6688
+              ],
+              "rotated_rgb": [
+                225.5935,
+                236.2819,
+                247.3953
+              ],
+              "first_pixel": [
+                755.7849,
+                113.1113
+              ],
+              "rotated_pixel": [
+                644.271,
+                103.8264
+              ]
+            },
+            {
+              "point": [
+                2977.5,
+                63.01,
+                -593.5
+              ],
+              "rgb_delta": 35.8551,
+              "first_rgb": [
+                127.1138,
+                160.2085,
+                227.1812
+              ],
+              "rotated_rgb": [
+                99.5295,
+                124.3535,
+                196.1848
+              ],
+              "first_pixel": [
+                659.7445,
+                94.9802
+              ],
+              "rotated_pixel": [
+                562.0765,
+                89.5976
+              ]
+            },
+            {
+              "point": [
+                3010.5,
+                63.01,
+                -608.5
+              ],
+              "rgb_delta": 30.9555,
+              "first_rgb": [
+                166.0124,
+                190.1931,
+                233.2556
+              ],
+              "rotated_rgb": [
+                135.0569,
+                168.513,
+                229.9642
+              ],
+              "first_pixel": [
+                531.0943,
+                134.2088
+              ],
+              "rotated_pixel": [
+                449.6175,
+                130.6574
+              ]
+            },
+            {
+              "point": [
+                3036.5,
+                63.01,
+                -592.5
+              ],
+              "rgb_delta": 24.997,
+              "first_rgb": [
+                149.5215,
+                178.5028,
+                230.9336
+              ],
+              "rotated_rgb": [
+                134.1159,
+                159.6073,
+                205.9366
+              ],
+              "first_pixel": [
+                246.5318,
+                121.9533
+              ],
+              "rotated_pixel": [
+                153.7389,
+                129.2789
+              ]
+            },
+            {
+              "point": [
+                2983.5,
+                63.01,
+                -586.5
+              ],
+              "rgb_delta": 23.8979,
+              "first_rgb": [
+                110.9536,
+                139.1021,
+                207.2614
+              ],
+              "rotated_rgb": [
+                129.7339,
+                163.0,
+                230.9296
+              ],
+              "first_pixel": [
+                594.1725,
+                90.6689
+              ],
+              "rotated_pixel": [
+                503.7339,
+                87.0352
+              ]
+            },
+            {
+              "point": [
+                2982.5,
+                63.01,
+                -580.5
+              ],
+              "rgb_delta": 23.1325,
+              "first_rgb": [
+                111.3847,
+                139.6739,
+                208.2054
+              ],
+              "rotated_rgb": [
+                129.8587,
+                162.8064,
+                226.4399
+              ],
+              "first_pixel": [
+                573.9594,
+                85.6009
+              ],
+              "rotated_pixel": [
+                484.911,
+                82.6492
+              ]
+            },
+            {
+              "point": [
+                3001.5,
+                63.01,
+                -598.5
+              ],
+              "rgb_delta": 21.5499,
+              "first_rgb": [
+                157.1987,
+                183.593,
+                232.3394
+              ],
+              "rotated_rgb": [
+                135.6488,
+                168.8001,
+                230.2318
+              ],
+              "first_pixel": [
+                545.2114,
+                111.0536
+              ],
+              "rotated_pixel": [
+                460.6915,
+                107.8163
+              ]
+            },
+            {
+              "point": [
+                3003.5,
+                63.01,
+                -598.5
+              ],
+              "rgb_delta": 19.4137,
+              "first_rgb": [
+                138.2451,
+                170.5146,
+                230.728
+              ],
+              "rotated_rgb": [
+                157.6587,
+                184.5978,
+                233.6874
+              ],
+              "first_pixel": [
+                531.473,
+                112.1006
+              ],
+              "rotated_pixel": [
+                447.9408,
+                109.2398
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "return_different_pixels": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "paired_terrain_path_different_pixels": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "pixel_comparison": "A pixel differs when any RGB byte differs by more than 8. Ignore alpha and smaller differences.",
+    "translucent_quads": 57330,
+    "merged_translucent_quads": 0,
+    "visual_review": "All six final normal-path captures reviewed; two original-view files are SHA-identical to previously reviewed exploratory captures. The historical black rectangles are not visually reproduced in this bounded scene.",
+    "not_proven": [
+      "Absence of the original bug at every coordinate, setting or document state",
+      "Original screenshot appearance",
+      "Native Minecraft frame correctness",
+      "Cause of the sparse projected color outliers",
+      "Live input or presented 120 FPS",
+      "Common world/Preview surface acceptance, memory pressure and energy"
+    ]
+  },
+  "read_only_inputs": {
+    "world": "<LOCAL>/Library/Application Support/minecraft/saves/A",
+    "before": {
+      "<LOCAL>/Library/Application Support/minecraft/saves/A/region/r.5.-2.mca": {
+        "bytes": 10858496,
+        "sha256": "dc6c76827f048d2db2bb6d8f16ef16df26106ba7f2f37335760db977ccc47f73"
+      },
+      "<LOCAL>/Library/Application Support/minecraft/saves/A/region/r.6.-2.mca": {
+        "bytes": 13111296,
+        "sha256": "8458c93d5acf7841cce6e41ee1c3788f3350adea65469c9b5fa0f93bd1609365"
+      }
+    },
+    "after": {
+      "<LOCAL>/Library/Application Support/minecraft/saves/A/region/r.5.-2.mca": {
+        "bytes": 10858496,
+        "sha256": "dc6c76827f048d2db2bb6d8f16ef16df26106ba7f2f37335760db977ccc47f73"
+      },
+      "<LOCAL>/Library/Application Support/minecraft/saves/A/region/r.6.-2.mca": {
+        "bytes": 13111296,
+        "sha256": "8458c93d5acf7841cce6e41ee1c3788f3350adea65469c9b5fa0f93bd1609365"
+      }
+    },
+    "world_tree_file_count": 799,
+    "world_tree_metadata_sha256_before": "b4b60347b13b92019e9cdf3ea0ba42f924df8517b466fff03da4c5220270be39",
+    "world_tree_metadata_sha256_after": "b4b60347b13b92019e9cdf3ea0ba42f924df8517b466fff03da4c5220270be39",
+    "proof_limit": "Content hashed for the two read region files; all 799 world files checked by relative path/size/mtime. Only AnvilReader terrain reads are submitted; no writer, Apply or Save is used."
+  },
+  "resources": {
+    "pre_test_free_bytes": 230604800000,
+    "pre_test_build_bytes": 12823486464,
+    "post_test_build_bytes": 12824698880,
+    "cache": "build/dev/derived/debug-asan",
+    "parallel_build_jobs": 2,
+    "world_copies_created": 0,
+    "source_copies_created": 0,
+    "downloads": false,
+    "windows": false,
+    "pointer_moved": false,
+    "release": false,
+    "animation_development_resumed": false,
+    "pressure_or_energy_measurement": false,
+    "image_artifacts_retained": false,
+    "temporary_png_bytes_removed_after_review": 8960316,
+    "successful_xcresults_retained": false,
+    "timing_limit": "Two descriptive Debug/ASan invocations; no warm/cold speedup, energy or presented-FPS claim."
+  },
+  "foreign_work": {
+    "baseline_report": "measurements/data-preview-continuity-2026-11-21.json",
+    "all_11_foreign_files_verified_before_edits": true,
+    "registry_verified_after_removing_only_0662_entry": true,
+    "unrelated_working_file_sha256": {
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "994c85f074a7f532fcf630a4af173cbfce00050acf9057a1ce084fc421d75690",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "fb5329ab8b5d63047e9699cc267d4b6fb20b54b9bc467c4340840cf3166ba39c",
+      "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "8e6d1882ffe0412fef178d685d904b51082e55376c992091b4ca317f1a62d858",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "7d7fa332439591a10591ac2f8118713adb7a46c894dbe40f3035e99a64a7426d",
+      "docs/decisions/README.md": "9a3ee6afbd502900daae66e86021feb738ff7158321b55b5defab075a40be21b",
+      "docs/plan.md": "942d9da2a63f27fb0dfde4e8267985c50ee82115ed518a0b35ea0997ed33656c",
+      "docs/product/editing.md": "763c596e5ade11cba78df04120e845d855db5e0ca4786ac0c16ddad199773330",
+      "docs/research/2026-11-11-editor-simplification.md": "dba5c4b3cda7a323ed7521c9d0a552671d8b64f54fa9ba010825e575a7d2b314",
+      "docs/ui/editing.md": "4ec5f4448316747a56717de9a07c239f33c5934698482bb50c58e738ee778af5",
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "unrelated_unstaged_diff_sha256": "d3884eb0a82bd0cb18097480ca8d76839cfbccbcfbcaf4922aeb1314cb1a2098",
+    "parked_animation_files_sha256": {
+      "tools/minecraft/extract-idle-families.py": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "tools/minecraft/ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b"
+    },
+    "0572_and_broad_layout_tests_not_resumed": true,
+    "existing_untracked_file_count": 44
+  }
+}
