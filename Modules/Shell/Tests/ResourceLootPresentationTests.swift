@@ -284,6 +284,74 @@ import XCTest
         }
     }
 
+    func testWikiAndReferenceShowTheSameSourceDependentItemDataRulesAtCompactWidths() async throws {
+        let materials = try TestResources.java1211Materials()
+        let guide = try XCTUnwrap(materials.guide)
+        let source = try XCTUnwrap(guide.recipes)
+        let library = try XCTUnwrap(WikiLibrary.bundled(clientVersion: "1.21.1"))
+        for (name, entity) in [("stray", true), ("pillager", true), ("beehive", false), ("shulker_box", false)] {
+            let id = "minecraft:" + name
+            let loot = try XCTUnwrap(source.loot(for: id, entity: entity))
+            let expected = loot.drops.filter { !$0.itemDataRules.isEmpty }.map {
+                "Loot item data · " + $0.identifier + "\n" + $0.itemDataRules.joined(separator: "\n")
+            }.sorted()
+            XCTAssertFalse(expected.isEmpty)
+            for width in [CGFloat(304), 416] {
+                var shown: [[String]] = []
+                for reference in [false, true] {
+                    let content: AnyView
+                    if reference {
+                        content = AnyView(
+                            ResourceReference(
+                                entry: try XCTUnwrap(guide.entry(id)), materials: materials, failed: { XCTFail($0.localizedDescription) },
+                                kind: entity ? "entity" : "block", openResource: { _ in }))
+                    } else {
+                        content = AnyView(
+                            WikiResourceFacts(
+                                resource: .init(resourceID: id, kind: entity ? .entity : .block), library: library, materials: materials,
+                                open: { _ in }, failed: { XCTFail($0) }))
+                    }
+                    let host = host(content, width: width)
+                    await waitForLayout(
+                        host,
+                        when: {
+                            let rules = self.hints(host).compactMap { $0.accessibilityHelp() }.filter { $0.hasPrefix("Loot item data · ") }.sorted()
+                            return rules == expected && !self.hints(host).contains { $0.accessibilityHelp()?.contains("Type symbol.") == true }
+                        })
+                    host.frame.size.height = ceil(host.fittingSize.height)
+                    await waitForLayout(host)
+                    let rows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot item data · ") == true }
+                    let rules = rows.compactMap { $0.accessibilityHelp() }.sorted()
+                    XCTAssertEqual(rules, expected)
+                    shown.append(rules)
+                    for row in rows {
+                        let rect = row.convert(row.bounds, to: host)
+                        XCTAssertGreaterThan(rect.width, 0)
+                        XCTAssertGreaterThan(rect.height, 10)
+                        XCTAssertGreaterThanOrEqual(rect.minX, -0.5)
+                        XCTAssertLessThanOrEqual(rect.maxX, width + 0.5)
+                        XCTAssertGreaterThanOrEqual(rect.minY, -0.5)
+                        XCTAssertLessThanOrEqual(rect.maxY, host.bounds.height + 0.5)
+                    }
+                    if !reference, let folder = ProcessInfo.processInfo.environment["STRUCTURA_LOOT_ITEM_DATA_OUTPUT"] {
+                        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                        host.cacheDisplay(in: host.bounds, to: bitmap)
+                        try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
+                            to: URL(fileURLWithPath: folder).appendingPathComponent("item-data-\(name)-\(Int(width)).png"))
+                    }
+                }
+                XCTAssertEqual(shown[0], shown[1])
+            }
+        }
+        let unsupported = ResourceRecipes.Loot(
+            found: true,
+            drops: [.init(identifier: "minecraft:paper", conditions: [], itemDataRules: ["Unknown item data change: minecraft:set_components"])], unresolved: []
+        )
+        let host = host(AnyView(ResourceLootCard(.ready(unsupported), materials: materials)), width: 304)
+        await waitForLayout(host, when: { self.hints(host).contains { $0.accessibilityHelp()?.contains("Unknown item data change") == true } })
+        XCTAssertTrue(hints(host).contains { $0.accessibilityHelp()?.contains("Unknown item data change: minecraft:set_components") == true })
+    }
+
     func testUnsupportedFunctionsRemainAnExplicitIncompleteResultInTheSharedCard() async throws {
         let loot = try ResourceRecipes.loot([
             "pools": [["entries": [["type": "minecraft:item", "name": "example:raw", "functions": [["function": "example:unknown"]]]]]]

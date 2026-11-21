@@ -75,6 +75,11 @@ package struct LootCount: Hashable, Sendable {
         range.lowerBound == range.upperBound ? String(range.lowerBound) : "\(range.lowerBound)–\(range.upperBound)"
     }
 
+    static func integerRange(_ raw: Any, check: () throws -> Void) throws -> ClosedRange<Int>? {
+        var budget = 256
+        return try Number.read(raw, budget: &budget, check: check).integers()
+    }
+
     static func rolls(_ pool: [String: Any], check: () throws -> Void) throws -> Self {
         var budget = 256
         let value = try pool["rolls"].flatMap { try Number.read($0, budget: &budget, check: check).integers() }

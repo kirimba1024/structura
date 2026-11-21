@@ -22,6 +22,7 @@ package final class ResourceRecipes: Sendable {
         package let conditions: [String]
         package var amount = LootCount()
         package var rolls: [LootCount] = []
+        package var itemDataRules: [String] = []
     }
     package struct Loot: Sendable {
         package let found: Bool
@@ -210,17 +211,11 @@ package final class ResourceRecipes: Sendable {
             return values
         }
         func item(_ identifier: String, rules: [String], effects: [[String: Any]], rolls: [LootCount]) throws {
-            let metadata: Set<String> = [
-                "minecraft:set_potion", "minecraft:set_ominous_bottle_amplifier", "minecraft:copy_components", "minecraft:copy_state",
-                "minecraft:set_components", "minecraft:set_damage", "minecraft:set_name", "minecraft:set_instrument", "minecraft:set_stew_effect",
-                "minecraft:set_nbt", "minecraft:copy_nbt", "minecraft:copy_name",
-            ]
             var outcomes = [Drop(identifier: ResourceIdentifier(identifier).identifier, conditions: rules, rolls: rolls)]
             for effect in effects {
                 try check()
                 guard !outcomes.isEmpty else { break }
                 let type = effect["function"] as? String ?? "unknown function"
-                if metadata.contains(type) { continue }
                 let predicate = try LootCondition.read(effect, check: checkRules)
                 if predicate.isNever { continue }
                 let terms = try predicate.rules(check: checkRules)
@@ -229,6 +224,19 @@ package final class ResourceRecipes: Sendable {
                 case 0: condition = nil
                 case 1: condition = terms[0]
                 default: condition = "(" + terms.joined(separator: " and ") + ")"
+                }
+                if let rule = try LootItemRule.read(effect, check: checkRules) {
+                    let detail = condition.map { "If " + $0 + ": " + rule } ?? rule
+                    for index in outcomes.indices {
+                        try checkRules()
+                        let value = outcomes[index]
+                        let bytes = (value.conditions + value.itemDataRules).reduce(detail.utf8.count) { $0 + $1.utf8.count }
+                        guard value.itemDataRules.count < 128, bytes <= 16_384 else {
+                            throw WorldError.invalid("Loot item data rules exceed 128 entries or 16384 text bytes")
+                        }
+                        outcomes[index].itemDataRules.append(detail)
+                    }
+                    continue
                 }
                 var next: [Drop] = []
                 for value in outcomes {
@@ -245,12 +253,15 @@ package final class ResourceRecipes: Sendable {
                         if let condition {
                             next.append(
                                 Drop(
-                                    identifier: value.identifier, conditions: value.conditions + ["Not: " + condition], amount: value.amount, rolls: value.rolls
+                                    identifier: value.identifier, conditions: value.conditions + ["Not: " + condition], amount: value.amount,
+                                    rolls: value.rolls,
+                                    itemDataRules: value.itemDataRules
                                 ))
                         }
                         next.append(
                             Drop(
-                                identifier: value.identifier, conditions: value.conditions + (condition.map { [$0] } ?? []), amount: amount, rolls: value.rolls)
+                                identifier: value.identifier, conditions: value.conditions + (condition.map { [$0] } ?? []), amount: amount, rolls: value.rolls,
+                                itemDataRules: value.itemDataRules)
                         )
                         continue
                     }
@@ -261,7 +272,7 @@ package final class ResourceRecipes: Sendable {
                         continue
                     }
                     let outputs = try type == "minecraft:furnace_smelt" ? smelting(value.identifier) : nil
-                    if let outputs, outputs.isEmpty || outputs == [value.identifier] {
+                    if let outputs, outputs.isEmpty || (outputs == [value.identifier] && value.itemDataRules.isEmpty) {
                         guard next.count < 4096 else { throw WorldError.invalid("Loot functions exceed 4096 possible outcomes") }
                         next.append(value)
                         continue
@@ -272,23 +283,27 @@ package final class ResourceRecipes: Sendable {
                     }
                     if let condition {
                         next.append(
-                            Drop(identifier: value.identifier, conditions: value.conditions + ["Not: " + condition], amount: value.amount, rolls: value.rolls))
+                            Drop(
+                                identifier: value.identifier, conditions: value.conditions + ["Not: " + condition], amount: value.amount, rolls: value.rolls,
+                                itemDataRules: value.itemDataRules))
                     }
                     if let outputs {
                         if outputs.count > 1 { unresolved.insert("Multiple smelting recipe results · " + value.identifier) }
                         var cookedAmount = value.amount
+                        var cookedRules = value.itemDataRules
+                        if !cookedRules.isEmpty { cookedRules.append("Smelting replaces prior item data with recipe result data.") }
                         if emptyInput {
                             next.append(
                                 Drop(
                                     identifier: value.identifier, conditions: value.conditions + (condition.map { [$0] } ?? []),
-                                    amount: LootCount(range: 0...0), rolls: value.rolls))
+                                    amount: LootCount(range: 0...0), rolls: value.rolls, itemDataRules: value.itemDataRules))
                             cookedAmount.range = value.amount.range.flatMap { $0.upperBound > 0 ? 1...$0.upperBound : nil }
                         }
                         for output in outputs {
                             next.append(
                                 Drop(
                                     identifier: ResourceIdentifier(output).identifier, conditions: value.conditions + (condition.map { [$0] } ?? []),
-                                    amount: cookedAmount, rolls: value.rolls))
+                                    amount: cookedAmount, rolls: value.rolls, itemDataRules: cookedRules))
                         }
                     } else {
                         unresolved.insert(type + " · " + value.identifier)
@@ -300,13 +315,15 @@ package final class ResourceRecipes: Sendable {
             for outcome in outcomes {
                 try check()
                 guard outcome.amount.canProduceItems, outcome.rolls.allSatisfy(\.canProduceItems) else { continue }
-                guard outcome.conditions.count <= 128, outcome.conditions.reduce(0, { $0 + $1.utf8.count }) <= 16_384 else {
-                    throw WorldError.invalid("A loot path exceeds 128 conditions or 16384 text bytes")
+                guard outcome.conditions.count <= 128, outcome.itemDataRules.count <= 128,
+                    (outcome.conditions + outcome.itemDataRules).reduce(0, { $0 + $1.utf8.count }) <= 16_384
+                else {
+                    throw WorldError.invalid("A loot path exceeds 128 conditions, 128 item data rules or 16384 text bytes")
                 }
                 var seen = Set<String>()
                 let drop = Drop(
                     identifier: outcome.identifier, conditions: outcome.conditions.filter { seen.insert($0).inserted }, amount: outcome.amount,
-                    rolls: outcome.rolls)
+                    rolls: outcome.rolls, itemDataRules: outcome.itemDataRules)
                 if seenDrops.insert(drop).inserted { result.append(drop) }
                 guard result.count <= 4096 else { throw WorldError.invalid("Loot table exceeds 4096 possible outcomes") }
             }

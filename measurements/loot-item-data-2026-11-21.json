@@ -1,0 +1,285 @@
+{
+  "status": "accepted for the four native block/entity item-data functions as ordered explanations; full WIKI14-07 remains open",
+  "baseline_commit": "c5d001c1490767f21ee728df7fe87dd04e5bec01",
+  "source_sha256": "edd6aafa3d85b2b402d2f627b25f574752e725a3eca99331606ef833d09fc134",
+  "files_sha256": {
+    "Modules/Engine/Assets/AGENTS.md": "904a473765b497ec9f17341978fcd341fb36a623a5ed9daf01918a6550a00896",
+    "Modules/Engine/Assets/Sources/LootCount.swift": "4e4c38146cca9d9fa4c2afa4c6317dd5c61e322651a0fbf6cd018c04e90a232d",
+    "Modules/Engine/Assets/Sources/LootItemRule.swift": "d4ca0da6ca06eee65dcfabbe539f6012467f168657c5049698890ec1d33ce4cb",
+    "Modules/Engine/Assets/Sources/ResourceRecipes.swift": "962ff0fa788ad14cbfed57150ef82582d78ee89d87f88671bbaaf6ce6a6c2cff",
+    "Modules/Engine/Assets/Tests/ResourceLootItemDataTests.swift": "fe8a0e99286069f8281d72286a8324de9d02d0c47a992cbaa70a4b792e25271e",
+    "Modules/Shell/Tests/ResourceLootPresentationTests.swift": "89c441272b08593265c5af25e7b3e84481f84823a5e9f547029de8ebb66bb1ad",
+    "Modules/UI/DataUI/AGENTS.md": "78504cbd820dbb38197cb720e7c78178717d1eb482b196b9cc6f2a109f07897c",
+    "Modules/UI/DataUI/Sources/ResourceLootCard.swift": "0e627d8c65c1eabdc356a7bed6a3e8428bbf2c741797b65e1a53b4876778ad60",
+    "docs/decisions/0647-conditional-loot-and-shared-reference-card.md": "f61095c1c59d9631885e15b1a548e57878e4fd5faa3f14459945a60fb010b76e",
+    "docs/product/local-wiki.md": "b77ccf0d31a84ecf70c3eeb758ab8605341c522480285be992aa05ee094bb864",
+    "docs/research/2026-11-14-history-wiki-and-analysis-feedback.md": "3bf3d3561beb216062876c80dd23c41fa5eec463b3adf6fb690ea6a64dbd31dd",
+    "measurements/loot-item-data-beehive-304-2026-11-21.png": "dc09c3d33ab84472efc8f11fd2b765319a2bc5cd74b1e262eb0d311130024358",
+    "measurements/loot-item-data-stray-304-2026-11-21.png": "c977337c7cc124e501e89b2bb325d2891c78e43808707eeb23b2fcc8f5e7d14d"
+  },
+  "scope": "Shared Wiki/Reference explanations for set_potion, set_ominous_bottle_amplifier, copy_components and copy_state; no computation or writing of a concrete ItemStack.",
+  "native_source": {
+    "path": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "classes": {
+      "eth": "f9852df7c23a3ddc9836334052869f177d8d1f964beb36faee97b083f3e43c23",
+      "eub": "fe7a2c86d8c541f48e7e9e585a667c4afae0c05632fc155c4758062637f49eb1",
+      "euc": "a3285b6e9e81a816c7ac66b6a79477c2447579bff65a1c16ea41b04f93fc46a9",
+      "esr": "604272e5bf89b1d7781dac36236d6536647ddfebc9ec313df5167faac9c83a58",
+      "esr$b": "20f9b79a020d705837a8fb5bae594db20dc5785b0a40734cf096bcecc3bca298",
+      "esq": "ae84c85d188e3fe1fcc81d32698f93c390f4b10ee9ef5731c5df313b7e6102d8",
+      "eug": "ab3803d6b313c44b9acb7cc13a209275ddec863d4eda800ca32330357585b3c6",
+      "cvh": "3b9af9b2694f0f505e47077ba4db6188ca2b6132a942c05f9359ddb9b7def61c",
+      "cwu": "1ffd4706490a14b340e6945297d6f4bc1746821c6522385e03c6f4bdc9888aa6"
+    },
+    "version": "Java 1.21.1",
+    "tables": 1082,
+    "affected_tables": 52,
+    "function_occurrences": 54,
+    "functions": {
+      "set_potion": 2,
+      "set_ominous_bottle_amplifier": 1,
+      "copy_components": 49,
+      "copy_state": 2
+    },
+    "bytecode_findings": [
+      "euc updates the potion holder inside existing potion contents.",
+      "eub reads the integer NumberProvider then clamps amplifier to 0...4. cvh uses that amplifier for the bottle effect/tooltip.",
+      "esr filters available block-entity components by optional include/exclude lists.",
+      "esq copies only properties present in the context block state, using the configured block to resolve property names.",
+      "eug returns a recipe-result stack with the input count; prior component data is replaced. Empty input and missing recipes preserve the input."
+    ]
+  },
+  "verification": {
+    "unique_tests": 66,
+    "package_unique_tests": 57,
+    "app_tests": 9,
+    "skipped": 0,
+    "runs": [
+      {
+        "command": "test --asan ResourceLootItemDataTests ResourceLootChanceTests ResourceLootConditionTests ResourceLootCountTests ResourceLootBonusTests ResourceLootFunctionTests ResourceLootReferenceTests ResourceRecipesTests ResourceReferenceFailureTests ResourceLootPresentationTests",
+        "directory": "<PROJECT>/build/dev/runs/20261121T141840.807490Z-78ffd8",
+        "pid": 59570,
+        "status": "failed",
+        "source_sha256": "d32dbc425b02fcc021ae0dc188f08e1c9a561729473b9e3f7e244cfc2ac63fe3",
+        "sources_unchanged": true,
+        "seconds": 122.48,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--jobs",
+              "2",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-debug-asan",
+              "--configuration",
+              "debug",
+              "--filter",
+              "AssetsTests\\.ResourceLootBonusTests|AssetsTests\\.ResourceLootChanceTests|AssetsTests\\.ResourceLootConditionTests|AssetsTests\\.ResourceLootCountTests|AssetsTests\\.ResourceLootFunctionTests|AssetsTests\\.ResourceLootItemDataTests|AssetsTests\\.ResourceLootReferenceTests|AssetsTests\\.ResourceRecipesTests|AssetsTests\\.ResourceReferenceFailureTests",
+              "--sanitize",
+              "address"
+            ],
+            "pid": 59578,
+            "status": "failed",
+            "seconds": 121.398,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 57,
+              "passedTests": 56,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "assertionFailures": 1,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[AssetsTests.ResourceLootItemDataTests testEveryNativeBlockAndEntityItemDataFunctionHasAnExplicitRule]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            },
+            "log": "<PROJECT>/build/dev/runs/20261121T141840.807490Z-78ffd8/package-tests.log",
+            "log_sha256": "64067031e8e81199d008e168fec5a84001821ee6c8cf1f428e42a6e235350260",
+            "log_bytes": 35314
+          }
+        ]
+      },
+      {
+        "command": "test --asan ResourceLootItemDataTests/testEveryNativeBlockAndEntityItemDataFunctionHasAnExplicitRule ResourceLootPresentationTests",
+        "directory": "<PROJECT>/build/dev/runs/20261121T142246.405880Z-fc9fd2",
+        "pid": 60465,
+        "status": "passed",
+        "source_sha256": "edd6aafa3d85b2b402d2f627b25f574752e725a3eca99331606ef833d09fc134",
+        "sources_unchanged": true,
+        "seconds": 131.99,
+        "steps": [
+          {
+            "name": "package-tests",
+            "command": [
+              "swift",
+              "test",
+              "--jobs",
+              "2",
+              "--package-path",
+              "<PROJECT>/Modules",
+              "--scratch-path",
+              "<PROJECT>/build/dev/derived/swift-debug-asan",
+              "--configuration",
+              "debug",
+              "--filter",
+              "AssetsTests\\.ResourceLootItemDataTests/testEveryNativeBlockAndEntityItemDataFunctionHasAnExplicitRule",
+              "--sanitize",
+              "address"
+            ],
+            "pid": 60473,
+            "status": "passed",
+            "seconds": 16.662,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "assertionFailures": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261121T142246.405880Z-fc9fd2/package-tests.log",
+            "log_sha256": "bd01d75ecbf686d289362ab2a6089bef80944d47e5be6b04974580bdf9daa5b4",
+            "log_bytes": 10414
+          },
+          {
+            "name": "tests",
+            "command": [
+              "xcodebuild",
+              "-jobs",
+              "2",
+              "-quiet",
+              "-project",
+              "<PROJECT>/Structura.xcodeproj",
+              "-scheme",
+              "Structura",
+              "-destination",
+              "platform=macOS,arch=arm64",
+              "-configuration",
+              "Debug",
+              "-derivedDataPath",
+              "<PROJECT>/build/dev/derived/debug-asan",
+              "CODE_SIGNING_ALLOWED=NO",
+              "-enableAddressSanitizer",
+              "YES",
+              "-resultBundlePath",
+              "<PROJECT>/build/dev/runs/20261121T142246.405880Z-fc9fd2/debug-asan.xcresult",
+              "-only-testing:StructuraTests/ResourceLootPresentationTests",
+              "test"
+            ],
+            "pid": 60621,
+            "status": "passed",
+            "seconds": 114.652,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 9,
+              "passedTests": 9,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "<PROJECT>/build/dev/runs/20261121T142246.405880Z-fc9fd2/tests.log",
+            "log_sha256": "d019c93842bd0ef5d9d21bda9821b6328f687bf372201f8a2e75b12f0ddaa2c6",
+            "log_bytes": 2316
+          }
+        ]
+      }
+    ],
+    "environment": {
+      "TEST_RUNNER_STRUCTURA_LOOT_ITEM_DATA_OUTPUT": "/private/tmp/structura-loot-item-data-20261121-c5d001c1"
+    },
+    "correction": {
+      "source_sha256": "edd6aafa3d85b2b402d2f627b25f574752e725a3eca99331606ef833d09fc134",
+      "test_file_sha256": "fe8a0e99286069f8281d72286a8324de9d02d0c47a992cbaa70a4b792e25271e",
+      "reverse_test_file_sha256": "80bea870b910792d85133e42a5a5ad21b597ac5933d03545aee487e236804368",
+      "reverse_source_sha256": "d32dbc425b02fcc021ae0dc188f08e1c9a561729473b9e3f7e244cfc2ac63fe3",
+      "delta": "Only the native corpus method now requires the exact pre-existing decorated-pot dynamic/sherds unresolved entry; runtime and the other test methods are unchanged."
+    },
+    "initial_failure": "The new corpus assertion wrongly required decorated_pot to be fully resolved. The corrected assertion requires its exact existing minecraft:dynamic · minecraft:sherds unresolved entry while still checking every supported item-data function. Runtime and all other methods are unchanged."
+  },
+  "coverage": [
+    "All 1082 native block/entity tables inspected; 52 tables containing all 54 supported function occurrences expose nonempty known item-data rules. Existing native count/chance/reference corpus checks and failure delivery pass.",
+    "Potion variants, conditional metadata versus item-drop conditions, unknown identifiers and sources, component filters, absent source values, matching state properties, native bottle integer/clamp bounds and unknown providers.",
+    "Leaf/pool/table/reference order; preservation across conditional count branches, empty-stack revival and no-recipe handling; explicit data replacement even for same-ID smelting.",
+    "Malformed fields, finite numbers, name/list/text/step budgets and cancellation; unsupported metadata explicitly Unknown.",
+    "Wiki and Reference show identical rule text for Stray, Pillager, Beehive and Shulker Box at 304/416 pt; unknown-data row remains visible."
+  ],
+  "visual_review": {
+    "inspected": [
+      {
+        "name": "item-data-beehive-304.png",
+        "bytes": 136381,
+        "sha256": "dc09c3d33ab84472efc8f11fd2b765319a2bc5cd74b1e262eb0d311130024358",
+        "retained": "measurements/loot-item-data-beehive-304-2026-11-21.png"
+      },
+      {
+        "name": "item-data-beehive-416.png",
+        "bytes": 133361,
+        "sha256": "5a3eeee76d6f9161f57a29912f2bfbbbece068391f171f62328ad69477549839",
+        "retained": null
+      },
+      {
+        "name": "item-data-pillager-304.png",
+        "bytes": 99458,
+        "sha256": "5c1fe924db62506b98b145aa60646a29b1f7aa194fb22f83ea3ab9ffdfd951eb",
+        "retained": null
+      },
+      {
+        "name": "item-data-pillager-416.png",
+        "bytes": 100029,
+        "sha256": "b05b8d01957c280adfff435142972a390f9c438c11077cdc3c13663a00de2460",
+        "retained": null
+      },
+      {
+        "name": "item-data-shulker_box-304.png",
+        "bytes": 113630,
+        "sha256": "168b5faa7bb8171f8e888063012993f610b3d9d2fff737c365837eb276d5c927",
+        "retained": null
+      },
+      {
+        "name": "item-data-shulker_box-416.png",
+        "bytes": 111597,
+        "sha256": "a7fef836f3c163eab7aeedfda3c7376edd11d8b0a6c27ca0793a07aa5e03a8ee",
+        "retained": null
+      },
+      {
+        "name": "item-data-stray-304.png",
+        "bytes": 148416,
+        "sha256": "c977337c7cc124e501e89b2bb325d2891c78e43808707eeb23b2fcc8f5e7d14d",
+        "retained": "measurements/loot-item-data-stray-304-2026-11-21.png"
+      },
+      {
+        "name": "item-data-stray-416.png",
+        "bytes": 150100,
+        "sha256": "2e10133267b330988ace792fd7438d76af832a64a8ff59963de0e9fa5f58e69f",
+        "retained": null
+      }
+    ],
+    "finding": "All eight captures inspected: names, item data, counts and footer wrap without clipping. Both surfaces checked in layout; captures show Wiki facts in the rendered theme, not a light/dark matrix.",
+    "temporary_directory_removed": true
+  },
+  "foreign_work": {
+    "files_checked": 58,
+    "unchanged": true,
+    "working_file_hash_map_sha256": "91ff23c119d47ba61e6249b0aa8c5ead3e4847f75e7f059ced26912d40256b0e"
+  },
+  "resources": {
+    "free_kib_before": 212800000,
+    "build_kib_before": 12642824,
+    "build_kib_after": 12647744,
+    "runner_jobs": 1,
+    "compiler_jobs": 2
+  },
+  "limits": [
+    "The 66 unique accepted methods span the first 56 passed package methods, one corrected corpus-method repeat and nine first-time app methods. There was no single fully green 66-method run; inverse source hashing proves that only the failed assertion changed.",
+    "These are ordered rule explanations, not final typed component values or combined loot probabilities. Dynamic sherds, other metadata functions/providers and complete WIKI14-07 remain open.",
+    "No visible windows, physical hints/clicks, downloads, animation work, user-world writes, Release or performance claims. Paused 0572 and broad layout tests remain untouched."
+  ]
+}

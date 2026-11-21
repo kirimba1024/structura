@@ -60,6 +60,11 @@ package struct ResourceLootCard: View {
                                 ForEach(Array(details.enumerated()), id: \.offset) { _, detail in
                                     Text(detail).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
                                 }
+                                if !drop.itemDataRules.isEmpty {
+                                    Text("Item data rules").font(Appearance.note.weight(.medium))
+                                    Text(drop.itemDataRules.joined(separator: "\n")).font(Appearance.note).fixedSize(horizontal: false, vertical: true)
+                                        .hoverHint("Loot item data · " + drop.identifier + "\n" + drop.itemDataRules.joined(separator: "\n"))
+                                }
                             }
                         }
                     }
@@ -74,6 +79,10 @@ package struct ResourceLootCard: View {
                         "Base amounts are per result, before bonuses or explosion losses. Bonuses show levels I–III; count limits still apply. Chances apply to individual conditions. Item selection, other conditions, rolls and world data packs affect totals."
                     )
                     .font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
+                    if loot.drops.contains(where: { !$0.itemDataRules.isEmpty }) {
+                        Text("Item data rules run in order. Copied values depend on the source; these are not the contents of a particular item.")
+                            .font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
         }
