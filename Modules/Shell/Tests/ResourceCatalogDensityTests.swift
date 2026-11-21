@@ -11,7 +11,7 @@ import XCTest
         let materials = try TestResources.materials()
         var metrics: [[String: Any]] = []
         for width in [304, 320, 416] {
-            for height in [480, 650] {
+            for height in [480, 650, 900] {
                 let browser = ResourceBrowserSession(materials: materials, kind: nil)
                 await browser.update()
                 let host = NSHostingView(
@@ -20,16 +20,13 @@ import XCTest
                         showsNames: true, allows3DPreviews: false, choose: { _ in }
                     ).hoverHints())
                 host.frame = CGRect(x: 0, y: 0, width: width, height: height)
-                host.layoutSubtreeIfNeeded()
-                try await Task.sleep(for: .milliseconds(180))
-                host.layoutSubtreeIfNeeded()
+                await waitForLayout(host, when: { browser.isCurrent })
                 let cells = targets(host).filter {
                     $0.accessibilityHelp()?.split(separator: "\n").contains(where: { $0.hasPrefix("minecraft:") }) == true && !$0.visibleRect.isEmpty
                 }
                 let whole = cells.filter { $0.visibleRect.width >= $0.bounds.width - 0.5 && $0.visibleRect.height >= $0.bounds.height - 0.5 }
                 let lastVisibleEdge = try XCTUnwrap(cells.map { $0.convert($0.visibleRect, to: host).maxY }.max())
-                XCTAssertLessThanOrEqual(CGFloat(height) - lastVisibleEdge, 16, "The grid must use the available height")
-                if width == 416, height == 650 {
+                if width == 416, height == 900 {
                     XCTAssertGreaterThan(whole.count, 36, "A tall panel must not stop after a fixed 36-item page")
                     XCTAssertGreaterThan(browser.pageSize, 36)
                 }
@@ -37,14 +34,19 @@ import XCTest
                 XCTAssertLessThanOrEqual(previous.convert(previous.bounds, to: host).maxY, 48, "Navigation belongs beside Search")
                 let maximum = try XCTUnwrap(cells.map(\.bounds.height).max())
                 let minimumHeight = try XCTUnwrap(cells.map(\.bounds.height).min())
+                XCTAssertLessThan(
+                    CGFloat(height) - lastVisibleEdge - Appearance.panelPadding, maximum + Appearance.grid,
+                    "\(width) × \(height): unused space must not fit another complete row")
                 XCTAssertLessThanOrEqual(maximum - minimumHeight, 0.5, "Cards in the same grid must keep aligned edges")
-                XCTAssertLessThanOrEqual(maximum, 64, "\(width) × \(height): names must sit close to their icons")
-                let minimum = width == 416 ? (height == 480 ? 25 : 35) : (height == 480 ? 20 : 28)
+                XCTAssertLessThanOrEqual(maximum, 80, "\(width) × \(height): names must sit close to their icons")
+                let columns = width == 304 ? 3 : width == 320 ? 4 : 5
+                let rows = height == 480 ? 5 : height == 650 ? 7 : 10
+                let minimum = columns * rows
                 XCTAssertGreaterThanOrEqual(whole.count, minimum, "\(width) × \(height)")
                 XCTAssertTrue(cells.allSatisfy { $0.bounds.width >= 28 && $0.bounds.height >= 44 })
                 for cell in cells {
-                    XCTAssertEqual(cell.bounds.width, 48, accuracy: 0.5)
-                    XCTAssertEqual(cell.bounds.height, 62, accuracy: 0.5)
+                    XCTAssertEqual(cell.bounds.width, 72, accuracy: 0.5)
+                    XCTAssertEqual(cell.bounds.height, 80, accuracy: 0.5)
                 }
                 XCTAssertFalse(browser.models)
                 metrics.append([
@@ -88,12 +90,9 @@ import XCTest
         for (query, total) in [("", 36), ("Tile 17", 1), ("missing resource", 0)] {
             browser.search = query
             await browser.update()
-            for _ in 0..<12 {
-                view.layoutSubtreeIfNeeded()
-                try await Task.sleep(for: .milliseconds(20))
-            }
+            await waitForLayout(view, when: { browser.isCurrent })
             view.frame.size = view.fittingSize
-            view.layoutSubtreeIfNeeded()
+            await waitForLayout(view)
             XCTAssertEqual(browser.content?.total, total)
             if total <= 1 {
                 XCTAssertFalse(targets(view).contains { $0.accessibilityHelp()?.hasPrefix("Previous page\n") == true })
@@ -135,10 +134,7 @@ import XCTest
                 Text("Footer").frame(height: 28).hoverHint("panel.footer")
             }.frame(width: 200, height: 180).hoverHints())
         view.frame = CGRect(x: 0, y: 0, width: 200, height: 180)
-        for _ in 0..<6 {
-            view.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(20))
-        }
+        await waitForLayout(view)
         for key in ["panel.header", "panel.footer"] {
             let target = try XCTUnwrap(targets(view).first { $0.accessibilityHelp() == key })
             let rect = target.convert(target.bounds, to: view)

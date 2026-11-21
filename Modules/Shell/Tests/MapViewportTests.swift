@@ -58,9 +58,7 @@ import XCTest
                 rootView: MapCanvas(
                     session: session, frame: frame, image: PixelImage.rgba(pixels, width: width, height: height), projection: .top, usesMetal: false))
             host.frame = CGRect(origin: .zero, size: size)
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(80))
-            host.layoutSubtreeIfNeeded()
+            await waitForLayout(host)
             func input(_ view: NSView) -> MapScrollInput.Control? {
                 view as? MapScrollInput.Control ?? view.subviews.compactMap(input).first
             }
@@ -101,9 +99,9 @@ import XCTest
         host.frame = CGRect(x: 0, y: 0, width: 1040, height: 480)
         for mode in [MapMode.surface, .slice, .projection, .isometric] {
             session.maps.chooseMode(mode)
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(100))
-            host.layoutSubtreeIfNeeded()
+            await waitForLayout(host)
+            await session.maps.waitUntilIdle()
+            await waitForLayout(host)
             func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
             let views = descendants(host)
             let hints = views.compactMap { $0 as? HoverHintTarget }

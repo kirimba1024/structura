@@ -28,8 +28,7 @@ import XCTest
                 rootView: CatalogThumbnail(image: ready, name: "Steak", kind: "item", identifier: "minecraft:cooked_beef")
                     .frame(width: 96, height: 96).padding(.top, offset).background(Color.white))
             view.frame = CGRect(x: 0, y: 0, width: 96, height: 97)
-            view.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(20))
+            await waitForLayout(view)
             for scale in [1, 2] {
                 let bitmap = try XCTUnwrap(
                     NSBitmapImageRep(
@@ -82,16 +81,15 @@ import XCTest
             WikiRecipeView(recipe: recipe, library: library, materials: materials, openResource: openResource)
                 .padding(8).frame(width: 304).foregroundStyle(Appearance.ink).background(Appearance.paper).hoverHints())
         host.frame.size = host.fittingSize
-        var ready = false
-        for _ in 0..<100 {
-            host.layoutSubtreeIfNeeded()
-            if WorkPool.inventory.outstanding == 0, !hints(host).contains(where: { $0.accessibilityHelp()?.contains("Type symbol.") == true }) {
-                ready = true
-                break
-            }
-            try await Task.sleep(for: .milliseconds(20))
-        }
-        XCTAssertTrue(ready)
+        await waitForLayout(
+            host,
+            when: {
+                let targets = self.hints(host)
+                return WorkPool.inventory.outstanding == 0
+                    && targets.contains { $0.accessibilityHelp() == "Raw Beef\nOpen local reference." }
+                    && targets.contains { $0.accessibilityHelp() == "Steak ×1\nOpen local reference." }
+                    && !targets.contains { $0.accessibilityHelp()?.contains("Type symbol.") == true }
+            })
         let beef = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:beef", kind: "item", materials: materials))
         let expected = Set(stride(from: 0, to: beef.pixels.count, by: 4).filter { beef.pixels[$0 + 3] == 255 }.map { Array(beef.pixels[$0..<$0 + 3]) })
         for scale in [1, 2] {
@@ -114,7 +112,6 @@ import XCTest
         XCTAssertTrue(hints(host).contains { $0.accessibilityHelp() == "Raw Beef\nOpen local reference." })
         XCTAssertTrue(hints(host).contains { $0.accessibilityHelp() == "Steak ×1\nOpen local reference." })
         openResource(.init(resourceID: try XCTUnwrap(library.ingredients(XCTUnwrap(recipe.slots.first)).first), kind: .item))
-        await Task.yield()
         await wiki.load(materials: materials)
         XCTAssertEqual(wiki.article?.resource, .init(resourceID: "minecraft:beef", kind: .item))
         XCTAssertTrue(wiki.goBack())
@@ -129,10 +126,8 @@ import XCTest
             WikiRecipeView(recipe: planks, library: library, materials: materials, openResource: openResource)
                 .padding(8).frame(width: 304).hoverHints())
         host.frame.size = host.fittingSize
-        host.layoutSubtreeIfNeeded()
-        await Task.yield()
+        await waitForLayout(host)
         openResource(.init(resourceID: try XCTUnwrap(planks.result?.resourceID), kind: .item))
-        await Task.yield()
         await wiki.load(materials: materials)
         XCTAssertEqual(wiki.article?.resource, .init(resourceID: "minecraft:oak_planks", kind: .item))
         XCTAssertTrue(wiki.goBack())
@@ -153,9 +148,7 @@ import XCTest
                 rootView: WikiRecipeView(recipe: recipe, library: library, materials: nil, openResource: { _ in })
                     .frame(width: 288).foregroundStyle(Appearance.ink).hoverHints())
             view.frame.size = view.fittingSize
-            view.layoutSubtreeIfNeeded()
-            await Task.yield()
-            view.layoutSubtreeIfNeeded()
+            await waitForLayout(view)
             heights[id] = view.fittingSize.height
             let expected = try recipe.slots.map { slot in
                 let identifier = try XCTUnwrap(library.ingredients(slot).first)

@@ -108,9 +108,7 @@ import XCTest
         for height: CGFloat in [480, 900] {
             let host = NSHostingView(rootView: IsolateProjectionPanel(projections: projections, height: height).hoverHints())
             host.frame = CGRect(x: 0, y: 0, width: 304, height: height)
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(80))
-            host.layoutSubtreeIfNeeded()
+            await waitForLayout(host)
             func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
             let views = descendants(host)
             XCTAssertEqual(views.compactMap { $0 as? IsolateProjectionCanvas }.count, 6)

@@ -181,5 +181,161 @@
     "new_tree_or_asset_copies": false,
     "visible_windows": false,
     "temporary_inputs": "Existing fixtures create and remove their own temporary structure/world inputs; world A is untouched."
+  },
+  "catalog_map_followup": {
+    "date": "2026-11-21",
+    "status": "verified_scoped_ST3_catalog_map_and_resource_images",
+    "base_commit": "cce2f76109ef5a6ba85e6f8fd29c59ff20d38a67",
+    "baseline_source_sha256": "324a78f0976606f25a24ac2e54803879c51fe2736bdf1af4710c41bd4948b0da",
+    "source_sha256": "e2703c7ab26c7fed30dfff5ec5001d70e4a4029c328d203d820d655668bf1ecd",
+    "owned_source_diff_sha256": "1aa1dcd3c5444d597a0e33702b4911c3d48c1748cf8ad1c214d716df88ef0e96",
+    "owned_files_sha256": {
+      "Modules/Shell/Tests/ResourceCatalogDensityTests.swift": "6a61b8ffe98fac971308c2d941602d18c364fb77dd6132c8a9fe0c564b92fa5c",
+      "Modules/Shell/Tests/MapViewportTests.swift": "0ed2d1a5366b8195be36fc6c2173e4287e63773f5393846d887417de99d1a1b5",
+      "Modules/Shell/Tests/IsolateRoomRenderingTests.swift": "ecd898c576ff020e66a72b23c645f2edf67bf23adc14f0b7eec6a461d3fef83a",
+      "Modules/Shell/Tests/ResourceIconPixelTests.swift": "235df1ccc5c0ac30d3e18a57565a275c53c73b785562427848db5352590ca892",
+      "docs/decisions/0624-native-layout-with-explicit-readiness.md": "37bdfc5f9bedd6be67a3d09c6b1802c1f9d33aad1ee3467a0d9656d5b8075355",
+      "docs/debt.md": "49b5834c6fe316f3d60bdce5bb3466cb84a52f5856826a795be14a492b54bd67"
+    },
+    "owned_source_before_sha256": {
+      "Modules/Shell/Tests/ResourceCatalogDensityTests.swift": "e2bf89ebbd0e4fa605d85e9d7e724f0c1ea7a1705b5a42ae2f7904b543ef94c7",
+      "Modules/Shell/Tests/MapViewportTests.swift": "e1ff8d5f241544dc6ceca24ad3f5baead7e53b3a4d3e47e6125f3478d64e09fb",
+      "Modules/Shell/Tests/IsolateRoomRenderingTests.swift": "0adda2f5e2c943edf83c415e64d60cd89527f6f5f9e80db87ac9a93cf410b9f9",
+      "Modules/Shell/Tests/ResourceIconPixelTests.swift": "b3a74c137832a522825d306996f8f1998c3e7bb2efdb7719eaefb04b4f8ee764"
+    },
+    "runs": [
+      {
+        "run": "build/dev/runs/20261121T121544.409419Z-3fb6c6/run.json",
+        "command": "./dev test ResourceCatalogDensityTests MapViewportTests ResourceIconPixelTests IsolateRoomRenderingTests/testSixViewsStayVisibleWithoutExpansionControls",
+        "status": "failed",
+        "pid": 48901,
+        "seconds": 24.909,
+        "source_sha256": "da0bdb165dd6843202659dbac5defbfd12a23917f7d018c1034b04c66c465470",
+        "sources_unchanged": true,
+        "steps": [
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 48910,
+            "seconds": 24.304,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 13,
+              "passedTests": 12,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertLessThanOrEqual failed: (\"20.0\") is greater than (\"16.0\") - The grid must use the available height",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 8,
+                  "testIdentifierString": "ResourceCatalogDensityTests/testNamedCatalogKeepsReadableIconsAndShowsMoreWholeCellsInSmallPanels()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ResourceCatalogDensityTests/testNamedCatalogKeepsReadableIconsAndShowsMoreWholeCellsInSmallPanels",
+                  "testName": "testNamedCatalogKeepsReadableIconsAndShowsMoreWholeCellsInSmallPanels()"
+                }
+              ]
+            },
+            "log": "build/dev/runs/20261121T121544.409419Z-3fb6c6/tests.log",
+            "log_sha256": "3db417c1b0745f6cf4b5c7a8d5ad28a60aeedb2c7afefc18ba32fa93ad904920",
+            "log_bytes": 2547
+          }
+        ]
+      },
+      {
+        "run": "build/dev/runs/20261121T121826.824166Z-51f848/run.json",
+        "command": "./dev test ResourceCatalogDensityTests/testNamedCatalogKeepsReadableIconsAndShowsMoreWholeCellsInSmallPanels",
+        "status": "passed",
+        "pid": 48960,
+        "seconds": 15.644,
+        "source_sha256": "e2703c7ab26c7fed30dfff5ec5001d70e4a4029c328d203d820d655668bf1ecd",
+        "sources_unchanged": true,
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 48968,
+            "seconds": 15.307,
+            "tests": {
+              "result": "Passed",
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "log": "build/dev/runs/20261121T121826.824166Z-51f848/tests.log",
+            "log_sha256": "6ac63b095fe8d2c777c92e51f0661c69eff0d8ad1f2845b9f7a5512482ae8607",
+            "log_bytes": 2308
+          }
+        ]
+      }
+    ],
+    "accepted_unique_methods": [
+      "ResourceCatalogDensityTests/testNamedCatalogKeepsReadableIconsAndShowsMoreWholeCellsInSmallPanels",
+      "ResourceCatalogDensityTests/testResourcePopoverGrowsWithResultsAndKeepsItsChromeInsideTheLimit",
+      "ResourceCatalogDensityTests/testContentSizedPanelHasAUsefulInitialHeightBeforeMeasurement",
+      "ResourceCatalogDensityTests/testContentSizedPanelCompressesItsScrollAreaBeforeItsHeaderAndFooter",
+      "MapViewportTests/testWideAndTallViewportsKeepSquareBlocksAndNavigationAnchorsInAllDirections",
+      "MapViewportTests/testOffscreenMapAndItsInputReachEveryEdgeAtOneAndTwoTimesScale",
+      "MapViewportTests/testMapControlsOverlayTheWholeViewportWithoutHeaderFooterOrBackButton",
+      "MapViewportTests/testSliceHasThreePlanesAndItsOtherSideKeepsTheExactPlanePanAndZoom",
+      "IsolateRoomRenderingTests/testSixViewsStayVisibleWithoutExpansionControls",
+      "ResourceIconPixelTests/testSteakKeepsTheClientPixelsAndSharpSixPointTexelsAtBothScales",
+      "ResourceIconPixelTests/testRecipeReferencesKeepNativeColorsAndTypedBackNavigation",
+      "ResourceIconPixelTests/testCompactRecipeShapesPreserveEveryIngredientAndTheirEmptyInternalSlots",
+      "ResourceIconPixelTests/testSmallResourceSlotsUseTheirAreaWithoutBlendingTheNativePalette"
+    ],
+    "accepted_count": 13,
+    "skipped_count": 0,
+    "retry_reason": "The full run passed 12 of 13 methods. Its one failure was an obsolete 16 pt bottom-gap bound: named cards are now 72 by 80 pt under the current UI canon, and the existing panel bottom padding also counts toward the measured gap (20 pt observed). The corrected assertion checks that unused space, after bottom padding, cannot fit another whole row; explicit 72 by 80 pt cards and full row counts remain required.",
+    "source_delta_between_full_and_targeted_run": {
+      "files": [
+        "Modules/Shell/Tests/ResourceCatalogDensityTests.swift"
+      ],
+      "change": "Only the obsolete bottom-gap assertion changed; no other source or assertion changed.",
+      "reverse_assertion_sha256": "bebb25c18e3244cfef959638bd0ca7b749a73f5dbbfba14a4b22b813d6200fab",
+      "full_run_file_sha256": "bebb25c18e3244cfef959638bd0ca7b749a73f5dbbfba14a4b22b813d6200fab",
+      "targeted_file_sha256": "6a61b8ffe98fac971308c2d941602d18c364fb77dd6132c8a9fe0c564b92fa5c"
+    },
+    "static_counts": {
+      "scope": "Four modified test files",
+      "before": {
+        "Task_sleep": 8,
+        "Task_yield": 4
+      },
+      "after": {
+        "Task_sleep": 0,
+        "Task_yield": 0
+      }
+    },
+    "coverage": [
+      "Catalog waits for its current request, checks complete rows and exact 72 by 80 pt named cards in nine viewports (304/320/416 by 480/650/900); 416 by 900 must show more than 36 complete cards.",
+      "Resource popover handles 36/1/0 results and height changes; compressed scroll content preserves header/footer.",
+      "Map controls await layout and map preparation; static map pixels and input cover wide/tall viewports at 1x/2x, with unchanged navigation and slice-plane assertions.",
+      "Six prepared Isolate projection canvases remain visible at 480 and 900 pt heights.",
+      "Resource images preserve native client texels, colors and recipe geometry at 1x/2x; typed item/block reference navigation and Back keep the correct address and scroll."
+    ],
+    "foreign_work": {
+      "files_checked": 58,
+      "unchanged": true,
+      "working_file_hash_map_sha256": "c66ad78601635e107b2163c1292fdb63ae2fc3c1fa48153625b88583197b3a54",
+      "index_diff_sha256_before": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "resources": {
+      "minimum_free_gib": 30,
+      "maximum_build_gib": 20,
+      "free_kib_before": 210400000,
+      "build_kib_before": 12623660,
+      "build_kib_after": 12690604,
+      "simultaneous_runner_jobs": 1,
+      "no_other_build_jobs_before_run": true
+    },
+    "limits": [
+      "Acceptance is the union of 12 passing methods from the full run and the one corrected targeted repeat; no claim of one fully green 13-method run.",
+      "Only test sources changed; no production state, common layout helper, fixture, image asset, dependency or cache layer was added.",
+      "No ASan or Release selected for this test-only change; removing static waits is not a measured performance gain.",
+      "All selected views were offscreen. Live focus, mouse, tooltips, dialogs, other ST3 loading paths, paused 0572/broad layout tests and animation work remain outside this block.",
+      "World A and user data were not used; existing test fixtures and bounded shared cache were used."
+    ]
   }
 }
