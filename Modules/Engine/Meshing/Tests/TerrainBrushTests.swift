@@ -67,7 +67,7 @@ final class TerrainBrushTests: XCTestCase {
         XCTAssertEqual(result.added + result.removed + result.changed, 0)
     }
 
-    func testWaterAndDimensionLimitDoNotPartiallyChangeColumn() throws {
+    func testDimensionLimitSkipsWholeColumnWhileWaterAllowsTheOther() throws {
         let base = ground([8, 4])
         let size = base.size
         var palette = base.palette
@@ -78,8 +78,13 @@ final class TerrainBrushTests: XCTestCase {
         let result = try TerrainBrush.build(
             source, region: source.selection(at: .init(x: 0, y: 0, z: 0)), footprint: [SIMD2(0, 0), SIMD2(1, 0)], settings: settings(.raise, amount: 3),
             guide: nil)
-        XCTAssertNil(result.value)
-        XCTAssertEqual(result.skipped, 2)
+        XCTAssertEqual(result.columns, 1)
+        XCTAssertEqual(result.skipped, 1)
+        let value = try XCTUnwrap(result.value)
+        let origin = try XCTUnwrap(result.origin)
+        XCTAssertEqual(origin.x, 1)
+        XCTAssertEqual(value.size.x, 1)
+        XCTAssertEqual(value.state(BlockPosition(x: 1, y: 7, z: 0) - origin), grass)
     }
 
     func testPlantsAndPassengersRemainSupportedWhenLoweringTerrain() throws {

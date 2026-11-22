@@ -5,6 +5,7 @@ import Formats
 import MapsCore
 import Meshing
 import Streaming
+import TestSupport
 import Voxel
 import WorldFiles
 import WorldModel
@@ -135,7 +136,8 @@ final class TerrainMovingTests: XCTestCase {
         let edit = RegionEdit(selection: value.selection(at: origin), pasting: value, patchingEntities: result.entityPatches)
         var columns: [ColumnAddress: ChunkColumn] = [:]
         for address in edit.selection.columns { columns[address] = try await document.column(address) }
-        let preview = try await PreviewGeometryFixture.build([edit], columns: columns, materials: MaterialLibrary(textures: [], layers: [:]))
+        let materials = try await Task.detached { try TestResources.materials() }.value
+        let preview = try await PreviewGeometryFixture.build([edit], columns: columns, materials: materials)
         XCTAssertGreaterThan(preview.changedCells, 0)
         XCTAssertFalse(preview.vertices.isEmpty)
         let beforePreview = try await document.copy(structure.bounds, id: UUID())

@@ -112,16 +112,14 @@ final class TerrainLocalLayerTests: XCTestCase {
         }
     }
 
-    func testUnknownAndFluidBarriersDoNotBecomeTerrainOrAir() throws {
-        for obstacle in [BlockClipboard.omitted, UInt32(2)] {
-            let source = cave(obstacle: obstacle)
-            let result = try TerrainBrush.build(
-                source, region: source.selection(at: .zero), footprint: [SIMD2(1, 1)], settings: settings(.raise), guide: nil,
-                anchor: .init(x: 1, y: 4, z: 1))
-            XCTAssertNil(result.value)
-            XCTAssertEqual(result.skipped, 1)
-            XCTAssertEqual(source.indices[1 + 3 + 5 * 9], obstacle)
-        }
+    func testUnknownBarriersDoNotBecomeTerrainOrAir() throws {
+        let source = cave(obstacle: BlockClipboard.omitted)
+        let result = try TerrainBrush.build(
+            source, region: source.selection(at: .zero), footprint: [SIMD2(1, 1)], settings: settings(.raise), guide: nil,
+            anchor: .init(x: 1, y: 4, z: 1))
+        XCTAssertNil(result.value)
+        XCTAssertEqual(result.skipped, 1)
+        XCTAssertEqual(source.indices[1 + 3 + 5 * 9], BlockClipboard.omitted)
     }
 
     private func changes(_ result: TerrainBrushResult, relativeTo origin: BlockPosition = .zero) throws -> [BlockPosition: BlockState] {

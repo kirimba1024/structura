@@ -108,7 +108,6 @@ package enum TerrainBrush {
             lookup[state] = id
             return id
         }
-        let air = index(BlockState.air)
         for point in footprint.sorted(by: { ($0.y, $0.x) < ($1.y, $1.x) }) {
             try check()
             let x = point.x - region.lower.x
@@ -156,7 +155,9 @@ package enum TerrainBrush {
             if delta > 0 {
                 for y in (top + 1)...target {
                     let id = original(x, y, z)
-                    if id == BlockClipboard.omitted || !source.palette[Int(id)].isAir && !settings.moveWithTerrain {
+                    if id == BlockClipboard.omitted
+                        || !source.palette[Int(id)].isAir && !FluidKind.isPure(source.palette[Int(id)]) && !settings.moveWithTerrain
+                    {
                         safe = false
                         break
                     }
@@ -199,7 +200,9 @@ package enum TerrainBrush {
                 columnChanges[BlockPosition(x: x, y: top, z: z)] = fillIndex
                 for y in (top + 1)...target { columnChanges[BlockPosition(x: x, y: y, z: z)] = y == target ? cap : fillIndex }
             } else {
-                for y in (target + 1)...top { columnChanges[BlockPosition(x: x, y: y, z: z)] = air }
+                let above = top + 1 < source.size.y ? source.state(.init(x: x, y: top + 1, z: z)) : nil
+                let remaining = index(TerrainProfile.fluidRemaining(after: above ?? .air))
+                for y in (target + 1)...top { columnChanges[BlockPosition(x: x, y: y, z: z)] = remaining }
                 columnChanges[BlockPosition(x: x, y: target, z: z)] = cap
             }
             for (p, id) in columnChanges where original(p.x, p.y, p.z) != id {
@@ -212,10 +215,17 @@ package enum TerrainBrush {
         }
         for (p, id) in attachments.changes {
             if id == BlockClipboard.omitted, changes[p] != nil { continue }
-            changes[p] = id == BlockClipboard.omitted ? air : id
             let before = original(p.x, p.y, p.z)
-            if before != changes[p] {
-                if source.palette[Int(before)].isAir { added += 1 } else if changes[p] == air { removed += 1 } else { changed += 1 }
+            let replacement = id == BlockClipboard.omitted ? index(TerrainProfile.fluidRemaining(after: source.palette[Int(before)])) : id
+            changes[p] = replacement
+            if before != replacement {
+                if source.palette[Int(before)].isAir {
+                    added += 1
+                } else if palette[Int(replacement)].isAir {
+                    removed += 1
+                } else {
+                    changed += 1
+                }
             }
         }
         guard let first = changes.keys.first else {

@@ -1,0 +1,212 @@
+{
+  "date": "2026-11-23",
+  "decision": "0678",
+  "head_before": "a80655f8baff1f8c83d55594d893267512ad9a74",
+  "source_sha256": "97868ae2b3a230271608e721b8ca8829fb43c00a84af72653dcbffd69635fcf1",
+  "source_scope": "Actual worktree including pre-existing edits; no clean-HEAD claim.",
+  "runs": [
+    {
+      "id": "20261122T230241.127290Z-189bff",
+      "command": "test TerrainWaterTests TerrainBrushTests TerrainLocalLayerTests TerrainLayerRayTests TerrainMaterialTests UnderwaterTerrainWorkflowTests TerrainLocalLayerWorkflowTests TerrainMovingTests BrushFootprintTests/testTerrainHoverReachesTheFrameAsAGroundFootprintAndNeverAPaintEdit --configuration Debug",
+      "pid": 46665,
+      "seconds": 29.448,
+      "status": "failed",
+      "source_sha256": "359c1d542a38775d7828e36fdf59171dca9b3a88c77c8187b34764cfbc3d55a4",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 46673,
+          "seconds": 18.445,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 25,
+            "passedTests": 25,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 47097,
+          "seconds": 10.667,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "20261122T230340.204266Z-e05fc8",
+      "command": "test UnderwaterTerrainWorkflowTests TerrainLocalLayerWorkflowTests TerrainMovingTests BrushFootprintTests/testTerrainHoverReachesTheFrameAsAGroundFootprintAndNeverAPaintEdit --configuration Debug",
+      "pid": 47148,
+      "seconds": 21.909,
+      "status": "failed",
+      "source_sha256": "899c33a98ea00ce9fe9ec2bcceb53dbbf67bc8ac389641dbff7695720e5d3fe0",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 47156,
+          "seconds": 21.552,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 11,
+            "passedTests": 8,
+            "failedTests": 3,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "failed: caught error: \"invalid(\"Entity models are still loading\")\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 9,
+                "testIdentifierString": "TerrainMovingTests/testStoneBuildingCustomBlocksContainersAndRoofEntitiesMoveAcrossChunksInPreviewAndApply()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/TerrainMovingTests/testStoneBuildingCustomBlocksContainersAndRoofEntitiesMoveAcrossChunksInPreviewAndApply",
+                "testName": "testStoneBuildingCustomBlocksContainersAndRoofEntitiesMoveAcrossChunksInPreviewAndApply()"
+              },
+              {
+                "failureText": "XCTAssertGreaterThan failed: (\"0\") is not greater than (\"4\") - The terrain footprint must be visible through the water",
+                "targetName": "StructuraTests",
+                "testIdentifier": 10,
+                "testIdentifierString": "UnderwaterTerrainWorkflowTests/testUnderwaterHoverPreviewApplyUndoRedoAndSaveAcrossAChunkSeam()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/UnderwaterTerrainWorkflowTests/testUnderwaterHoverPreviewApplyUndoRedoAndSaveAcrossAChunkSeam",
+                "testName": "testUnderwaterHoverPreviewApplyUndoRedoAndSaveAcrossAChunkSeam()"
+              },
+              {
+                "failureText": "XCTAssertGreaterThan failed: (\"0\") is not greater than (\"4\") - The terrain footprint must be visible through the water",
+                "targetName": "StructuraTests",
+                "testIdentifier": 11,
+                "testIdentifierString": "UnderwaterTerrainWorkflowTests/testUnderwaterImmediateStrokeUsesTheSameFloorAndKeepsTheWater()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/UnderwaterTerrainWorkflowTests/testUnderwaterImmediateStrokeUsesTheSameFloorAndKeepsTheWater",
+                "testName": "testUnderwaterImmediateStrokeUsesTheSameFloorAndKeepsTheWater()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "20261122T230755.654809Z-9d03a9",
+      "command": "test UnderwaterTerrainWorkflowTests TerrainMovingTests/testStoneBuildingCustomBlocksContainersAndRoofEntitiesMoveAcrossChunksInPreviewAndApply --configuration Debug",
+      "pid": 47252,
+      "seconds": 16.01,
+      "status": "passed",
+      "source_sha256": "97868ae2b3a230271608e721b8ca8829fb43c00a84af72653dcbffd69635fcf1",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 47260,
+          "seconds": 15.653,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "20261122T230925.710875Z-2a4db1",
+      "command": "test TerrainWaterTests TerrainBrushTests TerrainLocalLayerTests TerrainLayerRayTests TerrainMaterialTests UnderwaterTerrainWorkflowTests TerrainLocalLayerWorkflowTests TerrainMovingTests BrushFootprintTests/testTerrainHoverReachesTheFrameAsAGroundFootprintAndNeverAPaintEdit --configuration Debug --asan",
+      "pid": 47299,
+      "seconds": 63.321,
+      "status": "passed",
+      "source_sha256": "97868ae2b3a230271608e721b8ca8829fb43c00a84af72653dcbffd69635fcf1",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 47307,
+          "seconds": 29.468,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 25,
+            "passedTests": 25,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 47732,
+          "seconds": 33.507,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "debug_completion": "25 package cases, then 8 hosted cases, then the remaining 3 hosted cases passed. Production code did not change between these runs.",
+  "test_repairs": [
+    "Added missing WorldFiles/TestSupport imports to tests.",
+    "Offscreen capture explicitly prepares the brush GPU buffer, as the viewport does.",
+    "Existing building-preview test now supplies prepared entity models instead of an empty loading library."
+  ],
+  "source_hashes": {
+    "Modules/Engine/Meshing/Sources/TerrainProfile.swift": "b48cdf4dee3983cd98b65745c0d0d8862ed933985a827f68f48109c08a649750",
+    "Modules/Engine/Meshing/Sources/TerrainBrush.swift": "f0a47002786d1aac232e53c2ae17bcd9e6c9db84894f67f6cb18547ff5f79eda",
+    "Modules/Engine/Meshing/Sources/TerrainAttachments.swift": "5c8395a20e9e7c46f383ae3c251e0db40d17e6638096dd62dc4034df75bd68fa",
+    "Modules/Engine/Meshing/Tests/TerrainWaterTests.swift": "8b0d54c5a0386819cb67c7914bb2b62dec2f1d772b894f0d1d0ae548b9bd7760",
+    "Modules/Shell/Tests/UnderwaterTerrainWorkflowTests.swift": "522a15d0c160d99bd297dfc610551bdc6a44512aeaa524b8f2106442c1294592",
+    "Modules/Shell/Tests/TerrainMovingTests.swift": "eb11c592d8dee899b81b94d3e4893b2fe6b2b825140ad483611a46f8d499962d"
+  },
+  "capture_directory": "<LOCAL>/structura-erase-light-6l5_d6gi",
+  "resource_preflight": {
+    "free_gib": 197.22,
+    "build_gib": 12.28,
+    "parallel_build_test_app": false
+  },
+  "verification": {
+    "windows": false,
+    "downloads": false,
+    "writes_to_A": false,
+    "debug_unique_passes": 36,
+    "asan": "passed",
+    "skips": 0,
+    "asan_unique_passes": 36,
+    "source_snapshot_unchanged": true
+  },
+  "debug_test_only_corrections": {
+    "paths": [
+      "Modules/Shell/Tests/TerrainMovingTests.swift",
+      "Modules/Shell/Tests/UnderwaterTerrainWorkflowTests.swift"
+    ],
+    "details": "Add missing imports, explicitly prepare the brush GPU buffer before direct offscreen draw, and provide prepared entity models to the existing building preview case."
+  },
+  "test_environment": {
+    "TEST_RUNNER_STRUCTURA_INTERFACE_SNAPSHOTS": "<LOCAL>/structura-erase-light-6l5_d6gi"
+  },
+  "offscreen": {
+    "height": 192,
+    "visible_pixels": 145,
+    "width": 192,
+    "pixel_channel_tolerance": 8,
+    "png": "<LOCAL>/structura-erase-light-6l5_d6gi/terrain-underwater.png",
+    "png_sha256": "e51460ccde59a8f9779e12d0f066f2aaeced59fbf0c03be63668be98a8c26640"
+  }
+}

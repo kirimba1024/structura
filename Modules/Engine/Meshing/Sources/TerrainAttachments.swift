@@ -27,7 +27,7 @@ package struct TerrainAttachments {
         func id(_ p: BlockPosition) -> UInt32 { source.indices[p.x + p.z * source.size.x + p.y * source.size.x * source.size.z] }
         func occupied(_ p: BlockPosition) -> Bool {
             let value = id(p)
-            return value == BlockClipboard.omitted || !source.palette[Int(value)].isAir
+            return value == BlockClipboard.omitted || !source.palette[Int(value)].isAir && !FluidKind.isPure(source.palette[Int(value)])
         }
         func terrain(_ p: BlockPosition) -> Bool {
             let value = id(p)
@@ -55,7 +55,6 @@ package struct TerrainAttachments {
                         continue
                     }
                     if terrain(p) { continue }
-                    if ["minecraft:water", "minecraft:lava"].contains(source.palette[Int(value)].name) { complete = false }
                     cells.insert(p)
                     if p.y > 0, profile.top(p.x, p.z) == p.y - 1 { supports.insert(SIMD2(p.x, p.z)) }
                     for offset in neighbors {
@@ -89,6 +88,15 @@ package struct TerrainAttachments {
                     if let height = profile.top(target.x, target.z), let change = deltas[key], target.y <= height + change {
                         safe = false
                         break
+                    }
+                    let destination = id(target)
+                    if destination != BlockClipboard.omitted {
+                        let from = source.palette[Int(id(p))]
+                        let to = source.palette[Int(destination)]
+                        if FluidKind.isPure(to) && FluidKind.of(from) != FluidKind.of(to) || to.isAir && FluidKind.of(from) != 0 {
+                            safe = false
+                            break
+                        }
                     }
                     if occupied(target), !cells.contains(target) {
                         let clearedGround = profile.top(target.x, target.z).map { target.y > $0 + (deltas[key] ?? 0) && target.y <= $0 } ?? false

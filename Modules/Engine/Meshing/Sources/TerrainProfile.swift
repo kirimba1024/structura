@@ -29,13 +29,13 @@ package struct TerrainProfile {
                     let id = source.indices[x + z * width + y * width * depth]
                     guard id != BlockClipboard.omitted else { break }
                     let state = source.palette[Int(id)]
-                    if state.isAir { continue }
+                    if state.isAir || FluidKind.isPure(state) { continue }
                     if ground[Int(id)] {
                         if !covered { heights[x + z * width] = y }
                         break
                     }
                     if moving {
-                        if state.name == "minecraft:water" || state.name == "minecraft:lava" || state.isOmitted { break }
+                        if state.isOmitted { break }
                         continue
                     }
                     if foliage[Int(id)] {
@@ -57,7 +57,7 @@ package struct TerrainProfile {
                         let value = source.indices[x + z * width + y * width * depth]
                         guard value != BlockClipboard.omitted else { break }
                         let state = source.palette[Int(value)]
-                        if state.isOmitted || state.name == "minecraft:water" || state.name == "minecraft:lava" { break }
+                        if state.isOmitted || FluidKind.isPure(state) { break }
                         if ground[Int(value)], Self.surfaceCover.contains(state.name) {
                             heights[x + z * width] = y
                             break
@@ -130,8 +130,8 @@ package struct TerrainProfile {
                     let id = value(y)
                     guard id != BlockClipboard.omitted else { break }
                     let state = source.palette[Int(id)]
-                    guard !ground[Int(id)], !state.isOmitted, state.name != "minecraft:water", state.name != "minecraft:lava" else { break }
-                    covered = covered || !state.isAir
+                    guard !ground[Int(id)], !state.isOmitted else { break }
+                    covered = covered || !state.isAir && !FluidKind.isPure(state)
                     y += 1
                 }
                 let last = y == source.size.y ? y : y - 1
@@ -172,5 +172,10 @@ package struct TerrainProfile {
             }
         }
         return values.sorted()[4]
+    }
+
+    package static func fluidRemaining(after state: BlockState) -> BlockState {
+        if state.name == "minecraft:water" || state.name == "minecraft:lava" { return state }
+        return FluidKind.of(state) == 1 ? BlockState(name: "minecraft:water", properties: ["level": "0"]) : .air
     }
 }
