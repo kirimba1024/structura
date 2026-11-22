@@ -295,6 +295,12 @@ extension WorldDocument {
             if !created.isEmpty { command.created = created }
             for (address, column) in created { sources[address] = DocumentSource.vacant(address, version: column.dataVersion).digest }
         }
+        let lit = try await prepareLighting(command, snapshot: snapshot, available: available, operation: id)
+        command = lit.command
+        for (address, value) in lit.sources {
+            sources[address] = value.digest
+            if context != nil { captured[address] = value.column }
+        }
         let prepared = PreparedDocumentEdit(
             document: preparationIdentity, revision: snapshot.revision, command: command, sources: sources,
             placedEntityID: placements.first(where: { !$0.isEmpty })?.first.flatMap(EntityIdentity.init))
@@ -316,6 +322,7 @@ extension WorldDocument {
                 try check()
                 preview.entities[change.column] = change.after
             }
+            for change in previewCommand.lighting ?? [] { preview.lighting[change.column] = change.after }
             let before = try originals.mapValues {
                 try check()
                 return snapshot.column($0)
@@ -330,7 +337,7 @@ extension WorldDocument {
         return result
     }
 
-    private func checkPreparation(_ id: UUID?, revision: UInt64) throws {
+    func checkPreparation(_ id: UUID?, revision: UInt64) throws {
         try Task.checkCancellation()
         if let id { try check(id) } else if saveBarrier || view.revision != revision { throw CancellationError() }
     }
@@ -354,8 +361,13 @@ extension WorldDocument {
         sources.merge(prepared.sources) { _, new in new }
         let retained = Set(view.baselines.keys).union(view.digests.keys).union(view.created.keys)
         var used = next.commands.reduce(into: retained) { $0.formUnion($1.columns) }
+        for state in view.lighting.values { used.formUnion(state.sources) }
         for pages in view.pages.values { for patch in pages.values { used.formUnion(patch.sourceDependencies ?? []) } }
         for command in next.commands {
+            for change in command.lighting ?? [] {
+                used.formUnion(change.before?.sources ?? [])
+                used.formUnion(change.after.sources)
+            }
             for page in command.pages {
                 used.formUnion(page.before?.sourceDependencies ?? [])
                 used.formUnion(page.after.sourceDependencies ?? [])

@@ -7,11 +7,11 @@ import simd
 package enum PreviewBlocks {
     package static func build(
         changed: [BlockPosition], columns: [ColumnAddress: ChunkColumn], origin: BlockPosition, materials: MaterialLibrary,
-        surfaceContext: [ColumnAddress: ChunkColumn]? = nil, repairNeighbors: Bool = true, check: @Sendable () throws -> Void
+        surfaceContext: [ColumnAddress: ChunkColumn]? = nil, repairNeighbors: Bool = true, relit: Set<BlockPosition> = [], check: @Sendable () throws -> Void
     ) throws -> PreviewGeometry {
         let changed = Set(changed)
         var cutout = columns
-        var cells = changed
+        var cells = changed.union(relit)
         if repairNeighbors {
             for (address, points) in Dictionary(grouping: changed, by: \.column) {
                 try check()
@@ -31,7 +31,7 @@ package enum PreviewBlocks {
                     address: address, dataVersion: column.dataVersion, sections: sections, sourceBytes: column.sourceBytes, fingerprint: column.fingerprint,
                     blockEntities: column.blockEntities.filter { !changed.contains($0.position) }, biomes: column.biomes,
                     generationStatus: column.generationStatus, quarantined: column.quarantined, light: column.light,
-                    lightIssues: column.lightIssues, motionBlocking: column.motionBlocking
+                    lightIssues: column.lightIssues, motionBlocking: column.motionBlocking, localLightIssues: column.localLightIssues
                 )
             }
             for point in changed {
@@ -84,7 +84,8 @@ package enum PreviewBlocks {
                 column.entities = []
                 let neighbors = Dictionary(uniqueKeysWithValues: address.neighbors.compactMap { a in context[a].map { (a, $0) } })
                 var packet = try TerrainMesher.build(
-                    column, neighbors: neighbors, materials: materials, cells: selected, surfaceContext: surfaceContext ?? (repairing ? columns : nil),
+                    column, neighbors: neighbors, materials: materials, cells: selected,
+                    surfaceContext: surfaceContext ?? (repairing ? columns : nil),
                     check: check)
                 if let objects = materials.objects {
                     packet = try ObjectMesher(library: objects, materials: materials).attach(

@@ -87,6 +87,17 @@ package struct PageChange: Codable, Sendable {
     }
 }
 
+package struct DocumentLightState: Codable, Sendable {
+    package let patch: LightPropagation.Patch
+    package let sources: [ColumnAddress]
+}
+
+package struct LightChange: Codable, Sendable {
+    package let column: ColumnAddress
+    package let before: DocumentLightState?
+    package let after: DocumentLightState
+}
+
 package struct DocumentCommand: Codable, Sendable {
     package var identifier: UUID? = UUID()
     package let label: String
@@ -98,6 +109,7 @@ package struct DocumentCommand: Codable, Sendable {
     package var quarantine: QuarantineChange? = nil
     package var created: [ColumnAddress: ChunkColumn]? = nil
     package var extent: StructureExtentChange? = nil
+    package var lighting: [LightChange]? = nil
 
     package var columns: Set<ColumnAddress> {
         Set(pages.map(\.address.column) + (entities ?? []).map(\.column) + (created ?? [:]).keys + (quarantine.map { [$0.column] } ?? []))
@@ -126,7 +138,7 @@ package struct DocumentCommand: Codable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case identifier, label, selection, changedBlocks, pages, entities, quarantine, created, extent, countsBlocks
+        case identifier, label, selection, changedBlocks, pages, entities, quarantine, created, extent, countsBlocks, lighting
     }
 
     package init(from decoder: any Decoder) throws {
@@ -142,6 +154,7 @@ package struct DocumentCommand: Codable, Sendable {
             extent: try values.decodeIfPresent(StructureExtentChange.self, forKey: .extent),
             countsBlocks: try values.decodeIfPresent(Bool.self, forKey: .countsBlocks))
         quarantine = try values.decodeIfPresent(QuarantineChange.self, forKey: .quarantine)
+        lighting = try values.decodeIfPresent([LightChange].self, forKey: .lighting)
     }
 }
 
@@ -209,6 +222,8 @@ package struct DocumentView: Sendable {
     package var entities: [ColumnAddress: [WorldEntity]] = [:]
     package var quarantine: [ColumnAddress: QuarantinePatch] = [:]
     package var quarantineDigests: [ColumnAddress: Data] = [:]
+    package var lighting: [ColumnAddress: DocumentLightState] = [:]
+    package var lightingDigests: [ColumnAddress: Data] = [:]
 
     package var initialExtent: BlockSelection? = nil
     package var extent: BlockSelection? = nil
@@ -276,6 +291,8 @@ package struct DocumentView: Sendable {
         result.originallyAbsent = selected(originallyAbsent)
         result.baselines = selected(baselines)
         result.baselineDigests = selected(baselineDigests)
+        result.lighting = selected(lighting)
+        result.lightingDigests = selected(lightingDigests)
         return result
     }
 
@@ -291,25 +308,33 @@ package struct DocumentView: Sendable {
             removed.formUnion(patch.removedObjects)
             added += patch.addedObjects ?? []
         }
+        let localLight = lighting[base.address]?.patch
+        var light = base.light
+        if let localLight, !localLight.sections.isEmpty {
+            light = (light ?? [:]).merging(localLight.sections) { _, new in new }
+        }
+        let issues = Array(Set((base.localLightIssues ?? []) + (localLight?.issues ?? []))).sorted()
         return ChunkColumn(
             address: base.address, dataVersion: base.dataVersion, sections: sections,
             sourceBytes: base.sourceBytes, fingerprint: base.fingerprint, entities: entities[base.address] ?? base.entities,
             blockEntities: (quarantine[base.address]?.blockEntities ?? base.blockEntities).filter { !removed.contains($0.position) } + added,
             biomes: base.biomes, generationStatus: base.generationStatus,
             quarantined: quarantine[base.address].map(\.records) ?? base.quarantined,
-            light: base.light, lightIssues: base.lightIssues, motionBlocking: blocksChanged ? nil : base.motionBlocking)
+            light: light, lightIssues: base.lightIssues, motionBlocking: blocksChanged ? nil : base.motionBlocking,
+            localLightIssues: issues.isEmpty ? nil : issues)
     }
 
     package func key(_ original: Data, at address: ColumnAddress) -> Data {
         let points = [address] + address.neighbors
-        guard points.contains(where: { digests[$0] != nil || baselineDigests[$0] != nil }) else { return original }
+        guard points.contains(where: { digests[$0] != nil || baselineDigests[$0] != nil || lightingDigests[$0] != nil }) else { return original }
         var hash = SHA256()
         hash.update(data: original)
-        hash.update(data: Data("document-terrain-2\0".utf8))
+        hash.update(data: Data("document-terrain-3-local-light\0".utf8))
         for point in points {
             hash.update(data: Data("\(point.x),\(point.z):".utf8))
             hash.update(data: baselineDigests[point] ?? Data())
             hash.update(data: digests[point] ?? Data())
+            hash.update(data: lightingDigests[point] ?? Data())
         }
         return Data(hash.finalize())
     }
@@ -337,6 +362,11 @@ package struct DocumentView: Sendable {
         try apply(command.pages, forward: forward)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.sortedKeys]
+        for change in command.lighting ?? [] {
+            let patch = forward ? change.after : change.before
+            lighting[change.column] = patch
+            lightingDigests[change.column] = try patch.map { Data(SHA256.hash(data: try encoder.encode($0))) }
+        }
         for change in command.entities ?? [] {
             let values = forward ? change.after : change.before
             entities[change.column] = values

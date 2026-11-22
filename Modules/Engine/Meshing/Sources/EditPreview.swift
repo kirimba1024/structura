@@ -95,9 +95,10 @@ package enum EditPreview {
                 }
             }
         }
-        if !changed.isEmpty {
+        let relit = try relitBlocks(before: columns, after: prepared, check: check)
+        if !changed.isEmpty || !relit.isEmpty {
             try builder.append(
-                PreviewBlocks.build(changed: Array(changed), columns: prepared, origin: origin, materials: materials, check: check), check: check)
+                PreviewBlocks.build(changed: Array(changed), columns: prepared, origin: origin, materials: materials, relit: relit, check: check), check: check)
         }
         var geometry = try builder.geometry(check: check)
         for address in addresses {
@@ -108,6 +109,37 @@ package enum EditPreview {
             geometry.replacedEntities.formUnion(try (difference.removed + difference.added).map(EntityTree.renderKey))
         }
         return geometry
+    }
+
+    private static func relitBlocks(
+        before: [ColumnAddress: ChunkColumn], after: [ColumnAddress: ChunkColumn], check: @Sendable () throws -> Void
+    ) throws -> Set<BlockPosition> {
+        var blocks = Set<BlockPosition>()
+        for (address, column) in after {
+            guard let original = before[address], original.light != column.light else { continue }
+            for (y, light) in column.light ?? [:] where light != original.light?[y] {
+                try check()
+                let old = original.savedLight(in: y)
+                for index in 0..<4096 where old?.sample(index) != light.sample(index) {
+                    if index & 255 == 0 { try check() }
+                    let point = BlockPosition(x: address.x * 16 + (index & 15), y: y * 16 + (index >> 8), z: address.z * 16 + (index >> 4 & 15))
+                    for dy in -1...1 {
+                        for dz in -1...1 {
+                            for dx in -1...1 {
+                                let owner = point + SIMD3(dx, dy, dz)
+                                guard !blocks.contains(owner),
+                                    let state = after[owner.column]?.sections[owner.section]?.state(owner.x & 15, owner.y & 15, owner.z & 15),
+                                    !state.isAir, !state.isOmitted
+                                else { continue }
+                                blocks.insert(owner)
+                                guard blocks.count <= 131_072 else { throw WorldError.invalid("Large preview: bounds only above 131,072 relit cells") }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return blocks
     }
 
     private static func bounds(_ edits: [RegionEdit]) throws -> BlockSelection {

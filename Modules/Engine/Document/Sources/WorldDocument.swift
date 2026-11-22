@@ -205,7 +205,10 @@ package actor WorldDocument {
         committing = true
         archive = next
         view = replacement
-        let columns = commands.reduce(into: Set<ColumnAddress>()) { $0.formUnion($1.columns) }
+        let columns = commands.reduce(into: Set<ColumnAddress>()) {
+            $0.formUnion($1.columns)
+            $0.formUnion(($1.lighting ?? []).map(\.column))
+        }
         let affected = columns.union(columns.flatMap(\.neighbors))
         return DocumentChange(
             view: view, affected: affected,

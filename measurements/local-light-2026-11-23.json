@@ -1,0 +1,164 @@
+{
+  "date": "2026-11-23",
+  "decision": "0677",
+  "source_sha256": "16c49b9f422c59531cc1c79c2df7a536af63e8f7e5425aa93bb5986bab8da30b",
+  "head_before": "c7da2f0c366f6ee382769d804e3c79b5574fec1a",
+  "scope": "Local physical display lighting prepared with geometry edits; original A read-only; saved relighting remains with Minecraft.",
+  "native_extraction": {
+    "inputs": {
+      "1.20.4": {
+        "sha256": "9221ab461a491bf9661cd8e773a5e662aaa43d600fa7970b8c12bbfb0431b838",
+        "pid": 34447,
+        "states": 26644,
+        "unknown": 102,
+        "face_pairs": 1728,
+        "properties": 123,
+        "shapes": 38
+      },
+      "1.20.5": {
+        "sha256": "49d5949adbb1021a7eb00c1b949f9e39934b10249cbf86d25004774d1b3ff510",
+        "pid": 34448,
+        "states": 26684,
+        "unknown": 0,
+        "face_pairs": 1728,
+        "properties": 126,
+        "shapes": 38
+      },
+      "1.21.1": {
+        "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+        "pid": 34449,
+        "states": 26684,
+        "unknown": 0,
+        "face_pairs": 1728,
+        "properties": 126,
+        "shapes": 38
+      }
+    },
+    "bytes": 76821,
+    "sha256": "4fc3846178bde073ab7c92bf8a15807576845067a2c72a070ac4755a0d834881"
+  },
+  "runs": [
+    {
+      "id": "20261122T222658.787011Z-1e9165",
+      "command": "test JavaBlockLightTests LocalLightingTests SaveLightingCompatibilityTests SavedLightingDataTests EraseIceLightingTests ReportedEraseLightingTests DocumentHistoryTests SaveTests/testSaveUndoSaveKeepsSessionHistoryAndReopenStartsFresh SaveRetryTests --configuration Debug",
+      "pid": 43267,
+      "seconds": 38.702,
+      "source_sha256": "16c49b9f422c59531cc1c79c2df7a536af63e8f7e5425aa93bb5986bab8da30b",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 43275,
+          "seconds": 13.422,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 23,
+            "passedTests": 23,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 43664,
+          "seconds": 24.932,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 16,
+            "passedTests": 16,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "20261122T222858.426783Z-82cc7a",
+      "command": "test JavaBlockLightTests LocalLightingTests SaveLightingCompatibilityTests SavedLightingDataTests EraseIceLightingTests ReportedEraseLightingTests DocumentHistoryTests SaveTests/testSaveUndoSaveKeepsSessionHistoryAndReopenStartsFresh SaveRetryTests --configuration Debug --asan",
+      "pid": 43708,
+      "seconds": 351.656,
+      "source_sha256": "16c49b9f422c59531cc1c79c2df7a536af63e8f7e5425aa93bb5986bab8da30b",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 43716,
+          "seconds": 145.677,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 23,
+            "passedTests": 23,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 44833,
+          "seconds": 205.625,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 16,
+            "passedTests": 16,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "reported_ground": {
+    "changed_blocks": 258,
+    "changed_pixels": 77920,
+    "columns": 9,
+    "preview_mismatch_bounds": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "preview_mismatch_examples": [],
+    "preview_mismatches": 0,
+    "reference_terrain_mismatches": 395,
+    "region_sha256": "SHA256 digest: 4ec83ed58c735c0efc1cb2b4efdc43cb1546631ae0090e48c287c5b83e6a0f02"
+  },
+  "pixel_channel_tolerance": 8,
+  "capture_directory": "<LOCAL>/structura-erase-light-6l5_d6gi",
+  "source_hashes": {
+    "Modules/Engine/Formats/Sources/JavaBlockLight.json.gz": "4fc3846178bde073ab7c92bf8a15807576845067a2c72a070ac4755a0d834881",
+    "Modules/Engine/Formats/Sources/JavaBlockLight.swift": "b103835a7011c5c25b3289169e6008dbdd33e82929b951b382fb1421d81638b0",
+    "Modules/Engine/Voxel/Sources/LightPropagation.swift": "2db2d546d9e32fb2cbd771724a22b1e0f2ae52f3d871543f1a3e2270050f4d12",
+    "Modules/Engine/Document/Sources/DocumentLighting.swift": "1711128870a3a12b36810094af806201bb26f16412650fe1e3d6a53862ad2334",
+    "Modules/Shell/Tests/ReportedEraseLightingTests.swift": "b1047e5da146d3c1f4d284829bee739ee8af84a68776b73a10f7c4e0289388c5",
+    "tools/minecraft/ExtractBlockLight.java": "23cc4ed5da1bf13736753da8bc3612815c3ea638d88bc07489839c91fcb99c4a",
+    "tools/minecraft/extract-block-light.py": "e845a5bf2ae73986f9166ff3bfa7c245d78fd6b4d13075988bcb09cc908d490b"
+  },
+  "limits": {
+    "changed_light_cells": 131072,
+    "wave_steps": 4194304
+  },
+  "remaining": "LIGHT22: independent unmerged/reference terrain differs in 395 pixels; production terrain and preview agree. Exact original stroke centers were not logged.",
+  "verification": {
+    "windows": false,
+    "downloads": false,
+    "source_world_writes": false,
+    "source_snapshot_unchanged": true,
+    "unique_scenarios": 39,
+    "debug_passes": 39,
+    "asan_passes": 39,
+    "skips": 0,
+    "quick_initial_failure": "Module card exceeded 40 lines; generated decision index status was stale. Both documentation checks corrected before commit."
+  },
+  "test_environment": {
+    "TEST_RUNNER_STRUCTURA_REPORTED_WORLD_REPLAY": "<LOCAL>/Library/Application Support/minecraft/saves/A",
+    "TEST_RUNNER_STRUCTURA_REPORTED_RENDER_CAPTURE": "<LOCAL>/structura-erase-light-6l5_d6gi",
+    "TEST_RUNNER_STRUCTURA_INTERFACE_SNAPSHOTS": "<LOCAL>/structura-erase-light-6l5_d6gi"
+  },
+  "source_scope": "Actual worktree including pre-existing edits; not a clean-HEAD test.",
+  "final_source_sha256": "d4a795b6f5ca7c30bbd9a9ac97c1977b1ecb81f2c3877c2ebdb3e373cfd267fe",
+  "post_test_changes": "Only Formats/AGENTS.md was shortened after the 39 Debug and 39 ASan scenarios. Swift, Java, Python and resources remain at the verified snapshot."
+}

@@ -47,6 +47,7 @@ package struct IsolationMask: Equatable, Sendable {
         return ChunkColumn(
             address: column.address, dataVersion: column.dataVersion, sections: pages, sourceBytes: column.sourceBytes, fingerprint: column.fingerprint,
             entities: column.entities.filter(containsEntity),
-            blockEntities: column.blockEntities.filter { contains($0.position) }, biomes: column.biomes, light: column.light, lightIssues: column.lightIssues)
+            blockEntities: column.blockEntities.filter { contains($0.position) }, biomes: column.biomes, light: column.light, lightIssues: column.lightIssues,
+            localLightIssues: column.localLightIssues)
     }
 }

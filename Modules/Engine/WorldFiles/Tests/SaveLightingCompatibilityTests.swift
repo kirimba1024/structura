@@ -30,7 +30,11 @@ final class SaveLightingCompatibilityTests: XCTestCase {
             _ = try await document.fill(BlockSelection(fixture.emitter, fixture.emitter), with: .air, id: UUID())
             for address in fixture.addresses {
                 let column = try await document.column(address)
-                XCTAssertEqual(column?.light, fixture.original[address]?.light)
+                if version == 3955, address != fixture.far {
+                    XCTAssertEqual(column?.savedLight(x: address.x * 16, y: fixture.emitter.y, z: fixture.emitter.z), 0xf0)
+                } else {
+                    XCTAssertEqual(column?.light, fixture.original[address]?.light)
+                }
             }
             _ = try await document.undo(id: UUID())
             try await fixture.assertCompatible(document)
@@ -56,7 +60,7 @@ final class SaveLightingCompatibilityTests: XCTestCase {
         }
     }
 
-    func testBlockChangeKeepsEditorLightAndLeavesRelightingToMinecraftAfterSave() async throws {
+    func testBlockChangeRecalculatesDisplayLightAndLeavesSavedRelightingToMinecraft() async throws {
         let fixture = try SaveLightFixture(name: "blocks-3955")
         defer { fixture.remove() }
         let document = fixture.document()
@@ -64,13 +68,16 @@ final class SaveLightingCompatibilityTests: XCTestCase {
             [RegionEdit(selection: .init(fixture.emitter, fixture.emitter), state: .air)],
             label: "Remove light source", context: Set(fixture.addresses))
         for address in [fixture.first, fixture.second] {
-            XCTAssertTrue(prepared.after[address]?.light == fixture.original[address]?.light)
+            XCTAssertTrue(prepared.before[address]?.light == fixture.original[address]?.light)
+            XCTAssertEqual(prepared.after[address]?.savedLight(x: address.x * 16, y: fixture.emitter.y, z: fixture.emitter.z), 0xf0)
         }
         XCTAssertNil(prepared.after[fixture.first]?.motionBlocking)
         XCTAssertTrue(prepared.after[fixture.second]?.motionBlocking == fixture.original[fixture.second]?.motionBlocking)
         XCTAssertTrue(prepared.after[fixture.far]?.light == fixture.original[fixture.far]?.light)
         _ = try await document.apply(prepared.edit, id: UUID())
         _ = try await document.save()
+        let shown = try await document.column(fixture.first)
+        XCTAssertEqual(shown?.savedLight(x: fixture.emitter.x, y: fixture.emitter.y, z: fixture.emitter.z), 0xf0)
         try fixture.capture("after-save")
         let root = try fixture.root(fixture.first)
         XCTAssertEqual(root["isLightOn"], .byte(0))

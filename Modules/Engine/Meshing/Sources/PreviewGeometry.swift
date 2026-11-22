@@ -101,7 +101,7 @@ package struct PreviewGeometry: Sendable {
             columns[address] = ChunkColumn(
                 address: address, dataVersion: column.dataVersion, sections: column.sections, sourceBytes: 0, fingerprint: 0,
                 entities: column.entities, blockEntities: column.blockEntities, biomes: source?.biomes ?? column.biomes,
-                light: source?.light, lightIssues: source?.lightIssues ?? [])
+                light: source?.light, lightIssues: source?.lightIssues ?? [], localLightIssues: source?.localLightIssues)
         }
         let occupied = Set(columns.keys)
         let neighbors = Set(occupied.flatMap(\.neighbors)).subtracting(occupied)
@@ -110,7 +110,7 @@ package struct PreviewGeometry: Sendable {
             guard let source = context[address] else { continue }
             columns[address] = ChunkColumn(
                 address: address, dataVersion: source.dataVersion, sections: [:], sourceBytes: 0, fingerprint: 0,
-                biomes: source.biomes, light: source.light, lightIssues: source.lightIssues)
+                biomes: source.biomes, light: source.light, lightIssues: source.lightIssues, localLightIssues: source.localLightIssues)
         }
         var cells: [BlockPosition] = []
         for index in value.indices.indices {

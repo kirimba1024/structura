@@ -4,8 +4,7 @@ NBT/SNBT, ZIP/LZ4 и самостоятельные форматы. Собств
 StructureFileFormat задаёт шесть файловых вариантов и выбор кодека; контейнер внутри SNBT определяется по данным. load/decode/encodedRoot получают один формат вместо пары флагов.
 
 Исходники — [Modules/Engine/Formats/Sources](Sources).
-Доступ package, зависимости заданы в Package.swift; внешний вход только Launcher.
-Ресурсы читаются из Bundle.module своего target; hosted-тесты используют bundle владельца.
+Доступ package; зависимости — Package.swift, внешний вход — Launcher. Ресурсы — Bundle.module своего target; hosted-тесты используют bundle владельца.
 Контракты — [архитектура](../../../docs/architecture.md), проверки — [разработка](../../../docs/dev.md).
 
 ItemStackSchema выбирает новый count по версии, сохраняет существующий NBT-тип
@@ -25,6 +24,7 @@ JavaBlockRegistry.Schema валидирует новые свойства для
 Неизменные чужие свойства сохраняются, неполные старые схемы не считаются строгими.
 JavaBlockEntityDefaults владеет точными versioned NBT defaults из локальных клиентов; BlockFill создаёт их до Preview/Apply, Paste сохраняет явные данные.
 JavaBlockSupport хранит native luminance в той же versioned маске, что solid и опоры; renderProperties возвращает два свойства одним lookup. Неподтверждённое состояние не становится нулевым источником.
+JavaBlockLight хранит versioned opacity, emission и точные маски native light-occlusion faces; извлечение проверяет их объединения самим клиентом. Неизвестные свойства и контекст не становятся прозрачным блоком.
 JavaHorizontalConnections хранит native-маски заборов/панелей/решёток/стен по версии и форме опоры; стены учитывают верхний блок и стойку. Неизвестный или зависимый от контекста результат даёт явный отказ.
 JavaStairConnections задаёт native inner/outer углы по facing/half и нужным соседям, сохраняя остальные свойства; неизвестный тип опоры даёт отказ.
 JavaCircuitConnections/JavaRailConnections задают native side/up/none, концы/кривые/подъёмы и развилки по сохранённому сигналу для 3700/3837/3955; power/powered сохраняются, неизвестный контекст даёт отказ.

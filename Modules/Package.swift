@@ -90,7 +90,8 @@ let package = Package(
             name: "Formats", dependencies: ["FileIO", "Minecraft", "WorldModel"], path: "Engine/Formats/Sources",
             resources: [
                 .process("BlockStates.json"), .process("JavaBlockEntityDefaults.nbt.gz"), .process("JavaHorizontalConnections.json.gz"),
-                .process("JavaCircuitConnections.json.gz"), .process("JavaBlockSupport.json.gz"), .process("JavaBlockSchemas.json.gz"),
+                .process("JavaCircuitConnections.json.gz"), .process("JavaBlockSupport.json.gz"), .process("JavaBlockLight.json.gz"),
+                .process("JavaBlockSchemas.json.gz"),
                 .process("LegacyStates.json"),
                 .process("LegacyEntityNames.json"), .process("LegacyContext.json"), .process("BedrockStates.json.gz"), .process("BedrockHistorical.json.gz"),
                 .process("JavaHistorical.json.gz"), .copy("Licenses"),

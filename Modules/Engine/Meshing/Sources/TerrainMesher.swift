@@ -25,7 +25,7 @@ package struct TerrainQuad: Sendable {
 package struct TerrainPacket: Sendable {
     package static let missingSavedLightIssue =
         "Saved lighting is unavailable or invalidated in some chunks. "
-        + "These blocks use editor lighting; Structura never calculates light."
+        + "These blocks use editor lighting; local recalculation requires known saved samples and native block properties."
     package static let unverifiedFluidSolidityIssue =
         "Fluid heights use approximate block solidity because native state properties are unavailable for these resources."
     package static let unverifiedLightingIssue =
@@ -414,6 +414,7 @@ package enum TerrainMesher {
         packet.overlays = mergedOverlays
         packet.weather = try WeatherColumns.build(column, materials: materials, check: check)
         packet.issues.formUnion(column.lightIssues ?? [])
+        packet.issues.formUnion(column.localLightIssues ?? [])
         if usesApproximateFluidSolidity { packet.issues.insert(TerrainPacket.unverifiedFluidSolidityIssue) }
         if usesApproximateLighting { packet.issues.insert(TerrainPacket.unverifiedLightingIssue) }
         for state in ambiguousModels {

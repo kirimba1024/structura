@@ -17,6 +17,20 @@ import dev_runs
 
 
 class DevelopmentCommandsTests(unittest.TestCase):
+    def test_package_resources_prefer_current_products_and_respect_explicit_overrides(self):
+        command = ["swift", "test", "--scratch-path", str(self.root / "build/dev/derived/swift-debug"), "--configuration", "debug"]
+        with patch.dict(os.environ, {"PATH": "existing"}, clear=True):
+            environment = dev_runs.command_environment(command)
+            self.assertEqual(environment["PACKAGE_RESOURCE_BUNDLE_PATH"], str(self.root / "build/dev/derived/swift-debug/out/Products/Debug"))
+            self.assertEqual(environment["PATH"], "existing")
+            self.assertNotIn("PACKAGE_RESOURCE_BUNDLE_PATH", os.environ)
+            self.assertNotIn("PACKAGE_RESOURCE_BUNDLE_PATH", dev_runs.command_environment(["xcodebuild", "test"]))
+        for key in ["PACKAGE_RESOURCE_BUNDLE_PATH", "PACKAGE_RESOURCE_BUNDLE_URL"]:
+            with patch.dict(os.environ, {key: "explicit"}, clear=True):
+                environment = dev_runs.command_environment(command)
+                self.assertEqual(environment[key], "explicit")
+                self.assertEqual(set(environment), {key})
+
     def test_retention_keeps_five_owned_reports_and_preserves_running_and_foreign_data(self):
         folder = self.root / "build/dev"
         for number in range(dev_runs.MAX_RUNS + 2):

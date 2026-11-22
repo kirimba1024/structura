@@ -88,12 +88,21 @@ extension WorldDocument {
         for column in inputs.values { try checkWriteVersion(column) }
         let current = view
         let later = Array(archive.commands[(states.index + 1)..<archive.cursor])
-        let command = try await compute.runCancellable { check in
+        var command = try await compute.runCancellable { check in
             try HistoryDelta.inverse(states.command, later: later, current: current, before: states.before, after: states.after, inputs: inputs, check: check)
         }
         try check(id)
         try requireHistory(identifier, revision: revision)
+        var sources: [ColumnAddress: DocumentSource] = [:]
+        for address in Set(command.pages.map(\.address.column)).sorted() {
+            try check(id)
+            guard let value = try await source(address) else { throw WorldError.invalid("The history lighting source is unavailable") }
+            sources[address] = value
+        }
+        let lit = try await prepareLighting(command, snapshot: current, available: sources, operation: id)
+        command = lit.command
         var next = archive
+        next.sources.merge(lit.sources.mapValues(\.digest)) { _, new in new }
         append(command, to: &next)
         var change = try await commit(next, command: command, id: id)
         change.commandID = command.identifier

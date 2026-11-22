@@ -22,6 +22,16 @@ MAX_LOG_BYTES = 256 * 1024
 RUN_OWNER = "Structura dev runner"
 
 
+def command_environment(command):
+    environment = os.environ.copy()
+    if command[:2] == ["swift", "test"] and "--scratch-path" in command:
+        scratch = Path(command[command.index("--scratch-path") + 1])
+        configuration = command[command.index("--configuration") + 1] if "--configuration" in command else "debug"
+        if "PACKAGE_RESOURCE_BUNDLE_PATH" not in environment and "PACKAGE_RESOURCE_BUNDLE_URL" not in environment:
+            environment["PACKAGE_RESOURCE_BUNDLE_PATH"] = str(scratch / "out/Products" / configuration.capitalize())
+    return environment
+
+
 def compact_output(step, run_dir):
     if step.get("status") != "passed":
         return
@@ -246,7 +256,10 @@ def execute(root, folder, label, make_steps):
                 step["storage"] = require_storage_budget(root, folder)
                 write_json(report, metadata)
             with Path(step["log"]).open("w") as log:
-                process = subprocess.Popen(command, cwd=root, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+                environment = command_environment(command)
+                if "PACKAGE_RESOURCE_BUNDLE_PATH" in environment:
+                    step["resource_bundle_path"] = environment["PACKAGE_RESOURCE_BUNDLE_PATH"]
+                process = subprocess.Popen(command, cwd=root, env=environment, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
                 step["pid"] = process.pid
                 write_json(report, metadata)
                 exit_code = process.wait()
