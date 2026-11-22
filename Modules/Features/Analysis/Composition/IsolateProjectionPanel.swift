@@ -13,11 +13,11 @@ struct IsolateProjectionPanel: View {
     @State private var viewports: [OrthographicProjection: ProjectionViewport] = [:]
     private var bounds: BlockSelection? { projections.requestedBounds }
 
-    private let layers: [(ProjectionLayers, String, Color, String)] = [
-        (.envelope, "Envelope", .purple, "Fill protected space with violet fog while keeping the structure visible."),
-        (.aura, "Aura", .cyan, "Show the narrow clearance outside the envelope as cyan fog."),
-        (.cavern, "Cavern", .blue, "Show the reserved exterior space as blue fog, cropped at its ground level."),
-        (.ground, "Ground guide", .orange, "Show the inferred local ground level. This guide does not generate or change blocks."),
+    private let layers: [(ProjectionLayers, String, String)] = [
+        (.envelope, "Envelope", "Show protected cells, including interior air, as a translucent pink block mesh."),
+        (.aura, "Aura", "Show the narrow clearance outside the envelope as a translucent cyan block mesh."),
+        (.cavern, "Cavern", "Show reserved exterior cells as a translucent blue block mesh, cropped at ground level."),
+        (.ground, "Ground guide", "Show the inferred local ground level. This guide does not generate or change blocks."),
     ]
 
     var body: some View {
@@ -30,7 +30,6 @@ struct IsolateProjectionPanel: View {
                     }
                 }
             }
-            densityControl
             sectionControls
             let columns = height < 640 ? 3 : 2
             VStack(spacing: Appearance.grid) {
@@ -59,22 +58,6 @@ struct IsolateProjectionPanel: View {
         .onDisappear {
             projections.shown = false
         }
-    }
-
-    private var densityControl: some View {
-        HStack(spacing: Appearance.grid) {
-            Text("Volume fog")
-            Slider(value: $projections.volumeDensity, in: VolumeOverlay.densityRange, step: 0.01)
-                .accessibilityLabel("Volume fog")
-                .accessibilityValue("\(Int((projections.volumeDensity * 100).rounded())) percent")
-                .accessibilityIdentifier("volumeFogDensity")
-            Text("\(Int((projections.volumeDensity * 100).rounded()))%")
-                .monospacedDigit().frame(width: 36, alignment: .trailing).accessibilityHidden(true)
-        }
-        .frame(height: Appearance.controlHeight)
-        .hoverHint("Volume fog\nAdjust the colored Envelope, Aura and Cavern fog in the 3D scene. The six side images keep their fixed colors.")
-        .disabled(
-            reason: layersUnavailable ?? (projections.layers.isDisjoint(with: .volumes) ? "Enable Envelope, Aura or Cavern first. Ground has no fog." : nil))
     }
 
     private var sectionControls: some View {
@@ -162,8 +145,12 @@ struct IsolateProjectionPanel: View {
         }.frame(height: Appearance.controlHeight)
     }
 
-    private func layerToggle(_ descriptor: (ProjectionLayers, String, Color, String)) -> some View {
-        let (layer, title, color, detail) = descriptor
+    private func layerToggle(_ descriptor: (ProjectionLayers, String, String)) -> some View {
+        let (layer, title, detail) = descriptor
+        let color =
+            SelectionProjections.styles.first { $0.layer == layer }.map {
+                Color(red: $0.color.x / 255, green: $0.color.y / 255, blue: $0.color.z / 255)
+            } ?? .orange
         let reason = layersUnavailable
         return Toggle(
             isOn: Binding(

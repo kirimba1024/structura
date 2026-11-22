@@ -16,33 +16,19 @@ final class RenderVolumes {
     private struct Style {
         var origin: SIMD4<Float>
         var tint: SIMD4<Float>
-        var size: SIMD4<UInt32>
         var appearance: SIMD4<Float>
-    }
-
-    private struct FogStyle {
-        var origin: SIMD4<Float>
-        var size: SIMD4<UInt32>
-        var envelope: SIMD4<Float>
-        var aura: SIMD4<Float>
-        var cavern: SIMD4<Float>
-        var settings: SIMD4<Float>
-        var lower: SIMD4<Float>
-        var upper: SIMD4<Float>
     }
 
     private let device: any MTLDevice
     private let surface: any MTLRenderPipelineState
     private let composite: any MTLRenderPipelineState
-    private let fog: any MTLRenderPipelineState
     private let depthWrite: any MTLDepthStencilState
-    private var geometry: (id: UUID, contours: Bool, parts: [Part])?
-    private var field: (id: UUID, buffer: any MTLBuffer, size: SIMD3<Int>)?
+    private var geometry: (id: UUID, parts: [Part])?
     private var normals: (any MTLTexture)?
     private var nearestDepth: (any MTLTexture)?
     private(set) var uploads = 0
     var bytes: Int {
-        (geometry?.parts.reduce(0) { $0 + ($1.buffer?.length ?? 0) } ?? 0) + (field?.buffer.length ?? 0)
+        (geometry?.parts.reduce(0) { $0 + ($1.buffer?.length ?? 0) } ?? 0)
             + (normals.map { $0.width * $0.height * 8 } ?? 0)
     }
 
@@ -65,7 +51,6 @@ final class RenderVolumes {
         }
         surface = try pipeline("volumeSurfaceVertex", "volumeSurfaceFragment", nearest: true)
         composite = try pipeline("volumeScreenVertex", "volumeCompositeFragment")
-        fog = try pipeline("volumeScreenVertex", "volumeFogFragment")
         let descriptor = MTLDepthStencilDescriptor()
         descriptor.depthCompareFunction = .greaterEqual
         descriptor.isDepthWriteEnabled = true
@@ -75,48 +60,36 @@ final class RenderVolumes {
 
     func reset() {
         geometry = nil
-        field = nil
         normals = nil
         nearestDepth = nil
     }
 
-    private func fogColor(_ color: SIMD4<Float>, density: Float) -> SIMD4<Float> {
+    private func linearColor(_ color: SIMD4<Float>) -> SIMD4<Float> {
         func linear(_ value: Float) -> Float {
             value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
         }
-        return SIMD4(linear(color.x), linear(color.y), linear(color.z), density)
+        return SIMD4(linear(color.x), linear(color.y), linear(color.z), color.w)
     }
 
-    func prepare(_ overlay: VolumeOverlay?, contours: Bool) throws {
+    func prepare(_ overlay: VolumeOverlay?) throws {
         guard let overlay else {
             reset()
             return
         }
-        guard geometry?.id != overlay.id || geometry?.contours != contours else { return }
+        guard geometry?.id != overlay.id else { return }
         guard overlay.geometryBytes <= VolumeOverlay.pointLimit * MemoryLayout<SIMD4<Float>>.stride,
             overlay.parts.allSatisfy({ $0.points.count % 3 == 0 })
         else { throw WorldError.invalid("Invalid 3D volume geometry") }
         var parts: [Part] = []
         for part in overlay.parts {
             var buffer: (any MTLBuffer)?
-            if !part.points.isEmpty, contours || part.kind == UInt32(RenderVolumeGround) {
+            if !part.points.isEmpty {
                 buffer = part.points.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) }
                 guard buffer != nil else { throw WorldError.invalid("Unable to allocate 3D volume geometry") }
             }
-            parts.append(Part(buffer: buffer, count: part.points.count, color: part.color, kind: part.kind))
+            parts.append(Part(buffer: buffer, count: part.points.count, color: linearColor(part.color), kind: part.kind))
         }
-        if let value = overlay.field, field?.id != value.id {
-            let size = value.size
-            guard (0..<3).allSatisfy({ size[$0] > 0 }), value.cells.count <= 8_388_608,
-                value.cells.count / size.x / size.y == size.z, value.cells.count % size.x == 0, value.cells.count / size.x % size.y == 0,
-                size.x + size.y + size.z <= VolumeOverlay.traversalLimit
-            else { throw WorldError.invalid("Invalid or oversized 3D volume field") }
-            let buffer = value.cells.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) }
-            guard let buffer else { throw WorldError.invalid("Unable to allocate 3D volume field") }
-            field = (value.id, buffer, size)
-        }
-        if overlay.field == nil { field = nil }
-        geometry = (overlay.id, contours, parts)
+        geometry = (overlay.id, parts)
         if !parts.contains(where: { $0.buffer != nil }) {
             normals = nil
             nearestDepth = nil
@@ -144,7 +117,7 @@ final class RenderVolumes {
 
     func draw(
         _ overlay: VolumeOverlay, command: any MTLCommandBuffer, target: any MTLTexture, sceneDepth: any MTLTexture,
-        camera: CameraSnapshot, uniforms: any MTLBuffer, contours: Bool, density: Double, visibleArea: SIMD4<Int>?
+        camera: CameraSnapshot, uniforms: any MTLBuffer, contours: Bool, visibleArea: SIMD4<Int>?
     ) throws -> (calls: Int, quads: Int) {
         guard let geometry, geometry.id == overlay.id else { return (0, 0) }
         let origin = SIMD4(SIMD3<Float>(overlay.origin.vector - camera.position), Float(0))
@@ -165,45 +138,11 @@ final class RenderVolumes {
         }
         var calls = 0
         var quads = 0
-        let opacity = min(
-            VolumeOverlay.densityRange.upperBound, max(VolumeOverlay.densityRange.lowerBound, density.isFinite ? density : VolumeOverlay.defaultDensity))
-        if let field, opacity > 0 {
-            var style = FogStyle(
-                origin: origin, size: SIMD4(UInt32(field.size.x), UInt32(field.size.y), UInt32(field.size.z), 0),
-                envelope: .zero, aura: .zero, cavern: .zero,
-                settings: SIMD4(Float(opacity), 0.18, 0, Float(field.size.x + field.size.y + field.size.z)),
-                lower: .zero, upper: SIMD4(Float(field.size.x), Float(field.size.y), Float(field.size.z), 0))
-            let volumes = overlay.parts.filter { $0.kind & UInt32(RenderVolumeFogMask) != 0 }
-            if !volumes.isEmpty, volumes.allSatisfy({ $0.bounds != nil }) {
-                let lower = volumes.compactMap(\.bounds).reduce(SIMD3<Float>(repeating: .infinity)) { simd_min($0, $1.lower) }
-                let upper = volumes.compactMap(\.bounds).reduce(SIMD3<Float>(repeating: -.infinity)) { simd_max($0, $1.upper) }
-                style.lower = SIMD4(lower, 0)
-                style.upper = SIMD4(upper, 0)
-            }
-            for part in geometry.parts {
-                switch part.kind {
-                case UInt32(RenderVolumeEnvelope): style.envelope = fogColor(part.color, density: 0.55)
-                case UInt32(RenderVolumeAura): style.aura = fogColor(part.color, density: 0.85)
-                case UInt32(RenderVolumeCavern): style.cavern = fogColor(part.color, density: 0.30)
-                default: continue
-                }
-                style.size.w |= part.kind
-            }
-            if style.size.w != 0 {
-                let encoder = try compositeEncoder()
-                encoder.setRenderPipelineState(fog)
-                encoder.setFragmentBuffer(field.buffer, offset: 0, index: 0)
-                encoder.setFragmentBytes(&style, length: MemoryLayout<FogStyle>.stride, index: 2)
-                encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-                encoder.endEncoding()
-                calls += 1
-            }
-        }
         let surfaces = geometry.parts.filter { $0.buffer != nil }
         guard !surfaces.isEmpty else { return (calls, quads) }
         try resize(width: target.width, height: target.height)
         guard let normals, let nearestDepth else { return (calls, quads) }
-        var style = Style(origin: origin, tint: .zero, size: .zero, appearance: .zero)
+        var style = Style(origin: origin, tint: .zero, appearance: .zero)
         for part in surfaces {
             for back in contours && part.kind != UInt32(RenderVolumeGround) ? [false, true] : [false] {
                 let pass = MTLRenderPassDescriptor()
@@ -238,7 +177,7 @@ final class RenderVolumes {
                 }
                 style.tint = part.color
                 style.appearance = SIMD4(
-                    part.kind == UInt32(RenderVolumeGround) ? 0.045 : 0, contours ? 0.7 * strength : 0,
+                    part.kind == UInt32(RenderVolumeGround) ? 0.045 : part.color.w, contours ? 0.7 * strength : 0,
                     contours ? 0.12 * strength : 0, back ? -strength : strength)
                 compositeEncoder.setRenderPipelineState(composite)
                 compositeEncoder.setFragmentTexture(normals, index: 0)

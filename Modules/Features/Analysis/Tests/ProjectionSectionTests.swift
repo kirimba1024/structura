@@ -42,17 +42,15 @@ import XCTest
         XCTAssertFalse(session.running)
     }
 
-    func testIndependentViewsKeepTheirOwnCutawayDensityAndColoring() {
+    func testIndependentViewsKeepTheirOwnCutawayContoursAndColoring() {
         let first = makeSession()
         let second = makeSession()
         first.showVirtual(value(SIMD3(4, 4, 4)), reveal: false)
         second.showVirtual(value(SIMD3(4, 4, 4)), reveal: false)
         first.section = .init(axis: 1, position: 2, reversed: true)
-        first.volumeDensity = 0.73
         first.volumeContours = true
         first.coloring = .families
         XCTAssertNil(second.section)
-        XCTAssertEqual(second.volumeDensity, VolumeOverlay.defaultDensity)
         XCTAssertFalse(second.volumeContours)
         XCTAssertEqual(second.coloring, .blocks)
         first.update(nil)

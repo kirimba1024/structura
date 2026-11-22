@@ -80,7 +80,7 @@ package enum SelectionProjections {
     package static let order: [OrthographicProjection] = [.top, .north, .east, .bottom, .south, .west]
     package static let background = SIMD3<Double>(236, 234, 222)
     package static let styles: [(layer: ProjectionLayers, color: SIMD3<Double>, opacity: Double)] = [
-        (.cavern, SIMD3(88, 132, 235), 0.14), (.aura, SIMD3(56, 192, 224), 0.22), (.envelope, SIMD3(190, 76, 226), 0.26),
+        (.cavern, SIMD3(88, 132, 235), 0.14), (.aura, SIMD3(56, 192, 224), 0.22), (.envelope, SIMD3(224, 84, 196), 0.32),
     ]
     package static let familyColors: [String: SIMD3<Double>] = [
         "grass": SIMD3(92, 151, 72), "plant": SIMD3(81, 132, 71), "dirt": SIMD3(133, 91, 57), "sand": SIMD3(210, 190, 133), "log": SIMD3(91, 62, 39),

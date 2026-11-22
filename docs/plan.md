@@ -14,9 +14,10 @@
 Необходимую защиту добавлять вместе с исправлением. Новые возможности — по выбору пользователя; [IDEA06-01…20](proposals/2026-11-06-deferred-ideas.md) отложены, реализация не выбрана.
 Поручение 09.11: проходить открытую очередь без задач, требующих модов и их ресурсов.
 
-## Очередь — уточнено 20.11
+## Очередь — уточнено 22.11
 
-Сначала открытые отказы данных и ввода из [остатка замечаний 10–14.11](research/2026-11-10-live-editor-fixes.md); принятые исправления повторно не брать.
+**Сначала [отказы 22.11](research/2026-11-22-live-editor-feedback.md):** полосы в небе и чёрные поверхности после Erase → цели инструментов и ввод; расчёт и меши Envelope, вход Animations проверены.
+Далее [остаток замечаний 10–14.11](research/2026-11-10-live-editor-fixes.md); принятые исправления повторно не брать.
 Приняты [объёмы Isolate](decisions/0576-independent-isolate-volume-publication.md) и [этапы кадра K5](decisions/0577-named-scene-preparation-and-submission.md); живой клик не проверен.
 [S2](decisions/0581-owned-tool-restoration-and-flight-transitions.md) и [M3/S3](decisions/0580-workspace-drain-and-independent-editing-tests.md) приняты: инструмент, переходы, завершение документа и независимые операции; UX11 остаётся открытым.
 [LGM18](decisions/0622-physical-saved-light-and-unambiguous-models.md) закрыт: физические samples, partial faces, smooth/flat, variants и порядок quads; 105 ASan-сценариев и ограниченный Release-замер.

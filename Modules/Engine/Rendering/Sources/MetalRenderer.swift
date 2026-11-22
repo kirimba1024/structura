@@ -48,7 +48,6 @@ package struct DrawableFrame: @unchecked Sendable {
     package var volumeOverlay: VolumeOverlay? = nil
     package var volumeSection: VolumeSection? = nil
     package var volumeContours = false
-    package var volumeDensity = VolumeOverlay.defaultDensity
     package var auras: [EntityAura] = []
     package var pending: BlockSelection? = nil
     package var stampBounds: [BlockSelection] = []
@@ -1784,7 +1783,7 @@ package actor MetalRenderer: TerrainDestination {
         encoder.endEncoding()
         let drawn = try volumes.draw(
             overlay, command: command, target: submission.texture, sceneDepth: depth, camera: submission.camera,
-            uniforms: uniforms[slot], contours: submission.volumeContours, density: submission.volumeDensity, visibleArea: submission.visibleArea)
+            uniforms: uniforms[slot], contours: submission.volumeContours, visibleArea: submission.visibleArea)
         sample.drawCalls += drawn.calls
         sample.quads += drawn.quads
         pass.colorAttachments[0].loadAction = .load
@@ -1857,7 +1856,7 @@ package actor MetalRenderer: TerrainDestination {
             return
         }
         do {
-            try volumes.prepare(submission.volumeOverlay, contours: submission.volumeContours)
+            try volumes.prepare(submission.volumeOverlay)
         } catch {
             freeSlots.append(slot)
             completion?(0, error.localizedDescription)

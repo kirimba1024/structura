@@ -1,30 +1,38 @@
-import Analysis
 import Document
 import Formats
 import Meshing
 import WorldModel
 import XCTest
 
+@testable import Analysis
+
 @MainActor final class ProjectionVolumeTests: XCTestCase {
-    func testProtectedAirRemainsDistinctFromBuildingBlocks() throws {
+    func testProtectedAirAndBuildingBlocksShareTheMeshAtTheExactCutawayBoundary() throws {
         let source = courtyard()
-        let sheet = try SelectionProjections.render(source, origin: .zero, materials: nil, coloring: .blocks, layers: [.envelope], scope: .structure)
+        let sheet = try SelectionProjections.render(
+            source, origin: .zero, materials: nil, coloring: .blocks, layers: [.envelope], scope: .structure,
+            section: .init(axis: 1, position: 3))
         let overlay = try XCTUnwrap(sheet.volumeOverlay)
-        let field = try XCTUnwrap(overlay.field)
-        func cell(_ x: Int, _ y: Int, _ z: Int) -> UInt8 {
-            let x = x - overlay.origin.x
-            let y = y - overlay.origin.y
-            let z = z - overlay.origin.z
-            return field.cells[x + z * field.size.x + y * field.size.x * field.size.z]
-        }
-        XCTAssertEqual(cell(4, 2, 4) & 17, 1)
-        XCTAssertEqual(cell(1, 2, 4) & 17, 17)
+        let data = try XCTUnwrap(sheet.volumeData)
+        XCTAssertTrue(try protected(SIMD3(4, 2, 4), in: data))
+        XCTAssertTrue(try protected(SIMD3(1, 2, 4), in: data))
         XCTAssertEqual(source.state(.init(x: 4, y: 2, z: 4)), .air)
-        XCTAssertTrue(field.cells.contains { $0 & 2 != 0 })
-        XCTAssertTrue(field.cells.contains { $0 & 4 != 0 })
+        let points = try XCTUnwrap(overlay.parts.first).points
+        XCTAssertTrue(
+            stride(from: 0, to: points.count, by: 6).contains { start in
+                let face = points[start..<(start + 6)]
+                guard let x0 = face.map(\.x).min(), let x1 = face.map(\.x).max(), let z0 = face.map(\.z).min(), let z1 = face.map(\.z).max() else {
+                    return false
+                }
+                return face.allSatisfy { $0.w == 3 && $0.y + Float(overlay.origin.y) == 3 }
+                    && x0 + Float(overlay.origin.x) <= 4 && x1 + Float(overlay.origin.x) >= 5
+                    && z0 + Float(overlay.origin.z) <= 4 && z1 + Float(overlay.origin.z) >= 5
+            })
+        XCTAssertTrue(try XCTUnwrap(data.envelope).aura.contains(true))
+        XCTAssertTrue(try XCTUnwrap(data.envelope).cavern.contains(true))
     }
 
-    func testCapturedTerrainAndGrassStayVisibleWithoutBecomingEnvelopeFog() throws {
+    func testCapturedTerrainAndGrassStayVisibleOutsideTheEnvelopeMesh() throws {
         let building = courtyard()
         let size = SIMD3(17, 6, 17)
         var cells = [UInt32](repeating: 0, count: size.x * size.y * size.z)
@@ -44,30 +52,27 @@ import XCTest
             indices: cells, objects: [])
         let origin = BlockPosition(x: 100, y: 64, z: -40)
         let sheet = try SelectionProjections.render(source, origin: origin, materials: nil, coloring: .blocks, layers: [.envelope], scope: .structure)
-        let overlay = try XCTUnwrap(sheet.volumeOverlay)
-        let field = try XCTUnwrap(overlay.field)
-        func cell(_ point: SIMD3<Int>) -> UInt8 {
-            let local = origin + point - overlay.origin
-            return field.cells[local.x + local.z * field.size.x + local.y * field.size.x * field.size.z]
-        }
+        let data = try XCTUnwrap(sheet.volumeData)
         XCTAssertEqual(sheet.views.count, 6)
-        XCTAssertEqual(cell(SIMD3(8, 2, 8)) & 17, 1)
-        XCTAssertEqual(cell(SIMD3(5, 2, 8)) & 17, 17)
-        XCTAssertEqual(cell(SIMD3(1, 0, 1)) & 17, 16)
-        XCTAssertEqual(cell(SIMD3(1, 1, 1)) & 17, 16)
+        XCTAssertTrue(try protected(SIMD3(8, 2, 8), in: data, origin: origin))
+        XCTAssertTrue(try protected(SIMD3(5, 2, 8), in: data, origin: origin))
+        XCTAssertFalse(try protected(SIMD3(1, 0, 1), in: data, origin: origin))
+        XCTAssertFalse(try protected(SIMD3(1, 1, 1), in: data, origin: origin))
+        XCTAssertFalse(try XCTUnwrap(source.state(.init(x: 1, y: 0, z: 1))).isAir)
+        XCTAssertFalse(try XCTUnwrap(source.state(.init(x: 1, y: 1, z: 1))).isAir)
         XCTAssertEqual(source.indices, cells)
     }
 
-    func testThinStructuresKeepTheFogTraversalBudgetAfterEnvelopeInference() throws {
+    func testLongStructuresUseTheMeshBudgetWithoutAFogTraversalLimit() throws {
         let source = BlockClipboard(
-            dataVersion: 3955, size: SIMD3(1, 1, 470), palette: [.init(name: "minecraft:stone", properties: [:])],
-            indices: [UInt32](repeating: 0, count: 470), objects: [])
+            dataVersion: 3955, size: SIMD3(1, 1, 1100), palette: [.init(name: "minecraft:stone", properties: [:])],
+            indices: [UInt32](repeating: 0, count: 1100), objects: [])
         let sheet = try SelectionProjections.render(source, origin: .zero, materials: nil, coloring: .blocks, layers: [.envelope], scope: .structure)
         let overlay = try XCTUnwrap(sheet.volumeOverlay)
-        let field = try XCTUnwrap(overlay.field)
-        XCTAssertLessThanOrEqual(field.size.x + field.size.y + field.size.z, VolumeOverlay.traversalLimit)
+        XCTAssertFalse(overlay.parts.isEmpty)
+        XCTAssertLessThanOrEqual(overlay.parts.reduce(0) { $0 + $1.points.count }, VolumeOverlay.pointLimit)
         XCTAssertEqual(sheet.views.count, 6)
-        XCTAssertTrue(field.cells.contains { $0 & 17 == 17 })
+        XCTAssertTrue(try protected(SIMD3(0, 0, 1099), in: XCTUnwrap(sheet.volumeData)))
     }
 
     func testLayerSwitchesAndSectionReuseMasksAndPreserveTheSixWholeViews() async throws {
@@ -79,13 +84,13 @@ import XCTest
         session.showVirtual(source)
         await session.waitUntilIdle()
         XCTAssertNil(session.failure, session.status)
-        let identity = try XCTUnwrap(session.volumeOverlay?.field?.id)
+        let mask = try XCTUnwrap(session.sheet?.volumeData?.envelope).envelope
         let originalOverlay = try XCTUnwrap(session.volumeOverlay?.id)
         for layer: ProjectionLayers in [.aura, .cavern, [.envelope, .aura, .cavern, .ground]] {
             session.layers = layer
             await session.waitUntilIdle()
             XCTAssertNil(session.failure, session.status)
-            XCTAssertEqual(session.volumeOverlay?.field?.id, identity)
+            XCTAssertEqual(session.sheet?.volumeData?.envelope?.envelope, mask)
         }
         let combinedOverlay = try XCTUnwrap(session.volumeOverlay?.id)
         session.layers = [.envelope]
@@ -98,7 +103,7 @@ import XCTest
         session.section = .init(axis: 1, position: 3)
         await session.waitUntilIdle()
         XCTAssertNil(session.failure, session.status)
-        XCTAssertEqual(session.volumeOverlay?.field?.id, identity)
+        XCTAssertEqual(session.sheet?.volumeData?.envelope?.envelope, mask)
         XCTAssertEqual(session.sheet?.views.map(\.pixels), before)
         let overlay = try XCTUnwrap(session.volumeOverlay)
         XCTAssertTrue(overlay.parts.filter { $0.kind != 8 }.flatMap(\.points).allSatisfy { $0.y <= Float(3 - overlay.origin.y) })
@@ -109,7 +114,7 @@ import XCTest
         XCTAssertNil(session.sheet)
     }
 
-    func testFogIsReadyEvenWhenSixSidesCannotLoadEntityTextures() async throws {
+    func testMeshIsReadyEvenWhenSixSidesCannotLoadEntityTextures() async throws {
         let source = courtyard()
         let value = BlockClipboard(
             dataVersion: source.dataVersion, size: source.size, palette: source.palette, indices: source.indices, objects: source.objects,
@@ -128,7 +133,7 @@ import XCTest
         XCTAssertEqual(session.failure, "Entity textures are still loading")
         XCTAssertNil(session.sheet)
         let overlay = try XCTUnwrap(session.volumeOverlay)
-        XCTAssertNotNil(overlay.field)
+        XCTAssertFalse(overlay.parts.flatMap(\.points).isEmpty)
         XCTAssertEqual(overlay.parts.map(\.kind), [1])
         session.coloring = .families
         XCTAssertEqual(session.volumeOverlay?.id, overlay.id)
@@ -139,19 +144,19 @@ import XCTest
         await session.waitUntilIdle()
         session.layers = [.aura]
         await session.waitUntilIdle()
-        XCTAssertEqual(session.volumeOverlay?.field?.id, overlay.field?.id)
+        XCTAssertNotEqual(session.volumeOverlay?.id, overlay.id)
         XCTAssertEqual(session.volumeOverlay?.parts.map(\.kind), [2])
         session.showVirtual(source, at: .init(x: 16, y: 32, z: -16))
         XCTAssertNil(session.volumeOverlay)
         await session.waitUntilIdle()
         XCTAssertNil(session.failure, session.status)
         XCTAssertEqual(session.images.count, 6)
-        XCTAssertNotEqual(session.volumeOverlay?.field?.id, overlay.field?.id)
+        XCTAssertNotEqual(session.volumeOverlay?.origin, overlay.origin)
         session.update(nil)
         XCTAssertNil(session.volumeOverlay)
     }
 
-    func testDensityAndColoringKeepThePreparedVolumeIdentity() async throws {
+    func testContoursAndColoringKeepThePreparedVolumeIdentity() async throws {
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/volume-settings")) { _ in nil }
         let session = ProjectionSession(document: document, settings: PreviewSettings(coloring: .blocks), scope: .structure)
         session.mode = .sides
@@ -160,8 +165,8 @@ import XCTest
         await session.waitUntilIdle()
         let overlay = try XCTUnwrap(session.volumeOverlay)
         let sheet = try XCTUnwrap(session.sheet)
-        for density in [0, VolumeOverlay.defaultDensity, VolumeOverlay.densityRange.upperBound] {
-            session.volumeDensity = density
+        for contours in [true, false] {
+            session.volumeContours = contours
             XCTAssertFalse(session.running)
             XCTAssertEqual(session.volumeOverlay?.id, overlay.id)
             XCTAssertEqual(session.sheet?.id, sheet.id)
@@ -204,23 +209,20 @@ import XCTest
         session.shown = true
         await session.waitUntilIdle()
         let before = try XCTUnwrap(session.volumeOverlay)
-        let point = BlockPosition(x: 4, y: 2, z: 4)
-        func occupied(_ overlay: VolumeOverlay) throws -> Bool {
-            let field = try XCTUnwrap(overlay.field)
-            let p = SIMD3(point.x - overlay.origin.x, point.y - overlay.origin.y, point.z - overlay.origin.z)
-            return field.cells[p.x + p.z * field.size.x + p.y * field.size.x * field.size.z] & 16 != 0
+        func leftEdge(_ overlay: VolumeOverlay) throws -> Float {
+            try XCTUnwrap(overlay.parts.flatMap(\.points).map(\.x).min()) + Float(overlay.origin.x)
         }
-        XCTAssertTrue(try occupied(before))
-        _ = try await document.fill(.init(point, point), with: .air, id: UUID())
+        XCTAssertEqual(try leftEdge(before), 0)
+        _ = try await document.fill(.init(.zero, .init(x: 0, y: 5, z: 8)), with: .air, id: UUID())
         session.coloring = .families
         await session.waitUntilIdle()
         session.documentChanged(await document.snapshot())
         await session.waitUntilIdle()
         XCTAssertNil(session.failure, session.status)
         let after = try XCTUnwrap(session.volumeOverlay)
-        XCTAssertNotEqual(after.field?.id, before.field?.id)
-        XCTAssertFalse(try occupied(after))
-        XCTAssertTrue(try occupied(before))
+        XCTAssertNotEqual(after.id, before.id)
+        XCTAssertEqual(try leftEdge(after), 1)
+        XCTAssertEqual(try leftEdge(before), 0)
     }
 
     func testGroundReferenceDoesNotGrowWhenOuterLayersAreShown() throws {
@@ -232,6 +234,12 @@ import XCTest
             return part.points.map { SIMD3($0.x, $0.y, $0.z) + SIMD3<Float>(overlay.origin.vector) }
         }
         XCTAssertEqual(try ground([.ground]), try ground([.envelope, .aura, .cavern, .ground]))
+    }
+
+    private func protected(_ point: SIMD3<Int>, in data: ProjectionVolumeData, origin: BlockPosition = .zero) throws -> Bool {
+        let mask = try XCTUnwrap(data.envelope)
+        let local = origin + point - data.origin
+        return mask.envelope[local.x + local.z * mask.size.x + local.y * mask.size.x * mask.size.z]
     }
 
     private func courtyard() -> BlockClipboard {

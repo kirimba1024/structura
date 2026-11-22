@@ -10,7 +10,6 @@ package struct ProjectionVolumes: Sendable {
 
 package struct ProjectionVolumeData: Sendable {
     let envelope: StructureEnvelope?
-    let field: VolumeOverlay.Field?
     let origin: BlockPosition
     let size: SIMD3<Int>
     let sourceSize: SIMD3<Int>
@@ -18,7 +17,7 @@ package struct ProjectionVolumeData: Sendable {
     let ground: Int?
     let includesVolumes: Bool
     let includesGround: Bool
-    var byteCount: Int { (envelope?.envelope.count ?? 0) * 3 + (field?.cells.count ?? 0) }
+    var byteCount: Int { (envelope?.envelope.count ?? 0) * 3 }
 
     func supports(_ layers: ProjectionLayers) -> Bool {
         (layers.isDisjoint(with: .volumes) || includesVolumes) && (!layers.contains(.ground) || includesGround)
@@ -34,36 +33,6 @@ package struct ProjectionVolumeData: Sendable {
         sourceSize = value.size
         sourceOffset = offset
         ground = try (envelope?.groundY ?? (includesGround ? StructureEnvelope.groundLevel(value, check: check) : nil)).map { origin.y + $0 }
-        if let envelope {
-            var cells = [UInt8](repeating: 0, count: envelope.envelope.count)
-            for i in cells.indices {
-                if i & 4095 == 0 { try check() }
-                let kind: UInt8
-                if envelope.envelope[i] {
-                    kind = UInt8(RenderVolumeEnvelope)
-                } else if envelope.aura[i] {
-                    kind = UInt8(RenderVolumeAura)
-                } else if envelope.cavern[i] {
-                    kind = UInt8(RenderVolumeCavern)
-                } else {
-                    kind = 0
-                }
-                cells[i] = kind
-            }
-            let occupied = value.palette.map { !$0.isAir }
-            for i in value.indices.indices {
-                if i & 4095 == 0 { try check() }
-                let state = value.indices[i]
-                guard state != BlockClipboard.omitted, occupied[Int(state)] else { continue }
-                let x = i % value.size.x + offset.x
-                let z = i / value.size.x % value.size.z + offset.z
-                let y = i / (value.size.x * value.size.z) + offset.y
-                cells[x + z * size.x + y * size.x * size.z] |= UInt8(RenderVolumeOccupied)
-            }
-            field = .init(size: size, cells: cells)
-        } else {
-            field = nil
-        }
     }
 }
 
@@ -85,9 +54,6 @@ extension SelectionProjections {
         check: @Sendable () throws -> Void
     ) throws -> VolumeOverlay? {
         guard section.map({ (0..<3).contains($0.axis) }) != false else { throw WorldError.invalid("Invalid volume section axis") }
-        if !layers.isDisjoint(with: .volumes), data.size.x + data.size.y + data.size.z > VolumeOverlay.traversalLimit {
-            throw WorldError.invalid("3D volume fog exceeds the traversal budget. Reduce the structure dimensions or turn off volume layers.")
-        }
         var parts: [VolumeOverlay.Part] = []
         var remaining = VolumeOverlay.pointLimit - (data.ground != nil && layers.contains(.ground) ? 6 : 0)
         let localSection = section.map {
@@ -116,7 +82,7 @@ extension SelectionProjections {
             let d = SIMD4<Float>(x0, y, z1, 3)
             parts.insert(.init(points: [a, b, c, a, c, d], color: SIMD4(1, 0.45, 0.03, 0.3), kind: UInt32(RenderVolumeGround)), at: 0)
         }
-        return parts.isEmpty ? nil : VolumeOverlay(origin: data.origin, parts: parts, field: data.field)
+        return parts.isEmpty ? nil : VolumeOverlay(origin: data.origin, parts: parts)
     }
 
     static func section(_ sheet: ProjectionSheet, layers: ProjectionLayers, section: VolumeSection?, check: @Sendable () throws -> Void) throws

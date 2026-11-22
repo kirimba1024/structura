@@ -7,7 +7,6 @@ extension EditingSession {
     package var roomVolumeOverlay: VolumeOverlay? { roomProjections?.volumeOverlay }
     package var roomVolumeSection: VolumeSection? { historyInspection == nil ? roomProjections?.section : nil }
     package var roomVolumeContours: Bool { roomProjections?.volumeContours ?? false }
-    package var roomVolumeDensity: Double { roomProjections?.volumeDensity ?? VolumeOverlay.defaultDensity }
 
     package func roomProjectionSession() -> ProjectionSession? {
         guard !retired else { return nil }

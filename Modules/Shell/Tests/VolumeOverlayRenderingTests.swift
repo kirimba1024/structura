@@ -16,7 +16,7 @@ import simd
 @testable import Shell
 
 @MainActor final class VolumeOverlayRenderingTests: XCTestCase {
-    func testVolumeFogSectionAndOptionalContoursKeepTheStructureReadable() async throws {
+    func testVoxelMeshesSectionAndOptionalContoursKeepTheStructureReadable() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let materials = try TestResources.java1211Materials()
         let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
@@ -78,24 +78,17 @@ import simd
             value, origin: .zero, materials: nil, coloring: .blocks, layers: [.envelope], scope: .structure
         ).volumeOverlay
         XCTAssertFalse(frame.volumeContours)
-        let plain = try await draw("fog-without-contours")
-        let densityUploads = await renderer.volumeOverlayUploads
-        frame.volumeDensity = 0
-        let clear = try await draw("density-off")
-        XCTAssertEqual(clear, baseline)
-        frame.volumeDensity = VolumeOverlay.densityRange.upperBound
-        let dense = try await draw("density-high")
-        XCTAssertNotEqual(dense, plain)
-        let densityBytes = await renderer.volumeOverlayBytes
-        let uploadsAfterDensity = await renderer.volumeOverlayUploads
-        XCTAssertEqual(uploadsAfterDensity, densityUploads)
-        XCTAssertGreaterThan(densityBytes, 0)
-        frame.volumeDensity = VolumeOverlay.defaultDensity
-        let normal = try await draw("density-default")
-        XCTAssertEqual(normal, plain)
+        let plain = try await draw("mesh-without-contours")
+        XCTAssertNotEqual(plain, baseline)
+        let meshUploads = await renderer.volumeOverlayUploads
         frame.volumeContours = true
         let outlined = try await draw("optional-contours")
         XCTAssertNotEqual(outlined, plain)
+        let uploadsAfterContours = await renderer.volumeOverlayUploads
+        XCTAssertEqual(uploadsAfterContours, meshUploads)
+        frame.volumeContours = false
+        let reused = try await draw("mesh-reused")
+        XCTAssertEqual(reused, plain)
         let section = VolumeSection(axis: 1, position: 3)
         frame.volumeSection = section
         frame.volumeContours = false
@@ -123,8 +116,8 @@ import simd
         frame.volumeOverlay = try SelectionProjections.render(
             roof, origin: .zero, materials: nil, coloring: .blocks, layers: [.envelope], scope: .structure
         ).volumeOverlay
-        let roofFog = try await draw("roof-envelope")
-        XCTAssertNotEqual(roofFog, roofBaseline)
+        let roofMesh = try await draw("roof-envelope")
+        XCTAssertNotEqual(roofMesh, roofBaseline)
         let largeDescriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: 1648, height: 1408, mipmapped: false)
         largeDescriptor.storageMode = .shared
         largeDescriptor.usage = [.renderTarget, .shaderRead]
@@ -151,11 +144,10 @@ import simd
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/volume-panel")) { _ in nil }
         let projections = ProjectionSession(document: document, scope: .structure)
         XCTAssertFalse(projections.volumeContours)
-        XCTAssertEqual(projections.volumeDensity, VolumeOverlay.defaultDensity)
         projections.mode = .sides
         projections.layers = [.envelope, .aura, .cavern, .ground]
-        projections.section = .init(axis: 1, position: 3)
         projections.showVirtual(courtyard())
+        projections.section = .init(axis: 1, position: 3)
         await projections.waitUntilIdle()
         XCTAssertNil(projections.failure, projections.status)
         func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
@@ -173,8 +165,10 @@ import simd
             let hints = children.compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() }
             XCTAssertTrue(hints.contains { $0.hasPrefix("3D cutaway") })
             XCTAssertTrue(hints.contains { $0.hasPrefix("Volume contours") })
-            XCTAssertTrue(hints.contains { $0.hasPrefix("Volume fog") })
-            XCTAssertTrue(hints.contains { $0.hasPrefix("Cutaway boundary · blocks\nKeep Y < 3") })
+            XCTAssertFalse(hints.contains { $0.hasPrefix("Volume fog") })
+            XCTAssertFalse(children.contains { $0 is NSSlider })
+            XCTAssertTrue(hints.contains { $0.hasPrefix("Envelope\n") && $0.contains("interior air") && $0.contains("block mesh") })
+            XCTAssertTrue(hints.contains { $0.hasPrefix("Cutaway boundary · Y\n") && $0.contains("Keep Y < 3") })
             if let path = ProcessInfo.processInfo.environment["STRUCTURA_VOLUME_CAPTURE"] {
                 try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
                 let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
@@ -197,9 +191,9 @@ import simd
             host.frame = CGRect(x: 0, y: 0, width: Appearance.panelWidth, height: 480)
             await waitForLayout(host)
             let hints = controlHints(host)
-            let fog = try XCTUnwrap(hints.first { $0.hasPrefix("Volume fog\n") })
+            let contours = try XCTUnwrap(hints.first { $0.hasPrefix("Volume contours\n") })
             let cutaway = try XCTUnwrap(hints.first { $0.hasPrefix("3D cutaway\n") })
-            XCTAssertTrue(fog.contains("Unavailable:"))
+            XCTAssertTrue(contours.contains("Unavailable:"))
             XCTAssertTrue(cutaway.contains(state.isAir ? "has no blocks" : "at least two block layers"))
             XCTAssertFalse(hints.contains { $0.hasPrefix("Cutaway boundary") })
             if state.isAir {
@@ -207,7 +201,7 @@ import simd
                     XCTAssertTrue(hints.contains { $0.hasPrefix(layer + "\n") && $0.contains("Unavailable:") && $0.contains("has no blocks") }, layer)
                 }
             } else {
-                XCTAssertTrue(fog.contains("Enable Envelope, Aura or Cavern first"))
+                XCTAssertTrue(contours.contains("Enable Envelope, Aura or Cavern first"))
             }
             XCTAssertNil(projections.section)
         }
@@ -218,12 +212,12 @@ import simd
         let projections = ProjectionSession(document: document, scope: .structure)
         projections.mode = .sides
         projections.layers = [.envelope]
-        projections.section = .init(axis: 1, position: 3, reversed: true)
         projections.showVirtual(courtyard())
+        projections.section = .init(axis: 1, position: 3, reversed: true)
         await projections.waitUntilIdle()
         let host = NSHostingView(rootView: IsolateProjectionPanel(projections: projections, height: 480).font(Appearance.body))
         host.frame = CGRect(x: 0, y: 0, width: Appearance.panelWidth, height: 480)
-        await waitForLayout(host, until: { _ in self.controlHints(host).contains { $0.hasPrefix("Cutaway boundary · blocks\nKeep Y ≥ 3") } })
+        await waitForLayout(host, when: { self.controlHints(host).contains { $0.hasPrefix("Cutaway boundary · Y\n") && $0.contains("Keep Y ≥ 3") } })
         let menu = try XCTUnwrap(controlDescendants(host).compactMap { $0 as? NSPopUpButton }.first)
         XCTAssertEqual(menu.itemTitles, ["X", "Y", "Z"])
         XCTAssertGreaterThanOrEqual(menu.bounds.width + 0.5, try XCTUnwrap(menu.cell).cellSize.width)
@@ -236,7 +230,7 @@ import simd
         await projections.waitUntilIdle()
         let previousImages = projections.images
         let overlay = projections.volumeOverlay?.id
-        projections.volumeDensity = 0.4
+        projections.volumeContours = true
         XCTAssertEqual(projections.volumeOverlay?.id, overlay)
         XCTAssertFalse(projections.running)
         XCTAssertEqual(projections.images.map(ObjectIdentifier.init), previousImages.map(ObjectIdentifier.init))
@@ -250,7 +244,7 @@ import simd
         XCTAssertEqual(projections.section?.axis, 2)
         XCTAssertEqual(projections.section?.position, 1)
         XCTAssertTrue(projections.section?.reversed == true)
-        XCTAssertFalse(controlHints(host).contains { $0.hasPrefix("Cutaway boundary") })
+        XCTAssertTrue(controlHints(host).contains { $0.hasPrefix("Cutaway boundary · Z\n") && $0.contains("Range: 1…1.") })
         XCTAssertEqual(try XCTUnwrap(controlDescendants(host).compactMap { $0 as? NSPopUpButton }.first).itemTitles, ["Z"])
         await projections.waitUntilIdle()
     }
@@ -261,68 +255,96 @@ import simd
         controlDescendants(view).compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() }
     }
 
-    func testFogUsesInteriorCellsWithoutSurfaceGeometryAndCapsOpacity() async throws {
+    func testProtectedAirHasFixedMeshOpacityAndCoplanarBlocksDoNotFlicker() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
-        let renderer = try MetalRenderer(device: device, materials: TestResources.java1211Materials(), openedAt: 0)
-        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: 64, height: 64, mipmapped: false)
+        let materials = try TestResources.java1211Materials()
+        let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: 128, height: 128, mipmapped: false)
         descriptor.storageMode = .shared
         descriptor.usage = [.renderTarget, .shaderRead]
         let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
-        let camera = CameraSnapshot(position: SIMD3(6, 6, -14), forward: SIMD3(0, 0, 1), aspect: 1, inputAt: nil)
-        var frame = DrawableFrame(texture: texture, camera: camera)
+        func camera(_ x: Double = 6.5, z: Double = -14) -> CameraSnapshot {
+            CameraSnapshot(position: SIMD3(x, 6.5, z), forward: SIMD3(0, 0, 1), aspect: 1, inputAt: nil)
+        }
+        var frame = DrawableFrame(texture: texture, camera: camera())
         frame.view.animatedTextures = false
+        frame.view.savedLighting = false
+        frame.view.clouds = false
+        frame.view.weatherMode = .clear
         frame.time = 0
+        let view = frame.view
+        func aim(_ camera: CameraSnapshot) {
+            frame = DrawableFrame(texture: texture, camera: camera)
+            frame.view = view
+            frame.time = 0
+        }
         func draw() async -> [UInt8] {
             let submission = frame
             let error = await withCheckedContinuation { (done: CheckedContinuation<String?, Never>) in
                 Task { await renderer.draw(submission) { _, error in done.resume(returning: error) } }
             }
             XCTAssertNil(error, error ?? "")
-            var pixels = [UInt8](repeating: 0, count: 64 * 64 * 4)
-            texture.getBytes(&pixels, bytesPerRow: 64 * 4, from: MTLRegionMake2D(0, 0, 64, 64), mipmapLevel: 0)
+            var pixels = [UInt8](repeating: 0, count: texture.width * texture.height * 4)
+            texture.getBytes(&pixels, bytesPerRow: texture.width * 4, from: MTLRegionMake2D(0, 0, texture.width, texture.height), mipmapLevel: 0)
             return pixels
         }
+        let style = try XCTUnwrap(SelectionProjections.styles.first { $0.layer == .envelope })
+        let color = SIMD4(SIMD3<Float>(style.color / 255), Float(style.opacity))
+        func overlay(depth: Int, origin: BlockPosition = .zero) throws -> VolumeOverlay {
+            let size = SIMD3(12, 12, depth)
+            let points = try VolumeOverlay.surface([Bool](repeating: true, count: size.x * size.y * size.z), size: size)
+            return .init(origin: origin, parts: [.init(points: points, color: color, kind: 1)])
+        }
         let baseline = await draw()
-        let color = SIMD4<Float>(190.0 / 255, 76.0 / 255, 226.0 / 255, 0.26)
-        let part = VolumeOverlay.Part(points: [], color: color, kind: 1)
-        let full = [UInt8](repeating: 1, count: 12 * 12 * 12)
-        frame.volumeOverlay = .init(origin: .zero, parts: [part], field: .init(size: SIMD3(repeating: 12), cells: full))
-        let filled = await draw()
-        let bytes = await renderer.volumeOverlayBytes
-        XCTAssertEqual(bytes, full.count)
-        var hollow = full
-        for y in 1..<11 { for z in 1..<11 { for x in 1..<11 { hollow[x + z * 12 + y * 144] = 0 } } }
-        frame.volumeOverlay = .init(origin: .zero, parts: [part], field: .init(size: SIMD3(repeating: 12), cells: hollow))
-        let shell = await draw()
-        XCTAssertNotEqual(filled, baseline)
-        XCTAssertNotEqual(filled, shell)
-        XCTAssertEqual(Array(filled[0..<4]), Array(baseline[0..<4]))
+        frame.volumeOverlay = try overlay(depth: 1)
+        let thin = await draw()
+        for depth in [12, 24] {
+            frame.volumeOverlay = try overlay(depth: depth)
+            let thick = await draw()
+            XCTAssertEqual(thick, thin)
+        }
+        XCTAssertNotEqual(thin, baseline)
+        XCTAssertEqual(Array(thin[0..<4]), Array(baseline[0..<4]))
         func linear(_ byte: UInt8) -> Double {
             let value = Double(byte) / 255
             return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
         }
-        let center = (32 + 32 * 64) * 4 + 1
-        let alpha = (linear(baseline[center]) - linear(filled[center])) / (linear(baseline[center]) - linear(76))
-        XCTAssertGreaterThan(alpha, 0.15)
-        XCTAssertLessThan(alpha, 0.26)
-        frame.volumeDensity = VolumeOverlay.densityRange.upperBound
-        frame.volumeOverlay = .init(
-            origin: .zero,
-            parts: [1, 2, 4].map { .init(points: [], color: color, kind: $0) },
-            field: .init(size: SIMD3(repeating: 12), cells: [UInt8](repeating: 7, count: full.count)))
-        let strong = await draw()
-        let strongAlpha = (linear(baseline[center]) - linear(strong[center])) / (linear(baseline[center]) - linear(76))
-        XCTAssertEqual(strongAlpha, VolumeOverlay.densityRange.upperBound, accuracy: 0.01)
-        XCTAssertGreaterThan(strongAlpha, alpha)
-        frame.volumeDensity = 1
-        let capped = await draw()
-        XCTAssertEqual(capped, strong)
-        frame.volumeDensity = 0
-        let clear = await draw()
-        XCTAssertEqual(clear, baseline)
+        let center = (64 + 64 * texture.width) * 4 + 1
+        let alpha = (linear(baseline[center]) - linear(thin[center])) / linear(baseline[center])
+        XCTAssertGreaterThan(alpha, 0.2)
+        XCTAssertLessThan(alpha, 0.4)
+        aim(camera(z: 6.5))
         frame.volumeOverlay = nil
-        let restored = await draw()
-        XCTAssertEqual(restored, baseline)
+        let insideBaseline = await draw()
+        frame.volumeOverlay = try overlay(depth: 12)
+        let inside = await draw()
+        XCTAssertNotEqual(inside, insideBaseline)
+        let value = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(repeating: 12), palette: [.init(name: "minecraft:stone", properties: [:])],
+            indices: [UInt32](repeating: 0, count: 12 * 12 * 12), objects: [])
+        let columns = try ClipboardColumns.build(value)
+        _ = await renderer.retain(Set(columns.keys), revision: 1)
+        for column in columns.values { _ = try await renderer.install(TerrainMesher.build(column, neighbors: columns, materials: materials)) }
+        for x in [6.499, 6.5, 6.501] {
+            aim(camera(x))
+            frame.volumeOverlay = nil
+            let stone = await draw()
+            frame.volumeOverlay = try overlay(depth: 12)
+            let tinted = await draw()
+            for y in 59...69 {
+                for x in 59...69 {
+                    let pixel = (x + y * texture.width) * 4
+                    let original = Int(stone[pixel + 2]) - Int(stone[pixel + 1])
+                    let pink = Int(tinted[pixel + 2]) - Int(tinted[pixel + 1])
+                    XCTAssertGreaterThan(pink - original, 10)
+                }
+            }
+            let repeated = await draw()
+            XCTAssertEqual(repeated, tinted)
+            frame.volumeOverlay = try overlay(depth: 12, origin: .init(x: 0, y: 0, z: 2))
+            let hidden = await draw()
+            XCTAssertEqual(hidden, stone)
+        }
         await renderer.finish()
     }
 

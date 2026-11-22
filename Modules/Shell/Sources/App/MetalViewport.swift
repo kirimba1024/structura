@@ -64,7 +64,6 @@ private struct SceneBackdropState: Equatable {
     let volume: UUID?
     let volumeSection: VolumeSection?
     let volumeContours: Bool
-    let volumeDensity: Double
     let presentationBuffer: ObjectIdentifier?
     let player: UInt64
     let camera: CameraPresentation
@@ -352,7 +351,6 @@ private struct SceneBackdropState: Equatable {
         _ = editing.roomVolumeOverlay?.id
         _ = editing.roomVolumeSection
         _ = editing.roomVolumeContours
-        _ = editing.roomVolumeDensity
         _ = editing.selection
         _ = editing.schematicExpansion
         _ = session.scenePlayer.revision
@@ -438,7 +436,7 @@ private struct SceneBackdropState: Equatable {
                 document: ObjectIdentifier(editing), navigation: session.workspaceRevision,
                 revision: editing.documentRevision, preview: editing.previewTicket, presentation: editing.presentedPreview?.generation,
                 volume: editing.roomVolumeOverlay?.id,
-                volumeSection: editing.roomVolumeSection, volumeContours: editing.roomVolumeContours, volumeDensity: editing.roomVolumeDensity,
+                volumeSection: editing.roomVolumeSection, volumeContours: editing.roomVolumeContours,
                 presentationBuffer: editing.presentedPreview?.render?.identity,
                 player: session.scenePlayer.revision, camera: session.cameraPresentation, pixels: SIMD2(texture.width, texture.height),
                 options: session.sceneViewOptions, environment: session.sceneEnvironment, clip: planes.0, clip2: planes.1,
@@ -540,7 +538,6 @@ private struct SceneBackdropState: Equatable {
         frame.volumeOverlay = session.editing?.roomVolumeOverlay
         frame.volumeSection = session.editing?.roomVolumeSection
         frame.volumeContours = session.editing?.roomVolumeContours ?? false
-        frame.volumeDensity = session.editing?.roomVolumeDensity ?? VolumeOverlay.defaultDensity
         frame.stampBounds = session.editing?.structureStrokeBounds ?? []
         if painting, ghost, frame.stampBounds.isEmpty,
             let proposal = session.editing?.preview ?? session.editing?.placement.hint, proposal.showsBlockBounds

@@ -20,50 +20,27 @@ package struct VolumeSection: Equatable, Sendable {
 }
 
 package struct VolumeOverlay: Sendable {
-    package struct Field: Sendable {
-        package let id = UUID()
-        package let size: SIMD3<Int>
-        package let cells: [UInt8]
-        package init(size: SIMD3<Int>, cells: [UInt8]) {
-            self.size = size
-            self.cells = cells
-        }
-    }
-
     package struct Part: Sendable {
         package let points: [SIMD4<Float>]
         package let color: SIMD4<Float>
         package let kind: UInt32
-        package let bounds: (lower: SIMD3<Float>, upper: SIMD3<Float>)?
         package init(points: [SIMD4<Float>], color: SIMD4<Float>, kind: UInt32 = 0) {
             self.points = points
             self.color = color
             self.kind = kind
-            if points.isEmpty {
-                bounds = nil
-            } else {
-                let lower = points.reduce(SIMD4<Float>(repeating: .infinity), simd_min)
-                let upper = points.reduce(SIMD4<Float>(repeating: -.infinity), simd_max)
-                bounds = (SIMD3(lower.x, lower.y, lower.z), SIMD3(upper.x, upper.y, upper.z))
-            }
         }
     }
 
     package static let pointLimit = 262_144
-    package static let traversalLimit = 1024
-    package static let densityRange = 0.0...0.45
-    package static let defaultDensity = 0.24
     package let id = UUID()
     package let origin: BlockPosition
     package let parts: [Part]
-    package let field: Field?
     package var geometryBytes: Int { parts.reduce(0) { $0 + $1.points.count * MemoryLayout<SIMD4<Float>>.stride } }
-    package var byteCount: Int { geometryBytes + (field?.cells.count ?? 0) }
+    package var byteCount: Int { geometryBytes }
 
-    package init(origin: BlockPosition, parts: [Part], field: Field? = nil) {
+    package init(origin: BlockPosition, parts: [Part]) {
         self.origin = origin
         self.parts = parts
-        self.field = field
     }
 
     package static func surface(

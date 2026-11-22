@@ -34,8 +34,6 @@ enum {
     RenderVolumeAura = 2,
     RenderVolumeCavern = 4,
     RenderVolumeGround = 8,
-    RenderVolumeOccupied = 16,
-    RenderVolumeFogMask = RenderVolumeEnvelope | RenderVolumeAura | RenderVolumeCavern
 };
 
 typedef struct {

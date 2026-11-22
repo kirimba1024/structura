@@ -662,7 +662,6 @@ struct VolumeSurfaceFragment {
 struct VolumeStyle {
     float4 origin;
     float4 tint;
-    uint4 size;
     float4 appearance;
 };
 
@@ -702,141 +701,6 @@ float3 volumeScenePoint(float depth, float2 uv, constant CameraFrame &camera) {
     return camera.forward.xyz * distance + camera.right.xyz * (ndc.x * span / camera.projection.x) + camera.up.xyz * (ndc.y * span / camera.projection.y);
 }
 
-struct VolumeFogStyle {
-    float4 origin;
-    uint4 size;
-    float4 envelope;
-    float4 aura;
-    float4 cavern;
-    float4 settings;
-    float4 lower;
-    float4 upper;
-};
-
-bool volumeRayBounds(float3 lower, float3 upper, float3 origin, float3 direction, thread float &first, thread float &last) {
-    if (any(lower >= upper)) {
-        return false;
-    }
-    for (uint axis = 0; axis < 3; axis++) {
-        if (abs(direction[axis]) < 1e-8) {
-            if (origin[axis] < lower[axis] || origin[axis] >= upper[axis]) {
-                return false;
-            }
-        } else {
-            float a = (lower[axis] - origin[axis]) / direction[axis];
-            float b = (upper[axis] - origin[axis]) / direction[axis];
-            first = max(first, min(a, b));
-            last = min(last, max(a, b));
-        }
-    }
-    return last > first;
-}
-
-bool volumeRayPlane(float4 plane, float3 origin, float3 direction, thread float &first, thread float &last) {
-    float start = dot(origin, plane.xyz) + plane.w;
-    float slope = dot(direction, plane.xyz);
-    if (abs(slope) < 1e-8) {
-        return start >= 0;
-    }
-    float distance = -start / slope;
-    if (slope > 0) {
-        first = max(first, distance);
-    } else {
-        last = min(last, distance);
-    }
-    return last > first;
-}
-
-fragment float4 volumeFogFragment(float4 position [[position]], const device uchar *cells [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
-                                  constant VolumeFogStyle &style [[buffer(2)]], depth2d<float> scene [[texture(2)]]) {
-    float2 uv = position.xy / camera.viewport.xy;
-    float2 ndc = float2(uv.x * 2 - 1, 1 - uv.y * 2);
-    bool parallel = (camera.flags & RenderOrthographicProjection) != 0;
-    float3 offset = camera.right.xyz * (ndc.x / camera.projection.x) + camera.up.xyz * (ndc.y / camera.projection.y);
-    float3 rayOrigin = parallel ? offset : float3(0);
-    float3 direction = parallel ? camera.forward.xyz : normalize(camera.forward.xyz + offset);
-    float first = parallel ? 0 : camera.projection.z / max(dot(direction, camera.forward.xyz), 1e-6);
-    float last = 1e20;
-    float3 lower = style.origin.xyz + style.lower.xyz, upper = style.origin.xyz + style.upper.xyz;
-    if (camera.isolationEnabled != 0) {
-        lower = max(lower, camera.isolationLower.xyz);
-        upper = min(upper, camera.isolationUpper.xyz);
-    }
-    if (!volumeRayBounds(lower, upper, rayOrigin, direction, first, last) || !volumeRayPlane(camera.clip, rayOrigin, direction, first, last) ||
-        !volumeRayPlane(camera.clip2, rayOrigin, direction, first, last)) {
-        discard_fragment();
-    }
-    float sceneDepth = scene.read(uint2(position.xy));
-    float sceneDistance = 1e20;
-    float hiddenWeight = 0;
-    if (sceneDepth > 0) {
-        float3 point = volumeScenePoint(sceneDepth, uv, camera);
-        sceneDistance = dot(point - rayOrigin, direction);
-        int3 owner = int3(floor(point + direction * 0.004 - style.origin.xyz));
-        if (all(owner >= 0) && all(uint3(owner) < style.size.xyz)) {
-            uint index = uint(owner.x) + uint(owner.z) * style.size.x + uint(owner.y) * style.size.x * style.size.z;
-            if ((cells[index] & RenderVolumeOccupied) != 0) {
-                hiddenWeight = style.settings.y;
-            }
-        }
-        if (hiddenWeight == 0) {
-            last = min(last, sceneDistance);
-        }
-    }
-    if (last <= first) {
-        discard_fragment();
-    }
-    float3 localOrigin = rayOrigin - style.origin.xyz;
-    int3 cell = clamp(int3(floor(localOrigin + direction * (first + 0.0001))), int3(0), int3(style.size.xyz) - 1);
-    int3 step = select(int3(-1), int3(1), direction >= 0);
-    bool3 stationary = abs(direction) < 1e-8;
-    float3 safeDirection = select(direction, float3(1), stationary);
-    float3 delta = select(1 / abs(safeDirection), float3(1e20), stationary);
-    float3 boundary = float3(cell) + select(float3(0), float3(1), step > 0);
-    float3 next = select((boundary - localOrigin) / safeDirection, float3(1e20), stationary);
-    float3 lengths = float3(0);
-    float distance = first;
-    for (uint iteration = 0; iteration < uint(style.settings.w); iteration++) {
-        if (any(cell < 0) || any(uint3(cell) >= style.size.xyz) || distance >= last) {
-            break;
-        }
-        float crossing = min(next.x, min(next.y, next.z));
-        float end = min(crossing, last);
-        float segment = max(0.0, end - distance);
-        float visible = clamp(sceneDistance - distance, 0.0, segment);
-        float length = visible + (segment - visible) * hiddenWeight;
-        uint index = uint(cell.x) + uint(cell.z) * style.size.x + uint(cell.y) * style.size.x * style.size.z;
-        uint kind = uint(cells[index]) & style.size.w;
-        if ((kind & RenderVolumeEnvelope) != 0) {
-            lengths.x += length;
-        }
-        if ((kind & RenderVolumeAura) != 0) {
-            lengths.y += length;
-        }
-        if ((kind & RenderVolumeCavern) != 0) {
-            lengths.z += length;
-        }
-        if (end >= last) {
-            break;
-        }
-        bool3 crossed = next <= crossing + 0.00001;
-        cell += select(int3(0), step, crossed);
-        next += select(float3(0), delta, crossed);
-        distance = end;
-    }
-    float3 coverage = 1 - exp(-lengths * float3(style.envelope.w, style.aura.w, style.cavern.w));
-    float a = coverage.x * style.settings.x;
-    float b = coverage.y * style.settings.x * 0.75 * (1 - coverage.x * 0.85);
-    float c = coverage.z * style.settings.x * 0.55 * (1 - coverage.x * 0.85) * (1 - coverage.y * 0.6);
-    float3 weights = float3(a, b * (1 - a), c * (1 - a) * (1 - b));
-    float total = weights.x + weights.y + weights.z;
-    if (total < 0.0001) {
-        discard_fragment();
-    }
-    float3 color = (style.envelope.rgb * weights.x + style.aura.rgb * weights.y + style.cavern.rgb * weights.z) / total;
-    return float4(color, min(style.settings.x, total));
-}
-
 fragment float4 volumeCompositeFragment(float4 position [[position]], constant CameraFrame &camera [[buffer(1)]], constant VolumeStyle &style [[buffer(2)]],
                                         texture2d<float> normals [[texture(0)]], depth2d<float> nearest [[texture(1)]], depth2d<float> scene [[texture(2)]]) {
     float2 uv = position.xy / camera.viewport.xy;
@@ -848,7 +712,19 @@ fragment float4 volumeCompositeFragment(float4 position [[position]], constant C
     }
     float depth = nearest.read(pixel);
     float sceneDepth = scene.read(uint2(position.xy));
-    bool visible = depth >= sceneDepth - 0.000002;
+    float3 normal = here.rgb * 2 - 1;
+    uint axis = abs(normal.x) > 0.5 ? 0 : abs(normal.y) > 0.5 ? 1 : 2;
+    float3 surface = volumeScenePoint(depth, (float2(pixel) + 0.5) / float2(dimensions), camera);
+    float2 ndc = float2(uv.x * 2 - 1, 1 - uv.y * 2);
+    float3 offset = camera.right.xyz * (ndc.x / camera.projection.x) + camera.up.xyz * (ndc.y / camera.projection.y);
+    bool parallel = (camera.flags & RenderOrthographicProjection) != 0;
+    float3 origin = parallel ? offset : float3(0);
+    float3 direction = parallel ? camera.forward.xyz : camera.forward.xyz + offset;
+    if (abs(direction[axis]) < 1e-8) {
+        discard_fragment();
+    }
+    float3 point = origin + direction * ((surface[axis] - origin[axis]) / direction[axis]);
+    bool visible = sceneDepth <= 0 || dot(point, camera.forward.xyz) <= volumeLinearDepth(sceneDepth, camera) + 0.005;
     constexpr int2 offsets[4] = {int2(1, 0), int2(-1, 0), int2(0, 1), int2(0, -1)};
     bool edge = false;
     for (uint i = 0; i < 4; i++) {
@@ -864,9 +740,6 @@ fragment float4 volumeCompositeFragment(float4 position [[position]], constant C
         return float4(style.tint.rgb, style.appearance.z);
     }
     float alpha = style.appearance.x;
-    if (abs(depth - sceneDepth) < 0.000002) {
-        alpha *= 0.2;
-    }
     if (edge && style.appearance.y > 0) {
         alpha = style.appearance.y;
     }
@@ -879,7 +752,17 @@ fragment float4 volumeCompositeFragment(float4 position [[position]], constant C
         }
         alpha = style.appearance.z;
     }
-    return float4(style.tint.rgb, alpha);
+    float3 color = style.tint.rgb;
+    if (visible && style.appearance.x > 0.05) {
+        float3 local = point - style.origin.xyz;
+        float2 coordinate = axis == 0 ? local.yz : axis == 1 ? local.xz : local.xy;
+        float2 width = max(fwidth(coordinate), float2(0.00001));
+        float2 edgeDistance = min(fract(coordinate), 1 - fract(coordinate)) / width;
+        float grid = (1 - smoothstep(0.3, 1.0, min(edgeDistance.x, edgeDistance.y))) * (1 - smoothstep(0.2, 0.45, max(width.x, width.y)));
+        float shade = axis == 1 ? 1 : axis == 0 ? 0.88 : 0.78;
+        color *= shade * mix(1.0, 0.6, grid);
+    }
+    return float4(color, alpha);
 }
 
 fragment float4 previewFragment(PreviewFragment in [[stage_in]], bool frontFacing [[front_facing]], texture2d_array<float> tiles [[texture(0)]],

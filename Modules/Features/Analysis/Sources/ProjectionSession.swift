@@ -78,7 +78,6 @@ package enum ProjectionScope: Equatable, Sendable {
         didSet { if section != oldValue { refresh() } }
     }
     package var volumeContours = false
-    package var volumeDensity = VolumeOverlay.defaultDensity
     private var ready: SheetEntry?
     private var preparedVolumes: (key: ContentKey, value: ProjectionVolumes)?
     package var sheet: ProjectionSheet? { ready?.sheet }
