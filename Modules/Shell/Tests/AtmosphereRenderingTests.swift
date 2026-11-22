@@ -292,6 +292,73 @@ final class AtmosphereRenderingTests: XCTestCase {
         await renderer.finish()
     }
 
+    func testCloudsKeepTheirFrameAfterBlendedTerrainAcrossFlightCameras() async throws {
+        let (renderer, texture) = try setup()
+        let poses: [(SIMD3<Double>, SIMD3<Float>)] = [
+            (SIMD3(-230.3, 150.3, 450.7), SIMD3(-0.092, 0.087, -0.992)),
+            (SIMD3(8, 193, 8), SIMD3(0, 0, -1)),
+            (SIMD3(8, 205, 8), SIMD3(0, -0.3, -1)),
+        ]
+        for (position, direction) in poses {
+            let empty = atmospherePacket(at: position, blended: false)
+            _ = await renderer.retain([empty.address], revision: 1)
+            _ = try await renderer.install(empty)
+            var submission = frame(texture, position: position, direction: direction)
+            _ = try await render(submission, using: renderer)
+            let clear = pixels(texture)
+            submission.view.clouds = true
+            _ = try await render(submission, using: renderer)
+            let expected = pixels(texture)
+            XCTAssertNotEqual(expected, clear, "Clouds must be visible at \(position)")
+            _ = try await renderer.install(atmospherePacket(at: position, blended: true))
+            _ = try await render(submission, using: renderer)
+            XCTAssertEqual(pixels(texture), expected, "Invisible blended geometry must not change clouds at \(position)")
+        }
+        let metrics = await renderer.liveMetrics()
+        XCTAssertTrue(metrics.contains { $0.quads >= 257 })
+        await renderer.finish()
+    }
+
+    func testWeatherKeepsItsFrameAfterBlendedTerrainWhenCloudsAreDisabled() async throws {
+        let (renderer, texture) = try setup()
+        let position = SIMD3<Double>(8, 5, 8)
+        let empty = atmospherePacket(at: position, blended: false, weather: true)
+        _ = await renderer.retain([empty.address], revision: 1)
+        _ = try await renderer.install(empty)
+        let clear = frame(texture, position: position, direction: SIMD3(0, 0, -1))
+        _ = try await render(clear, using: renderer)
+        let dry = pixels(texture)
+        let wet = frame(texture, raining: true, position: position, direction: SIMD3(0, 0, -1))
+        _ = try await render(wet, using: renderer)
+        let expected = pixels(texture)
+        XCTAssertNotEqual(expected, dry)
+        _ = try await renderer.install(atmospherePacket(at: position, blended: true, weather: true))
+        _ = try await render(wet, using: renderer)
+        XCTAssertEqual(pixels(texture), expected)
+        let metrics = await renderer.liveMetrics()
+        XCTAssertTrue(metrics.contains { $0.quads >= 257 })
+        await renderer.finish()
+    }
+
+    private func atmospherePacket(at position: SIMD3<Double>, blended: Bool, weather: Bool = false) -> TerrainPacket {
+        var quads: [TerrainQuad] = []
+        if blended {
+            for index in 0..<256 {
+                quads.append(
+                    TerrainQuad(
+                        position: RenderPackPosition(UInt32(index % 16), Int32(index / 32), UInt32(14 + index / 16 % 2)),
+                        surface: 3 << 16, tint: 0xffff_ffff, shape: 0x8000_00ff))
+            }
+            quads.append(
+                TerrainQuad(position: RenderPackPosition(8, Int32(floor(position.y)), 14), surface: 3 << 16, tint: 0xffff_ffff, shape: 0x8000_00ff))
+        }
+        var packet = TerrainPacket(
+            address: .init(x: Int(floor(position.x / 16)), z: Int(floor(position.z / 16))), opaque: [], translucent: quads,
+            minimumY: 0, maximumY: max(8, Int(ceil(position.y)) + 1), sourceFingerprint: 0, approximateStates: [])
+        if weather { packet.weather = (0..<256).map { WeatherColumn(x: $0 % 16, z: $0 / 16, height: 0, temperature: 0.8) } }
+        return packet
+    }
+
     func testNightCloudsBlendOverTerrainWhenLookingDownFromAboveThem() async throws {
         let (renderer, texture) = try setup()
         let address = ColumnAddress(x: 3, z: 0)

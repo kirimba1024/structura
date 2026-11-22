@@ -1937,6 +1937,7 @@ package actor MetalRenderer: TerrainDestination {
         let drawing = prepareGeometryDrawing(for: submission, frame: frame, preview: preview, columns: ordered, slot: slot)
         drawGeometry(submission, drawing: drawing, encoder: encoder, sample: &sample, stage: stage)
         encoder.setVertexBuffer(uniforms[slot], offset: 0, index: 1)
+        atmosphere.bind(encoder, slot: slot)
         encoder.setDepthBias(0, slopeScale: 0, clamp: 0)
         encoder.pushDebugGroup("Clouds")
         atmosphere.drawClouds(encoder, depthRead: depthRead, depthWrite: depthWrite)
