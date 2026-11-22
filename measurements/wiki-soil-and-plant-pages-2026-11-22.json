@@ -1196,5 +1196,119 @@
       "Placement describes ordinary supported use; this is not an exhaustive physics/support atlas or live text-editing acceptance.",
       "Other Wiki families, broader loot calculations and external reference images remain open."
     ]
+  },
+  "storage_and_furnaces_followup": {
+    "date": "2026-11-22",
+    "result": "12 articles, 28 resource IDs, 56 typed pages and 246 meaningful Related entries.",
+    "source": {
+      "base_commit": "550d7a8741d67580f2df05cf1fbc883b51b7be87",
+      "baseline_working_source_sha256": "485c9cde38f509c8a52680f1a04f7824ef330a721dd5074a62e1bc8f19690041",
+      "tested_working_source_sha256": "e144186d12a7c04c76a9fb08c8342c31151a913fb3d39704c792d39238a60a25",
+      "owned_file_sha256": {
+        "Modules/Engine/Assets/Sources/Wiki/articles/003-reference.json": "654235d2d5058cc734dd139d3f2a5e28b1b336d702c65165dee549ab7bcbdc2d",
+        "Modules/Engine/Assets/Sources/Wiki/articles/005-reference.json": "488eccaf035b9481b296aef395f97f0cec9c87f51e7649548e1d446130e83f71",
+        "Modules/Engine/Assets/Sources/Wiki/catalog.json": "93dff33a9191c5ec558d562e8c5db1829480af7f568e86ea9086d049a3ae0efc"
+      },
+      "foreign_files_byte_identical": 58
+    },
+    "articles": [
+      "minecraft:topic/shulker_boxes",
+      "minecraft:block/crafting_table",
+      "minecraft:block/furnace",
+      "minecraft:block/blast_furnace",
+      "minecraft:block/smoker",
+      "minecraft:block/barrel",
+      "minecraft:block/chest",
+      "minecraft:block/trapped_chest",
+      "minecraft:block/ender_chest",
+      "minecraft:block/hopper",
+      "minecraft:block/dropper",
+      "minecraft:block/dispenser"
+    ],
+    "content": [
+      "All 17 shulker-box resources describe their selected color, portable contents and supported obtaining routes. The lid clearance text refers to the opening side rather than the attached side.",
+      "Ender Chest recovery names a Silk Touch pickaxe and the alternative eight-obsidian drop. Seven selected blocks require a proper pickaxe for block drops.",
+      "Crafting quantities and native ingredient choices are explicit. Mixed supported planks/stone are allowed; smokers accept 40 tree/Nether timber choices, while barrels exclude bamboo mosaic slabs.",
+      "Existing useful individual summaries and all native recipe grids/previews remain. Related connects exact ingredients, storage roles, automation and the three furnace types."
+    ],
+    "evidence": {
+      "native_client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "reused_registry_snapshot": "wood_fittings_followup.evidence.native_registry",
+      "blocks_snapshot_sha256": "aa334e3c2820146a68e55bd22ce3b3926430ed10fe0e1439469898f7134f8645",
+      "native_block_rows": 28,
+      "correct_tool_required_blocks": 7,
+      "native_recipe_refs": 13,
+      "resolved_crafting_recipes": 12,
+      "dynamic_coloring_recipes": 1,
+      "native_recipe_hash_map_sha256": "3ef723bcb0c4a50ea5efc210cdcce3430ae2e828a1235926c002629b4ed9ad5a",
+      "native_loot_tables": 28,
+      "native_loot_hash_map_sha256": "64b8b9b7e764064dae0d616ab5dbab747dc1775caa1c3eff8c262990ec8a7d28",
+      "shulker_component_copy_tables": 17,
+      "ingredient_tags": {
+        "plank_choices": 11,
+        "ordinary_wooden_slab_choices": 11,
+        "smoker_timber_choices": 40,
+        "bamboo_mosaic_slab_accepted_in_barrel": false,
+        "furnace_stone_choices": 3
+      },
+      "native_cooking_ticks": {
+        "smelting": {
+          "200": 70
+        },
+        "smoking": {
+          "100": 9
+        },
+        "blasting": {
+          "100": 24
+        }
+      }
+    },
+    "verification": {
+      "command": "./dev test WikiLibraryTests/testPreparedScopeVariantsAndReviewStatesStayExplicit WikiLibraryTests/testEveryPreparedRecipeAndTagAlternativeMatchesTheInstalledClient --configuration Debug",
+      "run_id": "20261122T082443.025581Z-30f1ff",
+      "runner_pid": 6618,
+      "process_pid": 6634,
+      "seconds": 11.108,
+      "step_seconds": 10.759,
+      "status": "passed",
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 2,
+        "passedTests": 2,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      },
+      "source_sha256": "e144186d12a7c04c76a9fb08c8342c31151a913fb3d39704c792d39238a60a25",
+      "sources_unchanged": true,
+      "log": "build/dev/runs/20261122T082443.025581Z-30f1ff/package-tests.log",
+      "log_bytes": 10533,
+      "log_sha256": "3df5f73e26089e23db5958c35deb3d1fc26c2d2620105f883f746b31af7eb2df",
+      "passed_first_invocation": true,
+      "unselected_article_lines_byte_identical": true,
+      "identity_recipes_previews_and_variant_facts_preserved": true,
+      "visible_windows": 0,
+      "new_gameplay_world": false,
+      "new_jvm_run": false,
+      "new_code_or_test_files": 0,
+      "repository_check": "Required existing pre-commit ./dev check --quick; no duplicate run."
+    },
+    "cost": {
+      "article_packages": 21,
+      "article_package_bytes": 3247283,
+      "maximum_package_bytes": 514343,
+      "preflight_free_bytes": 213351866368,
+      "preflight_build_bytes": 13004951552,
+      "maximum_build_jobs": 2,
+      "new_infrastructure": false,
+      "cache_limit_changed": false,
+      "articles_relocated": 0
+    },
+    "limits": [
+      "Targeted WIKI14-01/02 content work; independent editorial/visual acceptance remains open and all articles remain drafted.",
+      "This explains supported obtaining and storage roles; it does not close broader loot-component calculations or live inventory interactions.",
+      "Other Wiki families and external reference images remain open."
+    ]
   }
 }
