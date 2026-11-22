@@ -1107,5 +1107,94 @@
       "Fire eligibility is for default placed-block states. It is not an item lava-resistance or furnace-fuel property.",
       "Other Wiki families, broader loot calculations and external reference images remain open."
     ]
+  },
+  "sign_family_followup": {
+    "date": "2026-11-22",
+    "result": "2 families, 44 resource IDs, 66 typed pages and 418 meaningful Related entries.",
+    "source": {
+      "base_commit": "27f08b9c73d7f0f76216dcffdb017c81e61f9fe9",
+      "baseline_working_source_sha256": "cc1632b8de4ea1d87265fd92404a0759cc295a16597888c720cfcd80c6f491b1",
+      "tested_working_source_sha256": "485c9cde38f509c8a52680f1a04f7824ef330a721dd5074a62e1bc8f19690041",
+      "owned_file_sha256": {
+        "Modules/Engine/Assets/Sources/Wiki/articles/002-reference.json": "1a4ada4eea2790c092acc233c02da5aa20677ca656e49d6c14efba4cfe41d4fa",
+        "Modules/Engine/Assets/Sources/Wiki/articles/009-reference.json": "49880583b943144f33da4ccd73b2fd1e2a73c696503acdc43f3b308d843b7aa9",
+        "Modules/Engine/Assets/Sources/Wiki/catalog.json": "1d3aa299da73c0de3a57a0042484b019f7637faf00261b4720f83f8ad4a093ce"
+      },
+      "foreign_files_byte_identical": 58
+    },
+    "articles": [
+      "minecraft:topic/signs",
+      "minecraft:topic/hanging_signs"
+    ],
+    "content": [
+      "The normal sign item describes both freestanding and wall-mounted placement; its 11 former item-only standing descriptions are corrected.",
+      "Standing, wall, ceiling-hung and bracket-mounted blocks each name their own mounting and actual shared placing/harvest item.",
+      "Normal signs use six matching planks and one stick for three signs; hanging signs use six exact stripped timber blocks and two chains for six signs. Bamboo uses stripped bamboo blocks and Nether species use stripped stems.",
+      "Glow text is distinguished from block light; glow ink, ordinary ink and honeycomb have concrete interaction links.",
+      "Two revised articles move from package 002 to existing package 009. Their resource IDs, preview and recipe data, and all unrelated article lines remain unchanged."
+    ],
+    "evidence": {
+      "native_client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "reused_registry_snapshot": "wood_fittings_followup.evidence.native_registry",
+      "blocks_snapshot_sha256": "aa334e3c2820146a68e55bd22ce3b3926430ed10fe0e1439469898f7134f8645",
+      "native_default_block_rows": 44,
+      "default_block_fire_eligible": 0,
+      "native_wall_loot_aliases": 22,
+      "native_crafting_recipes": 22,
+      "native_recipe_hash_map_sha256": "8ff09bbd78d29cb55fc16851d777d0ad559a3f67bf16dab394e05bda045a012c",
+      "native_loot_tables": 22,
+      "native_loot_hash_map_sha256": "57c6985c48c2819bc87fdaf3140b668172bc8d1c63cdf12bc2973670f984b6f7",
+      "editorial_primary_sources": [
+        "https://www.minecraft.net/en-us/article/trails-tales-update-out-today-java",
+        "https://www.minecraft.net/en-us/article/taking-inventory--glow-ink-sac",
+        "https://feedback.minecraft.net/hc/en-us/articles/360055730891-Minecraft-Java-Edition-Snapshot-21W03A"
+      ]
+    },
+    "verification": {
+      "command": "./dev test WikiLibraryTests/testPreparedScopeVariantsAndReviewStatesStayExplicit WikiLibraryTests/testEveryPreparedRecipeAndTagAlternativeMatchesTheInstalledClient --configuration Debug",
+      "run_id": "20261122T025018.388693Z-da9a30",
+      "runner_pid": 4952,
+      "process_pid": 4960,
+      "seconds": 10.976,
+      "step_seconds": 10.678,
+      "status": "passed",
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 2,
+        "passedTests": 2,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "assertionFailures": 0,
+        "testFailures": []
+      },
+      "source_sha256": "485c9cde38f509c8a52680f1a04f7824ef330a721dd5074a62e1bc8f19690041",
+      "sources_unchanged": true,
+      "log": "build/dev/runs/20261122T025018.388693Z-da9a30/package-tests.log",
+      "log_bytes": 10477,
+      "log_sha256": "e946f084511a872b95f757dc4e724821dc96f258c32391a14ebfe6c29b79ec50",
+      "passed_first_invocation": true,
+      "unselected_article_lines_byte_identical": true,
+      "identity_recipes_previews_and_harvesting_preserved": true,
+      "visible_windows": 0,
+      "new_gameplay_world": false,
+      "new_jvm_run": false,
+      "new_code_or_test_files": 0,
+      "repository_check": "Required existing pre-commit ./dev check --quick; no duplicate run."
+    },
+    "cost": {
+      "article_packages": 21,
+      "article_package_bytes": 3197628,
+      "maximum_package_bytes": 473341,
+      "preflight_free_bytes": 218772897792,
+      "preflight_build_bytes": 13003055104,
+      "maximum_build_jobs": 2,
+      "new_infrastructure": false,
+      "cache_limit_changed": false
+    },
+    "limits": [
+      "Targeted WIKI14-01/02 content work; independent editorial/visual acceptance remains open and all articles remain drafted.",
+      "Placement describes ordinary supported use; this is not an exhaustive physics/support atlas or live text-editing acceptance.",
+      "Other Wiki families, broader loot calculations and external reference images remain open."
+    ]
   }
 }

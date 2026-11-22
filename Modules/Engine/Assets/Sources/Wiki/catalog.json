@@ -8,8 +8,8 @@
       "sha256": "51b6eecf9c295b17b26ce4e20031ebb2605421e0165c69e110b20f2f4781227e"
     },
     "articles/002-reference.json": {
-      "bytes": 520178,
-      "sha256": "12b852e3b79008b050dc35cef781a70e1e7d052c9528513280a673d40b92341e"
+      "bytes": 462496,
+      "sha256": "1a4ada4eea2790c092acc233c02da5aa20677ca656e49d6c14efba4cfe41d4fa"
     },
     "articles/003-reference.json": {
       "bytes": 473341,
@@ -36,8 +36,8 @@
       "sha256": "f1a08c4c541e4b499c06c096c977db4e7dafbab17984d09c4664daf81ab00102"
     },
     "articles/009-reference.json": {
-      "bytes": 246926,
-      "sha256": "57765098d8e4750048e41a1f80943751330a6d6390d820b07f033a16ca49050e"
+      "bytes": 406234,
+      "sha256": "49880583b943144f33da4ccd73b2fd1e2a73c696503acdc43f3b308d843b7aa9"
     },
     "articles/010-reference.json": {
       "bytes": 128276,
@@ -101,8 +101,8 @@
     "minecraft:topic/stone_stairs": "articles/002-reference.json",
     "minecraft:topic/walls": "articles/002-reference.json",
     "minecraft:topic/wood_fences": "articles/002-reference.json",
-    "minecraft:topic/signs": "articles/002-reference.json",
-    "minecraft:topic/hanging_signs": "articles/002-reference.json",
+    "minecraft:topic/signs": "articles/009-reference.json",
+    "minecraft:topic/hanging_signs": "articles/009-reference.json",
     "minecraft:topic/wood_doors": "articles/002-reference.json",
     "minecraft:topic/wood_trapdoors": "articles/003-reference.json",
     "minecraft:topic/wood_buttons": "articles/009-reference.json",
