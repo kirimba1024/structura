@@ -1,9 +1,11 @@
+import Assets
 import Foundation
 import WorldModel
 
 package struct StructureEnvelope: Sendable {
     package static let envelopeRadius = 1.5
     package static let auraRadius = 1.0
+    private static let maximumCavernRadius = 6.5
     package static let cellLimit = 8_388_608
     package static let groundMarkers: Set<String> = [
         "minecraft:grass_block", "minecraft:dirt_path", "minecraft:coarse_dirt", "minecraft:farmland", "minecraft:podzol",
@@ -21,7 +23,7 @@ package struct StructureEnvelope: Sendable {
     package static func groundLevel(_ clipboard: BlockClipboard, check: @Sendable () throws -> Void = {}) throws -> Int? {
         try check()
         try clipboard.validate()
-        let solid = try VoxelGrid(clipboard, check: check).solid
+        let solid = try structureCells(clipboard, check: check).solid
         guard solid.contains(true) else { return nil }
         return try baseLevel(clipboard, solid: solid, size: clipboard.size, margin: 0, check: check)
     }
@@ -29,32 +31,39 @@ package struct StructureEnvelope: Sendable {
     package static func compute(_ clipboard: BlockClipboard, check: @Sendable () throws -> Void = {}) throws -> StructureEnvelope? {
         try check()
         try clipboard.validate()
-        let solid = try VoxelGrid(clipboard, check: check).solid
+        let cells = try structureCells(clipboard, check: check)
+        let solid = cells.solid
         guard solid.contains(true) else { return nil }
-        let cavernRadius = max(auraRadius, try adaptiveCavernRadius(solid, size: clipboard.size, check: check))
-        let margin = Int((envelopeRadius + cavernRadius).rounded(.up)) + 1
+        let margin = Int((envelopeRadius + maximumCavernRadius).rounded(.up)) + 1
         let paddedSize = clipboard.size &+ margin * 2
         guard paddedSize.x <= cellLimit / paddedSize.z / paddedSize.y else {
             throw WorldError.invalid("Diagnostic volume layers exceed the memory limit; turn off Envelope, Aura and Cavern or select a smaller area")
         }
         let layerCellCount = paddedSize.x * paddedSize.z
         var paddedSolid = [Bool](repeating: false, count: paddedSize.x * paddedSize.y * paddedSize.z)
+        var paddedBuilding = paddedSolid
         for sourceIndex in solid.indices {
             if sourceIndex & 4095 == 0 { try check() }
             guard solid[sourceIndex] else { continue }
             let paddedPosition =
                 SIMD3(sourceIndex % clipboard.size.x, sourceIndex / (clipboard.size.x * clipboard.size.z), sourceIndex / clipboard.size.x % clipboard.size.z)
                 &+ margin
-            paddedSolid[paddedPosition.x + paddedPosition.z * paddedSize.x + paddedPosition.y * layerCellCount] = true
+            let paddedIndex = paddedPosition.x + paddedPosition.z * paddedSize.x + paddedPosition.y * layerCellCount
+            paddedSolid[paddedIndex] = true
+            paddedBuilding[paddedIndex] = cells.building[sourceIndex]
         }
         let baseY = try baseLevel(clipboard, solid: paddedSolid, size: paddedSize, margin: margin, check: check)
         let groundHeights = try heightField(clipboard, size: paddedSize, margin: margin, check: check)
         let closed = zip(try VoxelMorphology.closed(paddedSolid, size: paddedSize, radius: envelopeRadius, check: check), paddedSolid).map { $0 || $1 }
-        let envelope = zip(
+        let filled = zip(
             try VoxelMorphology.filledHoles(closed, size: paddedSize, check: check), try layeredHull(paddedSolid, size: paddedSize, check: check)
         ).map { $0 || $1 }
+        let envelope = try buildingEnvelope(filled, solid: paddedSolid, building: paddedBuilding, size: paddedSize, check: check)
+        let cavernRadius = max(auraRadius, try adaptiveCavernRadius(envelope, size: paddedSize, maximum: maximumCavernRadius, check: check))
         let layers = try expandedLayers(envelope, size: paddedSize, cavernRadius: cavernRadius, check: check)
-        let croppedSize = SIMD3(paddedSize.x, paddedSize.y - margin, paddedSize.z)
+        let retainedMargin = Int((envelopeRadius + cavernRadius).rounded(.up)) + 1
+        let trim = margin - retainedMargin
+        let croppedSize = SIMD3(paddedSize.x - trim * 2, paddedSize.y - margin - trim, paddedSize.z - trim * 2)
         let croppedLayerCellCount = croppedSize.x * croppedSize.z
         var cropped = (
             envelope: [Bool](repeating: false, count: croppedLayerCellCount * croppedSize.y),
@@ -62,12 +71,12 @@ package struct StructureEnvelope: Sendable {
             cavern: [Bool](repeating: false, count: croppedLayerCellCount * croppedSize.y)
         )
         let groundCutoffs = (0..<layerCellCount).map { column in groundHeights.map { Int(Double($0[column]).rounded(.toNearestOrEven)) } ?? baseY }
-        for y in margin..<paddedSize.y {
-            for z in 0..<paddedSize.z {
-                for x in 0..<paddedSize.x {
+        for y in margin..<(paddedSize.y - trim) {
+            for z in trim..<(paddedSize.z - trim) {
+                for x in trim..<(paddedSize.x - trim) {
                     if x & 4095 == 0 { try check() }
                     let sourceIndex = x + z * paddedSize.x + y * layerCellCount
-                    let croppedIndex = x + z * croppedSize.x + (y - margin) * croppedLayerCellCount
+                    let croppedIndex = x - trim + (z - trim) * croppedSize.x + (y - margin) * croppedLayerCellCount
                     cropped.envelope[croppedIndex] = envelope[sourceIndex]
                     guard y >= groundCutoffs[x + z * paddedSize.x] else { continue }
                     cropped.aura[croppedIndex] = layers.aura[sourceIndex] && !envelope[sourceIndex]
@@ -76,8 +85,57 @@ package struct StructureEnvelope: Sendable {
             }
         }
         return StructureEnvelope(
-            size: croppedSize, offset: SIMD3(margin, 0, margin), envelope: cropped.envelope, aura: cropped.aura, cavern: cropped.cavern,
+            size: croppedSize, offset: SIMD3(retainedMargin, 0, retainedMargin), envelope: cropped.envelope, aura: cropped.aura, cavern: cropped.cavern,
             groundY: baseY - margin, cavernRadius: cavernRadius)
+    }
+
+    private static func structureCells(_ clipboard: BlockClipboard, check: @Sendable () throws -> Void) rethrows
+        -> (solid: [Bool], building: [Bool])
+    {
+        let materials = clipboard.palette.map { state -> (solid: Bool, building: Bool) in
+            let traits = BlockTraits(state)
+            let solid = !state.isAir && !state.isOmitted && !traits.foliage
+            return (solid, solid && !traits.landscape)
+        }
+        var solid = [Bool](repeating: false, count: clipboard.indices.count)
+        var building = solid
+        for index in clipboard.indices.indices {
+            if index & 4095 == 0 { try check() }
+            let state = clipboard.indices[index]
+            guard state != BlockClipboard.omitted else { continue }
+            solid[index] = materials[Int(state)].solid
+            building[index] = materials[Int(state)].building
+        }
+        for object in clipboard.objects {
+            try check()
+            if let index = BlockVolumeIndex.index(object.position, size: clipboard.size) {
+                solid[index] = true
+                building[index] = true
+            }
+        }
+        return (solid, building)
+    }
+
+    private static func buildingEnvelope(
+        _ filled: [Bool], solid: [Bool], building: [Bool], size: SIMD3<Int>, check: @Sendable () throws -> Void
+    ) rethrows -> [Bool] {
+        let interior = zip(filled, solid).map { $0 && !$1 }
+        guard interior.contains(true) else { return building.contains(true) ? building : solid }
+        let strides = SIMD3(1, size.x * size.z, size.x)
+        var result = building
+        for index in interior.indices {
+            if index & 4095 == 0 { try check() }
+            guard interior[index] else { continue }
+            result[index] = true
+            let point = SIMD3(index % size.x, index / (size.x * size.z), index / size.x % size.z)
+            for axis in 0..<3 {
+                for step in [-1, 1] where (0..<size[axis]).contains(point[axis] + step) {
+                    let neighbor = index + step * strides[axis]
+                    if solid[neighbor] { result[neighbor] = true }
+                }
+            }
+        }
+        return result
     }
 
     private static func expandedLayers(
@@ -136,19 +194,19 @@ package struct StructureEnvelope: Sendable {
         -> Int
     {
         let groundLevels = try columnLevels(clipboard, top: true, check: check) { groundMarkers.contains($0.name) }
+        let layerCellCount = size.x * size.z
+        var footprint = Set<Int>()
+        var lowestHeights: [Double] = []
+        for index in solid.indices {
+            if index & 4095 == 0 { try check() }
+            guard solid[index] else { continue }
+            if footprint.insert(index % layerCellCount).inserted { lowestHeights.append(Double(index / layerCellCount)) }
+        }
         let initialGroundY: Int
         if !groundLevels.isEmpty {
             initialGroundY = Int(median(groundLevels.values.map(Double.init)).rounded(.toNearestOrEven)) + margin
         } else {
-            initialGroundY =
-                Int(median(try columnLevels(clipboard, top: false, check: check) { !$0.isAir }.values.map(Double.init)).rounded(.toNearestOrEven)) - 1 + margin
-        }
-        let layerCellCount = size.x * size.z
-        var footprint = Set<Int>()
-        for index in solid.indices {
-            if index & 4095 == 0 { try check() }
-            guard solid[index] else { continue }
-            footprint.insert(index % layerCellCount)
+            initialGroundY = Int(median(lowestHeights).rounded(.toNearestOrEven)) - 1
         }
         var adjustedGroundY = initialGroundY
         var hasGap = initialGroundY < 0
@@ -187,10 +245,11 @@ package struct StructureEnvelope: Sendable {
         -> [Int: Int]
     {
         let layerCellCount = clipboard.size.x * clipboard.size.z
+        let accepted = clipboard.palette.map(accept)
         var levels: [Int: Int] = [:]
         for (cellIndex, paletteIndex) in clipboard.indices.enumerated() {
             if cellIndex & 4095 == 0 { try check() }
-            guard paletteIndex != BlockClipboard.omitted && accept(clipboard.palette[Int(paletteIndex)]) else { continue }
+            guard paletteIndex != BlockClipboard.omitted && accepted[Int(paletteIndex)] else { continue }
             let column = cellIndex % layerCellCount
             let y = cellIndex / layerCellCount
             if let currentHeight = levels[column], top ? currentHeight >= y : currentHeight <= y { continue }

@@ -24,6 +24,52 @@ import XCTest
         XCTAssertTrue(field.cells.contains { $0 & 4 != 0 })
     }
 
+    func testCapturedTerrainAndGrassStayVisibleWithoutBecomingEnvelopeFog() throws {
+        let building = courtyard()
+        let size = SIMD3(17, 6, 17)
+        var cells = [UInt32](repeating: 0, count: size.x * size.y * size.z)
+        for z in 0..<size.z {
+            for x in 0..<size.x { cells[x + z * size.x] = 2 }
+        }
+        for index in building.indices.indices {
+            let x = index % building.size.x + 4
+            let z = index / building.size.x % building.size.z + 4
+            let y = index / (building.size.x * building.size.z)
+            cells[x + z * size.x + y * size.x * size.z] = building.indices[index]
+        }
+        cells[1 + size.x + size.x * size.z] = 3
+        let source = BlockClipboard(
+            dataVersion: 3955, size: size,
+            palette: building.palette + [.init(name: "minecraft:grass_block", properties: [:]), .init(name: "minecraft:short_grass", properties: [:])],
+            indices: cells, objects: [])
+        let origin = BlockPosition(x: 100, y: 64, z: -40)
+        let sheet = try SelectionProjections.render(source, origin: origin, materials: nil, coloring: .blocks, layers: [.envelope], scope: .structure)
+        let overlay = try XCTUnwrap(sheet.volumeOverlay)
+        let field = try XCTUnwrap(overlay.field)
+        func cell(_ point: SIMD3<Int>) -> UInt8 {
+            let local = origin + point - overlay.origin
+            return field.cells[local.x + local.z * field.size.x + local.y * field.size.x * field.size.z]
+        }
+        XCTAssertEqual(sheet.views.count, 6)
+        XCTAssertEqual(cell(SIMD3(8, 2, 8)) & 17, 1)
+        XCTAssertEqual(cell(SIMD3(5, 2, 8)) & 17, 17)
+        XCTAssertEqual(cell(SIMD3(1, 0, 1)) & 17, 16)
+        XCTAssertEqual(cell(SIMD3(1, 1, 1)) & 17, 16)
+        XCTAssertEqual(source.indices, cells)
+    }
+
+    func testThinStructuresKeepTheFogTraversalBudgetAfterEnvelopeInference() throws {
+        let source = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(1, 1, 470), palette: [.init(name: "minecraft:stone", properties: [:])],
+            indices: [UInt32](repeating: 0, count: 470), objects: [])
+        let sheet = try SelectionProjections.render(source, origin: .zero, materials: nil, coloring: .blocks, layers: [.envelope], scope: .structure)
+        let overlay = try XCTUnwrap(sheet.volumeOverlay)
+        let field = try XCTUnwrap(overlay.field)
+        XCTAssertLessThanOrEqual(field.size.x + field.size.y + field.size.z, VolumeOverlay.traversalLimit)
+        XCTAssertEqual(sheet.views.count, 6)
+        XCTAssertTrue(field.cells.contains { $0 & 17 == 17 })
+    }
+
     func testLayerSwitchesAndSectionReuseMasksAndPreserveTheSixWholeViews() async throws {
         let source = courtyard()
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/volume-study")) { _ in nil }
