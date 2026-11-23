@@ -210,12 +210,12 @@ package struct StructureSource: Sendable {
                 blocks.map { stored in
                     (0..<stored.count).filter { root["palettes"] != nil || stored.extras[$0] != nil }.map(stored.record)
                 } ?? (root["blocks"]?.items ?? [])
+            let low = extent?.lower ?? bounds.lower
+            let offset = bounds.lower - low
             for block in records {
                 let p = block["pos"]?.items.compactMap(\.integer) ?? []
                 guard p.count == 3 else { throw WorldError.invalid("Invalid original block record") }
-                let low = extent?.lower ?? bounds.lower
-                let offset = [bounds.lower.x - low.x, bounds.lower.y - low.y, bounds.lower.z - low.z]
-                originalBlocks[zip(p, offset).map { String($0 + $1) }.joined(separator: ",")] = block
+                originalBlocks[zip(p, [offset.x, offset.y, offset.z]).map { String($0 + $1) }.joined(separator: ",")] = block
             }
             if case .compound(var fields) = output {
                 let generatedBlocks = generated["blocks"]?.items ?? []
@@ -237,9 +237,8 @@ package struct StructureSource: Sendable {
                     })
                 output = .compound(fields)
             }
-            output = try JavaPaletteWrite.preservingVariants(output, original: root, originalBlocks: originalBlocks, paletteIndex: paletteIndex)
-            let low = extent?.lower ?? bounds.lower
-            output = try JavaEntityRecords.preserving(output, from: root, offset: bounds.lower.vector - low.vector)
+            output = try JavaPaletteWrite.preservingVariants(output, original: root, originalBlocks: originalBlocks, paletteIndex: paletteIndex, offset: offset)
+            output = try JavaEntityRecords.preserving(output, from: root, offset: offset.vector)
         }
         return output
     }

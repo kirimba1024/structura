@@ -678,3 +678,4 @@
 | 0684 | [Поворот статичного Isolate поддерживает кадры](0684-static-isolate-orbit-keeps-frames-active.md) | принято; 18 целевых Debug-проверок без ошибок и пропусков. |
 | 0685 | [Собственный состав преобразования и луч перетаскивания](0685-owned-transform-contents-and-finite-drag-rays.md) | принято; 19 целевых Debug-проверок без ошибок и пропусков. |
 | 0686 | [Сущности целой структуры и принадлежность регионам](0686-whole-structure-entities-and-region-ownership.md) | принято; 28 Debug и 28 ASan проверок прошли; общий ASan-прогон — changed из-за посторонних тестов. |
+| 0688 | [Сохранность данных альтернативных Java-палитр](0688-java-alternate-palette-data-preservation.md) | принято; 42 Debug и 42 ASan проверки без ошибок и пропусков. |

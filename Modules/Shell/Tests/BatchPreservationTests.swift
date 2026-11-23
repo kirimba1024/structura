@@ -49,6 +49,72 @@ final class BatchPreservationTests: XCTestCase {
         }
     }
 
+    func testNativeBatchPreservesOtherPalettesAndRefusesSharedDataLoss() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let barrel = try BlockCatalog.resolve("barrel")
+        let object = BlockEntity(
+            position: .zero,
+            data: .compound([
+                "id": .string("minecraft:barrel"),
+                "Items": .list(type: 10, [.compound(["Slot": .byte(0), "id": .string("minecraft:diamond"), "count": .int(64)])]),
+                "Foreign": .long(9_007_199_254_740_993), "Empty": .list(type: 4, []),
+            ]))
+        let materials = try ["stone", "dirt"].enumerated().map { index, name -> NBT in
+            guard case .compound(var fields) = try BlockCatalog.resolve(name).nbt else { throw WorldError.invalid("Missing fixture entry") }
+            fields["Foreign"] = .long(101 + Int64(index))
+            fields["Empty"] = .list(type: 4, [])
+            return .compound(fields)
+        }
+        let value = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(3, 1, 1), palette: [barrel, try BlockCatalog.resolve("stone")], indices: [0, 1, BlockClipboard.omitted],
+            objects: [object])
+        guard case .compound(var fields) = try StructureFormat.root(value, spongeVersion: nil) else { return XCTFail("Missing fixture root") }
+        fields["palette"] = nil
+        fields["palettes"] = .list(type: 9, materials.map { .list(type: 10, [barrel.nbt, $0]) })
+        let original = NBT.compound(fields)
+        let input = folder.appendingPathComponent("source.nbt")
+        try StructureFormat.writeRoot(original, to: input)
+        let bytes = try Data(contentsOf: input)
+        for selected in 0..<2 {
+            let before = try StructureFormat.read(original, paletteIndex: 1 - selected)
+            for command in ["fill", "replace"] {
+                let output = folder.appendingPathComponent("\(selected)-\(command).nbt")
+                var arguments = [
+                    command, "--input", input.path, "--output", output.path, "--palette", String(selected), "--selection", "1,0,0:1,0,0", "--block", "glass",
+                ]
+                if command == "replace" { arguments += ["--from", selected == 0 ? "stone" : "dirt"] }
+                let report = try await NativeBatch.run(BatchRequest(arguments))
+                let result = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(report.utf8)) as? [String: Any])
+                XCTAssertEqual(result["warnings"] as? [String], [])
+                let source = try StructureSource(file: output, paletteIndex: 1 - selected)
+                let saved = StructureFormat.fullRoot(source.root, blocks: source.blocks)
+                let after = source.clipboard
+                for x in 0..<3 { XCTAssertEqual(after.state(.init(x: x, y: 0, z: 0)), before.state(.init(x: x, y: 0, z: 0))) }
+                XCTAssertEqual(after.objects, before.objects)
+                let record = try XCTUnwrap(saved["blocks"]?.items.first { $0["pos"]?.items.first?.integer == 1 })
+                let index = try XCTUnwrap(record["state"]?.integer)
+                XCTAssertEqual(saved["palettes"]?.items[1 - selected].items[index], materials[1 - selected])
+                XCTAssertEqual(try StructureFormat.read(saved, paletteIndex: selected).state(.init(x: 1, y: 0, z: 0))?.name, "minecraft:glass")
+                XCTAssertEqual(try Data(contentsOf: input), bytes)
+            }
+            for x in [0, 2] {
+                let output = folder.appendingPathComponent("\(selected)-refused-\(x).nbt")
+                do {
+                    _ = try await NativeBatch.run(
+                        BatchRequest([
+                            "fill", "--input", input.path, "--output", output.path, "--palette", String(selected),
+                            "--selection", "\(x),0,0:\(x),0,0", "--block", "glass",
+                        ]))
+                    XCTFail("A batch edit changed another variant")
+                } catch { XCTAssertTrue(error.localizedDescription.contains("another palette"), error.localizedDescription) }
+                XCTAssertFalse(FileManager.default.fileExists(atPath: output.path))
+                XCTAssertEqual(try Data(contentsOf: input), bytes)
+            }
+        }
+    }
+
     func testNativeFillAndTrimRejectDisguisedContainersBeforeCreatingAnOutput() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
