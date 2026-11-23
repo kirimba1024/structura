@@ -300,7 +300,7 @@ final class AtmosphereRenderingTests: XCTestCase {
             (SIMD3(8, 205, 8), SIMD3(0, -0.3, -1)),
         ]
         for (position, direction) in poses {
-            let empty = atmospherePacket(at: position, blended: false)
+            let empty = atmospherePacket(at: position)
             _ = await renderer.retain([empty.address], revision: 1)
             _ = try await renderer.install(empty)
             var submission = frame(texture, position: position, direction: direction)
@@ -310,7 +310,7 @@ final class AtmosphereRenderingTests: XCTestCase {
             _ = try await render(submission, using: renderer)
             let expected = pixels(texture)
             XCTAssertNotEqual(expected, clear, "Clouds must be visible at \(position)")
-            _ = try await renderer.install(atmospherePacket(at: position, blended: true))
+            _ = try await renderer.install(atmospherePacket(at: position, blendedFaces: 257))
             _ = try await render(submission, using: renderer)
             XCTAssertEqual(pixels(texture), expected, "Invisible blended geometry must not change clouds at \(position)")
         }
@@ -319,10 +319,37 @@ final class AtmosphereRenderingTests: XCTestCase {
         await renderer.finish()
     }
 
+    func testCloudsKeepTheirFrameWithTransparencyBuffersSmallerThanAtmosphereUniforms() async throws {
+        let (renderer, texture) = try setup()
+        let position = SIMD3<Double>(-230.3, 150.3, 450.7)
+        let empty = atmospherePacket(at: position)
+        _ = await renderer.retain([empty.address], revision: 1)
+        _ = try await renderer.install(empty)
+        var submission = frame(texture, position: position, direction: SIMD3(-0.092, 0.087, -0.992))
+        _ = try await render(submission, using: renderer)
+        let clear = pixels(texture)
+        submission.view.clouds = true
+        _ = try await render(submission, using: renderer)
+        let expected = pixels(texture)
+        XCTAssertNotEqual(expected, clear)
+        let boundary = MemoryLayout<RenderAtmosphereUniforms>.stride / MemoryLayout<UInt32>.stride
+        let counts = [1, 7, boundary - 1, boundary]
+        for count in counts {
+            _ = try await renderer.install(atmospherePacket(at: position, blendedFaces: count))
+            _ = try await render(submission, using: renderer)
+            let shown = pixels(texture)
+            let differences = zip(shown, expected).reduce(0) { $0 + ($1.0 == $1.1 ? 0 : 1) }
+            XCTAssertEqual(differences, 0, "\(count * 4)-byte transparency buffer must not replace atmosphere uniforms")
+        }
+        let frames = await renderer.recordedFrames(since: 0)
+        for count in counts { XCTAssertTrue(frames.contains { $0.quads == count }, "The \(count)-face transparent draw must actually run") }
+        await renderer.finish()
+    }
+
     func testWeatherKeepsItsFrameAfterBlendedTerrainWhenCloudsAreDisabled() async throws {
         let (renderer, texture) = try setup()
         let position = SIMD3<Double>(8, 5, 8)
-        let empty = atmospherePacket(at: position, blended: false, weather: true)
+        let empty = atmospherePacket(at: position, weather: true)
         _ = await renderer.retain([empty.address], revision: 1)
         _ = try await renderer.install(empty)
         let clear = frame(texture, position: position, direction: SIMD3(0, 0, -1))
@@ -332,7 +359,7 @@ final class AtmosphereRenderingTests: XCTestCase {
         _ = try await render(wet, using: renderer)
         let expected = pixels(texture)
         XCTAssertNotEqual(expected, dry)
-        _ = try await renderer.install(atmospherePacket(at: position, blended: true, weather: true))
+        _ = try await renderer.install(atmospherePacket(at: position, blendedFaces: 257, weather: true))
         _ = try await render(wet, using: renderer)
         XCTAssertEqual(pixels(texture), expected)
         let metrics = await renderer.liveMetrics()
@@ -340,10 +367,36 @@ final class AtmosphereRenderingTests: XCTestCase {
         await renderer.finish()
     }
 
-    private func atmospherePacket(at position: SIMD3<Double>, blended: Bool, weather: Bool = false) -> TerrainPacket {
+    func testWeatherKeepsItsFrameWithSmallTransparencyBuffersAndNoClouds() async throws {
+        let (renderer, texture) = try setup()
+        let position = SIMD3<Double>(8, 5, 8)
+        let empty = atmospherePacket(at: position, weather: true)
+        _ = await renderer.retain([empty.address], revision: 1)
+        _ = try await renderer.install(empty)
+        let dry = frame(texture, position: position, direction: SIMD3(0, 0, -1))
+        _ = try await render(dry, using: renderer)
+        let clear = pixels(texture)
+        let wet = frame(texture, raining: true, position: position, direction: SIMD3(0, 0, -1))
+        _ = try await render(wet, using: renderer)
+        let expected = pixels(texture)
+        XCTAssertNotEqual(expected, clear)
+        let boundary = MemoryLayout<RenderAtmosphereUniforms>.stride / MemoryLayout<UInt32>.stride
+        let counts = [1, 7, boundary - 1, boundary]
+        for count in counts {
+            _ = try await renderer.install(atmospherePacket(at: position, blendedFaces: count, weather: true))
+            _ = try await render(wet, using: renderer)
+            let differences = zip(pixels(texture), expected).reduce(0) { $0 + ($1.0 == $1.1 ? 0 : 1) }
+            XCTAssertEqual(differences, 0, "Rain must keep its frame after a \(count * 4)-byte transparency buffer")
+        }
+        let frames = await renderer.recordedFrames(since: 0)
+        for count in counts { XCTAssertTrue(frames.contains { $0.quads == count }, "The \(count)-face transparent draw must actually run") }
+        await renderer.finish()
+    }
+
+    private func atmospherePacket(at position: SIMD3<Double>, blendedFaces: Int = 0, weather: Bool = false) -> TerrainPacket {
         var quads: [TerrainQuad] = []
-        if blended {
-            for index in 0..<256 {
+        if blendedFaces > 0 {
+            for index in 0..<(blendedFaces - 1) {
                 quads.append(
                     TerrainQuad(
                         position: RenderPackPosition(UInt32(index % 16), Int32(index / 32), UInt32(14 + index / 16 % 2)),

@@ -1,0 +1,134 @@
+{
+  "date": "2026-11-23",
+  "decision": "0675",
+  "issue": "SKY22",
+  "head_before": "48144e9e679bf22ae0fa8eb5b5ee1e77689163f6",
+  "source_scope": "Actual worktree including pre-existing edits; no clean-HEAD claim.",
+  "source_sha256": "bc9e201c80903f51de81d0f9d898d5e46fda4dc63a2e8658072ebc12b82c2b06",
+  "source_hashes": {
+    "Modules/Shell/Tests/AtmosphereRenderingTests.swift": "91ed803bb177de13dbad61e063952e3c4a30aac291aa0580e07116d0cc1917d4",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "e48e9b557a2e8bd72639db06b615335b50ed87f55c11d15d339dcb6f0bacce04",
+    "Modules/Engine/Rendering/Sources/BlendOrder.swift": "f7e6668ad30003888380abca0a74dd6a863aa2852d33a39f50482fc78bd12b97",
+    "Modules/Engine/Rendering/Sources/Terrain.metal": "6e79a1bca82e1309fb969742a4cbd54e81732e096789d68ce1467dea994bdeb9",
+    "Modules/Engine/RenderStyle/include/RenderStyle.h": "40504382dde2afa6e224c1010828f57ff7cc904321f2e47b4526f849c47b072d"
+  },
+  "resource_preflight": {
+    "free_gib": 194.55,
+    "build_gib": 12.25,
+    "parallel_build_test_app": false
+  },
+  "runs": [
+    {
+      "id": "20261123T082319.918634Z-754431",
+      "command": "test AtmosphereRenderingTests/testCloudsKeepTheirFrameWithTransparencyBuffersSmallerThanAtmosphereUniforms --configuration Debug",
+      "pid": 61426,
+      "status": "failed",
+      "seconds": 60.704,
+      "source_sha256": "d9273371c71d5f0abdffac77890ecfbe1a75078b2b0db9bcc962db6c2633bd92",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 61434,
+          "status": "failed",
+          "seconds": 60.351,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 1,
+            "passedTests": 0,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"72337\") is not equal to (\"0\") - 4-byte transparency buffer must not replace atmosphere uniforms",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "AtmosphereRenderingTests/testCloudsKeepTheirFrameWithTransparencyBuffersSmallerThanAtmosphereUniforms()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/AtmosphereRenderingTests/testCloudsKeepTheirFrameWithTransparencyBuffersSmallerThanAtmosphereUniforms",
+                "testName": "testCloudsKeepTheirFrameWithTransparencyBuffersSmallerThanAtmosphereUniforms()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "20261123T082527.050975Z-7052c6",
+      "command": "test AtmosphereRenderingTests/testCloudsKeepTheirFrameWithTransparencyBuffersSmallerThanAtmosphereUniforms AtmosphereRenderingTests/testWeatherKeepsItsFrameWithSmallTransparencyBuffersAndNoClouds AtmosphereRenderingTests/testCloudsKeepTheirFrameAfterBlendedTerrainAcrossFlightCameras AtmosphereRenderingTests/testWeatherKeepsItsFrameAfterBlendedTerrainWhenCloudsAreDisabled AtmosphereRenderingTests/testDayNightAndThreeDimensionsRenderWithTheScenePass AtmosphereReuseTests --configuration Debug",
+      "pid": 61579,
+      "status": "passed",
+      "seconds": 7.781,
+      "source_sha256": "bc9e201c80903f51de81d0f9d898d5e46fda4dc63a2e8658072ebc12b82c2b06",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 61587,
+          "status": "passed",
+          "seconds": 7.431,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "negative_control": {
+    "expected_failure": true,
+    "change": "Temporarily removed only the atmosphere.bind after drawGeometry; original bytes restored automatically after the terminal test result.",
+    "renderer_sha256": "002012dc9a850da0f407a9bc71894e1ab321c8770bec8ca859043a0e567112da",
+    "renderer_restored_sha256": "e48e9b557a2e8bd72639db06b615335b50ed87f55c11d15d339dcb6f0bacce04",
+    "translucent_faces_at_failure": 1,
+    "order_buffer_length": 4,
+    "atmosphere_uniform_stride": 160,
+    "changed_bgra_components": 72337,
+    "outcome": "Cloud image differs from the same frame without invisible translucent terrain; the exact reported black/green pattern is not established."
+  },
+  "verification": {
+    "debug_passed": 6,
+    "failed": 0,
+    "skipped": 0,
+    "face_counts": [
+      1,
+      7,
+      39,
+      40
+    ],
+    "order_buffer_lengths": [
+      4,
+      28,
+      156,
+      160
+    ],
+    "cloud_camera_position": [
+      -230.3,
+      150.3,
+      450.7
+    ],
+    "cloud_camera_direction": [
+      -0.092,
+      0.087,
+      -0.992
+    ],
+    "cloud_pixel_comparisons": "Every BGRA component equals the cloud reference for all four counts. Clouds differ from the clear reference.",
+    "rain_pixel_comparisons": "Every BGRA component equals the rain reference for all four counts with clouds disabled. Rain differs from the dry reference.",
+    "draw_evidence": "Recorded per-frame quads confirm a real transparent draw for each face count; the test does not rely on aggregated latest-only metrics.",
+    "adjacent_checks": [
+      "257-face cloud and rain binding regressions",
+      "day/night and three dimensions",
+      "lightmap reuse across all frame slots and Editor transitions"
+    ],
+    "production_source_change": false,
+    "windows_shown": false,
+    "reads_from_A": false,
+    "writes_to_A": false,
+    "downloads": false,
+    "release_run": false,
+    "remaining": "SKY22 exact reported black/green rectangles in the original Release session remain unproven."
+  }
+}
