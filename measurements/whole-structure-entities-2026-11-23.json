@@ -1,0 +1,218 @@
+{
+  "date": "2026-11-23",
+  "decision": "0686",
+  "issues": [
+    "BUG23-07",
+    "BUG23-08"
+  ],
+  "head_before": "d165b5ed9bf3e3c7032251241cf97b8813ceae54",
+  "source_scope": "Actual shared worktree including pre-existing edits; no clean-HEAD or whole-current-tree ASan claim. All production sources and selected tests were byte-identical in Debug, ASan and the final source check.",
+  "source_hashes": {
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "e533d55d1e593161d0fb1545a11137beabe5bad6565baa769f19d884cf78aca2",
+    "Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift": "a12ea056609c1e304224fb28dd7fee8c92444dc8f96d2883146769104ab43225",
+    "Modules/Features/Batch/Sources/NativeBatch.swift": "c87d78e6129fc2a1b834c1aba2da9e6e20a44a0b45059fd800942979f8d12b33",
+    "Modules/Engine/Formats/Sources/LitematicFormat.swift": "8d3e820bde8c33d07a45f9bfd8b62eb316853b8df1a9d33c3eb603b546cb0ad8",
+    "Modules/Shell/Tests/BatchPreservationTests.swift": "660710fb818a845e89e8b1d224d23e5df977360b72f23cd9a0df8ef46671252f",
+    "Modules/Engine/WorldFiles/Tests/StructureEntityPreservationTests.swift": "744b10820ec745e6ac26f14e04f0316536f4a2be28b0ab37e7f9efd26ea708bf",
+    "Modules/Engine/Formats/Tests/LitematicEntityOwnershipTests.swift": "75795c979c114ac053454ab94d9f40aa752f2431b9ee719f77e58a0462b4a8c3"
+  },
+  "runs": [
+    {
+      "id": "20261123T105749.717751Z-e53cae",
+      "command": "test BatchPreservationTests BatchOutputPublicationTests StructureEntityPreservationTests LegacyOpeningTests SaveBoundaryAuditTests DocumentBaselineSaveTests MultiFileSaveFailureTests/testStructureFailureBeforeOrAfterReplacementKeepsReceiptsAndAllowsRetryOrUndo MultiFileSaveFailureTests/testFirstStructureSaveLateFailureKeepsDestinationAndRejectsExternalChangesOnRetry LitematicPalettePreservationTests LitematicEntityOwnershipTests --configuration Debug",
+      "pid": 78545,
+      "status": "passed",
+      "seconds": 124.489,
+      "source_sha256": "c39d54a8ac0e4b495cc0f550ba5f89b0088be38fb0a249c87018d00af8f7bbf9",
+      "sources_unchanged": true,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 78553,
+          "status": "passed",
+          "seconds": 54.197,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 22,
+            "passedTests": 22,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "storage": {
+            "free_bytes": 205811728384,
+            "build_bytes": 13232787456
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 79361,
+          "status": "passed",
+          "seconds": 69.764,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "storage": {
+            "free_bytes": 205806235648,
+            "build_bytes": 13234110464
+          },
+          "result_bundle_removed": true
+        }
+      ],
+      "provenance": "Compact run/status fields read before shared runner retention pruned this run. No rerun or reconstruction of logs."
+    },
+    {
+      "command": "test BatchPreservationTests BatchOutputPublicationTests StructureEntityPreservationTests LegacyOpeningTests SaveBoundaryAuditTests DocumentBaselineSaveTests MultiFileSaveFailureTests/testStructureFailureBeforeOrAfterReplacementKeepsReceiptsAndAllowsRetryOrUndo MultiFileSaveFailureTests/testFirstStructureSaveLateFailureKeepsDestinationAndRejectsExternalChangesOnRetry LitematicPalettePreservationTests LitematicEntityOwnershipTests --configuration Debug --asan",
+      "pid": 80141,
+      "status": "changed",
+      "seconds": 192.323,
+      "source_sha256": "9e654b7217096afb463c93cf3781e31e375b7436cf1650088000a4aca42d6ffb",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/WorldFiles/Tests/AnonymousEntityMoveBugTests.swift",
+        "Modules/Shell/Tests/DistantMeshAuditTests.swift"
+      ],
+      "reason": "Sources changed during the run; results do not verify the current snapshot.",
+      "exit_code": 1,
+      "id": "20261123T110146.311217Z-b12f0e",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 80149,
+          "status": "passed",
+          "seconds": 100.815,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 22,
+            "passedTests": 22,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 204618366976,
+            "build_bytes": 13236568064,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "result_bundle_removed": null
+        },
+        {
+          "name": "tests",
+          "pid": 81055,
+          "status": "passed",
+          "seconds": 90.915,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 204567576576,
+            "build_bytes": 13241655296,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261123T110146.311217Z-b12f0e/debug-asan.xcresult"
+        }
+      ]
+    }
+  ],
+  "snapshot_differences": {
+    "between_Debug_and_ASan": [
+      "Modules/Engine/WorldFiles/Tests/AnonymousEntityMoveBugTests.swift",
+      "Modules/Shell/Tests/MeshContinuityAuditTests.swift"
+    ],
+    "during_ASan_as_recorded_by_runner": [
+      "Modules/Engine/WorldFiles/Tests/AnonymousEntityMoveBugTests.swift",
+      "Modules/Shell/Tests/DistantMeshAuditTests.swift"
+    ],
+    "ASan_start_to_final_check": [
+      {
+        "path": "Modules/Engine/WorldFiles/Tests/AlternatePaletteIsolationBugTests.swift",
+        "before": null,
+        "after": "691ff8f9fd268cbb8ad22730393f402396f2730429d61be6c859471d923c865d"
+      },
+      {
+        "path": "Modules/Engine/WorldFiles/Tests/AnonymousEntityMoveBugTests.swift",
+        "before": "ecbe11e13f7fd6eb24a48402aaf6290a2c856162fec8184f0a31986f60f02395",
+        "after": null
+      },
+      {
+        "path": "Modules/Shell/Tests/DistantMeshAuditTests.swift",
+        "before": null,
+        "after": "a86abc8fb1a960362ed61978f7a15cae52fc9e7218c9bc11516482207a9e7e36"
+      },
+      {
+        "path": "Modules/Shell/Tests/RelitEntityMeshAuditTests.swift",
+        "before": null,
+        "after": "f94f7e331516bfe5bc19de0e80e852dc54389b6825267fc7313cf349bdde58bb"
+      }
+    ],
+    "reason": "Independent unselected audit test classes changed. No production or selected-test source changed. ASan steps passed; aggregate runner status remains changed, not passed."
+  },
+  "scenarios": {
+    "batch": "16 fill/replace operations: nbt, snbt, schem, litematic; explicit one-cell selection or full bounds. Negative X, another column, above-frame Y, parent/passenger UUIDs, full typed NBT, no warnings, input bytes unchanged.",
+    "native_save": "9 Save/Undo/Save/Redo/Save phases across nbt, schem, litematic, reopening with complete UUID-indexed root-tree NBT comparison.",
+    "region_save": "6 save phases for whole-file and named-region Litematic. Region-name order differs from column order; negative Size and external roots inside another region retain native ownership and coordinates. Unselected named region NBT unchanged.",
+    "format_ownership": "Moved UUID, new outside root, extension-region root, identical anonymous roots from distinct native regions; exact NBT and multiplicity after reread.",
+    "existing_boundaries": "Legacy placeholders/recovered fields, typed palette metadata, ambiguous palette refusal, structure Save installation failures/retry, responsive baseline save, atomic create, dangling output links."
+  },
+  "small_related_fix": "Unsupported native destination errors retain convert guidance without creating output.",
+  "limits": [
+    "Headless/offscreen only; no visible UI or Minecraft run.",
+    "Only disposable generated fixtures were written; world A and user sources were not modified.",
+    "Release was not selected.",
+    "ASan aggregate changed status is retained; full-current-tree validation is not claimed."
+  ],
+  "quick": {
+    "command": "check --quick",
+    "status": "passed",
+    "pid": 82531,
+    "seconds": 30.009,
+    "source_sha256": "a64aec9b008c88bca9653bdc96889284b4acebcbba42eab2ea2b4325b5572e1f",
+    "sources_unchanged": true,
+    "id": "20261123T111441.274299Z-5357f7",
+    "steps": [
+      {
+        "name": "repository-policy",
+        "status": "passed",
+        "pid": 82537,
+        "seconds": 0.13
+      },
+      {
+        "name": "source-format",
+        "status": "passed",
+        "pid": 82565,
+        "seconds": 0.231
+      },
+      {
+        "name": "architecture",
+        "status": "passed",
+        "pid": 82583,
+        "seconds": 7.001
+      },
+      {
+        "name": "module-map",
+        "status": "passed",
+        "pid": 82650,
+        "seconds": 0.17
+      },
+      {
+        "name": "tool-tests",
+        "status": "passed",
+        "pid": 82673,
+        "seconds": 22.268
+      }
+    ],
+    "scope": "Successful verification of the same production and selected-test hashes; final report-only amendment invokes the hook again."
+  }
+}

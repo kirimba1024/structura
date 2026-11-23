@@ -125,7 +125,7 @@ package enum LitematicFormat {
         guard oldLow.x >= 0, oldLow.y >= 0, oldLow.z >= 0, high.x <= clipboard.size.x, high.y <= clipboard.size.y, high.z <= clipboard.size.z else {
             throw WorldError.invalid("Growth must contain all existing regions")
         }
-        func extract(_ low: SIMD3<Int>, _ size: SIMD3<Int>) throws -> BlockClipboard {
+        func extract(_ low: SIMD3<Int>, _ size: SIMD3<Int>, entities: [NBT]) throws -> BlockClipboard {
             var indices: [UInt32] = []
             for y in 0..<size.y {
                 for z in 0..<size.z {
@@ -142,7 +142,7 @@ package enum LitematicFormat {
                 try $0.translated(by: BlockPosition(x: -low.x, y: -low.y, z: -low.z), dataVersion: clipboard.dataVersion)
             }
             let entities = try EntityTree.translated(
-                (clipboard.entities ?? []).filter { try selection.contains(EntityTree.block($0)) }, by: -SIMD3<Double>(low), dataVersion: clipboard.dataVersion)
+                entities, by: -SIMD3<Double>(low), dataVersion: clipboard.dataVersion)
             return BlockClipboard(
                 dataVersion: clipboard.dataVersion, size: size, palette: clipboard.palette, indices: indices, objects: objects, entities: entities)
         }
@@ -178,9 +178,42 @@ package enum LitematicFormat {
                 return try metadata(root)
             }
         }
-        for region in regions {
+        let occupied = regions.map { ($0.minimum &- origin &- offset, $0.size) }
+        let additions = try LitematicCoverage.additions(clipboard, occupied: occupied)
+        let targets = (occupied + additions).map { low, size in
+            BlockSelection(BlockPosition.zero + low, BlockPosition.zero + (low &+ size &- SIMD3(repeating: 1)))
+        }
+        var owners: [Int] = []
+        var exact: [NBT: [Int]] = [:]
+        var identities: [EntityIdentity: [Int]] = [:]
+        for (index, region) in regions.enumerated() {
+            let previous = try EntityTree.translated(
+                region.root["Entities"]?.compounds("Entities") ?? [], by: SIMD3<Double>(region.position &- origin &- offset),
+                dataVersion: clipboard.dataVersion)
+            for node in previous {
+                let record = owners.count
+                owners.append(index)
+                exact[node, default: []].append(record)
+                if let identity = EntityIdentity(node) { identities[identity, default: []].append(record) }
+            }
+        }
+        var consumed = Set<Int>()
+        func take<Key: Hashable>(_ key: Key, from records: inout [Key: [Int]]) -> Int? {
+            while let record = records[key]?.popLast() {
+                if consumed.insert(record).inserted { return owners[record] }
+            }
+            return nil
+        }
+        var entities = [[NBT]](repeating: [], count: targets.count)
+        for node in clipboard.entities ?? [] {
+            let previous = take(node, from: &exact) ?? EntityIdentity(node).flatMap { take($0, from: &identities) }
+            let point = try EntityTree.block(node)
+            let owner = previous ?? targets.firstIndex { $0.contains(point) } ?? 0
+            entities[owner].append(node)
+        }
+        for (index, region) in regions.enumerated() {
             let delta = region.minimum &- origin &- offset
-            var local = try extract(delta, region.size)
+            var local = try extract(delta, region.size, entities: entities[index])
             local.entities = try EntityTree.translated(
                 local.entities ?? [], by: SIMD3<Double>(region.minimum &- region.position), dataVersion: clipboard.dataVersion)
             guard case .compound(var value) = region.root, case .compound(let generated) = try regionRoot(local, preserving: region.root) else {
@@ -189,9 +222,11 @@ package enum LitematicFormat {
             for key in ["BlockStatePalette", "BlockStates", "TileEntities", "Entities"] { value[key] = generated[key] }
             fields[region.name] = .compound(value)
         }
-        let occupied = regions.map { ($0.minimum &- origin &- offset, $0.size) }
-        for (low, span) in try LitematicCoverage.additions(clipboard, occupied: occupied) {
-            guard case .compound(var value) = try regionRoot(extract(low, span)) else { throw WorldError.invalid("Invalid extension region") }
+        for (index, addition) in additions.enumerated() {
+            let (low, span) = addition
+            guard case .compound(var value) = try regionRoot(extract(low, span, entities: entities[regions.count + index])) else {
+                throw WorldError.invalid("Invalid extension region")
+            }
             value["Position"] = position(origin &+ offset &+ low)
             var name = "Structura extension"
             var index = 1

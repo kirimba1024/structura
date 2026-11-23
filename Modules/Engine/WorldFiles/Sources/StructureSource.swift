@@ -1,4 +1,5 @@
 import CryptoKit
+import Document
 import FileIO
 import Formats
 import Foundation
@@ -91,6 +92,12 @@ package struct StructureSource: Sendable {
         return ChunkSource(compression: 0, payload: digest + Data("\(address.x),\(address.z):\(region ?? "*"):\(paletteIndex)".utf8))
     }
 
+    package func capture(_ view: DocumentView) throws -> BlockClipboard {
+        let extent = view.extent ?? view.initialExtent ?? bounds
+        let bases = columns.merging(view.created) { existing, _ in existing }
+        return try ClipboardCapture.read(extent, columns: bases.mapValues { view.column($0) }, includingExternalEntities: true)
+    }
+
     package func export(_ value: BlockClipboard, to destination: URL, extent: BlockSelection? = nil, publication: DurableFile.Publication = .replace) throws {
         guard destination.standardizedFileURL.resolvingSymlinksInPath() != file.standardizedFileURL.resolvingSymlinksInPath() else {
             throw WorldError.invalid("Choose a new file for Export")
@@ -101,7 +108,9 @@ package struct StructureSource: Sendable {
     package func encoded(_ value: BlockClipboard, to destination: URL, extent: BlockSelection? = nil, output: StructureOutput = .document) throws -> Data {
         if output == .game { try LegacyBlockContext.validateGameOutput(value) }
         try extent?.validateDocument()
-        guard let format = StructureFileFormat(fileExtension: destination.pathExtension) else { throw WorldError.invalid("Unsupported structure destination") }
+        guard let format = StructureFileFormat(fileExtension: destination.pathExtension) else {
+            throw WorldError.invalid("Unsupported structure destination; use convert with a supported format")
+        }
         let updated = try updatedRoot(value, format: format, extent: extent)
         let root = StructureMetadata.applying(to: updated, origin: extent?.lower, output: output)
         if output == .game { try LegacyBlockContext.validateGameNBT([root]) }

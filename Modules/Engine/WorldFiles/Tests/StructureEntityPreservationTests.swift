@@ -1,0 +1,110 @@
+import Document
+import Formats
+import Foundation
+import WorldFiles
+import WorldModel
+import XCTest
+
+final class StructureEntityPreservationTests: XCTestCase {
+    func testNativeSaveUndoAndRedoKeepExternalRootsPassengersAndTypedFields() async throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        for format in ["nbt", "schem", "litematic"] {
+            let file = folder.appendingPathComponent("source." + format)
+            let roots = [entity(1, x: -0.28125), entity(3, x: 17.5), entity(5, x: 0.5, y: 5.25)]
+            let expected = try XCTUnwrap(EntityIdentity.indexed(roots))
+            try StructureFormat.write(clipboard(roots), to: file)
+            let document = try document(file)
+            _ = try await document.fill(BlockSelection(.zero, .zero), with: try BlockCatalog.resolve("dirt"), id: UUID())
+            for phase in 0..<3 {
+                if phase == 1 { _ = try await document.undo(id: UUID()) }
+                if phase == 2 { _ = try await document.redo(id: UUID()) }
+                _ = try await document.save()
+                let saved = try StructureSource(file: file)
+                XCTAssertEqual(saved.clipboard.entities?.count, roots.count)
+                XCTAssertEqual(try XCTUnwrap(EntityIdentity.indexed(saved.clipboard.entities ?? [])), expected)
+                XCTAssertEqual(saved.clipboard.size, SIMD3(repeating: 2))
+                XCTAssertEqual(saved.clipboard.state(.zero)?.name, phase == 1 ? "minecraft:stone" : "minecraft:dirt")
+                let status = await document.status()
+                XCTAssertFalse(status.isDirty)
+            }
+        }
+    }
+
+    func testMultiRegionAndNamedSaveKeepExternalEntitiesInTheirOriginalRegion() async throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let original: NBT = .compound([
+            "Version": .int(6), "MinecraftDataVersion": .int(3955),
+            "Regions": .compound([
+                "A_right": try region(position: 32, size: 2, roots: [entity(1, x: 0.5), entity(3, x: -50.28125)]),
+                "Z_left": try region(position: -17, size: -2, roots: [entity(5, x: -0.25), entity(7, x: 50.5)]),
+            ]),
+        ])
+        for named in [nil, "A_right"] as [String?] {
+            let file = folder.appendingPathComponent((named ?? "all") + ".litematic")
+            try StructureFormat.writeRoot(original, to: file)
+            let document = try document(file, region: named)
+            _ = try await document.fill(BlockSelection(.zero, .zero), with: try BlockCatalog.resolve("dirt"), id: UUID())
+            for phase in 0..<3 {
+                if phase == 1 { _ = try await document.undo(id: UUID()) }
+                if phase == 2 { _ = try await document.redo(id: UUID()) }
+                _ = try await document.save()
+                let saved = try StructureSource(file: file, region: named)
+                XCTAssertEqual(saved.clipboard.state(.zero)?.name, phase == 1 ? "minecraft:stone" : "minecraft:dirt")
+                for name in ["A_right", "Z_left"] {
+                    let before = try XCTUnwrap(original["Regions"]?[name])
+                    let after = try XCTUnwrap(saved.root["Regions"]?[name])
+                    let expected = try XCTUnwrap(EntityIdentity.indexed(before["Entities"]?.items ?? []))
+                    XCTAssertEqual(after["Entities"]?.items.count, expected.count)
+                    XCTAssertEqual(try XCTUnwrap(EntityIdentity.indexed(after["Entities"]?.items ?? [])), expected)
+                    for key in ["Position", "Size", "ForeignRegion"] { XCTAssertEqual(after[key], before[key]) }
+                    if named != nil && name == "Z_left" { XCTAssertEqual(after, before) }
+                }
+                let status = await document.status()
+                XCTAssertFalse(status.isDirty)
+            }
+        }
+    }
+
+    private func entity(_ id: Int32, x: Double, y: Double = 1) -> NBT {
+        let child: NBT = .compound([
+            "id": .string("minecraft:chicken"), "UUID": .ints([0, 0, 0, id + 1]),
+            "Pos": .list(type: 6, [.double(x), .double(y + 0.75), .double(0.5)]), "Empty": .list(type: 4, []),
+        ])
+        return .compound([
+            "id": .string("minecraft:ocelot"), "UUID": .ints([0, 0, 0, id]),
+            "Pos": .list(type: 6, [.double(x), .double(y), .double(0.5)]), "Passengers": .list(type: 10, [child]),
+            "Foreign": .long(9_007_199_254_740_993), "Empty": .list(type: 4, []),
+        ])
+    }
+
+    private func clipboard(_ roots: [NBT]) -> BlockClipboard {
+        BlockClipboard(
+            dataVersion: 3955, size: SIMD3(repeating: 2), palette: [BlockState(name: "minecraft:stone", properties: [:])],
+            indices: Array(repeating: 0, count: 8), objects: [], entities: roots)
+    }
+
+    private func region(position: Int32, size: Int32, roots: [NBT]) throws -> NBT {
+        let root = try LitematicFormat.root(clipboard(roots))
+        guard case .compound(var fields)? = root["Regions"]?["Selection"] else { throw WorldError.invalid("Missing fixture region") }
+        fields["Position"] = .compound(["x": .int(position), "y": .int(0), "z": .int(0)])
+        fields["Size"] = .compound(["x": .int(size), "y": .int(2), "z": .int(2)])
+        fields["ForeignRegion"] = .long(9_007_199_254_740_993)
+        return .compound(fields)
+    }
+
+    private func document(_ file: URL, region: String? = nil) throws -> WorldDocument {
+        let source = try StructureSource(file: file, region: region)
+        let backing = DocumentPersistence.structure(source)
+        return WorldDocument(world: file, bounds: source.bounds, persistence: backing) { address in
+            source.columns[address] == nil ? nil : try backing.source(address)
+        }
+    }
+
+    private func folder() throws -> URL {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }
+}

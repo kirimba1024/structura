@@ -157,8 +157,10 @@ package struct NativeBatch {
             }
             _ = try await document.edit([edit], label: request.command.rawValue.capitalized, id: UUID())
             if let source {
-                let result = try await document.copy(source.bounds, id: UUID())
-                try await pool.run { try source.export(result, to: request.output, publication: .create) }
+                let view = await document.snapshot()
+                try await pool.run {
+                    try source.export(source.capture(view), to: request.output, extent: view.extent, publication: .create)
+                }
             } else {
                 let result = try await document.copy(selection, id: UUID())
                 try await pool.run { try StructureFormat.write(result, to: request.output, publication: .create) }

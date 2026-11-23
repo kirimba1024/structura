@@ -122,10 +122,7 @@ package enum DocumentPersistence: DocumentBacking {
             return DocumentWrite(backing: self, writes: writes, lease: lease, plan: plan)
         case .structure(let source), .newStructure(let source, _):
             progress(LoadingStep(title: "Preparing structure"))
-            let extent = view.extent ?? view.initialExtent ?? source.bounds
-            let bases = source.columns.merging(view.created) { existing, _ in existing }
-            let columns = bases.mapValues { view.column($0) }
-            let value = try ClipboardCapture.read(extent, columns: columns, includingExternalEntities: true)
+            let value = try source.capture(view)
             let data = try source.encoded(value, to: url, extent: view.extent)
             let savedSource = try StructureSource(file: url, data: data, region: source.region, paletteIndex: source.paletteIndex)
             let saved = savedSource.clipboard
@@ -136,7 +133,8 @@ package enum DocumentPersistence: DocumentBacking {
             }
             let savedObjects = Dictionary(uniqueKeysWithValues: saved.objects.map { ($0.position, $0.data) })
             let acceptedObjects = Dictionary(uniqueKeysWithValues: value.objects.map { ($0.position, $0.data) })
-            guard savedObjects == acceptedObjects, (saved.entities ?? []) == (value.entities ?? []) else {
+            let entities = try EntityTree.difference(from: value.entities ?? [], to: saved.entities ?? [])
+            guard savedObjects == acceptedObjects, entities.added.isEmpty, entities.removed.isEmpty else {
                 throw WorldError.invalid("Saved structure NBT differs from the accepted edit")
             }
             return DocumentWrite(

@@ -6,6 +6,49 @@ import WorldModel
 import XCTest
 
 final class BatchPreservationTests: XCTestCase {
+    func testNativeBlockEditsKeepEveryExternalEntityTreeWithOrWithoutASelection() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        for format in ["nbt", "snbt", "schem", "litematic"] {
+            func entity(_ id: Int32, _ x: Double, _ y: Double) -> NBT {
+                .compound([
+                    "id": .string("minecraft:ocelot"), "UUID": .ints([0, 0, 0, id]),
+                    "Pos": .list(type: 6, [.double(x), .double(y), .double(0.5)]),
+                    "Foreign": .long(9_007_199_254_740_993), "Empty": .list(type: format == "snbt" ? 0 : 4, []),
+                ])
+            }
+            guard case .compound(var parent) = entity(1, -0.28125, 1) else { return XCTFail("Invalid fixture") }
+            parent["Passengers"] = .list(type: 10, [entity(2, -0.28125, 1.75)])
+            let roots = [NBT.compound(parent), entity(3, 17.5, 1), entity(4, 0.5, 5.25)]
+            let expected = try XCTUnwrap(EntityIdentity.indexed(roots))
+            let input = folder.appendingPathComponent("source." + format)
+            try StructureFormat.write(
+                BlockClipboard(
+                    dataVersion: 3955, size: SIMD3(repeating: 2), palette: [try BlockCatalog.resolve("stone")],
+                    indices: Array(repeating: 0, count: 8), objects: [], entities: roots), to: input)
+            let original = try Data(contentsOf: input)
+            for command in ["fill", "replace"] {
+                for selected in [false, true] {
+                    let output = folder.appendingPathComponent("\(command)-\(selected)." + format)
+                    var arguments = [command, "--input", input.path, "--output", output.path, "--block", "dirt"]
+                    if command == "replace" { arguments += ["--from", "stone"] }
+                    if selected { arguments += ["--selection", "0,0,0:0,0,0"] }
+                    let report = try await NativeBatch.run(BatchRequest(arguments))
+                    let result = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(report.utf8)) as? [String: Any])
+                    XCTAssertEqual(result["warnings"] as? [String], [])
+                    let saved = try StructureFormat.read(output)
+                    XCTAssertEqual(saved.size, SIMD3(repeating: 2))
+                    XCTAssertEqual(saved.state(.zero)?.name, "minecraft:dirt")
+                    XCTAssertEqual(saved.state(BlockPosition(x: 1, y: 1, z: 1))?.name, selected ? "minecraft:stone" : "minecraft:dirt")
+                    XCTAssertEqual(saved.entities?.count, roots.count)
+                    XCTAssertEqual(try XCTUnwrap(EntityIdentity.indexed(saved.entities ?? [])), expected)
+                    XCTAssertEqual(try Data(contentsOf: input), original)
+                }
+            }
+        }
+    }
+
     func testNativeFillAndTrimRejectDisguisedContainersBeforeCreatingAnOutput() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
