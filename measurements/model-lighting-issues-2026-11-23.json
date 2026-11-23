@@ -1,0 +1,164 @@
+{
+  "date": "2026-11-23",
+  "decision": "0683",
+  "head_before": "2ea6d7a065ec759294cb073c930ae36bd87e2b4e",
+  "source_sha256": "04639397226c3a2e21a0e3d22edacfbf7b55c0168ac5373595e96c043eb7d3ad",
+  "source_scope": "Actual worktree including pre-existing edits; no clean-HEAD claim.",
+  "source_hashes": {
+    "Modules/Engine/Meshing/AGENTS.md": "04ed9758f9a0dfa8d2a08b7207ea89a39472f48523dd84e2262ac9bd0c390768",
+    "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "8d6fa764f5e80275cc2cbb4fd3231b17ebb33e267fecebf3e526460421c2a14f",
+    "Modules/Engine/Meshing/Tests/ModelLightingIssueTests.swift": "d7aae2b06868bff200d77bac5aad66537ab1369cbb610039438c56e9991a2a9d",
+    "Modules/Engine/Assets/Tests/BlockModelResourceTests.swift": "3f2cf7831d3fb227d3f712377eeaec2f324dd2742c444cdf216284e98455e144",
+    "Modules/Engine/Streaming/AGENTS.md": "8cd6c121d573c2af447dc3a7455b02d7d052f3a1b9fa67087c9092bae9576c51",
+    "Modules/Engine/Streaming/Sources/Delivery/TerrainInputs.swift": "aeea2dbb80dad9f11fb009717c709767249fcb1cdc884cfd258f2ead97871bf6",
+    "Modules/Engine/Streaming/Tests/TerrainRecipeLightingTests.swift": "1ca424b592609dcb4b7c0b7f2a8a0fe64673b6b4f2fc8b7ad5a573d27c31b2a1"
+  },
+  "resource_preflight": {
+    "free_gib": 194.55,
+    "build_gib": 12.25,
+    "parallel_build_test_app": false
+  },
+  "read_only_context": {
+    "world": "A",
+    "region": "region/r.-1.0.mca",
+    "region_sha256_before": "4ec83ed58c735c0efc1cb2b4efdc43cb1546631ae0090e48c287c5b83e6a0f02",
+    "region_sha256_after": "4ec83ed58c735c0efc1cb2b4efdc43cb1546631ae0090e48c287c5b83e6a0f02",
+    "columns": 18,
+    "column_x": [
+      -17,
+      -12
+    ],
+    "column_z": [
+      22,
+      24
+    ],
+    "data_versions": [
+      3955
+    ],
+    "rotated_model_cells": {
+      "minecraft:short_grass": 29,
+      "minecraft:sugar_cane": 12,
+      "minecraft:pointed_dripstone": 924
+    },
+    "client": "1.21.1",
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "model_sha256": {
+      "cross": "34c9fa7f9ff7562553ee0cb74c4f9a5d9d520189d1293d1ef6177afdf5af1640",
+      "tinted_cross": "f3b9e4830f62d4bc38f473700aa6878fb390a8118e0cdbf1e61016630433c1f9",
+      "template_seagrass": "1205a1bf13e81deb5c14d6ad6a87475a1d842f85531de0717739f9e0d6de6f09"
+    },
+    "original_opening_resources_and_columns_recovered": false
+  },
+  "runs": [
+    {
+      "id": "20261123T080711.358796Z-7a74b3",
+      "command": "test ModelLightingIssueTests PartialFaceLightingTests BlockModelResourceTests TerrainRecipeLightingTests --configuration Debug",
+      "pid": 59615,
+      "status": "failed",
+      "seconds": 27.554,
+      "source_sha256": "5521372d41d025e40230cf25f207b2e45b368802837ef8cb44d3be153b41c5e2",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 59623,
+          "status": "failed",
+          "seconds": 27.25,
+          "tests": null
+        }
+      ]
+    },
+    {
+      "id": "20261123T080820.032385Z-617380",
+      "command": "test ModelLightingIssueTests PartialFaceLightingTests BlockModelResourceTests TerrainRecipeLightingTests --configuration Debug",
+      "pid": 59914,
+      "status": "failed",
+      "seconds": 28.414,
+      "source_sha256": "6719d4754cdd51e63aa0c98f2a4bf3bdd890f413e325d49cd87c6aa833ac87f3",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 59922,
+          "status": "failed",
+          "seconds": 28.112,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 23,
+            "passedTests": 22,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 10,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[MeshingTests.ModelLightingIssueTests testFlatPlantsKeepPhysicalSavedLightWithoutGeometryWarnings]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "20261123T080949.601356Z-a1aee1",
+      "command": "test ModelLightingIssueTests PartialFaceLightingTests BlockModelResourceTests TerrainRecipeLightingTests --configuration Debug",
+      "pid": 60236,
+      "status": "passed",
+      "seconds": 19.924,
+      "source_sha256": "04639397226c3a2e21a0e3d22edacfbf7b55c0168ac5373595e96c043eb7d3ad",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 60244,
+          "status": "passed",
+          "seconds": 19.622,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 23,
+            "passedTests": 23,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "corrections": [
+    "Initial compile failure: new test omitted the required BlockState.properties argument; fixed the test only.",
+    "Second run: seagrass and tall_seagrass were incorrectly included in the tilted flat-plant fixture. The installed template is axis-aligned and retains smooth lighting. Restricted the fixture to six actual flat cross plants; production code remained unchanged. The complete 23-test cohort passed on the final source snapshot."
+  ],
+  "verification": {
+    "debug_passed": 23,
+    "failed": 0,
+    "skipped": 0,
+    "flat_plant_names": [
+      "short_grass",
+      "tall_grass",
+      "sugar_cane",
+      "dandelion",
+      "fern",
+      "dead_bush"
+    ],
+    "saved_samples": [
+      0,
+      240,
+      12,
+      123
+    ],
+    "dripstone_states": 10,
+    "emitting_states": 2,
+    "cache_recipe": 35,
+    "asan_release_gpu": "Not selected for diagnostic-only changes; lighting and geometry calculations are unchanged.",
+    "windows_shown": false,
+    "downloads": false,
+    "writes_to_A": false,
+    "remaining": [
+      "Smooth lighting of tilted geometry is still approximate and names the affected block.",
+      "Unverified native resource profiles retain the separate properties limitation.",
+      "The independent 395-pixel merged-versus-unmerged ground difference is not resolved or attributed to this warning."
+    ]
+  }
+}

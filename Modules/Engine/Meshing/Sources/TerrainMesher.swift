@@ -29,7 +29,10 @@ package struct TerrainPacket: Sendable {
     package static let unverifiedFluidSolidityIssue =
         "Fluid heights use approximate block solidity because native state properties are unavailable for these resources."
     package static let unverifiedLightingIssue =
-        "Some block models use approximate lighting because native state properties or axis-aligned geometry are unavailable."
+        "Some blocks use approximate lighting because native state properties are unavailable for these resources."
+    package static func approximateModelLightingIssue(for name: String) -> String {
+        "Smooth lighting is approximate for \(name) because its model has non-axis-aligned geometry."
+    }
     package let address: ColumnAddress
     package let opaque: [TerrainQuad]
     package let translucent: [TerrainQuad]
@@ -117,7 +120,8 @@ package enum TerrainMesher {
         var overlays: [TerrainQuad] = []
         var approximations = Set<String>()
         var usesApproximateFluidSolidity = false
-        var usesApproximateLighting = false
+        var usesUnverifiedLightProperties = false
+        var approximateLightingStates = Set<Int>()
         var ambiguousModels = Set<String>()
         opaque.reserveCapacity(16384)
         var joins: [UInt32] = [0]
@@ -322,7 +326,6 @@ package enum TerrainMesher {
                         block.kind != .translucent && (block.luminance ?? 0) == 0
                             ? AmbientOcclusion.packed(face: face, center: center, halo: surfaceHalo, solid: occludes, corners: corners) : 0
                     }
-                    if block.luminance == nil { usesApproximateLighting = true }
                     if let material = block.fallback {
                         if material.isCross {
                             for face in 6...7 {
@@ -337,6 +340,7 @@ package enum TerrainMesher {
                             }
                             continue
                         }
+                        if block.luminance == nil { usesUnverifiedLightProperties = true }
                         let shape: UInt32 = block.water && !blocks[Int(halo[center + SectionHalo.layer])].water ? 1 : 0
                         for face in 0..<6 where !hidden(face, .full) {
                             let tint = material.faces[face] == grassLayer ? MaterialLibrary.grassTint : material.tint
@@ -358,7 +362,8 @@ package enum TerrainMesher {
                         for (part, group) in block.groups.enumerated() {
                             let model = group.choose(seed &+ UInt64(part) &* 0x9e37_79b9_7f4a_7c15)
                             let smooth = model.ambientOcclusion && (block.luminance ?? 0) == 0
-                            if model.approximateLighting { usesApproximateLighting = true }
+                            if model.ambientOcclusion && block.luminance == nil { usesUnverifiedLightProperties = true }
+                            if smooth && model.approximateLighting { approximateLightingStates.insert(Int(id)) }
                             for face in model.faces {
                                 if let side = face.cull, hidden(side, face.coverage) { continue }
                                 let lighting =
@@ -416,7 +421,8 @@ package enum TerrainMesher {
         packet.issues.formUnion(column.lightIssues ?? [])
         packet.issues.formUnion(column.localLightIssues ?? [])
         if usesApproximateFluidSolidity { packet.issues.insert(TerrainPacket.unverifiedFluidSolidityIssue) }
-        if usesApproximateLighting { packet.issues.insert(TerrainPacket.unverifiedLightingIssue) }
+        if usesUnverifiedLightProperties { packet.issues.insert(TerrainPacket.unverifiedLightingIssue) }
+        for id in approximateLightingStates { packet.issues.insert(TerrainPacket.approximateModelLightingIssue(for: blockStates[id].name)) }
         for state in ambiguousModels {
             packet.issues.insert("Ambiguous block model for \(state). Showing approximate geometry; the original data and resources are preserved.")
         }

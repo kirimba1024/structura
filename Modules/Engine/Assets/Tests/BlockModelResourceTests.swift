@@ -222,6 +222,7 @@ final class BlockModelResourceTests: XCTestCase {
         let packet = TerrainMesher.build(try XCTUnwrap(columns[point.column]), neighbors: columns, materials: materials)
         XCTAssertFalse(packet.opaque.isEmpty)
         XCTAssertTrue(packet.issues.contains(TerrainPacket.unverifiedLightingIssue))
+        XCTAssertTrue(packet.issues.contains(TerrainPacket.approximateModelLightingIssue(for: "minecraft:test")))
     }
 
     private func state(_ name: String, _ properties: [String: String] = [:]) -> BlockState {
