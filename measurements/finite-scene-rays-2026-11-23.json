@@ -1,0 +1,113 @@
+{
+  "date": "2026-11-23",
+  "decision": "0681",
+  "head_before": "0045a225906f491bf4dc5b2f2417d4f6bf6311e1",
+  "source_sha256": "05892fd4d6b64abc3974805d315aea35407d8848f82ca4112943bcdc350142e8",
+  "source_scope": "Actual worktree including pre-existing edits; no clean-HEAD claim.",
+  "source_hashes": {
+    "Modules/Features/Editing/AGENTS.md": "6839c63c3be8030d8009b8d3f257cc8c8c696335e00bce35ffb7642a945bd54d",
+    "Modules/Features/Editing/Sources/EditingSelection.swift": "2703d3e767e8a39e5d6bef1d4d8ca0649cf24fde856637ecae159516d512edea",
+    "Modules/Features/Inspection/AGENTS.md": "a6293d9ec600823f82f30a9a1ef7cb0c576db6859f2b43dc778118e5a2dc4088",
+    "Modules/Features/Inspection/Sources/InspectionTarget.swift": "5e3f5128003355a30265ad1e209fe2cf84d931bc0ef411592c615e07bc0ea894",
+    "Modules/Shell/Tests/FiniteSceneRayTests.swift": "db9df545eb5620f645ac5c9fd564bdc4c77fcb35d24871716e17bd32ca2b97bc"
+  },
+  "resource_preflight": {
+    "free_gib": 194.55,
+    "build_gib": 12.25,
+    "parallel_build_test_app": false
+  },
+  "runs": [
+    {
+      "id": "20261123T072615.818843Z-d0d8c9",
+      "command": "test FiniteSceneRayTests UnavailableRayTests EntityRaycastTests UnavailableHoverTests ViewportSelectionClickTests InspectionWorkflowTests/testUnderwaterPlantAndFishArePickedThroughWaterButNotThroughStone InspectionWorkflowTests/testDisplayedPlayerParticipatesInPickingAndIsOccludedBySolidBlocks InspectionWorkflowTests/testUnfinishedTerrainClearsThePreviousTargetWithoutFillingIssuesOrBecomingAir InspectionWorkflowTests/testClearedInspectionRejectsALateUnfinishedTerrainStatus EmptyIsolateTests/testEmptyEntryBuildUndoAndReturnKeepBothDocumentsAndCameras --configuration Debug",
+      "status": "passed",
+      "pid": 56207,
+      "seconds": 34.575,
+      "source_sha256": "05892fd4d6b64abc3974805d315aea35407d8848f82ca4112943bcdc350142e8",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 56215,
+          "seconds": 10.513,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 56376,
+          "seconds": 23.722,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "20261123T072718.891900Z-29d8b9",
+      "command": "test FiniteSceneRayTests UnavailableRayTests EntityRaycastTests UnavailableHoverTests ViewportSelectionClickTests InspectionWorkflowTests/testUnderwaterPlantAndFishArePickedThroughWaterButNotThroughStone InspectionWorkflowTests/testDisplayedPlayerParticipatesInPickingAndIsOccludedBySolidBlocks InspectionWorkflowTests/testUnfinishedTerrainClearsThePreviousTargetWithoutFillingIssuesOrBecomingAir InspectionWorkflowTests/testClearedInspectionRejectsALateUnfinishedTerrainStatus EmptyIsolateTests/testEmptyEntryBuildUndoAndReturnKeepBothDocumentsAndCameras --configuration Debug --asan",
+      "status": "passed",
+      "pid": 56431,
+      "seconds": 49.509,
+      "source_sha256": "05892fd4d6b64abc3974805d315aea35407d8848f82ca4112943bcdc350142e8",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 56439,
+          "seconds": 14.003,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 56597,
+          "seconds": 35.154,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "target_scenarios": 32,
+    "windows_shown": false,
+    "downloads": false,
+    "writes_to_A": false,
+    "original_user_command_known": false,
+    "remaining": null,
+    "debug_unique_passes": 32,
+    "asan_unique_passes": 32,
+    "skips": 0,
+    "storage_reader_control": "Both 17x10x22 scenes reproduce typed UnavailableColumn(x:2,z:0) through unchanged document.column. Select/hover use the existing finite-space reader and recover without writes."
+  }
+}

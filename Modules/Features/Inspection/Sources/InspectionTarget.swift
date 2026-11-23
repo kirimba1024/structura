@@ -26,16 +26,16 @@ package final class InspectionTarget: Sendable {
             let documentBounds = await document.bounds
             let bounds = ray.bounds ?? documentBounds
             let hit = try await ray.brushHit(placing: placing, planeY: planeY, inside: bounds) { try await document.buildingColumn($0) }
-            return try await resolve(hit.map(BlockRay.Target.block), ray: ray, document: document, revision: revision, building: true)
+            return try await resolve(hit.map(BlockRay.Target.block), ray: ray, document: document, revision: revision)
         }
         let target =
             entities
-            ? try await ray.target { try await document.column($0) }
-            : try await ray.hit { try await document.column($0) }.map(BlockRay.Target.block)
+            ? try await ray.target { try await document.buildingColumn($0) }
+            : try await ray.hit { try await document.buildingColumn($0) }.map(BlockRay.Target.block)
         return try await resolve(target, ray: ray, document: document, revision: revision)
     }
 
-    private static func resolve(_ target: BlockRay.Target?, ray: BlockRay, document: WorldDocument, revision: UInt64, building: Bool = false) async throws
+    private static func resolve(_ target: BlockRay.Target?, ray: BlockRay, document: WorldDocument, revision: UInt64) async throws
         -> InspectionTarget
     {
         switch target {
@@ -43,7 +43,7 @@ package final class InspectionTarget: Sendable {
             let shape = try await ray.entityShape?(entity)
             return InspectionTarget(target: target, shape: shape, column: nil, revision: revision)
         case .block(let hit):
-            let column = try await building ? document.buildingColumn(hit.position.column) : document.column(hit.position.column)
+            let column = try await document.buildingColumn(hit.position.column)
             let preview: BlockClipboard?
             if let column {
                 let p = hit.position

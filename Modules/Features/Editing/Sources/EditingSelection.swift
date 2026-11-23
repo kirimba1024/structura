@@ -124,7 +124,7 @@ extension EditingSession {
         statusModel.message = "Reading the selected target…"
         selectionModel.picking.start { [self] ticket in
             do {
-                let target = try await ray.target { try await document.column($0) }
+                let target = try await ray.target { try await document.buildingColumn($0) }
                 guard selectionModel.picking.accepts(ticket), brushModel.pointerTool == .select, preview == nil, !brushModel.strokeActive else { return }
                 switch target {
                 case .block(let hit): choose(hit.position, extending: extending)
