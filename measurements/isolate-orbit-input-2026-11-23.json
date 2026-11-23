@@ -1,0 +1,247 @@
+{
+  "date": "2026-11-23",
+  "decision": "0684",
+  "issue": "ISOLATE22",
+  "head_before": "f6a6c463e4e7fda83b51f0c6f26abbef0b0f6f77",
+  "source_scope": "Actual worktree including pre-existing edits; no clean-HEAD claim.",
+  "source_sha256": "f8cda4e9551fd7dc33de0a1bb44441e1e15d17818b7d73a9d5e6377f4228d692",
+  "source_hashes": {
+    "Modules/Shell/Sources/App/MetalViewport.swift": "4938ef8cae081f7452a9f2000c1bdb9e6412ba2ef15218bced494cf748aa2f76",
+    "Modules/Shell/Tests/IsolateCameraTests.swift": "7c8281f4195bbf6d3f10d886a5159da8e169efcdf3e6d2029c7b4b13f3971992",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "226223155a9f6b7e38cef34b48af06b522faa1ba4b7b76cf9692e98c5c2d382c",
+    "Modules/UI/PixelUI/Sources/MetalSurface.swift": "424da38d02e2b22dc070d2d90bc7784c81a3fc1e2cd9131791c895c01629fe3d",
+    "Modules/Features/Editing/Composition/SelectionBoundsHandles.swift": "d131cc2360b29df49ad31475cc78d1a39529e51281172c8bf44060ef8d3fef9c",
+    "Modules/Features/Analysis/Composition/IsolateProjectionCanvas.swift": "c6323893513452436f50a8b0628ea0a0712353ba2df0a2bb028b518a7bbd36e7"
+  },
+  "runs": [
+    {
+      "id": "20261123T092035.042734Z-4664a2",
+      "command": "test IsolateCameraTests CameraInteractionTests MetalSurfaceTests ProjectionViewportTests SelectionFlightTests --configuration Debug",
+      "status": "failed",
+      "pid": 68178,
+      "seconds": 51.649,
+      "source_sha256": "bf9001bacde00a130e6ab68aa5d3c5b069c0b9251a8b8a76955e94529aa51455",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 68186,
+          "seconds": 22.505,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 68387,
+          "seconds": 28.427,
+          "status": "failed",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 14,
+            "passedTests": 13,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 7,
+                "testIdentifierString": "IsolateCameraTests/testReleasedResizeHandleDoesNotConsumeTheNextOrbitPress()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateCameraTests/testReleasedResizeHandleDoesNotConsumeTheNextOrbitPress",
+                "testName": "testReleasedResizeHandleDoesNotConsumeTheNextOrbitPress()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "20261123T092500.093129Z-9d2c65",
+      "command": "test IsolateCameraTests CameraInteractionTests MetalSurfaceTests ProjectionViewportTests SelectionFlightTests --configuration Debug",
+      "status": "failed",
+      "pid": 68473,
+      "seconds": 31.148,
+      "source_sha256": "439307fd7dddcaf14174c8b58546f2012d40e65d7b46425a216f0699ef7f95d8",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 68481,
+          "seconds": 6.579,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 68610,
+          "seconds": 24.003,
+          "status": "failed",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 14,
+            "passedTests": 13,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertNotNil failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 7,
+                "testIdentifierString": "IsolateCameraTests/testReleasedResizeHandleDoesNotConsumeTheNextOrbitPress()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateCameraTests/testReleasedResizeHandleDoesNotConsumeTheNextOrbitPress",
+                "testName": "testReleasedResizeHandleDoesNotConsumeTheNextOrbitPress()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "20261123T092657.783911Z-cc4528",
+      "command": "test IsolateCameraTests CameraInteractionTests MetalSurfaceTests ProjectionViewportTests SelectionFlightTests --configuration Debug",
+      "status": "failed",
+      "pid": 68663,
+      "seconds": 31.174,
+      "source_sha256": "270fa8ad23383ad8b791133b9a86973d874f23c4df15beec62c01cc0b0b251c6",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 68671,
+          "seconds": 6.676,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 68794,
+          "seconds": 23.922,
+          "status": "failed",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 14,
+            "passedTests": 13,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 7,
+                "testIdentifierString": "IsolateCameraTests/testReleasedResizeHandleDoesNotConsumeTheNextOrbitPress()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IsolateCameraTests/testReleasedResizeHandleDoesNotConsumeTheNextOrbitPress",
+                "testName": "testReleasedResizeHandleDoesNotConsumeTheNextOrbitPress()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "20261123T092923.686500Z-d5d408",
+      "command": "test IsolateCameraTests CameraInteractionTests MetalSurfaceTests ProjectionViewportTests SelectionFlightTests --configuration Debug",
+      "status": "passed",
+      "pid": 68861,
+      "seconds": 29.779,
+      "source_sha256": "f8cda4e9551fd7dc33de0a1bb44441e1e15d17818b7d73a9d5e6377f4228d692",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 68869,
+          "seconds": 9.415,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 69000,
+          "seconds": 19.864,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "findings": [
+    "Cursor right-button orbit was on-demand rather than interactive in a static room. Queued camera motion is ObservationIgnored and was not itself a wake-up; right drag also omitted surface.interact.",
+    "The existing released-resize-handle test failed. SelectionBoundsHandles.cancelGesture returns true for an active released grip as well as a real drag. MetalViewport consumed the next right press for this released grip. The corrected native-event test still failed with unchanged camera until the caller distinguished isDragging from clearing the grip."
+  ],
+  "iteration_reasons": [
+    "First run: new static-orbit and projection-input tests passed; the existing released-handle case failed at its press assertion.",
+    "The existing case was moved to a hidden window and full right drag to respect context-menu press deferral. Second run exposed missing input-owner preparation in that revised fixture.",
+    "After synchronizing input before handle events, the third run confirmed the real consumed-press bug: rightButtonHeld stayed false and camera position stayed (20,12,-10). Runtime cancellation was then corrected; the final run also verifies that an unfinished resize is still cancelled by the first right press."
+  ],
+  "verification": {
+    "debug_passed": 18,
+    "failed": 0,
+    "skipped": 0,
+    "native_hidden_window_checks": [
+      "Static Isolate, all animated textures/weather/clouds disabled and Still selected.",
+      "Right drag with no selection and with a selected region stays interactive for 12 frame ticks each; each tick changes camera position at fixed orbit radius.",
+      "Right release returns requested on-demand cadence; native wheel zoom reduces the orbit distance.",
+      "Focus loss rejects queued camera motion and ends temporary look.",
+      "A held resize is cancelled by right press; a released grip does not consume the next right drag.",
+      "Wheel enlarges a projection, left drag changes and publishes pan without changing zoom, and 0 restores Fit.",
+      "Child revision/history, parent history/camera, and temporary input NBT bytes remain unchanged."
+    ],
+    "adjacent_checks": [
+      "Four projection viewport math tests",
+      "Four camera coalescing/focus/HUD tests",
+      "Four surface cadence/clock/resize tests",
+      "Three selection-flight state/GPU tests"
+    ],
+    "resource_preflight": {
+      "free_bytes": 205619200000,
+      "build_bytes": 13154762752,
+      "parallel_build_test_app": false
+    },
+    "windows_shown": false,
+    "physical_mouse_dispatch": false,
+    "reads_from_A": false,
+    "writes_to_A": false,
+    "downloads": false,
+    "release_run": false,
+    "asan_run": false,
+    "remaining": "The screenshot does not establish whether the reported gesture was 3D right drag or projection left drag. The two found 3D mechanisms are fixed; original physical gesture and visible-window presentation are not claimed. ISOLATE22 stays open for the unestablished original case."
+  }
+}

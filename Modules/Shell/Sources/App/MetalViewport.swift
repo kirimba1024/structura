@@ -344,7 +344,7 @@ private struct SceneBackdropState: Equatable {
 
     var frameActivity: MetalFrameActivity {
         guard !session.closing, !session.maps.shown, !session.atlasShown, let editing = session.editing else { return .paused }
-        if session.isFlying { return .interactive }
+        if session.isFlying || session.lookMode { return .interactive }
         _ = editing.documentRevision
         _ = editing.previewTicket
         _ = editing.presentedPreview?.generation
@@ -959,7 +959,8 @@ private struct SceneBackdropState: Equatable {
         let stroke = session.editing?.cancelActiveStroke() == true
         let trackpad = trackpadRotation.cancel()
         let gizmoCancelled = gizmo.cancelGesture()
-        let bounds = selectionHandles.cancelGesture()
+        let bounds = selectionHandles.isDragging
+        selectionHandles.cancelGesture()
         let look = session.entityTransform.cancelLookTarget()
         let body = session.entityDrag.isActive
         session.entityDrag.cancel(restoring: true)
@@ -1006,6 +1007,7 @@ private struct SceneBackdropState: Equatable {
             updateInput()
         }
         if session.acceptsSceneInput, session.input.active, session.input.rightButtonHeld, session.canOrbitScene, !session.input.prefersLook {
+            surface.interact()
             session.queueCameraTurn(dx: event.deltaX, dy: event.deltaY, time: event.timestamp)
         } else {
             mouseMoved(with: event)

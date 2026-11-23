@@ -675,3 +675,4 @@
 | 0681 | [Известное пространство структуры для Select и hover](0681-known-structure-space-for-selection.md) | принято 23.11.2026; 32 Debug и 32 ASan-сценария без окон и пропусков. |
 | 0682 | [Утверждённая иконка Select из IMG GEN](0682-approved-select-command-artwork.md) | принято 23.11.2026; три целевые Debug/offscreen-проверки без ошибок и пропусков. |
 | 0683 | [Причины предупреждения о свете моделей](0683-model-lighting-issue-causes.md) | принято 23.11.2026; 23 целевые Debug-проверки без ошибок и пропусков. |
+| 0684 | [Поворот статичного Isolate поддерживает кадры](0684-static-isolate-orbit-keeps-frames-active.md) | принято; 18 целевых Debug-проверок без ошибок и пропусков. |
