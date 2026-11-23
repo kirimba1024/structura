@@ -9,10 +9,14 @@ import WorldModel
     package init(applyMode: EditingApplyMode = EditingApplyMode()) { self.applyMode = applyMode }
 
     package internal(set) var pointerTool: PointerTool = .select
-    package var brushRadius = 0
+    private var width = 1
+    package var brushRadius: Int {
+        get { width / 2 }
+        set { brushWidth = min(16, max(0, newValue)) * 2 + 1 }
+    }
     package var brushWidth: Int {
-        get { brushRadius * 2 + 1 }
-        set { brushRadius = min(16, max(0, newValue / 2)) }
+        get { width }
+        set { width = min(BrushSettings.widthRange.upperBound, max(BrushSettings.widthRange.lowerBound, newValue)) }
     }
     package var brushShape = BrushShape.sphere
     package var brushAxis = BlockAxis.y

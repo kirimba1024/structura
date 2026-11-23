@@ -3,6 +3,7 @@ import Document
 import Editing
 import PixelUI
 import SwiftUI
+import Voxel
 
 struct PaintWorkspace: View {
     let session: DocumentSession
@@ -36,8 +37,8 @@ struct PaintWorkspace: View {
                         )
                         Text("Size").font(Appearance.note)
                         PixelIntegerStepper(
-                            "Brush size", value: $editing[dynamicMember: \.brushModel.brushWidth], range: 1...33, step: 2,
-                            detail: "Width in blocks: 1, 3, 5…33. 1 changes one block; even widths round up to keep the brush centered."
+                            "Brush size", value: $editing[dynamicMember: \.brushModel.brushWidth], range: BrushSettings.widthRange,
+                            detail: "Width in blocks: 1…33. Each arrow changes it by one; even sizes are kept exactly. Brush height is separate."
                         ).frame(width: 96)
                         Text("blocks").font(Appearance.note)
                         IconActionButton(

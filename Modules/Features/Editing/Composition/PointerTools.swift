@@ -49,8 +49,8 @@ struct PointerTools: View {
                         HStack(spacing: Appearance.grid * 2) {
                             Text("Brush size").font(Appearance.note)
                             PixelIntegerField(
-                                "Brush size", value: $editing[dynamicMember: \.brushModel.brushWidth], range: 1...33,
-                                detail: "Width in blocks: 1, 3, 5…33. 1 affects one block; even widths round up to keep the brush centered."
+                                "Brush size", value: $editing[dynamicMember: \.brushModel.brushWidth], range: BrushSettings.widthRange,
+                                detail: "Width in blocks: 1…33. Even sizes are kept exactly. Brush height is separate."
                             ).frame(width: 64)
                             Text("blocks").font(Appearance.note)
                         }

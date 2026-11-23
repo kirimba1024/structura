@@ -28,7 +28,7 @@ package struct BrushStroke {
 
     @discardableResult package mutating func append(_ point: BlockPosition, check: @Sendable () throws -> Void = {}) throws -> Set<BlockPosition> {
         try check()
-        guard (0...16).contains(radius) else { throw WorldError.invalid("Brush radius must be 0…16") }
+        guard BrushSettings.widthRange.contains(settings.width) else { throw WorldError.invalid("Brush size must be 1…33 blocks") }
         guard CoordinateLimits.contains(point) else { throw WorldError.invalid("Keep the brush inside the supported world range") }
         guard point != last else { return [] }
         let start = last ?? point

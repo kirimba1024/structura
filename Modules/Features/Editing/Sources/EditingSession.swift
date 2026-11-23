@@ -262,8 +262,8 @@ package enum CopyIntent { case copy, move, duplicate }
     package var usesTerrainBrush: Bool { brushModel.pointerTool == .paint && brushModel.brushOperation != .paint }
     package var brushSettings: BrushSettings {
         usesTerrainBrush
-            ? BrushSettings(radius: brushModel.brushRadius, shape: brushModel.terrainShape, axis: .y, height: 1)
-            : BrushSettings(radius: brushModel.brushRadius, shape: brushModel.brushShape, axis: brushModel.brushAxis, height: brushModel.brushHeight)
+            ? BrushSettings(width: brushModel.brushWidth, shape: brushModel.terrainShape, axis: .y, height: 1)
+            : BrushSettings(width: brushModel.brushWidth, shape: brushModel.brushShape, axis: brushModel.brushAxis, height: brushModel.brushHeight)
     }
     @ObservationIgnored var strokeState = EditingStrokeState()
     package var strokeOutline: BrushStrokeOutline?

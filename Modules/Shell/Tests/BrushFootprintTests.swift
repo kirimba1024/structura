@@ -112,7 +112,7 @@ final class BrushFootprintTests: XCTestCase {
         XCTAssertEqual(model.brushWidth, 1)
         let center = BlockPosition(x: -17, y: 31, z: 8)
         for shape in [BrushShape.sphere, .box, .cylinder, .disk] {
-            var stroke = BrushStroke(settings: BrushSettings(radius: model.brushRadius, shape: shape, axis: model.brushAxis, height: model.brushHeight))
+            var stroke = BrushStroke(settings: BrushSettings(width: model.brushWidth, shape: shape, axis: model.brushAxis, height: model.brushHeight))
             try stroke.append(center)
             XCTAssertEqual(stroke.cells, [center], shape.rawValue)
         }
@@ -120,18 +120,18 @@ final class BrushFootprintTests: XCTestCase {
 
     @MainActor func testVisibleWidthMatchesTheFootprintAcrossPaintEraseAndTerrainShapes() {
         let model = EditingBrushModel()
-        for width in [1, 3, 5, 33] {
+        for width in 1...33 {
             model.brushWidth = width
             for shape in BrushShape.allCases {
                 for axis in BlockAxis.allCases {
-                    let offsets = BrushSettings(radius: model.brushRadius, shape: shape, axis: axis, height: 1).offsets
+                    let offsets = BrushSettings(width: model.brushWidth, shape: shape, axis: axis, height: 1).offsets
                     let horizontal = (axis.index + 1) % 3
                     XCTAssertEqual(offsets.map { $0[horizontal] }.max()! - offsets.map { $0[horizontal] }.min()! + 1, width)
                 }
             }
         }
         model.brushWidth = 2
-        XCTAssertEqual(model.brushWidth, 3)
+        XCTAssertEqual(model.brushWidth, 2)
         model.brushWidth = 100
         XCTAssertEqual(model.brushWidth, 33)
     }

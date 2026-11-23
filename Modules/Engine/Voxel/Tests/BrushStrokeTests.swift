@@ -25,8 +25,8 @@ final class BrushStrokeTests: XCTestCase {
         let path = [BlockPosition(x: -17, y: 0, z: -1), .init(x: -14, y: 2, z: 2), .init(x: -20, y: -2, z: 1), .init(x: -18, y: 0, z: -3)]
         for shape in BrushShape.allCases {
             for axis in BlockAxis.allCases {
-                for radius in [0, 1, 4, 16] {
-                    let settings = BrushSettings(radius: radius, shape: shape, axis: axis, height: 2)
+                for width in [1, 2, 3, 4, 9, 16, 32, 33] {
+                    let settings = BrushSettings(width: width, shape: shape, axis: axis, height: 2)
                     let expectedOffsets = offsets(settings)
                     XCTAssertEqual(Set(settings.offsets), Set(expectedOffsets))
                     let height = WorldHeight(minimum: -3, height: 7)
@@ -40,7 +40,7 @@ final class BrushStrokeTests: XCTestCase {
                         let previous = stroke.cells
                         let additions = try stroke.append(point)
                         XCTAssertEqual(additions, expected.subtracting(previous))
-                        XCTAssertEqual(stroke.cells, expected, "\(shape) \(axis) r\(radius) at \(point)")
+                        XCTAssertEqual(stroke.cells, expected, "\(shape) \(axis) width \(width) at \(point)")
                         XCTAssertEqual(stroke.last, point)
                         XCTAssertEqual(stroke.bounds, bounds(expected))
                         last = point
@@ -116,6 +116,11 @@ final class BrushStrokeTests: XCTestCase {
             XCTAssertNil(invalid.last)
             XCTAssertNil(invalid.bounds)
         }
+        for width in [Int.min, 0, 34, Int.max] {
+            var invalid = BrushStroke(settings: BrushSettings(width: width, shape: .sphere))
+            XCTAssertThrowsError(try invalid.append(.zero))
+            XCTAssertTrue(invalid.cells.isEmpty)
+        }
     }
 
     func testLargeStraightStrokeContainsTheEntireExpectedVolume() throws {
@@ -154,11 +159,15 @@ final class BrushStrokeTests: XCTestCase {
     }
 
     private func offsets(_ settings: BrushSettings) -> [SIMD3<Int>] {
-        let radius = min(16, max(0, settings.radius))
+        let width = min(33, max(1, settings.width))
         let height = settings.shape == .cylinder ? min(33, max(1, settings.height)) : 1
         let axis = settings.axis.index
         let aIndex = (settings.axis.index + 1) % 3
         let bIndex = (settings.axis.index + 2) % 3
+        let low = BlockPosition(x: -(width / 2), y: -(width / 2), z: -(width / 2))
+        let cube = BlockSelection(low, low + SIMD3(repeating: width - 1))
+        let floor = BlockPosition(x: -(width / 2), y: -(height / 2), z: -(width / 2))
+        let column = BlockSelection(floor, floor + SIMD3(width - 1, height - 1, width - 1))
         var result: [SIMD3<Int>] = []
         for y in -16...16 {
             for z in -16...16 {
@@ -166,15 +175,11 @@ final class BrushStrokeTests: XCTestCase {
                     let p = SIMD3(x, y, z)
                     let included: Bool
                     switch settings.shape {
-                    case .sphere: included = x * x + y * y + z * z <= radius * radius
-                    case .box: included = abs(x) <= radius && abs(y) <= radius && abs(z) <= radius
+                    case .sphere: included = SelectionShape.ellipsoid.contains(.init(x: x, y: y, z: z), in: cube)
+                    case .box: included = cube.contains(.init(x: x, y: y, z: z))
                     case .cylinder, .disk, .square:
-                        let depth = p[axis]
-                        let a = p[aIndex]
-                        let b = p[bIndex]
-                        included =
-                            depth >= -(height / 2) && depth < -(height / 2) + height
-                            && (settings.shape == .square ? abs(a) <= radius && abs(b) <= radius : a * a + b * b <= radius * radius)
+                        let mapped = BlockPosition(x: p[aIndex], y: p[axis], z: p[bIndex])
+                        included = (settings.shape == .square ? SelectionShape.box : .cylinder).contains(mapped, in: column)
                     }
                     if included { result.append(p) }
                 }

@@ -21,9 +21,9 @@ struct TerrainBrushPanel: View {
             }
             VStack(alignment: .leading, spacing: Appearance.grid * 2) {
                 number(
-                    "Brush size", value: $editing[dynamicMember: \.brushModel.brushWidth], range: 1...33, step: 2,
+                    "Brush size", value: $editing[dynamicMember: \.brushModel.brushWidth], range: BrushSettings.widthRange,
                     detail:
-                        "Width in blocks: 1, 3, 5…33. 1 affects one column; even widths round up. Height change is separate."
+                        "Width in blocks: 1…33. Each arrow changes it by one; even sizes are kept exactly. Height change is separate."
                 )
                 if editing.brushModel.brushOperation == .level {
                     number(
@@ -69,10 +69,10 @@ struct TerrainBrushPanel: View {
         return editing.preview != nil ? "Apply or cancel the current preview first" : nil
     }
 
-    private func number(_ title: String, value: Binding<Int>, range: ClosedRange<Int>, step: Int = 1, axis: Int? = nil, detail: String) -> some View {
+    private func number(_ title: String, value: Binding<Int>, range: ClosedRange<Int>, axis: Int? = nil, detail: String) -> some View {
         HStack(spacing: Appearance.grid * 2) {
             Text(title).font(Appearance.note).frame(width: 104, alignment: .leading)
-            PixelIntegerStepper(title, value: value, range: range, step: step, axis: axis, detail: detail)
+            PixelIntegerStepper(title, value: value, range: range, axis: axis, detail: detail)
             Text("blocks").font(Appearance.note)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }

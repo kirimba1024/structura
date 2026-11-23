@@ -4,8 +4,7 @@ import XCTest
 
 final class BrushMaskTests: XCTestCase {
 
-    func testRadiusOneMasksHaveExactlyTheKnownCells() throws {
-        let sphere: [SIMD3<Int>] = [.zero, SIMD3(-1, 0, 0), SIMD3(1, 0, 0), SIMD3(0, -1, 0), SIMD3(0, 1, 0), SIMD3(0, 0, -1), SIMD3(0, 0, 1)]
+    func testWidthThreeMasksHaveExactlyTheKnownCells() throws {
         let box: [SIMD3<Int>] = [
             SIMD3(-1, -1, -1), SIMD3(0, -1, -1), SIMD3(1, -1, -1), SIMD3(-1, -1, 0), SIMD3(0, -1, 0), SIMD3(1, -1, 0), SIMD3(-1, -1, 1), SIMD3(0, -1, 1),
             SIMD3(1, -1, 1),
@@ -14,14 +13,12 @@ final class BrushMaskTests: XCTestCase {
             SIMD3(-1, 1, -1), SIMD3(0, 1, -1), SIMD3(1, 1, -1), SIMD3(-1, 1, 0), SIMD3(0, 1, 0), SIMD3(1, 1, 0), SIMD3(-1, 1, 1), SIMD3(0, 1, 1),
             SIMD3(1, 1, 1),
         ]
-        let disks: [(BlockAxis, [SIMD3<Int>])] = [
-            (.x, [.zero, SIMD3(0, -1, 0), SIMD3(0, 1, 0), SIMD3(0, 0, -1), SIMD3(0, 0, 1)]),
-            (.y, [.zero, SIMD3(-1, 0, 0), SIMD3(1, 0, 0), SIMD3(0, 0, -1), SIMD3(0, 0, 1)]),
-            (.z, [.zero, SIMD3(-1, 0, 0), SIMD3(1, 0, 0), SIMD3(0, -1, 0), SIMD3(0, 1, 0)]),
-        ]
+        let sphere = box.filter { $0.x == 0 || $0.y == 0 || $0.z == 0 }
+        XCTAssertEqual(sphere.count, 19)
+        let disks = BlockAxis.allCases.map { axis in (axis, box.filter { $0[axis.index] == 0 }) }
         let cases =
-            [(BrushSettings(radius: 1, shape: .sphere), sphere), (BrushSettings(radius: 1, shape: .box), box)]
-            + disks.map { (BrushSettings(radius: 1, shape: .disk, axis: $0.0), $0.1) }
+            [(BrushSettings(width: 3, shape: .sphere), sphere), (BrushSettings(width: 3, shape: .box), box)]
+            + disks.map { (BrushSettings(width: 3, shape: .disk, axis: $0.0), $0.1) }
         for (settings, expected) in cases {
             XCTAssertEqual(settings.offsets.count, expected.count, "\(settings)")
             XCTAssertEqual(Set(settings.offsets), Set(expected), "\(settings)")
@@ -30,6 +27,23 @@ final class BrushMaskTests: XCTestCase {
             try stroke.append(center)
             let cells = Set(expected.map { BlockPosition(x: center.x + $0.x, y: center.y + $0.y, z: center.z + $0.z) })
             XCTAssertEqual(stroke.cells, cells, "\(settings)")
+        }
+    }
+
+    func testWidthTwoHasEightSolidCellsAndFourCellsInEachFlatOrientation() throws {
+        let cube: Set<SIMD3<Int>> = [
+            SIMD3(-1, -1, -1), SIMD3(0, -1, -1), SIMD3(-1, 0, -1), SIMD3(0, 0, -1),
+            SIMD3(-1, -1, 0), SIMD3(0, -1, 0), SIMD3(-1, 0, 0), SIMD3(0, 0, 0),
+        ]
+        for shape in [BrushShape.sphere, .box] {
+            XCTAssertEqual(Set(BrushSettings(width: 2, shape: shape).offsets), cube)
+        }
+        for axis in BlockAxis.allCases {
+            let plane = cube.filter { $0[axis.index] == 0 }
+            XCTAssertEqual(plane.count, 4)
+            for shape in [BrushShape.disk, .square, .cylinder] {
+                XCTAssertEqual(Set(BrushSettings(width: 2, shape: shape, axis: axis).offsets), plane)
+            }
         }
     }
 }

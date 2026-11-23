@@ -10,16 +10,18 @@ package enum BrushShape: String, CaseIterable, Sendable {
 }
 
 package struct BrushSettings: Equatable, Sendable {
-    package var radius: Int
+    package static let widthRange = 1...33
+    package var width: Int
+    package var radius: Int { width / 2 }
     package var shape: BrushShape
     package var axis: BlockAxis = .y
     package var height = 1
 
     package var offsets: [SIMD3<Int>] {
-        let radius = min(16, max(0, radius))
+        let width = min(Self.widthRange.upperBound, max(Self.widthRange.lowerBound, width))
         let height = min(33, max(1, height))
-        var low = SIMD3(repeating: -radius)
-        var high = SIMD3(repeating: radius)
+        var low = SIMD3(repeating: -(width / 2))
+        var high = low &+ SIMD3(repeating: width - 1)
         if shape == .cylinder || shape == .disk || shape == .square {
             let height = shape == .cylinder ? height : 1
             low[axis.index] = -(height / 2)
@@ -27,19 +29,34 @@ package struct BrushSettings: Equatable, Sendable {
         }
         var points: [SIMD3<Int>] = []
         let radialAxes = shape == .sphere ? [] : (0..<3).filter { $0 != axis.index }
+        let center = width.isMultiple(of: 2) ? 1 : 0
         for y in low.y...high.y {
             for z in low.z...high.z {
                 for x in low.x...high.x {
                     let p = SIMD3(x, y, z)
-                    let distance = shape == .sphere ? x * x + y * y + z * z : radialAxes.reduce(0) { $0 + p[$1] * p[$1] }
-                    if shape == .box || shape == .square || distance <= radius * radius { points.append(p) }
+                    let scaled = p &* 2 &+ SIMD3(repeating: center)
+                    let distance =
+                        shape == .sphere
+                        ? scaled.x * scaled.x + scaled.y * scaled.y + scaled.z * scaled.z : radialAxes.reduce(0) { $0 + scaled[$1] * scaled[$1] }
+                    if shape == .box || shape == .square || distance <= width * width { points.append(p) }
                 }
             }
         }
         return points
     }
     package init(radius: Int, shape: BrushShape, axis: BlockAxis = .y, height: Int = 1) {
-        self.radius = radius
+        let width: Int
+        if radius < 0 {
+            width = Self.widthRange.lowerBound - 1
+        } else if radius > Self.widthRange.upperBound / 2 {
+            width = Self.widthRange.upperBound + 1
+        } else {
+            width = radius * 2 + 1
+        }
+        self.init(width: width, shape: shape, axis: axis, height: height)
+    }
+    package init(width: Int, shape: BrushShape, axis: BlockAxis = .y, height: Int = 1) {
+        self.width = width
         self.shape = shape
         self.axis = axis
         self.height = height
