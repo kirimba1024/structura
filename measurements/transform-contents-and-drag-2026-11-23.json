@@ -1,0 +1,155 @@
+{
+  "date": "2026-11-23",
+  "decision": "0685",
+  "issues": [
+    "BUG23-01",
+    "BUG23-02",
+    "BUG23-03",
+    "RAY22 drag paths"
+  ],
+  "head_before": "14cc718957fbf61cc4e19396f604f56e3b133f61",
+  "source_scope": "Actual worktree including pre-existing edits; no clean-HEAD claim.",
+  "tested_source_sha256": "4a52aec21ad91658211188c263d627613cdfbaf6c48b0a1dca0afeb721251ace",
+  "source_sha256": "e52df068a2c4a9588f02cf402e3374316f53e2531c833e6dbf860e5948ccc59b",
+  "post_run_source_change": {
+    "changes": [
+      {
+        "path": "Modules/Shell/Tests/BatchEntityPreservationBugTests.swift",
+        "before": "22c456d136788d740f8d9396a46315edbd6136ce9ba27a91a4eeecb6e0e53a0e",
+        "after": null
+      }
+    ],
+    "reason": "A pre-existing unselected temporary bug-hunt test was removed by independent work after the passing run. All production sources and selected tests are byte-identical; the file was not restored and the passing cohort was not repeated."
+  },
+  "source_hashes": {
+    "Modules/Features/Editing/Sources/BlockTransformSession.swift": "d8858903616615742e0e7ce59b00ded432925e2cdfdf6cbbbb9b6b92006b4fa3",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "24d5381f4fc115ea825086012f5f38324952dc6b0d49dbcae9ab3d5ecceac322",
+    "Modules/Features/Editing/Composition/EntityDragSession.swift": "c50248999743c044fd2e225884238fb8d29039d011e2dc0cd80197e04a59524d",
+    "Modules/Features/Editing/Tests/CopyContentOwnershipTests.swift": "4758f27c554ce624ea24837b4fd965aaf38f5305677dba79f182cd770e27d840",
+    "Modules/Shell/Tests/FiniteSceneRayTests.swift": "07ed35914764a8455674d96c50038059951fe15040848baac6d4226c6a0b664f"
+  },
+  "runs": [
+    {
+      "id": "20261123T101207.520892Z-ec6009",
+      "command": "test CopyContentOwnershipTests PlacementSourceSelectionTests FiniteSceneRayTests TransformPreviewTests ShapedTransformTests MirrorPlacementTests --configuration Debug",
+      "pid": 74805,
+      "status": "passed",
+      "seconds": 59.972,
+      "source_sha256": "4a52aec21ad91658211188c263d627613cdfbaf6c48b0a1dca0afeb721251ace",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 74813,
+          "seconds": 44.008,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 75462,
+          "seconds": 15.421,
+          "status": "passed",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "debug_passed": 19,
+    "failed": 0,
+    "skipped": 0,
+    "new_target_cases": {
+      "earlier_content_exclusions": 2,
+      "operations": [
+        "Move",
+        "Rotate",
+        "Mirror"
+      ],
+      "apply_modes": [
+        "Preview/Apply",
+        "Immediate"
+      ],
+      "combinations": 12,
+      "checks": [
+        "New target and controls default to full contents",
+        "Source chest, block entity and entity are moved",
+        "Typed long and empty-list fields preserved",
+        "Move UUID preserved",
+        "Undo restores original digest; Redo restores accepted digest"
+      ]
+    },
+    "prepared_copy_cases": {
+      "content_combinations": 2,
+      "checks": [
+        "Ready orientation is unchanged when composition changes",
+        "Mirrors, rotation and XYZ moves retain explicit flags",
+        "Queued transform cannot republish earlier composition",
+        "Apply includes only chosen contents",
+        "Undo/Redo restore exact document states"
+      ]
+    },
+    "finite_drag_cases": {
+      "scenes": [
+        "Standalone structure",
+        "Independent Isolate"
+      ],
+      "ray_directions": 5,
+      "paths": [
+        "Begin on known empty space",
+        "Begin on a block then miss while dragging"
+      ],
+      "checks": [
+        "No new Issues",
+        "Selection and Preview unchanged",
+        "Document digest, bounds, revision and history unchanged",
+        "Parent camera/selection/revision/history and temporary source NBT bytes unchanged"
+      ]
+    },
+    "world_failures": [
+      "Missing column",
+      "Not generated column",
+      "Corrupt NBT payload"
+    ],
+    "world_failure_checks": [
+      "Select and drag each report the real failure",
+      "Selection and document digest unchanged",
+      "No Preview or history entry"
+    ],
+    "adjacent_checks": [
+      "Placement source shape/mask intersection",
+      "Transform Preview history and stale selection",
+      "Shaped transforms with typed NBT through Save/Undo/Redo",
+      "Mirrored entity placement, rejected mirror, stamp ownership and late clipboard"
+    ],
+    "resource_preflight": {
+      "free_bytes": 205619200000,
+      "build_bytes": 13373362176,
+      "parallel_build_test_app": false
+    },
+    "windows_shown": false,
+    "physical_input": false,
+    "reads_from_A": false,
+    "writes_to_A": false,
+    "downloads": false,
+    "release_run": false,
+    "asan_run": false,
+    "sanitizer_scope": "Only existing scalar transform state and two reader call sites changed; no new queue, memory layout or geometry allocation path. Proposed repeated-body work was deferred and removed before this immutable run.",
+    "remaining": "BUG23-04 open. Existing repeat transforms preserve world step; user clarification on whole-row versus per-copy rotation pending. TrackpadRotationSession and PlacementPlan match the previous commit."
+  }
+}

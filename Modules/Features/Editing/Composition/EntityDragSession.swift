@@ -79,7 +79,7 @@ import simd
     private func prepareSource(_ ray: BlockRay, editing: EditingSession, session: DocumentSession?) {
         work.start { [self] ticket in
             do {
-                let target = try await ray.target { try await editing.document.column($0) }
+                let target = try await ray.target { try await editing.document.buildingColumn($0) }
                 guard work.accepts(ticket) else { return }
                 if case .block(let hit) = target, session != nil {
                     blockSource = hit.position
@@ -151,7 +151,7 @@ import simd
     private func update(_ ray: BlockRay, ticket: InputQueue<BlockRay>.Ticket) async {
         guard let editing, editing.brushModel.pointerTool == .select, !editing.busy else { return }
         do {
-            let hit = try await ray.hit { try await editing.document.column($0) }
+            let hit = try await ray.hit { try await editing.document.buildingColumn($0) }
             guard input.accepts(ticket), editing.brushModel.pointerTool == .select, !editing.busy, let hit else { return }
             if previewSource, let plan {
                 if plan.clipboard.isEntityOnly {

@@ -138,6 +138,128 @@ import XCTest
         await editing.finish()
     }
 
+    func testNewMoveRotateAndMirrorCaptureAllContentsAfterEarlierCopyExclusionsInBothApplyModes() async throws {
+        for contents in [(false, true), (true, false)] {
+            for operation in ["Move", "Rotate", "Mirror"] {
+                for immediate in [false, true] {
+                    let (editing, directory, point) = try fixture()
+                    let region = BlockSelection(point, point)
+                    let original = await editing.document.snapshot().stateDigest
+                    let source = try await editing.document.readSelection(region)
+                    editing.select(region)
+                    await editing.waitForSelection()
+                    editing.copy(.duplicate)
+                    await editing.waitForAction()
+                    editing.setPlacement(blocks: contents.0, creatures: contents.1)
+                    editing.select(region)
+                    await editing.waitForSelection()
+                    let destination = BlockPosition(x: 6, y: 1, z: 1)
+                    switch operation {
+                    case "Rotate": editing.blockTransform.turn(around: .y, quarters: 1, in: editing)
+                    case "Mirror": editing.blockTransform.mirror(around: .x, in: editing)
+                    default: break
+                    }
+                    editing.blockTransform.move(destination, in: editing)
+                    await editing.blockTransform.waitUntilIdle()
+                    await editing.previewWork.wait()
+                    let plan = try XCTUnwrap(editing.preview?.placement, editing.statusModel.message)
+                    XCTAssertTrue(plan.blocks)
+                    XCTAssertTrue(plan.creatures)
+                    XCTAssertTrue(editing.placement.blocks)
+                    XCTAssertTrue(editing.placement.creatures)
+                    editing.blockTransform.finish(in: editing, immediately: immediate)
+                    await editing.blockTransform.waitUntilIdle()
+                    await editing.waitForAction()
+                    if !immediate {
+                        editing.apply()
+                        await editing.waitForAction()
+                    }
+                    let cleared = try await editing.document.readSelection(region)
+                    let moved = try await editing.document.readSelection(.init(destination, destination))
+                    XCTAssertEqual(cleared.state(.zero), .air)
+                    XCTAssertTrue(cleared.objects.isEmpty)
+                    XCTAssertTrue((cleared.entities ?? []).isEmpty)
+                    XCTAssertEqual(moved.state(.zero)?.name, "minecraft:chest")
+                    XCTAssertEqual(moved.objects.first?.data["Foreign"], .long(9_007_199_254_740_993))
+                    XCTAssertEqual(moved.objects.first?.data["ForeignEmpty"], .list(type: 4, []))
+                    XCTAssertEqual(moved.entities?.count, 1)
+                    XCTAssertEqual(moved.entities?.first?["UUID"], source.entities?.first?["UUID"])
+                    XCTAssertEqual(moved.entities?.first?["Foreign"], .long(41))
+                    let accepted = await editing.document.snapshot().stateDigest
+                    editing.undo()
+                    await editing.waitForAction()
+                    let undone = await editing.document.snapshot().stateDigest
+                    XCTAssertEqual(undone, original)
+                    editing.redo()
+                    await editing.waitForAction()
+                    let redone = await editing.document.snapshot().stateDigest
+                    XCTAssertEqual(redone, accepted)
+                    XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
+                    await editing.finish()
+                }
+            }
+        }
+    }
+
+    func testExplicitCopyContentsSurviveTransformsMovesAndQueuedChangesThroughApplyUndoRedo() async throws {
+        for contents in [(false, true), (true, false)] {
+            let (editing, directory, point) = try fixture()
+            let region = BlockSelection(point, point)
+            let original = await editing.document.snapshot().stateDigest
+            editing.select(region)
+            await editing.waitForSelection()
+            editing.copy(.duplicate)
+            await editing.waitForAction()
+            editing.setPlacementCoordinate(.x, to: 6)
+            editing.blockTransform.turn(around: .y, quarters: 1, in: editing)
+            await editing.blockTransform.waitUntilIdle()
+            await editing.previewWork.wait()
+            let orientation = editing.blockTransform.rotation
+            editing.setPlacement(blocks: contents.0, creatures: contents.1)
+            XCTAssertEqual(editing.blockTransform.rotation, orientation)
+            for _ in 0..<2 {
+                editing.blockTransform.mirror(around: .x, in: editing)
+                await editing.blockTransform.waitUntilIdle()
+                editing.blockTransform.move(.init(x: 8, y: 1, z: 1), in: editing)
+                await editing.blockTransform.waitUntilIdle()
+                editing.blockTransform.turn(around: .y, quarters: 1, in: editing)
+                await editing.blockTransform.waitUntilIdle()
+                await editing.previewWork.wait()
+                XCTAssertEqual(editing.preview?.placement?.blocks, contents.0)
+                XCTAssertEqual(editing.preview?.placement?.creatures, contents.1)
+            }
+            editing.blockTransform.mirror(around: .z, in: editing)
+            editing.setPlacement(blocks: !contents.0, creatures: !contents.1)
+            await editing.blockTransform.waitUntilIdle()
+            await editing.previewWork.wait()
+            editing.setPlacement(blocks: contents.0, creatures: contents.1)
+            editing.blockTransform.move(.init(x: 8, y: 1, z: 1), in: editing)
+            await editing.blockTransform.waitUntilIdle()
+            await editing.previewWork.wait()
+            XCTAssertEqual(editing.preview?.placement?.blocks, contents.0)
+            XCTAssertEqual(editing.preview?.placement?.creatures, contents.1)
+            editing.apply()
+            await editing.waitForAction()
+            let destination = try await editing.document.readSelection(.init(.init(x: 8, y: 1, z: 1), .init(x: 8, y: 1, z: 1)))
+            XCTAssertEqual(destination.state(.zero)?.name, contents.0 ? "minecraft:chest" : "minecraft:air")
+            XCTAssertEqual(destination.objects.count, contents.0 ? 1 : 0)
+            XCTAssertEqual(destination.entities?.count ?? 0, contents.1 ? 1 : 0)
+            let loaded = try await editing.document.column(point.column)
+            XCTAssertEqual(loaded?.entities.count, contents.1 ? 2 : 1)
+            let accepted = await editing.document.snapshot().stateDigest
+            editing.undo()
+            await editing.waitForAction()
+            let undone = await editing.document.snapshot().stateDigest
+            XCTAssertEqual(undone, original)
+            editing.redo()
+            await editing.waitForAction()
+            let redone = await editing.document.snapshot().stateDigest
+            XCTAssertEqual(redone, accepted)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: directory.path))
+            await editing.finish()
+        }
+    }
+
     private func fixture() throws -> (EditingSession, URL, BlockPosition) {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let point = BlockPosition(x: 1, y: 1, z: 1)

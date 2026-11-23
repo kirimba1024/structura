@@ -104,6 +104,17 @@ import WorldModel
         return value
     }
 
+    package func setContents(blocks: Bool, creatures: Bool) {
+        freeze()
+        original?.blocks = blocks
+        original?.creatures = creatures
+        initial?.blocks = blocks
+        initial?.creatures = creatures
+        candidate?.blocks = blocks
+        candidate?.creatures = creatures
+        failed = false
+    }
+
     package func move(_ position: BlockPosition, in editing: EditingSession) {
         guard begin(in: editing), let reference else { return }
         let current = requested.origin(of: reference)
@@ -190,6 +201,9 @@ import WorldModel
         let rootBounds = initial.map { BlockSelection($0.origin, $0.origin + ($0.clipboard.size &- SIMD3(repeating: 1))) }
         guard let bounds = rootBounds ?? source?.selection, expanding || source?.entity == nil
         else { return false }
+        if initial == nil {
+            _ = editing.placement.setContents(blocks: source?.entity == nil && editing.virtualStructure?.value.isEntityOnly != true, creatures: true)
+        }
         reference = bounds
         contextID = UUID()
         revision = editing.documentRevision

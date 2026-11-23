@@ -70,13 +70,27 @@ import XCTest
             editing.select(BlockSelection(point, point))
             await editing.waitForSelection()
             let before = issues.issues.count
-            editing.pick(BlockRay(origin: SIMD3(17.5, 5, 2.5), direction: SIMD3(0, -1, 0)), extending: false)
+            let original = await document.snapshot().stateDigest
+            let ray = BlockRay(origin: SIMD3(17.5, 5, 2.5), direction: SIMD3(0, -1, 0))
+            editing.pick(ray, extending: false)
             await editing.waitForSelection()
             XCTAssertEqual(editing.selection, BlockSelection(point, point))
             XCTAssertNotNil(editing.statusModel.actionError)
             XCTAssertEqual(issues.issues.count, before + 1)
             if failure == "missing" { XCTAssertTrue(editing.statusModel.actionError?.contains("unavailable column") == true) }
             if failure == "Corrupt NBT payload" { XCTAssertTrue(editing.statusModel.actionError?.contains(failure) == true) }
+            let drag = EntityDragSession()
+            drag.begin(ray, editing: editing)
+            drag.move(ray)
+            await drag.waitUntilIdle()
+            drag.release(ray)
+            await drag.waitUntilIdle()
+            XCTAssertNotNil(editing.statusModel.actionError)
+            XCTAssertEqual(issues.issues.count, before + 2)
+            XCTAssertEqual(editing.selection, BlockSelection(point, point))
+            XCTAssertNil(editing.preview)
+            let after = await document.snapshot().stateDigest
+            XCTAssertEqual(after, original)
             let history = await document.history()
             XCTAssertTrue(history.entries.isEmpty)
         }
@@ -124,6 +138,17 @@ import XCTest
             editing.pick(known, extending: false)
             await editing.waitForSelection()
             XCTAssertEqual(editing.selection, BlockSelection(point, point))
+            for start in [ray, known] {
+                session.entityDrag.begin(start, editing: editing, session: session)
+                session.entityDrag.move(ray)
+                await session.entityDrag.waitUntilIdle()
+                session.entityDrag.release(ray)
+                await session.entityDrag.waitUntilIdle()
+                XCTAssertEqual(editing.selection, BlockSelection(point, point))
+                XCTAssertNil(editing.preview)
+                XCTAssertNil(editing.statusModel.actionError, editing.statusModel.message)
+                XCTAssertEqual(session.issues.issues.count, issueCount)
+            }
         }
         let absent = try await document.column(.init(x: -1, z: 0))
         let after = await document.snapshot()

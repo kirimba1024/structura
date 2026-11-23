@@ -479,6 +479,7 @@ package enum CopyIntent { case copy, move, duplicate }
     package func setPlacement(blocks: Bool? = nil, creatures: Bool? = nil) {
         guard placement.setContents(blocks: blocks, creatures: creatures) else { return }
         if var plan = preview?.placement {
+            blockTransform.setContents(blocks: placement.blocks, creatures: placement.creatures)
             plan.blocks = placement.blocks
             plan.creatures = placement.creatures
             replacePreview(.placement(plan), accepting: pendingNBTDraft)
