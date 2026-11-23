@@ -269,13 +269,13 @@ struct TerrainRequestGate {
             chooseWorld(replacing: url)
             return
         }
-        Task { if await confirmClose() { open(url) } }
+        Task { if await confirmClose(replacing: true) { open(url) } }
     }
 
     func retryOpening() {
         opening?.retry { [weak self] in
             guard let self else { return false }
-            return await confirmClose()
+            return await confirmClose(replacing: true)
         }
     }
 
@@ -727,7 +727,7 @@ struct TerrainRequestGate {
         panel.directoryURL = WorldLocations.minecraftSaves.deletingLastPathComponent().appendingPathComponent("resourcepacks")
         panel.prompt = "Add pack"
         Task {
-            guard let url = await chooseFile(panel), await confirmClose() else { return }
+            guard let url = await chooseFile(panel), await confirmClose(replacing: true) else { return }
             resourcePacks.removeAll { $0 == url }
             resourcePacks.append(url)
             preferences.resourcePacks = resourcePacks
@@ -752,7 +752,7 @@ struct TerrainRequestGate {
     func useInstalledClient() { Task { await useClient(nil) } }
 
     private func useClient(_ url: URL?) async {
-        guard await confirmClose() else { return }
+        guard await confirmClose(replacing: true) else { return }
         chosenClient = url
         preferences.client = url
         reloadInput()
@@ -760,7 +760,7 @@ struct TerrainRequestGate {
 
     func clearResourcePacks() {
         Task {
-            guard await confirmClose() else { return }
+            guard await confirmClose(replacing: true) else { return }
             resourcePacks = []
             preferences.resourcePacks = []
             reloadInput()
@@ -769,7 +769,7 @@ struct TerrainRequestGate {
 
     func chooseStructureView(region: String? = nil, paletteIndex: Int = 0) {
         guard let source = editing?.structure else { return }
-        Task { if await confirmClose() { open(source.file, region: region, paletteIndex: paletteIndex) } }
+        Task { if await confirmClose(replacing: true) { open(source.file, region: region, paletteIndex: paletteIndex) } }
     }
 
     private func reloadInput() {
@@ -789,7 +789,7 @@ struct TerrainRequestGate {
             missing.map { "\($0.lastPathComponent) is unavailable at \($0.path). Choose its new location or another world." }
             ?? "Open a Java world folder or its level.dat. Dimensions are available inside the world."
         Task {
-            guard let url = await chooseFile(panel), await confirmClose() else { return }
+            guard let url = await chooseFile(panel), await confirmClose(replacing: true) else { return }
             open(url, replacingRecentWorld: missing)
         }
     }
@@ -797,7 +797,7 @@ struct TerrainRequestGate {
     func chooseFile(_ panel: NSSavePanel, allowingAttachedSheet: Bool = false) async -> URL? {
         guard !closing, !exit.busy, !Task.isCancelled else { return nil }
         let ticket = generation
-        releaseInput()
+        releaseInput(preservingPreview: true)
         let response = await dialogs.response(to: panel, allowingAttachedSheet: allowingAttachedSheet)
         guard ticket == generation, !closing, !exit.busy, !Task.isCancelled, response == .OK else { return nil }
         return panel.url
@@ -1330,7 +1330,7 @@ struct TerrainRequestGate {
         } else if let dimension = dimensions.first(where: { $0.id == location.dimension }) {
             let request = PlayerNavigationRequest(location: location, player: player, storage: dimension.storage, editing: editing)
             return Task {
-                guard await confirmClose(), self.editing === request.editing, !closing else { return }
+                guard await confirmClose(replacing: true), self.editing === request.editing, !closing else { return }
                 open(request.storage, preparedMaterials: request.editing?.exportMaterials)
                 let ticket = generation
                 await opening?.wait()
@@ -1542,13 +1542,17 @@ struct TerrainRequestGate {
         let nbtRevision = editing.objectModel.drafts.revision
         guard ticket == generation, !closing, !exit.busy, !Task.isCancelled else { return false }
         guard state.isDirty || editing.objectModel.drafts.isDirty || editing.isNewStructure || players.hasUnsavedChanges else { return true }
-        releaseInput()
+        releaseInput(preservingPreview: replacing)
         let alert = NSAlert()
         alert.messageText = replacing ? "Save changes to \(title) before replacing it?" : "Save changes before closing?"
-        alert.informativeText =
-            replacing
-            ? "This replaces the Isolate document. Save writes its edits; Don't Save replaces it without writing. Your source document stays open."
-            : "Save writes your edits. Don't Save discards unsaved changes."
+        if replacing {
+            alert.informativeText =
+                isIsolatedWorkspace
+                ? "This replaces the Isolate document. Save writes its edits; Don't Save replaces it without writing. Your source document stays open."
+                : "Save writes your edits. Don't Save replaces this document without writing. An error or cancellation leaves your current work available."
+        } else {
+            alert.informativeText = "Save writes your edits. Don't Save discards unsaved changes."
+        }
         alert.addButton(withTitle: "Save")
         alert.addButton(withTitle: "Don't Save")
         alert.addButton(withTitle: "Cancel")
@@ -1576,7 +1580,7 @@ struct TerrainRequestGate {
                 guard editing.objectModel.drafts.revision == nbtRevision else { throw WorldError.invalid("NBT drafts changed while the confirmation was open") }
                 if replacing {
                     guard await editing.document.revision == state.revision else {
-                        throw WorldError.invalid("The Isolate changed while the confirmation was open")
+                        throw WorldError.invalid("The document changed while the confirmation was open")
                     }
                 } else {
                     try await editing.document.discardUnsavedChanges(expectedRevision: state.revision)
