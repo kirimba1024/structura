@@ -1,0 +1,87 @@
+{
+  "date": "2026-11-23",
+  "decision": "0682",
+  "head_before": "f9fde23d13cac18eda73c424ffbd2eb6d6d2a98f",
+  "source_sha256": "beafb00a0cb30e7f08137ffc69fd722941848e2db6a9ac9afe4b85d58db39aa0",
+  "source_scope": "Actual worktree includes prior custom-tool/style edits; no clean-HEAD or full-style acceptance claim.",
+  "approved_master_rgba_sha256": "281c6dc9380f2500c14d6f03d62ef5cdf81d38e67be0eacb28282627a668cb34",
+  "files": [
+    {
+      "path": "Modules/UI/PixelUI/Sources/CommandArt/custom/tool-select.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-select.png",
+      "size": [
+        96,
+        96
+      ],
+      "bytes": 1727,
+      "sha256": "ffc62021a590238a3ca995289d8b76b78f22ad9e35a446ae6478748ee81de509",
+      "nearest_from_approved_master": 4
+    },
+    {
+      "path": "Modules/UI/PixelUI/Sources/CommandArt/custom/tool-select@2x.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-select@2x.png",
+      "size": [
+        192,
+        192
+      ],
+      "bytes": 2197,
+      "sha256": "561384b552e2cde09455f60e0211f752c70bea7ec09bc203930cfa5f14e619aa",
+      "nearest_from_approved_master": 8
+    }
+  ],
+  "resource_preflight": {
+    "free_gib": 191.5,
+    "build_gib": 12.25
+  },
+  "runs": [
+    {
+      "id": "20261123T073921.749422Z-5c5190",
+      "command": "test PixelActionGlyphTests/testBundledCustomToolsKeepTheirColorsAndCompactButtonStates WorkspaceToolDockTests/testCustomToolArtworkFitsTheRailBesideItsContext PixelActionCoverageTests/testNeighbouringToolMeaningsStayDistinct --configuration Debug",
+      "status": "passed",
+      "pid": 58173,
+      "seconds": 26.953,
+      "source_sha256": "beafb00a0cb30e7f08137ffc69fd722941848e2db6a9ac9afe4b85d58db39aa0",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 58181,
+          "seconds": 26.427,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "windows_shown": false,
+    "downloads": false,
+    "writes_to_A": false,
+    "source_images_edited": false,
+    "remaining": null,
+    "debug_scenarios": 3,
+    "skips": 0,
+    "select_pixel_states": 12,
+    "rail_sizes": [
+      [
+        1040,
+        480
+      ],
+      [
+        1440,
+        900
+      ]
+    ],
+    "visual_review": "Viewed custom-tool-icons.png: white hand, dashed rectangle and compact states remain readable in both themes. Existing shared test also checks the prior three tools; their wider rollout is not accepted here.",
+    "asan": "Not selected for this local resource hookup; no new rendering algorithm or unsafe memory path.",
+    "capture": "<LOCAL>/structura-erase-light-6l5_d6gi/custom-tool-icons.png"
+  },
+  "staging_correction": "Quick-check rejected the single-entry loader dictionary formatting in the selective index. The index-only representation is formatted with swift-format; the checked working sources and images are unchanged."
+}

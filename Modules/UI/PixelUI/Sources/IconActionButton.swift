@@ -106,6 +106,9 @@ package struct ActionIcon: View {
                 if gameArtwork, let image = images.image(symbol, size: size ?? 16) {
                     Image(decorative: image, scale: 1).renderingMode(.original).resizable().interpolation(.none)
                         .frame(width: size ?? 16, height: size ?? 16)
+                } else if let image = CustomActionArtwork.image(symbol) {
+                    Image(nsImage: image).renderingMode(.original).resizable().interpolation(.none)
+                        .frame(width: size ?? Appearance.iconSize, height: size ?? Appearance.iconSize)
                 } else if let size {
                     systemImage.font(.system(size: min(size, 16), weight: .medium)).frame(width: size, height: size)
                 } else {

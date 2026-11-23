@@ -918,6 +918,32 @@ private struct CapturedWorkspaceControls: View {
         await session.shutdown()
     }
 
+    func testCustomToolArtworkFitsTheRailBesideItsContext() async throws {
+        defer { closeHosts() }
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        session.choosePointerTool(.paint)
+        for size in [CGSize(width: 1040, height: 480), CGSize(width: 1440, height: 900)] {
+            let host = host(WorkspaceSceneControls(session: session, editing: editing), size: size)
+            await settle(host)
+            let context = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])
+            for name in ["Select"] {
+                let control = try XCTUnwrap(hints(host).first { $0.accessibilityHelp()?.hasPrefix(name + "\n") == true })
+                let rect = control.convert(control.bounds, to: host)
+                XCTAssertEqual(rect.size, CGSize(width: 28, height: 28), name)
+                XCTAssertEqual(rect.midX, 8 + WorkspaceToolDock.railWidth / 2, accuracy: 0.5, name)
+                XCTAssertTrue(host.bounds.contains(rect), name)
+                XCTAssertEqual(control.visibleRect.size, control.bounds.size, name)
+                XCTAssertLessThan(rect.maxX, context.minX, name)
+            }
+            host.rootView = AnyView(EmptyView())
+        }
+        await session.shutdown()
+    }
+
     func testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen() async throws {
         defer { closeHosts() }
         let fixture = try EditorFeedbackFixture()

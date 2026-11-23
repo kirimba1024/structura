@@ -673,3 +673,4 @@
 | 0679 | [Единичный шаг чисел и точная ширина кисти](0679-unit-integer-steps-and-exact-brush-width.md) | принято 23.11.2026; 36 уникальных Debug и 36 ASan-сценариев без окон и пропусков. |
 | 0680 | [Place сохраняет выбранную ориентацию](0680-stable-selected-paint-orientation.md) | принято 23.11.2026; 49 уникальных Debug и 49 ASan-сценариев без окон и пропусков. |
 | 0681 | [Известное пространство структуры для Select и hover](0681-known-structure-space-for-selection.md) | принято 23.11.2026; 32 Debug и 32 ASan-сценария без окон и пропусков. |
+| 0682 | [Утверждённая иконка Select из IMG GEN](0682-approved-select-command-artwork.md) | принято 23.11.2026; три целевые Debug/offscreen-проверки без ошибок и пропусков. |

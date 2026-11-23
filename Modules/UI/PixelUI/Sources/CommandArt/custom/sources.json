@@ -1,0 +1,27 @@
+{
+  "source_project": "IMG GEN",
+  "images": [
+    {
+      "file": "tool-select.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-select.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "ffc62021a590238a3ca995289d8b76b78f22ad9e35a446ae6478748ee81de509",
+      "approved": "Select v3d",
+      "native_grid": 24
+    },
+    {
+      "file": "tool-select@2x.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-select@2x.png",
+      "size": [
+        192,
+        192
+      ],
+      "sha256": "561384b552e2cde09455f60e0211f752c70bea7ec09bc203930cfa5f14e619aa",
+      "approved": "Select v3d",
+      "native_grid": 24
+    }
+  ]
+}

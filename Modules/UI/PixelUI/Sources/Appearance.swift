@@ -8,6 +8,7 @@ package enum Appearance {
     package static let panelContentWidth = panelWidth - panelPadding * 2
     package static let minimumWorkspaceWidth: CGFloat = panelWidth * 2 + 400
     package static let controlHeight: CGFloat = 28
+    package static let iconSize: CGFloat = 20
     package static let cornerRadius: CGFloat = 6
     package static let bodySize: CGFloat = 13
     package static let mapWidth = panelWidth

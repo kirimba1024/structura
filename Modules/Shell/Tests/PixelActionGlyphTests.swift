@@ -109,6 +109,55 @@ import XCTest
         }
     }
 
+    func testBundledCustomToolsKeepTheirColorsAndCompactButtonStates() async throws {
+        let names = ["cursorarrow"]
+        for name in names {
+            let image = try XCTUnwrap(CustomActionArtwork.image(name), name)
+            let representations = image.representations.compactMap { $0 as? NSBitmapImageRep }.sorted { $0.pixelsWide < $1.pixelsWide }
+            XCTAssertEqual(representations.count, 2, name)
+            XCTAssertEqual(representations.last?.pixelsWide, (representations.first?.pixelsWide ?? 0) * 2, name)
+            for theme in [ColorScheme.light, .dark] {
+                for scale in [CGFloat(1), CGFloat(2)] {
+                    for state in 0..<3 {
+                        let button = ImageRenderer(
+                            content: IconActionButton(
+                                name, title: name, detail: "Tool", enabled: state != 2, selected: state == 1
+                            ) {}.environment(\.colorScheme, theme).environment(\.displayScale, scale))
+                        button.scale = scale
+                        let actual = try XCTUnwrap(button.cgImage)
+                        XCTAssertEqual(actual.width, Int(28 * scale), name)
+                        XCTAssertEqual(actual.height, Int(28 * scale), name)
+                        let expected = ImageRenderer(
+                            content: Image(nsImage: image).renderingMode(.original).resizable().interpolation(.none)
+                                .frame(width: 20, height: 20)
+                                .environment(\.colorScheme, theme))
+                        expected.scale = scale
+                        let crop = try XCTUnwrap(actual.cropping(to: CGRect(x: 4 * scale, y: 4 * scale, width: 20 * scale, height: 20 * scale)))
+                        let content = try XCTUnwrap(TexturePixel.rgba(crop))
+                        let original = try XCTUnwrap(TexturePixel.rgba(XCTUnwrap(expected.cgImage)))
+                        var opaque = 0
+                        var changed = 0
+                        for y in Int(2 * scale)..<Int(18 * scale) {
+                            for x in Int(2 * scale)..<Int(18 * scale) {
+                                let index = (y * crop.width + x) * 4
+                                guard original[index + 3] == 255 else { continue }
+                                opaque += 1
+                                if (0..<3).contains(where: { abs(Int(content[index + $0]) - Int(original[index + $0])) > 1 }) { changed += 1 }
+                            }
+                        }
+                        XCTAssertGreaterThan(opaque, 0, name)
+                        if state == 2 {
+                            XCTAssertGreaterThan(changed, 0, "Disabled artwork: " + name)
+                        } else {
+                            XCTAssertEqual(changed, 0, name + " / \(theme) / \(state)")
+                        }
+                    }
+                }
+            }
+        }
+        XCTAssertNil(CustomActionArtwork.image("unmapped.command"))
+    }
+
     private func pixels(_ name: String, images: ActionIconImages, scale: CGFloat) throws -> [UInt8] {
         let renderer = ImageRenderer(content: ActionIcon(name, size: 24).environment(\.actionIconImages, images).foregroundStyle(Color.black))
         renderer.scale = scale
