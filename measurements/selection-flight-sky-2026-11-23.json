@@ -1,0 +1,191 @@
+{
+  "date": "2026-11-23",
+  "issue": "SKY22",
+  "decision": "0675",
+  "head_before": "d4a214d7ed4d8b8f9cce0ab3ae75b9fcadc38833",
+  "source_scope": "Actual worktree including pre-existing edits; no clean-HEAD claim.",
+  "source_sha256": "4467e5dde85b9531284896d161d52beab8f34c3b7a08d7e4b9729733e9970cc5",
+  "source_hashes": {
+    "Modules/Shell/Tests/SelectionFlightTests.swift": "9c0abdb8639f8ff691dbff06b4e21b6768de461e8241e916cfb008402a726fb7",
+    "Modules/Shell/Tests/ReportedWorldRenderingTests.swift": "e5b8d04ce446d1487cfb59ab38cdea691b557a3dec5f2b712cabfc4490a7725d",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "e48e9b557a2e8bd72639db06b615335b50ed87f55c11d15d339dcb6f0bacce04",
+    "Modules/Engine/Rendering/Sources/Terrain.metal": "6e79a1bca82e1309fb969742a4cbd54e81732e096789d68ce1467dea994bdeb9",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "0fe6ae7666dd7561570adb9e2885d6e2f19ea53dc98830358112908dc894df9d",
+    "Modules/Shell/Sources/App/ViewportInput.swift": "7f103ece55e60532861a12f3d0d7f8c072bb6dc230eb5415ba9b28165ec76dfc"
+  },
+  "reported_clue": "Dashed selection outline intermittently in the sky during Shift flight; Select versus Fly was not remembered.",
+  "runs": [
+    {
+      "id": "20261123T085705.777270Z-8779e1",
+      "command": "test SelectionFlightTests --configuration Debug",
+      "pid": 66268,
+      "status": "passed",
+      "seconds": 13.579,
+      "source_sha256": "ed9cf742c35d36a2dc7e5aa0afd22ea62951f7bb5678a3ea6051d068b691b812",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 66276,
+          "status": "passed",
+          "seconds": 13.185,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "20261123T085959.390363Z-c6e662",
+      "command": "test SelectionFlightTests ReportedWorldRenderingTests/testReadOnlyFlightSkyWhileReportedWorldColumnsArrive --configuration Debug",
+      "pid": 66631,
+      "status": "passed",
+      "seconds": 62.694,
+      "source_sha256": "1747e74377dc56f4d09a3a189be0297ea40eb208f53a8e11a3523fd77365edd0",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 66639,
+          "status": "passed",
+          "seconds": 62.186,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "20261123T090349.531800Z-eb3bce",
+      "command": "test SelectionFlightTests ReportedWorldRenderingTests/testReadOnlyFlightSkyWhileReportedWorldColumnsArrive --configuration Debug",
+      "pid": 66757,
+      "status": "passed",
+      "seconds": 36.859,
+      "source_sha256": "4467e5dde85b9531284896d161d52beab8f34c3b7a08d7e4b9729733e9970cc5",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 66765,
+          "status": "passed",
+          "seconds": 36.508,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "iteration_reason": "First native-world contour box was entirely offscreen. Its passing result did not establish visible-contour coverage. Extended the controlled box and asserted visible frame changes before the final run.",
+  "verification": {
+    "unique_tests_passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "production_source_change": false,
+    "input_state": {
+      "paths": [
+        "Select to Fly",
+        "Select to temporary right-button look"
+      ],
+      "ticks_per_path": 24,
+      "fast_flight": true,
+      "pending_and_hover_in_flight": false,
+      "selected_world_coordinates_preserved": true,
+      "document_revision_history_and_fixture_bytes_preserved": true,
+      "physical_native_mouse_events": false
+    },
+    "synthetic_gpu": {
+      "outline_kinds": [
+        "selected",
+        "pending",
+        "hover"
+      ],
+      "flight_poses": 7,
+      "below_camera": "A near-plane-crossing box below the camera changes visible lower pixels and leaves upper BGRA components equal to the empty-scene reference.",
+      "behind_camera": "All BGRA components equal the empty-scene reference for all three outlines and seven flight poses."
+    },
+    "reported_world": {
+      "source_columns": 80,
+      "meshes": 48,
+      "data_versions": [
+        3955
+      ],
+      "translucent_quads": 442,
+      "installed_mesh_stages": [
+        1,
+        16,
+        48
+      ],
+      "flight_poses": 4,
+      "outline_cases": 36,
+      "controlled_box_inclusive": {
+        "lower": [
+          -270,
+          62,
+          440
+        ],
+        "upper": [
+          -180,
+          80,
+          800
+        ]
+      },
+      "camera_position": [
+        -230.3,
+        150.3,
+        450.7
+      ],
+      "yaw_degrees": -5.3,
+      "pitch_degrees": -5,
+      "upper_sky_changed_bgra_components": 0,
+      "changed_frame_components_per_kind": {
+        "selected": {
+          "min": 9900,
+          "max": 11823
+        },
+        "pending": {
+          "min": 9900,
+          "max": 11823
+        },
+        "hover": {
+          "min": 9898,
+          "max": 11821
+        }
+      },
+      "cloud_reference_mismatches": 0,
+      "black_sky_pixels": 0,
+      "region_sha256": {
+        "r.-1.0.mca": "4ec83ed58c735c0efc1cb2b4efdc43cb1546631ae0090e48c287c5b83e6a0f02",
+        "r.-1.1.mca": "d5cc674e1c55cf7fa1dc1680fb49b1a0f316a7b0b7a02a9244412ce61482ecf6"
+      },
+      "regions_unchanged_after_replay": true,
+      "captures_visually_reviewed": true
+    },
+    "resources": {
+      "free_bytes_before_final_test": 204485898240,
+      "build_bytes_before_final_test": 13226672128,
+      "parallel_build_test_app": false
+    },
+    "windows_shown": false,
+    "reads_from_A": true,
+    "writes_to_A": false,
+    "downloads": false,
+    "release_run": false,
+    "remaining": "No exact user A/B coordinates, native mouse/focus sequence, or original Release replay. No contour flicker reproduced; SKY22 stays open. The atmosphere binding defect remains a separate confirmed finding."
+  }
+}

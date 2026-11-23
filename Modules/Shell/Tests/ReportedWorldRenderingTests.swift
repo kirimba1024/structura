@@ -81,6 +81,15 @@ import simd
             texture.getBytes(&result, bytesPerRow: texture.width * 4, from: MTLRegionMake2D(0, 0, texture.width, texture.height), mipmapLevel: 0)
             return result
         }
+        func capture(_ pixels: [UInt8], suffix: String = "") throws {
+            guard let folder = ProcessInfo.processInfo.environment["STRUCTURA_REPORTED_RENDER_CAPTURE"] else { return }
+            let directory = URL(fileURLWithPath: folder)
+            try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+            var rgba = pixels
+            for offset in stride(from: 0, to: rgba.count, by: 4) { rgba.swapAt(offset, offset + 2) }
+            let name = ProcessInfo.processInfo.environment["STRUCTURA_REPORTED_RENDER_VARIANT"] ?? "restored"
+            try ExportImages.png(rgba, width: texture.width, height: texture.height).write(to: directory.appendingPathComponent(name + suffix + ".png"))
+        }
         var references: [(clear: [UInt8], clouds: [UInt8])] = []
         for pose in poses {
             let clear = try await pixels(frame(pose, clouds: false), using: sky)
@@ -90,6 +99,7 @@ import simd
         _ = await renderer.retain(Set(packets.map(\.address)), revision: 1)
         var installed = 0
         var records: [[String: Int]] = []
+        var outlineRecords: [[String: Int]] = []
         for count in [1, 16, packets.count] {
             _ = try await renderer.install(Array(packets[installed..<count]), documentRevision: 0)
             installed = count
@@ -119,15 +129,30 @@ import simd
                 XCTAssertGreaterThan(cloudPixels, 100)
                 XCTAssertEqual(mismatches, 0, "\(count) columns, flight pose \(index)")
                 XCTAssertEqual(black, 0, "\(count) columns, flight pose \(index)")
-                if count == packets.count, index == 0, let folder = ProcessInfo.processInfo.environment["STRUCTURA_REPORTED_RENDER_CAPTURE"] {
-                    let directory = URL(fileURLWithPath: folder)
-                    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-                    var rgba = shown
-                    for offset in stride(from: 0, to: rgba.count, by: 4) { rgba.swapAt(offset, offset + 2) }
-                    let name = ProcessInfo.processInfo.environment["STRUCTURA_REPORTED_RENDER_VARIANT"] ?? "restored"
-                    try ExportImages.png(rgba, width: texture.width, height: texture.height).write(to: directory.appendingPathComponent(name + ".png"))
+                if count == packets.count, index == 0 { try capture(shown) }
+                let selection = BlockSelection(.init(x: -270, y: 62, z: 440), .init(x: -180, y: 80, z: 800))
+                let upperSky = (texture.height / 2 - 8) * texture.width * 4
+                for (kindIndex, kind) in ["selected", "pending", "hover"].enumerated() {
+                    var submission = frame(pose, clouds: true)
+                    switch kind {
+                    case "selected": submission.selection = SelectionOverlay(selection: selection, preview: false, erase: false)
+                    case "pending": submission.pending = selection
+                    default: submission.hover = OutlineBox(selection)
+                    }
+                    let outlined = try await pixels(submission, using: renderer)
+                    let differences = zip(outlined.prefix(upperSky), shown.prefix(upperSky)).reduce(0) { $0 + ($1.0 == $1.1 ? 0 : 1) }
+                    let visible = zip(outlined, shown).reduce(0) { $0 + ($1.0 == $1.1 ? 0 : 1) }
+                    outlineRecords.append([
+                        "columns": count, "pose": index, "kind": kindIndex,
+                        "changed_upper_sky_components": differences, "changed_frame_components": visible,
+                    ])
+                    XCTAssertEqual(differences, 0, "\(kind), \(count) columns, flight pose \(index): ground outlines must not reach the upper sky")
+                    if count == packets.count, index == 0 { try capture(outlined, suffix: "-" + kind) }
                 }
             }
+        }
+        for kind in 0..<3 {
+            XCTAssertTrue(outlineRecords.contains { $0["kind"] == kind && $0["changed_frame_components", default: 0] > 0 }, "Outline must be visible")
         }
         for (index, file) in prepared.2.enumerated() {
             let hash = try await Task.detached { SHA256.hash(data: try Data(contentsOf: file, options: .mappedIfSafe)).description }.value
@@ -136,6 +161,7 @@ import simd
         let report: [String: Any] = [
             "data_versions": prepared.4, "region_sha256": prepared.3, "columns": packets.count,
             "translucent_quads": packets.reduce(0) { $0 + $1.translucent.count }, "frames": records,
+            "outline_kinds": ["selected", "pending", "hover"], "outline_frames": outlineRecords,
         ]
         let data = try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys])
         if let folder = ProcessInfo.processInfo.environment["STRUCTURA_REPORTED_RENDER_CAPTURE"] {
