@@ -310,7 +310,7 @@ import XCTest
         let point = BlockPosition(x: 6, y: 1, z: 5)
         for (chosen, placed, facing) in [
             ("amethyst_cluster", "amethyst_cluster", "east"), ("torch", "wall_torch", "east"), ("redstone_torch", "redstone_wall_torch", "east"),
-            ("soul_torch", "soul_wall_torch", "east"), ("hopper", "hopper", "west"), ("observer", "observer", "west"), ("dispenser", "dispenser", "east"),
+            ("soul_torch", "soul_wall_torch", "east"), ("hopper", "hopper", "west"), ("observer", "observer", "south"), ("dispenser", "dispenser", "north"),
         ] {
             session.choosePalette("minecraft:" + chosen, kind: .block)
             await session.palettePlacement.wait()

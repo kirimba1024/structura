@@ -24,7 +24,7 @@ Material Replace в обоих путях BlockFill сохраняет совм�
 RegionEdit.replacingMaterial(with:) проверяет совместимость входов; materialReplacement имеет закрытый setter, BlockFill повторяет ту же проверку после уточнений.
 Источники и геометрия имеют закрытые setters. filtered/settingPattern/placingPairs/updatingConnections/selecting/expandingStructure возвращают проверенную копию; пара и её pattern, границы/форма/маска/толщина принимаются вместе. previewsRemovals относится только к показу.
 RegionEdit проверяет границы и размер clipboard при уточнении и до I/O; EditLimits добавляет суммарные лимиты команды. Маска обрезается областью, прежняя семантика thickness сохранена; полная проверка payload остаётся в Document.
-SurfacePlacement задаёт новым листьям Paint persistent=true до defaults, сохраняя явные значения; Fill/Replace/Paste не меняются.
+SurfacePlacement сохраняет выбранную ориентацию Place, поверхность меняет только крепления; новым листьям Paint задаёт persistent=true. Явные состояния и точные Fill/Replace/Paste сохраняются.
 SurfacePlacementPairs расширяет Paint дверей/кроватей и наземных double_plant/tall_flower; BlockFill проверяет обе клетки до атомарного принятия Document; новые данные всех подтверждённых BE берёт у Formats.JavaBlockEntityDefaults в общей ветке секции.
 BlockPattern хранит базовое состояние и явные поправки клеток без весов/seed/градиента. Entry сохраняет выбор автоматической воды до defaults; SurfacePlacementWater применяет его к исходной клетке для Paint/Erase и очистки foliage, точные операции не заливает.
 

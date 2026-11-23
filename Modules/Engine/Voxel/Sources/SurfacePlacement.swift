@@ -156,7 +156,7 @@ package enum SurfacePlacement {
     }
 
     private enum Facing: Equatable {
-        case surface, intoSurface, look, awayFromLook, heading, awayFromHeading, clockwiseHeading, hopper, attached, bell
+        case surface, intoSurface, hopper, attached, bell
     }
     private static let facing: [String: Facing] = {
         let groups: [(Facing, [String])] = [
@@ -168,24 +168,7 @@ package enum SurfacePlacement {
                     "trip_wire_hook",
                 ]
             ),
-            (.intoSurface, ["cocoa"]), (.look, ["observer"]),
-            (.awayFromLook, ["piston_base", "dispenser", "dropper", "barrel", "command"]),
-            (
-                .heading,
-                [
-                    "stair", "weathering_copper_stair", "door", "weathering_copper_door", "bed", "fence_gate", "campfire", "big_dripleaf_stem",
-                    "calibrated_sculk_sensor", "decorated_pot",
-                ]
-            ),
-            (
-                .awayFromHeading,
-                [
-                    "chest", "trapped_chest", "ender_chest", "furnace", "blast_furnace", "smoker", "beehive", "loom", "lectern", "stonecutter",
-                    "carved_pumpkin", "jack_o_lantern", "glazed_terracotta", "chiseled_book_shelf", "repeater", "comparator", "end_portal_frame",
-                    "small_dripleaf", "big_dripleaf", "vault",
-                ]
-            ),
-            (.clockwiseHeading, ["anvil"]), (.hopper, ["hopper"]), (.attached, ["button", "lever", "grindstone"]), (.bell, ["bell"]),
+            (.intoSurface, ["cocoa"]), (.hopper, ["hopper"]), (.attached, ["button", "lever", "grindstone"]), (.bell, ["bell"]),
         ]
         return Dictionary(uniqueKeysWithValues: groups.flatMap { rule, types in types.map { ("minecraft:" + $0, rule) } })
     }()
@@ -221,40 +204,21 @@ package enum SurfacePlacement {
         func set(_ key: String, _ value: String) {
             if explicit.properties[key] == nil, definition.properties[key]?.contains(value) == true { values[key] = value }
         }
-        let direction: BlockDirection
+        let direction: BlockDirection?
         switch facing[type] {
         case .surface: direction = normal
         case .intoSurface: direction = normal.opposite
-        case .look: direction = surface.direction
-        case .awayFromLook: direction = surface.direction.opposite
-        case .heading: direction = surface.heading
-        case .awayFromHeading: direction = surface.heading.opposite
-        case .clockwiseHeading: direction = BlockDirection(rawValue: BlockTransform(axis: .y, mirror: false).direction(surface.heading.rawValue))!
         case .hopper: direction = horizontal ? normal.opposite : .down
-        case .attached: direction = horizontal ? normal : surface.heading
-        case .bell: direction = horizontal ? normal.opposite : surface.heading
-        case nil: direction = definition.properties["facing"]?.contains("up") == true ? normal : horizontal ? normal : surface.heading.opposite
+        case .attached: direction = horizontal ? normal : nil
+        case .bell: direction = horizontal ? normal.opposite : nil
+        case nil: direction = nil
         }
-        set("facing", direction.rawValue)
-        set("axis", normal == .up || normal == .down ? "y" : normal == .east || normal == .west ? "x" : "z")
+        if let direction { set("facing", direction.rawValue) }
         set("face", normal == .up ? "floor" : normal == .down ? "ceiling" : "wall")
         set("attachment", normal == .up ? "floor" : normal == .down ? "ceiling" : "single_wall")
         set("hanging", normal == .down ? "true" : "false")
-        let top = normal == .down || horizontal && surface.upper
-        set("half", top ? "top" : "bottom")
-        if definition.properties["type"]?.contains("double") == true { set("type", top ? "top" : "bottom") }
-        let skull = ["minecraft:skull", "minecraft:player_head", "minecraft:wither_skull"].contains(type)
-        set("rotation", String((surface.rotation + (skull ? 8 : 0)) & 15))
-        if ["minecraft:rail", "minecraft:powered_rail", "minecraft:detector_rail"].contains(type) {
-            set("shape", surface.heading == .east || surface.heading == .west ? "east_west" : "north_south")
-        }
         if type == "minecraft:pointed_dripstone" {
             set("vertical_direction", horizontal ? surface.vertical.opposite.rawValue : normal.rawValue)
-        }
-        if type == "minecraft:crafter" {
-            let front = surface.direction.opposite
-            let top = front == .down ? surface.heading.opposite : front == .up ? surface.heading : .up
-            set("orientation", front.rawValue + "_" + top.rawValue)
         }
         if ["minecraft:vine", "minecraft:glow_lichen", "minecraft:sculk_vein", "minecraft:multiface", "minecraft:resin_clump"].contains(type) {
             for direction in BlockDirection.allCases { set(direction.rawValue, direction == normal.opposite ? "true" : "false") }

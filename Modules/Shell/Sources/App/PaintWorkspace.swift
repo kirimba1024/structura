@@ -32,7 +32,7 @@ struct PaintWorkspace: View {
                             label: { $0 ? "Place" : "Replace" }
                         ).fixedSize().hoverHint(
                             editing.brushModel.placeBlocks
-                                ? "Place blocks\nAdd blocks against the pointed face, building outward from the existing surface."
+                                ? "Place blocks\nAdd blocks against the pointed face. The selected orientation stays fixed; attached blocks follow their support."
                                 : "Replace blocks\nChange the blocks under the pointer without adding a layer in front of the surface."
                         )
                         Text("Size").font(Appearance.note)

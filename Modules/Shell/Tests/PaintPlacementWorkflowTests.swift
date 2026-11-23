@@ -89,12 +89,12 @@ import XCTest
         let floorRay = BlockRay(origin: SIMD3(8.5, 3, 2.5), direction: SIMD3(1, -2, 0))
         let ceilingRay = BlockRay(origin: SIMD3(9.5, 1.5, 2.5), direction: SIMD3(0, 1, 0))
         for (identifier, property, expected, point, ray) in [
-            ("player_head", "rotation", "12", floor, floorRay),
-            ("big_dripleaf", "facing", "west", floor, floorRay),
-            ("decorated_pot", "facing", "east", floor, floorRay),
-            ("calibrated_sculk_sensor", "facing", "east", floor, floorRay),
-            ("rail", "shape", "east_west", floor, floorRay),
-            ("crafter", "orientation", "up_east", floor, floorRay),
+            ("player_head", "rotation", "0", floor, floorRay),
+            ("big_dripleaf", "facing", "north", floor, floorRay),
+            ("decorated_pot", "facing", "north", floor, floorRay),
+            ("calibrated_sculk_sensor", "facing", "north", floor, floorRay),
+            ("rail", "shape", "north_south", floor, floorRay),
+            ("crafter", "orientation", "north_up", floor, floorRay),
             ("pointed_dripstone", "vertical_direction", "down", ceiling, ceilingRay),
             ("rail[shape=ascending_south]", "shape", "ascending_south", floor, floorRay),
         ] {

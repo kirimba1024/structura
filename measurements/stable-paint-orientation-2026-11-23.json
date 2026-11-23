@@ -1,0 +1,149 @@
+{
+  "date": "2026-11-23",
+  "decision": "0680",
+  "head_before": "bf0a01982ad6ebd05f1f51fcaa32cf20c63cb2da",
+  "source_sha256": "5ff580bd7a3e6c4b34da72369368e8195c5542041ca75c99148b8eec2b32e7ee",
+  "source_scope": "Actual worktree including pre-existing edits; no clean-HEAD claim.",
+  "source_hashes": {
+    "Modules/Engine/Voxel/Sources/SurfacePlacement.swift": "6e34386d4c2c352bc53fe8df0efabeabec6fcd68f1b2a02f66e4564f074bae56",
+    "Modules/Engine/Voxel/Tests/SurfacePlacementTests.swift": "0644b93f16763acc1cac3231b429de24c235acc47f808e0dd817d3f7bf4f8dbb",
+    "Modules/Engine/Voxel/Tests/PaintPlacementProfileTests.swift": "dbd30d66bddb40987770ed485104dd8751bf857c3db0e4f575ddb46aa12cc5ff",
+    "Modules/Shell/Sources/App/PaintWorkspace.swift": "acf2d9b69facc5851197f48a30f737815bda954599f6984b6257f01486924a92",
+    "Modules/Shell/Tests/SurfacePlacementWorkflowTests.swift": "46f7610a9f9bd0c99e6daf5bed82cd994ccbf84c8cc30b4a1765e623556b5105",
+    "Modules/Shell/Tests/PaintPlacementWorkflowTests.swift": "78457bb88ee881d9ae8e1ecf007a7004090521ad04bfa79ee78453fc5b90eb5c",
+    "Modules/Shell/Tests/StablePaintOrientationTests.swift": "e57409475164e1a245c436e8eadfc6c08fa47a79298dd5722684722e48decc77"
+  },
+  "resource_preflight": {
+    "free_gib": 194.55,
+    "build_gib": 12.29,
+    "parallel_build_test_app": false
+  },
+  "runs": [
+    {
+      "id": "20261123T070053.188382Z-18896d",
+      "command": "test SurfacePlacementTests PaintPlacementProfileTests PairedPlacementTests WaterPlacementTests SurfacePlacementWorkflowTests PaintPlacementWorkflowTests StablePaintOrientationTests --configuration Debug",
+      "status": "failed",
+      "pid": 53480,
+      "seconds": 86.509,
+      "source_sha256": "20a0fa6f513c174032c86cc3d30810e4ca329827f15aa356d8b0593711330287",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 53488,
+          "seconds": 41.623,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 37,
+            "passedTests": 37,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 54105,
+          "seconds": 44.543,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "cause": "37 package scenarios passed; hosted compilation stopped because the new test lacked import WorldFiles for StructureSource."
+    },
+    {
+      "id": "20261123T070329.874039Z-e59cd3",
+      "command": "test SurfacePlacementWorkflowTests PaintPlacementWorkflowTests StablePaintOrientationTests --configuration Debug",
+      "status": "passed",
+      "pid": 54256,
+      "seconds": 37.522,
+      "source_sha256": "5ff580bd7a3e6c4b34da72369368e8195c5542041ca75c99148b8eec2b32e7ee",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 54264,
+          "seconds": 37.179,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "id": "20261123T070452.196733Z-c1ea5a",
+      "command": "test SurfacePlacementTests PaintPlacementProfileTests PairedPlacementTests WaterPlacementTests SurfacePlacementWorkflowTests PaintPlacementWorkflowTests StablePaintOrientationTests --configuration Debug --asan",
+      "status": "passed",
+      "pid": 54313,
+      "seconds": 141.278,
+      "source_sha256": "5ff580bd7a3e6c4b34da72369368e8195c5542041ca75c99148b8eec2b32e7ee",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 54321,
+          "seconds": 58.356,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 37,
+            "passedTests": 37,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 54934,
+          "seconds": 82.562,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "windows_shown": false,
+    "downloads": false,
+    "writes_to_A": false,
+    "live_mouse_verified": false,
+    "target_scenarios": 49,
+    "remaining": null,
+    "axis_blocks": 56,
+    "explicit_axis_states": 167,
+    "debug_unique_passes": 49,
+    "asan_unique_passes": 49,
+    "skips": 0,
+    "source_hashes_verified": true
+  },
+  "test_only_corrections": {
+    "paths": [
+      "Modules/Shell/Tests/StablePaintOrientationTests.swift"
+    ],
+    "reason": "Add the missing import; production and the 37 passing package scenarios are unchanged."
+  }
+}
