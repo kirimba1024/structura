@@ -1,6 +1,14 @@
 import Foundation
 
 package struct EntityPatch: Sendable {
+    private enum Key: Hashable {
+        case identified(EntityIdentity)
+        case anonymous(NBT)
+
+        init(_ node: NBT) {
+            if let identity = EntityIdentity(node) { self = .identified(identity) } else { self = .anonymous(node) }
+        }
+    }
     package let before: [NBT]
     package let after: [NBT]
     package let scoped: Bool
@@ -20,22 +28,33 @@ package struct EntityPatch: Sendable {
             guard roots == before else { throw WorldError.invalid(reason) }
             return after
         }
-        guard let current = EntityIdentity.indexed(roots), let expected = EntityIdentity.indexed(before),
-            let replacements = EntityIdentity.indexed(after)
-        else { throw WorldError.invalid(reason) }
+        func indexed(_ nodes: [NBT]) throws -> [Key: NBT] {
+            var result: [Key: NBT] = [:]
+            for node in nodes {
+                guard result.updateValue(node, forKey: Key(node)) == nil else { throw WorldError.invalid(reason) }
+            }
+            return result
+        }
+        guard Self.distinctUUIDs(roots), Self.distinctUUIDs(before), Self.distinctUUIDs(after) else { throw WorldError.invalid(reason) }
+        let keys = roots.map(Key.init)
+        let current = Dictionary(grouping: zip(keys, roots), by: { $0.0 })
+        let expected = try indexed(before)
+        let replacements = try indexed(after)
         let touched = Set(expected.keys).union(replacements.keys)
-        for identity in touched where current[identity] != expected[identity] { throw WorldError.invalid(reason) }
+        for key in touched {
+            let matches = current[key] ?? []
+            guard matches.count <= 1, matches.first?.1 == expected[key] else { throw WorldError.invalid(reason) }
+        }
         var result: [NBT] = []
-        for node in roots {
-            let identity = EntityIdentity(node)!
-            if touched.contains(identity) {
-                if let replacement = replacements[identity] { result.append(replacement) }
+        for (key, node) in zip(keys, roots) {
+            if touched.contains(key) {
+                if let replacement = replacements[key] { result.append(replacement) }
             } else {
                 result.append(node)
             }
         }
-        for node in after where current[EntityIdentity(node)!] == nil { result.append(node) }
-        guard EntityIdentity.indexed(result) != nil else { throw WorldError.invalid(reason) }
+        for node in after where current[Key(node)] == nil { result.append(node) }
+        guard Self.distinctUUIDs(result) else { throw WorldError.invalid(reason) }
         try WorldEntity.validateRoots(result)
         return result
     }
@@ -60,5 +79,14 @@ package struct EntityPatch: Sendable {
         guard matches == 1 else { throw WorldError.invalid(reason) }
         try WorldEntity.validateRoots(result)
         return result
+    }
+
+    private static func distinctUUIDs(_ roots: [NBT]) -> Bool {
+        var seen = Set<EntityIdentity>()
+        func visit(_ node: NBT) -> Bool {
+            if let identity = EntityIdentity(node), !seen.insert(identity).inserted { return false }
+            return (node["Passengers"]?.items ?? []).allSatisfy(visit)
+        }
+        return roots.allSatisfy(visit)
     }
 }

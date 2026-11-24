@@ -684,3 +684,4 @@
 | 0691 | [Полный документ на выходе batch-генерации](0691-whole-document-batch-generation.md) | принято; 13 Debug проверок без ошибок и пропусков, quick прошёл. |
 | 0692 | [Свободное место для существ, переносимых Terrain](0692-terrain-entity-destination-clearance.md) | принято; 32 Debug и 32 ASan проверки без ошибок и пропусков. |
 | 0693 | [История игрока переживает вытеснение из кэша](0693-player-history-survives-cache-eviction.md) | принято; 41 Debug и 41 ASan проверка без ошибок и пропусков. |
+| 0694 | [Scoped-правки сущностей допускают отсутствующие UUID](0694-scoped-entity-patches-allow-missing-uuids.md) | принято; 28 Debug и 28 ASan проверок без ошибок и пропусков. |
