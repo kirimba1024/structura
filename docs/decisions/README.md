@@ -680,3 +680,4 @@
 | 0686 | [Сущности целой структуры и принадлежность регионам](0686-whole-structure-entities-and-region-ownership.md) | принято; 28 Debug и 28 ASan проверок прошли; общий ASan-прогон — changed из-за посторонних тестов. |
 | 0688 | [Сохранность данных альтернативных Java-палитр](0688-java-alternate-palette-data-preservation.md) | принято; 42 Debug и 42 ASan проверки без ошибок и пропусков. |
 | 0689 | [Неудачная замена сохраняет текущую работу](0689-open-replacement-keeps-current-work.md) | принято; 31 Debug проверка без ошибок и пропусков, quick прошёл. |
+| 0690 | [Явные предметы заменяют отложенную добычу](0690-explicit-inventory-replaces-deferred-loot.md) | принято; 53 Debug и 36 нативных проверок без ошибок и пропусков, quick прошёл. |

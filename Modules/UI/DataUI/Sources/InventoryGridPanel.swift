@@ -72,7 +72,7 @@ package struct InventoryGridPanel: View {
 
     package var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if loot { PanelNote("Loot has not been generated in this container. The stored slots below are empty until Minecraft opens it.") }
+            if loot { PanelNote("Editing a slot replaces generated loot with stored items. Undo restores the loot table.") }
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .top, spacing: 8) {
                     slotPanel.frame(width: 286)

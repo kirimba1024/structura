@@ -29,7 +29,7 @@ package struct InventoryGridData: Sendable {
                 }
                 return (slot, path.components + [.key(key), .index(offset)])
             })
-        loot = root["LootTable"]?.text != nil
+        loot = !equipment && InventoryEditing.usesLootTable(root, key: key)
         equipmentIsSeparate = root["equipment"] != nil
         owner = try InventoryOwner(root: document, path: path.components)
     }

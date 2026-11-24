@@ -9,6 +9,11 @@ package enum InventoryEditing {
         if root["Items"] != nil || root["Inventory"] != nil { return true }
         return ContainerSchema.capacity(for: root["id"]?.text ?? "") != nil
     }
+
+    package static func usesLootTable(_ root: NBT, key: String = "Items") -> Bool {
+        key == "Items" && root["LootTable"]?.text != nil
+    }
+
     package static func items(_ root: NBT, key: String = "Items") throws -> [NBT] {
         let items = try root[key]?.compounds(key) ?? []
         var slots = Set<Int>()
@@ -40,6 +45,7 @@ package enum InventoryEditing {
             throw WorldError.invalid("Slot must be −128…127; Quantity must be 0…\(maximum)")
         }
         var entries = try items(root, key: key)
+        let original = entries
         let index = entries.firstIndex { $0["Slot"]?.integer == slot }
         if count == 0 {
             guard let index else { return root }
@@ -52,6 +58,10 @@ package enum InventoryEditing {
             entry["id"] = .string(name)
             try ItemStackSchema(dataVersion: dataVersion).updateCount(count, in: &entry)
             if let index { entries[index] = .compound(entry) } else { entries.append(.compound(entry)) }
+        }
+        if entries != original, usesLootTable(root, key: key) {
+            fields["LootTable"] = nil
+            fields["LootTableSeed"] = nil
         }
         fields[key] = .list(type: 10, entries.sorted { $0["Slot"]!.integer! < $1["Slot"]!.integer! })
         return .compound(fields)
