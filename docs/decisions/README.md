@@ -682,3 +682,4 @@
 | 0689 | [Неудачная замена сохраняет текущую работу](0689-open-replacement-keeps-current-work.md) | принято; 31 Debug проверка без ошибок и пропусков, quick прошёл. |
 | 0690 | [Явные предметы заменяют отложенную добычу](0690-explicit-inventory-replaces-deferred-loot.md) | принято; 53 Debug и 36 нативных проверок без ошибок и пропусков, quick прошёл. |
 | 0691 | [Полный документ на выходе batch-генерации](0691-whole-document-batch-generation.md) | принято; 13 Debug проверок без ошибок и пропусков, quick прошёл. |
+| 0692 | [Свободное место для существ, переносимых Terrain](0692-terrain-entity-destination-clearance.md) | принято; 32 Debug и 32 ASan проверки без ошибок и пропусков. |

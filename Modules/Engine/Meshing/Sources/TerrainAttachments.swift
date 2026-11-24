@@ -29,6 +29,12 @@ package struct TerrainAttachments {
             let value = id(p)
             return value == BlockClipboard.omitted || !source.palette[Int(value)].isAir && !FluidKind.isPure(source.palette[Int(value)])
         }
+        func blocksEntity(_ p: BlockPosition) -> Bool {
+            let value = id(p)
+            guard value != BlockClipboard.omitted else { return true }
+            let state = source.palette[Int(value)]
+            return state.isOmitted || !state.isAir && !FluidKind.isPure(state) && !plants[Int(value)]
+        }
         func terrain(_ p: BlockPosition) -> Bool {
             let value = id(p)
             return value != BlockClipboard.omitted && ground[Int(value)] && profile.top(p.x, p.z).map { p.y <= $0 } == true
@@ -110,8 +116,9 @@ package struct TerrainAttachments {
             }
         }
         let attached = Dictionary(uniqueKeysWithValues: groups.flatMap { group in group.cells.map { ($0, group) } })
-        var movedRoots: [(before: NBT, after: NBT, key: SIMD2<Int>)] = []
+        var movedRoots: [(before: NBT, after: NBT, key: SIMD2<Int>, delta: Int, volumes: [BlockSelection])] = []
         for root in source.entities ?? [] {
+            try check()
             let point = try EntityTree.block(root)
             let key = SIMD2(point.x, point.z)
             guard contains(point), let top = profile.top(point.x, point.z) else { continue }
@@ -132,9 +139,33 @@ package struct TerrainAttachments {
                 result.rejected.insert(supportKey)
                 continue
             }
-            movedRoots.append((root, after, supportKey))
+            let boxes = nodes.filter { !EntityEffect.supports($0.id) }.compactMap { EntityBounds.box($0) }
+            guard
+                boxes.allSatisfy({
+                    $0.lower.x >= 0 && $0.lower.y >= 0 && $0.lower.z >= 0
+                        && $0.upper.x <= Double(source.size.x) && $0.upper.y <= Double(source.size.y) && $0.upper.z <= Double(source.size.z)
+                })
+            else {
+                result.rejected.insert(supportKey)
+                continue
+            }
+            let volumes = boxes.map { box in
+                BlockSelection(
+                    BlockPosition(x: Int(floor(box.lower.x)), y: Int(floor(box.lower.y)), z: Int(floor(box.lower.z))),
+                    BlockPosition(x: Int(ceil(box.upper.x)) - 1, y: Int(ceil(box.upper.y)) - 1, z: Int(ceil(box.upper.z)) - 1))
+            }
+            movedRoots.append((root, after, supportKey, delta, volumes))
         }
         let occupants = Dictionary(uniqueKeysWithValues: groups.enumerated().flatMap { index, group in group.cells.map { ($0, index) } })
+        var destinations: [BlockPosition: [Int]] = [:]
+        if !movedRoots.isEmpty {
+            for (index, group) in groups.enumerated() {
+                for point in group.cells where blocksEntity(point) {
+                    try check()
+                    destinations[point + SIMD3(0, group.delta, 0), default: []].append(index)
+                }
+            }
+        }
         var supportedGroups: [SIMD2<Int>: [Int]] = [:]
         var clearance: [Int: Set<SIMD2<Int>>] = [:]
         for (index, group) in groups.enumerated() {
@@ -157,15 +188,56 @@ package struct TerrainAttachments {
         var queue = Array(result.rejected)
         var head = 0
         var stopped = Set<Int>()
-        while head < queue.count {
-            try check()
-            let point = queue[head]
-            head += 1
-            for index in supportedGroups[point] ?? [] where stopped.insert(index).inserted {
-                for dependent in groups[index].supports.union(clearance[index] ?? []) where result.rejected.insert(dependent).inserted {
-                    queue.append(dependent)
+        while true {
+            while head < queue.count {
+                try check()
+                let point = queue[head]
+                head += 1
+                for index in supportedGroups[point] ?? [] where stopped.insert(index).inserted {
+                    for dependent in groups[index].supports.union(clearance[index] ?? []) where result.rejected.insert(dependent).inserted {
+                        queue.append(dependent)
+                    }
                 }
             }
+            let rejected = result.rejected
+            func active(_ index: Int) -> Bool { groups[index].supports.isDisjoint(with: rejected) }
+            func available(_ point: BlockPosition, delta: Int) -> Bool {
+                let key = SIMD2(point.x, point.z)
+                let change = rejected.contains(key) ? 0 : deltas[key] ?? 0
+                let top = profile.top(point.x, point.z)
+                if let top, point.y > top, point.y <= top + change { return false }
+                if let top, point.y <= top + change, terrain(point) { return false }
+                var moving = false
+                for index in destinations[point] ?? [] where active(index) {
+                    guard groups[index].delta == delta else { return false }
+                    moving = true
+                }
+                if moving { return true }
+                if let top, point.y > top + change, point.y <= top { return true }
+                if let index = occupants[point], active(index) { return true }
+                return !blocksEntity(point)
+            }
+            var blocked = Set<SIMD2<Int>>()
+            for root in movedRoots where !rejected.contains(root.key) {
+                try check()
+                var safe = true
+                volumeScan: for volume in root.volumes {
+                    for y in volume.lower.y...volume.upper.y {
+                        try check()
+                        for z in volume.lower.z...volume.upper.z {
+                            for x in volume.lower.x...volume.upper.x where !available(.init(x: x, y: y, z: z), delta: root.delta) {
+                                safe = false
+                                break volumeScan
+                            }
+                        }
+                    }
+                }
+                if !safe { blocked.insert(root.key) }
+            }
+            let newlyRejected = blocked.subtracting(result.rejected)
+            guard !newlyRejected.isEmpty else { break }
+            result.rejected.formUnion(newlyRejected)
+            queue += newlyRejected.sorted { ($0.y, $0.x) < ($1.y, $1.x) }
         }
         var movedObjects: [BlockPosition: Int] = [:]
         for group in groups where group.supports.isDisjoint(with: result.rejected) {

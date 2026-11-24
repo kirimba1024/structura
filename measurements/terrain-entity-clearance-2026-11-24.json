@@ -1,0 +1,228 @@
+{
+  "date": "2026-11-24",
+  "decision": "0692",
+  "issues": [
+    "BUG23-05"
+  ],
+  "head_before": "82d86e8ac64a052095454bfca60dee78a472fae1",
+  "source_scope": "Actual shared worktree with pre-existing edits; no clean-HEAD claim. Production change is confined to TerrainAttachments destination validation.",
+  "source_sha256": "51cd377f7eb2e15f42e60dd65e1b3e6ba6eda0c00f8f6fd140062813fcfa7af7",
+  "source_hashes": {
+    "Modules/Engine/Meshing/Sources/TerrainAttachments.swift": "9868d007f374e86cb792cae3ce3ad2d855a96440f41c5636bea68a22a449f041",
+    "Modules/Shell/Tests/TerrainEntityClearanceTests.swift": "00104bbb66d2ffd0aa5aa09f2f0e06651956ed1142b2bb369d310cf56b4d71f4",
+    "Modules/Shell/Tests/TerrainMovingTests.swift": "eb11c592d8dee899b81b94d3e4893b2fe6b2b825140ad483611a46f8d499962d",
+    "Modules/Engine/Meshing/Tests/TerrainBrushTests.swift": "6e1272f50437d3bf16d14684cfcb27f5ae5037fca28a5931eaa9028e60959dcb",
+    "Modules/Engine/Meshing/Tests/TerrainLocalLayerTests.swift": "b9a6f355ed4c40291e1b1229fb1bbd89a25047e87a3908211cb15cd7c2320557",
+    "Modules/Engine/Meshing/Tests/TerrainWaterTests.swift": "8b0d54c5a0386819cb67c7914bb2b62dec2f1d772b894f0d1d0ae548b9bd7760",
+    "Modules/Engine/Voxel/Sources/EntityBounds.swift": "db18a78e6d653a81c8497c7875fd2f2ed5d4be4d7df6ec1e04c1e0e5294578e1"
+  },
+  "preflight": {
+    "free_bytes": 206438400000,
+    "build_bytes": 13341577216,
+    "visible_app_or_build_processes": false
+  },
+  "planned_command": "./dev test TerrainEntityClearanceTests TerrainMovingTests TerrainBrushTests TerrainLocalLayerTests TerrainWaterTests --configuration Debug",
+  "verification_status": "32 targeted Debug and 32 targeted ASan tests passed with no failures or skips on the same unchanged source snapshot. Commit-hook quick passed after the queue status was shortened to its line/byte budgets.",
+  "limits": [
+    "Only disposable synthetic structures are written. World A and user originals remain untouched.",
+    "No visible windows, downloads, Release or deferred broad layout checks.",
+    "Destination checks use shared EntityBounds and occupied block cells, not exact block collision shapes or game ticks.",
+    "Pre-existing relative overlap with equally translated blocks is retained. Non-moving entity support semantics remain outside this change."
+  ],
+  "cases": [
+    "Raise and Level: head-only and feet collision with a fixed ceiling; independent column proceeds.",
+    "Passenger collision stops the complete tree.",
+    "Collision on a connected platform stops both support columns and preserves its container.",
+    "Neighboring ground restored by a rejection blocks another body; both entity orders agree.",
+    "Raise/Lower/Level through water and seagrass preserve typed root/passenger data.",
+    "Unknown cells and a body crossing the source boundary refuse movement; nonphysical effects remain movable.",
+    "Offscreen Preview/Apply, Save/reopen and Undo/Redo retain blocked column, passengers and typed foreign data.",
+    "Existing whole-tree movement including pre-existing overlap, canopy, custom blocks and containers remains covered."
+  ],
+  "runs": [
+    {
+      "command": "test TerrainEntityClearanceTests TerrainMovingTests TerrainBrushTests TerrainLocalLayerTests TerrainWaterTests --configuration Debug",
+      "pid": 28127,
+      "status": "passed",
+      "seconds": 27.265,
+      "source_sha256": "51cd377f7eb2e15f42e60dd65e1b3e6ba6eda0c00f8f6fd140062813fcfa7af7",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261124T150829.053743Z-fc8985",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 28135,
+          "seconds": 11.525,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 19,
+            "passedTests": 19,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 28520,
+          "seconds": 15.228,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test TerrainEntityClearanceTests TerrainMovingTests TerrainBrushTests TerrainLocalLayerTests TerrainWaterTests --configuration Debug --asan",
+      "pid": 28584,
+      "status": "passed",
+      "seconds": 117.524,
+      "source_sha256": "51cd377f7eb2e15f42e60dd65e1b3e6ba6eda0c00f8f6fd140062813fcfa7af7",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261124T150929.232663Z-ea4db6",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 28592,
+          "seconds": 57.323,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 19,
+            "passedTests": 19,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 29233,
+          "seconds": 59.693,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 29553,
+      "status": "failed",
+      "seconds": 7.644,
+      "source_sha256": "51cd377f7eb2e15f42e60dd65e1b3e6ba6eda0c00f8f6fd140062813fcfa7af7",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "id": "20261124T151335.712273Z-6808bf",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 29559,
+          "seconds": 0.086,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 29575,
+          "seconds": 0.111,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 29583,
+          "seconds": 7.02,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "failed",
+          "pid": 29607,
+          "seconds": 0.221,
+          "tests": null
+        }
+      ],
+      "reason": "The added queue paragraph exceeded docs/plan.md line and byte budgets. Replaced it with a short status in the existing verified-work line; no Swift source changed."
+    },
+    {
+      "command": "check --quick",
+      "pid": 29653,
+      "status": "passed",
+      "seconds": 29.506,
+      "source_sha256": "51cd377f7eb2e15f42e60dd65e1b3e6ba6eda0c00f8f6fd140062813fcfa7af7",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261124T151504.516578Z-8dbc01",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 29659,
+          "seconds": 0.085,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 29675,
+          "seconds": 0.107,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 29683,
+          "seconds": 6.953,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 29706,
+          "seconds": 0.162,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 29707,
+          "seconds": 21.989,
+          "tests": null
+        }
+      ]
+    }
+  ],
+  "asan_preflight": {
+    "free_bytes": 206438400000,
+    "build_bytes": 13343141888,
+    "visible_app_or_build_processes": false
+  },
+  "postflight": {
+    "free_bytes": 206438400000,
+    "build_bytes": 13343637504
+  },
+  "final_source_sha256": "51cd377f7eb2e15f42e60dd65e1b3e6ba6eda0c00f8f6fd140062813fcfa7af7"
+}
