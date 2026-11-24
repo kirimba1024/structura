@@ -25,7 +25,7 @@ import WorldModel
         let identity: String
         let before: PlayerSnapshot
         let after: PlayerSnapshot
-        let snapshot: @MainActor () -> PlayerSnapshot?
+        let snapshot: @MainActor (PlayerSnapshot) async throws -> PlayerSnapshot?
         let available: @MainActor () -> Bool
         let inspection: (@MainActor (String) async throws -> WorldEntity)?
         let selectiveChange: (@MainActor (Bool) async throws -> Void)?
@@ -145,19 +145,20 @@ import WorldModel
     }
 
     package func recordPlayer(
-        _ label: String, identity: String, before: String, after: String, snapshot: @escaping @MainActor () -> String?,
+        _ label: String, identity: String, before: String, after: String, snapshot: @escaping @MainActor () async throws -> String?,
         available: @escaping @MainActor () -> Bool = { true },
         inspection: (@MainActor (String) async throws -> WorldEntity)? = nil, selectiveChange: (@MainActor (Bool) async throws -> Void)? = nil,
         change: @escaping @MainActor (Bool) async throws -> Void
     ) {
         recordPlayer(
             label, identity: identity, before: PlayerSnapshot(text: before), after: PlayerSnapshot(text: after),
-            snapshot: { snapshot().map { PlayerSnapshot(text: $0) } }, available: available, inspection: inspection,
+            snapshot: { _ in try await snapshot().map { PlayerSnapshot(text: $0) } }, available: available, inspection: inspection,
             selectiveChange: selectiveChange, change: change)
     }
 
     package func recordPlayer(
-        _ label: String, identity: String, before: PlayerSnapshot, after: PlayerSnapshot, snapshot: @escaping @MainActor () -> PlayerSnapshot?,
+        _ label: String, identity: String, before: PlayerSnapshot, after: PlayerSnapshot,
+        snapshot: @escaping @MainActor (PlayerSnapshot) async throws -> PlayerSnapshot?,
         available: @escaping @MainActor () -> Bool = { true },
         inspection: (@MainActor (String) async throws -> WorldEntity)? = nil, selectiveChange: (@MainActor (Bool) async throws -> Void)? = nil,
         change: @escaping @MainActor (Bool) async throws -> Void
@@ -233,17 +234,18 @@ import WorldModel
         else {
             throw WorldError.invalid("Choose an applied action that is still in history")
         }
+        running = true
+        defer { running = false }
+        try Task.checkCancellation()
         let selected = actions[index]
         if case .player(let action) = selected {
-            guard action.available(), action.snapshot() == action.after,
+            guard action.available(), try await action.snapshot(action.after) == action.after, action.available(),
                 !actions[(index + 1)..<cursor].contains(where: {
                     if case .player(let later) = $0 { return later.identity == action.identity }
                     return false
                 })
             else { throw WorldError.invalid("Cannot undo only this action: this player has later changes or pending input. Nothing was changed") }
         }
-        running = true
-        defer { running = false }
         try Task.checkCancellation()
         switch selected {
         case .world:
@@ -270,9 +272,9 @@ import WorldModel
 
     package func travel(to target: Int, document: WorldDocument, id: UUID, changed: @MainActor (DocumentChange) async -> Void) async throws {
         guard !running, (0...actions.count).contains(target) else { return }
-        try validatePlayers(to: target)
         running = true
         defer { running = false }
+        try await validatePlayers(to: target)
         while cursor != target {
             try Task.checkCancellation()
             let forward = target > cursor
@@ -303,15 +305,19 @@ import WorldModel
         }
     }
 
-    private func validatePlayers(to target: Int) throws {
+    private func validatePlayers(to target: Int) async throws {
         let forward = target > cursor
         let indices = forward ? Array(cursor..<target) : Array((target..<cursor).reversed())
         var snapshots: [String: PlayerSnapshot] = [:]
         for index in indices {
             if case .player(let action) = actions[index] {
                 guard action.available() else { throw WorldError.invalid("This player's document is no longer active. Nothing was changed.") }
-                let current = snapshots[action.identity] ?? action.snapshot()
-                guard current == (forward ? action.before : action.after) else {
+                let expected = forward ? action.before : action.after
+                let current: PlayerSnapshot?
+                if let prepared = snapshots[action.identity] { current = prepared } else { current = try await action.snapshot(expected) }
+                try Task.checkCancellation()
+                guard action.available() else { throw WorldError.invalid("This player's document is no longer active. Nothing was changed.") }
+                guard current == expected else {
                     throw WorldError.invalid(
                         "The player draft changed after this move. History was kept unchanged; finish these changes or use Discard drafts and reload.")
                 }

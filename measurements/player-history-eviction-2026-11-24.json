@@ -1,0 +1,248 @@
+{
+  "date": "2026-11-24",
+  "decision": "0693",
+  "issues": [
+    "BUG23-06"
+  ],
+  "head_before": "b652e360d66b5a44f7ec959e66f9d96fa9d09f8e",
+  "source_scope": "Actual shared worktree with pre-existing edits; no clean-HEAD claim. Only PlayerSession history reads/restoration, PlayerEditing composition and asynchronous EditingHistory validation change in production.",
+  "source_sha256": "8d64de49787a7e167ebb65fa67aa7287bf829b7136d98dd7c35f6d2c825f1105",
+  "source_hashes": {
+    "Modules/Features/DataEditing/Sources/PlayerSession.swift": "ad2e774f8e63809ae159b34d9f5c690f9aaa0998a70c954a6ddc8846786fc91c",
+    "Modules/Features/DataEditing/Composition/PlayerEditing.swift": "314ab3cb8d1611c2ef5a83650674971d04fae329f660bd9d1023a473b19f2e4f",
+    "Modules/Features/Editing/Sources/EditingHistory.swift": "5b5cbb8c2c01ceac1b2497b4e64d8af2b3d75def661c54ea73e54ce9cc779606",
+    "Modules/Features/DataEditing/Tests/PlayerHistoryReadTests.swift": "a7096c29882cb9554a1ecdb63cee57abd1f86284ad97cd325c1d94841d583c13",
+    "Modules/Features/Editing/Tests/TypedPlayerHistoryTests.swift": "2e00885536569faf8b1d136396e39b08d0c79a9fe79ccbd9e648daa1067011af",
+    "Modules/Shell/Tests/EvictedPlayerHistoryTests.swift": "e357d779472ab854f06e8326b940978603660cd5a8c67a46078c8c3c1871cdb3"
+  },
+  "preflight": {
+    "free_bytes": 206438400000,
+    "build_bytes": 13343637504,
+    "visible_app_or_build_processes": false
+  },
+  "planned_command": "./dev test PlayerHistoryReadTests TypedPlayerHistoryTests PlayerLifetimeTests PlayerSupportSnapshotTests EvictedPlayerHistoryTests PlayerSupportWorkflowTests SelectivePlayerHistoryTests EditorHistoryBoundaryTests EditingHistoryRetentionTests/testNoOpPlayerInputKeepsRedoAndUnavailablePlayersRejectTravelBeforeAnyWorldChange PlayerDraftTests --configuration Debug",
+  "verification_status": "41 targeted Debug and 41 targeted ASan tests passed with no failures or skips on the same final unchanged source snapshot. Commit-hook quick passed. The initial Debug failure was solely the new fixture array index; production code remained unchanged.",
+  "limits": [
+    "No visible windows, downloads, Release or deferred broad layout checks.",
+    "Only small disposable synthetic worlds and profiles are written; world A and user files remain untouched. Each case uses 17 extra compressed profiles plus the existing small test world.",
+    "Read-only validation does not populate the clean cache. Accepted mutations retain dirty profiles under the existing policy; the clean cache limit remains 16.",
+    "A later failure after completed travel steps retains the existing explicit partial-travel message. The preflight checks all required profiles before the first mutation.",
+    "Cached profiles keep the existing file baseline; Save continues to refuse an external overwrite. Reread failures and changed evicted profiles fail preflight before mutation."
+  ],
+  "cases": [
+    "Standalone and nested saved Move, eviction, ordinary Undo/Redo and the earlier world edit.",
+    "Selective inventory inverse after eviction preserves another selected dirty profile and world work; Save/reopen uses the reread baseline and preserves typed lists.",
+    "Restore crosses 17 saved profile actions and the preceding world edit.",
+    "External typed NBT change with the same SNBT text, missing file and corrupt file reject travel before mutations.",
+    "Current raw, typed and pending inventory input remain protected.",
+    "Cancellation, same-world reopening and concurrent history request during an actual queued profile read.",
+    "Late read success and failure across new input, scope and cancellation; no cache or selection mutation during preflight.",
+    "Evicted clean profile with different SNBT formatting matches typed data; cached live input stays strict."
+  ],
+  "runs": [
+    {
+      "command": "test PlayerHistoryReadTests TypedPlayerHistoryTests PlayerLifetimeTests PlayerSupportSnapshotTests EvictedPlayerHistoryTests PlayerSupportWorkflowTests SelectivePlayerHistoryTests EditorHistoryBoundaryTests EditingHistoryRetentionTests/testNoOpPlayerInputKeepsRedoAndUnavailablePlayersRejectTravelBeforeAnyWorldChange PlayerDraftTests --configuration Debug",
+      "pid": 31794,
+      "status": "failed",
+      "seconds": 86.781,
+      "source_sha256": "8d64de49787a7e167ebb65fa67aa7287bf829b7136d98dd7c35f6d2c825f1105",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "id": "20261124T153252.464195Z-d6ed30",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 31802,
+          "seconds": 29.968,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 32075,
+          "seconds": 56.221,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 28,
+            "passedTests": 27,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "failed: caught error: \"invalid(\"NBT field does not exist: mod:foreign\")\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 10,
+                "testIdentifierString": "EvictedPlayerHistoryTests/testSelectiveInventoryInverseKeepsTheOtherDraftAndCanSaveUsingTheReloadedBaseline()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EvictedPlayerHistoryTests/testSelectiveInventoryInverseKeepsTheOtherDraftAndCanSaveUsingTheReloadedBaseline",
+                "testName": "testSelectiveInventoryInverseKeepsTheOtherDraftAndCanSaveUsingTheReloadedBaseline()"
+              }
+            ]
+          }
+        }
+      ],
+      "reason": "The new selective-inventory test assumed an array position; InventoryEditing reorders items by Slot. Production code is unchanged. The fixture is corrected to find the helmet by Slot 103."
+    },
+    {
+      "command": "test PlayerHistoryReadTests TypedPlayerHistoryTests PlayerLifetimeTests PlayerSupportSnapshotTests EvictedPlayerHistoryTests PlayerSupportWorkflowTests SelectivePlayerHistoryTests EditorHistoryBoundaryTests EditingHistoryRetentionTests/testNoOpPlayerInputKeepsRedoAndUnavailablePlayersRejectTravelBeforeAnyWorldChange PlayerDraftTests --configuration Debug",
+      "pid": 32262,
+      "status": "passed",
+      "seconds": 28.822,
+      "source_sha256": "38823db3c128d05a87893a7085751a3ee18bf24eea135ac4be1b7ab117125bba",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261124T153552.702951Z-8ca151",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 32270,
+          "seconds": 6.747,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 32394,
+          "seconds": 21.721,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 28,
+            "passedTests": 28,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test PlayerHistoryReadTests TypedPlayerHistoryTests PlayerLifetimeTests PlayerSupportSnapshotTests EvictedPlayerHistoryTests PlayerSupportWorkflowTests SelectivePlayerHistoryTests EditorHistoryBoundaryTests EditingHistoryRetentionTests/testNoOpPlayerInputKeepsRedoAndUnavailablePlayersRejectTravelBeforeAnyWorldChange PlayerDraftTests --configuration Debug --asan",
+      "pid": 32446,
+      "status": "passed",
+      "seconds": 104.872,
+      "source_sha256": "38823db3c128d05a87893a7085751a3ee18bf24eea135ac4be1b7ab117125bba",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261124T153655.780789Z-bb0121",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 32454,
+          "seconds": 35.459,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 32727,
+          "seconds": 68.85,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 28,
+            "passedTests": 28,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 32960,
+      "status": "passed",
+      "seconds": 30.304,
+      "source_sha256": "38823db3c128d05a87893a7085751a3ee18bf24eea135ac4be1b7ab117125bba",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261124T154048.668533Z-890b35",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 32966,
+          "seconds": 0.137,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 32990,
+          "seconds": 0.232,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 33006,
+          "seconds": 7.061,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 33030,
+          "seconds": 0.258,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 33031,
+          "seconds": 22.401,
+          "tests": null
+        }
+      ]
+    }
+  ],
+  "final_source_sha256": "38823db3c128d05a87893a7085751a3ee18bf24eea135ac4be1b7ab117125bba",
+  "final_source_hashes": {
+    "Modules/Features/DataEditing/Sources/PlayerSession.swift": "ad2e774f8e63809ae159b34d9f5c690f9aaa0998a70c954a6ddc8846786fc91c",
+    "Modules/Features/DataEditing/Composition/PlayerEditing.swift": "314ab3cb8d1611c2ef5a83650674971d04fae329f660bd9d1023a473b19f2e4f",
+    "Modules/Features/Editing/Sources/EditingHistory.swift": "5b5cbb8c2c01ceac1b2497b4e64d8af2b3d75def661c54ea73e54ce9cc779606",
+    "Modules/Features/DataEditing/Tests/PlayerHistoryReadTests.swift": "a7096c29882cb9554a1ecdb63cee57abd1f86284ad97cd325c1d94841d583c13",
+    "Modules/Features/Editing/Tests/TypedPlayerHistoryTests.swift": "2e00885536569faf8b1d136396e39b08d0c79a9fe79ccbd9e648daa1067011af",
+    "Modules/Shell/Tests/EvictedPlayerHistoryTests.swift": "9d4a67b18c33732e2b75b4376504e72f4718cb093b6660836f3e01b770ab9f42"
+  },
+  "repeat_reason": "Only the new inventory fixture was corrected to select by Slot; the production hashes match the first run.",
+  "failed_result_cleanup": "The failed Debug xcresult was removed after its sole failure and run metadata were copied into this report.",
+  "asan_preflight": {
+    "free_bytes": 206438400000,
+    "build_bytes": 13347180544,
+    "visible_app_or_build_processes": false
+  },
+  "postflight": {
+    "free_bytes": 206438400000,
+    "build_bytes": 13351288832
+  }
+}

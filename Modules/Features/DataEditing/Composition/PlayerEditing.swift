@@ -138,39 +138,51 @@ extension DocumentSession {
     {
         let displayed = scenePlayer.displayed?.id == player.id
         let previous = beforeValue
+        let scope = players.scopeID
         let change: @MainActor (Bool, Bool) async throws -> Void = { [weak self, weak editing] forward, keepingDisplay in
-            guard let self, let editing, self.editing === editing, !closing, players.world == player.world, !players.busy,
+            guard let self, let editing, self.editing === editing, !closing, players.scopeID == scope, players.world == player.world, !players.busy,
                 !players.hasPendingInput(for: player.id)
             else {
                 throw WorldError.invalid("This player's document is no longer active")
             }
             let expected = forward ? before : after
             let updated = forward ? after : before
-            let value = try await players.worker.run { try SNBT.decode(updated).preservingEmptyListTypes(from: forward ? player.player : previous) }
-            guard self.editing === editing, !closing, players.world == player.world, !Task.isCancelled else { throw CancellationError() }
-            guard players.replaceDraft(player.id, expected: expected, text: updated, typeSource: value) else {
+            let expectedValue = forward ? previous : player.player
+            let value = forward ? player.player : previous
+            guard let draft = try await players.historyDraft(for: player.id, matching: expected, value: expectedValue),
+                draft.text.utf8.elementsEqual(expected.utf8), draft.typeSource == expectedValue
+            else { throw WorldError.invalid("The player draft changed after this action; keep or reload those changes before using Undo") }
+            guard self.editing === editing, !closing, players.scopeID == scope, players.world == player.world, !Task.isCancelled else {
+                throw CancellationError()
+            }
+            guard players.replaceHistoryDraft(draft, text: updated, typeSource: value) else {
                 throw WorldError.invalid("The player draft changed after this action; keep or reload those changes before using Undo")
             }
-            await updatePlayerDisplay(player.replacing(value), previouslyDisplayed: keepingDisplay ? false : displayed)
+            await updatePlayerDisplay(draft.source.replacing(value), previouslyDisplayed: keepingDisplay ? false : displayed)
         }
         editing.editHistory.recordPlayer(
             title + " · \(player.name)", identity: player.id,
             before: .init(text: before, value: previous), after: .init(text: after, value: player.player),
-            snapshot: { [weak self, weak editing] in
-                guard let self, let editing, self.editing === editing, !closing, players.world == player.world, !players.busy,
+            snapshot: { [weak self, weak editing] expected in
+                guard let self, let editing, self.editing === editing, !closing, players.scopeID == scope, players.world == player.world, !players.busy,
                     !players.hasPendingInput(for: player.id)
                 else { return nil }
-                guard let text = players.draftText(for: player.id), let value = players.draftSource(for: player.id)?.player else { return nil }
-                return .init(text: text, value: value)
+                guard let value = expected.value, let draft = try await players.historyDraft(for: player.id, matching: expected.text, value: value),
+                    self.editing === editing, !closing, players.scopeID == scope
+                else { return nil }
+                return .init(text: draft.text, value: draft.typeSource)
             },
             available: { [weak self, weak editing] in
                 guard let self, let editing else { return false }
-                return self.editing === editing && !closing && players.world == player.world && !players.busy
+                return self.editing === editing && !closing && players.scopeID == scope && players.world == player.world && !players.busy
             },
             inspection: { [weak self, weak editing] text in
-                guard let self, let editing, self.editing === editing, !closing, players.world == player.world else { throw CancellationError() }
+                guard let self, let editing, self.editing === editing, !closing, players.scopeID == scope, players.world == player.world else {
+                    throw CancellationError()
+                }
                 let value = try await players.worker.run { try SNBT.decode(text) }
-                guard self.editing === editing, !closing, players.world == player.world, let entity = ScenePlayerSession.makeEntity(player.replacing(value))
+                guard self.editing === editing, !closing, players.scopeID == scope, players.world == player.world,
+                    let entity = ScenePlayerSession.makeEntity(player.replacing(value))
                 else { throw CancellationError() }
                 return entity
             }, selectiveChange: { try await change($0, true) }

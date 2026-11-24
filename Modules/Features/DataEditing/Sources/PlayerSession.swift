@@ -196,6 +196,51 @@ import WorldModel
         guard let draft = drafts[id] else { return nil }
         return draft.source.replacing(draft.typeSource)
     }
+    package func historyDraft(for id: String, matching text: String, value: NBT) async throws -> PlayerDraft? {
+        try Task.checkCancellation()
+        guard !busy, !hasPendingInput(for: id) else { return nil }
+        if let draft = drafts[id] { return draft }
+        guard let profile = profiles.first(where: { $0.id == id }) else {
+            throw WorldError.invalid("This saved player profile is unavailable. Reload or choose another player.")
+        }
+        let scope = lifetime
+        let requestedRevision = revision
+        let requestedGeneration = generation
+        do {
+            let player = try await readProfile(profile)
+            guard player.id == id, player.world == profile.world else { throw WorldError.invalid("The saved player profile identity changed") }
+            let draft = try await worker.runCancellable { check in
+                try check()
+                var draft = try PlayerDraft(player)
+                if draft.typeSource == value {
+                    draft.baseline = text
+                    draft.text = text
+                }
+                try check()
+                return draft
+            }
+            guard scope == lifetime, requestedRevision == revision, requestedGeneration == generation, !busy, !hasPendingInput(for: id), !Task.isCancelled
+            else {
+                throw CancellationError()
+            }
+            return draft
+        } catch {
+            guard scope == lifetime, requestedRevision == revision, requestedGeneration == generation, !Task.isCancelled else { throw CancellationError() }
+            if error is CancellationError { throw error }
+            throw WorldError.invalid("Unable to read player history: " + FileReadIssue(file: profile.file, message: error.localizedDescription).description)
+        }
+    }
+    package func replaceHistoryDraft(_ draft: PlayerDraft, text: String, typeSource: NBT) -> Bool {
+        let id = draft.source.id
+        guard !busy, world == draft.source.world, !hasPendingInput(for: id) else { return false }
+        if let current = drafts[id] {
+            guard current.text.utf8.elementsEqual(draft.text.utf8), current.typeSource == draft.typeSource else { return false }
+        } else {
+            drafts[id] = draft
+            players.append(draft.source)
+        }
+        return replaceDraft(id, expected: draft.text, text: text, typeSource: typeSource)
+    }
     package func hasPendingInput(for id: String) -> Bool {
         inventoryInputs[id]?.hasChanges == true || propertyInputs[id]?.hasChanges == true || treeInputs[id]?.hasChanges == true
     }
