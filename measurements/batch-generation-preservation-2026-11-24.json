@@ -1,0 +1,228 @@
+{
+  "date": "2026-11-24",
+  "decision": "0691",
+  "issues": [
+    "BUG23-07, remaining Ground/Dome branch"
+  ],
+  "head_before": "8974422db1c28511c06192e25c10cc52bdd1e32f",
+  "source_scope": "Actual shared worktree with pre-existing edits; no clean-HEAD claim. Only batch calculation input and output assembly change in production.",
+  "source_sha256": "769c468c6d0ed15ac3826e8885fec877550579b659118315199165af17f3e775",
+  "source_hashes": {
+    "Modules/Features/Batch/Sources/NativeBatch.swift": "8a795d0906cb62c6bff7c13e3de9512fdbe2643fe51dbd98be174e1b695e76f0",
+    "Modules/Shell/Tests/BatchGenerationPreservationTests.swift": "8fc58de36bf7dff0ab6347f65820d64bd6c4ff72359d9b2d88fec1e4b3e725a7",
+    "Modules/Shell/Tests/BatchOutputPublicationTests.swift": "7ec478081c84e39d9d703f760aa48ffce548f42e8f242cb548c80e782173e903",
+    "Modules/Shell/Tests/BatchPreservationTests.swift": "21b386f92c1d891e9696d799a46b8c55d7321832010f0c05e4ffe323341f1b06",
+    "Modules/Shell/Tests/GenerationWorkflowTests.swift": "20c89cbc287593c9410f4d43ab2ff50e8ddf10235b426f2acb866e4d83eb4b15",
+    "Modules/Engine/WorldFiles/Tests/StructureEntityPreservationTests.swift": "744b10820ec745e6ac26f14e04f0316536f4a2be28b0ab37e7f9efd26ea708bf",
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "a7706f8936419abfd9044b116bdddac4e576b7b17108c38994b28b8912ecfe10"
+  },
+  "preflight": {
+    "free_bytes": 206799261696,
+    "build_bytes": 13341036544,
+    "visible_app_or_build_processes": false
+  },
+  "planned_command": "./dev test BatchGenerationPreservationTests BatchPreservationTests BatchOutputPublicationTests GenerationWorkflowTests/testBatchUsesTheSameGeometryAndPreservesRootAndObjectData StructureEntityPreservationTests --configuration Debug",
+  "verification_status": "13 Debug tests passed with no failures or skips on one unchanged final snapshot: 2 package and 11 hosted tests. The 16 format/selection/generator cases and two named-region cases preserve all roots, passengers, UUID-less roots, typed fields and source bytes. World output remains scoped; generator publication races and dangling links are covered. Commit-hook quick passed on the same final source snapshot.",
+  "limits": [
+    "Only disposable synthetic structures and world are written; world A and user originals are not touched.",
+    "No visible windows, downloads, Release rerun or deferred layout matrix.",
+    "Debug selected: existing value capture/export paths are reused; no new owner, unsafe code or task lifetime mechanism."
+  ],
+  "runs": [
+    {
+      "command": "test BatchGenerationPreservationTests BatchPreservationTests BatchOutputPublicationTests GenerationWorkflowTests/testBatchUsesTheSameGeometryAndPreservesRootAndObjectData StructureEntityPreservationTests --configuration Debug",
+      "pid": 25251,
+      "status": "failed",
+      "seconds": 29.774,
+      "source_sha256": "769c468c6d0ed15ac3826e8885fec877550579b659118315199165af17f3e775",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "id": "20261124T142026.738995Z-c4f154",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 25261,
+          "seconds": 7.71,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 25407,
+          "seconds": 21.479,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 11,
+            "passedTests": 7,
+            "failedTests": 4,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"SIMD3<Int>(20, 7, 21)\") is not equal to (\"SIMD3<Int>(16, 2, 16)\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 4,
+                "testIdentifierString": "BatchOutputPublicationTests/testConcurrentBatchCommandsPublishOneNewOutputAndKeepTheirInput()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/BatchOutputPublicationTests/testConcurrentBatchCommandsPublishOneNewOutputAndKeepTheirInput",
+                "testName": "testConcurrentBatchCommandsPublishOneNewOutputAndKeepTheirInput()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"Optional(WorldModel.BlockState(name: \"minecraft:air\", properties: [:]))\") is not equal to (\"Optional(WorldModel.BlockState(name: \"minecraft:stone\", properties: [:]))\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "BatchGenerationPreservationTests/testGroundAndDomeKeepWholeStructuresAcrossFormatsAndSelections()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/BatchGenerationPreservationTests/testGroundAndDomeKeepWholeStructuresAcrossFormatsAndSelections",
+                "testName": "testGroundAndDomeKeepWholeStructuresAcrossFormatsAndSelections()"
+              },
+              {
+                "failureText": "failed: caught error: \"invalid(\"Invalid Litematic vector\")\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "BatchGenerationPreservationTests/testNamedLitematicGenerationKeepsTheOtherRegionAndExternalOwners()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/BatchGenerationPreservationTests/testNamedLitematicGenerationKeepsTheOtherRegionAndExternalOwners",
+                "testName": "testNamedLitematicGenerationKeepsTheOtherRegionAndExternalOwners()"
+              },
+              {
+                "failureText": "failed: caught error: \"invalid(\"The world has no level.dat\")\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 3,
+                "testIdentifierString": "BatchGenerationPreservationTests/testWorldFillStillExportsOnlyItsSelectionWithoutWritingTheWorld()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/BatchGenerationPreservationTests/testWorldFillStillExportsOnlyItsSelectionWithoutWritingTheWorld",
+                "testName": "testWorldFillStillExportsOnlyItsSelectionWithoutWritingTheWorld()"
+              }
+            ]
+          }
+        }
+      ],
+      "selected_source_hashes": {
+        "Modules/Features/Batch/Sources/NativeBatch.swift": "8a795d0906cb62c6bff7c13e3de9512fdbe2643fe51dbd98be174e1b695e76f0",
+        "Modules/Shell/Tests/BatchGenerationPreservationTests.swift": "8fc58de36bf7dff0ab6347f65820d64bd6c4ff72359d9b2d88fec1e4b3e725a7",
+        "Modules/Shell/Tests/BatchOutputPublicationTests.swift": "7ec478081c84e39d9d703f760aa48ffce548f42e8f242cb548c80e782173e903",
+        "Modules/Shell/Tests/BatchPreservationTests.swift": "21b386f92c1d891e9696d799a46b8c55d7321832010f0c05e4ffe323341f1b06",
+        "Modules/Shell/Tests/GenerationWorkflowTests.swift": "20c89cbc287593c9410f4d43ab2ff50e8ddf10235b426f2acb866e4d83eb4b15",
+        "Modules/Engine/WorldFiles/Tests/StructureEntityPreservationTests.swift": "744b10820ec745e6ac26f14e04f0316536f4a2be28b0ab37e7f9efd26ea708bf",
+        "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "a7706f8936419abfd9044b116bdddac4e576b7b17108c38994b28b8912ecfe10"
+      },
+      "failure_context": "The first run exposed test setup/expectation errors: generator output grows; Dome may clear blocks around the selected input; direct Litematic fixture construction omitted block-entity coordinates; the minimal world lacked level.dat. Fixtures now verify protected blocks and a distant sentinel, populate native coordinates, and use the existing complete PlayerSaveScenario world. Production code is unchanged. Repeat the same bounded cohort on the corrected final test snapshot."
+    },
+    {
+      "command": "test BatchGenerationPreservationTests BatchPreservationTests BatchOutputPublicationTests GenerationWorkflowTests/testBatchUsesTheSameGeometryAndPreservesRootAndObjectData StructureEntityPreservationTests --configuration Debug",
+      "pid": 25544,
+      "status": "passed",
+      "seconds": 20.914,
+      "source_sha256": "2e2144f069713cf53ce7756d401cfc5d17d5ccf306e62e772c2bef628d8f7683",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261124T142619.093347Z-5b8350",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 25553,
+          "seconds": 7.061,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 25695,
+          "seconds": 13.501,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "selected_source_hashes": {
+        "Modules/Features/Batch/Sources/NativeBatch.swift": "8a795d0906cb62c6bff7c13e3de9512fdbe2643fe51dbd98be174e1b695e76f0",
+        "Modules/Shell/Tests/BatchGenerationPreservationTests.swift": "880f5759a517a7188d501de4941a7889cf84cb95bfbccee26e7485138e4eb1c1",
+        "Modules/Shell/Tests/BatchOutputPublicationTests.swift": "7e822f6217cd81b530ba862e4e7db0a2e090fb7d9f0d2e8e2b89456116c0e9d3",
+        "Modules/Shell/Tests/BatchPreservationTests.swift": "21b386f92c1d891e9696d799a46b8c55d7321832010f0c05e4ffe323341f1b06",
+        "Modules/Shell/Tests/GenerationWorkflowTests.swift": "20c89cbc287593c9410f4d43ab2ff50e8ddf10235b426f2acb866e4d83eb4b15",
+        "Modules/Engine/WorldFiles/Tests/StructureEntityPreservationTests.swift": "744b10820ec745e6ac26f14e04f0316536f4a2be28b0ab37e7f9efd26ea708bf",
+        "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "a7706f8936419abfd9044b116bdddac4e576b7b17108c38994b28b8912ecfe10"
+      }
+    },
+    {
+      "command": "check --quick",
+      "pid": 25766,
+      "status": "passed",
+      "seconds": 29.04,
+      "source_sha256": "2e2144f069713cf53ce7756d401cfc5d17d5ccf306e62e772c2bef628d8f7683",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261124T142912.171017Z-d5983a",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 25772,
+          "seconds": 0.099
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 25792,
+          "seconds": 0.116
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 25802,
+          "seconds": 6.8
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 25831,
+          "seconds": 0.163
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 25832,
+          "seconds": 21.652
+        }
+      ]
+    }
+  ],
+  "final_source_sha256": "2e2144f069713cf53ce7756d401cfc5d17d5ccf306e62e772c2bef628d8f7683",
+  "final_source_hashes": {
+    "Modules/Features/Batch/Sources/NativeBatch.swift": "8a795d0906cb62c6bff7c13e3de9512fdbe2643fe51dbd98be174e1b695e76f0",
+    "Modules/Shell/Tests/BatchGenerationPreservationTests.swift": "880f5759a517a7188d501de4941a7889cf84cb95bfbccee26e7485138e4eb1c1",
+    "Modules/Shell/Tests/BatchOutputPublicationTests.swift": "7e822f6217cd81b530ba862e4e7db0a2e090fb7d9f0d2e8e2b89456116c0e9d3",
+    "Modules/Shell/Tests/BatchPreservationTests.swift": "21b386f92c1d891e9696d799a46b8c55d7321832010f0c05e4ffe323341f1b06",
+    "Modules/Shell/Tests/GenerationWorkflowTests.swift": "20c89cbc287593c9410f4d43ab2ff50e8ddf10235b426f2acb866e4d83eb4b15",
+    "Modules/Engine/WorldFiles/Tests/StructureEntityPreservationTests.swift": "744b10820ec745e6ac26f14e04f0316536f4a2be28b0ab37e7f9efd26ea708bf",
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "a7706f8936419abfd9044b116bdddac4e576b7b17108c38994b28b8912ecfe10"
+  },
+  "repeat_reason": "The first run exposed test setup/expectation errors: generator output grows; Dome may clear blocks around the selected input; direct Litematic fixture construction omitted block-entity coordinates; the minimal world lacked level.dat. Fixtures now verify protected blocks and a distant sentinel, populate native coordinates, and use the existing complete PlayerSaveScenario world. Production code is unchanged. Repeat the same bounded cohort on the corrected final test snapshot.",
+  "cleanup": "Failed xcresult removed after extracting all four fixture failures into this report; useful shared build caches remain.",
+  "postflight": {
+    "free_bytes": 206438400000,
+    "build_bytes": 13341577216
+  }
+}

@@ -88,6 +88,9 @@ recover-draft/prepare/largest/cleanup/trim/components. Вход сохраняе
 Sponge — .schem/.snbt, Litematic/Bedrock/legacy — своё расширение. Другой контейнер
 выбирается явным convert; расширение само по себе не преобразует данные.
 Правки мира в batch экспортируют выбранную область в структуру; клон мира не создаётся.
+Для самостоятельной структуры generate-ground/generate-dome сохраняют весь файл:
+--selection задаёт расчётный объём, а не обрезку выхода. Внешние деревья существ
+с пассажирами и данными сохраняются со смещением новой рамки.
 World требует --selection x,y,z:x,y,z. --palette/--region выбирают рабочий вариант;
 --source-data-version применяется только к convert. --assets/--pack доступны analyze/export;
 analyze с паками требует --assets, --pack повторяется до восьми раз. Чужие команде

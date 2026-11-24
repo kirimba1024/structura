@@ -12,7 +12,7 @@ final class BatchOutputPublicationTests: XCTestCase {
     }
 
     private func checkConcurrentOutputs() async throws {
-        for command in ["fill", "trim", "analyze", "distance", "convert", "recover-draft"] {
+        for command in ["fill", "trim", "analyze", "distance", "convert", "recover-draft", "generate-ground", "generate-dome"] {
             let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: false)
             defer { try? FileManager.default.removeItem(at: folder) }
@@ -25,7 +25,7 @@ final class BatchOutputPublicationTests: XCTestCase {
             let format = command == "analyze" || command == "distance" ? "json" : command == "convert" ? "litematic" : "nbt"
             let output = folder.appendingPathComponent("output." + format)
             let batchInput = command == "recover-draft" ? try recoveryInput(input, in: folder) : input
-            let request = try BatchRequest([command, "--input", batchInput.path, "--output", output.path])
+            let request = try BatchRequest(arguments(command, input: batchInput, output: output))
             let results = await withTaskGroup(of: String?.self) { group in
                 for _ in 0..<2 {
                     group.addTask {
@@ -43,7 +43,12 @@ final class BatchOutputPublicationTests: XCTestCase {
             if format == "json" {
                 XCTAssertNoThrow(try JSONSerialization.jsonObject(with: Data(contentsOf: output)))
             } else {
-                XCTAssertEqual(try StructureFormat.read(output).size, value.size)
+                let saved = try StructureFormat.read(output)
+                if command == "generate-ground" || command == "generate-dome" {
+                    XCTAssertGreaterThan(saved.indices.count, value.indices.count)
+                } else {
+                    XCTAssertEqual(saved.size, value.size)
+                }
             }
             XCTAssertEqual(try Data(contentsOf: input), original)
             if command == "recover-draft" { XCTAssertEqual(try Data(contentsOf: batchInput.appendingPathComponent("base.nbt")), original) }
@@ -66,13 +71,13 @@ final class BatchOutputPublicationTests: XCTestCase {
         let original = try Data(contentsOf: input)
         let missing = folder.appendingPathComponent("missing")
         let recovery = try recoveryInput(input, in: folder)
-        for command in ["fill", "trim", "analyze", "distance", "convert", "recover-draft"] {
+        for command in ["fill", "trim", "analyze", "distance", "convert", "recover-draft", "generate-ground", "generate-dome"] {
             let format = command == "analyze" || command == "distance" ? "json" : "nbt"
             let output = folder.appendingPathComponent(command + "." + format)
             try FileManager.default.createSymbolicLink(at: output, withDestinationURL: missing)
             do {
                 _ = try await NativeBatch.run(
-                    BatchRequest([command, "--input", (command == "recover-draft" ? recovery : input).path, "--output", output.path]))
+                    BatchRequest(arguments(command, input: command == "recover-draft" ? recovery : input, output: output)))
                 XCTFail("An existing link must keep ownership of the output name")
             } catch {
                 let failure = error as NSError
@@ -83,6 +88,15 @@ final class BatchOutputPublicationTests: XCTestCase {
             XCTAssertFalse(FileManager.default.fileExists(atPath: missing.path))
             XCTAssertEqual(try Data(contentsOf: input), original)
         }
+    }
+
+    private func arguments(_ command: String, input: URL, output: URL) -> [String] {
+        var values = [command, "--input", input.path, "--output", output.path]
+        if command == "generate-ground" || command == "generate-dome" {
+            values += ["--seed", "17", "--depth", "4", "--rim", "0", "--clearance", "1"]
+            if command == "generate-ground" { values += ["--bulge", "0", "--soil", "1"] }
+        }
+        return values
     }
 
     private func recoveryInput(_ input: URL, in folder: URL) throws -> URL {

@@ -48,12 +48,23 @@ package struct NativeBatch {
             if let source, request.selection == nil { return source.clipboard }
             return try await document.readSelection(selection)
         }
+        func exportDocument(worldSelection: BlockSelection) async throws {
+            if let source {
+                let view = await document.snapshot()
+                try await pool.run {
+                    try source.export(source.capture(view), to: request.output, extent: view.extent, publication: .create)
+                }
+            } else {
+                let result = try await document.copy(worldSelection, id: UUID())
+                try await pool.run { try StructureFormat.write(result, to: request.output, publication: .create) }
+            }
+        }
         var warnings: [String] = []
         switch request.command {
         case .convert, .recoverDraft: break
         case .ground, .dome:
             let generator: StructureGenerator = request.command == .ground ? .ground : .dome
-            let value = try await selectionValue()
+            let value = try await document.readSelection(selection)
             let layout = try await pool.runCancellable { check in
                 try StructureGeneration.prepare(value, profile: request.generationProfile.applicable(to: generator), check: check)
             }
@@ -75,14 +86,7 @@ package struct NativeBatch {
             let edit = generated.edit(at: selection.lower)
             _ = try await document.edit([edit], label: request.command.rawValue, id: UUID())
             let extent = (source?.bounds ?? selection).union(edit.selection)
-            let result = try await document.copy(extent, id: UUID())
-            try await pool.run {
-                if let source {
-                    try source.export(result, to: request.output, extent: extent, publication: .create)
-                } else {
-                    try StructureFormat.write(result, to: request.output, publication: .create)
-                }
-            }
+            try await exportDocument(worldSelection: extent)
         case .cleanup, .trim:
             let value = try await selectionValue()
             let result = try await pool.runCancellable { check in
@@ -156,15 +160,7 @@ package struct NativeBatch {
                 }
             }
             _ = try await document.edit([edit], label: request.command.rawValue.capitalized, id: UUID())
-            if let source {
-                let view = await document.snapshot()
-                try await pool.run {
-                    try source.export(source.capture(view), to: request.output, extent: view.extent, publication: .create)
-                }
-            } else {
-                let result = try await document.copy(selection, id: UUID())
-                try await pool.run { try StructureFormat.write(result, to: request.output, publication: .create) }
-            }
+            try await exportDocument(worldSelection: selection)
         }
         return try encode(ConversionResult(warnings: warnings, output: request.output.path))
     }
