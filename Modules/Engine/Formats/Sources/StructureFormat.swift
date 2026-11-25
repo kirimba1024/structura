@@ -13,15 +13,15 @@ package enum StructureFormat {
     }
 
     package static func validateSelection(_ root: NBT, region: String?, paletteIndex: Int?) throws {
+        let container = try StructureContainer.detect(root)
         if let region {
-            guard root["format_version"] == nil, root["Materials"] == nil, root["Regions"] != nil else {
+            guard container == .litematic else {
                 throw WorldError.invalid("Region selection applies only to Litematic structures")
             }
             _ = try LitematicFormat.regions(root, named: region)
         }
         if let paletteIndex {
-            let sponge = root["Schematic"] ?? root
-            guard root["format_version"] == nil, root["Materials"] == nil, root["Regions"] == nil, sponge["Version"] == nil, root["size"] != nil else {
+            guard container == .java else {
                 throw WorldError.invalid("Palette selection applies only to Java NBT structures")
             }
             let count = root["palettes"]?.items.count ?? 1
@@ -76,18 +76,18 @@ package enum StructureFormat {
     package static func read(_ root: NBT, blocks: StructureBlocks? = nil, sourceDataVersion: Int? = nil, region: String? = nil, paletteIndex: Int = 0) throws
         -> BlockClipboard
     {
-        if root["format_version"] != nil {
+        let container = try StructureContainer.detect(root)
+        if container == .bedrock {
             let document = try BedrockDocument(root)
             guard document.positionData.isEmpty, !document.hasUnsupportedSecondary, root["structure"]?["entities"]?.items.isEmpty != false else {
                 throw WorldError.invalid(document.warnings.joined(separator: "; ") + ". Use batch convert --allow-loss for an explicit conversion")
             }
             return try document.clipboard().withEntityScope(StructureReferenceScope.read(root))
         }
-        if root["Materials"] != nil { return try LegacySchematic.read(root).withEntityScope(StructureReferenceScope.read(root)) }
-        if root["Regions"] != nil { return try LitematicFormat.read(root, region: region) }
-        let schematic = root["Schematic"] ?? root
-        if schematic["Version"] != nil {
-            return try sponge(schematic, sourceDataVersion: sourceDataVersion).withEntityScope(StructureReferenceScope.read(root))
+        if container == .alpha { return try LegacySchematic.read(root).withEntityScope(StructureReferenceScope.read(root)) }
+        if container == .litematic { return try LitematicFormat.read(root, region: region) }
+        if container.isSponge {
+            return try sponge(container.content(root), sourceDataVersion: sourceDataVersion).withEntityScope(StructureReferenceScope.read(root))
         }
         let version = try dataVersion(root, declared: sourceDataVersion)
         let dimensions = root["size"]?.items.compactMap(\.integer) ?? []

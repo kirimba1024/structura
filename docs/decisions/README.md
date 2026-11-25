@@ -707,3 +707,4 @@
 | 0724 | [Save структуры удерживает физическую цель Open](0724-structure-save-keeps-opened-file-target.md) | принято; QUALITY25-01 исправлен. |
 | 0725 | [Move player завершает сохранённый сон](0725-player-move-ends-saved-sleep.md) | принято; BUG23-19 исправлен. |
 | 0726 | [Сохранённому свету нужен родной флаг готовности](0726-saved-light-needs-native-ready-flag.md) | принято; BUG23-14 исправлен. |
+| 0727 | [Контейнер структуры определяется согласованным заголовком](0727-structure-container-uses-coherent-headers.md) | принято; BUG23-15 исправлен. |

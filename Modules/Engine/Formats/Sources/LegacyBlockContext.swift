@@ -122,10 +122,11 @@ package struct LegacyBlockContext {
                 "Incomplete legacy block context or registry spelling uses vanilla models for preview (\(numeric.count - unresolved.count) states). Missing skull types use a generic skull. Original numeric data is preserved; game export still requires complete context."
             )
         }
-        if root["Materials"] != nil, !value.objects.isEmpty || value.entities?.isEmpty == false {
+        let legacy = StructureContainer.alpha.matches(root)
+        if legacy, !value.objects.isEmpty || value.entities?.isEmpty == false {
             warnings.append("Legacy object and item NBT is preserved. Opening does not certify a complete migration to modern Minecraft.")
         }
-        let records = (root["Materials"] != nil ? [root] : []) + value.objects.map(\.data) + (value.entities ?? [])
+        let records = (legacy ? [root] : []) + value.objects.map(\.data) + (value.entities ?? [])
         if hasRecoveredFields(records) {
             warnings.append(
                 "Repeated unnamed legacy NBT fields are preserved with their types in StructuraUnnamedFields; their original field names are unavailable.")

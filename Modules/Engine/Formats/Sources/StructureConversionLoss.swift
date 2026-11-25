@@ -26,14 +26,14 @@ package enum StructureConversionLoss {
     private static let entity = Schema.fields("Additional entity record fields are omitted", ["pos": .retained, "blockPos": .retained, "nbt": .retained])
     private static let vector = Schema.fields("Vector fields are omitted", ["x": .retained, "y": .retained, "z": .retained])
 
-    package static func warnings(_ root: NBT, blocks: StructureBlocks?, paletteIndex: Int = 0) -> [String] {
+    package static func warnings(_ root: NBT, container: StructureContainer, blocks: StructureBlocks?, paletteIndex: Int = 0) -> [String] {
         var result: [String] = []
         let schema: Schema
-        if root["Materials"] != nil {
+        if container == .alpha {
             result.append("Legacy numeric blocks are normalized to Java 1.21; legacy metadata and origin are omitted")
             schema = fields(
                 "Document fields are omitted", ["Materials", "Width", "Height", "Length", "Blocks", "Data", "AddBlocks", "TileEntities", "Entities"])
-        } else if root["Regions"] != nil {
+        } else if container == .litematic {
             result.append("Litematic region layout, signed origin, ticks and metadata are normalized")
             let region = fields(
                 "Litematic region fields are omitted", ["BlockStates", "TileEntities", "Entities", "PendingBlockTicks", "PendingFluidTicks"],
@@ -43,8 +43,8 @@ package enum StructureConversionLoss {
             schema = fields(
                 "Document fields are omitted", ["Version", "SubVersion", "MinecraftDataVersion", "Metadata"], children: ["Regions": .values(region)])
         } else {
-            let sponge = root["Schematic"] ?? root
-            if sponge["Version"] != nil {
+            let sponge = container.content(root)
+            if container.isSponge {
                 if sponge["Offset"] != nil { result.append("Sponge offset is normalized to zero") }
                 if ["Metadata", "Biomes", "BiomeData"].contains(where: { sponge[$0] != nil }) {
                     result.append("Sponge metadata and biomes are not carried by the destination")
@@ -63,7 +63,7 @@ package enum StructureConversionLoss {
                 let content = fields(
                     "Sponge fields are omitted", ["Version", "DataVersion", "Width", "Height", "Length", "Offset", "Metadata", "Biomes", "BiomeData"],
                     children: children)
-                schema = root["Schematic"] == nil ? content : fields("Document fields are omitted", [], children: ["Schematic": content])
+                schema = container == .wrappedSponge ? fields("Document fields are omitted", [], children: ["Schematic": content]) : content
             } else {
                 if root["palettes"] != nil { result.append("Only alternate palette \(paletteIndex) is exported") }
                 schema = fields(

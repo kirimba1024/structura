@@ -28,9 +28,10 @@ package enum StructureConversion {
         guard let destination = StructureFileFormat(fileExtension: output.pathExtension) else { throw WorldError.invalid("Unsupported structure destination") }
         let bytes = try BoundedFile.read(input, limit: IOLimits.structureBytes, reason: "Structure exceeds 64 MiB")
         let (root, blocks) = try StructureFormat.load(bytes, format: StructureFileFormat(fileExtension: input.pathExtension) ?? .nbt)
+        let container = try StructureContainer.detect(root)
         try StructureFormat.validateSelection(root, region: region, paletteIndex: paletteIndex)
         let textOutput = destination == .snbt
-        if root["format_version"] != nil {
+        if container == .bedrock {
             let source = try BedrockDocument(root)
             if destination == .mcstructure {
                 try StructureFormat.writeRoot(root, to: output, publication: publication)
@@ -47,12 +48,12 @@ package enum StructureConversion {
             }
             return ConversionResult(warnings: warnings, output: output.path)
         }
-        let sponge = root["Schematic"] ?? root
-        let isSponge = sponge["Version"] != nil && root["Regions"] == nil
+        let sponge = container.content(root)
+        let isSponge = container.isSponge
         let native: Bool
-        if root["Materials"] != nil {
+        if container == .alpha {
             native = false
-        } else if root["Regions"] != nil {
+        } else if container == .litematic {
             native = destination == .litematic
         } else if isSponge {
             native = destination == .schem
@@ -60,7 +61,7 @@ package enum StructureConversion {
             native = destination == .nbt || destination == .snbt
         }
         if native, region == nil, paletteIndex == nil, targetDataVersion == nil {
-            if root["Regions"] != nil {
+            if container == .litematic {
                 for region in try LitematicFormat.regions(root) {
                     try Task.checkCancellation()
                     _ = try LitematicFormat.read(root, region: region.name)
@@ -83,7 +84,9 @@ package enum StructureConversion {
         }
         var value = try StructureFormat.read(root, blocks: blocks, sourceDataVersion: sourceDataVersion, region: region, paletteIndex: paletteIndex ?? 0)
         try LegacyBlockContext.validateGameOutput(value)
-        var warnings = StructureConversionLoss.warnings(root, blocks: blocks, paletteIndex: paletteIndex ?? 0) + LegacyBlockContext.warnings(root, value: value)
+        var warnings =
+            StructureConversionLoss.warnings(root, container: container, blocks: blocks, paletteIndex: paletteIndex ?? 0)
+            + LegacyBlockContext.warnings(root, value: value)
         if targetDataVersion != nil || destination == .mcstructure, value.dataVersion != MinecraftTarget.dataVersion {
             let upgraded = try JavaTranslation.upgrade(value, strict: strict)
             value = upgraded.value

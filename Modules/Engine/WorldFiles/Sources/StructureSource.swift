@@ -64,7 +64,7 @@ package struct StructureSource: Sendable {
         }
         let bounds = clipboard.selection(at: origin)
         self.bounds = bounds
-        if root["Regions"] != nil {
+        if try StructureContainer.detect(root) == .litematic {
             if let source, let layout = source.litematicLayout {
                 guard source.region == region else { throw WorldError.invalid("The selected Litematic region changed") }
                 litematicLayout = layout
@@ -151,12 +151,13 @@ package struct StructureSource: Sendable {
 
     private func updatedRoot(_ value: BlockClipboard, format: StructureFileFormat, extent: BlockSelection?) throws -> NBT {
         guard extent?.dimensions == value.size || value.size == clipboard.size else { throw WorldError.invalid("Structure dimensions changed unexpectedly") }
+        let container = try StructureContainer.detect(root)
         if isStored {
             guard try DurableFile.digest(storageFile) == digest else {
                 throw WorldError.invalid("The source structure changed outside Structura; reopen it before saving")
             }
         }
-        if root["format_version"] != nil {
+        if container == .bedrock {
             guard format == .mcstructure else {
                 throw WorldError.invalid("Save preserves the Bedrock format; choose .mcstructure")
             }
@@ -176,7 +177,7 @@ package struct StructureSource: Sendable {
             _ = try BedrockDocument(.compound(fields))
             return .compound(fields)
         }
-        if root["Materials"] != nil {
+        if container == .alpha {
             guard format == .schematic else {
                 throw WorldError.invalid(
                     "This edit preserves the legacy format. Choose .schematic; use batch convert to review a separate format conversion and its losses")
@@ -193,7 +194,7 @@ package struct StructureSource: Sendable {
             }
             return .compound(fields)
         }
-        if root["Regions"] != nil {
+        if container == .litematic {
             guard format == .litematic else {
                 throw WorldError.invalid("Export preserves Litematic regions and metadata; choose .litematic")
             }
@@ -203,13 +204,13 @@ package struct StructureSource: Sendable {
                     (extent?.lower.x ?? bounds.lower.x) - layoutOrigin.x, (extent?.lower.y ?? bounds.lower.y) - layoutOrigin.y,
                     (extent?.lower.z ?? bounds.lower.z) - layoutOrigin.z), layout: litematicLayout)
         }
-        let originalSponge = (root["Schematic"] ?? root)["Version"] != nil
+        let originalSponge = container.isSponge
         let destinations: [StructureFileFormat] = originalSponge ? [.schem, .snbt] : [.nbt, .snbt]
         guard destinations.contains(format) else {
             throw WorldError.invalid(
                 "This edit preserves its container; choose \(destinations.map { "." + $0.rawValue }.joined(separator: " or ")). Use convert to change formats")
         }
-        let generated = try StructureFormat.root(value, spongeVersion: originalSponge ? (root["Schematic"] ?? root)["Version"]?.integer : nil)
+        let generated = try StructureFormat.root(value, spongeVersion: originalSponge ? container.content(root)["Version"]?.integer : nil)
         func merge(_ old: NBT, _ new: NBT) -> NBT {
             guard case .compound(var fields) = old, case .compound(let replacements) = new else { return new }
             fields.merge(replacements) { _, new in new }
@@ -217,7 +218,7 @@ package struct StructureSource: Sendable {
         }
         var output: NBT
         if originalSponge {
-            let original = root["Schematic"] ?? root
+            let original = container.content(root)
             let offset = bounds.lower - (extent?.lower ?? bounds.lower)
             let fresh = try SpongeRecordWrite.preserving(
                 generated["Schematic"] ?? generated, from: original, offset: offset.vector)
@@ -231,7 +232,7 @@ package struct StructureSource: Sendable {
                 fields["Offset"] = original["Offset"] ?? fields["Offset"]
                 merged = .compound(fields)
             }
-            if case .compound(var fields) = root, root["Schematic"] != nil {
+            if case .compound(var fields) = root, container == .wrappedSponge {
                 fields["Schematic"] = merged
                 output = .compound(fields)
             } else {
