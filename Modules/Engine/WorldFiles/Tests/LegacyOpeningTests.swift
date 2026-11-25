@@ -71,8 +71,8 @@ final class LegacyOpeningTests: XCTestCase {
         let original = try Data(contentsOf: file)
         guard case .compound(var fields) = fixture.parent else { return XCTFail() }
         fields[LegacyBlockContext.recoveryField] = recoveredEntity()[LegacyBlockContext.recoveryField]
-        let before = try XCTUnwrap(WorldEntity.read(.list(type: 10, [fixture.parent])).first)
-        let after = try XCTUnwrap(WorldEntity.read(.list(type: 10, [.compound(fields)])).first)
+        let before = try XCTUnwrap(WorldEntity.read(.list(type: 10, [fixture.parent]), dataVersion: 3955).first)
+        let after = try XCTUnwrap(WorldEntity.read(.list(type: 10, [.compound(fields)]), dataVersion: 3955).first)
         let document = fixture.document()
         let plan = EntityTransformPlan(before: before, after: after, label: "Preserve recovered NBT")
         _ = try await document.edit(plan.edits(), label: plan.label, id: UUID())

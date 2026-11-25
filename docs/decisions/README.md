@@ -691,3 +691,4 @@
 | 0700 | [Биомы Sponge следуют рамке структуры](0700-sponge-biomes-follow-structure-frame.md) | принято; 17 Debug и 17 ASan проверок без ошибок и пропусков. |
 | 0703 | [Неполные данные не становятся готовой копией](0703-quarantine-aware-selection-capture.md) | принято; 27 Debug и 27 ASan проверок без ошибок и пропусков. |
 | 0704 | [Версия захваченного источника до Move](0704-captured-source-version-before-move.md) | принято; 38 Debug и 38 ASan проверок без ошибок и пропусков. |
+| 0705 | [Фактическая версия сущностей при переносе](0705-native-entity-versions-in-transfer.md) | принято; 95 Debug и 95 ASan проверок, 21 native-контейнер без потери количества. |

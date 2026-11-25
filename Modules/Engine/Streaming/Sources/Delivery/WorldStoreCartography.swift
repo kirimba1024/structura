@@ -18,7 +18,8 @@ extension WorldStore {
         if let entities = source.entities {
             guard let values = source.entityValues ?? entry.flatMap({ $0.entities?.digest == entities.digest ? $0.entityValues : nil }) else { return nil }
             let quarantined = source.entityValues != nil ? source.entityQuarantined : entry?.entityQuarantined
-            column = EntityChunkRecords(values: values, quarantined: quarantined).applying(to: column)
+            let version = source.entityValues != nil ? source.entityVersion : entry?.entityVersion
+            column = EntityChunkRecords(values: values, quarantined: quarantined, version: version ?? .unknown).applying(to: column)
         }
         return column
     }
@@ -121,6 +122,7 @@ extension WorldStore {
                         let records = try AnvilReader.entityRecords(entities, address: request.address)
                         entry.entityValues = records.values
                         entry.entityQuarantined = records.quarantined
+                        entry.entityVersion = records.version
                     }
                     if request.volume == nil, let terrain = entry.terrain { volumes[request.address] = MapColumnVolume(terrain) }
                     columns[request.address] = entry
@@ -165,7 +167,7 @@ extension WorldStore {
             if request.source.entitiesLoaded {
                 acceptCartographyEntities(
                     column.entities, at: request.address, terrain: request.source.terrain.digest, entities: request.source.entities?.digest,
-                    quarantined: entry.entityQuarantined)
+                    quarantined: entry.entityQuarantined, version: entry.entityVersion)
             }
         }
         retain(retained)
@@ -219,6 +221,7 @@ extension WorldStore {
         if source.entitiesLoaded, let values = source.entityValues {
             entry.entityValues = values
             entry.entityQuarantined = source.entityQuarantined ?? entry.entityQuarantined
+            entry.entityVersion = source.entityVersion
         }
         retain(entry, at: volume.address)
     }

@@ -4,6 +4,7 @@ import WorldModel
 package enum EntityTransform {
     package static func applying(_ pose: EntityPose, to entity: WorldEntity, dataVersion: Int? = nil, attachmentPixels: SIMD2<Int>? = nil) throws -> WorldEntity
     {
+        let dataVersion = dataVersion ?? entity.dataVersion
         let pose = try pose.validated()
         let attachment = try EntityAttachment.read(entity.data, dataVersion: dataVersion, identifier: entity.id)
         let originalPosition = attachment?.position(fallback: entity.position, pixels: attachmentPixels) ?? entity.position
@@ -29,13 +30,14 @@ package enum EntityTransform {
             throw WorldError.invalid("Invalid entity data")
         }
         _ = try EntityPose(result).validated()
-        return result
+        return result.withVersion(entity.version ?? result.version)
     }
 
     package static func turned(
         _ entity: WorldEntity, dataVersion: Int? = nil, attachmentPixels: SIMD2<Int>? = nil,
         vector: (SIMD3<Double>) -> SIMD3<Double>
     ) throws -> WorldEntity {
+        let dataVersion = dataVersion ?? entity.dataVersion
         guard let attachment = try EntityAttachment.read(entity.data, dataVersion: dataVersion, identifier: entity.id) else {
             throw WorldError.invalid("This entity uses continuous rotation")
         }
@@ -49,7 +51,7 @@ package enum EntityTransform {
             throw WorldError.invalid("Invalid entity data")
         }
         _ = try EntityPose(result).validated()
-        return result
+        return result.withVersion(entity.version ?? result.version)
     }
 
     private static func canonicalAttachment(_ node: NBT, source: WorldEntity, sourceAttachment: EntityAttachment, pixels: SIMD2<Int>?, dataVersion: Int?) throws
@@ -76,7 +78,8 @@ package enum EntityTransform {
         let yaw = entity.id == "minecraft:item" ? -45.0 : 0
         let data = rotation(entity.data, yaw: yaw, pitch: 0)
         return WorldEntity(
-            id: entity.id, position: entity.position, yaw: Float(yaw), data: data, containerColumn: entity.containerColumn, vehicle: entity.vehicle)
+            id: entity.id, position: entity.position, yaw: Float(yaw), data: data, containerColumn: entity.containerColumn, vehicle: entity.vehicle,
+            version: entity.version)
     }
 
     package static func aligned(_ value: BlockClipboard) throws -> BlockClipboard {

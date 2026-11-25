@@ -17,17 +17,18 @@ package struct EntityTransformPlan: Sendable {
     package func edits() throws -> [RegionEdit] {
         let source = try EntityTree.block(before.data)
         let target = try EntityTree.block(after.data)
-        let removed = EntityPatch(before: [before.data], after: [], scoped: false, selected: true)
+        let version = before.version ?? .unknown
+        let removed = EntityPatch(before: [before.data], after: [], scoped: false, selected: true, version: version)
         let edits: [RegionEdit]
         if (before.containerColumn ?? source.column) == (before.containerColumn ?? target.column) {
             edits = [
                 RegionEdit(
                     selection: selection,
-                    patchingEntities: EntityPatch(before: [before.data], after: [after.data], scoped: false, selected: true),
+                    patchingEntities: EntityPatch(before: [before.data], after: [after.data], scoped: false, selected: true, version: version),
                     in: before.containerColumn)
             ]
         } else {
-            let added = EntityPatch(before: [], after: [after.data], scoped: true)
+            let added = EntityPatch(before: [], after: [after.data], scoped: true, version: version)
             edits = [
                 RegionEdit(selection: BlockSelection(source, source), patchingEntities: removed),
                 RegionEdit(selection: BlockSelection(target, target), patchingEntities: added),
@@ -38,7 +39,8 @@ package struct EntityTransformPlan: Sendable {
     package init(before: WorldEntity, after: WorldEntity, label: String) {
         self.before = before
         self.after = WorldEntity(
-            id: after.id, position: after.position, yaw: after.yaw, data: after.data, containerColumn: before.containerColumn, vehicle: before.vehicle)
+            id: after.id, position: after.position, yaw: after.yaw, data: after.data, containerColumn: before.containerColumn, vehicle: before.vehicle,
+            version: before.version)
         self.label = label
     }
 }

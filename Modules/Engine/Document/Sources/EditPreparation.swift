@@ -46,9 +46,11 @@ package enum EditPreparation {
         local.pages = [address: snapshot.pages[address] ?? [:]]
         for (i, edit) in edits.enumerated() where edit.selection.columns.contains(address) {
             try check()
-            if let replacement = edit.entityReplacement, replacement.dataVersion != source.dataVersion {
+            let pastedVersion = edit.clipboard.flatMap { (inputs.entities[i][address] ?? []).isEmpty ? nil : $0.dataVersion }
+            if let version = edit.entityReplacement?.dataVersion ?? pastedVersion, version != source.entityDataVersion {
                 throw WorldError.invalid(
-                    "Entity DataVersion \(replacement.dataVersion) does not match destination \(source.dataVersion); version conversion is not supported")
+                    "Entity DataVersion \(version) does not match destination \(source.entityDataVersion.map(String.init) ?? "unknown"); version conversion is not supported"
+                )
             }
             let changes = try BlockFill.changes(
                 in: local.column(source), edit: edit, objects: inputs.objects[i][address] ?? [:],
@@ -103,9 +105,15 @@ package enum EditPreparation {
                 $0.entityReplacement != nil || $0.entityPatch != nil || !$0.entityPatches.isEmpty || $0.removeEntities || $0.removeCreatures || $0.removeItems
             }
         guard changesEntities else { return PreparedColumnEdit(pages: pages, entities: nil, count: count) }
-        var roots = try EntityTree.roots(originalColumn.entities)
+        let originalRoots = try EntityTree.roots(originalColumn.entities)
+        var roots = originalRoots
         for (i, edit) in edits.enumerated() where edit.selection.columns.contains(address) {
             if let patch = edit.entityPatch ?? edit.entityPatches[address] {
+                if let expected = patch.version {
+                    guard let version = expected.value, version > 0, version == source.entityDataVersion else {
+                        throw WorldError.invalid("Entity DataVersion does not match its destination; version conversion is not supported")
+                    }
+                }
                 guard try (patch.before + patch.after).allSatisfy({ try edit.selection.contains(EntityTree.block($0)) }) else {
                     throw WorldError.invalid("Recovered creatures extend beyond the preview bounds")
                 }
@@ -123,12 +131,13 @@ package enum EditPreparation {
             }
             roots += inputs.entities[i][address] ?? []
         }
-        let afterEntities = try WorldEntity.validateRoots(roots)
+        let version = source.entityVersion ?? .known(source.dataVersion)
+        let afterEntities = try WorldEntity.validateRoots(roots, dataVersion: source.entityDataVersion).map { $0.withVersion(version) }
         guard try roots.allSatisfy({ try EntityTree.block($0).column == address }) else {
             throw WorldError.invalid("Creature changes extend beyond their destination chunk")
         }
         var entityChange: EntityChange?
-        if originalColumn.entities != afterEntities {
+        if originalRoots != roots {
             count += max(1, abs(originalColumn.entities.count - afterEntities.count))
             entityChange = EntityChange(column: address, before: snapshot.entities[address], after: afterEntities)
         }

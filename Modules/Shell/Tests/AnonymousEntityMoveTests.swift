@@ -20,9 +20,9 @@ import XCTest
                     defer { fixture.remove() }
                     let document = try fixture.document()
                     let original = try await roots(document)
-                    let before = try XCTUnwrap(try WorldEntity.read(.list(type: 10, [fixture.cow])).first)
+                    let before = try XCTUnwrap(try WorldEntity.read(.list(type: 10, [fixture.cow]), dataVersion: 3955).first)
                     let moved = try EntityTree.translated([before.data], by: SIMD3(x - before.position.x, 0, 0), dataVersion: 3955, scope: .entity)[0]
-                    let after = try XCTUnwrap(try WorldEntity.read(.list(type: 10, [moved])).first)
+                    let after = try XCTUnwrap(try WorldEntity.read(.list(type: 10, [moved]), dataVersion: 3955).first)
                     let edits: [RegionEdit]
                     if raw {
                         let point = try EntityTree.block(before.data)
@@ -135,9 +135,9 @@ import XCTest
             let snapshot = await document.snapshot()
             let original = try await roots(document)
             let bytes = try Data(contentsOf: fixture.file)
-            let before = try XCTUnwrap(try WorldEntity.read(.list(type: 10, [fixture.cow])).first)
+            let before = try XCTUnwrap(try WorldEntity.read(.list(type: 10, [fixture.cow]), dataVersion: 3955).first)
             let moved = try EntityTree.translated([fixture.cow], by: SIMD3(16, 0, 0), dataVersion: 3955, scope: .entity)
-            let after = try XCTUnwrap(try WorldEntity.read(.list(type: 10, moved)).first)
+            let after = try XCTUnwrap(try WorldEntity.read(.list(type: 10, moved), dataVersion: 3955).first)
             let edits = try EntityTransformPlan(before: before, after: after, label: "Move cow").edits()
             do {
                 _ = try await document.edit(edits, label: "Move cow", id: UUID())

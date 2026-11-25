@@ -10,6 +10,7 @@ package struct WorldStoreEntry: Sendable {
     package var terrain: ChunkColumn?
     package var entityValues: [WorldEntity]?
     package var entityQuarantined: [QuarantinedRecord]?
+    package var entityVersion: EntityVersion?
     package var touched: UInt64
 
     package init(source: ChunkSource?, entities: ChunkSource?, entitiesLoaded: Bool, touched: UInt64, reusing previous: Self? = nil) {
@@ -23,6 +24,7 @@ package struct WorldStoreEntry: Sendable {
         if let entities, previous?.entities?.digest == entities.digest {
             entityValues = previous?.entityValues
             entityQuarantined = previous?.entityQuarantined
+            entityVersion = previous?.entityVersion
         }
     }
 
@@ -38,7 +40,7 @@ package struct WorldStoreEntry: Sendable {
         guard var column = terrain else { return nil }
         if let entities {
             guard self.entities?.digest == entities.digest, let entityValues else { return nil }
-            column = EntityChunkRecords(values: entityValues, quarantined: entityQuarantined).applying(to: column)
+            column = EntityChunkRecords(values: entityValues, quarantined: entityQuarantined, version: entityVersion ?? .unknown).applying(to: column)
         }
         return column
     }

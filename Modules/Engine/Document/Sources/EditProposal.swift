@@ -36,14 +36,16 @@ package enum EditProposal: Sendable {
                 .list(
                     type: 10,
                     EntityTree.translated(
-                        plan.clipboard.entities ?? [], by: plan.origin.vector, dataVersion: plan.clipboard.dataVersion, scope: plan.clipboard.anchorScope))
+                        plan.clipboard.entities ?? [], by: plan.origin.vector, dataVersion: plan.clipboard.dataVersion, scope: plan.clipboard.anchorScope)),
+                dataVersion: plan.clipboard.dataVersion
             ).first
         case .edit(let edit, _, _) where !showsBlockBounds && !edit.removeEntities && edit.entityReplacement == nil:
             return try? WorldEntity.read(
                 .list(
                     type: 10,
                     EntityTree.translated(
-                        edit.clipboard?.entities ?? [], by: edit.selection.lower.vector, dataVersion: edit.clipboard?.dataVersion, scope: edit.entityScope))
+                        edit.clipboard?.entities ?? [], by: edit.selection.lower.vector, dataVersion: edit.clipboard?.dataVersion, scope: edit.entityScope)),
+                dataVersion: edit.clipboard?.dataVersion
             ).first
         default: return nil
         }

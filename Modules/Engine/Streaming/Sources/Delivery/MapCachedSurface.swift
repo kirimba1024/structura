@@ -96,7 +96,8 @@ extension MapOverview {
         if let retained = surfaceTiles.reusable(at: address, signature: signature) {
             surfaceSourceBytes -= surfaceSources.removeValue(forKey: address)?.byteCount ?? 0
             surfaceQueuedAt[address] = nil
-            await store.acceptCartographyEntities(retained.entities, at: address, terrain: signature.digest, entities: signature.entities)
+            await store.acceptCartographyEntities(
+                retained.entities, at: address, terrain: signature.digest, entities: signature.entities, version: retained.entityVersion)
             if let fingerprint = retained.sourceFingerprint { await store.acceptCartographyFingerprint(fingerprint, at: address, terrain: signature.digest) }
             if let volume = request.volume { await store.acceptCartographyVolume(volume, terrain: signature.digest) }
             guard !Task.isCancelled, surfaceRequestsAllowed, containsLocally(address), surfaceSourceSignatures[address] == signature else {
@@ -225,7 +226,7 @@ extension MapOverview {
                 try check()
                 return (
                     tile: tile, decodeMilliseconds: (decoded - started) * 1000, surfaceMilliseconds: (ProcessInfo.processInfo.systemUptime - decoded) * 1000,
-                    entities: column.entities, volume: volume, quarantined: entities?.quarantined
+                    entities: column.entities, volume: volume, quarantined: entities?.quarantined, entityVersion: entities?.version
                 )
             }
             guard !Task.isCancelled, surfaceRequestsAllowed, containsLocally(request.address),
@@ -241,10 +242,11 @@ extension MapOverview {
             surfaceSourceMetrics.surfaceMilliseconds += result.surfaceMilliseconds
             surfaceSourceMetrics.lastPreparationMilliseconds = result.decodeMilliseconds + result.surfaceMilliseconds
             await store.acceptCartographyEntities(
-                result.entities, at: request.address, terrain: signature.digest, entities: signature.entities, quarantined: result.quarantined)
+                result.entities, at: request.address, terrain: signature.digest, entities: signature.entities, quarantined: result.quarantined,
+                version: result.entityVersion)
             await store.acceptCartographyVolume(result.volume, terrain: signature.digest)
             guard !Task.isCancelled, surfaceRequestsAllowed, surfaceSourceSignatures[request.address] == signature else { return }
-            record(result.tile, source: (signature, result.volume.fingerprint), entities: result.entities)
+            record(result.tile, source: (signature, result.volume.fingerprint), entities: result.entities, entityVersion: result.entityVersion)
         } catch is CancellationError { return } catch {
             guard !Task.isCancelled, surfaceRequestsAllowed, surfaceSourceSignatures[request.address] == signature else { return }
             if case WorldError.notGenerated = error {

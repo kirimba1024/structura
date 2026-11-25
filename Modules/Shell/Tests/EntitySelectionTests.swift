@@ -74,7 +74,7 @@ import simd
             "id": .string("minecraft:" + id), "UUID": .ints([0, 0, 0, uuid]),
             "Pos": .list(type: 6, [.double(point.x), .double(point.y), .double(point.z)]), "Rotation": .list(type: 5, [.float(0), .float(0)]),
         ]
-        return try XCTUnwrap(WorldEntity.read(.list(type: 10, [.compound(fields.merging(extra) { _, new in new })])).first)
+        return try XCTUnwrap(WorldEntity.read(.list(type: 10, [.compound(fields.merging(extra) { _, new in new })]), dataVersion: 3955).first)
     }
 
     private func document(_ root: URL, entities: [WorldEntity]) async throws -> WorldDocument {

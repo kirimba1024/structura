@@ -12,6 +12,7 @@ CoordinateLimits.swift, SectionIndices.swift. История/Save принадл
 EntityPose.snappingPosition центрирует X/Z внутри клетки без изменения высоты и углов; разрешение привязки остаётся у вызывающего владельца жеста.
 BlockPosition.containingIfValid возвращает клетку либо nil для проверки геометрии; containing сохраняет явную ошибку пользовательского ввода. Обе формы используют прежние границы мира и floor.
 WorldEntity.containerColumn сохраняет владельца пассажира от корня дерева; vehicle — id/yaw непосредственного транспорта. Координаты пассажира не определяют файл хранения; контекст не записывается в NBT.
+WorldEntity.version сохраняет схему исходного NBT. ChunkColumn.entityVersion отличает отдельный заголовок от его отсутствия; unknown не наследует terrain-версию. EntityPatch переносит требование схемы, данные не преобразует.
 NBTCompound хранит точные имена полей; NBT-строки и NBTPath используют точное UTF-8-равенство, без канонического объединения Unicode. Причина и Codable — [0437](../../../docs/decisions/0437-exact-nbt-text.md).
 NBT.javaInt/javaShort читают native Java NumberTag без изменения типа: младшие биты long, floor дробей и native-переполнение. Прежний exact integer сохраняет отдельный смысл.
 

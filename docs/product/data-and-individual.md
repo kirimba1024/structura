@@ -359,7 +359,9 @@ Legs / Feet / Offhand в отдельном ряду внутри того же 
 ячеек у контейнеров. Gear у поддерживаемой сущности открывает Main hand / Offhand /
 Head / Chest / Legs / Feet в том же редакторе данных. Существующие HandItems,
 ArmorItems, Equipment и equipment читаются и меняются в своей схеме; новые записи
-выбираются по DataVersion. Неизвестные поля и тип Count/count сохраняются; старый
+выбираются по DataVersion фактического контейнера сущности, который может отличаться
+от terrain. [0705](../decisions/0705-native-entity-versions-in-transfer.md).
+Неизвестные поля и тип Count/count сохраняются; старый
 Equipment без offhand не получает выдуманную вторую руку. Legacy display.Name/Lore относятся к Text & books,
 display.color — к Appearance; исходная схема и остальные поля сохраняются.
 У игрока Update preview показывает текущий черновик без записи профиля;

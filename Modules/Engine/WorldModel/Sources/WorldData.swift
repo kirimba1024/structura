@@ -77,6 +77,11 @@ package struct ChunkColumn: Codable, Equatable, Sendable {
     package let sourceBytes: Int
     package let fingerprint: UInt32
     package var entities: [WorldEntity] = []
+    package var entityVersion: EntityVersion? = nil
+    package var entityDataVersion: Int? {
+        if let entityVersion { return entityVersion.value }
+        return dataVersion
+    }
     package var blockEntities: [BlockEntity] = []
     package var biomes: [Int: BiomePage]? = nil
     package var generationStatus: String? = nil
@@ -100,7 +105,7 @@ package struct ChunkColumn: Codable, Equatable, Sendable {
         address: ColumnAddress, dataVersion: Int, sections: [Int: SectionPage], sourceBytes: Int, fingerprint: UInt32, entities: [WorldEntity] = [],
         blockEntities: [BlockEntity] = [], biomes: [Int: BiomePage]? = nil, generationStatus: String? = nil, quarantined: [QuarantinedRecord]? = nil,
         light: [Int: SavedLightSection]? = nil, lightIssues: [String]? = nil, motionBlocking: [Int]? = nil, localLightIssues: [String]? = nil,
-        motionBlockingIssue: String? = nil
+        motionBlockingIssue: String? = nil, entityVersion: EntityVersion? = nil
     ) {
         self.address = address
         self.dataVersion = dataVersion
@@ -108,6 +113,7 @@ package struct ChunkColumn: Codable, Equatable, Sendable {
         self.sourceBytes = sourceBytes
         self.fingerprint = fingerprint
         self.entities = entities
+        self.entityVersion = entityVersion
         self.blockEntities = blockEntities
         self.biomes = biomes
         self.generationStatus = generationStatus

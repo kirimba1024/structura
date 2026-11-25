@@ -107,7 +107,8 @@ package struct PlacementPlan: Sendable {
                 guard roots.count == 1,
                     let after = try WorldEntity.read(.list(type: 10, roots), dataVersion: part.clipboard.dataVersion).first
                 else { throw WorldError.invalid("Move needs one selected entity") }
-                result += try EntityTransformPlan(before: selected, after: after, label: label).edits().map { $0.requiringSource(requirement) }
+                let before = selected.withVersion(.known(sourceCapture.value.dataVersion))
+                result += try EntityTransformPlan(before: before, after: after, label: label).edits().map { $0.requiringSource(requirement) }
             } else {
                 result.append(
                     try RegionEdit(selection: source.selection, clearingBlocks: blocks, removingEntities: creatures && source.entity == nil)

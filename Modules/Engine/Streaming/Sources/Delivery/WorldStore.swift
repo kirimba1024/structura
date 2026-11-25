@@ -190,12 +190,14 @@ package actor WorldStore {
         guard scope.valid else { throw CancellationError() }
         if entities != nil {
             acceptCartographyEntities(
-                column.entities, at: address, terrain: source.digest, entities: entities?.digest, quarantined: result.entities?.quarantined)
+                column.entities, at: address, terrain: source.digest, entities: entities?.digest, quarantined: result.entities?.quarantined,
+                version: result.entities?.version)
         }
         if var entry = entries[address], entry.source?.digest == source.digest, entry.entities?.digest == version.entities {
             if entities != nil {
                 entry.entityValues = column.entities
                 entry.entityQuarantined = result.entities?.quarantined
+                entry.entityVersion = result.entities?.version
             }
             retain(entry, at: address)
             cachedRevision &+= 1
@@ -299,15 +301,17 @@ package actor WorldStore {
             column: entry?.terrain ?? structure?.columns[inputs.address],
             entityRecords: entry.flatMap { entry in
                 entry.entities?.digest == inputs.entities?.digest
-                    ? entry.entityValues.map { EntityChunkRecords(values: $0, quarantined: entry.entityQuarantined) } : nil
+                    ? entry.entityValues.map { EntityChunkRecords(values: $0, quarantined: entry.entityQuarantined, version: entry.entityVersion ?? .unknown) }
+                    : nil
             })
         await cartography.offerCachedSource(request)
     }
 
     package func acceptCartographyEntities(
-        _ values: [WorldEntity], at address: ColumnAddress, terrain: Data, entities: Data?, quarantined: [QuarantinedRecord]? = nil
+        _ values: [WorldEntity], at address: ColumnAddress, terrain: Data, entities: Data?, quarantined: [QuarantinedRecord]? = nil,
+        version: EntityVersion? = nil
     ) {
-        cartographySources.acceptEntities(values, at: address, terrain: terrain, entities: entities, quarantined: quarantined)
+        cartographySources.acceptEntities(values, at: address, terrain: terrain, entities: entities, quarantined: quarantined, version: version)
     }
 
     package func refresh(_ persistence: any DocumentBacking, affected: Set<ColumnAddress>? = nil) async {
@@ -382,7 +386,9 @@ package actor WorldStore {
             let request = MapSurfaceSource(
                 address: address, source: source.terrain, entities: source.entities, view: view, volume: volume,
                 column: entry?.terrain ?? structure?.columns[address],
-                entityRecords: source.entityValues.map { EntityChunkRecords(values: $0, quarantined: source.entityQuarantined) })
+                entityRecords: source.entityValues.map {
+                    EntityChunkRecords(values: $0, quarantined: source.entityQuarantined, version: source.entityVersion ?? .unknown)
+                })
             await cartography.offerCachedSource(request, onlyMissing: true)
         }
     }
@@ -456,7 +462,9 @@ package actor WorldStore {
                     MapSurfaceSource(
                         address: column.address, source: source.terrain, entities: source.entities, view: view,
                         volume: mapVolumes.volume(at: column.address, digest: source.terrain.digest), column: entries[column.address]?.terrain ?? column,
-                        entityRecords: source.entityValues.map { EntityChunkRecords(values: $0, quarantined: source.entityQuarantined) }))
+                        entityRecords: source.entityValues.map {
+                            EntityChunkRecords(values: $0, quarantined: source.entityQuarantined, version: source.entityVersion ?? .unknown)
+                        }))
                 continue
             }
             let result: MapOverviewColumn

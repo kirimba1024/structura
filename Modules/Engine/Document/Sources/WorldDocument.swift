@@ -110,6 +110,9 @@ package actor WorldDocument {
                 var version = 0
                 for entity in group.entities {
                     let value = try EntityCapture.read(request.selection, columns: captured, selected: entity, check: check)
+                    guard version == 0 || version == value.dataVersion else {
+                        throw WorldError.invalid("Copied entities must have one known DataVersion; version conversion is not supported")
+                    }
                     version = value.dataVersion
                     nodes += value.entities
                 }
@@ -153,12 +156,25 @@ package actor WorldDocument {
                     try check()
                     try additionalCheck()
                 })
-            return try ClipboardCapture.read(
-                selection, columns: captured,
+            var value = try ClipboardCapture.read(
+                selection, columns: captured, includingEntities: false,
                 check: {
                     try check()
                     try additionalCheck()
                 })
+            if includingEntities {
+                let entities = try EntityCapture.read(
+                    selection, columns: captured, shape: shape, cells: cells, thickness: thickness,
+                    check: {
+                        try check()
+                        try additionalCheck()
+                    })
+                guard entities.entities.isEmpty || entities.dataVersion == value.dataVersion else {
+                    throw WorldError.invalid("Blocks and entities have different DataVersion; version conversion is not supported")
+                }
+                value.entities = entities.entities.isEmpty ? nil : entities.entities
+            }
+            return value
         }
         try checkReading(id, selection: selection, dependencies: dependencies)
         return (result, sources)

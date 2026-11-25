@@ -13,12 +13,14 @@ package struct EntityPatch: Sendable {
     package let after: [NBT]
     package let scoped: Bool
     package var selected = false
+    package let version: EntityVersion?
 
-    package init(before: [NBT], after: [NBT], scoped: Bool, selected: Bool = false) {
+    package init(before: [NBT], after: [NBT], scoped: Bool, selected: Bool = false, version: EntityVersion? = nil) {
         self.before = before
         self.after = after
         self.scoped = scoped
         self.selected = selected
+        self.version = version
     }
 
     package func applying(to roots: [NBT]) throws -> [NBT] {

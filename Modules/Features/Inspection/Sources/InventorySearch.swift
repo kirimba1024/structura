@@ -94,8 +94,9 @@ package enum InventorySearch {
                 try owner(object.data, identity: object.data["id"]?.text ?? "Block data", position: object.position.vector + 0.5)
             }
             for root in try EntityTree.roots(column.entities) {
-                guard let entity = try WorldEntity.read(.list(type: 10, [root])).first else { continue }
-                try owner(root, identity: entity.id, position: entity.position, entity: entity)
+                guard let entity = try WorldEntity.read(.list(type: 10, [root]), dataVersion: column.entityDataVersion).first else { continue }
+                let versioned = entity.withVersion(column.entityVersion ?? entity.version)
+                try owner(root, identity: versioned.id, position: versioned.position, entity: versioned)
             }
         }
         for player in players {

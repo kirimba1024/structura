@@ -7,9 +7,15 @@ import WorldModel
 extension MapOverview {
     package func waitForHistoryNotice() async { await noticeTask?.value }
 
-    package func record(_ tile: MapOverviewColumn, source: (signature: MapSurfaceSource.Signature, fingerprint: UInt32)? = nil, entities: [WorldEntity] = []) {
+    package func record(
+        _ tile: MapOverviewColumn, source: (signature: MapSurfaceSource.Signature, fingerprint: UInt32)? = nil, entities: [WorldEntity] = [],
+        entityVersion: EntityVersion? = nil
+    ) {
         guard surfaceRequestsAllowed, containsLocally(tile.address), tile.surface?.count == 256, tile.heights?.count == 256 else { return }
-        guard surfaceTiles.record(tile, revision: historyRevision + 1, signature: source?.signature, entities: entities, sourceFingerprint: source?.fingerprint)
+        guard
+            surfaceTiles.record(
+                tile, revision: historyRevision + 1, signature: source?.signature, entities: entities, sourceFingerprint: source?.fingerprint,
+                entityVersion: entityVersion)
         else {
             return
         }

@@ -16,6 +16,12 @@ package struct WorldEntity: Codable, Equatable, Sendable {
     package let data: NBT
     package let containerColumn: ColumnAddress?
     package let vehicle: Vehicle?
+    package let version: EntityVersion?
+    package var dataVersion: Int? { version?.value }
+
+    package func withVersion(_ version: EntityVersion?) -> Self {
+        Self(id: id, position: position, yaw: yaw, data: data, containerColumn: containerColumn, vehicle: vehicle, version: version)
+    }
 
     package func storageBounds(for selection: BlockSelection) -> BlockSelection {
         guard let column = containerColumn else { return selection }
@@ -59,7 +65,10 @@ package struct WorldEntity: Codable, Equatable, Sendable {
                 throw WorldError.invalid("Invalid entity anchor")
             }
             let angle = Float(yaw.truncatingRemainder(dividingBy: 360))
-            result.append(Self(id: id, position: position, yaw: angle, data: node, containerColumn: container, vehicle: vehicle))
+            result.append(
+                Self(
+                    id: id, position: position, yaw: angle, data: node, containerColumn: container, vehicle: vehicle,
+                    version: dataVersion.map(EntityVersion.known)))
             let owner = container ?? ColumnAddress(x: Int(floor(position.x / 16)), z: Int(floor(position.z / 16)))
             if let passengers = node["Passengers"] {
                 for passenger in try passengers.compounds("Passengers") {
@@ -70,13 +79,17 @@ package struct WorldEntity: Codable, Equatable, Sendable {
         for node in try list.compounds("Entities") { try append(node, depth: 0, container: containerColumn, vehicle: vehicle) }
         return result
     }
-    package init(id: String, position: SIMD3<Double>, yaw: Float, data: NBT, containerColumn: ColumnAddress? = nil, vehicle: Vehicle? = nil) {
+    package init(
+        id: String, position: SIMD3<Double>, yaw: Float, data: NBT, containerColumn: ColumnAddress? = nil, vehicle: Vehicle? = nil,
+        version: EntityVersion? = nil
+    ) {
         self.id = id
         self.position = position
         self.yaw = yaw
         self.data = data
         self.containerColumn = containerColumn
         self.vehicle = vehicle
+        self.version = version
     }
 }
 

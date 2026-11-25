@@ -25,7 +25,7 @@ import XCTest
             "Foreign": .compound(["Long": .long(7), "Short": .short(3), "Empty": .list(type: 10, [])]),
         ]
         if !passengers.isEmpty { fields["Passengers"] = .list(type: 10, passengers) }
-        return try XCTUnwrap(WorldEntity.read(.list(type: 10, [.compound(fields)])).first)
+        return try XCTUnwrap(WorldEntity.read(.list(type: 10, [.compound(fields)]), dataVersion: 3955).first)
     }
 
     private func contents(_ document: WorldDocument, bounds: BlockSelection) async throws -> BlockClipboard {

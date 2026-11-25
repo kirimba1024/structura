@@ -103,12 +103,14 @@ final class MultiFileSaveFailureTests: XCTestCase {
                     fields["Position"] = .ints([32, 0])
                     fields["Entities"] = .list(type: 10, [other])
                     try AnvilWriter.write([SaveWorldFixture.second: NBTWriter.encode(.compound(fields))], to: fixture.world.appendingPathComponent("entities"))
-                    let first = try WorldEntity.read(.list(type: 10, [fixture.parent]))[0]
-                    let second = try WorldEntity.read(.list(type: 10, [other]))[0]
+                    let first = try WorldEntity.read(.list(type: 10, [fixture.parent]), dataVersion: version)[0]
+                    let second = try WorldEntity.read(.list(type: 10, [other]), dataVersion: version)[0]
                     let firstMoved = try EntityTree.translated([fixture.parent], by: SIMD3(512, 0, 0))[0]
                     let secondMoved = try EntityTree.translated([other], by: SIMD3(-512, 0, 0))[0]
-                    let firstPlan = EntityTransformPlan(before: first, after: try WorldEntity.read(.list(type: 10, [firstMoved]))[0], label: "Swap first")
-                    let secondPlan = EntityTransformPlan(before: second, after: try WorldEntity.read(.list(type: 10, [secondMoved]))[0], label: "Swap second")
+                    let firstPlan = EntityTransformPlan(
+                        before: first, after: try WorldEntity.read(.list(type: 10, [firstMoved]), dataVersion: version)[0], label: "Swap first")
+                    let secondPlan = EntityTransformPlan(
+                        before: second, after: try WorldEntity.read(.list(type: 10, [secondMoved]), dataVersion: version)[0], label: "Swap second")
                     let fault = SaveFault(index: index, after: after)
                     let backing = DocumentPersistence.world(fixture.world)
                     let document = fixture.document(backing: FaultBacking(backing: backing, fault: fault))
@@ -207,7 +209,7 @@ final class MultiFileSaveFailureTests: XCTestCase {
                     XCTFail("Expected a directory exchange failure")
                 } catch { XCTAssertTrue(error is SaveFault.Failure || error is SaveInstallationFailure) }
                 let disk = try [fixture.source, fixture.target].map { try backing.source($0)?.column.entities ?? [] }
-                let expected = try WorldEntity.read(.list(type: 10, [afterExchange ? fixture.moved : fixture.parent]))
+                let expected = try WorldEntity.read(.list(type: 10, [afterExchange ? fixture.moved : fixture.parent]), dataVersion: 3955)
                 XCTAssertEqual(disk.flatMap { $0 }, expected)
                 XCTAssertTrue(disk.flatMap { $0 }.allSatisfy { EntityIdentity($0.data) == nil })
                 let failed = await document.status()
@@ -217,10 +219,10 @@ final class MultiFileSaveFailureTests: XCTestCase {
                 let saved = await document.status()
                 XCTAssertFalse(saved.isDirty)
                 XCTAssertTrue(try backing.source(fixture.source)?.column.entities.isEmpty == true)
-                XCTAssertEqual(try backing.source(fixture.target)?.column.entities, try WorldEntity.read(.list(type: 10, [fixture.moved])))
+                XCTAssertEqual(try backing.source(fixture.target)?.column.entities, try WorldEntity.read(.list(type: 10, [fixture.moved]), dataVersion: 3955))
                 _ = try await document.undo(id: UUID())
                 _ = try await document.save()
-                XCTAssertEqual(try backing.source(fixture.source)?.column.entities, try WorldEntity.read(.list(type: 10, [fixture.parent])))
+                XCTAssertEqual(try backing.source(fixture.source)?.column.entities, try WorldEntity.read(.list(type: 10, [fixture.parent]), dataVersion: 3955))
                 XCTAssertTrue(try backing.source(fixture.target)?.column.entities.isEmpty == true)
             }
         }

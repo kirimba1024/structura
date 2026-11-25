@@ -38,12 +38,16 @@ package struct EntitySelection: Equatable, Sendable {
     }
 
     package func moved(by delta: SIMD3<Int>) throws -> Self {
-        let nodes = try EntityTree.translated(entities.map(\.data), by: SIMD3<Double>(delta), scope: .entity)
-        let moved = try zip(entities, nodes).map { original, node in
-            guard let entity = try WorldEntity.read(.list(type: 10, [node]), containerColumn: original.containerColumn, vehicle: original.vehicle).first else {
+        let moved = try entities.map { original in
+            let node = try EntityTree.translated([original.data], by: SIMD3<Double>(delta), dataVersion: original.dataVersion, scope: .entity)[0]
+            guard
+                let entity = try WorldEntity.read(
+                    .list(type: 10, [node]), dataVersion: original.dataVersion, containerColumn: original.containerColumn, vehicle: original.vehicle
+                ).first
+            else {
                 throw WorldError.invalid("Invalid moved entity")
             }
-            return entity
+            return entity.withVersion(original.version)
         }
         return try Self(moved)
     }
@@ -72,7 +76,8 @@ package struct EntityGroupEdit: Sendable {
             let point = try EntityTree.block(entity.data)
             return RegionEdit(
                 selection: entity.storageBounds(for: BlockSelection(point, point)),
-                patchingEntities: EntityPatch(before: [entity.data], after: [], scoped: false, selected: true), in: entity.containerColumn)
+                patchingEntities: EntityPatch(before: [entity.data], after: [], scoped: false, selected: true, version: entity.version),
+                in: entity.containerColumn)
         }
     }
 }
@@ -80,6 +85,7 @@ package struct EntityGroupEdit: Sendable {
 extension WorldDocument {
     package func captureEntities(_ expected: [WorldEntity]) async throws -> EntitySelection {
         let selection = try EntitySelection(expected)
+        var current = selection.entities
         let revision = view.revision
         let grouped = try Dictionary(grouping: selection.entities, by: { try $0.containerColumn ?? EntityTree.block($0.data).column })
         for address in grouped.keys.sorted() {
@@ -89,12 +95,16 @@ extension WorldDocument {
             }
             for entity in grouped[address]! {
                 let matches = column.entities.filter { EntityIdentity($0.data) == EntityIdentity(entity.data) }
-                guard matches.count == 1, matches.first == entity else {
+                guard matches.count == 1, let value = matches.first,
+                    value == entity || entity.version == nil && value.withVersion(nil) == entity,
+                    let index = current.firstIndex(of: entity)
+                else {
                     throw WorldError.invalid("A selected entity changed; find the entities again. Nothing was changed")
                 }
+                current[index] = value
             }
         }
         guard view.revision == revision else { throw WorldError.invalid("The document changed while selecting entities; select them again") }
-        return selection
+        return try EntitySelection(current)
     }
 }

@@ -68,7 +68,8 @@ package enum ClipboardCapture {
     }
 
     package static func read(
-        _ selection: BlockSelection, columns: [ColumnAddress: ChunkColumn], includingExternalEntities: Bool = false, check: @Sendable () throws -> Void = {}
+        _ selection: BlockSelection, columns: [ColumnAddress: ChunkColumn], includingExternalEntities: Bool = false,
+        includingEntities: Bool = true, requireUniformEntityVersion: Bool = false, check: @Sendable () throws -> Void = {}
     ) throws
         -> BlockClipboard
     {
@@ -121,7 +122,19 @@ package enum ClipboardCapture {
                 objects.append(try object.translated(by: .zero - selection.lower, dataVersion: version))
             }
         }
-        let local = try EntityCapture.read(selection, columns: columns, includingExternalEntities: includingExternalEntities, check: check).entities
+        var local: [NBT] = []
+        if includingEntities {
+            let parts = try EntityCapture.roots(selection, columns: columns, includingExternalEntities: includingExternalEntities, check: check)
+            for address in parts.keys.sorted() {
+                try check()
+                let roots = parts[address] ?? []
+                let entityVersion = columns[address]?.entityDataVersion
+                if requireUniformEntityVersion, !roots.isEmpty, entityVersion != version {
+                    throw WorldError.invalid("Blocks and entities have different or unknown DataVersion; version conversion is not supported")
+                }
+                local += try EntityTree.translated(roots, by: -selection.lower.vector, dataVersion: entityVersion, scope: .structure)
+            }
+        }
         return BlockClipboard(
             dataVersion: version, size: size, palette: palette.isEmpty ? [BlockState.air] : palette, indices: indices, objects: objects,
             entities: local.isEmpty ? nil : local)

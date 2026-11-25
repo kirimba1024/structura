@@ -28,7 +28,7 @@ import simd
             "Pos": .list(type: 6, [.double(x), .double(2), .double(4.5)]),
         ]
         if !passengers.isEmpty { fields["Passengers"] = .list(type: 10, passengers) }
-        return try XCTUnwrap(WorldEntity.read(.list(type: 10, [.compound(fields)])).first)
+        return try XCTUnwrap(WorldEntity.read(.list(type: 10, [.compound(fields)]), dataVersion: 3955).first)
     }
 
     func testMovePreviewReplacesOnlySourceMeshAndCancelRestoresIt() async throws {

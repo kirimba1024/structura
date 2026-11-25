@@ -92,7 +92,7 @@ package struct AnvilReader: Sendable {
                         column: address, folder: "entities", path: [], index: nil,
                         payload: data, reason: "Entity chunk address does not match its region entry; its original container is quarantined", position: nil,
                         dataVersion: version)
-                ])
+                ], version: EntityVersion(version))
         }
         return try WorldRecordRead.entities(root["Entities"], address: address, folder: "entities", path: ["Entities"], dataVersion: version, data: { data })
     }

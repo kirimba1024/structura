@@ -36,6 +36,13 @@ final class MapSurfaceRetentionTests: XCTestCase {
         XCTAssertTrue(cache.restore(retained))
         XCTAssertEqual(cache.snapshots[address]?.revision, 7)
         XCTAssertEqual(cache.statistics.hits, 1)
+        _ = cache.record(tile(at: address), revision: 8, signature: signature, entities: [], entityVersion: .known(3700))
+        _ = cache.restrict { _ in false }
+        let empty = try XCTUnwrap(cache.reusable(at: address, signature: signature))
+        XCTAssertTrue(empty.entities.isEmpty)
+        XCTAssertEqual(empty.entityVersion, .known(3700))
+        _ = cache.restore(empty)
+        XCTAssertEqual(cache.reusable(at: address, signature: signature)?.entityVersion, .known(3700))
     }
 
     func testActiveAndDormantTilesShareOneBudgetAndEvictDormantTilesBeforeCurrentCoverage() {

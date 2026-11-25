@@ -52,7 +52,9 @@ package final class EntityNBTEdit: Sendable {
                         let value = original.first(where: { EntityIdentity($0.data) == identity })
                     else { throw WorldError.invalid("A selected entity changed; select it again") }
                     return WorldEntity(
-                        id: value.id, position: value.position, yaw: value.yaw, data: value.data, containerColumn: owner.containerColumn, vehicle: owner.vehicle
+                        id: value.id, position: value.position, yaw: value.yaw, data: value.data, containerColumn: owner.containerColumn,
+                        vehicle: owner.vehicle,
+                        version: value.version
                     )
                 })
             if remove {
@@ -68,7 +70,9 @@ package final class EntityNBTEdit: Sendable {
                         throw WorldError.invalid("A selected entity is unavailable")
                     }
                     return WorldEntity(
-                        id: value.id, position: value.position, yaw: value.yaw, data: value.data, containerColumn: owner.containerColumn, vehicle: owner.vehicle
+                        id: value.id, position: value.position, yaw: value.yaw, data: value.data, containerColumn: owner.containerColumn,
+                        vehicle: owner.vehicle,
+                        version: value.version
                     )
                 }
                 proposal = .entityGroup(EntityGroupEdit(before: before, after: try EntitySelection(after), label: "Edit selected entity data"))
@@ -76,7 +80,7 @@ package final class EntityNBTEdit: Sendable {
         } else if let entity = request.entity {
             guard nodes.count <= 1 else { throw WorldError.invalid("Keep one selected entity; use Add to create another") }
             if let after = validated.first {
-                let plan = EntityTransformPlan(before: entity, after: after, label: "Edit entity data")
+                let plan = EntityTransformPlan(before: entity.withVersion(.known(dataVersion)), after: after, label: "Edit entity data")
                 _ = try plan.edits()
                 proposal = .entity(plan)
             } else {

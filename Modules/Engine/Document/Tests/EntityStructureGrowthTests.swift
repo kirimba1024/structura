@@ -113,7 +113,7 @@ final class EntityStructureGrowthTests: XCTestCase {
         }
         guard case .compound(var ghast) = node("ghast", uuid: 1) else { throw WorldError.invalid("Invalid fixture") }
         ghast["Passengers"] = .list(type: 10, [node("chicken", uuid: 2)])
-        let entities = try WorldEntity.read(.list(type: 10, [.compound(ghast), node("pig", uuid: 3)]))
+        let entities = try WorldEntity.read(.list(type: 10, [.compound(ghast), node("pig", uuid: 3)]), dataVersion: 3955)
         var indices = [UInt16](repeating: 0, count: 4096)
         indices[0] = 1
         let source = DocumentSource(

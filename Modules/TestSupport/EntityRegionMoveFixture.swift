@@ -30,8 +30,8 @@ package final class EntityRegionMoveFixture: Sendable {
 
     package func edit(_ document: WorldDocument) async throws {
         try await base.edit(document, entities: false)
-        let before = try WorldEntity.read(.list(type: 10, [parent]))[0]
-        let after = try WorldEntity.read(.list(type: 10, [moved]))[0]
+        guard let before = try await document.column(source)?.entities.first else { throw WorldError.invalid("Missing source entity") }
+        let after = try WorldEntity.read(.list(type: 10, [moved]), dataVersion: before.dataVersion)[0]
         let plan = EntityTransformPlan(before: before, after: after, label: "Move parent and passenger")
         _ = try await document.edit(plan.edits(), label: plan.label, id: UUID())
     }

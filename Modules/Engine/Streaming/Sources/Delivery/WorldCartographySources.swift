@@ -11,6 +11,7 @@ package struct WorldCartographySources {
         package let revision: UInt64
         package var entityValues: [WorldEntity]?
         package var entityQuarantined: [QuarantinedRecord]?
+        package var entityVersion: EntityVersion?
         package var terrainFingerprint: UInt32?
         package var unavailable = false
 
@@ -20,7 +21,7 @@ package struct WorldCartographySources {
         }
         package init(
             terrain: ChunkSource, entities: ChunkSource?, entitiesLoaded: Bool, revision: UInt64, entityValues: [WorldEntity]? = nil, unavailable: Bool = false,
-            entityQuarantined: [QuarantinedRecord]? = nil, terrainFingerprint: UInt32? = nil
+            entityQuarantined: [QuarantinedRecord]? = nil, terrainFingerprint: UInt32? = nil, entityVersion: EntityVersion? = nil
         ) {
             self.terrain = terrain
             self.entities = entities
@@ -28,6 +29,7 @@ package struct WorldCartographySources {
             self.revision = revision
             self.entityValues = entityValues
             self.entityQuarantined = entityQuarantined
+            self.entityVersion = entityVersion
             self.unavailable = unavailable
             self.terrainFingerprint = terrainFingerprint
         }
@@ -60,7 +62,8 @@ package struct WorldCartographySources {
                 terrain: terrain, entities: entities, entitiesLoaded: entitiesLoaded, revision: revision, entityValues: values,
                 unavailable: sameTerrain && sameEntities && previous?.unavailable == true,
                 entityQuarantined: sameTerrain && sameEntities ? previous?.entityQuarantined : nil,
-                terrainFingerprint: sameTerrain ? previous?.terrainFingerprint : nil), at: address)
+                terrainFingerprint: sameTerrain ? previous?.terrainFingerprint : nil, entityVersion: sameTerrain && sameEntities ? previous?.entityVersion : nil
+            ), at: address)
     }
 
     package mutating func acceptFingerprint(_ fingerprint: UInt32, at address: ColumnAddress, terrain: Data) {
@@ -70,7 +73,7 @@ package struct WorldCartographySources {
             Source(
                 terrain: source.terrain, entities: source.entities,
                 entitiesLoaded: source.entitiesLoaded, revision: revision, entityValues: source.entityValues, unavailable: source.unavailable,
-                entityQuarantined: source.entityQuarantined, terrainFingerprint: fingerprint), at: address)
+                entityQuarantined: source.entityQuarantined, terrainFingerprint: fingerprint, entityVersion: source.entityVersion), at: address)
     }
 
     package mutating func markUnavailable(at address: ColumnAddress, revision: UInt64) {
@@ -80,11 +83,13 @@ package struct WorldCartographySources {
     }
 
     package mutating func acceptEntities(
-        _ values: [WorldEntity], at address: ColumnAddress, terrain: Data, entities: Data?, quarantined: [QuarantinedRecord]? = nil
+        _ values: [WorldEntity], at address: ColumnAddress, terrain: Data, entities: Data?, quarantined: [QuarantinedRecord]? = nil,
+        version: EntityVersion? = nil
     ) {
         guard var source = sources[address], source.terrain.digest == terrain, source.entities?.digest == entities else { return }
         source.entityValues = values
         source.entityQuarantined = quarantined
+        source.entityVersion = version
         retain(source, at: address)
     }
 

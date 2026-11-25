@@ -48,7 +48,7 @@ package enum BlockFill {
         blockRegistry: JavaBlockRegistry.Schema? = nil, requiresVerifiedBlockData: Bool = true, check: @Sendable () throws -> Void = {}
     ) throws -> [SectionEdit] {
         try check()
-        if let clipboard = edit.clipboard, clipboard.dataVersion != column.dataVersion {
+        if edit.changesBlocks, let clipboard = edit.clipboard, clipboard.dataVersion != column.dataVersion, !clipboard.isEntityOnly {
             throw WorldError.invalid(
                 "Clipboard DataVersion \(clipboard.dataVersion) does not match destination \(column.dataVersion); version conversion is not supported")
         }

@@ -116,13 +116,14 @@ package enum WorldOracle {
     static func entityTransfer(_ world: URL, _ scenario: OracleScenario, tag: String, reverse: Bool = false) throws -> EntityTransformPlan {
         let reader = AnvilReader(world: world)
         let parents = try scenario.columns.flatMap { pair in
-            try EntityTree.roots(reader.documentSource(ColumnAddress(x: pair[0], z: pair[1]))?.column.entities ?? [])
-                .filter { $0["Tags"]?.items.contains(.string(tag)) == true }
+            try (reader.documentSource(ColumnAddress(x: pair[0], z: pair[1]))?.column.entities ?? [])
+                .filter { $0.vehicle == nil && $0.data["Tags"]?.items.contains(.string(tag)) == true }
         }
-        guard parents.count == 1, let node = parents.first else { throw WorldError.invalid("The tagged parent must appear exactly once") }
-        let parent = try WorldEntity.read(.list(type: 10, [node]))[0]
+        guard parents.count == 1, let parent = parents.first else { throw WorldError.invalid("The tagged parent must appear exactly once") }
         let shift = SIMD3(scenario.offset[0], scenario.offset[1], scenario.offset[2]) * (reverse ? -1.0 : 1.0)
-        let moved = try WorldEntity.read(.list(type: 10, EntityTree.translated([parent.data], by: shift)))[0]
+        let moved = try WorldEntity.read(
+            .list(type: 10, EntityTree.translated([parent.data], by: shift, dataVersion: parent.dataVersion)), dataVersion: parent.dataVersion)[0]
+            .withVersion(parent.version)
         let target = ColumnAddress(x: Int(floor(moved.position.x / 16)), z: Int(floor(moved.position.z / 16)))
         guard scenario.columns.contains([target.x, target.z]) else { throw WorldError.invalid("The entity destination is outside the oracle columns") }
         return EntityTransformPlan(before: parent, after: moved, label: "Oracle move")

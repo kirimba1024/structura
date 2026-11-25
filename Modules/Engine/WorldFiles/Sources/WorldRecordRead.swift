@@ -5,15 +5,18 @@ import WorldModel
 package struct EntityChunkRecords: Sendable {
     package let values: [WorldEntity]
     package let quarantined: [QuarantinedRecord]?
+    package let version: EntityVersion
 
-    package init(values: [WorldEntity], quarantined: [QuarantinedRecord]? = nil) {
-        self.values = values
+    package init(values: [WorldEntity], quarantined: [QuarantinedRecord]? = nil, version: EntityVersion = .unknown) {
+        self.values = values.map { $0.withVersion(version) }
         self.quarantined = quarantined
+        self.version = version
     }
 
     package func applying(to input: ChunkColumn) -> ChunkColumn {
         var column = input
         column.entities = values
+        column.entityVersion = version
         let records = (column.quarantined ?? []).filter { $0.folder != "entities" } + (quarantined ?? [])
         column.quarantined = records.isEmpty ? nil : records
         return column
@@ -24,7 +27,7 @@ enum WorldRecordRead {
     static func entities(_ list: NBT?, address: ColumnAddress, folder: String, path: [String], dataVersion: Int? = nil, data: () throws -> Data) throws
         -> EntityChunkRecords
     {
-        do { return EntityChunkRecords(values: try WorldEntity.read(list, dataVersion: dataVersion)) } catch {
+        do { return EntityChunkRecords(values: try WorldEntity.read(list, dataVersion: dataVersion), version: EntityVersion(dataVersion)) } catch {
             let nodes = try list?.compounds("Entities") ?? []
             var values: [WorldEntity] = []
             var records: [QuarantinedRecord] = []
@@ -40,7 +43,7 @@ enum WorldRecordRead {
                             reason: error.localizedDescription, position: entityPosition(node), dataVersion: dataVersion))
                 }
             }
-            return EntityChunkRecords(values: values, quarantined: records.isEmpty ? nil : records)
+            return EntityChunkRecords(values: values, quarantined: records.isEmpty ? nil : records, version: EntityVersion(dataVersion))
         }
     }
 

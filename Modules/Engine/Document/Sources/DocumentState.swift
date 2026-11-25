@@ -321,7 +321,8 @@ package struct DocumentView: Sendable {
             biomes: base.biomes, generationStatus: base.generationStatus,
             quarantined: quarantine[base.address].map(\.records) ?? base.quarantined,
             light: light, lightIssues: base.lightIssues, motionBlocking: blocksChanged ? nil : base.motionBlocking,
-            localLightIssues: issues.isEmpty ? nil : issues, motionBlockingIssue: blocksChanged ? nil : base.motionBlockingIssue)
+            localLightIssues: issues.isEmpty ? nil : issues, motionBlockingIssue: blocksChanged ? nil : base.motionBlockingIssue,
+            entityVersion: base.entityVersion)
     }
 
     package func key(_ original: Data, at address: ColumnAddress) -> Data {
