@@ -1,0 +1,301 @@
+{
+  "date": "2026-11-25",
+  "decision": "0696",
+  "issues": [
+    "P1 first Save adopts a file that appeared after destination selection"
+  ],
+  "head_before": "e477bb3a5b190353b6a9040a0aa693f10d8d32be",
+  "source_scope": "Actual shared worktree with pre-existing edits; no clean-HEAD claim. Production changes preserve the original structure publication precondition and distinguish proven conflicts from uncertain post-publication failures when recording installed files. DurableFile atomic publication is unchanged.",
+  "source_sha256": "566218439bb32649081db8cc1dfcbdfe3647fbfd2849c40b356f35d81c5f512d",
+  "source_hashes": {
+    "Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift": "65b87ed1e8d47d159d183ad311239a1afdeb5128dd70ea098bcfdc1bb2c7eac2",
+    "Modules/Engine/WorldFiles/Sources/DocumentWrite.swift": "90cca8ebe6a83ecbaca922cdf6732944f1891838d6948e6313dc8230476fee2d",
+    "Modules/Engine/WorldFiles/Tests/FirstSavePublicationTests.swift": "008af2cc497d151c31df64692f578447c2f01894b872dfa59e141220126bb5f1"
+  },
+  "preflight": {
+    "free_bytes": 208896000000,
+    "build_bytes": 13703647232,
+    "visible_app_or_build_processes": false
+  },
+  "planned_command": "./dev test FirstSavePublicationTests FileWriteTests DurableFilePublicationTests MultiFileSaveFailureTests/testStructureFailureBeforeOrAfterReplacementKeepsReceiptsAndAllowsRetryOrUndo MultiFileSaveFailureTests/testFirstStructureSaveLateFailureKeepsDestinationAndRejectsExternalChangesOnRetry MultiFileSaveFailureTests/testEveryFailureBeforeAnInstallKeepsWholeFilesAndRetryFinishesPOIAndEntities MultiFileSaveFailureTests/testEveryFailureAfterAnInstallKeepsReceiptsDirtyHistoryAndRetryFinishesTheSave FirstSaveWorkflowTests --configuration Debug",
+  "verification_status": "19 targeted Debug and 19 targeted ASan tests passed with no failures or skips on one unchanged source snapshot; commit-hook quick passed.",
+  "limits": [
+    "Only small synthetic temporary files and worlds are written; user files and world A remain untouched.",
+    "No visible windows, downloads, Release or deferred broad layout checks.",
+    "Symlink handling for an already opened existing file remains a separate QUALITY25-01 issue. Occupied links at a new destination are preserved by this change."
+  ],
+  "cases": [
+    "Ten complete document routes place an occupied file, empty file, directory, existing-target link or dangling link before or after preparation. Refusal preserves bytes/type, current owner, dirty state, Undo/Redo and file receipts; a different destination can be saved, redone and saved again.",
+    "Five native format copies from stored sources prove new destinations retain exclusive creation and leave their source files unchanged; an unsaved memory backing also refuses an occupied virtual source path.",
+    "Two controlled installation races create byte-identical incoming files before FileWrite recheck or after that check before exclusive DurableFile publication. Neither conflict becomes an accepted partial Save or a changed-file receipt.",
+    "Existing FileWrite and DurableFile publication, actual late-install failure receipts, partial world/structure failures and first-save editor routes remain in the selected cohort."
+  ],
+  "runs": [
+    {
+      "command": "test FirstSavePublicationTests FileWriteTests DurableFilePublicationTests MultiFileSaveFailureTests/testStructureFailureBeforeOrAfterReplacementKeepsReceiptsAndAllowsRetryOrUndo MultiFileSaveFailureTests/testFirstStructureSaveLateFailureKeepsDestinationAndRejectsExternalChangesOnRetry MultiFileSaveFailureTests/testEveryFailureBeforeAnInstallKeepsWholeFilesAndRetryFinishesPOIAndEntities MultiFileSaveFailureTests/testEveryFailureAfterAnInstallKeepsReceiptsDirtyHistoryAndRetryFinishesTheSave FirstSaveWorkflowTests --configuration Debug",
+      "pid": 79584,
+      "status": "passed",
+      "seconds": 18.125,
+      "source_sha256": "cdf65c0da8049656f3fb3d70b1e3b93ea2a73787cf150263dd61fd2aa907012f",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261125T065550.498538Z-24d55a",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 79592,
+          "status": "passed",
+          "seconds": 12.656,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 79715,
+          "status": "passed",
+          "seconds": 4.857,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "subsequent_unrelated_source_changes": [
+        "Modules/Engine/WorldFiles/Tests/PaintingMirrorBugTests.swift"
+      ],
+      "reason": "The Debug run passed on an unchanged snapshot. Unrelated shared files changed afterward; final Debug will be repeated on the ASan snapshot."
+    },
+    {
+      "command": "test FirstSavePublicationTests FileWriteTests DurableFilePublicationTests MultiFileSaveFailureTests/testStructureFailureBeforeOrAfterReplacementKeepsReceiptsAndAllowsRetryOrUndo MultiFileSaveFailureTests/testFirstStructureSaveLateFailureKeepsDestinationAndRejectsExternalChangesOnRetry MultiFileSaveFailureTests/testEveryFailureBeforeAnInstallKeepsWholeFilesAndRetryFinishesPOIAndEntities MultiFileSaveFailureTests/testEveryFailureAfterAnInstallKeepsReceiptsDirtyHistoryAndRetryFinishesTheSave FirstSaveWorkflowTests --configuration Debug --asan",
+      "pid": 79778,
+      "status": "changed",
+      "seconds": 190.454,
+      "source_sha256": "904063eea01b7cae1fa18083fda6e0482914a58bd33edcb945a3970d8047e8ba",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Features/Editing/Tests/CaptureReuseProbeTests.swift"
+      ],
+      "exit_code": 1,
+      "id": "20261125T065740.906330Z-16d4fa",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 79793,
+          "status": "passed",
+          "seconds": 95.456,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 81012,
+          "status": "passed",
+          "seconds": 94.549,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "reason": "All 19 targeted ASan tests passed, but an unrelated CaptureReuseProbeTests.swift changed during the shared run. This block's three source files remained unchanged; repeat the same cohort on the current snapshot."
+    },
+    {
+      "command": "test FirstSavePublicationTests FileWriteTests DurableFilePublicationTests MultiFileSaveFailureTests/testStructureFailureBeforeOrAfterReplacementKeepsReceiptsAndAllowsRetryOrUndo MultiFileSaveFailureTests/testFirstStructureSaveLateFailureKeepsDestinationAndRejectsExternalChangesOnRetry MultiFileSaveFailureTests/testEveryFailureBeforeAnInstallKeepsWholeFilesAndRetryFinishesPOIAndEntities MultiFileSaveFailureTests/testEveryFailureAfterAnInstallKeepsReceiptsDirtyHistoryAndRetryFinishesTheSave FirstSaveWorkflowTests --configuration Debug --asan",
+      "pid": 81310,
+      "status": "passed",
+      "seconds": 24.36,
+      "source_sha256": "566218439bb32649081db8cc1dfcbdfe3647fbfd2849c40b356f35d81c5f512d",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261125T070151.504539Z-bb6111",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 81319,
+          "status": "passed",
+          "seconds": 20.156,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 81475,
+          "status": "passed",
+          "seconds": 3.842,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test FirstSavePublicationTests FileWriteTests DurableFilePublicationTests MultiFileSaveFailureTests/testStructureFailureBeforeOrAfterReplacementKeepsReceiptsAndAllowsRetryOrUndo MultiFileSaveFailureTests/testFirstStructureSaveLateFailureKeepsDestinationAndRejectsExternalChangesOnRetry MultiFileSaveFailureTests/testEveryFailureBeforeAnInstallKeepsWholeFilesAndRetryFinishesPOIAndEntities MultiFileSaveFailureTests/testEveryFailureAfterAnInstallKeepsReceiptsDirtyHistoryAndRetryFinishesTheSave FirstSaveWorkflowTests --configuration Debug",
+      "pid": 81582,
+      "status": "passed",
+      "seconds": 22.032,
+      "source_sha256": "566218439bb32649081db8cc1dfcbdfe3647fbfd2849c40b356f35d81c5f512d",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261125T070320.507050Z-235a7e",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 81590,
+          "status": "passed",
+          "seconds": 17.763,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 81779,
+          "status": "passed",
+          "seconds": 3.915,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 81842,
+      "status": "passed",
+      "seconds": 29.305,
+      "source_sha256": "566218439bb32649081db8cc1dfcbdfe3647fbfd2849c40b356f35d81c5f512d",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261125T070531.659588Z-3a5830",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 81848,
+          "status": "passed",
+          "seconds": 0.027
+        },
+        {
+          "name": "source-format",
+          "pid": 81850,
+          "status": "passed",
+          "seconds": 0.033
+        },
+        {
+          "name": "architecture",
+          "pid": 81853,
+          "status": "passed",
+          "seconds": 7.169
+        },
+        {
+          "name": "module-map",
+          "pid": 81857,
+          "status": "passed",
+          "seconds": 0.168
+        },
+        {
+          "name": "tool-tests",
+          "pid": 81858,
+          "status": "passed",
+          "seconds": 21.703
+        }
+      ],
+      "reason": "Hook check passed after a plan staging assertion stopped before any index mutation. The empty commit was refused; no source or foreign staging was committed. Corrected staging to include only the owned accepted-results line in the shared plan."
+    },
+    {
+      "command": "check --quick",
+      "pid": 82674,
+      "status": "passed",
+      "seconds": 29.085,
+      "source_sha256": "566218439bb32649081db8cc1dfcbdfe3647fbfd2849c40b356f35d81c5f512d",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261125T070710.857303Z-dfadaa",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 82680,
+          "status": "passed",
+          "seconds": 0.091
+        },
+        {
+          "name": "source-format",
+          "pid": 82698,
+          "status": "passed",
+          "seconds": 0.114
+        },
+        {
+          "name": "architecture",
+          "pid": 82708,
+          "status": "passed",
+          "seconds": 7.169
+        },
+        {
+          "name": "module-map",
+          "pid": 82712,
+          "status": "passed",
+          "seconds": 0.17
+        },
+        {
+          "name": "tool-tests",
+          "pid": 82713,
+          "status": "passed",
+          "seconds": 21.329
+        }
+      ]
+    }
+  ],
+  "postflight": {
+    "free_bytes": 208896000000,
+    "build_bytes": 13644963840
+  }
+}

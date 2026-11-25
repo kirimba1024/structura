@@ -1,4 +1,5 @@
 import CryptoKit
+import Darwin
 import Document
 import FileIO
 import Foundation
@@ -15,7 +16,7 @@ package struct FileWrite: Sendable {
 
     package func check() throws {
         guard try DurableFile.digest(file) == expected else {
-            throw WorldError.invalid("\(file.lastPathComponent) changed outside Structura; reopen the document before saving")
+            throw FileWriteConflict(file: file)
         }
     }
 
@@ -106,7 +107,9 @@ package final class DocumentWrite: PreparedDocumentSave {
             return try installation(sources: sources, absentVersions: absentVersions, files: installed.map(\.savedChange))
         } catch {
             if exchanging, entityWrites.allSatisfy({ (try? $0.wasInstalled()) == true }) { installed += entityWrites }
-            if let attempted, (try? attempted.wasInstalled()) == true {
+            let failure = error as NSError
+            let conflict = error is FileWriteConflict || failure.domain == NSPOSIXErrorDomain && failure.code == EEXIST
+            if let attempted, !conflict, (try? attempted.wasInstalled()) == true {
                 installed.append(attempted)
             }
             if !installed.isEmpty {
@@ -139,4 +142,10 @@ package final class DocumentWrite: PreparedDocumentSave {
         }
         return SaveInstallation(backing: saved, sources: updated, files: files)
     }
+}
+
+private struct FileWriteConflict: LocalizedError {
+    let file: URL
+
+    var errorDescription: String? { "\(file.lastPathComponent) changed outside Structura; reopen the document before saving" }
 }

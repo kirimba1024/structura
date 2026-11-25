@@ -137,8 +137,14 @@ package enum DocumentPersistence: DocumentBacking {
             guard savedObjects == acceptedObjects, entities.added.isEmpty, entities.removed.isEmpty else {
                 throw WorldError.invalid("Saved structure NBT differs from the accepted edit")
             }
+            let expected: Data?
+            if case .structure = self, source.isStored {
+                expected = source.digest
+            } else {
+                expected = nil
+            }
             return DocumentWrite(
-                backing: self, writes: [FileWrite(file: url, data: data, expected: try DurableFile.digest(url))], lease: lease,
+                backing: self, writes: [FileWrite(file: url, data: data, expected: expected)], lease: lease,
                 savedBacking: .structure(savedSource))
         }
     }

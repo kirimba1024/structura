@@ -686,3 +686,4 @@
 | 0693 | [История игрока переживает вытеснение из кэша](0693-player-history-survives-cache-eviction.md) | принято; 41 Debug и 41 ASan проверка без ошибок и пропусков. |
 | 0694 | [Scoped-правки сущностей допускают отсутствующие UUID](0694-scoped-entity-patches-allow-missing-uuids.md) | принято; 28 Debug и 28 ASan проверок без ошибок и пропусков. |
 | 0695 | [История расширения Litematic сохраняется после Save](0695-litematic-growth-history-survives-save.md) | принято; 28 Debug и 28 ASan проверок без ошибок и пропусков. |
+| 0696 | [Первый Save сохраняет условие создания нового файла](0696-first-save-keeps-exclusive-publication.md) | принято; 19 Debug и 19 ASan проверок без ошибок и пропусков. |
