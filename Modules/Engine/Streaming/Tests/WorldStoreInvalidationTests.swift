@@ -270,14 +270,20 @@ final class WorldStoreInvalidationTests: XCTestCase {
         try await busy.value
         let original = try await tasks[0].value
         XCTAssertNotNil(original)
-        for task in tasks.dropFirst() {
+        do {
+            _ = try await tasks[1].value
+            XCTFail("The neighbor source was replaced by Save")
+        } catch is CancellationError {}
+        for task in tasks.dropFirst(2) {
             let source = try await task.value
             XCTAssertNotNil(source)
         }
         let saved = try await store.read(point.column)
         XCTAssertEqual(saved?.sections[0]?.state(1, 1, 1), glass)
+        let retained = await store.statistics()
+        for x in 2..<4 { _ = try await store.source(.init(x: x, z: 0)) }
         let statistics = await store.statistics()
-        XCTAssertEqual(statistics.reads, 5)
+        XCTAssertEqual(statistics.reads, retained.reads)
     }
 
     func testLocalRefreshRejectsOldDecodeAndKeepsUnrelatedDecodes() async throws {

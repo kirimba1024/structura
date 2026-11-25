@@ -1,0 +1,394 @@
+{
+  "block": "BUG23-24",
+  "baseline_commit": "3b0c5e4330db20b0a19181004df4be17a613dbd2",
+  "objective": "Refresh every changed installed Save receipt, including neighbor relight/fluid writes and partial installation; preserve unrelated cache and genuine external conflicts.",
+  "source_hashes": {
+    "Modules/Engine/Document/Sources/DocumentSave.swift": "ea49f3663c2fb7e4630d55264c258ccd7fa46ac826e5466aa4e5e852bc7fe130",
+    "Modules/Engine/Streaming/Tests/SavedNeighborSourceTests.swift": "6fdfb3c54548d31c841c05afcb3b1f09ea564890c2f511d18e996288605c9071",
+    "Modules/Engine/Streaming/Tests/WorldStoreInvalidationTests.swift": "1e61e1b245a8849b6e6a572c741324a1a2fb3d5a251a7d6637cc5e72ffcfe268"
+  },
+  "baseline_save_sha256": "f7bf6ff7477e406e8dde3efbd32bfdc5cb6c9f796ed5809cedaff049e195be65",
+  "groups": [
+    "SavedNeighborSourceTests",
+    "WorldStoreInvalidationTests",
+    "LocalSaveTests",
+    "FluidSaveTests",
+    "SavedLightingDataTests/testEditsAndUndoKeepOriginalSavedLightInTheEditor",
+    "MultiFileSaveFailureTests/testEveryFailureBeforeAnInstallKeepsWholeFilesAndRetryFinishesPOIAndEntities",
+    "MultiFileSaveFailureTests/testEveryFailureAfterAnInstallKeepsReceiptsDirtyHistoryAndRetryFinishesTheSave",
+    "SaveTests",
+    "SaveRetryTests",
+    "SaveResponsivenessTests"
+  ],
+  "checks": [
+    {
+      "command": "saved-neighbor-sources-final: Debug and ASan Save continuation",
+      "pid": 61179,
+      "status": "failed",
+      "seconds": 20.423,
+      "source_sha256": "07671af81a81df2cc092f1819bb1d41ce47590738a75b142159f2c28927b6514",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "reason": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "StreamingTests\\.SavedNeighborSourceTests|StreamingTests\\.WorldStoreInvalidationTests|WorldFilesTests\\.FluidSaveTests|WorldFilesTests\\.LocalSaveTests|WorldFilesTests\\.MultiFileSaveFailureTests/testEveryFailureAfterAnInstallKeepsReceiptsDirtyHistoryAndRetryFinishesTheSave|WorldFilesTests\\.MultiFileSaveFailureTests/testEveryFailureBeforeAnInstallKeepsWholeFilesAndRetryFinishesPOIAndEntities|WorldFilesTests\\.SavedLightingDataTests/testEditsAndUndoKeepOriginalSavedLightInTheEditor"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261125T113621.760078Z-042bc3/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 205703368704,
+            "build_bytes": 14090674176,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 61183,
+          "seconds": 19.996,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 40,
+            "passedTests": 38,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "assertionFailures": 4,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[StreamingTests.SavedNeighborSourceTests testAnExternalNeighborChangeStillRefusesSaveAndPreservesThePendingEdit]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[StreamingTests.WorldStoreInvalidationTests testSavePreservesUnrelatedPendingSources]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261125T113621.760078Z-042bc3"
+    },
+    {
+      "command": "saved-neighbor-sources-final: Debug and ASan Save continuation",
+      "pid": 61951,
+      "status": "passed",
+      "seconds": 68.694,
+      "source_sha256": "1d09992abd80238b5a2d4d0d5d2e05bb76030ac20e6bb8447cdf59c30d4cc155",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "reason": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "StreamingTests\\.SavedNeighborSourceTests|StreamingTests\\.WorldStoreInvalidationTests|WorldFilesTests\\.FluidSaveTests|WorldFilesTests\\.LocalSaveTests|WorldFilesTests\\.MultiFileSaveFailureTests/testEveryFailureAfterAnInstallKeepsReceiptsDirtyHistoryAndRetryFinishesTheSave|WorldFilesTests\\.MultiFileSaveFailureTests/testEveryFailureBeforeAnInstallKeepsWholeFilesAndRetryFinishesPOIAndEntities|WorldFilesTests\\.SavedLightingDataTests/testEditsAndUndoKeepOriginalSavedLightInTheEditor"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T113907.152387Z-1400d1/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 205748944896,
+            "build_bytes": 14021009408,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 61955,
+          "seconds": 17.387,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 40,
+            "passedTests": 40,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T113907.152387Z-1400d1/debug.xcresult",
+            "-only-testing:StructuraTests/SaveResponsivenessTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T113907.152387Z-1400d1/debug-tests.log",
+          "storage": {
+            "free_bytes": 205748940800,
+            "build_bytes": 14020624384,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 62151,
+          "seconds": 6.492,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 22,
+            "passedTests": 22,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261125T113907.152387Z-1400d1/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "StreamingTests\\.SavedNeighborSourceTests|StreamingTests\\.WorldStoreInvalidationTests|WorldFilesTests\\.FluidSaveTests|WorldFilesTests\\.LocalSaveTests|WorldFilesTests\\.MultiFileSaveFailureTests/testEveryFailureAfterAnInstallKeepsReceiptsDirtyHistoryAndRetryFinishesTheSave|WorldFilesTests\\.MultiFileSaveFailureTests/testEveryFailureBeforeAnInstallKeepsWholeFilesAndRetryFinishesPOIAndEntities|WorldFilesTests\\.SavedLightingDataTests/testEditsAndUndoKeepOriginalSavedLightInTheEditor",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T113907.152387Z-1400d1/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 205747310592,
+            "build_bytes": 14021251072,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 62193,
+          "seconds": 36.863,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 40,
+            "passedTests": 40,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T113907.152387Z-1400d1/debug-asan.xcresult",
+            "-only-testing:StructuraTests/SaveResponsivenessTests",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/SaveTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T113907.152387Z-1400d1/asan-tests.log",
+          "storage": {
+            "free_bytes": 205724655616,
+            "build_bytes": 14023372800,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 62770,
+          "seconds": 7.435,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 22,
+            "passedTests": 22,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261125T113907.152387Z-1400d1/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261125T113907.152387Z-1400d1"
+    },
+    {
+      "command": "check --quick",
+      "pid": 63715,
+      "status": "passed",
+      "seconds": 28.84,
+      "source_sha256": "1d09992abd80238b5a2d4d0d5d2e05bb76030ac20e6bb8447cdf59c30d4cc155",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "reason": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T114550.896583Z-0c0415/repository-policy.log",
+          "pid": 63721,
+          "seconds": 0.091,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T114550.896583Z-0c0415/source-format.log",
+          "pid": 63739,
+          "seconds": 0.146,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T114550.896583Z-0c0415/architecture.log",
+          "pid": 63749,
+          "seconds": 6.974,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T114550.896583Z-0c0415/module-map.log",
+          "pid": 63753,
+          "seconds": 0.165,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T114550.896583Z-0c0415/tool-tests.log",
+          "pid": 63754,
+          "seconds": 21.254,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "id": "20261125T114550.896583Z-0c0415"
+    }
+  ],
+  "limits": [
+    "Headless/offscreen only; actual temporary Anvil worlds, no user sources written",
+    "No downloads, dependencies, client/window launch or Release",
+    "No broad cache reset or writer/conflict-check changes"
+  ],
+  "baseline_evidence": "docs/research/2026-11-23-placement-bugs.md: BUG23-24 and confirmation 25.11; default-cache neighbor and same-column continuation failed, no-cache and explicit-neighbor refresh controls passed.",
+  "scenarios": [
+    "Default DocumentContent Save, neighbor Paint, Undo/Redo, repeated Save; unchanged tracked distant column stays decoded",
+    "Local lighting of the original column continues without manual neighbor priming",
+    "Same sequence with zero-byte cache remains valid",
+    "Real late file-installation failure updates the saved neighbor before edit and retry",
+    "Only a scheduled fluid tick changes the neighbor, preserving its other complete typed NBT",
+    "Saved neighbor invalidates a pending old neighborhood; unrelated decode completes",
+    "Already unlit unchanged neighbor keeps its cached receipt and column",
+    "Real external neighbor modification still refuses Save, keeps pending edit and preserves file bytes"
+  ],
+  "verification_notes": [
+    "The first 40-test Debug package cohort passed 38 cases and failed two controls. The external-writer control modified an unwritten neighbor, which Save correctly preserved; changed the next edit to that same neighbor so it is a genuine written-source conflict. Updated the pre-existing pending-source test: Save now physically writes the relit neighbor, so its old source must cancel; unrelated sources must still complete and be reusable without another read. Also made the distant retained-column control a previously saved, tracked column. No production changes after the first run. Repeat the same final Debug/ASan cohort.",
+    "The same full final cohort passed all 62 Debug and 62 ASan checks on one unchanged runner snapshot. No source edits occurred during this repeat."
+  ],
+  "verification": {
+    "status": "passed",
+    "run": "20261125T113907.152387Z-1400d1",
+    "debug_tests": 62,
+    "asan_tests": 62,
+    "skipped": 0,
+    "sources_unchanged": true,
+    "quick": "passed",
+    "committed_source_hashes_verified": true
+  },
+  "baseline_document_save_sha256": "f7bf6ff7477e406e8dde3efbd32bfdc5cb6c9f796ed5809cedaff049e195be65",
+  "committed_source_hashes": {
+    "Modules/Engine/Document/Sources/DocumentSave.swift": "ea49f3663c2fb7e4630d55264c258ccd7fa46ac826e5466aa4e5e852bc7fe130",
+    "Modules/Engine/Streaming/Tests/SavedNeighborSourceTests.swift": "6fdfb3c54548d31c841c05afcb3b1f09ea564890c2f511d18e996288605c9071",
+    "Modules/Engine/Streaming/Tests/WorldStoreInvalidationTests.swift": "1e61e1b245a8849b6e6a572c741324a1a2fb3d5a251a7d6637cc5e72ffcfe268"
+  }
+}

@@ -16,16 +16,16 @@
 
 ## Очередь — уточнено 22.11
 
-**Сначала [отказы 22.11](research/2026-11-22-live-editor-feedback.md):** небо → Isolate. Проверены Select, Place/Move, шаг/ширина кистей, свет Erase, Terrain (вода и перенос), Undo Players, Grow/Trim, первый Save, Envelope, Animations, луч, предупреждения света/heightmap и захват Copy. [BUG23-21 закрыт](decisions/0704-captured-source-version-before-move.md): Move сохраняет версию захваченного источника. [BUG23-25/26 закрыты](decisions/0705-native-entity-versions-in-transfer.md): сохраняются схемы сущностей и количество предметов.
+**Сначала [отказы 22.11](research/2026-11-22-live-editor-feedback.md):** небо → Isolate. Проверены Select, Place/Move, шаг/ширина кистей, свет Erase, Terrain (вода и перенос), Undo Players, Grow/Trim, первый Save, Envelope, Animations, луч, предупреждения света/heightmap и захват Copy. [BUG23-21](decisions/0704-captured-source-version-before-move.md) и [25/26](decisions/0705-native-entity-versions-in-transfer.md) закрыты. [BUG23-24](decisions/0706-refresh-saved-neighbor-sources.md): Save обновляет соседей.
 Далее [остаток замечаний 10–14.11](research/2026-11-10-live-editor-fixes.md); принятые исправления повторно не брать.
 Приняты [объёмы Isolate](decisions/0576-independent-isolate-volume-publication.md) и [этапы кадра K5](decisions/0577-named-scene-preparation-and-submission.md); живой клик не проверен.
-[S2](decisions/0581-owned-tool-restoration-and-flight-transitions.md) и [M3/S3](decisions/0580-workspace-drain-and-independent-editing-tests.md) приняты: инструмент, переходы, завершение документа и независимые операции; UX11 остаётся открытым.
-[LGM18](decisions/0622-physical-saved-light-and-unambiguous-models.md) закрыт: физические samples, partial faces, smooth/flat, variants и порядок quads; 105 ASan-сценариев и ограниченный Release-замер.
+Приняты [S2](decisions/0581-owned-tool-restoration-and-flight-transitions.md) и [M3/S3](decisions/0580-workspace-drain-and-independent-editing-tests.md).
+Принят [LGM18](decisions/0622-physical-saved-light-and-unambiguous-models.md).
 
 **UX11 — в работе:** [упрощение инструментов и меню](research/2026-11-11-editor-simplification.md): независимость настроек и границы задач → понятное размещение окон и устойчивые контролы → Replace без формул → кисти и привычки Minecraft → инвентарь/данные → поиск и остальные контексты.
 Вариант: [лёгкое управление у 3D](research/2026-11-11-editor-simplification.md#рекомендуемое-устройство-рабочего-места), компактная форма текущей задачи и действия у объекта.
 UX11: [0600–0620, 0641–0651](decisions/README.md) приняты; [Extend layer](decisions/0656-extrusion-preview-continuity.md) проверен offscreen; [привязка меню](decisions/0657-selection-actions-follow-presented-preview.md) исправлена. VISUAL14, чёрный лёд, hover и живые диалоги открыты.
-В [0553](decisions/0553-persistent-replacement-and-structured-block-input.md) принят Paint/Replace/Paste; [0561](decisions/0561-selection-inventory-menus-and-brush-width.md) — Select/Inventory, меню, кисти и Search. [0565](decisions/0565-catalog-keyboard-and-selection-context.md) — клавиатура и адресат каталога; [0583](decisions/0583-native-text-and-composition-keep-keyboard-input.md) — native-ввод; [0587](decisions/0587-escape-closes-context-before-preview.md) — уровни Escape; [0566](decisions/0566-classic-controls-in-the-3d-workspace.md) — классические контролы. В [0562](decisions/0562-operation-forms-and-stable-context-actions.md) внесены формы операций; два широких ASan-теста компоновки открыты. Незакрытые требования — в связанных карточках. [Требования](decisions/0548-predictable-tool-panels-and-simple-input.md).
+UI: [0553/0561/0565/0583/0587/0566/0562](decisions/README.md) приняты; два широких ASan-теста компоновки открыты. [Требования](decisions/0548-predictable-tool-panels-and-simple-input.md).
 
 1. **CLEAN03 — в работе:** [очистка и надёжность](research/2026-11-03-claude-cleanup-and-strength.md),
    [манёвренный код A1–A7](research/2026-11-03-claude-maneuverable-code.md), [инструмент и цель](debt.md#queue-simplification), [условия 0411](decisions/0411-current-rules-and-targeted-checks.md).

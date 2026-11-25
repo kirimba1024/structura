@@ -91,7 +91,10 @@ extension WorldDocument {
         view = replacement
         self.persistence = installation.backing
         context = installation.backing
-        let affected = persistence.isWorld ? columns : Set(savedSources.keys)
+        let affected =
+            persistence.isWorld
+            ? columns.union(installation.sources.filter { currentSources[$0.key] != $0.value }.keys)
+            : Set(savedSources.keys)
         await sourcesChanged(installation.backing, affected)
         if let failure { throw failure }
         return DocumentChange(view: view, affected: affected.union(affected.flatMap(\.neighbors)), changedBlocks: 0, label: "Saved")
