@@ -1,0 +1,659 @@
+{
+  "date": "2026-11-25",
+  "decision": "0700",
+  "issues": [
+    "BUG23-17",
+    "QUALITY25 batch Trim biomes"
+  ],
+  "head_before": "dd3b409b588d601ac5e28d42018707ff21e86ea6",
+  "source_scope": "Actual shared worktree, preserving foreign WIP; no clean-HEAD claim. Sponge native reframing only, no new biome editing or format conversion.",
+  "source_hashes": {
+    "Modules/Engine/Formats/Sources/SpongeBiomeWrite.swift": "7b09bef49234720d3ae1b321f83cfab55edca1a6a64f61aaa01bd65e833e3897",
+    "Modules/Engine/Formats/Tests/SpongeBiomeWriteTests.swift": "29d87e5da9b0b97d47c58661b2130948cffdb430418a8e22a0c04bd326961be2",
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "b809f4c6fe51afc288ee6470b35a6493052fd9b22d6f45fd79ed3c77801f310a",
+    "Modules/Engine/WorldFiles/Tests/SpongeBiomeHistoryTests.swift": "4c052cb050859873ebf020d50ee9541cd777ae055ecee2e446907299cdb3e2c6",
+    "Modules/Shell/Tests/SpongeBiomeBatchTests.swift": "4b4756f84f45ca032eed0e61d2ba69c58c78fdcc98040c154b05884433b474a6"
+  },
+  "preflight": {
+    "free_bytes": 208245661696,
+    "build_bytes": 13762650112,
+    "visible_user_app": false,
+    "other_live_runner": false,
+    "observed_other_runner": 4646,
+    "verification_launch": "Deferred by the common runner lock; existing PID 4646 confirmed live. No second build started."
+  },
+  "groups": [
+    "SpongeBiomeWriteTests",
+    "SpongeBiomeHistoryTests",
+    "SpongeBiomeBatchTests",
+    "SpongeRecordWriteTests",
+    "SpongeEntityPreservationTests",
+    "SaveTests/testStructureSaveRetainsUndoOnlyInTheOpenSession"
+  ],
+  "verification_status": "17 Debug and 17 ASan checks plus all five commit-hook quick checks passed with no failures or skips on one unchanged source snapshot.",
+  "cases": [
+    "Sponge v2 2D and v3 3D: explicit and automatic growth in six directions, Save/Undo/Save/Redo/Save, including 8x4x8 to 12x4x8 and a negative document origin.",
+    "All old block and biome addresses plus new edge continuation are checked after reopen; independent varint decoding, sparse multibyte IDs, complete typed palettes and foreign metadata.",
+    "Block-only edits keep exact biome payload. Files without biomes remain without them. Global v2 IDs without a palette are retained.",
+    "Malformed data, palette and range/count failures refuse before Save publication and preserve dirty/Undo/Redo and retry.",
+    "Actual NativeBatch Trim crops one-dimensional and cubic fixtures in both versions; malformed channels create no output and input bytes remain unchanged."
+  ],
+  "limits": [
+    "Synthetic tiny temporary inputs only; world A and user source files are untouched.",
+    "No downloads, external dependencies, GUI windows, own Release or new build caches.",
+    "Checked against the official Sponge specs and WorldEdit source; no claim of a Minecraft or WorldEdit runtime test."
+  ],
+  "runs": [
+    {
+      "command": "sponge-biomes-final: Debug then ASan (shared dev runner)",
+      "pid": 6086,
+      "status": "failed",
+      "seconds": 20.707,
+      "source_sha256": "da68cf25a0d6648cf0d80f8656d5464d61bb86ba8744dc173cd8f7d66772e905",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "reason": "14 selected package tests passed. Xcode compilation stopped before selected Shell tests in unrelated RelitEntityPreviewContinuityTests.swift: async preparePreview was inside XCTUnwrap autoclosure. Current shared file already splits await from XCTUnwrap; no biome source change.",
+      "exit_code": 65,
+      "id": "20261125T082356.317507Z-8a3ef0",
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.SpongeBiomeWriteTests|FormatsTests\\.SpongeEntityPreservationTests|FormatsTests\\.SpongeRecordWriteTests|WorldFilesTests\\.SpongeBiomeHistoryTests"
+          ],
+          "pid": 6090,
+          "status": "passed",
+          "seconds": 15.104,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T082356.317507Z-8a3ef0/debug-package-tests.log"
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T082356.317507Z-8a3ef0/debug.xcresult",
+            "-only-testing:StructuraTests/SaveTests/testStructureSaveRetainsUndoOnlyInTheOpenSession",
+            "-only-testing:StructuraTests/SpongeBiomeBatchTests",
+            "test"
+          ],
+          "pid": 6528,
+          "status": "failed",
+          "seconds": 5.132,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T082356.317507Z-8a3ef0/debug-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "sponge-biomes-final: Debug then ASan (shared dev runner)",
+      "pid": 6845,
+      "status": "changed",
+      "seconds": 296.989,
+      "source_sha256": "1dc4d101f167edab165bfec1a41414de231bd79b520cdd75cf701ff28eb69744",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/Meshing/Sources/EditPreview.swift",
+        "Modules/Engine/Meshing/Tests/RelitEntityPreviewTests.swift"
+      ],
+      "reason": "All 17 Debug and 17 ASan tests passed. During the combined run two unrelated shared Meshing files changed (EditPreview.swift and RelitEntityPreviewTests.swift); repeat the same cached cohort to obtain an unchanged global snapshot. All five biome source hashes are unchanged.",
+      "exit_code": 1,
+      "id": "20261125T082541.259392Z-07e702",
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.SpongeBiomeWriteTests|FormatsTests\\.SpongeEntityPreservationTests|FormatsTests\\.SpongeRecordWriteTests|WorldFilesTests\\.SpongeBiomeHistoryTests"
+          ],
+          "pid": 6849,
+          "status": "passed",
+          "seconds": 8.56,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T082541.259392Z-07e702/debug-package-tests.log"
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T082541.259392Z-07e702/debug.xcresult",
+            "-only-testing:StructuraTests/SaveTests/testStructureSaveRetainsUndoOnlyInTheOpenSession",
+            "-only-testing:StructuraTests/SpongeBiomeBatchTests",
+            "test"
+          ],
+          "pid": 7061,
+          "status": "passed",
+          "seconds": 3.783,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T082541.259392Z-07e702/debug-tests.log"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.SpongeBiomeWriteTests|FormatsTests\\.SpongeEntityPreservationTests|FormatsTests\\.SpongeRecordWriteTests|WorldFilesTests\\.SpongeBiomeHistoryTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 7088,
+          "status": "passed",
+          "seconds": 132.34,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T082541.259392Z-07e702/asan-package-tests.log"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T082541.259392Z-07e702/debug-asan.xcresult",
+            "-only-testing:StructuraTests/SaveTests/testStructureSaveRetainsUndoOnlyInTheOpenSession",
+            "-only-testing:StructuraTests/SpongeBiomeBatchTests",
+            "test"
+          ],
+          "pid": 8282,
+          "status": "passed",
+          "seconds": 151.321,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T082541.259392Z-07e702/asan-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "sponge-biomes-final: Debug then ASan (shared dev runner)",
+      "pid": 9631,
+      "status": "changed",
+      "seconds": 65.255,
+      "source_sha256": "57cfda5f4e70795959740a48f9ccc0fa5a8c2f56b666d0a27594cabc2afd3f87",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/Meshing/AGENTS.md"
+      ],
+      "reason": "All 17 Debug and 17 ASan tests passed. The only shared snapshot change was Modules/Engine/Meshing/AGENTS.md; all executable source hashes and the five owned files were unchanged. Repeat the cached cohort to satisfy the runner's complete-snapshot gate.",
+      "exit_code": 1,
+      "id": "20261125T083115.694044Z-8ecd1a",
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.SpongeBiomeWriteTests|FormatsTests\\.SpongeEntityPreservationTests|FormatsTests\\.SpongeRecordWriteTests|WorldFilesTests\\.SpongeBiomeHistoryTests"
+          ],
+          "pid": 9635,
+          "status": "passed",
+          "seconds": 18.371,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T083115.694044Z-8ecd1a/debug-package-tests.log"
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T083115.694044Z-8ecd1a/debug.xcresult",
+            "-only-testing:StructuraTests/SaveTests/testStructureSaveRetainsUndoOnlyInTheOpenSession",
+            "-only-testing:StructuraTests/SpongeBiomeBatchTests",
+            "test"
+          ],
+          "pid": 10287,
+          "status": "passed",
+          "seconds": 9.054,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T083115.694044Z-8ecd1a/debug-tests.log"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.SpongeBiomeWriteTests|FormatsTests\\.SpongeEntityPreservationTests|FormatsTests\\.SpongeRecordWriteTests|WorldFilesTests\\.SpongeBiomeHistoryTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 10385,
+          "status": "passed",
+          "seconds": 31.512,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T083115.694044Z-8ecd1a/asan-package-tests.log"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T083115.694044Z-8ecd1a/debug-asan.xcresult",
+            "-only-testing:StructuraTests/SaveTests/testStructureSaveRetainsUndoOnlyInTheOpenSession",
+            "-only-testing:StructuraTests/SpongeBiomeBatchTests",
+            "test"
+          ],
+          "pid": 10799,
+          "status": "passed",
+          "seconds": 5.304,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T083115.694044Z-8ecd1a/asan-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "sponge-biomes-final: Debug then ASan (shared dev runner)",
+      "pid": 11237,
+      "status": "passed",
+      "seconds": 40.923,
+      "source_sha256": "8b19c8ee114360529944d2e6107886a605b9b7fbcc5788ec70795e62ac005e9b",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "reason": null,
+      "exit_code": 0,
+      "id": "20261125T083319.669916Z-e05aec",
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.SpongeBiomeWriteTests|FormatsTests\\.SpongeEntityPreservationTests|FormatsTests\\.SpongeRecordWriteTests|WorldFilesTests\\.SpongeBiomeHistoryTests"
+          ],
+          "pid": 11241,
+          "status": "passed",
+          "seconds": 11.558,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T083319.669916Z-e05aec/debug-package-tests.log"
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T083319.669916Z-e05aec/debug.xcresult",
+            "-only-testing:StructuraTests/SaveTests/testStructureSaveRetainsUndoOnlyInTheOpenSession",
+            "-only-testing:StructuraTests/SpongeBiomeBatchTests",
+            "test"
+          ],
+          "pid": 11477,
+          "status": "passed",
+          "seconds": 4.371,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T083319.669916Z-e05aec/debug-tests.log"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.SpongeBiomeWriteTests|FormatsTests\\.SpongeEntityPreservationTests|FormatsTests\\.SpongeRecordWriteTests|WorldFilesTests\\.SpongeBiomeHistoryTests",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 11510,
+          "status": "passed",
+          "seconds": 20.155,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T083319.669916Z-e05aec/asan-package-tests.log"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T083319.669916Z-e05aec/debug-asan.xcresult",
+            "-only-testing:StructuraTests/SaveTests/testStructureSaveRetainsUndoOnlyInTheOpenSession",
+            "-only-testing:StructuraTests/SpongeBiomeBatchTests",
+            "test"
+          ],
+          "pid": 11696,
+          "status": "passed",
+          "seconds": 4.162,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T083319.669916Z-e05aec/asan-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 12472,
+      "status": "passed",
+      "seconds": 35.168,
+      "source_sha256": "8b19c8ee114360529944d2e6107886a605b9b7fbcc5788ec70795e62ac005e9b",
+      "sources_unchanged": true,
+      "exit_code": 0,
+      "id": "20261125T083607.987770Z-23418a",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "seconds": 0.134
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "seconds": 0.281
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "seconds": 7.846
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "seconds": 0.271
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "seconds": 25.532
+        }
+      ]
+    }
+  ],
+  "source_sha256": "8b19c8ee114360529944d2e6107886a605b9b7fbcc5788ec70795e62ac005e9b",
+  "postflight": {
+    "free_bytes": 199065600000,
+    "build_bytes": 13830352896
+  }
+}

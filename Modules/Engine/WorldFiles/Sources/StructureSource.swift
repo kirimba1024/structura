@@ -203,9 +203,11 @@ package struct StructureSource: Sendable {
         var output: NBT
         if originalSponge {
             let original = root["Schematic"] ?? root
+            let offset = bounds.lower - (extent?.lower ?? bounds.lower)
             let fresh = try SpongeRecordWrite.preserving(
-                generated["Schematic"] ?? generated, from: original, offset: bounds.lower.vector - (extent?.lower ?? bounds.lower).vector)
-            var merged = merge(original, fresh)
+                generated["Schematic"] ?? generated, from: original, offset: offset.vector)
+            var merged = merge(
+                try SpongeBiomeWrite.reframed(original, from: clipboard.size, to: value.size, offset: SIMD3(offset.x, offset.y, offset.z)), fresh)
             if case .compound(var fields) = merged, let blocks = original["Blocks"], let updated = fresh["Blocks"] {
                 fields["Blocks"] = merge(blocks, updated)
                 merged = .compound(fields)
