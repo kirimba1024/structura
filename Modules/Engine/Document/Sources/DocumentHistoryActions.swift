@@ -193,6 +193,9 @@ private enum HistoryDelta {
         for action in later {
             try check()
             if let quarantine = action.quarantine, command.columns.contains(quarantine.column) { throw conflict(action.label) }
+            if let extent = action.extent, touched.values.contains(where: { $0.contains { !extent.after.contains($0) } }) {
+                throw conflict(action.label)
+            }
             for page in action.pages {
                 if !dependencies.isDisjoint(with: [page.address.column]) || !(page.after.sourceDependencies ?? []).isDisjoint(with: command.columns) {
                     throw conflict(action.label)
@@ -260,6 +263,10 @@ private enum HistoryDelta {
             let difference = try EntityTree.difference(from: old, to: new)
             let identities = try identities(difference.added + difference.removed)
             for action in later {
+                try check()
+                if let extent = action.extent, try difference.removed.contains(where: { !extent.after.contains(try EntityTree.block($0)) }) {
+                    throw conflict(action.label)
+                }
                 for laterChange in action.entities ?? [] where laterChange.column == address {
                     let delta = try EntityTree.difference(from: EntityTree.roots(laterChange.before ?? base.entities), to: EntityTree.roots(laterChange.after))
                     if !identities.isDisjoint(with: try self.identities(delta.added + delta.removed)) { throw conflict(action.label) }
@@ -285,7 +292,7 @@ private enum HistoryDelta {
     }
     private static func conflict(_ label: String) -> WorldError {
         WorldError.invalid(
-            "Cannot undo only this action: \(label) changes the same cells, NBT, entities or connection dependencies. Nothing was changed; undo the dependent action first or use Restore to this state"
+            "Cannot undo only this action: \(label) changes the same cells, NBT, entities, structure bounds or connection dependencies. Nothing was changed; undo the dependent action first or use Restore to this state"
         )
     }
 }

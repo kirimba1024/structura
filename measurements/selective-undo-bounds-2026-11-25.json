@@ -1,0 +1,395 @@
+{
+  "block": "BUG23-28",
+  "baseline_commit": "dd03a819ef5c1288e3d76a9dbd3fe27b03bb96c9",
+  "objective": "Refuse selective inverses that conflict with later structure bounds before accepting contents that Save would omit; preserve independent inverses and ordinary Undo/Redo.",
+  "decision": "docs/decisions/0711-selective-undo-respects-later-bounds.md",
+  "source_hashes": {
+    "Modules/Engine/Document/Sources/DocumentHistoryActions.swift": "87ccce2f70163c547a69533cf747e88f8ebd0f987ae901ceb9af303e8b4c6093",
+    "Modules/Engine/WorldFiles/Tests/SelectiveUndoBoundsTests.swift": "9c8a15e69f047358df664b0cf01f20b7cfd821a19d02aa987e574a9807f94fe2"
+  },
+  "working_bounds_dependencies": {
+    "Modules/Engine/Document/Sources/WorldDocument.swift": "3bf9678d4b45b1a94c0090c42c77f1f7c04df51578ce05b8952f0d66ca0fd254",
+    "Modules/Engine/Document/Sources/StructureBounds.swift": "a65de5bf905bd931647227258307afe4c0ca87ad772dc34bf23531436e9293f9",
+    "Modules/Engine/Document/Sources/EditPreparation.swift": "d67aef78060e6a454c1bebd10db7a48d9f1504c7c031ca7f7966c88c53e77985",
+    "Modules/Engine/Document/Sources/DocumentEditing.swift": "0026b287932cc86006612035932d1b6230600f2eb1461867e19b436df6fc489b",
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "5d08a01a0dad3db4fd0a411879eae21d0bb35624202164692ddf5af18153ecfe"
+  },
+  "dependency_scope": "The accepted0701 Bounds feature is currently parallel/uncommitted. Tests exercise its real current API and file saving; this is not a claim that a clean HEAD without those changes builds. Only this block's code/tests/docs will be staged.",
+  "checks": [
+    {
+      "command": "selective-undo-bounds-final: Debug and ASan",
+      "pid": 90499,
+      "status": "failed",
+      "seconds": 15.171,
+      "source_sha256": "9aebcb75b9d3344d3912468a320ebf26b44ca14ef2cbb753298d446e52746fd3",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.HistoryActionTests|DocumentTests\\.StructureBoundsTests|WorldFilesTests\\.SelectiveUndoBoundsTests|WorldFilesTests\\.StructureResizeSaveTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261125T143846.407316Z-6d000c/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 204791582720,
+            "build_bytes": 14210211840,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 90503,
+          "seconds": 14.751,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 25,
+            "passedTests": 24,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 6,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[WorldFilesTests.SelectiveUndoBoundsTests testRestoredEntityTreeCannotEscapeTheFrame]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261125T143846.407316Z-6d000c"
+    },
+    {
+      "command": "selective-undo-bounds-final: Debug and ASan",
+      "pid": 90991,
+      "status": "passed",
+      "seconds": 76.386,
+      "source_sha256": "b34408e2c66401ef50c8d8f333c2bb9d7dbe86b2c1fb1045111e1dd9dca0dcc3",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.HistoryActionTests|DocumentTests\\.StructureBoundsTests|WorldFilesTests\\.SelectiveUndoBoundsTests|WorldFilesTests\\.StructureResizeSaveTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T143938.034430Z-0bdbe1/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 204768043008,
+            "build_bytes": 14211309568,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 90995,
+          "seconds": 8.46,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 25,
+            "passedTests": 25,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T143938.034430Z-0bdbe1/debug.xcresult",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/HistoryInspectionTests",
+            "-only-testing:StructuraTests/SchematicBoundsTests",
+            "-only-testing:StructuraTests/StructureBoundsWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T143938.034430Z-0bdbe1/debug-tests.log",
+          "storage": {
+            "free_bytes": 204766711808,
+            "build_bytes": 14211436544,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 91137,
+          "seconds": 15.764,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261125T143938.034430Z-0bdbe1/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.HistoryActionTests|DocumentTests\\.StructureBoundsTests|WorldFilesTests\\.SelectiveUndoBoundsTests|WorldFilesTests\\.StructureResizeSaveTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T143938.034430Z-0bdbe1/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 204765155328,
+            "build_bytes": 14212087808,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 91176,
+          "seconds": 23.15,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 25,
+            "passedTests": 25,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T143938.034430Z-0bdbe1/debug-asan.xcresult",
+            "-only-testing:StructuraTests/DocumentHistoryTests",
+            "-only-testing:StructuraTests/HistoryInspectionTests",
+            "-only-testing:StructuraTests/SchematicBoundsTests",
+            "-only-testing:StructuraTests/StructureBoundsWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T143938.034430Z-0bdbe1/asan-tests.log",
+          "storage": {
+            "free_bytes": 204729520128,
+            "build_bytes": 14214234112,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 91656,
+          "seconds": 28.499,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261125T143938.034430Z-0bdbe1/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261125T143938.034430Z-0bdbe1"
+    },
+    {
+      "command": "check --quick",
+      "pid": 91981,
+      "status": "passed",
+      "seconds": 28.8,
+      "source_sha256": "b34408e2c66401ef50c8d8f333c2bb9d7dbe86b2c1fb1045111e1dd9dca0dcc3",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T144319.615150Z-29d41d/repository-policy.log",
+          "pid": 91987,
+          "seconds": 0.094,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T144319.615150Z-29d41d/source-format.log",
+          "pid": 92005,
+          "seconds": 0.106,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T144319.615150Z-29d41d/architecture.log",
+          "pid": 92013,
+          "seconds": 6.99,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T144319.615150Z-29d41d/module-map.log",
+          "pid": 92030,
+          "seconds": 0.165,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T144319.615150Z-29d41d/tool-tests.log",
+          "pid": 92031,
+          "seconds": 21.229,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "id": "20261125T144319.615150Z-29d41d"
+    }
+  ],
+  "limits": [
+    "No GUI windows, Computer Use, downloads, source copies or user-world writes",
+    "One shared runner,2buildjobs and existing bounded caches",
+    "No Release or deferred broad layout tests",
+    "Minecraft codec probe unnecessary: regression is absence of the entire accepted container/entity from saved payload"
+  ],
+  "groups": [
+    "HistoryActionTests",
+    "SelectiveUndoBoundsTests",
+    "StructureBoundsTests",
+    "StructureResizeSaveTests",
+    "DocumentHistoryTests",
+    "HistoryInspectionTests",
+    "SchematicBoundsTests",
+    "StructureBoundsWorkflowTests"
+  ],
+  "verification_notes": [
+    "First final cohort6d000c:25 package tests,24pass. All6 assertions in one entity-removal method compared the format reader's absent entities(nil) with an explicit empty array. The actual inverse refusal/state/file checks passed. Correct the test to reject nonempty entities while accepting the supported absent representation. Production unchanged; repeat the cohort because Xcode/ASan were not reached."
+  ],
+  "status": "BUG23-28 implemented and verified in the current0701 working tree",
+  "verification": {
+    "cohort": "20261125T143938.034430Z-0bdbe1",
+    "pid": 90991,
+    "seconds": 76.386,
+    "sources_unchanged": true,
+    "debug_tests": 43,
+    "asan_tests": 43,
+    "own_source_hashes_verified": 2,
+    "parallel_bounds_sources_verified": 5,
+    "formats": [
+      "JavaNBT",
+      "Sponge",
+      "Litematic"
+    ],
+    "scope": "Actual current Bounds/Document/Save/reopen flow; no visible window or user-world write. Parallel0701 Bounds files are uncommitted, so a clean-HEAD build without them is not claimed.",
+    "mandatory_quick": "20261125T144319.615150Z-29d41d",
+    "mandatory_quick_passed": true
+  },
+  "committed_source_hashes": {
+    "Modules/Engine/Document/Sources/DocumentHistoryActions.swift": "87ccce2f70163c547a69533cf747e88f8ebd0f987ae901ceb9af303e8b4c6093",
+    "Modules/Engine/WorldFiles/Tests/SelectiveUndoBoundsTests.swift": "9c8a15e69f047358df664b0cf01f20b7cfd821a19d02aa987e574a9807f94fe2"
+  },
+  "ownership_notes": [
+    "Only the HistoryDelta fix and new regression test are staged whole. Owner/contract/index/plan are reconstructed from HEAD with this block's changes only. Foreign0701Bounds implementation and other UI/preview/library changes remain untouched and uncommitted. The real working0701API was verified as an explicitly recorded dependency."
+  ],
+  "verified_source_set_sha256": "940b9615b36407a5500abb399a8a3dc0a833d4762858c8fc6d20f9b9f7cabcf2",
+  "committed_source_set_sha256": "940b9615b36407a5500abb399a8a3dc0a833d4762858c8fc6d20f9b9f7cabcf2"
+}
