@@ -1,0 +1,319 @@
+{
+  "block": "BUG23-27",
+  "date": "2026-11-25",
+  "status": "implemented; 38 Debug and 38 ASan passed without failures or skips",
+  "baseline_commit": "8e9c6d18a91c5a0a3d06fe1667834e36c9b56d56",
+  "scope": "Guard the actual POI chunk source, including absence, from planning through pre-install; preserve independent neighbors, typed POI fields and retry. Existing terrain/entities source and FileWrite guards retained.",
+  "source_hashes": {
+    "Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift": "2552b4cdfd56bbb5ea79562a73d85cbbc96eb0243d53ca3b6f321a108a7eca05",
+    "Modules/Engine/WorldFiles/Sources/DocumentWrite.swift": "68e8e265578af4d6e3ba1bcabc5ad5769d0781938bc06ba274b61e06ab62e6e4",
+    "Modules/Engine/WorldFiles/Tests/POISaveConflictTests.swift": "effce6fd4b356f37c56250ef62af41b33561bcf2b238b16538501314f765257c"
+  },
+  "groups": [
+    "POISaveConflictTests",
+    "WorldSavePreservationTests",
+    "MultiFileSaveFailureTests",
+    "FileWriteTests",
+    "ColumnCreationSafetyTests",
+    "SaveRetryTests",
+    "WorldSaveFeedbackTests"
+  ],
+  "checks": [
+    {
+      "command": "poi-save-conflicts-final: Debug and ASan",
+      "pid": 94286,
+      "status": "passed",
+      "seconds": 177.981,
+      "source_sha256": "2e33b56c7679440263cf975a73155e212721119bed7f3cfbfcdd5b39c09dd7f1",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorldFilesTests\\.ColumnCreationSafetyTests|WorldFilesTests\\.FileWriteTests|WorldFilesTests\\.MultiFileSaveFailureTests|WorldFilesTests\\.POISaveConflictTests|WorldFilesTests\\.WorldSavePreservationTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T145837.743964Z-6202ac/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 203566186496,
+            "build_bytes": 14213525504,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 94290,
+          "seconds": 40.582,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 30,
+            "passedTests": 30,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T145837.743964Z-6202ac/debug.xcresult",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/WorldSaveFeedbackTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T145837.743964Z-6202ac/debug-tests.log",
+          "storage": {
+            "free_bytes": 203560816640,
+            "build_bytes": 14214979584,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 94822,
+          "seconds": 27.65,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261125T145837.743964Z-6202ac/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorldFilesTests\\.ColumnCreationSafetyTests|WorldFilesTests\\.FileWriteTests|WorldFilesTests\\.MultiFileSaveFailureTests|WorldFilesTests\\.POISaveConflictTests|WorldFilesTests\\.WorldSavePreservationTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T145837.743964Z-6202ac/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 203559137280,
+            "build_bytes": 14215577600,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 94894,
+          "seconds": 75.88,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 30,
+            "passedTests": 30,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T145837.743964Z-6202ac/debug-asan.xcresult",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "-only-testing:StructuraTests/WorldSaveFeedbackTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T145837.743964Z-6202ac/asan-tests.log",
+          "storage": {
+            "free_bytes": 203523579904,
+            "build_bytes": 14217940992,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 95426,
+          "seconds": 33.175,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261125T145837.743964Z-6202ac/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261125T145837.743964Z-6202ac"
+    },
+    {
+      "command": "check --quick",
+      "pid": 95543,
+      "status": "passed",
+      "seconds": 29.99,
+      "source_sha256": "30cd305683e8c7dc66d74c98b8c91896f92a4c2a0878d07999c6f734b7be123d",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T150341.503568Z-bd3f15/repository-policy.log",
+          "pid": 95549,
+          "seconds": 0.1,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T150341.503568Z-bd3f15/source-format.log",
+          "pid": 95569,
+          "seconds": 0.137,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T150341.503568Z-bd3f15/architecture.log",
+          "pid": 95579,
+          "seconds": 7.439,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T150341.503568Z-bd3f15/module-map.log",
+          "pid": 95588,
+          "seconds": 0.172,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T150341.503568Z-bd3f15/tool-tests.log",
+          "pid": 95589,
+          "seconds": 21.926,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "id": "20261125T150341.503568Z-bd3f15"
+    }
+  ],
+  "resources_before": {
+    "free_bytes": 203161600000,
+    "build_bytes": 14213218304
+  },
+  "review": [
+    "Captured SHA belongs to the exact ChunkSource decoded for invalidation; removed and absent POI also guarded.",
+    "Optional-valued dictionary uses updateValue so nil is retained as expected absence.",
+    "Post-prepare and pre-install checks protect even POI without a FileWrite.",
+    "Chunk digest avoids falsely conflicting with a neighbor updated before file preparation.",
+    "Tests use real temporary worlds, WorldDocument, SaveLease, preparation, checked file installation and independent disk reread; mutation executes at controlled phase once, without sleeps.",
+    "No network, original worlds, windows, new dependencies or separate caches."
+  ],
+  "limits": [
+    "Working tree contains unrelated uncommitted work; full run snapshot and owned hashes are reported separately.",
+    "No claim of atomic multi-file publication against a writer ignoring locks and modifying files after preflight checks.",
+    "No Minecraft AI run is required to prove POI records/claims/typed fields on disk."
+  ],
+  "owned_sources_unchanged": true,
+  "verification": {
+    "debug_tests": 38,
+    "asan_tests": 38,
+    "new_POI_tests_per_configuration": 12,
+    "runtime_sources_match_review": true,
+    "original_worlds_changed": false,
+    "network_or_downloads": false
+  },
+  "implementation_commit": "e3c15a10bdb98956149f7ab2d82808c1857fef3c",
+  "committed_runtime_hashes_verified": true
+}

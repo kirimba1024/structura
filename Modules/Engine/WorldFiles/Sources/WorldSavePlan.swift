@@ -20,6 +20,7 @@ package struct WorldSavePlan: Sendable {
     package let expected: [ColumnAddress: ChunkColumn]
     package let pages: [ColumnAddress: [Int: PagePatch]]
     private let verifiedRecords: Set<ColumnAddress>
+    private let poiSources: [ColumnAddress: Data?]
 
     package var paths: [String] {
         var result = Set<String>()
@@ -42,6 +43,7 @@ package struct WorldSavePlan: Sendable {
         var pages: [ColumnAddress: [Int: PagePatch]] = [:]
         var entityRemoved = Set<ColumnAddress>()
         var verifiedRecords = Set<ColumnAddress>()
+        var poiSources: [ColumnAddress: Data?] = [:]
         let addresses = Set(view.pages.keys).union(view.baselines.keys).union(view.entities.keys).union(view.quarantine.keys).union(view.created.keys).union(
             removed
         ).sorted()
@@ -53,7 +55,10 @@ package struct WorldSavePlan: Sendable {
             guard let source = existing ?? vacant, source.digest == sources[address] else {
                 throw WorldError.invalid("The world changed at \(address.x), \(address.z); no files were saved")
             }
-            if removed.contains(address) { continue }
+            if removed.contains(address) {
+                poiSources.updateValue(try reader.source(address, folder: "poi")?.digest, forKey: address)
+                continue
+            }
             let input = try reader.source(address)
             let originalRoot: NBT
             let originalData = try input.map(AnvilReader.payload)
@@ -116,7 +121,9 @@ package struct WorldSavePlan: Sendable {
                 }
             }
             let invalidated = Set(patches.keys).union((view.pages[address] ?? [:]).compactMap { $0.value.changedCells == nil ? nil : $0.key })
-            if !invalidated.isEmpty, let poi = try reader.source(address, folder: "poi") {
+            let poi = try invalidated.isEmpty ? nil : reader.source(address, folder: "poi")
+            if !invalidated.isEmpty { poiSources.updateValue(poi?.digest, forKey: address) }
+            if let poi {
                 var nbt = NBTReader(try AnvilReader.payload(poi))
                 guard case .compound(var root) = try nbt.read() else { throw WorldError.invalid("Invalid point-of-interest data") }
                 if case .compound(var sections)? = root["Sections"] {
@@ -168,6 +175,7 @@ package struct WorldSavePlan: Sendable {
         self.expected = expected
         self.pages = pages
         self.verifiedRecords = verifiedRecords
+        self.poiSources = poiSources
         let entityAddresses = Set(entityChanges.keys).union(removed).union(entityRemoved)
         let entityRegions = Set(entityAddresses.map { ColumnAddress(x: floorDiv($0.x, 32), z: floorDiv($0.z, 32)) })
         if entityRegions.count > 1 {
@@ -233,6 +241,18 @@ package struct WorldSavePlan: Sendable {
             let source = try reader.documentDigest(address)
             guard source == digest || source == nil && DocumentSource.vacantVersion(digest) != nil else {
                 throw WorldError.invalid("The source changed during save preparation")
+            }
+        }
+        try checkPOISources(world)
+    }
+
+    package func checkPOISources(_ world: URL) throws {
+        let reader = AnvilReader(world: world)
+        for (address, digest) in poiSources {
+            try Task.checkCancellation()
+            guard try reader.source(address, folder: "poi")?.digest == digest else {
+                throw WorldError.invalid(
+                    "Point-of-interest data changed at \(address.x), \(address.z) during save preparation; no files were saved. Try Save again")
             }
         }
     }

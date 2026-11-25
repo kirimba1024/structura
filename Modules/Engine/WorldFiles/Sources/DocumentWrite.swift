@@ -69,6 +69,7 @@ package final class DocumentWrite: PreparedDocumentSave {
         let sources = (plan?.sources ?? [:]).merging(sources) { _, current in current }
         if let plan { try backing.validateCreation(plan.created, check: {}) }
         try backing.checkSources(sources)
+        try plan?.checkPOISources(backing.url)
         for write in writes { try write.check() }
         let receipts = try backing.isWorld ? WorldSaveReceipts(world: backing.url, sources: sources, absentVersions: absentVersions) : nil
         for directory in Set(writes.map { $0.file.deletingLastPathComponent() }).sorted(by: { $0.path < $1.path }) {
