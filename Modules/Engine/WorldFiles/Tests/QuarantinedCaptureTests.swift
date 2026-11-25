@@ -104,7 +104,7 @@ final class QuarantinedCaptureTests: XCTestCase {
             let document = fixture.base.document()
             let request = SelectionRequest(selection: fixture.selection)
             let capture = try await document.copy(request, id: UUID())
-            let plan = PlacementPlan(clipboard: capture.value, origin: target, source: request)
+            let plan = PlacementPlan(clipboard: capture.value, origin: target, source: capture)
             _ = try await document.prepareEdit(plan.edits(), label: "Move chest")
             let untouched = await document.status()
             XCTAssertFalse(untouched.isDirty)

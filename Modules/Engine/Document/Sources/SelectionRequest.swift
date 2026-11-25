@@ -41,11 +41,18 @@ package final class CapturedSelection: Sendable {
     package let revision: UInt64
     package let value: BlockClipboard
     package let dependencies: DocumentDependencies
+    package let request: SelectionRequest?
+    package let sourceRequirement: DocumentSourceRequirement?
 
-    package init(revision: UInt64, value: BlockClipboard, dependencies: DocumentDependencies) {
+    package init(
+        revision: UInt64, value: BlockClipboard, dependencies: DocumentDependencies, request: SelectionRequest? = nil,
+        sourceRequirement: DocumentSourceRequirement? = nil
+    ) {
         self.revision = revision
         self.value = value
         self.dependencies = dependencies
+        self.request = request
+        self.sourceRequirement = sourceRequirement
     }
 }
 
@@ -55,13 +62,18 @@ package final class CapturedEntities: Sendable {
     package let entities: [NBT]
     package let anchorScope: ObjectAnchors.Scope
     package let dependencies: DocumentDependencies
+    package let sourceRequirement: DocumentSourceRequirement
 
-    init(revision: UInt64, dataVersion: Int, entities: [NBT], anchorScope: ObjectAnchors.Scope, dependencies: DocumentDependencies) {
+    init(
+        revision: UInt64, dataVersion: Int, entities: [NBT], anchorScope: ObjectAnchors.Scope, dependencies: DocumentDependencies,
+        sourceRequirement: DocumentSourceRequirement
+    ) {
         self.revision = revision
         self.dataVersion = dataVersion
         self.entities = entities
         self.anchorScope = anchorScope
         self.dependencies = dependencies
+        self.sourceRequirement = sourceRequirement
     }
 }
 
@@ -81,8 +93,11 @@ extension WorldDocument {
         let revision = view.revision
         let dependencies = view.dependencies(in: request.dependencyBounds)
         let value: BlockClipboard
+        let sourceRequirement: DocumentSourceRequirement
+        var sourceRequest = request
         if request.isEntityTarget {
             let captured = try await readEntities(request)
+            sourceRequirement = captured.sourceRequirement
             value = BlockClipboard(
                 dataVersion: captured.dataVersion, size: request.selection.dimensions, palette: [BlockState.air],
                 indices: [UInt32](repeating: BlockClipboard.omitted, count: request.selection.volume), objects: [],
@@ -92,14 +107,20 @@ extension WorldDocument {
             let captured = try await capture(
                 request.selection, operation: id, shape: request.shape, cells: request.cells, thickness: request.thickness,
                 includingEntities: includingEntities)
-            let raw = includingEntities ? captured : captured.withoutEntities
-            value = try await compute.runCancellable { check in
-                try raw.filtered(in: request.selection, shape: request.shape, cells: request.cells, thickness: request.thickness, check: check)
+            let raw = includingEntities ? captured.value : captured.value.withoutEntities
+            let result = try await compute.runCancellable { check in
+                let value = try raw.filtered(in: request.selection, shape: request.shape, cells: request.cells, thickness: request.thickness, check: check)
+                try check()
+                return (value, value.sparsePositions(at: request.selection.lower))
             }
+            value = result.0
+            sourceRequest.cells = result.1
+            sourceRequirement = DocumentSourceRequirement(
+                document: preparationIdentity, selection: request.dependencyBounds, dependencies: dependencies, sources: captured.sources)
         }
         try Task.checkCancellation()
         if let id { try check(id) }
         guard matches(dependencies, in: request.dependencyBounds) else { throw CancellationError() }
-        return CapturedSelection(revision: revision, value: value, dependencies: dependencies)
+        return CapturedSelection(revision: revision, value: value, dependencies: dependencies, request: sourceRequest, sourceRequirement: sourceRequirement)
     }
 }

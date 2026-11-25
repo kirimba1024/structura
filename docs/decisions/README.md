@@ -690,3 +690,4 @@
 | 0698 | [Повреждённая карта высот не завершает чтение колонки](0698-validate-saved-heightmap-origins.md) | принято; 17 Debug и 17 ASan проверок без ошибок и пропусков. |
 | 0700 | [Биомы Sponge следуют рамке структуры](0700-sponge-biomes-follow-structure-frame.md) | принято; 17 Debug и 17 ASan проверок без ошибок и пропусков. |
 | 0703 | [Неполные данные не становятся готовой копией](0703-quarantine-aware-selection-capture.md) | принято; 27 Debug и 27 ASan проверок без ошибок и пропусков. |
+| 0704 | [Версия захваченного источника до Move](0704-captured-source-version-before-move.md) | принято; 38 Debug и 38 ASan проверок без ошибок и пропусков. |

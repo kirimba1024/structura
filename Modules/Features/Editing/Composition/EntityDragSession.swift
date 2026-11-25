@@ -102,7 +102,7 @@ import simd
                 let request = SelectionRequest(selection: BlockSelection(point, point), entity: entity)
                 let captured = try await editing.document.readSelection(request)
                 guard work.accepts(ticket), editing.brushModel.pointerTool == .select, !editing.busy else { return }
-                plan = PlacementPlan(clipboard: captured.value, origin: point, source: request, blocks: false, creatures: true)
+                plan = PlacementPlan(clipboard: captured.value, origin: point, source: captured, blocks: false, creatures: true)
             } catch {
                 guard work.accepts(ticket), self.editing === editing else { return }
                 let report =

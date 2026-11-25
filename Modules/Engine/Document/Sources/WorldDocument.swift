@@ -73,11 +73,11 @@ package actor WorldDocument {
     package func copy(_ selection: BlockSelection, id: UUID, check: @escaping @Sendable () throws -> Void = {}) async throws -> BlockClipboard {
         try begin(id)
         defer { finishOperation(id) }
-        return try await capture(selection, operation: id, check: check)
+        return try await capture(selection, operation: id, check: check).value
     }
 
     package func readSelection(_ selection: BlockSelection) async throws -> BlockClipboard {
-        return try await capture(selection, operation: nil)
+        return try await capture(selection, operation: nil).value
     }
 
     package func readEntities(_ request: SelectionRequest) async throws -> CapturedEntities {
@@ -95,11 +95,13 @@ package actor WorldDocument {
             addresses = request.selection.columns
         }
         var columns: [ColumnAddress: ChunkColumn] = [:]
+        var sources: [ColumnAddress: Data] = [:]
         for address in addresses {
             try checkReading(nil, selection: bounds, dependencies: dependencies)
             guard let source = try await source(address) else { throw WorldError.invalid("The copied region is not fully available") }
             try checkReading(nil, selection: bounds, dependencies: dependencies)
             columns[address] = snapshot.column(source.column)
+            sources[address] = source.digest
         }
         let captured = columns
         let result = try await compute.runCancellable { check -> (dataVersion: Int, entities: [NBT]) in
@@ -120,7 +122,8 @@ package actor WorldDocument {
         try checkReading(nil, selection: bounds, dependencies: dependencies)
         return CapturedEntities(
             revision: snapshot.revision, dataVersion: result.dataVersion, entities: result.entities,
-            anchorScope: request.isEntityTarget ? .entity : .structure, dependencies: dependencies)
+            anchorScope: request.isEntityTarget ? .entity : .structure, dependencies: dependencies,
+            sourceRequirement: DocumentSourceRequirement(document: preparationIdentity, selection: bounds, dependencies: dependencies, sources: sources))
     }
 
     func capture(
@@ -128,17 +131,19 @@ package actor WorldDocument {
         includingEntities: Bool = true,
         check additionalCheck: @escaping @Sendable () throws -> Void = {}
     ) async throws
-        -> BlockClipboard
+        -> (value: BlockClipboard, sources: [ColumnAddress: Data])
     {
         try selection.validateEdit()
         let snapshot = view
         let dependencies = snapshot.dependencies(in: selection)
         var columns: [ColumnAddress: ChunkColumn] = [:]
+        var sources: [ColumnAddress: Data] = [:]
         for address in selection.columns {
             try checkReading(id, selection: selection, dependencies: dependencies)
             guard let source = try await source(address) else { throw WorldError.invalid("The copied region is not fully available") }
             try checkReading(id, selection: selection, dependencies: dependencies)
             columns[address] = snapshot.column(source.column)
+            sources[address] = source.digest
         }
         let captured = columns
         let result = try await compute.runCancellable { check in
@@ -156,7 +161,7 @@ package actor WorldDocument {
                 })
         }
         try checkReading(id, selection: selection, dependencies: dependencies)
-        return result
+        return (result, sources)
     }
 
     private func checkReading(_ id: UUID?, selection: BlockSelection, dependencies: DocumentDependencies) throws {

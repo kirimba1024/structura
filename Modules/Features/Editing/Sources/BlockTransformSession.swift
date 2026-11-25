@@ -239,7 +239,7 @@ import WorldModel
                         let read = try await editing.document.readSelection(source)
                         guard read.revision == expectedRevision else { throw WorldError.invalid("The document changed while capturing the selection") }
                         captured = PlacementPlan(
-                            clipboard: read.value, origin: source.selection.lower, source: source,
+                            clipboard: read.value, origin: source.selection.lower, source: read,
                             blocks: source.entity == nil && (request.expansion != nil || editing.placement.blocks),
                             creatures: request.expansion != nil || source.entity != nil || editing.placement.creatures)
                     } else {

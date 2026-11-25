@@ -328,8 +328,8 @@ final class StreamingTests: XCTestCase {
             XCTFail("Unfinished chunk was edited")
         } catch { XCTAssertTrue(error.localizedDescription.contains("still being generated")) }
         let selected = BlockSelection(.init(x: 1, y: 14, z: 1), .init(x: 2, y: 15, z: 2))
-        let capture = try await document.readSelection(selected)
-        let plan = PlacementPlan(clipboard: capture, origin: .init(x: 6, y: 20, z: 6), source: .init(selection: selected))
+        let capture = try await document.readSelection(SelectionRequest(selection: selected))
+        let plan = PlacementPlan(clipboard: capture.value, origin: .init(x: 6, y: 20, z: 6), source: capture)
         let moved = try await document.edit(plan.edits(), label: "Move", id: UUID())
         await coordinator.invalidate(moved)
         let refreshed = try await waitForTerrain(coordinator)

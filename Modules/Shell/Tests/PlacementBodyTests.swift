@@ -21,7 +21,9 @@ import XCTest
             dataVersion: 3955, size: SIMD3(3, 1, 2), palette: [BlockState(name: "minecraft:stone", properties: [:])],
             indices: [UInt32](repeating: 0, count: 6), objects: [], entities: [entity])
         let source = captured.selection(at: .init(x: 12, y: 2, z: -16))
-        let plan = PlacementPlan(clipboard: captured, origin: source.lower, source: SelectionRequest(selection: source))
+        let receipt = CapturedSelection(
+            revision: 0, value: captured, dependencies: .init(columns: [:], extent: nil), request: SelectionRequest(selection: source))
+        let plan = PlacementPlan(clipboard: captured, origin: source.lower, source: receipt)
         let transformed = try plan.transformed(BlockTransform(axis: .y, mirror: false))
         XCTAssertNotEqual(transformed.contentID, plan.contentID)
         XCTAssertEqual(transformed.sourceEntities, captured.entities)

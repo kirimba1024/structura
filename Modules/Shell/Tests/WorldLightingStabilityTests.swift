@@ -87,7 +87,8 @@ import XCTest
         let source = BlockPosition(x: -17, y: 8, z: 8)
         let fixture = try PlacementLightingFixture(readGate: gate, source: source)
         let editing = fixture.editing
-        let plan = PlacementPlan(clipboard: fixture.value, origin: fixture.point, source: SelectionRequest(selection: fixture.value.selection(at: source)))
+        let receipt = try await editing.document.readSelection(SelectionRequest(selection: fixture.value.selection(at: source)))
+        let plan = PlacementPlan(clipboard: fixture.value, origin: fixture.point, source: receipt)
         editing.replacePreview(.placement(plan), accepting: nil)
         await editing.previewWork.wait()
         let before = await editing.document.snapshot()

@@ -30,7 +30,7 @@ final class EntityAnchorWorkflowTests: XCTestCase {
         let point = try EntityTree.block(selected.data)
         let request = SelectionRequest(selection: BlockSelection(point, point), entity: selected)
         let captured = try await document.readSelection(request)
-        let plan = try PlacementPlan(clipboard: captured.value, origin: point, source: request, blocks: false).movingEntity(to: SIMD3(12.5, 3.25, 3.5))
+        let plan = try PlacementPlan(clipboard: captured.value, origin: point, source: captured, blocks: false).movingEntity(to: SIMD3(12.5, 3.25, 3.5))
         _ = try await document.edit(plan.edits(), label: "Move horse", id: UUID())
         let movedValue = try await document.column(.init(x: 0, z: 0))
         let moved = try XCTUnwrap(movedValue)

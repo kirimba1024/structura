@@ -29,7 +29,8 @@ import XCTest
             session.camera.pitch = 30
             editing.select(source)
             await editing.waitForSelection()
-            let value = try await document.copy(source, id: UUID())
+            let captured = try await document.copy(SelectionRequest(selection: source), id: UUID())
+            let value = captured.value
             let target = try XCTUnwrap(session.selectionActionsTarget)
             session.toggleSelectionActions()
             let menu = try XCTUnwrap(session.currentSelectionActions)
@@ -50,7 +51,7 @@ import XCTest
                 await fulfillment(of: [began], timeout: 5)
                 let oldRender = editing.presentedPreview?.render?.identity
                 let plan = PlacementPlan(
-                    clipboard: value, origin: .init(x: x, y: 0, z: 1), source: SelectionRequest(selection: source), repeatCount: 2, step: SIMD3(4, 0, 0))
+                    clipboard: value, origin: .init(x: x, y: 0, z: 1), source: captured, repeatCount: 2, step: SIMD3(4, 0, 0))
                 let requested = try projection(plan.extent, in: session, size: size)
                 XCTAssertNotEqual(requested, rectangle)
                 editing.replacePreview(.placement(plan), accepting: nil)

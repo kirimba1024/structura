@@ -106,10 +106,11 @@ final class WorkbenchParityTests: XCTestCase {
         placed = try await document.column(ColumnAddress(x: 0, z: 0))
         XCTAssertEqual(placed?.sections[0]?.state(4, 2, 2), stone)
         XCTAssertEqual(placed?.entities.map(\.id), ["minecraft:pig"])
+        let captured = try await document.readSelection(SelectionRequest(selection: clipboard.selection(at: BlockPosition(x: 4, y: 2, z: 2))))
         let moved = EditProposal.placement(
             PlacementPlan(
                 clipboard: clipboard, origin: BlockPosition(x: 6, y: 2, z: 2),
-                source: SelectionRequest(selection: clipboard.selection(at: BlockPosition(x: 4, y: 2, z: 2))), blocks: true, creatures: false))
+                source: captured, blocks: true, creatures: false))
         let edits = try moved.validatedEdits()
         XCTAssertEqual(edits.first?.removeEntities, false, "Leaving creatures behind keeps them at the source")
         XCTAssertNil(edits.last?.clipboard?.entities)

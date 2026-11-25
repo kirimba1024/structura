@@ -82,7 +82,7 @@ final class PassengerStorageTests: XCTestCase {
             let point = try EntityTree.block(child)
             let request = SelectionRequest(selection: BlockSelection(point, point), entity: values[1])
             let captured = try await document.readSelection(request)
-            let plan = try PlacementPlan(clipboard: captured.value, origin: point, source: request, blocks: false)
+            let plan = try PlacementPlan(clipboard: captured.value, origin: point, source: captured, blocks: false)
                 .movingEntity(to: values[1].position + SIMD3(2, 0, 0))
             let prepared = try await document.prepareEdit(plan.edits(), label: "Move passenger")
             let before = try await document.column(owner)

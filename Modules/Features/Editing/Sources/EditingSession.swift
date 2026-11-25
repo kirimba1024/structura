@@ -948,7 +948,7 @@ package enum CopyIntent { case copy, move, duplicate }
             do { try copyVirtualStructure(virtualStructure, intent: intent) } catch { fail(error) }
             return
         }
-        guard !busy, let selection, let request = selectionRequest else { return }
+        guard !busy, selection != nil, let request = selectionRequest else { return }
         if let reason = selectionCaptureUnavailable {
             statusModel.showActionError(reason)
             return
@@ -957,17 +957,11 @@ package enum CopyIntent { case copy, move, duplicate }
         placement.freezePlacement()
         clipboardWillCopy?()
         let ticket = beginClipboardRead()
-        let files = files
         prepareAction("Copy") { document, id in
-            let raw = try await document.copy(request, id: id).value
-            return try await files.run {
-                let value = raw
-                let sourceCells = intent == .move ? value.sparsePositions(at: selection.lower) : nil
-                return (value, sourceCells)
-            }
-        } receive: { [self] value, sourceCells in
+            try await document.copy(request, id: id)
+        } receive: { [self] captured in
             guard ticket == clipboardTicket else { return }
-            try receiveCopy(value, request: request, sourceCells: sourceCells, intent: intent)
+            try receiveCopy(captured, request: request, intent: intent)
         }
     }
 
@@ -984,7 +978,8 @@ package enum CopyIntent { case copy, move, duplicate }
         clipboardCopied?(virtual.value)
     }
 
-    private func receiveCopy(_ value: BlockClipboard, request: SelectionRequest, sourceCells: Set<BlockPosition>?, intent: CopyIntent) throws {
+    private func receiveCopy(_ captured: CapturedSelection, request: SelectionRequest, intent: CopyIntent) throws {
+        let value = captured.value
         clipboard = value
         copiedSelection = request
         clipboardOrigin = request.selection.lower
@@ -1001,9 +996,8 @@ package enum CopyIntent { case copy, move, duplicate }
             }
         case .move:
             placement.followsCursor = true
-            let source = SelectionRequest(selection: request.selection, cells: sourceCells, entity: request.entity)
             let plan = PlacementPlan(
-                clipboard: value, origin: request.selection.lower, source: source,
+                clipboard: value, origin: request.selection.lower, source: captured,
                 blocks: !value.isEntityOnly, creatures: true)
             replacePreview(.placement(plan), accepting: pendingNBTDraft)
             statusModel.message = "Move the preview, click to fix its position, then Apply"

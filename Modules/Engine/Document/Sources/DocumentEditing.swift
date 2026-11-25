@@ -81,7 +81,8 @@ extension WorldDocument {
         try checkPreparation(nil, revision: snapshot.revision)
         var command = DocumentCommand(label: "Remove quarantined record", selection: record.selection(in: base), changedBlocks: 0, pages: [])
         command.quarantine = QuarantineChange(column: address, before: snapshot.quarantine[address], after: patch)
-        return PreparedDocumentEdit(document: preparationIdentity, revision: snapshot.revision, command: command, sources: sources, placedEntityID: nil)
+        return PreparedDocumentEdit(
+            document: preparationIdentity, revision: snapshot.revision, command: command, sources: sources, capturedSources: [:], placedEntityID: nil)
     }
 
     private func preparation(_ edits: [RegionEdit], label: String, operation id: UUID? = nil, context: Set<ColumnAddress>? = nil) async throws
@@ -96,7 +97,23 @@ extension WorldDocument {
             }
         }
         let snapshot = view
-        let expectedSources = archive.sources
+        var expectedSources = archive.sources
+        var capturedSources: [ColumnAddress: Data] = [:]
+        for edit in edits {
+            guard let requirement = edit.sourceRequirement else { continue }
+            guard requirement.document == preparationIdentity, !requirement.sources.isEmpty,
+                snapshot.dependencies(in: requirement.selection) == requirement.dependencies
+            else {
+                throw WorldError.invalid("The captured source changed; cancel this preview and select again")
+            }
+            for (address, digest) in requirement.sources {
+                if let expected = expectedSources[address], expected != digest {
+                    throw WorldError.invalid("The captured source changed; no blocks were changed")
+                }
+                expectedSources[address] = digest
+                capturedSources[address] = digest
+            }
+        }
         try checkPreparation(id, revision: snapshot.revision)
         for edit in edits {
             try edit.clipboard?.validate()
@@ -301,8 +318,13 @@ extension WorldDocument {
             sources[address] = value.digest
             if context != nil { captured[address] = value.column }
         }
+        if !capturedSources.isEmpty, let backing = persistence {
+            let expected = capturedSources
+            try await files.run { try backing.checkSources(expected) }
+            try checkPreparation(id, revision: snapshot.revision)
+        }
         let prepared = PreparedDocumentEdit(
-            document: preparationIdentity, revision: snapshot.revision, command: command, sources: sources,
+            document: preparationIdentity, revision: snapshot.revision, command: command, sources: sources, capturedSources: capturedSources,
             placedEntityID: placements.first(where: { !$0.isEmpty })?.first.flatMap(EntityIdentity.init))
         guard context != nil else { return DocumentEditPreparation(edit: prepared, before: [:], after: [:]) }
         let originals = captured
@@ -351,6 +373,11 @@ extension WorldDocument {
 
     private func accept(_ prepared: PreparedDocumentEdit, id: UUID) async throws -> DocumentChange {
         try check(id)
+        if !prepared.capturedSources.isEmpty, let backing = persistence {
+            try await files.run { try backing.checkSources(prepared.capturedSources) }
+            try check(id)
+            guard prepared.revision == view.revision else { throw CancellationError() }
+        }
         let command = prepared.command
         guard command.changedBlocks > 0 || command.quarantine != nil else {
             return DocumentChange(view: view, affected: [], changedBlocks: 0, label: "No change")

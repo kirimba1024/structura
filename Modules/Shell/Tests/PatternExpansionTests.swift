@@ -150,7 +150,9 @@ import simd
             objects: [chest])
         let origin = BlockPosition(x: -17, y: -3, z: -33)
         let selection = clipboard.selection(at: origin)
-        let source = PlacementPlan(clipboard: clipboard, origin: origin, source: SelectionRequest(selection: selection))
+        let receipt = CapturedSelection(
+            revision: 0, value: clipboard, dependencies: .init(columns: [:], extent: nil), request: SelectionRequest(selection: selection))
+        let source = PlacementPlan(clipboard: clipboard, origin: origin, source: receipt)
         for axis in BlockAxis.allCases {
             for sign in [-1, 1] {
                 let stride = clipboard.size[axis.index]

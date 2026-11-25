@@ -44,7 +44,7 @@ package enum PatternExpansion {
         var step = SIMD3<Int>.zero
         step[axis.index] = distance < 0 ? -stride : stride
         var result = source
-        result.source = nil
+        result.sourceCapture = nil
         result.origin = source.origin + step
         result.step = step
         result.repeatCount = count

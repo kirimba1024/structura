@@ -15,13 +15,13 @@ package struct PlacementPlan: Sendable {
     package private(set) var contentID = UUID()
     package var clipboard: BlockClipboard { didSet { contentID = UUID() } }
     package var origin: BlockPosition
-    package var source: SelectionRequest? = nil {
+    package var sourceCapture: CapturedSelection? = nil {
         didSet {
             contentID = UUID()
-            sourceEntities = source == nil ? nil : clipboard.entities
         }
     }
-    package private(set) var sourceEntities: [NBT]?
+    package var source: SelectionRequest? { sourceCapture?.request }
+    package var sourceEntities: [NBT]? { sourceCapture?.value.entities }
     package var predicate: BlockPredicate = .any
     package var includeAir = true
     package var repeatCount = 1
@@ -96,22 +96,27 @@ package struct PlacementPlan: Sendable {
             throw WorldError.invalid("One placement supports 1–\(EditLimits.copies) copies")
         }
         var result: [RegionEdit] = []
-        let selected = creatures ? source?.entity : nil
-        if let selected {
-            let part = fragment(0)
-            let roots = try EntityTree.translated(
-                part.clipboard.entities ?? [], by: part.origin.vector, dataVersion: part.clipboard.dataVersion, scope: .entity)
-            guard roots.count == 1,
-                let after = try WorldEntity.read(.list(type: 10, roots), dataVersion: part.clipboard.dataVersion).first
-            else { throw WorldError.invalid("Move needs one selected entity") }
-            result += try EntityTransformPlan(before: selected, after: after, label: label).edits()
-        } else if let source {
-            result.append(
-                try RegionEdit(selection: source.selection, clearingBlocks: blocks, removingEntities: creatures && source.entity == nil)
-                    .selecting(source.selection, shape: source.shape, cells: source.cells, thickness: source.thickness))
+        if let sourceCapture {
+            guard let source = sourceCapture.request, let requirement = sourceCapture.sourceRequirement else {
+                throw WorldError.invalid("Capture this selection again before moving it")
+            }
+            if creatures, let selected = source.entity {
+                let part = fragment(0)
+                let roots = try EntityTree.translated(
+                    part.clipboard.entities ?? [], by: part.origin.vector, dataVersion: part.clipboard.dataVersion, scope: .entity)
+                guard roots.count == 1,
+                    let after = try WorldEntity.read(.list(type: 10, roots), dataVersion: part.clipboard.dataVersion).first
+                else { throw WorldError.invalid("Move needs one selected entity") }
+                result += try EntityTransformPlan(before: selected, after: after, label: label).edits().map { $0.requiringSource(requirement) }
+            } else {
+                result.append(
+                    try RegionEdit(selection: source.selection, clearingBlocks: blocks, removingEntities: creatures && source.entity == nil)
+                        .selecting(source.selection, shape: source.shape, cells: source.cells, thickness: source.thickness)
+                        .requiringSource(requirement))
+            }
         }
         for i in 0..<repeatCount {
-            if i == 0, selected != nil { continue }
+            if i == 0, creatures, source?.entity != nil { continue }
             let part = fragment(i)
             let placed = creatures ? part.clipboard : part.clipboard.withoutEntities
             result.append(
@@ -122,13 +127,12 @@ package struct PlacementPlan: Sendable {
         return result
     }
     package init(
-        clipboard: BlockClipboard, origin: BlockPosition, source: SelectionRequest? = nil, predicate: BlockPredicate = .any, includeAir: Bool = true,
+        clipboard: BlockClipboard, origin: BlockPosition, source: CapturedSelection? = nil, predicate: BlockPredicate = .any, includeAir: Bool = true,
         repeatCount: Int = 1, step: SIMD3<Int> = .zero, blocks: Bool = true, creatures: Bool = true, label: String? = nil
     ) {
         self.clipboard = clipboard
         self.origin = origin
-        self.source = source
-        sourceEntities = source == nil ? nil : clipboard.entities
+        sourceCapture = source
         self.predicate = predicate
         self.includeAir = includeAir
         self.repeatCount = repeatCount

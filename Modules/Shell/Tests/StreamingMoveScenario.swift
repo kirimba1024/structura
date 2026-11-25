@@ -62,7 +62,7 @@ func waitForTerrain(_ coordinator: TerrainCoordinator) async throws -> Streaming
         _ = try await waitForTerrain(coordinator)
         XCTAssertEqual(selection.dimensions, SIMD3(19, 4, 13))
         source = try await document.readSelection(SelectionRequest(selection: selection))
-        plan = PlacementPlan(clipboard: try XCTUnwrap(source).value, origin: selection.lower + SIMD3(4, 2, 5), source: .init(selection: selection))
+        plan = PlacementPlan(clipboard: try XCTUnwrap(source).value, origin: selection.lower + SIMD3(4, 2, 5), source: source)
     }
 
     func move() async throws {

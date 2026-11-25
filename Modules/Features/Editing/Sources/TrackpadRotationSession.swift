@@ -90,7 +90,7 @@ import WorldModel
                     await editing.document.revision == revision
                 else { return }
                 guard let value = placed?.clipboard ?? captured?.value, let origin = placed?.origin ?? request?.selection.lower else { return }
-                let plan = placed ?? PlacementPlan(clipboard: value, origin: origin, source: source)
+                let plan = placed ?? PlacementPlan(clipboard: value, origin: origin, source: captured)
                 let inputs = try await editing.previewPool.runCancellable { check in
                     try check()
                     guard value.indices.count <= PreviewGeometry.faceLimit else {

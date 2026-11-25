@@ -6,6 +6,7 @@ package struct PreparedDocumentEdit: Sendable {
     let revision: UInt64
     let command: DocumentCommand
     let sources: [ColumnAddress: Data]
+    let capturedSources: [ColumnAddress: Data]
     let placedEntityID: EntityIdentity?
     package var identifier: UUID? { command.identifier }
     package var hasChanges: Bool { command.changedBlocks > 0 || command.quarantine != nil }

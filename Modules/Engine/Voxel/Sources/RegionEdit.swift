@@ -33,6 +33,7 @@ package struct RegionEdit: Sendable {
     package private(set) var expandsStructure = false
     package var previewsRemovals = false
     package private(set) var thickness = 1
+    package private(set) var sourceRequirement: DocumentSourceRequirement?
     package let entityPatch: EntityPatch?
     package let entityPatches: [ColumnAddress: EntityPatch]
     package let entityReplacement: RegionEntityReplacement?
@@ -155,6 +156,12 @@ package struct RegionEdit: Sendable {
         self.entityPatch = nil
         self.entityPatches = [:]
         self.entityReplacement = replacement
+    }
+
+    package func requiringSource(_ requirement: DocumentSourceRequirement) -> Self {
+        var result = self
+        result.sourceRequirement = requirement
+        return result
     }
 
     package func replacingMaterial(with target: BlockState) throws -> Self {

@@ -61,7 +61,7 @@ final class PlacementSourceSelectionTests: XCTestCase {
                 let world = origin + SIMD3(point.x, point.y, point.z)
                 return shape.contains(world, in: bounds, thickness: thickness) && mask?.contains(world) != false
             })
-        let plan = PlacementPlan(clipboard: captured.value, origin: target, source: request, blocks: blocks, creatures: creatures)
+        let plan = PlacementPlan(clipboard: captured.value, origin: target, source: captured, blocks: blocks, creatures: creatures)
         let change = try await document.edit(plan.edits(), label: "Shaped move", id: UUID())
         let source = try await document.readSelection(bounds)
         let destination = try await document.readSelection(value.selection(at: target))
