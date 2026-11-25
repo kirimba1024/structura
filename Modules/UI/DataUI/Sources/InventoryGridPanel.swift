@@ -12,6 +12,7 @@ package struct InventoryGridPanel: View {
     package static let documentAcceptance = "Apply accepts these items in memory. Save writes the document."
     @Binding package var text: String
     package let dataVersion: Int
+    package let gameVersion: Int
     package var key = "Items"
     package var player = false
     package var materials: MaterialLibrary?
@@ -27,7 +28,9 @@ package struct InventoryGridPanel: View {
     @State private var entries: [Int: NBT] = [:]
     @State private var slots = Array(0..<27)
     @State private var localEditor = InventorySlotSession(worker: Self.worker)
-    private var editor: InventorySlotSession { input?.editor(key: key, path: path, dataVersion: dataVersion, equipment: entityEquipment) ?? localEditor }
+    private var editor: InventorySlotSession {
+        input?.editor(key: key, path: path, dataVersion: dataVersion, equipment: entityEquipment, gameVersion: gameVersion) ?? localEditor
+    }
     @State private var problem = ""
     @State private var images = InventoryImages()
     @State private var localRoots = NBTRootSession()
@@ -62,6 +65,7 @@ package struct InventoryGridPanel: View {
         let player: Bool
         let equipment: Bool
         let dataVersion: Int
+        let gameVersion: Int
         let owner: ObjectIdentifier
     }
     private struct ImagesRequest: Hashable {
@@ -91,7 +95,7 @@ package struct InventoryGridPanel: View {
         }.task(
             id: Request(
                 text: NBTString(text), editor: ObjectIdentifier(editor), key: key, path: path,
-                player: player, equipment: entityEquipment, dataVersion: dataVersion, owner: ObjectIdentifier(roots))
+                player: player, equipment: entityEquipment, dataVersion: dataVersion, gameVersion: gameVersion, owner: ObjectIdentifier(roots))
         ) { await refresh() }
         .task(id: ImagesRequest(names: entries.values.compactMap { $0["id"]?.text }.sorted(), materials: materials?.fingerprint)) {
             await images.refresh(entries.values.compactMap { $0["id"]?.text }, materials: materials)
@@ -316,7 +320,7 @@ package struct InventoryGridPanel: View {
                             }
                         ) { entry in
                             guard self.browser === browser, request.owner == ObjectIdentifier(editor), editor.selected == slot else { return }
-                            editor.item = entry.identifier
+                            editor.chooseCatalogItem(entry.identifier)
                             if pendingAmount == 0 { editor.countText = "1" }
                             acceptInput()
                             dismissOverlay(acceptQuantity: false)
@@ -366,7 +370,9 @@ package struct InventoryGridPanel: View {
             guard overlay?.owner == request.owner, overlay?.slot == request.slot,
                 request.owner == ObjectIdentifier(editor), editor.input == input
             else { return }
-            editor.acceptInput(source: text, key: key, path: path, dataVersion: dataVersion, acceptance: acceptance, current: { text }, accept: { text = $0 })
+            editor.acceptInput(
+                source: text, key: key, path: path, dataVersion: dataVersion, gameVersion: gameVersion, acceptance: acceptance, current: { text },
+                accept: { text = $0 })
             guard !editor.hasInputChanges || editor.message.isEmpty else { return }
             overlay = nil
             browser = nil
@@ -377,7 +383,7 @@ package struct InventoryGridPanel: View {
         guard ready else { return }
         acceptingProperties {
             editor.update(
-                amount, source: text, key: key, path: path, dataVersion: dataVersion, acceptance: acceptance,
+                amount, source: text, key: key, path: path, dataVersion: dataVersion, gameVersion: gameVersion, acceptance: acceptance,
                 current: { text }, accept: { text = $0 })
         }
     }
@@ -392,7 +398,8 @@ package struct InventoryGridPanel: View {
         pendingOverlay = request
         acceptingProperties {
             editor.select(
-                slot, entries: entries, source: text, key: key, path: path, dataVersion: dataVersion, acceptance: acceptance, current: { text },
+                slot, entries: entries, source: text, key: key, path: path, dataVersion: dataVersion, gameVersion: gameVersion, acceptance: acceptance,
+                current: { text },
                 accept: { text = $0 })
             guard !editor.hasInputChanges || editor.message.isEmpty else {
                 pendingOverlay = nil
@@ -406,7 +413,9 @@ package struct InventoryGridPanel: View {
     private func acceptInput() {
         guard ready else { return }
         acceptingProperties {
-            editor.acceptInput(source: text, key: key, path: path, dataVersion: dataVersion, acceptance: acceptance, current: { text }, accept: { text = $0 })
+            editor.acceptInput(
+                source: text, key: key, path: path, dataVersion: dataVersion, gameVersion: gameVersion, acceptance: acceptance, current: { text },
+                accept: { text = $0 })
         }
     }
 
@@ -477,7 +486,7 @@ package struct InventoryGridPanel: View {
         } catch is CancellationError {} catch { if !Task.isCancelled, text.utf8.elementsEqual(source.utf8) { problem = error.localizedDescription } }
     }
     package init(
-        text: Binding<String>, dataVersion: Int, key: String = "Items", player: Bool = false, materials: MaterialLibrary? = nil,
+        text: Binding<String>, dataVersion: Int, gameVersion: Int? = nil, key: String = "Items", player: Bool = false, materials: MaterialLibrary? = nil,
         acceptance: String = InventoryGridPanel.documentAcceptance, path: [NBTPath.Component] = [],
         copyBaseline: @escaping @MainActor () async throws -> NBT? = { nil }, copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil,
         input: InventoryInputSession? = nil, entityEquipment: Bool = false, properties: NBTPropertiesInputSession? = nil, tree: NBTTreeInput? = nil,
@@ -485,6 +494,7 @@ package struct InventoryGridPanel: View {
     ) {
         self._text = text
         self.dataVersion = dataVersion
+        self.gameVersion = gameVersion ?? dataVersion
         self.key = key
         self.player = player
         self.materials = materials

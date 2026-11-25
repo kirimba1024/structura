@@ -11,11 +11,13 @@ import WorldModel
         package let item: String
         package let count: String
         package let revision: UInt64
-        package init(slot: Int, item: String, count: String, revision: UInt64) {
+        package let fromCatalog: Bool
+        package init(slot: Int, item: String, count: String, revision: UInt64, fromCatalog: Bool = false) {
             self.slot = slot
             self.item = item
             self.count = count
             self.revision = revision
+            self.fromCatalog = fromCatalog
         }
     }
     package struct Snapshot: Equatable, Sendable {
@@ -44,6 +46,7 @@ import WorldModel
     package var item = "" {
         didSet {
             if !receiving, item != oldValue {
+                catalogChoice = false
                 revision &+= 1
                 message = ""
                 changed?()
@@ -61,7 +64,7 @@ import WorldModel
     }
     package private(set) var revision: UInt64 = 0
     package var changed: (@MainActor () -> Void)?
-    package var input: Input { Input(slot: selected, item: item, count: countText, revision: revision) }
+    package var input: Input { Input(slot: selected, item: item, count: countText, revision: revision, fromCatalog: catalogChoice) }
     package var count: Int {
         get { Int(countText) ?? loadedCount }
         set { countText = String(newValue) }
@@ -72,6 +75,7 @@ import WorldModel
     private var loadedCount = 1
     private var loadedOwner: InventoryOwner?
     private var receiving = false
+    private var catalogChoice = false
     private var pendingUpdate: Update?
     private let work = LatestTask()
     private let worker: WorkPool
@@ -93,9 +97,11 @@ import WorldModel
         let loadedItem: String
         let loadedCount: Int
         let owner: InventoryOwner?
+        let fromCatalog: Bool
     }
     package var historyState: HistoryState {
-        HistoryState(selected: selected, item: item, count: countText, loadedItem: loadedItem, loadedCount: loadedCount, owner: loadedOwner)
+        HistoryState(
+            selected: selected, item: item, count: countText, loadedItem: loadedItem, loadedCount: loadedCount, owner: loadedOwner, fromCatalog: catalogChoice)
     }
     package func restoreHistory(_ value: HistoryState) {
         cancel()
@@ -106,14 +112,27 @@ import WorldModel
         loadedItem = value.loadedItem
         loadedCount = value.loadedCount
         loadedOwner = value.owner
+        catalogChoice = value.fromCatalog
         receiving = false
         revision &+= 1
         changed?()
     }
     package func waitForUpdate() async throws { try await pendingUpdate?.wait() }
 
+    package func chooseCatalogItem(_ identifier: String) {
+        guard item != identifier || !catalogChoice && item != loadedItem else { return }
+        receiving = true
+        item = identifier
+        catalogChoice = true
+        receiving = false
+        revision &+= 1
+        message = ""
+        changed?()
+    }
+
     package func select(
-        _ slot: Int?, entries: [Int: NBT], source: String, key: String, path: [NBTPath.Component], dataVersion: Int, acceptance: String,
+        _ slot: Int?, entries: [Int: NBT], source: String, key: String, path: [NBTPath.Component], dataVersion: Int, gameVersion: Int? = nil,
+        acceptance: String,
         current: @escaping @MainActor () -> String, accept: @escaping @MainActor (String) -> Void
     ) {
         guard !busy else { return }
@@ -127,11 +146,13 @@ import WorldModel
             message = ""
             return
         }
-        acceptInput(source: source, key: key, path: path, dataVersion: dataVersion, acceptance: acceptance, selecting: slot, current: current, accept: accept)
+        acceptInput(
+            source: source, key: key, path: path, dataVersion: dataVersion, gameVersion: gameVersion, acceptance: acceptance, selecting: slot, current: current,
+            accept: accept)
     }
 
     package func acceptInput(
-        source: String, key: String, path: [NBTPath.Component], dataVersion: Int, acceptance: String, selecting: Int? = nil,
+        source: String, key: String, path: [NBTPath.Component], dataVersion: Int, gameVersion: Int? = nil, acceptance: String, selecting: Int? = nil,
         current: @escaping @MainActor () -> String, accept: @escaping @MainActor (String) -> Void
     ) {
         let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount
@@ -140,13 +161,15 @@ import WorldModel
             return
         }
         update(
-            amount, source: source, key: key, path: path, dataVersion: dataVersion, acceptance: acceptance, selecting: selecting, current: current,
+            amount, source: source, key: key, path: path, dataVersion: dataVersion, gameVersion: gameVersion, acceptance: acceptance, selecting: selecting,
+            current: current,
             accept: accept)
     }
 
     package func choose(_ slot: Int, entries: [Int: NBT]) {
         receiving = true
         defer { receiving = false }
+        catalogChoice = false
         let value = Self.value(entries[slot])
         selected = slot
         item = value.item
@@ -163,7 +186,8 @@ import WorldModel
     }
 
     package func update(
-        _ amount: Int, source: String, key: String, path: [NBTPath.Component], dataVersion: Int, acceptance: String, selecting: Int? = nil,
+        _ amount: Int, source: String, key: String, path: [NBTPath.Component], dataVersion: Int, gameVersion: Int? = nil, acceptance: String,
+        selecting: Int? = nil,
         current: @escaping @MainActor () -> String, accept: @escaping @MainActor (String) -> Void
     ) {
         guard !busy else { return }
@@ -201,8 +225,12 @@ import WorldModel
                         container, slot: slot, key: key, item: item, count: amount, loadedItem: loadedItem, loadedCount: loadedCount, equipment: equipment)
                     let updated =
                         try equipment
-                        ? EntityEquipmentEditing.update(container, slot: slot, item: item, count: amount, dataVersion: dataVersion)
-                        : InventoryEditing.update(container, slot: slot, item: item, count: amount, dataVersion: dataVersion, key: key)
+                        ? EntityEquipmentEditing.update(
+                            container, slot: slot, item: item, count: amount, dataVersion: dataVersion, gameVersion: gameVersion, fromCatalog: input.fromCatalog
+                        )
+                        : InventoryEditing.update(
+                            container, slot: slot, item: item, count: amount, dataVersion: dataVersion, key: key, gameVersion: gameVersion,
+                            fromCatalog: input.fromCatalog)
                     try check()
                     let entries = try equipment ? EntityEquipmentEditing.items(updated, dataVersion: dataVersion) : InventoryEditing.items(updated, key: key)
                     let replacement = try path.replacing(in: root, with: updated)

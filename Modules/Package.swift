@@ -92,6 +92,7 @@ let package = Package(
                 .process("BlockStates.json"), .process("JavaBlockEntityDefaults.nbt.gz"), .process("JavaHorizontalConnections.json.gz"),
                 .process("JavaCircuitConnections.json.gz"), .process("JavaBlockSupport.json.gz"), .process("JavaBlockLight.json.gz"),
                 .process("JavaBlockSchemas.json.gz"),
+                .process("JavaItemRegistries.json.gz"),
                 .process("LegacyStates.json"),
                 .process("LegacyEntityNames.json"), .process("LegacyContext.json"), .process("BedrockStates.json.gz"), .process("BedrockHistorical.json.gz"),
                 .process("JavaHistorical.json.gz"), .copy("Licenses"),

@@ -12,6 +12,7 @@ package struct InventoryWorkspace: View {
     @Binding package var text: String
     package let entities: Bool
     package let dataVersion: Int
+    package let gameVersion: Int
     package let materials: MaterialLibrary?
     package let worker: WorkPool
     package var copyBaseline: @MainActor () async throws -> NBT? = { nil }
@@ -42,7 +43,8 @@ package struct InventoryWorkspace: View {
                         PixelPicker(title: "Inventory", selection: $chosen, values: targets.map(\.id), label: { names[$0] ?? $0 }).hoverHint(target.label)
                     }
                     InventoryGridPanel(
-                        text: $text, dataVersion: dataVersion, key: target.key, materials: materials, acceptance: acceptance, path: target.path,
+                        text: $text, dataVersion: dataVersion, gameVersion: gameVersion, key: target.key, materials: materials, acceptance: acceptance,
+                        path: target.path,
                         copyBaseline: copyBaseline, copyItem: target.equipment ? nil : copyItem, input: input, entityEquipment: target.equipment,
                         properties: properties, tree: tree, roots: roots
                     ).id(target.id)
@@ -88,7 +90,7 @@ package struct InventoryWorkspace: View {
             })
     }
     package init(
-        text: Binding<String>, entities: Bool, dataVersion: Int, materials: MaterialLibrary?, worker: WorkPool,
+        text: Binding<String>, entities: Bool, dataVersion: Int, gameVersion: Int? = nil, materials: MaterialLibrary?, worker: WorkPool,
         copyBaseline: @escaping @MainActor () async throws -> NBT? = { nil }, copyItem: (@MainActor (InventoryItemCopy) -> Bool)? = nil,
         input: InventoryInputSession? = nil, acceptance: String = InventoryGridPanel.documentAcceptance, properties: NBTPropertiesInputSession? = nil,
         tree: NBTTreeInput? = nil, selectedObject: Bool = false
@@ -96,6 +98,7 @@ package struct InventoryWorkspace: View {
         self._text = text
         self.entities = entities
         self.dataVersion = dataVersion
+        self.gameVersion = gameVersion ?? dataVersion
         self.materials = materials
         self.worker = worker
         self.copyBaseline = copyBaseline

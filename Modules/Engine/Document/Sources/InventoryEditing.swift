@@ -39,7 +39,9 @@ package enum InventoryEditing {
         return slots
     }
 
-    package static func update(_ root: NBT, slot: Int, item: String, count: Int, dataVersion: Int, key: String = "Items") throws -> NBT {
+    package static func update(
+        _ root: NBT, slot: Int, item: String, count: Int, dataVersion: Int, key: String = "Items", gameVersion: Int? = nil, fromCatalog: Bool = false
+    ) throws -> NBT {
         let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount
         guard (-128...127).contains(slot), (0...maximum).contains(count), case .compound(var fields) = root else {
             throw WorldError.invalid("Slot must be −128…127; Quantity must be 0…\(maximum)")
@@ -52,6 +54,10 @@ package enum InventoryEditing {
             entries.remove(at: index)
         } else {
             let name = try ItemStackSchema.identifier(item)
+            if gameVersion != nil || fromCatalog {
+                try JavaItemRegistry.validateChoice(
+                    name, previous: index.flatMap { entries[$0]["id"]?.text }, gameVersion: gameVersion ?? 0, fromCatalog: fromCatalog)
+            }
             var entry = NBTCompound()
             if let index, case .compound(let original) = entries[index] { entry = original }
             entry["Slot"] = try (entry["Slot"] ?? .byte(0)).replacingInteger(slot)

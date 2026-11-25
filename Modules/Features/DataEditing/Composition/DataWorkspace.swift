@@ -423,7 +423,8 @@ struct DataWorkspace: View {
                     }
                 }.font(Appearance.note)
                 InventoryGridPanel(
-                    text: text, dataVersion: dataVersion, key: inventoryKey.rawValue, player: true, materials: editing.exportMaterials,
+                    text: text, dataVersion: dataVersion, gameVersion: gameVersion, key: inventoryKey.rawValue, player: true,
+                    materials: editing.exportMaterials,
                     acceptance: "Save player saves these items.", copyBaseline: itemCopyBaseline, copyItem: copyItem, input: inventoryInput,
                     properties: propertyInput, tree: treeInput)
                 IconActionButton(
@@ -438,7 +439,7 @@ struct DataWorkspace: View {
                 PanelNote("Select one entity in the scene to edit its inventory. Properties, Fields and Raw NBT keep the same selected set.")
             } else {
                 InventoryWorkspace(
-                    text: text, entities: context.target == .entities, dataVersion: dataVersion, materials: editing.exportMaterials,
+                    text: text, entities: context.target == .entities, dataVersion: dataVersion, gameVersion: gameVersion, materials: editing.exportMaterials,
                     worker: editing.files, copyBaseline: itemCopyBaseline, copyItem: copyItem, input: inventoryInput, properties: propertyInput,
                     tree: treeInput, selectedObject: true
                 )
@@ -482,6 +483,13 @@ struct DataWorkspace: View {
     private var busy: Bool {
         !context.matches(in: editing) || session.templateFieldsShown || session.dataWork.accepting || session.workshop.capturingIsolation || editing.busy
             || (context.target == .player ? players.busy || context.playerID != nil && players.chosen != context.playerID : editing.fileBusy)
+    }
+    private var gameVersion: Int {
+        if context.target == .player {
+            guard players.world != nil, editing.structure == nil else { return 0 }
+            return editing.worldDataVersion ?? 0
+        }
+        return editing.structure?.clipboard.dataVersion ?? editing.worldDataVersion ?? 0
     }
     private var dataVersion: Int {
         context.target == .player ? players.selected?.dataVersion ?? MinecraftTarget.dataVersion : editing.objectModel.inspectedDataVersion

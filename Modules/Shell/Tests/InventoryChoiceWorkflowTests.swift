@@ -129,9 +129,10 @@ import XCTest
         XCTAssertEqual(nextInput.item, "minecraft:diamond")
         XCTAssertTrue(editing.objectModel.drafts.isDirty)
         let redone = try await editing.document.readSelection(SelectionRequest(selection: BlockSelection(point, point)))
-        XCTAssertEqual(redone.value.objects.first?.data["Items"]?.items, [])
+        XCTAssertEqual(redone.value.objects.first?.data["Items"]?.items.first?["id"], .string("minecraft:stone"))
+        XCTAssertEqual(redone.value.objects.first?.data["Items"]?.items.first?["count"], .int(1))
         XCTAssertFalse(editing.statusModel.canRedo)
-        XCTAssertEqual(editing.statusModel.history.entries.last?.label, "Edit object input")
+        XCTAssertEqual(editing.statusModel.history.worldActions, 1)
         await session.shutdown()
     }
 

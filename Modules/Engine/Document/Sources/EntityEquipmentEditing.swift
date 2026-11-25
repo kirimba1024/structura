@@ -66,7 +66,9 @@ package enum EntityEquipmentEditing {
         return result
     }
 
-    package static func update(_ root: NBT, slot: Int, item: String, count: Int, dataVersion: Int) throws -> NBT {
+    package static func update(
+        _ root: NBT, slot: Int, item: String, count: Int, dataVersion: Int, gameVersion: Int? = nil, fromCatalog: Bool = false
+    ) throws -> NBT {
         let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount
         guard let slot = EntityEquipmentSlot(rawValue: slot), (0...maximum).contains(count), case .compound(var fields) = root else {
             throw WorldError.invalid("Choose an equipment slot and Quantity 0…\(maximum)")
@@ -82,6 +84,9 @@ package enum EntityEquipmentEditing {
             stack = NBTCompound()
         } else {
             let id = try ItemStackSchema.identifier(item)
+            if gameVersion != nil || fromCatalog {
+                try JavaItemRegistry.validateChoice(id, previous: stack["id"]?.text, gameVersion: gameVersion ?? 0, fromCatalog: fromCatalog)
+            }
             stack["id"] = .string(id)
             try ItemStackSchema(dataVersion: dataVersion).updateCount(count, in: &stack)
         }

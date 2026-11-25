@@ -64,7 +64,7 @@ import simd
             XCTAssertTrue(geometry.vertices.contains { UInt32($0.texture.w) & RenderPreviewOverlay != 0 })
             for start in stride(from: 0, to: geometry.vertices.count, by: 6) {
                 let face = geometry.vertices[start..<start + 6]
-                let first = geometry.vertices[start]
+                let first = face[face.startIndex]
                 let points = Set(face.map { [$0.position.x.bitPattern, $0.position.y.bitPattern, $0.position.z.bitPattern] })
                 let a = first.position
                 let b = geometry.vertices[start + 1].position

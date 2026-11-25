@@ -11,12 +11,14 @@ import WorldModel
         package let key: String
         package let path: [NBTPath.Component]
         package let dataVersion: Int
+        package let gameVersion: Int
         package let equipment: Bool
         package var name: String { NBTOutline.row(.compound([:]), path: equipment ? path : path + [.key(key)]).pathText + (equipment ? " · Equipment" : "") }
-        package init(key: String, path: [NBTPath.Component], dataVersion: Int, equipment: Bool = false) {
+        package init(key: String, path: [NBTPath.Component], dataVersion: Int, equipment: Bool = false, gameVersion: Int? = nil) {
             self.key = key
             self.path = path
             self.dataVersion = dataVersion
+            self.gameVersion = gameVersion ?? dataVersion
             self.equipment = equipment
         }
     }
@@ -35,12 +37,13 @@ import WorldModel
     package func restoreHistory(_ values: [Target: InventorySlotSession.HistoryState]) {
         discard()
         for (target, value) in values {
-            editor(key: target.key, path: target.path, dataVersion: target.dataVersion, equipment: target.equipment).restoreHistory(value)
+            editor(key: target.key, path: target.path, dataVersion: target.dataVersion, equipment: target.equipment, gameVersion: target.gameVersion)
+                .restoreHistory(value)
         }
     }
 
-    package func editor(key: String, path: [NBTPath.Component], dataVersion: Int, equipment: Bool = false) -> InventorySlotSession {
-        let target = Target(key: key, path: path, dataVersion: dataVersion, equipment: equipment)
+    package func editor(key: String, path: [NBTPath.Component], dataVersion: Int, equipment: Bool = false, gameVersion: Int? = nil) -> InventorySlotSession {
+        let target = Target(key: key, path: path, dataVersion: dataVersion, equipment: equipment, gameVersion: gameVersion)
         if let editor = editors[target] { return editor }
         let editor = InventorySlotSession(worker: Self.worker, equipment: equipment, roots: roots)
         editor.changed = { [weak self] in self?.changed?() }
@@ -50,7 +53,7 @@ import WorldModel
 
     package func restoreSelection(from source: InventoryInputSession) {
         for (target, previous) in source.editors {
-            editor(key: target.key, path: target.path, dataVersion: target.dataVersion, equipment: target.equipment)
+            editor(key: target.key, path: target.path, dataVersion: target.dataVersion, equipment: target.equipment, gameVersion: target.gameVersion)
                 .choose(previous.selected, entries: [:])
         }
     }
@@ -69,7 +72,8 @@ import WorldModel
             try Task.checkCancellation()
             guard current().utf8.elementsEqual(expected.utf8) else { throw WorldError.invalid("The inventory source changed; review it and try again.") }
             editor.acceptInput(
-                source: expected, key: target.key, path: target.path, dataVersion: target.dataVersion, acceptance: "", current: current,
+                source: expected, key: target.key, path: target.path, dataVersion: target.dataVersion, gameVersion: target.gameVersion, acceptance: "",
+                current: current,
                 accept: { value in
                     guard current().utf8.elementsEqual(expected.utf8) else { return }
                     accept(value)
