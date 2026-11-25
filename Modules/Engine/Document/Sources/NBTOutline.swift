@@ -11,14 +11,7 @@ package struct NBTRow: Identifiable, Hashable, Sendable {
     package var id: [NBTPath.Component] { path }
     package var depth: Int { path.count }
     package var editable: Bool { (1...6).contains(tag) || tag == 8 }
-    package var pathText: String {
-        path.map { component in
-            switch component {
-            case .key(let key): return "." + key
-            case .index(let index): return "[\(index)]"
-            }
-        }.joined().trimmingCharacters(in: CharacterSet(charactersIn: "."))
-    }
+    package var pathText: String { NBTPath(components: path).text }
     package init(path: [NBTPath.Component], label: String, summary: String, tag: UInt8, childCount: Int?) {
         self.path = path
         self.label = label

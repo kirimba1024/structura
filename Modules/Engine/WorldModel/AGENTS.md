@@ -14,6 +14,7 @@ BlockPosition.containingIfValid возвращает клетку либо nil �
 WorldEntity.containerColumn сохраняет владельца пассажира от корня дерева; vehicle — id/yaw непосредственного транспорта. Координаты пассажира не определяют файл хранения; контекст не записывается в NBT.
 WorldEntity.version сохраняет схему исходного NBT. ChunkColumn.entityVersion отличает отдельный заголовок от его отсутствия; unknown не наследует terrain-версию. EntityPatch переносит требование схемы, данные не преобразует.
 NBTCompound хранит точные имена полей; NBT-строки и NBTPath используют точное UTF-8-равенство, без канонического объединения Unicode. Причина и Codable — [0437](../../../docs/decisions/0437-exact-nbt-text.md).
+NBTPath.text и его parser задают общий адрес Fields/batch: обычные ключи через точку, сложные — ["quoted key"] с JSON-escape; индексы и предел 64 общие.
 NBT.javaInt/javaShort/javaByte читают native Java NumberTag без изменения типа: младшие биты long, floor дробей и native-переполнение. Прежний exact integer сохраняет отдельный смысл.
 FluidKind.tickIdentifier задаёт известный vanilla тип жидкости для scheduled ticks; source/flowing различаются, waterlogged и водные растения дают water. Неизвестные модовые состояния не классифицируются.
 

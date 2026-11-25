@@ -53,6 +53,32 @@ final class NBTOutlineTests: XCTestCase {
         XCTAssertTrue(try NBTOutline.matches(chest, text: "   ").isEmpty)
     }
 
+    func testDisplayedSearchAndScopedPathsRoundTripToExactlyTheShownField() throws {
+        var fields = NBTCompound([
+            "a.b": .string("target"), "a": .compound(["b": .string("target")]),
+            ".edge.": .int(3), "": .int(4), "Items[0]": .int(5), "Items": .list(type: 3, [.int(6)]),
+        ])
+        fields["\u{e9}.field"] = .int(7)
+        fields["e\u{301}.field"] = .int(8)
+        let root = NBT.compound(fields)
+        let all = try NBTOutline.rows(root, expanded: [], allExpanded: true)
+        XCTAssertEqual(Set(all.map { NBTString($0.pathText) }).count, all.count)
+        for row in all {
+            let parsed = try NBTPath(row.pathText)
+            XCTAssertEqual(parsed.components, row.path)
+            XCTAssertEqual(parsed.value(in: root), NBTPath(components: row.path).value(in: root))
+        }
+        let selected: [[NBTPath.Component]] = [[.key("a.b")], [.key("a"), .key("b")]]
+        XCTAssertEqual(try NBTOutline.rows(root, expanded: [], paths: selected).map(\.pathText), [#"["a.b"]"#, "a.b"])
+        let matches = try NBTOutline.matches(root, text: "target")
+        XCTAssertEqual(Set(matches.map { NBTString($0.pathText) }), Set([NBTString(#"["a.b"]"#), NBTString("a.b")]))
+        for row in matches {
+            let changed = try NBTPath(row.pathText).replacing(in: root, with: .string("changed"))
+            let neighbor = NBTPath(components: row.path.count == 1 ? selected[1] : selected[0])
+            XCTAssertEqual(neighbor.value(in: changed), .string("target"))
+        }
+    }
+
     func testSetKeepsTypesAndExactLongs() throws {
         let count: [NBTPath.Component] = [.key("Items"), .index(0), .key("count")]
         let changed = try NBTOutline.replacing(chest, at: count, text: "12")

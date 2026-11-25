@@ -77,8 +77,13 @@ APP=build/package/Structura.app/Contents/MacOS/Structura
 "$APP" --batch components --input structure.nbt --output filtered.nbt --minimum-part 8 --connectivity 26
 "$APP" --batch fill --input structure.nbt --output filled.nbt --block stone
 "$APP" --batch set-nbt --input house.nbt --output changed.nbt --nbt-path Health --nbt-value 20f
+"$APP" --batch set-nbt --input house.nbt --output literal-key.nbt --nbt-path '["a.b"]' --nbt-value 9
 "$APP" --batch recover-draft --input /path/to/checkpoint-bundle --output recovered.nbt
 ```
+
+`--nbt-path` принимает адрес из Fields: `a.b` — вложенное поле, `["a.b"]` —
+один буквальный ключ. Кавычки внутри скобок используют JSON-escape; весь путь
+для shell удобно заключить в одинарные кавычки, как в примере выше.
 
 Команды: convert/analyze/distance/fill/replace/dilate/erode/export/set-nbt/
 recover-draft/prepare/largest/cleanup/trim/components. Вход сохраняется; выход новый.

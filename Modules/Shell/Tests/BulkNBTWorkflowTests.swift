@@ -228,9 +228,95 @@ import XCTest
             await editing.finish()
         }
     }
+
+    func testDisplayedPathsChangeOnlyTheChosenBarrelFieldInNativeBatchOutputs() async throws {
+        let folder = try BulkNBTFixture.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let template = try BulkNBTFixture.value(passengers: .string("vendor"))
+        var fields = try BulkNBTFixture.fields(XCTUnwrap(template.objects.first).data)
+        for key in BulkNBTFixture.pathFields.keys { fields[key] = BulkNBTFixture.pathFields[key] }
+        let data = NBT.compound(fields)
+        let value = BlockClipboard(
+            dataVersion: template.dataVersion, size: template.size, palette: template.palette, indices: template.indices,
+            objects: [BlockEntity(position: .zero, data: data)])
+        let rows = try NBTOutline.rows(data, expanded: [], allExpanded: true)
+        for format in ["nbt", "snbt", "schem", "litematic"] {
+            let input = folder.appendingPathComponent("source." + format)
+            try StructureFormat.write(value, to: input)
+            let bytes = try Data(contentsOf: input)
+            let source = try XCTUnwrap(StructureFormat.read(input).objects.first?.data)
+            for (index, target) in BulkNBTFixture.pathTargets.enumerated() {
+                let row = try XCTUnwrap(rows.first { $0.path == target })
+                let output = folder.appendingPathComponent("field-\(index)." + format)
+                _ = try await NativeBatch.run(
+                    BatchRequest([
+                        "set-nbt", "--input", input.path, "--output", output.path,
+                        "--nbt-path", row.pathText, "--nbt-value", "99",
+                    ]))
+                let expected = try NBTPath(components: target).replacing(in: source, with: .int(99))
+                XCTAssertEqual(try StructureFormat.read(output).objects.first?.data, expected, row.pathText)
+                XCTAssertEqual(try Data(contentsOf: input), bytes)
+            }
+        }
+    }
+
+    func testDisplayedLiteralAndNestedPathsStayIndependentThroughEditorHistoryAndSave() async throws {
+        for target in BulkNBTFixture.pathTargets.prefix(2) {
+            let fixture = try BulkNBTFixture.world(passengers: .string("vendor"), extra: BulkNBTFixture.pathFields)
+            defer { fixture.base.remove() }
+            let row = try XCTUnwrap(try NBTOutline.rows(fixture.object.data, expanded: [], allExpanded: true).first { $0.path == target })
+            let expected = try NBTPath(components: target).replacing(in: fixture.object.data, with: .int(99))
+            let document = fixture.base.document()
+            let editing = EditingSession(document: document) { _ in }
+            editing.setCorner(fixture.object.position, second: false)
+            editing.inspectBlock()
+            await editing.waitForDataChange()
+            editing.objectModel.nbtPath = row.pathText
+            editing.objectModel.nbtValue = "99"
+            editing.proposeNBTBatch()
+            await editing.waitForAction()
+            await editing.previewWork.wait()
+            XCTAssertNotNil(editing.preview, editing.previewDetail)
+            var column = try await document.column(fixture.object.position.column)
+            XCTAssertEqual(column?.blockEntities.first?.data, fixture.object.data)
+            editing.apply()
+            await editing.waitForAction()
+            column = try await document.column(fixture.object.position.column)
+            XCTAssertEqual(column?.blockEntities.first?.data, expected)
+            var history = await document.history()
+            XCTAssertEqual(history.entries.count, 1)
+            editing.undo()
+            await editing.waitForAction()
+            column = try await document.column(fixture.object.position.column)
+            XCTAssertEqual(column?.blockEntities.first?.data, fixture.object.data)
+            editing.redo()
+            await editing.waitForAction()
+            _ = try await document.save()
+            let reopened = try XCTUnwrap(AnvilReader(world: fixture.base.world).documentSource(fixture.object.position.column))
+            XCTAssertEqual(reopened.column.blockEntities.first?.data, expected)
+            history = await document.history()
+            XCTAssertEqual(history.entries.count, 1)
+            await editing.finish()
+        }
+    }
 }
 
 private enum BulkNBTFixture {
+    static let pathFields: NBTCompound = {
+        var fields = NBTCompound([
+            "a.b": .int(1), "a": .compound(["b": .int(2)]), ".edge.": .int(3), "": .int(4),
+            "field[0]": .int(5), "field": .list(type: 3, [.int(6)]), "quote\"\\\n": .int(7),
+        ])
+        fields["\u{e9}.value"] = .int(8)
+        fields["e\u{301}.value"] = .int(9)
+        return fields
+    }()
+    static let pathTargets: [[NBTPath.Component]] = [
+        [.key("a.b")], [.key("a"), .key("b")], [.key(".edge.")], [.key("")],
+        [.key("field[0]")], [.key("field"), .index(0)], [.key("quote\"\\\n")],
+        [.key("\u{e9}.value")], [.key("e\u{301}.value")],
+    ]
+
     static let opaquePassengers: NBT = .list(
         type: 10,
         [
@@ -282,12 +368,15 @@ private enum BulkNBTFixture {
         return result
     }
 
-    static func world(passengers: NBT) throws -> (base: SaveWorldFixture, object: BlockEntity) {
+    static func world(passengers: NBT, extra: NBTCompound = NBTCompound()) throws -> (base: SaveWorldFixture, object: BlockEntity) {
         let base = try SaveWorldFixture()
         do {
             let point = BlockPosition(x: 2, y: 1, z: 2)
             let value = try value(passengers: passengers)
-            let object = try XCTUnwrap(value.objects.first).moved(to: point)
+            let original = try XCTUnwrap(value.objects.first).moved(to: point)
+            var objectFields = try fields(original.data)
+            for key in extra.keys { objectFields[key] = extra[key] }
+            let object = BlockEntity(position: point, data: .compound(objectFields))
             let column = try XCTUnwrap(AnvilReader(world: base.world).read(point.column))
             let page = try XCTUnwrap(column.sections[point.section])
             var indices = Array(page.indices)

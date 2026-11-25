@@ -1,0 +1,389 @@
+{
+  "block": "NBTPATH25 unambiguous printed NBT paths",
+  "date": "2026-11-25",
+  "status": "implemented; 30 Debug and 30 ASan passed without failures or skips on one unchanged snapshot",
+  "baseline_commit": "86327d07e21198a83da3bdad01f64d9deb144dd1",
+  "source_hashes": {
+    "Modules/Engine/WorldModel/Sources/NBTPath.swift": "790b7a0ce21926eda44ff23eddc75b2e9e5eacc0f832770aca07453b3b88906a",
+    "Modules/Engine/Document/Sources/NBTOutline.swift": "0d2b7ad5f84d6777014b9f3fe3970dd7aa0abe5d93633a0f679f7c6a4df277a4",
+    "Modules/Engine/WorldModel/Tests/NBTPathTests.swift": "dcac0527d33e8fd0067c06923ca0c84ee0f24add7ace868867006d1e348175a9",
+    "Modules/Engine/Document/Tests/NBTOutlineTests.swift": "a06e0f4a2d7e2bef395207b6f5c0c680181401db7c784a59fdde7225bc79c7d0",
+    "Modules/Shell/Tests/BulkNBTWorkflowTests.swift": "53d470d0d9a2bb7446f615ed7fa68f17d42979b0db2ceff5d5d2636998ac0966"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Document/Sources/NBTEditing.swift": "06d1ae6a43443bc1de70e487198faf3ae5f8ac7a2666bd4d5913f98b5ed0e520",
+    "Modules/Features/Editing/Sources/EditingEntities.swift": "99a730319ef3b9ebcbc31e9ea3117b9a963aa85ed2d9cf77cf8110772cbb511a",
+    "Modules/Features/Batch/Sources/NativeBatch.swift": "45f8cd0f99f041c94a7c3b192bcdd6d03fee1a9a0ca59ad56803bd1deb4d7e87",
+    "Modules/UI/DataUI/Sources/NBTTreePanel.swift": "d047128ecc082e1be6e2663eefea5dab1254eefcf398c0f5dc4984b92684e877",
+    "Modules/UI/DataUI/Sources/NBTOutlineView.swift": "5d80d3151213129bc5b4e1481a358a688c539eafeaecdf3abdd888ecb9d37003"
+  },
+  "groups": [
+    "NBTPathTests",
+    "NBTUnicodeIdentityTests",
+    "NBTOutlineTests",
+    "BulkNBTWorkflowTests",
+    "NBTUnicodeSaveTests"
+  ],
+  "selected_methods_by_file": {
+    "Modules/Engine/WorldModel/Tests/NBTPathTests.swift": 8,
+    "Modules/Engine/WorldModel/Tests/NBTUnicodeIdentityTests.swift": 3,
+    "Modules/Engine/Document/Tests/NBTOutlineTests.swift": 5,
+    "Modules/Shell/Tests/BulkNBTWorkflowTests.swift": 13,
+    "Modules/Engine/WorldFiles/Tests/NBTUnicodeSaveTests.swift": 1
+  },
+  "checks": [
+    {
+      "command": "nbt-path-text-final: Debug and ASan",
+      "pid": 14071,
+      "status": "failed",
+      "seconds": 94.677,
+      "source_sha256": "33853fd2bddfabe62ea1571892f3c3126f53ded048c9c7e40d13b2be380f6708",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.NBTOutlineTests|WorldFilesTests\\.NBTUnicodeSaveTests|WorldModelTests\\.NBTPathTests|WorldModelTests\\.NBTUnicodeIdentityTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T164954.084690Z-09c496/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 203956293632,
+            "build_bytes": 14269464576,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 14075,
+          "seconds": 54.515,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T164954.084690Z-09c496/debug.xcresult",
+            "-only-testing:StructuraTests/BulkNBTWorkflowTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261125T164954.084690Z-09c496/debug-tests.log",
+          "storage": {
+            "free_bytes": 203937648640,
+            "build_bytes": 14270234624,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 14837,
+          "seconds": 39.672,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261125T164954.084690Z-09c496",
+      "reason": "All 17 package tests passed. Xcode test compilation stopped on the new fixture default [:] not being NBTCompound. Corrected only that default to the existing NBTCompound() initializer before repeating the final cohort."
+    },
+    {
+      "command": "nbt-path-text-final: Debug and ASan",
+      "pid": 15069,
+      "status": "passed",
+      "seconds": 159.72,
+      "source_sha256": "d68b417933ff6b98993c36413503030b88482b87868e7ab403aa9fe033e65cd7",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.NBTOutlineTests|WorldFilesTests\\.NBTUnicodeSaveTests|WorldModelTests\\.NBTPathTests|WorldModelTests\\.NBTUnicodeIdentityTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T165241.682217Z-f5d5af/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 203924795392,
+            "build_bytes": 14270619648,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 15073,
+          "seconds": 6.227,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T165241.682217Z-f5d5af/debug.xcresult",
+            "-only-testing:StructuraTests/BulkNBTWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T165241.682217Z-f5d5af/debug-tests.log",
+          "storage": {
+            "free_bytes": 203923603456,
+            "build_bytes": 14270640128,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 15196,
+          "seconds": 25.047,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261125T165241.682217Z-f5d5af/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.NBTOutlineTests|WorldFilesTests\\.NBTUnicodeSaveTests|WorldModelTests\\.NBTPathTests|WorldModelTests\\.NBTUnicodeIdentityTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T165241.682217Z-f5d5af/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 203922030592,
+            "build_bytes": 14271328256,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 15245,
+          "seconds": 70.673,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T165241.682217Z-f5d5af/debug-asan.xcresult",
+            "-only-testing:StructuraTests/BulkNBTWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T165241.682217Z-f5d5af/asan-tests.log",
+          "storage": {
+            "free_bytes": 203883958272,
+            "build_bytes": 14272442368,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 16005,
+          "seconds": 57.246,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261125T165241.682217Z-f5d5af/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261125T165241.682217Z-f5d5af"
+    },
+    {
+      "command": "check --quick",
+      "pid": 16352,
+      "status": "passed",
+      "seconds": 29.95,
+      "source_sha256": "d68b417933ff6b98993c36413503030b88482b87868e7ab403aa9fe033e65cd7",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "seconds": 0.123,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "seconds": 0.182,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "seconds": 7.334,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "seconds": 0.173,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "seconds": 21.917,
+          "tests": null
+        }
+      ],
+      "id": "20261125T165717.288286Z-f87703"
+    }
+  ],
+  "resources_before": {
+    "free_bytes": 203571200000,
+    "build_bytes": 14269157376
+  },
+  "implementation": [
+    "NBTPath.text prints bare keys and indices as before; complex/empty keys use bracketed JSON string notation. NBTRow.pathText delegates to that one formatter.",
+    "NBTPath parses both quoted-key brackets and nonnegative indices, including root arrays. JSONDecoder validates escapes without Unicode normalization; malformed suffixes and paths deeper than 64 components are rejected.",
+    "Exact component-based replacement, NBT types, history, GUI/batch operations and file publication remain shared with the existing owners."
+  ],
+  "review": [
+    "Literal a.b differs from nested a.b; literal field[0] differs from a list element; leading/trailing dots and empty keys are never trimmed.",
+    "Quotes, terminal backslashes, C0/C1 controls, line separators, emoji and canonically equivalent Unicode spellings round-trip to exact component names.",
+    "Printed tree/search/scoped-row paths retrieve and replace only the shown field; bare legacy names remain readable.",
+    "NativeBatch set-nbt uses displayed paths for nine targets across Java NBT, SNBT, Sponge and Litematic, keeping all neighbors and input bytes.",
+    "EditingSession accepts each of the ambiguous displayed paths through Preview/Apply/Undo/Redo and world Save/reopen, with one history entry and exact block NBT."
+  ],
+  "limits": [
+    "No windows, mouse/layout acceptance, game, user-world writes, downloads, dependencies, copied project, Release or new cache. This is a data/address-text change.",
+    "The empty component path still denotes no editable field; explicit empty field names use a quoted key. Text input keeps the existing maximum of 64 components.",
+    "Foreign shared work remains outside the commit; actual integration consumers are hashed separately. Clean-HEAD verification of foreign WIP is not claimed."
+  ],
+  "owned_sources_unchanged": true,
+  "integration_sources_unchanged": true,
+  "verification": {
+    "debug_tests": 30,
+    "asan_tests": 30,
+    "new_regression_tests_per_configuration": 8,
+    "native_batch_outputs_per_configuration": 36,
+    "editor_history_save_targets_per_configuration": 2,
+    "owned_hashes_verified": 5,
+    "integration_hashes_verified": 5
+  },
+  "implementation_commit": "c60251b9e49cfb41b00cb6902e618f8927c97f35",
+  "committed_runtime_hashes_verified": true
+}
