@@ -13,8 +13,10 @@ package struct PlayerData: Identifiable, Sendable {
     package let dataVersion: Int
     package var canSave: Bool { JavaWriteSupport.playerVersions.contains(dataVersion) }
     package var position: SIMD3<Double>? {
-        let values = player["Pos"]?.items.compactMap(\.number) ?? []
-        guard values.count == 3 else { return nil }
+        guard case .list(type: 6, let nodes)? = player["Pos"], nodes.count == 3,
+            nodes.allSatisfy({ if case .double = $0 { true } else { false } })
+        else { return nil }
+        let values = nodes.compactMap(\.number)
         let point = SIMD3(values[0], values[1], values[2])
         return CoordinateLimits.contains(point) ? point : nil
     }

@@ -67,7 +67,7 @@ extension BlockClipboard {
                     }
                     objects = try objects.map { object in
                         try check()
-                        return try transform.blockEntity(object, size: size, dataVersion: dataVersion)
+                        return try transform.blockEntity(object, size: size, dataVersion: dataVersion, allowed: allowed)
                     }
                     entities = try entities.map { entity in
                         try check()
@@ -112,7 +112,7 @@ extension BlockClipboard {
         }
         let transformed = try objects.map {
             try check()
-            return try transform.blockEntity($0, size: size, dataVersion: dataVersion)
+            return try transform.blockEntity($0, size: size, dataVersion: dataVersion, allowed: allowed)
         }
         let nodes = try entities?.map {
             try check()

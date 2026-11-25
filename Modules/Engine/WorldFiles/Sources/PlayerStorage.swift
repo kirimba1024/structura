@@ -148,7 +148,7 @@ package enum PlayerStorage {
         let candidate = PlayerData(
             id: value.id, name: value.name, file: value.file, world: value.world, nested: value.nested, root: value.root, player: updated, digest: value.digest,
             dataVersion: value.dataVersion)
-        guard candidate.position != nil else { throw WorldError.invalid("Keep a valid player Pos list of three numbers") }
+        guard candidate.position != nil else { throw WorldError.invalid("Player Pos must contain three Double values, for example [100d, 70d, 200d]") }
         let root = value.world.resolvingSymlinksInPath().standardizedFileURL
         let file = value.file.standardizedFileURL
         let prefixes = [value.world.standardizedFileURL.path + "/", root.path + "/"]

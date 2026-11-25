@@ -14,6 +14,11 @@
 | Legacy Alpha .schematic | Native-перевод, контекст пар/листвы/голов, registry mapping и два порядка AddBlocks | Общий редактор; неполные ванильные блоки используют обычные модели для preview, неизвестные модовые остаются явными | Legacy writer отклоняет непредставимое; preview не разрешает игровой экспорт numeric-маркеров и World Save | [0466](../decisions/0466-legacy-opening-with-preserved-unknowns.md), [0469](../decisions/0469-legacy-model-preview-and-id-order.md), [LegacyOpeningTests](../../Modules/Engine/WorldFiles/Tests/LegacyOpeningTests.swift) |
 | Bedrock .mcstructure | Обратимые состояния; неизвестное и неподдерживаемый NBT получают отказ | Только содержимое, прошедшее строгий reader | Native Save .mcstructure; batch --allow-loss явно разрешает перечисленные потери | [StructureFormat](../../Modules/Engine/Formats/Sources/StructureFormat.swift), [CompletionTests](../../Modules/Shell/Tests/CompletionTests.swift), [MigrationCompletionTests](../../Modules/Shell/Tests/MigrationCompletionTests.swift) |
 
+Rotate/Mirror преобразует известный `minecraft:piston.blockState` тем же правилом
+и набором допустимых свойств, что палитру. Progress/source и чужой NBT сохраняются;
+непредставимое движение отклоняется до принятия. Похожее поле чужого block entity
+не считается состоянием поршня. [Правило](../decisions/0722-moving-piston-state-transform.md).
+
 Явный batch `--region` применим только к Litematic, `--palette` — только к Java
 NBT/SNBT; мир и другой контейнер отклоняют такой селектор до операции и записи.
 Без селектора нативный convert сохраняет весь контейнер. Явные палитры 0 и 1

@@ -54,7 +54,9 @@ extension BlockTransform {
         return .compound(fields)
     }
 
-    package func blockEntity(_ object: BlockEntity, size: SIMD3<Int>, dataVersion: Int? = nil) throws -> BlockEntity {
+    package func blockEntity(
+        _ object: BlockEntity, size: SIMD3<Int>, dataVersion: Int? = nil, allowed: [String: [String: Set<String>]] = [:]
+    ) throws -> BlockEntity {
         guard case .compound(var fields) = object.data else { throw WorldError.invalid("Invalid block entity") }
         for key in ["Facing", "facing"] { if let value = fields[key] { fields[key] = try facing(value) } }
         if let rotation = fields["Rot"], let n = rotation.integer {
@@ -65,6 +67,15 @@ extension BlockTransform {
             fields = anchored
         }
         if let text = fields["final_state"]?.text { fields["final_state"] = .string(try state(BlockState(identifier: text)).identifier) }
+        if ["minecraft:piston", "piston"].contains(fields["id"]?.text ?? ""), let node = fields["blockState"] {
+            guard case .compound(var payload) = node else { throw WorldError.invalid("Invalid moving piston block state") }
+            let original = try StructureFormat.state(node)
+            let transformed = try state(original, allowed: allowed[original.name] ?? [:])
+            if transformed != original {
+                payload["Properties"] = .compound(NBTCompound(transformed.properties.mapValues(NBT.string)))
+                fields["blockState"] = .compound(payload)
+            }
+        }
         return BlockEntity(position: object.position, data: .compound(fields)).moved(to: point(object.position, size: size))
     }
 
