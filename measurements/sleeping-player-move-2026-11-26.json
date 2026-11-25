@@ -1,0 +1,335 @@
+{
+  "block": "BUG23-19 player Move ends saved sleep",
+  "date": "2026-11-26",
+  "baseline_commit": "ee4f3ed3",
+  "status": "implemented; 17 Debug + 17 ASan passed; native readers verified 17 saved profiles with 8 original/Undo sleeping controls",
+  "source_hashes": {
+    "Modules/Engine/Document/Sources/PlayerSupport.swift": "62401d6c380a8ec2c8bde164331ab794fd0de837d114339e5c7f5957f23de1b6",
+    "Modules/Engine/Document/Tests/PlayerSupportTests.swift": "ddd487a770289d1ba3751fe2f346add3810c75a9101ef09ba43b018805341d0b",
+    "Modules/Features/DataEditing/Tests/SleepingPlayerMoveBugTests.swift": "70cdd3b451233caaec9959dc274817f3f968a08a1cff90baf04fbcfa6be4b213",
+    "tools/minecraft/SleepingPlayerMoveProbe.java": "744d3542fb456fe6d1eace8f7ee3bf2bfd27d823a2b0da5c6a588ec1a3d2ae1b"
+  },
+  "integration_source_hashes": {
+    "Modules/Features/DataEditing/Sources/PlayerSession.swift": "ad2e774f8e63809ae159b34d9f5c690f9aaa0998a70c954a6ddc8846786fc91c",
+    "Modules/Features/DataEditing/Sources/PlayerDraft.swift": "95980de0ebb70a7547abc992f285a8141b10fb381dc9d9960315e447ec515c33",
+    "Modules/Engine/WorldFiles/Sources/PlayerStorage.swift": "f0eb70e6c852aaf239a06780e553ef8199286a10aa2a608ffd3beafd7b6bbd17",
+    "Modules/Engine/WorldModel/Sources/PlayerData.swift": "cc99c7c7d817afc93e5011e6f0c5911ced8ed849edc362f6d48e4c62db1ab9ba",
+    "Modules/Shell/Tests/PlayerSupportWorkflowTests.swift": "a636d738698da0e7ba600718a5e6241b547aad041d4af977e3646853187e66da"
+  },
+  "groups": [
+    "PlayerSupportTests",
+    "SleepingPlayerMoveBugTests",
+    "PlayerSupportSnapshotTests",
+    "PlayerHistoryReadTests",
+    "PlayerSupportWorkflowTests/testMoveAndInventoryRecoveryUseDraftHistoryThenSaveOnlyTheSelectedProfile"
+  ],
+  "checks": [
+    {
+      "command": "sleeping-player-move-final: Debug, ASan and native NBT readers",
+      "pid": 44783,
+      "status": "failed",
+      "seconds": 6.378,
+      "source_sha256": "f2cf3595a387de5ff08fbcfa16ddcebbb6c61bf94e4de92d19b9ee686ca9bbfa",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests\\.PlayerHistoryReadTests|DataEditingTests\\.PlayerSupportSnapshotTests|DataEditingTests\\.SleepingPlayerMoveBugTests|DocumentTests\\.PlayerSupportTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261125T221723.739742Z-dc3fe9/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 202699112448,
+            "build_bytes": 14364934144,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 44787,
+          "seconds": 5.955,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "id": "20261125T221723.739742Z-dc3fe9"
+    },
+    {
+      "command": "sleeping-player-move-final: Debug, ASan and native NBT readers",
+      "pid": 45200,
+      "status": "passed",
+      "seconds": 208.003,
+      "source_sha256": "53f7fdb8ce89043246073af633965ecf145ba8de58341db5ae838dd46ad4c5cd",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests\\.PlayerHistoryReadTests|DataEditingTests\\.PlayerSupportSnapshotTests|DataEditingTests\\.SleepingPlayerMoveBugTests|DocumentTests\\.PlayerSupportTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T222039.073408Z-dc1142/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 202701045760,
+            "build_bytes": 14364303360,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 45204,
+          "seconds": 9.904,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 16,
+            "passedTests": 16,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T222039.073408Z-dc1142/debug.xcresult",
+            "-only-testing:StructuraTests/PlayerSupportWorkflowTests/testMoveAndInventoryRecoveryUseDraftHistoryThenSaveOnlyTheSelectedProfile",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T222039.073408Z-dc1142/debug-tests.log",
+          "storage": {
+            "free_bytes": 202696818688,
+            "build_bytes": 14365601792,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 45394,
+          "seconds": 80.203,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261125T222039.073408Z-dc1142/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests\\.PlayerHistoryReadTests|DataEditingTests\\.PlayerSupportSnapshotTests|DataEditingTests\\.SleepingPlayerMoveBugTests|DocumentTests\\.PlayerSupportTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T222039.073408Z-dc1142/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 202700828672,
+            "build_bytes": 14365855744,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 45605,
+          "seconds": 21.136,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 16,
+            "passedTests": 16,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T222039.073408Z-dc1142/debug-asan.xcresult",
+            "-only-testing:StructuraTests/PlayerSupportWorkflowTests/testMoveAndInventoryRecoveryUseDraftHistoryThenSaveOnlyTheSelectedProfile",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T222039.073408Z-dc1142/asan-tests.log",
+          "storage": {
+            "free_bytes": 202670374912,
+            "build_bytes": 14366924800,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 46094,
+          "seconds": 93.96,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261125T222039.073408Z-dc1142/debug-asan.xcresult"
+        },
+        {
+          "name": "native-compile",
+          "command": [
+            "/usr/bin/javac",
+            "-d",
+            "<PROJECT>/build/dev/native/classes",
+            "-cp",
+            "<PROJECT>/build/dev/native/classes:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+            "<PROJECT>/tools/minecraft/SleepingPlayerMoveProbe.java"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T222039.073408Z-dc1142/native-compile.log",
+          "pid": 46273,
+          "seconds": 0.416,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "native-sleep",
+          "command": [
+            "/usr/bin/java",
+            "-Xmx768m",
+            "-XX:ActiveProcessorCount=2",
+            "-Djava.awt.headless=true",
+            "-cp",
+            "<PROJECT>/build/dev/native/classes:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+            "dev.structura.tools.SleepingPlayerMoveProbe",
+            "<PROJECT>/build/dev/runs/20261125T222039.073408Z-dc1142/native-inputs"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T222039.073408Z-dc1142/native-sleep.log",
+          "pid": 46274,
+          "seconds": 1.845,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "id": "20261125T222039.073408Z-dc1142"
+    }
+  ],
+  "native_client": {
+    "version": "1.21.1",
+    "data_version": 3955,
+    "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "classpath": "direct installed client and existing libraries; no copies/downloads"
+  },
+  "native_evidence": [
+    "btn.a(ub), offsets276-309: three SleepingX/Y/Z numeric-type99 checks gate native sleeping-position hydration",
+    "cmx.a(ub), offsets48-56: SleepTimer read through CompoundTag.getShort",
+    "btn.fH() returns sleeping position Optional.isPresent",
+    "aqv.a(ub), offsets165-173: wake-up only when fH() true"
+  ],
+  "limits": [
+    "Native NBT readers and the exact sleeping-position predicate executed on saved files; full Player login/world tick not run",
+    "No world with an actual bed was started; after Move the native sleeping attachment is absent regardless of the old bed",
+    "Other native versions not exercised"
+  ],
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "native_input_hashes": {
+    "awake-standalone-overworld-moved.nbt": "e0d17a7396c55da477fe06ad63d642c1c7ffa8789efee3bd60ebfeb8eb400788",
+    "sleeping-embedded-nether-baseline.nbt": "0d157ba85a69af40aa79c98e9bf01221ed726c22b9de3a36e8780ac949744d25",
+    "sleeping-embedded-nether-moved.nbt": "230785e34b022027463ee14b07142d8471755995f41b37d78dd6e3d74e192b50",
+    "sleeping-embedded-nether-redo.nbt": "230785e34b022027463ee14b07142d8471755995f41b37d78dd6e3d74e192b50",
+    "sleeping-embedded-nether-undo.nbt": "0d157ba85a69af40aa79c98e9bf01221ed726c22b9de3a36e8780ac949744d25",
+    "sleeping-embedded-overworld-baseline.nbt": "0d157ba85a69af40aa79c98e9bf01221ed726c22b9de3a36e8780ac949744d25",
+    "sleeping-embedded-overworld-moved.nbt": "d37d5a4464c94e7235444e47a4c94f095e18bf4b57f21bb15156f8ba995ca428",
+    "sleeping-embedded-overworld-redo.nbt": "d37d5a4464c94e7235444e47a4c94f095e18bf4b57f21bb15156f8ba995ca428",
+    "sleeping-embedded-overworld-undo.nbt": "0d157ba85a69af40aa79c98e9bf01221ed726c22b9de3a36e8780ac949744d25",
+    "sleeping-standalone-nether-baseline.nbt": "684315ee12532a35e4aff49b49d407bb1dea535093dde9b9224e4aeea48907ba",
+    "sleeping-standalone-nether-moved.nbt": "865093c9221474da0855b1c4aab7a4be44ac53169344f6f8fdada388d642816e",
+    "sleeping-standalone-nether-redo.nbt": "865093c9221474da0855b1c4aab7a4be44ac53169344f6f8fdada388d642816e",
+    "sleeping-standalone-nether-undo.nbt": "684315ee12532a35e4aff49b49d407bb1dea535093dde9b9224e4aeea48907ba",
+    "sleeping-standalone-overworld-baseline.nbt": "684315ee12532a35e4aff49b49d407bb1dea535093dde9b9224e4aeea48907ba",
+    "sleeping-standalone-overworld-moved.nbt": "4878931f569718f845275ac72dacfce00679b0c3ea21b26dcb6fe6459d5cf1f1",
+    "sleeping-standalone-overworld-redo.nbt": "4878931f569718f845275ac72dacfce00679b0c3ea21b26dcb6fe6459d5cf1f1",
+    "sleeping-standalone-overworld-undo.nbt": "684315ee12532a35e4aff49b49d407bb1dea535093dde9b9224e4aeea48907ba"
+  },
+  "repeat_reasons": [
+    "New malformed-input test needed explicit NBTCompound constructors for its homogeneous array"
+  ],
+  "native_result": {
+    "profiles": 17,
+    "sleeping_controls": 8,
+    "awake_after_move_or_redo": 9,
+    "full_login_run": false
+  }
+}

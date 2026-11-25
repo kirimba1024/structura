@@ -381,6 +381,11 @@ Use camera, Use last death и Go to last death. Последнее переме�
 Use last death заполняет координаты перед Apply move. Отсутствующая или неизвестная
 LastDeathLocation имеет явную причину недоступности. Перенос сбрасывает сохранённые
 Motion/FallDistance в их типах; профиль в транспорте требует разбора Fields.
+Move завершает сохранённый сон: убирает SleepingX/Y/Z и обнуляет существующий
+числовой SleepTimer в его исходном типе. Привязка возрождения Spawn*, инвентарь,
+здоровье и чужие поля сохраняются. Частичная/непонятная запись сна отклоняется
+до изменения черновика; Undo/Redo возвращают координаты и сон одним шагом.
+[0725](../decisions/0725-player-move-ends-saved-sleep.md).
 Restore inventory from backup читает профиль .dat/.dat_old, level.dat/level.dat_old,
 папку мира или ZIP с одним миром. Версия данных должна совпадать, UUID проверяется.
 Inventory включает экипировку; Ender chest восстанавливается отдельно из Inventory.

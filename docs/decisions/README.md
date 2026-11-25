@@ -705,3 +705,4 @@
 | 0722 | [Вложенное состояние движущегося поршня следует преобразованию](0722-moving-piston-state-transform.md) | принято; BUG23-31 исправлен. |
 | 0723 | [Позиция игрока читается по нативному NBT-типу](0723-native-player-position-type.md) | принято; BUG23-32 исправлен. |
 | 0724 | [Save структуры удерживает физическую цель Open](0724-structure-save-keeps-opened-file-target.md) | принято; QUALITY25-01 исправлен. |
+| 0725 | [Move player завершает сохранённый сон](0725-player-move-ends-saved-sleep.md) | принято; BUG23-19 исправлен. |

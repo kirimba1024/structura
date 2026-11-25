@@ -20,6 +20,7 @@ PlacementPlan.transformed передаёт одну отмену основно�
 NBTProperty сообщает единицы и числовые ограничения по исходному NBT-типу и своим minimum/maximum; подсказка сохраняет исключённую верхнюю границу. Чтение этой метаинформации не изменяет значение или тип.
 NBTEditing применяет путь один раз к block entity; Passengers обходит только у сущностей и при выбранном охвате. Ввод содержит ровно одно typed scalar/array значение, лишнее поле отклоняется до Preview/истории.
 
+PlayerSupport.move снимает известные SleepingX/Y/Z и сбрасывает существующий SleepTimer в исходном типе вместе с Pos/Dimension; неизвестная запись сна даёт отказ без изменения значения.
 Вход: WorldDocument, DocumentView, EditProposal; DocumentBacking/PreparedDocumentSave — порты.
 Исходники — [Sources](Sources); реализации портов принадлежат WorldFiles.
 

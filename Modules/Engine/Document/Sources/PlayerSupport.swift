@@ -65,6 +65,19 @@ package enum PlayerSupport {
         guard fields["RootVehicle"] == nil, fields["Riding"] == nil else {
             throw WorldError.invalid("This player is saved in a vehicle. Review RootVehicle or Riding in Fields before moving.")
         }
+        let sleeping = ["SleepingX", "SleepingY", "SleepingZ"]
+        if sleeping.contains(where: { fields[$0] != nil }) {
+            guard sleeping.allSatisfy({ fields[$0]?.number != nil }) else {
+                throw WorldError.invalid("The player's sleeping position has an unfamiliar format. Review SleepingX/Y/Z in Fields before moving.")
+            }
+            for key in sleeping { fields.removeValue(forKey: key) }
+        }
+        if let timer = fields["SleepTimer"] {
+            guard timer.number != nil else {
+                throw WorldError.invalid("The player's SleepTimer has an unfamiliar format. Review it in Fields before moving.")
+            }
+            fields["SleepTimer"] = try NBTOutline.value("0", like: timer)
+        }
         return .compound(fields)
     }
 

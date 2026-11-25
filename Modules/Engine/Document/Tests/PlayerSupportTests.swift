@@ -63,4 +63,29 @@ final class PlayerSupportTests: XCTestCase {
         XCTAssertThrowsError(try PlayerSupport.restoreInventory(current, from: SNBT.decode("{Inventory:'unknown'}")))
         XCTAssertThrowsError(try PlayerSupport.restoreInventory(current, from: SNBT.decode("{Inventory:[]}")))
     }
+
+    func testMoveEndsSavedSleepAndPreservesTimerTypesAndForeignSleepData() throws {
+        let original = try SNBT.decode(
+            "{Pos:[1d,70d,2d],Dimension:'minecraft:overworld',SleepingX:1,SleepingY:70,SleepingZ:2,Foreign:{SleepingX:9L,SleepTimer:'kept',empty:[]}}")
+        let destination = PlayerDestination(position: SIMD3(10, 80, 20), dimension: "minecraft:the_nether")
+        for timer in [NBT.byte(100), .short(100), .int(100), .long(100), .float(100), .double(100)] {
+            guard case .compound(var fields) = original else { return XCTFail("Missing fixture") }
+            fields["SleepTimer"] = timer
+            let moved = try PlayerSupport.move(.compound(fields), to: destination)
+            for key in ["SleepingX", "SleepingY", "SleepingZ"] { XCTAssertNil(moved[key]) }
+            XCTAssertEqual(moved["SleepTimer"]?.number, 0)
+            XCTAssertEqual(moved["SleepTimer"]?.tag, timer.tag)
+            XCTAssertEqual(moved["Foreign"], original["Foreign"])
+        }
+        let moved = try PlayerSupport.move(original, to: destination)
+        XCTAssertNil(moved["SleepTimer"])
+    }
+
+    func testUnfamiliarSleepStateDoesNotBecomeAnEmptyBinding() throws {
+        let destination = PlayerDestination(position: SIMD3(10, 80, 20), dimension: "minecraft:overworld")
+        for fields in ["SleepingX:1", "SleepingX:1,SleepingY:'unknown',SleepingZ:2", "SleepTimer:'unknown'"] {
+            let root = try SNBT.decode("{Pos:[1d,70d,2d],Dimension:'minecraft:overworld',\(fields)}")
+            XCTAssertThrowsError(try PlayerSupport.move(root, to: destination))
+        }
+    }
 }
