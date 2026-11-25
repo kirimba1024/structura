@@ -1,0 +1,137 @@
+{
+  "block": "QUALITY25-01 structure Save retains the file opened through a symlink",
+  "date": "2026-11-26",
+  "baseline_commit": "f0136a49",
+  "status": "implemented; 38 Debug + 38 ASan passed on an unchanged snapshot",
+  "source_hashes": {
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "1957647f592ad45e5de0d28aa886c64f79f918f009e860bd31fa5b55342c34b3",
+    "Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift": "cd44e31f979e0f50c396f3ec5ceb7708b2df628b30bbfcfc9e40a5f85d9cb0c5",
+    "Modules/Engine/WorldFiles/Tests/StructureLinkSaveTests.swift": "2d2103c92d0fb634a1c69e4cfc19c011855481b8bf3ebfaef2418305a63d116f"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/WorldFiles/Sources/DocumentWrite.swift": "68e8e265578af4d6e3ba1bcabc5ad5769d0781938bc06ba274b61e06ab62e6e4",
+    "Modules/Engine/WorldFiles/Sources/SaveLease.swift": "36b3f9c4f43ffc05613fbbe85ef6888dc6bf92efbe8830412aee4a02ddc75f1b",
+    "Modules/Engine/Document/Sources/DocumentSave.swift": "ea49f3663c2fb7e4630d55264c258ccd7fa46ac826e5466aa4e5e852bc7fe130",
+    "Modules/Engine/FileIO/Sources/DurableFile.swift": "0f9716a310cb87bb55a9869c5d13c85a91bd9045c24e21f5dcab426a00b0cb96",
+    "Modules/Engine/FileIO/Sources/FileInput.swift": "9b4653fa8dbfa6f0eb97932b65603641fd3d93f7b9497c015e14f3e98e975912",
+    "Modules/Engine/Formats/Sources/StructureFormat.swift": "0fbfc9e24191b17d28a7bd89e072b7220161ef4e3a24fc643a4edc173a0ea9d2"
+  },
+  "groups": [
+    "StructureLinkSaveTests",
+    "FirstSavePublicationTests",
+    "DurableFilePublicationTests",
+    "SaveLeaseInputTests",
+    "StructurePreservationTests",
+    "StructureDestinationTests",
+    "AlternatePaletteSaveTests",
+    "LitematicGrowthHistoryTests"
+  ],
+  "checks": [
+    {
+      "command": "structure-link-save-final: Debug and ASan",
+      "pid": 42143,
+      "status": "passed",
+      "seconds": 127.482,
+      "source_sha256": "8c09aee5c655b0b1258aa877dbb6bdae4379a6900727790936a9890810d6b96e",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FileIOTests\\.DurableFilePublicationTests|WorldFilesTests\\.AlternatePaletteSaveTests|WorldFilesTests\\.FirstSavePublicationTests|WorldFilesTests\\.LitematicGrowthHistoryTests|WorldFilesTests\\.SaveLeaseInputTests|WorldFilesTests\\.StructureDestinationTests|WorldFilesTests\\.StructureLinkSaveTests|WorldFilesTests\\.StructurePreservationTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T215814.324167Z-4605c1/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 202724945920,
+            "build_bytes": 14362144768,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 42147,
+          "seconds": 54.596,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 38,
+            "passedTests": 38,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FileIOTests\\.DurableFilePublicationTests|WorldFilesTests\\.AlternatePaletteSaveTests|WorldFilesTests\\.FirstSavePublicationTests|WorldFilesTests\\.LitematicGrowthHistoryTests|WorldFilesTests\\.SaveLeaseInputTests|WorldFilesTests\\.StructureDestinationTests|WorldFilesTests\\.StructureLinkSaveTests|WorldFilesTests\\.StructurePreservationTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T215814.324167Z-4605c1/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 202719121408,
+            "build_bytes": 14363467776,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 42854,
+          "seconds": 72.454,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 38,
+            "passedTests": 38,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261125T215814.324167Z-4605c1"
+    }
+  ],
+  "limits": [
+    "Temporary fixtures only; no GUI or source world writes",
+    "Physical target pinned for standalone structure documents; generic create publication remains unchanged",
+    "Filesystem path identity, not a promise to retain an unlinked inode after external rename"
+  ],
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "verified_scenarios": [
+    "All StructureFormat.extensions through a relative link to a differently named payload",
+    "Save Undo Save Redo Save retains target, link, logical format and typed foreign fields",
+    "External target changes before/after preparation preserve file, dirty state and history",
+    "Retargeted, removed and dangling logical link cannot redirect Save/Undo",
+    "Parent directory alias retarget and target-specific SaveLease",
+    "Existing exclusive first Save and DurableFile publication controls"
+  ]
+}

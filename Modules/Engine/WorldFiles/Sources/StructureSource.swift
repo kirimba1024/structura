@@ -8,6 +8,7 @@ import WorldModel
 
 package struct StructureSource: Sendable {
     package let file: URL
+    package let storageFile: URL
     package let digest: Data
     package let isStored: Bool
     package let root: NBT
@@ -30,16 +31,20 @@ package struct StructureSource: Sendable {
     }
 
     package init(file: URL, region: String? = nil, paletteIndex: Int = 0) throws {
-        let bytes = try BoundedFile.read(file, limit: IOLimits.structureBytes, reason: "Structure file exceeds 64 MiB")
-        try self.init(file: file, data: bytes, region: region, paletteIndex: paletteIndex)
+        let storageFile = file.resolvingSymlinksInPath().standardizedFileURL
+        let bytes = try BoundedFile.read(storageFile, limit: IOLimits.structureBytes, reason: "Structure file exceeds 64 MiB")
+        try self.init(file: file, data: bytes, region: region, paletteIndex: paletteIndex, storageFile: storageFile)
     }
 
-    package init(file: URL, data: Data, region: String? = nil, paletteIndex: Int = 0, preservingLayout source: Self? = nil) throws {
+    package init(
+        file: URL, data: Data, region: String? = nil, paletteIndex: Int = 0, preservingLayout source: Self? = nil, storageFile: URL? = nil
+    ) throws {
         guard data.count <= IOLimits.structureBytes else { throw WorldError.invalid("Structure file exceeds 64 MiB") }
         self.region = region
         self.paletteIndex = paletteIndex
         isStored = true
         self.file = file
+        self.storageFile = storageFile ?? (source?.file == file ? source?.storageFile : nil) ?? file.resolvingSymlinksInPath().standardizedFileURL
         digest = Data(SHA256.hash(data: data))
         (root, blocks) = try StructureFormat.load(data, format: StructureFileFormat(fileExtension: file.pathExtension) ?? .nbt)
         clipboard = Self.structureSpace(try StructureFormat.read(root, blocks: blocks, region: region, paletteIndex: paletteIndex))
@@ -81,6 +86,7 @@ package struct StructureSource: Sendable {
         let value = Self.structureSpace(value)
         try value.validate()
         self.file = file
+        storageFile = file
         isStored = false
         root = try StructureFormat.root(value, spongeVersion: nil)
         digest = Data(SHA256.hash(data: try StructureFormat.encodedRoot(root, format: .nbt)))
@@ -94,6 +100,11 @@ package struct StructureSource: Sendable {
         litematicLayout = nil
         layoutOrigin = .zero
         openingIssues = LegacyBlockContext.warnings(root, value: value).map { FileReadIssue(file: file, message: $0) }
+    }
+
+    package func reloaded() throws -> Self {
+        let bytes = try BoundedFile.read(storageFile, limit: IOLimits.structureBytes, reason: "Structure file exceeds 64 MiB")
+        return try Self(file: file, data: bytes, region: region, paletteIndex: paletteIndex, storageFile: storageFile)
     }
 
     package var location: WorldLocation {
@@ -118,7 +129,9 @@ package struct StructureSource: Sendable {
     }
 
     package func export(_ value: BlockClipboard, to destination: URL, extent: BlockSelection? = nil, publication: DurableFile.Publication = .replace) throws {
-        guard destination.standardizedFileURL.resolvingSymlinksInPath() != file.standardizedFileURL.resolvingSymlinksInPath() else {
+        guard destination.standardizedFileURL != file.standardizedFileURL,
+            destination.resolvingSymlinksInPath().standardizedFileURL != storageFile
+        else {
             throw WorldError.invalid("Choose a new file for Export")
         }
         try DurableFile.write(encoded(value, to: destination, extent: extent, output: .game), to: destination, publication: publication)
@@ -139,7 +152,7 @@ package struct StructureSource: Sendable {
     private func updatedRoot(_ value: BlockClipboard, format: StructureFileFormat, extent: BlockSelection?) throws -> NBT {
         guard extent?.dimensions == value.size || value.size == clipboard.size else { throw WorldError.invalid("Structure dimensions changed unexpectedly") }
         if isStored {
-            guard try DurableFile.digest(file) == digest else {
+            guard try DurableFile.digest(storageFile) == digest else {
                 throw WorldError.invalid("The source structure changed outside Structura; reopen it before saving")
             }
         }

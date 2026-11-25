@@ -24,6 +24,11 @@ package enum DocumentPersistence: DocumentBacking {
         return false
     }
 
+    private var storageURL: URL {
+        if case .structure(let source) = self { return source.storageFile }
+        return url
+    }
+
     package var structureVersion: Int? {
         switch self {
         case .world: return nil
@@ -96,7 +101,8 @@ package enum DocumentPersistence: DocumentBacking {
     package func reloaded() throws -> Self {
         switch self {
         case .world: return self
-        case .structure(let source), .newStructure(let source, _):
+        case .structure(let source): return try .structure(source.reloaded())
+        case .newStructure(let source, _):
             return try .structure(StructureSource(file: url, region: source.region, paletteIndex: source.paletteIndex))
         }
     }
@@ -115,7 +121,7 @@ package enum DocumentPersistence: DocumentBacking {
     package func prepare(view: DocumentView, sources: [ColumnAddress: Data], progress: @Sendable (LoadingStep) -> Void = { _ in }) throws
         -> any PreparedDocumentSave
     {
-        let lease = try SaveLease(document: url, isWorld: isWorld)
+        let lease = try SaveLease(document: storageURL, isWorld: isWorld)
         switch self {
         case .world(let world):
             let plan = try WorldSavePlan(world: world, view: view, sources: sources, progress: progress)
@@ -153,7 +159,7 @@ package enum DocumentPersistence: DocumentBacking {
                 expected = nil
             }
             return DocumentWrite(
-                backing: self, writes: [FileWrite(file: url, data: data, expected: expected)], lease: lease,
+                backing: self, writes: [FileWrite(file: storageURL, data: data, expected: expected)], lease: lease,
                 savedBacking: .structure(savedSource))
         }
     }
