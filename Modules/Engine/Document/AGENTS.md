@@ -18,6 +18,7 @@ EntityTransformPlan запрашивает рост проверяемым ут�
 PlacementPlan передаёт исходные shape/cells/thickness в очистку через RegionEdit.selecting; захват и удаление используют одну область, включая пустое пересечение ([0650](../../../docs/decisions/0650-selection-shape-survives-source-removal.md)).
 PlacementPlan.transformed передаёт одну отмену основному clipboard и tail; результат остаётся значением до принятия владельцем сессии ([0652](../../../docs/decisions/0652-cancellable-placement-transforms.md)).
 NBTProperty сообщает единицы и числовые ограничения по исходному NBT-типу и своим minimum/maximum; подсказка сохраняет исключённую верхнюю границу. Чтение этой метаинформации не изменяет значение или тип.
+NBTEditing применяет путь один раз к block entity; Passengers обходит только у сущностей и при выбранном охвате. Ввод содержит ровно одно typed scalar/array значение, лишнее поле отклоняется до Preview/истории.
 
 Вход: WorldDocument, DocumentView, EditProposal; DocumentBacking/PreparedDocumentSave — порты.
 Исходники — [Sources](Sources); реализации портов принадлежат WorldFiles.

@@ -1,0 +1,521 @@
+{
+  "block": "NBT25 bulk ownership and literal acceptance",
+  "date": "2026-11-25",
+  "status": "implemented; 23 Debug and 23 ASan passed without failures or skips on one unchanged snapshot",
+  "baseline_commit": "1f88b636d60eaad33a2f07ba7757b10b6d2944df",
+  "source_hashes": {
+    "Modules/Engine/Document/Sources/NBTEditing.swift": "06d1ae6a43443bc1de70e487198faf3ae5f8ac7a2666bd4d5913f98b5ed0e520",
+    "Modules/Shell/Tests/BulkNBTWorkflowTests.swift": "cfad6e1978c7400607bc459e95fa7ea7560630a2eff221c1e39292fb81ad3ab0"
+  },
+  "integration_source_hashes": {
+    "Modules/Features/Editing/Sources/EditingEntities.swift": "99a730319ef3b9ebcbc31e9ea3117b9a963aa85ed2d9cf77cf8110772cbb511a",
+    "Modules/Features/Batch/Sources/NativeBatch.swift": "8a795d0906cb62c6bff7c13e3de9512fdbe2643fe51dbd98be174e1b695e76f0"
+  },
+  "groups": [
+    "BulkNBTWorkflowTests",
+    "EntityNBTTargetTests",
+    "CompletionTests/testNBTBatchPreservesTypesAndPassengers",
+    "BatchPreservationTests",
+    "HeadlessNBTEditingTests",
+    "WorldSavePreservationTests/testInventoryOnlySaveUndoRedoPreservesTerrainLightHeightmapsTicksAndPOI"
+  ],
+  "checks": [
+    {
+      "command": "bulk-nbt-scope-final: Debug and ASan",
+      "pid": 3495,
+      "status": "changed",
+      "seconds": 225.874,
+      "source_sha256": "b77dbbd5bdd5bfdf67dd8534dec33462da4b607eb6befa66f71b1d9208a38443",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Shell/Tests/EditProposalTests.swift",
+        "Modules/Shell/Tests/InterfaceTests.swift",
+        "Modules/Shell/Tests/UnifiedOperationsWorkflowTests.swift"
+      ],
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "EditingTests\\.HeadlessNBTEditingTests|WorldFilesTests\\.WorldSavePreservationTests/testInventoryOnlySaveUndoRedoPreservesTerrainLightHeightmapsTicksAndPOI"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T154727.566200Z-eacc63/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 204227461120,
+            "build_bytes": 14330204160,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 3499,
+          "seconds": 7.411,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T154727.566200Z-eacc63/debug.xcresult",
+            "-only-testing:StructuraTests/BatchPreservationTests",
+            "-only-testing:StructuraTests/BulkNBTWorkflowTests",
+            "-only-testing:StructuraTests/CompletionTests/testNBTBatchPreservesTypesAndPassengers",
+            "-only-testing:StructuraTests/EntityNBTTargetTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T154727.566200Z-eacc63/debug-tests.log",
+          "storage": {
+            "free_bytes": 204227530752,
+            "build_bytes": 14330228736,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 3634,
+          "seconds": 9.741,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261125T154727.566200Z-eacc63/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "EditingTests\\.HeadlessNBTEditingTests|WorldFilesTests\\.WorldSavePreservationTests/testInventoryOnlySaveUndoRedoPreservesTerrainLightHeightmapsTicksAndPOI",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T154727.566200Z-eacc63/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 204225888256,
+            "build_bytes": 14330925056,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 3666,
+          "seconds": 68.378,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T154727.566200Z-eacc63/debug-asan.xcresult",
+            "-only-testing:StructuraTests/BatchPreservationTests",
+            "-only-testing:StructuraTests/BulkNBTWorkflowTests",
+            "-only-testing:StructuraTests/CompletionTests/testNBTBatchPreservesTypesAndPassengers",
+            "-only-testing:StructuraTests/EntityNBTTargetTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T154727.566200Z-eacc63/asan-tests.log",
+          "storage": {
+            "free_bytes": 204188995584,
+            "build_bytes": 14330904576,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 4322,
+          "seconds": 139.804,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261125T154727.566200Z-eacc63/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261125T154727.566200Z-eacc63",
+      "reason": "All23Debug+23ASan tests passed, but only three unrelated unselected Shell test files changed during the run: EditProposalTests, InterfaceTests, UnifiedOperationsWorkflowTests. Production sources and two inspected integration routes remained unchanged. Repeat the same selected cohort on the updated shared tree to meet the frozen-snapshot gate."
+    },
+    {
+      "command": "bulk-nbt-scope-final: Debug and ASan",
+      "pid": 4622,
+      "status": "passed",
+      "seconds": 51.769,
+      "source_sha256": "5b9eaf5167ee04902dfa5326400b27af1b32da25a197e8b2d2455506dd04e4ee",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "EditingTests\\.HeadlessNBTEditingTests|WorldFilesTests\\.WorldSavePreservationTests/testInventoryOnlySaveUndoRedoPreservesTerrainLightHeightmapsTicksAndPOI"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T155309.791178Z-437991/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 204014428160,
+            "build_bytes": 14404018176,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 4631,
+          "seconds": 10.17,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T155309.791178Z-437991/debug.xcresult",
+            "-only-testing:StructuraTests/BatchPreservationTests",
+            "-only-testing:StructuraTests/BulkNBTWorkflowTests",
+            "-only-testing:StructuraTests/CompletionTests/testNBTBatchPreservesTypesAndPassengers",
+            "-only-testing:StructuraTests/EntityNBTTargetTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T155309.791178Z-437991/debug-tests.log",
+          "storage": {
+            "free_bytes": 204014227456,
+            "build_bytes": 14404222976,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 4781,
+          "seconds": 13.676,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261125T155309.791178Z-437991/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "EditingTests\\.HeadlessNBTEditingTests|WorldFilesTests\\.WorldSavePreservationTests/testInventoryOnlySaveUndoRedoPreservesTerrainLightHeightmapsTicksAndPOI",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T155309.791178Z-437991/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 204012847104,
+            "build_bytes": 14404689920,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 4830,
+          "seconds": 12.409,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T155309.791178Z-437991/debug-asan.xcresult",
+            "-only-testing:StructuraTests/BatchPreservationTests",
+            "-only-testing:StructuraTests/BulkNBTWorkflowTests",
+            "-only-testing:StructuraTests/CompletionTests/testNBTBatchPreservesTypesAndPassengers",
+            "-only-testing:StructuraTests/EntityNBTTargetTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T155309.791178Z-437991/asan-tests.log",
+          "storage": {
+            "free_bytes": 204012363776,
+            "build_bytes": 14404820992,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 4963,
+          "seconds": 14.952,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261125T155309.791178Z-437991/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261125T155309.791178Z-437991"
+    },
+    {
+      "command": "check --quick",
+      "pid": 5301,
+      "status": "passed",
+      "seconds": 31.675,
+      "source_sha256": "5b9eaf5167ee04902dfa5326400b27af1b32da25a197e8b2d2455506dd04e4ee",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T155641.317281Z-970ed9/repository-policy.log",
+          "pid": 5307,
+          "seconds": 0.116,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T155641.317281Z-970ed9/source-format.log",
+          "pid": 5325,
+          "seconds": 0.11,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T155641.317281Z-970ed9/architecture.log",
+          "pid": 5333,
+          "seconds": 7.447,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T155641.317281Z-970ed9/module-map.log",
+          "pid": 5364,
+          "seconds": 0.178,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T155641.317281Z-970ed9/tool-tests.log",
+          "pid": 5365,
+          "seconds": 23.593,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "id": "20261125T155641.317281Z-970ed9"
+    }
+  ],
+  "resources_before": {
+    "free_bytes": 203980800000,
+    "build_bytes": 14329896960
+  },
+  "implementation": [
+    "Exact path replacement runs once per block entity; only actual entity roots recurse through Passengers, under the existing includingPassengers flag.",
+    "SNBT scalar/array wrapper must contain exactly one Value field; parser receives existing cancellation callback.",
+    "No batch or UI implementation fork: both still call the same NBTEditing function."
+  ],
+  "review": [
+    "Objects remain opaque even with a valid-looking foreign Passengers tree or non-list vendor data.",
+    "Explicit nested paths retain their meaning; missing block root path no longer succeeds because a vendor child matched.",
+    "Actual entities still edit passengers when requested; a passenger may be the only matching target.",
+    "Number/array/string types and embedded commas preserved; appended fields, duplicate Value and extra roots rejected before edit.",
+    "New tests cover mixed data, real NativeBatch NBT/Sponge/Litematic outputs, untouched inputs, GUI Preview/Cancel/Apply, Undo/Redo, world Save/reopen and visible rejection without history."
+  ],
+  "limits": [
+    "No game execution is required to prove typed NBT data preservation.",
+    "Unrelated shared work is preserved. The actual working integration route is hashed separately; a clean checkout without all current WIP is not claimed.",
+    "No downloads, new dependencies, windows, copied projects, user-world writes, Release or separate cache.",
+    "Textual NBT path ambiguity remains a separate open review item."
+  ],
+  "owned_sources_unchanged": true,
+  "integration_sources_unchanged": true,
+  "verification": {
+    "debug_tests": 23,
+    "asan_tests": 23,
+    "new_bulk_nbt_tests_per_configuration": 11,
+    "owned_hashes_verified": 2,
+    "integration_hashes_verified": 2
+  },
+  "implementation_commit": "aa8aae4afad94bcd7349a814495b65560b806df3",
+  "committed_runtime_hashes_verified": true
+}
