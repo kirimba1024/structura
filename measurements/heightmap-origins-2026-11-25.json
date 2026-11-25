@@ -1,0 +1,375 @@
+{
+  "date": "2026-11-25",
+  "decision": "0698",
+  "issues": [
+    "QUALITY25-03"
+  ],
+  "head_before": "b5124ecd73fb39523d62c43c88f9db22e4e27811",
+  "source_scope": "Actual shared worktree with foreign WIP; no clean-HEAD claim. Heightmap origin and final-height validation preserve healthy decoded column data and expose a separate derived-data warning through terrain packets. No legacy saved-light readiness or format detection change.",
+  "source_sha256": "ca5bd23bd257cbee3e500dc97da6fe149f6b7d90187f7eff44f7ebcb3b796020",
+  "source_hashes": {
+    "Modules/Engine/WorldModel/Sources/WorldData.swift": "b8e5df8df7aea3e43f3ca6c9b8524733e0e277613c547bedbbd85e58ea5587ba",
+    "Modules/Engine/WorldFiles/Sources/AnvilReader.swift": "6e4d1d85114e93900e93a8cb525af7227e61efb98cb02ae6cd61461d8f52072c",
+    "Modules/Engine/Document/Sources/DocumentState.swift": "45feae4beee73122060bb84777d6b3c1a498138f7449f63eafeac2d253ba07be",
+    "Modules/Engine/Meshing/Sources/PreviewBlocks.swift": "91d1a1137da5e085cc3f84922727b019845c1c5ef361e395c4876a62aa3a3fa4",
+    "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "6b4781316d63a372a66d914da24844a294d9d2ca9f57e7e5ffc05b4636d8dddc",
+    "Modules/Engine/WorldFiles/Tests/HeightmapBoundaryTests.swift": "c7e6ef15b2fdd0b427105daae8a3118ff12b67d5489aff528a2a3a7fa14f41ae",
+    "Modules/Engine/Meshing/Tests/HeightmapIssueTests.swift": "38adc7b64fdc3db5ec56ad38d8719d359809877491b9237f43055e249cd63cee"
+  },
+  "preflight": {
+    "free_bytes": 203980800000,
+    "build_bytes": 13841428480,
+    "observed_other_runner": 91802,
+    "visible_user_app": false
+  },
+  "planned_command": "./dev test HeightmapBoundaryTests HeightmapIssueTests SavedLightingDataTests SaveLightingCompatibilityTests WorldSavePreservationTests/testInventoryOnlySaveUndoRedoPreservesTerrainLightHeightmapsTicksAndPOI SavedLightingMeshTests/testBlockPreviewPreservesSavedZeroAndKeepsUnknownLightSeparate --configuration Debug",
+  "verification_status": "17 targeted Debug and 17 targeted ASan tests plus all five commit-hook quick checks passed with no failures or skips on one unchanged source snapshot.",
+  "limits": [
+    "No repetition of the original crash before fixing the arithmetic. Only corrected code will decode adversarial origins on a worker.",
+    "Only synthetic NBT, existing local materials and temporary test worlds; user sources and world A remain untouched.",
+    "No visible windows, downloads, new dependencies or own Release. Existing other-chat Release is observed only.",
+    "Unsupported heightmap packing and the existing absent-origin behavior are retained. This block validates consumed origins and supported heightmaps without claiming support for arbitrary world heights."
+  ],
+  "cases": [
+    "Long min/max, multiplication/addition boundaries, malformed types, nonintegral and nonfinite values keep terrain/light available and name the unavailable heightmap in the issue.",
+    "Exact byte/short/int/long/float/double coordinates, negative origins, dense/padded packing and the supported first-free height 2048 remain valid.",
+    "Worker decode and typed/raw input preservation, Codable and cache cost, metadata view, geometry invalidation and restored view state.",
+    "A terrain packet keeps the heightmap warning and unchanged geometry, while weather uses block heights; existing saved-light and native Save/Undo preservation controls are included."
+  ],
+  "runs": [
+    {
+      "command": "test HeightmapBoundaryTests HeightmapIssueTests SavedLightingDataTests SaveLightingCompatibilityTests WorldSavePreservationTests/testInventoryOnlySaveUndoRedoPreservesTerrainLightHeightmapsTicksAndPOI SavedLightingMeshTests/testBlockPreviewPreservesSavedZeroAndKeepsUnknownLightSeparate --configuration Debug",
+      "pid": 93121,
+      "status": "passed",
+      "seconds": 20.529,
+      "source_sha256": "05803e378d1a0b49cdc1ff1cd6fd2564c21860a9a335eb84db452192ede103e7",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261125T074017.994853Z-a7e42d",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 93134,
+          "status": "passed",
+          "seconds": 19.862,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test HeightmapBoundaryTests HeightmapIssueTests SavedLightingDataTests SaveLightingCompatibilityTests WorldSavePreservationTests/testInventoryOnlySaveUndoRedoPreservesTerrainLightHeightmapsTicksAndPOI SavedLightingMeshTests/testBlockPreviewPreservesSavedZeroAndKeepsUnknownLightSeparate --configuration Debug --asan",
+      "pid": 94017,
+      "status": "changed",
+      "seconds": 127.413,
+      "source_sha256": "9b160bef4a7908aa829a0a030b0a7492e83ad240db89731299b778d5350fa28f",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Shell/Tests/PreparedEditWorkflowTests.swift"
+      ],
+      "exit_code": 1,
+      "id": "20261125T074306.289128Z-72331f",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 94030,
+          "status": "passed",
+          "seconds": 126.928,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "reason": "All selected ASan tests passed; unrelated shared source changes invalidated the global snapshot. Repeat the cached cohort with unchanged heightmap files."
+    },
+    {
+      "command": "test HeightmapBoundaryTests HeightmapIssueTests SavedLightingDataTests SaveLightingCompatibilityTests WorldSavePreservationTests/testInventoryOnlySaveUndoRedoPreservesTerrainLightHeightmapsTicksAndPOI SavedLightingMeshTests/testBlockPreviewPreservesSavedZeroAndKeepsUnknownLightSeparate --configuration Debug --asan",
+      "pid": 95448,
+      "status": "passed",
+      "seconds": 30.534,
+      "source_sha256": "c5db31e408ea204d5776acc0d619b3288e1b9dbd5741b03596658f4cd3eb90a9",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261125T074543.091877Z-21bc6b",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 95459,
+          "status": "passed",
+          "seconds": 29.964,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "changed_after_run": [
+        "Modules/Shell/Tests/PreparedEditWorkflowTests.swift"
+      ]
+    },
+    {
+      "command": "test HeightmapBoundaryTests HeightmapIssueTests SavedLightingDataTests SaveLightingCompatibilityTests WorldSavePreservationTests/testInventoryOnlySaveUndoRedoPreservesTerrainLightHeightmapsTicksAndPOI SavedLightingMeshTests/testBlockPreviewPreservesSavedZeroAndKeepsUnknownLightSeparate --configuration Debug --asan",
+      "pid": 95863,
+      "status": "failed",
+      "seconds": 12.903,
+      "source_sha256": "ff665bf6cf4b8c02110f6468c6904fd83ad96ae4d9a0c2c4f7d526fa6daf8849",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/WorldFiles/Tests/QuarantinedContainerMoveBugTests.swift",
+        "Modules/Features/DataEditing/Tests/SleepingPlayerMoveBugTests.swift"
+      ],
+      "exit_code": 1,
+      "id": "20261125T074842.815201Z-476b30",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 95871,
+          "status": "failed",
+          "seconds": 12.556,
+          "tests": null
+        }
+      ],
+      "reason": "Compilation stopped before selected tests: unrelated CopyContentOwnershipTests still referenced the removed CopyIntent.duplicate case during another active workflow change. Heightmap sources remain unchanged."
+    },
+    {
+      "command": "test HeightmapBoundaryTests HeightmapIssueTests SavedLightingDataTests SaveLightingCompatibilityTests WorldSavePreservationTests/testInventoryOnlySaveUndoRedoPreservesTerrainLightHeightmapsTicksAndPOI SavedLightingMeshTests/testBlockPreviewPreservesSavedZeroAndKeepsUnknownLightSeparate --configuration Debug --asan",
+      "pid": 96406,
+      "status": "changed",
+      "seconds": 49.508,
+      "source_sha256": "7ec2ada9901bd4069639c4363ef96450ab3b44dfa40700132fca7a3c6433f6a5",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Shell/Tests/PinnedPlacementWorkflowTests.swift",
+        "Modules/Shell/Tests/SelectionActionsTests.swift"
+      ],
+      "exit_code": 1,
+      "id": "20261125T075102.311022Z-2404eb",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 96434,
+          "status": "passed",
+          "seconds": 49.17,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test HeightmapBoundaryTests HeightmapIssueTests SavedLightingDataTests SaveLightingCompatibilityTests WorldSavePreservationTests/testInventoryOnlySaveUndoRedoPreservesTerrainLightHeightmapsTicksAndPOI SavedLightingMeshTests/testBlockPreviewPreservesSavedZeroAndKeepsUnknownLightSeparate --configuration Debug --asan",
+      "pid": 97480,
+      "status": "passed",
+      "seconds": 24.435,
+      "source_sha256": "1dc0a9319be234defc6aaa1e0b8fe20b7378b029eb04939947bac62dd0383381",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261125T075349.810418Z-53f821",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 97488,
+          "status": "passed",
+          "seconds": 24.104,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "heightmap-final: Debug then ASan (shared dev runner)",
+      "pid": 99005,
+      "status": "passed",
+      "seconds": 62.364,
+      "source_sha256": "ca5bd23bd257cbee3e500dc97da6fe149f6b7d90187f7eff44f7ebcb3b796020",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261125T075715.870951Z-d26df6",
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.HeightmapIssueTests|MeshingTests\\.SavedLightingMeshTests/testBlockPreviewPreservesSavedZeroAndKeepsUnknownLightSeparate|WorldFilesTests\\.HeightmapBoundaryTests|WorldFilesTests\\.SaveLightingCompatibilityTests|WorldFilesTests\\.SavedLightingDataTests|WorldFilesTests\\.WorldSavePreservationTests/testInventoryOnlySaveUndoRedoPreservesTerrainLightHeightmapsTicksAndPOI"
+          ],
+          "pid": 99009,
+          "status": "passed",
+          "seconds": 13.693,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.HeightmapIssueTests|MeshingTests\\.SavedLightingMeshTests/testBlockPreviewPreservesSavedZeroAndKeepsUnknownLightSeparate|WorldFilesTests\\.HeightmapBoundaryTests|WorldFilesTests\\.SaveLightingCompatibilityTests|WorldFilesTests\\.SavedLightingDataTests|WorldFilesTests\\.WorldSavePreservationTests/testInventoryOnlySaveUndoRedoPreservesTerrainLightHeightmapsTicksAndPOI",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 99140,
+          "status": "passed",
+          "seconds": 48.246,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 99788,
+      "status": "passed",
+      "seconds": 30.103,
+      "source_sha256": "ca5bd23bd257cbee3e500dc97da6fe149f6b7d90187f7eff44f7ebcb3b796020",
+      "sources_unchanged": true,
+      "exit_code": 0,
+      "id": "20261125T075934.726733Z-9fa67f",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "seconds": 0.125
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "seconds": 0.258
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "seconds": 7.254
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "seconds": 0.17
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "seconds": 22.081
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 1370,
+      "status": "changed",
+      "seconds": 28.544,
+      "source_sha256": "6704e363bada4e21013e0e6bca5241a675e6abf95ec7a900cac8caa8e71c5d11",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/Streaming/Tests/StaleMoveSourceBugTests.swift",
+        "Modules/Features/Editing/Composition/ClipboardPanel.swift",
+        "Modules/Features/Editing/Sources/EditingPlacement.swift",
+        "Modules/Features/Editing/Sources/EditingSession.swift",
+        "Modules/Shell/Sources/App/WorkspaceEditing.swift",
+        "Modules/Shell/Sources/App/WorkspaceInspector.swift",
+        "Modules/Shell/Sources/App/WorkspaceNavigation.swift"
+      ],
+      "reason": "Sources changed during the run; results do not verify the current snapshot.",
+      "exit_code": 1,
+      "id": "20261125T080319.320504Z-515e43",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "seconds": 0.036
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "seconds": 0.034
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "seconds": 7.08
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "seconds": 0.166
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "seconds": 21.011
+        }
+      ]
+    }
+  ],
+  "postflight": {
+    "free_bytes": 208076800000,
+    "build_bytes": 13713121280
+  }
+}

@@ -420,6 +420,7 @@ package enum TerrainMesher {
         packet.weather = try WeatherColumns.build(column, materials: materials, check: check)
         packet.issues.formUnion(column.lightIssues ?? [])
         packet.issues.formUnion(column.localLightIssues ?? [])
+        if let issue = column.motionBlockingIssue { packet.issues.insert(issue) }
         if usesApproximateFluidSolidity { packet.issues.insert(TerrainPacket.unverifiedFluidSolidityIssue) }
         if usesUnverifiedLightProperties { packet.issues.insert(TerrainPacket.unverifiedLightingIssue) }
         for id in approximateLightingStates { packet.issues.insert(TerrainPacket.approximateModelLightingIssue(for: blockStates[id].name)) }

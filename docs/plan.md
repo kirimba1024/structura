@@ -16,7 +16,7 @@
 
 ## Очередь — уточнено 22.11
 
-**Сначала [отказы 22.11](research/2026-11-22-live-editor-feedback.md):** небо → Isolate. Проверены Select, Place/Move, шаг/ширина кистей, свет Erase, Terrain (вода и перенос), Undo Players, Grow, первый Save, Envelope, Animations, луч структуры и причины предупреждений света.
+**Сначала [отказы 22.11](research/2026-11-22-live-editor-feedback.md):** небо → Isolate. Проверены Select, Place/Move, шаг/ширина кистей, свет Erase, Terrain (вода и перенос), Undo Players, Grow, первый Save, Envelope, Animations, луч структуры и предупреждения света/heightmap.
 Далее [остаток замечаний 10–14.11](research/2026-11-10-live-editor-fixes.md); принятые исправления повторно не брать.
 Приняты [объёмы Isolate](decisions/0576-independent-isolate-volume-publication.md) и [этапы кадра K5](decisions/0577-named-scene-preparation-and-submission.md); живой клик не проверен.
 [S2](decisions/0581-owned-tool-restoration-and-flight-transitions.md) и [M3/S3](decisions/0580-workspace-drain-and-independent-editing-tests.md) приняты: инструмент, переходы, завершение документа и независимые операции; UX11 остаётся открытым.

@@ -31,7 +31,8 @@ package enum PreviewBlocks {
                     address: address, dataVersion: column.dataVersion, sections: sections, sourceBytes: column.sourceBytes, fingerprint: column.fingerprint,
                     blockEntities: column.blockEntities.filter { !changed.contains($0.position) }, biomes: column.biomes,
                     generationStatus: column.generationStatus, quarantined: column.quarantined, light: column.light,
-                    lightIssues: column.lightIssues, motionBlocking: column.motionBlocking, localLightIssues: column.localLightIssues
+                    lightIssues: column.lightIssues, motionBlocking: column.motionBlocking, localLightIssues: column.localLightIssues,
+                    motionBlockingIssue: column.motionBlockingIssue
                 )
             }
             for point in changed {

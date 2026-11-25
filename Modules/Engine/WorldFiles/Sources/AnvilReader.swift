@@ -195,28 +195,47 @@ package struct AnvilReader: Sendable {
         lights = lights.filter { y, light in
             light.sky != nil || light.block != nil || pages[y]?.palette.contains(where: { !$0.isAir }) == true
         }
+        var heightmap: [Int]?
+        var heightmapIssue: String?
+        do {
+            heightmap = try readHeightmap(body, version: Int(version))
+        } catch {
+            heightmapIssue = "Chunk \(address.x), \(address.z): " + error.localizedDescription
+        }
         return ChunkColumn(
             address: address, dataVersion: Int(version), sections: pages, sourceBytes: sourceBytes, fingerprint: fingerprint,
             entities: entities.values, blockEntities: objects.values, biomes: biomes.isEmpty ? nil : biomes, generationStatus: body["Status"]?.text,
             quarantined: records.isEmpty ? nil : records, light: lights.isEmpty && (body["isLightOn"]?.integer != 1 || !lightIssues.isEmpty) ? nil : lights,
-            lightIssues: lightIssues.isEmpty ? nil : lightIssues, motionBlocking: readHeightmap(body, version: Int(version)))
+            lightIssues: lightIssues.isEmpty ? nil : lightIssues, motionBlocking: heightmap, motionBlockingIssue: heightmapIssue)
     }
 
-    private static func readHeightmap(_ body: NBT, version: Int) -> [Int]? {
+    private static func readHeightmap(_ body: NBT, version: Int) throws -> [Int]? {
         guard case .longs(let words)? = body["Heightmaps"]?["MOTION_BLOCKING"] else { return nil }
         let bits = words.count == 37 || words.count == 36 ? 9 : 0
         guard bits > 0 else { return nil }
         let dense = version < 2529
         let perWord = 64 / bits
         guard words.count == (dense ? (256 * bits + 63) / 64 : (256 + perWord - 1) / perWord) else { return nil }
-        guard version < 2825 || body["yPos"]?.integer != nil else { return nil }
-        let minimum = (body["yPos"]?.integer ?? 0) * 16
-        return (0..<256).map { index in
+        let minimum: Int
+        if let position = body["yPos"] {
+            guard let section = position.integer, Int8(exactly: section) != nil else {
+                throw WorldError.invalid("Invalid yPos in saved MOTION_BLOCKING heightmap; heights are unavailable")
+            }
+            minimum = section * 16
+        } else {
+            guard version < 2825 else { return nil }
+            minimum = 0
+        }
+        return try (0..<256).map { index in
             let word = dense ? index * bits / 64 : index / perWord
             let shift = dense ? index * bits % 64 : index % perWord * bits
             var value = words[word] >> shift
             if dense && shift + bits > 64 { value |= words[word + 1] << (64 - shift) }
-            return minimum + Int(value & 511)
+            let height = minimum + Int(value & 511)
+            guard height <= CoordinateLimits.height.upperBound else {
+                throw WorldError.invalid("Saved MOTION_BLOCKING heightmap exceeds the supported world height; heights are unavailable")
+            }
+            return height
         }
     }
 
