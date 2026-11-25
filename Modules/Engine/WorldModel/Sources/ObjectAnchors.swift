@@ -1,7 +1,41 @@
 import Foundation
 
 package enum ObjectAnchors {
-    package enum Scope: String, Codable, Sendable { case structure, entity }
+    package enum Scope: Equatable, Codable, Sendable {
+        case structure, entity
+        case structureIn(String)
+
+        package var dimension: String? {
+            if case .structureIn(let dimension) = self { return dimension }
+            return nil
+        }
+
+        package init(from decoder: Decoder) throws {
+            let value = try decoder.singleValueContainer()
+            if let name = try? value.decode(String.self) {
+                switch name {
+                case "structure": self = .structure
+                case "entity": self = .entity
+                default: throw DecodingError.dataCorruptedError(in: value, debugDescription: "Unknown object coordinate scope")
+                }
+            } else {
+                let fields = try value.decode([String: String].self)
+                guard fields.count == 1, let dimension = fields["dimension"], !dimension.isEmpty else {
+                    throw DecodingError.dataCorruptedError(in: value, debugDescription: "Invalid structure reference dimension")
+                }
+                self = .structureIn(dimension)
+            }
+        }
+
+        package func encode(to encoder: Encoder) throws {
+            var value = encoder.singleValueContainer()
+            switch self {
+            case .structure: try value.encode("structure")
+            case .entity: try value.encode("entity")
+            case .structureIn(let dimension): try value.encode(["dimension": dimension])
+            }
+        }
+    }
     private enum Role: Equatable, Sendable { case own, reference }
     private enum Storage: Sendable {
         case components([String])
@@ -73,13 +107,13 @@ package enum ObjectAnchors {
     }
 
     package static func map(
-        _ node: NBT, dataVersion: Int? = nil, scope: Scope = .structure,
+        _ node: NBT, dataVersion: Int? = nil, scope: Scope = .structure, destinationDimension: String? = nil,
         transform: (BlockPosition) throws -> BlockPosition
     ) throws -> NBT {
         guard case .compound(var fields) = node else { throw WorldError.invalid("Invalid object compound") }
         let version = dataVersion ?? (fields["block_pos"] == nil ? nil : 4325)
         for key in fields.keys {
-            guard let field = keyed[key], scope == .structure || field.role == .own, version.map(field.versions.contains) ?? true else { continue }
+            guard let field = keyed[key], scope != .entity || field.role == .own, version.map(field.versions.contains) ?? true else { continue }
             if case .components(let keys) = field.storage, key != keys[0], fields[keys[0]] != nil { continue }
             guard let position = try read(field, from: fields) else { continue }
             let next = try transform(position)
@@ -98,7 +132,7 @@ package enum ObjectAnchors {
                 }
             }
         }
-        return .compound(fields)
+        return try VillagerReferences.map(.compound(fields), scope: scope, destinationDimension: destinationDimension, transform: transform)
     }
 
     private static func read(_ field: Field, from fields: NBTCompound) throws -> BlockPosition? {

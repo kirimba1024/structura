@@ -36,6 +36,7 @@ package enum LitematicFormat {
     }
 
     package static func read(_ root: NBT, region: String? = nil) throws -> BlockClipboard {
+        let scope = try StructureReferenceScope.read(root)
         let regions = try regions(root, named: region)
         let low = minimum(regions)
         let high = regions.reduce(low) { a, r in
@@ -83,11 +84,12 @@ package enum LitematicFormat {
                         by: BlockPosition(x: delta.x, y: delta.y, z: delta.z), dataVersion: root["MinecraftDataVersion"]?.integer))
             }
             let nodes = try region.root["Entities"]?.compounds("Entities") ?? []
-            entities += try EntityTree.translated(nodes, by: SIMD3<Double>(region.position &- low), dataVersion: root["MinecraftDataVersion"]?.integer)
+            entities += try EntityTree.translated(
+                nodes, by: SIMD3<Double>(region.position &- low), dataVersion: root["MinecraftDataVersion"]?.integer, scope: scope)
         }
         let value = BlockClipboard(
             dataVersion: root["MinecraftDataVersion"]!.integer!, size: size, palette: palette, indices: indices, objects: objects,
-            entities: entities.isEmpty ? nil : entities)
+            entities: entities.isEmpty ? nil : entities, entityScope: scope)
         try value.validate()
         return value
     }
@@ -98,14 +100,15 @@ package enum LitematicFormat {
         let totalBlocks = clipboard.indices.reduce(into: 0) { count, index in
             if index != BlockClipboard.omitted, !clipboard.palette[Int(index)].isAir { count += 1 }
         }
-        return .compound([
-            "Version": .int(6), "SubVersion": .int(1), "MinecraftDataVersion": .int(Int32(clipboard.dataVersion)),
-            "Metadata": .compound([
-                "Name": .string("Structura"), "Author": .string(""), "RegionCount": .int(1), "TotalVolume": .int(Int32(clipboard.indices.count)),
-                "TotalBlocks": .int(Int32(totalBlocks)), "EnclosingSize": position(clipboard.size),
-            ]),
-            "Regions": .compound(["Selection": region]),
-        ])
+        return StructureReferenceScope.applying(
+            to: .compound([
+                "Version": .int(6), "SubVersion": .int(1), "MinecraftDataVersion": .int(Int32(clipboard.dataVersion)),
+                "Metadata": .compound([
+                    "Name": .string("Structura"), "Author": .string(""), "RegionCount": .int(1), "TotalVolume": .int(Int32(clipboard.indices.count)),
+                    "TotalBlocks": .int(Int32(totalBlocks)), "EnclosingSize": position(clipboard.size),
+                ]),
+                "Regions": .compound(["Selection": region]),
+            ]), scope: clipboard.anchorScope)
     }
 
     package static func updating(
@@ -145,9 +148,10 @@ package enum LitematicFormat {
                 try $0.translated(by: BlockPosition(x: -low.x, y: -low.y, z: -low.z), dataVersion: clipboard.dataVersion)
             }
             let entities = try EntityTree.translated(
-                entities, by: -SIMD3<Double>(low), dataVersion: clipboard.dataVersion)
+                entities, by: -SIMD3<Double>(low), dataVersion: clipboard.dataVersion, scope: clipboard.anchorScope)
             return BlockClipboard(
-                dataVersion: clipboard.dataVersion, size: size, palette: clipboard.palette, indices: indices, objects: objects, entities: entities)
+                dataVersion: clipboard.dataVersion, size: size, palette: clipboard.palette, indices: indices, objects: objects, entities: entities,
+                entityScope: clipboard.anchorScope)
         }
         if regions.count == 1 || named != nil {
             let region = regions[0]
@@ -158,7 +162,8 @@ package enum LitematicFormat {
                 region.signedSize.z < 0 ? -clipboard.size.z : clipboard.size.z)
             let anchor = low &+ SIMD3(signed.x < 0 ? clipboard.size.x - 1 : 0, signed.y < 0 ? clipboard.size.y - 1 : 0, signed.z < 0 ? clipboard.size.z - 1 : 0)
             var local = clipboard
-            local.entities = try EntityTree.translated(clipboard.entities ?? [], by: SIMD3<Double>(low &- anchor), dataVersion: clipboard.dataVersion)
+            local.entities = try EntityTree.translated(
+                clipboard.entities ?? [], by: SIMD3<Double>(low &- anchor), dataVersion: clipboard.dataVersion, scope: clipboard.anchorScope)
             guard case .compound(var value) = region.root, case .compound(let generated) = try regionRoot(local, preserving: region.root),
                 let current = currentRegions.first(where: { $0.name == region.name })
             else { throw WorldError.invalid("Invalid Litematic region") }
@@ -208,7 +213,7 @@ package enum LitematicFormat {
             guard let index = indicesByName[NBTString(region.name)] ?? target(region) else { continue }
             let previous = try EntityTree.translated(
                 region.root["Entities"]?.compounds("Entities") ?? [], by: SIMD3<Double>(region.position &- origin &- offset),
-                dataVersion: clipboard.dataVersion)
+                dataVersion: clipboard.dataVersion, scope: clipboard.anchorScope)
             for node in previous {
                 let record = owners.count
                 owners.append(index)
@@ -234,7 +239,7 @@ package enum LitematicFormat {
             let delta = region.minimum &- origin &- offset
             var local = try extract(delta, region.size, entities: entities[index])
             local.entities = try EntityTree.translated(
-                local.entities ?? [], by: SIMD3<Double>(region.minimum &- region.position), dataVersion: clipboard.dataVersion)
+                local.entities ?? [], by: SIMD3<Double>(region.minimum &- region.position), dataVersion: clipboard.dataVersion, scope: clipboard.anchorScope)
             guard case .compound(var value) = region.root, case .compound(let generated) = try regionRoot(local, preserving: region.root) else {
                 throw WorldError.invalid("Invalid Litematic region")
             }
@@ -251,7 +256,8 @@ package enum LitematicFormat {
             var local = try extract(low, span, entities: entities[regions.count + index])
             if let previous {
                 local.entities = try EntityTree.translated(
-                    local.entities ?? [], by: SIMD3<Double>(previous.minimum &- previous.position), dataVersion: clipboard.dataVersion)
+                    local.entities ?? [], by: SIMD3<Double>(previous.minimum &- previous.position), dataVersion: clipboard.dataVersion,
+                    scope: clipboard.anchorScope)
             }
             guard case .compound(let generated) = try regionRoot(local, preserving: previous?.root) else {
                 throw WorldError.invalid("Invalid extension region")

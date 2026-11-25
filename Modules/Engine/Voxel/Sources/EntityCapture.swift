@@ -5,7 +5,7 @@ package enum EntityCapture {
     package static func read(
         _ selection: BlockSelection, columns: [ColumnAddress: ChunkColumn], shape: SelectionShape = .box,
         cells: Set<BlockPosition>? = nil, thickness: Int = 1, selected: WorldEntity? = nil,
-        includingExternalEntities: Bool = false, check: @Sendable () throws -> Void = {}
+        includingExternalEntities: Bool = false, scope: ObjectAnchors.Scope = .structure, check: @Sendable () throws -> Void = {}
     ) throws -> (dataVersion: Int, entities: [NBT]) {
         let parts = try roots(
             selection, columns: columns, shape: shape, cells: cells, thickness: thickness, selected: selected,
@@ -16,7 +16,7 @@ package enum EntityCapture {
             throw WorldError.invalid("Copied entities must have one known DataVersion; version conversion is not supported")
         }
         let nodes = parts.keys.sorted().flatMap { parts[$0] ?? [] }
-        return (version, try EntityTree.translated(nodes, by: -selection.lower.vector, dataVersion: version, scope: selected == nil ? .structure : .entity))
+        return (version, try EntityTree.translated(nodes, by: -selection.lower.vector, dataVersion: version, scope: selected == nil ? scope : .entity))
     }
 
     package static func roots(

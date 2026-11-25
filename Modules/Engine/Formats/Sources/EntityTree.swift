@@ -49,7 +49,7 @@ package enum EntityTree {
 
     package static func translated(
         _ nodes: [NBT], by delta: SIMD3<Double>, copy: Bool = false, dataVersion: Int? = nil,
-        scope: ObjectAnchors.Scope = .structure
+        scope: ObjectAnchors.Scope = .structure, destinationDimension: String? = nil
     ) throws -> [NBT] {
         try WorldEntity.validateRoots(nodes, dataVersion: dataVersion)
         let copying = try copy ? EntityCopy(nodes) : nil
@@ -67,7 +67,7 @@ package enum EntityTree {
             let anchored =
                 scope == .entity && attachment == nil
                 ? .compound(fields)
-                : try ObjectAnchors.map(.compound(fields), dataVersion: dataVersion, scope: scope) { point in
+                : try ObjectAnchors.map(.compound(fields), dataVersion: dataVersion, scope: scope, destinationDimension: destinationDimension) { point in
                     let values = [Double(point.x) + movement.x, Double(point.y) + movement.y, Double(point.z) + movement.z]
                     guard values.allSatisfy({ $0.rounded() == $0 && abs($0) <= Double(WorldLimits.horizontal.upperBound) }) else {
                         throw WorldError.invalid("Entity anchor cannot be translated")

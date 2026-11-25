@@ -45,6 +45,10 @@ package actor WorldDocument {
     }
 
     package func snapshot() -> DocumentView { view }
+    func referenceScope() async throws -> ObjectAnchors.Scope {
+        let context = context
+        return try await files.run { try context?.referenceScope() ?? .structure }
+    }
     package var revision: UInt64 { view.revision }
     package func status() -> DocumentStatus {
         if cachedContent == nil { cachedContent = (view.stateDigest, view.pageCount) }
@@ -104,6 +108,8 @@ package actor WorldDocument {
             sources[address] = source.digest
         }
         let captured = columns
+        let scope: ObjectAnchors.Scope
+        if request.isEntityTarget { scope = .entity } else { scope = try await referenceScope() }
         let result = try await compute.runCancellable { check -> (dataVersion: Int, entities: [NBT]) in
             if let group = request.group {
                 var nodes: [NBT] = []
@@ -120,12 +126,12 @@ package actor WorldDocument {
             }
             return try EntityCapture.read(
                 request.selection, columns: captured, shape: request.shape, cells: request.cells, thickness: request.thickness,
-                selected: request.entity, check: check)
+                selected: request.entity, scope: scope, check: check)
         }
         try checkReading(nil, selection: bounds, dependencies: dependencies)
         return CapturedEntities(
             revision: snapshot.revision, dataVersion: result.dataVersion, entities: result.entities,
-            anchorScope: request.isEntityTarget ? .entity : .structure, dependencies: dependencies,
+            anchorScope: scope, dependencies: dependencies,
             sourceRequirement: DocumentSourceRequirement(document: preparationIdentity, selection: bounds, dependencies: dependencies, sources: sources))
     }
 
@@ -149,6 +155,8 @@ package actor WorldDocument {
             sources[address] = source.digest
         }
         let captured = columns
+        let scope: ObjectAnchors.Scope
+        if includingEntities { scope = try await referenceScope() } else { scope = .structure }
         let result = try await compute.runCancellable { check in
             try ClipboardCapture.validateQuarantine(
                 in: selection, columns: captured, shape: shape, cells: cells, thickness: thickness, includingEntities: includingEntities,
@@ -157,14 +165,14 @@ package actor WorldDocument {
                     try additionalCheck()
                 })
             var value = try ClipboardCapture.read(
-                selection, columns: captured, includingEntities: false,
+                selection, columns: captured, includingEntities: false, scope: scope,
                 check: {
                     try check()
                     try additionalCheck()
                 })
             if includingEntities {
                 let entities = try EntityCapture.read(
-                    selection, columns: captured, shape: shape, cells: cells, thickness: thickness,
+                    selection, columns: captured, shape: shape, cells: cells, thickness: thickness, scope: scope,
                     check: {
                         try check()
                         try additionalCheck()

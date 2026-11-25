@@ -31,6 +31,15 @@ package enum DocumentPersistence: DocumentBacking {
         }
     }
 
+    package func referenceScope() throws -> ObjectAnchors.Scope {
+        switch self {
+        case .world(let world):
+            guard let directory = try? WorldDirectory(world) else { return .structure }
+            return .structureIn(directory.dimension.id)
+        case .structure(let source), .newStructure(let source, _): return source.clipboard.anchorScope
+        }
+    }
+
     package func growthInfo() throws -> DocumentGrowthInfo {
         guard case .world(let world) = self else { throw WorldError.invalid("Create columns is available in Java worlds") }
         let reader = AnvilReader(world: world)

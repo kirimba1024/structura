@@ -113,7 +113,8 @@ package struct StructureSource: Sendable {
         let extent = view.extent ?? view.initialExtent ?? bounds
         let bases = columns.merging(view.created) { existing, _ in existing }
         return try ClipboardCapture.read(
-            extent, columns: bases.mapValues { view.column($0) }, includingExternalEntities: true, requireUniformEntityVersion: true)
+            extent, columns: bases.mapValues { view.column($0) }, includingExternalEntities: true, requireUniformEntityVersion: true,
+            scope: clipboard.anchorScope)
     }
 
     package func export(_ value: BlockClipboard, to destination: URL, extent: BlockSelection? = nil, publication: DurableFile.Publication = .replace) throws {

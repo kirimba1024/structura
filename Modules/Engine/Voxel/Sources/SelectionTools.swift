@@ -33,7 +33,9 @@ extension BlockClipboard {
             let p = BlockPosition(x: local.x + selection.lower.x, y: local.y + selection.lower.y, z: local.z + selection.lower.z)
             return shape.contains(p, in: selection, thickness: thickness) && cells?.contains(p) != false
         }
-        return Self(dataVersion: dataVersion, size: size, palette: palette, indices: output, objects: retained, entities: entities.isEmpty ? nil : entities)
+        return Self(
+            dataVersion: dataVersion, size: size, palette: palette, indices: output, objects: retained, entities: entities.isEmpty ? nil : entities,
+            entityScope: anchorScope)
     }
 
     package func connected(from start: BlockPosition, in selection: BlockSelection, plane: BlockAxis?, check: @Sendable () throws -> Void = {}) throws -> Set<

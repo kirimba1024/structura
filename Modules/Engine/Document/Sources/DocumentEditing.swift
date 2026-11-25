@@ -118,6 +118,13 @@ extension WorldDocument {
         for edit in edits {
             try edit.clipboard?.validate()
         }
+        let destinationDimension: String?
+        if edits.contains(where: { $0.clipboard?.entities?.isEmpty == false }) {
+            destinationDimension = try await referenceScope().dimension
+            try checkPreparation(id, revision: snapshot.revision)
+        } else {
+            destinationDimension = nil
+        }
         let (placements, inputs) = try await compute.runCancellable { check in
             let placements = try edits.map { edit in
                 try check()
@@ -128,7 +135,7 @@ extension WorldDocument {
                 } else {
                     nodes = try EntityTree.translated(
                         edit.clipboard?.entities ?? [], by: edit.selection.lower.vector, copy: !edit.preserveEntityIDs,
-                        dataVersion: edit.clipboard?.dataVersion, scope: edit.entityScope)
+                        dataVersion: edit.clipboard?.dataVersion, scope: edit.entityScope, destinationDimension: destinationDimension)
                 }
                 guard try nodes.allSatisfy({ try edit.selection.contains(EntityTree.block($0)) }) else {
                     throw WorldError.invalid("Entity placement extends beyond the selected bounds")

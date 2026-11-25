@@ -59,10 +59,12 @@ package protocol DocumentContext: Sendable {
     var structureVersion: Int? { get }
     func growthInfo() throws -> DocumentGrowthInfo
     func editingHeight() throws -> WorldHeight?
+    func referenceScope() throws -> ObjectAnchors.Scope
     func validateCreation(_ columns: Set<ColumnAddress>, check: @Sendable () throws -> Void) throws
 }
 
 extension DocumentContext {
+    package func referenceScope() throws -> ObjectAnchors.Scope { .structure }
     package func validateCreation(_ columns: Set<ColumnAddress>, check: @Sendable () throws -> Void) throws { try check() }
 }
 

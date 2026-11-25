@@ -39,6 +39,9 @@ package struct BlockClipboard: Codable, Sendable {
     }
     package var isEntityOnly: Bool { !(entities ?? []).isEmpty && indices.allSatisfy { $0 == Self.omitted } }
     package var anchorScope: ObjectAnchors.Scope { entityScope ?? .structure }
+    package func withEntityScope(_ scope: ObjectAnchors.Scope) -> Self {
+        Self(dataVersion: dataVersion, size: size, palette: palette, indices: indices, objects: objects, entities: entities, entityScope: scope)
+    }
     package var withoutEntities: Self {
         var copy = self
         copy.entities = nil
@@ -88,6 +91,6 @@ package struct BlockClipboard: Codable, Sendable {
         self.indices = indices
         self.objects = objects
         self.entities = entities
-        self.entityScope = entityScope == .entity ? entityScope : nil
+        self.entityScope = entityScope == .structure ? nil : entityScope
     }
 }

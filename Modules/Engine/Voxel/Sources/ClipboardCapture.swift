@@ -69,7 +69,8 @@ package enum ClipboardCapture {
 
     package static func read(
         _ selection: BlockSelection, columns: [ColumnAddress: ChunkColumn], includingExternalEntities: Bool = false,
-        includingEntities: Bool = true, requireUniformEntityVersion: Bool = false, check: @Sendable () throws -> Void = {}
+        includingEntities: Bool = true, requireUniformEntityVersion: Bool = false, scope: ObjectAnchors.Scope = .structure,
+        check: @Sendable () throws -> Void = {}
     ) throws
         -> BlockClipboard
     {
@@ -132,11 +133,11 @@ package enum ClipboardCapture {
                 if requireUniformEntityVersion, !roots.isEmpty, entityVersion != version {
                     throw WorldError.invalid("Blocks and entities have different or unknown DataVersion; version conversion is not supported")
                 }
-                local += try EntityTree.translated(roots, by: -selection.lower.vector, dataVersion: entityVersion, scope: .structure)
+                local += try EntityTree.translated(roots, by: -selection.lower.vector, dataVersion: entityVersion, scope: scope)
             }
         }
         return BlockClipboard(
             dataVersion: version, size: size, palette: palette.isEmpty ? [BlockState.air] : palette, indices: indices, objects: objects,
-            entities: local.isEmpty ? nil : local)
+            entities: local.isEmpty ? nil : local, entityScope: scope)
     }
 }

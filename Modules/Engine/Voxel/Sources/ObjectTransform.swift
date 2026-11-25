@@ -32,7 +32,7 @@ extension BlockTransform {
             let v = vector(SIMD3(numbers[0], numbers[1], numbers[2]))
             fields["Motion"] = .list(type: 6, [.double(v.x), .double(v.y), .double(v.z)])
         }
-        if scope == .structure || attachment != nil,
+        if scope != .entity || attachment != nil,
             case .compound(let anchored) = try ObjectAnchors.map(
                 .compound(fields), dataVersion: dataVersion, scope: scope, transform: { point($0, size: size) })
         {

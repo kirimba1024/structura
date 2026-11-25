@@ -81,12 +81,14 @@ package enum StructureFormat {
             guard document.positionData.isEmpty, !document.hasUnsupportedSecondary, root["structure"]?["entities"]?.items.isEmpty != false else {
                 throw WorldError.invalid(document.warnings.joined(separator: "; ") + ". Use batch convert --allow-loss for an explicit conversion")
             }
-            return try document.clipboard()
+            return try document.clipboard().withEntityScope(StructureReferenceScope.read(root))
         }
-        if root["Materials"] != nil { return try LegacySchematic.read(root) }
+        if root["Materials"] != nil { return try LegacySchematic.read(root).withEntityScope(StructureReferenceScope.read(root)) }
         if root["Regions"] != nil { return try LitematicFormat.read(root, region: region) }
         let schematic = root["Schematic"] ?? root
-        if schematic["Version"] != nil { return try sponge(schematic, sourceDataVersion: sourceDataVersion) }
+        if schematic["Version"] != nil {
+            return try sponge(schematic, sourceDataVersion: sourceDataVersion).withEntityScope(StructureReferenceScope.read(root))
+        }
         let version = try dataVersion(root, declared: sourceDataVersion)
         let dimensions = root["size"]?.items.compactMap(\.integer) ?? []
         guard dimensions.count == 3 else { throw WorldError.unsupportedStructureFormat }
@@ -126,7 +128,8 @@ package enum StructureFormat {
             return .compound(fields)
         }
         let result = BlockClipboard(
-            dataVersion: version, size: size3, palette: palette, indices: indices, objects: objects, entities: entities.isEmpty ? nil : entities)
+            dataVersion: version, size: size3, palette: palette, indices: indices, objects: objects, entities: entities.isEmpty ? nil : entities,
+            entityScope: try StructureReferenceScope.read(root))
         return try result.compactingPalette()
     }
 
@@ -142,7 +145,7 @@ package enum StructureFormat {
         case .litematic: value = try LitematicFormat.root(clipboard)
         case .nbt, .snbt, .schem: value = try root(clipboard, spongeVersion: format == .schem ? 3 : nil)
         }
-        try writeRoot(value, to: file, publication: publication)
+        try writeRoot(StructureReferenceScope.applying(to: value, scope: clipboard.anchorScope), to: file, publication: publication)
     }
 
     package static func root(_ clipboard: BlockClipboard, spongeVersion: Int?) throws -> NBT {
@@ -230,7 +233,7 @@ package enum StructureFormat {
                     }),
             ])
         }
-        return root
+        return StructureReferenceScope.applying(to: root, scope: clipboard.anchorScope)
     }
 
     private static func sponge(_ root: NBT, sourceDataVersion: Int?) throws -> BlockClipboard {

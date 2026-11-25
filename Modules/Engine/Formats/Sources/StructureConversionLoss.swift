@@ -74,7 +74,12 @@ package enum StructureConversionLoss {
             }
         }
         var omitted: [String: Set<String>] = [:]
-        inspect(root, using: schema, path: "", omitted: &omitted)
+        var content = root
+        if case .compound(var fields) = content {
+            fields[StructureReferenceScope.key] = nil
+            content = .compound(fields)
+        }
+        inspect(content, using: schema, path: "", omitted: &omitted)
         if let blocks {
             for extra in blocks.extras.values { inspect(.compound(extra), using: block, path: "blocks[]", omitted: &omitted) }
         }

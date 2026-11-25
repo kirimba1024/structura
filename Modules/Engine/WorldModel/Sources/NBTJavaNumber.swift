@@ -1,6 +1,19 @@
 import Foundation
 
 extension NBT {
+    package var javaNumberInt: Int32? {
+        let number: Double
+        switch self {
+        case .float(let value): number = Double(value)
+        case .double(let value): number = value
+        default: return javaInt
+        }
+        if number.isNaN { return 0 }
+        if number >= Double(Int32.max) { return .max }
+        if number <= Double(Int32.min) { return .min }
+        return Int32(number)
+    }
+
     package var javaInt: Int32? {
         switch self {
         case .byte(let value): Int32(value)

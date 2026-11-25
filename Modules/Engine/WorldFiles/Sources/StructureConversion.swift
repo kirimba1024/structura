@@ -36,7 +36,7 @@ package enum StructureConversion {
                 try StructureFormat.writeRoot(root, to: output, publication: publication)
                 return ConversionResult(warnings: [], output: output.path)
             }
-            let value = try source.clipboard(allowLoss: !strict)
+            let value = try source.clipboard(allowLoss: !strict).withEntityScope(StructureReferenceScope.read(root))
             let textRoot = textOutput ? try StructureFormat.root(value, spongeVersion: nil) : nil
             let warnings = source.warnings + (textRoot.map(StructureConversionLoss.textWarnings) ?? [])
             guard !strict || warnings.isEmpty else { throw WorldError.invalid("Strict conversion refused: " + warnings.joined(separator: "; ")) }
