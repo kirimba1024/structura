@@ -1,0 +1,326 @@
+{
+  "date": "2026-11-24",
+  "decision": "0695",
+  "issues": [
+    "BUG23-11"
+  ],
+  "head_before": "a71c7df87b52c330aea95709899be9b6a4bbcb1d",
+  "source_scope": "Actual shared worktree with pre-existing edits; no clean-HEAD claim. Production changes are confined to Litematic layout/serialization and persistence of original frames through saved StructureSource backings.",
+  "source_sha256": "af26de1a087c8d4d39c7f96c32e841fd671952671c8fc3c2de4c9b9fbe00a855",
+  "source_hashes": {
+    "Modules/Engine/Formats/Sources/LitematicFormat.swift": "ce04ef3bc1d4ebd494c4a666329a6f63c2eebdab424c9e8591ba47c08983fa0e",
+    "Modules/Engine/Formats/Sources/LitematicLayout.swift": "f3b50658188e6d79b3dc80e8c7312aa57643edcd788f07f52cd427fd08dbf8dc",
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "f1a55d9ffed2466bd27fb533775fdf316eb8c046cc951c6dd9e3d544d81a89fb",
+    "Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift": "50691d4951723f5f71e04982d5cd88db5dfa91d92c154bec276d94164daaf799",
+    "Modules/Engine/Formats/Tests/LitematicLayoutTests.swift": "acc5eaade7e0b2e316e0b7212cddc70ab0d0db898f24b5fd3241ce64d1549f44",
+    "Modules/Engine/WorldFiles/Tests/LitematicGrowthHistoryTests.swift": "475519e872a75560ac3570fd268ab5fe7f4110d7d83a78e6e979d0b02d27177f"
+  },
+  "preflight": {
+    "free_bytes": 210124800000,
+    "build_bytes": 13355872256,
+    "visible_app_or_build_processes": false
+  },
+  "planned_command": "./dev test LitematicLayoutTests LitematicGrowthHistoryTests LitematicEntityOwnershipTests LitematicPalettePreservationTests StructureEntityPreservationTests StructurePreservationTests/testNativeSaveUndoRedoPreservesTypedMetadataOfUnchangedPaletteEntries StructurePreservationTests/testNativeAmbiguousPaletteMetadataRefusesSaveWithoutInstallingAFile EntityStructureGrowthTests MigrationCompletionTests/testLitematicSelectedRegionPreservesNeighborsAndGrowthReopens MigrationCompletionTests/testLitematicEditsBetweenRegionsCreateAnExactNewRegion InputBoundaryTests/testLitematicCoverageRejectsInvalidRegionBounds InputBoundaryTests/testLitematicGrowthRejectsExtremeTickCoordinatesAndOffsets InputBoundaryTests/testLitematicRejectsIntegerExtremesBeforeAbsoluteValue NativeOperationsTests/testLitematicPackedStatesSignedRegionsAndMetadata NativeOperationsTests/testBatchTrimKeepsAllLitematicRegionsAndForeignMetadataWhenNoEdgeIsRemoved --configuration Debug",
+  "verification_status": "28 targeted Debug and 28 targeted ASan tests passed with no failures or skips on one unchanged source snapshot; commit-hook quick passed.",
+  "limits": [
+    "Only small synthetic temporary Litematic files are written; user files and world A remain untouched.",
+    "No visible windows, downloads, Release or deferred broad layout checks.",
+    "Original region frames are retained per session; a reopened document protects the frames of its newly opened file.",
+    "Unmatched generated extensions with unknown region or palette metadata refuse Save rather than discard those fields."
+  ],
+  "cases": [
+    "24 full document scenarios cover explicit and automatic growth on six faces with positive and negative native axes; five Save/reopen phases cover Apply, Undo, Redo and Restore. The backing reader updates after each Save.",
+    "Named-region Save/Undo/Redo preserves an unselected neighbor byte-for-byte as NBT; a complete multi-region route covers saved growth and edits inside an original gap.",
+    "Six value tests cover regenerated extensions, persistent metadata/owners, anonymous roots, original frame/scope guards, tick type overflow and distinct UTF-8 region names.",
+    "Existing signed packing, palette metadata, external roots/passengers, file preservation, entity growth, named-region and boundary controls are included."
+  ],
+  "runs": [
+    {
+      "command": "test LitematicLayoutTests LitematicGrowthHistoryTests LitematicEntityOwnershipTests LitematicPalettePreservationTests StructureEntityPreservationTests StructurePreservationTests/testNativeSaveUndoRedoPreservesTypedMetadataOfUnchangedPaletteEntries StructurePreservationTests/testNativeAmbiguousPaletteMetadataRefusesSaveWithoutInstallingAFile EntityStructureGrowthTests MigrationCompletionTests/testLitematicSelectedRegionPreservesNeighborsAndGrowthReopens MigrationCompletionTests/testLitematicEditsBetweenRegionsCreateAnExactNewRegion InputBoundaryTests/testLitematicCoverageRejectsInvalidRegionBounds InputBoundaryTests/testLitematicGrowthRejectsExtremeTickCoordinatesAndOffsets InputBoundaryTests/testLitematicRejectsIntegerExtremesBeforeAbsoluteValue NativeOperationsTests/testLitematicPackedStatesSignedRegionsAndMetadata NativeOperationsTests/testBatchTrimKeepsAllLitematicRegionsAndForeignMetadataWhenNoEdgeIsRemoved --configuration Debug",
+      "pid": 40872,
+      "status": "failed",
+      "seconds": 6.678,
+      "source_sha256": "71630ea03189729a199d33ce6827b34dfcb017a2ccef23dfb102fe83d5296b87",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "id": "20261124T175648.097460Z-8b334c",
+      "reason": "Compilation failed before tests: BlockPosition.vector is SIMD3<Double>, while the added region frame lookup needs integer coordinates. Fixed the explicit conversion and matching test uses.",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 40880,
+          "status": "failed",
+          "seconds": 6.37,
+          "exit_code": 1
+        }
+      ]
+    },
+    {
+      "command": "test LitematicLayoutTests LitematicGrowthHistoryTests LitematicEntityOwnershipTests LitematicPalettePreservationTests StructureEntityPreservationTests StructurePreservationTests/testNativeSaveUndoRedoPreservesTypedMetadataOfUnchangedPaletteEntries StructurePreservationTests/testNativeAmbiguousPaletteMetadataRefusesSaveWithoutInstallingAFile EntityStructureGrowthTests MigrationCompletionTests/testLitematicSelectedRegionPreservesNeighborsAndGrowthReopens MigrationCompletionTests/testLitematicEditsBetweenRegionsCreateAnExactNewRegion InputBoundaryTests/testLitematicCoverageRejectsInvalidRegionBounds InputBoundaryTests/testLitematicGrowthRejectsExtremeTickCoordinatesAndOffsets InputBoundaryTests/testLitematicRejectsIntegerExtremesBeforeAbsoluteValue NativeOperationsTests/testLitematicPackedStatesSignedRegionsAndMetadata NativeOperationsTests/testBatchTrimKeepsAllLitematicRegionsAndForeignMetadataWhenNoEdgeIsRemoved --configuration Debug",
+      "pid": 42925,
+      "status": "failed",
+      "seconds": 62.009,
+      "source_sha256": "ee54ff4ec516c0f2e267e9faa9b2780d223496fd94e10663fffacf4dcf219eec",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "id": "20261125T055934.392870Z-a3711f",
+      "reason": "Compile-only failure in new test assertions: indexed is nonthrowing. Assert the unwrapped identity dictionaries instead; production source unchanged.",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 42933,
+          "status": "failed",
+          "seconds": 61.664,
+          "exit_code": 1
+        }
+      ]
+    },
+    {
+      "command": "test LitematicLayoutTests LitematicGrowthHistoryTests LitematicEntityOwnershipTests LitematicPalettePreservationTests StructureEntityPreservationTests StructurePreservationTests/testNativeSaveUndoRedoPreservesTypedMetadataOfUnchangedPaletteEntries StructurePreservationTests/testNativeAmbiguousPaletteMetadataRefusesSaveWithoutInstallingAFile EntityStructureGrowthTests MigrationCompletionTests/testLitematicSelectedRegionPreservesNeighborsAndGrowthReopens MigrationCompletionTests/testLitematicEditsBetweenRegionsCreateAnExactNewRegion InputBoundaryTests/testLitematicCoverageRejectsInvalidRegionBounds InputBoundaryTests/testLitematicGrowthRejectsExtremeTickCoordinatesAndOffsets InputBoundaryTests/testLitematicRejectsIntegerExtremesBeforeAbsoluteValue NativeOperationsTests/testLitematicPackedStatesSignedRegionsAndMetadata NativeOperationsTests/testBatchTrimKeepsAllLitematicRegionsAndForeignMetadataWhenNoEdgeIsRemoved --configuration Debug",
+      "pid": 47248,
+      "status": "failed",
+      "seconds": 47.642,
+      "source_sha256": "9302f82eee1596f61a26092a919dca8623433d2a570f9fffc36f2bcf6eeb8c4b",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "id": "20261125T060159.569258Z-07776b",
+      "reason": "Compilation failed in the new test helper: integer SIMD does not support unary minus. Replaced it with explicit BlockPosition coordinates.",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 47256,
+          "status": "failed",
+          "seconds": 46.865,
+          "exit_code": 1
+        }
+      ]
+    },
+    {
+      "command": "test LitematicLayoutTests LitematicGrowthHistoryTests LitematicEntityOwnershipTests LitematicPalettePreservationTests StructureEntityPreservationTests StructurePreservationTests/testNativeSaveUndoRedoPreservesTypedMetadataOfUnchangedPaletteEntries StructurePreservationTests/testNativeAmbiguousPaletteMetadataRefusesSaveWithoutInstallingAFile EntityStructureGrowthTests MigrationCompletionTests/testLitematicSelectedRegionPreservesNeighborsAndGrowthReopens MigrationCompletionTests/testLitematicEditsBetweenRegionsCreateAnExactNewRegion InputBoundaryTests/testLitematicCoverageRejectsInvalidRegionBounds InputBoundaryTests/testLitematicGrowthRejectsExtremeTickCoordinatesAndOffsets InputBoundaryTests/testLitematicRejectsIntegerExtremesBeforeAbsoluteValue NativeOperationsTests/testLitematicPackedStatesSignedRegionsAndMetadata NativeOperationsTests/testBatchTrimKeepsAllLitematicRegionsAndForeignMetadataWhenNoEdgeIsRemoved --configuration Debug",
+      "pid": 51680,
+      "status": "failed",
+      "seconds": 34.0,
+      "source_sha256": "67940662494ecf22159cb55981b1ef29a43bbd4d6b2aba19f0a9722ee6d3edbd",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "id": "20261125T060325.718411Z-662f6f",
+      "reason": "21 tests executed, 17 passed. New value test exposed retained extension name reuse when another extension is created first; fixed by reserving retained names. The new reader fixture incorrectly reported absent columns as vacant, preventing Grow from creating them; corrected the fixture availability check. Two direct temporary-directory fixture writes failed before document creation; changed them to private fixture folders.",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 51740,
+          "status": "failed",
+          "seconds": 33.268,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 21,
+            "passedTests": 17,
+            "failedTests": 4,
+            "skippedTests": 0,
+            "assertionFailures": 5,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[WorldFilesTests.LitematicGrowthHistoryTests testMultipleRegionsCanSaveUndoOfGrowthAndAnEditInsideTheOriginalGap]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[WorldFilesTests.LitematicGrowthHistoryTests testNamedRegionUndoAfterSaveKeepsTheUnselectedRegionUntouched]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[WorldFilesTests.LitematicGrowthHistoryTests testSavedExplicitAndAutomaticGrowthCanBeUndoneRestoredAndRedoneOnEveryAxis]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[FormatsTests.LitematicLayoutTests testCurrentExtensionMetadataAndEntityOwnerSurviveRepeatedSaves]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test LitematicLayoutTests LitematicGrowthHistoryTests LitematicEntityOwnershipTests LitematicPalettePreservationTests StructureEntityPreservationTests StructurePreservationTests/testNativeSaveUndoRedoPreservesTypedMetadataOfUnchangedPaletteEntries StructurePreservationTests/testNativeAmbiguousPaletteMetadataRefusesSaveWithoutInstallingAFile EntityStructureGrowthTests MigrationCompletionTests/testLitematicSelectedRegionPreservesNeighborsAndGrowthReopens MigrationCompletionTests/testLitematicEditsBetweenRegionsCreateAnExactNewRegion InputBoundaryTests/testLitematicCoverageRejectsInvalidRegionBounds InputBoundaryTests/testLitematicGrowthRejectsExtremeTickCoordinatesAndOffsets InputBoundaryTests/testLitematicRejectsIntegerExtremesBeforeAbsoluteValue NativeOperationsTests/testLitematicPackedStatesSignedRegionsAndMetadata NativeOperationsTests/testBatchTrimKeepsAllLitematicRegionsAndForeignMetadataWhenNoEdgeIsRemoved --configuration Debug",
+      "pid": 66868,
+      "status": "changed",
+      "seconds": 139.803,
+      "source_sha256": "fe0eba08b26a4db3777a107f113d8d498a2f960bfe3ab19bbc3aec146db458ad",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Shell/Tests/FrameDeliveryAuditTests.swift"
+      ],
+      "exit_code": 1,
+      "id": "20261125T062623.848799Z-ff7aae",
+      "reason": "All 28 targeted tests passed. Run invalidated solely because the unrelated FrameDeliveryAuditTests.swift changed in the shared worktree; this block's files remained unchanged. Repeat final verification on the new current source snapshot.",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 66876,
+          "status": "passed",
+          "seconds": 17.87,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 67898,
+          "status": "passed",
+          "seconds": 121.534,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test LitematicLayoutTests LitematicGrowthHistoryTests LitematicEntityOwnershipTests LitematicPalettePreservationTests StructureEntityPreservationTests StructurePreservationTests/testNativeSaveUndoRedoPreservesTypedMetadataOfUnchangedPaletteEntries StructurePreservationTests/testNativeAmbiguousPaletteMetadataRefusesSaveWithoutInstallingAFile EntityStructureGrowthTests MigrationCompletionTests/testLitematicSelectedRegionPreservesNeighborsAndGrowthReopens MigrationCompletionTests/testLitematicEditsBetweenRegionsCreateAnExactNewRegion InputBoundaryTests/testLitematicCoverageRejectsInvalidRegionBounds InputBoundaryTests/testLitematicGrowthRejectsExtremeTickCoordinatesAndOffsets InputBoundaryTests/testLitematicRejectsIntegerExtremesBeforeAbsoluteValue NativeOperationsTests/testLitematicPackedStatesSignedRegionsAndMetadata NativeOperationsTests/testBatchTrimKeepsAllLitematicRegionsAndForeignMetadataWhenNoEdgeIsRemoved --configuration Debug --asan",
+      "pid": 71003,
+      "status": "passed",
+      "seconds": 259.517,
+      "source_sha256": "af26de1a087c8d4d39c7f96c32e841fd671952671c8fc3c2de4c9b9fbe00a855",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261125T062934.225111Z-1c515e",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 71060,
+          "status": "passed",
+          "seconds": 124.234,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 73666,
+          "status": "passed",
+          "seconds": 134.891,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test LitematicLayoutTests LitematicGrowthHistoryTests LitematicEntityOwnershipTests LitematicPalettePreservationTests StructureEntityPreservationTests StructurePreservationTests/testNativeSaveUndoRedoPreservesTypedMetadataOfUnchangedPaletteEntries StructurePreservationTests/testNativeAmbiguousPaletteMetadataRefusesSaveWithoutInstallingAFile EntityStructureGrowthTests MigrationCompletionTests/testLitematicSelectedRegionPreservesNeighborsAndGrowthReopens MigrationCompletionTests/testLitematicEditsBetweenRegionsCreateAnExactNewRegion InputBoundaryTests/testLitematicCoverageRejectsInvalidRegionBounds InputBoundaryTests/testLitematicGrowthRejectsExtremeTickCoordinatesAndOffsets InputBoundaryTests/testLitematicRejectsIntegerExtremesBeforeAbsoluteValue NativeOperationsTests/testLitematicPackedStatesSignedRegionsAndMetadata NativeOperationsTests/testBatchTrimKeepsAllLitematicRegionsAndForeignMetadataWhenNoEdgeIsRemoved --configuration Debug",
+      "pid": 75171,
+      "status": "passed",
+      "seconds": 29.497,
+      "source_sha256": "af26de1a087c8d4d39c7f96c32e841fd671952671c8fc3c2de4c9b9fbe00a855",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261125T063416.055982Z-5b6125",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 75179,
+          "status": "passed",
+          "seconds": 8.402,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 21,
+            "passedTests": 21,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 75308,
+          "status": "passed",
+          "seconds": 20.716,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 75498,
+      "status": "passed",
+      "seconds": 30.373,
+      "source_sha256": "af26de1a087c8d4d39c7f96c32e841fd671952671c8fc3c2de4c9b9fbe00a855",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "id": "20261125T063748.680805Z-888389",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "pid": 75504,
+          "status": "passed",
+          "seconds": 0.119
+        },
+        {
+          "name": "source-format",
+          "pid": 75528,
+          "status": "passed",
+          "seconds": 0.23
+        },
+        {
+          "name": "architecture",
+          "pid": 75544,
+          "status": "passed",
+          "seconds": 7.247
+        },
+        {
+          "name": "module-map",
+          "pid": 75547,
+          "status": "passed",
+          "seconds": 0.172
+        },
+        {
+          "name": "tool-tests",
+          "pid": 75548,
+          "status": "passed",
+          "seconds": 22.389
+        }
+      ]
+    }
+  ],
+  "continued_date": "2026-11-25",
+  "postflight": {
+    "free_bytes": 208896000000,
+    "build_bytes": 13634490368
+  }
+}

@@ -19,6 +19,8 @@ package struct StructureSource: Sendable {
 
     package let region: String?
     package let paletteIndex: Int
+    private let litematicLayout: LitematicLayout?
+    private let layoutOrigin: BlockPosition
 
     private static func structureSpace(_ value: BlockClipboard) -> BlockClipboard {
         guard value.isEntityOnly, value.objects.isEmpty else { return value }
@@ -32,7 +34,7 @@ package struct StructureSource: Sendable {
         try self.init(file: file, data: bytes, region: region, paletteIndex: paletteIndex)
     }
 
-    package init(file: URL, data: Data, region: String? = nil, paletteIndex: Int = 0) throws {
+    package init(file: URL, data: Data, region: String? = nil, paletteIndex: Int = 0, preservingLayout source: Self? = nil) throws {
         guard data.count <= IOLimits.structureBytes else { throw WorldError.invalid("Structure file exceeds 64 MiB") }
         self.region = region
         self.paletteIndex = paletteIndex
@@ -57,6 +59,19 @@ package struct StructureSource: Sendable {
         }
         let bounds = clipboard.selection(at: origin)
         self.bounds = bounds
+        if root["Regions"] != nil {
+            if let source, let layout = source.litematicLayout {
+                guard source.region == region else { throw WorldError.invalid("The selected Litematic region changed") }
+                litematicLayout = layout
+                layoutOrigin = source.layoutOrigin
+            } else {
+                litematicLayout = try LitematicLayout(root, region: region)
+                layoutOrigin = bounds.lower
+            }
+        } else {
+            litematicLayout = nil
+            layoutOrigin = bounds.lower
+        }
         try bounds.validateDocument()
         columns = try ClipboardColumns.build(clipboard, at: origin)
         openingIssues = LegacyBlockContext.warnings(root, value: clipboard).map { FileReadIssue(file: file, message: $0) }
@@ -76,6 +91,8 @@ package struct StructureSource: Sendable {
         columns = try ClipboardColumns.build(value, at: .zero)
         region = nil
         paletteIndex = 0
+        litematicLayout = nil
+        layoutOrigin = .zero
         openingIssues = LegacyBlockContext.warnings(root, value: value).map { FileReadIssue(file: file, message: $0) }
     }
 
@@ -168,8 +185,8 @@ package struct StructureSource: Sendable {
             return try LitematicFormat.updating(
                 root, with: value, region: region,
                 offset: SIMD3(
-                    (extent?.lower.x ?? bounds.lower.x) - bounds.lower.x, (extent?.lower.y ?? bounds.lower.y) - bounds.lower.y,
-                    (extent?.lower.z ?? bounds.lower.z) - bounds.lower.z))
+                    (extent?.lower.x ?? bounds.lower.x) - layoutOrigin.x, (extent?.lower.y ?? bounds.lower.y) - layoutOrigin.y,
+                    (extent?.lower.z ?? bounds.lower.z) - layoutOrigin.z), layout: litematicLayout)
         }
         let originalSponge = (root["Schematic"] ?? root)["Version"] != nil
         let destinations: [StructureFileFormat] = originalSponge ? [.schem, .snbt] : [.nbt, .snbt]

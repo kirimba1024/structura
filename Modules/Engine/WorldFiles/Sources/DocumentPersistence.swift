@@ -124,7 +124,7 @@ package enum DocumentPersistence: DocumentBacking {
             progress(LoadingStep(title: "Preparing structure"))
             let value = try source.capture(view)
             let data = try source.encoded(value, to: url, extent: view.extent)
-            let savedSource = try StructureSource(file: url, data: data, region: source.region, paletteIndex: source.paletteIndex)
+            let savedSource = try StructureSource(file: url, data: data, region: source.region, paletteIndex: source.paletteIndex, preservingLayout: source)
             let saved = savedSource.clipboard
             guard saved.size == value.size, saved.dataVersion == value.dataVersion else { throw WorldError.invalid("Structure save verification failed") }
             for i in value.indices.indices {

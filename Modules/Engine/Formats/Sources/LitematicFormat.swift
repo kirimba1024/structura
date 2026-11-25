@@ -108,12 +108,15 @@ package enum LitematicFormat {
         ])
     }
 
-    package static func updating(_ original: NBT, with clipboard: BlockClipboard, region named: String? = nil, offset: SIMD3<Int> = .zero) throws -> NBT {
+    package static func updating(
+        _ original: NBT, with clipboard: BlockClipboard, region named: String? = nil, offset: SIMD3<Int> = .zero, layout: LitematicLayout? = nil
+    ) throws -> NBT {
         try clipboard.validate()
         guard (0..<3).allSatisfy({ offset[$0] <= 0 && offset[$0] >= -clipboard.size[$0] }) else {
             throw WorldError.invalid("Growth must contain all existing regions")
         }
-        let regions = try regions(original, named: named)
+        let currentRegions = try regions(original, named: named)
+        let regions = try layout?.regions(in: original, named: named) ?? currentRegions
         let origin = minimum(regions)
         guard case .compound(var root) = original, case .compound(var fields)? = root["Regions"] else { throw WorldError.invalid("Invalid Litematic root") }
         let oldHigh = regions.reduce(SIMD3<Int>.zero) { a, r in
@@ -148,45 +151,61 @@ package enum LitematicFormat {
         }
         if regions.count == 1 || named != nil {
             let region = regions[0]
-            if clipboard.size != region.size || offset != .zero {
-                guard case .compound(var value) = region.root, case .compound(let generated) = try regionRoot(clipboard, preserving: region.root) else {
-                    throw WorldError.invalid("Invalid Litematic region")
-                }
-                for (key, item) in generated { value[key] = item }
+            let low = origin &+ offset
+            let signed = SIMD3(
+                region.signedSize.x < 0 ? -clipboard.size.x : clipboard.size.x,
+                region.signedSize.y < 0 ? -clipboard.size.y : clipboard.size.y,
+                region.signedSize.z < 0 ? -clipboard.size.z : clipboard.size.z)
+            let anchor = low &+ SIMD3(signed.x < 0 ? clipboard.size.x - 1 : 0, signed.y < 0 ? clipboard.size.y - 1 : 0, signed.z < 0 ? clipboard.size.z - 1 : 0)
+            var local = clipboard
+            local.entities = try EntityTree.translated(clipboard.entities ?? [], by: SIMD3<Double>(low &- anchor), dataVersion: clipboard.dataVersion)
+            guard case .compound(var value) = region.root, case .compound(let generated) = try regionRoot(local, preserving: region.root),
+                let current = currentRegions.first(where: { $0.name == region.name })
+            else { throw WorldError.invalid("Invalid Litematic region") }
+            for (key, item) in generated { value[key] = item }
+            let translation = current.minimum &- low
+            if translation != .zero {
                 for key in ["PendingBlockTicks", "PendingFluidTicks"] {
-                    if let ticks = value[key] {
-                        value[key] = .list(
-                            type: 10,
-                            try ticks.compounds(key).map { node in
-                                guard case .compound(var fields) = node else { return node }
-                                for (axis, key) in ["x", "y", "z"].enumerated() {
-                                    if let number = fields[key]?.integer {
-                                        let translated = number.subtractingReportingOverflow(offset[axis])
-                                        guard !translated.overflow, let coordinate = Int32(exactly: translated.partialValue) else {
-                                            throw WorldError.invalid("Litematic tick coordinate is out of range")
-                                        }
-                                        fields[key] = .int(coordinate)
-                                    }
-                                }
-                                return .compound(fields)
-                            })
-                    }
+                    if let ticks = value[key] { value[key] = try translatedTicks(ticks, by: translation, name: key) }
                 }
-                value["Position"] = position(origin &+ offset)
-                fields[region.name] = .compound(value)
-                root["Regions"] = .compound(fields)
-                return try metadata(root)
             }
+            value["Position"] = position(anchor)
+            value["Size"] = position(signed)
+            fields[region.name] = .compound(value)
+            root["Regions"] = .compound(fields)
+            return try metadata(root)
         }
         let occupied = regions.map { ($0.minimum &- origin &- offset, $0.size) }
         let additions = try LitematicCoverage.additions(clipboard, occupied: occupied)
         let targets = (occupied + additions).map { low, size in
             BlockSelection(BlockPosition.zero + low, BlockPosition.zero + (low &+ size &- SIMD3(repeating: 1)))
         }
+        let indicesByName = Dictionary(uniqueKeysWithValues: regions.enumerated().map { (NBTString($0.element.name), $0.offset) })
+        var indicesByPosition: [SIMD3<Int>: Int] = [:]
+        for (index, target) in targets.enumerated() {
+            guard indicesByPosition.updateValue(index, forKey: SIMD3(target.lower.x, target.lower.y, target.lower.z)) == nil else {
+                throw WorldError.invalid("Litematic regions overlap; choose a named region")
+            }
+        }
+        func target(_ current: Region) -> Int? {
+            let low = current.minimum &- origin &- offset
+            guard let index = indicesByPosition[low], targets[index].dimensions == current.size else { return nil }
+            return index
+        }
+        var retained: [Int: Region] = [:]
+        for current in currentRegions where indicesByName[NBTString(current.name)] == nil {
+            if let index = target(current) {
+                guard retained.updateValue(current, forKey: index) == nil else { throw WorldError.invalid("Litematic extension regions overlap") }
+            } else if !canRegenerate(current) {
+                throw WorldError.invalid("A Litematic extension has extra metadata and cannot be reshaped without loss")
+            }
+            fields.removeValue(forKey: current.name)
+        }
         var owners: [Int] = []
         var exact: [NBT: [Int]] = [:]
         var identities: [EntityIdentity: [Int]] = [:]
-        for (index, region) in regions.enumerated() {
+        for region in currentRegions {
+            guard let index = indicesByName[NBTString(region.name)] ?? target(region) else { continue }
             let previous = try EntityTree.translated(
                 region.root["Entities"]?.compounds("Entities") ?? [], by: SIMD3<Double>(region.position &- origin &- offset),
                 dataVersion: clipboard.dataVersion)
@@ -220,25 +239,88 @@ package enum LitematicFormat {
                 throw WorldError.invalid("Invalid Litematic region")
             }
             for key in ["BlockStatePalette", "BlockStates", "TileEntities", "Entities"] { value[key] = generated[key] }
+            value["Position"] = position(region.position)
+            value["Size"] = position(region.signedSize)
             fields[region.name] = .compound(value)
         }
+        var usedNames = Set(fields.keys.map { NBTString($0) })
+        usedNames.formUnion(retained.values.map { NBTString($0.name) })
         for (index, addition) in additions.enumerated() {
             let (low, span) = addition
-            guard case .compound(var value) = try regionRoot(extract(low, span, entities: entities[regions.count + index])) else {
+            let previous = retained[regions.count + index]
+            var local = try extract(low, span, entities: entities[regions.count + index])
+            if let previous {
+                local.entities = try EntityTree.translated(
+                    local.entities ?? [], by: SIMD3<Double>(previous.minimum &- previous.position), dataVersion: clipboard.dataVersion)
+            }
+            guard case .compound(let generated) = try regionRoot(local, preserving: previous?.root) else {
                 throw WorldError.invalid("Invalid extension region")
             }
-            value["Position"] = position(origin &+ offset &+ low)
-            var name = "Structura extension"
-            var index = 1
-            while fields[name] != nil {
-                name = "Structura extension \(index)"
-                index += 1
+            var value = NBTCompound([:])
+            if let previous {
+                guard case .compound(let fields) = previous.root else { throw WorldError.invalid("Invalid extension region") }
+                value = fields
             }
+            for (key, item) in generated { value[key] = item }
+            value["Position"] = position(previous?.position ?? (origin &+ offset &+ low))
+            value["Size"] = position(previous?.signedSize ?? span)
+            var name = previous?.name ?? "Structura extension"
+            var suffix = 1
+            while previous == nil && usedNames.contains(NBTString(name)) {
+                name = "Structura extension \(suffix)"
+                suffix += 1
+            }
+            usedNames.insert(NBTString(name))
             fields[name] = .compound(value)
             guard fields.count <= 4096 else { throw WorldError.invalid("Litematic edits exceed 4096 regions; save the selection as NBT") }
         }
         root["Regions"] = .compound(fields)
         return try metadata(root)
+    }
+
+    private static func canRegenerate(_ region: Region) -> Bool {
+        guard case .compound(let fields) = region.root,
+            Set(fields.keys).isSubset(of: ["Position", "Size", "BlockStatePalette", "BlockStates", "TileEntities", "Entities"])
+        else { return false }
+        return (fields["BlockStatePalette"]?.items ?? []).allSatisfy { node in
+            guard case .compound(let fields) = node else { return false }
+            return Set(fields.keys).isSubset(of: ["Name", "Properties"])
+        }
+    }
+
+    private static func translatedTicks(_ ticks: NBT, by delta: SIMD3<Int>, name: String) throws -> NBT {
+        let nodes = try ticks.compounds(name)
+        guard !nodes.isEmpty else { return ticks }
+        return .list(
+            type: 10,
+            try nodes.map { node in
+                guard case .compound(var fields) = node else { throw WorldError.invalid("Invalid Litematic tick") }
+                for (axis, key) in ["x", "y", "z"].enumerated() where delta[axis] != 0 {
+                    guard let original = fields[key] else { continue }
+                    guard let number = original.integer else { throw WorldError.invalid("Invalid Litematic tick coordinate") }
+                    let translated = number.addingReportingOverflow(delta[axis])
+                    guard !translated.overflow, let coordinate = Int32(exactly: translated.partialValue) else {
+                        throw WorldError.invalid("Litematic tick coordinate is out of range")
+                    }
+                    switch original {
+                    case .byte:
+                        guard let value = Int8(exactly: coordinate) else { throw WorldError.invalid("Litematic tick coordinate exceeds its NBT type") }
+                        fields[key] = .byte(value)
+                    case .short:
+                        guard let value = Int16(exactly: coordinate) else { throw WorldError.invalid("Litematic tick coordinate exceeds its NBT type") }
+                        fields[key] = .short(value)
+                    case .int: fields[key] = .int(coordinate)
+                    case .long: fields[key] = .long(Int64(coordinate))
+                    case .float:
+                        let value = Float(coordinate)
+                        guard Double(value) == Double(coordinate) else { throw WorldError.invalid("Litematic tick coordinate exceeds its NBT type") }
+                        fields[key] = .float(value)
+                    case .double: fields[key] = .double(Double(coordinate))
+                    default: throw WorldError.invalid("Invalid Litematic tick coordinate")
+                    }
+                }
+                return .compound(fields)
+            })
     }
 
     private static func metadata(_ input: NBTCompound) throws -> NBT {
