@@ -53,8 +53,9 @@ final class SavedLightingDataTests: XCTestCase {
         }
         let stale = try AnvilReader.column(root(valid: .byte(0)), address: address, sourceBytes: 100, fingerprint: 1)
         XCTAssertNil(stale.light)
-        let legacy = try AnvilReader.column(root(valid: nil), address: address, sourceBytes: 100, fingerprint: 1)
-        XCTAssertEqual(legacy.savedLight(x: 0, y: -1, z: 0), 0x23)
+        let unready = try AnvilReader.column(root(valid: nil), address: address, sourceBytes: 100, fingerprint: 1)
+        XCTAssertNil(unready.light)
+        XCTAssertNil(unready.savedLight(x: 0, y: -1, z: 0))
     }
 
     func testAbsentAirSectionsInheritTheBottomSkyLayerAboveWithoutChangingDarkBlockSections() throws {

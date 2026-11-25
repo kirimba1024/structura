@@ -99,7 +99,8 @@ final class SaveLightingCompatibilityTests: XCTestCase {
     }
 
     func testMetadataSaveDoesNotPromoteUntrustedOrMalformedLightToKnown() async throws {
-        for (name, flag, malformed) in [("not-ready", Int8(0), false), ("malformed", Int8(1), true)] {
+        let cases: [(String, Int8?, Bool)] = [("missing-ready-flag", nil, false), ("not-ready", 0, false), ("malformed", 1, true)]
+        for (name, flag, malformed) in cases {
             let fixture = try SaveLightFixture(name: name, lightFlag: flag, malformed: malformed)
             defer { fixture.remove() }
             let document = fixture.document()
@@ -112,7 +113,7 @@ final class SaveLightingCompatibilityTests: XCTestCase {
             let loaded = try await reopened.column(fixture.first)
             let after = try XCTUnwrap(loaded)
             XCTAssertNil(after.savedLight(x: fixture.emitter.x, y: fixture.emitter.y, z: fixture.emitter.z))
-            XCTAssertEqual(try fixture.root(fixture.first)["isLightOn"], .byte(flag))
+            XCTAssertEqual(try fixture.root(fixture.first)["isLightOn"], flag.map(NBT.byte))
             XCTAssertTrue(try fixture.root(fixture.first)["sections"] == fixture.roots[fixture.first]?["sections"])
         }
     }
@@ -129,7 +130,7 @@ private struct SaveLightFixture {
     let farPayload: Data
     var addresses: [ColumnAddress] { [first, second, far] }
 
-    init(name: String, version: Int = 3955, lightFlag: Int8 = 1, malformed: Bool = false) throws {
+    init(name: String, version: Int = 3955, lightFlag: Int8? = 1, malformed: Bool = false) throws {
         world = try makeTestWorld()
         output = try TestResources.repositoryURL(
             "build/investigations/2026-10-28-save-light-compatibility/snapshots-\(ProcessInfo.processInfo.processIdentifier)/\(name)")
@@ -173,9 +174,9 @@ private struct SaveLightFixture {
                         "Items": .list(type: 10, []), "CustomName": .string("{\"text\":\"Original\"}"), "test:container": SaveWorldFixture.typed,
                     ])
                 ] : []
-            values[address] = .compound([
+            var fields = NBTCompound([
                 "DataVersion": .int(Int32(version)), "Status": .string("minecraft:full"),
-                "xPos": .int(Int32(address.x)), "zPos": .int(0), "yPos": .int(-4), "isLightOn": .byte(lightFlag),
+                "xPos": .int(Int32(address.x)), "zPos": .int(0), "yPos": .int(-4),
                 "Heightmaps": .compound(["MOTION_BLOCKING": .longs(heights)]), "test:foreign": SaveWorldFixture.typed,
                 "block_entities": .list(type: 10, objects),
                 "sections": .list(
@@ -188,6 +189,8 @@ private struct SaveLightFixture {
                         ])
                     ]),
             ])
+            fields["isLightOn"] = lightFlag.map(NBT.byte)
+            values[address] = .compound(fields)
         }
         roots = values
         try AnvilWriter.write(try values.mapValues { try NBTWriter.encode($0) }, to: world.appendingPathComponent("region"))

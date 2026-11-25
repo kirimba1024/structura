@@ -123,7 +123,8 @@ package struct AnvilReader: Sendable {
         var seen = Set<Int>()
         var lights: [Int: SavedLightSection] = [:]
         var lightIssues: [String] = []
-        let lightValid = body["isLightOn"]?.integer != 0
+        let lightFlag = version < 1911 ? "LightPopulated" : "isLightOn"
+        let lightValid = (body[lightFlag]?.javaByte ?? 0) != 0
         for section in try sections.compounds("sections") {
             guard let yValue = section["Y"]?.number, yValue >= -128, yValue < 128, yValue.rounded() == yValue else {
                 throw WorldError.invalid("Invalid section Y coordinate")
@@ -142,7 +143,7 @@ package struct AnvilReader: Sendable {
                 let issueCount = lightIssues.count
                 let sky = light("SkyLight")
                 let block = light("BlockLight")
-                if lightIssues.count == issueCount && (sky != nil || block != nil || body["isLightOn"]?.integer == 1) {
+                if lightIssues.count == issueCount {
                     lights[y] = SavedLightSection(sky: sky, block: block)
                 }
             }
@@ -205,7 +206,7 @@ package struct AnvilReader: Sendable {
         return ChunkColumn(
             address: address, dataVersion: Int(version), sections: pages, sourceBytes: sourceBytes, fingerprint: fingerprint,
             entities: entities.values, blockEntities: objects.values, biomes: biomes.isEmpty ? nil : biomes, generationStatus: body["Status"]?.text,
-            quarantined: records.isEmpty ? nil : records, light: lights.isEmpty && (body["isLightOn"]?.integer != 1 || !lightIssues.isEmpty) ? nil : lights,
+            quarantined: records.isEmpty ? nil : records, light: lights.isEmpty && (!lightValid || !lightIssues.isEmpty) ? nil : lights,
             lightIssues: lightIssues.isEmpty ? nil : lightIssues, motionBlocking: heightmap, motionBlockingIssue: heightmapIssue)
     }
 

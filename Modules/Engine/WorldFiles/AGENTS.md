@@ -3,6 +3,7 @@
 Anvil/Bedrock и файловые источники, реализации портов Document, Save и профили. Не решает спрос, LOD и показ. Байтовые кодеки принадлежат Formats.
 Не зависит от Meshing/MapsCore; файловая запись работает с точными данными документа.
 AnvilReader.documentDigest(terrain:entities:) задаёт одну версию исходника для Streaming, чтения документа и проверки конфликтов Save.
+AnvilReader читает готовность света по родному LightPopulated/isLightOn через native byte boolean; отсутствие не доверяет массивам и не создаёт известные тёмные секции.
 WorldSavePlan удерживает исходный digest или отсутствие POI затронутой колонки; проверяет после подготовки файлов и до установки, даже без POI FileWrite. Повтор Save читает актуальные POI.
 AnvilWriter сохраняет применимый scheduled tick по нынешнему Block/Fluid ID; свойства не сбрасывают ожидание. WorldSaveUpdates добавляет отсутствующие fluid ticks с тем же FluidKind.tickIdentifier.
 AnvilReader и подготовка AnvilWriter отличают отсутствие региона от ошибки открытия;
