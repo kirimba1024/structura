@@ -15,6 +15,7 @@ WorldEntity.containerColumn сохраняет владельца пассажи
 WorldEntity.version сохраняет схему исходного NBT. ChunkColumn.entityVersion отличает отдельный заголовок от его отсутствия; unknown не наследует terrain-версию. EntityPatch переносит требование схемы, данные не преобразует.
 NBTCompound хранит точные имена полей; NBT-строки и NBTPath используют точное UTF-8-равенство, без канонического объединения Unicode. Причина и Codable — [0437](../../../docs/decisions/0437-exact-nbt-text.md).
 NBT.javaInt/javaShort/javaByte читают native Java NumberTag без изменения типа: младшие биты long, floor дробей и native-переполнение. Прежний exact integer сохраняет отдельный смысл.
+FluidKind.tickIdentifier задаёт известный vanilla тип жидкости для scheduled ticks; source/flowing различаются, waterlogged и водные растения дают water. Неизвестные модовые состояния не классифицируются.
 
 `./dev test WorldModel` — SectionIndicesTests, включая packed-байты для хеша, без Launcher;
 распаковка/сохранение и геометрия дополнительно покрываются интеграционными тестами.

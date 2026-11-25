@@ -59,7 +59,11 @@ package enum AnvilWriter {
                     guard patches[sy] != nil else { return true }
                     let before = original.sections[sy]?.state(x & 15, y & 15, z & 15) ?? BlockState.air
                     let after = column.sections[sy]?.state(x & 15, y & 15, z & 15) ?? BlockState.air
-                    return before == after
+                    guard before != after, let identifier = tick["i"]?.text else { return true }
+                    let scheduled = ResourceIdentifier(identifier).identifier
+                    if name == "block_ticks" { return scheduled == ResourceIdentifier(after.name).identifier }
+                    guard after.name.hasPrefix("minecraft:") else { return true }
+                    return scheduled == FluidKind.tickIdentifier(after)
                 })
         }
         return .compound(fields)

@@ -16,4 +16,16 @@ package enum FluidKind {
         return 0
     }
 
+    package static func tickIdentifier(_ state: BlockState) -> String? {
+        guard state.name.hasPrefix("minecraft:") else { return nil }
+        switch of(state) {
+        case 0: return nil
+        case 2:
+            let flowing = state.properties["level"].map { $0 != "0" } ?? false
+            return flowing ? "minecraft:flowing_lava" : "minecraft:lava"
+        default:
+            return state.name == "minecraft:water" && state.properties["level"].map({ $0 != "0" }) == true ? "minecraft:flowing_water" : "minecraft:water"
+        }
+    }
+
 }

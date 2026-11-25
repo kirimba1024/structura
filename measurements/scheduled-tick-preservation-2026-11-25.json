@@ -1,0 +1,465 @@
+{
+  "block": "BUG23-22",
+  "date": "2026-11-25",
+  "status": "implemented; 30 Debug and 30 ASan passed without failures or skips; native identity4methods passed",
+  "baseline_commit": "96f0c3e4db5203be147be86d5a88ea756d1c0af6",
+  "source_hashes": {
+    "Modules/Engine/WorldFiles/Sources/AnvilWriter.swift": "bd971382c58615881ad71c3c062f7d1ea527118a1cf10b4d24ce4dad1a3dba7c",
+    "Modules/Engine/WorldFiles/Sources/WorldSaveUpdates.swift": "cf27e230b880a79f45e99dd78699b16132b7b0a75b052f62e6bab67f6a508f1a",
+    "Modules/Engine/WorldModel/Sources/FluidKind.swift": "e6d09f44a764c242885475594069152bcec0501e363ec3b440a20189b5ab87d8",
+    "Modules/Engine/WorldFiles/Tests/ScheduledTickSaveTests.swift": "341aab4a6da2475d203cd33890eff4881e811b8a5ced2611cfb4683e1e6d23e8"
+  },
+  "groups": [
+    "ScheduledTickSaveTests",
+    "WorldSavePreservationTests",
+    "FluidSaveTests",
+    "SaveRetryTests"
+  ],
+  "checks": [
+    {
+      "command": "scheduled-tick-preservation-final: native identity, Debug and ASan",
+      "pid": 97433,
+      "status": "failed",
+      "seconds": 12.354,
+      "source_sha256": "86299afff727b535520e7a2849ac0006a3994c5ad841f6448af30a535fd10bd6",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "native-tick-identity",
+          "command": [
+            "python3",
+            "-c",
+            "from pathlib import Path\nimport hashlib,json,subprocess,sys,time,zipfile\nroot=Path.cwd();sys.path.insert(0,str(root/'tools/minecraft'));from client_probe import InstalledClient\nclient=InstalledClient(Path('<LOCAL>/Library/Application Support/minecraft'),'1.21.1',3955)\njava=Path(subprocess.check_output(['/usr/libexec/java_home','-v','21'],text=True).strip())/'bin/javap'\nchecks={'aqu':[('private void a(jd, epd);','Method epe.b:(Lepd;)Z'),('private void d(jd, dfy);','Method dtc.a:(Ldfy;)Z')],'epe':[('public boolean b(epd);','if_acmpne')],'dtb$a':[('public boolean a(dfy);','if_acmpne')]}\nprocesses=[];methods=[]\nwith zipfile.ZipFile(client.path) as jar:\n for kind,expected in checks.items():\n  command=[str(java),'-classpath',str(client.path),'-p','-c',kind];start=time.monotonic();p=subprocess.Popen(command,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True);output,error=p.communicate()\n  assert p.returncode==0,error\n  processes.append({'command':command,'pid':p.pid,'exit_code':p.returncode,'seconds':round(time.monotonic()-start,3),'output_sha256':hashlib.sha256(output.encode()).hexdigest()})\n  lines=output.splitlines()\n  for signature,needle in expected:\n   first=next(i for i,line in enumerate(lines) if line.strip()==signature)\n   last=next((i for i in range(first+1,len(lines)) if lines[i].startswith('  ') and not lines[i].startswith('    ') and lines[i].strip().endswith(';')),len(lines))\n   body='\\n'.join(lines[first:last]);assert needle in body,(kind,signature)\n   methods.append({'class':kind,'signature':signature,'verified_instruction':needle,'method_sha256':hashlib.sha256(body.encode()).hexdigest(),'class_sha256':hashlib.sha256(jar.read(kind+'.class')).hexdigest()})\npath=root/'measurements/scheduled-tick-preservation-2026-11-25.json';d=json.loads(path.read_text());d['native_identity']={'version':'1.21.1','data_version':3955,'original_jar':str(client.path),'jar_sha256':client.sha256,'methods':methods,'processes':processes,'copied_jar':False,'game_launched':False};path.write_text(json.dumps(d,indent=2)+'\\n')\nprint(json.dumps({'verified_native_methods':len(methods),'original_jar_sha256':client.sha256}))\n"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T152042.494560Z-352f63/native-tick-identity.log",
+          "pid": 97436,
+          "seconds": 0.747,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorldFilesTests\\.FluidSaveTests|WorldFilesTests\\.ScheduledTickSaveTests|WorldFilesTests\\.WorldSavePreservationTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261125T152042.494560Z-352f63/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 203521294336,
+            "build_bytes": 14217740288,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 97444,
+          "seconds": 11.19,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "id": "20261125T152042.494560Z-352f63",
+      "owned_source_hashes": {
+        "Modules/Engine/WorldFiles/Sources/AnvilWriter.swift": "bd971382c58615881ad71c3c062f7d1ea527118a1cf10b4d24ce4dad1a3dba7c",
+        "Modules/Engine/WorldFiles/Sources/WorldSaveUpdates.swift": "cf27e230b880a79f45e99dd78699b16132b7b0a75b052f62e6bab67f6a508f1a",
+        "Modules/Engine/WorldModel/Sources/FluidKind.swift": "e6d09f44a764c242885475594069152bcec0501e363ec3b440a20189b5ab87d8",
+        "Modules/Engine/WorldFiles/Tests/ScheduledTickSaveTests.swift": "c13150d9d845139a5828d7824cd5c551bdddad24b8d8505a16f09d8e43209791"
+      },
+      "failure_reason": "New Rotate test still passed SelectionRequest where the current PlacementPlan API requires CapturedSelection; compilation stopped before runtime tests. Test call corrected to the actual capture; production sources unchanged."
+    },
+    {
+      "command": "scheduled-tick-preservation-final: Debug and ASan after test capture API correction",
+      "pid": 98080,
+      "status": "passed",
+      "seconds": 128.312,
+      "source_sha256": "3b411b297c01f369b73b6f184f6c9d8a7a4ebd4aa49258a0c810dfcbfd316161",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorldFilesTests\\.FluidSaveTests|WorldFilesTests\\.ScheduledTickSaveTests|WorldFilesTests\\.WorldSavePreservationTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T152423.850318Z-0b3c77/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 204536741888,
+            "build_bytes": 14231789568,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 98084,
+          "seconds": 22.493,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T152423.850318Z-0b3c77/debug.xcresult",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T152423.850318Z-0b3c77/debug-tests.log",
+          "storage": {
+            "free_bytes": 204531273728,
+            "build_bytes": 14232956928,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 98601,
+          "seconds": 24.875,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261125T152423.850318Z-0b3c77/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorldFilesTests\\.FluidSaveTests|WorldFilesTests\\.ScheduledTickSaveTests|WorldFilesTests\\.WorldSavePreservationTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T152423.850318Z-0b3c77/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 204511141888,
+            "build_bytes": 14233743360,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 98720,
+          "seconds": 56.358,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T152423.850318Z-0b3c77/debug-asan.xcresult",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T152423.850318Z-0b3c77/asan-tests.log",
+          "storage": {
+            "free_bytes": 204445761536,
+            "build_bytes": 14235582464,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 99356,
+          "seconds": 23.663,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261125T152423.850318Z-0b3c77/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261125T152423.850318Z-0b3c77"
+    },
+    {
+      "command": "check --quick",
+      "pid": 99612,
+      "status": "passed",
+      "seconds": 38.168,
+      "source_sha256": "6174739511ed68f3e2b1564a0eafc0cb90d2a311283514a278870188e0df5346",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/repository_policy.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T152847.198520Z-ed02d6/repository-policy.log",
+          "pid": 99618,
+          "seconds": 0.145,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-format.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T152847.198520Z-ed02d6/source-format.log",
+          "pid": 99642,
+          "seconds": 0.223,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/check-architecture.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T152847.198520Z-ed02d6/architecture.log",
+          "pid": 99654,
+          "seconds": 8.63,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "<PROJECT>/tools/agent-map.py",
+            "--check"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T152847.198520Z-ed02d6/module-map.log",
+          "pid": 99697,
+          "seconds": 0.282,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "<PROJECT>/tools",
+            "-p",
+            "test_*.py"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T152847.198520Z-ed02d6/tool-tests.log",
+          "pid": 99698,
+          "seconds": 28.177,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "id": "20261125T152847.198520Z-ed02d6"
+    }
+  ],
+  "resources_before": {
+    "free_bytes": 203161600000,
+    "build_bytes": 14217424896
+  },
+  "implementation": [
+    "Compare scheduled block ID with the current block type at an actually changed cell.",
+    "Compare scheduled fluid ID with the shared existing vanilla fluid classification; retain unknown mod-fluid records instead of treating an unknown host as empty.",
+    "Preserve original delay, priority, list order, typed foreign fields and unmodified/opaque records.",
+    "Canonicalize default namespace for matching and existing fluid-tick deduplication, preserving the original serialized tick ID.",
+    "Move the existing WorldSaveUpdates fluid classification unchanged to pure FluidKind.tickIdentifier; no duplicate classifier."
+  ],
+  "review": [
+    "13 new end-to-end test methods use actual temporary Anvil files and WorldDocument/PlacementPlan/Save/reopen.",
+    "Button families and waterlogged rotation across Save/Undo/Save/Redo/Save, DataVersion3465 and3955; repeater,observer,frosted ice,flowing water/lava,bubble,wet host replacements.",
+    "Replacement controls remove incompatible ticks and keep events for the actual new type; source/flowing and fluid removal receive explicit controls.",
+    "Short IDs, opaque fields, unknown mod-fluid state, negative section and chunk edge covered."
+  ],
+  "limits": [
+    "No live game tick execution; native identity is checked from the installed original Minecraft1.21.1 bytecode.",
+    "Tick transfer to another cell and restoration of an already removed tick after destructive replacement are outside preservation of an applicable pending event.",
+    "Unrelated working-tree changes are preserved; owned hashes and whole runner snapshot are recorded separately.",
+    "No downloads, copied client JAR, user worlds, new dependencies, windows, Release or separate build caches."
+  ],
+  "native_identity": {
+    "version": "1.21.1",
+    "data_version": 3955,
+    "original_jar": "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+    "jar_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "methods": [
+      {
+        "class": "aqu",
+        "signature": "private void a(jd, epd);",
+        "verified_instruction": "Method epe.b:(Lepd;)Z",
+        "method_sha256": "a2a71566b7f2af39d90bd89089aa657f425f3fe9b18341f551a7c6936fcbe68a",
+        "class_sha256": "ec29f2c2add8452dbd7ffe49d47577f4c4fdea6234afb8de61584508e1baae56"
+      },
+      {
+        "class": "aqu",
+        "signature": "private void d(jd, dfy);",
+        "verified_instruction": "Method dtc.a:(Ldfy;)Z",
+        "method_sha256": "dbb6de987fd2179ee3565cced80a2841a4965cc03c420430e1b65a2260907da7",
+        "class_sha256": "ec29f2c2add8452dbd7ffe49d47577f4c4fdea6234afb8de61584508e1baae56"
+      },
+      {
+        "class": "epe",
+        "signature": "public boolean b(epd);",
+        "verified_instruction": "if_acmpne",
+        "method_sha256": "5e799b8bbbfa118a86bf750dc9f1db818e7005fac581a5b0082e328d3677bcf1",
+        "class_sha256": "a64e1350f34455b60f30f083f344097be9ae3f6d856b6640e7b224fce4484e0e"
+      },
+      {
+        "class": "dtb$a",
+        "signature": "public boolean a(dfy);",
+        "verified_instruction": "if_acmpne",
+        "method_sha256": "04c64810392c652e50522c7e93a8a365d0dbcca6a403b6d82cced735a18654a7",
+        "class_sha256": "a6ff642fbe18abd16c2d3a973589a41b99c14645bb468f0790f7a1b4dae08208"
+      }
+    ],
+    "processes": [
+      {
+        "command": [
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/javap",
+          "-classpath",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+          "-p",
+          "-c",
+          "aqu"
+        ],
+        "pid": 97438,
+        "exit_code": 0,
+        "seconds": 0.215,
+        "output_sha256": "1c90091d3c6f62a1da1dde44dfb7d81adcfb0deabec4403e7c9bd5b19ef860e5"
+      },
+      {
+        "command": [
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/javap",
+          "-classpath",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+          "-p",
+          "-c",
+          "epe"
+        ],
+        "pid": 97439,
+        "exit_code": 0,
+        "seconds": 0.181,
+        "output_sha256": "4bea19a65c5032e6d1712a0ae890df5d6cb6836d9a4c25f8ab6c860861bb08a2"
+      },
+      {
+        "command": [
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/javap",
+          "-classpath",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar",
+          "-p",
+          "-c",
+          "dtb$a"
+        ],
+        "pid": 97442,
+        "exit_code": 0,
+        "seconds": 0.193,
+        "output_sha256": "7351d78ca005557a85ee24b3b003614b4d7e9d40310c240fff969237962d0f5f"
+      }
+    ],
+    "copied_jar": false,
+    "game_launched": false
+  },
+  "owned_sources_unchanged": true,
+  "verification": {
+    "debug_tests": 30,
+    "asan_tests": 30,
+    "new_scheduled_tick_tests_per_configuration": 13,
+    "native_identity_methods": 4,
+    "production_sources_unchanged_after_test_API_correction": true
+  },
+  "implementation_commit": "34c25e595c900106cc8aa1c72968bb026ab13852",
+  "committed_runtime_hashes_verified": true
+}

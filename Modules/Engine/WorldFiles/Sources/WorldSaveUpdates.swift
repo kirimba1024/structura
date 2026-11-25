@@ -76,12 +76,12 @@ enum WorldSaveUpdates {
             let scheduled = Set(
                 ticks.compactMap { tick -> Tick? in
                     guard let x = tick["x"]?.integer, let y = tick["y"]?.integer, let z = tick["z"]?.integer, let kind = tick["i"]?.text else { return nil }
-                    return Tick(point: BlockPosition(x: x, y: y, z: z), kind: kind)
+                    return Tick(point: BlockPosition(x: x, y: y, z: z), kind: ResourceIdentifier(kind).identifier)
                 })
             for y in (fluids[address] ?? [:]).keys.sorted() {
                 let mask = fluids[address]![y]!
                 guard let page = column.sections[y] else { continue }
-                let kinds = page.palette.map(fluid)
+                let kinds = page.palette.map(FluidKind.tickIdentifier)
                 guard kinds.contains(where: { $0 != nil }) else { continue }
                 for index in 0..<4096 where mask[index >> 3] & (1 << (index & 7)) != 0 {
                     guard let kind = kinds[Int(page.indices[index])] else { continue }
@@ -108,15 +108,4 @@ enum WorldSaveUpdates {
         }
     }
 
-    private static func fluid(_ state: BlockState) -> String? {
-        guard state.name.hasPrefix("minecraft:") else { return nil }
-        switch FluidKind.of(state) {
-        case 0: return nil
-        case 2:
-            let flowing = state.properties["level"].map { $0 != "0" } ?? false
-            return flowing ? "minecraft:flowing_lava" : "minecraft:lava"
-        default:
-            return state.name == "minecraft:water" && state.properties["level"].map({ $0 != "0" }) == true ? "minecraft:flowing_water" : "minecraft:water"
-        }
-    }
 }
