@@ -3,7 +3,7 @@
 NBT/инвентари/игроки: drafts, InventoryInputSession/InventorySlotSession и PlayerSession.
 PlayerSession.storedProfile возвращает исходный загруженный профиль для Info, отдельно от typed/raw черновика. NBTPropertiesInputSession принимает общие флажки через тот же NBTProperties и снимок.
 NBTFieldSession/NBTTreeInput готовят типизированные поля без View и Metal; DataUI передаёт ввод и показывает результат.
-NBTRootSession — одно чтение точного текста текущего владельца для Properties/Inventory/Fields/разделов; смена цели освобождает root. Типизированный результат переиспользуется, снимки и история его не удерживают. InventoryGridData готовит слоты отдельно от изображений.
+NBTRootSession — одно чтение точного текста текущего владельца для Properties/Inventory/Fields/разделов; смена цели освобождает root. Типизированный результат переиспользуется, снимки и история его не удерживают. InventoryGridData готовит версионные слоты и вместимость отдельно от изображений. InventorySlotSession сохраняет явный custom slot в снимке/истории; обычная приёмка и copy проверяют один диапазон.
 Quantity, Preview и Place предмета используют этот же root; новое количество и соответствующий root принимаются вместе после проверок свежести. Неизменное количество сохраняет точный Raw без повторной сериализации.
 Возврат к уже готовому тексту отменяет чтение другого текста, сохраняя готовые root и revision; поздний результат или ошибка не подменяют текущий снимок.
 NBTDraftSession.Draft владеет живыми контроллерами; команды, Copy to Isolate и история получают Snapshot только со значениями. Свежесть проверяет NBTDraftSession.matches, NBT-текст сравнивается по UTF-8.

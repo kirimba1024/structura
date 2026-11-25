@@ -12,12 +12,14 @@ import WorldModel
         package let count: String
         package let revision: UInt64
         package let fromCatalog: Bool
-        package init(slot: Int, item: String, count: String, revision: UInt64, fromCatalog: Bool = false) {
+        package let allowCustomSlot: Bool
+        package init(slot: Int, item: String, count: String, revision: UInt64, fromCatalog: Bool = false, allowCustomSlot: Bool = false) {
             self.slot = slot
             self.item = item
             self.count = count
             self.revision = revision
             self.fromCatalog = fromCatalog
+            self.allowCustomSlot = allowCustomSlot
         }
     }
     package struct Snapshot: Equatable, Sendable {
@@ -64,7 +66,9 @@ import WorldModel
     }
     package private(set) var revision: UInt64 = 0
     package var changed: (@MainActor () -> Void)?
-    package var input: Input { Input(slot: selected, item: item, count: countText, revision: revision, fromCatalog: catalogChoice) }
+    package var input: Input {
+        Input(slot: selected, item: item, count: countText, revision: revision, fromCatalog: catalogChoice, allowCustomSlot: customSlotChoice)
+    }
     package var count: Int {
         get { Int(countText) ?? loadedCount }
         set { countText = String(newValue) }
@@ -76,6 +80,7 @@ import WorldModel
     private var loadedOwner: InventoryOwner?
     private var receiving = false
     private var catalogChoice = false
+    private var customSlotChoice = false
     private var pendingUpdate: Update?
     private let work = LatestTask()
     private let worker: WorkPool
@@ -98,10 +103,12 @@ import WorldModel
         let loadedCount: Int
         let owner: InventoryOwner?
         let fromCatalog: Bool
+        let allowCustomSlot: Bool
     }
     package var historyState: HistoryState {
         HistoryState(
-            selected: selected, item: item, count: countText, loadedItem: loadedItem, loadedCount: loadedCount, owner: loadedOwner, fromCatalog: catalogChoice)
+            selected: selected, item: item, count: countText, loadedItem: loadedItem, loadedCount: loadedCount, owner: loadedOwner, fromCatalog: catalogChoice,
+            allowCustomSlot: customSlotChoice)
     }
     package func restoreHistory(_ value: HistoryState) {
         cancel()
@@ -113,6 +120,7 @@ import WorldModel
         loadedCount = value.loadedCount
         loadedOwner = value.owner
         catalogChoice = value.fromCatalog
+        customSlotChoice = value.allowCustomSlot
         receiving = false
         revision &+= 1
         changed?()
@@ -132,7 +140,7 @@ import WorldModel
 
     package func select(
         _ slot: Int?, entries: [Int: NBT], source: String, key: String, path: [NBTPath.Component], dataVersion: Int, gameVersion: Int? = nil,
-        acceptance: String,
+        acceptance: String, allowCustomSlot: Bool = false,
         current: @escaping @MainActor () -> String, accept: @escaping @MainActor (String) -> Void
     ) {
         guard !busy else { return }
@@ -140,19 +148,29 @@ import WorldModel
             message = "Enter a whole number for Slot (−128…127). Your input is kept."
             return
         }
-        guard slot != selected else { return }
+        guard slot != selected else {
+            if allowCustomSlot != customSlotChoice {
+                customSlotChoice = allowCustomSlot
+                revision &+= 1
+                message = ""
+                changed?()
+            }
+            return
+        }
         if !hasInputChanges {
-            choose(slot, entries: entries)
+            choose(slot, entries: entries, allowCustomSlot: allowCustomSlot)
             message = ""
             return
         }
         acceptInput(
-            source: source, key: key, path: path, dataVersion: dataVersion, gameVersion: gameVersion, acceptance: acceptance, selecting: slot, current: current,
+            source: source, key: key, path: path, dataVersion: dataVersion, gameVersion: gameVersion, acceptance: acceptance, selecting: slot,
+            selectingCustomSlot: allowCustomSlot, current: current,
             accept: accept)
     }
 
     package func acceptInput(
         source: String, key: String, path: [NBTPath.Component], dataVersion: Int, gameVersion: Int? = nil, acceptance: String, selecting: Int? = nil,
+        selectingCustomSlot: Bool = false,
         current: @escaping @MainActor () -> String, accept: @escaping @MainActor (String) -> Void
     ) {
         let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount
@@ -162,14 +180,16 @@ import WorldModel
         }
         update(
             amount, source: source, key: key, path: path, dataVersion: dataVersion, gameVersion: gameVersion, acceptance: acceptance, selecting: selecting,
+            selectingCustomSlot: selectingCustomSlot,
             current: current,
             accept: accept)
     }
 
-    package func choose(_ slot: Int, entries: [Int: NBT]) {
+    package func choose(_ slot: Int, entries: [Int: NBT], allowCustomSlot: Bool = false) {
         receiving = true
         defer { receiving = false }
         catalogChoice = false
+        customSlotChoice = allowCustomSlot
         let value = Self.value(entries[slot])
         selected = slot
         item = value.item
@@ -178,16 +198,17 @@ import WorldModel
         loadedCount = count
     }
 
-    package func reconcile(entries: [Int: NBT], owner: InventoryOwner? = nil) {
+    package func reconcile(entries: [Int: NBT], owner: InventoryOwner? = nil, slots: [Int]? = nil) {
         if !hasChanges {
             loadedOwner = owner
-            choose(selected, entries: entries)
+            let target = !customSlotChoice && entries[selected] == nil && slots?.contains(selected) == false ? slots?.first ?? selected : selected
+            choose(target, entries: entries, allowCustomSlot: customSlotChoice)
         }
     }
 
     package func update(
         _ amount: Int, source: String, key: String, path: [NBTPath.Component], dataVersion: Int, gameVersion: Int? = nil, acceptance: String,
-        selecting: Int? = nil,
+        selecting: Int? = nil, selectingCustomSlot: Bool = false,
         current: @escaping @MainActor () -> String, accept: @escaping @MainActor (String) -> Void
     ) {
         guard !busy else { return }
@@ -230,7 +251,7 @@ import WorldModel
                         )
                         : InventoryEditing.update(
                             container, slot: slot, item: item, count: amount, dataVersion: dataVersion, key: key, gameVersion: gameVersion,
-                            fromCatalog: input.fromCatalog)
+                            fromCatalog: input.fromCatalog, allowCustomSlot: input.allowCustomSlot)
                     try check()
                     let entries = try equipment ? EntityEquipmentEditing.items(updated, dataVersion: dataVersion) : InventoryEditing.items(updated, key: key)
                     let replacement = try path.replacing(in: root, with: updated)
@@ -255,7 +276,11 @@ import WorldModel
                     self.loadedCount = value.count
                 }
                 if self.input == input {
-                    if let selecting { choose(selecting, entries: updated.1) } else { choose(slot, entries: updated.1) }
+                    if let selecting {
+                        choose(selecting, entries: updated.1, allowCustomSlot: selectingCustomSlot)
+                    } else {
+                        choose(slot, entries: updated.1, allowCustomSlot: input.allowCustomSlot)
+                    }
                 }
                 message = "Slot \(slot) updated. \(acceptance)"
                 update.finish(.success(()))
@@ -300,7 +325,7 @@ import WorldModel
     }
 
     package func copyItem(
-        source: String, key: String, path: [NBTPath.Component], dataVersion: Int,
+        source: String, key: String, path: [NBTPath.Component], dataVersion: Int, gameVersion: Int? = nil,
         baseline: @escaping @MainActor () async throws -> NBT? = { nil }, current: @escaping @MainActor () -> String,
         updateSource: (@MainActor (String) -> Void)? = nil,
         accept: @escaping @MainActor (InventoryItemCopy) -> Bool
@@ -334,7 +359,9 @@ import WorldModel
                             throw WorldError.invalid("Enter a whole number for Quantity (0…\(maximum)). Your input is kept.")
                         }
                         try Self.checkInput(container, slot: slot, key: key, item: input.item, count: amount, loadedItem: loadedItem, loadedCount: loadedCount)
-                        container = try InventoryEditing.update(container, slot: slot, item: input.item, count: amount, dataVersion: dataVersion, key: key)
+                        container = try InventoryEditing.update(
+                            container, slot: slot, item: input.item, count: amount, dataVersion: dataVersion, key: key, gameVersion: gameVersion,
+                            fromCatalog: input.fromCatalog, allowCustomSlot: input.allowCustomSlot)
                     }
                     let replacement = try containerPath.replacing(in: document, with: container)
                     let text = pending ? try SNBT.encode(replacement) : source
@@ -362,7 +389,7 @@ import WorldModel
                     }
                     loadedOwner = copy.3
                     roots.remember(copy.4, text: copy.1, replacing: source)
-                    choose(slot, entries: copy.2)
+                    choose(slot, entries: copy.2, allowCustomSlot: input.allowCustomSlot)
                 }
                 message =
                     accept(copy.0)

@@ -27,6 +27,7 @@ package struct InventoryGridPanel: View {
     package let entityEquipment: Bool
     @State private var entries: [Int: NBT] = [:]
     @State private var slots = Array(0..<27)
+    @State private var slotCapacity = 27
     @State private var localEditor = InventorySlotSession(worker: Self.worker)
     private var editor: InventorySlotSession {
         input?.editor(key: key, path: path, dataVersion: dataVersion, equipment: entityEquipment, gameVersion: gameVersion) ?? localEditor
@@ -77,6 +78,7 @@ package struct InventoryGridPanel: View {
     package var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if loot { PanelNote("Editing a slot replaces generated loot with stored items. Undo restores the loot table.") }
+            if ready, slotCapacity == 0 { PanelNote("This animal has no cargo slots.") }
             ViewThatFits(in: .horizontal) {
                 HStack(alignment: .top, spacing: 8) {
                     slotPanel.frame(width: 286)
@@ -390,15 +392,16 @@ package struct InventoryGridPanel: View {
 
     private func selectSlotNumber() {
         guard ready else { return }
-        select(Int(slotNumber.trimmingCharacters(in: .whitespacesAndNewlines)))
+        select(Int(slotNumber.trimmingCharacters(in: .whitespacesAndNewlines)), allowCustomSlot: true)
     }
 
-    private func select(_ slot: Int?, action: SlotAction? = nil) {
+    private func select(_ slot: Int?, action: SlotAction? = nil, allowCustomSlot: Bool = false) {
         let request = slot.flatMap { slot in action.map { SlotRequest(owner: ObjectIdentifier(editor), slot: slot, action: $0) } }
         pendingOverlay = request
         acceptingProperties {
             editor.select(
                 slot, entries: entries, source: text, key: key, path: path, dataVersion: dataVersion, gameVersion: gameVersion, acceptance: acceptance,
+                allowCustomSlot: allowCustomSlot,
                 current: { text },
                 accept: { text = $0 })
             guard !editor.hasInputChanges || editor.message.isEmpty else {
@@ -423,7 +426,7 @@ package struct InventoryGridPanel: View {
         guard ready, let copyItem else { return }
         acceptingProperties {
             editor.copyItem(
-                source: text, key: key, path: path, dataVersion: dataVersion, baseline: copyBaseline,
+                source: text, key: key, path: path, dataVersion: dataVersion, gameVersion: gameVersion, baseline: copyBaseline,
                 current: { text }, updateSource: { text = $0 }, accept: copyItem)
         }
     }
@@ -477,12 +480,13 @@ package struct InventoryGridPanel: View {
             guard !Task.isCancelled, text.utf8.elementsEqual(source.utf8) else { return }
             entries = result.entries
             slots = result.slots
+            slotCapacity = result.capacity
             loot = result.loot
             itemPaths = result.paths
             equipmentIsSeparate = result.equipmentIsSeparate
             ready = true
             problem = ""
-            editor.reconcile(entries: entries, owner: result.owner)
+            editor.reconcile(entries: entries, owner: result.owner, slots: result.slots)
         } catch is CancellationError {} catch { if !Task.isCancelled, text.utf8.elementsEqual(source.utf8) { problem = error.localizedDescription } }
     }
     package init(

@@ -30,9 +30,9 @@ import WorldModel
         editors.filter { $0.value.hasChanges }.mapValues(\.snapshot)
     }
     package var inputBusy: Bool { editors.values.contains(where: \.busy) }
-    package var hasNavigation: Bool { editors.values.contains { $0.selected != 0 } }
+    package var hasNavigation: Bool { editors.values.contains { $0.selected != 0 || $0.input.allowCustomSlot } }
     package var historyState: [Target: InventorySlotSession.HistoryState] {
-        editors.filter { $0.value.hasChanges || $0.value.selected != 0 }.mapValues(\.historyState)
+        editors.filter { $0.value.hasChanges || $0.value.selected != 0 || $0.value.input.allowCustomSlot }.mapValues(\.historyState)
     }
     package func restoreHistory(_ values: [Target: InventorySlotSession.HistoryState]) {
         discard()
@@ -54,7 +54,7 @@ import WorldModel
     package func restoreSelection(from source: InventoryInputSession) {
         for (target, previous) in source.editors {
             editor(key: target.key, path: target.path, dataVersion: target.dataVersion, equipment: target.equipment, gameVersion: target.gameVersion)
-                .choose(previous.selected, entries: [:])
+                .choose(previous.selected, entries: [:], allowCustomSlot: previous.input.allowCustomSlot)
         }
     }
 
