@@ -1,0 +1,779 @@
+{
+  "date": "2026-11-25",
+  "decision": "0703",
+  "issues": [
+    "BUG23-20"
+  ],
+  "head_before": "5e5505344f2a35543af42d7c74d1a1d2eb70be52",
+  "source_scope": "Actual shared worktree with foreign WIP. WorldDocument.swift, EditingSession.swift and the product/index/plan documents have pre-existing foreign edits. Commit only owned hunks; no clean-HEAD verification claim.",
+  "source_hashes": {
+    "Modules/Engine/Voxel/Sources/ClipboardCapture.swift": "4dac0ae1ae93bd886be8b1ab8302bb6ec6ffcbbe296d12b344c5b7ab7a0e69a2",
+    "Modules/Engine/Document/Sources/WorldDocument.swift": "7f91c14858cb7c7a0d10c7b501a095c03ef811b7d18eac7b7c1904bb6ac00562",
+    "Modules/Engine/Document/Sources/SelectionRequest.swift": "d177015fbadc45f79b82c94e451bc2d3709facd6367c1f77f80da56dbd7d1c7b",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "fa6dbbbff3ec18d1f52a1fb23eb5b64d03a70ebaca156fca70161953d0815573",
+    "Modules/Features/Editing/Sources/EditingIsolationCopy.swift": "eb974efc00833962024823f733e3c3353bdbf4d573c3dbf62e9034ef5e8e3ff8",
+    "Modules/Engine/Voxel/Tests/QuarantineCaptureTests.swift": "1b12bc97b94c54c4fea708582ef7eadf56eb746479e162454ae9016e6f9b1953",
+    "Modules/Engine/WorldFiles/Tests/QuarantinedCaptureTests.swift": "c12b6a2295f1f0a26c691c51120b2a1099eb64c48ebf251441ed2c0066934e1e",
+    "Modules/Shell/Tests/QuarantineCopyWorkflowTests.swift": "0b79dc874fd2382c4fb5a9cbd26ab2e75afd0335b09ea341b2a549861e3eae5a"
+  },
+  "preflight": {
+    "free_bytes": 207526699008,
+    "build_bytes": 13940981760,
+    "visible_user_app": false,
+    "other_live_runner": false
+  },
+  "groups": [
+    "QuarantineCaptureTests",
+    "QuarantinedCaptureTests",
+    "QuarantineCopyWorkflowTests",
+    "PlacementSourceSelectionTests",
+    "CopyContentOwnershipTests",
+    "ClipboardVersionTests/testCopyCarriesTheChunkVersionAndRejectsMixedVersions",
+    "ClipboardVersionTests/testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory",
+    "WorldQuarantineTests/testExplicitRemovalSaveUndoAndRedoPreserveEveryOtherRawRecord",
+    "QuarantineWorkflowTests/testIssuesInspectNonFiniteTypedNBTAndCancelKeepsTheOriginal",
+    "QuarantineWorkflowTests/testApplyAcceptsOnlyTheShownRemovalThenSaveAndUndoRestoreItsExactBytes",
+    "IsolateCaptureFreshnessTests"
+  ],
+  "verification_status": "27 Debug and 27 ASan checks passed on one unchanged final shared snapshot; all five commit-hook quick checks passed. All eight reviewed source file hashes are unchanged.",
+  "cases": [
+    "Known positions outside bounds, ellipsoid/interior/shell and thickness, explicit sparse masks, empty selection, and unknown positions only in actual selected columns.",
+    "Block duplicates and unsupported fractional/string coordinates in actual temporary Anvil; all four capture entrypoints refuse without altering earlier dirty work, raw records or source bytes.",
+    "Healthy 64-diamond chest Move inside/across chunks: discarded preparation, Apply, Save/reopen, Undo/Redo retain inventory and typed foreign fields.",
+    "Task cancellation while the reader is paused publishes no value or history.",
+    "Editing Copy and Move retain the previous clipboard and create no Preview after refusal. Copy to Isolate uses the same guard; a single-block Isolate omits unrelated unreadable entities explicitly.",
+    "Controls cover full copy contents, entity identity, every source shape, mixed-version refusal, explicit Issues removal and stale Isolate input."
+  ],
+  "limits": [
+    "Only synthetic temporary worlds and existing local fixtures. User worlds and source files are untouched.",
+    "No windows, downloads, own Release, new dependencies or separate build caches.",
+    "BUG23-21 is a separate open requirement: this change does not retain external file receipts for source-removing placement."
+  ],
+  "runs": [
+    {
+      "command": "quarantine-capture-final: Debug then ASan (shared dev runner)",
+      "pid": 24679,
+      "status": "changed",
+      "seconds": 298.503,
+      "source_sha256": "51cc04f6ad4c435d54a254fba607d6c5c6c9d59d0116abfbf343ecd1958c6c36",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Shell/Tests/SearchWorkspaceTests.swift"
+      ],
+      "reason": "All 27 Debug and 27 ASan tests passed with no skips. The only global snapshot change was unrelated Modules/Shell/Tests/SearchWorkspaceTests.swift; all eight reviewed files are unchanged. Repeat the same cached cohort for a stable shared snapshot.",
+      "exit_code": 1,
+      "id": "20261125T091301.340653Z-a8e2da",
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ClipboardVersionTests/testCopyCarriesTheChunkVersionAndRejectsMixedVersions|DocumentTests\\.ClipboardVersionTests/testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory|DocumentTests\\.PlacementSourceSelectionTests|EditingTests\\.CopyContentOwnershipTests|VoxelTests\\.QuarantineCaptureTests|WorldFilesTests\\.QuarantinedCaptureTests|WorldFilesTests\\.WorldQuarantineTests/testExplicitRemovalSaveUndoAndRedoPreserveEveryOtherRawRecord"
+          ],
+          "pid": 24683,
+          "status": "passed",
+          "seconds": 9.617,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T091301.340653Z-a8e2da/debug-package-tests.log"
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T091301.340653Z-a8e2da/debug.xcresult",
+            "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+            "-only-testing:StructuraTests/QuarantineCopyWorkflowTests",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests/testApplyAcceptsOnlyTheShownRemovalThenSaveAndUndoRestoreItsExactBytes",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests/testIssuesInspectNonFiniteTypedNBTAndCancelKeepsTheOriginal",
+            "test"
+          ],
+          "pid": 24813,
+          "status": "passed",
+          "seconds": 10.781,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T091301.340653Z-a8e2da/debug-tests.log"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ClipboardVersionTests/testCopyCarriesTheChunkVersionAndRejectsMixedVersions|DocumentTests\\.ClipboardVersionTests/testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory|DocumentTests\\.PlacementSourceSelectionTests|EditingTests\\.CopyContentOwnershipTests|VoxelTests\\.QuarantineCaptureTests|WorldFilesTests\\.QuarantinedCaptureTests|WorldFilesTests\\.WorldQuarantineTests/testExplicitRemovalSaveUndoAndRedoPreserveEveryOtherRawRecord",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 24850,
+          "status": "passed",
+          "seconds": 125.625,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T091301.340653Z-a8e2da/asan-package-tests.log"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T091301.340653Z-a8e2da/debug-asan.xcresult",
+            "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+            "-only-testing:StructuraTests/QuarantineCopyWorkflowTests",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests/testApplyAcceptsOnlyTheShownRemovalThenSaveAndUndoRestoreItsExactBytes",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests/testIssuesInspectNonFiniteTypedNBTAndCancelKeepsTheOriginal",
+            "test"
+          ],
+          "pid": 25947,
+          "status": "passed",
+          "seconds": 151.945,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T091301.340653Z-a8e2da/asan-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "quarantine-capture-final: Debug then ASan (shared dev runner)",
+      "pid": 26507,
+      "status": "passed",
+      "seconds": 58.647,
+      "source_sha256": "c59b4bf0776b1c64ae83f3c7280c22403667c49459f38baa1283041d8983be07",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "reason": null,
+      "exit_code": 0,
+      "id": "20261125T091840.412506Z-cab7f4",
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ClipboardVersionTests/testCopyCarriesTheChunkVersionAndRejectsMixedVersions|DocumentTests\\.ClipboardVersionTests/testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory|DocumentTests\\.PlacementSourceSelectionTests|EditingTests\\.CopyContentOwnershipTests|VoxelTests\\.QuarantineCaptureTests|WorldFilesTests\\.QuarantinedCaptureTests|WorldFilesTests\\.WorldQuarantineTests/testExplicitRemovalSaveUndoAndRedoPreserveEveryOtherRawRecord"
+          ],
+          "pid": 26512,
+          "status": "passed",
+          "seconds": 9.085,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T091840.412506Z-cab7f4/debug-package-tests.log"
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T091840.412506Z-cab7f4/debug.xcresult",
+            "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+            "-only-testing:StructuraTests/QuarantineCopyWorkflowTests",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests/testApplyAcceptsOnlyTheShownRemovalThenSaveAndUndoRestoreItsExactBytes",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests/testIssuesInspectNonFiniteTypedNBTAndCancelKeepsTheOriginal",
+            "test"
+          ],
+          "pid": 26640,
+          "status": "passed",
+          "seconds": 16.228,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T091840.412506Z-cab7f4/debug-tests.log"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ClipboardVersionTests/testCopyCarriesTheChunkVersionAndRejectsMixedVersions|DocumentTests\\.ClipboardVersionTests/testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory|DocumentTests\\.PlacementSourceSelectionTests|EditingTests\\.CopyContentOwnershipTests|VoxelTests\\.QuarantineCaptureTests|WorldFilesTests\\.QuarantinedCaptureTests|WorldFilesTests\\.WorldQuarantineTests/testExplicitRemovalSaveUndoAndRedoPreserveEveryOtherRawRecord",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 26677,
+          "status": "passed",
+          "seconds": 13.901,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T091840.412506Z-cab7f4/asan-package-tests.log"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T091840.412506Z-cab7f4/debug-asan.xcresult",
+            "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+            "-only-testing:StructuraTests/QuarantineCopyWorkflowTests",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests/testApplyAcceptsOnlyTheShownRemovalThenSaveAndUndoRestoreItsExactBytes",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests/testIssuesInspectNonFiniteTypedNBTAndCancelKeepsTheOriginal",
+            "test"
+          ],
+          "pid": 26835,
+          "status": "passed",
+          "seconds": 18.896,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T091840.412506Z-cab7f4/asan-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "quarantine-capture-final: Debug then ASan (shared dev runner)",
+      "pid": 29140,
+      "status": "changed",
+      "seconds": 146.727,
+      "source_sha256": "cac66b7d8a5e3bccc00ea12be83cc8174bb64ea66c7976f837da989c1f1749c7",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/Formats/Sources/LitematicFormat.swift",
+        "Modules/Engine/WorldFiles/Tests/StructureResizeSaveTests.swift",
+        "Modules/Shell/Tests/StructureBoundsWorkflowTests.swift"
+      ],
+      "reason": "All 27 Debug and 27 ASan tests passed. Concurrent structure-bounds work changed LitematicFormat.swift and two unselected resize/bounds test files during the run. All eight reviewed capture files are unchanged; repeat the same cached final cohort after those edits.",
+      "exit_code": 1,
+      "id": "20261125T092705.897604Z-025385",
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ClipboardVersionTests/testCopyCarriesTheChunkVersionAndRejectsMixedVersions|DocumentTests\\.ClipboardVersionTests/testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory|DocumentTests\\.PlacementSourceSelectionTests|EditingTests\\.CopyContentOwnershipTests|VoxelTests\\.QuarantineCaptureTests|WorldFilesTests\\.QuarantinedCaptureTests|WorldFilesTests\\.WorldQuarantineTests/testExplicitRemovalSaveUndoAndRedoPreserveEveryOtherRawRecord"
+          ],
+          "pid": 29144,
+          "status": "passed",
+          "seconds": 29.552,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T092705.897604Z-025385/debug-package-tests.log"
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T092705.897604Z-025385/debug.xcresult",
+            "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+            "-only-testing:StructuraTests/QuarantineCopyWorkflowTests",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests/testApplyAcceptsOnlyTheShownRemovalThenSaveAndUndoRestoreItsExactBytes",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests/testIssuesInspectNonFiniteTypedNBTAndCancelKeepsTheOriginal",
+            "test"
+          ],
+          "pid": 29771,
+          "status": "passed",
+          "seconds": 32.589,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T092705.897604Z-025385/debug-tests.log"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ClipboardVersionTests/testCopyCarriesTheChunkVersionAndRejectsMixedVersions|DocumentTests\\.ClipboardVersionTests/testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory|DocumentTests\\.PlacementSourceSelectionTests|EditingTests\\.CopyContentOwnershipTests|VoxelTests\\.QuarantineCaptureTests|WorldFilesTests\\.QuarantinedCaptureTests|WorldFilesTests\\.WorldQuarantineTests/testExplicitRemovalSaveUndoAndRedoPreserveEveryOtherRawRecord",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 29874,
+          "status": "passed",
+          "seconds": 45.439,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T092705.897604Z-025385/asan-package-tests.log"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T092705.897604Z-025385/debug-asan.xcresult",
+            "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+            "-only-testing:StructuraTests/QuarantineCopyWorkflowTests",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests/testApplyAcceptsOnlyTheShownRemovalThenSaveAndUndoRestoreItsExactBytes",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests/testIssuesInspectNonFiniteTypedNBTAndCancelKeepsTheOriginal",
+            "test"
+          ],
+          "pid": 30444,
+          "status": "passed",
+          "seconds": 38.638,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T092705.897604Z-025385/asan-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "quarantine-capture-final: Debug then ASan (shared dev runner)",
+      "pid": 31932,
+      "status": "passed",
+      "seconds": 77.874,
+      "source_sha256": "ba19abadc5e4702c19ef9d05fce9751c0afee5725764ab40300e5a5e33ae0689",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "reason": null,
+      "exit_code": 0,
+      "id": "20261125T093310.064454Z-e47d47",
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ClipboardVersionTests/testCopyCarriesTheChunkVersionAndRejectsMixedVersions|DocumentTests\\.ClipboardVersionTests/testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory|DocumentTests\\.PlacementSourceSelectionTests|EditingTests\\.CopyContentOwnershipTests|VoxelTests\\.QuarantineCaptureTests|WorldFilesTests\\.QuarantinedCaptureTests|WorldFilesTests\\.WorldQuarantineTests/testExplicitRemovalSaveUndoAndRedoPreserveEveryOtherRawRecord"
+          ],
+          "pid": 31936,
+          "status": "passed",
+          "seconds": 8.955,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T093310.064454Z-e47d47/debug-package-tests.log"
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T093310.064454Z-e47d47/debug.xcresult",
+            "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+            "-only-testing:StructuraTests/QuarantineCopyWorkflowTests",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests/testApplyAcceptsOnlyTheShownRemovalThenSaveAndUndoRestoreItsExactBytes",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests/testIssuesInspectNonFiniteTypedNBTAndCancelKeepsTheOriginal",
+            "test"
+          ],
+          "pid": 32059,
+          "status": "passed",
+          "seconds": 10.452,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T093310.064454Z-e47d47/debug-tests.log"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ClipboardVersionTests/testCopyCarriesTheChunkVersionAndRejectsMixedVersions|DocumentTests\\.ClipboardVersionTests/testCrossVersionMoveCannotDeleteItsSourceOrCreateHistory|DocumentTests\\.PlacementSourceSelectionTests|EditingTests\\.CopyContentOwnershipTests|VoxelTests\\.QuarantineCaptureTests|WorldFilesTests\\.QuarantinedCaptureTests|WorldFilesTests\\.WorldQuarantineTests/testExplicitRemovalSaveUndoAndRedoPreserveEveryOtherRawRecord",
+            "--sanitize",
+            "address"
+          ],
+          "pid": 32098,
+          "status": "passed",
+          "seconds": 28.75,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T093310.064454Z-e47d47/asan-package-tests.log"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T093310.064454Z-e47d47/debug-asan.xcresult",
+            "-only-testing:StructuraTests/IsolateCaptureFreshnessTests",
+            "-only-testing:StructuraTests/QuarantineCopyWorkflowTests",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests/testApplyAcceptsOnlyTheShownRemovalThenSaveAndUndoRestoreItsExactBytes",
+            "-only-testing:StructuraTests/QuarantineWorkflowTests/testIssuesInspectNonFiniteTypedNBTAndCancelKeepsTheOriginal",
+            "test"
+          ],
+          "pid": 32596,
+          "status": "passed",
+          "seconds": 29.194,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T093310.064454Z-e47d47/asan-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 32773,
+      "status": "passed",
+      "seconds": 29.733,
+      "source_sha256": "eff3ee9721b845112ecf548a5b035c269383fdd4b6a99b3d4d4f757d03e45754",
+      "sources_unchanged": true,
+      "exit_code": 0,
+      "id": "20261125T093552.554183Z-6d91f9",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "seconds": 0.036
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "seconds": 0.034
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "seconds": 7.269
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "seconds": 0.167
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "seconds": 22.012
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 33698,
+      "status": "changed",
+      "seconds": 34.528,
+      "source_sha256": "eff3ee9721b845112ecf548a5b035c269383fdd4b6a99b3d4d4f757d03e45754",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/Streaming/Tests/MixedVersionEntityMoveBugTests.swift"
+      ],
+      "exit_code": 1,
+      "id": "20261125T093652.374525Z-c3031c",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "seconds": 0.046
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "seconds": 0.049
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "seconds": 7.777
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "seconds": 0.331
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "seconds": 24.983
+        }
+      ],
+      "reason": "All five quick checks passed; an unrelated Streaming test was added during the hook. Capture source hashes are unchanged."
+    }
+  ],
+  "source_sha256": "ba19abadc5e4702c19ef9d05fce9751c0afee5725764ab40300e5a5e33ae0689",
+  "postflight": {
+    "free_bytes": 207257600000,
+    "build_bytes": 13910441984
+  },
+  "committed_source_hashes": {
+    "Modules/Engine/Voxel/Sources/ClipboardCapture.swift": "4dac0ae1ae93bd886be8b1ab8302bb6ec6ffcbbe296d12b344c5b7ab7a0e69a2",
+    "Modules/Engine/Document/Sources/WorldDocument.swift": "0031ad9b03ea555d313299117ec0c7a238175ea48fe37abc83ae2907f7cbc419",
+    "Modules/Engine/Document/Sources/SelectionRequest.swift": "d177015fbadc45f79b82c94e451bc2d3709facd6367c1f77f80da56dbd7d1c7b",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "1d6ea2838a03ed617e4b852aaae00539247342e03c2d3cfe5672d75b6a0fda34",
+    "Modules/Features/Editing/Sources/EditingIsolationCopy.swift": "eb974efc00833962024823f733e3c3353bdbf4d573c3dbf62e9034ef5e8e3ff8",
+    "Modules/Engine/Voxel/Tests/QuarantineCaptureTests.swift": "1b12bc97b94c54c4fea708582ef7eadf56eb746479e162454ae9016e6f9b1953",
+    "Modules/Engine/WorldFiles/Tests/QuarantinedCaptureTests.swift": "c12b6a2295f1f0a26c691c51120b2a1099eb64c48ebf251441ed2c0066934e1e",
+    "Modules/Shell/Tests/QuarantineCopyWorkflowTests.swift": "0b79dc874fd2382c4fb5a9cbd26ab2e75afd0335b09ea341b2a549861e3eae5a"
+  },
+  "final_snapshot_note": "The final cached recheck passed at 20261125T093310.064454Z-e47d47 after concurrent format/resize edits. All eight reviewed capture files remained unchanged through the block.",
+  "quick_snapshot_matches_final_cohort": false
+}

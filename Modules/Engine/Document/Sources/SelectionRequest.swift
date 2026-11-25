@@ -66,7 +66,17 @@ package final class CapturedEntities: Sendable {
 }
 
 extension WorldDocument {
-    package func readSelection(_ request: SelectionRequest) async throws -> CapturedSelection {
+    package func readSelection(_ request: SelectionRequest, includingEntities: Bool = true) async throws -> CapturedSelection {
+        try await captureSelection(request, operation: nil, includingEntities: includingEntities)
+    }
+
+    package func copy(_ request: SelectionRequest, id: UUID) async throws -> CapturedSelection {
+        try begin(id)
+        defer { finishOperation(id) }
+        return try await captureSelection(request, operation: id, includingEntities: true)
+    }
+
+    private func captureSelection(_ request: SelectionRequest, operation id: UUID?, includingEntities: Bool) async throws -> CapturedSelection {
         try request.selection.validateEdit()
         let revision = view.revision
         let dependencies = view.dependencies(in: request.dependencyBounds)
@@ -79,12 +89,16 @@ extension WorldDocument {
                 entities: captured.entities,
                 entityScope: .entity)
         } else {
-            let raw = try await readSelection(request.selection)
+            let captured = try await capture(
+                request.selection, operation: id, shape: request.shape, cells: request.cells, thickness: request.thickness,
+                includingEntities: includingEntities)
+            let raw = includingEntities ? captured : captured.withoutEntities
             value = try await compute.runCancellable { check in
                 try raw.filtered(in: request.selection, shape: request.shape, cells: request.cells, thickness: request.thickness, check: check)
             }
         }
         try Task.checkCancellation()
+        if let id { try check(id) }
         guard matches(dependencies, in: request.dependencyBounds) else { throw CancellationError() }
         return CapturedSelection(revision: revision, value: value, dependencies: dependencies)
     }

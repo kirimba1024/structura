@@ -123,7 +123,11 @@ package actor WorldDocument {
             anchorScope: request.isEntityTarget ? .entity : .structure, dependencies: dependencies)
     }
 
-    private func capture(_ selection: BlockSelection, operation id: UUID?, check additionalCheck: @escaping @Sendable () throws -> Void = {}) async throws
+    func capture(
+        _ selection: BlockSelection, operation id: UUID?, shape: SelectionShape = .box, cells: Set<BlockPosition>? = nil, thickness: Int = 1,
+        includingEntities: Bool = true,
+        check additionalCheck: @escaping @Sendable () throws -> Void = {}
+    ) async throws
         -> BlockClipboard
     {
         try selection.validateEdit()
@@ -138,7 +142,13 @@ package actor WorldDocument {
         }
         let captured = columns
         let result = try await compute.runCancellable { check in
-            try ClipboardCapture.read(
+            try ClipboardCapture.validateQuarantine(
+                in: selection, columns: captured, shape: shape, cells: cells, thickness: thickness, includingEntities: includingEntities,
+                check: {
+                    try check()
+                    try additionalCheck()
+                })
+            return try ClipboardCapture.read(
                 selection, columns: captured,
                 check: {
                     try check()

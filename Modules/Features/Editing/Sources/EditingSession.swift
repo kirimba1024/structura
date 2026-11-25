@@ -959,15 +959,9 @@ package enum CopyIntent { case copy, move, duplicate }
         let ticket = beginClipboardRead()
         let files = files
         prepareAction("Copy") { document, id in
-            let raw: BlockClipboard
-            if request.entity != nil { raw = try await document.readSelection(request).value } else { raw = try await document.copy(selection, id: id) }
+            let raw = try await document.copy(request, id: id).value
             return try await files.run {
-                let value: BlockClipboard
-                if request.entity != nil {
-                    value = raw
-                } else {
-                    value = try raw.filtered(in: selection, shape: request.shape, cells: request.cells, thickness: request.thickness)
-                }
+                let value = raw
                 let sourceCells = intent == .move ? value.sparsePositions(at: selection.lower) : nil
                 return (value, sourceCells)
             }

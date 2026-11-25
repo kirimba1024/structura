@@ -47,7 +47,7 @@ extension EditingSession {
         }
         let input: (text: String, baseline: String, draft: NBTDraftSession.Snapshot)?
         if let draft = isolationCopyDraft, draft.hasCapturedChanges { input = try await acceptInventoryInput(for: draft.target) } else { input = nil }
-        let captured = try await document.readSelection(request)
+        let captured = try await document.readSelection(request, includingEntities: request.isEntityTarget || request.selection.volume > 1)
         let value: BlockClipboard
         if let input, !(input.text.isEmpty && input.baseline.isEmpty) {
             let text = input.text
@@ -56,7 +56,7 @@ extension EditingSession {
                 try ObjectDataCopy.build(original: captured.value, request: request, text: text, baseline: baseline, check: check)
             }
         } else {
-            value = request.entity == nil && request.selection.volume == 1 ? captured.value.withoutEntities : captured.value
+            value = captured.value
         }
         try Task.checkCancellation()
         guard !retired, selectionRequest == request, await document.matches(captured.dependencies, in: request.dependencyBounds),

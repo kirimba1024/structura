@@ -3,6 +3,70 @@ import Foundation
 import WorldModel
 
 package enum ClipboardCapture {
+    package static func validateQuarantine(
+        in selection: BlockSelection, columns: [ColumnAddress: ChunkColumn], shape: SelectionShape = .box,
+        cells: Set<BlockPosition>? = nil, thickness: Int = 1, includingEntities: Bool = true, check: @Sendable () throws -> Void = {}
+    ) throws {
+        try check()
+        try selection.validateEdit()
+        func includes(_ point: BlockPosition) -> Bool {
+            shape.contains(point, in: selection, thickness: thickness) && cells?.contains(point) != false
+        }
+        var maskColumns: Set<ColumnAddress>?
+        func intersects(_ address: ColumnAddress) throws -> Bool {
+            if let cells {
+                if maskColumns == nil {
+                    var selected: Set<ColumnAddress> = []
+                    for (index, point) in cells.enumerated() {
+                        if index & 4095 == 0 { try check() }
+                        if includes(point) { selected.insert(point.column) }
+                    }
+                    maskColumns = selected
+                }
+                return maskColumns?.contains(address) == true
+            }
+            let lower = selection.lower.column
+            let upper = selection.upper.column
+            guard (lower.x...upper.x).contains(address.x), (lower.z...upper.z).contains(address.z) else { return false }
+            let x0 = max(selection.lower.x, address.x * 16)
+            let x1 = min(selection.upper.x, address.x * 16 + 15)
+            let z0 = max(selection.lower.z, address.z * 16)
+            let z1 = min(selection.upper.z, address.z * 16 + 15)
+            guard x0 <= x1, z0 <= z1 else { return false }
+            if shape == .box { return true }
+            var visited = 0
+            for y in selection.lower.y...selection.upper.y {
+                for z in z0...z1 {
+                    for x in x0...x1 {
+                        if visited & 4095 == 0 { try check() }
+                        visited += 1
+                        if includes(BlockPosition(x: x, y: y, z: z)) { return true }
+                    }
+                }
+            }
+            return false
+        }
+        for (address, column) in columns.sorted(by: { $0.key < $1.key }) {
+            try check()
+            var overlaps: Bool?
+            for record in column.quarantined ?? [] {
+                try check()
+                let entity = record.folder == "entities" || record.path.last == "Entities"
+                if entity, !includingEntities { continue }
+                let point = entity ? record.position.flatMap { try? BlockPosition.containing($0) } : record.blockPosition
+                if let point {
+                    if !includes(point) { continue }
+                } else {
+                    if overlaps == nil { overlaps = try intersects(address) }
+                    if overlaps == false { continue }
+                }
+                throw WorldError.invalid(
+                    "Saved \(entity ? "entity" : "block") data in chunk \(address.x), \(address.z) needs review in Issues before copying or moving this selection"
+                )
+            }
+        }
+    }
+
     package static func read(
         _ selection: BlockSelection, columns: [ColumnAddress: ChunkColumn], includingExternalEntities: Bool = false, check: @Sendable () throws -> Void = {}
     ) throws
