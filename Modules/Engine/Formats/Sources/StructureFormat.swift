@@ -12,6 +12,23 @@ package enum StructureFormat {
         return try read(loaded.root, blocks: loaded.blocks)
     }
 
+    package static func validateSelection(_ root: NBT, region: String?, paletteIndex: Int?) throws {
+        if let region {
+            guard root["format_version"] == nil, root["Materials"] == nil, root["Regions"] != nil else {
+                throw WorldError.invalid("Region selection applies only to Litematic structures")
+            }
+            _ = try LitematicFormat.regions(root, named: region)
+        }
+        if let paletteIndex {
+            let sponge = root["Schematic"] ?? root
+            guard root["format_version"] == nil, root["Materials"] == nil, root["Regions"] == nil, sponge["Version"] == nil, root["size"] != nil else {
+                throw WorldError.invalid("Palette selection applies only to Java NBT structures")
+            }
+            let count = root["palettes"]?.items.count ?? 1
+            guard paletteIndex >= 0, paletteIndex < count else { throw WorldError.invalid("Alternate palette index is out of range") }
+        }
+    }
+
     package static func load(_ data: Data, format: StructureFileFormat) throws -> (root: NBT, blocks: StructureBlocks?) {
         switch format {
         case .snbt, .mcstructure: return (try decode(data, format: format), nil)

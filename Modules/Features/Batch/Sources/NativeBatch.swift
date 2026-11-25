@@ -34,8 +34,14 @@ package struct NativeBatch {
             return try encode(result)
         }
         let isStructure = StructureFileFormat(fileExtension: request.input.pathExtension) != nil
+        guard isStructure || request.region == nil && request.paletteIndex == nil else {
+            throw WorldError.invalid("Region and palette selection are not available for worlds")
+        }
         let source = try await pool.run {
-            isStructure ? try StructureSource(file: request.input, region: request.region, paletteIndex: request.paletteIndex) : nil
+            guard isStructure else { return nil as StructureSource? }
+            let source = try StructureSource(file: request.input, region: request.region, paletteIndex: request.paletteIndex ?? 0)
+            try StructureFormat.validateSelection(source.root, region: request.region, paletteIndex: request.paletteIndex)
+            return source
         }
         if request.sourceDataVersion != nil {
             throw WorldError.invalid("Source-version options apply to convert; convert the source before editing or exporting")

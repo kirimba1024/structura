@@ -55,7 +55,7 @@ package struct BatchRequest: Sendable {
     package let sourceDataVersion: Int?
     package let targetDataVersion: Int?
     package let region: String?
-    package let paletteIndex: Int
+    package let paletteIndex: Int?
     package let nbtPath: String?
     package let nbtValue: String?
     package let generationProfile: GenerationProfile
@@ -134,7 +134,7 @@ package struct BatchRequest: Sendable {
         try profile.validate()
         generationProfile = profile
         seed = try generationInteger("--seed", 0)
-        paletteIndex = palette
+        paletteIndex = fields["--palette"] == nil ? nil : palette
         region = fields["--region"]
         if let text = fields["--target-data-version"] {
             guard text == String(MinecraftTarget.dataVersion), command == .convert else {

@@ -30,7 +30,7 @@ JavaStairConnections задаёт native inner/outer углы по facing/half �
 JavaCircuitConnections/JavaRailConnections задают native side/up/none, концы/кривые/подъёмы и развилки по сохранённому сигналу для 3700/3837/3955; power/powered сохраняются, неизвестный контекст даёт отказ.
 JavaChestConnections задаёт native placement/update обычного и trapped сундука для тех же трёх версий, сохраняя чужие свойства и воду.
 Material Replace использует эти же схемы; MaterialBlockEntity проверяет перенос sign/hanging_sign/shulker_box/banner без изменения исходного NBT.
-StructureConversionLoss владеет нормализацией и путями потерь всех Java-контейнеров;
+StructureConversionLoss владеет нормализацией и путями потерь всех Java-контейнеров; StructureFormat.validateSelection — применимостью явных региона/палитры к данным;
 Strict проверяется до записи, нативная копия сохраняет чужой typed NBT — [0250](../../../docs/decisions/0250-exact-geometry-and-conversion-contracts.md).
 StructureBlocks сохраняет тег пустого blocks для fullRoot; непустые записи всегда compound. Общий и быстрый reader принимают одинаковые теги 0…12.
 NBTWriter может писать компактные StructureBlocks по одной записи через прежний payload и один рабочий стек операции; порядок полей, общий лимит узлов, байтов и глубины сохраняются. Прямой путь StructureFormat.writeRoot относится только к Java NBT.

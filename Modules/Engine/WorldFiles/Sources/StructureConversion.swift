@@ -17,7 +17,7 @@ package struct ConversionResult: Codable, Sendable {
 package enum StructureConversion {
     package static func convert(
         _ input: URL, to output: URL, strict: Bool = true, sourceDataVersion: Int? = nil, targetDataVersion: Int? = nil, region: String? = nil,
-        paletteIndex: Int = 0, publication: DurableFile.Publication = .replace
+        paletteIndex: Int? = nil, publication: DurableFile.Publication = .replace
     ) throws -> ConversionResult {
         guard targetDataVersion == nil || targetDataVersion == MinecraftTarget.dataVersion else {
             throw WorldError.invalid("Version upgrade currently targets Java \(MinecraftTarget.name) (DataVersion \(MinecraftTarget.dataVersion))")
@@ -28,6 +28,7 @@ package enum StructureConversion {
         guard let destination = StructureFileFormat(fileExtension: output.pathExtension) else { throw WorldError.invalid("Unsupported structure destination") }
         let bytes = try BoundedFile.read(input, limit: IOLimits.structureBytes, reason: "Structure exceeds 64 MiB")
         let (root, blocks) = try StructureFormat.load(bytes, format: StructureFileFormat(fileExtension: input.pathExtension) ?? .nbt)
+        try StructureFormat.validateSelection(root, region: region, paletteIndex: paletteIndex)
         let textOutput = destination == .snbt
         if root["format_version"] != nil {
             let source = try BedrockDocument(root)
@@ -58,9 +59,12 @@ package enum StructureConversion {
         } else {
             native = destination == .nbt || destination == .snbt
         }
-        if native, region == nil, paletteIndex == 0, targetDataVersion == nil {
+        if native, region == nil, paletteIndex == nil, targetDataVersion == nil {
             if root["Regions"] != nil {
-                _ = try LitematicFormat.regions(root)
+                for region in try LitematicFormat.regions(root) {
+                    try Task.checkCancellation()
+                    _ = try LitematicFormat.read(root, region: region.name)
+                }
             } else {
                 let value = try StructureFormat.read(
                     root, blocks: blocks,
@@ -77,9 +81,9 @@ package enum StructureConversion {
             try StructureFormat.writeRoot(root, blocks: blocks, to: output, publication: publication)
             return ConversionResult(warnings: [], output: output.path)
         }
-        var value = try StructureFormat.read(root, blocks: blocks, sourceDataVersion: sourceDataVersion, region: region, paletteIndex: paletteIndex)
+        var value = try StructureFormat.read(root, blocks: blocks, sourceDataVersion: sourceDataVersion, region: region, paletteIndex: paletteIndex ?? 0)
         try LegacyBlockContext.validateGameOutput(value)
-        var warnings = StructureConversionLoss.warnings(root, blocks: blocks, paletteIndex: paletteIndex) + LegacyBlockContext.warnings(root, value: value)
+        var warnings = StructureConversionLoss.warnings(root, blocks: blocks, paletteIndex: paletteIndex ?? 0) + LegacyBlockContext.warnings(root, value: value)
         if targetDataVersion != nil || destination == .mcstructure, value.dataVersion != MinecraftTarget.dataVersion {
             let upgraded = try JavaTranslation.upgrade(value, strict: strict)
             value = upgraded.value

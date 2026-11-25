@@ -1,0 +1,403 @@
+{
+  "block": "CONVERT25 explicit structure selection and native Litematic validation",
+  "date": "2026-11-25",
+  "status": "implemented; 33 Debug and 33 ASan passed without failures or skips on one unchanged snapshot",
+  "baseline_commit": "95d6f1d3d30f3e2571e5849a397e0b3ec8fd4bc5",
+  "source_hashes": {
+    "Modules/Engine/Formats/Sources/StructureFormat.swift": "23ebe0c0d06936c585af8f44269fb88517e0a5a4f659e45efc2cca698a2100b3",
+    "Modules/Engine/WorldFiles/Sources/StructureConversion.swift": "2511978c67dc7e51268221fa8aadf7252718a94ec77396e82880be1768212ed3",
+    "Modules/Features/Batch/Sources/BatchRequest.swift": "a4a9eae0bc929d027f457c4af5e0ebfa294190d1aa6125f0c50603c869fd2314",
+    "Modules/Features/Batch/Sources/NativeBatch.swift": "45f8cd0f99f041c94a7c3b192bcdd6d03fee1a9a0ca59ad56803bd1deb4d7e87",
+    "Modules/Engine/WorldFiles/Tests/StructureConversionSelectionTests.swift": "f55be02b922ac3d995ca7b9ca1f468bf2ee0357989ffa5b2c1ca52304c3a21a2",
+    "Modules/Shell/Tests/BatchStructureSelectionTests.swift": "c22af8e9fed4009c3e3612dcebd88325ba04c0eb11d4d03499b1731177fcc70b"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Formats/Sources/LitematicFormat.swift": "0278d277ba2a9f9b0479442ebb380508ee62d1ff0e9beb923c6b42a1902ad9cb",
+    "Modules/Engine/Formats/Sources/LitematicLayout.swift": "beef4f02057475771c7b24ac511eeb677b81e559e5132a15335d3a9daa2e4016",
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "5d08a01a0dad3db4fd0a411879eae21d0bb35624202164692ddf5af18153ecfe"
+  },
+  "groups": [
+    "StructureConversionSelectionTests",
+    "BatchStructureSelectionTests",
+    "BatchOptionTests",
+    "StructureConversionLossTests",
+    "StructureDestinationTests",
+    "BatchPreservationTests",
+    "StructureInputValidationTests",
+    "StructureFileFormatTests"
+  ],
+  "selected_methods_by_file": {
+    "Modules/Engine/WorldFiles/Tests/StructureConversionSelectionTests.swift": 5,
+    "Modules/Shell/Tests/BatchStructureSelectionTests.swift": 5,
+    "Modules/Shell/Tests/BatchOptionTests.swift": 5,
+    "Modules/Engine/WorldFiles/Tests/StructureConversionLossTests.swift": 4,
+    "Modules/Engine/WorldFiles/Tests/StructureDestinationTests.swift": 4,
+    "Modules/Shell/Tests/BatchPreservationTests.swift": 5,
+    "Modules/Engine/Formats/Tests/StructureInputValidationTests.swift": 4,
+    "Modules/Engine/Formats/Tests/StructureFileFormatTests.swift": 1
+  },
+  "checks": [
+    {
+      "command": "structure-conversion-selection-final: Debug and ASan",
+      "pid": 9292,
+      "status": "failed",
+      "seconds": 15.054,
+      "source_sha256": "6f09b61390c8fa3f6e217d89b9ee17dc29d55ce6207e1654d26e2d2ea1990e8e",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.StructureFileFormatTests|FormatsTests\\.StructureInputValidationTests|WorldFilesTests\\.StructureConversionLossTests|WorldFilesTests\\.StructureConversionSelectionTests|WorldFilesTests\\.StructureDestinationTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261125T162155.277907Z-b7509b/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 204063682560,
+            "build_bytes": 14261993472,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 9296,
+          "seconds": 14.597,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "id": "20261125T162155.277907Z-b7509b",
+      "reason": "New test helper returned Dictionary instead of the decoded NBTCompound type; compilation stopped before tests. Corrected only that helper return type before repeating the final cohort."
+    },
+    {
+      "command": "structure-conversion-selection-final: Debug and ASan",
+      "pid": 9498,
+      "status": "failed",
+      "seconds": 28.319,
+      "source_sha256": "8f0a2c3ac957002af24a1a81f04badd9321661a5158259e23787b205648df0ea",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.StructureFileFormatTests|FormatsTests\\.StructureInputValidationTests|WorldFilesTests\\.StructureConversionLossTests|WorldFilesTests\\.StructureConversionSelectionTests|WorldFilesTests\\.StructureDestinationTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261125T162246.129336Z-b1ec7e/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 204062253056,
+            "build_bytes": 14262468608,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 9502,
+          "seconds": 27.897,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 18,
+            "passedTests": 17,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 2,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[WorldFilesTests.StructureConversionSelectionTests testNativeLitematicCopyKeepsOverlappingAndDistantNamedRegionsWithoutMergingTheirVolume]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261125T162246.129336Z-b1ec7e",
+      "reason": "17 of 18 package checks passed. New distant-region fixture used 100 million, outside WorldLimits.horizontal; changed it to valid 10 million, still beyond the allowed merged dense width. Production sources unchanged."
+    },
+    {
+      "command": "structure-conversion-selection-final: Debug and ASan",
+      "pid": 10065,
+      "status": "passed",
+      "seconds": 183.679,
+      "source_sha256": "37695f308ef6689b946871d019e9448a9db6a07b57ba28cfb18146d34a9cf686",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.StructureFileFormatTests|FormatsTests\\.StructureInputValidationTests|WorldFilesTests\\.StructureConversionLossTests|WorldFilesTests\\.StructureConversionSelectionTests|WorldFilesTests\\.StructureDestinationTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T162408.232357Z-0de881/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 200816672768,
+            "build_bytes": 14263099392,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 10069,
+          "seconds": 12.013,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T162408.232357Z-0de881/debug.xcresult",
+            "-only-testing:StructuraTests/BatchOptionTests",
+            "-only-testing:StructuraTests/BatchPreservationTests",
+            "-only-testing:StructuraTests/BatchStructureSelectionTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T162408.232357Z-0de881/debug-tests.log",
+          "storage": {
+            "free_bytes": 199743123456,
+            "build_bytes": 14263070720,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 10215,
+          "seconds": 49.197,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261125T162408.232357Z-0de881/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.StructureFileFormatTests|FormatsTests\\.StructureInputValidationTests|WorldFilesTests\\.StructureConversionLossTests|WorldFilesTests\\.StructureConversionSelectionTests|WorldFilesTests\\.StructureDestinationTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T162408.232357Z-0de881/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 198653591552,
+            "build_bytes": 14265307136,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 10384,
+          "seconds": 66.013,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261125T162408.232357Z-0de881/debug-asan.xcresult",
+            "-only-testing:StructuraTests/BatchOptionTests",
+            "-only-testing:StructuraTests/BatchPreservationTests",
+            "-only-testing:StructuraTests/BatchStructureSelectionTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261125T162408.232357Z-0de881/asan-tests.log",
+          "storage": {
+            "free_bytes": 198613929984,
+            "build_bytes": 14267027456,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 11065,
+          "seconds": 55.302,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261125T162408.232357Z-0de881/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261125T162408.232357Z-0de881"
+    },
+    {
+      "command": "check --quick",
+      "pid": 12045,
+      "status": "passed",
+      "seconds": 34.894,
+      "source_sha256": "37695f308ef6689b946871d019e9448a9db6a07b57ba28cfb18146d34a9cf686",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "seconds": 0.146,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "seconds": 0.237,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "seconds": 7.662,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "seconds": 0.186,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "seconds": 25.631,
+          "tests": null
+        }
+      ],
+      "id": "20261125T163440.553826Z-9d7f85"
+    }
+  ],
+  "resources_before": {
+    "free_bytes": 203980800000,
+    "build_bytes": 14261686272
+  },
+  "implementation": [
+    "BatchRequest preserves absent palette as nil; explicit zero reaches the same selection, loss and range checks as other indices.",
+    "Formats validates explicitly supplied region/palette against the actual decoded container. Non-convert batch world inputs refuse structure selectors before an operation.",
+    "Native Litematic conversion fully reads each named region separately before writing the original typed root. It never merges overlapping or distant regions into one dense volume."
+  ],
+  "review": [
+    "Explicit selectors are checked before publication in both core conversion and NativeBatch operations.",
+    "No selector retains all native Java palettes and metadata. Explicit 0/1 select the same way under Strict and allow-loss for NBT and SNBT.",
+    "Invalid palette indices cannot replace an existing core API destination. Batch keeps its create-only publication.",
+    "Invalid second Litematic region: absent/wrong/short/long packed states, invalid palette or index, block entity and entity list all refuse in both loss modes.",
+    "All regions of valid Litematic 5/6/7 retain original typed metadata, negative signed sizes, overlap and widely separated frames.",
+    "Batch tests include actual Java/Sponge/Litematic/Bedrock/legacy payloads, renamed NBT extensions, text Sponge 1/2/3, named-region Fill, world selectors and unchanged input bytes."
+  ],
+  "limits": [
+    "Tests use temporary inputs and destinations. No user worlds, windows, game, downloads, dependencies, copied source tree, Release or new cache.",
+    "Foreign shared work remains outside the commit; actual integration source hashes are recorded separately. Clean-HEAD verification of foreign WIP is not claimed.",
+    "NBT textual path ambiguity and the other review items remain separate open tasks."
+  ],
+  "owned_sources_unchanged": true,
+  "integration_sources_unchanged": true,
+  "verification": {
+    "debug_tests": 33,
+    "asan_tests": 33,
+    "new_selection_and_copy_tests_per_configuration": 10,
+    "owned_hashes_verified": 6,
+    "integration_hashes_verified": 3
+  },
+  "implementation_commit": "afa2a25503161a5db5332f5b86d207f2b4c95eff",
+  "committed_runtime_hashes_verified": true
+}

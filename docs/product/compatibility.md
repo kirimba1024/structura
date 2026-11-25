@@ -14,6 +14,14 @@
 | Legacy Alpha .schematic | Native-перевод, контекст пар/листвы/голов, registry mapping и два порядка AddBlocks | Общий редактор; неполные ванильные блоки используют обычные модели для preview, неизвестные модовые остаются явными | Legacy writer отклоняет непредставимое; preview не разрешает игровой экспорт numeric-маркеров и World Save | [0466](../decisions/0466-legacy-opening-with-preserved-unknowns.md), [0469](../decisions/0469-legacy-model-preview-and-id-order.md), [LegacyOpeningTests](../../Modules/Engine/WorldFiles/Tests/LegacyOpeningTests.swift) |
 | Bedrock .mcstructure | Обратимые состояния; неизвестное и неподдерживаемый NBT получают отказ | Только содержимое, прошедшее строгий reader | Native Save .mcstructure; batch --allow-loss явно разрешает перечисленные потери | [StructureFormat](../../Modules/Engine/Formats/Sources/StructureFormat.swift), [CompletionTests](../../Modules/Shell/Tests/CompletionTests.swift), [MigrationCompletionTests](../../Modules/Shell/Tests/MigrationCompletionTests.swift) |
 
+Явный batch `--region` применим только к Litematic, `--palette` — только к Java
+NBT/SNBT; мир и другой контейнер отклоняют такой селектор до операции и записи.
+Без селектора нативный convert сохраняет весь контейнер. Явные палитры 0 и 1
+выбирают соответствующий вариант с одинаковыми правилами Strict/allow-loss.
+Нативная копия Litematic проверяет полное содержимое каждого региона отдельно,
+сохраняя typed NBT, перекрытия и разнесённые рамки без сборки общего объёма.
+[Правило и проверки](../decisions/0716-explicit-structure-selectors-and-litematic-validation.md).
+
 [Вся записанная legacy-коллекция](../../measurements/legacy-opening-2026-11-07.json):
 2884/2884 открываются через источник редактора и проходят typed Sponge round-trip.
 [Последующий разбор 141 файла](../../measurements/legacy-display-2026-11-07.json)
