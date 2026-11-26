@@ -70,6 +70,7 @@ private struct SceneBackdropState: Equatable {
     let pixels: SIMD2<Int>
     let options: ViewOptions
     let environment: WorldEnvironment?
+    let cameraEnvironment: UInt64
     let clip: SIMD4<Float>
     let clip2: SIMD4<Float>
     let terrain: Double
@@ -357,6 +358,7 @@ private struct SceneBackdropState: Equatable {
         _ = session.modelPlayback.revision
         _ = session.sceneAnimation.ready
         _ = session.sceneEnvironment
+        _ = session.environment.revision
         _ = session.clipPlanes
         _ = session.progress
         _ = session.camera
@@ -439,7 +441,8 @@ private struct SceneBackdropState: Equatable {
                 volumeSection: editing.roomVolumeSection, volumeContours: editing.roomVolumeContours,
                 presentationBuffer: editing.presentedPreview?.render?.identity,
                 player: session.scenePlayer.revision, camera: session.cameraPresentation, pixels: SIMD2(texture.width, texture.height),
-                options: session.sceneViewOptions, environment: session.sceneEnvironment, clip: planes.0, clip2: planes.1,
+                options: session.sceneViewOptions, environment: session.sceneEnvironment, cameraEnvironment: session.environment.revision,
+                clip: planes.0, clip2: planes.1,
                 terrain: session.progress)
             guard state != backdropState else {
                 presentationID = nil

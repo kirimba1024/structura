@@ -1,0 +1,170 @@
+{
+  "block": "FLICKER-04 camera fluid sampling survives unrelated revisions and invalidates idle frames",
+  "date": "2026-11-27",
+  "baseline_commit": "0696ad1d1cca884487b180ea4ec79c702c302a46",
+  "checks": [
+    {
+      "command": "camera environment final: retained fog, actual idle/backdrop invalidation and late reads, Debug and ASan",
+      "pid": 6331,
+      "status": "passed",
+      "seconds": 133.312,
+      "source_sha256": "798734134118b58594d0004400fd0b1478a571b1f214092c85cb3499a307cab7",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T223922.116659Z-4d9640/debug.xcresult",
+            "-only-testing:StructuraTests/CameraEnvironmentContinuityTests",
+            "-only-testing:StructuraTests/FluidRenderingTests/testWaterAndLavaUseTheScenePassAndDisableRestoresTheImage",
+            "-only-testing:StructuraTests/FrameDeliveryContinuityTests",
+            "-only-testing:StructuraTests/InteractionRefinementTests/testCameraEnvironmentFollowsTheEyeAndForgetsThePreviousWorld",
+            "-only-testing:StructuraTests/InteractionRefinementTests/testFluidDetectionUsesEyeHeightAndRecognizesLavaAndWaterloggedBlocks",
+            "-only-testing:StructuraTests/MetalSurfaceTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T223922.116659Z-4d9640/debug-tests.log",
+          "storage": {
+            "free_bytes": 201458839552,
+            "build_bytes": 14552600576,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 6338,
+          "seconds": 61.31,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T223922.116659Z-4d9640/debug.xcresult"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T223922.116659Z-4d9640/debug-asan.xcresult",
+            "-only-testing:StructuraTests/CameraEnvironmentContinuityTests",
+            "-only-testing:StructuraTests/FluidRenderingTests/testWaterAndLavaUseTheScenePassAndDisableRestoresTheImage",
+            "-only-testing:StructuraTests/FrameDeliveryContinuityTests",
+            "-only-testing:StructuraTests/InteractionRefinementTests/testCameraEnvironmentFollowsTheEyeAndForgetsThePreviousWorld",
+            "-only-testing:StructuraTests/InteractionRefinementTests/testFluidDetectionUsesEyeHeightAndRecognizesLavaAndWaterloggedBlocks",
+            "-only-testing:StructuraTests/MetalSurfaceTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T223922.116659Z-4d9640/asan-tests.log",
+          "storage": {
+            "free_bytes": 201455431680,
+            "build_bytes": 14554583040,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 6456,
+          "seconds": 71.474,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T223922.116659Z-4d9640/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261126T223922.116659Z-4d9640"
+    }
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Shell/Sources/App/CameraEnvironment.swift": "2cddfc812895ce6353d0c65494f7591a68c8508555273feddb5ddfce64b8a905",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "3e23b4e3db74dde1a07858a0657fe7df81efc9db93dcc130bee7416e5dbd4aa3",
+    "Modules/Shell/Tests/CameraEnvironmentContinuityTests.swift": "705ed1aea8601154d73a99533cd29470483fc1f224b2d6a94cf4cf143101e143"
+  },
+  "integration_source_hashes": {
+    "Modules/UI/PixelUI/Sources/MetalSurface.swift": "5a72d9ae1a551055749f08a9c7d95e273ea7cf2a5471cd63f1f52d76879f3fe3",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "c1551fc5ea0bda64244724a86a0c3e1a9d6c94672e1a8aa8d7f7d2582c195a6e",
+    "Modules/Shell/Tests/InteractionRefinementTests.swift": "a88f20870b1580b3c8ba7d17700abae91009791941b50b3de5137db8ef99ad8e",
+    "Modules/Shell/Tests/EditorFeedbackTests.swift": "dde2c972879e6eee71b5b2877f4d7e5590abfc515ad5b818199548dd9f773138",
+    "Modules/Shell/Tests/FrameDeliveryContinuityTests.swift": "5971e6557a5c4007f509761f3c43720d65d67664d22f9e0cbc50e206abf3c813",
+    "Modules/Shell/Tests/FluidRenderingTests.swift": "81539a1ce78a229b1d1aeee15a890333ee6456997cdf2ccfe18dd1c22e20cce3",
+    "Modules/Engine/Meshing/Sources/FluidImmersion.swift": "202de64817c5572a3d122bc11a4df6f6d9126e5d6b287c9a17953579afd64c9f",
+    "Modules/Engine/Document/Sources/WorldDocument.swift": "d7fe05cd576c30b407ee3bf23e1415524e69bcfb26d3ccfc2505ab141e8a08f2"
+  },
+  "groups": [
+    "CameraEnvironmentContinuityTests",
+    "InteractionRefinementTests/testCameraEnvironmentFollowsTheEyeAndForgetsThePreviousWorld",
+    "InteractionRefinementTests/testFluidDetectionUsesEyeHeightAndRecognizesLavaAndWaterloggedBlocks",
+    "FluidRenderingTests/testWaterAndLavaUseTheScenePassAndDisableRestoresTheImage",
+    "MetalSurfaceTests",
+    "FrameDeliveryContinuityTests"
+  ],
+  "resources": {
+    "free_gib": 187.62,
+    "build_gib": 13.55
+  },
+  "coverage": [
+    "Unrelated fill retains prepared water/lava fog at an unchanged eye, including negative chunk/section seams and independent disable options",
+    "Local fluid removal/replacement and Undo/Redo refresh the same cached cell; ready data notifies observation",
+    "Delayed old-world reads cannot publish after reconnect or disconnect",
+    "Actual on-demand MetalViewport observes camera environment readiness; a cached backdrop gets one new frame with the ready fog",
+    "Existing fluid scene pass and disable/restore, eye-height/waterlogged detection, MetalSurface cadence and frame retry coverage"
+  ],
+  "limits": [
+    "Current worktree with preserved unrelated changes; actual source hashes identify the verified snapshot",
+    "The existing 3x3 retained-column window and one LatestTask remain; each cached column records its source revision",
+    "No Release, world-radius performance run, visible windows, downloads, user-source writes or new caches; temporary existing feedback fixture checks source bytes after shutdown"
+  ],
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "verification": {
+    "debug_passed": 15,
+    "asan_passed": 15,
+    "failed": 0,
+    "skipped": 0,
+    "whole_snapshot_unchanged": true,
+    "source_sha256": "798734134118b58594d0004400fd0b1478a571b1f214092c85cb3499a307cab7"
+  }
+}

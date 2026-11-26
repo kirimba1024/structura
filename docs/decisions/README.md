@@ -725,3 +725,4 @@
 | 0743 | [Генерация повторно использует совпавший исходный снимок](0743-reuse-matching-generation-source-capture.md) | принято; REUSE23 выполнен. |
 | 0744 | [Один кэш описаний блоков на расчёт геометрии](0744-task-local-render-block-reuse.md) | принято; BLOCK25 выполнен. |
 | 0745 | [Маска размещения ждёт готовых открывшихся поверхностей](0745-placement-masks-wait-for-complete-surfaces.md) | принято; FLICKER-10 выполнен, текущий снимок FLICKER-11/20 проверен. |
+| 0746 | [Среда камеры обновляется без пустого кадра](0746-camera-environment-keeps-ready-fog.md) | принято; FLICKER-04 выполнен. |
