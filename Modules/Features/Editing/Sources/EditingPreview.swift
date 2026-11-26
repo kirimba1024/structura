@@ -152,6 +152,7 @@ extension EditingSession {
                 let prepared = try await document.prepareEdit(edits, label: proposal.label, context: groups.isEmpty ? nil : surroundings)
                 guard await document.matches(prepared.edit), previewWork.accepts(request), previewGeneration == generation, !retired else { return }
                 preparedCommand = prepared.edit
+                bindPlacementBody(prepared.edit, generation: generation)
                 if preview != nil, !prepared.edit.hasChanges {
                     _ = try await show(nil)
                     let message = "No blocks would change. Cancel this preview to adjust the operation."

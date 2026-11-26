@@ -720,3 +720,4 @@
 | 0737 | [Ограниченный вывод массивов SNBT](0737-bounded-snbt-array-output.md) | принято; SNBT25-A выполнен, двоичная копия затем устранена в \[0738\](0738-snbt-validates-without-binary-output.md). |
 | 0738 | [SNBT проверяет дерево без двоичной копии](0738-snbt-validates-without-binary-output.md) | принято; SNBT25 завершён. |
 | 0739 | [Порядок тайлов сохраняется до смены вида атласа](0739-atlas-order-follows-viewport-revision.md) | принято; ATLAS25-B выполнен. |
+| 0740 | [Apply использует готовую команду до загрузки контекста тела](0740-ready-placement-command-before-context-upload.md) | принято; PREVIEW23 выполнен. |

@@ -143,7 +143,7 @@ extension EditingSession {
                     placementBody?.context = target
                     placementBody?.pendingContext = nil
                     placementBody?.usesContext = usesContext
-                    presentPlacementBody(current, generation: previewGeneration)
+                    presentPlacementBody(current, generation: previewGeneration, edit: presentedPreview?.edit)
                 } catch is CancellationError {
                 } catch {
                     if placementBodyWork.accepts(ticket), placementBody?.pendingContext == target { placementBody?.contextFailure = error }
