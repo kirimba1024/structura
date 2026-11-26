@@ -713,3 +713,4 @@
 | 0730 | [Отметки поиска принадлежат UUID сущностей](0730-search-marks-belong-to-entity-identity.md) | принято; QUALITY25-04 исправлен. |
 | 0731 | [USDZ сообщает потерю углового затенения](0731-usdz-reports-corner-shading-loss.md) | принято; QUALITY25-02 исправлен. |
 | 0732 | [Save проверяет байты структуры без повторного разбора](0732-structure-save-checks-bytes-without-reparse.md) | принято; SAVE25 выполнен. |
+| 0733 | [Одно точное сравнение блоков для Save и legacy](0733-one-exact-block-comparison-for-save-and-legacy.md) | принято; VERIFY25 выполнен. |

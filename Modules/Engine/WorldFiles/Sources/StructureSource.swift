@@ -189,7 +189,7 @@ package struct StructureSource: Sendable {
             fields.merge(fresh) { _, new in new }
             if root["BlockIDs"] != nil || root["SchematicaMapping"] != nil {
                 let restored = try LegacySchematic.read(.compound(fields))
-                guard LegacySchematic.sameBlocks(restored, value)
+                guard restored.hasSameBlocks(as: value)
                 else { throw WorldError.invalid("Legacy registry remapping prevents an exact Save; preserve the source and resolve its registry first") }
             }
             return .compound(fields)

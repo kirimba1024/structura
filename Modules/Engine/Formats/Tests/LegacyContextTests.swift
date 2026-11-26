@@ -40,17 +40,17 @@ final class LegacyContextTests: XCTestCase {
             "300": .string("minecraft:stone"), "1": .string("minecraft:grass"), "511": .string("minecraft:dirt"), "700": .string("minecraft:glass"),
         ])
         fields["AddBlocks"] = .bytes(Data([0x10, 0x01, 0x20]))
-        XCTAssertTrue(try LegacySchematic.sameBlocks(schematic, LegacySchematic.read(.compound(fields))))
+        XCTAssertTrue(try schematic.hasSameBlocks(as: LegacySchematic.read(.compound(fields))))
         fields["BlockIDs"] = nil
         fields["Biomes"] = .bytes(Data(repeating: 0, count: 5))
         let mcedit = try LegacySchematic.read(.compound(fields))
         XCTAssertEqual(mcedit.state(.zero)?.properties["id"], "300")
         fields["Biomes"] = nil
         fields["Icon"] = .compound(["id": .short(1), "Count": .byte(1)])
-        XCTAssertTrue(try LegacySchematic.sameBlocks(mcedit, LegacySchematic.read(.compound(fields))))
+        XCTAssertTrue(try mcedit.hasSameBlocks(as: LegacySchematic.read(.compound(fields))))
         fields["Icon"] = nil
         fields["AddBlocks"] = .bytes(Data([0x01, 0x10, 0x02]))
-        XCTAssertTrue(try LegacySchematic.sameBlocks(mcedit, LegacySchematic.read(.compound(fields))))
+        XCTAssertTrue(try mcedit.hasSameBlocks(as: LegacySchematic.read(.compound(fields))))
     }
 
     func testIncompleteVanillaPreviewMatchesNativeWithoutReplacingTheNumericData() throws {
@@ -118,7 +118,7 @@ final class LegacyContextTests: XCTestCase {
     func testLegacyLeafFlagsAndDerivedDistancesRoundTripWithTheirLogs() throws {
         let input = root([17] + Array(repeating: 18, count: 8), data: [0, 0, 4, 8, 12, 0, 4, 8, 12])
         let value = try LegacySchematic.read(input)
-        XCTAssertTrue(try LegacySchematic.sameBlocks(value, LegacySchematic.read(LegacySchematic.root(value))))
+        XCTAssertTrue(try value.hasSameBlocks(as: LegacySchematic.read(LegacySchematic.root(value))))
         let leaf = try BlockCatalog.resolve("minecraft:oak_leaves[distance=3]")
         let unsupported = BlockClipboard(dataVersion: 3955, size: SIMD3(1, 1, 1), palette: [leaf], indices: [0], objects: [])
         XCTAssertThrowsError(try LegacySchematic.root(unsupported))

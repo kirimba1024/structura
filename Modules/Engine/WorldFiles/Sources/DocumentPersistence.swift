@@ -149,10 +149,7 @@ package enum DocumentPersistence: DocumentBacking {
             let savedSource = try StructureSource(file: url, data: data, region: source.region, paletteIndex: source.paletteIndex, preservingLayout: source)
             let saved = savedSource.clipboard
             guard saved.size == value.size, saved.dataVersion == value.dataVersion else { throw WorldError.invalid("Structure save verification failed") }
-            for i in value.indices.indices {
-                let p = BlockPosition(x: i % value.size.x, y: i / (value.size.x * value.size.z), z: i / value.size.x % value.size.z)
-                guard saved.state(p) == value.state(p) else { throw WorldError.invalid("Saved structure blocks differ from the accepted edit") }
-            }
+            guard value.hasSameBlocks(as: saved) else { throw WorldError.invalid("Saved structure blocks differ from the accepted edit") }
             let savedObjects = Dictionary(uniqueKeysWithValues: saved.objects.map { ($0.position, $0.data) })
             let acceptedObjects = Dictionary(uniqueKeysWithValues: value.objects.map { ($0.position, $0.data) })
             let entities = try EntityTree.difference(from: value.entities ?? [], to: saved.entities ?? [])

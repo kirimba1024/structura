@@ -205,22 +205,11 @@ package enum LegacySchematic {
         let root = NBT.compound(fields)
         if normalized.contains(where: { $0.name.hasSuffix("_leaves") }) {
             let canonical = BlockClipboard(dataVersion: value.dataVersion, size: value.size, palette: normalized, indices: value.indices, objects: [])
-            guard try sameBlocks(canonical, read(root)) else {
+            guard try canonical.hasSameBlocks(as: read(root)) else {
                 throw WorldError.invalid("Legacy leaf distances cannot be reconstructed from the selected logs and leaves")
             }
         }
         return root
-    }
-
-    package static func sameBlocks(_ before: BlockClipboard, _ after: BlockClipboard) -> Bool {
-        guard before.size == after.size, before.indices.count == after.indices.count else { return false }
-        if before.palette == after.palette { return before.indices == after.indices }
-        let destination = Dictionary(after.palette.enumerated().map { ($0.element, UInt32($0.offset)) }, uniquingKeysWith: { first, _ in first })
-        let remap = before.palette.map { destination[$0] }
-        return zip(before.indices, after.indices).allSatisfy { left, right in
-            if left == BlockClipboard.omitted || right == BlockClipboard.omitted { return left == right }
-            return Int(left) < remap.count && remap[Int(left)] == right
-        }
     }
 
     private static func legacyKey(_ state: BlockState, family: PairFamily?, translations: [Int: BlockState], reverse: [BlockState: Int]) throws -> Int {

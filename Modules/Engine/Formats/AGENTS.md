@@ -32,7 +32,7 @@ JavaChestConnections задаёт native placement/update обычного и tr
 Material Replace использует эти же схемы; MaterialBlockEntity проверяет перенос sign/hanging_sign/shulker_box/banner без изменения исходного NBT.
 StructureContainer задаёт общий заголовок для Read/Save/конверсии и отвергает неоднозначность. StructureConversionLoss владеет нормализацией и путями потерь всех Java-контейнеров; StructureFormat.validateSelection — применимостью явных региона/палитры к данным;
 Strict проверяется до записи, нативная копия сохраняет чужой typed NBT — [0250](../../../docs/decisions/0250-exact-geometry-and-conversion-contracts.md).
-StructureBlocks сохраняет тег пустого blocks для fullRoot; непустые записи всегда compound. Общий и быстрый reader принимают одинаковые теги 0…12.
+StructureBlocks сохраняет тег пустого blocks для fullRoot; непустые записи всегда compound. Общий и быстрый reader принимают одинаковые теги 0…12. Сравнение блоков legacy-потребителей принадлежит WorldModel.BlockClipboard.hasSameBlocks, прежнего отдельного sameBlocks нет.
 NBTWriter может писать компактные StructureBlocks по одной записи через прежний payload и один рабочий стек операции; порядок полей, общий лимит узлов, байтов и глубины сохраняются. Прямой путь StructureFormat.writeRoot относится только к Java NBT.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).

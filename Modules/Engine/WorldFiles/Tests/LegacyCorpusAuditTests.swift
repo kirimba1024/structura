@@ -140,7 +140,7 @@ final class LegacyCorpusAuditTests: XCTestCase {
             let same =
                 value.dataVersion == after.dataVersion && value.size == after.size && value.indices.count == after.indices.count
                 && value.objects == after.objects && (value.entities ?? []) == (after.entities ?? [])
-                && LegacySchematic.sameBlocks(value, after)
+                && value.hasSameBlocks(as: after)
             return Inspection(
                 status: same ? "opened-with-diagnostics" : "roundtrip-mismatch",
                 messages: warnings + (same ? [] : ["Sponge round-trip changed blocks or typed object data"]),

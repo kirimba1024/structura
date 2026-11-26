@@ -23,6 +23,22 @@ package struct BlockClipboard: Codable, Sendable {
         try result.validate()
         return result
     }
+    package func hasSameBlocks(as other: Self) -> Bool {
+        guard size == other.size, indices.count == other.indices.count else { return false }
+        if palette == other.palette { return indices == other.indices }
+        let destination = Dictionary(other.palette.enumerated().map { ($0.element, UInt32($0.offset)) }, uniquingKeysWith: { first, _ in first })
+        let remap = palette.map { destination[$0] }
+        for index in indices.indices {
+            let left = indices[index]
+            let right = other.indices[index]
+            if left == Self.omitted || right == Self.omitted {
+                guard left == right else { return false }
+                continue
+            }
+            guard Int(left) < remap.count, remap[Int(left)] == right else { return false }
+        }
+        return true
+    }
     package static let omitted = UInt32.max
     package static let cellLimit = DocumentLimits.cells
     package static let objectLimit = 1 << 18

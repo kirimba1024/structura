@@ -1,0 +1,593 @@
+{
+  "block": "VERIFY25 one exact block comparison for Save and legacy",
+  "date": "2026-11-26",
+  "baseline_commit": "01c3f616",
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/WorldModel/Sources/BlockClipboard.swift": "17cdcf275ec7a9d74e0f7639acf26a149a30812e529bd847cbb09b59a471cefe",
+    "Modules/Engine/Formats/Sources/LegacySchematic.swift": "19875b734e241a1b2b4b38098ae43b83d0b94fdbae8d28545151ca2e4833be4f",
+    "Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift": "a87c1e7f54e8055c330682678473da0d1aef561f6919393b74dc6367423dd3ec",
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "694eb0f12d52850a9e9d9c9ac0274ef6a1274b88362d51e5be8441947c5bc040",
+    "Modules/Engine/Formats/Tests/LegacyContextTests.swift": "dd0cf249abad5ab0fd2598b1f16d7437c70f569654153ec084d458a45c437e03",
+    "Modules/Engine/WorldFiles/Tests/LegacyCorpusAuditTests.swift": "7cecd4573d82c5a1e3f4e8da65845fda0ad00559eeb9ae723891d6ff688cc39e",
+    "Modules/Engine/WorldModel/Tests/BlockEqualityTests.swift": "bda249ee896131c70cb5643b92fb9a81bfa6d48480df943d0633dd8a4501a129",
+    "Modules/Engine/WorldFiles/Tests/BlockVerificationTests.swift": "31ffe56a76c1d9ad699826abf9384e11a778fa294706db7cbab9d0dcbcd1f39b"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Voxel/Sources/ClipboardCapture.swift": "d9b928409aefac50837ed139cfd44530ff6c093226b2ad0484e4b72c4e571ea8",
+    "Modules/Engine/WorldFiles/Sources/DocumentWrite.swift": "68e8e265578af4d6e3ba1bcabc5ad5769d0781938bc06ba274b61e06ab62e6e4",
+    "Modules/Engine/Formats/Sources/LitematicFormat.swift": "531069db1fbd56b3494fd43d1b586098039a7ffbbf67fad3edf7de00708b2129",
+    "Modules/Engine/Formats/Sources/StructureFormat.swift": "e95f7a906be11f0d1d84d22b046b7f99732192a917d5ff121f62c409a5d6f715"
+  },
+  "groups": [
+    "BlockEqualityTests",
+    "BlockVerificationTests",
+    "LegacyContextTests",
+    "LegacySchematicEncodingTests",
+    "LegacyStructurePreservationTests",
+    "StructurePreservationTests",
+    "AlternatePaletteSaveTests",
+    "LitematicGrowthHistoryTests"
+  ],
+  "checks": [
+    {
+      "command": "block-verification-final: Debug, ASan and paired post-read verification measurement",
+      "pid": 65028,
+      "status": "failed",
+      "seconds": 73.658,
+      "source_sha256": "6765fc427a96885d2173b71fc025d59fbf555093e26b4d868898dda353a68aaf",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.LegacyContextTests|FormatsTests\\.LegacySchematicEncodingTests|WorldFilesTests\\.AlternatePaletteSaveTests|WorldFilesTests\\.BlockVerificationMeasurementTests|WorldFilesTests\\.BlockVerificationTests|WorldFilesTests\\.LegacyStructurePreservationTests|WorldFilesTests\\.LitematicGrowthHistoryTests|WorldFilesTests\\.StructurePreservationTests|WorldModelTests\\.BlockEqualityTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261126T014618.579673Z-2b18b8/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 202359906304,
+            "build_bytes": 14390267904,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 65033,
+          "seconds": 73.233,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 38,
+            "passedTests": 36,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "assertionFailures": 2,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[WorldFilesTests.BlockVerificationMeasurementTests testMeasureVerificationAfterRealCaptureEncodeAndRead]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[WorldFilesTests.BlockVerificationTests testSaveUndoRedoKeepsBlocksVersionAndTypedDataAcrossPaletteLayouts]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261126T014618.579673Z-2b18b8"
+    },
+    {
+      "command": "block-verification-final: Debug, ASan and paired post-read verification measurement",
+      "pid": 65957,
+      "status": "passed",
+      "seconds": 103.807,
+      "source_sha256": "1f627d930569a8453b4969fa284616f40209b3ec0190e3f3ee7054bada5458f6",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorldFilesTests\\.BlockVerificationMeasurementTests|WorldFilesTests\\.BlockVerificationTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T014915.012319Z-cef7f8/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 202338267136,
+            "build_bytes": 14391156736,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 65962,
+          "seconds": 8.234,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.LegacyContextTests|FormatsTests\\.LegacySchematicEncodingTests|WorldFilesTests\\.AlternatePaletteSaveTests|WorldFilesTests\\.BlockVerificationTests|WorldFilesTests\\.LegacyStructurePreservationTests|WorldFilesTests\\.LitematicGrowthHistoryTests|WorldFilesTests\\.StructurePreservationTests|WorldModelTests\\.BlockEqualityTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T014915.012319Z-cef7f8/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 202338017280,
+            "build_bytes": 14391218176,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 66112,
+          "seconds": 95.135,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 37,
+            "passedTests": 37,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261126T014915.012319Z-cef7f8",
+      "measurement": {
+        "configuration": "Debug",
+        "measurements": [
+          {
+            "encoded_bytes": 128743,
+            "encoded_sha256": "0d24b1ca8a93128f6d8820e066b66e97300a477ac9c865527a263c0f476e2966",
+            "format": "nbt",
+            "same_palette": true,
+            "samples": [
+              {
+                "cell_cpu_ms": 5.516,
+                "cell_ms": 5.512167,
+                "current_cpu_ms": 0.257,
+                "current_ms": 0.256958,
+                "round": 0
+              },
+              {
+                "cell_cpu_ms": 5.594,
+                "cell_ms": 5.593167,
+                "current_cpu_ms": 0.253,
+                "current_ms": 0.253,
+                "round": 1
+              },
+              {
+                "cell_cpu_ms": 5.468,
+                "cell_ms": 5.467792,
+                "current_cpu_ms": 0.277,
+                "current_ms": 0.277167,
+                "round": 2
+              },
+              {
+                "cell_cpu_ms": 5.612,
+                "cell_ms": 5.611958,
+                "current_cpu_ms": 0.264,
+                "current_ms": 0.264375,
+                "round": 3
+              },
+              {
+                "cell_cpu_ms": 5.644,
+                "cell_ms": 5.644584,
+                "current_cpu_ms": 0.253,
+                "current_ms": 0.252,
+                "round": 4
+              },
+              {
+                "cell_cpu_ms": 5.644,
+                "cell_ms": 5.643625,
+                "current_cpu_ms": 0.254,
+                "current_ms": 0.254375,
+                "round": 5
+              },
+              {
+                "cell_cpu_ms": 5.656,
+                "cell_ms": 5.620125,
+                "current_cpu_ms": 0.28,
+                "current_ms": 0.280709,
+                "round": 6
+              },
+              {
+                "cell_cpu_ms": 5.551,
+                "cell_ms": 5.550292,
+                "current_cpu_ms": 0.256,
+                "current_ms": 0.255209,
+                "round": 7
+              }
+            ],
+            "size": "32x32x32"
+          },
+          {
+            "encoded_bytes": 2290,
+            "encoded_sha256": "a6870302b4e34b6f69e5427fb2cdd4ec295165a0114400109fceb3c36c6a8d25",
+            "format": "litematic",
+            "same_palette": false,
+            "samples": [
+              {
+                "cell_cpu_ms": 5.657,
+                "cell_ms": 5.656709,
+                "current_cpu_ms": 5.748,
+                "current_ms": 5.746125,
+                "round": 0
+              },
+              {
+                "cell_cpu_ms": 5.766,
+                "cell_ms": 5.7655,
+                "current_cpu_ms": 5.663,
+                "current_ms": 5.662292,
+                "round": 1
+              },
+              {
+                "cell_cpu_ms": 5.72,
+                "cell_ms": 5.719333,
+                "current_cpu_ms": 5.699,
+                "current_ms": 5.699209,
+                "round": 2
+              },
+              {
+                "cell_cpu_ms": 5.761,
+                "cell_ms": 5.760791,
+                "current_cpu_ms": 5.685,
+                "current_ms": 5.684792,
+                "round": 3
+              },
+              {
+                "cell_cpu_ms": 5.747,
+                "cell_ms": 5.74725,
+                "current_cpu_ms": 5.698,
+                "current_ms": 5.6975,
+                "round": 4
+              },
+              {
+                "cell_cpu_ms": 5.755,
+                "cell_ms": 5.755292,
+                "current_cpu_ms": 5.702,
+                "current_ms": 5.70175,
+                "round": 5
+              },
+              {
+                "cell_cpu_ms": 5.749,
+                "cell_ms": 5.749958,
+                "current_cpu_ms": 5.774,
+                "current_ms": 5.773875,
+                "round": 6
+              },
+              {
+                "cell_cpu_ms": 5.792,
+                "cell_ms": 5.755916,
+                "current_cpu_ms": 5.688,
+                "current_ms": 5.687458,
+                "round": 7
+              }
+            ],
+            "size": "32x32x32"
+          }
+        ]
+      }
+    },
+    {
+      "command": "block-verification-final: Debug, ASan and paired post-read verification measurement",
+      "pid": 67028,
+      "status": "passed",
+      "seconds": 38.255,
+      "source_sha256": "985d1cf384265e5a8a3fd34ccc789853d3f3342d3a5b856c83ee39194a95e578",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.LegacyContextTests|FormatsTests\\.LegacySchematicEncodingTests|WorldFilesTests\\.AlternatePaletteSaveTests|WorldFilesTests\\.BlockVerificationMeasurementTests|WorldFilesTests\\.BlockVerificationTests|WorldFilesTests\\.LegacyStructurePreservationTests|WorldFilesTests\\.LitematicGrowthHistoryTests|WorldFilesTests\\.StructurePreservationTests|WorldModelTests\\.BlockEqualityTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T015325.681483Z-dba671/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 202264014848,
+            "build_bytes": 14409453568,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 67033,
+          "seconds": 14.902,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 38,
+            "passedTests": 38,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "FormatsTests\\.LegacyContextTests|FormatsTests\\.LegacySchematicEncodingTests|WorldFilesTests\\.AlternatePaletteSaveTests|WorldFilesTests\\.BlockVerificationTests|WorldFilesTests\\.LegacyStructurePreservationTests|WorldFilesTests\\.LitematicGrowthHistoryTests|WorldFilesTests\\.StructurePreservationTests|WorldModelTests\\.BlockEqualityTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T015325.681483Z-dba671/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 202260992000,
+            "build_bytes": 14409461760,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 67549,
+          "seconds": 22.919,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 37,
+            "passedTests": 37,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261126T015325.681483Z-dba671"
+    }
+  ],
+  "coverage": [
+    "Exact block equivalence with identical/reordered/unused palettes,properties,size and omitted versus air",
+    "Legacy leaf writing,legacy registry-remapping and context callers use the moved common comparison",
+    "Real Save/reopen/Undo/repeated Save and typed NBT for Java NBT,Sponge,Litematic and selected palettes",
+    "Two actual post-edit capture/encode/decode fixtures,NBT32cubed and Litematic32cubed with reordered palettes;8alternating Debug pairs include object/entity comparison"
+  ],
+  "limits": [
+    "Timing is post-read verification only; excludes encoding/decoding and is not full Save or a new Release claim",
+    "Common helper retains the old algorithm; version,payload validation and object/entity comparisons remain the callers responsibility",
+    "Measurement runs once in Debug; ASan covers structural workflows without rerunning timing",
+    "Existing LegacyCorpusAudit source compiles with the new call; the external historical corpus was not run",
+    "Unrelated StructureSource.capture,Litematic and owner-card changes preserved outside this commit"
+  ],
+  "retry_reason": "Final paired Debug timing showed the moved zip/allSatisfy path had no material benefit for reordered Litematic palettes. Replace only that iterator with direct indexed traversal, preserving the same mapping/omitted checks. Product helper changed, so rerun the complete selected structural Debug/ASan set and timing once.",
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "measurement": {
+    "configuration": "Debug",
+    "measurements": [
+      {
+        "encoded_bytes": 128743,
+        "encoded_sha256": "0d24b1ca8a93128f6d8820e066b66e97300a477ac9c865527a263c0f476e2966",
+        "format": "nbt",
+        "same_palette": true,
+        "samples": [
+          {
+            "cell_cpu_ms": 5.672,
+            "cell_ms": 5.667208,
+            "current_cpu_ms": 0.252,
+            "current_ms": 0.252375,
+            "round": 0
+          },
+          {
+            "cell_cpu_ms": 5.738,
+            "cell_ms": 5.737959,
+            "current_cpu_ms": 0.258,
+            "current_ms": 0.256166,
+            "round": 1
+          },
+          {
+            "cell_cpu_ms": 5.695,
+            "cell_ms": 5.693917,
+            "current_cpu_ms": 0.281,
+            "current_ms": 0.28075,
+            "round": 2
+          },
+          {
+            "cell_cpu_ms": 5.786,
+            "cell_ms": 5.78575,
+            "current_cpu_ms": 0.281,
+            "current_ms": 0.280667,
+            "round": 3
+          },
+          {
+            "cell_cpu_ms": 5.751,
+            "cell_ms": 5.752167,
+            "current_cpu_ms": 0.29,
+            "current_ms": 0.290208,
+            "round": 4
+          },
+          {
+            "cell_cpu_ms": 5.717,
+            "cell_ms": 5.71725,
+            "current_cpu_ms": 0.284,
+            "current_ms": 0.284083,
+            "round": 5
+          },
+          {
+            "cell_cpu_ms": 5.773,
+            "cell_ms": 5.773292,
+            "current_cpu_ms": 0.283,
+            "current_ms": 0.282041,
+            "round": 6
+          },
+          {
+            "cell_cpu_ms": 5.802,
+            "cell_ms": 5.801667,
+            "current_cpu_ms": 0.281,
+            "current_ms": 0.2805,
+            "round": 7
+          }
+        ],
+        "size": "32x32x32"
+      },
+      {
+        "encoded_bytes": 2293,
+        "encoded_sha256": "e46e8b50074ae4d2c732bf616a37f7292d9df0cf584b968267cf8b31375b2f94",
+        "format": "litematic",
+        "same_palette": false,
+        "samples": [
+          {
+            "cell_cpu_ms": 5.733,
+            "cell_ms": 5.700333,
+            "current_cpu_ms": 3.018,
+            "current_ms": 3.018042,
+            "round": 0
+          },
+          {
+            "cell_cpu_ms": 5.714,
+            "cell_ms": 5.713875,
+            "current_cpu_ms": 3.015,
+            "current_ms": 3.015166,
+            "round": 1
+          },
+          {
+            "cell_cpu_ms": 5.664,
+            "cell_ms": 5.664208,
+            "current_cpu_ms": 3.026,
+            "current_ms": 3.024875,
+            "round": 2
+          },
+          {
+            "cell_cpu_ms": 5.735,
+            "cell_ms": 5.735166,
+            "current_cpu_ms": 3.023,
+            "current_ms": 3.023167,
+            "round": 3
+          },
+          {
+            "cell_cpu_ms": 5.67,
+            "cell_ms": 5.670042,
+            "current_cpu_ms": 3.034,
+            "current_ms": 3.034625,
+            "round": 4
+          },
+          {
+            "cell_cpu_ms": 5.721,
+            "cell_ms": 5.720708,
+            "current_cpu_ms": 3.009,
+            "current_ms": 3.009417,
+            "round": 5
+          },
+          {
+            "cell_cpu_ms": 5.567,
+            "cell_ms": 5.577458,
+            "current_cpu_ms": 2.869,
+            "current_ms": 2.868917,
+            "round": 6
+          },
+          {
+            "cell_cpu_ms": 5.633,
+            "cell_ms": 5.632917,
+            "current_cpu_ms": 2.881,
+            "current_ms": 2.880292,
+            "round": 7
+          }
+        ],
+        "size": "32x32x32"
+      }
+    ]
+  },
+  "verification_totals": {
+    "debug_tests": 38,
+    "asan_tests": 37
+  },
+  "retry_reasons": [
+    "Initial new Litematic fixture lacked container XYZ payload fields; added them, retained36passed Debug checks and reran only the stopped classes before ASan.",
+    "The first successful Debug timing showed negligible reordered-palette benefit with zip/allSatisfy. Replaced only that iterator with direct indexing; reran the full selected structural set and timing because product code changed."
+  ],
+  "measurement_summaries": [
+    {
+      "format": "nbt",
+      "same_palette": true,
+      "median_cell_ms": 5.745063,
+      "median_current_ms": 0.2807085,
+      "median_paired_saving_ms": 5.471876,
+      "positive_pairs": 8
+    },
+    {
+      "format": "litematic",
+      "same_palette": false,
+      "median_cell_ms": 5.6851875,
+      "median_current_ms": 3.016604,
+      "median_paired_saving_ms": 2.7036249999999997,
+      "positive_pairs": 8
+    }
+  ],
+  "resources": {
+    "free_gib": 188.06,
+    "build_gib": 13.42
+  },
+  "review": "One owner and equivalent palette mapping/omitted rules. Direct indexed traversal removes iterator overhead on reordered palettes in the measured Debug scenario. Size/version guards, independent result reparse, typed objects and entity difference remain in Save. No cache or public API duplicate."
+}
