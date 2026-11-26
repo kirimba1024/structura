@@ -660,7 +660,7 @@ private struct CapturedWorkspaceControls: View {
         await session.shutdown()
     }
 
-    func testFlyAndTabPreservePendingPlacementSelectionCameraAndToolContexts() async throws {
+    func testFlyAndTabKeepTheCurrentPaintPreviewButAnotherToolCancelsIt() async throws {
         defer { closeHosts() }
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -684,20 +684,20 @@ private struct CapturedWorkspaceControls: View {
         let revision = await editing.document.revision
         session.toolControlsShown = true
         await settle(host)
-        for select in [false, true] {
+        for _ in 0..<2 {
             session.chooseFly()
             await settle(host)
             XCTAssertTrue(session.isFlying)
             XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Close paint controls\n") == true })
             XCTAssertTrue(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true })
-            session.choosePointerTool(select ? .select : .paint)
+            session.choosePointerTool(.paint)
             await settle(host)
             XCTAssertFalse(session.isFlying)
             XCTAssertEqual(editing.preview?.placement?.origin, placement.origin)
             XCTAssertEqual(editing.preview?.placement?.clipboard.indices, placement.clipboard.indices)
             XCTAssertEqual(editing.preview?.placement?.clipboard.palette, placement.clipboard.palette)
             XCTAssertEqual(editing.selection, selection)
-            XCTAssertEqual(session.selectedPointerTool, select ? .select : .paint)
+            XCTAssertEqual(session.selectedPointerTool, .paint)
             XCTAssertTrue(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true })
             session.toggleLook()
             XCTAssertTrue(session.isFlying)
@@ -708,6 +708,15 @@ private struct CapturedWorkspaceControls: View {
         }
         editing.setPlacementCoordinate(.x, to: 4)
         XCTAssertEqual(editing.preview?.placement?.origin.x, 4)
+        session.chooseFly()
+        session.choosePointerTool(.select)
+        await settle(host)
+        XCTAssertFalse(session.isFlying)
+        XCTAssertEqual(session.selectedPointerTool, .select)
+        XCTAssertNil(editing.preview)
+        XCTAssertFalse(editing.isStamping)
+        XCTAssertEqual(editing.paintClipboard?.indices, fixture.value.indices)
+        XCTAssertEqual(session.cameraPresentation, camera)
         let after = await editing.document.revision
         XCTAssertEqual(after, revision)
         XCTAssertEqual(try Data(contentsOf: fixture.file), source)
@@ -878,7 +887,9 @@ private struct CapturedWorkspaceControls: View {
                 XCTAssertEqual(details.midX, session.sceneViewportSize.width / 2, accuracy: 1)
                 XCTAssertEqual(details.midY, session.sceneViewportSize.height / 2, accuracy: 1)
                 XCTAssertLessThanOrEqual(details.height, size.height - 16 + 1)
-                XCTAssertEqual(details.width, page == .info ? 640 : 800, accuracy: 1)
+                XCTAssertEqual(details.width, min(page == .info ? 640 : 800, session.sceneViewportSize.width - 16), accuracy: 1)
+                XCTAssertGreaterThanOrEqual(details.minX, 8 - 1)
+                XCTAssertLessThanOrEqual(details.maxX, session.sceneViewportSize.width - 8 + 1)
                 XCTAssertNil(session.sceneOverlayFrames["overlay.context"])
                 if page == .info {
                     XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Analyze selection\n") == true })

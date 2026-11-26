@@ -29,15 +29,23 @@ import XCTest
         XCTAssertEqual(apply.maxX + 4, cancel.minX, accuracy: 0.5)
         let copy = try frame("Copy · ⌘C", in: host)
         let move = try frame("Move", in: host)
-        let replace = try frame("Replace blocks", in: host)
         XCTAssertEqual(copy.minX, move.maxX + 4, accuracy: 0.5)
-        XCTAssertEqual((move.minX + replace.maxX) / 2, host.bounds.midX, accuracy: 0.5)
+        let actions = SelectionActions(editing: editing, session: session)
+        let positions = try Dictionary(
+            uniqueKeysWithValues: actions.actions.map { action in
+                let title = actions.command(action).title
+                return (title, try frame(title, in: host))
+            })
+        let bounds = positions.values.reduce(CGRect.null) { $0.union($1) }
+        XCTAssertEqual(bounds.midX, host.bounds.midX, accuracy: 0.5)
+        XCTAssertTrue(host.bounds.contains(bounds))
         editing.brushModel.applyImmediately = true
         editing.fail(WorldError.invalid("A deliberately long placement error that remains available in Issues"))
         try await settle(host)
         XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true })
         XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Cancel preview · Esc") == true })
         XCTAssertEqual(try frame("Copy · ⌘C", in: host), copy)
+        for (title, position) in positions { XCTAssertEqual(try frame(title, in: host), position, title) }
         XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("A deliberately long placement error") == true })
         try snapshot(host, name: "inspector-stable-actions")
         await session.shutdown()
@@ -139,14 +147,15 @@ import XCTest
         let host = makeHost(WorkspaceInspector(session: session, editing: editing, height: 1100, initialPage: .info), height: 1100)
         try await settle(host)
         XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Analyze selection\n") == true })
-        let clipboard = try frame("Copy trimmed", in: host)
+        let clipboard = try frame("Copy · ⌘C", in: host)
+        XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Copy trimmed\n") == true })
         await editing.waitForDataChange()
         let result = try XCTUnwrap(editing.currentAnalysis)
         XCTAssertEqual(result.analysis.structure.occupiedCells, 35)
         XCTAssertEqual(result.materials.map(\.count), [27, 8])
         XCTAssertEqual(result.analysis.connectedComponents, 2)
         try await settle(host)
-        XCTAssertEqual(try frame("Copy trimmed", in: host), clipboard)
+        XCTAssertEqual(try frame("Copy · ⌘C", in: host), clipboard)
         try snapshot(host, name: "inspector-analysis")
         let report = makeHost(SelectionAnalysisPanel(result: result, materials: editing.exportMaterials).padding(8), height: 860)
         try await settle(report)

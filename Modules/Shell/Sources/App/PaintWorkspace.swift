@@ -108,7 +108,11 @@ struct PaintWorkspace: View {
 private struct PaintWorkspaceLayout: Layout {
     let maximumHeight: CGFloat
     private var catalogHeight: CGFloat {
-        ResourceBrowserGeometry(showsNames: true).embeddedHeight(maximum: maximumHeight / 2, showsTypes: true, maximumRows: 3)
+        let geometry = ResourceBrowserGeometry(showsNames: true)
+        let parameters = Appearance.controlHeight * 4 + Appearance.grid * 3 + Appearance.panelPadding
+        let available = max(0, maximumHeight - parameters - Appearance.grid)
+        let twoRows = geometry.embeddedHeight(maximum: available, showsTypes: true, maximumRows: 2)
+        return geometry.embeddedHeight(maximum: min(available, max(maximumHeight / 2, twoRows)), showsTypes: true, maximumRows: 3)
     }
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {

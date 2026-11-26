@@ -113,7 +113,7 @@ import XCTest
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         session.choosePointerTool(.paint)
-        let size = CGSize(width: 1040, height: 650)
+        let size = CGSize(width: 1040, height: 480)
         let host = NSHostingView(
             rootView: WorkspaceSceneControls(session: session, editing: editing)
                 .font(Appearance.body).buttonStyle(PixelButtonStyle()).hoverHints()

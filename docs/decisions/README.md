@@ -716,3 +716,4 @@
 | 0733 | [Одно точное сравнение блоков для Save и legacy](0733-one-exact-block-comparison-for-save-and-legacy.md) | принято; VERIFY25 выполнен. |
 | 0734 | [Не пересобирать ключи неизменного вида atlas](0734-reuse-the-selected-atlas-viewport.md) | принято; ATLAS25 выполнен. |
 | 0735 | [Связи готовятся вместе со сценой Jigsaw](0735-prepared-connections-belong-to-the-jigsaw-scene.md) | принято; JIGSAW25 выполнен. |
+| 0736 | [Два ряда Paint и проверки действующего интерфейса](0736-paint-keeps-two-catalog-rows-and-current-ui-tests.md) | принято; пять отказов chrome закрыты. |

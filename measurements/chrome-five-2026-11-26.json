@@ -1,0 +1,169 @@
+{
+  "block": "Five open chrome failures after JIGSAW25",
+  "date": "2026-11-26",
+  "baseline_commit": "1800d35c",
+  "initial_failure_report": "jigsaw-connections-2026-11-26.json",
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Shell/Sources/App/PaintWorkspace.swift": "ca11f2c32dd2b8bb2f1fe3f07147e6bcab1ac709117a0f44b0e2e3e9108cf83b",
+    "Modules/Shell/Tests/InspectorPresentationTests.swift": "f2c953d02669c23f75367d7991f78ed3782346e9fcd1ef7f19b177f1cc8c53c8",
+    "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "7e92151301616a959a4e163a968f39782cd4dbf836fc7de0185a9bdf8de78a41",
+    "Modules/Shell/Tests/CompactPaintContextTests.swift": "4c653fd5ab6792fb287a8ca27a619ca39ad2b98d87ae2a31be6fb42d224b65ad"
+  },
+  "integration_source_hashes": {
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "cf23f9f7a9285dc1384379dde50bede31eb467d6958391ec726f6e242d4230cd",
+    "Modules/Shell/Sources/App/WorkspaceSelectionOverlay.swift": "961554a805175a33dfa456de559e116a61268015da12eb8d6f68552ada9f6a2d",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "95c7e1c1fb8873830bf6cb6b23a7128ac62a94c47906a5637ac763fbb4edfc90",
+    "Modules/Shell/Sources/App/ScenePalette.swift": "1074f31fa803d60cf35b99db6e1bc92ace7784934247b62f629bf2a0b6545a5d",
+    "Modules/UI/DataUI/Sources/ResourceBrowserGeometry.swift": "96ca8b9d928235d6269e26f845ff7bb4e02752b24015e84503cab9b24eb9ec0d",
+    "Modules/Features/Editing/Composition/PointerTools.swift": "17e30c818aa81e5ac87ba4ab561fd744ae7cd41943f3478c0d162561a6d2226f"
+  },
+  "groups": [
+    "chrome",
+    "CompactPaintContextTests"
+  ],
+  "resources": {
+    "free_gib": 188.07,
+    "build_gib": 13.52
+  },
+  "checks": [
+    {
+      "command": "chrome-five-final: Debug and ASan current contracts and compact Paint",
+      "pid": 73411,
+      "status": "passed",
+      "seconds": 444.889,
+      "source_sha256": "9ff8e0a2e943ad478469aaff2960cae066e2108deb31a129fce1e231ac091a49",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T025637.344357Z-d749ba/debug.xcresult",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/CompactPaintContextTests",
+            "-only-testing:StructuraTests/InspectorPresentationTests",
+            "-only-testing:StructuraTests/IsolatedWorkspaceChromeTests",
+            "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T025637.344357Z-d749ba/debug-tests.log",
+          "storage": {
+            "free_bytes": 201937838080,
+            "build_bytes": 14522662912,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 73417,
+          "seconds": 184.045,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 49,
+            "passedTests": 48,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T025637.344357Z-d749ba/debug.xcresult"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T025637.344357Z-d749ba/debug-asan.xcresult",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/CompactPaintContextTests",
+            "-only-testing:StructuraTests/InspectorPresentationTests",
+            "-only-testing:StructuraTests/IsolatedWorkspaceChromeTests",
+            "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T025637.344357Z-d749ba/asan-tests.log",
+          "storage": {
+            "free_bytes": 201930715136,
+            "build_bytes": 14523604992,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 73495,
+          "seconds": 260.305,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 49,
+            "passedTests": 48,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T025637.344357Z-d749ba/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261126T025637.344357Z-d749ba"
+    }
+  ],
+  "coverage": [
+    "Paint keeps two complete 72x80 card rows at the minimum 1040x480 viewport and keeps primary fields visible",
+    "All brush shapes and expanded conditions at1040x480 preserve catalog/search/first card and field positions; resize to1600x1000 keeps the first item",
+    "Content changes at1040x650 and scene controls at1040x480 and1440x900 with1x/2x rendering",
+    "One Copy with no Copy trimmed duplicate; all selection actions remain centered and stationary across Immediate/error",
+    "Fly/Tab return to Paint preserve pending placement; choosing Select cancels it while retaining brush content and source document",
+    "Textures and Info stay centered and bounded by the actual viewport; navigation, Save routing and read-only source checks"
+  ],
+  "limits": [
+    "Headless/offscreen only; no physical window interaction",
+    "Existing opt-in capture case is not enabled",
+    "Unrelated WIP in WorkspaceToolDockTests and CompactPaintContextTests remains outside the selective commit"
+  ],
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "resolved_failures": [
+    "InspectorPresentationTests/testAnalysisCalculatesOnOpeningAndKeepsCommandsAboveTheReport",
+    "InspectorPresentationTests/testApplyStaysImmediatelyBeforeCancelAndErrorsDoNotMoveControls",
+    "WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales",
+    "WorkspaceToolDockTests/testFlyAndTabPreservePendingPlacementSelectionCameraAndToolContexts -> testFlyAndTabKeepTheCurrentPaintPreviewButAnotherToolCancelsIt",
+    "WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls"
+  ],
+  "skipped_capture": "WorkspaceToolDockTests/testCapturePinnedPlacementWorkflow requires STRUCTURA_INTERFACE_SNAPSHOTS; not requested"
+}
