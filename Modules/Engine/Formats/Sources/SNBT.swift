@@ -16,7 +16,7 @@ package enum SNBT {
     }
 
     package static func encode(_ value: NBT) throws -> String {
-        _ = try NBTWriter.encode(value.tag == 10 ? value : .compound(["value": value]))
+        try NBTWriter.validate(value.tag == 10 ? value : .compound(["value": value]))
         func quote(_ text: String) -> String {
             "\"" + text.replacingOccurrences(of: "\\", with: "\\\\", options: .literal).replacingOccurrences(of: "\"", with: "\\\"", options: .literal) + "\""
         }
