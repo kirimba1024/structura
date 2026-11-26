@@ -1,0 +1,410 @@
+{
+  "block": "FLICKER-10 publish terrain masks with the complete opened surfaces; current FLICKER-11/20 snapshot verification",
+  "date": "2026-11-27",
+  "baseline_commit": "75a56799d5d2504baa3f54940244bb54c05da6ea",
+  "checks": [
+    {
+      "command": "placement surfaces final: dense pending/accepted/install/history, distant origins and entity admission, Debug and ASan",
+      "pid": 3426,
+      "status": "failed",
+      "seconds": 0.212,
+      "source_sha256": "5120214a8506529618351801dc68f868052c554fab09885df98070ebb1ff44a1",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [],
+      "reason": "Harness called nonexistent dev.make_steps before starting any build/test; corrected to existing dev.steps_for with groups.",
+      "id": "20261126T215817.555174Z-be6941"
+    },
+    {
+      "command": "placement surfaces final: dense pending/accepted/install/history, distant origins and entity admission, Debug and ASan",
+      "pid": 3479,
+      "status": "failed",
+      "seconds": 168.462,
+      "source_sha256": "5120214a8506529618351801dc68f868052c554fab09885df98070ebb1ff44a1",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "EditingTests\\.EntityColumnPreviewWorkflowTests|EditingTests\\.PreparedPlacementCommandTests|MeshingTests\\.EntityColumnPreviewTests|MeshingTests\\.EntityPreviewReuseTests|MeshingTests\\.PlacementPreviewTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T220336.951715Z-b93a73/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 201679507456,
+            "build_bytes": 14476439552,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 3485,
+          "seconds": 57.724,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 31,
+            "passedTests": 31,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T220336.951715Z-b93a73/debug.xcresult",
+            "-only-testing:StructuraTests/DistantPreviewContinuityTests",
+            "-only-testing:StructuraTests/EntityBudgetPreviewContinuityTests",
+            "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+            "-only-testing:StructuraTests/PlacementBodyTests",
+            "-only-testing:StructuraTests/PlacementSurfaceHandoffTests",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261126T220336.951715Z-b93a73/debug-tests.log",
+          "storage": {
+            "free_bytes": 201675231232,
+            "build_bytes": 14476406784,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 3994,
+          "seconds": 110.244,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 32,
+            "passedTests": 31,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"Optional([0: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes)), -1: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes)), 1: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes))])\") is not equal to (\"Optional([0: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes)), -1: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes)), 1: WorldModel.SavedLightSection(sky: Optional(2048 bytes), block: Optional(2048 bytes))])\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 26,
+                "testIdentifierString": "WorldLightingStabilityTests/testMovingBodyKeepsPreparedWorldLightDuringTwoHundredPosesAndRefreshesAtTheDestination()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorldLightingStabilityTests/testMovingBodyKeepsPreparedWorldLightDuringTwoHundredPosesAndRefreshesAtTheDestination",
+                "testName": "testMovingBodyKeepsPreparedWorldLightDuringTwoHundredPosesAndRefreshesAtTheDestination()"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261126T220336.951715Z-b93a73"
+    },
+    {
+      "command": "placement surfaces final: dense pending/accepted/install/history, distant origins and entity admission, Debug and ASan",
+      "pid": 4210,
+      "status": "passed",
+      "seconds": 409.132,
+      "source_sha256": "56d1f996f967463baa14e1f77eb51a15fd3100d3602b40a618be6a9f77998033",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "EditingTests\\.EntityColumnPreviewWorkflowTests|EditingTests\\.PreparedPlacementCommandTests|MeshingTests\\.EntityColumnPreviewTests|MeshingTests\\.EntityPreviewReuseTests|MeshingTests\\.PlacementPreviewTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T221037.515480Z-0e1992/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 201503039488,
+            "build_bytes": 14548271104,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 4216,
+          "seconds": 26.553,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 31,
+            "passedTests": 31,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T221037.515480Z-0e1992/debug.xcresult",
+            "-only-testing:StructuraTests/DistantPreviewContinuityTests",
+            "-only-testing:StructuraTests/EntityBudgetPreviewContinuityTests",
+            "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+            "-only-testing:StructuraTests/PlacementBodyTests",
+            "-only-testing:StructuraTests/PlacementSurfaceHandoffTests",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T221037.515480Z-0e1992/debug-tests.log",
+          "storage": {
+            "free_bytes": 201506729984,
+            "build_bytes": 14548291584,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 4351,
+          "seconds": 49.512,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 32,
+            "passedTests": 32,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T221037.515480Z-0e1992/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "EditingTests\\.EntityColumnPreviewWorkflowTests|EditingTests\\.PreparedPlacementCommandTests|MeshingTests\\.EntityColumnPreviewTests|MeshingTests\\.EntityPreviewReuseTests|MeshingTests\\.PlacementPreviewTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T221037.515480Z-0e1992/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 201499844608,
+            "build_bytes": 14549037056,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 4386,
+          "seconds": 125.742,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 31,
+            "passedTests": 31,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T221037.515480Z-0e1992/debug-asan.xcresult",
+            "-only-testing:StructuraTests/DistantPreviewContinuityTests",
+            "-only-testing:StructuraTests/EntityBudgetPreviewContinuityTests",
+            "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+            "-only-testing:StructuraTests/PlacementBodyTests",
+            "-only-testing:StructuraTests/PlacementSurfaceHandoffTests",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T221037.515480Z-0e1992/asan-tests.log",
+          "storage": {
+            "free_bytes": 201470275584,
+            "build_bytes": 14549442560,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 4885,
+          "seconds": 206.791,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 32,
+            "passedTests": 32,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T221037.515480Z-0e1992/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261126T221037.515480Z-0e1992"
+    }
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/Meshing/Sources/PreparedPreview.swift": "5b55699247ada7412bcb0a2968c0f8458575a3c19782a50557aced31592ad4e5",
+    "Modules/Features/Editing/Sources/EditingPlacementPreview.swift": "0f8c06e4f8d6149c3e276b1700c704fe75812605ebb4062516f19e6b5eedf3fb",
+    "Modules/Engine/Rendering/Sources/EditorSceneResources.swift": "0cfa43cdb8a9412f598ec0b1de132b0c650b754b1d0504d8f17f6994e23c4109",
+    "Modules/Engine/Rendering/Sources/RenderPreview.swift": "a048ea11bd187c3fa9b362ee2aec5d661b82ca23adfd346c5e975e42ebf4b93f",
+    "Modules/Shell/Tests/PlacementSurfaceHandoffTests.swift": "62264bdeea225a499dce3c56d38c208460219b8afc1df6146d63354a09e493d3",
+    "Modules/Shell/Tests/WorldLightingStabilityTests.swift": "4a15f942e3d007b4758679c664f6e0f8b8608d948e50def08435fb27d43012db"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Meshing/Sources/PreviewGeometry.swift": "1862f05024df3e07b5c3d635dca6c7fcae594e361561e30be9d822adb8523c23",
+    "Modules/Engine/Meshing/Sources/EditPreview.swift": "f70dd55699e9495d49cb2631ae02eece291fa0ccfac734590001214196d156e8",
+    "Modules/Engine/Meshing/Sources/PreviewBlocks.swift": "22e989f2ec749e9138c7e1b4f370964c2888d2f965b65c77656602f67bb925f0",
+    "Modules/Engine/Meshing/Sources/PlacementPreview.swift": "5c67b590622f64771b89ef9b39dedc3160ef872e5656f0bfc26a65fb2f5cbff6",
+    "Modules/Engine/Meshing/Sources/EntityPreview.swift": "508c0f9ae0ac6ffdf1c72e5952e60570f121fbff1c1437a2843673e53ab1759d",
+    "Modules/Engine/Meshing/Sources/EntityPreviewColumns.swift": "b6e63dbaca2449be098ead6d9e3a2f637e096a01feb189d5949c55d45c50af41",
+    "Modules/Engine/Meshing/Sources/EntityPreviewReuse.swift": "c1258839489c5c0c1e742477bcf4d678e5df3ade9766948026d458b2f5546884",
+    "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "acedfe5905f13124963f52d896111b5eb836e07b64c5e22385e711a63821db20",
+    "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "720605c2b61b2e9c6ac28108c4392dba717751fdc97ae9afd6009c71da9db220",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "7d4340787fd663ab4ac0d7652a749027bf237930ef5b19cc973ed3323c45956a",
+    "Modules/Features/Editing/Sources/EditingPreview.swift": "ef808ca973db3126094fa5367b110d06f06660f0ba092c119b32a216cc3abb05",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "b0c7c3f97b5f931815bf79e088e4c6e9aab8f57e39abb5d658e940dc1dd109b4",
+    "Modules/Shell/Tests/DistantPreviewContinuityTests.swift": "1a0e4a2e3e5d7d33242ba3c4bebd25f4b61b54f343be388d8b0b9fc69c8ef4a7",
+    "Modules/Shell/Tests/EntityBudgetPreviewContinuityTests.swift": "ed7168e320ad12d9b92fe8cf466e67237768f8c34afaaa24f0d6d0ad5308f682",
+    "Modules/Engine/Meshing/Tests/EntityColumnPreviewTests.swift": "59620f45ffbc6aa79c159e1c43f41b35b1e73638bdff5c99fc241228b04ce67d",
+    "Modules/Engine/Meshing/Tests/EntityPreviewReuseTests.swift": "059b3af1d776c95fde9df9d0cecf3ca05401ca80197fe8f78dc078f83b1bf6af",
+    "Modules/Features/Editing/Tests/EntityColumnPreviewWorkflowTests.swift": "2021519f0d80aefbf6de2264cc8bb4df3f9209b89c5b320d923368e3bd30cc24"
+  },
+  "groups": [
+    "PlacementSurfaceHandoffTests",
+    "PlacementBodyTests",
+    "PlacementBodyRenderingTests",
+    "WorldLightingStabilityTests",
+    "DistantPreviewContinuityTests",
+    "EntityBudgetPreviewContinuityTests",
+    "PreparedPlacementCommandTests",
+    "PlacementPreviewTests",
+    "EntityColumnPreviewTests",
+    "EntityPreviewReuseTests",
+    "EntityColumnPreviewWorkflowTests"
+  ],
+  "resources": {
+    "free_gib": 187.66,
+    "build_gib": 13.55
+  },
+  "limits": [
+    "Pending placement bodies keep their reusable geometry and world-light updates but do not hide old terrain or entities; exact Preview publishes the complete mask and replacement surfaces together",
+    "Early Apply still accepts the bound exact prepared command without waiting for GPU; while only a provisional body exists, its mask stays inactive until terrain installation supplies the complete changed surfaces",
+    "Current worktree includes preserved unrelated changes; hashes identify the tested snapshot",
+    "No Release, visible windows, downloads, user-source writes, new caches or duplicated fixtures"
+  ],
+  "retry_reason": "Harness called nonexistent dev.make_steps before starting any build/test; corrected to existing dev.steps_for with groups. The final Debug run then passed 31 package and 31 of 32 offscreen tests, including all new dense-surface, distant-origin and admission cases. One older WorldLightingStability assertion expected unchanged input samples after placing an opaque block. It now captures the accepted prepared light and checks exact restoration after Undo/Redo, rather than requiring the pre-edit input array.",
+  "frame_evidence": {
+    "debug-package-tests": [],
+    "debug-tests": [],
+    "asan-package-tests": [],
+    "asan-tests": []
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "verification": {
+    "debug_passed": 63,
+    "asan_passed": 63,
+    "failed": 0,
+    "skipped": 0,
+    "whole_snapshot_unchanged": true,
+    "source_count": 2288,
+    "source_sha256": "56d1f996f967463baa14e1f77eb51a15fd3100d3602b40a618be6a9f77998033"
+  },
+  "coverage": [
+    "Dense 3x2x3 native stone platform: Move and air Paste, at ordinary and negative chunk/section seams; held complete upload retains the intact old terrain while the reusable body follows the cursor",
+    "Active legacy mask control differs from the intact platform and from the completed cavity; deferred mask matches the intact platform exactly",
+    "Complete Preview, Cancel, the shown command ID, Apply, partial/full terrain installation and one Undo/Redo preserve the expected native terrain frames",
+    "Toggling mask mode at the same origin refreshes the resource descriptor, hides no world entities while provisional and allocates no new GPU buffers",
+    "Existing body tests keep 200 poses on the same geometry/mask buffers, prepared World light, fixed source coordinates, typed NBT and early acceptance before detail upload",
+    "Existing DistantPreviewContinuityTests cover stone/glass at both X/Z world boundaries through raw/exact/accepted/partial/full/Undo/Redo",
+    "Entity column admission and bounded pose reuse agree with complete native meshing, including changed earlier displays, record order, cross-owner moves, passengers, cancellation and material/source invalidation"
+  ],
+  "scenario_matrix": {
+    "new_dense_cases_per_configuration": 4,
+    "new_offscreen_frames_per_configuration": 68,
+    "distant_native_cases_per_configuration": 8,
+    "distant_offscreen_frames_per_configuration": 160,
+    "frame_count_basis": "Complete passing test methods execute these fixed source loops; quiet xcodebuild stores stdout in xcresult rather than the text log, so frame_evidence contains no numeric stdout claims."
+  },
+  "current_snapshot_gate": {
+    "FLICKER-10": "passed with deferred provisional masks",
+    "FLICKER-11": "passed for existing local-origin repair",
+    "FLICKER-20": "passed for existing column-admission and pose-reuse repair"
+  },
+  "test_correction": "The older light assertion compared the final edited column with uniform input samples. The corrected test captures accepted prepared light, requires it to remain available, and checks exact light equality after Undo/Redo; all geometry, preview-light and source-column assertions are retained."
+}

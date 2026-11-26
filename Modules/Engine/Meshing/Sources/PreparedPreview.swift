@@ -8,6 +8,7 @@ package struct PreparedPreview: Sendable {
     package struct Placement: Equatable, Sendable {
         package let size: SIMD3<Int>
         package let remeshColumns: Set<ColumnAddress>
+        package let masksTerrain: Bool
     }
     package let resource: Resource
     package let origin: BlockPosition
@@ -26,8 +27,8 @@ package struct PreparedPreview: Sendable {
         self.placement = placement
     }
 
-    package func placed(at origin: BlockPosition, size: SIMD3<Int>, remeshColumns: Set<ColumnAddress>) -> Self {
-        Self(resource: resource, origin: origin, placement: Placement(size: size, remeshColumns: remeshColumns))
+    package func placed(at origin: BlockPosition, size: SIMD3<Int>, remeshColumns: Set<ColumnAddress>, masksTerrain: Bool = true) -> Self {
+        Self(resource: resource, origin: origin, placement: Placement(size: size, remeshColumns: remeshColumns, masksTerrain: masksTerrain))
     }
 }
 

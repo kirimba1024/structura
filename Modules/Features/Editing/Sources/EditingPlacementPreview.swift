@@ -93,7 +93,7 @@ extension EditingSession {
 
     private func presentPlacementBody(_ plan: PlacementPlan, generation: UInt64, edit: PreparedDocumentEdit? = nil) {
         let render = placementBody?.body.map {
-            $0.render.placed(at: plan.origin, size: $0.size, remeshColumns: edit?.remeshColumns ?? [])
+            $0.render.placed(at: plan.origin, size: $0.size, remeshColumns: edit?.remeshColumns ?? [], masksTerrain: false)
         }
         presentPreview(
             PreviewPresentation(

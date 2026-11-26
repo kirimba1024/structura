@@ -75,12 +75,13 @@ package struct RenderPlacementBody: Sendable {
         self.size = size
     }
 
-    package func placed(at origin: BlockPosition, remeshColumns: Set<ColumnAddress> = []) -> RenderPreview {
+    package func placed(at origin: BlockPosition, remeshColumns: Set<ColumnAddress> = [], masksTerrain: Bool = true) -> RenderPreview {
         let delta = SIMD3(origin.x - preview.origin.x, origin.y - preview.origin.y, origin.z - preview.origin.z)
         let extent = BlockSelection(origin, origin + (size &- SIMD3(repeating: 1)))
         var result = RenderPreview(
-            geometry: preview.geometry, overlays: preview.overlays, origin: origin, entities: preview.entities,
-            maskedColumns: Set(extent.columns).union(preview.sourceMaskedColumns), mask: (preview.mask.buffer, preview.mask.count, preview.mask.origin + delta),
+            geometry: preview.geometry, overlays: preview.overlays, origin: origin, entities: masksTerrain ? preview.entities : [],
+            maskedColumns: Set(extent.columns).union(preview.sourceMaskedColumns),
+            mask: (preview.mask.buffer, masksTerrain ? preview.mask.count : 0, preview.mask.origin + delta),
             effects: preview.effects.map { $0.translated(SIMD3<Double>(delta)) }, remeshColumns: remeshColumns,
             sourceMaskOrigin: preview.sourceMaskOrigin, sourceMaskedColumns: preview.sourceMaskedColumns)
         result.translucent = preview.translucent
