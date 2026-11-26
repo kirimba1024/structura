@@ -77,6 +77,7 @@ package enum PreviewBlocks {
                         color: face.color(at: i)))
             }
         }
+        let blocks = RenderBlockCache(materials: materials)
         let groups = repairNeighbors ? [(columns, changed, false), (cutout, cells.subtracting(changed), true)] : [(columns, changed, false)]
         for (context, selected, repairing) in groups {
             for address in Set(selected.map(\.column)).sorted() {
@@ -85,7 +86,7 @@ package enum PreviewBlocks {
                 column.entities = []
                 let neighbors = Dictionary(uniqueKeysWithValues: address.neighbors.compactMap { a in context[a].map { (a, $0) } })
                 var packet = try TerrainMesher.build(
-                    column, neighbors: neighbors, materials: materials, cells: selected,
+                    column, neighbors: neighbors, materials: materials, blocks: blocks, cells: selected,
                     surfaceContext: surfaceContext ?? (repairing ? columns : nil),
                     check: check)
                 if let objects = materials.objects {

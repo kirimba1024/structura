@@ -1,0 +1,1121 @@
+{
+  "block": "BLOCK25 task-local reuse of block descriptions",
+  "date": "2026-11-27",
+  "baseline_commit": "df66d009babab7a1c1ec0a0fc16bc74bd674a956",
+  "status": "passed",
+  "baseline_source_hashes": {
+    "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "3ef66f22a207386967557a9db143407131bb3ef240059931a05feda5385a6c39",
+    "Modules/Engine/Meshing/Sources/PreviewBlocks.swift": "a41a3fe34db435328fbcdafd27fc203994274b9cda35b27a647901b921cf1ad0",
+    "Modules/Engine/Meshing/Tests/BlockDescriptionReuseTests.swift": "8dc252555065059cbbffd0b91cb841890cd03e54c4da06a386f9b71cc07a44d1"
+  },
+  "checks": [
+    {
+      "command": "block25 baseline complete Preview and Surface: four fresh processes",
+      "pid": 192,
+      "status": "failed",
+      "seconds": 7.154,
+      "source_sha256": "c260720802ee3c5c01c1e0454c84e09c1e9899f05e197d36023b0fde396b4b78",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "baseline-0",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\\\\\.BlockDescriptionReuseTests/testMeasureCompletePreviewGeometryAndSurfaceWithInstalledMaterials"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261126T212047.724081Z-b7a191/baseline-0.log",
+          "storage": {
+            "free_bytes": 200489832448,
+            "build_bytes": 14614097920,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 199,
+          "seconds": 6.934,
+          "exit_code": 0
+        }
+      ],
+      "id": "20261126T212047.724081Z-b7a191"
+    },
+    {
+      "command": "block25 baseline complete Preview and Surface: four fresh processes",
+      "pid": 416,
+      "status": "passed",
+      "seconds": 55.563,
+      "source_sha256": "c260720802ee3c5c01c1e0454c84e09c1e9899f05e197d36023b0fde396b4b78",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "baseline-0",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.BlockDescriptionReuseTests/testMeasureCompletePreviewGeometryAndSurfaceWithInstalledMaterials"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T212300.518894Z-f61ba3/baseline-0.log",
+          "storage": {
+            "free_bytes": 200492179456,
+            "build_bytes": 14614749184,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 422,
+          "seconds": 14.859,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "baseline-1",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.BlockDescriptionReuseTests/testMeasureCompletePreviewGeometryAndSurfaceWithInstalledMaterials",
+            "--skip-build"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T212300.518894Z-f61ba3/baseline-1.log",
+          "storage": {
+            "free_bytes": 200491937792,
+            "build_bytes": 14614761472,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 597,
+          "seconds": 13.439,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "baseline-2",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.BlockDescriptionReuseTests/testMeasureCompletePreviewGeometryAndSurfaceWithInstalledMaterials",
+            "--skip-build"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T212300.518894Z-f61ba3/baseline-2.log",
+          "storage": {
+            "free_bytes": 200491941888,
+            "build_bytes": 14614777856,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 718,
+          "seconds": 13.46,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "baseline-3",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.BlockDescriptionReuseTests/testMeasureCompletePreviewGeometryAndSurfaceWithInstalledMaterials",
+            "--skip-build"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T212300.518894Z-f61ba3/baseline-3.log",
+          "storage": {
+            "free_bytes": 200490590208,
+            "build_bytes": 14614790144,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 808,
+          "seconds": 13.582,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261126T212300.518894Z-f61ba3"
+    },
+    {
+      "command": "block25 final: independent palette/light equivalence, cancellation, 4-process measurements and ASan",
+      "pid": 954,
+      "status": "passed",
+      "seconds": 112.194,
+      "source_sha256": "166dfbca643f9736299242d09bf703c4fff8c6641e49fcd8d524b580927f99a9",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.BlockDescriptionReuseTests/testMultiColumnSurfaceAndBothPreviewPassesStillCancelAndEnforceTheFaceBudget|MeshingTests\\.BlockDescriptionReuseTests/testSharedDescriptionsKeepIndependentPalettesBiomesLightAndWarningsThroughEviction|MeshingTests\\.BlockDescriptionReuseTests/testSingleAndMultiColumnSurfaceMatchIndependentUncachedTerrainIncludingBiome|MeshingTests\\.FluidSolidityTests|MeshingTests\\.PlacementLightingContextTests|MeshingTests\\.PreviewGeometryWorkTests|MeshingTests\\.PreviewSurfaceContextTests|MeshingTests\\.PreviewSurfaceLightTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T212604.416450Z-927885/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 200486891520,
+            "build_bytes": 14614798336,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 960,
+          "seconds": 19.251,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 20,
+            "passedTests": 20,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "optimized-0",
+          "command": [
+            "env",
+            "STRUCTURA_BLOCK_REUSE_MEASURE=shared",
+            "PACKAGE_RESOURCE_BUNDLE_PATH=<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.BlockDescriptionReuseTests/testMeasureCompletePreviewGeometryAndSurfaceWithInstalledMaterials",
+            "--skip-build"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T212604.416450Z-927885/optimized-0.log",
+          "pid": 1371,
+          "seconds": 13.164,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "optimized-1",
+          "command": [
+            "env",
+            "STRUCTURA_BLOCK_REUSE_MEASURE=shared",
+            "PACKAGE_RESOURCE_BUNDLE_PATH=<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.BlockDescriptionReuseTests/testMeasureCompletePreviewGeometryAndSurfaceWithInstalledMaterials",
+            "--skip-build"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T212604.416450Z-927885/optimized-1.log",
+          "pid": 1477,
+          "seconds": 12.876,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "optimized-2",
+          "command": [
+            "env",
+            "STRUCTURA_BLOCK_REUSE_MEASURE=shared",
+            "PACKAGE_RESOURCE_BUNDLE_PATH=<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.BlockDescriptionReuseTests/testMeasureCompletePreviewGeometryAndSurfaceWithInstalledMaterials",
+            "--skip-build"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T212604.416450Z-927885/optimized-2.log",
+          "pid": 1565,
+          "seconds": 12.93,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "optimized-3",
+          "command": [
+            "env",
+            "STRUCTURA_BLOCK_REUSE_MEASURE=shared",
+            "PACKAGE_RESOURCE_BUNDLE_PATH=<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.BlockDescriptionReuseTests/testMeasureCompletePreviewGeometryAndSurfaceWithInstalledMaterials",
+            "--skip-build"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T212604.416450Z-927885/optimized-3.log",
+          "pid": 1641,
+          "seconds": 12.991,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.BlockDescriptionReuseTests/testMultiColumnSurfaceAndBothPreviewPassesStillCancelAndEnforceTheFaceBudget|MeshingTests\\.BlockDescriptionReuseTests/testSharedDescriptionsKeepIndependentPalettesBiomesLightAndWarningsThroughEviction|MeshingTests\\.BlockDescriptionReuseTests/testSingleAndMultiColumnSurfaceMatchIndependentUncachedTerrainIncludingBiome|MeshingTests\\.FluidSolidityTests|MeshingTests\\.PlacementLightingContextTests|MeshingTests\\.PreviewGeometryWorkTests|MeshingTests\\.PreviewSurfaceContextTests|MeshingTests\\.PreviewSurfaceLightTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T212604.416450Z-927885/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 200482840576,
+            "build_bytes": 14615371776,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 1719,
+          "seconds": 40.754,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 20,
+            "passedTests": 20,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261126T212604.416450Z-927885"
+    }
+  ],
+  "measurements": [
+    {
+      "columns": 1,
+      "palette_states": 49,
+      "pid": 548,
+      "preview_cpu_ms": [
+        19.90900000000056,
+        20.052999999999884,
+        20.157000000000153
+      ],
+      "preview_faces": 438,
+      "preview_ms": [
+        19.917166675440967,
+        20.051541680004448,
+        20.15345828840509
+      ],
+      "preview_sha256": "70b37de10bb14cab5e7bcdceceef3106fd4909a21a206dd5611b7298f0b95496",
+      "surface_cpu_ms": [
+        5.743000000000393,
+        5.817000000000917,
+        5.809999999999491
+      ],
+      "surface_faces": 375,
+      "surface_ms": [
+        5.741499946452677,
+        5.814500036649406,
+        5.807416688185185
+      ],
+      "surface_sha256": "86ce90d3332d0cf4e438bda44ce64350739d4349e195185e6d267d8c36c02829",
+      "variant": "uncached"
+    },
+    {
+      "columns": 25,
+      "palette_states": 49,
+      "pid": 548,
+      "preview_cpu_ms": [
+        532.1269999999995,
+        534.8399999999992,
+        535.9760000000006
+      ],
+      "preview_faces": 10950,
+      "preview_ms": [
+        532.1713333250955,
+        534.8733333521523,
+        536.0115833464079
+      ],
+      "preview_sha256": "b253c406c222eeb5df2c7a4d254d44cf2d5a6b85becccd2173edff865cb3c298",
+      "surface_cpu_ms": [
+        151.6770000000006,
+        154.183,
+        152.26800000000003
+      ],
+      "surface_faces": 9375,
+      "surface_ms": [
+        151.69129165587947,
+        154.19099997961894,
+        152.27562497602776
+      ],
+      "surface_sha256": "bb7ef1d73702dc590c512552bdf25ac15ac33d1161b75f2277da6afd06d2215c",
+      "variant": "uncached"
+    },
+    {
+      "columns": 1,
+      "palette_states": 49,
+      "pid": 664,
+      "preview_cpu_ms": [
+        20.86700000000019,
+        20.488999999999578,
+        20.467999999999847
+      ],
+      "preview_faces": 438,
+      "preview_ms": [
+        20.86400002008304,
+        20.496666664257646,
+        20.467458351049572
+      ],
+      "preview_sha256": "70b37de10bb14cab5e7bcdceceef3106fd4909a21a206dd5611b7298f0b95496",
+      "surface_cpu_ms": [
+        5.992000000000189,
+        5.859999999999673,
+        5.98700000000008
+      ],
+      "surface_faces": 375,
+      "surface_ms": [
+        5.991624959278852,
+        5.856916657648981,
+        5.983291659504175
+      ],
+      "surface_sha256": "86ce90d3332d0cf4e438bda44ce64350739d4349e195185e6d267d8c36c02829",
+      "variant": "uncached"
+    },
+    {
+      "columns": 25,
+      "palette_states": 49,
+      "pid": 664,
+      "preview_cpu_ms": [
+        542.223,
+        547.2640000000001,
+        541.9339999999993
+      ],
+      "preview_faces": 10950,
+      "preview_ms": [
+        542.2650833497755,
+        547.3263332969509,
+        541.9772083405405
+      ],
+      "preview_sha256": "b253c406c222eeb5df2c7a4d254d44cf2d5a6b85becccd2173edff865cb3c298",
+      "surface_cpu_ms": [
+        153.48299999999927,
+        156.8800000000001,
+        153.04800000000068
+      ],
+      "surface_faces": 9375,
+      "surface_ms": [
+        153.48879166413099,
+        156.88625001348555,
+        153.0522499815561
+      ],
+      "surface_sha256": "bb7ef1d73702dc590c512552bdf25ac15ac33d1161b75f2277da6afd06d2215c",
+      "variant": "uncached"
+    },
+    {
+      "columns": 1,
+      "palette_states": 49,
+      "pid": 762,
+      "preview_cpu_ms": [
+        20.637000000000626,
+        21.123999999999796,
+        21.14300000000003
+      ],
+      "preview_faces": 438,
+      "preview_ms": [
+        20.63645835733041,
+        21.120666642673314,
+        21.142999990843236
+      ],
+      "preview_sha256": "70b37de10bb14cab5e7bcdceceef3106fd4909a21a206dd5611b7298f0b95496",
+      "surface_cpu_ms": [
+        6.063999999999396,
+        6.101999999999862,
+        6.085000000000036
+      ],
+      "surface_faces": 375,
+      "surface_ms": [
+        6.063083361368626,
+        6.098333338741213,
+        6.084749998990446
+      ],
+      "surface_sha256": "86ce90d3332d0cf4e438bda44ce64350739d4349e195185e6d267d8c36c02829",
+      "variant": "uncached"
+    },
+    {
+      "columns": 25,
+      "palette_states": 49,
+      "pid": 762,
+      "preview_cpu_ms": [
+        542.2579999999998,
+        544.6809999999996,
+        548.7850000000008
+      ],
+      "preview_faces": 10950,
+      "preview_ms": [
+        542.2875833464786,
+        544.7176666348241,
+        548.8656666711904
+      ],
+      "preview_sha256": "b253c406c222eeb5df2c7a4d254d44cf2d5a6b85becccd2173edff865cb3c298",
+      "surface_cpu_ms": [
+        156.1180000000004,
+        156.15799999999945,
+        157.65300000000025
+      ],
+      "surface_faces": 9375,
+      "surface_ms": [
+        156.11566667212173,
+        156.16441663587466,
+        157.66120830085129
+      ],
+      "surface_sha256": "bb7ef1d73702dc590c512552bdf25ac15ac33d1161b75f2277da6afd06d2215c",
+      "variant": "uncached"
+    },
+    {
+      "columns": 1,
+      "palette_states": 49,
+      "pid": 852,
+      "preview_cpu_ms": [
+        21.016999999999825,
+        20.243000000000393,
+        20.72099999999955
+      ],
+      "preview_faces": 438,
+      "preview_ms": [
+        21.015666658058763,
+        20.248166634701192,
+        20.72125003905967
+      ],
+      "preview_sha256": "70b37de10bb14cab5e7bcdceceef3106fd4909a21a206dd5611b7298f0b95496",
+      "surface_cpu_ms": [
+        6.07300000000032,
+        5.913000000000466,
+        5.989999999999782
+      ],
+      "surface_faces": 375,
+      "surface_ms": [
+        6.073166674468666,
+        5.91020833235234,
+        5.986291682347655
+      ],
+      "surface_sha256": "86ce90d3332d0cf4e438bda44ce64350739d4349e195185e6d267d8c36c02829",
+      "variant": "uncached"
+    },
+    {
+      "columns": 25,
+      "palette_states": 49,
+      "pid": 852,
+      "preview_cpu_ms": [
+        551.1270000000004,
+        552.5230000000001,
+        552.9570000000012
+      ],
+      "preview_faces": 10950,
+      "preview_ms": [
+        551.1817916412838,
+        552.5517499772832,
+        552.9850416933186
+      ],
+      "preview_sha256": "b253c406c222eeb5df2c7a4d254d44cf2d5a6b85becccd2173edff865cb3c298",
+      "surface_cpu_ms": [
+        155.29799999999977,
+        159.73000000000047,
+        156.2400000000016
+      ],
+      "surface_faces": 9375,
+      "surface_ms": [
+        155.3054582909681,
+        159.7464166698046,
+        156.2479583080858
+      ],
+      "surface_sha256": "bb7ef1d73702dc590c512552bdf25ac15ac33d1161b75f2277da6afd06d2215c",
+      "variant": "uncached"
+    },
+    {
+      "columns": 1,
+      "palette_states": 49,
+      "pid": 1437,
+      "preview_cpu_ms": [
+        19.34599999999955,
+        20.09900000000016,
+        20.032000000000153
+      ],
+      "preview_faces": 438,
+      "preview_ms": [
+        19.352458301000297,
+        20.095499989110976,
+        20.02925000851974
+      ],
+      "preview_sha256": "70b37de10bb14cab5e7bcdceceef3106fd4909a21a206dd5611b7298f0b95496",
+      "surface_cpu_ms": [
+        6.005999999999403,
+        6.07300000000032,
+        6.092000000000553
+      ],
+      "surface_faces": 375,
+      "surface_ms": [
+        6.004416674841195,
+        6.069333292543888,
+        6.087874993681908
+      ],
+      "surface_sha256": "86ce90d3332d0cf4e438bda44ce64350739d4349e195185e6d267d8c36c02829",
+      "variant": "shared"
+    },
+    {
+      "columns": 25,
+      "palette_states": 49,
+      "pid": 1437,
+      "preview_cpu_ms": [
+        496.8010000000004,
+        481.66899999999987,
+        485.3719999999994
+      ],
+      "preview_faces": 10950,
+      "preview_ms": [
+        496.8633333337493,
+        481.7108749994077,
+        485.40979163954034
+      ],
+      "preview_sha256": "b253c406c222eeb5df2c7a4d254d44cf2d5a6b85becccd2173edff865cb3c298",
+      "surface_cpu_ms": [
+        122.53899999999976,
+        118.48399999999947,
+        118.95499999999993
+      ],
+      "surface_faces": 9375,
+      "surface_ms": [
+        122.54529166966677,
+        118.49312501726672,
+        118.96924994653091
+      ],
+      "surface_sha256": "bb7ef1d73702dc590c512552bdf25ac15ac33d1161b75f2277da6afd06d2215c",
+      "variant": "shared"
+    },
+    {
+      "columns": 1,
+      "palette_states": 49,
+      "pid": 1521,
+      "preview_cpu_ms": [
+        19.653000000000247,
+        19.722999999999956,
+        19.738000000000284
+      ],
+      "preview_faces": 438,
+      "preview_ms": [
+        19.652999995741993,
+        19.722333294339478,
+        19.735166686587036
+      ],
+      "preview_sha256": "70b37de10bb14cab5e7bcdceceef3106fd4909a21a206dd5611b7298f0b95496",
+      "surface_cpu_ms": [
+        5.983000000000175,
+        5.993999999999687,
+        5.988999999999578
+      ],
+      "surface_faces": 375,
+      "surface_ms": [
+        5.982874950859696,
+        5.990833335090429,
+        5.988500022795051
+      ],
+      "surface_sha256": "86ce90d3332d0cf4e438bda44ce64350739d4349e195185e6d267d8c36c02829",
+      "variant": "shared"
+    },
+    {
+      "columns": 25,
+      "palette_states": 49,
+      "pid": 1521,
+      "preview_cpu_ms": [
+        485.53999999999996,
+        495.60699999999997,
+        496.14400000000114
+      ],
+      "preview_faces": 10950,
+      "preview_ms": [
+        485.60641665244475,
+        495.64624996855855,
+        496.1978333303705
+      ],
+      "preview_sha256": "b253c406c222eeb5df2c7a4d254d44cf2d5a6b85becccd2173edff865cb3c298",
+      "surface_cpu_ms": [
+        123.17000000000007,
+        121.3109999999997,
+        123.61100000000079
+      ],
+      "surface_faces": 9375,
+      "surface_ms": [
+        123.17645829170942,
+        121.31720833713189,
+        123.61745833186433
+      ],
+      "surface_sha256": "bb7ef1d73702dc590c512552bdf25ac15ac33d1161b75f2277da6afd06d2215c",
+      "variant": "shared"
+    },
+    {
+      "columns": 1,
+      "palette_states": 49,
+      "pid": 1604,
+      "preview_cpu_ms": [
+        19.928999999999178,
+        20.141999999999825,
+        19.687000000000808
+      ],
+      "preview_faces": 438,
+      "preview_ms": [
+        19.92545829853043,
+        20.142249995842576,
+        19.697291660122573
+      ],
+      "preview_sha256": "70b37de10bb14cab5e7bcdceceef3106fd4909a21a206dd5611b7298f0b95496",
+      "surface_cpu_ms": [
+        6.023000000000138,
+        6.039999999999964,
+        5.795999999999367
+      ],
+      "surface_faces": 375,
+      "surface_ms": [
+        6.020999979227781,
+        6.017041683662683,
+        5.792541662231088
+      ],
+      "surface_sha256": "86ce90d3332d0cf4e438bda44ce64350739d4349e195185e6d267d8c36c02829",
+      "variant": "shared"
+    },
+    {
+      "columns": 25,
+      "palette_states": 49,
+      "pid": 1604,
+      "preview_cpu_ms": [
+        495.5659999999998,
+        497.77500000000055,
+        495.79299999999967
+      ],
+      "preview_faces": 10950,
+      "preview_ms": [
+        495.641749992501,
+        497.8314166655764,
+        495.85112498607486
+      ],
+      "preview_sha256": "b253c406c222eeb5df2c7a4d254d44cf2d5a6b85becccd2173edff865cb3c298",
+      "surface_cpu_ms": [
+        122.3060000000005,
+        120.26699999999983,
+        121.22500000000036
+      ],
+      "surface_faces": 9375,
+      "surface_ms": [
+        122.30450002243742,
+        120.27145834872499,
+        121.2304166983813
+      ],
+      "surface_sha256": "bb7ef1d73702dc590c512552bdf25ac15ac33d1161b75f2277da6afd06d2215c",
+      "variant": "shared"
+    },
+    {
+      "columns": 1,
+      "palette_states": 49,
+      "pid": 1681,
+      "preview_cpu_ms": [
+        20.259000000000015,
+        20.355999999999767,
+        20.55999999999949
+      ],
+      "preview_faces": 438,
+      "preview_ms": [
+        20.255666691809893,
+        20.352624997030944,
+        20.534416718874127
+      ],
+      "preview_sha256": "70b37de10bb14cab5e7bcdceceef3106fd4909a21a206dd5611b7298f0b95496",
+      "surface_cpu_ms": [
+        6.157000000000153,
+        6.177999999999884,
+        6.212000000000444
+      ],
+      "surface_faces": 375,
+      "surface_ms": [
+        6.157416617497802,
+        6.175208312924951,
+        6.210750027094036
+      ],
+      "surface_sha256": "86ce90d3332d0cf4e438bda44ce64350739d4349e195185e6d267d8c36c02829",
+      "variant": "shared"
+    },
+    {
+      "columns": 25,
+      "palette_states": 49,
+      "pid": 1681,
+      "preview_cpu_ms": [
+        499.78400000000056,
+        500.9290000000001,
+        500.5479999999998
+      ],
+      "preview_faces": 10950,
+      "preview_ms": [
+        499.8341667233035,
+        500.9494583355263,
+        500.5971666541882
+      ],
+      "preview_sha256": "b253c406c222eeb5df2c7a4d254d44cf2d5a6b85becccd2173edff865cb3c298",
+      "surface_cpu_ms": [
+        123.39300000000003,
+        122.99399999999969,
+        124.31399999999849
+      ],
+      "surface_faces": 9375,
+      "surface_ms": [
+        123.39154171058908,
+        123.02537501091138,
+        124.3226250517182
+      ],
+      "surface_sha256": "bb7ef1d73702dc590c512552bdf25ac15ac33d1161b75f2277da6afd06d2215c",
+      "variant": "shared"
+    }
+  ],
+  "limits": [
+    "Preview measurement includes complete EditPreview.geometry, source/after captures inside it and both neighbor-repair passes, but excludes Document edit preparation, renderer upload and GPU",
+    "Debug and installed Java 1.21.1 resources; no Release, downloads, visible windows or user-source writes",
+    "Baseline and optimized cohorts use fresh processes with one warmup and three timed samples; loading resources and constructing inputs are outside timing",
+    "Comparisons use the actual working tree with preserved pre-existing unrelated changes; recorded source hashes identify the tested state",
+    "The one-column SurfaceMesh branch is unchanged; its approximately 0.06 ms difference is not interpreted as a product change",
+    "RenderBlockCache retains its existing maximum 4096 states and owns one immutable MaterialLibrary; only call-local references are added, with no persistent cache or new API",
+    "FPS, input-to-present, Save, energy and peak RSS are not measured or claimed by this block"
+  ],
+  "retry_reason": "The first measurement invocation escaped an already escaped test selector and ran no tests. The new test code compiled successfully; the selector is corrected, with no source or production change.",
+  "source_hashes": {
+    "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "720605c2b61b2e9c6ac28108c4392dba717751fdc97ae9afd6009c71da9db220",
+    "Modules/Engine/Meshing/Sources/PreviewBlocks.swift": "22e989f2ec749e9138c7e1b4f370964c2888d2f965b65c77656602f67bb925f0",
+    "Modules/Engine/Meshing/Tests/BlockDescriptionReuseTests.swift": "8dc252555065059cbbffd0b91cb841890cd03e54c4da06a386f9b71cc07a44d1"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "6b4781316d63a372a66d914da24844a294d9d2ca9f57e7e5ffc05b4636d8dddc",
+    "Modules/Engine/Assets/Sources/RenderBlockCache.swift": "7e3acda5340cadf6b1c7f3a7f09d3d835c76efc1b9d67cc2ced0437017c1a85c",
+    "Modules/Engine/Meshing/Sources/EditPreview.swift": "f70dd55699e9495d49cb2631ae02eece291fa0ccfac734590001214196d156e8",
+    "Modules/Engine/Meshing/Sources/PreviewGeometry.swift": "1862f05024df3e07b5c3d635dca6c7fcae594e361561e30be9d822adb8523c23",
+    "Modules/Engine/Meshing/Sources/PlacementPreview.swift": "5c67b590622f64771b89ef9b39dedc3160ef872e5656f0bfc26a65fb2f5cbff6"
+  },
+  "groups": [
+    "MeshingTests.BlockDescriptionReuseTests/testSharedDescriptionsKeepIndependentPalettesBiomesLightAndWarningsThroughEviction",
+    "MeshingTests.BlockDescriptionReuseTests/testSingleAndMultiColumnSurfaceMatchIndependentUncachedTerrainIncludingBiome",
+    "MeshingTests.BlockDescriptionReuseTests/testMultiColumnSurfaceAndBothPreviewPassesStillCancelAndEnforceTheFaceBudget",
+    "MeshingTests.PreviewSurfaceContextTests",
+    "MeshingTests.PreviewSurfaceLightTests",
+    "MeshingTests.FluidSolidityTests",
+    "MeshingTests.PlacementLightingContextTests",
+    "MeshingTests.PreviewGeometryWorkTests"
+  ],
+  "resources": {
+    "free_gib": 186.72,
+    "build_gib": 13.61
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "summary": [
+    {
+      "columns": 1,
+      "palette_states": 49,
+      "preview_faces": 438,
+      "surface_faces": 375,
+      "preview_sha256": "70b37de10bb14cab5e7bcdceceef3106fd4909a21a206dd5611b7298f0b95496",
+      "surface_sha256": "86ce90d3332d0cf4e438bda44ce64350739d4349e195185e6d267d8c36c02829",
+      "preview_ms": {
+        "baseline_process_medians": [
+          20.051541680004448,
+          20.496666664257646,
+          21.120666642673314,
+          20.72125003905967
+        ],
+        "shared_process_medians": [
+          20.02925000851974,
+          19.722333294339478,
+          19.92545829853043,
+          20.352624997030944
+        ],
+        "baseline_p50": 20.608958351658657,
+        "shared_p50": 19.977354153525084,
+        "saving_ms": 0.6316041981335729,
+        "all_shared_process_medians_below_all_baseline": false
+      },
+      "preview_cpu_ms": {
+        "baseline_process_medians": [
+          20.052999999999884,
+          20.488999999999578,
+          21.123999999999796,
+          20.72099999999955
+        ],
+        "shared_process_medians": [
+          20.032000000000153,
+          19.722999999999956,
+          19.928999999999178,
+          20.355999999999767
+        ],
+        "baseline_p50": 20.604999999999563,
+        "shared_p50": 19.980499999999665,
+        "saving_ms": 0.6244999999998981,
+        "all_shared_process_medians_below_all_baseline": false
+      },
+      "surface_ms": {
+        "baseline_process_medians": [
+          5.807416688185185,
+          5.983291659504175,
+          6.084749998990446,
+          5.986291682347655
+        ],
+        "shared_process_medians": [
+          6.069333292543888,
+          5.988500022795051,
+          6.017041683662683,
+          6.175208312924951
+        ],
+        "baseline_p50": 5.984791670925915,
+        "shared_p50": 6.043187488103285,
+        "saving_ms": -0.05839581717737019,
+        "all_shared_process_medians_below_all_baseline": false
+      },
+      "surface_cpu_ms": {
+        "baseline_process_medians": [
+          5.809999999999491,
+          5.98700000000008,
+          6.085000000000036,
+          5.989999999999782
+        ],
+        "shared_process_medians": [
+          6.07300000000032,
+          5.988999999999578,
+          6.023000000000138,
+          6.177999999999884
+        ],
+        "baseline_p50": 5.988499999999931,
+        "shared_p50": 6.048000000000229,
+        "saving_ms": -0.059500000000298314,
+        "all_shared_process_medians_below_all_baseline": false
+      }
+    },
+    {
+      "columns": 25,
+      "palette_states": 49,
+      "preview_faces": 10950,
+      "surface_faces": 9375,
+      "preview_sha256": "b253c406c222eeb5df2c7a4d254d44cf2d5a6b85becccd2173edff865cb3c298",
+      "surface_sha256": "bb7ef1d73702dc590c512552bdf25ac15ac33d1161b75f2277da6afd06d2215c",
+      "preview_ms": {
+        "baseline_process_medians": [
+          534.8733333521523,
+          542.2650833497755,
+          544.7176666348241,
+          552.5517499772832
+        ],
+        "shared_process_medians": [
+          485.40979163954034,
+          495.64624996855855,
+          495.85112498607486,
+          500.5971666541882
+        ],
+        "baseline_p50": 543.4913749922998,
+        "shared_p50": 495.7486874773167,
+        "saving_ms": 47.74268751498312,
+        "all_shared_process_medians_below_all_baseline": true
+      },
+      "preview_cpu_ms": {
+        "baseline_process_medians": [
+          534.8399999999992,
+          542.223,
+          544.6809999999996,
+          552.5230000000001
+        ],
+        "shared_process_medians": [
+          485.3719999999994,
+          495.60699999999997,
+          495.79299999999967,
+          500.5479999999998
+        ],
+        "baseline_p50": 543.4519999999998,
+        "shared_p50": 495.6999999999998,
+        "saving_ms": 47.75199999999995,
+        "all_shared_process_medians_below_all_baseline": true
+      },
+      "surface_ms": {
+        "baseline_process_medians": [
+          152.27562497602776,
+          153.48879166413099,
+          156.16441663587466,
+          156.2479583080858
+        ],
+        "shared_process_medians": [
+          118.96924994653091,
+          123.17645829170942,
+          121.2304166983813,
+          123.39154171058908
+        ],
+        "baseline_p50": 154.82660415000282,
+        "shared_p50": 122.20343749504536,
+        "saving_ms": 32.62316665495746,
+        "all_shared_process_medians_below_all_baseline": true
+      },
+      "surface_cpu_ms": {
+        "baseline_process_medians": [
+          152.26800000000003,
+          153.48299999999927,
+          156.15799999999945,
+          156.2400000000016
+        ],
+        "shared_process_medians": [
+          118.95499999999993,
+          123.17000000000007,
+          121.22500000000036,
+          123.39300000000003
+        ],
+        "baseline_p50": 154.82049999999936,
+        "shared_p50": 122.19750000000022,
+        "saving_ms": 32.62299999999914,
+        "all_shared_process_medians_below_all_baseline": true
+      }
+    }
+  ],
+  "comparison": "Four fresh baseline processes followed by four fresh optimized processes, not interleaved pairs. Each process warms once and times three calls per size. Summaries are medians of process medians; full geometry hashes and counts match across all eight processes.",
+  "coverage": [
+    "Independent local palette IDs, per-column plains/swamp biomes, known zero and varying saved light versus unavailable samples",
+    "Opaque, cutout, liquid and partial native models plus unknown-model warnings; shared cache eviction at a two-state limit agrees with uncached TerrainMesher",
+    "Single/multiple-column SurfaceMesh agrees with uncached terrain including biome tint, unpacked points, UVs, material flags and colors",
+    "Both PreviewBlocks repair modes, original masks, cancellation and face budget; existing tests cover negative/positive chunk/section seams, final fluid heights and corner light",
+    "20 Debug and 20 ASan tests on the final immutable snapshot, no failures or skips"
+  ],
+  "baseline_to_final_sources": {
+    "baseline_sha256": "c260720802ee3c5c01c1e0454c84e09c1e9899f05e197d36023b0fde396b4b78",
+    "final_sha256": "166dfbca643f9736299242d09bf703c4fff8c6641e49fcd8d524b580927f99a9",
+    "source_count": 2287,
+    "changed_files": [
+      "Modules/Engine/Meshing/Sources/PreviewBlocks.swift",
+      "Modules/Engine/Meshing/Sources/SurfaceMesh.swift"
+    ]
+  }
+}

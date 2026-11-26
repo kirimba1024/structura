@@ -723,3 +723,4 @@
 | 0740 | [Apply использует готовую команду до загрузки контекста тела](0740-ready-placement-command-before-context-upload.md) | принято; PREVIEW23 выполнен. |
 | 0741 | [Бюджет Preview учитывает показываемые блочные грани](0741-preview-budget-counts-displayed-block-faces.md) | принято; MESH23 выполнен. |
 | 0743 | [Генерация повторно использует совпавший исходный снимок](0743-reuse-matching-generation-source-capture.md) | принято; REUSE23 выполнен. |
+| 0744 | [Один кэш описаний блоков на расчёт геометрии](0744-task-local-render-block-reuse.md) | принято; BLOCK25 выполнен. |

@@ -111,11 +111,12 @@ package struct SurfaceMesh: Sendable {
         var faces: [SurfaceFace] = []
         var animationFaces: [SurfaceFace] = []
         var limitations = Set<String>()
+        let blocks = columns.count > 1 ? RenderBlockCache(materials: materials) : nil
         for address in columns.keys.sorted() {
             try check()
             let column = columns[address]!
             let neighbors = Dictionary(uniqueKeysWithValues: address.neighbors.compactMap { a in columns[a].map { (a, $0) } })
-            var packet = try TerrainMesher.build(column, neighbors: neighbors, materials: materials, check: check)
+            var packet = try TerrainMesher.build(column, neighbors: neighbors, materials: materials, blocks: blocks, check: check)
             if let objects = materials.objects {
                 packet = try ObjectMesher(library: objects, materials: materials).attach(
                     to: packet, column: column, neighbors: neighbors, animate: value.isEntityOnly, check: check)
