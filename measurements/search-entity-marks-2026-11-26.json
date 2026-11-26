@@ -1,0 +1,165 @@
+{
+  "block": "QUALITY25-04 search marks use distinct entity UUIDs",
+  "date": "2026-11-26",
+  "baseline_commit": "4efdd586",
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Features/Inspection/Sources/ObjectSearchSession.swift": "9a49fd70897ab7c7a617232f30b20b3aeb8135ffc5c198072f015ad2f7d53973",
+    "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift": "fd8648f529da215c76fcfc327cbf0a1d32e140c311f2ae877789772cb99ddcb4",
+    "Modules/Shell/Tests/SearchEntityMarksTests.swift": "a4f3d549cc85e8797088df95242f31fc40b6295ee92c2ea3a14410b15a68a623"
+  },
+  "integration_source_hashes": {
+    "Modules/Features/Inspection/Sources/ObjectSearch.swift": "0bdd8c35e0ea41bce700b851e790da370f8e7b05c36d3d09071e6db43be8522e",
+    "Modules/Features/Inspection/Sources/InventorySearch.swift": "a6667fce0765f78c859be5452363bfecf43d3ae1426048581674d0c9eb026f88",
+    "Modules/Engine/Document/Sources/EntitySelection.swift": "5a99714feea51c770502bf31f27e85f9263c5690cf7a816ddee13e5b0c2d1c6e",
+    "Modules/Engine/WorldModel/Sources/EntityIdentity.swift": "eaa1cd9572f30ec43c20dc35e81bf4562b2d0f5baefc922c545619e9ded971fa"
+  },
+  "groups": [
+    "SearchEntityMarksTests",
+    "ObjectSearchTests",
+    "InventorySearchTests",
+    "EntityGroupWorkflowTests",
+    "EntitySelectionTests",
+    "SearchWorkspaceTests",
+    "SearchCancellationTests"
+  ],
+  "checks": [
+    {
+      "command": "search-entity-marks-final: Debug and ASan search/group workflows",
+      "pid": 59546,
+      "status": "passed",
+      "seconds": 131.339,
+      "source_sha256": "39574b34d9e63cf22d1b8687ec96217e53d45cfb559a727a1953bdd046c29cf5",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T005018.142227Z-c4e452/debug.xcresult",
+            "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+            "-only-testing:StructuraTests/EntitySelectionTests",
+            "-only-testing:StructuraTests/InventorySearchTests",
+            "-only-testing:StructuraTests/ObjectSearchTests",
+            "-only-testing:StructuraTests/SearchCancellationTests",
+            "-only-testing:StructuraTests/SearchEntityMarksTests",
+            "-only-testing:StructuraTests/SearchWorkspaceTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T005018.142227Z-c4e452/debug-tests.log",
+          "storage": {
+            "free_bytes": 202411134976,
+            "build_bytes": 14385324032,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 59551,
+          "seconds": 58.443,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 52,
+            "passedTests": 52,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T005018.142227Z-c4e452/debug.xcresult"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T005018.142227Z-c4e452/debug-asan.xcresult",
+            "-only-testing:StructuraTests/EntityGroupWorkflowTests",
+            "-only-testing:StructuraTests/EntitySelectionTests",
+            "-only-testing:StructuraTests/InventorySearchTests",
+            "-only-testing:StructuraTests/ObjectSearchTests",
+            "-only-testing:StructuraTests/SearchCancellationTests",
+            "-only-testing:StructuraTests/SearchEntityMarksTests",
+            "-only-testing:StructuraTests/SearchWorkspaceTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T005018.142227Z-c4e452/asan-tests.log",
+          "storage": {
+            "free_bytes": 202407735296,
+            "build_bytes": 14387277824,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 59682,
+          "seconds": 72.364,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 52,
+            "passedTests": 52,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T005018.142227Z-c4e452/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261126T005018.142227Z-c4e452"
+    }
+  ],
+  "coverage": [
+    "Two slots and Creatures+Inventory share a mark and preserve distinct Inspect paths",
+    "Cross-page marks,32distinct owners,33rd owner refusal without partial page acceptance",
+    "Missing UUID cannot mark; vehicle/passenger remain distinct and the existing compatibility check refuses their joint selection",
+    "Duplicate inventory matches feed one Move/Delete per entity in Preview/Immediate; real Save/reopen and Undo/Save/Redo/Save preserve typed data and unmarked roots"
+  ],
+  "limits": [
+    "Headless/offscreen only; no physical mouse or window",
+    "Existing unrelated ObjectSearchPanel and product contract changes preserved outside this commit",
+    "No new game formats or native entity save semantics; common EntitySelection/Document persistence remain unchanged"
+  ],
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "verification_totals": {
+    "debug_tests": 52,
+    "asan_tests": 52
+  },
+  "resources": {
+    "free_gib": 188.45,
+    "build_gib": 13.4
+  },
+  "review": "Identity owns marking/count/limit, while item result rows/paths stay intact. Public group operations and exact typed Save/Undo/Redo verified. No changes to EntitySelection validation."
+}

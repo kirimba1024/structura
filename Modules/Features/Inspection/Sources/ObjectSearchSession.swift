@@ -45,7 +45,7 @@ import WorldModel
     @Published package var scope = ObjectSearchScope.nearby
     @Published package var includesPlayers = false
     @Published package var chosen: ObjectMatch?
-    @Published package private(set) var marked = Set<Int>()
+    @Published package private(set) var marked = Set<EntityIdentity>()
     @Published package private(set) var result: ObjectSearchResult?
     @Published package private(set) var page = 0
     @Published package private(set) var status = "Find blocks, entities or players by name, ID or UUID. Choose Nearby or Whole world to set the search area."
@@ -81,17 +81,30 @@ import WorldModel
     package var pageCount: Int { max(1, ((result?.matches.count ?? 0) + Self.pageSize - 1) / Self.pageSize) }
 
     package var markedEntities: [WorldEntity] {
-        (result?.matches ?? []).filter { marked.contains($0.id) }.compactMap(\.entity)
+        var seen = Set<EntityIdentity>()
+        return (result?.matches ?? []).compactMap { match in
+            guard let identity = markIdentity(match), marked.contains(identity), seen.insert(identity).inserted else { return nil }
+            return match.entity
+        }
+    }
+
+    package func isMarked(_ match: ObjectMatch) -> Bool {
+        markIdentity(match).map(marked.contains) ?? false
+    }
+
+    package func canToggleMark(_ match: ObjectMatch) -> Bool {
+        guard !running, !stale, let identity = markIdentity(match), result?.matches.contains(match) == true else { return false }
+        return marked.contains(identity) || marked.count < EntitySelection.limit
     }
 
     package func toggleMark(_ match: ObjectMatch) {
-        guard !running, !stale, match.entity != nil, match.playerID == nil, result?.matches.contains(match) == true else { return }
-        if marked.contains(match.id) { marked.remove(match.id) } else if marked.count < EntitySelection.limit { marked.insert(match.id) }
+        guard canToggleMark(match), let identity = markIdentity(match) else { return }
+        if marked.contains(identity) { marked.remove(identity) } else { marked.insert(identity) }
     }
 
     package func markPage() {
         guard !running, !stale else { return }
-        let ids = Set(rows.filter { $0.entity != nil && $0.playerID == nil }.map(\.id))
+        let ids = Set(rows.compactMap(markIdentity))
         guard marked.union(ids).count <= EntitySelection.limit else { return }
         marked.formUnion(ids)
     }
@@ -99,8 +112,13 @@ import WorldModel
     package func clearMarks() { marked.removeAll() }
 
     package var canMarkPage: Bool {
-        let ids = Set(rows.filter { $0.entity != nil && $0.playerID == nil }.map(\.id))
+        let ids = Set(rows.compactMap(markIdentity))
         return !running && !stale && !ids.isEmpty && marked.union(ids).count <= EntitySelection.limit && !ids.isSubset(of: marked)
+    }
+
+    private func markIdentity(_ match: ObjectMatch) -> EntityIdentity? {
+        guard match.playerID == nil, let entity = match.entity, entity.id != "minecraft:player" else { return nil }
+        return EntityIdentity(entity.data)
     }
 
     package func turnPage(_ delta: Int) {

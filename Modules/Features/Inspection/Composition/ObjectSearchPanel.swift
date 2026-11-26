@@ -263,10 +263,10 @@ struct ObjectSearchPanel: View {
         HStack(spacing: 4) {
             if match.entity != nil, match.playerID == nil {
                 IconActionButton(
-                    search.marked.contains(match.id) ? "checkmark.square.fill" : "square", title: "Mark " + match.name,
+                    search.isMarked(match) ? "checkmark.square.fill" : "square", title: "Mark " + match.name,
                     detail: "Include this entity in the group. Up to \(EntitySelection.limit) entities can move together.",
-                    enabled: !search.running && !search.stale && (search.marked.contains(match.id) || search.marked.count < EntitySelection.limit),
-                    selected: search.marked.contains(match.id)
+                    enabled: search.canToggleMark(match),
+                    selected: search.isMarked(match)
                 ) { search.toggleMark(match) }
             }
             Button {
