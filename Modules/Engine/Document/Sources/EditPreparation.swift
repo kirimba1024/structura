@@ -16,11 +16,21 @@ package struct PreparedColumnEdit: Sendable {
 
 package enum EditPreparation {
     package struct Inputs: Sendable {
+        package let bounds: [BlockSelection]
         package let objects: [[ColumnAddress: [Int: [BlockPosition: BlockEntity]]]]
         package let entities: [[ColumnAddress: [NBT]]]
         package let masks: [[ColumnAddress: [Int: Data]]?]
 
         package init(edits: [RegionEdit], placements: [[NBT]], check: @Sendable () throws -> Void = {}) throws {
+            bounds = try zip(edits, placements).map { edit, roots in
+                try roots.reduce(edit.selection) { bounds, node in
+                    try check()
+                    let point = try EntityTree.block(node)
+                    let cell = BlockSelection(point, point)
+                    try cell.validateRange()
+                    return bounds.union(cell)
+                }
+            }
             objects = try edits.map { try BlockFill.pastedObjects($0, check: check) }
             masks = try edits.map { edit in try edit.cells.map { try BlockFill.cellMask($0, in: edit.selection, check: check) } }
             entities = try placements.map { roots in
@@ -44,7 +54,7 @@ package enum EditPreparation {
         var local = snapshot
         var touched = Set<PageAddress>()
         local.pages = [address: snapshot.pages[address] ?? [:]]
-        for (i, edit) in edits.enumerated() where edit.selection.columns.contains(address) {
+        for (i, edit) in edits.enumerated() where edit.selection.columns.contains(address) || inputs.entities[i][address] != nil {
             try check()
             let pastedVersion = edit.clipboard.flatMap { (inputs.entities[i][address] ?? []).isEmpty ? nil : $0.dataVersion }
             if let version = edit.entityReplacement?.dataVersion ?? pastedVersion, version != source.entityDataVersion {
@@ -52,6 +62,7 @@ package enum EditPreparation {
                     "Entity DataVersion \(version) does not match destination \(source.entityDataVersion.map(String.init) ?? "unknown"); version conversion is not supported"
                 )
             }
+            guard edit.selection.columns.contains(address) else { continue }
             let changes = try BlockFill.changes(
                 in: local.column(source), edit: edit, objects: inputs.objects[i][address] ?? [:],
                 mask: inputs.masks[i].map { $0[address] ?? [:] }, blockRegistry: blockRegistry, requiresVerifiedBlockData: requiresVerifiedBlockData,
@@ -107,8 +118,8 @@ package enum EditPreparation {
         guard changesEntities else { return PreparedColumnEdit(pages: pages, entities: nil, count: count) }
         let originalRoots = try EntityTree.roots(originalColumn.entities)
         var roots = originalRoots
-        for (i, edit) in edits.enumerated() where edit.selection.columns.contains(address) {
-            if let patch = edit.entityPatch ?? edit.entityPatches[address] {
+        for (i, edit) in edits.enumerated() {
+            if edit.selection.columns.contains(address), let patch = edit.entityPatch ?? edit.entityPatches[address] {
                 if let expected = patch.version {
                     guard let version = expected.value, version > 0, version == source.entityDataVersion else {
                         throw WorldError.invalid("Entity DataVersion does not match its destination; version conversion is not supported")
@@ -119,7 +130,7 @@ package enum EditPreparation {
                 }
                 roots = try patch.applying(to: roots)
             }
-            if edit.entityReplacement != nil || edit.removeEntities || edit.removeCreatures || edit.removeItems {
+            if edit.selection.columns.contains(address), edit.entityReplacement != nil || edit.removeEntities || edit.removeCreatures || edit.removeItems {
                 roots = try roots.filter { node in
                     let p = try EntityTree.block(node)
                     guard edit.shape.contains(p, in: edit.selection, thickness: edit.thickness), edit.cells?.contains(p) != false else { return true }

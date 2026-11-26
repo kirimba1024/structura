@@ -1,0 +1,461 @@
+{
+  "block": "BUG23-16 paste includes roots outside block bounds",
+  "date": "2026-11-26",
+  "baseline_commit": "07da6a05",
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/Document/Sources/DocumentEditing.swift": "885aa1442bacbfdc9164a257193c1342543eab5108461f770f520d0ef813857b",
+    "Modules/Engine/Document/Sources/EditPreparation.swift": "8d8b8a36f6ff5fb04b6f4af83dcc4661e524174c745ee184c21ba5f19c107a74",
+    "Modules/Engine/Document/Tests/ExternalEntityPlacementLimitsTests.swift": "de47524d1ec6e2d2973efed21ad38cf1d175f718bb8faac751eaa5091f233cca",
+    "Modules/Engine/WorldFiles/Tests/ExternalEntityPlacementBugTests.swift": "2a6161085e26a8e85cfd2d8bc464824a017d0739a363a512edd93d20b9f15bad",
+    "Modules/Shell/Tests/ExternalEntityStampWorkflowTests.swift": "56749889534a68471816d6ce757d022b3475a43339b754b6941a8e9a0bce1aa4",
+    "tools/minecraft/ExternalEntityPlacementProbe.java": "485f8a27b411490d0f40715f704c752cb02ecf78519743bfa00636f9863a0cb5"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Document/Sources/PlacementPlan.swift": "ef2153d48398f4d72b127830cb62771ea4e765e8e9d6ff250331a99d384fafe2",
+    "Modules/Engine/Document/Sources/WorldGrowth.swift": "d8bafe3d7d0c18f1812a359ca1d64057bc64a8dd14294321437bd4a68b4f09b2",
+    "Modules/Engine/Voxel/Sources/RegionEdit.swift": "07033d715b2946855646842375c802ccec97541a9720a01b6e9151b1e2e26470",
+    "Modules/Engine/Voxel/Sources/EditLimits.swift": "5c1a65d27314e81782abc67411740ba79e8097423030eb8210955ce6961ba25b",
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "e1695b7715025b298110aa0d623de9ae0282fe739ef38ad20132548e674c9edc",
+    "Modules/Engine/WorldFiles/Sources/DocumentWrite.swift": "68e8e265578af4d6e3ba1bcabc5ad5769d0781938bc06ba274b61e06ab62e6e4",
+    "Modules/Engine/Formats/Sources/EntityTree.swift": "91ec2336f7ee68b3b27cb395ff79a96e0a452dbe860465711724a68c344e24c6",
+    "Modules/Features/Editing/Sources/StampPlacement.swift": "cf42070ef1d70a07150019c7763a153937c0c97782435d5e32f5ba8752c9390a",
+    "Modules/Engine/Meshing/Sources/EditPreview.swift": "f1461fb16113e315e3742cc9cc925e238852975bac02d450ff94ff3b44acad87"
+  },
+  "groups": [
+    "ExternalEntityPlacementLimitsTests",
+    "ExternalEntityPlacementBugTests",
+    "ExternalEntityStampWorkflowTests",
+    "EntityRegionReplacementTests",
+    "EntityStructureGrowthTests",
+    "RegionEditInputTests",
+    "PlacementSourceSelectionTests",
+    "StructureEntityPreservationTests",
+    "LitematicGrowthHistoryTests"
+  ],
+  "checks": [
+    {
+      "command": "external-entity-placement-final: Debug, ASan, offscreen stamp and native template",
+      "pid": 53307,
+      "status": "failed",
+      "seconds": 8.901,
+      "source_sha256": "e10fca4d9b52937f296453bdd168cd71ba14eb765f6e2de96541ea9300db329e",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.EntityStructureGrowthTests|DocumentTests\\.ExternalEntityPlacementLimitsTests|DocumentTests\\.PlacementSourceSelectionTests|DocumentTests\\.RegionEditInputTests|WorldFilesTests\\.ExternalEntityPlacementBugTests|WorldFilesTests\\.LitematicGrowthHistoryTests|WorldFilesTests\\.StructureEntityPreservationTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261125T235804.591864Z-99f188/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 202475094016,
+            "build_bytes": 14370357248,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 53312,
+          "seconds": 8.476,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "id": "20261125T235804.591864Z-99f188",
+      "retry_reason": "New regression tests inspected PreparedDocumentEdit.command without @testable import Document; corrected the two test imports. No product code changed."
+    },
+    {
+      "command": "external-entity-placement-final: Debug, ASan, offscreen stamp and native template",
+      "pid": 53505,
+      "status": "failed",
+      "seconds": 6.177,
+      "source_sha256": "431b4d5f49303053a6d35f1baf3233744b72cb6fd675ff690e3a6c6c4d559324",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.EntityStructureGrowthTests|DocumentTests\\.ExternalEntityPlacementLimitsTests|DocumentTests\\.PlacementSourceSelectionTests|DocumentTests\\.RegionEditInputTests|WorldFilesTests\\.ExternalEntityPlacementBugTests|WorldFilesTests\\.LitematicGrowthHistoryTests|WorldFilesTests\\.StructureEntityPreservationTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261126T000057.004748Z-ebe8d6/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 202513244160,
+            "build_bytes": 14370648064,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 53510,
+          "seconds": 5.75,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "id": "20261126T000057.004748Z-ebe8d6",
+      "retry_reason": "The new read recorder discarded Set.insert through Mutex.withLock; warnings-as-errors rejected it. Explicitly discard Set.insert inside the Void closure in the two new tests. Product code unchanged."
+    },
+    {
+      "command": "external-entity-placement-final: Debug, ASan, offscreen stamp and native template",
+      "pid": 53733,
+      "status": "failed",
+      "seconds": 77.01,
+      "source_sha256": "535f45e26ddfcf0678a80241675e5feb4f12199eb15f318bd8aeb2d4ca35a150",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.EntityStructureGrowthTests|DocumentTests\\.ExternalEntityPlacementLimitsTests|DocumentTests\\.PlacementSourceSelectionTests|DocumentTests\\.RegionEditInputTests|WorldFilesTests\\.ExternalEntityPlacementBugTests|WorldFilesTests\\.LitematicGrowthHistoryTests|WorldFilesTests\\.StructureEntityPreservationTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T000250.865433Z-ecc65d/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 202509901824,
+            "build_bytes": 14370627584,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 53738,
+          "seconds": 22.207,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 33,
+            "passedTests": 33,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T000250.865433Z-ecc65d/debug.xcresult",
+            "-only-testing:StructuraTests/ExternalEntityStampWorkflowTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261126T000250.865433Z-ecc65d/debug-tests.log",
+          "storage": {
+            "free_bytes": 202505318400,
+            "build_bytes": 14372179968,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 54060,
+          "seconds": 54.327,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261126T000250.865433Z-ecc65d",
+      "retry_reason": "33 Debug package tests passed. New Shell test used PreparedPreview as RenderPreview; resolve its existing renderer handle before inspecting entity keys. Only the Shell test changed; the passed Debug package tests are retained and not repeated."
+    },
+    {
+      "command": "external-entity-placement-final: Debug, ASan, offscreen stamp and native template",
+      "pid": 54427,
+      "status": "passed",
+      "seconds": 216.7,
+      "source_sha256": "ee99eb7acfaf70b10c9cf341f6bb74182c50d01252a78b29e3e1e648f3005ae8",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T000619.060337Z-2e8e1a/debug.xcresult",
+            "-only-testing:StructuraTests/ExternalEntityStampWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T000619.060337Z-2e8e1a/debug-tests.log",
+          "storage": {
+            "free_bytes": 202499506176,
+            "build_bytes": 14373425152,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 54432,
+          "seconds": 44.526,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T000619.060337Z-2e8e1a/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.EntityRegionReplacementTests|DocumentTests\\.EntityStructureGrowthTests|DocumentTests\\.ExternalEntityPlacementLimitsTests|DocumentTests\\.PlacementSourceSelectionTests|DocumentTests\\.RegionEditInputTests|WorldFilesTests\\.ExternalEntityPlacementBugTests|WorldFilesTests\\.LitematicGrowthHistoryTests|WorldFilesTests\\.StructureEntityPreservationTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T000619.060337Z-2e8e1a/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 202497273856,
+            "build_bytes": 14374662144,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 54497,
+          "seconds": 60.484,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 33,
+            "passedTests": 33,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T000619.060337Z-2e8e1a/debug-asan.xcresult",
+            "-only-testing:StructuraTests/ExternalEntityStampWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T000619.060337Z-2e8e1a/asan-tests.log",
+          "storage": {
+            "free_bytes": 202460475392,
+            "build_bytes": 14377664512,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 55017,
+          "seconds": 108.245,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T000619.060337Z-2e8e1a/debug-asan.xcresult"
+        },
+        {
+          "name": "native-compile",
+          "command": [
+            "/usr/bin/javac",
+            "-d",
+            "<PROJECT>/build/dev/native/classes",
+            "-cp",
+            "<PROJECT>/build/dev/native/classes:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+            "<PROJECT>/tools/minecraft/ExternalEntityPlacementProbe.java"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T000619.060337Z-2e8e1a/native-compile.log",
+          "pid": 55360,
+          "seconds": 0.437,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "native-external-entity",
+          "command": [
+            "/usr/bin/java",
+            "-Xmx768m",
+            "-XX:ActiveProcessorCount=2",
+            "-Djava.awt.headless=true",
+            "-cp",
+            "<PROJECT>/build/dev/native/classes:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+            "dev.structura.tools.ExternalEntityPlacementProbe",
+            "<PROJECT>/build/dev/runs/20261126T000619.060337Z-2e8e1a/native-inputs"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T000619.060337Z-2e8e1a/native-external-entity.log",
+          "pid": 55361,
+          "seconds": 2.478,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "id": "20261126T000619.060337Z-2e8e1a"
+    }
+  ],
+  "native_client": {
+    "version": "1.21.1",
+    "data_version": 3955,
+    "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "classpath": "direct installed client and existing libraries; no copies/downloads"
+  },
+  "native_evidence": [
+    "Minecraft1.21.1 StructureTemplate ent.a(jn,ub) and ent.a(ub) load/save the actual saved gzip NBT",
+    "Nine NBT/Sponge/Litematic placements at x2,16,-16; native verifies27Save/Undo/Redo files:8stone blocks,1retained diamond block,ocelot/chicken tree,positions,exactlong andcopiedUUID"
+  ],
+  "limits": [
+    "Offscreen controller tests use Paste file in Preview/Immediate; no live mouse/window or world tick",
+    "Verification uses the existing checkout, including unrelated affectedShape/StructureSource.capture work preserved outside this commit",
+    "Entity storage and placement bounds follow tree roots; passengers remain attached to the same root container"
+  ],
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "native_input_hashes": {
+    "litematic_-16_redo.nbt": "fd1ed998408c7a8cd6468e8c964ce2327b1c2ab0e707d3d21333ee54f568ddbf",
+    "litematic_-16_save.nbt": "fd1ed998408c7a8cd6468e8c964ce2327b1c2ab0e707d3d21333ee54f568ddbf",
+    "litematic_-16_undo.nbt": "c860136b5672e3f82ea6e83a3d2994c97cf929f5db8822c3920e4c660dca547d",
+    "litematic_16_redo.nbt": "a9c3419b5d579c7a9112277acd398ebd93794301fac176c67b6bc57a01e37a2c",
+    "litematic_16_save.nbt": "a9c3419b5d579c7a9112277acd398ebd93794301fac176c67b6bc57a01e37a2c",
+    "litematic_16_undo.nbt": "c860136b5672e3f82ea6e83a3d2994c97cf929f5db8822c3920e4c660dca547d",
+    "litematic_2_redo.nbt": "baa84e2ee335b9e3cd5bc33a9f7d74191c2133bc2f7b7913abfca7820e9dba89",
+    "litematic_2_save.nbt": "baa84e2ee335b9e3cd5bc33a9f7d74191c2133bc2f7b7913abfca7820e9dba89",
+    "litematic_2_undo.nbt": "c860136b5672e3f82ea6e83a3d2994c97cf929f5db8822c3920e4c660dca547d",
+    "nbt_-16_redo.nbt": "ebd8083dc7413d8f51c504f5ba8d13e9e1e001fcbeac3a3f3dc2420b1ea59a96",
+    "nbt_-16_save.nbt": "ebd8083dc7413d8f51c504f5ba8d13e9e1e001fcbeac3a3f3dc2420b1ea59a96",
+    "nbt_-16_undo.nbt": "c860136b5672e3f82ea6e83a3d2994c97cf929f5db8822c3920e4c660dca547d",
+    "nbt_16_redo.nbt": "7e20d609611ba969a095a6f29d36082d95cf4a22d1f0f4364f831b098bb7772d",
+    "nbt_16_save.nbt": "7e20d609611ba969a095a6f29d36082d95cf4a22d1f0f4364f831b098bb7772d",
+    "nbt_16_undo.nbt": "c860136b5672e3f82ea6e83a3d2994c97cf929f5db8822c3920e4c660dca547d",
+    "nbt_2_redo.nbt": "e71a035c299779c42750519b5126207609ccecda8e499ba177896da995b3efe2",
+    "nbt_2_save.nbt": "e71a035c299779c42750519b5126207609ccecda8e499ba177896da995b3efe2",
+    "nbt_2_undo.nbt": "c860136b5672e3f82ea6e83a3d2994c97cf929f5db8822c3920e4c660dca547d",
+    "schem_-16_redo.nbt": "4e786745e61c569cc30103787c03d3e04d3deb2ba575d5e10cb7db83974e2f96",
+    "schem_-16_save.nbt": "4e786745e61c569cc30103787c03d3e04d3deb2ba575d5e10cb7db83974e2f96",
+    "schem_-16_undo.nbt": "c860136b5672e3f82ea6e83a3d2994c97cf929f5db8822c3920e4c660dca547d",
+    "schem_16_redo.nbt": "2ce43b979763bdd92a51915da580ef3c9dfc056b319cdee4d745dab8b1079c3a",
+    "schem_16_save.nbt": "2ce43b979763bdd92a51915da580ef3c9dfc056b319cdee4d745dab8b1079c3a",
+    "schem_16_undo.nbt": "c860136b5672e3f82ea6e83a3d2994c97cf929f5db8822c3920e4c660dca547d",
+    "schem_2_redo.nbt": "f7a6fe8dd38f301829262c4f532389f85717e2f5b8fbc52bc780217afdb0bedd",
+    "schem_2_save.nbt": "f7a6fe8dd38f301829262c4f532389f85717e2f5b8fbc52bc780217afdb0bedd",
+    "schem_2_undo.nbt": "c860136b5672e3f82ea6e83a3d2994c97cf929f5db8822c3920e4c660dca547d"
+  },
+  "product_sources_unchanged_across_attempts": true,
+  "native_verified_inputs": 27,
+  "unused_failed_run_inputs_removed": [
+    {
+      "run": "20261126T000250.865433Z-ecc65d",
+      "unused_inputs": 27
+    }
+  ],
+  "totals": {
+    "debug_package": 33,
+    "debug_offscreen": 3,
+    "asan_package": 33,
+    "asan_offscreen": 3,
+    "native_files": 27
+  }
+}

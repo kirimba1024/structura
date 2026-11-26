@@ -89,7 +89,7 @@ extension WorldDocument {
         -> DocumentEditPreparation
     {
         guard let selection = edits.last?.selection else { throw WorldError.invalid("Invalid edit request") }
-        let columns = try EditLimits.validate(edits)
+        _ = try EditLimits.validate(edits)
         let updatesConnections = edits.contains(where: \.updatesConnections)
         if updatesConnections {
             guard edits.count == 1 else {
@@ -125,7 +125,7 @@ extension WorldDocument {
         } else {
             destinationDimension = nil
         }
-        let (placements, inputs) = try await compute.runCancellable { check in
+        let (placements, inputs, columns) = try await compute.runCancellable { check in
             let placements = try edits.map { edit in
                 try check()
                 let nodes: [NBT]
@@ -137,8 +137,10 @@ extension WorldDocument {
                         edit.clipboard?.entities ?? [], by: edit.selection.lower.vector, copy: !edit.preserveEntityIDs,
                         dataVersion: edit.clipboard?.dataVersion, scope: edit.entityScope, destinationDimension: destinationDimension)
                 }
-                guard try nodes.allSatisfy({ try edit.selection.contains(EntityTree.block($0)) }) else {
-                    throw WorldError.invalid("Entity placement extends beyond the selected bounds")
+                if edit.clipboard == nil {
+                    guard try nodes.allSatisfy({ try edit.selection.contains(EntityTree.block($0)) }) else {
+                        throw WorldError.invalid("Entity placement extends beyond the selected bounds")
+                    }
                 }
                 if edit.entityReplacement != nil {
                     guard
@@ -150,7 +152,9 @@ extension WorldDocument {
                 }
                 return nodes
             }
-            return (placements, try EditPreparation.Inputs(edits: edits, placements: placements, check: check))
+            let inputs = try EditPreparation.Inputs(edits: edits, placements: placements, check: check)
+            let columns = try EditLimits.validate(edits, created: Set(inputs.entities.flatMap { $0.keys }))
+            return (placements, inputs, columns)
         }
         try checkPreparation(id, revision: snapshot.revision)
         if worldHeight == nil, let documentContext = self.context, documentContext.isWorld {
@@ -160,8 +164,8 @@ extension WorldDocument {
         var grownBounds = bounds
         let originalBounds = bounds
         if let originalBounds, edits.contains(where: \.expandsStructure) {
-            for edit in edits where edit.expandsStructure {
-                grownBounds = grownBounds!.union(edit.selection)
+            for (index, edit) in edits.enumerated() where edit.expandsStructure {
+                grownBounds = grownBounds!.union(inputs.bounds[index])
             }
             if grownBounds != originalBounds { try grownBounds!.validateDocument() }
         }
@@ -173,14 +177,15 @@ extension WorldDocument {
                 if try await source(address) == nil { created[address] = DocumentSource.vacant(address, version: version).column }
             }
         }
-        for edit in edits {
+        for (index, edit) in edits.enumerated() {
+            let extent = inputs.bounds[index]
             if let worldHeight {
-                guard edit.selection.lower.y >= worldHeight.minimum, edit.selection.upper.y < worldHeight.maximum else {
+                guard extent.lower.y >= worldHeight.minimum, extent.upper.y < worldHeight.maximum else {
                     throw WorldError.invalid("The edit is outside this dimension’s height range")
                 }
             }
             if let bounds = edit.expandsStructure ? grownBounds : originalBounds {
-                guard bounds.contains(edit.selection.lower), bounds.contains(edit.selection.upper) else {
+                guard bounds.contains(extent.lower), bounds.contains(extent.upper) else {
                     throw WorldError.invalid("The edit extends beyond this structure. Keep the selection inside the document bounds")
                 }
             }
