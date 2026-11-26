@@ -18,6 +18,7 @@ NBTPath.text и его parser задают общий адрес Fields/batch: �
 ObjectAnchors.Scope.structureIn сохраняет измерение относительных ссылок; VillagerReferences преобразует только известные GlobalPos жителя того же измерения. javaNumberInt задаёт Number.intValue для native IntStream, отдельно от NumericTag.javaInt.
 NBT.javaInt/javaShort/javaByte читают native Java NumberTag без изменения типа: младшие биты long, floor дробей и native-переполнение. Прежний exact integer сохраняет отдельный смысл.
 FluidKind.tickIdentifier задаёт известный vanilla тип жидкости для scheduled ticks; source/flowing различаются, waterlogged и водные растения дают water. Неизвестные модовые состояния не классифицируются.
+EntityAttachment задаёт общий native-центр крепления; reanchored восстанавливает anchor картины из точного центра и полублочной чётности согласованных Pos/anchor. Неизвестное и неоднозначное дают отказ.
 PlayerData.position принимает только native Pos из трёх Double; неизвестный тип не выдаёт координаты и не разрешает Save профиля.
 
 `./dev test WorldModel` — SectionIndicesTests, включая packed-байты для хеша, без Launcher;

@@ -13,9 +13,13 @@ extension BlockTransform {
         guard allowLoss || mirror || keepsUp || attachment?.kind == .knot || attachment?.kind == .frame else {
             throw WorldError.invalid("Creatures support horizontal rotations and mirrors; a tilted body requires an entity-specific model")
         }
+        guard attachment?.kind != .painting || keepsVertical || allowLoss else {
+            throw WorldError.invalid("Paintings need a wall-aligned mirror or horizontal rotation")
+        }
         guard case .compound(var fields) = node else { throw WorldError.invalid("Invalid entity") }
         let end = vector(SIMD3<Double>(Double(size.x), Double(size.y), Double(size.z)))
-        let p = try vector(EntityTree.position(node, dataVersion: dataVersion)) - simd_min(end, .zero)
+        let sourcePosition = try EntityTree.position(node, dataVersion: dataVersion)
+        let p = vector(sourcePosition) - simd_min(end, .zero)
         fields["Pos"] = .list(type: 6, [.double(p.x), .double(p.y), .double(p.z)])
         if let rotation = fields["Rotation"] {
             let angles = rotation.items.compactMap(\.number)
@@ -44,6 +48,12 @@ extension BlockTransform {
             let turned = try allowLoss && unsupported ? NBT.compound(fields) : attachment.transformed(.compound(fields), vector: vector)
             if case .compound(let values) = turned { fields = values }
             if let facing = try EntityAttachment.read(turned, dataVersion: dataVersion), facing.kind != .knot {
+                if facing.kind == .painting, !(allowLoss && unsupported),
+                    case .compound(let values) = try facing.reanchored(
+                        .compound(fields), center: p, source: attachment, sourcePosition: sourcePosition, dataVersion: dataVersion)
+                {
+                    fields = values
+                }
                 fields["Rotation"] = EntityTransform.rotation(.compound(fields), yaw: facing.angles.x, pitch: facing.angles.y)["Rotation"]
             }
         }

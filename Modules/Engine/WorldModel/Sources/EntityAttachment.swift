@@ -65,13 +65,31 @@ package struct EntityAttachment: Sendable {
     package func position(fallback: SIMD3<Double>, pixels: SIMD2<Int>? = nil) -> SIMD3<Double> {
         guard let anchor else { return fallback }
         if kind == .knot { return anchor.vector + SIMD3(0.5, 0.375, 0.5) }
-        var point = anchor.vector + 0.5 - SIMD3<Double>(direction.vector) * 0.46875
-        if kind == .painting {
-            guard let pixels else { return fallback }
-            if pixels.x % 32 == 0 { point += basis.right * 0.5 }
-            if pixels.y % 32 == 0 { point.y += 0.5 }
+        guard kind != .painting || pixels != nil else { return fallback }
+        let parity = pixels.map { SIMD2($0.x % 32 == 0 ? 0.5 : 0, $0.y % 32 == 0 ? 0.5 : 0) } ?? .zero
+        return anchor.vector + offset(painting: kind == .painting ? parity : .zero)
+    }
+
+    package func reanchored(
+        _ node: NBT, center: SIMD3<Double>, source: Self, sourcePosition: SIMD3<Double>, dataVersion: Int? = nil
+    ) throws -> NBT {
+        guard kind == .painting, source.kind == .painting, let old = source.anchor, anchor != nil else {
+            throw WorldError.invalid("A painting needs a known attachment anchor before transformation")
         }
-        return point
+        let delta = sourcePosition - old.vector - source.offset(painting: .zero)
+        func half(_ value: Double) -> Double? { [0.0, 0.5].first { abs($0 - value) < 1e-7 } }
+        guard let horizontal = half(simd_dot(delta, source.basis.right)), let vertical = half(simd_dot(delta, source.basis.up)),
+            simd_length_squared(delta - source.basis.right * horizontal - source.basis.up * vertical) < 1e-14
+        else { throw WorldError.invalid("Painting Pos and anchor do not define a native half-block center; resolve its variant and attachment first") }
+        let point = center - offset(painting: SIMD2(horizontal, vertical))
+        guard [point.x, point.y, point.z].allSatisfy({ $0.isFinite && abs($0 - $0.rounded()) < 1e-7 && $0 >= Double(Int32.min) && $0 <= Double(Int32.max) })
+        else { throw WorldError.invalid("This transformation cannot preserve the painting attachment") }
+        return try ObjectAnchors.settingOwnPosition(
+            in: node, to: BlockPosition(x: Int(point.x.rounded()), y: Int(point.y.rounded()), z: Int(point.z.rounded())), dataVersion: dataVersion)
+    }
+
+    private func offset(painting parity: SIMD2<Double>) -> SIMD3<Double> {
+        SIMD3(repeating: 0.5) - SIMD3<Double>(direction.vector) * 0.46875 + basis.right * parity.x + basis.up * parity.y
     }
 
     package var basis: (right: SIMD3<Double>, up: SIMD3<Double>) {

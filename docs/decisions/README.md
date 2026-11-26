@@ -709,3 +709,4 @@
 | 0726 | [Сохранённому свету нужен родной флаг готовности](0726-saved-light-needs-native-ready-flag.md) | принято; BUG23-14 исправлен. |
 | 0727 | [Контейнер структуры определяется согласованным заголовком](0727-structure-container-uses-coherent-headers.md) | принято; BUG23-15 исправлен. |
 | 0728 | [Paste сохраняет корни сущностей за рамкой блоков](0728-paste-keeps-outside-entity-roots.md) | принято; BUG23-16 исправлен. |
+| 0729 | [Mirror сохраняет native-центр картины](0729-painting-mirror-keeps-native-center.md) | принято; BUG23-18 исправлен. |
