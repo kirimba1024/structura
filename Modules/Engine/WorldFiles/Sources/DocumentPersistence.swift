@@ -77,8 +77,15 @@ package enum DocumentPersistence: DocumentBacking {
         let current: Self
         switch self {
         case .newStructure(let source, _): current = .structure(source)
-        case .structure(let source) where !source.isStored: current = self
-        default: current = try reloaded()
+        case .structure(let source):
+            if source.isStored {
+                let data = try BoundedFile.read(source.storageFile, limit: IOLimits.structureBytes, reason: "Structure file exceeds 64 MiB")
+                guard Data(SHA256.hash(data: data)) == source.digest else {
+                    throw WorldError.invalid("The source structure changed outside Structura; reopen it before saving")
+                }
+            }
+            current = self
+        case .world: current = self
         }
         let worldVersion =
             current.isWorld && expected.values.contains(where: { DocumentSource.vacantVersion($0) != nil })

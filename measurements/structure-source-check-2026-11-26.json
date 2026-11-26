@@ -1,0 +1,259 @@
+{
+  "block": "SAVE25 stored structure conflict checks without full reparse",
+  "date": "2026-11-26",
+  "baseline_commit": "ebc60cdd",
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift": "a92b0e0b7b555a92bc0b37516e84fc1779ec241767dfa14a715d7189d51e5f83",
+    "Modules/Engine/WorldFiles/Tests/StructureSourceCheckTests.swift": "e4e625558f65f916131fe1672cdc858f680153f27ecd1e38bc3c051f099b471e",
+    "Modules/Engine/WorldFiles/Tests/StructureSourceCheckMeasurementTests.swift": "79c0d34b56ab09196ba92777b419a2a34e6500404ef24bb44cddefa84d658ae4"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "e1695b7715025b298110aa0d623de9ae0282fe739ef38ad20132548e674c9edc",
+    "Modules/Engine/WorldFiles/Sources/DocumentWrite.swift": "68e8e265578af4d6e3ba1bcabc5ad5769d0781938bc06ba274b61e06ab62e6e4",
+    "Modules/Engine/FileIO/Sources/BoundedFile.swift": "f959b6f44736b705ce8f72a3c781b6cfad360a50e457073b7c351665221a8e17",
+    "Modules/Engine/WorldFiles/Sources/SaveLease.swift": "36b3f9c4f43ffc05613fbbe85ef6888dc6bf92efbe8830412aee4a02ddc75f1b"
+  },
+  "groups": [
+    "StructureSourceCheckTests",
+    "StructureLinkSaveTests",
+    "AlternatePaletteSaveTests",
+    "StructurePreservationTests",
+    "FirstSavePublicationTests"
+  ],
+  "checks": [
+    {
+      "command": "structure-source-check-final: Debug, ASan and paired source-check measurement",
+      "pid": 62704,
+      "status": "failed",
+      "seconds": 9.009,
+      "source_sha256": "6d0dd6d5988d5f4e63d2d4a3730c27249353a7388355a23d69dee116eeddfcac",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorldFilesTests\\.AlternatePaletteSaveTests|WorldFilesTests\\.FirstSavePublicationTests|WorldFilesTests\\.StructureLinkSaveTests|WorldFilesTests\\.StructurePreservationTests|WorldFilesTests\\.StructureSourceCheckMeasurementTests|WorldFilesTests\\.StructureSourceCheckTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261126T012842.360056Z-155aa1/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 202382884864,
+            "build_bytes": 14387843072,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 62709,
+          "seconds": 8.584,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "id": "20261126T012842.360056Z-155aa1"
+    },
+    {
+      "command": "structure-source-check-final: Debug, ASan and paired source-check measurement",
+      "pid": 63151,
+      "status": "passed",
+      "seconds": 36.246,
+      "source_sha256": "da977b080e994b5cfaf66cc6966f5e56a192ba1f2b6a8eb80bfd010f7dbab243",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorldFilesTests\\.AlternatePaletteSaveTests|WorldFilesTests\\.FirstSavePublicationTests|WorldFilesTests\\.StructureLinkSaveTests|WorldFilesTests\\.StructurePreservationTests|WorldFilesTests\\.StructureSourceCheckMeasurementTests|WorldFilesTests\\.StructureSourceCheckTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T012947.557182Z-766fae/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 202380943360,
+            "build_bytes": 14388445184,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 63156,
+          "seconds": 12.073,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 29,
+            "passedTests": 29,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorldFilesTests\\.AlternatePaletteSaveTests|WorldFilesTests\\.FirstSavePublicationTests|WorldFilesTests\\.StructureLinkSaveTests|WorldFilesTests\\.StructurePreservationTests|WorldFilesTests\\.StructureSourceCheckTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T012947.557182Z-766fae/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 202377506816,
+            "build_bytes": 14388862976,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 63312,
+          "seconds": 23.744,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 28,
+            "passedTests": 28,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261126T012947.557182Z-766fae"
+    }
+  ],
+  "coverage": [
+    "All six structure formats, real/absent columns, wrong expected version, selected Java palette and named Litematic region",
+    "Gzip header-only mutation at identical size and nanosecond mtime, truncated/missing/over64MiB files",
+    "FileWrite final check rejects an external mutation after checkSources and the initial file check",
+    "Existing Save/reopen/Undo/repeated Save, typed NBT, symlinks and exclusive first Save",
+    "One warmed NBT32cubed fixture,8alternating Debug pairs: full source reload versus current bounded hash check"
+  ],
+  "limits": [
+    "Stage timing only; not full Save or a new Release performance claim",
+    "Measurement runs once in Debug; ASan covers the complete structural and conflict workflow without rerunning timing",
+    "Existing unrelated StructureSource.capture and WorldFiles card changes preserved outside the commit"
+  ],
+  "retry_reason": "New measurement fixture expression exceeded Swift type-check budget; split typed palette/indices before constructing BlockClipboard. No product source change, no tests had run.",
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "measurement": {
+    "checked_columns": 1,
+    "columns": 4,
+    "configuration": "Debug",
+    "file_bytes": 132711,
+    "fixture_sha256": "8423580c1996245075619105a58b416e3bbcb22e46f9a92121032ded163840d5",
+    "samples": [
+      {
+        "current_cpu_ms": 0.124,
+        "current_ms": 0.122958,
+        "reload_cpu_ms": 111.891,
+        "reload_ms": 111.884083,
+        "round": 0
+      },
+      {
+        "current_cpu_ms": 0.093,
+        "current_ms": 0.092042,
+        "reload_cpu_ms": 111.045,
+        "reload_ms": 111.050542,
+        "round": 1
+      },
+      {
+        "current_cpu_ms": 0.116,
+        "current_ms": 0.115167,
+        "reload_cpu_ms": 110.337,
+        "reload_ms": 110.346375,
+        "round": 2
+      },
+      {
+        "current_cpu_ms": 0.093,
+        "current_ms": 0.09325,
+        "reload_cpu_ms": 110.086,
+        "reload_ms": 110.094625,
+        "round": 3
+      },
+      {
+        "current_cpu_ms": 0.106,
+        "current_ms": 0.105875,
+        "reload_cpu_ms": 109.458,
+        "reload_ms": 109.458458,
+        "round": 4
+      },
+      {
+        "current_cpu_ms": 0.087,
+        "current_ms": 0.086167,
+        "reload_cpu_ms": 109.646,
+        "reload_ms": 109.655,
+        "round": 5
+      },
+      {
+        "current_cpu_ms": 0.094,
+        "current_ms": 0.092834,
+        "reload_cpu_ms": 110.239,
+        "reload_ms": 110.247083,
+        "round": 6
+      },
+      {
+        "current_cpu_ms": 0.087,
+        "current_ms": 0.086542,
+        "reload_cpu_ms": 111.723,
+        "reload_ms": 111.730208,
+        "round": 7
+      }
+    ],
+    "size": "32x32x32",
+    "summary": {
+      "median_reload_ms": 110.296729,
+      "median_current_ms": 0.093042,
+      "median_paired_saving_ms": 110.1927285,
+      "median_reload_cpu_ms": 110.28800000000001,
+      "median_current_cpu_ms": 0.0935,
+      "positive_pairs": 8
+    }
+  },
+  "verification_totals": {
+    "debug_tests": 29,
+    "asan_tests": 28,
+    "timing_runs_debug_only": 1
+  },
+  "resources": {
+    "free_gib": 188.06,
+    "build_gib": 13.4
+  },
+  "review": "Full physical source bytes remain bounded and hashed; immutable column versions include region/palette selectors. New output reparse, encoding source guard, lease and both FileWrite checks retained. No new cache/state, world and first Save unchanged."
+}
