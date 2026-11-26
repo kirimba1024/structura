@@ -33,10 +33,7 @@ package enum SNBT {
                 guard n.isFinite else { throw WorldError.invalid("Non-finite NBT numbers cannot be edited as SNBT") }
                 return "\(n)d"
             case .string(let s): return quote(s)
-            case .bytes(let bytes): return "[B;" + bytes.map { "\(Int8(bitPattern: $0))b" }.joined(separator: ",") + "]"
-            case .ints(let values): return "[I;" + values.map(String.init).joined(separator: ",") + "]"
-            case .longs(let values): return "[L;" + values.map { "\(Int64(bitPattern: $0))L" }.joined(separator: ",") + "]"
-            case .list, .compound: throw WorldError.invalid("Invalid scalar SNBT value")
+            case .bytes, .ints, .longs, .list, .compound: throw WorldError.invalid("Invalid scalar SNBT value")
             }
         }
         var result = ""
@@ -48,6 +45,23 @@ package enum SNBT {
             guard bytes <= 64 << 20 else { throw WorldError.invalid("SNBT exceeds 64 MiB") }
             result += text
         }
+        func appendArray<C: Collection>(_ values: C, prefix: String, format: (C.Element) -> String) throws {
+            let chunkSize = 8192
+            var chunk = prefix
+            chunk.reserveCapacity(min(chunkSize, values.count * 4 + 4))
+            var first = true
+            for value in values {
+                if !first { chunk += "," }
+                first = false
+                chunk += format(value)
+                if chunk.utf8.count >= chunkSize {
+                    try append(chunk)
+                    chunk.removeAll(keepingCapacity: true)
+                }
+            }
+            try append(chunk)
+            try append("]")
+        }
         while current != nil || !stack.isEmpty {
             if let (value, depth) = current {
                 switch value {
@@ -57,6 +71,9 @@ package enum SNBT {
                 case .list(_, let items):
                     try append(items.isEmpty ? "[]" : "[")
                     if !items.isEmpty { stack.append(NBTChildCursor(value, depth: depth)) }
+                case .bytes(let values): try appendArray(values, prefix: "[B;") { "\(Int8(bitPattern: $0))b" }
+                case .ints(let values): try appendArray(values, prefix: "[I;") { String($0) }
+                case .longs(let values): try appendArray(values, prefix: "[L;") { "\(Int64(bitPattern: $0))L" }
                 default: try append(scalar(value))
                 }
                 current = nil
