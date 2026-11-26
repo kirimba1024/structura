@@ -1,0 +1,147 @@
+{
+  "block": "QUALITY25-02 USDZ uniform ambient and explicit corner shading loss",
+  "date": "2026-11-26",
+  "baseline_commit": "97abe766",
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Features/Analysis/Sources/SceneExport.swift": "b23e9e00513fcf7b78206fde5539624af8ced3a3da81388083dc50723807b996",
+    "Modules/Features/Analysis/Sources/ModelExport.swift": "9892daca3c5adf04c13e08150aa94c5897872c866147661f584407e228563ddb",
+    "Modules/Features/Analysis/Tests/USDZAmbientTests.swift": "4a47c7e9c5b6dca54144bc6885d030491eb7aa5a144d05effcf9dd812a1aa286"
+  },
+  "integration_source_hashes": {
+    "Modules/Features/Analysis/Sources/ExportImages.swift": "ee533143ff80f8e875611d329427d0b5eef4e40971873da29988c716832ddf71",
+    "Modules/Features/Analysis/Sources/USDConversion.swift": "0c6f33ff7cf1350dea3c72f18111b336383de8ea94bc80087d62565c536339ae",
+    "Modules/Features/Analysis/Sources/USDZArchive.swift": "07c1693e4a6cd0714dbaf0e579e5e149e484c8b1e5a8929ba93760164c083d5a",
+    "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "3ef66f22a207386967557a9db143407131bb3ef240059931a05feda5385a6c39"
+  },
+  "groups": [
+    "USDZAmbientTests",
+    "USDZBudgetTests",
+    "CutoutExportTests",
+    "OBJDestinationTests",
+    "ExportDirectoryPublicationTests"
+  ],
+  "checks": [
+    {
+      "command": "usdz-ambient-final: Debug and ASan model export workflows",
+      "pid": 61000,
+      "status": "passed",
+      "seconds": 78.346,
+      "source_sha256": "4da05923c48ec3a05fa2f0bb0696fc84487165ce4fec6720030d37e81d1b7ce6",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.CutoutExportTests|AnalysisTests\\.ExportDirectoryPublicationTests|AnalysisTests\\.OBJDestinationTests|AnalysisTests\\.USDZAmbientTests|AnalysisTests\\.USDZBudgetTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T011048.409092Z-3fd4c1/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 202401042432,
+            "build_bytes": 14386819072,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 61005,
+          "seconds": 32.651,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 26,
+            "passedTests": 26,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.CutoutExportTests|AnalysisTests\\.ExportDirectoryPublicationTests|AnalysisTests\\.OBJDestinationTests|AnalysisTests\\.USDZAmbientTests|AnalysisTests\\.USDZBudgetTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T011048.409092Z-3fd4c1/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 202396610560,
+            "build_bytes": 14387544064,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 61281,
+          "seconds": 45.262,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 26,
+            "passedTests": 26,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261126T011048.409092Z-3fd4c1"
+    }
+  ],
+  "coverage": [
+    "Uniform per-face ambient and tint alpha are preserved as constant texture scale; material grouping uses the effective color",
+    "Different corner colors are reported as USDZ loss and retained exactly in GLB COLOR_0",
+    "Real three-block corner: strict USDZ retains previous output and clears staging, allowed loss returns warning, strict GLB preserves corner colors",
+    "Single native stone block remains accepted by strict USDZ",
+    "Published USDC layers are parsed by the installed usdcat; no downloads"
+  ],
+  "limits": [
+    "USDZ does not retain varying per-corner shading; this block implements the explicit strict/warnings alternative accepted by the review",
+    "No new shaders or texture baking; no live external viewer render",
+    "Unrelated working-tree changes preserved outside the commit"
+  ],
+  "specification": "https://openusd.org/release/spec_usdpreviewsurface.html",
+  "native_usdcat": {
+    "path": "/usr/bin/usdcat",
+    "available": true,
+    "sha256": "18709a45eeabb08ee3f4f8d31f9eeeb0290bf16ac42f3ab932b1f2be57075073",
+    "executable": true
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "verification_totals": {
+    "debug_tests": 26,
+    "asan_tests": 26
+  },
+  "resources": {
+    "free_gib": 188.45,
+    "build_gib": 13.4
+  },
+  "review": "One shared effective-color check owns USD material grouping and dynamic loss. Strict failure precedes publication, existing output retained, allowed-loss message returned through existing result. GLB corner colors stay exact."
+}

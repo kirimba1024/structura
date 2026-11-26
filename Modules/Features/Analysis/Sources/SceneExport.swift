@@ -7,6 +7,11 @@ import WorldModel
 import simd
 
 package enum SceneExport {
+    package static func usdaColor(_ face: SurfaceFace) -> SIMD4<Float>? {
+        let first = face.color(at: 0)
+        return (1..<4).allSatisfy { face.color(at: $0) == first } ? first : nil
+    }
+
     package static func glbVertexBytes(_ faces: Int, limit: Int) throws -> Int {
         let limit = min(limit, USDZArchive.limit)
         guard limit >= 32, faces >= 0, faces <= (limit - 32) / 288 else { throw ExportTooLarge(format: "GLB", limit: limit) }
@@ -112,7 +117,9 @@ package enum SceneExport {
 
     package static func usda(_ mesh: SurfaceMesh, to file: URL, limit: Int = USDZArchive.limit) throws {
         let usda = try ExportFile(file, limit: min(limit, USDZArchive.limit), format: "USDZ")
-        let groups = Dictionary(grouping: mesh.faces) { "\(String(format: "%03d",$0.layer)):\($0.overlay):\($0.texture):\($0.color):\($0.material.flags)" }
+        let groups = Dictionary(grouping: mesh.faces) {
+            "\(String(format: "%03d",$0.layer)):\($0.overlay):\($0.texture):\(usdaColor($0) ?? $0.color):\($0.material.flags)"
+        }
         try usda.write("#usda 1.0\n(\n    defaultPrim = \"Structura\"\n    upAxis = \"Y\"\n    metersPerUnit = 1\n)\ndef Xform \"Structura\" {\n")
         func list<T>(_ values: some Sequence<T>, _ text: (T) -> String) throws {
             var line = ""
@@ -130,6 +137,7 @@ package enum SceneExport {
         for (index, key) in groups.keys.sorted().enumerated() {
             let faces = groups[key]!
             let first = faces[0]
+            let color = usdaColor(first) ?? first.color
             let name = "Material\(index)"
             try usda.write(
                 "    def Mesh \"Mesh\(index)\" (prepend apiSchemas = [\"MaterialBindingAPI\"]) {\n        uniform token subdivisionScheme = \"none\"\n        bool doubleSided = \(!first.singleSided)\n        custom int structuraLayer = \(first.layer)\n        custom bool structuraOverlay = \(first.overlay)\n        point3f[] points = ["
@@ -164,7 +172,7 @@ package enum SceneExport {
                             token inputs:wrapS = "repeat"
                             token inputs:wrapT = "repeat"
                             custom bool structuraMipmapped = \(first.material.mipmapped)
-                            float4 inputs:scale = (\(first.color.x), \(first.color.y), \(first.color.z), \(first.color.w))
+                            float4 inputs:scale = (\(color.x), \(color.y), \(color.z), \(color.w))
                             float3 outputs:rgb
                             float outputs:a
                         }

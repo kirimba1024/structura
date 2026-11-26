@@ -711,3 +711,4 @@
 | 0728 | [Paste сохраняет корни сущностей за рамкой блоков](0728-paste-keeps-outside-entity-roots.md) | принято; BUG23-16 исправлен. |
 | 0729 | [Mirror сохраняет native-центр картины](0729-painting-mirror-keeps-native-center.md) | принято; BUG23-18 исправлен. |
 | 0730 | [Отметки поиска принадлежат UUID сущностей](0730-search-marks-belong-to-entity-identity.md) | принято; QUALITY25-04 исправлен. |
+| 0731 | [USDZ сообщает потерю углового затенения](0731-usdz-reports-corner-shading-loss.md) | принято; QUALITY25-02 исправлен. |

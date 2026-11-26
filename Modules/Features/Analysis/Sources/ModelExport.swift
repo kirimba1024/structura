@@ -18,6 +18,13 @@ package enum ModelFormat: String, CaseIterable, Sendable {
         default: nil
         }
     }
+
+    package func loss(for mesh: SurfaceMesh) -> String? {
+        if self == .usdz, mesh.faces.contains(where: { SceneExport.usdaColor($0) == nil }) {
+            return "USDZ omits corner shading; choose GLB to preserve it"
+        }
+        return loss
+    }
 }
 
 package struct ModelExportResult: Sendable {
@@ -90,12 +97,15 @@ package enum ModelExport {
             throw WorldError.invalid(format == .vox ? "The selection has no blocks to export" : "The selection has no blocks or creatures to export")
         }
         var simplified: [String] = []
+        var loss = format.loss
         func surface() throws -> SurfaceMesh {
             let mesh = ExportImages.prepared(try SurfaceMesh.build(value, materials: materials))
             guard !mesh.faces.isEmpty else { throw WorldError.invalid("The selection has no visible blocks to export") }
             guard !strict || mesh.limitations.isEmpty else {
                 throw WorldError.invalid("Some models are approximate: \(mesh.limitations.prefix(12).joined(separator: ", ")). Allow loss to export them")
             }
+            loss = format.loss(for: mesh)
+            if strict, format == .usdz, let loss { throw WorldError.invalid(loss + ". Allow loss to export it") }
             simplified = mesh.limitations
             return mesh
         }
@@ -120,7 +130,7 @@ package enum ModelExport {
         }
         if let companions { try checkCompanions(companions, model: file, replacing: allowsCompanionReplacement) }
         try ExportPublication.install(targets, from: staging, replacing: replacements)
-        return ModelExportResult(files: targets, simplified: simplified, loss: format.loss)
+        return ModelExportResult(files: targets, simplified: simplified, loss: loss)
     }
 
     package static func textureName(_ id: Int) -> String { id == -1 ? "objects.png" : "texture-\(id).png" }
