@@ -721,3 +721,4 @@
 | 0738 | [SNBT проверяет дерево без двоичной копии](0738-snbt-validates-without-binary-output.md) | принято; SNBT25 завершён. |
 | 0739 | [Порядок тайлов сохраняется до смены вида атласа](0739-atlas-order-follows-viewport-revision.md) | принято; ATLAS25-B выполнен. |
 | 0740 | [Apply использует готовую команду до загрузки контекста тела](0740-ready-placement-command-before-context-upload.md) | принято; PREVIEW23 выполнен. |
+| 0741 | [Бюджет Preview учитывает показываемые блочные грани](0741-preview-budget-counts-displayed-block-faces.md) | принято; MESH23 выполнен. |

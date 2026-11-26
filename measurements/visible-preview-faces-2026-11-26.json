@@ -1,0 +1,258 @@
+{
+  "block": "MESH23 budget only the displayed old block faces",
+  "date": "2026-11-26",
+  "baseline_commit": "c87e7f7b",
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/Meshing/Sources/EditPreview.swift": "f70dd55699e9495d49cb2631ae02eece291fa0ccfac734590001214196d156e8",
+    "Modules/Engine/Meshing/Sources/PreviewGeometry.swift": "1862f05024df3e07b5c3d635dca6c7fcae594e361561e30be9d822adb8523c23",
+    "Modules/Features/Editing/Sources/EditingPreview.swift": "ef808ca973db3126094fa5367b110d06f06660f0ba092c119b32a216cc3abb05",
+    "Modules/Engine/Meshing/Tests/VisiblePreviewFacesTests.swift": "fdac79760e76358e95bd806805c9696f61032bedd7bc38d48c807d0113ffa491",
+    "Modules/Features/Editing/Tests/VisibleMovePreviewTests.swift": "3be8a334321afe5b559eda2d6048d59ac0e6a415f668305dc8c98d4907610c8d"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Meshing/Sources/PreviewBlocks.swift": "a41a3fe34db435328fbcdafd27fc203994274b9cda35b27a647901b921cf1ad0",
+    "Modules/Engine/Meshing/Sources/PlacementPreview.swift": "5c67b590622f64771b89ef9b39dedc3160ef872e5656f0bfc26a65fb2f5cbff6",
+    "Modules/Engine/Meshing/Sources/EntityPreviewColumns.swift": "b6e63dbaca2449be098ead6d9e3a2f637e096a01feb189d5949c55d45c50af41",
+    "Modules/Features/Editing/Sources/EditingPlacementPreview.swift": "3feeef7cdda6155e380ec0318a4ef6bc3fedb761dd70cd054c665acc998a2b7e",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "b0c7c3f97b5f931815bf79e088e4c6e9aab8f57e39abb5d658e940dc1dd109b4",
+    "Modules/Features/Editing/Tests/PreparedPlacementCommandTests.swift": "03b58572eec3b49efe0edc6c758799f8f68ebb72a957d3ec98fd875ab02a9773"
+  },
+  "groups": [
+    "VisiblePreviewFacesTests",
+    "VisibleMovePreviewTests",
+    "PreviewGeometryWorkTests",
+    "PreviewSurfaceContextTests",
+    "PreviewSurfaceLightTests",
+    "RelitEntityPreviewTests",
+    "PlacementPreviewTests",
+    "PreparedPlacementCommandTests",
+    "LeafMovePreviewTests/testMovePreviewKeepsOtherCutoutModelsAndPartialFacesStable",
+    "WaterPlacementWorkflowTests",
+    "AcceptedPreviewHandoffTests",
+    "PlacementBodyRenderingTests"
+  ],
+  "resources": {
+    "free_gib": 187.97,
+    "build_gib": 13.48
+  },
+  "checks": [
+    {
+      "command": "mesh23-visible-faces-final: checkerboard Move, exact budget, light and masks, Debug and ASan",
+      "pid": 90390,
+      "status": "passed",
+      "seconds": 297.155,
+      "source_sha256": "10f746d932bbe165f73a75984f10e164f53189ea86a995e4d9ebb50dee059f0c",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "EditingTests\\.PreparedPlacementCommandTests|EditingTests\\.VisibleMovePreviewTests|MeshingTests\\.PlacementPreviewTests|MeshingTests\\.PreviewGeometryWorkTests|MeshingTests\\.PreviewSurfaceContextTests|MeshingTests\\.PreviewSurfaceLightTests|MeshingTests\\.RelitEntityPreviewTests|MeshingTests\\.VisiblePreviewFacesTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T054201.845729Z-5a40d9/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 201827393536,
+            "build_bytes": 14479306752,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 90396,
+          "seconds": 56.554,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 35,
+            "passedTests": 35,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T054201.845729Z-5a40d9/debug.xcresult",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/LeafMovePreviewTests/testMovePreviewKeepsOtherCutoutModelsAndPartialFacesStable",
+            "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+            "-only-testing:StructuraTests/WaterPlacementWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T054201.845729Z-5a40d9/debug-tests.log",
+          "storage": {
+            "free_bytes": 201821691904,
+            "build_bytes": 14480961536,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 90934,
+          "seconds": 61.974,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T054201.845729Z-5a40d9/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "EditingTests\\.PreparedPlacementCommandTests|EditingTests\\.VisibleMovePreviewTests|MeshingTests\\.PlacementPreviewTests|MeshingTests\\.PreviewGeometryWorkTests|MeshingTests\\.PreviewSurfaceContextTests|MeshingTests\\.PreviewSurfaceLightTests|MeshingTests\\.RelitEntityPreviewTests|MeshingTests\\.VisiblePreviewFacesTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T054201.845729Z-5a40d9/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 201816305664,
+            "build_bytes": 14482309120,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 91082,
+          "seconds": 107.467,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 35,
+            "passedTests": 35,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T054201.845729Z-5a40d9/debug-asan.xcresult",
+            "-only-testing:StructuraTests/AcceptedPreviewHandoffTests",
+            "-only-testing:StructuraTests/LeafMovePreviewTests/testMovePreviewKeepsOtherCutoutModelsAndPartialFacesStable",
+            "-only-testing:StructuraTests/PlacementBodyRenderingTests",
+            "-only-testing:StructuraTests/WaterPlacementWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T054201.845729Z-5a40d9/asan-tests.log",
+          "storage": {
+            "free_bytes": 201786060800,
+            "build_bytes": 14484152320,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 91607,
+          "seconds": 70.623,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T054201.845729Z-5a40d9/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261126T054201.845729Z-5a40d9"
+    }
+  ],
+  "coverage": [
+    "32^3 checkerboard Move: full old-surface preparation exceeds 131072 faces, the displayed destination has 98304 faces and equals an independent Paste",
+    "Face comparison hashes exact world Double coordinates, UV/layer/flags/packed light, colors and face multiplicity",
+    "Existing face limit: its exact boundary passes, one additional displayed face refuses; Erase/default true keep their original removal geometry",
+    "Changed cells and masks stay intact; invalid inputs and comparison cancellation still refuse",
+    "Negative chunk/section seams, water, cutout leaves, partial slab faces, final neighbor context and passenger lighting/masks",
+    "Actual EditingSession exact Move, Apply with the shown commandID, source/destination data, one Undo and Redo; existing offscreen geometry/light/mask/handoff routes"
+  ],
+  "limits": [
+    "This block closes a functional face-budget defect; it does not claim a new latency or FPS improvement from the historical prototype measurements",
+    "The 131072 displayed block-face limit and the independent entity-model admission remain unchanged",
+    "Integration verification uses the current worktree with pre-existing unrelated changes; actual source hashes identify that snapshot",
+    "Only synthetic columns and existing bundled resources; no user-source/world A writes, Release, visible windows, downloads or new caches"
+  ],
+  "budget_evidence": {
+    "debug-package-tests": {
+      "faces": 98304,
+      "changed_cells": 32768,
+      "masked_cells": 32768,
+      "world_faces_sha256": "baa27893458b859e886ac24deec9002267d5e93fbcfc4903bb61e9cf3f9fe081"
+    },
+    "asan-package-tests": {
+      "faces": 98304,
+      "changed_cells": 32768,
+      "masked_cells": 32768,
+      "world_faces_sha256": "baa27893458b859e886ac24deec9002267d5e93fbcfc4903bb61e9cf3f9fe081"
+    }
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true
+}

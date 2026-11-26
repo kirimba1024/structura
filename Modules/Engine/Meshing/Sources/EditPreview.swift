@@ -58,7 +58,7 @@ package enum EditPreview {
 
     package static func geometry(
         _ groups: [Group], before columns: [ColumnAddress: ChunkColumn], after prepared: [ColumnAddress: ChunkColumn], materials: MaterialLibrary,
-        check: @Sendable () throws -> Void = {}
+        showsRemovals: Bool = true, check: @Sendable () throws -> Void = {}
     ) throws -> PreviewGeometry {
         guard let origin = groups.first?.bounds.lower else { throw WorldError.invalid("Empty preview") }
         for group in groups {
@@ -74,7 +74,7 @@ package enum EditPreview {
             try builder.append(
                 PreviewGeometry.build(
                     before: before, after: after, origin: group.bounds.lower, materials: materials,
-                    context: prepared, sourceContext: columns, repairNeighbors: false, check: check), check: check)
+                    context: prepared, sourceContext: columns, repairNeighbors: false, showsRemovals: showsRemovals, check: check), check: check)
         }
         var changed = Set(builder.replacedBlocks)
         for (address, column) in prepared {

@@ -196,7 +196,7 @@ package struct PreviewGeometry: Sendable {
     package static func build(
         before: BlockClipboard, after: BlockClipboard, origin: BlockPosition, materials: MaterialLibrary, context: [ColumnAddress: ChunkColumn]? = nil,
         sourceContext: [ColumnAddress: ChunkColumn]? = nil,
-        repairNeighbors: Bool = true, check: @Sendable () throws -> Void = {}
+        repairNeighbors: Bool = true, showsRemovals: Bool = true, check: @Sendable () throws -> Void = {}
     ) throws -> Self {
         try check()
         try before.validate()
@@ -250,6 +250,7 @@ package struct PreviewGeometry: Sendable {
                         vertices: part.vertices, origin: part.origin, changedCells: 0, replacedEntities: part.replacedEntities,
                         effects: part.effects, motions: part.motions))
             }
+            if erase && !showsRemovals { continue }
             var displayed =
                 context != nil && !erase
                 ? BlockClipboard(
