@@ -11,16 +11,19 @@ struct JigsawAssemblyOverlay: View {
 
     var body: some View {
         GeometryReader { geometry in
-            if let scene = session.jigsawScene, scene.revision == workspace.revision, let project = workspace.project, let assembly = project.assembly {
+            if let scene = session.jigsawScene, scene.projectID == workspace.identifier, scene.revision == workspace.revision,
+                let project = workspace.project, let assembly = project.assembly
+            {
                 let view = CameraSnapshot(
                     position: session.cameraPresentation.position, forward: session.cameraPresentation.forward,
                     aspect: Float(max(1, geometry.size.width) / max(1, geometry.size.height)), inputAt: nil)
                 let selected = assembly.instances.first { $0.id == workspace.selectedInstance }
                 let connections = Set([workspace.selectedConnection, workspace.hoveredConnection].compactMap { $0 })
                 let focus = Set([workspace.selectedInstance, workspace.hoveredInstance].compactMap { $0 })
-                    .union(assembly.connections.filter { connections.contains($0.id) }.flatMap { [$0.from, $0.to] })
-                let links = workspace.connectionsShown ? assembly.connections.filter { focus.isEmpty || focus.contains($0.from) || focus.contains($0.to) } : []
-                let highlighted = focus.union(links.flatMap { [$0.from, $0.to] })
+                    .union(scene.connections.filter { connections.contains($0.id) }.flatMap { [$0.link.from, $0.link.to] })
+                let links =
+                    workspace.connectionsShown ? scene.connections.filter { focus.isEmpty || focus.contains($0.link.from) || focus.contains($0.link.to) } : []
+                let highlighted = focus.union(links.flatMap { [$0.link.from, $0.link.to] })
                 ZStack(alignment: .topLeading) {
                     Canvas { context, size in
                         for instance in assembly.instances where highlighted.contains(instance.id) {
@@ -28,48 +31,48 @@ struct JigsawAssemblyOverlay: View {
                             drawBounds(bounds, view: view, size: size, selected: instance.id == workspace.selectedInstance, context: &context)
                         }
                         for link in links {
-                            guard let (a, b) = assembly.endpoints(link),
-                                let from = projectPoint(a.vector + SIMD3(repeating: 0.5), view: view, size: size),
-                                let to = projectPoint(b.vector + SIMD3(repeating: 0.5), view: view, size: size)
+                            guard let from = projectPoint(link.start.vector + SIMD3(repeating: 0.5), view: view, size: size),
+                                let to = projectPoint(link.end.vector + SIMD3(repeating: 0.5), view: view, size: size)
                             else { continue }
                             var line = Path()
                             line.move(to: from)
                             line.addLine(to: to)
                             context.stroke(line, with: .color(.black), lineWidth: connections.contains(link.id) ? 7 : 5)
                             context.stroke(
-                                line, with: .color(assembly.joined(link, in: project) ? Appearance.accent : .red),
+                                line, with: .color(link.joined ? Appearance.accent : .red),
                                 lineWidth: connections.contains(link.id) ? 3 : 2)
                         }
                     }.allowsHitTesting(false)
                     ForEach(links) { link in
-                        if let (a, b) = assembly.endpoints(link), let point = projectPoint((a.vector + b.vector) / 2, view: view, size: geometry.size) {
+                        if let point = projectPoint((link.start.vector + link.end.vector) / 2, view: view, size: geometry.size) {
                             Button {
+                                guard scene.projectID == workspace.identifier, scene.revision == workspace.revision else { return }
                                 workspace.selectedConnection = link.id
-                                workspace.selectedInstance = link.from
+                                workspace.selectedInstance = link.link.from
                             } label: {
-                                Circle().fill(assembly.joined(link, in: project) ? Appearance.accent : .red)
+                                Circle().fill(link.joined ? Appearance.accent : .red)
                                     .overlay(Circle().stroke(.white, lineWidth: 2)).frame(width: 14, height: 14)
                             }.buttonStyle(.plain).frame(width: 28, height: 28)
                                 .accessibilityLabel("Inspect connection").hoverHint("Inspect connection\nShow the two parts joined here.")
                                 .onHover { workspace.hoveredConnection = $0 ? link.id : nil }.position(point)
                         }
                     }
-                    if let link = assembly.connections.first(where: { $0.id == workspace.selectedConnection }), let (a, b) = assembly.endpoints(link) {
+                    if let link = scene.connections.first(where: { $0.id == workspace.selectedConnection }) {
                         VStack(alignment: .leading, spacing: 6) {
-                            Text(assembly.joined(link, in: project) ? "Connected parts" : "Disconnected joint").font(Appearance.body)
-                            Text(project.name(for: assembly.instances.first(where: { $0.id == link.from })?.part ?? link.from)).font(Appearance.note)
-                            Text(project.name(for: assembly.instances.first(where: { $0.id == link.to })?.part ?? link.to)).font(Appearance.note)
+                            Text(link.joined ? "Connected parts" : "Disconnected joint").font(Appearance.body)
+                            Text(project.name(for: assembly.instances.first(where: { $0.id == link.link.from })?.part ?? link.link.from)).font(Appearance.note)
+                            Text(project.name(for: assembly.instances.first(where: { $0.id == link.link.to })?.part ?? link.link.to)).font(Appearance.note)
                             PixelActionGroup {
                                 IconActionButton("scope", title: "Focus first part", detail: "Frame the first part without changing its position.") {
-                                    session.fitJigsawAssembly(part: link.from)
+                                    session.fitJigsawAssembly(part: link.link.from)
                                 }
                                 IconActionButton("scope", title: "Focus second part", detail: "Frame the second part without changing its position.") {
-                                    session.fitJigsawAssembly(part: link.to)
+                                    session.fitJigsawAssembly(part: link.link.to)
                                 }
                                 close
                             }
                         }.padding(8).background(Appearance.paper).border(Appearance.muted).frame(width: 240)
-                            .position(cardPoint((a.vector + b.vector) / 2, view: view, size: geometry.size))
+                            .position(cardPoint((link.start.vector + link.end.vector) / 2, view: view, size: geometry.size))
                     } else if let selected, let bounds = assembly.bounds(of: selected, in: project) {
                         VStack(alignment: .leading, spacing: 6) {
                             Text(project.name(for: selected.part)).font(Appearance.body).lineLimit(2)

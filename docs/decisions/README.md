@@ -715,3 +715,4 @@
 | 0732 | [Save проверяет байты структуры без повторного разбора](0732-structure-save-checks-bytes-without-reparse.md) | принято; SAVE25 выполнен. |
 | 0733 | [Одно точное сравнение блоков для Save и legacy](0733-one-exact-block-comparison-for-save-and-legacy.md) | принято; VERIFY25 выполнен. |
 | 0734 | [Не пересобирать ключи неизменного вида atlas](0734-reuse-the-selected-atlas-viewport.md) | принято; ATLAS25 выполнен. |
+| 0735 | [Связи готовятся вместе со сценой Jigsaw](0735-prepared-connections-belong-to-the-jigsaw-scene.md) | принято; JIGSAW25 выполнен. |

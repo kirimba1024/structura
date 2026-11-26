@@ -43,7 +43,7 @@ extension DocumentSession {
             options: root.options, application: application,
             role: .jigsaw(
                 .init(
-                    projectID: project, revision: revision, origin: prepared.origin,
+                    projectID: project, revision: revision, origin: prepared.origin, connections: prepared.connections,
                     seed: workspace.project?.assembly?.customized == true ? nil : workspace.project?.assembly?.seed,
                     details: workspace.variationDetails)))
         child.dialogs.window = root.dialogs.window

@@ -5,8 +5,35 @@ import Voxel
 import WorldModel
 
 package struct JigsawScene: Sendable {
+    package struct Connection: Equatable, Identifiable, Sendable {
+        package let link: JigsawAssembly.Connection
+        package let start: BlockPosition
+        package let end: BlockPosition
+        package let joined: Bool
+        package var id: String { link.id }
+    }
+
     package let blocks: BlockClipboard
     package let origin: BlockPosition
+    package let connections: [Connection]
+
+    private init(
+        blocks: BlockClipboard, origin: BlockPosition, assembly: JigsawAssembly, project: JigsawProject,
+        check: @Sendable () throws -> Void
+    ) throws {
+        self.blocks = blocks
+        self.origin = origin
+        var connections: [Connection] = []
+        connections.reserveCapacity(assembly.connections.count)
+        for link in assembly.connections {
+            try check()
+            guard let (start, end) = assembly.endpoints(link) else {
+                throw WorldError.invalid("An assembly connection refers to an unavailable part")
+            }
+            connections.append(Connection(link: link, start: start, end: end, joined: assembly.joined(link, in: project)))
+        }
+        self.connections = connections
+    }
 
     private static func decode(_ data: Data) throws -> BlockClipboard {
         var reader = NBTReader(data.starts(with: [0x1f, 0x8b]) ? try Inflater.decode(data, limit: 128 << 20) : data)
@@ -15,6 +42,7 @@ package struct JigsawScene: Sendable {
     }
 
     package static func prepare(_ project: JigsawProject, check: @Sendable () throws -> Void = {}) throws -> Self {
+        try check()
         guard let assembly = project.assembly else { throw WorldError.invalid("This pack needs a generated assembly") }
         try assembly.verified(in: project)
         if let rendered = assembly.rendered { return try editedRender(rendered, assembly: assembly, project: project, check: check) }
@@ -73,7 +101,7 @@ package struct JigsawScene: Sendable {
             }
             try composer.place(blocks, at: area.lower, copyEntities: true, check: check)
         }
-        return Self(blocks: try composer.finish(), origin: bounds.lower)
+        return try Self(blocks: composer.finish(), origin: bounds.lower, assembly: assembly, project: project, check: check)
     }
 
     private static func editedRender(
@@ -92,7 +120,7 @@ package struct JigsawScene: Sendable {
                 previous[$0.id] != $0 || assembly.sourceFingerprints[$0.part] != rendered.sourceFingerprints[$0.part]
             }.map(\.id)
         ).union(previous.keys.filter { current[$0] == nil })
-        if changed.isEmpty { return Self(blocks: original, origin: originalBounds.lower) }
+        if changed.isEmpty { return try Self(blocks: original, origin: originalBounds.lower, assembly: assembly, project: project, check: check) }
         let removed = rendered.instances.filter { changed.contains($0.id) }.compactMap { baseline.bounds(of: $0, in: project) }
         for instance in rendered.instances where changed.contains(instance.id) {
             guard let area = baseline.bounds(of: instance, in: project) else { continue }
@@ -154,7 +182,7 @@ package struct JigsawScene: Sendable {
                 try composer.place(piece.blocks, at: piece.origin, copyEntities: true, check: check)
             }
         }
-        return Self(blocks: try composer.finish(), origin: bounds.lower)
+        return try Self(blocks: composer.finish(), origin: bounds.lower, assembly: assembly, project: project, check: check)
     }
 
     private static func crop(_ blocks: BlockClipboard, to area: BlockSelection, check: @Sendable () throws -> Void) throws -> BlockClipboard {

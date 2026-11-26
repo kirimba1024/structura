@@ -1,0 +1,375 @@
+{
+  "block": "JIGSAW25",
+  "date": "2026-11-26",
+  "baseline_commit": "3e94043b",
+  "status": "JIGSAW25 passed; common chrome remains open",
+  "source_hashes": {
+    "Modules/Features/Jigsaw/Sources/JigsawScene.swift": "9cfc954999ee040c00ed103155b246996e038f6fd5632feb070f4392f36bab11",
+    "Modules/Features/Jigsaw/Composition/JigsawAssemblyOverlay.swift": "5ea2948dcf7e002ec8e7a1c1cafff672659cfabfa32adb1df2698f95bc1d0470",
+    "Modules/Features/Jigsaw/Composition/JigsawSceneActions.swift": "1b6b274725799f75035a1f57ba6689e3fb3d19b57a0698710047177b7d214db3",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "c1551fc5ea0bda64244724a86a0c3e1a9d6c94672e1a8aa8d7f7d2582c195a6e",
+    "Modules/Features/Jigsaw/Tests/JigsawPreparedConnectionsTests.swift": "0a76f9118ea7fcbf5a004afbf148ad4d0a2501d1e0cfb77b34ad3a1979e3417d",
+    "Modules/Features/Jigsaw/Tests/JigsawOperationTests.swift": "ec0fbf8939a4219f0ab598b107150262080fcda241745554b5deb18a2a0aacb3",
+    "Modules/Shell/Tests/JigsawPreparedConnectionWorkflowTests.swift": "f955280ea846de592b9e83aa1f99c48a4cfbc23cf229ffaa792ba0481d83b6d5"
+  },
+  "integration_source_hashes": {
+    "Modules/Features/Jigsaw/Sources/JigsawWorkspace.swift": "e9de6e2d75a3ee6913ad174957e267eb3052742fcdbb800fac8314f8bc93ab2a",
+    "Modules/Engine/JigsawCore/Sources/JigsawAssembly.swift": "a4119bd35e4d068fbb7aab2c995e0747a6068067018630275bc83be10590c36a",
+    "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "0bcaeed7eda86e5fe6e06b5d604d73ca1cf89d59fa4489973f6c636518824f0c"
+  },
+  "groups": [
+    "JigsawPreparedConnectionsTests",
+    "JigsawSceneTests",
+    "JigsawOperationTests",
+    "JigsawWorkspaceTests",
+    "JigsawAssemblyTests",
+    "JigsawAssemblyWorkflowTests",
+    "JigsawPreparedConnectionWorkflowTests"
+  ],
+  "resources": {
+    "free_gib": 188.1,
+    "build_gib": 13.51
+  },
+  "checks": [
+    {
+      "command": "jigsaw25-final: Debug and ASan prepared connections, publication, overlay and chrome",
+      "pid": 70849,
+      "status": "failed",
+      "seconds": 20.288,
+      "source_sha256": "0747a1cc826dd0069ec7ba995171560363e71d365e54d6122b4a80d8a6c30b49",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "JigsawCoreTests\\.JigsawAssemblyTests|JigsawTests\\.JigsawOperationTests|JigsawTests\\.JigsawPreparedConnectionsTests|JigsawTests\\.JigsawSceneTests|JigsawTests\\.JigsawWorkspaceTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261126T022108.151059Z-91e976/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 202156982272,
+            "build_bytes": 14409490432,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 70855,
+          "seconds": 19.859,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "id": "20261126T022108.151059Z-91e976",
+      "reason": "Compilation stopped before tests: overlapping access in the new global-rotation fixture; copied input instances to a local value. Product code unchanged.",
+      "failing_test_source_sha256": "19f78d2bca8228023209f836b70049ca7b3b085281762ece83d9e7c858229e31"
+    },
+    {
+      "command": "jigsaw25-final: Debug and ASan prepared connections, publication, overlay and chrome",
+      "pid": 71024,
+      "status": "failed",
+      "seconds": 288.344,
+      "source_sha256": "50b07b619299034216277fada522f456de4897f1f1365d5a10cf360e9c6aa542",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "JigsawCoreTests\\.JigsawAssemblyTests|JigsawTests\\.JigsawOperationTests|JigsawTests\\.JigsawPreparedConnectionsTests|JigsawTests\\.JigsawSceneTests|JigsawTests\\.JigsawWorkspaceTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T022205.344981Z-8f9730/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 202155524096,
+            "build_bytes": 14410264576,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 71030,
+          "seconds": 23.908,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T022205.344981Z-8f9730/debug.xcresult",
+            "-only-testing:StructuraTests/CommandAvailabilityTests",
+            "-only-testing:StructuraTests/InspectorPresentationTests",
+            "-only-testing:StructuraTests/IsolatedWorkspaceChromeTests",
+            "-only-testing:StructuraTests/JigsawAssemblyWorkflowTests",
+            "-only-testing:StructuraTests/JigsawPreparedConnectionWorkflowTests",
+            "-only-testing:StructuraTests/SaveOwnerRoutingTests",
+            "-only-testing:StructuraTests/WorkspaceNavigationTests",
+            "-only-testing:StructuraTests/WorkspaceToolDockTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261126T022205.344981Z-8f9730/debug-tests.log",
+          "storage": {
+            "free_bytes": 202154901504,
+            "build_bytes": 14410661888,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 71236,
+          "seconds": 263.935,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 51,
+            "passedTests": 45,
+            "failedTests": 5,
+            "skippedTests": 1,
+            "testFailures": [
+              {
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"HoverHintTarget\" - Copy trimmed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 11,
+                "testIdentifierString": "InspectorPresentationTests/testAnalysisCalculatesOnOpeningAndKeepsCommandsAboveTheReport()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InspectorPresentationTests/testAnalysisCalculatesOnOpeningAndKeepsCommandsAboveTheReport",
+                "testName": "testAnalysisCalculatesOnOpeningAndKeepsCommandsAboveTheReport()"
+              },
+              {
+                "failureText": "XCTAssertEqualWithAccuracy failed: (\"128.0\") is not equal to (\"160.0\") +/- (\"0.5\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 12,
+                "testIdentifierString": "InspectorPresentationTests/testApplyStaysImmediatelyBeforeCancelAndErrorsDoNotMoveControls()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InspectorPresentationTests/testApplyStaysImmediatelyBeforeCancelAndErrorsDoNotMoveControls",
+                "testName": "testApplyStaysImmediatelyBeforeCancelAndErrorsDoNotMoveControls()"
+              },
+              {
+                "failureText": "XCTAssertGreaterThanOrEqual failed: (\"4\") is less than (\"8\") - Paint must show at least two complete rows without shrinking the cards",
+                "targetName": "StructuraTests",
+                "testIdentifier": 36,
+                "testIdentifierString": "WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales",
+                "testName": "testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(WorldModel.BlockPosition(x: 3, y: 0, z: 0))\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 39,
+                "testIdentifierString": "WorkspaceToolDockTests/testFlyAndTabPreservePendingPlacementSelectionCameraAndToolContexts()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testFlyAndTabPreservePendingPlacementSelectionCameraAndToolContexts",
+                "testName": "testFlyAndTabPreservePendingPlacementSelectionCameraAndToolContexts()"
+              },
+              {
+                "failureText": "XCTAssertEqualWithAccuracy failed: (\"703.0\") is not equal to (\"800.0\") +/- (\"1.0\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 46,
+                "testIdentifierString": "WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceToolDockTests/testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls",
+                "testName": "testSelectionDetailsAreCenteredCompactAndIndependentFromToolControls()"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261126T022205.344981Z-8f9730"
+    },
+    {
+      "command": "jigsaw25-asan: remaining prepared connections and overlay checks",
+      "pid": 71605,
+      "status": "passed",
+      "seconds": 141.819,
+      "source_sha256": "50b07b619299034216277fada522f456de4897f1f1365d5a10cf360e9c6aa542",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "JigsawCoreTests\\.JigsawAssemblyTests|JigsawTests\\.JigsawOperationTests|JigsawTests\\.JigsawPreparedConnectionsTests|JigsawTests\\.JigsawSceneTests|JigsawTests\\.JigsawWorkspaceTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T023114.524899Z-6daa1e/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 201970974720,
+            "build_bytes": 14502297600,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 71611,
+          "seconds": 35.304,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T023114.524899Z-6daa1e/debug-asan.xcresult",
+            "-only-testing:StructuraTests/JigsawAssemblyWorkflowTests",
+            "-only-testing:StructuraTests/JigsawPreparedConnectionWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T023114.524899Z-6daa1e/asan-tests.log",
+          "storage": {
+            "free_bytes": 201968115712,
+            "build_bytes": 14503575552,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 71846,
+          "seconds": 106.132,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T023114.524899Z-6daa1e/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261126T023114.524899Z-6daa1e"
+    }
+  ],
+  "coverage": [
+    "Prepared endpoints and confirmed joint status match JigsawAssembly through four rotations and translated origin",
+    "Adjacent points without actual connectors remain unconfirmed; historical rendered and changed layouts have their own facts",
+    "Cancellation during connection preparation never returns a partial scene",
+    "1024 instances,1023 links,992 confirmed joints and31 row breaks",
+    "Failed and late cancelled generation preserve the previous facts",
+    "Offscreen overlay receives published facts, keeps button projections and focus filtering across camera and selection changes, hides obsolete generation, and displays fresh buttons for a new assembly",
+    "Source world and Jigsaw pack remain unchanged; existing chrome and assembly rendering workflows"
+  ],
+  "limits": [
+    "No downloads, live window, physical click or Minecraft runtime launch",
+    "No current FPS, CPU timing, energy or peak RSS claim; original Release evidence remains in preview-value-2026-11-23.json reuse25.atlas25_verify25.JIGSAW25",
+    "DocumentSession has existing unrelated WIP; only the Jigsaw import and connection field belong to this change"
+  ],
+  "debug_xcode_target_results": [
+    {
+      "name": "testLongAssemblyFitsBetweenTheHeaderAndSeedAtBothWindowSizes()",
+      "result": "Passed",
+      "nodeIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/JigsawAssemblyWorkflowTests/testLongAssemblyFitsBetweenTheHeaderAndSeedAtBothWindowSizes"
+    },
+    {
+      "name": "testOneFileOpensTheWholeAssemblyInMetalAndKeepsTheSourceWorldUnchanged()",
+      "result": "Passed",
+      "nodeIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/JigsawAssemblyWorkflowTests/testOneFileOpensTheWholeAssemblyInMetalAndKeepsTheSourceWorldUnchanged"
+    },
+    {
+      "name": "testViewPresetsFocusAndConnectionsShareTheSameImmutableAssembly()",
+      "result": "Passed",
+      "nodeIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/JigsawAssemblyWorkflowTests/testViewPresetsFocusAndConnectionsShareTheSameImmutableAssembly"
+    },
+    {
+      "name": "testOverlayUsesThePublishedConnectionsAcrossCameraSelectionAndAssemblyChanges()",
+      "result": "Passed",
+      "nodeIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/JigsawPreparedConnectionWorkflowTests/testOverlayUsesThePublishedConnectionsAcrossCameraSelectionAndAssemblyChanges"
+    }
+  ],
+  "common_chrome": {
+    "status": "5 failures and 1 skip; retained as unresolved",
+    "source_run": "20261126T022205.344981Z-8f9730",
+    "scope": "InspectorPresentationTests and WorkspaceToolDockTests exercise ordinary selection/Paint/Copy panels; they do not enter Jigsaw. No baseline run was made to date these failures. No unrelated UI implementation changed in this block.",
+    "non_jigsaw_passed": 41,
+    "failures": 5,
+    "skipped": 1
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "targeted_result": {
+    "debug_passed": 28,
+    "asan_passed": 28,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "24 package and 4 Shell Jigsaw tests; wider Debug chrome results retained separately"
+  }
+}

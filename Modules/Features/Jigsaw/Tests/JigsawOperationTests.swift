@@ -46,6 +46,7 @@ import XCTest
         configure(workspace)
         workspace.selectedInstance = "hall"
         let previous = workspace.project
+        let previousScene = try await workspace.prepareScene()
         let details = workspace.variationDetails
         do {
             try await workspace.generateAssembly(seed: 17).value
@@ -56,6 +57,8 @@ import XCTest
         XCTAssertEqual(workspace.variationDetails, details)
         XCTAssertEqual(workspace.error, "Generator failed")
         XCTAssertFalse(workspace.busy)
+        let retained = try await workspace.prepareScene()
+        XCTAssertEqual(retained.connections, previousScene.connections)
     }
 
     func testRepeatedRequestsCannotQueueGeneratorsAndStopRejectsALateResult() async throws {
@@ -75,6 +78,7 @@ import XCTest
         try await workspace.openExample().value
         configure(workspace)
         let previous = workspace.project
+        let previousScene = try await workspace.prepareScene()
         let identity = workspace.identifier
         let pending = workspace.generateAssembly(seed: 42)
         for _ in 0..<10 {
@@ -97,6 +101,8 @@ import XCTest
         XCTAssertEqual(workspace.identifier, identity)
         XCTAssertFalse(workspace.busy)
         XCTAssertEqual(workspace.generationDetails, "")
+        let retained = try await workspace.prepareScene()
+        XCTAssertEqual(retained.connections, previousScene.connections)
     }
 
     func testMissingRuntimeNeverPreventsOpeningAPreparedAssembly() async throws {
