@@ -1,0 +1,600 @@
+{
+  "block": "ATLAS25-B one remaining-tile order per viewport revision",
+  "date": "2026-11-26",
+  "baseline_commit": "45f002a4",
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/AtlasCore/Sources/AtlasBuilder.swift": "dc38409d1bda8a544091432c1c198afde8da128b378df4b2bf18c24ac05e543e",
+    "Modules/Engine/AtlasCore/Sources/AtlasTileOrder.swift": "912b00ca52dd711bf2e73b65a27d8df258918590e42263b5351c53bd99d345a9",
+    "Modules/Engine/AtlasCore/Tests/AtlasProgressTests.swift": "219abf4de4fd056142b2c4e0e757801d9c62be287ba901b6199744dfe805dcf0",
+    "Modules/Engine/AtlasCore/Tests/AtlasTileOrderTests.swift": "b5407e51457ead078e775236de68cd331ec366acc4935b006a2b9bcf0ed2da0c",
+    "Modules/Features/Atlas/Sources/WorldAtlasDemandSource.swift": "93e531bb909c2300344ba52a1ec720f331a9178722b4c1d69388bf77dfea9ae5",
+    "Modules/Features/Atlas/Sources/WorldAtlasWorker.swift": "4f4f8218be50c1b761ace8c4043e02660766580a5aa12f7ffd7b4b8a6123c555",
+    "Modules/Features/Atlas/Sources/WorldAtlasRefinement.swift": "96a35c1d8321f97471616d8f68c62350f4451b6e024cea8961311b45f9a620ee",
+    "Modules/Features/Atlas/Tests/WorldAtlasPrioritySnapshotTests.swift": "b33e7076b5c91732a9b1fec4aeca789b5d9f07396c261b3a904b09968ea7d72e",
+    "Modules/Features/Atlas/Tests/WorldAtlasOrderMeasurementTests.swift": "d1d5e02301748778d84813d10b67ef8e433b3db3a69f92d8c4f67e79d4e91432"
+  },
+  "integration_source_hashes": {
+    "Modules/Features/Atlas/Sources/WorldAtlasModel.swift": "613dac051a38423740005dd9aae5757ecbff0f8b7867ba157ccd1ebf763c04c4",
+    "Modules/Engine/AtlasCore/Sources/AtlasTile.swift": "142dad759fc1cc0825e6953fec808011afc935552b6667cd79c9af31ede05e60",
+    "Modules/Engine/AtlasCore/Sources/AtlasCatalog.swift": "fc0f87de986e5343109d7c7f90a5548fa2d09249469c885b7f22b111b80a8779",
+    "Modules/Features/Atlas/Tests/WorldAtlasDemandTests.swift": "aa334a6ddfb1a0ab58be075b73b3fb462dfa19fa765b8736a1fad27edd8966e3",
+    "Modules/Features/Atlas/Tests/WorldAtlasWorkerTests.swift": "dc5113ef5c24053acc69d79f5fa09a99396fb2b8f2dc9373b30056e78c6d04af",
+    "Modules/Features/Atlas/Tests/WorldAtlasIntegrityTests.swift": "a74ac463aed70f783809edef156fa979d78987e3572dfc775289dff66a52f23b"
+  },
+  "groups": [
+    "AtlasTileOrderTests",
+    "WorldAtlasPrioritySnapshotTests",
+    "AtlasProgressTests",
+    "WorldAtlasDemandTests",
+    "WorldAtlasWorkerTests",
+    "WorldAtlasIntegrityTests"
+  ],
+  "resources": {
+    "free_gib": 187.98,
+    "build_gib": 13.48
+  },
+  "checks": [
+    {
+      "command": "atlas25-order-final: revision order, partial terrain, immutable source, Debug and ASan",
+      "pid": 83725,
+      "status": "passed",
+      "seconds": 120.748,
+      "source_sha256": "aa7f1b20b5d3541204436bf11b7a85055af88e748c9214ee1e7ce6ae9a8f20f6",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasCoreTests\\.AtlasProgressTests|AtlasCoreTests\\.AtlasTileOrderTests|AtlasTests\\.WorldAtlasDemandTests|AtlasTests\\.WorldAtlasIntegrityTests|AtlasTests\\.WorldAtlasPrioritySnapshotTests|AtlasTests\\.WorldAtlasWorkerTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T043207.394861Z-cf1899/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 201843671040,
+            "build_bytes": 14471315456,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 83731,
+          "seconds": 29.164,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 19,
+            "passedTests": 19,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "empty-legacy",
+          "command": [
+            "/usr/bin/env",
+            "STRUCTURA_ATLAS_ORDER_MEASURE=legacy",
+            "STRUCTURA_ATLAS_ORDER_COUNT=0",
+            "swift",
+            "test",
+            "--skip-build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests.WorldAtlasOrderMeasurementTests/testViewPrioritySelection"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T043207.394861Z-cf1899/empty-legacy.log",
+          "pid": 84007,
+          "seconds": 4.64,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "empty-cached",
+          "command": [
+            "/usr/bin/env",
+            "STRUCTURA_ATLAS_ORDER_MEASURE=cached",
+            "STRUCTURA_ATLAS_ORDER_COUNT=0",
+            "swift",
+            "test",
+            "--skip-build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests.WorldAtlasOrderMeasurementTests/testViewPrioritySelection"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T043207.394861Z-cf1899/empty-cached.log",
+          "pid": 84114,
+          "seconds": 4.897,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "warm-legacy",
+          "command": [
+            "/usr/bin/env",
+            "STRUCTURA_ATLAS_ORDER_MEASURE=legacy",
+            "STRUCTURA_ATLAS_ORDER_COUNT=256",
+            "swift",
+            "test",
+            "--skip-build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests.WorldAtlasOrderMeasurementTests/testViewPrioritySelection"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T043207.394861Z-cf1899/warm-legacy.log",
+          "pid": 84216,
+          "seconds": 4.604,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "warm-cached",
+          "command": [
+            "/usr/bin/env",
+            "STRUCTURA_ATLAS_ORDER_MEASURE=cached",
+            "STRUCTURA_ATLAS_ORDER_COUNT=256",
+            "swift",
+            "test",
+            "--skip-build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests.WorldAtlasOrderMeasurementTests/testViewPrioritySelection"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T043207.394861Z-cf1899/warm-cached.log",
+          "pid": 84318,
+          "seconds": 4.602,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "pair-0-legacy",
+          "command": [
+            "/usr/bin/env",
+            "STRUCTURA_ATLAS_ORDER_MEASURE=legacy",
+            "STRUCTURA_ATLAS_ORDER_COUNT=256",
+            "swift",
+            "test",
+            "--skip-build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests.WorldAtlasOrderMeasurementTests/testViewPrioritySelection"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T043207.394861Z-cf1899/pair-0-legacy.log",
+          "pid": 84420,
+          "seconds": 4.268,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "pair-0-cached",
+          "command": [
+            "/usr/bin/env",
+            "STRUCTURA_ATLAS_ORDER_MEASURE=cached",
+            "STRUCTURA_ATLAS_ORDER_COUNT=256",
+            "swift",
+            "test",
+            "--skip-build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests.WorldAtlasOrderMeasurementTests/testViewPrioritySelection"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T043207.394861Z-cf1899/pair-0-cached.log",
+          "pid": 84496,
+          "seconds": 4.305,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "pair-1-cached",
+          "command": [
+            "/usr/bin/env",
+            "STRUCTURA_ATLAS_ORDER_MEASURE=cached",
+            "STRUCTURA_ATLAS_ORDER_COUNT=256",
+            "swift",
+            "test",
+            "--skip-build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests.WorldAtlasOrderMeasurementTests/testViewPrioritySelection"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T043207.394861Z-cf1899/pair-1-cached.log",
+          "pid": 84575,
+          "seconds": 4.309,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "pair-1-legacy",
+          "command": [
+            "/usr/bin/env",
+            "STRUCTURA_ATLAS_ORDER_MEASURE=legacy",
+            "STRUCTURA_ATLAS_ORDER_COUNT=256",
+            "swift",
+            "test",
+            "--skip-build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests.WorldAtlasOrderMeasurementTests/testViewPrioritySelection"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T043207.394861Z-cf1899/pair-1-legacy.log",
+          "pid": 84651,
+          "seconds": 4.285,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "pair-2-legacy",
+          "command": [
+            "/usr/bin/env",
+            "STRUCTURA_ATLAS_ORDER_MEASURE=legacy",
+            "STRUCTURA_ATLAS_ORDER_COUNT=256",
+            "swift",
+            "test",
+            "--skip-build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests.WorldAtlasOrderMeasurementTests/testViewPrioritySelection"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T043207.394861Z-cf1899/pair-2-legacy.log",
+          "pid": 84727,
+          "seconds": 4.271,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "pair-2-cached",
+          "command": [
+            "/usr/bin/env",
+            "STRUCTURA_ATLAS_ORDER_MEASURE=cached",
+            "STRUCTURA_ATLAS_ORDER_COUNT=256",
+            "swift",
+            "test",
+            "--skip-build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests.WorldAtlasOrderMeasurementTests/testViewPrioritySelection"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T043207.394861Z-cf1899/pair-2-cached.log",
+          "pid": 84803,
+          "seconds": 4.282,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "pair-3-cached",
+          "command": [
+            "/usr/bin/env",
+            "STRUCTURA_ATLAS_ORDER_MEASURE=cached",
+            "STRUCTURA_ATLAS_ORDER_COUNT=256",
+            "swift",
+            "test",
+            "--skip-build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests.WorldAtlasOrderMeasurementTests/testViewPrioritySelection"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T043207.394861Z-cf1899/pair-3-cached.log",
+          "pid": 84879,
+          "seconds": 4.289,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "pair-3-legacy",
+          "command": [
+            "/usr/bin/env",
+            "STRUCTURA_ATLAS_ORDER_MEASURE=legacy",
+            "STRUCTURA_ATLAS_ORDER_COUNT=256",
+            "swift",
+            "test",
+            "--skip-build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests.WorldAtlasOrderMeasurementTests/testViewPrioritySelection"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T043207.394861Z-cf1899/pair-3-legacy.log",
+          "pid": 84956,
+          "seconds": 4.326,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasCoreTests\\.AtlasProgressTests|AtlasCoreTests\\.AtlasTileOrderTests|AtlasTests\\.WorldAtlasDemandTests|AtlasTests\\.WorldAtlasIntegrityTests|AtlasTests\\.WorldAtlasPrioritySnapshotTests|AtlasTests\\.WorldAtlasWorkerTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T043207.394861Z-cf1899/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 201840840704,
+            "build_bytes": 14472704000,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 85033,
+          "seconds": 38.062,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 19,
+            "passedTests": 19,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261126T043207.394861Z-cf1899"
+    }
+  ],
+  "coverage": [
+    "Stable view evaluates priority once per tile across repeated partial work; ties use the same key order",
+    "New revision reorders only unfinished jobs; active-tile fallback uses the same cached ranks; worker partitions complete exactly once",
+    "Actual partial terrain publication, redirection after 16 columns, final raster hashes, cancellation, corrupt/warm caches, source changes and read-only world guarantees",
+    "A demand snapshot reads matching revision and viewport under one mutex; duplicate updates and close keep existing behavior"
+  ],
+  "measurement_scope": {
+    "input": "256 existing keys across 16x16 coarse tiles, fixed validated WorldAtlasDemand, one completed 16-column portion per selected tile",
+    "baseline": "Previous remaining.min algorithm with two live demand.current reads per comparison",
+    "candidate": "Actual AtlasTileOrder and one demand.snapshot per selection; no extra instrumentation in the timed path",
+    "processes": "Two empty controls, two warmups, four alternating fresh-process pairs",
+    "rss": "Darwin ru_maxrss, bytes, before digest construction"
+  },
+  "limits": [
+    "Debug selection stage only; no claim about frame time, time to first terrain, or total atlas build speed",
+    "No source world or cache I/O inside the selection measurement; real worker tests cover those paths separately",
+    "The remaining-job order and ranks add O(number of remaining jobs) operation-local metadata; the existing active-tile/128MiB working-set limit is unchanged",
+    "No Release, visible windows, downloads or new caches"
+  ],
+  "measurements": {
+    "empty-legacy": {
+      "cpu_ms": 0.013,
+      "mode": "legacy",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "peak_rss_bytes": 25657344,
+      "pid": 84088,
+      "tiles": 0,
+      "wall_ms": 0.005917
+    },
+    "empty-cached": {
+      "cpu_ms": 0.02,
+      "mode": "cached",
+      "output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "peak_rss_bytes": 25739264,
+      "pid": 84190,
+      "tiles": 0,
+      "wall_ms": 0.013
+    },
+    "warm-legacy": {
+      "cpu_ms": 5.178,
+      "mode": "legacy",
+      "output_sha256": "ce01694ce49d7d05e1c84efec4a7ad2173e8bdba78cf146b405e9406576e901a",
+      "peak_rss_bytes": 25772032,
+      "pid": 84292,
+      "tiles": 256,
+      "wall_ms": 5.173083
+    },
+    "warm-cached": {
+      "cpu_ms": 0.408,
+      "mode": "cached",
+      "output_sha256": "ce01694ce49d7d05e1c84efec4a7ad2173e8bdba78cf146b405e9406576e901a",
+      "peak_rss_bytes": 25870336,
+      "pid": 84394,
+      "tiles": 256,
+      "wall_ms": 0.403958
+    },
+    "pair-0-legacy": {
+      "cpu_ms": 5.315,
+      "mode": "legacy",
+      "output_sha256": "ce01694ce49d7d05e1c84efec4a7ad2173e8bdba78cf146b405e9406576e901a",
+      "peak_rss_bytes": 25772032,
+      "pid": 84470,
+      "tiles": 256,
+      "wall_ms": 5.309958
+    },
+    "pair-0-cached": {
+      "cpu_ms": 0.39599999999999996,
+      "mode": "cached",
+      "output_sha256": "ce01694ce49d7d05e1c84efec4a7ad2173e8bdba78cf146b405e9406576e901a",
+      "peak_rss_bytes": 25886720,
+      "pid": 84546,
+      "tiles": 256,
+      "wall_ms": 0.389083
+    },
+    "pair-1-cached": {
+      "cpu_ms": 0.402,
+      "mode": "cached",
+      "output_sha256": "ce01694ce49d7d05e1c84efec4a7ad2173e8bdba78cf146b405e9406576e901a",
+      "peak_rss_bytes": 25870336,
+      "pid": 84625,
+      "tiles": 256,
+      "wall_ms": 0.396083
+    },
+    "pair-1-legacy": {
+      "cpu_ms": 5.281,
+      "mode": "legacy",
+      "output_sha256": "ce01694ce49d7d05e1c84efec4a7ad2173e8bdba78cf146b405e9406576e901a",
+      "peak_rss_bytes": 25788416,
+      "pid": 84701,
+      "tiles": 256,
+      "wall_ms": 5.274167
+    },
+    "pair-2-legacy": {
+      "cpu_ms": 5.324,
+      "mode": "legacy",
+      "output_sha256": "ce01694ce49d7d05e1c84efec4a7ad2173e8bdba78cf146b405e9406576e901a",
+      "peak_rss_bytes": 25788416,
+      "pid": 84777,
+      "tiles": 256,
+      "wall_ms": 5.316917
+    },
+    "pair-2-cached": {
+      "cpu_ms": 0.392,
+      "mode": "cached",
+      "output_sha256": "ce01694ce49d7d05e1c84efec4a7ad2173e8bdba78cf146b405e9406576e901a",
+      "peak_rss_bytes": 25870336,
+      "pid": 84853,
+      "tiles": 256,
+      "wall_ms": 0.38775
+    },
+    "pair-3-cached": {
+      "cpu_ms": 0.39599999999999996,
+      "mode": "cached",
+      "output_sha256": "ce01694ce49d7d05e1c84efec4a7ad2173e8bdba78cf146b405e9406576e901a",
+      "peak_rss_bytes": 25870336,
+      "pid": 84929,
+      "tiles": 256,
+      "wall_ms": 0.387916
+    },
+    "pair-3-legacy": {
+      "cpu_ms": 5.388999999999999,
+      "mode": "legacy",
+      "output_sha256": "ce01694ce49d7d05e1c84efec4a7ad2173e8bdba78cf146b405e9406576e901a",
+      "peak_rss_bytes": 25772032,
+      "pid": 85006,
+      "tiles": 256,
+      "wall_ms": 5.380417
+    }
+  },
+  "summary": {
+    "legacy": {
+      "wall_ms": 5.3134375,
+      "cpu_ms": 5.3195,
+      "peak_rss_bytes": 25780224.0
+    },
+    "cached": {
+      "wall_ms": 0.3884995,
+      "cpu_ms": 0.39599999999999996,
+      "peak_rss_bytes": 25870336.0
+    },
+    "positive_wall_pairs": 4,
+    "median_paired_wall_saving_ms": 4.925021,
+    "result_sha256": "ce01694ce49d7d05e1c84efec4a7ad2173e8bdba78cf146b405e9406576e901a"
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true
+}

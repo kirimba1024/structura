@@ -15,6 +15,7 @@ package final class WorldAtlasDemandSource: Sendable {
     package init() {}
     package var current: WorldAtlasDemand? { state.withLock { $0.value } }
     package var revision: UInt64 { state.withLock { $0.revision } }
+    package var snapshot: (revision: UInt64, value: WorldAtlasDemand?) { state.withLock { ($0.revision, $0.value) } }
 
     package func update(_ value: WorldAtlasDemand) throws {
         try value.validate()

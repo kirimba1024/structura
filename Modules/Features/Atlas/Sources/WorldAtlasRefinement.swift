@@ -79,7 +79,7 @@ actor WorldAtlasRefinement {
             let result = try await AtlasBuilder.build(
                 world: base?.world ?? source.files[0].deletingLastPathComponent().deletingLastPathComponent(),
                 catalog: selected, materials: materials, store: store, workers: 1, reuse: true, partialInterval: 0.25,
-                priority: { view.priority($0) }, service: { try check() }
+                priority: { AtlasPriority { view.priority($0) } }, service: { try check() }
             ) { [publish] done, total in publish(.progress(.init(phase: .refining, completed: done, total: total))) }
             try source.verify(names: names, check: check)
             report(result.tiles.flatMap(\.issues))

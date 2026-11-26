@@ -83,7 +83,7 @@ final class AtlasProgressTests: XCTestCase {
         let focused = Publications(store: store)
         _ = try await AtlasBuilder.build(
             world: world, catalog: catalog, materials: materials, store: store, workers: 1, reuse: false, partialInterval: 1,
-            published: focused.append, priority: { _ in 0 }, focus: { SIMD2(128, 128) })
+            published: focused.append, priority: { AtlasPriority { _ in 0 } }, focus: { SIMD2(128, 128) })
         let patch = try XCTUnwrap(focused.initialTile)
         let points = (0..<patch.known.count).filter { patch.known[$0] > 0 }
         let xs = points.map { $0 % patch.key.side }
@@ -146,14 +146,23 @@ final class AtlasProgressTests: XCTestCase {
         for record in result.tiles { XCTAssertEqual(SHA256.hash(data: try Data(contentsOf: store.file(record.key))), hashes[record.key]) }
         let firstKey = try XCTUnwrap(catalog.jobs.first?.key)
         let secondKey = try XCTUnwrap(catalog.jobs.last?.key)
-        let target = Mutex(firstKey)
+        let target = Mutex((key: firstKey, revision: UInt64(0)))
         let redirected = Publications()
         _ = try await AtlasBuilder.build(
             world: world, catalog: catalog, materials: materials, store: store, workers: 1, reuse: false, partialInterval: 1,
             published: { record in
                 redirected.append(record)
-                if record.key == firstKey { target.withLock { $0 = secondKey } }
-            }, priority: { key in target.withLock { $0 == key ? 0 : 1 } })
+                if record.key == firstKey {
+                    target.withLock { value in
+                        guard value.key != secondKey else { return }
+                        value = (secondKey, value.revision + 1)
+                    }
+                }
+            },
+            priority: {
+                let view = target.withLock { $0 }
+                return AtlasPriority(revision: view.revision) { view.key == $0 ? 0 : 1 }
+            })
         XCTAssertEqual(Array(redirected.snapshot.prefix(2).map(\.key)), [firstKey, secondKey])
         XCTAssertEqual(redirected.snapshot.first?.columns, 16)
         XCTAssertEqual(try WorldFilesDigest.terrain(world), before)

@@ -719,3 +719,4 @@
 | 0736 | [Два ряда Paint и проверки действующего интерфейса](0736-paint-keeps-two-catalog-rows-and-current-ui-tests.md) | принято; пять отказов chrome закрыты. |
 | 0737 | [Ограниченный вывод массивов SNBT](0737-bounded-snbt-array-output.md) | принято; SNBT25-A выполнен, двоичная копия затем устранена в \[0738\](0738-snbt-validates-without-binary-output.md). |
 | 0738 | [SNBT проверяет дерево без двоичной копии](0738-snbt-validates-without-binary-output.md) | принято; SNBT25 завершён. |
+| 0739 | [Порядок тайлов сохраняется до смены вида атласа](0739-atlas-order-follows-viewport-revision.md) | принято; ATLAS25-B выполнен. |

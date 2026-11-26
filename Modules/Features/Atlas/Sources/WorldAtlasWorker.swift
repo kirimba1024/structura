@@ -100,7 +100,13 @@ package enum WorldAtlasWorker {
         let result = try await AtlasBuilder.build(
             world: request.world, catalog: catalog, materials: materials, store: store, workers: 1,
             reuse: true, partialInterval: 1, published: { publish(.tile($0.key)) }, colors: { publish(.overview(try overview.replace($0))) },
-            priority: { demand?.current?.priority($0) ?? Double($0.x * $0.x + $0.z * $0.z) },
+            priority: {
+                let snapshot = demand?.snapshot
+                let view = snapshot?.value
+                return AtlasPriority(revision: snapshot?.revision ?? 0) { key in
+                    view?.priority(key) ?? Double(key.x * key.x + key.z * key.z)
+                }
+            },
             focus: {
                 demand?.current.map { SIMD2(($0.bounds[0] + $0.bounds[2]) / 2, ($0.bounds[1] + $0.bounds[3]) / 2) }
             },

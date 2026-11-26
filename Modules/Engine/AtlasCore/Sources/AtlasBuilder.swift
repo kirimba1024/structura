@@ -42,7 +42,7 @@ package enum AtlasBuilder {
         workers: Int, reuse: Bool, limit: Int? = nil, partialInterval: Double? = nil,
         published: @escaping @Sendable (AtlasTileRecord) -> Void = { _ in },
         colors: @escaping @Sendable (AtlasTile) throws -> Void = { _ in },
-        priority: (@Sendable (AtlasTileKey) -> Double)? = nil,
+        priority: (@Sendable () -> AtlasPriority)? = nil,
         focus: (@Sendable () -> SIMD2<Double>?)? = nil,
         service: (@Sendable () async throws -> Void)? = nil,
         progress: @escaping @Sendable (Int, Int) -> Void = { _, _ in }
@@ -58,6 +58,7 @@ package enum AtlasBuilder {
             remaining -= columns.count
             return AtlasJob(key: job.key, columns: columns)
         }
+        let keys = priority == nil ? [] : jobs.map(\.key)
         let collected = AtlasCollection(
             total: jobs.count, totalColumns: jobs.reduce(0) { $0 + $1.columns.count }, progressive: partialInterval != nil, started: started,
             published: published, progress: progress)
@@ -67,23 +68,17 @@ package enum AtlasBuilder {
                     let raster = AtlasSurfaceRaster(materials: materials)
                     let reader = AnvilReader(world: world)
                     let assigned = Array(stride(from: worker, to: jobs.count, by: workers))
-                    let ordered = partialInterval == nil ? assigned : try Self.distributed(assigned)
                     let side = jobs.first?.key.side ?? 256
                     let activeLimit =
                         partialInterval == nil ? 1 : max(1, (128 << 20) / (AtlasTileAccumulator.workingBytes(side: side) * workers))
                     var lastPublication = 0.0
                     if let priority {
-                        var remaining = Set(assigned)
+                        var order = AtlasTileOrder(keys: keys, assigned: assigned)
                         var active: [Int: AtlasTileWork] = [:]
-                        while !remaining.isEmpty {
+                        while true {
                             try Task.checkCancellation()
-                            func precedes(_ a: Int, _ b: Int) -> Bool {
-                                let first = priority(jobs[a].key)
-                                let second = priority(jobs[b].key)
-                                return first == second ? jobs[a].key < jobs[b].key : first < second
-                            }
-                            let preferred = remaining.min(by: precedes)!
-                            let index = active[preferred] == nil && active.count >= activeLimit ? active.keys.min(by: precedes)! : preferred
+                            guard let preferred = order.next(priority()) else { break }
+                            let index = active[preferred] == nil && active.count >= activeLimit ? active.keys.min(by: order.precedes)! : preferred
                             let tile: AtlasTileWork
                             if let retained = active[index] {
                                 tile = retained
@@ -104,18 +99,17 @@ package enum AtlasBuilder {
                             }
                             if tile.complete {
                                 active[index] = nil
-                                remaining.remove(index)
+                                order.remove(index)
                             }
                         }
                     } else {
-                        var pending = ordered
+                        var pending = partialInterval == nil ? assigned : try Self.distributed(assigned)
                         while !pending.isEmpty {
-                            if let priority { pending.sort { priority(jobs[$0].key) < priority(jobs[$1].key) } }
                             let selected = Array(pending.prefix(activeLimit))
                             pending.removeFirst(selected.count)
                             let active = try selected.map {
                                 try AtlasTileWork(
-                                    job: jobs[$0], store: store, reuse: reuse, progressive: partialInterval != nil, compact: priority != nil, center: focus?(),
+                                    job: jobs[$0], store: store, reuse: reuse, progressive: partialInterval != nil, compact: false, center: focus?(),
                                     colors: colors)
                             }
                             var done = Set<Int>()
