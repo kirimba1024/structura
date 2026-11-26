@@ -99,7 +99,8 @@ extension EditingSession {
             } else {
                 contextRegion = region
             }
-            let context = try await document.readSelection(SelectionRequest(selection: contextRegion))
+            let contextRequest = SelectionRequest(selection: contextRegion)
+            let context = if request == contextRequest { source } else { try await document.readSelection(contextRequest) }
             let result = try await files.runCancellable { check in
                 let environment = try layout.environment(
                     containing: context.value, at: contextRegion.lower - region.lower, exteriorIsAir: structureBounds != nil, check: check)

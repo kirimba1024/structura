@@ -1,0 +1,369 @@
+{
+  "block": "REUSE23 use the existing source capture for an identical context request",
+  "date": "2026-11-26",
+  "baseline_commit": "fd38bdd2",
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Features/Editing/Sources/EditingGeneration.swift": "7efb011bcde6c1e73e5266c7886c11fb9c7446bd420770c494a6ca935d2ca304",
+    "Modules/Features/Editing/Tests/GenerationCaptureReuseTests.swift": "ccca77323d8fd570dd661f675826bbb7c023dd49d009220914022e55df428c10"
+  },
+  "integration_source_hashes": {
+    "Modules/Features/Editing/Sources/EditingSession.swift": "b0c7c3f97b5f931815bf79e088e4c6e9aab8f57e39abb5d658e940dc1dd109b4",
+    "Modules/Features/Editing/Sources/EditingSelectionModel.swift": "699759c321677148637fd079d101885fc5582daedc00420e61cd0277c3510cbb",
+    "Modules/Engine/Document/Sources/SelectionRequest.swift": "81b63f7c0f1e5677b9f6effe6ccf9d70a2d74da6cdd3cd3cb4b83312757915cc",
+    "Modules/Engine/Voxel/Sources/StructureGeneration.swift": "3b642d238950b11fc979bd27082179ebab1927d35e79340155e2898321ecaf30",
+    "Modules/Shell/Tests/GenerationWorkflowTests.swift": "20c89cbc287593c9410f4d43ab2ff50e8ddf10235b426f2acb866e4d83eb4b15",
+    "Modules/Shell/Tests/GenerationPreviewContinuityTests.swift": "b101464595000748aa5899f5d90206a9638917a93ccb270325cb9e0fdbcccdb8"
+  },
+  "groups": [
+    "GenerationCaptureReuseTests",
+    "GenerationFreshnessTests",
+    "GenerationWorkflowTests",
+    "GenerationPreviewContinuityTests"
+  ],
+  "resources": {
+    "free_gib": 183.12,
+    "build_gib": 13.48
+  },
+  "checks": [
+    {
+      "command": "reuse23-capture-final: request equality, fresh inputs, textures and Undo, Debug and ASan",
+      "pid": 93214,
+      "status": "failed",
+      "seconds": 13.184,
+      "source_sha256": "00f80a7c1d06233c76591499466564e92fce11fa8415483e4e96f5b5e07e612d",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "EditingTests\\.GenerationCaptureReuseTests|EditingTests\\.GenerationFreshnessTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261126T093022.339779Z-1e23c5/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 202310459392,
+            "build_bytes": 14484025344,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 93220,
+          "seconds": 12.73,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 6,
+            "passedTests": 3,
+            "failedTests": 3,
+            "skippedTests": 0,
+            "assertionFailures": 6,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[EditingTests.GenerationCaptureReuseTests testCancellationRejectsTheReusedCaptureAndItsLateExactRead]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[EditingTests.GenerationCaptureReuseTests testOnlyAnIdenticalWholeRequestFinishesGenerationBeforeTheSecondSourceRead]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[EditingTests.GenerationCaptureReuseTests testSeedAndActiveProfileChangesCannotApplyTheReusedResult]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261126T093022.339779Z-1e23c5"
+    },
+    {
+      "command": "reuse23-capture-final: request equality, fresh inputs, textures and Undo, Debug and ASan",
+      "pid": 94119,
+      "status": "failed",
+      "seconds": 18.774,
+      "source_sha256": "a36c2e7220dc298cfe463cce7b8820c885e799916703d02a9d34a9ae629f212e",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "EditingTests\\.GenerationCaptureReuseTests|EditingTests\\.GenerationFreshnessTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261126T195807.541119Z-fd0fc8/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 197744689152,
+            "build_bytes": 14484701184,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 94130,
+          "seconds": 17.764,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 6,
+            "passedTests": 5,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 3,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[EditingTests.GenerationCaptureReuseTests testChangedSeedProfileOrTargetCannotApplyTheReusedGeneration]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261126T195807.541119Z-fd0fc8"
+    },
+    {
+      "command": "reuse23-capture-final: request equality, fresh inputs, textures and Undo, Debug and ASan",
+      "pid": 94790,
+      "status": "passed",
+      "seconds": 135.999,
+      "source_sha256": "07942626015d28861953c57a0ce7f22e8cda6f14f982d6e73c59213f8f5dbc24",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "EditingTests\\.GenerationCaptureReuseTests|EditingTests\\.GenerationFreshnessTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T201811.875384Z-186d16/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 196625813504,
+            "build_bytes": 14469365760,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 94802,
+          "seconds": 16.19,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T201811.875384Z-186d16/debug.xcresult",
+            "-only-testing:StructuraTests/GenerationPreviewContinuityTests",
+            "-only-testing:StructuraTests/GenerationWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T201811.875384Z-186d16/debug-tests.log",
+          "storage": {
+            "free_bytes": 196627279872,
+            "build_bytes": 14469451776,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 94966,
+          "seconds": 27.991,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T201811.875384Z-186d16/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "EditingTests\\.GenerationCaptureReuseTests|EditingTests\\.GenerationFreshnessTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T201811.875384Z-186d16/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 196620533760,
+            "build_bytes": 14469566464,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 95058,
+          "seconds": 33.955,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T201811.875384Z-186d16/debug-asan.xcresult",
+            "-only-testing:StructuraTests/GenerationPreviewContinuityTests",
+            "-only-testing:StructuraTests/GenerationWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T201811.875384Z-186d16/asan-tests.log",
+          "storage": {
+            "free_bytes": 196618809344,
+            "build_bytes": 14469607424,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 95221,
+          "seconds": 56.66,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T201811.875384Z-186d16/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261126T201811.875384Z-186d16"
+    }
+  ],
+  "coverage": [
+    "Whole Box requests with thickness 1 and 2 produce identical data; exact request equality removes one raw source read",
+    "Partial bounds, explicit cells and ellipsoid shape agree with an independent reference using a separately captured full unmasked context",
+    "Typed foreign NBT, shown commandID, one Apply/Undo, original bounds and clean restore",
+    "Changed seed/profile/target cannot apply a reused result; existing loaded-texture offscreen suites cover variation, cancellation, partial installation, history and Save"
+  ],
+  "limits": [
+    "Only the local matching-request branch is changed; no new cache, lifetime, generator or lighting algorithm",
+    "Historical prototype timing and payload estimates are not presented as a fresh timing/RSS measurement of this final snapshot",
+    "Integration verification uses the current worktree with pre-existing unrelated changes; source hashes identify that snapshot",
+    "Synthetic in-memory columns and existing temporary-file fixtures/resources only; no user-source/world A writes, Release, visible windows, downloads or new caches"
+  ],
+  "retry_reason": "The first fixture lacked a structure context that allows generated bounds to grow. Its second-read/publication-phase assumption was also invalid; the final regression compares equal Box outputs with thickness 1 and 2, verifies one fewer source read for exact equality, and compares all different-request results with independently captured full context. The completed-reference/read-count tests then passed; the remaining retarget test mutated an internal selection field and bypassed the public select command that clears Preview. It now uses that existing user-facing command. Production remains the original two-line change.",
+  "capture_evidence": {
+    "debug-package-tests": {
+      "whole": 21,
+      "thickness": 22,
+      "partial": 12,
+      "cells": 16,
+      "shape": 22
+    },
+    "asan-package-tests": {
+      "whole": 21,
+      "thickness": 22,
+      "partial": 12,
+      "cells": 16,
+      "shape": 22
+    }
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "post_verification": {
+    "owned_production_blob_matches_verified_sha256": true,
+    "current_production_sha256": "a2f04b4e67f1d7c9cecc457367079feb971b2cfe08fcbf2f0fe468a228977804",
+    "note": "After the successful immutable run, independent SEM31 changes split Dome terrain reach from depth in the same file. This commit stages only the verified matching-capture change against its recorded baseline; those other working edits are preserved and excluded."
+  }
+}
