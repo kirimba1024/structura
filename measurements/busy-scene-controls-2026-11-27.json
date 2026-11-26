@@ -1,0 +1,347 @@
+{
+  "block": "FLICKER-05 busy controls follow current camera and viewport without accepting edits",
+  "date": "2026-11-27",
+  "baseline_commit": "edd82d15f3f4dfb738a5f6e52e293a57708f6e2d",
+  "checks": [
+    {
+      "command": "busy scene controls final: held preparation, resize/camera continuity and input guards, Debug and ASan",
+      "pid": 7955,
+      "status": "failed",
+      "seconds": 8.301,
+      "source_sha256": "9c8f9ecf0165d5b5466226b1857750990616c68af8b18d0f7aeb2aced894b3f0",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T231641.975666Z-ab2323/debug.xcresult",
+            "-only-testing:StructuraTests/BusySceneControlsTests",
+            "-only-testing:StructuraTests/CornerPresentationTests",
+            "-only-testing:StructuraTests/RotationGizmoTests/testAChangedTargetRejectsMouseUpBeforeTheNextDisplayFrame",
+            "-only-testing:StructuraTests/RotationGizmoTests/testStationarySelectionDoesNotInvalidateTheGizmoOnEveryDisplayFrame",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "-only-testing:StructuraTests/StructureBoundsWorkflowTests/testFaceDragOnlyPublishesOnReleaseClampsToContentsAndCancelRejectsLateMouseUp",
+            "-only-testing:StructuraTests/StructureBoundsWorkflowTests/testFaceKeysKeepTheirHandleAfterResizeAndOldContextCannotAcceptTheNextResize",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261126T231641.975666Z-ab2323/debug-tests.log",
+          "storage": {
+            "free_bytes": 201370755072,
+            "build_bytes": 14555885568,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 7962,
+          "seconds": 7.828,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261126T231641.975666Z-ab2323",
+      "retry_reason": "New test did not compile: CameraSnapshot needs Meshing, and the held preparation owner requires @testable import Editing. Imports corrected; production unchanged."
+    },
+    {
+      "command": "busy scene controls final: held preparation, resize/camera continuity and input guards, Debug and ASan",
+      "pid": 8057,
+      "status": "passed",
+      "seconds": 46.471,
+      "source_sha256": "30cdaa2ebbdbec086afd5e7598082b12e8fd0ce3b4f7e4360632f38b75a6f78d",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T231839.000343Z-6916ac/debug.xcresult",
+            "-only-testing:StructuraTests/BusySceneControlsTests",
+            "-only-testing:StructuraTests/CornerPresentationTests",
+            "-only-testing:StructuraTests/RotationGizmoTests/testAChangedTargetRejectsMouseUpBeforeTheNextDisplayFrame",
+            "-only-testing:StructuraTests/RotationGizmoTests/testStationarySelectionDoesNotInvalidateTheGizmoOnEveryDisplayFrame",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "-only-testing:StructuraTests/StructureBoundsWorkflowTests/testFaceDragOnlyPublishesOnReleaseClampsToContentsAndCancelRejectsLateMouseUp",
+            "-only-testing:StructuraTests/StructureBoundsWorkflowTests/testFaceKeysKeepTheirHandleAfterResizeAndOldContextCannotAcceptTheNextResize",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T231839.000343Z-6916ac/debug-tests.log",
+          "storage": {
+            "free_bytes": 201443778560,
+            "build_bytes": 14486491136,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 8063,
+          "seconds": 16.579,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T231839.000343Z-6916ac/debug.xcresult"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T231839.000343Z-6916ac/debug-asan.xcresult",
+            "-only-testing:StructuraTests/BusySceneControlsTests",
+            "-only-testing:StructuraTests/CornerPresentationTests",
+            "-only-testing:StructuraTests/RotationGizmoTests/testAChangedTargetRejectsMouseUpBeforeTheNextDisplayFrame",
+            "-only-testing:StructuraTests/RotationGizmoTests/testStationarySelectionDoesNotInvalidateTheGizmoOnEveryDisplayFrame",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "-only-testing:StructuraTests/StructureBoundsWorkflowTests/testFaceDragOnlyPublishesOnReleaseClampsToContentsAndCancelRejectsLateMouseUp",
+            "-only-testing:StructuraTests/StructureBoundsWorkflowTests/testFaceKeysKeepTheirHandleAfterResizeAndOldContextCannotAcceptTheNextResize",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T231839.000343Z-6916ac/asan-tests.log",
+          "storage": {
+            "free_bytes": 201440526336,
+            "build_bytes": 14487945216,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 8103,
+          "seconds": 29.367,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T231839.000343Z-6916ac/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261126T231839.000343Z-6916ac",
+      "retry_reason": "Both busy modes passed, but the new Bounds-mode branch depended on separate uncommitted APIs. Removed that branch from the owned test to keep this commit independent; retained existing current-tree Bounds gesture checks. Repeat only for the narrowed final test source."
+    },
+    {
+      "command": "busy scene controls final: held preparation, resize/camera continuity and input guards, Debug and ASan",
+      "pid": 8189,
+      "status": "passed",
+      "seconds": 43.136,
+      "source_sha256": "2b5ecb091ad8285b2082640f841bd7e8878ef5aece0582423275a77149022468",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T232115.339492Z-10112d/debug.xcresult",
+            "-only-testing:StructuraTests/BusySceneControlsTests",
+            "-only-testing:StructuraTests/CornerPresentationTests",
+            "-only-testing:StructuraTests/RotationGizmoTests/testAChangedTargetRejectsMouseUpBeforeTheNextDisplayFrame",
+            "-only-testing:StructuraTests/RotationGizmoTests/testStationarySelectionDoesNotInvalidateTheGizmoOnEveryDisplayFrame",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "-only-testing:StructuraTests/StructureBoundsWorkflowTests/testFaceDragOnlyPublishesOnReleaseClampsToContentsAndCancelRejectsLateMouseUp",
+            "-only-testing:StructuraTests/StructureBoundsWorkflowTests/testFaceKeysKeepTheirHandleAfterResizeAndOldContextCannotAcceptTheNextResize",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T232115.339492Z-10112d/debug-tests.log",
+          "storage": {
+            "free_bytes": 201441132544,
+            "build_bytes": 14488182784,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 8195,
+          "seconds": 16.664,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 16,
+            "passedTests": 16,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T232115.339492Z-10112d/debug.xcresult"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T232115.339492Z-10112d/debug-asan.xcresult",
+            "-only-testing:StructuraTests/BusySceneControlsTests",
+            "-only-testing:StructuraTests/CornerPresentationTests",
+            "-only-testing:StructuraTests/RotationGizmoTests/testAChangedTargetRejectsMouseUpBeforeTheNextDisplayFrame",
+            "-only-testing:StructuraTests/RotationGizmoTests/testStationarySelectionDoesNotInvalidateTheGizmoOnEveryDisplayFrame",
+            "-only-testing:StructuraTests/SelectionBoundsHandleTests",
+            "-only-testing:StructuraTests/StructureBoundsWorkflowTests/testFaceDragOnlyPublishesOnReleaseClampsToContentsAndCancelRejectsLateMouseUp",
+            "-only-testing:StructuraTests/StructureBoundsWorkflowTests/testFaceKeysKeepTheirHandleAfterResizeAndOldContextCannotAcceptTheNextResize",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T232115.339492Z-10112d/asan-tests.log",
+          "storage": {
+            "free_bytes": 201438142464,
+            "build_bytes": 14488756224,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 8237,
+          "seconds": 25.943,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 16,
+            "passedTests": 16,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T232115.339492Z-10112d/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261126T232115.339492Z-10112d"
+    }
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Shell/Sources/App/MetalViewport.swift": "2902ae8b006fa2fad6e57e09dcbcf57a0092841b817984b7b317f21cd7dd6835",
+    "Modules/Shell/Tests/BusySceneControlsTests.swift": "6e04c5515860b4a4a5f5ac426b4c4c78661f1cbb90cabe9afbf613d34bbe03db"
+  },
+  "integration_source_hashes": {
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "95c7e1c1fb8873830bf6cb6b23a7128ac62a94c47906a5637ac763fbb4edfc90",
+    "Modules/Features/Editing/Sources/EditingOperations.swift": "4f5cd4c66a3203fd525e5907a14d81a7d94ab29ff3e9eb15001d65700d814725",
+    "Modules/Features/Editing/Composition/SelectionBoundsHandles.swift": "d1de225e9708774c5984889510191abd4779b6fa2a1033983c6756d0afb99a64",
+    "Modules/Features/Editing/Composition/PlacementGizmo.swift": "3df05447d4f84a24e2f0c6066d49d375e2bce0e7a13143caeba17bbf2f8ddb2a",
+    "Modules/Features/Editing/Composition/SelectionCornerLabels.swift": "9020ab081ad4a568948c5d25ee3dabbc012bd1da9db53b9cb36a2481d7d26ec3",
+    "Modules/Features/Editing/Composition/GizmoProjection.swift": "837b516547d964c45da6c0d5f511915543e66c5489b81fa1c24320a0a727fdab",
+    "Modules/Shell/Tests/EditorFeedbackTests.swift": "dde2c972879e6eee71b5b2877f4d7e5590abfc515ad5b818199548dd9f773138"
+  },
+  "groups": [
+    "BusySceneControlsTests",
+    "SelectionBoundsHandleTests",
+    "CornerPresentationTests",
+    "RotationGizmoTests/testAChangedTargetRejectsMouseUpBeforeTheNextDisplayFrame",
+    "RotationGizmoTests/testStationarySelectionDoesNotInvalidateTheGizmoOnEveryDisplayFrame",
+    "StructureBoundsWorkflowTests/testFaceDragOnlyPublishesOnReleaseClampsToContentsAndCancelRejectsLateMouseUp",
+    "StructureBoundsWorkflowTests/testFaceKeysKeepTheirHandleAfterResizeAndOldContextCannotAcceptTheNextResize"
+  ],
+  "resources": {
+    "free_gib": 187.61,
+    "build_gib": 13.49
+  },
+  "coverage": [
+    "Real held EditingOperations preparation; selection gizmo, expansion grips, resize handles and A/B stay visible through viewport resize from 1000x700 to 1400x700 and a camera turn",
+    "Existing current-tree Bounds gestures reject stale targets and cancellation; preliminary 17+17 run also held Bounds preparation through resize and camera turn. The final owned regression avoids separate uncommitted Bounds APIs.",
+    "Busy mouse events target actual handles and cannot start edits; after completion the same handles accept input with identical screen geometry and no recovery jump",
+    "Document revision, selection, history, dirty state and source bytes remain unchanged",
+    "Existing selection/Bounds mouse and keyboard cancellation, changed-target rejection, published-preview corners and stationary overlay invalidation"
+  ],
+  "limits": [
+    "Current worktree with preserved unrelated changes; actual source hashes identify the verified snapshot",
+    "No new timer, projection cache or public API; existing per-overlay equality avoids unchanged-view invalidation",
+    "No Release, broad matrix, visible windows, downloads, user-source writes or new caches; temporary existing feedback fixture",
+    "Selective commit excludes unrelated Bounds work in MetalViewport; its current-tree integration is recorded by the full tested source hash."
+  ],
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "selective_commit_source_hashes": {
+    "Modules/Shell/Sources/App/MetalViewport.swift": "320db60e3f5982e99a012c2e326cebe2c9421a5821b9f28d838f7aca8c56965e",
+    "Modules/Shell/Tests/BusySceneControlsTests.swift": "6e04c5515860b4a4a5f5ac426b4c4c78661f1cbb90cabe9afbf613d34bbe03db"
+  }
+}

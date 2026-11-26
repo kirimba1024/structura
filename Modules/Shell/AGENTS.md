@@ -2,7 +2,7 @@
 
 AppSession/DocumentSession, окно, ввод, меню, связывание возможностей. Тяжёлые операции остаются у владельцев.
 WorkspaceWindowToolbar отключает общую подложку custom items через isBordered; отдельные контролы и системный overflow сохраняются.
-MetalViewport передаёт кадру generation и наличие подготовленной команды именно разрешённого Preview; History и временный trackpad-поворот не наследуют метки другой правки. CameraEnvironment сохраняет готовую среду до замены; revision принятой колонки наблюдается frameActivity и ключом фонового кадра.
+MetalViewport передаёт кадру generation и наличие подготовленной команды именно разрешённого Preview; History и временный trackpad-поворот не наследуют метки другой правки. CameraEnvironment сохраняет готовую среду до замены; revision принятой колонки наблюдается frameActivity и ключом фонового кадра. Busy блокирует ввод контролов, сохраняя проекцию их мировой цели по текущей камере и bounds.
 SelectionCornerLabels, кнопка и линия Selection actions читают presentedPreview, как гизма; ожидание не меняет A/B и привязку, Cancel возвращает исходную цель ([0651](../../docs/decisions/0651-corner-labels-follow-the-published-placement.md), [0657](../../docs/decisions/0657-selection-actions-follow-presented-preview.md)).
 EditorHistoryContext проверяет готовность ввода без записи UI; нативный мост оставляет Undo текста полю. EditorCommand владеет разрешением и причиной отказа; меню, кнопки и клавиши идут через DocumentSession.
 EditorSaveFeedback вычисляет несохранённое, прогресс и предупреждение для текущего saveOwner; Preview не становится dirty документа, а Save player не получает состояние записи мира.

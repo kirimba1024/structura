@@ -146,7 +146,7 @@ private struct SceneBackdropState: Equatable {
             if let camera = gizmoCamera { updateGizmo(camera: camera) }
         }
         gizmo.acceptsTarget = { [weak self] target in
-            guard let self, let current = gizmoTarget else { return false }
+            guard let self, let current = gizmoTarget, session.editing?.busy == false else { return false }
             return target == current && session.canManipulateScene && (gizmoInputRevision == nil || gizmoInputRevision == session.sceneInputRevision)
         }
         gizmo.started = { [weak self, weak session] in
@@ -460,7 +460,6 @@ private struct SceneBackdropState: Equatable {
         gizmoCamera = camera
         let editing = session.editing
         let enabled = session.cursorMode && session.canManipulateScene
-        if session.cursorMode, session.showsScene, editing?.busy == true, gizmo.projection != nil { return }
         let hasPreview = editing?.preview != nil || editing?.presentedPreview != nil
         let entity = hasPreview ? editing?.sceneEntity : session.scenePlayer.selectedEntity ?? editing?.sceneEntity
         let pose = enabled ? entity.map(EntityPose.init) : nil
@@ -479,7 +478,7 @@ private struct SceneBackdropState: Equatable {
         let attachment = session.entityTransform.attachment(in: session)
         let canExpand =
             enabled && session.scenePlayer.selected == nil && editing?.selectedEntity?.id != "minecraft:player" && editing?.selectionRequest != nil
-            && editing?.preview == nil && editing?.busy == false && editing?.fileBusy == false && editing?.selectionCaptureUnavailable == nil
+            && editing?.preview == nil && editing?.fileBusy == false && editing?.selectionCaptureUnavailable == nil
         gizmo.update(
             camera: camera, selection: enabled && group != nil ? group?.bounds : canTransformBlocks ? placed?.selection ?? editing?.selection : nil,
             sourceSelection: canTransformBlocks ? source : nil,
@@ -491,7 +490,7 @@ private struct SceneBackdropState: Equatable {
             edgePivotPicking: blocks && editing?.preview?.isPlacement == true)
         selectionHandles.update(
             camera: camera, a: editing?.cornerA, b: editing?.cornerB,
-            enabled: blocks && editing?.preview == nil && editing?.busy == false && editing?.selectedCells == nil && (editing?.selection?.volume ?? 0) > 1,
+            enabled: blocks && editing?.preview == nil && editing?.selectedCells == nil && (editing?.selection?.volume ?? 0) > 1,
             controlBounds: session.sceneControlBounds(bounds), target: gizmoTarget,
             height: editing.map { $0.height.minimum...($0.height.maximum - 1) } ?? session.heightRange)
         cornerLabels.update(
