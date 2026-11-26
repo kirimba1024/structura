@@ -1,0 +1,130 @@
+{
+  "block": "ATLAS25",
+  "date": "2026-11-26",
+  "baseline_commit": "0001ddf0",
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Features/Atlas/Sources/WorldAtlasRefinement.swift": "b98e013e43f88b357f3fd705a8263908ae7e7c69014bd079519606a62da3b68c"
+  },
+  "integration_source_hashes": {
+    "Modules/Features/Atlas/Sources/WorldAtlasModel.swift": "613dac051a38423740005dd9aae5757ecbff0f8b7867ba157ccd1ebf763c04c4",
+    "Modules/Features/Atlas/Sources/WorldAtlasDemandSource.swift": "10999e67d7848e11e78d52c91c248f59af9b392761191c8373151104eea81348",
+    "Modules/Features/Atlas/Sources/WorldAtlasSource.swift": "f359e96f4b2645b75d49b2aa226bd652d0d0e1c7bee20e55221956c6b5dce32f"
+  },
+  "groups": [
+    "WorldAtlasDemandTests",
+    "WorldAtlasModelTests",
+    "WorldAtlasWorkerTests",
+    "WorldAtlasIntegrityTests"
+  ],
+  "resources": {
+    "free_gib": 188.27,
+    "build_gib": 13.42
+  },
+  "checks": [
+    {
+      "command": "atlas25-final: Debug and ASan viewport, worker and integrity",
+      "pid": 69310,
+      "status": "passed",
+      "seconds": 19.248,
+      "source_sha256": "11781e577ec26fc047b3b63f19b6cf5182e47af960c5e1b150a00ea308e5759d",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests\\.WorldAtlasDemandTests|AtlasTests\\.WorldAtlasIntegrityTests|AtlasTests\\.WorldAtlasModelTests|AtlasTests\\.WorldAtlasWorkerTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T020418.228460Z-6388a2/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 202157748224,
+            "build_bytes": 14409412608,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 69316,
+          "seconds": 7.955,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests\\.WorldAtlasDemandTests|AtlasTests\\.WorldAtlasIntegrityTests|AtlasTests\\.WorldAtlasModelTests|AtlasTests\\.WorldAtlasWorkerTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T020418.228460Z-6388a2/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 202157424640,
+            "build_bytes": 14409469952,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 69479,
+          "seconds": 10.858,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261126T020418.228460Z-6388a2"
+    }
+  ],
+  "coverage": [
+    "Actual interactive worker refines changed viewports and reuses saved detailed tiles",
+    "Cancellation never publishes a completed manifest",
+    "Source changes, including same size and timestamp, remain rejected",
+    "Cold/warm/corrupt cache, quota refusal, symlink boundaries and source preservation"
+  ],
+  "limits": [
+    "Existing tests only; no implementation-mirroring tests added",
+    "Original Release evidence is in preview-value-2026-11-23.json reuse25.atlas25_verify25.ATLAS25; no current timing claim",
+    "No UI windows, full-world raster benchmark, FPS or peak RSS measurement"
+  ],
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true
+}

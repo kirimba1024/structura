@@ -72,7 +72,7 @@ actor WorldAtlasRefinement {
         }
         let check: @Sendable () throws -> Void = {
             try Task.checkCancellation()
-            guard demand.current?.keys.contains(key) == true else { throw Obsolete.viewport }
+            guard let current = demand.current, current == view || current.keys.contains(key) else { throw Obsolete.viewport }
         }
         do {
             try source.verify(names: names, check: check)
