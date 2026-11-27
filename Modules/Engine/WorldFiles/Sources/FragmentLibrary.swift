@@ -47,6 +47,7 @@ package enum FragmentLibrary {
         }
     }
 
+    package static let itemLimit = 20_000
     package static var directory: URL {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Structura/Fragments")
     }
@@ -59,8 +60,9 @@ package enum FragmentLibrary {
     package static func catalog(at directory: URL = directory, legacy: URL = legacyDirectory, check: () throws -> Void = {}) throws -> FileCatalog<FragmentItem>
     {
         var result = FileCatalog<FragmentItem>()
-        let native = FileCatalog<URL>.directory(directory, keys: [.isRegularFileKey])
+        let native = try FileCatalog<URL>.directory(directory, limit: itemLimit, check: check)
         result.issues += native.issues
+        result.limited = native.limited
         for file in native.items where file.pathExtension == "json" {
             try check()
             do {
@@ -71,8 +73,9 @@ package enum FragmentLibrary {
             } catch { result.issues.append(FileReadIssue(file: file, message: error.localizedDescription)) }
             try check()
         }
-        let previous = FileCatalog<URL>.directory(legacy, keys: [.isDirectoryKey])
+        let previous = try FileCatalog<URL>.directory(legacy, limit: itemLimit - native.items.count, check: check)
         result.issues += previous.issues
+        result.limited = result.limited || previous.limited
         for folder in previous.items {
             try check()
             var file = folder.appendingPathComponent("current.json")

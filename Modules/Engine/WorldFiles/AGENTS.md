@@ -32,4 +32,4 @@ Native-копия Litematic проверяет содержимое каждог
 
 WorldLocations разрешает ярлыки через WorldDirectory/profileRoot и возвращает нормализованный порядок недавних миров; DIM и split-папки не создают дубли владельца. Поиск владельца заканчивается у корня пути, без ограничения глубины custom dimensions.
 
-FragmentLibrary.catalog проверяет JSON и format/name/tags через bounded map без декодирования clipboard/NBT; load сохраняет полную проверку payload/anchor. Теги каталога относятся к сохранённой записи.
+FileCatalog перечисляет прямые входы лениво с отменой; общий бюджет native/legacy — 20 000, включая посторонние имена. FragmentLibrary.catalog проверяет JSON и format/name/tags через bounded map без декодирования clipboard/NBT; load сохраняет полную проверку payload/anchor. Теги каталога относятся к сохранённой записи.

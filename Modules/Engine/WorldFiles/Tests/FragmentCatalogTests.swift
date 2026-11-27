@@ -71,6 +71,36 @@ final class FragmentCatalogTests: XCTestCase {
         }
     }
 
+    func testUnrelatedNativeEntriesUseTheSameVisitBudgetAsLegacyRecords() throws {
+        let root = try folder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let saved = root.appendingPathComponent("saved")
+        try FileManager.default.createDirectory(at: saved, withIntermediateDirectories: true)
+        let seed = root.appendingPathComponent("seed")
+        try Data().write(to: seed)
+        for index in 0..<FragmentLibrary.itemLimit {
+            try FileManager.default.linkItem(at: seed, to: saved.appendingPathComponent(String(index)))
+        }
+        let legacy = root.appendingPathComponent("legacy")
+        let entry = legacy.appendingPathComponent("old")
+        let version = String(repeating: "a", count: 32)
+        let bundle = entry.appendingPathComponent(version)
+        try FileManager.default.createDirectory(at: bundle, withIntermediateDirectories: true)
+        try write(["current": version], to: entry.appendingPathComponent("current.json"))
+        let record = bundle.appendingPathComponent("record.json")
+        try write(["schema": 1, "name": "Legacy room"], to: record)
+        let bytes = try Data(contentsOf: record)
+        let limited = try FragmentLibrary.catalog(at: saved, legacy: legacy)
+        XCTAssertTrue(limited.items.isEmpty)
+        XCTAssertTrue(limited.issues.isEmpty)
+        XCTAssertTrue(limited.limited)
+        let available = try FragmentLibrary.catalog(at: root.appendingPathComponent("missing"), legacy: legacy)
+        XCTAssertEqual(available.items.map(\.name), ["Legacy room"])
+        XCTAssertTrue(available.issues.isEmpty)
+        XCTAssertFalse(available.limited)
+        XCTAssertEqual(try Data(contentsOf: record), bytes)
+    }
+
     func testOneHundredEntryCatalogueCostAgainstFullClipboardLoading() throws {
         let root = try folder()
         defer { try? FileManager.default.removeItem(at: root) }

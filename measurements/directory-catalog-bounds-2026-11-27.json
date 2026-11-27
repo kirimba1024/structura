@@ -1,0 +1,265 @@
+{
+  "block": "Bound saved-structure directory enumeration before materializing all names",
+  "date": "2026-11-27",
+  "baseline_commit": "89dd2ee4d1e064490b434578999b11fdeb295cfc",
+  "checks": [
+    {
+      "command": "Bounded directory catalogue: lazy shared quota, cancellation, root failures and saved structure workflows; Debug and ASan",
+      "pid": 8291,
+      "status": "passed",
+      "reason": null,
+      "seconds": 323.883,
+      "source_sha256": "125a2da9cd9bfc53c0eaa2eed128c9621e7651d86434eb935be2408764605ba3",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorkshopTests\\.StructureCollectionIndexTests/testHundredAndThousandEntriesAreIndexedWithoutDecodingAndSourcesStayUntouched|WorkshopTests\\.StructureCollectionIndexTests/testScanCancellationIsExplicitAndAFileIsNotAnEmptyCollection|WorkshopTests\\.StructureLibraryTests|WorldFilesTests\\.DirectoryCatalogTests|WorldFilesTests\\.FragmentCatalogTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T143819.920864Z-055e60/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 198401056768,
+            "build_bytes": 14852947968,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 8302,
+          "seconds": 69.497,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T143819.920864Z-055e60/debug.xcresult",
+            "-only-testing:StructuraTests/CompletionTests/testDamagedFragmentIsReportedWithoutHidingValidRecords",
+            "-only-testing:StructuraTests/CompletionTests/testLegacyFragmentCatalogReportsTheExactDamagedRecordAndKeepsOtherRecords",
+            "-only-testing:StructuraTests/CompletionTests/testLegacyFragmentFailuresReachIssuesWithTheirFullPaths",
+            "-only-testing:StructuraTests/SavedStructureCatalogWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T143819.920864Z-055e60/debug-tests.log",
+          "storage": {
+            "free_bytes": 198394867712,
+            "build_bytes": 14854471680,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 9046,
+          "seconds": 74.711,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T143819.920864Z-055e60/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorkshopTests\\.StructureCollectionIndexTests/testHundredAndThousandEntriesAreIndexedWithoutDecodingAndSourcesStayUntouched|WorkshopTests\\.StructureCollectionIndexTests/testScanCancellationIsExplicitAndAFileIsNotAnEmptyCollection|WorkshopTests\\.StructureLibraryTests|WorldFilesTests\\.DirectoryCatalogTests|WorldFilesTests\\.FragmentCatalogTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T143819.920864Z-055e60/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 198392553472,
+            "build_bytes": 14855360512,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 9243,
+          "seconds": 98.73,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T143819.920864Z-055e60/debug-asan.xcresult",
+            "-only-testing:StructuraTests/CompletionTests/testDamagedFragmentIsReportedWithoutHidingValidRecords",
+            "-only-testing:StructuraTests/CompletionTests/testLegacyFragmentCatalogReportsTheExactDamagedRecordAndKeepsOtherRecords",
+            "-only-testing:StructuraTests/CompletionTests/testLegacyFragmentFailuresReachIssuesWithTheirFullPaths",
+            "-only-testing:StructuraTests/SavedStructureCatalogWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T143819.920864Z-055e60/asan-tests.log",
+          "storage": {
+            "free_bytes": 198339903488,
+            "build_bytes": 14857367552,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 9991,
+          "seconds": 80.4,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T143819.920864Z-055e60/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T143819.920864Z-055e60"
+    }
+  ],
+  "coverage": [
+    "Shallow enumeration counts hidden/unrelated entries; exact limit and one entry beyond it; zero remaining budget versus empty directory",
+    "Cancellation before and during enumeration propagates rather than becoming an issue",
+    "Missing optional root versus a regular file or dangling symlink; valid root alias preserves logical paths and child symlinks are not followed",
+    "Production 20000-entry shared native/legacy quota: 20000 empty hardlink names stop the legacy read and mark the catalogue incomplete; the same legacy record remains readable when the native folder is missing",
+    "Existing saved metadata/64 MiB limit/individual failures, legacy issue paths, 100/1000-file collection, saved metadata and demanded preview/Open/Paste refusal preserve sources and clipboard"
+  ],
+  "limits": [
+    "No directory-order guarantee or new catalogue format; a truncated catalogue may omit matching entries and explicitly reports its limit",
+    "The 20000-entry fixture uses one generated empty inode and temporary hardlinks, not copies of user files or source trees",
+    "The helper retains at most the caller budget in URL items and probes one additional direct entry to determine truncation; no absolute Foundation/OS-internal memory measurement is claimed",
+    "Current shared checkout is tested; unrelated accepted/in-progress changes remain outside this commit",
+    "No live window, real user-folder write, download, broad collection rewrite or separate cache"
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/WorldFiles/Sources/FileCatalog.swift": "f0744b16fd73f71421afdca1eaeede49e9b6dcf03eb2c0a2f4e1bc71431f2a2b",
+    "Modules/Engine/WorldFiles/Sources/FragmentLibrary.swift": "523436fc1e123a8543c35a7ba039cbcff67e20cfcf4238e6e11f0f282a824bd9",
+    "Modules/Engine/WorldFiles/Tests/DirectoryCatalogTests.swift": "9a2dc6d9aa301e12e80be8669481c2e1e1f0ef326f5d53708a41e8703b7e84d9",
+    "Modules/Engine/WorldFiles/Tests/FragmentCatalogTests.swift": "893934d729ad0542c309392d913f29540fecad81b72113e80072dc3282b1c5de"
+  },
+  "integration_source_hashes": {
+    "Modules/Features/Workshop/Sources/StructureCollectionIndex.swift": "c16947dcfe16ae32013b96f1ae35797a3e0072d59b404085b95ab8270ff3aaff",
+    "Modules/Features/Workshop/Tests/StructureLibraryTests.swift": "514aee3f79b7c6e9bea14acf7b466eaf89f3647ed5fa1760da956896d31808c8",
+    "Modules/Features/Workshop/Tests/StructureCollectionTests.swift": "ce41809b2b0637de9fb77a8abfb79b0be0f43da5ca12b7633cf94b6c7a694af5",
+    "Modules/Shell/Tests/CompletionTests.swift": "cacab63c159a9bf0a0c066fcd128081af054d1fad658e80459f25d02571ebed9",
+    "Modules/Shell/Tests/SavedStructureCatalogWorkflowTests.swift": "f043d1535464afc4f188f6e803ea90f187b671de3c47dce3af50d8b39372e1dd",
+    "Modules/Engine/WorldFiles/AGENTS.md": "0e371cd8348084275afe5556861dd557d3c690e429e5f519efe155e2b7a8ff16",
+    "docs/product/structures.md": "1bb0d4a7280f0b1e76991e88f7c5ee3d3438d1854952968096ea0102c4ee381e"
+  },
+  "resources": {
+    "free_gib": 184.78,
+    "build_gib": 13.83
+  },
+  "source_blobs": {
+    "Modules/Engine/WorldFiles/Sources/FileCatalog.swift": "ebeb482b79b4191c8468bd80157470b19932f222",
+    "Modules/Engine/WorldFiles/Sources/FragmentLibrary.swift": "cc3cb1f9545d1ab98c79447d36b6a037eaf0d144",
+    "Modules/Engine/WorldFiles/Tests/DirectoryCatalogTests.swift": "af4bfc5f8266a747f9615bd866bbe81c5e183f77",
+    "Modules/Engine/WorldFiles/Tests/FragmentCatalogTests.swift": "b9608ce8221a55561c1df54521b737d9b974027d"
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "baseline_input_blobs": {
+    "Modules/Engine/WorldFiles/Sources/FileCatalog.swift": {
+      "oid": "13632c13a68209889d66866debdbf629e42e0e40",
+      "sha256": "39d0208b4ef53ebb1dd8c697dfb8cc324b793146edd2473c9cec3f27778b8933"
+    },
+    "Modules/Engine/WorldFiles/Sources/FragmentLibrary.swift": {
+      "oid": "7639322f54c69d87fd6489ae82fed9c1a144901b",
+      "sha256": "f630eae54f5cd83f5ba216e6d9288537b333d8fb929e48558f3893e23af9ce84"
+    },
+    "Modules/Engine/WorldFiles/AGENTS.md": {
+      "oid": "df7d58b61ec1de8eb2fe3fc09a4efc6e893cda2e",
+      "sha256": "7f59bea5eaac81d614b05fc3065b8cf15e771846469958b1bc18bff25b2f5924"
+    },
+    "docs/product/structures.md": {
+      "oid": "ea03818d8b9f5123b4c8af2b737cf5579af3f67b",
+      "sha256": "d35e1d275cce24126ccd7cf91d8d91d1a896a64280de2c25a5096fcf73a90f71"
+    },
+    "docs/decisions/0773-saved-structure-catalog-reads-metadata.md": {
+      "oid": "814aef332e83716046f4856b1ad00e5785000781",
+      "sha256": "8057e2c8f25dfac5fcb1f8b23e64e524937da042521492b74d34511afb0c9c9a"
+    }
+  },
+  "review": [
+    "Two production consumers now supply explicit shared budgets and the same cancellation callback; no eager contentsOfDirectory or duplicate visited loop remains in this catalogue",
+    "FileCatalog retains at most the explicit limit and distinguishes a missing optional root from other I/O failures; root aliases keep logical returned paths",
+    "Only necessary itemLimit and FileCatalog.limited declarations from the accepted shared-library work are included; unrelated FragmentItem Equatable, decode/readStructure and document-bound work are preserved outside this commit",
+    "The product structures contract in the working checkout is updated; the committed ADR and owner card preserve the bounded enumeration contract independently of unrelated untracked product-document work"
+  ]
+}
