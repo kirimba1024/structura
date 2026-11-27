@@ -50,7 +50,7 @@ import XCTest
         let page = try XCTUnwrap(session.wiki.article)
         let model = WikiModelSession()
         await model.load(page.preview, materials: editing.exportMaterials)
-        XCTAssertNotNil(model.projections.model, model.message)
+        XCTAssertNotNil(model.presentation.model, model.message)
         let surface = try target("3D model", in: host)
         XCTAssertEqual(surface.bounds.height, 168, accuracy: 0.5)
         let rect = surface.convert(surface.bounds, to: host)

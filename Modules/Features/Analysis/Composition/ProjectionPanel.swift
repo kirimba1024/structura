@@ -25,7 +25,7 @@ struct ProjectionPanel: View {
             }
             ZStack {
                 if projections.model != nil {
-                    SelectionModelView(session: session, projections: projections, allowsRotation: allowsRotation)
+                    SelectionModelView(session: session, presentation: projections.presentation, allowsRotation: allowsRotation)
                 } else if !projections.running {
                     Text(projections.status).font(Appearance.note).fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: 360).padding(12)
@@ -68,7 +68,10 @@ struct ProjectionPanel: View {
     }
 
     var controls: some View {
-        ProjectionControls(projections: projections, session: session, panelWidth: panelWidth, allowsExpansion: allowsExpansion, compact: compact)
+        ModelControls(
+            presentation: projections.presentation,
+            inspect: allowsExpansion && panelWidth <= Self.width ? { session.isolateSelection() } : nil,
+            canInspect: session.canIsolateSelection)
     }
 
     private var panelHeight: CGFloat {
@@ -83,50 +86,50 @@ struct ProjectionPanel: View {
     private var modelHeight: CGFloat { maximumHeight.map { max(64, min(previewHeight, $0 - chromeHeight)) } ?? previewHeight }
 }
 
-struct ProjectionControls: View {
+struct ModelControls: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Bindable var projections: ProjectionSession
-    let session: DocumentSession
-    let panelWidth: CGFloat
-    let allowsExpansion: Bool
-    let compact: Bool
+    @Bindable var presentation: ModelPresentation
     var initialOrbit = ModelOrbit()
+    var inspect: (() -> Void)? = nil
+    var canInspect = true
 
     var body: some View {
         PixelActionLayout {
-            if panelWidth <= ProjectionPanel.width, allowsExpansion {
+            if let inspect {
                 Button {
-                    projections.rotationPaused = true
-                    session.isolateSelection()
+                    presentation.rotationPaused = true
+                    inspect()
                 } label: {
                     ActionIcon("arrow.up.left.and.arrow.down.right")
                 }
-                .frame(width: Appearance.controlHeight).disabled(!session.canIsolateSelection)
+                .frame(width: Appearance.controlHeight).disabled(!canInspect)
                 .hoverHint("Inspect in Isolate\nOpen an independent copy with its own Undo and Save. The source stays unchanged.")
                 .accessibilityLabel("Inspect in Isolate")
             }
             Button {
-                projections.orbit = initialOrbit
+                presentation.orbit = initialOrbit
             } label: {
                 ActionIcon("arrow.triangle.2.circlepath")
             }
             .frame(width: Appearance.controlHeight).hoverHint("Reset view\nRestore the preview camera and zoom without changing the object.")
             .accessibilityLabel("Reset view")
-            .disabled(projections.model == nil)
+            .disabled(presentation.model == nil)
             Button {
-                projections.rotationPaused.toggle()
+                presentation.rotationPaused.toggle()
             } label: {
-                ActionIcon(projections.rotationPaused || reduceMotion ? "play.fill" : "pause.fill")
+                ActionIcon(presentation.rotationPaused || reduceMotion ? "play.fill" : "pause.fill")
             }
             .frame(width: Appearance.controlHeight).hoverHint(
                 reduceMotion
                     ? "Automatic motion is off\nReduce Motion is enabled in macOS. Drag can still turn the preview by hand."
-                    : projections.rotationPaused
+                    : presentation.rotationPaused
                         ? "Resume preview rotation\nTurn the preview automatically. The saved object stays unchanged."
                         : "Pause preview rotation\nKeep the preview still for inspection. Drag can still turn it by hand."
             )
-            .accessibilityLabel(reduceMotion ? "Automatic motion is off with Reduce Motion" : projections.rotationPaused ? "Resume rotation" : "Pause rotation")
-            .disabled(reduceMotion || projections.model == nil)
+            .accessibilityLabel(
+                reduceMotion ? "Automatic motion is off with Reduce Motion" : presentation.rotationPaused ? "Resume rotation" : "Pause rotation"
+            )
+            .disabled(reduceMotion || presentation.model == nil)
         }.frame(height: Appearance.controlHeight)
     }
 }

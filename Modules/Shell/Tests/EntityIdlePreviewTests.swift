@@ -101,7 +101,7 @@ final class EntityIdlePreviewTests: XCTestCase {
         }
         await fulfillment(of: [blocked], timeout: 5)
         let host = NSHostingView(
-            rootView: SelectionModelView(session: session, projections: projections, transparentBackground: true).frame(width: 64, height: 64))
+            rootView: SelectionModelView(session: session, presentation: projections.presentation, transparentBackground: true).frame(width: 64, height: 64))
         host.frame = CGRect(x: 0, y: 0, width: 64, height: 64)
         let window = NSWindow(contentRect: host.bounds, styleMask: .borderless, backing: .buffered, defer: true)
         window.isReleasedWhenClosed = false
@@ -147,7 +147,7 @@ final class EntityIdlePreviewTests: XCTestCase {
         await session.renderer?.finish()
         texture.getBytes(&pixels, bytesPerRow: 64 * 4, from: MTLRegionMake2D(0, 0, 64, 64), mipmapLevel: 0)
         XCTAssertTrue(stride(from: 3, to: pixels.count, by: 4).contains { pixels[$0] > 0 }, "The current model must still render after cancellation")
-        XCTAssertFalse(session.issues.issues.contains { $0.text.contains("Unable to display the selection model") })
+        XCTAssertFalse(session.issues.issues.contains { $0.text.contains("Unable to display the model") })
         XCTAssertNil(canvas.rendering)
         XCTAssertFalse(window.isVisible)
         await session.shutdown()
@@ -159,7 +159,7 @@ final class EntityIdlePreviewTests: XCTestCase {
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
-        let canvases: [NSView] = [SelectionModelCanvas(session: session, projections: editing.projections), TargetModelCanvas()]
+        let canvases: [NSView] = [SelectionModelCanvas(session: session, presentation: editing.projections.presentation), TargetModelCanvas()]
         for canvas in canvases {
             canvas.frame = CGRect(x: 0, y: 0, width: 240, height: 180)
             canvas.layout()
@@ -194,7 +194,7 @@ final class EntityIdlePreviewTests: XCTestCase {
         let model = try XCTUnwrap(projections.model)
         let revision = projections.modelRevision
         XCTAssertFalse(model.motions.isEmpty)
-        let host = NSHostingView(rootView: SelectionModelView(session: session, projections: projections).frame(width: 240, height: 200))
+        let host = NSHostingView(rootView: SelectionModelView(session: session, presentation: projections.presentation).frame(width: 240, height: 200))
         host.frame = CGRect(x: 0, y: 0, width: 240, height: 200)
         host.layoutSubtreeIfNeeded()
         func findCanvas(in view: NSView) -> SelectionModelCanvas? {

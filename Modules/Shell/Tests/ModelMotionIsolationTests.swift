@@ -19,7 +19,7 @@ import XCTest
         await projections.waitUntilIdle()
         let model = try XCTUnwrap(projections.model)
         XCTAssertFalse(model.motions.isEmpty)
-        let canvas = SelectionModelCanvas(session: session, projections: projections)
+        let canvas = SelectionModelCanvas(session: session, presentation: projections.presentation)
         canvas.reduceMotion = false
         projections.rotationPaused = true
         session.viewOptions.animatedTextures = false
@@ -39,7 +39,7 @@ import XCTest
         await fixture.open()
         let session = fixture.session
         let projections = try XCTUnwrap(session.editing?.projections)
-        let canvas = SelectionModelCanvas(session: session, projections: projections)
+        let canvas = SelectionModelCanvas(session: session, presentation: projections.presentation)
         canvas.reduceMotion = false
         let playback = ModelPlayback()
         playback.select(.idle, at: 100)

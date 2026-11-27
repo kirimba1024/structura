@@ -17,13 +17,53 @@ import XCTest
 @testable import Shell
 
 @MainActor final class WikiModelWorkflowTests: XCTestCase {
+    func testReadyWikiPresentationUsesTheCommonCanvasWithoutASelectionRequest() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let documentRevision = await editing.document.revision
+        let resource = WikiSchema.Resource(resourceID: "minecraft:stone", kind: .block)
+        let model = WikiModelSession()
+        await model.load(.init(presentation: .model, resource: resource, blocker: nil), materials: try TestResources.materials())
+        let presentation = model.presentation
+        let revision = presentation.modelRevision
+        presentation.orbit.drag(dx: 45, dy: 10)
+        presentation.orbit.zoom(12)
+        presentation.rotationPaused = true
+        let orbit = presentation.orbit
+        presentation.mode = .sides
+        presentation.mode = .model
+        editing.projections.update(nil)
+        XCTAssertNotNil(presentation.model)
+        XCTAssertEqual(presentation.modelRevision, revision)
+        XCTAssertEqual(presentation.orbit, orbit)
+        let canvas = SelectionModelCanvas(session: session, presentation: presentation)
+        canvas.frame = CGRect(x: 0, y: 0, width: 96, height: 96)
+        canvas.reduceMotion = true
+        canvas.layoutSubtreeIfNeeded()
+        canvas.render(texture: try SceneCapture.texture(in: session, width: 64, height: 64), at: 1)
+        let frame = try XCTUnwrap(canvas.rendering)
+        await frame.task.value
+        XCTAssertNil(presentation.failure)
+        XCTAssertEqual(presentation.orbit, orbit)
+        model.reset(resource)
+        XCTAssertEqual(presentation.orbit, WikiModelSession.initialOrbit(for: resource))
+        model.cancel()
+        XCTAssertNil(presentation.model)
+        let finalRevision = await editing.document.revision
+        XCTAssertEqual(finalRevision, documentRevision)
+        await session.shutdown()
+    }
+
     func testSuppliedCatalogFailureIsVisibleInTheWikiModel() async {
         let materials = MaterialLibrary(textures: [], layers: [:], blockCatalog: .failure(WorldError.invalid("Wiki preview refused")))
         let model = WikiModelSession()
         await model.load(
             .init(presentation: .model, resource: .init(resourceID: "minecraft:stone", kind: .block), blocker: nil), materials: materials)
         XCTAssertTrue(model.failure?.contains("Wiki preview refused") == true)
-        XCTAssertNil(model.projections.model)
+        XCTAssertNil(model.presentation.model)
         XCTAssertFalse(model.running)
     }
 
@@ -50,13 +90,13 @@ import XCTest
             let preparing = ProcessInfo.processInfo.systemUptime
             await model.load(.init(presentation: .model, resource: resource, blocker: nil), materials: materials)
             let preparationSeconds = ProcessInfo.processInfo.systemUptime - preparing
-            let ready = try XCTUnwrap(model.projections.model, id + " · " + model.message)
+            let ready = try XCTUnwrap(model.presentation.model, id + " · " + model.message)
             let handle = try await renderer.prepareModel(ready)
             var frameMilliseconds: [Double] = []
             func pixels(animated: Bool = false, time: Double? = nil) async -> [UInt8] {
                 var frame = ModelFrame(
                     texture: texture,
-                    eye: model.projections.orbit.eye(
+                    eye: model.presentation.orbit.eye(
                         center: ready.center, halfExtent: ready.halfExtent, aspect: Float(width) / Float(height), projectionTangent: CameraSnapshot.tangent),
                     center: ready.center, aspect: Float(width) / Float(height), animatedTextures: animated, animatedEntities: animated, time: time,
                     transparentBackground: true)
@@ -78,9 +118,9 @@ import XCTest
                 try ExportImages.png(rgba, width: width, height: height).write(
                     to: URL(fileURLWithPath: folder).appendingPathComponent("wiki-model-" + id + ".png"))
             }
-            model.projections.rotationPaused = true
-            model.projections.orbit.drag(dx: 100, dy: 15)
-            model.projections.orbit.zoom(12)
+            model.presentation.rotationPaused = true
+            model.presentation.orbit.drag(dx: 100, dy: 15)
+            model.presentation.orbit.zoom(12)
             let turned = await pixels()
             XCTAssertNotEqual(turned, original, id)
             model.reset(resource)
@@ -107,7 +147,7 @@ import XCTest
             try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys]).write(to: URL(fileURLWithPath: output))
         }
         model.cancel()
-        XCTAssertNil(model.projections.model)
+        XCTAssertNil(model.presentation.model)
         let after = await editing.document.revision
         XCTAssertEqual(after, revision)
         XCTAssertFalse(editing.statusModel.isDirty)
@@ -119,12 +159,12 @@ import XCTest
         let materials = try TestResources.java1211Materials()
         let stone = WikiSchema.Preview(presentation: .model, resource: .init(resourceID: "minecraft:stone", kind: .block), blocker: nil)
         await model.load(stone, materials: materials)
-        XCTAssertNotNil(model.projections.model)
+        XCTAssertNotNil(model.presentation.model)
         await model.load(stone, materials: nil)
-        XCTAssertNil(model.projections.model)
+        XCTAssertNil(model.presentation.model)
         XCTAssertTrue(model.message.contains("Minecraft client"))
         await model.load(.init(presentation: .model, resource: .init(resourceID: "example:missing", kind: .entity), blocker: nil), materials: materials)
-        XCTAssertNil(model.projections.model)
+        XCTAssertNil(model.presentation.model)
         XCTAssertTrue(model.message.contains("No supported"))
         await model.load(.init(presentation: .unavailable, resource: nil, blocker: "Air is invisible."), materials: materials)
         XCTAssertEqual(model.message, "Air is invisible.")
@@ -154,7 +194,7 @@ import XCTest
         release.signal()
         _ = try await holding.value
         await old.value
-        XCTAssertNil(model.projections.model)
+        XCTAssertNil(model.presentation.model)
         XCTAssertEqual(model.message, "No visible model.")
         XCTAssertFalse(model.running)
     }

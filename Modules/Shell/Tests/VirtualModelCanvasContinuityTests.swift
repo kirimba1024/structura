@@ -41,7 +41,7 @@ import XCTest
             projections.orbit.zoom(20)
             projections.rotationPaused = true
             let orbit = projections.orbit
-            let canvas = SelectionModelCanvas(session: session, projections: projections)
+            let canvas = SelectionModelCanvas(session: session, presentation: projections.presentation)
             canvas.frame = CGRect(x: 0, y: 0, width: 160, height: 160)
             canvas.reduceMotion = true
             canvas.layoutSubtreeIfNeeded()

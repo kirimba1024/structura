@@ -1,7 +1,6 @@
 import Analysis
 import Assets
 import Concurrency
-import Document
 import Foundation
 import Meshing
 import Minecraft
@@ -11,11 +10,11 @@ import SwiftUI
 import WorldModel
 
 @Observable @MainActor final class WikiModelSession {
-    let projections = ProjectionSession(
-        document: WorldDocument(world: URL(fileURLWithPath: "/in-memory/wiki")) { _ in
-            throw WorldError.invalid("A Wiki model has no world columns")
-        }, pool: .inventory)
-    private(set) var running = false
+    let presentation = ModelPresentation()
+    private(set) var running: Bool {
+        get { presentation.running }
+        set { presentation.running = newValue }
+    }
     private(set) var message = ""
     private(set) var failure: String?
     private var request = UUID()
@@ -23,10 +22,9 @@ import WorldModel
     func load(_ preview: WikiSchema.Preview, materials: MaterialLibrary?) async {
         let ticket = UUID()
         request = ticket
-        projections.preparePreview()
+        presentation.clear()
         message = ""
         failure = nil
-        running = false
         guard preview.presentation == .model, let resource = preview.resource else {
             message = preview.blocker ?? "This resource has no 3D model."
             return
@@ -47,7 +45,8 @@ import WorldModel
                 message = "No supported local 3D model is available for this resource."
                 return
             }
-            projections.showModel(value)
+            presentation.mode = .model
+            presentation.publish(value)
             reset(resource)
         } catch is CancellationError {} catch {
             guard request == ticket, !Task.isCancelled else { return }
@@ -61,13 +60,11 @@ import WorldModel
         return ModelOrbit(azimuth: facesForward ? 215 : 35)
     }
 
-    func reset(_ resource: WikiSchema.Resource?) { projections.orbit = Self.initialOrbit(for: resource) }
+    func reset(_ resource: WikiSchema.Resource?) { presentation.orbit = Self.initialOrbit(for: resource) }
 
     func cancel() {
         request = UUID()
-        running = false
-        projections.preparePreview()
-        projections.cancel()
+        presentation.clear()
     }
 }
 
@@ -85,19 +82,17 @@ struct WikiModelPreview: View {
     var body: some View {
         VStack(spacing: 4) {
             ZStack {
-                if model.projections.model != nil {
-                    SelectionModelView(session: session, projections: model.projections)
+                if model.presentation.model != nil {
+                    SelectionModelView(session: session, presentation: model.presentation)
                 } else if model.running {
                     ProgressView("Preparing 3D model…").font(Appearance.note)
                 } else {
                     Text(model.message).font(Appearance.note).fixedSize(horizontal: false, vertical: true).padding(8)
                 }
-            }.frame(height: model.running || model.projections.model != nil ? 168 : nil).frame(maxWidth: .infinity).clipped()
+            }.frame(height: model.running || model.presentation.model != nil ? 168 : nil).frame(maxWidth: .infinity).clipped()
                 .accessibilityLabel("Interactive resource model")
                 .hoverHint("3D model\nDrag to turn · scroll or pinch to zoom. The document stays unchanged.")
-            ProjectionControls(
-                projections: model.projections, session: session, panelWidth: Appearance.panelWidth, allowsExpansion: false, compact: true,
-                initialOrbit: WikiModelSession.initialOrbit(for: preview.resource))
+            ModelControls(presentation: model.presentation, initialOrbit: WikiModelSession.initialOrbit(for: preview.resource))
         }.task(id: Request(resource: preview.resource, presentation: preview.presentation, materials: materials?.identity)) {
             await model.load(preview, materials: materials)
         }.onChange(of: model.failure) { _, failure in

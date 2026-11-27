@@ -746,3 +746,4 @@
 | 0767 | [Общий обход текста сохраняет политику native-имён](0767-one-text-walk-with-owned-native-name-policy.md) | принято; BOUND22-08 выполнен. |
 | 0769 | [Явный Terrain и вычисление грунта в Voxel](0769-explicit-terrain-tool-and-voxel-operation.md) | принято; BOUND22-02 выполнен. |
 | 0770 | [Общая подготовка ресурса принадлежит Analysis](0770-resource-preview-preparation-in-analysis.md) | принято; BOUND22-03 выполнен. |
+| 0771 | [Готовая модель без фиктивного документа](0771-ready-model-presentation-without-a-document.md) | принято; BOUND22-04 выполнен; два прежних числовых эталона открыты отдельно. |

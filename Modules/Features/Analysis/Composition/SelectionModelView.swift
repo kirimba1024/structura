@@ -18,12 +18,12 @@ import WorldModel
     }
 
     private let session: DocumentSession
-    private let projections: ProjectionSession
+    private let presentation: ModelPresentation
     private let surface = MetalSurface()
     private var metalLayer: CAMetalLayer { surface.layer }
     private var orbit: ModelOrbit {
-        get { projections.orbit }
-        set { projections.orbit = newValue }
+        get { presentation.orbit }
+        set { presentation.orbit = newValue }
     }
     private var dragging = false {
         didSet {
@@ -64,14 +64,14 @@ import WorldModel
         }
     }
 
-    init(session: DocumentSession, projections: ProjectionSession) {
+    init(session: DocumentSession, presentation: ModelPresentation) {
         self.session = session
-        self.projections = projections
+        self.presentation = presentation
         super.init(frame: .zero)
         surface.install(in: self, device: session.device, frameSlots: RenderingResources.frameSlots)
         updateToolTip()
     }
-    required init?(coder: NSCoder) { fatalError("Use init(session:projections:)") }
+    required init?(coder: NSCoder) { fatalError("Use init(session:presentation:)") }
 
     private func updateToolTip() {
         toolTip =
@@ -86,7 +86,7 @@ import WorldModel
         if !acceptsInput { dragging = false }
         let delta = lastFrame == 0 ? 0 : time - lastFrame
         lastFrame = time
-        let rotating = !reduceMotion && allowsRotation && !dragging && !projections.rotationPaused && projections.mode == .model
+        let rotating = !reduceMotion && allowsRotation && !dragging && !presentation.rotationPaused && presentation.mode == .model
         if rotating { orbit.advance(delta) }
         return rotating
     }
@@ -96,17 +96,17 @@ import WorldModel
         let matches =
             playback.map { value in
                 guard value.target != nil else { return value.clip == .idle || value.clip == .still }
-                guard let editing = session.editing, !projections.running, value.entityKey(in: editing) != nil else { return false }
-                return value.target?.modelRevision == nil || value.target?.modelRevision == projections.modelRevision
+                guard let editing = session.editing, !presentation.running, value.entityKey(in: editing) != nil else { return false }
+                return value.target?.modelRevision == nil || value.target?.modelRevision == presentation.modelRevision
             } ?? true
         return (
             enabled ? time : 0,
             enabled ? playback?.time(at: time) ?? time : 0,
             enabled && session.viewOptions.animatedTextures,
-            enabled && matches && (playback.map { $0.clip != .still && $0.clip != .hurt } ?? (projections.model?.hasIdleAnimation == true))
-                && projections.model?.motions.isEmpty == false,
-            enabled && !projections.running
-                ? session.editing.flatMap { playback?.modelHurtProgress(in: $0, revision: projections.modelRevision, at: time) } : nil
+            enabled && matches && (playback.map { $0.clip != .still && $0.clip != .hurt } ?? (presentation.model?.hasIdleAnimation == true))
+                && presentation.model?.motions.isEmpty == false,
+            enabled && !presentation.running
+                ? session.editing.flatMap { playback?.modelHurtProgress(in: $0, revision: presentation.modelRevision, at: time) } : nil
         )
     }
 
@@ -157,15 +157,15 @@ import WorldModel
 
     var frameActivity: MetalFrameActivity {
         _ = session.renderer
-        _ = projections.modelRevision
-        guard let model = projections.model, projections.mode == .model, projections.failure == nil else { return .paused }
+        _ = presentation.modelRevision
+        guard let model = presentation.model, presentation.mode == .model, presentation.failure == nil else { return .paused }
         if dragging { return .interactive }
-        let rotating = allowsRotation && !projections.rotationPaused
+        let rotating = allowsRotation && !presentation.rotationPaused
         let animated =
             model.hasAnimatedTextures && session.viewOptions.animatedTextures
             || (playback.map { $0.isPlaying(at: CACurrentMediaTime()) } ?? model.hasIdleAnimation)
         if !reduceMotion && (rotating || animated) { return .animation }
-        _ = projections.orbit
+        _ = presentation.orbit
         return .onDemand
     }
 
@@ -176,14 +176,15 @@ import WorldModel
     func invalidateSurface() { surface.invalidate() }
 
     private var frameKey: ModelFrameKey? {
-        session.renderer.map { ModelFrameKey(renderer: $0, content: .selection(projections.modelRevision), generation: generation) }
+        session.renderer.map { ModelFrameKey(renderer: $0, content: .selection(presentation.modelRevision), generation: generation) }
     }
 
     private func accepts(_ key: ModelFrameKey) -> Bool { !Task.isCancelled && frameKey == key }
 
     func cancelObsoleteFrame() {
         guard let rendering else { return }
-        if isHiddenOrHasHiddenAncestor || projections.model == nil || rendering.revision != projections.modelRevision || rendering.renderer !== session.renderer
+        if isHiddenOrHasHiddenAncestor || presentation.model == nil || rendering.revision != presentation.modelRevision
+            || rendering.renderer !== session.renderer
         {
             rendering.task.cancel()
         }
@@ -193,13 +194,13 @@ import WorldModel
         cancelObsoleteFrame()
         guard !isHiddenOrHasHiddenAncestor, let renderer = session.renderer, rendering == nil else { return }
         let rotating = advanceMotion(at: time)
-        let revision = projections.modelRevision
+        let revision = presentation.modelRevision
         let install = revision != installed || installedRenderer !== renderer || prepared == nil
         guard revision != failedRevision else {
             presentationID = nil
             return
         }
-        guard let model = projections.model else {
+        guard let model = presentation.model else {
             presentationID = nil
             if install {
                 installed = revision
@@ -215,7 +216,7 @@ import WorldModel
             textures: model.hasAnimatedTextures && motion.textures ? Int(motion.time * 20) : 0,
             entities: motion.entities || motion.hurt != nil ? Int(motion.entityTime * 60) : 0,
             playback: reduceMotion ? 0 : playback?.revision ?? 0)
-        if !install, let drawn, drawn.orbit == orbit, drawn.size == size, drawn.animation == animation, drawn.mode == projections.mode {
+        if !install, let drawn, drawn.orbit == orbit, drawn.size == size, drawn.animation == animation, drawn.mode == presentation.mode {
             let animating =
                 !reduceMotion
                 && (model.hasAnimatedTextures && motion.textures || motion.entities && playback?.paused != true
@@ -237,7 +238,7 @@ import WorldModel
         frame.presentationActivity = surface.currentActivity.rawValue
         frame.targetFPS = surface.targetFPS > 0 ? surface.targetFPS : nil
         frame.requestedAt = time
-        let nextDrawn = (revision, orbit, size, animation, projections.mode)
+        let nextDrawn = (revision, orbit, size, animation, presentation.mode)
         let key = ModelFrameKey(renderer: renderer, content: .selection(revision), generation: generation)
         rendering = (
             revision, renderer,
@@ -256,7 +257,7 @@ import WorldModel
                                 guard let self, self.accepts(key) else { return }
                                 self.failedRevision = revision
                                 self.drawn = nil
-                                if self.projections.modelFailed(WorldError.invalid(message), revision: revision) { self.session.issues.report(message) }
+                                if self.presentation.modelFailed(WorldError.invalid(message), revision: revision) { self.session.issues.report(message) }
                             }
                         })
                     if accepted, accepts(key) { drawn = nextDrawn }
@@ -264,8 +265,8 @@ import WorldModel
                     guard !(error is CancellationError), accepts(key) else { return }
                     failedRevision = revision
                     drawn = nil
-                    if projections.modelFailed(error, revision: revision) {
-                        session.issues.report("Unable to display the selection model: " + error.localizedDescription)
+                    if presentation.modelFailed(error, revision: revision) {
+                        session.issues.report("Unable to display the model: " + error.localizedDescription)
                     }
                     prepared = nil
                 }
@@ -296,7 +297,7 @@ import WorldModel
         }
     }
     override func mouseDragged(with event: NSEvent) {
-        if acceptsInput, allowsRotation, projections.mode == .model {
+        if acceptsInput, allowsRotation, presentation.mode == .model {
             surface.interact()
             orbit.drag(dx: event.deltaX, dy: event.deltaY)
         }
@@ -338,18 +339,18 @@ import WorldModel
 struct SelectionModelView: NSViewRepresentable {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let session: DocumentSession
-    @Bindable var projections: ProjectionSession
+    @Bindable var presentation: ModelPresentation
     var playback: ModelPlayback? = nil
     var allowsRotation = true
     var transparentBackground = false
     func makeNSView(context: Context) -> SelectionModelCanvas {
-        let view = SelectionModelCanvas(session: session, projections: projections)
+        let view = SelectionModelCanvas(session: session, presentation: presentation)
         configure(view)
         return view
     }
     func updateNSView(_ nsView: SelectionModelCanvas, context: Context) { configure(nsView) }
     private func configure(_ view: SelectionModelCanvas) {
-        view.isHidden = projections.model == nil
+        view.isHidden = presentation.model == nil
         view.cancelObsoleteFrame()
         view.transparentBackground = transparentBackground
         view.reduceMotion = reduceMotion

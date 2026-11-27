@@ -132,7 +132,7 @@ import simd
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/preview-hold")) { _ in nil }
         let projections = ProjectionSession(document: document)
         let session = DocumentSession(options: try LaunchOptions([]))
-        let canvas = SelectionModelCanvas(session: session, projections: projections)
+        let canvas = SelectionModelCanvas(session: session, presentation: projections.presentation)
         canvas.reduceMotion = false
         for paused in [false, true] {
             projections.rotationPaused = paused

@@ -78,9 +78,9 @@ import XCTest
             if height == 700 {
                 editing.projections.modelFailed(WorldError.invalid("Preview upload failed"), revision: editing.projections.modelRevision)
                 await waitForLayout(
-                    host, when: { self.descendants(host).contains { $0.accessibilityHelp()?.hasPrefix("Unable to display the selection model") == true } })
+                    host, when: { self.descendants(host).contains { $0.accessibilityHelp()?.hasPrefix("Unable to display the model") == true } })
                 XCTAssertNotNil(editing.projections.failure)
-                let failure = try hint("Unable to display the selection model", in: host)
+                let failure = try hint("Unable to display the model", in: host)
                 XCTAssertTrue(host.bounds.contains(failure.convert(failure.bounds, to: host)))
                 try save(host, name: "select-preview-error")
                 editing.clear()

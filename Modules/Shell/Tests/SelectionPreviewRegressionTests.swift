@@ -86,7 +86,7 @@ import XCTest
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
-        let canvas = SelectionModelCanvas(session: session, projections: editing.projections)
+        let canvas = SelectionModelCanvas(session: session, presentation: editing.projections.presentation)
         canvas.frame = CGRect(x: 0, y: 0, width: 240, height: 180)
         let window = PreviewWindow(contentRect: canvas.frame, styleMask: .borderless, backing: .buffered, defer: true)
         window.isReleasedWhenClosed = false

@@ -9,22 +9,12 @@ import Observation
 import Voxel
 import WorldModel
 
-package enum SelectionViewMode: String, CaseIterable, Codable, Sendable {
-    case model = "3D"
-    case sides = "Six sides"
-    package var title: String {
-        switch self {
-        case .model: "3D"
-        case .sides: "Six sides"
-        }
-    }
-}
-
 package enum ProjectionScope: Equatable, Sendable {
     case selection, structure
 }
 
 @Observable @MainActor package final class ProjectionSession {
+    package let presentation = ModelPresentation()
     private struct ContentKey: Equatable {
         let request: Request
         let dependencies: DocumentDependencies
@@ -56,9 +46,12 @@ package enum ProjectionScope: Equatable, Sendable {
         }
     }
     package var mode: SelectionViewMode {
-        didSet {
+        get { presentation.mode }
+        set {
+            let previous = presentation.mode
+            presentation.mode = newValue
             storeSettings()
-            if mode != oldValue { refresh() }
+            if mode != previous { refresh() }
         }
     }
     package var layers: ProjectionLayers {
@@ -88,24 +81,29 @@ package enum ProjectionScope: Equatable, Sendable {
         return preparedVolumes.value.overlay
     }
     package var images: [CGImage] { ready?.images ?? [] }
-    package private(set) var model: SelectionModel?
+    package var model: SelectionModel? { presentation.model }
     package private(set) var composition: SelectionComposition?
-    package private(set) var modelRevision = 0
-    package private(set) var status = "Select an area to inspect it."
-    package private(set) var failure: String?
+    package var modelRevision: Int { presentation.modelRevision }
+    private var message = "Select an area to inspect it."
+    package private(set) var status: String {
+        get { failure ?? message }
+        set { message = newValue }
+    }
+    package private(set) var failure: String? {
+        get { presentation.failure }
+        set { presentation.failure = newValue }
+    }
     package var cachedSheetCount: Int { sheets.count }
     package var cachedSheetBytes: Int { sheets.reduce(0) { $0 + $1.bytes } }
 
     @discardableResult package func modelFailed(_ error: Error, revision: Int) -> Bool {
-        guard model != nil, modelRevision == revision, failedModelRevision != revision else { return false }
-        failedModelRevision = revision
-        guard !running else { return false }
-        status = "Unable to display the selection model: " + error.localizedDescription
-        failure = status
-        return true
+        presentation.modelFailed(error, revision: revision)
     }
 
-    package private(set) var running = false
+    package private(set) var running: Bool {
+        get { presentation.running }
+        set { presentation.running = newValue }
+    }
     package var materials: MaterialLibrary? { didSet { refresh() } }
     package var preservesEntityPose = false {
         didSet {
@@ -115,8 +113,14 @@ package enum ProjectionScope: Equatable, Sendable {
             refresh()
         }
     }
-    package var orbit = ModelOrbit()
-    package var rotationPaused = false
+    package var orbit: ModelOrbit {
+        get { presentation.orbit }
+        set { presentation.orbit = newValue }
+    }
+    package var rotationPaused: Bool {
+        get { presentation.rotationPaused }
+        set { presentation.rotationPaused = newValue }
+    }
     private let document: WorldDocument
     private let scope: ProjectionScope
     private let persist: @MainActor (PreviewSettings) -> Void
@@ -128,7 +132,6 @@ package enum ProjectionScope: Equatable, Sendable {
     private var view = DocumentView()
     private let work = LatestTask()
     private var modelKey: ContentKey?
-    private var failedModelRevision: Int?
     private var modelEntityContent: NBT?
     private var modelEntityMaterials: Data?
     private var modelBlockContent: BlockContent?
@@ -165,7 +168,6 @@ package enum ProjectionScope: Equatable, Sendable {
         self.scope = scope
         self.persist = persist
         shown = settings.shown
-        mode = .model
         layers = settings.layers
         coloring = settings.coloring
     }
@@ -243,38 +245,20 @@ package enum ProjectionScope: Equatable, Sendable {
 
     package func waitUntilIdle() async { await work.wait() }
 
-    package func showModel(_ value: SelectionModel) {
-        cancel()
-        request = nil
-        virtualValue = nil
-        standaloneEntity = nil
-        captured = nil
-        clearReadyContent()
-        shown = true
-        mode = .model
-        publish(model: value)
-        status = Self.summary(value)
-    }
-
     package func cancel() {
         work.cancel()
         running = false
     }
 
     private func publish(model value: SelectionModel?, entityContent: NBT? = nil, blockContent: BlockContent? = nil) {
-        failedModelRevision = nil
-        model = value
+        presentation.publish(value)
         modelEntityContent = entityContent
         modelEntityMaterials = materials?.fingerprint
         modelBlockContent = blockContent
-        modelRevision += 1
     }
 
     private func reuseModel(_ model: SelectionModel) {
-        if failedModelRevision == modelRevision {
-            failedModelRevision = nil
-            modelRevision += 1
-        }
+        presentation.retryModel()
         let summary = Self.summary(model)
         if status != summary { status = summary }
     }

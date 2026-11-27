@@ -1,0 +1,378 @@
+{
+  "block": "BOUND22-04 independent ready-model presentation",
+  "date": "2026-11-27",
+  "baseline_commit": "d32035dbf7a05afd47f434e37a07f798f4ecf601",
+  "checks": [
+    {
+      "command": "ready model presentation final: independent Wiki, cached selection, six sides, Isolate and common canvas, Debug and ASan",
+      "pid": 96456,
+      "status": "failed",
+      "seconds": 143.479,
+      "source_sha256": "68f108dbe0895d2b6e15223141b99377e14695c76054cb7de4c3bd6d8bea26f5",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.ModelPresentationTests|AnalysisTests\\.PreviewReuseTests|AnalysisTests\\.ProjectionSectionTests|AnalysisTests\\.ProjectionVolumeTests|AnalysisTests\\.VirtualModelContinuityTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T120151.424292Z-817579/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 194743230464,
+            "build_bytes": 14832160768,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 96463,
+          "seconds": 41.383,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 27,
+            "passedTests": 27,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T120151.424292Z-817579/debug.xcresult",
+            "-only-testing:StructuraTests/EntityIdlePreviewTests/testChangingSelectionCancelsThePreviousGPUPreparation",
+            "-only-testing:StructuraTests/EntityIdlePreviewTests/testDetachedSelectionPreviewCancelsItsPendingGPUPreparation",
+            "-only-testing:StructuraTests/EntityIdlePreviewTests/testReduceMotionKeepsThirtyPreviewFramesStillAndManualInputAvailable",
+            "-only-testing:StructuraTests/IsolateProjectionTests",
+            "-only-testing:StructuraTests/ModelMotionIsolationTests",
+            "-only-testing:StructuraTests/PreviewLayoutTests",
+            "-only-testing:StructuraTests/ProjectionTests",
+            "-only-testing:StructuraTests/VirtualModelCanvasContinuityTests",
+            "-only-testing:StructuraTests/WikiModelWorkflowTests",
+            "-only-testing:StructuraTests/WikiPreviewTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T120151.424292Z-817579/debug-tests.log",
+          "storage": {
+            "free_bytes": 194741567488,
+            "build_bytes": 14833029120,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 96772,
+          "seconds": 101.108,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 30,
+            "passedTests": 28,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"[34, 22, 45, 6, 11, 2202, 175, 1428]\") is not equal to (\"[36, 23, 47, 7, 11, 4241, 172, 1954]\") - Water/[AManofKent]Fishingboat.nbt",
+                "targetName": "StructuraTests",
+                "testIdentifier": 16,
+                "testIdentifierString": "ProjectionTests/testEnvelopeMatchesTheHistoricalGeoOnCanonicalStructures()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ProjectionTests/testEnvelopeMatchesTheHistoricalGeoOnCanonicalStructures",
+                "testName": "testEnvelopeMatchesTheHistoricalGeoOnCanonicalStructures()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"[179, 67, 156]\") is not equal to (\"[152, 60, 180]\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 20,
+                "testIdentifierString": "ProjectionTests/testOverlaysBlendLikeTheLegacyDiagnosticSheet()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ProjectionTests/testOverlaysBlendLikeTheLegacyDiagnosticSheet",
+                "testName": "testOverlaysBlendLikeTheLegacyDiagnosticSheet()"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261127T120151.424292Z-817579"
+    },
+    {
+      "command": "ready model presentation ASan: unchanged snapshot, excluding two confirmed pre-existing legacy numerical expectations",
+      "pid": 97322,
+      "status": "passed",
+      "seconds": 188.894,
+      "source_sha256": "68f108dbe0895d2b6e15223141b99377e14695c76054cb7de4c3bd6d8bea26f5",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.ModelPresentationTests|AnalysisTests\\.PreviewReuseTests|AnalysisTests\\.ProjectionSectionTests|AnalysisTests\\.ProjectionVolumeTests|AnalysisTests\\.VirtualModelContinuityTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T121019.212890Z-715b91/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 194578173952,
+            "build_bytes": 14904647680,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 97336,
+          "seconds": 76.675,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 27,
+            "passedTests": 27,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T121019.212890Z-715b91/debug-asan.xcresult",
+            "-only-testing:StructuraTests/EntityIdlePreviewTests/testChangingSelectionCancelsThePreviousGPUPreparation",
+            "-only-testing:StructuraTests/EntityIdlePreviewTests/testDetachedSelectionPreviewCancelsItsPendingGPUPreparation",
+            "-only-testing:StructuraTests/EntityIdlePreviewTests/testReduceMotionKeepsThirtyPreviewFramesStillAndManualInputAvailable",
+            "-only-testing:StructuraTests/IsolateProjectionTests",
+            "-only-testing:StructuraTests/ModelMotionIsolationTests",
+            "-only-testing:StructuraTests/PreviewLayoutTests",
+            "-only-testing:StructuraTests/ProjectionTests/testGroundWithoutVolumesMatchesTheEnvelopeGroundLevel",
+            "-only-testing:StructuraTests/ProjectionTests/testMorphologyMatchesScipy",
+            "-only-testing:StructuraTests/ProjectionTests/testOneBlockUsesSixTexturedFacesWithoutDiagnosticLayers",
+            "-only-testing:StructuraTests/ProjectionTests/testSixSidesFollowTheMapOrientation",
+            "-only-testing:StructuraTests/VirtualModelCanvasContinuityTests",
+            "-only-testing:StructuraTests/WikiModelWorkflowTests",
+            "-only-testing:StructuraTests/WikiPreviewTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T121019.212890Z-715b91/asan-tests.log",
+          "storage": {
+            "free_bytes": 193488240640,
+            "build_bytes": 14905602048,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 97682,
+          "seconds": 111.289,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 28,
+            "passedTests": 28,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T121019.212890Z-715b91/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T121019.212890Z-715b91"
+    }
+  ],
+  "coverage": [
+    "Ready models own their orbit, pause, revision and display state without WorldDocument, DocumentView, request, task or queue",
+    "Publishing a new model rejects retired GPU failures; retry after a failed in-flight frame keeps geometry and advances render revision",
+    "Wiki uses the common canvas with ModelPresentation, survives display settings and document selection refresh, resets its own orbit, and cancels without document edits",
+    "ProjectionSession retains capture, dependency freshness, virtual-content reuse, cancellation and six sides; cached geometry, pose, cutaway and independent Isolate paths remain covered",
+    "Common controls retain their layout and Reduce Motion rules; Isolate expansion is an explicit action from the document panel",
+    "Offscreen frame cancellation, compatible model uploads, late Wiki results, missing resources and visible model-failure feedback remain covered"
+  ],
+  "limits": [
+    "Current shared checkout preserves concurrent data-input work; exact source and integration hashes identify the tested scope",
+    "No new runtime target, WorkPool, cache, source-tree copy, downloaded resource, Release or visible window",
+    "Ready presentation does not hold document capture or start preparation; ProjectionSession and Wiki retain independent producers",
+    "Existing renderer and model geometry remain unchanged; numerical selection and six-side gates verify the routing change"
+  ],
+  "status": "scope passed; two unchanged legacy numerical expectations remain open as VERIFY27",
+  "groups": [
+    "ModelPresentationTests",
+    "PreviewReuseTests",
+    "VirtualModelContinuityTests",
+    "ProjectionSectionTests",
+    "ProjectionVolumeTests",
+    "WikiModelWorkflowTests",
+    "IsolateProjectionTests",
+    "ModelMotionIsolationTests",
+    "VirtualModelCanvasContinuityTests",
+    "PreviewLayoutTests",
+    "EntityIdlePreviewTests/testDetachedSelectionPreviewCancelsItsPendingGPUPreparation",
+    "EntityIdlePreviewTests/testChangingSelectionCancelsThePreviousGPUPreparation",
+    "EntityIdlePreviewTests/testReduceMotionKeepsThirtyPreviewFramesStillAndManualInputAvailable",
+    "WikiPreviewTests",
+    "ProjectionTests/testOneBlockUsesSixTexturedFacesWithoutDiagnosticLayers",
+    "ProjectionTests/testMorphologyMatchesScipy",
+    "ProjectionTests/testSixSidesFollowTheMapOrientation",
+    "ProjectionTests/testGroundWithoutVolumesMatchesTheEnvelopeGroundLevel"
+  ],
+  "source_hashes": {
+    "Modules/Features/Analysis/Composition/ProjectionPanel.swift": "c8052a2a973b267bc30c229751c5e6a34cae70bdefde566cf7704da9427913df",
+    "Modules/Features/Analysis/Composition/SelectionModelView.swift": "1c8ebbb3b85817ca3146be840b4df92e5e8fc922bfe152938c02f650fc349705",
+    "Modules/Features/Analysis/Sources/ProjectionSession.swift": "6cf84773545c9c7b576d1ff842ad831a92b5374998867d33d9f9940363969289",
+    "Modules/Shell/Sources/App/WikiModelPreview.swift": "7a8a225117c8e5db4cd39036fbab62b9d5090f9ad1e986e2cdc0b68a64928c52",
+    "Modules/Shell/Sources/App/WorkspaceSelectionOverlay.swift": "eb8492342cb025ae4bb9bb6cd12694b52c51bff1b4f412ab60a66a5b01eb986a",
+    "Modules/Shell/Tests/EntityIdlePreviewTests.swift": "0a29c922de3fbb637efcdba51713b8c4f1495c6dfa8df9fb4383b9831ed31065",
+    "Modules/Shell/Tests/ModelMotionIsolationTests.swift": "590a2c898da661c0e9fe5c5d7fe79568051a66c84cdba2596660bde4f8ff4a2f",
+    "Modules/Shell/Tests/SelectionPreviewRegressionTests.swift": "fa1bc14508bd511f1079416b65f6215a2569bef49a2bfd9c9ee2d44cd696e9a9",
+    "Modules/Shell/Tests/UI30RevisionTests.swift": "da6643ff916876e9cec045e502004c630cb1e5ccec814399b6390a615f3d5b10",
+    "Modules/Shell/Tests/VirtualModelCanvasContinuityTests.swift": "d364de83b0b69e432ecc3b7e974ae944a47469bbfeea95033686235caf925a27",
+    "Modules/Shell/Tests/WikiModelWorkflowTests.swift": "64f66875a12ff2608ac56a99efbf50316088302098219972bc1b165038c9f782",
+    "Modules/Shell/Tests/WikiPreviewTests.swift": "81a232b48b108c4c5fa148838def19e3dcf41309e37b2e493d87629c4a3023f8",
+    "Modules/Shell/Tests/PreviewLayoutTests.swift": "e5d006446381475b9ef255033ce4283fddc5c5d4ab5610f58dc1c75bb828946b",
+    "Modules/Features/Analysis/Sources/ModelPresentation.swift": "8a1c3631364da14d59bcd70d439f6efec6c410c6745e4b2fc23826563d8afc50",
+    "Modules/Features/Analysis/Tests/ModelPresentationTests.swift": "3ab0fe929473f4981eb0a13b03f9efec4b59e4115e950314f117cca4ddfe912a"
+  },
+  "integration_source_hashes": {
+    "Modules/Features/Analysis/Sources/ModelOrbit.swift": "2b09c119eb3cfed8c8ea687515813da5b9f5797772bbfb2328fd992c28be7596",
+    "Modules/Features/Analysis/Sources/ResourcePreview.swift": "1b509891ccaf79488ed63022d01da36df8da490ada56bec793f6cc24e3d9c018",
+    "Modules/Engine/Meshing/Sources/SelectionModel.swift": "4bd6b5e2ad6a11f76bdb78427b1d31b4bbf9225159ee9a2047b8721b2211f70d",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "bdcc3c702e063d6d66998edfb2c5e06dd3c29540a07d178936b985e1135b5db0"
+  },
+  "documentation_hashes": {
+    "Modules/Features/Analysis/AGENTS.md": "128970cbfe437529afc3c61cf971fcf20a68e98706aef5d2de8563cbe2d45457",
+    "Modules/Shell/AGENTS.md": "fe6533b5fd3e768214804414aea97b90aa800524cc4db95ed97d2013b3b835bc"
+  },
+  "resources": {
+    "free_gib": 181.22,
+    "build_gib": 13.88
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "documentation_hashes_unchanged": true,
+  "pre_existing_legacy_failures": {
+    "baseline_commit": "d32035db",
+    "tests": [
+      "ProjectionTests/testEnvelopeMatchesTheHistoricalGeoOnCanonicalStructures",
+      "ProjectionTests/testOverlaysBlendLikeTheLegacyDiagnosticSheet"
+    ],
+    "evidence": [
+      {
+        "path": "Modules/Engine/Voxel/Sources/StructureEnvelope.swift",
+        "sha256": "62ca5c9ef7fa72c7d1cbd393d492e8c4db234417cb59e2272fec1cf5a8e69ee4",
+        "matches_pre_change_head": true
+      },
+      {
+        "path": "Modules/Features/Analysis/Sources/SelectionProjections.swift",
+        "sha256": "77a452e9aa99233b44112d12b9896cc95c5873d117a0299b772847eddc6ef4a5",
+        "matches_pre_change_head": true
+      },
+      {
+        "path": "Modules/Features/Analysis/Sources/ProjectionVolumes.swift",
+        "sha256": "89242c681c35adb1ff36c80090231ac7c05cbf973499a848093b02a5d22f172a",
+        "matches_pre_change_head": true
+      },
+      {
+        "path": "Modules/Engine/Meshing/Sources/VolumeOverlay.swift",
+        "sha256": "f3085b5260ea4c8a4db9a114a907c1ed6733b45f5675b2bed95340b24e377a6d",
+        "matches_pre_change_head": true
+      },
+      {
+        "path": "Modules/Engine/Meshing/Sources/OrthographicRaster.swift",
+        "sha256": "f1cdb76e703596fa88027d90f9c15b38e0b0f942638ee396d63f4694b461743a",
+        "matches_pre_change_head": true
+      },
+      {
+        "path": "Modules/Shell/Tests/ProjectionTests.swift",
+        "sha256": "d66f9c6fd665388621152de3734a19584aa54cb419689eaae831c8b66d79d7cb",
+        "matches_pre_change_head": true
+      },
+      {
+        "path": "fixtures/schematics-structpro/Water/[AManofKent]Fishingboat.nbt",
+        "sha256": "3dec23e35e66bdb54ea98737c781b5946969d14d392322933288382149182b14",
+        "matches_pre_change_head": true
+      },
+      {
+        "path": "fixtures/schematics-structpro/Village/MedivalTown/Stone/[Jdog18]BlueWolfInn.nbt",
+        "sha256": "036becb0ad2bf54487bce1980c2bbaa654eeef7b584f77ca03c55b532d4df2a3",
+        "matches_pre_change_head": true
+      }
+    ],
+    "reason": "Both tests directly call unchanged numerical functions, not ProjectionSession/ModelPresentation. ADR 0673 explicitly replaced the historical all-non-air envelope rule; current overlay style is RGB(224,84,196), alpha 0.32, while the test pins RGB(190,76,226), alpha 0.26. Expectations are left unchanged for a separate verification repair.",
+    "scope": "The 27 package tests and the other 28 hosted Debug tests passed on this exact snapshot. Only their corresponding ASan checks remain; passed Debug checks are reused without rerunning them."
+  },
+  "final_tests": {
+    "debug_scope": {
+      "passed": 55,
+      "failed": 0,
+      "initial_broader_hosted_run": {
+        "passed": 28,
+        "failed_legacy": 2
+      }
+    },
+    "asan_scope": {
+      "passed": 55,
+      "failed": 0
+    }
+  },
+  "first_final_run_passed": false,
+  "scope_note": "Debug package 27 and the other 28 hosted Debug tests passed in the first broader run. They are reused without rerunning. The two failed tests directly call unchanged numerical functions and do not use the new presentation state; their expected old rules/colors are left open as VERIFY27. ASan ran the corresponding 27 package and 28 hosted tests on unchanged source.",
+  "resources_after": {
+    "free_gib": 180.82,
+    "build_gib": 13.88
+  }
+}

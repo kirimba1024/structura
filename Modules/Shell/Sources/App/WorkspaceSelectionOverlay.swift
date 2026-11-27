@@ -50,7 +50,7 @@ struct WorkspaceSelectionOverlay: View {
     private var model: some View {
         ZStack {
             if projections.model != nil {
-                SelectionModelView(session: session, projections: projections, transparentBackground: true)
+                SelectionModelView(session: session, presentation: projections.presentation, transparentBackground: true)
                     .opacity(editing.replacingPresentedPreview ? 0.35 : 1)
             }
             if editing.replacingPresentedPreview {
@@ -83,7 +83,7 @@ struct WorkspaceSelectionOverlay: View {
                             enabled: session.canChangeEditorMode, selected: selected
                         ) { session.openSelectionInspector(page) }
                     }
-                    ProjectionControls(projections: projections, session: session, panelWidth: modelSize.width, allowsExpansion: false, compact: true)
+                    ModelControls(presentation: projections.presentation)
                 }.fixedSize().workspaceToolFrame("preview").padding(.vertical, Appearance.grid)
             }
             .overlay(alignment: .bottomLeading) {
