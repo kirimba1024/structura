@@ -1,9 +1,15 @@
 import Foundation
 
 package enum TextureMipmaps {
-    package static func build(_ pixels: [UInt8]) -> [[UInt8]] {
+    package static func hasCutoutAlpha(_ pixels: [UInt8]) -> Bool {
+        let alpha = stride(from: 3, to: pixels.count, by: 4)
+        return alpha.allSatisfy { pixels[$0] == 0 || pixels[$0] == 255 }
+            && alpha.contains { pixels[$0] == 0 } && alpha.contains { pixels[$0] == 255 }
+    }
+
+    package static func build(_ pixels: [UInt8], preserveCoverage: Bool) -> [[UInt8]] {
         precondition(pixels.count == TexturePixels.byteCount)
-        let cutout = stride(from: 3, to: pixels.count, by: 4).allSatisfy { pixels[$0] == 0 || pixels[$0] == 255 }
+        let cutout = preserveCoverage && hasCutoutAlpha(pixels)
         let coverage = Double(stride(from: 3, to: pixels.count, by: 4).filter { pixels[$0] >= 128 }.count) / Double(TexturePixels.pixelCount)
         var result = [pixels]
         var width = TexturePixels.side

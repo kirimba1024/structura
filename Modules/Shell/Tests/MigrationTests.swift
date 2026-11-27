@@ -86,7 +86,7 @@ final class MigrationTests: XCTestCase {
             pixels[i * 4 + 1] = 200
             pixels[i * 4 + 3] = 255
         }
-        let levels = TextureMipmaps.build(pixels)
+        let levels = TextureMipmaps.build(pixels, preserveCoverage: true)
         XCTAssertEqual(levels.map(\.count), [1024, 256, 64, 16, 4])
         XCTAssertEqual(levels.last![1], 200)
         XCTAssertGreaterThanOrEqual(levels.last![3], 128)

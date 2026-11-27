@@ -272,6 +272,7 @@ package actor MetalRenderer: TerrainDestination {
     private let selectionDepth: any MTLDepthStencilState
     private let objectPipeline: any MTLRenderPipelineState
     private let objectTexture: any MTLTexture
+    private let blendMipTexture: any MTLTexture
     private let portalSky: any MTLTexture
     private let portalSurface: any MTLTexture
     private let depthWrite: any MTLDepthStencilState
@@ -450,6 +451,7 @@ package actor MetalRenderer: TerrainDestination {
             }
             return buffer
         }
+        let resources = try materialStore?.resources(device: device, materials: materials) ?? RenderMaterials(device: device, materials: materials)
         animations = materials.animations
         animationStart = openedAt
         animationBase = materials.textures.enumerated().map { index, texture in
@@ -457,7 +459,7 @@ package actor MetalRenderer: TerrainDestination {
                 texture.name == PortalResources.textureName
                 ? RenderPortalTexture
                 : texture.name == PortalResources.gatewayTextureName ? RenderGatewayTexture : ["lava_still", "lava_flow"].contains(texture.name) ? 1 : 0
-            return SIMD4(UInt32(index), UInt32(index), 0, kind)
+            return SIMD4(UInt32(index), UInt32(index), 0, kind | resources.blendMipmapLayers[index] << RenderBlendMipmapShift)
         }
         let base = animationBase
         portalLayers = base.indices.filter { base[$0].w == RenderPortalTexture || base[$0].w == RenderGatewayTexture }
@@ -475,9 +477,9 @@ package actor MetalRenderer: TerrainDestination {
         modelAnimationBuffers = try (0..<RenderingResources.modelFrameSlots).map { _ in
             try animationBuffer()
         }
-        let resources = try materialStore?.resources(device: device, materials: materials) ?? RenderMaterials(device: device, materials: materials)
         materialResources = resources
         texture = resources.texture
+        blendMipTexture = resources.blendMipTexture
         objectTexture = resources.objectTexture
         portalSky = resources.portalSky
         portalSurface = resources.portalSurface
@@ -844,6 +846,7 @@ package actor MetalRenderer: TerrainDestination {
         encoder.setFragmentTexture(objectTexture, index: 1)
         encoder.setFragmentTexture(portalSky, index: 5)
         encoder.setFragmentTexture(portalSurface, index: 6)
+        encoder.setFragmentTexture(blendMipTexture, index: 7)
         var drawCalls = 0
         var vertices = 0
         lastTransparencySortCPU = 0
@@ -1351,6 +1354,7 @@ package actor MetalRenderer: TerrainDestination {
         encoder.setFragmentTexture(portalSky, index: 5)
         encoder.setFragmentTexture(portalSurface, index: 6)
         encoder.setFragmentBuffer(animationBuffers[slot], offset: 0, index: 0)
+        encoder.setFragmentTexture(blendMipTexture, index: 7)
         encoder.setFragmentTexture(texture, index: 1)
         encoder.setVertexBuffer(models, offset: 0, index: 3)
         let mask = drawing.preview?.mask

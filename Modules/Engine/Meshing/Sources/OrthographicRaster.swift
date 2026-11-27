@@ -171,8 +171,10 @@ package enum OrthographicRaster {
             }
             let levels: [[UInt8]]
             if face.material.mipmapped, face.texture >= 0 {
-                if mipmaps[face.texture] == nil { mipmaps[face.texture] = TextureMipmaps.build(texture) }
-                levels = mipmaps[face.texture]!
+                let coverage = face.material.alpha == .cutout
+                let key = face.texture * 2 + (coverage ? 1 : 0)
+                if mipmaps[key] == nil { mipmaps[key] = TextureMipmaps.build(texture, preserveCoverage: coverage) }
+                levels = mipmaps[key]!
             } else {
                 levels = [texture]
             }

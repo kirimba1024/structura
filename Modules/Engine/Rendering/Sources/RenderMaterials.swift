@@ -31,6 +31,8 @@ package final class RenderMaterialStore: Sendable {
 
 package final class RenderMaterials: @unchecked Sendable {
     let texture: any MTLTexture
+    let blendMipTexture: any MTLTexture
+    let blendMipmapLayers: [UInt32]
     let objectTexture: any MTLTexture
     let portalSky: any MTLTexture
     let portalSurface: any MTLTexture
@@ -50,7 +52,7 @@ package final class RenderMaterials: @unchecked Sendable {
         descriptor.usage = .shaderRead
         guard let texture = device.makeTexture(descriptor: descriptor) else { throw WorldError.invalid("Metal texture allocation failed") }
         for (layer, tile) in materials.textures.enumerated() {
-            for (level, pixels) in TextureMipmaps.build(tile.rgba).enumerated() {
+            for (level, pixels) in TextureMipmaps.build(tile.rgba, preserveCoverage: true).enumerated() {
                 let width = TexturePixels.side >> level
                 pixels.withUnsafeBytes {
                     texture.replace(
@@ -60,6 +62,30 @@ package final class RenderMaterials: @unchecked Sendable {
             }
         }
         self.texture = texture
+        let blended = materials.textures.indices.filter {
+            let tile = materials.textures[$0]
+            return tile.name != PortalResources.textureName && tile.name != PortalResources.gatewayTextureName && TextureMipmaps.hasCutoutAlpha(tile.rgba)
+        }
+        var layers = [UInt32](repeating: 0, count: materials.textures.count)
+        if blended.isEmpty {
+            blendMipTexture = texture
+        } else {
+            descriptor.arrayLength = blended.count
+            guard let blendTexture = device.makeTexture(descriptor: descriptor) else { throw WorldError.invalid("Metal blend mipmap allocation failed") }
+            for (layer, source) in blended.enumerated() {
+                layers[source] = UInt32(layer + 1)
+                for (level, pixels) in TextureMipmaps.build(materials.textures[source].rgba, preserveCoverage: false).enumerated() {
+                    let width = TexturePixels.side >> level
+                    pixels.withUnsafeBytes {
+                        blendTexture.replace(
+                            region: MTLRegionMake2D(0, 0, width, width), mipmapLevel: level, slice: layer, withBytes: $0.baseAddress!, bytesPerRow: width * 4,
+                            bytesPerImage: width * width * 4)
+                    }
+                }
+            }
+            blendMipTexture = blendTexture
+        }
+        blendMipmapLayers = layers
         let atlas = materials.objects?.atlas
         let objectDescriptor = MTLTextureDescriptor.texture2DDescriptor(
             pixelFormat: .rgba8Unorm_srgb, width: atlas?.width ?? 1, height: atlas?.height ?? 1, mipmapped: false)

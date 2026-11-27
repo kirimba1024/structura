@@ -242,7 +242,7 @@ final class LightingRegressionTests: XCTestCase {
         textureDescriptor.mipmapLevelCount = 5
         textureDescriptor.storageMode = .shared
         let texture = try XCTUnwrap(device.makeTexture(descriptor: textureDescriptor))
-        for (level, bytes) in TextureMipmaps.build(pixels).enumerated() {
+        for (level, bytes) in TextureMipmaps.build(pixels, preserveCoverage: true).enumerated() {
             let width = 16 >> level
             bytes.withUnsafeBytes {
                 texture.replace(
@@ -285,6 +285,7 @@ final class LightingRegressionTests: XCTestCase {
         encoder.setFragmentBytes(&mask, length: 16, index: 2)
         encoder.setFragmentBytes(&maskSize, length: 4, index: 3)
         encoder.setFragmentTexture(texture, index: 0)
+        encoder.setFragmentTexture(texture, index: 7)
         encoder.setFragmentBytes(&animation, length: 16, index: 0)
         let indices: [UInt16] = [0, 1, 2, 0, 2, 3]
         let indexBuffer = try XCTUnwrap(indices.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) })

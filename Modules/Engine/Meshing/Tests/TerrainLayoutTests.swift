@@ -43,7 +43,7 @@ final class TerrainLayoutTests: XCTestCase {
 
     func testTextureMipChainMatchesUploadDimensionsAndOriginalPixels() {
         let original = Array(repeating: UInt8(255), count: 1024)
-        let levels = TextureMipmaps.build(original)
+        let levels = TextureMipmaps.build(original, preserveCoverage: true)
         XCTAssertEqual(levels.first, original)
         XCTAssertEqual(levels.map(\.count), [1024, 256, 64, 16, 4])
         XCTAssertEqual(levels.count, TexturePixels.mipLevels)

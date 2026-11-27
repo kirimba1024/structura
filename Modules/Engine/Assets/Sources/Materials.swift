@@ -99,9 +99,9 @@ package struct MaterialLibrary: Sendable {
             return rgb / max(1, count)
         }
         var hash = SHA256()
-        hash.update(data: Data("versioned-surface-materials-and-neighbors-5".utf8))
+        hash.update(data: Data("versioned-surface-materials-and-neighbors-6-blend-mipmaps".utf8))
         var terrain = SHA256()
-        terrain.update(data: Data("atlas-surface-materials-1".utf8))
+        terrain.update(data: Data("atlas-surface-materials-2-blend-mipmaps".utf8))
         func update(_ data: Data) {
             hash.update(data: data)
             terrain.update(data: data)

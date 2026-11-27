@@ -225,7 +225,7 @@ final class ModelInspectionTests: XCTestCase {
         let normals = shared.map { simd_cross($0.points[1] - $0.points[0], $0.points[2] - $0.points[0]).x }
         XCTAssertLessThan(normals[0] * normals[1], 0)
         let layer = try XCTUnwrap(materials.layers["birch_leaves"])
-        let mipmaps = TextureMipmaps.build(materials.textures[Int(layer)].rgba)
+        let mipmaps = TextureMipmaps.build(materials.textures[Int(layer)].rgba, preserveCoverage: true)
         XCTAssertGreaterThanOrEqual(mipmaps.last![3], 128)
     }
 

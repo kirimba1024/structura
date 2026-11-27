@@ -732,3 +732,4 @@
 | 0750 | [Вода waterlogged не зависит от лишних состояний палитры](0750-waterlogged-sections-keep-fluids.md) | принято; RENDER25-01 выполнен. |
 | 0751 | [Пустые столбцы сохраняют осадки после правки блоков](0751-empty-columns-keep-weather-after-edits.md) | принято; RENDER25-02 выполнен. |
 | 0752 | [Face shading и AO переключаются на готовом Preview](0752-preview-shading-switches-without-remeshing.md) | принято; RENDER25-03 выполнен. |
+| 0753 | [Mipmap сохраняет альфу BLEND отдельно от покрытия cutout](0753-material-specific-alpha-mipmaps.md) | принято; RENDER25-04 выполнен. |

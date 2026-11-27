@@ -196,33 +196,44 @@ float4 portalColor(float2 position, constant CameraFrame &camera, uint4 frames, 
     return float4(color, 1);
 }
 
+float4 mipTile(texture2d_array<float> tiles, texture2d_array<float> blendTiles, float2 uv, uint layer, uint flags, uint surface) {
+    constexpr sampler pixelSampler(coord::normalized, address::repeat, filter::nearest);
+    constexpr sampler mipSampler(coord::normalized, address::repeat, mag_filter::nearest, min_filter::nearest, mip_filter::linear);
+    if ((surface & RenderSurfaceMipmap) == 0) {
+        return tiles.sample(pixelSampler, uv, layer);
+    }
+    uint blendLayer = flags >> RenderBlendMipmapShift;
+    return (surface & RenderSurfaceBlend) != 0 && blendLayer != 0 ? blendTiles.sample(mipSampler, uv, blendLayer - 1) : tiles.sample(mipSampler, uv, layer);
+}
+
+float4 animatedTile(texture2d_array<float> tiles, texture2d_array<float> blendTiles, const device uint4 *animation, uint4 frames, float2 uv, uint surface) {
+    float4 color = mipTile(tiles, blendTiles, uv, frames.x, animation[frames.x].w, surface);
+    if (frames.z != 0) {
+        color = mix(color, mipTile(tiles, blendTiles, uv, frames.y, animation[frames.y].w, surface), as_type<float>(frames.z));
+    }
+    return color;
+}
+
 fragment float4 terrainFragment(RasterFragment in [[stage_in]], bool frontFacing [[front_facing]], texture2d_array<float> tiles [[texture(0)]],
-                                texture2d<float> portalSky [[texture(5)]], texture2d<float> portalSurface [[texture(6)]],
-                                const device uint4 *animation [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]], const device int4 *mask [[buffer(2)]],
-                                constant uint &maskSize [[buffer(3)]], constant int4 *maskOffsets [[buffer(4)]]) {
+                                texture2d_array<float> blendTiles [[texture(7)]], texture2d<float> portalSky [[texture(5)]],
+                                texture2d<float> portalSurface [[texture(6)]], const device uint4 *animation [[buffer(0)]],
+                                constant CameraFrame &camera [[buffer(1)]], const device int4 *mask [[buffer(2)]], constant uint &maskSize [[buffer(3)]],
+                                constant int4 *maskOffsets [[buffer(4)]]) {
     if (usesMasking && all(abs(in.maskPoint) < 1e10) && previewReplaces(in.maskPoint, mask, maskSize, maskOffsets)) {
         discard_fragment();
     }
-    constexpr sampler mipSampler(coord::normalized, address::repeat, mag_filter::nearest, min_filter::nearest, mip_filter::linear);
-    constexpr sampler pixelSampler(coord::normalized, address::repeat, filter::nearest);
     uint surface = RenderSurfaceFlagsForTerrain((in.material >> 16) & 7u);
     if ((surface & RenderSurfaceSingleSided) != 0 && !frontFacing) {
         discard_fragment();
     }
-    bool mipmapped = (surface & RenderSurfaceMipmap) != 0;
     uint4 frames = animation[in.material & 65535];
     bool portal = frames.w == RenderPortalTexture || frames.w == RenderGatewayTexture;
-    float4 color = portal      ? portalColor(in.position.xy, camera, frames, portalSky, portalSurface)
-                   : mipmapped ? tiles.sample(mipSampler, in.uv, frames.x)
-                               : tiles.sample(pixelSampler, in.uv, frames.x);
-    if (!portal && frames.z != 0) {
-        float4 next = mipmapped ? tiles.sample(mipSampler, in.uv, frames.y) : tiles.sample(pixelSampler, in.uv, frames.y);
-        color = mix(color, next, as_type<float>(frames.z));
-    }
+    float4 color =
+        portal ? portalColor(in.position.xy, camera, frames, portalSky, portalSurface) : animatedTile(tiles, blendTiles, animation, frames, in.uv, surface);
     if (color.a < RenderSurfaceAlphaCutoff(surface)) {
         discard_fragment();
     }
-    if (frames.w == 0) {
+    if ((frames.w & RenderTextureKindMask) == 0) {
         color.rgb *= in.tintFog.rgb;
     }
     if (usesGrid && (camera.flags & RenderShowSurfaceGrid) != 0) {
@@ -322,9 +333,9 @@ vertex ObjectVertex objectVertex(uint vertexID [[vertex_id]], const device Objec
 
 fragment float4 objectFragment(ObjectFragment in [[stage_in]], bool frontFacing [[front_facing]], texture2d<float> atlas [[texture(0)]],
                                texture2d_array<float> tiles [[texture(1)]], texture2d<float> portalSky [[texture(5)]],
-                               texture2d<float> portalSurface [[texture(6)]], const device uint4 *animation [[buffer(0)]],
-                               constant CameraFrame &camera [[buffer(1)]], const device int4 *mask [[buffer(2)]], constant uint &maskSize [[buffer(3)]],
-                               constant int4 *maskOffsets [[buffer(4)]]) {
+                               texture2d<float> portalSurface [[texture(6)]], texture2d_array<float> blendTiles [[texture(7)]],
+                               const device uint4 *animation [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]], const device int4 *mask [[buffer(2)]],
+                               constant uint &maskSize [[buffer(3)]], constant int4 *maskOffsets [[buffer(4)]]) {
     if ((in.material & RenderSurfaceSingleSided) != 0 && !frontFacing) {
         discard_fragment();
     }
@@ -332,8 +343,6 @@ fragment float4 objectFragment(ObjectFragment in [[stage_in]], bool frontFacing 
         discard_fragment();
     }
     constexpr sampler pixelSampler(coord::normalized, address::clamp_to_edge, filter::nearest);
-    constexpr sampler tileSampler(coord::normalized, address::repeat, filter::nearest);
-    constexpr sampler mipSampler(coord::normalized, address::repeat, mag_filter::nearest, min_filter::nearest, mip_filter::linear);
     uint layer = in.material >> 16;
     float4 color;
     bool portal = false;
@@ -341,14 +350,9 @@ fragment float4 objectFragment(ObjectFragment in [[stage_in]], bool frontFacing 
         color = atlas.sample(pixelSampler, in.uv);
     } else {
         uint4 frames = animation[layer - 1];
-        bool mipmapped = (in.material & RenderSurfaceMipmap) != 0;
         portal = frames.w == RenderPortalTexture || frames.w == RenderGatewayTexture;
-        color = portal      ? portalColor(in.position.xy, camera, frames, portalSky, portalSurface)
-                : mipmapped ? tiles.sample(mipSampler, in.uv, frames.x)
-                            : tiles.sample(tileSampler, in.uv, frames.x);
-        if (!portal && frames.z != 0) {
-            color = mix(color, mipmapped ? tiles.sample(mipSampler, in.uv, frames.y) : tiles.sample(tileSampler, in.uv, frames.y), as_type<float>(frames.z));
-        }
+        color = portal ? portalColor(in.position.xy, camera, frames, portalSky, portalSurface)
+                       : animatedTile(tiles, blendTiles, animation, frames, in.uv, in.material);
     }
     color.a *= in.opacity;
     if (color.a < RenderSurfaceAlphaCutoff(in.material)) {
@@ -534,12 +538,12 @@ vertex PreviewOutput worldPreviewVertex(uint id [[vertex_id]], const device Prev
 
 fragment float4 modelFragment(PreviewFragment in [[stage_in]], bool frontFacing [[front_facing]], constant CameraFrame &camera [[buffer(1)]],
                               texture2d_array<float> tiles [[texture(0)]], texture2d<float> objects [[texture(1)]], texture2d<float> portalSky [[texture(5)]],
-                              texture2d<float> portalSurface [[texture(6)]], const device uint4 *animation [[buffer(0)]]) {
+                              texture2d<float> portalSurface [[texture(6)]], texture2d_array<float> blendTiles [[texture(7)]],
+                              const device uint4 *animation [[buffer(0)]]) {
     if ((in.surfaceFlags & RenderSurfaceSingleSided) != 0 && !frontFacing) {
         discard_fragment();
     }
     constexpr sampler pixelSampler(coord::normalized, address::repeat, filter::nearest);
-    constexpr sampler mipSampler(coord::normalized, address::repeat, mag_filter::nearest, min_filter::nearest, mip_filter::linear);
     float4 color;
     bool portal = false;
     if (in.layer < 0) {
@@ -547,13 +551,8 @@ fragment float4 modelFragment(PreviewFragment in [[stage_in]], bool frontFacing 
     } else {
         uint4 frames = animation[in.layer];
         portal = frames.w == RenderPortalTexture || frames.w == RenderGatewayTexture;
-        bool mipmapped = (in.surfaceFlags & RenderSurfaceMipmap) != 0;
-        color = portal      ? portalColor(in.position.xy, camera, frames, portalSky, portalSurface)
-                : mipmapped ? tiles.sample(mipSampler, in.uv, frames.x)
-                            : tiles.sample(pixelSampler, in.uv, frames.x);
-        if (!portal && frames.z != 0) {
-            color = mix(color, mipmapped ? tiles.sample(mipSampler, in.uv, frames.y) : tiles.sample(pixelSampler, in.uv, frames.y), as_type<float>(frames.z));
-        }
+        color = portal ? portalColor(in.position.xy, camera, frames, portalSky, portalSurface)
+                       : animatedTile(tiles, blendTiles, animation, frames, in.uv, in.surfaceFlags);
     }
     color.a *= in.color.a;
     if (color.a < RenderSurfaceAlphaCutoff(in.surfaceFlags)) {
@@ -769,10 +768,9 @@ fragment float4 volumeCompositeFragment(float4 position [[position]], constant C
 
 fragment float4 previewFragment(PreviewFragment in [[stage_in]], bool frontFacing [[front_facing]], texture2d_array<float> tiles [[texture(0)]],
                                 texture2d<float> objects [[texture(1)]], texture2d<float> portalSky [[texture(5)]],
-                                texture2d<float> portalSurface [[texture(6)]], const device uint4 *animation [[buffer(0)]],
-                                constant CameraFrame &camera [[buffer(1)]]) {
+                                texture2d<float> portalSurface [[texture(6)]], texture2d_array<float> blendTiles [[texture(7)]],
+                                const device uint4 *animation [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]]) {
     constexpr sampler pixelSampler(coord::normalized, address::repeat, filter::nearest);
-    constexpr sampler terrainSampler(coord::normalized, address::repeat, mag_filter::nearest, min_filter::nearest, mip_filter::linear);
     if (in.erase == RenderPreviewHidden) {
         discard_fragment();
     }
@@ -787,16 +785,10 @@ fragment float4 previewFragment(PreviewFragment in [[stage_in]], bool frontFacin
         color = objects.sample(pixelSampler, in.uv);
     } else {
         uint4 frames = animation[in.layer];
-        unlit = frames.w != 0;
+        unlit = (frames.w & RenderTextureKindMask) != 0;
         portal = frames.w == RenderPortalTexture || frames.w == RenderGatewayTexture;
-        bool mipmapped = (in.surfaceFlags & RenderSurfaceMipmap) != 0;
-        color = portal      ? portalColor(in.position.xy, camera, frames, portalSky, portalSurface)
-                : mipmapped ? tiles.sample(terrainSampler, in.uv, frames.x)
-                            : tiles.sample(pixelSampler, in.uv, frames.x);
-        if (!portal && frames.z != 0) {
-            color =
-                mix(color, mipmapped ? tiles.sample(terrainSampler, in.uv, frames.y) : tiles.sample(pixelSampler, in.uv, frames.y), as_type<float>(frames.z));
-        }
+        color = portal ? portalColor(in.position.xy, camera, frames, portalSky, portalSurface)
+                       : animatedTile(tiles, blendTiles, animation, frames, in.uv, in.surfaceFlags);
     }
     color.a *= in.color.a;
     if (color.a < RenderSurfaceAlphaCutoff(in.surfaceFlags)) {

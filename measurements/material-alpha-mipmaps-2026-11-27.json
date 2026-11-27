@@ -1,0 +1,409 @@
+{
+  "block": "RENDER25-04 material-specific mipmap alpha",
+  "date": "2026-11-27",
+  "baseline_commit": "101b7b234a3b495d9875bc1ce5705f8c0019cb29",
+  "checks": [
+    {
+      "command": "material alpha mipmaps final: shared PNG, averaged alpha, cutout, sampled animation, all render paths, Debug and ASan",
+      "pid": 26028,
+      "status": "failed",
+      "seconds": 89.227,
+      "source_sha256": "9ecccae6beaf29b8abb5816fdfa96c88c2f1f8663e25282d487b659e109b555d",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.AtlasMaterialFingerprintTests|AssetsTests\\.TextureMipmapsTests|MeshingTests\\.SurfaceMaterialFlowTests/testRasterMinificationUsesNativeMipmapPolicy|MeshingTests\\.TerrainLayoutTests/testTextureMipChainMatchesUploadDimensionsAndOriginalPixels|MeshingTests\\.TextureAlphaRasterTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T030905.772978Z-34b4e8/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 200921415680,
+            "build_bytes": 14573817856,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 26035,
+          "seconds": 88.786,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "id": "20261127T030905.772978Z-34b4e8"
+    },
+    {
+      "command": "material alpha mipmaps final: shared PNG, averaged alpha, cutout, sampled animation, all render paths, Debug and ASan",
+      "pid": 26945,
+      "status": "failed",
+      "seconds": 118.233,
+      "source_sha256": "ab422016f7c4012baa23226d5f18a5c33709a57cf81613a7623820f7e484b8c8",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.AtlasMaterialFingerprintTests|AssetsTests\\.TextureMipmapsTests|MeshingTests\\.SurfaceMaterialFlowTests/testRasterMinificationUsesNativeMipmapPolicy|MeshingTests\\.TerrainLayoutTests/testTextureMipChainMatchesUploadDimensionsAndOriginalPixels|MeshingTests\\.TextureAlphaRasterTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T031252.167982Z-e2e878/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 200906096640,
+            "build_bytes": 14574452736,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 26951,
+          "seconds": 14.572,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T031252.167982Z-e2e878/debug.xcresult",
+            "-only-testing:StructuraTests/BlendMipmapRenderingTests",
+            "-only-testing:StructuraTests/LightingRegressionTests/testModernModelTransparencyKeepsTextureAlphaInMetal",
+            "-only-testing:StructuraTests/MigrationTests/testMipmapsDoNotDarkenTransparentEdgesOrLoseDenseFoliage",
+            "-only-testing:StructuraTests/ModelInspectionTests/testAnimatedPreviewChangesPixelsWithoutRebuildingTheMeshAndCanBeDisabled",
+            "-only-testing:StructuraTests/PortalRenderingTests/testCommittedPortalPreviewKeepsTheTerrainBrightnessAtNight",
+            "-only-testing:StructuraTests/PortalRenderingTests/testPortalModelsUseClientPixelsAndPauseFreezesTheirAnimation",
+            "-only-testing:StructuraTests/PreviewShadingContinuityTests",
+            "-only-testing:StructuraTests/RenderMaterialReuseTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T031252.167982Z-e2e878/debug-tests.log",
+          "storage": {
+            "free_bytes": 200917422080,
+            "build_bytes": 14574960640,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 27217,
+          "seconds": 103.173,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261127T031252.167982Z-e2e878"
+    },
+    {
+      "command": "material alpha mipmaps final: shared PNG, averaged alpha, cutout, sampled animation, all render paths, Debug and ASan",
+      "pid": 27637,
+      "status": "passed",
+      "seconds": 323.717,
+      "source_sha256": "cac8b6355ca0925ac693485c8b0f4427d09cee04b719126bc9f4278acbfd74f6",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.AtlasMaterialFingerprintTests|AssetsTests\\.TextureMipmapsTests|MeshingTests\\.SurfaceMaterialFlowTests/testRasterMinificationUsesNativeMipmapPolicy|MeshingTests\\.TerrainLayoutTests/testTextureMipChainMatchesUploadDimensionsAndOriginalPixels|MeshingTests\\.TextureAlphaRasterTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T031703.726003Z-b05311/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 200896630784,
+            "build_bytes": 14593282048,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 27643,
+          "seconds": 6.412,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T031703.726003Z-b05311/debug.xcresult",
+            "-only-testing:StructuraTests/BlendMipmapRenderingTests",
+            "-only-testing:StructuraTests/LightingRegressionTests/testModernModelTransparencyKeepsTextureAlphaInMetal",
+            "-only-testing:StructuraTests/MigrationTests/testMipmapsDoNotDarkenTransparentEdgesOrLoseDenseFoliage",
+            "-only-testing:StructuraTests/ModelInspectionTests/testAnimatedPreviewChangesPixelsWithoutRebuildingTheMeshAndCanBeDisabled",
+            "-only-testing:StructuraTests/PortalRenderingTests/testCommittedPortalPreviewKeepsTheTerrainBrightnessAtNight",
+            "-only-testing:StructuraTests/PortalRenderingTests/testPortalModelsUseClientPixelsAndPauseFreezesTheirAnimation",
+            "-only-testing:StructuraTests/PreviewShadingContinuityTests",
+            "-only-testing:StructuraTests/RenderMaterialReuseTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T031703.726003Z-b05311/debug-tests.log",
+          "storage": {
+            "free_bytes": 200896491520,
+            "build_bytes": 14593302528,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 27774,
+          "seconds": 51.062,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T031703.726003Z-b05311/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.AtlasMaterialFingerprintTests|AssetsTests\\.TextureMipmapsTests|MeshingTests\\.SurfaceMaterialFlowTests/testRasterMinificationUsesNativeMipmapPolicy|MeshingTests\\.TerrainLayoutTests/testTextureMipChainMatchesUploadDimensionsAndOriginalPixels|MeshingTests\\.TextureAlphaRasterTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T031703.726003Z-b05311/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 200893390848,
+            "build_bytes": 14594625536,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 27844,
+          "seconds": 122.368,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T031703.726003Z-b05311/debug-asan.xcresult",
+            "-only-testing:StructuraTests/BlendMipmapRenderingTests",
+            "-only-testing:StructuraTests/LightingRegressionTests/testModernModelTransparencyKeepsTextureAlphaInMetal",
+            "-only-testing:StructuraTests/MigrationTests/testMipmapsDoNotDarkenTransparentEdgesOrLoseDenseFoliage",
+            "-only-testing:StructuraTests/ModelInspectionTests/testAnimatedPreviewChangesPixelsWithoutRebuildingTheMeshAndCanBeDisabled",
+            "-only-testing:StructuraTests/PortalRenderingTests/testCommittedPortalPreviewKeepsTheTerrainBrightnessAtNight",
+            "-only-testing:StructuraTests/PortalRenderingTests/testPortalModelsUseClientPixelsAndPauseFreezesTheirAnimation",
+            "-only-testing:StructuraTests/PreviewShadingContinuityTests",
+            "-only-testing:StructuraTests/RenderMaterialReuseTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T031703.726003Z-b05311/asan-tests.log",
+          "storage": {
+            "free_bytes": 200860278784,
+            "build_bytes": 14595919872,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 28866,
+          "seconds": 143.338,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T031703.726003Z-b05311/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T031703.726003Z-b05311"
+    }
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/Assets/Sources/TextureMipmaps.swift": "697c3c04f1aeb71847e85a4e02592e657b813dea24011b5260b9d4aa9f4aab1c",
+    "Modules/Engine/Assets/Sources/Materials.swift": "24ea7b0f881e1bd35dbb92a71e5b67b6ec42d9bba836a89ca74f9717f2b9932d",
+    "Modules/Engine/Meshing/Sources/OrthographicRaster.swift": "bfb977fe49edb68b86bb1963caca2570cffa10ea5e6be09657ce515cc8594c66",
+    "Modules/Engine/Rendering/Sources/RenderMaterials.swift": "d00d433830490538996d1573365708e4db3b7784a2dd40e720216e52d045f334",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "e231983b70e151494a0250dafff315a1a708c518041a9e144d1f935abedd170a",
+    "Modules/Engine/RenderStyle/include/RenderStyle.h": "453c347a036ca1f6130df3eb1dc8c2badc81fe72882cef418cbfce870625aad2",
+    "Modules/Engine/Rendering/Sources/Terrain.metal": "05841aff5ae6200627225ad4ff0a1e631c419f6d5a5d89351a1c5a80cf623072",
+    "Modules/Engine/Assets/Tests/TextureMipmapsTests.swift": "92d11ecae590c5f60cce9f10b75f371aa2e557061dfd81dd2f4a5e4eb27f301a",
+    "Modules/Engine/Meshing/Tests/TextureAlphaRasterTests.swift": "cc483c2e82a6256b685d123e2ceccafed504c9eec765047aea085ff2f7e9b975",
+    "Modules/Shell/Tests/BlendMipmapRenderingTests.swift": "4c4ee0a0bb603eea1e148899f8f4ed8f0f17de2e34edd92d3a92583721e9e530",
+    "Modules/Engine/Meshing/Tests/TerrainLayoutTests.swift": "47a90d85a08ca1c87bd8d03260fb5d01b32850099d4cc6651f84f05433a81006",
+    "Modules/Shell/Tests/ModelInspectionTests.swift": "818113bed0ebb32fe7c5d14c5688c3e9e0243b704b12ff13d492f839313fb1f5",
+    "Modules/Shell/Tests/MigrationTests.swift": "e1ec4efec13733e100d12aab564b9289db3f7cb66c06a6d02cbfb0fa219674a9",
+    "Modules/Shell/Tests/LightingRegressionTests.swift": "abcf0956c14209997373c80d82bd0237c24b2adae2a9907ad341c0d697f3f4a5"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Assets/Sources/SurfaceMaterial.swift": "b7558860381f45698bbeb500b24685eca49396d93475ddabd5fc6e328da11038",
+    "Modules/Engine/Assets/Sources/TextureAnimation.swift": "eaa69dc57a8f9e71ad038ffdde33a48488d4a2291c760db1c64f383b1dd1ad7a",
+    "Modules/Engine/Rendering/Sources/RenderModel.swift": "eef032087b811bccace904fe5348f0f15272250be2615a9b3c2058f2ec31fff5",
+    "Modules/Engine/Meshing/Sources/SelectionModel.swift": "4bd6b5e2ad6a11f76bdb78427b1d31b4bbf9225159ee9a2047b8721b2211f70d",
+    "Modules/Shell/Tests/RenderMaterialReuseTests.swift": "bb926270e806c326ce774de160fbc7aee43e929fcd66b69fbf6fdcbad29ba599",
+    "Modules/Shell/Tests/PortalRenderingTests.swift": "1c1a322947e8ff090416219ba65c975cc44233a18cf96b3e1a9bf53e5f177637"
+  },
+  "groups": [
+    "TextureMipmapsTests",
+    "TextureAlphaRasterTests",
+    "AtlasMaterialFingerprintTests",
+    "TerrainLayoutTests/testTextureMipChainMatchesUploadDimensionsAndOriginalPixels",
+    "SurfaceMaterialFlowTests/testRasterMinificationUsesNativeMipmapPolicy",
+    "BlendMipmapRenderingTests",
+    "MigrationTests/testMipmapsDoNotDarkenTransparentEdgesOrLoseDenseFoliage",
+    "LightingRegressionTests/testModernModelTransparencyKeepsTextureAlphaInMetal",
+    "RenderMaterialReuseTests",
+    "PortalRenderingTests/testPortalModelsUseClientPixelsAndPauseFreezesTheirAnimation",
+    "PortalRenderingTests/testCommittedPortalPreviewKeepsTheTerrainBrightnessAtNight",
+    "ModelInspectionTests/testAnimatedPreviewChangesPixelsWithoutRebuildingTheMeshAndCanBeDisabled",
+    "PreviewShadingContinuityTests"
+  ],
+  "resources": {
+    "free_gib": 187.1,
+    "build_gib": 13.59
+  },
+  "coverage": [
+    "BLEND preserves mean alpha through all mip levels; cutout retains coverage and RGB remains alpha-weighted in linear space",
+    "CPU raster selects per-material chains even when two faces share the same PNG, independent of face order; material and atlas fingerprints invalidate derived caches",
+    "GPU base/cutout and blend mipchains are selected per surface across terrain, object, exact Preview, accepted Preview and model views; binary PNG matches constant-alpha controls and cutout visibly differs from BLEND",
+    "Animation uses the actually sampled frame's mipmap layer, rather than its base entry; existing interpolation/pause and portal/hurt/shading paths remain valid",
+    "Additional GPU storage is one chain per binary-transparent tile; no extra allocation when all textures are non-binary or opaque; existing weak per-library resource sharing/lifetime remains supported"
+  ],
+  "limits": [
+    "Current worktree with unrelated changes preserved; hashes identify verified source snapshot",
+    "No Release, broad matrix, visible windows, downloads, world writes, new caches or extra build jobs",
+    "Secondary texture array uses the existing 2048-layer input bound and only binary-transparent non-portal tiles; resources share the existing material owner and release together",
+    "Tiny 96x96 targets compare mipmapped shared PNGs to controlled alpha images; no FPS/energy claim"
+  ],
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "retry_reasons": [
+    "Initial package build stopped before tests: mixed pixel literals inferred [Any]; fixtures now use explicit UInt8 values.",
+    "Second run passed 6 package checks; hosted compilation stopped because install(documentRevision:) requires a packet array; fixture now passes [packet]. Production logic was unchanged."
+  ]
+}
