@@ -1,3 +1,4 @@
+import Formats
 import Foundation
 import WorldModel
 
@@ -13,10 +14,7 @@ package enum ObjectNames {
         let count = stack?["count"]?.integer ?? stack?["Count"]?.integer ?? 1
         let name = stack?["id"]?.text.map { display($0) + (count > 1 ? " × \(count)" : "") } ?? display(entity.id)
         guard let custom = entity.data["CustomName"]?.text, !custom.isEmpty else { return name }
-        if let data = custom.data(using: .utf8), let object = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]) {
-            if let text = object as? String, !text.isEmpty { return "\(text) (\(name))" }
-            if let fields = object as? [String: Any], let text = fields["text"] as? String, !text.isEmpty { return "\(text) (\(name))" }
-        }
-        return "\(custom) (\(name))"
+        let text = TextComponent.plainText(custom, literalOnly: true)
+        return "\(text.isEmpty ? custom : text) (\(name))"
     }
 }

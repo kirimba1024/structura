@@ -3,6 +3,15 @@ import WorldModel
 import XCTest
 
 final class TextComponentTests: XCTestCase {
+    func testLiteralProfileKeepsUnsupportedComponentsInsteadOfReturningPartialText() {
+        let literal = #"{"text":"Dinner","extra":[{"text":"bone"}]}"#
+        XCTAssertEqual(TextComponent.plainText(literal, literalOnly: true), "Dinnerbone")
+        for raw in [#"{"translate":"unknown.key","extra":["tail"]}"#, #"{"text":"head","extra":[{"score":{"value":"42"}}]}"#, "null", "123"] {
+            XCTAssertEqual(TextComponent.plainText(raw, literalOnly: true), raw)
+        }
+        XCTAssertEqual(TextComponent.plainText(#"{"translate":"unknown.key","extra":["tail"]}"#), "tail")
+    }
+
     func testStringsArraysAndNestedExtrasKeepTheirOrderAndUnicode() {
         XCTAssertEqual(TextComponent.plainText(#""Plain ☃""#), "Plain ☃")
         XCTAssertEqual(TextComponent.plainText(#"["A",{"text":"B","extra":["C",{"text":"D"}]}]"#), "ABCD")

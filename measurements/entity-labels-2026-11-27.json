@@ -1,0 +1,161 @@
+{
+  "block": "BOUND22-08 complete literal entity labels",
+  "date": "2026-11-27",
+  "baseline_commit": "a8a328d3ff72a287d6fb9430fa44703335775f6b",
+  "checks": [
+    {
+      "command": "entity labels final: literals, fallback, typed data and native names, Debug and ASan",
+      "pid": 61733,
+      "status": "passed",
+      "seconds": 247.246,
+      "source_sha256": "bd136d297c94d95729b137cea90e80c0f308fb229116ac0b24eb8439ced8e972",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ObjectNamesTests|FormatsTests\\.TextComponentTests|MeshingTests\\.NamedEntityPoseTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T082523.953045Z-ce6a3e/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 196792221696,
+            "build_bytes": 14691557376,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 61749,
+          "seconds": 112.841,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ObjectNamesTests|FormatsTests\\.TextComponentTests|MeshingTests\\.NamedEntityPoseTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T082523.953045Z-ce6a3e/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 194621169664,
+            "build_bytes": 14692089856,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 62802,
+          "seconds": 133.344,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261127T082523.953045Z-ce6a3e"
+    }
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/Document/Sources/ObjectNames.swift": "1f2efd89c397a2370419ad0355967bd2b09d65bba35db9f69687e98b643179b6",
+    "Modules/Engine/Formats/Sources/TextComponent.swift": "e5e5dd52026e886ad9495fb77efa905659e4aae4f2781bcbd1f2eb276e877fb4",
+    "Modules/Engine/Document/Tests/ObjectNamesTests.swift": "d49f4cef2c78b2ebb45ddbb3bbd1a5b33aa6dd074edca82e53782e5070e6a9d0",
+    "Modules/Engine/Formats/Tests/TextComponentTests.swift": "4bfa9e824a0f8bb4af9171bb014f4283dc937b51f8b21288f7072725f78ce04f"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Meshing/Sources/NamedEntityPose.swift": "ad17938630ad81160c9a961dcb49c195375690b2ff0215390d310c960a2ee65b",
+    "Modules/Engine/Meshing/Tests/NamedEntityPoseTests.swift": "61d6efd453073f5b7334b40543c047eb54e0a998c2267c6e24d980ff2ff3ca9f",
+    "Modules/Engine/Formats/Sources/BedrockObjectNBT.swift": "e8f7e6426bb136ac54b25fb59e4ea6459105d3eb48ca6320ea74bf3a83a6184d",
+    "Modules/Engine/Meshing/Sources/SignText.swift": "2abf34bb351ae03a2d89fdb5aa2775f5454a79e25430a7656dc0eb0bc70caf21"
+  },
+  "groups": [
+    "ObjectNamesTests",
+    "TextComponentTests",
+    "NamedEntityPoseTests"
+  ],
+  "resources": {
+    "free_gib": 183.28,
+    "build_gib": 13.68
+  },
+  "coverage": [
+    "String, array and nested-extra literal entity names keep their full text and Unicode; source typed NBT is unchanged",
+    "Empty, unsupported, mixed-unsupported and malformed components retain raw fallback; deep names use the shared existing bounds",
+    "Item identity and Count remain visible alongside the complete custom name",
+    "The default TextComponent profile and Bedrock sign conversion retain their previous behavior",
+    "Existing native named-entity pose matrices, names, namespaces, dying/sleeping exceptions, head look, equipment and picking remain unchanged"
+  ],
+  "limits": [
+    "Current checkout preserves unrelated work; hashes identify the tested source snapshot",
+    "ObjectNames delegates supported literal text to Formats.TextComponent instead of maintaining its own top-level JSON parser; no new parser, cache, I/O or setting",
+    "literalOnly rejects unsupported nodes rather than using a partial extra; the existing default profile is unchanged",
+    "The strict native NamedEntityPose parser and its limits/translations are unchanged, so full BOUND22-08 consolidation remains open",
+    "No source-world writes, downloads, visible windows or Release; cloud/BLEND ordering is explicitly deferred in the current plan"
+  ],
+  "documentation_hashes": {
+    "Modules/Engine/Document/AGENTS.md": "e54b09d72705c5c48975833055d9235fd3f078f898f22d96d4f35beb56166b5c",
+    "Modules/Engine/Formats/AGENTS.md": "de4c44812a8f844738029a20a74d91fe4c79ed571d62a6600d780af1e8f2983a"
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "final_tests": {
+    "debug-package-tests": {
+      "result": "Passed",
+      "totalTestCount": 14,
+      "passedTests": 14,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "assertionFailures": 0,
+      "testFailures": []
+    },
+    "asan-package-tests": {
+      "result": "Passed",
+      "totalTestCount": 14,
+      "passedTests": 14,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "assertionFailures": 0,
+      "testFailures": []
+    }
+  },
+  "first_run_passed": true
+}
