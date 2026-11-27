@@ -247,7 +247,8 @@ fragment float4 terrainFragment(RasterFragment in [[stage_in]], bool frontFacing
     }
     if (usesGrid && (camera.flags & RenderShowSurfaceGrid) != 0) {
         float2 cell = fract(in.gridCoordinate / 16.0) * 16.0;
-        float2 edge = min(cell, 16.0 - cell) / max(fwidth(in.gridCoordinate), float2(0.0001));
+        float2 width = fwidth(in.gridCoordinate);
+        float2 edge = select(float2(1.0), min(cell, 16.0 - cell) / max(width, float2(0.0001)), width > float2(0.0001));
         color.rgb *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 1.0, min(edge.x, edge.y)));
     }
     if (camera.fog.w > 0) {

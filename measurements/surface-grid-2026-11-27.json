@@ -1,0 +1,159 @@
+{
+  "block": "RENDER25-11 surface grid excludes constant coordinates",
+  "date": "2026-11-27",
+  "baseline_commit": "40722559c1a58566c18c3bf4921863f3d9c7c705",
+  "checks": [
+    {
+      "command": "surface grid final: wall interiors, chunk edges, floor and BLEND, Debug and ASan",
+      "pid": 57390,
+      "status": "passed",
+      "seconds": 23.54,
+      "source_sha256": "83c5db8d3434c3fa6b436da7ec97549f97d3543518bec129bf44ee7d040d7af8",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T072203.767502Z-f42f1a/debug.xcresult",
+            "-only-testing:StructuraTests/FogTessellationRenderingTests/testMergedTerrainAndObjectsKeepTheSamePerPixelFogInBothProjections",
+            "-only-testing:StructuraTests/ProjectionTransparencyRenderingTests",
+            "-only-testing:StructuraTests/SurfaceGridRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T072203.767502Z-f42f1a/debug-tests.log",
+          "storage": {
+            "free_bytes": 198978310144,
+            "build_bytes": 14688952320,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 57399,
+          "seconds": 12.515,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T072203.767502Z-f42f1a/debug.xcresult"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T072203.767502Z-f42f1a/debug-asan.xcresult",
+            "-only-testing:StructuraTests/FogTessellationRenderingTests/testMergedTerrainAndObjectsKeepTheSamePerPixelFogInBothProjections",
+            "-only-testing:StructuraTests/ProjectionTransparencyRenderingTests",
+            "-only-testing:StructuraTests/SurfaceGridRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T072203.767502Z-f42f1a/asan-tests.log",
+          "storage": {
+            "free_bytes": 198978514944,
+            "build_bytes": 14689783808,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 57455,
+          "seconds": 10.494,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T072203.767502Z-f42f1a/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T072203.767502Z-f42f1a"
+    }
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/Rendering/Sources/Terrain.metal": "e40d1c65d485679c3308ba39631c4b28140d990bcfce1043f3532fd16fb7b1be",
+    "Modules/Shell/Tests/SurfaceGridRenderingTests.swift": "c53c510e66165fdd52b0649226ec61de6a246e720a88be75d1626207320208a9"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "e231983b70e151494a0250dafff315a1a708c518041a9e144d1f935abedd170a",
+    "Modules/Engine/Rendering/Sources/ViewOptions.swift": "3df9398226679e8d3c97ab14ecd6a2027b2c53c281382fdbb6fa0b4e4e817bcd",
+    "Modules/Engine/Meshing/Sources/CameraSnapshot.swift": "d446ae1ec05af3c1de74199a22fcb45fcb0613fce66a5e37ae6fb6d1a9229789",
+    "Modules/Engine/RenderStyle/include/RenderStyle.h": "218ed27c7ba463b802a957bb2af5b2f562b24c95f8f1869f21c05ac2a84e6d57",
+    "Modules/Features/Maps/Composition/MapIsometricCanvas.swift": "e6c68f6169f9709fc1689161f7e79c78c4a1b7c0b79ea202c211152d21f916f4",
+    "Modules/Engine/Assets/Sources/SurfaceMaterial.swift": "b7558860381f45698bbeb500b24685eca49396d93475ddabd5fc6e328da11038"
+  },
+  "groups": [
+    "SurfaceGridRenderingTests",
+    "FogTessellationRenderingTests/testMergedTerrainAndObjectsKeepTheSamePerPixelFogInBothProjections",
+    "ProjectionTransparencyRenderingTests"
+  ],
+  "resources": {
+    "free_gib": 185.31,
+    "build_gib": 13.68
+  },
+  "coverage": [
+    "Actual MetalRenderer: X and Z walls on -1, 0, 15 and 16, floor, opaque and BLEND materials",
+    "36 offscreen frames at 96x96 compare grid on/off: exact unchanged center pixels, retained edge darkening and identical frames across wall positions",
+    "256 unit quads merge into one quad per test surface; normal compact and grid compact terrain pipelines are exercised",
+    "Existing per-fragment fog invariance and CPU/Metal transparency color comparison remain green"
+  ],
+  "limits": [
+    "Current checkout preserves unrelated work; hashes identify the tested source snapshot",
+    "One existing fwidth is reused to exclude constant coordinates using the existing 0.0001 derivative floor; no new varyings, buffers, passes, cache entries or pipeline variants",
+    "Existing line width, tint multiplier, material alpha and grid disabled behavior are retained",
+    "No source-world writes, downloads, visible windows, Release or full-world performance claim; dashed selection edges are a separate queue item"
+  ],
+  "documentation_hashes": {
+    "Modules/Engine/Rendering/AGENTS.md": "6be660dab5d88cbe659524c22b39485e03d61f5d4a5d89d3df966f4dc39c112f"
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "final_tests": {
+    "Debug": 3,
+    "ASan": 3
+  },
+  "first_run_passed": true,
+  "surface_grid_frames": 36
+}

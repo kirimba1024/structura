@@ -739,3 +739,4 @@
 | 0757 | [Разбиение поверхности не меняет туман](0757-fog-is-independent-of-surface-subdivision.md) | принято; RENDER25-08, туман terrain и объектов исправлен. |
 | 0758 | [Стыки и цвет прозрачных CPU-поверхностей](0758-cpu-surface-transparency-and-linear-color.md) | принято; RENDER25-09, растеризация геометрии. |
 | 0759 | [Готовые тайлы карты смешиваются в линейном цвете](0759-linear-map-tile-composition.md) | принято; RENDER25-10, смешивание тайлов. |
+| 0761 | [Сетка границ не закрашивает стену](0761-surface-grid-does-not-fill-walls.md) | принято; RENDER25-11, surface grid. |
