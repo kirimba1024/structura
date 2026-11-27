@@ -16,6 +16,7 @@ GeometryPass и BlendSource именуют проходы и источники 
 Подготовка BlendOrder проверяет отмену также внутри сортировки вторичных ключей. Upload Preview проверяет её между буферами и в расчёте bounds, не продолжая новые выделения после отмены.
 cameraFrame получает готовый DrawableFrame по borrowing и возвращает uniform-значение; проекция, Clip/Isolate и volume section не меняют Metal-состояние.
 sceneCamera/prepareSceneGeometry готовят камеру, видимость и позы; scenePass/bindSceneEncoder сохраняют общий pass и viewport до и после объёмов. Маска сущностей применяется до чтения geometry.
+Эффекты terrain/анимации берутся из выбранных Geometry по одному render key; повторный draw колонки не дублирует источник. Preview сохраняет подготовленные экземпляры копий и маску замены исходников. hasVisibleEffects сообщает допуск источников последнего кадра независимо от диагностик.
 После геометрии атмосфера восстанавливает свои буферы перед облаками и погодой: vertex index 6 также использует сортировка прозрачности.
 drawWeather кодирует погоду, drawVolumeOverlay возвращает продолжение encoder, encodeCapture добавляет blit. draw резервирует слот и вызывает encoded; submitFrame связывает present/completion, completed возвращает слот после GPU.
 Profile записывает фактически выбранный Preview, принятую ревизию и ожидающие retained-колонки, включая ещё не загруженные. Normal/Off не обходят terrain для этих меток; generation без явного тела не выдаётся за показ.

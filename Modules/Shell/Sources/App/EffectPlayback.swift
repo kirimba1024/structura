@@ -3,6 +3,7 @@ import QuartzCore
 
 @Observable @MainActor final class EffectPlayback {
     private(set) var paused = false
+    private(set) var revision: UInt64 = 0
     private var elapsed = 0.0
     private var started: Double
     struct HistoryState: Equatable {
@@ -14,6 +15,7 @@ import QuartzCore
         paused = value.paused
         elapsed = value.elapsed
         started = CACurrentMediaTime()
+        revision &+= 1
     }
 
     init(at time: Double = CACurrentMediaTime()) { started = time }
@@ -22,9 +24,11 @@ import QuartzCore
         elapsed = self.time(at: time)
         started = time
         paused.toggle()
+        revision &+= 1
     }
     func restart(at time: Double = CACurrentMediaTime()) {
         elapsed = 0
         started = time
+        revision &+= 1
     }
 }

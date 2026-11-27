@@ -1,0 +1,420 @@
+{
+  "block": "FLICKER-06 effect cadence and playback invalidation; FLICKER-17 selected terrain/animation sources with intentional Preview copies preserved",
+  "date": "2026-11-27",
+  "baseline_commit": "c7fb9548325c0546c0768343696e08a5af394fe5",
+  "checks": [
+    {
+      "command": "scene effect final: actual visibility cadence, playback invalidation and unique native sources, Debug and ASan",
+      "pid": 9496,
+      "status": "failed",
+      "seconds": 4.564,
+      "source_sha256": "9a5c53e41a7e1ef63b0662a084db631e55cae58da1d6b6826ad15c32e6031b7d",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T235320.230437Z-0b6eca/debug.xcresult",
+            "-only-testing:StructuraTests/AtmosphereRenderingTests/testEffectPreviewRendersWithoutStaticMeshAndAnimationNeverChangesTheEntity",
+            "-only-testing:StructuraTests/EffectSceneContinuityTests",
+            "-only-testing:StructuraTests/FrameDeliveryContinuityTests",
+            "-only-testing:StructuraTests/MetalSurfaceTests",
+            "-only-testing:StructuraTests/SceneEditingRegressionTests/testEffectPlaybackPausesAndRestartsWithoutAdvancingTheDocument",
+            "-only-testing:StructuraTests/SceneEntityAnimationTests/testOrdinarySceneEntryTargetsOneEntityAndNeverChangesSavedData",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261126T235320.230437Z-0b6eca/debug-tests.log",
+          "storage": {
+            "free_bytes": 201407721472,
+            "build_bytes": 14487986176,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 9503,
+          "seconds": 4.09,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261126T235320.230437Z-0b6eca",
+      "retry_reason": "Swift ownership checking rejected borrowing DrawableFrame fields inside short-circuit autoclosures. Read the four small selection/pose values into local constants before filtering; no frame copy or behavior change."
+    },
+    {
+      "command": "scene effect final: actual visibility cadence, playback invalidation and unique native sources, Debug and ASan",
+      "pid": 9569,
+      "status": "failed",
+      "seconds": 67.988,
+      "source_sha256": "5536afb10e9da79d90aaa6dbdae4cbb69eb77d7fe4aeda3baeb43fcea6b1e3c3",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T235610.436025Z-c81972/debug.xcresult",
+            "-only-testing:StructuraTests/AtmosphereRenderingTests/testEffectPreviewRendersWithoutStaticMeshAndAnimationNeverChangesTheEntity",
+            "-only-testing:StructuraTests/EffectSceneContinuityTests",
+            "-only-testing:StructuraTests/FrameDeliveryContinuityTests",
+            "-only-testing:StructuraTests/MetalSurfaceTests",
+            "-only-testing:StructuraTests/SceneEditingRegressionTests/testEffectPlaybackPausesAndRestartsWithoutAdvancingTheDocument",
+            "-only-testing:StructuraTests/SceneEntityAnimationTests/testOrdinarySceneEntryTargetsOneEntityAndNeverChangesSavedData",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261126T235610.436025Z-c81972/debug-tests.log",
+          "storage": {
+            "free_bytes": 201403502592,
+            "build_bytes": 14488887296,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 9575,
+          "seconds": 67.501,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 13,
+            "passedTests": 12,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertFalse failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 3,
+                "testIdentifierString": "EffectSceneContinuityTests/testNativeCreatureClipsDoNotRepeatEffectsAcrossTerrainPreviewAndIsolation()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EffectSceneContinuityTests/testNativeCreatureClipsDoNotRepeatEffectsAcrossTerrainPreviewAndIsolation",
+                "testName": "testNativeCreatureClipsDoNotRepeatEffectsAcrossTerrainPreviewAndIsolation()"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261126T235610.436025Z-c81972",
+      "retry_reason": "12 of 13 tests passed; native fixture incorrectly expected animation motions from the default static ObjectMesher route. Selected-cow packets now use animate:true, matching SceneEntityAnimation, and assert real motions; base terrain remains static. Production unchanged."
+    },
+    {
+      "command": "scene effect final: actual visibility cadence, playback invalidation and unique native sources, Debug and ASan",
+      "pid": 9732,
+      "status": "passed",
+      "seconds": 96.303,
+      "source_sha256": "d2d639a6a7dcc5be7b441fd74c0976b82e9379e0eaba02c5b0ac96e393732c55",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T235910.168751Z-301154/debug.xcresult",
+            "-only-testing:StructuraTests/AtmosphereRenderingTests/testEffectPreviewRendersWithoutStaticMeshAndAnimationNeverChangesTheEntity",
+            "-only-testing:StructuraTests/EffectSceneContinuityTests",
+            "-only-testing:StructuraTests/FrameDeliveryContinuityTests",
+            "-only-testing:StructuraTests/MetalSurfaceTests",
+            "-only-testing:StructuraTests/SceneEditingRegressionTests/testEffectPlaybackPausesAndRestartsWithoutAdvancingTheDocument",
+            "-only-testing:StructuraTests/SceneEntityAnimationTests/testOrdinarySceneEntryTargetsOneEntityAndNeverChangesSavedData",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T235910.168751Z-301154/debug-tests.log",
+          "storage": {
+            "free_bytes": 201246978048,
+            "build_bytes": 14560079872,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 9738,
+          "seconds": 15.63,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T235910.168751Z-301154/debug.xcresult"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261126T235910.168751Z-301154/debug-asan.xcresult",
+            "-only-testing:StructuraTests/AtmosphereRenderingTests/testEffectPreviewRendersWithoutStaticMeshAndAnimationNeverChangesTheEntity",
+            "-only-testing:StructuraTests/EffectSceneContinuityTests",
+            "-only-testing:StructuraTests/FrameDeliveryContinuityTests",
+            "-only-testing:StructuraTests/MetalSurfaceTests",
+            "-only-testing:StructuraTests/SceneEditingRegressionTests/testEffectPlaybackPausesAndRestartsWithoutAdvancingTheDocument",
+            "-only-testing:StructuraTests/SceneEntityAnimationTests/testOrdinarySceneEntryTargetsOneEntityAndNeverChangesSavedData",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261126T235910.168751Z-301154/asan-tests.log",
+          "storage": {
+            "free_bytes": 201245024256,
+            "build_bytes": 14560837632,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 9778,
+          "seconds": 80.144,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261126T235910.168751Z-301154/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261126T235910.168751Z-301154",
+      "retry_reason": "13 Debug+13 ASan passed. Final review found the new deduplication must remain scoped to terrain/animation: unmasked Preview copies intentionally keep a source key at separate positions. Preserve all prepared Preview emitters; add the original plus two copies, then masked replacement regression before the final 14+14 snapshot."
+    },
+    {
+      "command": "scene effect final: actual visibility cadence, playback invalidation and unique native sources, Debug and ASan",
+      "pid": 9947,
+      "status": "passed",
+      "seconds": 46.75,
+      "source_sha256": "7b34499a1c14c9ea8f0d02e6c88ac96e4913607535a2ad675a115f7a91be9584",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T000351.595907Z-340a81/debug.xcresult",
+            "-only-testing:StructuraTests/AtmosphereRenderingTests/testEffectPreviewRendersWithoutStaticMeshAndAnimationNeverChangesTheEntity",
+            "-only-testing:StructuraTests/EffectSceneContinuityTests",
+            "-only-testing:StructuraTests/FrameDeliveryContinuityTests",
+            "-only-testing:StructuraTests/MetalSurfaceTests",
+            "-only-testing:StructuraTests/SceneEditingRegressionTests/testEffectPlaybackPausesAndRestartsWithoutAdvancingTheDocument",
+            "-only-testing:StructuraTests/SceneEntityAnimationTests/testOrdinarySceneEntryTargetsOneEntityAndNeverChangesSavedData",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T000351.595907Z-340a81/debug-tests.log",
+          "storage": {
+            "free_bytes": 201259335680,
+            "build_bytes": 14562168832,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 9953,
+          "seconds": 19.01,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T000351.595907Z-340a81/debug.xcresult"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T000351.595907Z-340a81/debug-asan.xcresult",
+            "-only-testing:StructuraTests/AtmosphereRenderingTests/testEffectPreviewRendersWithoutStaticMeshAndAnimationNeverChangesTheEntity",
+            "-only-testing:StructuraTests/EffectSceneContinuityTests",
+            "-only-testing:StructuraTests/FrameDeliveryContinuityTests",
+            "-only-testing:StructuraTests/MetalSurfaceTests",
+            "-only-testing:StructuraTests/SceneEditingRegressionTests/testEffectPlaybackPausesAndRestartsWithoutAdvancingTheDocument",
+            "-only-testing:StructuraTests/SceneEntityAnimationTests/testOrdinarySceneEntryTargetsOneEntityAndNeverChangesSavedData",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T000351.595907Z-340a81/asan-tests.log",
+          "storage": {
+            "free_bytes": 201267638272,
+            "build_bytes": 14563164160,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 10003,
+          "seconds": 27.215,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T000351.595907Z-340a81/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T000351.595907Z-340a81"
+    }
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Shell/Sources/App/EffectPlayback.swift": "fcafdd068de38e9d6df0313a108a2917f77055663fa9952646022cf9ea16ab52",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "291bcf458eb2b5fe6a4293ad3af2b4129743fd3770e6ed3734ba07636393e5a9",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "edb6acb2d7dec9340b87dc97995ba4880072f98bd287dd7bba95b345f2f65050",
+    "Modules/Shell/Tests/EffectSceneContinuityTests.swift": "fdd25a2281208f6a2aad752046d37adc4a1ed928a2c16cbf6f5be23df9fa394d"
+  },
+  "integration_source_hashes": {
+    "Modules/Features/Editing/Sources/EditingOperations.swift": "4f5cd4c66a3203fd525e5907a14d81a7d94ab29ff3e9eb15001d65700d814725",
+    "Modules/Engine/Meshing/Sources/EntityEffect.swift": "0c3c6d528f54455cec675e4f8fa19eb15214329500752b1f10a94a392887b543",
+    "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "acedfe5905f13124963f52d896111b5eb836e07b64c5e22385e711a63821db20",
+    "Modules/Engine/Rendering/Sources/RenderPreview.swift": "a048ea11bd187c3fa9b362ee2aec5d661b82ca23adfd346c5e975e42ebf4b93f",
+    "Modules/Engine/Rendering/Sources/EffectRenderer.swift": "fdfccb6f0a0ccdbd939b95d048511a796952cb99e1bc85e834535d957215aed2",
+    "Modules/Engine/Rendering/Sources/EntityMotionBuffers.swift": "9aaa3e4fe4a1c8c21449caa9f3c640615642ae85baf15b57a0b26e0141cca974",
+    "Modules/UI/PixelUI/Sources/MetalSurface.swift": "5a72d9ae1a551055749f08a9c7d95e273ea7cf2a5471cd63f1f52d76879f3fe3",
+    "Modules/Shell/Sources/App/SceneEntityAnimation.swift": "4dad81a0c092b8b3c9943ae365ba7b13c66cb7999554d85ae08a9e0107c86bf3",
+    "Modules/Shell/Tests/EditorFeedbackTests.swift": "dde2c972879e6eee71b5b2877f4d7e5590abfc515ad5b818199548dd9f773138"
+  },
+  "groups": [
+    "EffectSceneContinuityTests",
+    "AtmosphereRenderingTests/testEffectPreviewRendersWithoutStaticMeshAndAnimationNeverChangesTheEntity",
+    "SceneEditingRegressionTests/testEffectPlaybackPausesAndRestartsWithoutAdvancingTheDocument",
+    "SceneEntityAnimationTests/testOrdinarySceneEntryTargetsOneEntityAndNeverChangesSavedData",
+    "MetalSurfaceTests",
+    "FrameDeliveryContinuityTests"
+  ],
+  "resources": {
+    "free_gib": 187.44,
+    "build_gib": 13.56
+  },
+  "coverage": [
+    "Actual renderer effect visibility switches an otherwise idle MetalViewport between on-demand and animation; pause, hidden option, no emitters and offscreen terrain stop effect cadence",
+    "Play, pause, restart and history restore notify viewport activity and refresh a cached backdrop without moving the camera",
+    "Cloud, lightning and firework beside two native cows in Idle/Walk/Hurt retain exactly one emitter and unchanged effect pixels at a fixed effectTime",
+    "World and ready Isolate geometry, Preview replacement, visible-entity filtering and missing isolation geometry use the selected sources",
+    "Selected animation geometry can supply its own effect instead of terrain; source bytes and document dirty/revision remain unchanged",
+    "Original plus two translated Preview effects retain three emitters despite shared source keys; an explicit replacement mask removes only the original (six frames for three effect kinds)."
+  ],
+  "limits": [
+    "Current worktree with preserved unrelated changes; full source hashes identify the verified snapshot",
+    "Bounded 128x96 offscreen Metal targets; native materials use the existing installed fixture, without downloads",
+    "Effects are counted after the existing frame source/frustum selection, not by GPU pixel visibility; the feedback bit adds no timer or geometry scan on GUI",
+    "No Release, broad matrix, visible windows, user-source writes or new caches; source bytes checked after temporary fixture shutdown",
+    "Selective commit excludes unrelated WIP in renderer and viewport; hashes record the full tested tree."
+  ],
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "native_regression_frames_per_configuration": 111,
+  "copy_regression_frames_per_configuration": 6,
+  "selective_commit_source_hashes": {
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "0e21f4ec98b22ec9224cd0053b69329b98c49d0558229d6fd8c70fd91757d2a1",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "ed21e27351f2218c644f60619c748705416575a1ba88d03412d8c94ba55c0d1f"
+  }
+}

@@ -71,6 +71,7 @@ private struct SceneBackdropState: Equatable {
     let options: ViewOptions
     let environment: WorldEnvironment?
     let cameraEnvironment: UInt64
+    let effectPlayback: UInt64
     let clip: SIMD4<Float>
     let clip2: SIMD4<Float>
     let terrain: Double
@@ -95,6 +96,7 @@ private struct SceneBackdropState: Equatable {
     private var hoverCadence = ViewportHoverCadence()
     private var preparedBrush: BrushSettings?
     private var preparedRenderer: ObjectIdentifier?
+    private var visibleEffects: (renderer: ObjectIdentifier, visible: Bool)?
     private(set) var captured = false
     private var pointerMotion = PointerMotion()
     private var eventMonitor: Any?
@@ -359,6 +361,7 @@ private struct SceneBackdropState: Equatable {
         _ = session.sceneAnimation.ready
         _ = session.sceneEnvironment
         _ = session.environment.revision
+        _ = session.effectPlayback.revision
         _ = session.clipPlanes
         _ = session.progress
         _ = session.camera
@@ -370,9 +373,12 @@ private struct SceneBackdropState: Equatable {
         let entityAnimation =
             !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion && playback.isAnimating(in: editing)
             && (playback.clip == .hurt || session.sceneAnimation.animation(in: editing, playback: playback) != nil)
+        let effectAnimation =
+            !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion && options.effectPreviews != false && !session.effectPlayback.paused
+            && visibleEffects?.renderer == session.renderer.map(ObjectIdentifier.init) && visibleEffects?.visible == true
         let animated =
             options.animatedTextures || options.effectiveWeather != .clear || options.clouds != false
-            || entityAnimation
+            || entityAnimation || effectAnimation
         return session.showsScene && animated ? .animation : .onDemand
     }
 
@@ -421,7 +427,19 @@ private struct SceneBackdropState: Equatable {
         submission.viewportStages = SIMD4((inputEnd - time) * 1000, (tickEnd - inputEnd) * 1000, (gizmoEnd - tickEnd) * 1000, (hoverEnd - gizmoEnd) * 1000)
         let submitting = submitting
         submission.encoded = { _ = submitting.signal() }
-        Task { await renderer.draw(submission) }
+        Task { [weak self] in
+            await renderer.draw(submission)
+            await self?.updateEffectActivity(from: renderer)
+        }
+    }
+
+    func updateEffectActivity(from renderer: MetalRenderer) async {
+        let visible = await renderer.hasVisibleEffects
+        guard !session.closing, session.renderer === renderer else { return }
+        let identity = ObjectIdentifier(renderer)
+        guard visibleEffects?.renderer != identity || visibleEffects?.visible != visible else { return }
+        visibleEffects = (identity, visible)
+        surface.invalidate()
     }
 
     func presentationFrame(texture: any MTLTexture, drawable: (any CAMetalDrawable)? = nil, camera: CameraSnapshot) -> DrawableFrame? {
@@ -442,6 +460,7 @@ private struct SceneBackdropState: Equatable {
                 presentationBuffer: editing.presentedPreview?.render?.identity,
                 player: session.scenePlayer.revision, camera: session.cameraPresentation, pixels: SIMD2(texture.width, texture.height),
                 options: session.sceneViewOptions, environment: session.sceneEnvironment, cameraEnvironment: session.environment.revision,
+                effectPlayback: session.effectPlayback.revision,
                 clip: planes.0, clip2: planes.1,
                 terrain: session.progress)
             guard state != backdropState else {

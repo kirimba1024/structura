@@ -290,6 +290,7 @@ package actor MetalRenderer: TerrainDestination {
     private var depth: (any MTLTexture)?
     private var geometry: [ColumnAddress: Geometry] = [:]
     private var geometryRevision: UInt64 = 0
+    package private(set) var hasVisibleEffects = false
     private var drawOrder = TerrainDrawOrder()
     private var demandRevision: UInt64 = 0
     private var requiredRevision: [ColumnAddress: UInt64] = [:]
@@ -1261,19 +1262,27 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     private func drawEffectPreviews(
-        _ submission: borrowing DrawableFrame, preview: RenderPreview?, geometry sceneGeometry: [ColumnAddress: Geometry],
+        _ submission: borrowing DrawableFrame, preview: RenderPreview?,
         visible ordered: [VisibleGeometry], encoder: any MTLRenderCommandEncoder, slot: Int
     ) -> Int {
         let camera = submission.camera
         let effectTime = submission.effectTime
         let frameTime = submission.time
+        let rotation = submission.previewRotation
+        let visibleKeys = submission.visibleEntityKeys
+        let animates = submission.animatedEntities
+        let animatedKey = submission.animatedEntity?.key
         guard submission.view.effectPreviews != false else { return 0 }
         var active = Array((preview?.effects ?? []).prefix(EntityEffect.frameLimit))
-        if let rotation = submission.previewRotation { active = active.map { $0.translated(rotation.point($0.position) - $0.position) } }
+        if let rotation { active = active.map { $0.translated(rotation.point($0.position) - $0.position) } }
+        var seen = Set<Data>()
         for column in ordered where active.count < EntityEffect.frameLimit {
-            let address = column.address
-            for effect in sceneGeometry[address]?.effects ?? []
-            where preview?.entities.contains(effect.key) != true && active.count < EntityEffect.frameLimit {
+            for effect in column.part.effects where active.count < EntityEffect.frameLimit {
+                guard preview?.entities.contains(effect.key) != true,
+                    visibleKeys?.contains(effect.key) != false,
+                    column.animation || !animates || animatedKey != effect.key,
+                    seen.insert(effect.key).inserted
+                else { continue }
                 active.append(effect)
             }
         }
@@ -1948,7 +1957,8 @@ package actor MetalRenderer: TerrainDestination {
         encoder.popDebugGroup()
         stage(.weather, &sample)
         sample.effectEmitters = drawEffectPreviews(
-            submission, preview: preview, geometry: sceneGeometry, visible: ordered, encoder: encoder, slot: slot)
+            submission, preview: preview, visible: ordered, encoder: encoder, slot: slot)
+        hasVisibleEffects = sample.effectEmitters > 0
         stage(.effects, &sample)
         do {
             encoder = try drawVolumeOverlay(submission, command: command, encoder: encoder, pass: pass, depth: depth, slot: slot, sample: &sample)
