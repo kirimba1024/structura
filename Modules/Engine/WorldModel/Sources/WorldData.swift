@@ -91,6 +91,7 @@ package struct ChunkColumn: Codable, Equatable, Sendable {
     package var localLightIssues: [String]? = nil
     package var motionBlocking: [Int]? = nil
     package var motionBlockingIssue: String? = nil
+    package var minimumY: Int? = nil
     package var isFullyGenerated: Bool { JavaChunkStatus.isComplete(generationStatus, dataVersion: dataVersion) }
     package var byteCount: Int {
         let terrain = sections.values.reduce(sourceBytes) { $0 + $1.byteCount }
@@ -105,7 +106,7 @@ package struct ChunkColumn: Codable, Equatable, Sendable {
         address: ColumnAddress, dataVersion: Int, sections: [Int: SectionPage], sourceBytes: Int, fingerprint: UInt32, entities: [WorldEntity] = [],
         blockEntities: [BlockEntity] = [], biomes: [Int: BiomePage]? = nil, generationStatus: String? = nil, quarantined: [QuarantinedRecord]? = nil,
         light: [Int: SavedLightSection]? = nil, lightIssues: [String]? = nil, motionBlocking: [Int]? = nil, localLightIssues: [String]? = nil,
-        motionBlockingIssue: String? = nil, entityVersion: EntityVersion? = nil
+        motionBlockingIssue: String? = nil, entityVersion: EntityVersion? = nil, minimumY: Int? = nil
     ) {
         self.address = address
         self.dataVersion = dataVersion
@@ -123,6 +124,7 @@ package struct ChunkColumn: Codable, Equatable, Sendable {
         self.localLightIssues = localLightIssues
         self.motionBlocking = motionBlocking
         self.motionBlockingIssue = motionBlockingIssue
+        self.minimumY = minimumY
     }
 }
 

@@ -12,7 +12,7 @@ import WorldModel
 import XCTest
 
 final class TerrainRecipeLightingTests: XCTestCase {
-    func testPreviousFluidAndLightingRecipeCannotSupplyTheCurrentDiskPacket() async throws {
+    func testPreviousWeatherRecipeCannotSupplyTheCurrentDiskPacket() async throws {
         let directory = FileManager.default.temporaryDirectory.appendingPathComponent("terrain-recipe-" + UUID().uuidString)
         defer { try? FileManager.default.removeItem(at: directory) }
         let address = ColumnAddress(x: -1, z: 0)
@@ -34,6 +34,7 @@ final class TerrainRecipeLightingTests: XCTestCase {
         let old = try await first.read(previous, address: address, layerCount: 1)
         XCTAssertEqual(old?.opaque.count, 1)
         XCTAssertEqual(old?.issues, packet.issues)
+        XCTAssertEqual(old?.weather.count, 0)
         let stale = try await first.read(current, address: address, layerCount: 1)
         XCTAssertNil(stale)
         let reopened = TerrainCache(directory: directory, memoryLimit: 0, diskLimit: 1 << 20)
@@ -43,11 +44,13 @@ final class TerrainRecipeLightingTests: XCTestCase {
         XCTAssertNil(absent)
         var corrected = packet
         corrected.issues = [TerrainPacket.approximateModelLightingIssue(for: "minecraft:pointed_dripstone")]
+        corrected.weather = (0..<256).map { WeatherColumn(x: $0 % 16, z: $0 / 16, height: -64, temperature: 0.8) }
         await reopened.offer(corrected, key: current)
         await reopened.flush()
         let fresh = try await reopened.read(current, address: address, layerCount: 1)
         XCTAssertEqual(fresh?.opaque.count, 1)
         XCTAssertEqual(fresh?.issues, corrected.issues)
+        XCTAssertEqual(fresh?.weather, corrected.weather)
         let changed = TerrainInputs(address: address, source: source, neighbors: [neighbor: ChunkSource(compression: 3, payload: Data([6]))])
         XCTAssertNotEqual(changed.key(world: world, materials: materials), current)
         let changedMiss = try await reopened.read(changed.key(world: world, materials: materials), address: address, layerCount: 1)
@@ -133,7 +136,7 @@ final class TerrainRecipeLightingTests: XCTestCase {
 
     private func oldKey(_ inputs: TerrainInputs, world: Data, materials: Data) -> Data {
         var hash = SHA256()
-        hash.update(data: Data("Structura terrain recipe 34 native zero-light corner fallback\0".utf8))
+        hash.update(data: Data("Structura terrain recipe 35 model lighting diagnostics\0".utf8))
         hash.update(data: world)
         hash.update(data: materials)
         for address in [inputs.address] + inputs.address.neighbors {

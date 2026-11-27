@@ -1,0 +1,240 @@
+{
+  "block": "RENDER25 empty weather columns after block edits",
+  "date": "2026-11-27",
+  "baseline_commit": "9f13d10b12e127eac1ae5cf2e245a136efc5fee7",
+  "checks": [
+    {
+      "command": "empty weather columns final: native floor, Paint Undo pixels, dry biome and cache invalidation, Debug and ASan",
+      "pid": 16880,
+      "status": "passed",
+      "seconds": 454.226,
+      "source_sha256": "8f89585c0983b40da669609f94b9edf3a49c12c1517cff310572062e320dc34b",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.HeightmapIssueTests|MeshingTests\\.WeatherColumnFloorTests|StreamingTests\\.TerrainRecipeLightingTests/testPreviousWeatherRecipeCannotSupplyTheCurrentDiskPacket|WorldFilesTests\\.HeightmapBoundaryTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T013804.492391Z-410fb6/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 201113149440,
+            "build_bytes": 14501052416,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 16887,
+          "seconds": 86.037,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T013804.492391Z-410fb6/debug.xcresult",
+            "-only-testing:StructuraTests/AtmosphereRenderingTests/testWeatherKeepsItsFrameAfterBlendedTerrainWhenCloudsAreDisabled",
+            "-only-testing:StructuraTests/AtmosphereRenderingTests/testWeatherToggleImmediatelyRestoresTheClearFrameAndSkipsCoveredColumns",
+            "-only-testing:StructuraTests/WeatherEditContinuityTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T013804.492391Z-410fb6/debug-tests.log",
+          "storage": {
+            "free_bytes": 201090891776,
+            "build_bytes": 14506057728,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 17786,
+          "seconds": 106.497,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T013804.492391Z-410fb6/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.HeightmapIssueTests|MeshingTests\\.WeatherColumnFloorTests|StreamingTests\\.TerrainRecipeLightingTests/testPreviousWeatherRecipeCannotSupplyTheCurrentDiskPacket|WorldFilesTests\\.HeightmapBoundaryTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T013804.492391Z-410fb6/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 201080696832,
+            "build_bytes": 14512594944,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 18098,
+          "seconds": 127.644,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T013804.492391Z-410fb6/debug-asan.xcresult",
+            "-only-testing:StructuraTests/AtmosphereRenderingTests/testWeatherKeepsItsFrameAfterBlendedTerrainWhenCloudsAreDisabled",
+            "-only-testing:StructuraTests/AtmosphereRenderingTests/testWeatherToggleImmediatelyRestoresTheClearFrameAndSkipsCoveredColumns",
+            "-only-testing:StructuraTests/WeatherEditContinuityTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T013804.492391Z-410fb6/asan-tests.log",
+          "storage": {
+            "free_bytes": 201035186176,
+            "build_bytes": 14522048512,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 18985,
+          "seconds": 133.47,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T013804.492391Z-410fb6/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T013804.492391Z-410fb6"
+    }
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/WorldModel/Sources/WorldData.swift": "6a8448d6687fb0e6b7dca2ef7d94da89db7a74b9ed38a4beef8e3e7be52149c9",
+    "Modules/Engine/WorldFiles/Sources/AnvilReader.swift": "22978f75da50f0a6fc90f27913eb6e55142be3f619aa849ba8d5e3cf0dda0a60",
+    "Modules/Engine/Document/Sources/DocumentState.swift": "cad026df602c92094a51c6f2f09c2b52726ddfb0d9ac30bcc58aeb1a602fee6c",
+    "Modules/Engine/Meshing/Sources/WeatherColumns.swift": "f30653613f0de105b95e478a1927a728648bcdc6fd542aaf86c164bc62c1dae2",
+    "Modules/Engine/Meshing/Sources/PreviewBlocks.swift": "95ec85405d73685ab9468a1942ba4c27fc260f0b4cd7f6caf54615c48798b26b",
+    "Modules/Engine/Streaming/Sources/Delivery/TerrainInputs.swift": "706e8c4e69d5f8c049581c3a16c8fafc77b529b92c35413b00e276648752e229",
+    "Modules/Engine/Streaming/Tests/TerrainRecipeLightingTests.swift": "ca4a4679ae86acf9e3038b28f16a990118f3a878d954c69452619c582af360e7",
+    "Modules/Engine/WorldFiles/Tests/HeightmapBoundaryTests.swift": "f4bb9c5b7ad4d2fc66f0c53abc3b883cb265d40ffa935a93d8dafe55d15653b4",
+    "Modules/Engine/Meshing/Tests/WeatherColumnFloorTests.swift": "63d90135ae21c4ae3134e6ee1d5d7f72533f6fda6d44c4780f8ad03aa2d14532",
+    "Modules/Shell/Tests/WeatherEditContinuityTests.swift": "8e1cd37003b877608dd80b9ac9796703ae208d444e40bc2ce9db3be12772a4cf"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "4d82815b4602a3102d59fb55ad317e6ec91e5dcfe02e29c84c4252023973a64f",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "edb6acb2d7dec9340b87dc97995ba4880072f98bd287dd7bba95b345f2f65050",
+    "Modules/Engine/Streaming/Sources/Cache/TerrainPacketCodec.swift": "14f69bdfd0ef4fc6c5e456d9bff013654074cf361cf174d032ffebf7865e3f1c",
+    "Modules/Engine/Document/Sources/WorldDocument.swift": "d7fe05cd576c30b407ee3bf23e1415524e69bcfb26d3ccfc2505ab141e8a08f2",
+    "Modules/Shell/Tests/AtmosphereRenderingTests.swift": "91ed803bb177de13dbad61e063952e3c4a30aac291aa0580e07116d0cc1917d4"
+  },
+  "groups": [
+    "HeightmapBoundaryTests",
+    "WeatherColumnFloorTests",
+    "HeightmapIssueTests",
+    "TerrainRecipeLightingTests/testPreviousWeatherRecipeCannotSupplyTheCurrentDiskPacket",
+    "WeatherEditContinuityTests",
+    "AtmosphereRenderingTests/testWeatherToggleImmediatelyRestoresTheClearFrameAndSkipsCoveredColumns",
+    "AtmosphereRenderingTests/testWeatherKeepsItsFrameAfterBlendedTerrainWhenCloudsAreDisabled"
+  ],
+  "resources": {
+    "free_gib": 187.3,
+    "build_gib": 13.5
+  },
+  "coverage": [
+    "Native yPos survives absent heightmap, sparse terrain, block edit, Undo and old/new Codable",
+    "Empty columns retain all 256 precipitation entries with native floors -2048, -128, -64, 0 and 64; one stone changes only its roof; omitted cells remain unknown",
+    "Missing/dry biomes suppress weather; legacy available section bounds and cancellation remain supported",
+    "Actual in-memory WorldDocument Paint and Undo retain the same visible rain at eye Y=2 in a 128x96 offscreen native-material frame; desert gives no precipitation",
+    "Recipe 36 rejects pre-fix RAM/disk packets; existing roof/toggle/transparency regressions"
+  ],
+  "limits": [
+    "Current checkout with unrelated changes preserved; hashes identify full snapshot",
+    "No Release, broad matrix, visible windows, downloads, source world writes or separate caches; one runner jobs 2",
+    "Without native floor metadata, weather uses the lowest available terrain/biome section; unknown cells are not accepted as empty",
+    "Native saved heightmap diagnostics and source NBT remain unchanged"
+  ],
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true
+}

@@ -23,6 +23,7 @@ final class HeightmapBoundaryTests: XCTestCase {
                 XCTAssertTrue(issue.contains("Chunk -3, 7"), issue)
                 XCTAssertTrue(issue.contains("yPos"), issue)
                 XCTAssertNil(column.motionBlocking)
+                XCTAssertNil(column.minimumY)
                 XCTAssertEqual(column.sections, healthy.sections)
                 XCTAssertEqual(column.light, healthy.light)
                 XCTAssertEqual(column.entities, healthy.entities)
@@ -42,6 +43,7 @@ final class HeightmapBoundaryTests: XCTestCase {
             for (origin, expected) in origins {
                 let column = try read(root(version: version, origin: origin))
                 XCTAssertEqual(column.motionBlocking, Array(repeating: expected, count: 256))
+                XCTAssertEqual(column.minimumY, expected)
                 XCTAssertNil(column.motionBlockingIssue)
             }
             var input = root(version: version, origin: .int(127))
@@ -61,6 +63,34 @@ final class HeightmapBoundaryTests: XCTestCase {
         let absent = try read(root(origin: nil))
         XCTAssertNil(absent.motionBlocking)
         XCTAssertNil(absent.motionBlockingIssue)
+        XCTAssertNil(absent.minimumY)
+        XCTAssertEqual(try read(root(version: 2230, origin: nil)).minimumY, 0)
+    }
+
+    func testNativeFloorSurvivesMissingHeightmapSparseSectionsCodableAndBlockEdits() throws {
+        let native = try read(root())
+        guard case .compound(var input) = root() else { return XCTFail("Expected native chunk compound") }
+        input["Heightmaps"] = nil
+        let column = try read(.compound(input))
+        XCTAssertNil(column.motionBlocking)
+        XCTAssertEqual(column.sections.keys.min(), 0)
+        XCTAssertEqual(column.minimumY, -64)
+        let encoded = try JSONEncoder().encode(column)
+        XCTAssertEqual(try JSONDecoder().decode(ChunkColumn.self, from: encoded), column)
+        var legacy = try XCTUnwrap(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
+        legacy["minimumY"] = nil
+        let restored = try JSONDecoder().decode(ChunkColumn.self, from: JSONSerialization.data(withJSONObject: legacy))
+        XCTAssertNil(restored.minimumY)
+        XCTAssertEqual(restored.sections, column.sections)
+        var view = DocumentView()
+        let before = try XCTUnwrap(native.sections[0])
+        let after = SectionPage(y: 0, palette: [.air], indices: Array(repeating: 0, count: 4096))
+        view.pages[address] = [0: PagePatch(page: after, removedObjects: [], changedCells: after.differences(from: before))]
+        XCTAssertNil(view.column(native).motionBlocking)
+        XCTAssertEqual(view.column(native).minimumY, -64)
+        view.pages.removeAll()
+        XCTAssertEqual(view.column(native).motionBlocking, native.motionBlocking)
+        XCTAssertEqual(view.column(native).minimumY, -64)
     }
 
     func testTypedWarningSurvivesCodableMetadataViewsAndUndoWhileChangedBlocksDropTheStaleMap() throws {

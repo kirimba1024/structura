@@ -32,7 +32,7 @@ package enum PreviewBlocks {
                     blockEntities: column.blockEntities.filter { !changed.contains($0.position) }, biomes: column.biomes,
                     generationStatus: column.generationStatus, quarantined: column.quarantined, light: column.light,
                     lightIssues: column.lightIssues, motionBlocking: column.motionBlocking, localLightIssues: column.localLightIssues,
-                    motionBlockingIssue: column.motionBlockingIssue
+                    motionBlockingIssue: column.motionBlockingIssue, minimumY: column.minimumY
                 )
             }
             for point in changed {

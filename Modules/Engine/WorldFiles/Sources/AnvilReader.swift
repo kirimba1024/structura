@@ -207,7 +207,18 @@ package struct AnvilReader: Sendable {
             address: address, dataVersion: Int(version), sections: pages, sourceBytes: sourceBytes, fingerprint: fingerprint,
             entities: entities.values, blockEntities: objects.values, biomes: biomes.isEmpty ? nil : biomes, generationStatus: body["Status"]?.text,
             quarantined: records.isEmpty ? nil : records, light: lights.isEmpty && (!lightValid || !lightIssues.isEmpty) ? nil : lights,
-            lightIssues: lightIssues.isEmpty ? nil : lightIssues, motionBlocking: heightmap, motionBlockingIssue: heightmapIssue)
+            lightIssues: lightIssues.isEmpty ? nil : lightIssues, motionBlocking: heightmap, motionBlockingIssue: heightmapIssue,
+            minimumY: try? readMinimumY(body, version: Int(version)))
+    }
+
+    private static func readMinimumY(_ body: NBT, version: Int) throws -> Int? {
+        if let position = body["yPos"] {
+            guard let section = position.integer, Int8(exactly: section) != nil else {
+                throw WorldError.invalid("Invalid yPos in saved MOTION_BLOCKING heightmap; heights are unavailable")
+            }
+            return section * 16
+        }
+        return version < 2825 ? 0 : nil
     }
 
     private static func readHeightmap(_ body: NBT, version: Int) throws -> [Int]? {
@@ -217,16 +228,7 @@ package struct AnvilReader: Sendable {
         let dense = version < 2529
         let perWord = 64 / bits
         guard words.count == (dense ? (256 * bits + 63) / 64 : (256 + perWord - 1) / perWord) else { return nil }
-        let minimum: Int
-        if let position = body["yPos"] {
-            guard let section = position.integer, Int8(exactly: section) != nil else {
-                throw WorldError.invalid("Invalid yPos in saved MOTION_BLOCKING heightmap; heights are unavailable")
-            }
-            minimum = section * 16
-        } else {
-            guard version < 2825 else { return nil }
-            minimum = 0
-        }
+        guard let minimum = try readMinimumY(body, version: version) else { return nil }
         return try (0..<256).map { index in
             let word = dense ? index * bits / 64 : index / perWord
             let shift = dense ? index * bits % 64 : index % perWord * bits

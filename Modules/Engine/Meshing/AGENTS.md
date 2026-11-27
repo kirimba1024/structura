@@ -18,7 +18,7 @@ Builder.append/geometry и destinationOnly — явные отменяемые �
 BlockRay связывает чтение с VoxelRayTraversal; размещение кисти — BlockRayPlacement,
 проверка точных форм сущностей без приблизительного отсечения — EntityRaycast.
 BlockRayProjection пересекает луч с известной гранью без чтений; это временный показ, не результат точного hit-test и не разрешение правки.
-
+WeatherColumns сохраняет осадки над известной пустотой после снятия heightmap; нижняя граница берётся из колонки либо доступных секций, omitted не становится пустым небом.
 Исходники: `Modules/Engine/Meshing/Sources`.
 Границы проверяет компилятор локального пакета.
 Контракты: [значения и вычисления](../../../docs/architecture/values.md).

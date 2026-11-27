@@ -322,7 +322,7 @@ package struct DocumentView: Sendable {
             quarantined: quarantine[base.address].map(\.records) ?? base.quarantined,
             light: light, lightIssues: base.lightIssues, motionBlocking: blocksChanged ? nil : base.motionBlocking,
             localLightIssues: issues.isEmpty ? nil : issues, motionBlockingIssue: blocksChanged ? nil : base.motionBlockingIssue,
-            entityVersion: base.entityVersion)
+            entityVersion: base.entityVersion, minimumY: base.minimumY)
     }
 
     package func key(_ original: Data, at address: ColumnAddress) -> Data {

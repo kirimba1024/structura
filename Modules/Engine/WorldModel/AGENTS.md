@@ -11,6 +11,7 @@ memberwise-конструкторы и их defaults; алгоритмы и Coda
 Подробности — Sources/WorldData.swift, WorldObjects.swift, NBT.swift,
 CoordinateLimits.swift, SectionIndices.swift. История/Save принадлежат Document/WorldFiles.
 EntityPose.snappingPosition центрирует X/Z внутри клетки без изменения высоты и углов; разрешение привязки остаётся у вызывающего владельца жеста.
+ChunkColumn.minimumY хранит известную native-нижнюю границу независимо от MOTION_BLOCKING; отсутствие метаданных остаётся nil, старый Codable поддержан.
 BlockPosition.containingIfValid возвращает клетку либо nil для проверки геометрии; containing сохраняет явную ошибку пользовательского ввода. Обе формы используют прежние границы мира и floor.
 WorldEntity.containerColumn сохраняет владельца пассажира от корня дерева; vehicle — id/yaw непосредственного транспорта. Координаты пассажира не определяют файл хранения; контекст не записывается в NBT.
 WorldEntity.version сохраняет схему исходного NBT. ChunkColumn.entityVersion отличает отдельный заголовок от его отсутствия; unknown не наследует terrain-версию. EntityPatch переносит требование схемы, данные не преобразует.

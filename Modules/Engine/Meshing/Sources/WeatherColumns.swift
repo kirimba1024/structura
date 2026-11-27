@@ -25,8 +25,9 @@ package enum WeatherColumns {
 
     package static func build(_ column: ChunkColumn, materials: MaterialLibrary, check: @Sendable () throws -> Void) rethrows -> [WeatherColumn] {
         try check()
-        guard column.biomes != nil, !materials.atmosphere.biomes.isEmpty else { return [] }
-        var heights = column.motionBlocking ?? [Int](repeating: -2048, count: 256)
+        guard let biomes = column.biomes, let lowestBiome = biomes.keys.min(), !materials.atmosphere.biomes.isEmpty else { return [] }
+        let minimumY = column.minimumY ?? min(column.sections.keys.min() ?? lowestBiome, lowestBiome) * 16
+        var heights = column.motionBlocking ?? [Int](repeating: Int.min, count: 256)
         if column.motionBlocking == nil {
             for y in column.sections.keys.sorted(by: >) {
                 try check()
@@ -34,17 +35,19 @@ package enum WeatherColumns {
                 let blocking = try page.palette.enumerated().map { index, state in
                     if index & 63 == 0 { try check() }
                     let traits = BlockTraits(state, guide: materials.guide)
-                    return !state.isAir && !state.isOmitted && !traits.crossPlant && !traits.crop && !(traits.foliage && !traits.leaves)
-                        && ![
-                            "minecraft:torch", "minecraft:wall_torch", "minecraft:soul_torch", "minecraft:soul_wall_torch", "minecraft:fire",
-                            "minecraft:soul_fire", "minecraft:light",
-                        ].contains(state.name)
+                    return state.isOmitted
+                        || !state.isAir && !traits.crossPlant && !traits.crop && !(traits.foliage && !traits.leaves)
+                            && ![
+                                "minecraft:torch", "minecraft:wall_torch", "minecraft:soul_torch", "minecraft:soul_wall_torch", "minecraft:fire",
+                                "minecraft:soul_fire", "minecraft:light",
+                            ].contains(state.name)
                 }
                 for z in 0..<16 {
                     try check()
-                    for x in 0..<16 where heights[x + z * 16] == -2048 {
+                    for x in 0..<16 where heights[x + z * 16] == Int.min {
                         for localY in stride(from: 15, through: 0, by: -1) where blocking[Int(page.indices[x + z * 16 + localY * 256])] {
-                            heights[x + z * 16] = y * 16 + localY + 1
+                            let state = page.palette[Int(page.indices[x + z * 16 + localY * 256])]
+                            heights[x + z * 16] = state.isOmitted ? Int.max : y * 16 + localY + 1
                             break
                         }
                     }
@@ -55,10 +58,11 @@ package enum WeatherColumns {
         for z in 0..<16 {
             try check()
             for x in 0..<16 {
-                let y = heights[x + z * 16]
-                guard y > -2048 else { continue }
+                let height = heights[x + z * 16]
+                guard height != Int.max else { continue }
+                let y = height == Int.min ? minimumY : height
                 let section = floorDiv(y, 16)
-                let name = (column.biomes?[section] ?? column.biomes?[column.biomes!.keys.max() ?? section])?.name(x, y, z)
+                let name = (biomes[section] ?? biomes[biomes.keys.max() ?? section])?.name(x, y, z)
                 guard let name, let biome = materials.atmosphere.biomes[name], biome.precipitation else { continue }
                 let worldX = column.address.x * 16 + x
                 let worldZ = column.address.z * 16 + z
