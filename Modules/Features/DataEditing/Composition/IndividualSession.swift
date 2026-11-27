@@ -10,69 +10,16 @@ import Meshing
 import Minecraft
 import Observation
 import Voxel
-import WorldFiles
 import WorldModel
 
 enum IndividualPlacementTarget { case current, world, structure }
-
-@Observable @MainActor final class IndividualDraft {
-    let id = UUID()
-    var value: IndividualTemplate
-    let source: String
-    var name: String
-    var identifier: String
-    var message = ""
-    var failure: String?
-    var count: IndividualCountInput
-    let inventory: InventoryInputSession
-    let properties: NBTPropertiesInputSession
-    let tree: NBTTreeInput
-    private let initialText: String
-    private let initialState: BlockState
-    private var previewedText: String?
-    private var previewedState: BlockState?
-    var isModified: Bool {
-        !value.text.utf8.elementsEqual(initialText.utf8) || value.state != initialState || count.hasChanges || inventory.hasChanges || properties.hasChanges
-            || tree.hasChanges
-    }
-    var previewIsCurrent: Bool {
-        previewedText?.utf8.elementsEqual(value.text.utf8) == true && previewedState == value.state && !count.hasChanges && !inventory.hasChanges
-            && !properties.hasChanges && !tree.hasChanges
-    }
-    var previewStatus: String {
-        previewIsCurrent ? "Template · Preview up to date" : previewedText == nil ? "Template · No preview yet" : "Template · Preview needs updating"
-    }
-    func matches(_ snapshot: IndividualTemplate) -> Bool { value.text.utf8.elementsEqual(snapshot.text.utf8) && value.state == snapshot.state }
-    func clearPreview() {
-        previewedText = nil
-        previewedState = nil
-    }
-    func acceptPreview(_ snapshot: IndividualTemplate) {
-        previewedText = snapshot.text
-        previewedState = snapshot.state
-    }
-    init(value: IndividualTemplate, source: String, name: String, identifier: String) {
-        self.value = value
-        self.source = source
-        self.name = name
-        self.identifier = identifier
-        initialText = value.text
-        initialState = value.state
-        let roots = NBTRootSession()
-        inventory = InventoryInputSession(roots: roots)
-        properties = NBTPropertiesInputSession(roots: roots)
-        tree = NBTTreeInput(roots: roots)
-        let stack = value.baseline?["Item"] ?? value.baseline?["item"]
-        count = IndividualCountInput(ItemStackSchema.countTag(in: stack)?.integer ?? 1)
-    }
-}
 
 @Observable @MainActor final class IndividualSession {
     private(set) var kind = IndividualKind.block
     var catalogKind = IndividualKind.block
     var editorShown = false
     var editorTab = DataEditorTab.properties
-    private(set) var draft: IndividualDraft?
+    private(set) var draft: IndividualInput?
     private(set) var source = "Catalog"
     private(set) var identifier = ""
     private(set) var name = "Choose an individual"
@@ -81,7 +28,7 @@ enum IndividualPlacementTarget { case current, world, structure }
     private let work = LatestTask()
 
     var hasContent: Bool { draft != nil }
-    var modifiedDrafts: [IndividualDraft] { draft.map { $0.isModified ? [$0] : [] } ?? [] }
+    var modifiedDrafts: [IndividualInput] { draft.map { $0.isModified ? [$0] : [] } ?? [] }
     func identity(in session: DocumentSession) -> SelectionIdentity? {
         guard let draft else { return nil }
         let kind: String
@@ -100,8 +47,7 @@ enum IndividualPlacementTarget { case current, world, structure }
     func waitUntilIdle() async { while let task = work.task { await task.value } }
     func cancel() {
         work.cancel()
-        draft?.inventory.cancel()
-        draft?.tree.cancel()
+        draft?.cancel()
         busy = false
     }
 
@@ -147,18 +93,13 @@ enum IndividualPlacementTarget { case current, world, structure }
         message = "Preparing individual…"
         let worker = editing.files
         let navigation = session.workspaceRevision
-        let version = editing.structure?.clipboard.dataVersion
-        let world = session.players.world
+        let version = editing.structure?.clipboard.dataVersion ?? editing.worldDataVersion ?? MinecraftTarget.dataVersion
         let materials = editing.exportMaterials
         let guide = materials?.guide
         work.start { [self] ticket in
             defer { if work.accepts(ticket) { busy = false } }
             do {
                 let value = try await worker.run {
-                    let version =
-                        try version ?? world.map {
-                            try WorldMetadata.read($0.appendingPathComponent("level.dat"))["Data"]?["DataVersion"]?.integer ?? MinecraftTarget.dataVersion
-                        } ?? MinecraftTarget.dataVersion
                     let catalog = materials?.blockCatalog
                     let value = try IndividualTemplate.create(kind: kind, identifier: identifier, dataVersion: version, catalog: catalog)
                     _ = try value.clipboard(catalog: catalog)
@@ -171,7 +112,7 @@ enum IndividualPlacementTarget { case current, world, structure }
                     show(draft, in: session)
                     return
                 }
-                let draft = IndividualDraft(
+                let draft = IndividualInput(
                     value: value, source: "Catalog", name: guide?.entry(identifier)?.name ?? ObjectNames.display(identifier), identifier: identifier)
                 show(draft, in: session)
             } catch is CancellationError {} catch {
@@ -185,7 +126,7 @@ enum IndividualPlacementTarget { case current, world, structure }
         }
     }
 
-    private func show(_ draft: IndividualDraft, in session: DocumentSession) {
+    private func show(_ draft: IndividualInput, in session: DocumentSession) {
         guard self.draft === draft || canReplaceTemplate else { return }
         self.draft = draft
         kind = draft.value.kind
@@ -194,10 +135,10 @@ enum IndividualPlacementTarget { case current, world, structure }
         identifier = draft.identifier
         message = draft.message
         draft.clearPreview()
-        if !draft.count.hasChanges, !draft.inventory.hasChanges, !draft.properties.hasChanges, !draft.tree.hasChanges { refresh(in: session) }
+        if !draft.count.hasChanges, !draft.hasPendingFields { refresh(in: session) }
     }
 
-    func resume(_ draft: IndividualDraft, in session: DocumentSession) {
+    func resume(_ draft: IndividualInput, in session: DocumentSession) {
         guard session.canNavigateWorkspace, session.templateFieldsShown, let editing = session.editing, !editing.busy, !editing.fileBusy, editing.preview == nil
         else { return }
         guard self.draft === draft else { return }
@@ -226,31 +167,25 @@ enum IndividualPlacementTarget { case current, world, structure }
 
     func refresh(in session: DocumentSession) {
         guard let draft, let editing = session.editing else { return }
-        let value = draft.value
-        let count = draft.count
+        let input = draft.snapshot
         let materials = editing.exportMaterials
         let navigation = session.workspaceRevision
         busy = true
         work.start { [self] ticket in
             defer { if work.accepts(ticket) { busy = false } }
-            var expected = value
+            var expected = input
             do {
                 guard
                     let prepared = try await prepare(
-                        draft, in: session, editing: editing, ticket: ticket, count: count, catalog: materials?.blockCatalog,
+                        draft, in: session, editing: editing, ticket: ticket, catalog: materials?.blockCatalog,
                         expected: &expected)
                 else { return }
-                let value = expected
-                guard work.accepts(ticket), self.draft === draft, draft.matches(value), draft.count.revision == count.revision, !draft.inventory.hasChanges,
-                    !draft.properties.hasChanges, !draft.tree.hasChanges, session.editing === editing, session.templateFieldsShown,
+                let value = expected.value
+                guard work.accepts(ticket), self.draft === draft, draft.matches(expected), !draft.hasPendingFields, session.editing === editing,
+                    session.templateFieldsShown,
                     session.workspaceRevision == navigation, editing.exportMaterials?.identity == materials?.identity
                 else { return }
-                if let root = prepared.root, !prepared.value.text.utf8.elementsEqual(value.text.utf8) {
-                    draft.properties.roots.remember(root, text: prepared.value.text, replacing: value.text)
-                }
-                draft.value = prepared.value
-                draft.count = prepared.count
-                draft.acceptPreview(prepared.value)
+                guard draft.accept(prepared, previewing: true) else { return }
                 let id =
                     value.kind == .block
                     ? value.state.name
@@ -263,7 +198,7 @@ enum IndividualPlacementTarget { case current, world, structure }
                 draft.message = message
                 draft.failure = nil
             } catch {
-                guard work.accepts(ticket), self.draft === draft, draft.matches(expected), draft.count.revision == count.revision,
+                guard work.accepts(ticket), self.draft === draft, draft.matches(expected),
                     session.editing === editing, session.templateFieldsShown, session.workspaceRevision == navigation,
                     editing.exportMaterials?.identity == materials?.identity
                 else { return }
@@ -279,38 +214,11 @@ enum IndividualPlacementTarget { case current, world, structure }
     }
 
     private func prepare(
-        _ draft: IndividualDraft, in session: DocumentSession, editing: EditingSession, ticket: LatestTask.Ticket, count: IndividualCountInput,
-        catalog: Result<BlockCatalog, Error>?, expected: inout IndividualTemplate
-    ) async throws -> (value: IndividualTemplate, clipboard: BlockClipboard, count: IndividualCountInput, root: NBT?)? {
-        guard work.accepts(ticket), self.draft === draft, draft.matches(expected), draft.count.revision == count.revision, session.editing === editing,
-            session.templateFieldsShown
-        else { return nil }
-        try await draft.tree.acceptAll(
-            worker: editing.files,
-            current: { self.draft === draft && session.editing === editing ? draft.value.text : "" }, accept: { draft.value.text = $0 })
-        try await draft.properties.acceptAll(
-            current: { self.draft === draft && session.editing === editing ? draft.value.text : "" }, accept: { draft.value.text = $0 })
-        try await draft.inventory.acceptAll(
-            current: { self.draft === draft && session.editing === editing ? draft.value.text : "" }, accept: { draft.value.text = $0 })
-        guard work.accepts(ticket), self.draft === draft, draft.value.state == expected.state, draft.count.revision == count.revision,
-            session.editing === editing, session.templateFieldsShown
-        else { return nil }
-        expected = draft.value
-        let value = expected
-        if value.kind != .item {
-            return try await editing.files.run {
-                (value, try value.clipboard(catalog: catalog), count, nil)
-            }
-        }
-        if count.hasChanges, let problem = count.problem(dataVersion: value.dataVersion) {
-            return try await editing.files.run { throw WorldError.invalid(problem) }
-        }
-        let root = try await draft.properties.roots.read(value.text, worker: editing.files)
-        return try await editing.files.run {
-            let updated = try count.preparing(value, root: root)
-            var accepted = count
-            if let amount = IndividualCountInput.amount(in: updated.root) { accepted.accept(amount) }
-            return (updated.value, try updated.value.clipboard(root: updated.root, catalog: catalog), accepted, updated.root)
+        _ draft: IndividualInput, in session: DocumentSession, editing: EditingSession, ticket: LatestTask.Ticket,
+        catalog: Result<BlockCatalog, Error>?, expected: inout IndividualInput.Snapshot
+    ) async throws -> IndividualInput.Prepared? {
+        try await draft.prepare(worker: editing.files, catalog: catalog, expected: &expected) {
+            self.work.accepts(ticket) && self.draft === draft && session.editing === editing && session.templateFieldsShown
         }
     }
 
@@ -320,7 +228,7 @@ enum IndividualPlacementTarget { case current, world, structure }
         session.openTemplateFields()
         catalogKind = .item
         let name = session.editing?.exportMaterials?.guide?.entry(copy.identifier)?.name ?? ObjectNames.display(copy.identifier)
-        show(IndividualDraft(value: copy.template, source: "Copy · " + source + " · " + copy.pathText, name: name, identifier: copy.identifier), in: session)
+        show(IndividualInput(value: copy.template, source: "Copy · " + source + " · " + copy.pathText, name: name, identifier: copy.identifier), in: session)
         return true
     }
 
@@ -350,8 +258,7 @@ enum IndividualPlacementTarget { case current, world, structure }
         let root = session.applicationRoot
         let target = placementEditor(in: session, target: placementTarget)
         guard let target, let destination = target.editing, !destination.busy, !destination.fileBusy, destination.preview == nil else { return }
-        let value = draft.value
-        let count = draft.count
+        let input = draft.snapshot
         let navigation = session.workspaceRevision
         let targetNavigation = target.workspaceRevision
         let activeEditor = root.workshop.activeEditor
@@ -359,16 +266,15 @@ enum IndividualPlacementTarget { case current, world, structure }
         busy = true
         work.start { [self] ticket in
             defer { if work.accepts(ticket) { busy = false } }
-            var expected = value
+            var expected = input
             do {
                 guard
                     let prepared = try await prepare(
-                        draft, in: session, editing: editing, ticket: ticket, count: count, catalog: materials?.blockCatalog,
+                        draft, in: session, editing: editing, ticket: ticket, catalog: materials?.blockCatalog,
                         expected: &expected)
                 else { return }
-                let value = expected
-                guard work.accepts(ticket), self.draft === draft, draft.matches(value), draft.count.revision == count.revision, !draft.inventory.hasChanges,
-                    !draft.properties.hasChanges, !draft.tree.hasChanges, session.editing === editing, target.editing === destination,
+                guard work.accepts(ticket), self.draft === draft, draft.matches(expected), !draft.hasPendingFields, session.editing === editing,
+                    target.editing === destination,
                     session.templateFieldsShown, session.canNavigateWorkspace, session.sheet == nil, target.canNavigateWorkspace, target.sheet == nil,
                     session.workspaceRevision == navigation, target.workspaceRevision == targetNavigation, root.workshop.activeEditor === activeEditor,
                     editing.exportMaterials?.identity == materials?.identity
@@ -377,11 +283,7 @@ enum IndividualPlacementTarget { case current, world, structure }
                     !target.entityTransform.hasPlayerPreview
                 else { throw WorldError.invalid("Apply or cancel the destination preview before placing an individual") }
                 try target.placeCopy(prepared.clipboard, blocks: !prepared.clipboard.isEntityOnly, creatures: prepared.clipboard.isEntityOnly)
-                if let root = prepared.root, !prepared.value.text.utf8.elementsEqual(value.text.utf8) {
-                    draft.properties.roots.remember(root, text: prepared.value.text, replacing: value.text)
-                }
-                draft.value = prepared.value
-                draft.count = prepared.count
+                guard draft.accept(prepared) else { return }
                 if target !== session {
                     session.releaseInput(preservingPreview: true)
                     if target === root { root.workshop.resume(root) } else { root.workshop.resumeIsolation(from: session) }
@@ -390,7 +292,7 @@ enum IndividualPlacementTarget { case current, world, structure }
                 session.templateFieldsShown = false
                 target.startSelecting()
             } catch {
-                if work.accepts(ticket), self.draft === draft, draft.matches(expected), draft.count.revision == count.revision,
+                if work.accepts(ticket), self.draft === draft, draft.matches(expected),
                     session.editing === editing, target.editing === destination, session.templateFieldsShown,
                     session.workspaceRevision == navigation, target.workspaceRevision == targetNavigation, root.workshop.activeEditor === activeEditor,
                     editing.exportMaterials?.identity == materials?.identity

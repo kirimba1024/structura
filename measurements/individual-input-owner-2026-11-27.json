@@ -1,0 +1,432 @@
+{
+  "block": "BOUND22-07 independent template input in DataEditing",
+  "date": "2026-11-27",
+  "baseline_commit": "20d77f356deef88d7a574152d765b5d553db7511",
+  "checks": [
+    {
+      "command": "independent template input final: package preparation, quantity, captured version, late acceptance and placement, Debug and ASan",
+      "pid": 99198,
+      "status": "failed",
+      "seconds": 14.734,
+      "source_sha256": "435d40e485b1ad2bea173ff72b18ea3bbc6410ca9b25b645cd18c40e9df6f93f",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests\\.IndividualInputTests|DataEditingTests\\.IndividualPreparationTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T123450.955331Z-9248de/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 197833023488,
+            "build_bytes": 14836469760,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 99205,
+          "seconds": 14.104,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "id": "20261127T123450.955331Z-9248de"
+    },
+    {
+      "command": "independent template input final: package preparation, quantity, captured version, late acceptance and placement, Debug and ASan",
+      "pid": 99347,
+      "status": "failed",
+      "seconds": 134.211,
+      "source_sha256": "76173509411214724e8cb12eeaff5320022f2836cdf6db37cb93cdf10ecf935a",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests\\.IndividualInputTests|DataEditingTests\\.IndividualPreparationTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T123659.258659Z-a06c1f/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 197832851456,
+            "build_bytes": 14837055488,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 99354,
+          "seconds": 38.71,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T123659.258659Z-a06c1f/debug.xcresult",
+            "-only-testing:StructuraTests/IndividualCatalogWorkflowTests",
+            "-only-testing:StructuraTests/IndividualCountInputTests",
+            "-only-testing:StructuraTests/IndividualWorkflowTests/testLateTemplateCannotReplaceAnotherWorkspaceOrReopenedDocument",
+            "-only-testing:StructuraTests/IndividualWorkflowTests/testLateTemplatePreviewMutationAndPlacementPreserveNewerEdits",
+            "-only-testing:StructuraTests/IndividualWorkflowTests/testPaintCatalogAndEmptyIsolateUseTheWorldItemFormat",
+            "-only-testing:StructuraTests/IndividualWorkflowTests/testPreviewBlockStatePreservesTypedBlockDataAndUndo",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T123659.258659Z-a06c1f/debug-tests.log",
+          "storage": {
+            "free_bytes": 197827563520,
+            "build_bytes": 14838001664,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 99658,
+          "seconds": 95.0,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 15,
+            "passedTests": 13,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"EditingSession\" - No textures are available for the scene. Choose a valid Minecraft client in Resources.",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "IndividualCatalogWorkflowTests/testChoosingAnIndividualUsesTheCapturedWorldVersionAfterMetadataDisappears()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IndividualCatalogWorkflowTests/testChoosingAnIndividualUsesTheCapturedWorldVersionAfterMetadataDisappears",
+                "testName": "testChoosingAnIndividualUsesTheCapturedWorldVersionAfterMetadataDisappears()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(\"minecraft:diamond\")\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 12,
+                "testIdentifierString": "IndividualWorkflowTests/testLateTemplateCannotReplaceAnotherWorkspaceOrReopenedDocument()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IndividualWorkflowTests/testLateTemplateCannotReplaceAnotherWorkspaceOrReopenedDocument",
+                "testName": "testLateTemplateCannotReplaceAnotherWorkspaceOrReopenedDocument()"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261127T123659.258659Z-a06c1f"
+    },
+    {
+      "command": "independent template input final: package preparation, quantity, captured version, late acceptance and placement, Debug and ASan",
+      "pid": 99978,
+      "status": "passed",
+      "seconds": 171.939,
+      "source_sha256": "86089aae1d458824cceb0a44d66e3cfd2539eb4ee7d847cae8441cfca6a6f00f",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests\\.IndividualInputTests|DataEditingTests\\.IndividualPreparationTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T124152.232521Z-1cd573/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 197668130816,
+            "build_bytes": 14910742528,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 99984,
+          "seconds": 9.141,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T124152.232521Z-1cd573/debug.xcresult",
+            "-only-testing:StructuraTests/IndividualCatalogWorkflowTests",
+            "-only-testing:StructuraTests/IndividualCountInputTests",
+            "-only-testing:StructuraTests/IndividualWorkflowTests/testLateTemplateCannotReplaceAnotherWorkspaceOrReopenedDocument",
+            "-only-testing:StructuraTests/IndividualWorkflowTests/testLateTemplatePreviewMutationAndPlacementPreserveNewerEdits",
+            "-only-testing:StructuraTests/IndividualWorkflowTests/testPaintCatalogAndEmptyIsolateUseTheWorldItemFormat",
+            "-only-testing:StructuraTests/IndividualWorkflowTests/testPreviewBlockStatePreservesTypedBlockDataAndUndo",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T124152.232521Z-1cd573/debug-tests.log",
+          "storage": {
+            "free_bytes": 197667753984,
+            "build_bytes": 14910750720,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 214,
+          "seconds": 17.473,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T124152.232521Z-1cd573/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests\\.IndividualInputTests|DataEditingTests\\.IndividualPreparationTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T124152.232521Z-1cd573/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 197666680832,
+            "build_bytes": 14911266816,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 247,
+          "seconds": 46.267,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T124152.232521Z-1cd573/debug-asan.xcresult",
+            "-only-testing:StructuraTests/IndividualCatalogWorkflowTests",
+            "-only-testing:StructuraTests/IndividualCountInputTests",
+            "-only-testing:StructuraTests/IndividualWorkflowTests/testLateTemplateCannotReplaceAnotherWorkspaceOrReopenedDocument",
+            "-only-testing:StructuraTests/IndividualWorkflowTests/testLateTemplatePreviewMutationAndPlacementPreserveNewerEdits",
+            "-only-testing:StructuraTests/IndividualWorkflowTests/testPaintCatalogAndEmptyIsolateUseTheWorldItemFormat",
+            "-only-testing:StructuraTests/IndividualWorkflowTests/testPreviewBlockStatePreservesTypedBlockDataAndUndo",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T124152.232521Z-1cd573/asan-tests.log",
+          "storage": {
+            "free_bytes": 197658882048,
+            "build_bytes": 14913114112,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 667,
+          "seconds": 98.517,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T124152.232521Z-1cd573/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T124152.232521Z-1cd573"
+    }
+  ],
+  "coverage": [
+    "Independent template state, Snapshot, prepare and acceptance run in package DataEditing without Shell or a document session",
+    "Snapshot captures owner identity, exact raw UTF-8, state/kind/version, typed baseline and complete quantity input; changed inputs and another owner reject a prepared result",
+    "Quantity, typed unknown fields, empty-list tag types and accepted root are published together, and a ready root is reused",
+    "Choose uses the already captured world data version even after temporary level.dat is removed; legacy Count and current count stay versioned",
+    "Existing catalog failure, Unicode-only changes, late material/target/document responses and scoped placement/Undo are preserved"
+  ],
+  "limits": [
+    "Current shared checkout preserves concurrent work removing saved form drafts; this block changes input ownership and explicit preparation only",
+    "The previous IndividualDraft type references are mechanically renamed to IndividualInput as required by moving the same state into DataEditing; unrelated Resume/Save/UI changes are not staged",
+    "No new runtime target, queue, cache, download, complete source copy, Release or visible window",
+    "Voxel is a direct dependency only for the prepared BlockClipboard value; NBT operations remain in Document/Formats and routing stays in Composition",
+    "Workflow gates target preparation/freshness, versioned formats and block placement; unrelated ongoing form-resume changes are not claimed complete",
+    "IndividualWorkflowTests assertions for closing a form were aligned in the tested shared checkout but remain unstaged with the separate ADR 0768 lifecycle work. The commit keeps ownership/type-reference changes and preserves unrelated HEAD behavior."
+  ],
+  "status": "passed",
+  "groups": [
+    "IndividualInputTests",
+    "IndividualPreparationTests",
+    "IndividualCountInputTests",
+    "IndividualCatalogWorkflowTests",
+    "IndividualWorkflowTests/testLateTemplatePreviewMutationAndPlacementPreserveNewerEdits",
+    "IndividualWorkflowTests/testLateTemplateCannotReplaceAnotherWorkspaceOrReopenedDocument",
+    "IndividualWorkflowTests/testPaintCatalogAndEmptyIsolateUseTheWorldItemFormat",
+    "IndividualWorkflowTests/testPreviewBlockStatePreservesTypedBlockDataAndUndo"
+  ],
+  "source_hashes": {
+    "Modules/Features/DataEditing/Composition/IndividualSession.swift": "f5c1bface64041d1a0c565d8ece6655b01097e1c3612cf2a57c4b66188164b72",
+    "Modules/Package.swift": "20e3cae5c72cbe5ff2f2e050f9c67aa65ef497247aa1cfb34bfcdec96833159d",
+    "Modules/Shell/Tests/IndividualCatalogWorkflowTests.swift": "3ce55337438276469492774bc63cf08c2032fa5b3ed95458aa501357185e025e",
+    "Modules/Features/DataEditing/Sources/IndividualCountInput.swift": "d66185bac2db619685f7b7df7e9cf7cefb497514f8c2434cda8cf97e70313520",
+    "Modules/Features/DataEditing/Composition/IndividualQuantityField.swift": "a8fe773981af110ace039d39625436f46685a98b4d9ca648ccf86b4e6a10ee5f",
+    "Modules/Features/DataEditing/Composition/IndividualTemplateActions.swift": "e4a17c988f587130a3ad884166318ca20b9257d76a39a63fcd53dbeecbea11e7",
+    "Modules/Features/DataEditing/Composition/IndividualTemplatePanel.swift": "b54fedf1a5931b1a8597f64f56e0e0525461dfa3f1e8a0c7784044654eeef7c8",
+    "Modules/Features/DataEditing/Sources/IndividualInput.swift": "9e5246d79675df69ecf8bf4ea09f14de825a0fced1ab7eb44ea462314439b0fb",
+    "Modules/Features/DataEditing/Tests/IndividualInputTests.swift": "c60793fa5510e68eef8cb9d79bebc3d15d610fb05f34693e5574ca29d57f6688",
+    "Modules/Shell/Tests/IndividualWorkflowTests.swift": "beeec3ed0332d878a75306388fbe83e6af40c0fe50f105786a34b7703c42d6e2"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Document/Sources/IndividualTemplate.swift": "f86f68a2bebdc11d0b5e3e7734f094c8ba21684b7f4e08a3917e6bf4ff6276d8",
+    "Modules/Features/DataEditing/Sources/NBTRootSession.swift": "65bbe8003ba954fa6c62d25e745fe06961c1c92c5417b52610b069e9e0f98834",
+    "Modules/Features/DataEditing/Sources/InventoryInputSession.swift": "793fa6ca3ff6190de5cf0ab0fa903ee39e9cdc704003e712ef66823c2cc1655f",
+    "Modules/Features/DataEditing/Sources/NBTPropertiesInputSession.swift": "dd0f527e90f70db51ed80c630d8935fa87acfcc2da48f2f95d31ecbb93cc0ace",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "bdcc3c702e063d6d66998edfb2c5e06dd3c29540a07d178936b985e1135b5db0"
+  },
+  "documentation_hashes": {
+    "Modules/Features/DataEditing/AGENTS.md": "4db5dec09ad12b61515548d5e4668e3555fb248a7878185b476409b456812816"
+  },
+  "resources": {
+    "free_gib": 184.09,
+    "build_gib": 13.89
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "documentation_hashes_unchanged": true,
+  "final_tests": {
+    "debug": {
+      "passed": 25,
+      "failed": 0
+    },
+    "asan": {
+      "passed": 25,
+      "failed": 0
+    }
+  },
+  "first_final_run_passed": false,
+  "preparation_failures": [
+    "A composition view needed an explicit DataEditing import after the state moved; the import was added.",
+    "The new temporary-world fixture initially had no texture and could not open; it now uses one existing test texture.",
+    "Two old retained-form expectations in IndividualWorkflowTests conflicted with accepted ADR 0768; their working-checkout expectations now require released input. Those two assertions remain unstaged with the ongoing lifecycle work."
+  ],
+  "resources_after": {
+    "free_gib": 183.87,
+    "build_gib": 13.89
+  }
+}

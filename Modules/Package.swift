@@ -149,7 +149,7 @@ let package = Package(
                 "Meshing", "Document", "Concurrency",
             ], path: "Features/Editing/Sources"),
         .target(
-            name: "DataEditing", dependencies: ["Diagnostics", "Minecraft", "WorldModel", "Formats", "Document", "WorldFiles", "Concurrency"],
+            name: "DataEditing", dependencies: ["Diagnostics", "Minecraft", "WorldModel", "Formats", "Document", "WorldFiles", "Concurrency", "Voxel"],
             path: "Features/DataEditing/Sources"),
         .target(
             name: "Batch",

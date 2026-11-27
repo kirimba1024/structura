@@ -1,3 +1,4 @@
+import DataEditing
 import Editing
 import PixelUI
 import SwiftUI
@@ -6,7 +7,7 @@ struct IndividualTemplateActions: View {
     @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
     @Bindable var individual: IndividualSession
-    let draft: IndividualDraft
+    let draft: IndividualInput
     var compact = false
     @State private var failureShown = false
 

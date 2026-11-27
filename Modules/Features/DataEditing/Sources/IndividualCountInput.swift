@@ -3,12 +3,16 @@ import Formats
 import Foundation
 import WorldModel
 
-package struct IndividualCountInput: Sendable {
+package struct IndividualCountInput: Equatable, Sendable {
     package private(set) var text: String
     package private(set) var revision: UInt64 = 0
     private var loaded: Int
     package var value: Int { Int(text) ?? loaded }
     package var hasChanges: Bool { text != String(loaded) }
+
+    package static func == (lhs: Self, rhs: Self) -> Bool {
+        lhs.revision == rhs.revision && lhs.loaded == rhs.loaded && lhs.text.utf8.elementsEqual(rhs.text.utf8)
+    }
 
     package init(_ value: Int = 1) {
         text = String(value)

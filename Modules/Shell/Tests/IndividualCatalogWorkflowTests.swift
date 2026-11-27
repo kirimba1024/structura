@@ -11,6 +11,32 @@ import XCTest
 @testable import Shell
 
 @MainActor final class IndividualCatalogWorkflowTests: XCTestCase {
+    func testChoosingAnIndividualUsesTheCapturedWorldVersionAfterMetadataDisappears() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let metadata = world.appendingPathComponent("level.dat")
+        try Deflater.encode(NBTWriter.encode(.compound(["Data": .compound(["DataVersion": .int(3700)])])), gzip: true).write(to: metadata)
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", world.appendingPathComponent("logs").path]))
+        session.open(
+            world,
+            preparedMaterials: MaterialLibrary(
+                textures: [TexturePixels(name: "stone", rgba: [UInt8](repeating: 255, count: 1024))], layers: ["stone": 0]))
+        await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing, session.details)
+        XCTAssertEqual(editing.worldDataVersion, 3700)
+        try FileManager.default.removeItem(at: metadata)
+        session.openTemplateFields()
+        session.individual.choose("minecraft:diamond", kind: .item, in: session)
+        await session.individual.waitUntilIdle()
+        let input = try XCTUnwrap(session.individual.draft, session.individual.message)
+        XCTAssertEqual(input.value.dataVersion, 3700)
+        XCTAssertEqual(try SNBT.decode(input.value.text)["Item"]?["Count"], .byte(1))
+        XCTAssertFalse(FileManager.default.fileExists(atPath: metadata.path))
+        let history = await editing.document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+        await session.shutdown()
+    }
+
     func testQuantityPreviewAndPlacementKeepOneAcceptedRootAndIndependentUndo() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -63,22 +89,6 @@ import XCTest
         XCTAssertFalse(editing.hasUnsavedChanges)
         XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
         await session.shutdown()
-    }
-
-    func testTemplateDirtyPreviewAndSnapshotsCompareExactTextBytes() throws {
-        let value = IndividualTemplate(kind: .item, state: .air, text: "{Foreign:'\u{e9}'}", dataVersion: 3955)
-        let draft = IndividualDraft(value: value, source: "Fixture", name: "Item", identifier: "minecraft:diamond")
-        draft.acceptPreview(value)
-        XCTAssertFalse(draft.isModified)
-        XCTAssertTrue(draft.previewIsCurrent)
-        draft.value.text = "{Foreign:'e\u{301}'}"
-        XCTAssertEqual(draft.value.text, value.text)
-        XCTAssertTrue(draft.isModified)
-        XCTAssertFalse(draft.previewIsCurrent)
-        XCTAssertFalse(draft.matches(value))
-        draft.acceptPreview(draft.value)
-        XCTAssertTrue(draft.previewIsCurrent)
-        XCTAssertTrue(draft.isModified)
     }
 
     func testUnicodeOnlyNewInputRejectsLateSuccessAndErrorAndPlacesItsExactTypedCopy() async throws {

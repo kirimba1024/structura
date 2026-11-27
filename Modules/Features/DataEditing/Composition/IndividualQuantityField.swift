@@ -6,7 +6,7 @@ import SwiftUI
 import WorldModel
 
 struct IndividualQuantityField: View {
-    @Bindable var draft: IndividualDraft
+    @Bindable var draft: IndividualInput
     @Bindable var individual: IndividualSession
     let session: DocumentSession
     @Bindable var editing: EditingSession
