@@ -1,10 +1,9 @@
 # Voxel
-
 Чистые операции над блоками, выделениями и NBT; пространственный анализ.
 EntityBounds владеет native-размерами Camel: высота LastPoseTick и масштаб детёныша 0.45 используются также корнем именованной модели.
 Он же задаёт Size слизней/фантома и PuffState иглобрюха для bounds, standing eye и именованного корня; преобразование чисел — WorldModel.NBT.javaInt.
 BlockStateTransform владеет пространственными свойствами палитры и известного piston.blockState; BlockTransform передаёт им один allowed. Картины после Mirror/Rotate Y получают anchor через WorldModel.EntityAttachment.reanchored; неподдержанная смена вертикали даёт отказ. VoxelRayTraversal — чистым обходом луча.
-BrushSettings хранит полную ширину и общую дискретную маску для контура/правки; чётные размеры имеют постоянную привязку. BrushStroke проверяет диапазон и применяет ту же маску при интерполяции.
+BrushSettings хранит полную ширину и общую дискретную маску для контура/правки; чётные размеры имеют постоянную привязку. BrushStroke проверяет диапазон и применяет ту же маску при интерполяции. TerrainOperation содержит только Raise/Lower/Level/Smooth. TerrainBrush готовит clipboard и entity patches; TerrainProfile, TerrainAttachments и TerrainCanopy — профиль и перенос целых объектов. PointerTool принадлежит Editing.
 BlockClipboard.transformed передаёт отмену в обе проверки payload, обходит окна по 4096 клеток независимо от omitted и проверяет её перед каждым block entity/корнем сущностей; supportedRotationAxes использует ту же проверку входа.
 RegionEdit различает заполнение, вставку, очистку, замену списка и точечную правку сущностей отдельными конструкторами. Смешанный terrain передаёт патчи вместе со вставкой; Move выбранной сущности использует EntityTransformPlan с адресом хранения.
 Fill, Paste, удаление сущностей, patches и полная замена создаются отдельными входами; у Fill всегда changesBlocks=true. Выборочный Erase сущностей не разбирает параметры материала.
@@ -31,6 +30,7 @@ BlockPattern хранит базовое состояние и явные поп
 BrushStroke сохраняет первую принятую точку и последнюю; Terrain использует первую как слой всего жеста. BrushStrokeOutline различает поверхность Terrain и объём Paint/Erase, хранит признак удаления; общие рёбра — BrushFootprint, большой след ограничен явными bounds.
 BlockConditionSet — чистое значение простой формы над BlockExpression. Непредставимые условия возвращают nil; общие ограничения альтернатив распределяются без нового синтаксиса и изменения смысла.
 GenerationProfile.applicable(to:) сначала исключает Ground из Dome и gap одного слоя, затем проверяет потребляемый профиль для GUI/batch. Исходные параметры сохраняются. GroundSeparation различает копию с omitted и правку с air; Morphology не требует fill для Shrink.
+TerrainProfile с anchor выбирает поверхность в пространстве первого попадания; неизвестные клетки разрывают диапазон, чистая жидкость остаётся средой над дном. TerrainBrush сохраняет её уровень; TerrainAttachments переносит целые объекты в совместимую среду. Луч, профиль и заполнение используют BlockTraits.terrainMaterial с явно переданным каталогом; без anchor остаётся глобальный профиль.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Voxel`; тесты — `./dev test Voxel`.

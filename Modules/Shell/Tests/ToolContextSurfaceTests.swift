@@ -76,8 +76,8 @@ import XCTest
             switch mode {
             case "Erase": session.choosePointerTool(.erase)
             case "Terrain", "Level":
-                session.choosePointerTool(.paint, terrain: true)
-                editing.brushModel.brushOperation = mode == "Level" ? .level : .raise
+                session.choosePointerTool(.terrain)
+                editing.brushModel.terrainOperation = mode == "Level" ? .level : .raise
             case "Paint": session.choosePointerTool(.paint)
             case "Stamp", "Paste":
                 session.choosePointerTool(.paint)

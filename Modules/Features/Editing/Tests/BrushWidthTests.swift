@@ -30,10 +30,10 @@ import XCTest
         editing.brushModel.brushShape = .box
         editing.brushModel.terrainShape = .square
         editing.brushModel.brushWidth = 2
-        for (tool, terrain) in [(PointerTool.paint, false), (.erase, false), (.paint, true)] {
-            editing.choosePointerTool(tool, terrain: terrain)
+        for tool in [PointerTool.paint, .erase, .terrain] {
+            editing.choosePointerTool(tool)
             XCTAssertEqual(editing.brushSettings.width, 2)
-            XCTAssertEqual(editing.brushSettings.offsets.count, terrain ? 4 : 8)
+            XCTAssertEqual(editing.brushSettings.offsets.count, tool == .terrain ? 4 : 8)
             XCTAssertEqual(editing.brushModel.brushHeight, 7)
             XCTAssertEqual(editing.brushModel.terrainAmount, 3)
         }

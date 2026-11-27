@@ -151,7 +151,7 @@ import XCTest
             switch mode {
             case .select: active.choosePointerTool(.select)
             case .paint: active.choosePointerTool(.paint)
-            case .terrain: active.choosePointerTool(.paint, terrain: true)
+            case .terrain: active.choosePointerTool(.terrain)
             case .erase: active.choosePointerTool(.erase)
             case .search: active.openSearch()
             case .isolate:
@@ -414,7 +414,7 @@ import XCTest
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
-        for (tool, mode) in [(PointerTool.select, WorkspaceEditorMode.select), (.paint, .paint), (.erase, .erase)] {
+        for (tool, mode) in [(PointerTool.select, WorkspaceEditorMode.select), (.paint, .paint), (.erase, .erase), (.terrain, .terrain)] {
             session.choosePointerTool(tool)
             XCTAssertEqual(session.editorMode, mode)
             XCTAssertEqual(PointerTool.allCases.filter { session.selectedPointerTool == $0 }, [tool])

@@ -41,7 +41,7 @@ import XCTest
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
-        session.choosePointerTool(.paint, terrain: true)
+        session.choosePointerTool(.terrain)
         editing.brushModel.brushRadius = 0
         editing.brushModel.terrainShape = .disk
         editing.brushModel.terrainAmount = 1
@@ -57,8 +57,8 @@ import XCTest
             ray.terrainCatalog = editing.exportMaterials?.blockCatalog
             return ray
         }
-        for operation in [BrushOperation.raise, .lower, .level, .smooth] {
-            editing.brushModel.brushOperation = operation
+        for operation in [TerrainOperation.raise, .lower, .level, .smooth] {
+            editing.brushModel.terrainOperation = operation
             for x in [15, 16] {
                 session.hover(ray(x))
                 await session.inspection.waitUntilIdle()
@@ -103,7 +103,7 @@ import XCTest
         let initialHistory = await editing.document.history()
         XCTAssertTrue(initialHistory.entries.isEmpty)
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
-        editing.brushModel.brushOperation = .lower
+        editing.brushModel.terrainOperation = .lower
         for x in [15, 16] {
             editing.beginStroke(ray(x))
             await editing.waitForStroke()

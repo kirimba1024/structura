@@ -13,7 +13,7 @@ import simd
 @MainActor final class TerrainStrokeFeedbackTests: XCTestCase {
     func testAllOperationsAccumulateTheWholeGestureAndKeepOneUndo() async throws {
         for shape in [BrushShape.disk, .square] {
-            for operation in [BrushOperation.raise, .lower, .level, .smooth] {
+            for operation in [TerrainOperation.raise, .lower, .level, .smooth] {
                 let fixture = try groundFixture()
                 defer { fixture.remove() }
                 let bytes = try Data(contentsOf: fixture.file)
@@ -175,7 +175,7 @@ import simd
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
-        for operation in [BrushOperation.level, .smooth, .raise] {
+        for operation in [TerrainOperation.level, .smooth, .raise] {
             configure(session, operation: operation)
             editing.brushModel.brushRadius = 0
             editing.brushModel.terrainTargetY = 0
@@ -274,14 +274,14 @@ import simd
         await session.shutdown()
     }
 
-    private func configure(_ session: DocumentSession, shape: BrushShape = .disk, operation: BrushOperation = .raise) {
+    private func configure(_ session: DocumentSession, shape: BrushShape = .disk, operation: TerrainOperation = .raise) {
         session.startSelecting()
         session.editing?.clear()
-        session.choosePointerTool(.paint, terrain: true)
+        session.choosePointerTool(.terrain)
         guard let editing = session.editing else { return }
         editing.brushModel.terrainShape = shape
         editing.brushModel.brushRadius = 2
-        editing.brushModel.brushOperation = operation
+        editing.brushModel.terrainOperation = operation
         editing.brushModel.terrainAmount = 1
         editing.brushModel.terrainTargetY = 4
         editing.brushModel.moveWithTerrain = false

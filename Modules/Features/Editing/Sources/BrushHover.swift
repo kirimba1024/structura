@@ -77,7 +77,7 @@ extension EditingSession {
         return BrushHoverKey(
             point: point, settings: brushSettings, bounds: brushBounds, input: input, revision: currentView.revision,
             materials: exportMaterials?.identity, mask: usesTerrainBrush || input.clipsToIsolation ? isolationMask : nil, terrain: usesTerrainBrush,
-            plane: brushModel.pointerTool == .paint && !usesTerrainBrush ? buildPlaneY : nil)
+            plane: brushModel.pointerTool == .paint ? buildPlaneY : nil)
     }
 
     var currentBrushHoverRequest: BrushHoverKey? {
@@ -86,7 +86,7 @@ extension EditingSession {
 
     package var brushCursorTarget: BlockPosition? {
         guard !busy, !brushModel.strokeActive, preview == nil, let key = brushHoverKey, key == currentBrushHoverRequest else { return nil }
-        if brushModel.pointerTool == .paint, !usesTerrainBrush {
+        if brushModel.pointerTool == .paint {
             guard previewFailure == nil, presentedPreview?.brushHover == key, presentedPreview?.generation == previewGeneration else { return nil }
         }
         return key.point

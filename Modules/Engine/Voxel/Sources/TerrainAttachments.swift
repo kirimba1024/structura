@@ -1,6 +1,6 @@
 import Formats
 import Foundation
-import Voxel
+import Minecraft
 import WorldModel
 
 package struct TerrainAttachments {
@@ -139,7 +139,7 @@ package struct TerrainAttachments {
                 result.rejected.insert(supportKey)
                 continue
             }
-            let boxes = nodes.filter { !EntityEffect.supports($0.id) }.compactMap { EntityBounds.box($0) }
+            let boxes = nodes.filter { !EntityCatalogGroup.isWorldEffect($0.id) }.compactMap { EntityBounds.box($0) }
             guard
                 boxes.allSatisfy({
                     $0.lower.x >= 0 && $0.lower.y >= 0 && $0.lower.z >= 0

@@ -78,8 +78,9 @@ final class BrushFootprintTests: XCTestCase {
         session.hover(fixture.ray(8.5))
         await session.inspection.waitUntilIdle()
         XCTAssertEqual(editing.brushHoverPoint, .init(x: 8, y: 1, z: 2))
-        for operation in [BrushOperation.raise, .lower, .level, .smooth] {
-            editing.brushModel.brushOperation = operation
+        session.choosePointerTool(.terrain)
+        for operation in [TerrainOperation.raise, .lower, .level, .smooth] {
+            editing.brushModel.terrainOperation = operation
             for shape in [BrushShape.disk, .square] {
                 editing.brushModel.terrainShape = shape
                 var ray = fixture.ray(8.5)

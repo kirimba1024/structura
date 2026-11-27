@@ -1,6 +1,3 @@
-import MapsCore
-import Meshing
-import TestSupport
 import Voxel
 import WorldModel
 import XCTest
@@ -105,7 +102,7 @@ final class TerrainBrushTests: XCTestCase {
         XCTAssertEqual(result.skipped, 2)
     }
 
-    private func settings(_ operation: BrushOperation, amount: Int = 1, target: Int = 72, mode: TerrainLevelMode = .both) -> TerrainBrushSettings {
+    private func settings(_ operation: TerrainOperation, amount: Int = 1, target: Int = 72, mode: TerrainLevelMode = .both) -> TerrainBrushSettings {
         TerrainBrushSettings(operation: operation, amount: amount, targetY: target, levelMode: mode, fill: nil, moveWithTerrain: false)
     }
 

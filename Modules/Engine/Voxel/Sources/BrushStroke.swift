@@ -1,12 +1,6 @@
 import Foundation
 import WorldModel
 
-package enum PointerTool: String, CaseIterable {
-    case select = "Select"
-    case paint = "Paint"
-    case erase = "Erase"
-}
-
 package struct BrushStroke {
     package let settings: BrushSettings
     package let height: WorldHeight

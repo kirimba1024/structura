@@ -526,7 +526,7 @@ private struct SceneBackdropState: Equatable {
     }
 
     func sceneFrame(texture: any MTLTexture, drawable: (any CAMetalDrawable)? = nil, camera: CameraSnapshot) -> DrawableFrame {
-        let painting = session.selectedPointerTool == .paint && session.editing?.usesTerrainBrush != true
+        let painting = session.selectedPointerTool == .paint
         let ghost = session.editing?.isStamping == true || session.editing?.preview?.isPlacement == true
         let brush = painting && session.editing?.presentedPreview?.render != nil ? nil : brushCursor
         let planes = session.clipPlanes
@@ -935,7 +935,7 @@ private struct SceneBackdropState: Equatable {
         else { return nil }
         return BrushCursor(
             center: center, settings: editing.brushSettings,
-            erase: editing.brushModel.pointerTool == .erase || editing.usesTerrainBrush && editing.brushModel.brushOperation == .lower)
+            erase: editing.brushModel.pointerTool == .erase || editing.usesTerrainBrush && editing.brushModel.terrainOperation == .lower)
     }
 
     private func ray(at location: NSPoint?) -> BlockRay? {

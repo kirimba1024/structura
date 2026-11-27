@@ -1,5 +1,4 @@
 import Foundation
-import Meshing
 import Observation
 import Voxel
 import WorldModel
@@ -23,8 +22,7 @@ import WorldModel
     package var brushHeight = 1
     package var planeY: Int?
     package var placeBlocks = true
-    package var brushOperation = BrushOperation.paint
-    package var lastTerrainOperation = BrushOperation.raise
+    package var terrainOperation = TerrainOperation.raise
     package var terrainShape = BrushShape.disk
     package var terrainAmount = 1
     package var terrainTargetY = 64

@@ -110,7 +110,7 @@ import XCTest
             XCTAssertEqual(first.brushSettings.radius, 4)
             XCTAssertEqual(first.brushModel.brushWidth, 9)
         }
-        first.choosePointerTool(.paint, terrain: true)
+        first.choosePointerTool(.terrain)
         XCTAssertEqual(first.brushSettings.radius, 4)
         XCTAssertEqual(first.brushSettings.height, 1)
         XCTAssertEqual(first.brushModel.brushWidth, 9)

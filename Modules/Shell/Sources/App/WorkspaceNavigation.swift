@@ -135,8 +135,9 @@ extension DocumentSession {
         if case .scene = destination, let editing {
             return switch editing.brushModel.pointerTool {
             case .select: .select
-            case .paint: editing.usesTerrainBrush ? .terrain : .paint
+            case .paint: .paint
             case .erase: .erase
+            case .terrain: .terrain
             }
         }
         return switch destination {
@@ -170,14 +171,14 @@ extension DocumentSession {
         startLooking()
     }
 
-    var paintCatalogShown: Bool { showsScene && selectedPointerTool == .paint && editing?.usesTerrainBrush == false }
+    var paintCatalogShown: Bool { showsScene && selectedPointerTool == .paint }
     var canPickScene: Bool {
         showsScene && commandContext != .jigsaw && selectedPointerTool == .select && editing?.preparingFile == false && editing?.fileSelection.running == false
     }
     var canBrushScene: Bool {
         showsScene && commandContext != .jigsaw
-            && (selectedPointerTool == .erase
-                || selectedPointerTool == .paint && (editing?.isolation != nil || editing?.usesTerrainBrush == true || paletteTab == .blocks))
+            && (selectedPointerTool == .erase || selectedPointerTool == .terrain
+                || selectedPointerTool == .paint && (editing?.isolation != nil || paletteTab == .blocks))
             && palettePrompt == nil && !palettePlacement.running && editing?.preparingFile == false && editing?.fileSelection.running == false
             && editing?.isStamping == false
             && editing?.preview?.isPlacement != true
@@ -195,17 +196,17 @@ extension DocumentSession {
             && editing?.fileBusy == false
     }
 
-    func choosePointerTool(_ tool: PointerTool, terrain: Bool = false) {
+    func choosePointerTool(_ tool: PointerTool) {
         guard canChangeEditorMode, let editing else { return }
         if commandContext == .jigsaw { return }
         defer { toolControlsShown = true }
         revealSidePanels()
-        if case .scene = destination, !workshop.capturingIsolation, selectedPointerTool == tool, tool != .paint || editing.usesTerrainBrush == terrain {
+        if case .scene = destination, !workshop.capturingIsolation, selectedPointerTool == tool {
             startSelecting()
             return
         }
         endEditorMode()
-        editing.choosePointerTool(tool, terrain: terrain, keepingSelection: isLocalWorkspace)
+        editing.choosePointerTool(tool, keepingSelection: isLocalWorkspace)
         showScene(tool: tool)
         startSelecting()
     }

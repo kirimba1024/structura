@@ -11,7 +11,7 @@ struct TerrainBrushPanel: View {
     var body: some View {
         VStack(alignment: .leading, spacing: Appearance.grid * 2) {
             PixelSegmentedPicker(
-                title: "Terrain operation", selection: $editing[dynamicMember: \.brushModel.brushOperation],
+                title: "Terrain operation", selection: $editing[dynamicMember: \.brushModel.terrainOperation],
                 values: [.raise, .lower, .level, .smooth], label: { $0.rawValue })
             HStack(spacing: Appearance.grid * 2) {
                 Text("Footprint").font(Appearance.note).frame(width: 104, alignment: .leading)
@@ -25,7 +25,7 @@ struct TerrainBrushPanel: View {
                     detail:
                         "Width in blocks: 1…33. Each arrow changes it by one; even sizes are kept exactly. Height change is separate."
                 )
-                if editing.brushModel.brushOperation == .level {
+                if editing.brushModel.terrainOperation == .level {
                     number(
                         "Target height", value: $editing[dynamicMember: \.brushModel.terrainTargetY],
                         range: editing.height.minimum...editing.height.maximum - 1, axis: 1,
@@ -38,7 +38,7 @@ struct TerrainBrushPanel: View {
                     )
                 }
             }
-            if editing.brushModel.brushOperation == .level {
+            if editing.brushModel.terrainOperation == .level {
                 PixelSegmentedPicker(
                     title: "Level behavior", selection: $editing[dynamicMember: \.brushModel.terrainLevelMode],
                     values: [TerrainLevelMode.both, .cut, .fill], label: { $0.rawValue })

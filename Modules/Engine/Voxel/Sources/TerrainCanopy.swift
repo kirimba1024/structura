@@ -1,5 +1,4 @@
 import Foundation
-import Voxel
 import WorldModel
 
 package struct TerrainCanopy {

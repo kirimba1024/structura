@@ -48,7 +48,7 @@ extension DocumentSession {
         if let context = dataEditor { return "data.\(context.id)" }
         if commandContext == .jigsaw { return "Jigsaw" }
         if let section = toolWorkspace { return section.rawValue }
-        return editing?.usesTerrainBrush == true && selectedPointerTool == .paint ? "Terrain" : selectedPointerTool?.rawValue ?? "Select"
+        return selectedPointerTool?.rawValue ?? "Select"
     }
 
     fileprivate func prepareToolControls(context: String) {
@@ -252,7 +252,7 @@ struct WorkspaceToolDock: View {
             ContentSizedScrollView(maximumHeight: height) {
                 PointerTools(editing: editing, session: session).fixedSize(horizontal: true, vertical: false).padding(8)
             }
-        } else if session.selectedPointerTool == .paint, editing.usesTerrainBrush {
+        } else if session.selectedPointerTool == .terrain {
             ContentSizedScrollView(maximumHeight: height) {
                 TerrainBrushPanel(editing: editing).fixedSize(horizontal: true, vertical: false).padding(8)
             }

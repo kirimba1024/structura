@@ -50,7 +50,7 @@ package enum CopyIntent { case copy, move, duplicate }
     package var entityShapes: EntityShapeCache?
     package let blockTransform = BlockTransformSession()
     package let placement: PlacementSession
-    package var isStamping: Bool { brushModel.pointerTool == .paint && !usesTerrainBrush && placement.isStamping && preview?.isPlacement != true }
+    package var isStamping: Bool { brushModel.pointerTool == .paint && placement.isStamping && preview?.isPlacement != true }
     package var paintClipboard: BlockClipboard? { placement.stamp?.clipboard }
     package var placementAnchor: BlockPosition {
         preview?.placement?.source == nil ? placement.stamp?.anchor ?? clipboardAnchor : clipboardAnchor
@@ -259,7 +259,7 @@ package enum CopyIntent { case copy, move, duplicate }
     }
     package let height: WorldHeight
     package let worldDataVersion: Int?
-    package var usesTerrainBrush: Bool { brushModel.pointerTool == .paint && brushModel.brushOperation != .paint }
+    package var usesTerrainBrush: Bool { brushModel.pointerTool == .terrain }
     package var brushSettings: BrushSettings {
         usesTerrainBrush
             ? BrushSettings(width: brushModel.brushWidth, shape: brushModel.terrainShape, axis: .y, height: 1)
@@ -722,7 +722,7 @@ package enum CopyIntent { case copy, move, duplicate }
             perform(label: proposal.label, selecting: plan.after.map(SelectionAfterEdit.group) ?? .clear, accepting: draft, work)
         case .placement(let plan):
             let retained =
-                !placement.pinnedCopy && paintClipboard != nil && brushModel.pointerTool == .paint && !usesTerrainBrush && plan.source == nil
+                !placement.pinnedCopy && paintClipboard != nil && brushModel.pointerTool == .paint && plan.source == nil
                     && plan.repeatCount == 1
                 ? proposal : nil
             let entity = proposal.displayedEntity
@@ -1339,7 +1339,7 @@ package enum CopyIntent { case copy, move, duplicate }
                 await changed(change)
                 let followup =
                     clipboardTicket == clipboardGeneration && placement.contentID == paintContent && paintClipboard != nil
-                        && brushModel.pointerTool == .paint && !usesTerrainBrush ? retained : nil
+                        && brushModel.pointerTool == .paint ? retained : nil
                 replacePreview(followup, accepting: pendingNBTDraft)
                 finishReplacement(replacement, state: change.affected.isEmpty ? .unchanged : .accepted(entry?.summary ?? change.label))
                 if change.changedBlocks > 0 {

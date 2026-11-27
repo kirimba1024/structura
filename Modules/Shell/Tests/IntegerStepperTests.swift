@@ -58,7 +58,7 @@ import XCTest
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         for terrain in [false, true] {
-            session.choosePointerTool(.paint, terrain: terrain)
+            session.choosePointerTool(terrain ? .terrain : .paint)
             editing.brushModel.brushWidth = 1
             editing.brushModel.brushHeight = 7
             editing.brushModel.terrainAmount = 1

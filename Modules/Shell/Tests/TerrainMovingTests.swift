@@ -218,8 +218,8 @@ final class TerrainMovingTests: XCTestCase {
 
     func verifyWorkflow() async throws {
         await editing.refreshStatus()
-        editing.choosePointerTool(.paint)
-        editing.brushModel.brushOperation = .raise
+        editing.choosePointerTool(.terrain)
+        editing.brushModel.terrainOperation = .raise
         editing.brushModel.brushRadius = 2
         editing.brushModel.moveWithTerrain = true
         XCTAssertFalse(editing.brushModel.applyImmediately)
@@ -234,7 +234,7 @@ final class TerrainMovingTests: XCTestCase {
         editing.undo()
         await editing.waitForAction()
         try await verify(top: 3)
-        editing.brushModel.brushOperation = .level
+        editing.brushModel.terrainOperation = .level
         editing.brushModel.terrainTargetY = 2
         try await stroke()
         try await verify(top: 2)

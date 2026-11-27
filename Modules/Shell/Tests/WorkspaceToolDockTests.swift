@@ -760,7 +760,7 @@ private struct CapturedWorkspaceControls: View {
                     editing.select(cow)
                     await editing.waitForSelection()
                 } else {
-                    session.choosePointerTool(.paint, terrain: mode == "Terrain")
+                    session.choosePointerTool(mode == "Terrain" ? .terrain : .paint)
                 }
                 let viewport = MetalViewport(session: session)
                 viewport.frame = CGRect(origin: .zero, size: sceneSize)

@@ -1,7 +1,6 @@
 import Assets
 import Formats
 import Foundation
-import Voxel
 import WorldModel
 
 package struct TerrainProfile {

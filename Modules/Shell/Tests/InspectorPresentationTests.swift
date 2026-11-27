@@ -89,11 +89,11 @@ import XCTest
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
-        session.choosePointerTool(.paint, terrain: true)
+        session.choosePointerTool(.terrain)
         XCTAssertEqual(session.editorMode, .terrain)
         XCTAssertTrue(session.canBrushScene)
         XCTAssertFalse(session.paintCatalogShown)
-        editing.brushModel.brushOperation = .smooth
+        editing.brushModel.terrainOperation = .smooth
         let terrain = makeHost(WorkspaceInspector(session: session, editing: editing, height: 720))
         try await settle(terrain)
         let modes = try frame("Terrain operation", in: terrain)
@@ -106,7 +106,7 @@ import XCTest
         XCTAssertEqual(choices.selectedSegment, 3)
         choices.selectedSegment = 0
         XCTAssertTrue(NSApp.sendAction(try XCTUnwrap(choices.action), to: choices.target, from: choices))
-        XCTAssertEqual(editing.brushModel.brushOperation, .raise)
+        XCTAssertEqual(editing.brushModel.terrainOperation, .raise)
         XCTAssertEqual(modes.height, Appearance.controlHeight)
         XCTAssertEqual(footprint.height, Appearance.controlHeight)
         XCTAssertGreaterThan(footprint.minY, modes.maxY)
@@ -116,24 +116,24 @@ import XCTest
         XCTAssertTrue(hints(terrain).contains { $0.accessibilityHelp()?.hasPrefix("Brush footprint · Square") == true })
         editing.brushModel.terrainShape = .disk
         try await settle(terrain)
-        for operation in BrushOperation.allCases where operation != .paint {
-            editing.brushModel.brushOperation = operation
+        for operation in TerrainOperation.allCases {
+            editing.brushModel.terrainOperation = operation
             try await settle(terrain)
             XCTAssertEqual(try frame("Terrain operation", in: terrain), modes)
             XCTAssertEqual(try frame("Brush footprint", in: terrain, exact: false), footprint)
         }
-        editing.brushModel.brushOperation = .smooth
+        editing.brushModel.terrainOperation = .smooth
         try snapshot(terrain, name: "inspector-terrain")
         session.choosePointerTool(.paint)
         XCTAssertEqual(session.editorMode, .paint)
-        XCTAssertEqual(editing.brushModel.brushOperation, .paint)
+        XCTAssertEqual(editing.brushModel.terrainOperation, .smooth)
         XCTAssertTrue(session.paintCatalogShown)
         let paint = makeHost(WorkspaceInspector(session: session, editing: editing, height: 720))
         try await settle(paint)
         XCTAssertFalse(hints(paint).contains { $0.accessibilityHelp()?.hasPrefix("Brush operation") == true })
         try snapshot(paint, name: "inspector-paint")
-        session.choosePointerTool(.paint, terrain: true)
-        XCTAssertEqual(editing.brushModel.brushOperation, .smooth)
+        session.choosePointerTool(.terrain)
+        XCTAssertEqual(editing.brushModel.terrainOperation, .smooth)
         await session.shutdown()
     }
 

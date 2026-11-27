@@ -17,7 +17,7 @@ struct PointerTools: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             if settingsTool != .select {
-                if settingsTool == .paint, !editing.usesTerrainBrush {
+                if settingsTool == .paint {
                     HStack(alignment: .top, spacing: 4) {
                         ResourcePicker(
                             identifier: Binding(
@@ -128,13 +128,26 @@ struct PointerTools: View {
         WorkspaceInlineToolModes {
             PixelActionGroup(columns: columns) {
                 ForEach(PointerTool.allCases, id: \.self) { tool in
+                    let symbol =
+                        switch tool {
+                        case .select: "cursorarrow"
+                        case .paint: "paintbrush"
+                        case .erase: "eraser"
+                        case .terrain: "mountain.2"
+                        }
+                    let detail =
+                        switch tool {
+                        case .select:
+                            "Choose blocks, regions or entities. Right-click, press I or open the action list beside the target. Shift-click extends a block selection; triple-click frames the target."
+                        case .paint:
+                            "Choose a resource, then click or drag in the scene to place or replace it. Each completed gesture can be undone. Switching tools cancels the unfinished edit."
+                        case .erase:
+                            "Remove blocks, creatures or dropped items with a brush. Players are kept; Undo restores the stroke."
+                        case .terrain:
+                            "Raise, lower, level or smooth the ground. Each completed stroke can be undone."
+                        }
                     IconActionButton(
-                        tool == .select ? "cursorarrow" : tool == .paint ? "paintbrush" : "eraser", title: tool.rawValue,
-                        detail: tool == .select
-                            ? "Choose blocks, regions or entities. Right-click, press I or open the action list beside the target. Shift-click extends a block selection; triple-click frames the target."
-                            : tool == .paint
-                                ? "Choose a resource, then click or drag in the scene to place or replace it. Each completed gesture can be undone. Switching tools cancels the unfinished edit."
-                                : "Remove blocks, creatures or dropped items with a brush. Players are kept; Undo restores the stroke.",
+                        symbol, title: tool.rawValue, detail: detail,
                         selected: selected(tool), disabledReason: sceneToolUnavailable
                     ) {
                         if let session { session.choosePointerTool(tool) } else { editing.choosePointerTool(tool) }
@@ -142,17 +155,6 @@ struct PointerTools: View {
                     }.accessibilityLabel(tool.rawValue).accessibilityAddTraits(selected(tool) ? .isSelected : [])
                         .workspaceToolFrame("anchor." + tool.rawValue)
                 }
-                IconActionButton(
-                    "mountain.2", title: "Terrain", detail: "Raise, lower, level or smooth the ground. Each completed stroke can be undone.",
-                    selected: session.map { !$0.isFlying && $0.selectedPointerTool == .paint && editing.usesTerrainBrush } ?? editing.usesTerrainBrush,
-                    disabledReason: sceneToolUnavailable
-                ) {
-                    if let session { session.choosePointerTool(.paint, terrain: true) } else { editing.choosePointerTool(.paint, terrain: true) }
-                    activated?()
-                }.accessibilityLabel("Terrain").accessibilityAddTraits(
-                    (session.map { !$0.isFlying && $0.editorMode == .terrain } ?? editing.usesTerrainBrush) ? .isSelected : []
-                )
-                .workspaceToolFrame("anchor.Terrain")
                 if includesNavigation { navigationControls }
             }.buttonStyle(PixelButtonStyle(expands: true)).disabled(reason: toolUnavailable).frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -192,15 +194,16 @@ struct PointerTools: View {
         if let session {
             if session.isFlying { return false }
             if session.isLocalWorkspace {
-                return session.showsScene && session.selectedPointerTool == tool && (tool != .paint || !editing.usesTerrainBrush)
+                return session.showsScene && session.selectedPointerTool == tool
             }
             switch tool {
             case .select: return session.editorMode == .select
             case .paint: return session.editorMode == .paint
             case .erase: return session.editorMode == .erase
+            case .terrain: return session.editorMode == .terrain
             }
         }
-        return editing.brushModel.pointerTool == tool && (tool != .paint || !editing.usesTerrainBrush)
+        return editing.brushModel.pointerTool == tool
     }
 
 }

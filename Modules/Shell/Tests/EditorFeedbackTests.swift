@@ -176,8 +176,8 @@ import XCTest
         defer { fixture.remove() }
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
-        editing.brushModel.pointerTool = .paint
-        editing.brushModel.brushOperation = .raise
+        editing.brushModel.pointerTool = .terrain
+        editing.brushModel.terrainOperation = .raise
         editing.brushModel.brushRadius = 0
         editing.brushModel.terrainAmount = 2
         editing.brushModel.applyImmediately = false

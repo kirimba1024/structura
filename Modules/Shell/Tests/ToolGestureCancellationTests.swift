@@ -26,11 +26,12 @@ import simd
         let selected = BlockSelection(.init(x: 9, y: 0, z: 4), .init(x: 10, y: 1, z: 5))
         for immediate in [false, true] {
             for mode in ["paint", "erase", "raise", "lower", "level", "smooth", "structure", "entity"] {
-                session.choosePointerTool(mode == "erase" ? .erase : .paint, terrain: ["raise", "lower", "level", "smooth"].contains(mode))
+                let operation = TerrainOperation(rawValue: mode.capitalized)
+                session.choosePointerTool(operation != nil ? .terrain : mode == "erase" ? .erase : .paint)
                 editing.setApplyImmediately(immediate)
                 editing.select(selected)
                 editing.brushModel.brushRadius = 0
-                if let operation = BrushOperation(rawValue: mode.capitalized) { editing.brushModel.brushOperation = operation }
+                if let operation { editing.brushModel.terrainOperation = operation }
                 if mode == "structure" || mode == "entity" {
                     let value =
                         mode == "structure"

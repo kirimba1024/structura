@@ -1,11 +1,9 @@
 import Assets
 import Formats
 import Foundation
-import Voxel
 import WorldModel
 
-package enum BrushOperation: String, CaseIterable, Sendable {
-    case paint = "Paint"
+package enum TerrainOperation: String, CaseIterable, Sendable {
     case raise = "Raise"
     case lower = "Lower"
     case level = "Level"
@@ -18,7 +16,7 @@ package enum TerrainLevelMode: String, CaseIterable, Sendable {
 }
 
 package struct TerrainBrushSettings: Sendable {
-    package let operation: BrushOperation
+    package let operation: TerrainOperation
     package let amount: Int
     package let targetY: Int
     package let levelMode: TerrainLevelMode
@@ -26,7 +24,7 @@ package struct TerrainBrushSettings: Sendable {
     package static let defaultMoveWithTerrain = true
     package var moveWithTerrain: Bool = defaultMoveWithTerrain
     package init(
-        operation: BrushOperation, amount: Int, targetY: Int, levelMode: TerrainLevelMode, fill: BlockState?, moveWithTerrain: Bool = defaultMoveWithTerrain
+        operation: TerrainOperation, amount: Int, targetY: Int, levelMode: TerrainLevelMode, fill: BlockState?, moveWithTerrain: Bool = defaultMoveWithTerrain
     ) {
         self.operation = operation
         self.amount = amount
@@ -76,7 +74,7 @@ package enum TerrainBrush {
         check: @Sendable () throws -> Void = {}
     ) throws -> TerrainBrushResult {
         try source.validate()
-        guard settings.operation != .paint, (1...16).contains(settings.amount) else { throw WorldError.invalid("Terrain amount must be 1…16 blocks") }
+        guard (1...16).contains(settings.amount) else { throw WorldError.invalid("Terrain amount must be 1…16 blocks") }
         let traits = source.palette.map { BlockTraits($0, guide: guide) }
         let ground = source.palette.map { BlockTraits.terrainMaterial($0, catalog: catalog, guide: guide) }
         let foliage = traits.map(\.foliage)
@@ -138,7 +136,6 @@ package enum TerrainBrush {
                     continue
                 }
                 delta = min(settings.amount, max(-settings.amount, median - top))
-            case .paint: delta = 0
             }
             if delta == 0 { continue }
             let target = top + delta

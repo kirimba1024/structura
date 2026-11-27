@@ -93,7 +93,7 @@ import XCTest
         let original = try Data(contentsOf: fixture.file)
         for tool in [WorkspaceEditorMode.select, .paint, .erase, .terrain] {
             if tool == .terrain {
-                session.choosePointerTool(.paint, terrain: true)
+                session.choosePointerTool(.terrain)
             } else {
                 session.choosePointerTool(tool == .paint ? .paint : tool == .erase ? .erase : .select)
             }

@@ -36,8 +36,9 @@ import XCTest
                 StructureGenerationPanel(editing: editing, maximumHeight: 560), name: generator.rawValue, titles: expected, count: expected.count,
                 width: 320)
         }
-        for operation in [BrushOperation.raise, .level] {
-            editing.brushModel.brushOperation = operation
+        editing.choosePointerTool(.terrain)
+        for operation in [TerrainOperation.raise, .level] {
+            editing.brushModel.terrainOperation = operation
             _ = try await verify(
                 TerrainBrushPanel(editing: editing), name: operation.rawValue,
                 titles: ["Brush size", operation == .level ? "Target height" : "Height change"], count: 2)

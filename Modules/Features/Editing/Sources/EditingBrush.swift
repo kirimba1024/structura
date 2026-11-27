@@ -31,16 +31,14 @@ extension EditingSession {
         brushModel.pointerTool = tool
     }
 
-    package func choosePointerTool(_ tool: PointerTool, terrain: Bool = false, keepingSelection: Bool = false, keepingPreview: Bool = false) {
+    package func choosePointerTool(_ tool: PointerTool, keepingSelection: Bool = false, keepingPreview: Bool = false) {
         closeHistoryInspection()
         guard !busy, preview == nil || keepingPreview else { return }
-        let sameTargetMode = tool == brushModel.pointerTool && (tool != .paint || terrain == usesTerrainBrush)
+        let sameTargetMode = tool == brushModel.pointerTool
         selectionModel.picking.cancel()
         if !keepingPreview { cancelStroke() }
         placement.freezeStamping()
         if !keepingSelection, tool != .select, selectedEntity != nil, !focusRegion() { clear() }
-        if brushModel.brushOperation != .paint { brushModel.lastTerrainOperation = brushModel.brushOperation }
-        if tool == .paint { brushModel.brushOperation = terrain ? brushModel.lastTerrainOperation : .paint }
         brushModel.pointerTool = tool
         if !keepingPreview { hoverBrush(at: sameTargetMode ? brushHoverPoint : nil, surface: brushHoverSurface) }
     }
@@ -125,7 +123,7 @@ extension EditingSession {
             if input.targetsEntities {
                 let target = try await ray.target { try await document.buildingColumn($0) }
                 point = try input.point(from: target)
-            } else if strokeState.tool == .paint, strokeState.terrain == nil {
+            } else if strokeState.tool == .paint {
                 let hit = try await ray.brushHit(placing: brushModel.placeBlocks, planeY: buildPlaneY, inside: bounds) { try await document.buildingColumn($0) }
                 point = hit?.position
                 surface = hit?.placement

@@ -16,7 +16,7 @@ import XCTest
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         let original = try Data(contentsOf: fixture.file)
-        for (tool, terrain) in [(PointerTool.erase, false), (.select, false), (.paint, true)] {
+        for tool in [PointerTool.erase, .select, .terrain] {
             session.choosePointerTool(.paint)
             editing.retainClipboard(fixture.value)
             session.pasteClipboard(usingOptions: true)
@@ -24,11 +24,11 @@ import XCTest
             session.chooseFly()
             XCTAssertTrue(session.isFlying)
             XCTAssertNotNil(editing.preview?.placement)
-            session.choosePointerTool(tool, terrain: terrain)
+            session.choosePointerTool(tool)
             await editing.previewWork.wait()
             XCTAssertFalse(session.isFlying)
             XCTAssertEqual(session.selectedPointerTool, tool)
-            XCTAssertEqual(editing.usesTerrainBrush, terrain)
+            XCTAssertEqual(editing.usesTerrainBrush, tool == .terrain)
             XCTAssertNil(editing.preview)
             XCTAssertFalse(editing.placement.followsCursor)
             XCTAssertEqual(editing.clipboard?.indices, fixture.value.indices)
@@ -82,22 +82,23 @@ import XCTest
         let original = try Data(contentsOf: fixture.file)
         for index in 0..<20 {
             let terrain = index.isMultiple(of: 2)
-            session.choosePointerTool(.paint, terrain: terrain)
+            let tool = terrain ? PointerTool.terrain : .paint
+            session.choosePointerTool(tool)
             editing.brushModel.terrainAmount = 2 + index % 3
             let amount = editing.brushModel.terrainAmount
-            let operation = editing.brushModel.brushOperation
+            let operation = editing.brushModel.terrainOperation
             session.openMap(.top)
             XCTAssertTrue(session.maps.shown)
             session.toggleMap()
-            XCTAssertEqual(session.selectedPointerTool, .paint)
+            XCTAssertEqual(session.selectedPointerTool, tool)
             XCTAssertEqual(editing.usesTerrainBrush, terrain)
             session.openTools(.wiki)
             XCTAssertEqual(session.editorMode, .wiki)
             XCTAssertEqual(session.selectedPointerTool, .select)
             session.showScene(preservingPreview: true)
-            XCTAssertEqual(session.selectedPointerTool, .paint)
+            XCTAssertEqual(session.selectedPointerTool, tool)
             XCTAssertEqual(editing.usesTerrainBrush, terrain)
-            XCTAssertEqual(editing.brushModel.brushOperation, operation)
+            XCTAssertEqual(editing.brushModel.terrainOperation, operation)
             XCTAssertEqual(editing.brushModel.terrainAmount, amount)
             XCTAssertTrue(session.editing === editing)
             XCTAssertTrue(session.renderer === renderer)

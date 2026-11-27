@@ -28,7 +28,7 @@ final class TerrainLocalLayerTests: XCTestCase {
     }
 
     func testRaiseLowerAndLevelFollowTheFloorAndKeepTheRoofAtNegativeWorldCoordinates() throws {
-        for operation in [BrushOperation.raise, .lower, .level] {
+        for operation in [TerrainOperation.raise, .lower, .level] {
             let source = cave()
             let origin = BlockPosition(x: -17, y: -32, z: 15)
             let anchor = BlockPosition(x: -16, y: -28, z: 16)
@@ -137,7 +137,7 @@ final class TerrainLocalLayerTests: XCTestCase {
         return changes
     }
 
-    private func settings(_ operation: BrushOperation, target: Int = 6, moving: Bool = false) -> TerrainBrushSettings {
+    private func settings(_ operation: TerrainOperation, target: Int = 6, moving: Bool = false) -> TerrainBrushSettings {
         TerrainBrushSettings(operation: operation, amount: 1, targetY: target, levelMode: .both, fill: nil, moveWithTerrain: moving)
     }
 

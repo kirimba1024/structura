@@ -1,5 +1,6 @@
 import AppKit
 import Assets
+import Editing
 import Formats
 import Meshing
 import Rendering
@@ -273,7 +274,7 @@ import Voxel
         for tool in PointerTool.allCases {
             add(
                 tool.rawValue, to: menu, enabled: editing != nil && editing?.preview == nil && editing?.busy == false,
-                checked: editing != nil && session.selectedPointerTool == tool && (tool != .paint || editing?.usesTerrainBrush == false)
+                checked: editing != nil && session.selectedPointerTool == tool
             ) {
                 if session.isIsolatedWorkspace {
                     session.chooseIsolateTool(tool)
@@ -282,10 +283,6 @@ import Voxel
                 }
             }
         }
-        add(
-            "Terrain", to: menu, enabled: editing != nil && editing?.preview == nil && editing?.busy == false,
-            checked: editing?.usesTerrainBrush == true
-        ) { session.choosePointerTool(.paint, terrain: true) }
     }
 
     private func selection(_ menu: NSMenu) {

@@ -2382,31 +2382,32 @@ import XCTest
         @MainActor func hints(_ view: NSView) -> [HoverHintTarget] {
             (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints)
         }
-        for operation in BrushOperation.allCases {
-            session.choosePointerTool(.paint, terrain: operation != .paint)
-            editing.brushModel.brushOperation = operation
-            let name = operation.rawValue.lowercased()
+        let operations: [TerrainOperation?] = [nil] + TerrainOperation.allCases.map { $0 }
+        for operation in operations {
+            session.choosePointerTool(operation == nil ? .paint : .terrain)
+            if let operation { editing.brushModel.terrainOperation = operation }
+            let name = (operation?.rawValue ?? "Paint").lowercased()
             _ = try await loadedLayout(
                 WorkspaceView(session: session).frame(width: size.width, height: size.height), size: size, name: "brush-operation-" + name,
                 inspect: { host in
                     let targets = hints(host)
                     let modes = targets.filter { $0.accessibilityHelp()?.hasPrefix("Terrain operation\n") == true }
-                    XCTAssertEqual(modes.count, operation == .paint ? 0 : 1)
+                    XCTAssertEqual(modes.count, operation == nil ? 0 : 1)
                     if let mode = modes.first {
                         XCTAssertTrue(host.bounds.contains(mode.convert(mode.bounds, to: host)))
                         for title in ["Raise", "Lower", "Level", "Smooth"] { XCTAssertTrue(mode.accessibilityHelp()?.contains(title) == true) }
                         let footprint = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Brush footprint · ") == true })
                         XCTAssertTrue(host.bounds.contains(footprint.convert(footprint.bounds, to: host)))
                     }
-                    if operation == .paint {
+                    if operation == nil {
                         XCTAssertEqual(targets.filter { $0.accessibilityHelp()?.hasPrefix("Brush size\n") == true }.count, 1)
                     } else {
                         for title in ["Brush size", operation == .level ? "Target height" : "Height change"] {
                             XCTAssertEqual(targets.filter { $0.accessibilityHelp()?.hasPrefix(title + " · ") == true }.count, 1, title)
                         }
                     }
-                    XCTAssertEqual(targets.contains { $0.accessibilityHelp()?.hasPrefix("Place blocks\n") == true }, operation == .paint)
-                    XCTAssertEqual(session.editorMode, operation == .paint ? .paint : .terrain)
+                    XCTAssertEqual(targets.contains { $0.accessibilityHelp()?.hasPrefix("Place blocks\n") == true }, operation == nil)
+                    XCTAssertEqual(session.editorMode, operation == nil ? .paint : .terrain)
                 })
             guard operation == .raise || operation == .level else { continue }
             var ray = fixture.ray(8.5)
@@ -3497,22 +3498,21 @@ import XCTest
         XCTAssertEqual(editing.search.result?.total, 4)
         editing.search.chosen = editing.search.rows.first
         let session = DocumentSession(options: try LaunchOptions([]))
-        editing.brushModel.pointerTool = .paint
-        editing.brushModel.brushOperation = .raise
+        editing.brushModel.pointerTool = .terrain
+        editing.brushModel.terrainOperation = .raise
         XCTAssertEqual(
             try layout(PointerTools(editing: editing).terrainSettings.frame(width: Appearance.panelWidth - 16), name: "terrain-brush").width,
             Appearance.panelWidth - 16)
-        editing.brushModel.brushOperation = .level
+        editing.brushModel.terrainOperation = .level
         XCTAssertEqual(
             try layout(PointerTools(editing: editing).terrainSettings.frame(width: Appearance.panelWidth - 16), name: "terrain-level").width,
             Appearance.panelWidth - 16)
-        editing.brushModel.brushOperation = .smooth
+        editing.brushModel.terrainOperation = .smooth
         editing.brushModel.moveWithTerrain = true
         XCTAssertEqual(
             try layout(PointerTools(editing: editing).terrainSettings.frame(width: Appearance.panelWidth - 16), name: "terrain-smooth").width,
             Appearance.panelWidth - 16)
         editing.brushModel.pointerTool = .select
-        editing.brushModel.brushOperation = .paint
         XCTAssertEqual(try layout(WorkspaceView(session: session).frame(width: 680, height: 452), name: "whole-window-680"), CGSize(width: 680, height: 452))
         for section in [ToolSection.blocks, .objects, .history, .files] {
             let tab = section.rawValue

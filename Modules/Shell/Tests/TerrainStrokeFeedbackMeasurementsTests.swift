@@ -19,7 +19,7 @@ import simd
         let renderer = try XCTUnwrap(session.renderer)
         session.startSelecting()
         editing.clear()
-        session.choosePointerTool(.paint, terrain: true)
+        session.choosePointerTool(.terrain)
         editing.brushModel.brushRadius = 2
         editing.brushModel.moveWithTerrain = false
         let rays = [8.5, 19.5, 24.5].map { x in

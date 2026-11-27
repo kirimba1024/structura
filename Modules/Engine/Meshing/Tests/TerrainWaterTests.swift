@@ -33,7 +33,7 @@ final class TerrainWaterTests: XCTestCase {
 
     func testAllOperationsChangeBareSeabedWithEitherMovementPolicyAndKeepTheWaterLevel() throws {
         for moving in [false, true] {
-            for operation in [BrushOperation.raise, .lower, .level, .smooth] {
+            for operation in [TerrainOperation.raise, .lower, .level, .smooth] {
                 let top = operation == .smooth ? 5 : 4
                 let source = source(top: top, neighbors: operation == .smooth ? 3 : top)
                 let result = try build(source, operation: operation, moving: moving, top: top)
@@ -67,7 +67,7 @@ final class TerrainWaterTests: XCTestCase {
             [.init(name: "minecraft:kelp_plant", properties: [:]), .init(name: "minecraft:kelp", properties: ["age": "21"])],
         ]
         for plants in families {
-            for operation in [BrushOperation.raise, .lower] {
+            for operation in [TerrainOperation.raise, .lower] {
                 let source = source(plants: plants)
                 let result = try build(source, operation: operation, moving: true)
                 XCTAssertEqual(result.columns, 1, plants[0].name)
@@ -118,11 +118,11 @@ final class TerrainWaterTests: XCTestCase {
         }
     }
 
-    private func settings(_ operation: BrushOperation, moving: Bool) -> TerrainBrushSettings {
+    private func settings(_ operation: TerrainOperation, moving: Bool) -> TerrainBrushSettings {
         .init(operation: operation, amount: 1, targetY: 6, levelMode: .both, fill: nil, moveWithTerrain: moving)
     }
 
-    private func build(_ source: BlockClipboard, operation: BrushOperation, moving: Bool, top: Int = 4) throws -> TerrainBrushResult {
+    private func build(_ source: BlockClipboard, operation: TerrainOperation, moving: Bool, top: Int = 4) throws -> TerrainBrushResult {
         try TerrainBrush.build(
             source, region: source.selection(at: .zero), footprint: [SIMD2(1, 1)], settings: settings(operation, moving: moving),
             guide: nil, anchor: .init(x: 1, y: top, z: 1))

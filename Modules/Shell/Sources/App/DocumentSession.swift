@@ -672,7 +672,9 @@ struct TerrainRequestGate {
         }
         if ray.bounds == nil {
             let template = editing?.isStamping == true || editing?.preview?.isPlacement == true
-            ray.bounds = selectedPointerTool == .paint ? (template ? editing?.buildingBounds : editing?.brushBounds) : editing?.editingBounds
+            ray.bounds =
+                selectedPointerTool == .paint || selectedPointerTool == .terrain
+                ? (template ? editing?.buildingBounds : editing?.brushBounds) : editing?.editingBounds
         }
         ray.visible = sceneFilter
         if !viewOptions.showsCreatures {
@@ -994,7 +996,7 @@ struct TerrainRequestGate {
         }
         var ray = ray.map(sceneRay)
         ray?.placementNames = editing?.brushPlacementNames ?? []
-        let painting = selectedPointerTool == .paint && paletteTab == .blocks && editing?.usesTerrainBrush == false
+        let painting = selectedPointerTool == .paint && paletteTab == .blocks
         let input = editing.map { $0.brushEditInput(for: $0.brushModel.pointerTool) }
         inspection.update(
             cursorMode && editing?.placement.followsCursor == false ? ray : nil,

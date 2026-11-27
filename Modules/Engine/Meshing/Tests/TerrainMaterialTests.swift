@@ -18,7 +18,7 @@ final class TerrainMaterialTests: XCTestCase {
         for name in materials {
             let state = try BlockCatalog.resolve(name)
             for moving in [false, true] {
-                for operation in [BrushOperation.raise, .lower, .level, .smooth] {
+                for operation in [TerrainOperation.raise, .lower, .level, .smooth] {
                     let top = operation == .smooth ? 5 : 4
                     let source = source(state, top: top, neighbors: operation == .smooth ? 3 : top)
                     let settings = TerrainBrushSettings(

@@ -19,7 +19,7 @@ import simd
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         editing.clear()
-        session.choosePointerTool(.paint, terrain: true)
+        session.choosePointerTool(.terrain)
         XCTAssertEqual(session.editorMode, .terrain)
         XCTAssertNil(editing.selection)
         let renderer = try XCTUnwrap(session.renderer)
@@ -83,7 +83,7 @@ import simd
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         editing.clear()
-        session.choosePointerTool(.paint, terrain: true)
+        session.choosePointerTool(.terrain)
         editing.brushModel.brushRadius = 2
         editing.brushModel.terrainShape = .disk
         editing.brushModel.terrainAmount = 2
@@ -125,9 +125,9 @@ import simd
         defer { fixture.remove() }
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
-        fixture.session.choosePointerTool(.paint, terrain: true)
-        for operation in [BrushOperation.raise, .level] {
-            editing.brushModel.brushOperation = operation
+        fixture.session.choosePointerTool(.terrain)
+        for operation in [TerrainOperation.raise, .level] {
+            editing.brushModel.terrainOperation = operation
             let host = NSHostingView(
                 rootView: TerrainBrushPanel(editing: editing).padding(8).frame(width: 320, height: 200, alignment: .topLeading).hoverHints())
             host.frame = NSRect(x: 0, y: 0, width: 320, height: 200)

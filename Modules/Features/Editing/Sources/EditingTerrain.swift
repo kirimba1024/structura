@@ -12,7 +12,8 @@ extension EditingSession {
     package func terrainSettings() throws -> TerrainBrushSettings {
         let identifier = brushModel.terrainFill.trimmingCharacters(in: .whitespacesAndNewlines)
         return TerrainBrushSettings(
-            operation: brushModel.brushOperation, amount: brushModel.terrainAmount, targetY: brushModel.terrainTargetY, levelMode: brushModel.terrainLevelMode,
+            operation: brushModel.terrainOperation, amount: brushModel.terrainAmount, targetY: brushModel.terrainTargetY,
+            levelMode: brushModel.terrainLevelMode,
             fill: identifier.isEmpty ? nil : try BlockCatalog.resolve(identifier), moveWithTerrain: brushModel.moveWithTerrain)
     }
 

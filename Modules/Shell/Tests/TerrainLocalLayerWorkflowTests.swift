@@ -22,8 +22,8 @@ import XCTest
         defer { fixture.remove() }
         let editing = fixture.editing
         await editing.refreshStatus()
-        editing.choosePointerTool(.paint)
-        editing.brushModel.brushOperation = .raise
+        editing.choosePointerTool(.terrain)
+        editing.brushModel.terrainOperation = .raise
         editing.brushModel.brushRadius = 0
         editing.brushModel.terrainShape = .disk
         editing.brushModel.terrainAmount = 1
@@ -52,7 +52,7 @@ import XCTest
         XCTAssertEqual(restored.objects, before.objects)
         editing.redo()
         await editing.waitForAction()
-        editing.brushModel.brushOperation = .lower
+        editing.brushModel.terrainOperation = .lower
         editing.beginStroke(fixture.ray(x: 1.5, y: 14.5))
         await editing.waitForStroke()
         editing.releaseStroke()

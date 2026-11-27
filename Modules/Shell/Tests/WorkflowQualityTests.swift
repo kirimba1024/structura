@@ -31,12 +31,14 @@ import XCTest
         let editing = try XCTUnwrap(fixture.session.editing)
         for immediate in [false, true] {
             editing.setApplyImmediately(immediate)
-            for operation in BrushOperation.allCases {
-                editing.brushModel.brushOperation = operation
+            editing.choosePointerTool(.paint)
+            XCTAssertEqual(editing.brushModel.applyImmediately, immediate)
+            editing.choosePointerTool(.terrain)
+            for operation in TerrainOperation.allCases {
+                editing.brushModel.terrainOperation = operation
                 XCTAssertEqual(editing.brushModel.applyImmediately, immediate)
             }
         }
-        editing.brushModel.brushOperation = .paint
         editing.choosePointerTool(.paint)
         editing.brushModel.brushRadius = 0
         editing.materialModel.blockIdentifier = "minecraft:glass"

@@ -12,7 +12,7 @@ import XCTest
 
 final class TerrainEntityClearanceTests: XCTestCase {
     func testRaiseAndLevelRejectFeetAndHeadCollisionsWithoutStoppingTheOtherColumn() throws {
-        for operation in [BrushOperation.raise, .level] {
+        for operation in [TerrainOperation.raise, .level] {
             for amount in [1, 2] {
                 let source = room(ceiling: 3)
                 let result = try build(source, operation: operation, amount: amount, target: amount, footprint: [SIMD2(3, 3), SIMD2(1, 1)])
@@ -69,7 +69,7 @@ final class TerrainEntityClearanceTests: XCTestCase {
     }
 
     func testClearMovementKeepsTheTreeAndWorksThroughFluidsAndPlants() throws {
-        for operation in [BrushOperation.raise, .lower, .level] {
+        for operation in [TerrainOperation.raise, .lower, .level] {
             let source = room(
                 floor: 2, ceiling: 9, roots: [entity(1, y: 3, passenger: entity(2, y: 4.25))],
                 blocks: [.init(x: 3, y: 3, z: 3): 4], liquid: true)
@@ -147,7 +147,7 @@ final class TerrainEntityClearanceTests: XCTestCase {
     }
 
     private func build(
-        _ source: BlockClipboard, operation: BrushOperation = .raise, amount: Int = 1, target: Int = 0,
+        _ source: BlockClipboard, operation: TerrainOperation = .raise, amount: Int = 1, target: Int = 0,
         footprint: Set<SIMD2<Int>> = [SIMD2(3, 3)]
     ) throws -> TerrainBrushResult {
         try TerrainBrush.build(

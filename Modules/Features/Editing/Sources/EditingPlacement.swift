@@ -36,7 +36,6 @@ extension EditingSession {
     func installStamp(_ stamp: StampPlacement) {
         placement.beginStamping(stamp)
         brushModel.pointerTool = .paint
-        brushModel.brushOperation = .paint
         selectionModel.picking.cancel()
         replacePreview(nil, accepting: nil)
         statusModel.message = structureStampHint

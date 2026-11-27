@@ -27,10 +27,10 @@ import XCTest
         try StructureFormat.write(source, to: fixture.file)
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
-        fixture.session.choosePointerTool(.paint, terrain: true)
+        fixture.session.choosePointerTool(.terrain)
         editing.brushModel.brushWidth = 2
         editing.brushModel.terrainShape = .disk
-        editing.brushModel.brushOperation = .lower
+        editing.brushModel.terrainOperation = .lower
         editing.brushModel.terrainAmount = 1
         editing.brushModel.moveWithTerrain = false
         editing.setApplyImmediately(false)
