@@ -1,0 +1,162 @@
+{
+  "block": "BOUND22-08 shared bounded text walk with owned native policy",
+  "date": "2026-11-27",
+  "baseline_commit": "66893282949a7482e53b50fc08feb8ffce6d13bf",
+  "checks": [
+    {
+      "command": "shared name text final: native profile boundaries, labels, signs and saved matrices, Debug and ASan",
+      "pid": 76795,
+      "status": "passed",
+      "seconds": 35.987,
+      "source_sha256": "9a6935a84ffd11707720c2f53e0220419a43f30c4513f11c618c4ef9a3672ff6",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ObjectNamesTests|FormatsTests\\.TextComponentTests|MeshingTests\\.NamedEntityPoseTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T094453.163075Z-750a25/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 198731509760,
+            "build_bytes": 14739673088,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 78987,
+          "seconds": 12.76,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 16,
+            "passedTests": 16,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.ObjectNamesTests|FormatsTests\\.TextComponentTests|MeshingTests\\.NamedEntityPoseTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T094453.163075Z-750a25/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 198730149888,
+            "build_bytes": 14739693568,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 79111,
+          "seconds": 22.741,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 16,
+            "passedTests": 16,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261127T094453.163075Z-750a25"
+    }
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/Formats/Sources/TextComponent.swift": "af8e2ab23d64814f5db89cbbf19ad886d0144c2433c6e4b945d2c89703442195",
+    "Modules/Engine/Meshing/Sources/NamedEntityPose.swift": "0823923dcf05735c8f3e597494e16042262dc0e86ac48b679da06a96f481d4ff",
+    "Modules/Engine/Meshing/Tests/NamedEntityPoseTests.swift": "b084a52fec3493b247f89cfa264e792682a916e7ebde149891c4a1e550901f8b"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Document/Sources/ObjectNames.swift": "1f2efd89c397a2370419ad0355967bd2b09d65bba35db9f69687e98b643179b6",
+    "Modules/Engine/Document/Tests/ObjectNamesTests.swift": "d49f4cef2c78b2ebb45ddbb3bbd1a5b33aa6dd074edca82e53782e5070e6a9d0",
+    "Modules/Engine/Formats/Tests/TextComponentTests.swift": "4bfa9e824a0f8bb4af9171bb014f4283dc937b51f8b21288f7072725f78ce04f",
+    "Modules/Engine/Formats/Sources/BedrockObjectNBT.swift": "e8f7e6426bb136ac54b25fb59e4ea6459105d3eb48ca6320ea74bf3a83a6184d",
+    "Modules/Engine/Meshing/Sources/SignText.swift": "2abf34bb351ae03a2d89fdb5aa2775f5454a79e25430a7656dc0eb0bc70caf21",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeNamedPose.json": "32a0a0982db585c70e5b1fff6a0459974854b9359170d9ae8a71d1b9899ccf98"
+  },
+  "groups": [
+    "ObjectNamesTests",
+    "TextComponentTests",
+    "NamedEntityPoseTests"
+  ],
+  "resources": {
+    "free_gib": 185.08,
+    "build_gib": 13.73
+  },
+  "coverage": [
+    "Common bounded text traversal preserves the existing sign/conversion and literal entity-label profiles without partial fallback",
+    "The native name profile retains raw prefix handling, translation whitelist and fallback, formatting removal and strict unsupported nodes",
+    "Native depth boundaries include array nodes and extra containers; exact 65536-byte UTF-8 limits cover both raw and JSON names",
+    "Native saved matrices across three yaws/five scale-height profiles, 79 supported types, inverted head look, sleeping/dying exceptions, equipment, preview/export/picking and typed NBT remain covered",
+    "Complete labels preserve nested extras, Unicode, raw fallback and item count; Bedrock signs preserve typed foreign fields"
+  ],
+  "limits": [
+    "Current checkout preserves unrelated work; hashes identify the tested scope",
+    "Formats owns JSON decoding and a single bounded string/array traversal; each consumer supplies accepted component content and children",
+    "Meshing owns the native profile, 65536 UTF-8 bytes, depth 32, allowed translate/fallback, formatting, namespaces and pose rules; default/literal profiles are unchanged",
+    "No new cache, state owner, setting, file I/O, GUI, download, external dependency or Release",
+    "Existing local native fixture and installed Java 1.21.1 resources are read only; no source-world writes"
+  ],
+  "documentation_hashes": {
+    "Modules/Engine/Meshing/AGENTS.md": "7755d4d55b9ced5913070eb680df91192167ba6e7e1c884f1e7f5b00bcaef8dc",
+    "Modules/Engine/Formats/AGENTS.md": "fc1455d56a33e7c5042a3cbba95074b4675c8aaf2b80b5b6c8220b83d7fd495f"
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "final_tests": {
+    "debug-package-tests": {
+      "result": "Passed",
+      "totalTestCount": 16,
+      "passedTests": 16,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "assertionFailures": 0,
+      "testFailures": []
+    },
+    "asan-package-tests": {
+      "result": "Passed",
+      "totalTestCount": 16,
+      "passedTests": 16,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "assertionFailures": 0,
+      "testFailures": []
+    }
+  },
+  "first_run_passed": true
+}

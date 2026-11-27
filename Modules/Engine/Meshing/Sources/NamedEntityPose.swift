@@ -1,4 +1,4 @@
-import Foundation
+import Formats
 import Voxel
 import WorldModel
 import simd
@@ -19,15 +19,13 @@ package enum NamedEntityPose {
     }
 
     private static func named(_ data: NBT) -> Bool {
-        guard let raw = data["CustomName"]?.text, raw.utf8.count <= 65_536, let id = data["id"]?.text,
+        let maximumBytes = 65_536
+        guard let raw = data["CustomName"]?.text, raw.utf8.count <= maximumBytes, let id = data["id"]?.text,
             id.hasPrefix("minecraft:")
         else { return false }
         let text: String
-        if let first = raw.first, "{[\"".contains(first), let value = raw.data(using: .utf8),
-            let json = try? JSONSerialization.jsonObject(with: value, options: .fragmentsAllowed),
-            let plain = plain(json, depth: 0)
-        {
-            text = plain
+        if let first = raw.first, "{[\"".contains(first) {
+            text = TextComponent.plainText(raw, maximumBytes: maximumBytes, maximumDepth: 32, component: component) ?? raw
         } else {
             text = raw
         }
@@ -57,13 +55,7 @@ package enum NamedEntityPose {
         return result
     }
 
-    private static func plain(_ value: Any, depth: Int) -> String? {
-        guard depth < 32 else { return nil }
-        if let text = value as? String { return text }
-        if let list = value as? [Any] {
-            let strings = list.compactMap { plain($0, depth: depth + 1) }
-            return strings.count == list.count ? strings.joined() : nil
-        }
+    private static func component(_ value: Any) -> (text: String, children: [Any])? {
         guard let fields = value as? [String: Any] else { return nil }
         let content: String
         if let text = fields["text"] as? String {
@@ -73,7 +65,6 @@ package enum NamedEntityPose {
         } else {
             return nil
         }
-        if let extra = fields["extra"] { return plain(extra, depth: depth + 1).map { content + $0 } }
-        return content
+        return (content, fields["extra"].map { [$0] } ?? [])
     }
 }

@@ -10,6 +10,55 @@ import simd
 @testable import Meshing
 
 final class NamedEntityPoseTests: XCTestCase {
+    func testStrictNameComponentsKeepTheirOwnContentAndRawFallbackPolicy() throws {
+        let cases: [(String, Bool)] = [
+            (#"{"text":"Dinner","extra":[{"text":"bone"}]}"#, true),
+            (#"{"text":"Dinner","extra":"bone"}"#, true),
+            (#"{"text":"Dinner","extra":{"text":"bone"}}"#, true),
+            (#"{"text":"§cDinner","extra":["bone"]}"#, true),
+            (#"{"translate":"Dinnerbone"}"#, true),
+            (#"{"translate":"Dinnerbone","fallback":"Grumm"}"#, true),
+            (#"{"translate":"Dinnerbone","fallback":"Normal"}"#, false),
+            (#"{"translate":"unknown.key","fallback":"Dinnerbone"}"#, false),
+            (#"{"text":"Dinner","extra":[null,"bone"]}"#, false),
+            (#"{"text":"Dinner","extra":[{"score":{"value":"42"}},"bone"]}"#, false),
+            (#"["Dinner",false,"bone"]"#, false),
+            (#"{"text":"Dinnerbone","extra":null}"#, false),
+            (#"{"text":"Dinnerbone","extra":[]}"#, true),
+            (#"{"text":"§zDinnerbone"}"#, false),
+            (#" "Dinnerbone""#, false),
+            ("{broken", false),
+        ]
+        for (raw, expected) in cases {
+            let saved = try entity("cow", name: raw)
+            let before = saved.data
+            XCTAssertEqual(NamedEntityPose.active(saved.data), expected, raw)
+            XCTAssertEqual(saved.data, before)
+        }
+    }
+
+    func testStrictDepthAndUTF8LimitsIncludeExtraContainersAndPlainNames() throws {
+        for depth in [31, 32] {
+            let raw = String(repeating: "[", count: depth) + #""Dinnerbone""# + String(repeating: "]", count: depth)
+            XCTAssertEqual(NamedEntityPose.active(try entity("cow", name: raw).data), depth == 31)
+        }
+        for depth in [15, 16] {
+            let raw = String(repeating: #"{"text":"","extra":["#, count: depth) + #""Dinnerbone""# + String(repeating: "]}", count: depth)
+            XCTAssertEqual(NamedEntityPose.active(try entity("cow", name: raw).data), depth == 15)
+        }
+        let maximumBytes = 65_536
+        let raw = String(repeating: "§r", count: (maximumBytes - "Dinnerbone".utf8.count) / 3) + "Dinnerbone"
+        XCTAssertEqual(raw.utf8.count, maximumBytes)
+        XCTAssertTrue(NamedEntityPose.active(try entity("cow", name: raw).data))
+        XCTAssertFalse(NamedEntityPose.active(try entity("cow", name: raw + "§r").data))
+        let prefix = #"{"text":"Dinnerbone","ignored":""#
+        let suffix = #""}"#
+        let json = prefix + String(repeating: "x", count: maximumBytes - prefix.utf8.count - suffix.utf8.count) + suffix
+        XCTAssertEqual(json.utf8.count, maximumBytes)
+        XCTAssertTrue(NamedEntityPose.active(try entity("cow", name: json).data))
+        XCTAssertFalse(NamedEntityPose.active(try entity("cow", name: json + " ").data))
+    }
+
     private struct Native: Decodable {
         struct Name: Decodable {
             let raw: String
