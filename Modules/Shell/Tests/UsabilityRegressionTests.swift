@@ -210,13 +210,14 @@ import XCTest
                 .buttonStyle(PixelButtonStyle()).font(Appearance.body).foregroundStyle(Appearance.ink).frame(width: 100, height: 40).background(
                     Appearance.paper))
         host.frame = CGRect(x: 0, y: 0, width: 100, height: 40)
+        await waitForLayout(host)
         let playing = try pixels(host)
         projections.rotationPaused = true
-        try await Task.sleep(for: .milliseconds(30))
+        await waitForLayout(host, until: { $0.representation(using: .png, properties: [:]).map { $0 != playing } ?? false })
         let paused = try pixels(host)
         XCTAssertNotEqual(paused, playing)
         projections.rotationPaused = false
-        try await Task.sleep(for: .milliseconds(30))
+        await waitForLayout(host, until: { $0.representation(using: .png, properties: [:]) == playing })
         XCTAssertEqual(try pixels(host), playing)
         await session.shutdown()
         await fixture.session.shutdown()

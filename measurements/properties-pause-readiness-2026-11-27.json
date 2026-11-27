@@ -1,0 +1,122 @@
+{
+  "block": "CLEAN03/ST3: Properties native field and projection pause icon await their actual state",
+  "date": "2026-11-27",
+  "baseline_commit": "d7c701ae5d1f9619921d880ad26bcb9488fd268f",
+  "checks": [
+    {
+      "command": "CLEAN03/ST3 Properties field and same-view Pause/Play icon: actual native/pixel readiness, Debug",
+      "pid": 11829,
+      "status": "passed",
+      "reason": null,
+      "seconds": 22.953,
+      "source_sha256": "71ddf56f326ce33786ae02d3f54b764b7de2847952640870ba5af723010a684c",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T145738.675391Z-a74002/debug.xcresult",
+            "-only-testing:StructuraTests/SelectDataWorkspaceTests/testSelectPropertiesContainsTheExistingBlockStateFormAndKeepsTypedDataAndUndo",
+            "-only-testing:StructuraTests/UsabilityRegressionTests/testPauseIconUpdatesInTheExistingInspectorFragmentWithoutRecreatingIt",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T145738.675391Z-a74002/tests.log",
+          "storage": {
+            "free_bytes": 198305857536,
+            "build_bytes": 14857035776,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 11838,
+          "seconds": 22.578,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T145738.675391Z-a74002/debug.xcresult"
+        }
+      ],
+      "id": "20261127T145738.675391Z-a74002"
+    }
+  ],
+  "coverage": [
+    "Properties awaits its actual Set block state native hint after owned selection/data loading; typed foreign CustomChest=long(99), exact state, one undo and unchanged source file remain checked",
+    "Pause icon: complete initial layout, await a genuinely changed PNG after Pause, and await the original PNG after Play in the same NSHostingView",
+    "Three fixed 100/30/30 ms sleeps removed; existing shared layout helper, five-second timeout, and failure reporting unchanged"
+  ],
+  "limits": [
+    "Tests only: no production behavior, helper, states, renderer, fixtures or caches changed",
+    "Debug offscreen layout and pixel assertions; no live mouse/focus acceptance, speedup measurement, GPU stress, ASan or Release claim",
+    "Selected two touched test methods only; unrelated shared-checkout changes are preserved"
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Shell/Tests/SelectDataWorkspaceTests.swift": "d71a9c816eb8fd4186b2f0136ebaa2f15ec72bfdf243f020d924bd9a9fd2b4ac",
+    "Modules/Shell/Tests/UsabilityRegressionTests.swift": "733afaf71e7f756fd6011993e77b563542d12a959398faa516ad675dc71dfb62"
+  },
+  "integration_source_hashes": {
+    "Modules/Shell/Tests/UILayoutWait.swift": "c6075af3c2429b46da55b6c2f058c3ad750cf737cda5a7d11bba11ba672e4cd4",
+    "Modules/Features/Analysis/Composition/ProjectionPanel.swift": "2c4a268a89411832cdec0586b472f4f7ea38ee269c1dc8744bbd459d5211a0ee",
+    "Modules/Features/Analysis/Sources/ModelPresentation.swift": "8a1c3631364da14d59bcd70d439f6efec6c410c6745e4b2fc23826563d8afc50",
+    "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "c450b4896279548dce3336c4c432efc9565e6e8aaa8c356668f903837a36c375",
+    "Modules/Features/DataEditing/Composition/IndividualBlockStateForm.swift": "527894e8f1980790e248c27e0112de1db658c025e1894716ebb2afa850fd81be"
+  },
+  "resources": {
+    "free_gib": 184.69,
+    "build_gib": 13.84
+  },
+  "source_blobs": {
+    "Modules/Shell/Tests/SelectDataWorkspaceTests.swift": "aca9ec424ea2f14de19d7d5b3abcfb03004fae2b",
+    "Modules/Shell/Tests/UsabilityRegressionTests.swift": "9ddfaf81f01ec9e1edee492d0d02915f7135d548"
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "baseline_input_blobs": {
+    "Modules/Shell/Tests/SelectDataWorkspaceTests.swift": {
+      "oid": "db68905807dc28bef52548c0a3923db0b52bc398",
+      "sha256": "5f4610d26fed96f6e8dfc229c4f2595e72da033da020d7d0d8c96137c6b264a7"
+    },
+    "Modules/Shell/Tests/UsabilityRegressionTests.swift": {
+      "oid": "78b8f898eae16cae9a3090e8c0b6127313c6a438",
+      "sha256": "0ac84dfce80844e24d1aa49554e74217e147cc3be16b7338e433ff51a9a6f9f0"
+    },
+    "docs/decisions/0625-data-forms-wait-for-owned-content.md": {
+      "oid": "bacc772010cbe46e0e967886681e7b64b48ae205",
+      "sha256": "86834a251873812b9578a713a627b015af111aa365f6871a725eec6d5e4a7a59"
+    },
+    "docs/debt.md": {
+      "oid": "9fcfb58d11644d0666bc5580658777db144cba9e",
+      "sha256": "d8dfbeeb65037addc23ee5931b11e62ed88bcd2aeb5e83c6892d7d932c6b8a2d"
+    }
+  },
+  "review": [
+    "The existing state-ready hook is used only after selection/data loading has completed; the native field assertion remains",
+    "The existing pixel-ready hook compares actual PNG representations; nil never counts as a changed frame and the same hosting view is retained",
+    "Typed data, original file and undo assertions are unchanged; no changes to the application or shared wait helper",
+    "Only two touched scenarios require execution; ASan/Release and unrelated animation/Isolate workflows were not broadened"
+  ]
+}

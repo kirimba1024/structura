@@ -39,8 +39,7 @@ import XCTest
             window.contentView = nil
             window.close()
         }
-        try await Task.sleep(for: .milliseconds(100))
-        host.layoutSubtreeIfNeeded()
+        await waitForLayout(host, when: { self.descendants(host).contains { $0.accessibilityHelp()?.hasPrefix("Set block state") == true } })
         XCTAssertTrue(descendants(host).contains { $0.accessibilityHelp()?.hasPrefix("Set block state") == true })
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
         let bytes = try Data(contentsOf: fixture.file)
