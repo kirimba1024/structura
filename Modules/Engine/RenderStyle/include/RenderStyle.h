@@ -238,6 +238,9 @@ STRUCTURA_CONSTANT unsigned int RenderFrameSlots = 3u;
 STRUCTURA_CONSTANT unsigned int RenderEffectParticles = 64u;
 STRUCTURA_CONSTANT unsigned int RenderLightningSegments = 16u;
 STRUCTURA_CONSTANT unsigned int RenderFluidShape = 1u << 30;
+STRUCTURA_CONSTANT unsigned int RenderFluidFlowFlag = 1u << 28;
+STRUCTURA_CONSTANT unsigned int RenderFluidFlowShift = 23u;
+STRUCTURA_CONSTANT unsigned int RenderFluidFlowMask = 255u;
 STRUCTURA_CONSTANT unsigned int RenderMergedShape = 1u << 31;
 STRUCTURA_CONSTANT unsigned int RenderMergedExtentBits = 4u;
 STRUCTURA_CONSTANT unsigned int RenderMergedExtentMask = (1u << RenderMergedExtentBits) - 1u;
@@ -266,7 +269,7 @@ STRUCTURA_CONSTANT unsigned int RenderLightCornerMask = 255u;
 STRUCTURA_CONSTANT unsigned int RenderLightRepeat = 0x01010101u;
 STRUCTURA_CONSTANT unsigned int RenderMergedReservedMask = 0xfffe0000u;
 STRUCTURA_CONSTANT unsigned int RenderMergedFluidReservedMask = 0xfe00u;
-STRUCTURA_CONSTANT unsigned int RenderFluidReservedMask = 0x30000000u;
+STRUCTURA_CONSTANT unsigned int RenderFluidReservedMask = 0x20000000u;
 STRUCTURA_CONSTANT unsigned int RenderObjectSingleSided = 1u;
 STRUCTURA_CONSTANT unsigned int RenderObjectMotionShift = 1u;
 STRUCTURA_CONSTANT unsigned int RenderObjectMotionMask = 0x0fffffffu;
@@ -439,6 +442,20 @@ static inline float RenderNormalShade(float x, float y, float z) {
 #define STRUCTURA_SQRT sqrtf
 #define STRUCTURA_FLOOR floorf
 #endif
+
+static inline RenderFloat2 RenderFluidUV(unsigned int shape, unsigned int surface, unsigned int face, float x, float y, float z, RenderFloat2 uv) {
+    if (face < 2 || face > 3) {
+        uv.x *= 0.5f;
+        uv.y = (1.0f - y) * 0.5f;
+    } else if (face == 3 && (shape & RenderFluidFlowFlag) != 0) {
+        float angle = (float)((surface >> RenderFluidFlowShift) & RenderFluidFlowMask) * (6.28318530718f / 256.0f);
+        float s = STRUCTURA_SIN(angle) * 0.5f;
+        float c = STRUCTURA_COS(angle) * 0.5f;
+        uv.x = 0.5f + (x - 0.5f) * c + (z - 0.5f) * s;
+        uv.y = 0.5f + (z - 0.5f) * c - (x - 0.5f) * s;
+    }
+    return uv;
+}
 
 typedef struct {
     float x;

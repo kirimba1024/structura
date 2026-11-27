@@ -99,9 +99,9 @@ package struct MaterialLibrary: Sendable {
             return rgb / max(1, count)
         }
         var hash = SHA256()
-        hash.update(data: Data("versioned-surface-materials-and-neighbors-7-blend-depth".utf8))
+        hash.update(data: Data("versioned-surface-materials-and-neighbors-8-fluid-flow".utf8))
         var terrain = SHA256()
-        terrain.update(data: Data("atlas-surface-materials-3-blend-depth".utf8))
+        terrain.update(data: Data("atlas-surface-materials-4-fluid-flow".utf8))
         func update(_ data: Data) {
             hash.update(data: data)
             terrain.update(data: data)
@@ -326,16 +326,16 @@ package struct MaterialLibrary: Sendable {
             if name == "cherry_leaves" || name == "azalea_leaves" || name == "flowering_azalea_leaves" { tint = 0xffff_ffff }
         }
         if name == "water" || name == "bubble_column" {
-            side = "water_still"
-            top = side
-            bottom = side
+            side = layers["water_flow"] != nil ? "water_flow" : "water_still"
+            top = "water_still"
+            bottom = top
             tint = 0xffe4_6e3f
             kind = .translucent
         }
         if name == "lava" {
-            side = "lava_still"
-            top = side
-            bottom = side
+            side = layers["lava_flow"] != nil ? "lava_flow" : "lava_still"
+            top = "lava_still"
+            bottom = top
         }
         if name.contains("glass") || name == "ice" { kind = .translucent }
 

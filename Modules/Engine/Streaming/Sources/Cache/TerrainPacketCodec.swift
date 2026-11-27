@@ -143,7 +143,9 @@ package enum TerrainPacketCodec {
                     let y = Int(RenderPositionY(q.position))
                     let z = Int(RenderPositionZ(q.position))
                     guard Int(q.surface & RenderTextureMask) < layerCount, x < 16, z < 16, y >= h.minimumY, y < h.maximumY else { return false }
-                    if q.shape & (RenderFluidShape | RenderMergedShape) == FluidSurface.flag { return face < 6 && q.shape & RenderFluidReservedMask == 0 }
+                    if q.shape & (RenderFluidShape | RenderMergedShape) == FluidSurface.flag {
+                        return face < 6 && q.shape & RenderFluidReservedMask == 0 && (q.shape & RenderFluidFlowFlag == 0 || face == 3)
+                    }
                     if RenderIsFaceClip(q.shape) != 0 { return face < 6 && TerrainFaceClip.valid(q.shape) }
                     if q.shape & RenderMergedShape == 0 { return q.shape < UInt32(modelCount) + RenderModelShapeOffset }
                     guard face < 6, q.shape & RenderMergedReservedMask == RenderMergedShape else { return false }

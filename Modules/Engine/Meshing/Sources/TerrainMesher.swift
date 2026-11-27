@@ -27,7 +27,7 @@ package struct TerrainPacket: Sendable {
         "Saved lighting is unavailable or invalidated in some chunks. "
         + "These blocks use editor lighting; local recalculation requires known saved samples and native block properties."
     package static let unverifiedFluidSolidityIssue =
-        "Fluid heights use approximate block solidity because native state properties are unavailable for these resources."
+        "Fluid heights and flow are approximate because native block properties are unavailable for these resources."
     package static let unverifiedLightingIssue =
         "Some blocks use approximate lighting because native state properties are unavailable for these resources."
     package static func approximateModelLightingIssue(for name: String) -> String {
@@ -306,6 +306,16 @@ package enum TerrainMesher {
                                 return occludes[sampleID]
                             }
                             let tint = tinted(material.tint, kind: fluidTintKinds[fluid - 1])
+                            let flow =
+                                faces & (1 << 3) == 0
+                                ? nil
+                                : FluidSurface.flowAngle(
+                                    FluidSurface.flow(at: center, kind: fluid, halo: surfaceHalo, kinds: fluidKinds, heights: fluidHeights) { sampleID in
+                                        if sampleID == 0 { return false }
+                                        if let value = blocks[sampleID].fluidMotionBlocking { return value }
+                                        usesApproximateFluidSolidity = true
+                                        return occludes[sampleID]
+                                    })
                             for face in 0..<6 where faces & (1 << face) != 0 {
                                 if face == 3, blocks[Int(halo[center + SectionHalo.layer])].occlusion[2] == .full,
                                     FluidSurface.flatHeight(shape) == RenderFluidCornerMask
@@ -314,8 +324,9 @@ package enum TerrainMesher {
                                 }
                                 let quad = TerrainQuad(
                                     position: position,
-                                    surface: UInt32(material.faces[face]) | UInt32(face) << RenderTerrainFaceShift
-                                        | (fluid == 1 ? MaterialKind.translucent.rawValue << RenderTerrainKindShift : 0), tint: tint, shape: shape,
+                                    surface: UInt32(material.faces[face == 3 && flow != nil ? 0 : face]) | UInt32(face) << RenderTerrainFaceShift
+                                        | (fluid == 1 ? MaterialKind.translucent.rawValue << RenderTerrainKindShift : 0) | (face == 3 ? flow ?? 0 : 0),
+                                    tint: tint, shape: shape | (face == 3 && flow != nil ? RenderFluidFlowFlag : 0),
                                     light: light(face))
                                 if fluid == 1 { translucent.append(quad) } else { opaque.append(quad) }
                             }

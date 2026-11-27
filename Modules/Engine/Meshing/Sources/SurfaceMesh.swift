@@ -205,7 +205,7 @@ package struct SurfaceMesh: Sendable {
         var shade = RenderFaceShade(UInt32(side))
         if quad.shape & (RenderFluidShape | RenderMergedShape) == FluidSurface.flag {
             points = points.map { SIMD3($0.x, $0.y * FluidSurface.height(quad.shape, x: $0.x, z: $0.z), $0.z) }
-            if side < 2 || side > 3 { uv = zip(uv, points).map { SIMD2($0.x, 1 - $1.y) } }
+            uv = zip(uv, points).map { RenderFluidUV(quad.shape, quad.surface, UInt32(side), $1.x, $1.y, $1.z, $0) }
         } else if quad.shape & RenderMergedShape != 0 {
             let u = Float(RenderMergedWidth(quad.shape))
             let v = Float(RenderMergedHeight(quad.shape))
@@ -250,7 +250,8 @@ package struct SurfaceMesh: Sendable {
         let corners = (0..<4).map { Int(RenderTerrainCorner(quad.surface, UInt32($0))) }
         return SurfaceFace(
             points: corners.map { points[$0] + block + offset }, uv: corners.map { uv[$0] }, texture: Int(quad.surface & RenderTextureMask),
-            color: color(quad.tint, shade: 1, alpha: 1), ambient: corners.map { AmbientOcclusion.factor(quad.surface, corner: $0) }, material: material,
+            color: color(quad.tint, shade: 1, alpha: 1),
+            ambient: quad.shape & RenderFluidShape != 0 ? nil : corners.map { AmbientOcclusion.factor(quad.surface, corner: $0) }, material: material,
             shade: shade)
     }
 

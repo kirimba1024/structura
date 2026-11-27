@@ -31,7 +31,7 @@ def main():
             if not rules or profile["states"] <= len(rules):
                 raise ValueError("The installed client did not enumerate block states")
             for rule in rules.values():
-                if any(not 0 <= value <= 0x1FFFFFFFFFFF or not value & (1 << 44) for value in [rule["mask"], *rule["variants"].values()]):
+                if any(not 0 <= value <= 0x7FFFFFFFFFFF or not value & (1 << 44) or not value & (1 << 46) for value in [rule["mask"], *rule["variants"].values()]):
                     raise ValueError("A block support mask exceeds its layout")
             profiles[str(data_version)] = rules
             inputs[version] = {"sha256": client.sha256, "states": profile["states"], "blocks": len(rules)}

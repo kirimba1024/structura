@@ -67,7 +67,7 @@ package struct BlockRenderRules: Sendable {
         return try? JavaBlockSupport.isSolid(state, dataVersion: MinecraftTarget.dataVersion)
     }
 
-    package func renderProperties(_ state: BlockState) -> (solid: Bool, luminance: UInt8)? {
+    package func renderProperties(_ state: BlockState) -> (solid: Bool, luminance: UInt8, motionBlocking: Bool?)? {
         guard version == "1.21.1" else { return nil }
         return try? JavaBlockSupport.renderProperties(state, dataVersion: MinecraftTarget.dataVersion)
     }

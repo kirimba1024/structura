@@ -51,7 +51,7 @@ public final class ExtractBlockSupport {
         });
         Method solid = state.getMethod("e"), liquid = state.getMethod("k"), opaque = state.getMethod("i", getter, position);
         Method collision = state.getMethod("k", getter, position);
-        Method luminance = state.getMethod("h");
+        Method luminance = state.getMethod("h"), motionBlocking = state.getMethod("d");
         Method fullFace = block.getMethod("a", collision.getReturnType(), direction);
         StringJoiner profile = new StringJoiner(",", "{", "}");
         int count = 0;
@@ -78,6 +78,7 @@ public final class ExtractBlockSupport {
                 int light = (Integer) luminance.invoke(candidate);
                 if (light < 0 || light > 15) throw new IllegalStateException("Invalid native luminance");
                 mask |= (1L << 44) | ((long) light << 40);
+                mask |= (1L << 46) | ((Boolean) motionBlocking.invoke(candidate) ? 1L << 45 : 0);
                 reads[0] = false;
                 if ((Boolean) opaque.invoke(candidate, probe, zero)) mask |= 1L << 8;
                 if (reads[0]) mask |= 1L << 15;

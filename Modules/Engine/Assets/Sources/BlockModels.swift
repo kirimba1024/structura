@@ -184,6 +184,7 @@ package struct RenderBlock: Sendable {
     package let surface: BlockSurface
     package let joinDirections: UInt8
     package private(set) var fluidSolid: Bool?
+    package private(set) var fluidMotionBlocking: Bool?
     package private(set) var luminance: UInt8?
     package private(set) var ambiguousModel = false
     package var isAir: Bool { groups.isEmpty && fallback == nil }
@@ -195,8 +196,9 @@ package struct RenderBlock: Sendable {
     package init(state: BlockState, materials: MaterialLibrary) {
         let display = LegacyBlockContext.displayState(state)
         let state = display ?? state
-        let properties = state.isAir ? (solid: false, luminance: UInt8(0)) : materials.surfaceRules?.renderProperties(state)
+        let properties = state.isAir ? (solid: false, luminance: UInt8(0), motionBlocking: Optional(false)) : materials.surfaceRules?.renderProperties(state)
         let fluidSolid = properties?.solid
+        defer { fluidMotionBlocking = properties?.motionBlocking }
         if state.isAir || state.isOmitted || (materials.objects?.block(state) != nil && state.name != "minecraft:bell") {
             self = .air
             self.fluidSolid = fluidSolid

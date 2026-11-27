@@ -90,9 +90,7 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]], const device Quad
     if ((quad.shape & (RenderFluidShape | RenderMergedShape)) == RenderFluidShape) {
         uint corner = uint(point.x > 0.5) + uint(point.z > 0.5) * 2;
         point.y *= float((quad.shape >> (corner * RenderFluidCornerBits)) & RenderFluidCornerMask) / float(RenderFluidCornerMask);
-        if (face < 2 || face > 3) {
-            uv.y = 1 - point.y;
-        }
+        uv = RenderFluidUV(quad.shape, quad.surface, face, point.x, point.y, point.z, uv);
     } else if ((quad.shape & RenderMergedShape) != 0) {
         float u = float(RenderMergedWidth(quad.shape)), v = float(RenderMergedHeight(quad.shape));
         point *= face < 2 ? float3(1, v, u) : face < 4 ? float3(u, 1, v) : float3(u, v, 1);
@@ -145,7 +143,7 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]], const device Quad
     out.tintFog = float4(float3(quad.tint & 255, (quad.tint >> 8) & 255, (quad.tint >> 16) & 255) / 255.0,
                          camera.fog.w > 0 ? max(0.0, length(relative) - camera.fogStart) * camera.fog.w : 0);
     uint shading = camera.flags;
-    float ambient = (shading & RenderDisableAmbientOcclusion) != 0
+    float ambient = (quad.shape & RenderFluidShape) != 0 || (shading & RenderDisableAmbientOcclusion) != 0
                         ? 1.0
                         : 1.0 - float((quad.surface >> (RenderAmbientShift + corner * RenderAmbientBits)) & RenderAmbientMask) * RenderAmbientStep;
     float3 light = (shading & RenderSavedLighting) != 0 && (quad.surface & RenderTerrainSavedLight) != 0

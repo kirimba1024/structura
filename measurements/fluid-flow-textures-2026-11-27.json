@@ -1,0 +1,695 @@
+{
+  "block": "RENDER25-07 native fluid flow texture and UV",
+  "date": "2026-11-27",
+  "baseline_commit": "4840bddb8f77073131f37ec11751d23b9eeabd02",
+  "checks": [
+    {
+      "command": "fluid flow final: native vectors, distinct layers, shared UV, cache and scene paths, Debug and ASan",
+      "pid": 37132,
+      "status": "failed",
+      "seconds": 26.223,
+      "source_sha256": "3a25c94aaf3e810764876aaeece4011436556bafedcc3b9f0b6f9faba424eb3f",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.AtlasMaterialFingerprintTests|FormatsTests\\.JavaBlockSupportTests|MeshingTests\\.FluidFlowTextureTests|MeshingTests\\.FluidOcclusionTests|MeshingTests\\.FluidSolidityTests|MeshingTests\\.TransparentDepthRasterTests|StreamingTests\\.FluidFlowCodecTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T044807.967374Z-b643e5/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 200642281472,
+            "build_bytes": 14623023104,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 37139,
+          "seconds": 25.79,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "id": "20261127T044807.967374Z-b643e5"
+    },
+    {
+      "command": "fluid flow final: native vectors, distinct layers, shared UV, cache and scene paths, Debug and ASan",
+      "pid": 37415,
+      "status": "failed",
+      "seconds": 98.177,
+      "source_sha256": "7a7bdc3333aea9c9ad89ba50417a84ed23836fd68eba7e76016fa83f154fe6fb",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.AtlasMaterialFingerprintTests|FormatsTests\\.JavaBlockSupportTests|MeshingTests\\.FluidFlowTextureTests|MeshingTests\\.FluidOcclusionTests|MeshingTests\\.FluidSolidityTests|MeshingTests\\.TransparentDepthRasterTests|StreamingTests\\.FluidFlowCodecTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T045207.026815Z-5aae0c/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 200622874624,
+            "build_bytes": 14623490048,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 37421,
+          "seconds": 97.736,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 23,
+            "passedTests": 19,
+            "failedTests": 4,
+            "skippedTests": 0,
+            "assertionFailures": 65,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[StreamingTests.FluidFlowCodecTests testFlowFlagIsValidOnlyOnTheTopAndTheOtherReservedBitIsRejected]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[MeshingTests.FluidFlowTextureTests testCPUProjectionsShowOppositeFlowAndASeparateStillTexture]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[MeshingTests.FluidFlowTextureTests testNativeFlowChoosesAndRotatesTheTopAcrossChunkAndSectionBoundaries]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[MeshingTests.FluidFlowTextureTests testWaterfallSidesUseHalfOfFlowAndTheBottomKeepsStill]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261127T045207.026815Z-5aae0c"
+    },
+    {
+      "command": "fluid flow final: native vectors, distinct layers, shared UV, cache and scene paths, Debug and ASan",
+      "pid": 38404,
+      "status": "failed",
+      "seconds": 100.455,
+      "source_sha256": "d766e55078cf41148ee3083be3db4e2f796f2241696810ca401f125973476a31",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.AtlasMaterialFingerprintTests|FormatsTests\\.JavaBlockSupportTests|MeshingTests\\.FluidFlowTextureTests|MeshingTests\\.FluidOcclusionTests|MeshingTests\\.FluidSolidityTests|MeshingTests\\.TransparentDepthRasterTests|StreamingTests\\.FluidFlowCodecTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T045904.417104Z-87fa29/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 200590192640,
+            "build_bytes": 14626787328,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 38411,
+          "seconds": 25.886,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 23,
+            "passedTests": 23,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T045904.417104Z-87fa29/debug.xcresult",
+            "-only-testing:StructuraTests/FluidFlowRenderingTests",
+            "-only-testing:StructuraTests/FluidShoreRenderingTests",
+            "-only-testing:StructuraTests/PreviewShadingContinuityTests",
+            "-only-testing:StructuraTests/ShaderLayoutTests",
+            "-only-testing:StructuraTests/WaterloggedDepthRenderingTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T045904.417104Z-87fa29/debug-tests.log",
+          "storage": {
+            "free_bytes": 200586674176,
+            "build_bytes": 14627074048,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 38910,
+          "seconds": 74.077,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261127T045904.417104Z-87fa29"
+    },
+    {
+      "command": "fluid flow final: reuse 23 package Debug, offscreen Debug and full ASan",
+      "pid": 39349,
+      "status": "failed",
+      "seconds": 11.371,
+      "source_sha256": "42f0c673901ce8fe90bae4af796142e773bf3a2df95c35dae05781a589ebb03a",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T050144.754746Z-6b0a51/debug.xcresult",
+            "-only-testing:StructuraTests/FluidFlowRenderingTests",
+            "-only-testing:StructuraTests/FluidShoreRenderingTests",
+            "-only-testing:StructuraTests/PreviewShadingContinuityTests",
+            "-only-testing:StructuraTests/ShaderLayoutTests",
+            "-only-testing:StructuraTests/WaterloggedDepthRenderingTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T050144.754746Z-6b0a51/debug-tests.log",
+          "storage": {
+            "free_bytes": 200582287360,
+            "build_bytes": 14629335040,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 39355,
+          "seconds": 10.882,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261127T050144.754746Z-6b0a51"
+    },
+    {
+      "command": "fluid flow final: reuse 23 package Debug, offscreen Debug and full ASan",
+      "pid": 39425,
+      "status": "failed",
+      "seconds": 25.174,
+      "source_sha256": "66c47aa71de398b4d0c21539d81dcf27687a9bd208423b1005b403c3dd961970",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T050329.418468Z-091949/debug.xcresult",
+            "-only-testing:StructuraTests/FluidFlowRenderingTests",
+            "-only-testing:StructuraTests/FluidShoreRenderingTests",
+            "-only-testing:StructuraTests/PreviewShadingContinuityTests",
+            "-only-testing:StructuraTests/ShaderLayoutTests",
+            "-only-testing:StructuraTests/WaterloggedDepthRenderingTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T050329.418468Z-091949/debug-tests.log",
+          "storage": {
+            "free_bytes": 200583610368,
+            "build_bytes": 14629711872,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 39431,
+          "seconds": 24.69,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261127T050329.418468Z-091949"
+    },
+    {
+      "command": "fluid flow final: reuse 23 package Debug, offscreen Debug and full ASan",
+      "pid": 39510,
+      "status": "passed",
+      "seconds": 339.768,
+      "source_sha256": "1cb4dcfca23e062c51bdddb1456a05da22e3afa496bfd77f2563daa71f9bd372",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T050529.296444Z-3107c5/debug.xcresult",
+            "-only-testing:StructuraTests/FluidFlowRenderingTests",
+            "-only-testing:StructuraTests/FluidShoreRenderingTests",
+            "-only-testing:StructuraTests/PreviewShadingContinuityTests",
+            "-only-testing:StructuraTests/ShaderLayoutTests",
+            "-only-testing:StructuraTests/WaterloggedDepthRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T050529.296444Z-3107c5/debug-tests.log",
+          "storage": {
+            "free_bytes": 200583024640,
+            "build_bytes": 14630252544,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 39516,
+          "seconds": 50.664,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T050529.296444Z-3107c5/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.AtlasMaterialFingerprintTests|FormatsTests\\.JavaBlockSupportTests|MeshingTests\\.FluidFlowTextureTests|MeshingTests\\.FluidOcclusionTests|MeshingTests\\.FluidSolidityTests|MeshingTests\\.TransparentDepthRasterTests|StreamingTests\\.FluidFlowCodecTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T050529.296444Z-3107c5/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 200580145152,
+            "build_bytes": 14631723008,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 39586,
+          "seconds": 157.504,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 23,
+            "passedTests": 23,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T050529.296444Z-3107c5/debug-asan.xcresult",
+            "-only-testing:StructuraTests/FluidFlowRenderingTests",
+            "-only-testing:StructuraTests/FluidShoreRenderingTests",
+            "-only-testing:StructuraTests/PreviewShadingContinuityTests",
+            "-only-testing:StructuraTests/ShaderLayoutTests",
+            "-only-testing:StructuraTests/WaterloggedDepthRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T050529.296444Z-3107c5/asan-tests.log",
+          "storage": {
+            "free_bytes": 200548810752,
+            "build_bytes": 14637596672,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 40625,
+          "seconds": 131.064,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T050529.296444Z-3107c5/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T050529.296444Z-3107c5"
+    },
+    {
+      "command": "fluid flow test fixture native JSON coding key naming check: Debug",
+      "pid": 41283,
+      "status": "passed",
+      "seconds": 21.461,
+      "source_sha256": "831043963e2cea7c72a9c2d0322503152912bc993824ffb34732bb650e529eda",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.FluidFlowTextureTests/testNativeFlowChoosesAndRotatesTheTopAcrossChunkAndSectionBoundaries"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T051752.005943Z-ad8068/package-tests.log",
+          "storage": {
+            "free_bytes": 200535740416,
+            "build_bytes": 14640332800,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 41289,
+          "seconds": 21.127,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261127T051752.005943Z-ad8068"
+    }
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/Formats/Sources/JavaBlockSupport.swift": "ffc14ef0aab76c1f31286b0a06f161e94c0ba3e2166b44d36ae8ddcf4a0e9c51",
+    "Modules/Engine/Formats/Sources/JavaBlockSupport.json.gz": "eb01db1c041050169c3568ce99297c7a2e96394a18147795993ec591b2e9ea03",
+    "Modules/Engine/Assets/Sources/BlockRenderRules.swift": "22c4195e6effda86ebbd41d4b617151de263d5a7b1dd36270df7e537c6de9a37",
+    "Modules/Engine/Assets/Sources/BlockModels.swift": "fb20883fa591704a9b8d065b70701c24ac7983381398aafb480c5d17a221b4ff",
+    "Modules/Engine/Assets/Sources/Materials.swift": "0b6133cacb9d01ba6bdf526d467a617e7d2611703992c458cd2a24b292f76e05",
+    "Modules/Engine/Meshing/Sources/FluidSurface.swift": "a38da69a748042a3edfee2e14b0b3a0cac415fe158ce66ea22b72a374c617294",
+    "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "37bb360c023f06d2b20244d1f26162451cbc2de0d0b0b2c29921587c9df4eaf8",
+    "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "c721a2b1ae33090db2a38ebe25723b2fcaa650580b0e8fc5357175414b11c1f4",
+    "Modules/Engine/RenderStyle/include/RenderStyle.h": "218ed27c7ba463b802a957bb2af5b2f562b24c95f8f1869f21c05ac2a84e6d57",
+    "Modules/Engine/Rendering/Sources/Terrain.metal": "6a09da4617db89bf33cfc1aeab1170803ee671ff46154bab3991c9dc0e954784",
+    "Modules/Engine/Streaming/Sources/Cache/TerrainPacketCodec.swift": "c619d3c878915db637e992f77a5b64df4ce54a703d33135e4929fea2e83c53b7",
+    "Modules/TestSupport/FluidFlowFixture.swift": "24006c04d46db35db79e4373e8fbe94f7734699d4490c63354fd5ec767ae0d43",
+    "Modules/Engine/Meshing/Tests/FluidFlowTextureTests.swift": "0f2f673e1491eb144225dec42b0b167c86e3aec79cc56eabc3ef685f3f13222b",
+    "Modules/Engine/Streaming/Tests/FluidFlowCodecTests.swift": "d9795f12429ee74cacac05db697df8d7e08e956c6af10e0061fb609817990cff",
+    "Modules/Shell/Tests/FluidFlowRenderingTests.swift": "8267dcbdd65b70d1663670114fbff889867de40a27de9ebbd6dd83b01069b7b8",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeFluidFlow1211.json": "fe6f744372f2f7129a84edc55b1d73223a566544b5be8af357516500612f45b0",
+    "tools/minecraft/ExtractFluidFlow.java": "f91428df0d5ca90b90dffcc99da4099b3288e9ec236613f53c3efd92fb2f0671",
+    "tools/minecraft/ExtractBlockSupport.java": "a1850a7698b4d64bfa66bd7ff7ee62daf1125d71fd2847862de74da8abbf67b9",
+    "tools/minecraft/extract-block-support.py": "de5124ca9db54ff805f904135233974d1ccb3991d2fd7f9479dea23051b079d6",
+    "Modules/Engine/Formats/AGENTS.md": "69fff6cb136b9f9374d04123d838659cd2da3fe45c2adb8d285470d97a00dfab",
+    "Modules/Engine/Assets/AGENTS.md": "d6a7f13bb4692d0e1f58909b75a8afaa7de7a318cce2f353f5c0ac9d2c0658bc",
+    "Modules/Engine/Meshing/AGENTS.md": "b93024f25fd28a55216b2430c03f8672d2ca0a3673feccaaf880cdc626e38fb7",
+    "Modules/Engine/RenderStyle/AGENTS.md": "c1f0050144a83254e5bd9d1129bdf2d83d7624b5fd85a8e5020609f5a5dc47aa",
+    "Modules/Engine/Streaming/AGENTS.md": "96d29fd71d099107df66e4dd70a934f8370df9f49ee3ec6a1b6f2463b3d8096f"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "e231983b70e151494a0250dafff315a1a708c518041a9e144d1f935abedd170a",
+    "Modules/Engine/Meshing/Sources/PreviewGeometry.swift": "b2de66886378ae883030a58ab2657fb20b2c6c67992d8301aa6693e5a5fdc6a2",
+    "Modules/Engine/Meshing/Sources/SelectionModel.swift": "4bd6b5e2ad6a11f76bdb78427b1d31b4bbf9225159ee9a2047b8721b2211f70d",
+    "Modules/Engine/Meshing/Sources/OrthographicRaster.swift": "0a4cf0dcd8f4c153b87631a0bd320a7f3a8b6e8640c96d408fdb6b254106d6f9",
+    "Modules/Engine/Streaming/Sources/Delivery/TerrainInputs.swift": "706e8c4e69d5f8c049581c3a16c8fafc77b529b92c35413b00e276648752e229"
+  },
+  "groups": [
+    "FluidFlowTextureTests",
+    "FluidFlowCodecTests",
+    "JavaBlockSupportTests",
+    "FluidSolidityTests",
+    "FluidOcclusionTests",
+    "AtlasMaterialFingerprintTests",
+    "TransparentDepthRasterTests",
+    "FluidFlowRenderingTests",
+    "FluidShoreRenderingTests",
+    "WaterloggedDepthRenderingTests",
+    "PreviewShadingContinuityTests",
+    "ShaderLayoutTests"
+  ],
+  "resources": {
+    "free_gib": 186.76,
+    "build_gib": 13.63
+  },
+  "coverage": [
+    "32 independent native 1.21.1 FlowingFluid.getFlow cases for water/lava: still levels 0/5/8, four directions, diagonal, lower neighbor/drop, solid/nonblocking walls, different fluids and waterlogged states",
+    "Terrain meshes use distinct still/flow layers and an eight-bit angle across positive, negative, section and chunk boundaries; unpacked CPU UV is checked against the native flow vector",
+    "Waterfall sides use native half-tile UV, bottom/still tops keep still, flat flowing tops remain separate while still water keeps merging",
+    "Native motion blocking is read from the existing three installed client profiles and remains separate from corner solidity; previous support fields are preserved",
+    "CPU projections and 96x96 Metal compare independent reference UV in terrain, live Preview, accepted Preview and model rendering; opposite directions and still are visibly different in every path",
+    "Cache round-trip preserves height, angle, material, tint and light; malformed flags are rejected; slab depth, native fluid corners, shoreline coverage, Preview shading and shared shader ABI regressions remain covered"
+  ],
+  "limits": [
+    "Current checkout preserves unrelated changes; source and integration hashes identify the tested snapshot",
+    "TerrainQuad remains 20 bytes; angle uses the fluid face's unused AO bits without affecting AO or saved light; no new per-face buffers or caches",
+    "Flow angle quantization is at most pi/256 radians (0.703125 degrees); native sprite atlas shrink is not reproduced by the existing independent-texture sampling path",
+    "Fluid corner heights, immersion and fog are unchanged; vertical falling velocity does not affect the horizontal texture angle",
+    "No user-source/world writes, downloads, visible windows, copied client JAR, new dependency or Release; Java uses only locally installed clients headlessly",
+    "Native 1.21.1 vectors plus offscreen application comparisons do not claim a live client screenshot or native frame timing"
+  ],
+  "native_capture": {
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "source_sha256": {
+      "tools/minecraft/ExtractBlockSupport.java": "a1850a7698b4d64bfa66bd7ff7ee62daf1125d71fd2847862de74da8abbf67b9",
+      "tools/minecraft/ExtractFluidFlow.java": "f91428df0d5ca90b90dffcc99da4099b3288e9ec236613f53c3efd92fb2f0671"
+    },
+    "fixture_sha256": "fe6f744372f2f7129a84edc55b1d73223a566544b5be8af357516500612f45b0",
+    "processes": [
+      {
+        "command": [
+          "/usr/bin/javac",
+          "-J-Xmx256m",
+          "-J-XX:ActiveProcessorCount=2",
+          "-d",
+          "/tmp/structura-fluid-flow-native/flow-classes-rimn832z",
+          "<PROJECT>/tools/minecraft/ExtractBlockSupport.java",
+          "<PROJECT>/tools/minecraft/ExtractFluidFlow.java"
+        ],
+        "pid": 36975,
+        "exit_code": 0,
+        "log": "/tmp/structura-fluid-flow-native/flow-compile.log"
+      },
+      {
+        "command": [
+          "/usr/bin/java",
+          "-Xmx256m",
+          "-XX:ActiveProcessorCount=2",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "/tmp/structura-fluid-flow-native/flow-classes-rimn832z:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "dev.structura.tools.ExtractFluidFlow"
+        ],
+        "pid": 36976,
+        "exit_code": 0,
+        "log": "/tmp/structura-fluid-flow-native/flow-capture.log"
+      }
+    ],
+    "support": {
+      "inputs": {
+        "1.20.4": {
+          "sha256": "9221ab461a491bf9661cd8e773a5e662aaa43d600fa7970b8c12bbfb0431b838",
+          "states": 26644,
+          "blocks": 1058
+        },
+        "1.20.5": {
+          "sha256": "49d5949adbb1021a7eb00c1b949f9e39934b10249cbf86d25004774d1b3ff510",
+          "states": 26684,
+          "blocks": 1060
+        },
+        "1.21.1": {
+          "sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+          "states": 26684,
+          "blocks": 1060
+        }
+      },
+      "output": "/tmp/structura-fluid-flow-native/support.json.gz",
+      "bytes": 210905,
+      "sha256": "eb01db1c041050169c3568ce99297c7a2e96394a18147795993ec591b2e9ea03"
+    },
+    "prior_support_fields_unchanged": true
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "debug_package_reuse": {
+    "run": "20261127T045904.417104Z-87fa29",
+    "tests": 23,
+    "reason": "Only the hosted test harness changed after the 23 package Debug checks passed; production, package tests, fixtures and integration inputs remained unchanged"
+  },
+  "final_tests": {
+    "debug": 32,
+    "asan": 32,
+    "failures": 0,
+    "skips": 0,
+    "package_debug_run": "20261127T045904.417104Z-87fa29",
+    "remaining_final_run": "20261127T050529.296444Z-3107c5"
+  },
+  "failure_notes": [
+    "Initial package compilation stopped on an over-complex test color expression; simplified and removed an unused test-only import.",
+    "The next package run found leftover still/flow assignments and two invalid test coordinate inputs; corrected before the 23 package checks passed.",
+    "Hosted compilation required explicit vertex arrays, awaiting Preview preparation before XCTUnwrap, and an immutable submitted frame; only that test file changed during these retries.",
+    "The first commit gate required a lowerCamelCase fixture property; explicit CodingKeys and a passed native-data package recheck preserve the JSON schema."
+  ],
+  "test_fixture_naming_followup": {
+    "reason": "Required lowerCamelCase for a test fixture property; explicit CodingKeys preserves the native JSON key",
+    "groups": [
+      "FluidFlowTextureTests/testNativeFlowChoosesAndRotatesTheTopAcrossChunkAndSectionBoundaries"
+    ],
+    "unchanged_production_and_other_tests": true
+  }
+}
