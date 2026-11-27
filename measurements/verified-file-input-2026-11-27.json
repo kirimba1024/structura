@@ -1,0 +1,510 @@
+{
+  "block": "BOUND22-09 verified file input for ZIP and atlas",
+  "date": "2026-11-27",
+  "baseline_commit": "1cebc0d85c4b4ec67da4fca91000f9ecb16dd310",
+  "checks": [
+    {
+      "command": "verified file input final: ZIP mapping, atlas integrity, cancellation and existing readers, Debug and ASan",
+      "pid": 65780,
+      "status": "failed",
+      "seconds": 48.021,
+      "source_sha256": "e363590f360a839cdf7bbbe4dc0bceb4a8e34455cf4e229a030bb30c83084cc2",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/Document/Sources/BlockNBTEdit.swift",
+        "Modules/Features/DataEditing/Composition/DataWorkspace.swift",
+        "Modules/Features/DataEditing/Composition/IndividualBlockStateForm.swift",
+        "Modules/Features/DataEditing/Sources/NBTDraftSession.swift",
+        "Modules/Features/Editing/Sources/EditingDataAcceptance.swift",
+        "Modules/Features/Editing/Sources/EditingNBT.swift",
+        "Modules/Shell/Sources/App/EditorCommand.swift"
+      ],
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests\\.WorldAtlasIntegrityTests|AtlasTests\\.WorldAtlasModelTests/testFullTerrainFingerprintIsReadOnlyAndDetectsSameSizeSameDateChanges|AtlasTests\\.WorldAtlasSourceTests|FileIOTests\\.BoundedFileTests|FormatsTests\\.ZipArchiveTests|WorldFilesTests\\.RegionInputTests|WorldFilesTests\\.SaveLeaseInputTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T085558.465102Z-5fe966/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 195580035072,
+            "build_bytes": 14692397056,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 65789,
+          "seconds": 46.99,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "id": "20261127T085558.465102Z-5fe966"
+    },
+    {
+      "command": "verified file input final: ZIP mapping, atlas integrity, cancellation and existing readers, Debug and ASan",
+      "pid": 66315,
+      "status": "failed",
+      "seconds": 26.194,
+      "source_sha256": "e7862da05277eb2f929ff2d5080c46cd8cba3bc4fcf187a751964cf4d4e1093e",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests\\.WorldAtlasIntegrityTests|AtlasTests\\.WorldAtlasModelTests/testFullTerrainFingerprintIsReadOnlyAndDetectsSameSizeSameDateChanges|AtlasTests\\.WorldAtlasSourceTests|FileIOTests\\.BoundedFileTests|FormatsTests\\.ZipArchiveTests|WorldFilesTests\\.RegionInputTests|WorldFilesTests\\.SaveLeaseInputTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T090002.192522Z-845462/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 195574194176,
+            "build_bytes": 14692585472,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 66328,
+          "seconds": 24.841,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "id": "20261127T090002.192522Z-845462"
+    },
+    {
+      "command": "verified file input final: ZIP mapping, atlas integrity, cancellation and existing readers, Debug and ASan",
+      "pid": 66668,
+      "status": "failed",
+      "seconds": 18.323,
+      "source_sha256": "733976fe9215b9371318e36b6512fcd4f337387743045d4303b91586483217b9",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Shell/Sources/App/DocumentWorkspace.swift"
+      ],
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests\\.WorldAtlasIntegrityTests|AtlasTests\\.WorldAtlasModelTests/testFullTerrainFingerprintIsReadOnlyAndDetectsSameSizeSameDateChanges|AtlasTests\\.WorldAtlasSourceTests|FileIOTests\\.BoundedFileTests|FormatsTests\\.ZipArchiveTests|WorldFilesTests\\.RegionInputTests|WorldFilesTests\\.SaveLeaseInputTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T090455.511200Z-50ee3d/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 198791761920,
+            "build_bytes": 14693101568,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 66676,
+          "seconds": 17.688,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "id": "20261127T090455.511200Z-50ee3d"
+    },
+    {
+      "command": "verified file input final: ZIP mapping, atlas integrity, cancellation and existing readers, Debug and ASan",
+      "pid": 66897,
+      "status": "failed",
+      "seconds": 77.057,
+      "source_sha256": "3ae2aed37f16585096ffc79e39071456e6bd869e9b3975c61283f3fd8aa57c91",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests\\.WorldAtlasIntegrityTests|AtlasTests\\.WorldAtlasModelTests/testFullTerrainFingerprintIsReadOnlyAndDetectsSameSizeSameDateChanges|AtlasTests\\.WorldAtlasSourceTests|FileIOTests\\.BoundedFileTests|FormatsTests\\.ZipArchiveTests|WorldFilesTests\\.RegionInputTests|WorldFilesTests\\.SaveLeaseInputTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T090820.877078Z-aa3637/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 198791954432,
+            "build_bytes": 14694027264,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 66905,
+          "seconds": 76.611,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 39,
+            "passedTests": 38,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 1,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[AtlasTests.WorldAtlasSourceTests testRegularLinkAndIdenticalReplacementKeepTheContentFingerprint]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261127T090820.877078Z-aa3637"
+    },
+    {
+      "command": "verified file input final: ZIP mapping, atlas integrity, cancellation and existing readers, Debug and ASan",
+      "pid": 67778,
+      "status": "failed",
+      "seconds": 10.405,
+      "source_sha256": "f1a150555db6b43bf760805beb4eed1e642c53dd83a76d582916c9571e7df1fa",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests\\.WorldAtlasIntegrityTests|AtlasTests\\.WorldAtlasModelTests/testFullTerrainFingerprintIsReadOnlyAndDetectsSameSizeSameDateChanges|AtlasTests\\.WorldAtlasSourceTests|FileIOTests\\.BoundedFileTests|FormatsTests\\.ZipArchiveTests|WorldFilesTests\\.RegionInputTests|WorldFilesTests\\.SaveLeaseInputTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T091202.878960Z-bdd9bc/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 198784163840,
+            "build_bytes": 14697205760,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 67786,
+          "seconds": 9.961,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 39,
+            "passedTests": 38,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 1,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[AtlasTests.WorldAtlasSourceTests testRegularLinkAndIdenticalReplacementKeepTheContentFingerprint]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261127T091202.878960Z-bdd9bc"
+    },
+    {
+      "command": "verified file input final: ZIP mapping, atlas integrity, cancellation and existing readers, Debug and ASan",
+      "pid": 68023,
+      "status": "changed",
+      "seconds": 153.99,
+      "source_sha256": "d021e66b05266c5cda2a1757d7721b086932cc611353a6bd391221fb729fde5e",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/Document/AGENTS.md",
+        "Modules/Engine/Document/Sources/BlockNBTEdit.swift",
+        "Modules/Engine/Document/Sources/EntityNBTEdit.swift",
+        "Modules/Engine/Document/Sources/NBTEditing.swift",
+        "Modules/Engine/Document/Sources/ObjectDataCopy.swift",
+        "Modules/Features/DataEditing/AGENTS.md",
+        "Modules/Features/DataEditing/Composition/DataWorkspace.swift",
+        "Modules/Features/DataEditing/Composition/IndividualBlockStateForm.swift",
+        "Modules/Features/DataEditing/Composition/PlayerEditing.swift",
+        "Modules/Features/DataEditing/Sources/NBTDraftSession.swift",
+        "Modules/Features/Editing/AGENTS.md",
+        "Modules/Features/Editing/Sources/EditingEntities.swift",
+        "Modules/Features/Editing/Sources/EditingIsolationCopy.swift",
+        "Modules/Features/Editing/Sources/EditingNBT.swift",
+        "Modules/Features/Editing/Sources/EditingSession.swift",
+        "Modules/Features/Editing/Sources/QuarantineReview.swift",
+        "Modules/Features/Maps/AGENTS.md",
+        "Modules/Shell/AGENTS.md",
+        "Modules/Shell/Sources/App/ApplicationMenu.swift",
+        "Modules/Shell/Sources/App/CrashReportPanel.swift",
+        "Modules/Shell/Sources/App/DocumentSession.swift",
+        "Modules/Shell/Sources/App/DocumentWorkspace.swift",
+        "Modules/Shell/Sources/App/EditorCommand.swift",
+        "Modules/Shell/Sources/App/IssueLog.swift",
+        "Modules/Shell/Sources/App/QuarantineRecordsPanel.swift",
+        "Modules/Shell/Sources/App/ResourceMaterials.swift",
+        "Modules/Shell/Sources/App/WorkspaceNavigation.swift",
+        "Modules/Shell/Tests/ResourceReuseTests.swift"
+      ],
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests\\.WorldAtlasIntegrityTests|AtlasTests\\.WorldAtlasModelTests/testFullTerrainFingerprintIsReadOnlyAndDetectsSameSizeSameDateChanges|AtlasTests\\.WorldAtlasSourceTests|FileIOTests\\.BoundedFileTests|FormatsTests\\.ZipArchiveTests|WorldFilesTests\\.RegionInputTests|WorldFilesTests\\.SaveLeaseInputTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T091426.088823Z-3e6fd6/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 198767996928,
+            "build_bytes": 14697308160,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 68031,
+          "seconds": 25.364,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 39,
+            "passedTests": 39,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AtlasTests\\.WorldAtlasIntegrityTests|AtlasTests\\.WorldAtlasModelTests/testFullTerrainFingerprintIsReadOnlyAndDetectsSameSizeSameDateChanges|AtlasTests\\.WorldAtlasSourceTests|FileIOTests\\.BoundedFileTests|FormatsTests\\.ZipArchiveTests|WorldFilesTests\\.RegionInputTests|WorldFilesTests\\.SaveLeaseInputTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T091426.088823Z-3e6fd6/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 198766096384,
+            "build_bytes": 14697394176,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 68298,
+          "seconds": 128.169,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 39,
+            "passedTests": 39,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261127T091426.088823Z-3e6fd6"
+    }
+  ],
+  "status": "passed for unchanged ZIP/atlas input scope; shared checkout changed independently",
+  "groups": [
+    "BoundedFileTests",
+    "ZipArchiveTests",
+    "WorldAtlasSourceTests",
+    "WorldAtlasIntegrityTests",
+    "WorldAtlasModelTests/testFullTerrainFingerprintIsReadOnlyAndDetectsSameSizeSameDateChanges",
+    "RegionInputTests",
+    "SaveLeaseInputTests"
+  ],
+  "coverage": [
+    "ZIP rejects directory, FIFO without writer, broken link and 1 GiB sparse input before payload; valid links and mapped bytes survive atomic path replacement",
+    "Mapped Data owns its lifetime and copy-on-write mutation leaves file and original bytes unchanged; empty and invalid limits retain semantics",
+    "Atlas rejects nonregular terrain and broken links for read and verify; cancellation precedes opening and interrupts chunked hashing",
+    "Atlas detects an identical-byte, identical-mtime path replacement during hashing by descriptor/path identity; a later preparation with identical contents keeps the existing content fingerprint",
+    "Existing Anvil readers, SaveLease input validation and atlas integrity scenarios remain covered",
+    "Six alternating pairs compare the existing mappedIfSafe ZIP read and verified mapping using the installed Java 1.21.1 JAR; native oak_log resource bytes match"
+  ],
+  "limits": [
+    "Current checkout preserves unrelated work; hashes identify the actual tested source snapshot including the existing package manifest changes",
+    "FileIO owns regular-file input, descriptor metadata and bounded mapping; Formats owns ZIP rules; Atlas owns hashing, cancellation and source-change policy",
+    "Mapping remains read-only/private without a full payload copy; it does not freeze concurrent writes into the same inode, as with the previous mapped input",
+    "Temporary sparse fixtures reserve a logical 1 GiB but no payload; all temporary fixtures are deleted by their tests",
+    "No source-world writes, downloads, visible windows, external dependencies or Release; the local JAR timing is a warm Debug/ASan measurement, not a cold-disk or release throughput claim"
+  ],
+  "source_hashes": {
+    "Modules/Engine/FileIO/Sources/FileInput.swift": "062451a36c525fdc72a7d4c50f73c98ab81643d1d2e58d7c596912b90ec9fe3b",
+    "Modules/Engine/FileIO/Sources/BoundedFile.swift": "35dbb1d141a26f4b55674eccd2c75eb8c6ed0b267f42288ac8fb3f4b59bdfbe6",
+    "Modules/Engine/FileIO/Tests/BoundedFileTests.swift": "2c871e0937b2c91678715e8c1a2e974079ffddc8ef6172f0405fbfc5a18285a1",
+    "Modules/Engine/Formats/Sources/ZipArchive.swift": "7c422f7abfbe441110314a230039c1af02e25900db68721d1959c06bd89df567",
+    "Modules/Engine/Formats/Tests/ZipArchiveTests.swift": "56b0588e49062b50dcc862af19d6772daedeadb15b7fdbb70577a3074261be99",
+    "Modules/Features/Atlas/Sources/WorldAtlasSource.swift": "078e3e3a19878420c5f69abb1dd3d11d02bcc465351231fe361d45c9b9e6fde7",
+    "Modules/Features/Atlas/Tests/WorldAtlasSourceTests.swift": "bc483ae138a2a04fc9b7ddbcc23932e8fec38327e2ed6368fe552cdedc42006f",
+    "Modules/Package.swift": "c1f98d799c70b0c2d2f1d9efc336ae7f57a014a3871cb6f22d7c2b42c196e783"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/WorldFiles/Sources/AnvilReader.swift": "22978f75da50f0a6fc90f27913eb6e55142be3f619aa849ba8d5e3cf0dda0a60",
+    "Modules/Engine/WorldFiles/Sources/AnvilRegion.swift": "5c076e3baeb8f6d80c1938c20cddff79c90e1025154e592827e8f1590098b71a",
+    "Modules/Engine/WorldFiles/Sources/SaveLease.swift": "36b3f9c4f43ffc05613fbbe85ef6888dc6bf92efbe8830412aee4a02ddc75f1b",
+    "Modules/Engine/WorldFiles/Tests/RegionInputTests.swift": "9590a7595115f1f61c8b3a64d2b85f5003ff53815043b8d262ed0e5d7174e339",
+    "Modules/Engine/WorldFiles/Tests/SaveLeaseInputTests.swift": "f6000f8bdf439cffc3816f200bdf93c34bf8b3d42d51a58ce0d72f641c49771a",
+    "Modules/Features/Atlas/Tests/WorldAtlasIntegrityTests.swift": "a74ac463aed70f783809edef156fa979d78987e3572dfc775289dff66a52f23b",
+    "Modules/Features/Atlas/Tests/WorldAtlasModelTests.swift": "d8fddcc7e038b06a2927ac8b1803568f1146cdc7ea07624ad4f3e4e65d8fad32",
+    "Modules/TestSupport/TestResources.swift": "0e35d1ca71e75c356461b3dbf04a76fb1375e11eab4722e633545682a3676640"
+  },
+  "documentation_hashes": {
+    "Modules/Engine/FileIO/AGENTS.md": "04d9091189fccf27148a5f4cd844914704e82b8a99591cc85f3fc2b01844279a",
+    "Modules/Engine/Formats/AGENTS.md": "4e16f50b994b063826a8572ac8aac2be78d7462d7f90f37d908f55c5a1a8775e",
+    "Modules/Features/Atlas/AGENTS.md": "54a66ce390da6a2811da0bf426f6e078055455f2853f87ef591c24270fadc0b1"
+  },
+  "resources": {
+    "free_gib": 185.12,
+    "build_gib": 13.69
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "mapping_measurements": [
+    {
+      "step": "debug-package-tests",
+      "bytes": 26836906,
+      "checked_seconds": [
+        0.008187055587768555,
+        0.008199930191040039,
+        0.008049964904785156,
+        0.008068084716796875,
+        0.00804901123046875,
+        0.008069992065429688
+      ],
+      "previous_seconds": [
+        0.008208990097045898,
+        0.008131027221679688,
+        0.008062958717346191,
+        0.008062005043029785,
+        0.008064985275268555,
+        0.008079051971435547
+      ],
+      "previous_median_ms": 8.07201862335205,
+      "checked_median_ms": 8.069038391113281
+    },
+    {
+      "step": "asan-package-tests",
+      "bytes": 26836906,
+      "checked_seconds": [
+        0.02002096176147461,
+        0.019621968269348145,
+        0.019780993461608887,
+        0.019689083099365234,
+        0.019729971885681152,
+        0.019611001014709473
+      ],
+      "previous_seconds": [
+        0.02015101909637451,
+        0.01984405517578125,
+        0.019868016242980957,
+        0.019721031188964844,
+        0.02003800868988037,
+        0.019982099533081055
+      ],
+      "previous_median_ms": 19.925057888031006,
+      "checked_median_ms": 19.709527492523193
+    }
+  ],
+  "retry_reason": "The first run stopped during compilation, before tests: concurrent NBT-edit changes changed their caller before the matching BlockNBTEdit initializer was written. The initializer is now present. No NBT-edit files were changed by this block; rerun the completed own snapshot against the current shared sources. The second compilation exposed one missing await while reading the main-actor material catalog in the concurrent NBT change. That one token was corrected in the working tree; the surrounding independent NBT feature is preserved and is not included in this ZIP/atlas commit. The third compilation reached the concurrently extracted CrashReportReview class, whose three escaping task closures lacked an explicit self capture. Added only [self] to those existing closures in the working tree; the independent Crash Report feature is preserved and is not included in this ZIP/atlas commit. The first executable run passed 38/39 tests; a new Atlas test compared /var and /private/var spellings of the same temporary directory. Its fixture now returns the resolved root. The mapped Data ownership fixture also uses 32 bytes, above Data inline storage, so copy-on-write exercises external mapping. Production sources are unchanged. Resolving only the root did not normalize the URLs returned by directory enumeration. The fixture now checks the enumerated filename and verified content, rather than equality of /var and /private/var URL spellings; the unnecessary root normalization was removed.",
+  "first_run_passed": false,
+  "scope_passed": true,
+  "whole_checkout_status": "changed",
+  "scope_review": "All changed paths belong to concurrent NBT-edit/GUI work, outside FileIO/Formats/Atlas and their unchanged dependencies. The selected Anvil/SaveLease and Atlas integration source hashes are unchanged. No whole-checkout acceptance is claimed; repeating this scope would not test those independent features.",
+  "final_tests": {
+    "debug-package-tests": {
+      "result": "Passed",
+      "totalTestCount": 39,
+      "passedTests": 39,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "assertionFailures": 0,
+      "testFailures": []
+    },
+    "asan-package-tests": {
+      "result": "Passed",
+      "totalTestCount": 39,
+      "passedTests": 39,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "assertionFailures": 0,
+      "testFailures": []
+    }
+  },
+  "build_prerequisite_correction_hashes": {
+    "Modules/Features/Editing/Sources/EditingNBT.swift": "4c0e2e7d6436be0d9f7a1668e06a09a546627744925dbfa04fc55331cbce6ecd",
+    "Modules/Engine/Document/Sources/BlockNBTEdit.swift": "5e6d09d5bfdfe63927e573b1dcce6699b915782e13bfceeea0406ae5ecf97f03",
+    "Modules/Shell/Sources/App/CrashReportPanel.swift": "216b5b1ac60e8cf01525a4ca149d07814ab658a119348972dedca57a23e0dec0"
+  }
+}

@@ -27,7 +27,7 @@ let package = Package(
         .testTarget(
             name: "AtlasCoreTests", dependencies: ["AtlasCore", "Assets", "Formats", "Minecraft", "Meshing", "TestSupport", "WorldFiles", "WorldModel"],
             path: "Engine/AtlasCore/Tests"),
-        .target(name: "Atlas", dependencies: ["AtlasCore", "Assets", "Concurrency", "Minecraft", "WorldModel"], path: "Features/Atlas/Sources"),
+        .target(name: "Atlas", dependencies: ["AtlasCore", "Assets", "Concurrency", "FileIO", "Minecraft", "WorldModel"], path: "Features/Atlas/Sources"),
         .testTarget(name: "AtlasTests", dependencies: ["Atlas", "AtlasCore", "Assets", "TestSupport", "WorldModel"], path: "Features/Atlas/Tests"),
         .executableTarget(
             name: "AtlasPrototype", dependencies: ["AtlasCore", "Assets", "Diagnostics", "Meshing", "WorldFiles", "WorldModel", "MapsCore"],

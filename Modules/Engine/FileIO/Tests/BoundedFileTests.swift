@@ -6,6 +6,42 @@ import XCTest
 @testable import FileIO
 
 final class BoundedFileTests: XCTestCase {
+    func testMappedInputKeepsItsOpenedBytesAfterReplacementAndCopiesOnMutation() throws {
+        let original = Data(0..<32)
+        let next = Data(repeating: 7, count: 32)
+        let file = try temporaryFile(original)
+        let replacement = try temporaryFile(next)
+        defer {
+            try? FileManager.default.removeItem(at: file)
+            try? FileManager.default.removeItem(at: replacement)
+        }
+        let mapped = try BoundedFile.map(file, limit: original.count, reason: "Too large")
+        XCTAssertEqual(rename(replacement.path, file.path), 0)
+        XCTAssertEqual(mapped, original)
+        var changed = mapped
+        changed[0] = 9
+        XCTAssertEqual(changed[0], 9)
+        XCTAssertEqual(mapped, original)
+        XCTAssertEqual(try Data(contentsOf: file), next)
+        try Data().write(to: file)
+        XCTAssertEqual(try BoundedFile.map(file, limit: 0, reason: "Too large"), Data())
+    }
+
+    func testMappedInputRejectsOversizeBeforeMappingAndRefusesNonregularFiles() throws {
+        let file = try temporaryFile(Data())
+        defer { try? FileManager.default.removeItem(at: file) }
+        let writer = try FileHandle(forWritingTo: file)
+        try writer.truncate(atOffset: 1 << 30)
+        try writer.close()
+        XCTAssertThrowsError(try BoundedFile.map(file, limit: (1 << 30) - 1, reason: "Too large")) {
+            XCTAssertEqual($0.localizedDescription, "Too large")
+        }
+        XCTAssertThrowsError(try BoundedFile.map(FileManager.default.temporaryDirectory, limit: 2, reason: "Too large")) {
+            XCTAssertTrue($0.localizedDescription.contains("Not a regular file"))
+        }
+        XCTAssertThrowsError(try BoundedFile.map(file, limit: -1, reason: "Too large"))
+    }
+
     private func temporaryFile(_ bytes: Data) throws -> URL {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try bytes.write(to: file)

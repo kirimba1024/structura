@@ -742,3 +742,4 @@
 | 0761 | [Сетка границ не закрашивает стену](0761-surface-grid-does-not-fill-walls.md) | принято; RENDER25-11, surface grid. |
 | 0762 | [Пунктир следует экранной длине ребра](0762-dashes-follow-screen-edge-length.md) | принято; RENDER25-12, пунктир контуров и направляющих. |
 | 0764 | [Подписи показывают полный literal CustomName](0764-complete-literal-entity-labels.md) | принято; BOUND22-08, исправление подписей. |
+| 0765 | [Проверенный файловый вход архивов и атласа](0765-verified-file-input-for-archives-and-atlas.md) | принято; BOUND22-09 выполнен. |

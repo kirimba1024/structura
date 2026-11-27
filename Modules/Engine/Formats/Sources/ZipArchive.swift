@@ -1,3 +1,4 @@
+import FileIO
 import Foundation
 import WorldModel
 
@@ -22,7 +23,7 @@ package struct ZipArchive: Sendable {
     private var overlays: [ZipArchive] = []
 
     package init(url: URL) throws {
-        try self.init(data: Data(contentsOf: url, options: .mappedIfSafe))
+        try self.init(data: BoundedFile.map(url, limit: (1 << 30) - 1, reason: "Invalid resource archive size"))
     }
 
     package init(data: Data) throws {

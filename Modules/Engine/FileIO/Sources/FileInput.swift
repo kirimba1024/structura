@@ -5,6 +5,15 @@ import WorldModel
 package enum FileInput {
     package enum Access { case readOnly, readWrite }
 
+    package struct Stamp: Equatable {
+        package let size: Int64
+        let seconds: Int
+        let nanoseconds: Int
+        let device: dev_t
+        let inode: ino_t
+        package var modified: TimeInterval { TimeInterval(seconds) + TimeInterval(nanoseconds) / 1_000_000_000 }
+    }
+
     package static func open(_ file: URL, access: Access = .readOnly, followingSymlinks: Bool = true) throws -> (
         handle: FileHandle, size: Int64, modified: TimeInterval
     ) {
@@ -18,16 +27,23 @@ package enum FileInput {
             }
             throw error(file, code: code)
         }
+        let handle = FileHandle(fileDescriptor: descriptor, closeOnDealloc: true)
         do {
-            var info = stat()
-            guard fstat(descriptor, &info) == 0 else { throw error(file, code: errno) }
-            guard info.st_mode & UInt16(S_IFMT) == UInt16(S_IFREG) else { throw WorldError.invalid("Not a regular file: \(file.lastPathComponent)") }
-            let modified = TimeInterval(info.st_mtimespec.tv_sec) + TimeInterval(info.st_mtimespec.tv_nsec) / 1_000_000_000
-            return (FileHandle(fileDescriptor: descriptor, closeOnDealloc: true), info.st_size, modified)
+            let info = try stamp(handle, file: file)
+            return (handle, info.size, info.modified)
         } catch {
-            close(descriptor)
+            try? handle.close()
             throw error
         }
+    }
+
+    package static func stamp(_ handle: FileHandle, file: URL) throws -> Stamp {
+        var info = stat()
+        guard fstat(handle.fileDescriptor, &info) == 0 else { throw error(file, code: errno) }
+        guard info.st_mode & UInt16(S_IFMT) == UInt16(S_IFREG) else { throw WorldError.invalid("Not a regular file: \(file.lastPathComponent)") }
+        return Stamp(
+            size: info.st_size, seconds: info.st_mtimespec.tv_sec, nanoseconds: info.st_mtimespec.tv_nsec,
+            device: info.st_dev, inode: info.st_ino)
     }
 
     private static func error(_ file: URL, code: Int32) -> CocoaError {
