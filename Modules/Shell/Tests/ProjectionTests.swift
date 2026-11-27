@@ -53,19 +53,58 @@ final class ProjectionTests: XCTestCase {
         XCTAssertEqual(try VoxelMorphology.filledHoles(ring, size: SIMD3(9, 1, 9)).filter { $0 }.count, 16)
     }
 
-    func testEnvelopeMatchesTheHistoricalGeoOnCanonicalStructures() throws {
+    func testCanonicalEnvelopesProtectRoomsWithoutCapturedLandscapeOrVegetation() throws {
         let root = try TestResources.repositoryURL("")
-        for (name, expected) in [
-            ("Water/[AManofKent]Fishingboat.nbt", [36, 23, 47, 7, 11, 4241, 172, 1954]),
-            ("Village/MedivalTown/Stone/[Jdog18]BlueWolfInn.nbt", [38, 33, 36, 7, 2, 5120, 1562, 6129]),
-        ] {
-            let file = root.appendingPathComponent("fixtures/schematics-structpro/" + name)
+        let cases = [
+            (
+                name: "Water/[AManofKent]Fishingboat.nbt", room: BlockPosition(x: 8, y: 2, z: 21),
+                chest: BlockPosition(x: 4, y: 2, z: 2), landscape: "minecraft:water", plants: [String]()
+            ),
+            (
+                name: "Village/MedivalTown/Stone/[Jdog18]BlueWolfInn.nbt", room: BlockPosition(x: 13, y: 4, z: 12),
+                chest: BlockPosition(x: 7, y: 4, z: 16), landscape: "minecraft:dirt",
+                plants: ["minecraft:short_grass", "minecraft:poppy", "minecraft:dandelion"]
+            ),
+        ]
+        for fixture in cases {
+            let file = root.appendingPathComponent("fixtures/schematics-structpro/" + fixture.name)
             guard FileManager.default.fileExists(atPath: file.path) else { throw XCTSkip("Canonical structures are not checked out") }
-            let result = try XCTUnwrap(StructureEnvelope.compute(StructureFormat.read(file)))
-            XCTAssertEqual(
-                [result.size.x, result.size.y, result.size.z, result.offset.x, result.groundY]
-                    + [result.envelope, result.aura, result.cavern].map { $0.filter { $0 }.count }, expected, name)
-            XCTAssertEqual(result.cavernRadius, 4)
+            let original = try Data(contentsOf: file)
+            let value = try StructureFormat.read(file)
+            XCTAssertEqual(value.state(fixture.room), .air, fixture.name)
+            XCTAssertEqual(value.state(fixture.chest)?.name, "minecraft:chest", fixture.name)
+            XCTAssertEqual(value.state(.zero)?.name, fixture.landscape, fixture.name)
+            let result = try XCTUnwrap(StructureEnvelope.compute(value))
+            func contains(_ point: BlockPosition) -> Bool {
+                let local = SIMD3(point.x, point.y, point.z) &+ result.offset
+                return result.envelope[local.x + local.z * result.size.x + local.y * result.size.x * result.size.z]
+            }
+            XCTAssertTrue(contains(fixture.room), fixture.name)
+            XCTAssertTrue(contains(fixture.chest), fixture.name)
+            XCTAssertFalse(contains(.zero), fixture.name)
+            XCTAssertTrue(result.envelope.indices.allSatisfy { !(result.envelope[$0] && result.aura[$0]) })
+            XCTAssertTrue(result.envelope.indices.allSatisfy { !(result.envelope[$0] && result.cavern[$0]) })
+            XCTAssertTrue(result.aura.indices.allSatisfy { !(result.aura[$0] && result.cavern[$0]) })
+            if !fixture.plants.isEmpty {
+                let plants = Set(fixture.plants)
+                XCTAssertEqual(value.indices.filter { $0 != BlockClipboard.omitted && plants.contains(value.palette[Int($0)].name) }.count, 150)
+                let air = UInt32(try XCTUnwrap(value.palette.firstIndex(of: .air)))
+                let indices = value.indices.map { index in
+                    index != BlockClipboard.omitted && plants.contains(value.palette[Int(index)].name) ? air : index
+                }
+                let withoutPlants = BlockClipboard(
+                    dataVersion: value.dataVersion, size: value.size, palette: value.palette,
+                    indices: indices, objects: value.objects, entities: value.entities)
+                let cleared = try XCTUnwrap(StructureEnvelope.compute(withoutPlants))
+                XCTAssertEqual(cleared.size, result.size)
+                XCTAssertEqual(cleared.offset, result.offset)
+                XCTAssertEqual(cleared.envelope, result.envelope)
+                XCTAssertEqual(cleared.aura, result.aura)
+                XCTAssertEqual(cleared.cavern, result.cavern)
+                XCTAssertEqual(cleared.groundY, result.groundY)
+                XCTAssertEqual(cleared.cavernRadius, result.cavernRadius)
+            }
+            XCTAssertEqual(try Data(contentsOf: file), original)
         }
     }
 
@@ -93,7 +132,7 @@ final class ProjectionTests: XCTestCase {
         XCTAssertNil(sheet.cavernRadius)
     }
 
-    func testOverlaysBlendLikeTheLegacyDiagnosticSheet() throws {
+    func testSixSidesAndVolumeMeshesUseTheAcceptedMaskColorsAndOpacities() throws {
         let origin = BlockPosition(x: 0, y: 70, z: 0)
         let indices = (0..<27).map { UInt32($0 < 9 ? 1 : 0) }
         let value = BlockClipboard(dataVersion: 3955, size: SIMD3(3, 3, 3), palette: [stone, grass], indices: indices, objects: [])
@@ -107,11 +146,22 @@ final class ProjectionTests: XCTestCase {
         func pixel(_ view: ProjectionView, _ x: Int, _ y: Int) -> [UInt8] {
             Array(view.pixels[(x + y * view.geometry.width) * 4..<(x + y * view.geometry.width) * 4 + 3])
         }
-        XCTAssertEqual(pixel(top, 6, 6), [152, 60, 180])
+        XCTAssertEqual(pixel(top, 6, 6), [179, 67, 156])
         let covered = SIMD3<Double>(143, 149, 157) * 0.86 + SIMD3(88, 132, 235) * 0.14
         let haloed = covered * 0.78 + SIMD3(56, 192, 224) * 0.22
-        let inner = haloed * 0.74 + SIMD3(190, 76, 226) * 0.26
+        let inner = haloed * 0.68 + SIMD3(224, 84, 196) * 0.32
         XCTAssertEqual(pixel(top, 7, 7), [UInt8(inner.x), UInt8(inner.y), UInt8(inner.z)])
+        for (layer, color, opacity): (ProjectionLayers, SIMD3<Double>, Double) in [
+            (.cavern, SIMD3(88, 132, 235), 0.14), (.aura, SIMD3(56, 192, 224), 0.22), (.envelope, SIMD3(224, 84, 196), 0.32),
+        ] {
+            let single = try SelectionProjections.render(
+                value, origin: origin, materials: nil, coloring: .families, layers: layer, scope: .structure)
+            let expected = SIMD3<Double>(143, 149, 157) * (1 - opacity) + color * opacity
+            XCTAssertEqual(pixel(single.views[0], 7, 7), [UInt8(expected.x), UInt8(expected.y), UInt8(expected.z)])
+            let part = try XCTUnwrap(single.volumeOverlay?.parts.first { $0.kind == UInt32(layer.rawValue) })
+            for axis in 0..<3 { XCTAssertEqual(part.color[axis], Float(color[axis] / 255), accuracy: 0.000001) }
+            XCTAssertEqual(part.color.w, Float(opacity), accuracy: 0.000001)
+        }
         XCTAssertEqual(pixel(top, 0, 0), [236, 234, 222])
         XCTAssertEqual(pixel(north, 0, 8), [236, 234, 222])
         XCTAssertEqual(pixel(north, 2, 8), [236, 234, 222])

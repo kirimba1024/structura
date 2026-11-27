@@ -1,0 +1,272 @@
+{
+  "block": "VERIFY27 projection expectations follow accepted Envelope and palette contracts",
+  "date": "2026-11-27",
+  "baseline_commit": "3dbbb9d39ef3c8bcd7f4c8bb2efadb2e287df2ef",
+  "checks": [
+    {
+      "command": "VERIFY27 projection contracts: canonical rooms/landscape/vegetation and 2D/3D layer colors, Debug and ASan",
+      "pid": 6975,
+      "status": "failed",
+      "reason": null,
+      "seconds": 16.574,
+      "source_sha256": "79928e43329f1509ee98c965ba1bec95899691fe472d9502eb402b6de3f06a4b",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T140639.794682Z-b7cfc5/debug.xcresult",
+            "-only-testing:StructuraTests/ProjectionTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T140639.794682Z-b7cfc5/debug-tests.log",
+          "storage": {
+            "free_bytes": 198558965760,
+            "build_bytes": 14852399104,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 6982,
+          "seconds": 16.079,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 6,
+            "passedTests": 5,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTUnwrap failed: threw error \"invalid(\"Invalid or oversized block clipboard\")\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "ProjectionTests/testCanonicalEnvelopesProtectRoomsWithoutCapturedLandscapeOrVegetation()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ProjectionTests/testCanonicalEnvelopesProtectRoomsWithoutCapturedLandscapeOrVegetation",
+                "testName": "testCanonicalEnvelopesProtectRoomsWithoutCapturedLandscapeOrVegetation()"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261127T140639.794682Z-b7cfc5"
+    },
+    {
+      "command": "VERIFY27 projection contracts: canonical rooms/landscape/vegetation and 2D/3D layer colors, Debug and ASan",
+      "pid": 7029,
+      "status": "passed",
+      "reason": null,
+      "seconds": 25.483,
+      "source_sha256": "c64ab83ed9f73164df19ca06f17d63cc957e174ef8c904318499938e9a7bf746",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T141145.117031Z-157dcf/debug.xcresult",
+            "-only-testing:StructuraTests/ProjectionTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T141145.117031Z-157dcf/debug-tests.log",
+          "storage": {
+            "free_bytes": 198395207680,
+            "build_bytes": 14922371072,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 7035,
+          "seconds": 10.425,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T141145.117031Z-157dcf/debug.xcresult"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T141145.117031Z-157dcf/debug-asan.xcresult",
+            "-only-testing:StructuraTests/ProjectionTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T141145.117031Z-157dcf/asan-tests.log",
+          "storage": {
+            "free_bytes": 198393696256,
+            "build_bytes": 14923042816,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 7067,
+          "seconds": 14.529,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T141145.117031Z-157dcf/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T141145.117031Z-157dcf"
+    }
+  ],
+  "coverage": [
+    "All six ProjectionTests including independent fixed morphology values, six map orientations, textured faces and ground",
+    "Canonical boat and inn: specific raw-NBT room-air, chest and exterior water/dirt coordinates independently identify what must be protected",
+    "Removing the 150 named grass/flower cells from the canonical inn leaves all three masks, extent, offsets, ground and radius unchanged; input files remain byte-identical",
+    "Each layer uses fixed contract opacity and palette in an independently blended 2D center pixel and the corresponding 3D mesh part; combined layering and border/background remain checked"
+  ],
+  "limits": [
+    "No production calculation, palette, renderer, fixture or runtime state changes; this block repairs outdated assertions only",
+    "The old all-non-air canonical scalar counts are intentionally replaced by contract probes and an input-invariance check, not recorded again from the function under test",
+    "Canonical coordinates and the 150 plants were inspected directly from the unchanged fixture NBT, not inferred from current envelope output",
+    "Offscreen/CPU projection and mesh values are tested; no new GPU visual or live-window acceptance is claimed",
+    "Current shared checkout is the tested source snapshot; unrelated concurrent work is preserved"
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Shell/Tests/ProjectionTests.swift": "55da61230d08349f0cb5c9f85c3bb79b7af057bef6d8b423400fb33b1669b8c9"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Voxel/Sources/StructureEnvelope.swift": "62ca5c9ef7fa72c7d1cbd393d492e8c4db234417cb59e2272fec1cf5a8e69ee4",
+    "Modules/Features/Analysis/Sources/SelectionProjections.swift": "77a452e9aa99233b44112d12b9896cc95c5873d117a0299b772847eddc6ef4a5",
+    "Modules/Features/Analysis/Sources/ProjectionVolumes.swift": "89242c681c35adb1ff36c80090231ac7c05cbf973499a848093b02a5d22f172a",
+    "Modules/Engine/Meshing/Sources/VolumeOverlay.swift": "f3085b5260ea4c8a4db9a114a907c1ed6733b45f5675b2bed95340b24e377a6d",
+    "Modules/Engine/Meshing/Sources/OrthographicRaster.swift": "f1cdb76e703596fa88027d90f9c15b38e0b0f942638ee396d63f4694b461743a",
+    "Modules/Engine/Voxel/Tests/StructureEnvelopeTests.swift": "fd182c46332e1bb842c812b275d08db6ce41d7243f16c6dec2e1112f6172ee88",
+    "fixtures/schematics-structpro/Water/[AManofKent]Fishingboat.nbt": "3dec23e35e66bdb54ea98737c781b5946969d14d392322933288382149182b14",
+    "fixtures/schematics-structpro/Village/MedivalTown/Stone/[Jdog18]BlueWolfInn.nbt": "036becb0ad2bf54487bce1980c2bbaa654eeef7b584f77ca03c55b532d4df2a3"
+  },
+  "resources": {
+    "free_gib": 184.77,
+    "build_gib": 13.9
+  },
+  "unchanged_baseline_evidence": [
+    {
+      "path": "Modules/Engine/Voxel/Sources/StructureEnvelope.swift",
+      "sha256": "62ca5c9ef7fa72c7d1cbd393d492e8c4db234417cb59e2272fec1cf5a8e69ee4",
+      "still_matches": true
+    },
+    {
+      "path": "Modules/Features/Analysis/Sources/SelectionProjections.swift",
+      "sha256": "77a452e9aa99233b44112d12b9896cc95c5873d117a0299b772847eddc6ef4a5",
+      "still_matches": true
+    },
+    {
+      "path": "Modules/Features/Analysis/Sources/ProjectionVolumes.swift",
+      "sha256": "89242c681c35adb1ff36c80090231ac7c05cbf973499a848093b02a5d22f172a",
+      "still_matches": true
+    },
+    {
+      "path": "Modules/Engine/Meshing/Sources/VolumeOverlay.swift",
+      "sha256": "f3085b5260ea4c8a4db9a114a907c1ed6733b45f5675b2bed95340b24e377a6d",
+      "still_matches": true
+    },
+    {
+      "path": "Modules/Engine/Meshing/Sources/OrthographicRaster.swift",
+      "sha256": "f1cdb76e703596fa88027d90f9c15b38e0b0f942638ee396d63f4694b461743a",
+      "still_matches": true
+    },
+    {
+      "path": "fixtures/schematics-structpro/Water/[AManofKent]Fishingboat.nbt",
+      "sha256": "3dec23e35e66bdb54ea98737c781b5946969d14d392322933288382149182b14",
+      "still_matches": true
+    },
+    {
+      "path": "fixtures/schematics-structpro/Village/MedivalTown/Stone/[Jdog18]BlueWolfInn.nbt",
+      "sha256": "036becb0ad2bf54487bce1980c2bbaa654eeef7b584f77ca03c55b532d4df2a3",
+      "still_matches": true
+    }
+  ],
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "preparation_failures": [
+    "The initial metamorphic test replaced three palette entries with duplicate air states, which the clipboard validator correctly rejected. The test now remaps only the 150 plant cell indices to the existing air entry and keeps a unique unchanged palette. Five other ProjectionTests already passed."
+  ],
+  "first_final_run_passed": false,
+  "final_tests": {
+    "Debug": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    },
+    "ASan": {
+      "passed": 6,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "contracts": [
+    "docs/decisions/0673-building-envelope-without-captured-landscape.md",
+    "docs/decisions/0676-translucent-voxel-volume-meshes.md",
+    "docs/product/structure-workshop-vision.md"
+  ],
+  "resources_after": {
+    "free_gib": 184.63,
+    "build_gib": 13.9
+  }
+}
