@@ -30,5 +30,5 @@ RenderMaterials владеет дополнительными BLEND-mip толь
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Rendering`; тесты — `./dev test LightingRegressionTests`.
 Подробности и открытые находки: [долг](../../../docs/debt.md).
-
+SelectionVertex передаёт экранную длину ребра без перспективной интерполяции; контуры и GuideLines используют единый период пунктира и projectEdgePoint для ближнего clipping.
 Прозрачный terrain-проход сохраняет заданную материалом сторонность: native single-sided отсекается в fragment, двусторонняя вода остаётся видимой с обратной стороны. Preview учитывает ту же метку самосвечения текстуры лавы, что и terrain.

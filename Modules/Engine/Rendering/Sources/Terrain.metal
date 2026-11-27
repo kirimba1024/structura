@@ -386,7 +386,21 @@ struct SelectionVertex {
     float4 position [[position]];
     float4 color;
     float dashed [[flat]];
+    float dashDistance [[center_no_perspective]];
 };
+
+float4 projectEdgePoint(float3 point, float3 other, constant CameraFrame &camera) {
+    if ((camera.flags & RenderOrthographicProjection) == 0) {
+        float depth = dot(point, camera.forward.xyz), otherDepth = dot(other, camera.forward.xyz);
+        if (depth < 0.101) {
+            if (otherDepth < 0.101) {
+                return float4(0, 0, -1, 1);
+            }
+            point = mix(point, other, (0.101 - depth) / (otherDepth - depth));
+        }
+    }
+    return projectPoint(point, camera);
+}
 
 vertex SelectionVertex selectionVertex(uint id [[vertex_id]], constant SelectionUniforms &box [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]]) {
     constexpr uint edges[24] = {0, 1, 0, 2, 0, 4, 1, 3, 1, 5, 2, 3, 2, 6, 3, 7, 4, 5, 4, 6, 5, 7, 6, 7};
@@ -394,14 +408,25 @@ vertex SelectionVertex selectionVertex(uint id [[vertex_id]], constant Selection
     uint corner = box.filled != 0 ? faces[id] : edges[id];
     float3 point = mix(box.lower.xyz, box.upper.xyz, float3(corner & 1, (corner >> 1) & 1, (corner >> 2) & 1));
     SelectionVertex out;
-    out.position = projectPoint(point, camera);
     out.color = box.color;
     out.dashed = box.filled == 0 ? float(box.dashed) : 0;
+    out.dashDistance = 0;
+    if (box.filled == 0) {
+        uint peer = edges[id ^ 1u];
+        float3 other = mix(box.lower.xyz, box.upper.xyz, float3(peer & 1, (peer >> 1) & 1, (peer >> 2) & 1));
+        out.position = projectEdgePoint(point, other, camera);
+        if ((id & 1u) != 0 && out.dashed > 0) {
+            float4 first = projectEdgePoint(other, point, camera);
+            out.dashDistance = length((out.position.xy / out.position.w - first.xy / first.w) * camera.viewport.xy) * 0.5;
+        }
+    } else {
+        out.position = projectPoint(point, camera);
+    }
     return out;
 }
 
 fragment float4 selectionFragment(SelectionVertex in [[stage_in]]) {
-    if (in.dashed > 0 && fmod(in.position.x + in.position.y, 14.0) > 8.0) {
+    if (in.dashed > 0 && fmod(in.dashDistance, 14.0) > 8.0) {
         discard_fragment();
     }
     return in.color;
@@ -409,21 +434,7 @@ fragment float4 selectionFragment(SelectionVertex in [[stage_in]]) {
 
 SelectionVertex edgeRibbon(float3 a, float3 b, uint corner, float4 color, float dashed, float width, constant CameraFrame &camera) {
     SelectionVertex out;
-    float da = dot(a, camera.forward.xyz), db = dot(b, camera.forward.xyz);
-    if ((camera.flags & RenderOrthographicProjection) == 0) {
-        if (da < 0.101 && db < 0.101) {
-            out.position = float4(0, 0, -1, 1);
-            out.color = color;
-            out.dashed = dashed;
-            return out;
-        }
-        if (da < 0.101) {
-            a = mix(a, b, (0.101 - da) / (db - da));
-        } else if (db < 0.101) {
-            b = mix(b, a, (0.101 - db) / (da - db));
-        }
-    }
-    float4 p = projectPoint(a, camera), q = projectPoint(b, camera);
+    float4 p = projectEdgePoint(a, b, camera), q = projectEdgePoint(b, a, camera);
     float2 delta = (q.xy / q.w - p.xy / p.w) * camera.viewport.xy;
     float length = max(0.001, metal::length(delta));
     float2 normal = float2(-delta.y, delta.x) / length * width / max(camera.viewport.xy, float2(1));
@@ -434,6 +445,7 @@ SelectionVertex edgeRibbon(float3 a, float3 b, uint corner, float4 color, float 
     out.position.z += 0.000002 * out.position.w;
     out.color = color;
     out.dashed = dashed;
+    out.dashDistance = float(endpoints[corner]) * length * 0.5;
     return out;
 }
 
@@ -579,9 +591,16 @@ fragment float4 modelFragment(PreviewFragment in [[stage_in]], bool frontFacing 
 
 vertex SelectionVertex guideVertex(uint id [[vertex_id]], const device float4 *points [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]]) {
     float4 point = points[id];
+    float3 other = points[id ^ 1u].xyz;
     SelectionVertex out;
-    out.position = projectPoint(point.xyz, camera);
+    out.position = projectEdgePoint(point.xyz, other, camera);
     out.color = point.w > 0.5 ? float4(0.35, 0.72, 1.0, 0.5) : float4(1.0, 0.88, 0.3, 0.65);
+    out.dashed = point.w == RenderGuideStructure || point.w == RenderGuideExpansion ? 1 : 0;
+    out.dashDistance = 0;
+    if ((id & 1u) != 0 && out.dashed > 0) {
+        float4 first = projectEdgePoint(other, point.xyz, camera);
+        out.dashDistance = length((out.position.xy / out.position.w - first.xy / first.w) * camera.viewport.xy) * 0.5;
+    }
     if (point.w == RenderGuideGrid) {
         out.color = float4(0.32, 0.43, 0.48, 0.45);
     }
