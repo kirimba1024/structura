@@ -145,6 +145,7 @@ package enum OrthographicRaster {
         }
         for (number, face) in ordered.enumerated() {
             if number % 256 == 0 { try Task.checkCancellation() }
+            let strictDepth = face.material.alpha == .blend && !face.overlay && face.layer == 0
             let projected = face.points.map(project)
             guard projected.allSatisfy({ point in (0..<3).allSatisfy { point[$0].isFinite } }),
                 face.uv.allSatisfy({ $0.x.isFinite && $0.y.isFinite }),
@@ -220,7 +221,7 @@ package enum OrthographicRaster {
                         if triangle[1] == 2 && w == 0 { continue }
                         let z = u * a.z + v * b.z + w * c.z
                         let index = x + y * width
-                        guard z <= depth[index] + 0.00001 else { continue }
+                        guard strictDepth ? z < depth[index] - 0.00001 : z <= depth[index] + 0.00001 else { continue }
                         let uv = face.uv[triangle[0]] * u + face.uv[triangle[1]] * v + face.uv[triangle[2]] * w
                         guard uv.x.isFinite, uv.y.isFinite else { throw WorldError.invalid("Projection texture coordinates exceed their numeric range") }
                         var texel = sample(uv, level: level)

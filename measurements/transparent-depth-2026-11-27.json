@@ -1,0 +1,237 @@
+{
+  "block": "RENDER25-05 ordinary BLEND depth over solid surfaces",
+  "date": "2026-11-27",
+  "baseline_commit": "2df676567687c187289b3a88bc4c86f2057172be",
+  "checks": [
+    {
+      "command": "transparent depth final: coplanar water, slab sides, overlays and visible water, Debug and ASan",
+      "pid": 30625,
+      "status": "passed",
+      "seconds": 179.905,
+      "source_sha256": "d1696a56675b7fc58586052eb3d1ee872a2a74a15a4b42165e4010bf0b03358b",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.AtlasMaterialFingerprintTests|MeshingTests\\.SurfaceMaterialFlowTests|MeshingTests\\.TextureAlphaRasterTests|MeshingTests\\.TransparentDepthRasterTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T034344.302242Z-7905e5/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 200834043904,
+            "build_bytes": 14614335488,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 30632,
+          "seconds": 45.972,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T034344.302242Z-7905e5/debug.xcresult",
+            "-only-testing:StructuraTests/FluidRenderingTests/testWaterAndLavaUseTheScenePassAndDisableRestoresTheImage",
+            "-only-testing:StructuraTests/ModelInspectionTests/testGrassOverlayKeepsItsOwnLayerInTerrainCachePreviewAndEveryProjection",
+            "-only-testing:StructuraTests/WaterloggedDepthRenderingTests",
+            "-only-testing:StructuraTests/WaterloggedPaletteRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T034344.302242Z-7905e5/debug-tests.log",
+          "storage": {
+            "free_bytes": 200812691456,
+            "build_bytes": 14615412736,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 31314,
+          "seconds": 33.968,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T034344.302242Z-7905e5/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AssetsTests\\.AtlasMaterialFingerprintTests|MeshingTests\\.SurfaceMaterialFlowTests|MeshingTests\\.TextureAlphaRasterTests|MeshingTests\\.TransparentDepthRasterTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T034344.302242Z-7905e5/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 200807940096,
+            "build_bytes": 14617096192,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 31379,
+          "seconds": 54.756,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T034344.302242Z-7905e5/debug-asan.xcresult",
+            "-only-testing:StructuraTests/FluidRenderingTests/testWaterAndLavaUseTheScenePassAndDisableRestoresTheImage",
+            "-only-testing:StructuraTests/ModelInspectionTests/testGrassOverlayKeepsItsOwnLayerInTerrainCachePreviewAndEveryProjection",
+            "-only-testing:StructuraTests/WaterloggedDepthRenderingTests",
+            "-only-testing:StructuraTests/WaterloggedPaletteRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T034344.302242Z-7905e5/asan-tests.log",
+          "storage": {
+            "free_bytes": 200772677632,
+            "build_bytes": 14618574848,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 31976,
+          "seconds": 44.673,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T034344.302242Z-7905e5/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T034344.302242Z-7905e5"
+    }
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/Meshing/Sources/OrthographicRaster.swift": "0a4cf0dcd8f4c153b87631a0bd320a7f3a8b6e8640c96d408fdb6b254106d6f9",
+    "Modules/Engine/Assets/Sources/Materials.swift": "b40a742904b8e7fe2dbeb6957f9a02770464c7862154567cc23a17255c997804",
+    "Modules/TestSupport/WaterloggedDepthFixture.swift": "fc28bc3f21bc057973fffa3267a5b64fec0ef4b4b7ecbd9c6758d022c6f2fbf4",
+    "Modules/Engine/Meshing/Tests/TransparentDepthRasterTests.swift": "2ed20b9bc4b49bb1fbc7547dc21eb24dd8a7bad0621d120a2bba7152595ee1b2",
+    "Modules/Shell/Tests/WaterloggedDepthRenderingTests.swift": "c137369156a9f0cd5337d8f7204bf20abc45dc5869e10defb5d82947edaac2ad"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "4d82815b4602a3102d59fb55ad317e6ec91e5dcfe02e29c84c4252023973a64f",
+    "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "ae9ed57a8f02683f20c09ac1cce21730c3759305cb40f2ee9d66602ec0bd8bec",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "e231983b70e151494a0250dafff315a1a708c518041a9e144d1f935abedd170a",
+    "Modules/Engine/Assets/Sources/SurfaceMaterial.swift": "b7558860381f45698bbeb500b24685eca49396d93475ddabd5fc6e328da11038"
+  },
+  "groups": [
+    "TransparentDepthRasterTests",
+    "SurfaceMaterialFlowTests",
+    "TextureAlphaRasterTests",
+    "AtlasMaterialFingerprintTests",
+    "WaterloggedDepthRenderingTests",
+    "ModelInspectionTests/testGrassOverlayKeepsItsOwnLayerInTerrainCachePreviewAndEveryProjection",
+    "FluidRenderingTests/testWaterAndLavaUseTheScenePassAndDisableRestoresTheImage",
+    "WaterloggedPaletteRenderingTests"
+  ],
+  "resources": {
+    "free_gib": 187.04,
+    "build_gib": 13.61
+  },
+  "coverage": [
+    "Native stone_slab top/bottom with and without waterlogged: all four CPU side projections preserve every opaque stone pixel and retain visible open water",
+    "Plain BLEND respects opaque depth when coplanar/behind, remains visible in front, and multiple transparent layers keep compositing without writing depth",
+    "Explicit overlays and object layers retain intentional coplanar color; existing grass overlay/material/mipmap checks remain valid",
+    "Offscreen 96x96 Metal checks eight native slab/camera combinations against the same colored fixture; dry/wet visible stone is unchanged and open water remains visible",
+    "Material and atlas fingerprints invalidate CPU-derived images after the depth-policy change; native water geometry, height and immersion are unchanged"
+  ],
+  "limits": [
+    "Current checkout preserves unrelated changes; hashes identify the verified snapshot",
+    "CPU depth uses the existing 1e-5 tolerance; only ordinary BLEND requires a strictly closer sample, while explicit overlays and layers retain the previous rule",
+    "Native 1.21.1 resources are recolored only in memory; no new fixture images, source-world writes, downloads, visible windows, new caches or Release",
+    "No new GPU code, ABI or per-pixel buffers; live native comparison, lava immersion and flow texture direction remain separate open items"
+  ],
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true
+}

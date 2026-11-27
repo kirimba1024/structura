@@ -733,3 +733,4 @@
 | 0751 | [Пустые столбцы сохраняют осадки после правки блоков](0751-empty-columns-keep-weather-after-edits.md) | принято; RENDER25-02 выполнен. |
 | 0752 | [Face shading и AO переключаются на готовом Preview](0752-preview-shading-switches-without-remeshing.md) | принято; RENDER25-03 выполнен. |
 | 0753 | [Mipmap сохраняет альфу BLEND отдельно от покрытия cutout](0753-material-specific-alpha-mipmaps.md) | принято; RENDER25-04 выполнен. |
+| 0754 | [Вода не перекрашивает камень при равной глубине CPU-проекции](0754-transparent-depth-matches-solid-surface.md) | принято; RENDER25-05, перекрытие waterlogged-полуплит в проекциях выполнено. |
