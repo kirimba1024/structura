@@ -20,6 +20,18 @@ float4 projectPoint(float3 relative, constant CameraFrame &camera) {
     float2 screen = float2(dot(relative, camera.right.xyz) * camera.projection.x, dot(relative, camera.up.xyz) * camera.projection.y);
     return (camera.flags & RenderOrthographicProjection) != 0 ? float4(screen, 1 - depth * camera.projection.z, 1) : float4(screen, camera.projection.z, depth);
 }
+float fragmentFog(float4 position, constant CameraFrame &camera) {
+    bool parallel = (camera.flags & RenderOrthographicProjection) != 0;
+    if (!parallel && position.z <= 0) {
+        return 1;
+    }
+    float depth = parallel ? (1 - position.z) / camera.projection.z : camera.projection.z / position.z;
+    float2 plane = (position.xy * 2 / max(camera.viewport.xy, float2(1)) - 1) / camera.projection.xy;
+    float3 point = float3(parallel ? plane : plane * depth, depth);
+    float3 squaredAxes = float3(dot(camera.right.xyz, camera.right.xyz), dot(camera.up.xyz, camera.up.xyz), dot(camera.forward.xyz, camera.forward.xyz));
+    float distance = sqrt(dot(point * point, 1 / squaredAxes));
+    return saturate(max(0.0, distance - camera.fogStart) * camera.fog.w);
+}
 float3 sampledFaceLight(uint light, float2 uv, constant float4 *lightmap) {
     return mix(mix(lightmap[RenderCornerLight(light, 0)].rgb, lightmap[RenderCornerLight(light, 1)].rgb, uv.x),
                mix(lightmap[RenderCornerLight(light, 3)].rgb, lightmap[RenderCornerLight(light, 2)].rgb, uv.x), uv.y);
@@ -140,8 +152,7 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]], const device Quad
     out.uv = uv;
     out.material =
         (quad.surface & RenderTextureMask) | (((quad.surface >> RenderTerrainKindShift) & (RenderMaterialKindMask | RenderPreserveTextureAlpha)) << 16);
-    out.tintFog = float4(float3(quad.tint & 255, (quad.tint >> 8) & 255, (quad.tint >> 16) & 255) / 255.0,
-                         camera.fog.w > 0 ? max(0.0, length(relative) - camera.fogStart) * camera.fog.w : 0);
+    out.tintFog = float4(float3(quad.tint & 255, (quad.tint >> 8) & 255, (quad.tint >> 16) & 255) / 255.0, 0);
     uint shading = camera.flags;
     float ambient = (quad.shape & RenderFluidShape) != 0 || (shading & RenderDisableAmbientOcclusion) != 0
                         ? 1.0
@@ -240,7 +251,7 @@ fragment float4 terrainFragment(RasterFragment in [[stage_in]], bool frontFacing
         color.rgb *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 1.0, min(edge.x, edge.y)));
     }
     if (camera.fog.w > 0) {
-        color.rgb = mix(color.rgb, camera.fog.rgb, saturate(in.tintFog.w));
+        color.rgb = mix(color.rgb, camera.fog.rgb, fragmentFog(in.position, camera));
     }
     color.a = RenderSurfaceOpacity(color.a, surface);
     return color;
@@ -318,8 +329,7 @@ vertex ObjectVertex objectVertex(uint vertexID [[vertex_id]], const device Objec
     out.material = RenderObjectSurfaceFlags(quad.material.y, quad.material.z) |
                    ((quad.material.z & RenderObjectCreature) != 0 ? RenderObjectFragmentCreature : 0) | (quad.material.z & 0xffff0000u);
     out.opacity = RenderObjectOpacity(quad.material.z, quad.material.w);
-    out.tintFog = float4(float3(tint & 255, (tint >> 8) & 255, (tint >> 16) & 255) / 255.0,
-                         camera.fog.w > 0 ? max(0.0, length(relative) - camera.fogStart) * camera.fog.w : 0);
+    out.tintFog = float4(float3(tint & 255, (tint >> 8) & 255, (tint >> 16) & 255) / 255.0, 0);
     bool emissive = (out.material & RenderSurfaceEmissive) != 0;
     out.light = emissive ? float3(1)
                 : (shading & RenderSavedLighting) != 0 && (quad.material.z & RenderObjectSavedLight) != 0
@@ -364,8 +374,8 @@ fragment float4 objectFragment(ObjectFragment in [[stage_in]], bool frontFacing 
     }
     color.rgb *= in.light;
     if (camera.fog.w > 0) {
-        color.rgb =
-            (in.material & RenderSurfaceFadeFog) != 0 ? color.rgb * (1 - saturate(in.tintFog.w)) : mix(color.rgb, camera.fog.rgb, saturate(in.tintFog.w));
+        float fog = fragmentFog(in.position, camera);
+        color.rgb = (in.material & RenderSurfaceFadeFog) != 0 ? color.rgb * (1 - fog) : mix(color.rgb, camera.fog.rgb, fog);
     }
     return float4(color.rgb, RenderSurfaceOpacity(color.a, in.material));
 }

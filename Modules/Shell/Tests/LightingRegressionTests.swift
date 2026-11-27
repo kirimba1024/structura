@@ -116,7 +116,7 @@ final class LightingRegressionTests: XCTestCase {
             textures: [TexturePixels(name: "tall_grass_bottom", rgba: Array(repeating: 255, count: 1024))], layers: ["tall_grass_bottom": 0])
         let initial = TerrainMesher.build(column, neighbors: [:], materials: materials)
         let root = NBT.compound([
-            "DataVersion": .int(3955), "xPos": .int(0), "zPos": .int(0),
+            "DataVersion": .int(3955), "xPos": .int(0), "zPos": .int(0), "isLightOn": .byte(1),
             "sections": .list(
                 type: 10,
                 [
@@ -215,9 +215,19 @@ final class LightingRegressionTests: XCTestCase {
         XCTAssertGreaterThan(editor[center], 200)
     }
 
+    func testFogStartIsAppliedAtTheVisiblePointRatherThanItsCorners() throws {
+        let white = [UInt8](repeating: 255, count: 1024)
+        let flags = RenderDisableFaceShading | RenderDisableAmbientOcclusion
+        let clear = try render(texture: white, light: 255, ao: 0, flags: flags)
+        let beforeStart = try render(texture: white, light: 255, ao: 0, flags: flags, fog: SIMD4(0.02, 0.05, 0.2, 1), fogStart: 2.05)
+        let center = (64 * 128 + 64) * 4
+        XCTAssertGreaterThan(clear[center], 240)
+        for channel in 0..<4 { XCTAssertEqual(beforeStart[center + channel], clear[center + channel]) }
+    }
+
     private func render(
         texture pixels: [UInt8], light: UInt32, ao: UInt32, corners: [UInt32]? = nil, flags: UInt32 = 0, daylightLevel: UInt32 = 255, kind: UInt32 = 3,
-        shape: UInt32 = 0, savedLight: UInt32? = nil
+        shape: UInt32 = 0, savedLight: UInt32? = nil, fog: SIMD4<Float> = .zero, fogStart: Float = 0
     ) throws -> [UInt8] {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let library = try device.makeDefaultLibrary(bundle: RenderingResources.bundle)
@@ -254,8 +264,10 @@ final class LightingRegressionTests: XCTestCase {
         let surface = levels.enumerated().reduce(UInt32(5 << 16) | kind << 19) { $0 | $1.element << (23 + $1.offset * 2) }
         var quad = TerrainQuad(position: 2048 << 8, surface: surface, tint: 0x00ff_ffff | light << 24, shape: shape, light: savedLight)
         var camera = CameraFrame(
-            right: SIMD4(1, 0, 0, 0), up: SIMD4(0, 1, 0, 0), forward: SIMD4(0, 0, -1, 0), projection: SIMD4(1, 1, 0.05, 0), flags: flags,
+            right: SIMD4(1, 0, 0, 0), up: SIMD4(0, 1, 0, 0), forward: SIMD4(0, 0, -1, 0), projection: SIMD4(1, 1, 0.05, 0), fog: fog, flags: flags,
             daylightLevel: daylightLevel)
+        camera.viewport = SIMD4(128, 128, 0, 0)
+        camera.fogStart = fogStart
         var lightmap = AtmosphereState(resources: AtmosphereResources(), dimension: "minecraft:overworld", biome: nil, time: 6000, world: nil, weather: false)
             .lightmap()
         var origin = SIMD4<Float>(-0.5, -0.5, -3, 0)
