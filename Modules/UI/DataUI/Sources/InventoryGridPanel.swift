@@ -53,12 +53,6 @@ package struct InventoryGridPanel: View {
     @State private var browser: ResourceBrowserSession?
     @State private var quantityBaseline = "1"
     @State private var detailsShown = false
-    @State private var pendingIcon: CGImage?
-    @State private var pendingIconID = ""
-    private struct ItemIconRequest: Equatable {
-        let item: String
-        let materials: Data?
-    }
     private struct Request: Hashable {
         let text: NBTString
         let editor: ObjectIdentifier
@@ -103,7 +97,6 @@ package struct InventoryGridPanel: View {
         .task(id: ImagesRequest(names: entries.values.compactMap { $0["id"]?.text }.sorted(), materials: materials?.fingerprint)) {
             await images.refresh(entries.values.compactMap { $0["id"]?.text }, materials: materials)
         }
-        .task(id: ItemIconRequest(item: editor.item, materials: materials?.fingerprint)) { await refreshPendingIcon() }
         .onAppear { slotNumber = String(editor.selected) }
         .onChange(of: editor.selected) { _, slot in
             slotNumber = String(slot)
@@ -269,8 +262,13 @@ package struct InventoryGridPanel: View {
             } label: {
                 Group {
                     if let name = shownItem(slot) {
-                        if let icon = images.images[name] ?? (slot == editor.selected && pendingIconID == name ? pendingIcon : nil) {
+                        if let icon = images.images[name] {
                             PixelArtImage(icon).padding(2)
+                        } else if slot == editor.selected, editor.hasInputChanges {
+                            ResourceIcon(name, kind: "item", materials: materials, side: 26).padding(2)
+                        } else if let failure = images.failures[name] {
+                            CatalogThumbnail(image: nil, name: ObjectNames.display(name), kind: "item", identifier: name, problem: failure)
+                                .frame(width: 26, height: 26).padding(2)
                         } else {
                             ActionIcon("shippingbox").font(.system(size: 16)).foregroundStyle(Appearance.secondaryInk)
                         }
@@ -446,22 +444,6 @@ package struct InventoryGridPanel: View {
                 problem = error.localizedDescription
             }
         }
-    }
-
-    private func refreshPendingIcon() async {
-        pendingIcon = nil
-        let item = editor.item
-        let materials = materials
-        guard !item.isEmpty, let materials else { return }
-        do {
-            let icon = try await Self.worker.runCancellable { check in
-                try check()
-                return try ResourcePreview.image(ResourceIdentifier(item).identifier, materials: materials)
-            }
-            guard !Task.isCancelled, editor.item == item, self.materials?.fingerprint == materials.fingerprint, let icon else { return }
-            pendingIconID = ResourceIdentifier(item).identifier
-            pendingIcon = PixelImage.rgba(Data(icon.pixels), width: icon.width, height: icon.height)
-        } catch {}
     }
 
     private func refresh() async {

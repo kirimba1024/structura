@@ -1,0 +1,369 @@
+{
+  "block": "CLEAN03/G9: inventory icons distinguish failure, cached absence and cancellation; pending icon reuses the common owner",
+  "date": "2026-11-27",
+  "baseline_commit": "ae47c8458241a966089b6a573453e0db936eea9f",
+  "checks": [
+    {
+      "command": "CLEAN03/G9 inventory icon failures: two-icon batches, retry/nil/cancel/bounds, actual grid and Save/Undo; Debug and ASan",
+      "pid": 16071,
+      "status": "failed",
+      "reason": null,
+      "seconds": 55.674,
+      "source_sha256": "e373723175552079a2b2d3b19e72aa65f4d04b11814b7321bf1b7be63a132394",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T155242.793871Z-07b16b/debug.xcresult",
+            "-only-testing:StructuraTests/InventoryChoiceWorkflowTests",
+            "-only-testing:StructuraTests/InventoryIconFailureTests",
+            "-only-testing:StructuraTests/InventoryImagesTests",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests/testCancelledSlotWaiterDoesNotStartAndTheNextRequestWakesOnCompletion",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests/testCancellingOneSharedIconConsumerKeepsTheOtherResult",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests/testFailedIconCanBeRetriedAndConfirmedAbsenceIsCached",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T155242.793871Z-07b16b/debug-tests.log",
+          "storage": {
+            "free_bytes": 197195190272,
+            "build_bytes": 14859448320,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 16088,
+          "seconds": 55.174,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 13,
+            "passedTests": 10,
+            "failedTests": 3,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "InventoryChoiceWorkflowTests/testChoosingAnItemInAnEmptyPlayerSlotSavesThroughTheProfileOwner()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InventoryChoiceWorkflowTests/testChoosingAnItemInAnEmptyPlayerSlotSavesThroughTheProfileOwner",
+                "testName": "testChoosingAnItemInAnEmptyPlayerSlotSavesThroughTheProfileOwner()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "InventoryChoiceWorkflowTests/testChoosingStoneOneInAnEmptyChestSavesWithoutUpdateAndUndoesAsOneAction()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InventoryChoiceWorkflowTests/testChoosingStoneOneInAnEmptyChestSavesWithoutUpdateAndUndoesAsOneAction",
+                "testName": "testChoosingStoneOneInAnEmptyChestSavesWithoutUpdateAndUndoesAsOneAction()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"compound(WorldModel.NBTCompound(storage: [WorldModel.NBTString(value: \"Items\"): WorldModel.NBT.list(type: 10, [WorldModel.NBT.compound(WorldModel.NBTCompound(storage: [WorldModel.NBTString(value: \"Slot\"): WorldModel.NBT.byte(0), WorldModel.NBTString(value: \"Foreign\"): WorldModel.NBT.long(99), WorldModel.NBTString(value: \"id\"): WorldModel.NBT.string(\"minecraft:stone\"), WorldModel.NBTString(value: \"count\"): WorldModel.NBT.int(3)]))]), WorldModel.NBTString(value: \"Foreign\"): WorldModel.NBT.list(type: 0, [])]))\") is not equal to (\"compound(WorldModel.NBTCompound(storage: [WorldModel.NBTString(value: \"Items\"): WorldModel.NBT.list(type: 10, [WorldModel.NBT.compound(WorldModel.NBTCompound(storage: [WorldModel.NBTString(value: \"count\"): WorldModel.NBT.int(3), WorldModel.NBTString(value: \"Foreign\"): WorldModel.NBT.long(99), WorldModel.NBTString(value: \"Slot\"): WorldModel.NBT.byte(0), WorldModel.NBTString(value: \"id\"): WorldModel.NBT.string(\"minecraft:stone\")]))]), WorldModel.NBTString(value: \"Foreign\"): WorldModel.NBT.list(type: 4, [])]))\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 4,
+                "testIdentifierString": "InventoryIconFailureTests/testStoredAndPendingSlotErrorsReachIssuesWithoutChangingItemsAndTextureRecoveryKeepsInput()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InventoryIconFailureTests/testStoredAndPendingSlotErrorsReachIssuesWithoutChangingItemsAndTextureRecoveryKeepsInput",
+                "testName": "testStoredAndPendingSlotErrorsReachIssuesWithoutChangingItemsAndTextureRecoveryKeepsInput()"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261127T155242.793871Z-07b16b"
+    },
+    {
+      "command": "CLEAN03/G9 inventory icon failures: corrected three Debug scenarios, complete ASan; production unchanged",
+      "pid": 16621,
+      "status": "passed",
+      "reason": null,
+      "seconds": 79.216,
+      "source_sha256": "9d03a1388c0c2c4b068c62878072fd73e92cc57931c860f2908eb86dd6fd8e49",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T160718.395659Z-6c40bc/debug.xcresult",
+            "-only-testing:StructuraTests/InventoryChoiceWorkflowTests/testChoosingAnItemInAnEmptyPlayerSlotSavesThroughTheProfileOwner",
+            "-only-testing:StructuraTests/InventoryChoiceWorkflowTests/testChoosingStoneOneInAnEmptyChestSavesWithoutUpdateAndUndoesAsOneAction",
+            "-only-testing:StructuraTests/InventoryIconFailureTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T160718.395659Z-6c40bc/debug-tests.log",
+          "storage": {
+            "free_bytes": 198088855552,
+            "build_bytes": 14930497536,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 16653,
+          "seconds": 18.276,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T160718.395659Z-6c40bc/debug.xcresult"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T160718.395659Z-6c40bc/debug-asan.xcresult",
+            "-only-testing:StructuraTests/InventoryChoiceWorkflowTests",
+            "-only-testing:StructuraTests/InventoryIconFailureTests",
+            "-only-testing:StructuraTests/InventoryImagesTests",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests/testCancelledSlotWaiterDoesNotStartAndTheNextRequestWakesOnCompletion",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests/testCancellingOneSharedIconConsumerKeepsTheOtherResult",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests/testFailedIconCanBeRetriedAndConfirmedAbsenceIsCached",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T160718.395659Z-6c40bc/asan-tests.log",
+          "storage": {
+            "free_bytes": 198072905728,
+            "build_bytes": 14931058688,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 16742,
+          "seconds": 60.341,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T160718.395659Z-6c40bc/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T160718.395659Z-6c40bc"
+    }
+  ],
+  "coverage": [
+    "A failed item does not hide other icons; retry loads only the failure while successful images and confirmed absence stay cached",
+    "Malformed pixel data is a visible error rather than a prepared blank; loader cancellation remains neutral",
+    "Three pages of 200 distinct failures remain bounded within the same 256-ID retained inventory cache",
+    "Existing two-icon batching, input between batches, unchanged pending quantity across texture changes and late-result cancellation",
+    "Actual inventory form: selected empty slot 26 excludes the field icon as a cause; stored stone error must be reported from the grid, pending diamond error is visible, texture recovery keeps selected slot, item, Quantity=5 and unchanged typed raw NBT",
+    "Existing inventory correction, chest and player Save/Undo paths and shared resource-icon retry/cancellation/slot-waiter behavior"
+  ],
+  "review": [
+    "Keep the inventory two-icon worker batches, yield and 256-ID budget; failures remain separate from prepared success/nil and participate in eviction",
+    "Per-name failures preserve other batch results; cancellation or stale generation never becomes an error for the new request",
+    "Remove selected-item custom image task/request/state; use the existing ResourceIcon only when the selected pending item has no ready batch image",
+    "Stored-slot failures use existing CatalogThumbnail warning/hint/resourceIconFailure callback to WorkspaceView Issues; no new global logger, cache or worker",
+    "The rotation-axis candidate is not changed: clipboard validation and cancellation already propagate; expected unsupported transforms are a capability probe, not proof of an unreported data failure"
+  ],
+  "limits": [
+    "No visible window, physical tooltip hover, Release speedup or new render protocol claim",
+    "The native fixture leaves the operation input unaccepted; existing workflow tests separately cover Apply/Save/Undo",
+    "Current shared checkout is tested; unrelated source changes and exact NBT input are preserved, no standalone clean HEAD build claim"
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/UI/DataUI/Sources/InventoryImages.swift": "0e803278d8b3f77463d3ac5bdede78f23aa683a6409ae157bcbc3a6677098f5d",
+    "Modules/UI/DataUI/Sources/InventoryGridPanel.swift": "9ea13fb17770df3ad8fbf9880b9c0bd69c2e8e46eef1032abd276f3da4f6bf2c",
+    "Modules/Shell/Tests/InventoryImagesTests.swift": "3d04e179ff6bf0e0c0807f36ce8b8621fd6e5a7166d2e980822f8235b180b886",
+    "Modules/Shell/Tests/InventoryIconFailureTests.swift": "32c74b972bfc19986f6e9aa972b5bb47ce58096a72fb4df63ab3d40c7179d5a6",
+    "Modules/Shell/Tests/InventoryChoiceWorkflowTests.swift": "61f67c533e18a831b27e6792ae9ec85e92f9498dfb0a4e092e15a1a7965d4e06"
+  },
+  "integration_source_hashes": {
+    "Modules/UI/DataUI/Sources/ResourceIcon.swift": "294a19e5562999667e82340f9848699bb69dd462257e4f7adf19d5a9b5c319f7",
+    "Modules/UI/DataUI/Sources/CatalogPreview.swift": "247ba8b202042ed88a691000186f0e28c5137e7b4f7b6494a844382583feff88",
+    "Modules/UI/DataUI/Sources/ResourcePicker.swift": "3ee66f5ac2635e34a39469b3eee80ec655641cc18cd7aa73248e09afdc095646",
+    "Modules/Features/DataEditing/Sources/InventoryInputSession.swift": "793fa6ca3ff6190de5cf0ab0fa903ee39e9cdc704003e712ef66823c2cc1655f",
+    "Modules/Features/DataEditing/Sources/InventorySlotSession.swift": "c86bc48386939e9d547ec23b663dd2839e46fb40d2a0cee7e4acff3e57f5006b",
+    "Modules/Shell/Tests/UILayoutWait.swift": "c6075af3c2429b46da55b6c2f058c3ad750cf737cda5a7d11bba11ba672e4cd4",
+    "Modules/Shell/Sources/App/WorkspaceView.swift": "17cce14ad7e53eec9618ef2e87b69e9a53dbc4a1ef03a99be918a82618c28448",
+    "Modules/UI/DataUI/AGENTS.md": "b9d5950c181d4d4c5b1491ed110347e22bdf3eb54f67303c6043d61929aed545",
+    "docs/ui/editing.md": "1bb000fe01a426ef357d06e25452bc1cb86db3c91ca01a6133720368cb14760e"
+  },
+  "resources": {
+    "free_gib": 184.49,
+    "build_gib": 13.9
+  },
+  "source_blobs": {
+    "Modules/UI/DataUI/Sources/InventoryImages.swift": "de460e95835c680d9dd31e476f4af046cbbd106a",
+    "Modules/UI/DataUI/Sources/InventoryGridPanel.swift": "9293d424ca859d82cc02f879799a7f43b4950147",
+    "Modules/Shell/Tests/InventoryImagesTests.swift": "adeaba048290e8a6df64888d04fd7cc4b7fecef5",
+    "Modules/Shell/Tests/InventoryIconFailureTests.swift": "149dcaa09e04c5301397ccd57becb21993c8cf71",
+    "Modules/Shell/Tests/InventoryChoiceWorkflowTests.swift": "92486431c244e39ff2f0b8f79b1d583ee3ae545d"
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "initial_failure_triage": {
+    "run": "20261127T155242.793871Z-07b16b",
+    "new_fixture": "SNBT loses the element type of an empty list before the view is constructed; use a nonempty exact-long foreign list so the input can represent the intended type",
+    "legacy_expectations": "xcresult source locations: InventoryChoiceWorkflowTests:82 and :155 expect unaccepted input to count as dirty; the nested saveAll path additionally skips this unaccepted profile at :165/:168 under NO-DRAFTS27. Resolve against the active contract before changing assertions.",
+    "assertions": [
+      {
+        "test": "InventoryChoiceWorkflowTests/testChoosingAnItemInAnEmptyPlayerSlotSavesThroughTheProfileOwner()",
+        "location": {
+          "filePath": "<PROJECT>/Modules/Shell/Tests/InventoryChoiceWorkflowTests.swift",
+          "lineNumber": 155
+        },
+        "reason": "XCTAssertTrue failed"
+      },
+      {
+        "test": "InventoryChoiceWorkflowTests/testChoosingAnItemInAnEmptyPlayerSlotSavesThroughTheProfileOwner()",
+        "location": {
+          "filePath": "<PROJECT>/Modules/Shell/Tests/InventoryChoiceWorkflowTests.swift",
+          "lineNumber": 155
+        },
+        "reason": "XCTAssertTrue failed"
+      },
+      {
+        "test": "InventoryChoiceWorkflowTests/testChoosingAnItemInAnEmptyPlayerSlotSavesThroughTheProfileOwner()",
+        "location": {
+          "filePath": "<PROJECT>/Modules/Shell/Tests/InventoryChoiceWorkflowTests.swift",
+          "lineNumber": 165
+        },
+        "reason": "XCTAssertEqual failed: (\"compound(WorldModel.NBTCompound(storage: [WorldModel.NBTString(value: \"Inventory\"): WorldModel.NBT.list(type: 10, [WorldModel.NBT.compound(WorldModel.NBTCompound(storage: [Wor"
+      },
+      {
+        "test": "InventoryChoiceWorkflowTests/testChoosingAnItemInAnEmptyPlayerSlotSavesThroughTheProfileOwner()",
+        "location": {
+          "filePath": "<PROJECT>/Modules/Shell/Tests/InventoryChoiceWorkflowTests.swift",
+          "lineNumber": 168
+        },
+        "reason": "XCTAssertFalse failed"
+      },
+      {
+        "test": "InventoryChoiceWorkflowTests/testChoosingStoneOneInAnEmptyChestSavesWithoutUpdateAndUndoesAsOneAction()",
+        "location": {
+          "filePath": "<PROJECT>/Modules/Shell/Tests/InventoryChoiceWorkflowTests.swift",
+          "lineNumber": 82
+        },
+        "reason": "XCTAssertTrue failed"
+      },
+      {
+        "test": "InventoryIconFailureTests/testStoredAndPendingSlotErrorsReachIssuesWithoutChangingItemsAndTextureRecoveryKeepsInput()",
+        "location": {
+          "filePath": "<PROJECT>/Modules/Shell/Tests/InventoryIconFailureTests.swift",
+          "lineNumber": 64
+        },
+        "reason": "XCTAssertEqual failed: (\"compound(WorldModel.NBTCompound(storage: [WorldModel.NBTString(value: \"Items\"): WorldModel.NBT.list(type: 10, [WorldModel.NBT.compound(WorldModel.NBTCompound(storage: [WorldMo"
+      }
+    ],
+    "resolution": "Only test input/expectations changed: exact nonempty long list is representable by SNBT; current slot input is not dirty under accepted 0768; Save all writes accepted profile edits, so the nested route explicitly accepts the current inventory first and verifies the prior Save all left input/disk untouched."
+  },
+  "first_snapshot_source_hashes": {
+    "Modules/UI/DataUI/Sources/InventoryImages.swift": "0e803278d8b3f77463d3ac5bdede78f23aa683a6409ae157bcbc3a6677098f5d",
+    "Modules/UI/DataUI/Sources/InventoryGridPanel.swift": "9ea13fb17770df3ad8fbf9880b9c0bd69c2e8e46eef1032abd276f3da4f6bf2c",
+    "Modules/Shell/Tests/InventoryImagesTests.swift": "3d04e179ff6bf0e0c0807f36ce8b8621fd6e5a7166d2e980822f8235b180b886",
+    "Modules/Shell/Tests/InventoryIconFailureTests.swift": "46affec3d52635693e7861dd9e99cd0953b8f25d3c890ab9a7e24ab37afda418"
+  },
+  "first_snapshot_source_blobs": {
+    "Modules/UI/DataUI/Sources/InventoryImages.swift": "de460e95835c680d9dd31e476f4af046cbbd106a",
+    "Modules/UI/DataUI/Sources/InventoryGridPanel.swift": "9293d424ca859d82cc02f879799a7f43b4950147",
+    "Modules/Shell/Tests/InventoryImagesTests.swift": "adeaba048290e8a6df64888d04fd7cc4b7fecef5",
+    "Modules/Shell/Tests/InventoryIconFailureTests.swift": "0dea94f3c904affa56915dedc89aad62f1e68b0e"
+  },
+  "verification_followup": "Keep the 10 passed Debug scenarios: all production sources and shared helper match their first-run hashes. Repeat only the three failed Debug methods after test-only corrections, then run all 13 ASan scenarios once on the final snapshot.",
+  "baseline_input_blobs": {
+    "Modules/UI/DataUI/Sources/InventoryImages.swift": {
+      "oid": "a0e81320468a65319b982eaf20801720ce42169d",
+      "sha256": "ab94e4461c16a99e57b0201e43e69bc81e732557dfac45b10dfd3596b69f24d9"
+    },
+    "Modules/UI/DataUI/Sources/InventoryGridPanel.swift": {
+      "oid": "ce6f70514d7862607aa989f7e1d446d4cecd77b9",
+      "sha256": "29c7edcee52e65e6b61fca556ddbedd5936cbd1087251f394983f4429fcb99f9"
+    },
+    "Modules/Shell/Tests/InventoryImagesTests.swift": {
+      "oid": "08d569d2c96fa97bbeae9a5002a75f6df1b5f30e",
+      "sha256": "b5e6b8de402559010414b49e276e8e3a81a60a90f9917c05b574fae19d5456c3"
+    },
+    "Modules/UI/DataUI/AGENTS.md": {
+      "oid": "401204aa512252d14715ef4b74b06993cfef351f",
+      "sha256": "74194c5009d408334fe9bebcfeaf977c5717085422eb692fe9a65a65517d6b42"
+    },
+    "docs/decisions/0473-display-geometry-and-preview-errors.md": {
+      "oid": "c8a507031567f1184d13156cacae47e393c9e50e",
+      "sha256": "46c22ad013d60a3552fb2f8fd2cd2c15f528d800eb4e16668d3bba628e405ec9"
+    },
+    "docs/research/2026-10-28-claude-followup.md": {
+      "oid": "30b03d1a48fc24bea94d67206c4a5643e2f09966",
+      "sha256": "66bb0fdd148d3055ffe6e57d50a3b50c8a4d0908d3b61a0ddd6ebc823e25eb73"
+    },
+    "docs/ui/editing.md": {
+      "oid": "b83309bc1b0b18d52fce209b26213853a92f907b",
+      "sha256": "894a77290ef8b04e3738439d9f8f89f760fa37317bd29b33fe499a45f1ce2457"
+    },
+    "Modules/Shell/Tests/InventoryChoiceWorkflowTests.swift": {
+      "oid": "1d400545f5612b506595e9c3662dd2012d791906",
+      "sha256": "d7c17809f5897c5d5259ab51d89f6b1c2d9aa2d3953ec38bc7e53045f85359f7"
+    }
+  },
+  "final_verification": {
+    "debug_unique_passed": 13,
+    "debug_previously_passed_kept": 10,
+    "debug_corrected_methods_passed": 3,
+    "asan_final_snapshot_passed": 13,
+    "skipped": 0,
+    "production_unchanged_since_first_run": true
+  },
+  "failed_bundle_removed": "build/dev/runs/20261127T155242.793871Z-07b16b/debug.xcresult"
+}

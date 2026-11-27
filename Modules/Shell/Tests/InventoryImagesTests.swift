@@ -138,4 +138,56 @@ import XCTest
         XCTAssertLessThanOrEqual(bounded.images.count, 256)
         XCTAssertTrue(images.images.isEmpty)
     }
+
+    func testAFileFailureDoesNotHideOtherIconsAndRetriesWithoutReloadingConfirmedAbsence() async throws {
+        let materials = try TestResources.materials()
+        let calls = Mutex<[String: Int]>([:])
+        let images = InventoryImages { name, _ in
+            let attempt = calls.withLock { counts in
+                let next = counts[name, default: 0] + 1
+                counts[name] = next
+                return next
+            }
+            if name == "broken", attempt == 1 { throw WorldError.invalid("Inventory icon refused") }
+            if name == "empty" { return nil }
+            return RasterImage(width: 1, height: 1, pixels: [30, 60, 90, 255])
+        }
+        let names = ["broken", "empty", "good"]
+        await images.refresh(names, materials: materials)
+        XCTAssertEqual(images.prepared, Set(["empty", "good"]))
+        XCTAssertEqual(Set(images.images.keys), Set(["good"]))
+        XCTAssertTrue(images.failures["broken"]?.contains("Inventory icon refused") == true)
+        await images.refresh(names, materials: materials)
+        XCTAssertEqual(images.prepared, Set(names))
+        XCTAssertEqual(Set(images.images.keys), Set(["broken", "good"]))
+        XCTAssertTrue(images.failures.isEmpty)
+        XCTAssertEqual(calls.withLock { $0 }, ["broken": 2, "empty": 1, "good": 1])
+    }
+
+    func testMalformedPixelsAreAnErrorAndLoaderCancellationRemainsNeutral() async throws {
+        let materials = try TestResources.materials()
+        let malformed = InventoryImages { _, _ in RasterImage(width: 1, height: 1, pixels: []) }
+        await malformed.refresh(["broken"], materials: materials)
+        XCTAssertTrue(malformed.images.isEmpty)
+        XCTAssertTrue(malformed.prepared.isEmpty)
+        XCTAssertTrue(malformed.failures["broken"]?.contains("invalid pixels") == true)
+        let cancelled = InventoryImages { _, _ in throw CancellationError() }
+        await cancelled.refresh(["cancelled"], materials: materials)
+        XCTAssertTrue(cancelled.images.isEmpty)
+        XCTAssertTrue(cancelled.prepared.isEmpty)
+        XCTAssertTrue(cancelled.failures.isEmpty)
+    }
+
+    func testRepeatedFailedPagesRemainBoundedAlongWithSuccessfulImages() async throws {
+        let materials = try TestResources.materials()
+        let images = InventoryImages { _, _ in throw WorldError.invalid("Icon unavailable") }
+        for page in 0..<3 {
+            let names = (0..<200).map { "page-\(page)-\($0)" }
+            await images.refresh(names, materials: materials)
+            XCTAssertEqual(Set(images.failures.keys), Set(names))
+            XCTAssertTrue(images.images.isEmpty)
+            XCTAssertTrue(images.prepared.isEmpty)
+            XCTAssertLessThanOrEqual(images.failures.count, 256)
+        }
+    }
 }

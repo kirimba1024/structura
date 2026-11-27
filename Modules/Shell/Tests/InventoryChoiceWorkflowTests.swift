@@ -79,7 +79,8 @@ import XCTest
         XCTAssertFalse(editing.objectModel.drafts.isDirty)
         input.item = "minecraft:stone"
         XCTAssertEqual(input.count, 1)
-        XCTAssertTrue(session.exit.hasUnsavedChanges)
+        XCTAssertTrue(input.hasInputChanges)
+        XCTAssertFalse(session.exit.hasUnsavedChanges)
         XCTAssertEqual(try Data(contentsOf: fixture.file), source)
         EditorCommand.apply.perform(in: session)
         await session.waitForDataAcceptance()
@@ -152,8 +153,14 @@ import XCTest
             XCTAssertEqual(input.item, "")
             XCTAssertFalse(players.hasUnsavedChanges)
             input.item = "minecraft:stone"
-            XCTAssertTrue(players.hasUnsavedChanges)
+            XCTAssertTrue(input.hasInputChanges)
+            XCTAssertFalse(players.hasUnsavedChanges)
             if nested {
+                try await players.saveAll()
+                XCTAssertEqual(try XCTUnwrap(PlayerStorage.list(scenario.world).first).player, scenario.player.player)
+                XCTAssertTrue(input.hasInputChanges)
+                try await players.acceptInventoryInput(for: scenario.player.id)
+                XCTAssertTrue(players.hasUnsavedChanges)
                 try await players.saveAll()
             } else {
                 let saved = await players.save()
