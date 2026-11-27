@@ -197,7 +197,7 @@ package enum TerrainMesher {
         for sy in sections {
             try check()
             let palette = prepared[column.address]![sy]!
-            if palette.allSatisfy({ blocks[Int($0)].isAir }) { continue }
+            if palette.allSatisfy({ air[Int($0)] && fluidKinds[Int($0)] == 0 }) { continue }
             let sectionCells = cells[sy]!
             let halo = try buildHalo(section: sy, address: column.address, columns: columns, palettes: prepared, center: cells, check: check)
             let surfaceHalo =

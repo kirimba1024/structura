@@ -729,3 +729,4 @@
 | 0747 | [Контролы следуют камере во время подготовки](0747-busy-controls-follow-the-camera.md) | принято; FLICKER-05 выполнен. |
 | 0748 | [Эффекты участвуют в показе и сохраняют выбранные источники](0748-effect-cadence-and-selected-sources.md) | принято; FLICKER-06 и FLICKER-17 выполнены. |
 | 0749 | [Модель осмотра сохраняется при переносе копии](0749-local-model-content-survives-pose-changes.md) | принято; FLICKER-16 выполнен. |
+| 0750 | [Вода waterlogged не зависит от лишних состояний палитры](0750-waterlogged-sections-keep-fluids.md) | принято; RENDER25-01 выполнен. |

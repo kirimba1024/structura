@@ -1,0 +1,238 @@
+{
+  "block": "RENDER25-01 preserve waterlogged special-block fluids across palette changes",
+  "date": "2026-11-27",
+  "baseline_commit": "b80e3ca51ded2ef15f46a6244d28e9d16002cca1",
+  "checks": [
+    {
+      "command": "waterlogged section final: native empty block models, palette independence, local preview and Metal pixels, Debug and ASan",
+      "pid": 13672,
+      "status": "passed",
+      "seconds": 91.208,
+      "source_sha256": "57f199f5d81ca09c68d73f9b3e560008b4d258760115d4556d58829e57f3c7c3",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.FluidSolidityTests|MeshingTests\\.WaterloggedSectionTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T010407.594229Z-a74098/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 201159319552,
+            "build_bytes": 14567702528,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 13679,
+          "seconds": 18.1,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T010407.594229Z-a74098/debug.xcresult",
+            "-only-testing:StructuraTests/FluidRenderingTests/testWaterAndLavaUseTheScenePassAndDisableRestoresTheImage",
+            "-only-testing:StructuraTests/WaterloggedPaletteRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T010407.594229Z-a74098/debug-tests.log",
+          "storage": {
+            "free_bytes": 201156399104,
+            "build_bytes": 14568194048,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 14082,
+          "seconds": 15.249,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T010407.594229Z-a74098/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.FluidSolidityTests|MeshingTests\\.WaterloggedSectionTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T010407.594229Z-a74098/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 201153024000,
+            "build_bytes": 14569381888,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 14129,
+          "seconds": 33.462,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T010407.594229Z-a74098/debug-asan.xcresult",
+            "-only-testing:StructuraTests/FluidRenderingTests/testWaterAndLavaUseTheScenePassAndDisableRestoresTheImage",
+            "-only-testing:StructuraTests/WaterloggedPaletteRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T010407.594229Z-a74098/asan-tests.log",
+          "storage": {
+            "free_bytes": 201123995648,
+            "build_bytes": 14569947136,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 14521,
+          "seconds": 23.867,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T010407.594229Z-a74098/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T010407.594229Z-a74098"
+    }
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "4d82815b4602a3102d59fb55ad317e6ec91e5dcfe02e29c84c4252023973a64f",
+    "Modules/Engine/Meshing/Tests/WaterloggedSectionTests.swift": "74e85a9337b079da4508ab27a94f6c8de24ab9d638aab1d5aad56f815a45692a",
+    "Modules/Shell/Tests/WaterloggedPaletteRenderingTests.swift": "5259969eb20cd19fd7b1b4753a3124b5e6bdc052bd80f91fa8d7be9e64dbf9af"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Assets/Sources/BlockModels.swift": "cb72dbbad108a34a1e8f390a9131bac552c0bcd19ddc7f004689029148e06682",
+    "Modules/Engine/WorldModel/Sources/FluidKind.swift": "e6d09f44a764c242885475594069152bcec0501e363ec3b440a20189b5ab87d8",
+    "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "720605c2b61b2e9c6ac28108c4392dba717751fdc97ae9afd6009c71da9db220",
+    "Modules/Engine/Meshing/Sources/PreviewBlocks.swift": "22e989f2ec749e9138c7e1b4f370964c2888d2f965b65c77656602f67bb925f0",
+    "Modules/Engine/Meshing/Sources/PreviewGeometry.swift": "1862f05024df3e07b5c3d635dca6c7fcae594e361561e30be9d822adb8523c23",
+    "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "acedfe5905f13124963f52d896111b5eb836e07b64c5e22385e711a63821db20",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "edb6acb2d7dec9340b87dc97995ba4880072f98bd287dd7bba95b345f2f65050",
+    "Modules/Engine/Rendering/Sources/Terrain.metal": "bcf862b1fccdf130a33cb32072785c5155df7e1e42f47aab474504f7806368bf"
+  },
+  "groups": [
+    "WaterloggedSectionTests",
+    "FluidSolidityTests",
+    "WaterloggedPaletteRenderingTests",
+    "FluidRenderingTests/testWaterAndLavaUseTheScenePassAndDisableRestoresTheImage"
+  ],
+  "resources": {
+    "free_gib": 187.34,
+    "build_gib": 13.57
+  },
+  "coverage": [
+    "Six native special-block families retain six water faces with a minimal palette, an unused stone entry, and a distant placed stone; ordinary and negative chunk/section coordinates, merged and unmerged packets",
+    "Native object geometry and material words remain identical to the corresponding dry block; dry blocks and empty sections emit no fluid",
+    "Single-state local clipboard models and exact Preview retain the chest and its water after removing unused palette entries",
+    "Four bounded native Metal frames compare palette variants byte-for-byte; the dry control keeps the chest and removes visible water pixels",
+    "Existing native solidity/corner/section-seam, approximation reporting, repaired Preview and world water/lava pass/disable controls"
+  ],
+  "limits": [
+    "Current worktree with preserved unrelated changes; hashes identify the full verified snapshot",
+    "One shared TerrainMesher skip condition changes; no registry, fluid-height, object-model, shader, lighting or file-write behavior is replaced",
+    "Native Java 1.21.1 materials use the existing installed fixture without downloads",
+    "No Release, full-world radius benchmark, broad matrix, visible windows, user-source writes or new caches; synthetic in-memory columns and one 128x96 Metal target"
+  ],
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "final_counts": {
+    "debug_package": 8,
+    "debug_offscreen": 2,
+    "asan_package": 8,
+    "asan_offscreen": 2,
+    "skipped": 0
+  }
+}
