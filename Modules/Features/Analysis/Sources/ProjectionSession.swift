@@ -43,9 +43,8 @@ package enum ProjectionScope: Equatable, Sendable {
                 + (sheet.volumeData?.byteCount ?? 0)
         }
     }
-    private struct BlockContent: Equatable {
-        let state: BlockState
-        let object: NBT?
+    private struct BlockContent: Sendable {
+        let value: BlockClipboard
         let materials: Data?
     }
     package typealias Request = SelectionRequest
@@ -190,8 +189,7 @@ package enum ProjectionScope: Equatable, Sendable {
     }
 
     package func showVirtual(_ value: BlockClipboard, at origin: BlockPosition = .zero, reveal: Bool = true) {
-        let content = Self.blockContent(value, materials: materials?.fingerprint)
-        clearReadyContent(preservingModel: content != nil && content == modelBlockContent)
+        clearReadyContent(preservingModel: preservesModel(matching: value))
         standaloneEntity = nil
         virtualRevision += 1
         virtualValue = value
@@ -205,9 +203,8 @@ package enum ProjectionScope: Equatable, Sendable {
     }
 
     package func preparePreview(_ message: String = "Preparing exact preview…", matching value: BlockClipboard? = nil) {
-        let content = value.flatMap { Self.blockContent($0, materials: materials?.fingerprint) }
         cancel()
-        clearReadyContent(preservingModel: content != nil && content == modelBlockContent)
+        clearReadyContent(preservingModel: value.map { preservesModel(matching: $0) } == true)
         request = nil
         virtualValue = nil
         standaloneEntity = nil
@@ -454,8 +451,15 @@ package enum ProjectionScope: Equatable, Sendable {
                 }
                 if mode != .sides {
                     guard let materials else { return }
-                    let blockContent = entityOnly ? nil : Self.blockContent(preview, materials: materials.fingerprint)
-                    if let blockContent, blockContent == modelBlockContent, let model {
+                    let blockContent = entityOnly ? nil : BlockContent(value: preview.value, materials: materials.fingerprint)
+                    let previous = modelBlockContent
+                    let compatible: Bool
+                    if let previous, let blockContent {
+                        compatible = try await pool.runCancellable { check in try Self.sameContent(previous, blockContent, check: check) }
+                    } else {
+                        compatible = false
+                    }
+                    if compatible, let model {
                         let current = virtualContent != nil ? true : await document.matches(content.dependencies, in: request.dependencyBounds)
                         guard current, work.accepts(ticket) else { return }
                         modelKey = readyKey
@@ -530,13 +534,26 @@ package enum ProjectionScope: Equatable, Sendable {
         return CapturedSelection(revision: content.revision, value: content.value.withoutEntities, dependencies: content.dependencies)
     }
 
-    private static func blockContent(_ content: CapturedSelection, materials: Data?) -> BlockContent? {
-        blockContent(content.value, materials: materials)
+    private func preservesModel(matching value: BlockClipboard) -> Bool {
+        guard let content = modelBlockContent, content.materials == materials?.fingerprint else { return false }
+        let previous = content.value
+        guard value.size == SIMD3(1, 1, 1), previous.size == value.size, value.entities?.isEmpty != false, previous.entities?.isEmpty != false else {
+            return true
+        }
+        return value.state(.zero) == previous.state(.zero) && value.objects.first?.data == previous.objects.first?.data
     }
 
-    private static func blockContent(_ value: BlockClipboard, materials: Data?) -> BlockContent? {
-        guard value.size == SIMD3(1, 1, 1), value.entities?.isEmpty != false, let state = value.state(.zero) else { return nil }
-        return BlockContent(state: state, object: value.objects.first?.data, materials: materials)
+    nonisolated private static func sameContent(_ first: BlockContent, _ second: BlockContent, check: @Sendable () throws -> Void) throws -> Bool {
+        try check()
+        guard first.materials == second.materials else { return false }
+        let a = first.value
+        let b = second.value
+        guard a.dataVersion == b.dataVersion, a.size == b.size, a.anchorScope == b.anchorScope, a.objects == b.objects, a.entities == b.entities else {
+            return false
+        }
+        let same = a.hasSameBlocks(as: b)
+        try check()
+        return same
     }
 
     private static func previewContent(_ entity: WorldEntity) -> NBT? {

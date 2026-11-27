@@ -1,0 +1,353 @@
+{
+  "block": "FLICKER-16 reuse local model geometry across virtual clipboard poses",
+  "date": "2026-11-27",
+  "baseline_commit": "3fa1ec65b25ff60c29a987d6e6d642f9461133d0",
+  "checks": [
+    {
+      "command": "virtual model final: local content reuse, ready canvas, typed inputs and cancelled work, Debug and ASan",
+      "pid": 11420,
+      "status": "failed",
+      "seconds": 96.205,
+      "source_sha256": "11d4b36cdf12edd7e255ac9bf007c784f2ea7d6a605aba8158c0e8378735ad60",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.PreviewReuseTests|AnalysisTests\\.ProjectionSectionTests|AnalysisTests\\.ProjectionVolumeTests/testFreshCaptureCannotReuseMasksFromAnOlderDocumentView|AnalysisTests\\.ProjectionVolumeTests/testLayerSwitchesAndSectionReuseMasksAndPreserveTheSixWholeViews|AnalysisTests\\.VirtualModelContinuityTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T003745.507093Z-bda6ba/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 201252909056,
+            "build_bytes": 14563311616,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 11427,
+          "seconds": 41.984,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T003745.507093Z-bda6ba/debug.xcresult",
+            "-only-testing:StructuraTests/IsolateProjectionTests/testWholeRoomFollowsApplyUndoRedoAndBoundsWithoutFollowingSelection",
+            "-only-testing:StructuraTests/ModelInspectionTests/testFailedPreparationKeepsThePreviousHandleUsableAndAllowsRetry",
+            "-only-testing:StructuraTests/PreparedPreviewInspectionTests/testCopyAndPasteKeepTheirPreparedContentAndCancelDoesNotChangeTheDocument",
+            "-only-testing:StructuraTests/VirtualModelCanvasContinuityTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T003745.507093Z-bda6ba/debug-tests.log",
+          "storage": {
+            "free_bytes": 201249710080,
+            "build_bytes": 14564880384,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 11720,
+          "seconds": 53.736,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 4,
+            "passedTests": 3,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"SelectionModel\" - No blocks would change. Cancel this preview to adjust the operation.",
+                "targetName": "StructuraTests",
+                "testIdentifier": 4,
+                "testIdentifierString": "VirtualModelCanvasContinuityTests/testMovingTheSamePreparedPasteKeepsTheCanvasFrameAndDoesNotScheduleAnotherUpload()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/VirtualModelCanvasContinuityTests/testMovingTheSamePreparedPasteKeepsTheCanvasFrameAndDoesNotScheduleAnotherUpload",
+                "testName": "testMovingTheSamePreparedPasteKeepsTheCanvasFrameAndDoesNotScheduleAnotherUpload()"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261127T003745.507093Z-bda6ba",
+      "retry_reason": "17 package tests and three existing hosted tests passed. The new Paste fixture targeted its identical stone floor, correctly producing No blocks would change and no inspection model. Move the test paste into air at Y=1 before preparing the initial canvas; production unchanged."
+    },
+    {
+      "command": "virtual model final: local content reuse, ready canvas, typed inputs and cancelled work, Debug and ASan",
+      "pid": 11867,
+      "status": "passed",
+      "seconds": 143.887,
+      "source_sha256": "06c9b7229c84ae9ce17cd8f59886851eaf1010991f22f1950ab8271029ebe743",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.PreviewReuseTests|AnalysisTests\\.ProjectionSectionTests|AnalysisTests\\.ProjectionVolumeTests/testFreshCaptureCannotReuseMasksFromAnOlderDocumentView|AnalysisTests\\.ProjectionVolumeTests/testLayerSwitchesAndSectionReuseMasksAndPreserveTheSixWholeViews|AnalysisTests\\.VirtualModelContinuityTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T004231.114736Z-168ce7/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 201085382656,
+            "build_bytes": 14634094592,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 11874,
+          "seconds": 12.51,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T004231.114736Z-168ce7/debug.xcresult",
+            "-only-testing:StructuraTests/IsolateProjectionTests/testWholeRoomFollowsApplyUndoRedoAndBoundsWithoutFollowingSelection",
+            "-only-testing:StructuraTests/ModelInspectionTests/testFailedPreparationKeepsThePreviousHandleUsableAndAllowsRetry",
+            "-only-testing:StructuraTests/PreparedPreviewInspectionTests/testCopyAndPasteKeepTheirPreparedContentAndCancelDoesNotChangeTheDocument",
+            "-only-testing:StructuraTests/VirtualModelCanvasContinuityTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T004231.114736Z-168ce7/debug-tests.log",
+          "storage": {
+            "free_bytes": 201085173760,
+            "build_bytes": 14634110976,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 12006,
+          "seconds": 15.906,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T004231.114736Z-168ce7/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.PreviewReuseTests|AnalysisTests\\.ProjectionSectionTests|AnalysisTests\\.ProjectionVolumeTests/testFreshCaptureCannotReuseMasksFromAnOlderDocumentView|AnalysisTests\\.ProjectionVolumeTests/testLayerSwitchesAndSectionReuseMasksAndPreserveTheSixWholeViews|AnalysisTests\\.VirtualModelContinuityTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T004231.114736Z-168ce7/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 201083809792,
+            "build_bytes": 14634770432,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 12038,
+          "seconds": 57.111,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T004231.114736Z-168ce7/debug-asan.xcresult",
+            "-only-testing:StructuraTests/IsolateProjectionTests/testWholeRoomFollowsApplyUndoRedoAndBoundsWithoutFollowingSelection",
+            "-only-testing:StructuraTests/ModelInspectionTests/testFailedPreparationKeepsThePreviousHandleUsableAndAllowsRetry",
+            "-only-testing:StructuraTests/PreparedPreviewInspectionTests/testCopyAndPasteKeepTheirPreparedContentAndCancelDoesNotChangeTheDocument",
+            "-only-testing:StructuraTests/VirtualModelCanvasContinuityTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T004231.114736Z-168ce7/asan-tests.log",
+          "storage": {
+            "free_bytes": 201077317632,
+            "build_bytes": 14636818432,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 12321,
+          "seconds": 57.827,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T004231.114736Z-168ce7/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T004231.114736Z-168ce7"
+    }
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Features/Analysis/Sources/ProjectionSession.swift": "c9c18897108e85e9d065e625f595a95ec4f504f15b46153eb934aa6dcbfd4aba",
+    "Modules/Features/Analysis/Tests/VirtualModelContinuityTests.swift": "c33430dfe78cb9db379cf9845119f323d11880078677b71a76dcd69ffe6da656",
+    "Modules/Shell/Tests/VirtualModelCanvasContinuityTests.swift": "96a222c4f9493164900e8920fa0d1878824157121b078089d5cc79df504b9af6"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/WorldModel/Sources/BlockClipboard.swift": "17cdcf275ec7a9d74e0f7639acf26a149a30812e529bd847cbb09b59a471cefe",
+    "Modules/Features/Analysis/Composition/ProjectionPanel.swift": "8bd2dfbd8f18fdbecd830768d5d390e8f60afa2c0cea0c20cb578f594799c65f",
+    "Modules/Features/Analysis/Composition/SelectionModelView.swift": "84c2a9a73d1710362b28bdb179359a6e3ae99e8edeaa35c2a55ab3c8bc5dc60f",
+    "Modules/Engine/Meshing/Sources/SelectionModel.swift": "5550f04d669d60d4fe7ebb1cbd565406d8f01c606270b9822dea9260b8f6a29f",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "b0c7c3f97b5f931815bf79e088e4c6e9aab8f57e39abb5d658e940dc1dd109b4",
+    "Modules/Features/Editing/Sources/EditingPreview.swift": "ef808ca973db3126094fa5367b110d06f06660f0ba092c119b32a216cc3abb05",
+    "Modules/Shell/Tests/EditorFeedbackTests.swift": "dde2c972879e6eee71b5b2877f4d7e5590abfc515ad5b818199548dd9f773138"
+  },
+  "groups": [
+    "VirtualModelContinuityTests",
+    "PreviewReuseTests",
+    "ProjectionSectionTests",
+    "ProjectionVolumeTests/testLayerSwitchesAndSectionReuseMasksAndPreserveTheSixWholeViews",
+    "ProjectionVolumeTests/testFreshCaptureCannotReuseMasksFromAnOlderDocumentView",
+    "VirtualModelCanvasContinuityTests",
+    "PreparedPreviewInspectionTests/testCopyAndPasteKeepTheirPreparedContentAndCancelDoesNotChangeTheDocument",
+    "ModelInspectionTests/testFailedPreparationKeepsThePreviousHandleUsableAndAllowsRetry",
+    "IsolateProjectionTests/testWholeRoomFollowsApplyUndoRedoAndBoundsWithoutFollowingSelection"
+  ],
+  "resources": {
+    "free_gib": 187.28,
+    "build_gib": 13.63
+  },
+  "coverage": [
+    "One, two and 4096-cell virtual snapshots keep the same model revision, CPU geometry arrays and user orbit through positive/negative origins; palette reordering preserves the same local content",
+    "Changes to geometry, omitted cells, typed block NBT, mixed entity data, data version and materials must publish a replacement; preparation keeps the previous ready model until comparison/build completes",
+    "Held worker rejects older cancelled content and finishes with the latest compatible snapshot",
+    "Real prepared two-block Paste moves at three origins without clearing model or scheduling another canvas GPU preparation; the settled offscreen frame remains identical and Cancel leaves document/history/source bytes unchanged",
+    "Existing GPU failure recovery, model/six-side cache, volume/document freshness, Copy/Paste history and whole Isolate tracking checks"
+  ],
+  "limits": [
+    "Current worktree with preserved unrelated changes; hashes identify the full verified snapshot",
+    "The existing one-entry model content key retains immutable COW snapshot data; no new cache, worker, timer, public API or GUI traversal of large block arrays",
+    "Full local block/NBT comparisons use the existing bounded projection worker; native entity materials come from the installed fixture without downloads",
+    "No Release, broad matrix, visible windows, user-source writes or new caches; canvas uses a 64x64 target and one tiny GPU completion fence"
+  ],
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "final_counts": {
+    "debug_package": 17,
+    "debug_offscreen": 4,
+    "asan_package": 17,
+    "asan_offscreen": 4,
+    "skipped": 0
+  }
+}
