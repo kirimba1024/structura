@@ -280,6 +280,7 @@ Release-замер Isolate с 64 зомби: CPU поз на кадр и бай�
 OnGround/Motion/AngerTime и carriedBlockState; шесть native-профилей в те же времена.
 [Camel](../decisions/0633-native-camel-idle-in-saved-pose.md): полный setupAnim с Idle
 и завершённой сидячей позой, взрослый/детёныш, pitch -25/0/45; 12 профилей, 48 состояний.
+Доступность Walk сверяет владельца поля: чужие Sitting/Sleeping/Crouching не скрывают клип другого вида; native Camel Walk сохранён после парного сравнения 96 состояний.
 [Fox](../decisions/0634-native-fox-crouching-and-combined-idle.md): все восемь
 сочетаний Sitting/Sleeping/Crouching, взрослый/детёныш; 64 native-состояния.
 [Экипировка/look](../decisions/0635-native-equipped-humanoid-idle-and-walk.md): 14

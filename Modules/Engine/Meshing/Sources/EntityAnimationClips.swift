@@ -21,7 +21,12 @@ package enum EntityAnimationClips {
         let definitions = models.animations[kind] ?? [:]
         var result: [EntityAnimationID] = [.still]
         if EntityIdleMotion.supports(entity.data) || definitions["idle"] != nil { result.append(.idle) }
-        let savedRest = ["Sitting", "Sleeping", "Crouching"].contains { entity.data[$0]?.integer == 1 }
+        let savedRest: Bool =
+            switch kind {
+            case "wolf", "cat": entity.data["Sitting"]?.integer == 1
+            case "fox": ["Sitting", "Sleeping", "Crouching"].contains { entity.data[$0]?.integer == 1 }
+            default: false
+            }
         let seatedStill = entity.vehicle != nil && (EntityModelParts.isIllager(entity.data) || EndermanPose.carrying(entity.data))
         if EntityWalkMotion.supports(kind) && !savedRest && !seatedStill || definitions["walk"] != nil { result.append(.walk) }
         if kind == "turtle" { result.append(.init(rawValue: "swim")) }

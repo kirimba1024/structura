@@ -9,6 +9,80 @@ import simd
 @testable import Meshing
 
 final class EntityIdleAvailabilityTests: XCTestCase {
+    private struct NativeWalk: Decodable {
+        struct Profile: Decodable {
+            let sitting: Bool
+            let baby: Bool
+            let pitch: Float
+        }
+        struct Sample: Decodable {
+            let profile: String
+            let seconds: Double
+            let walk: Bool
+            let parts: [String: [Float]]
+        }
+        let version: String
+        let clientSHA256: String
+        let profiles: [String: Profile]
+        let samples: [Sample]
+        private enum CodingKeys: String, CodingKey {
+            case version, profiles, samples
+            case clientSHA256 = "client_sha256"
+        }
+    }
+
+    func testForeignRestFieldsDoNotChangeAnotherNativeKindsAvailableClips() throws {
+        let models = try XCTUnwrap(TestResources.java1211Materials().objects)
+        for kind in models.creatures.keys.sorted() {
+            let before = EntityAnimationClips.available(entity(kind), models: models)
+            for key in ["Sitting", "Sleeping", "Crouching"] {
+                if kind == "fox" || key == "Sitting" && ["wolf", "cat", "parrot"].contains(kind) { continue }
+                let value = entity(kind, extra: [key: .byte(1)])
+                let bytes = try NBTWriter.encode(value.data)
+                XCTAssertEqual(EntityAnimationClips.available(value, models: models), before, "\(kind):\(key)")
+                XCTAssertEqual(try NBTWriter.encode(value.data), bytes)
+            }
+        }
+        for (kind, fields) in [
+            ("wolf", ["Sitting": NBT.byte(1)]), ("cat", ["Sitting": .byte(1)]),
+            ("fox", ["Sitting": .byte(1)]), ("fox", ["Sleeping": .byte(1)]), ("fox", ["Crouching": .byte(1)]),
+        ] {
+            let before = EntityAnimationClips.available(entity(kind), models: models)
+            XCTAssertTrue(before.contains(.walk), kind)
+            let idle = kind == "fox" && (fields["Sleeping"] != nil || fields["Crouching"] != nil)
+            let expected: [EntityAnimationID] = [.still] + (idle ? [.idle] : []) + [.hurt, .death]
+            XCTAssertEqual(EntityAnimationClips.available(entity(kind, extra: fields), models: models), expected, kind)
+        }
+    }
+
+    func testCamelKeepsTheKeyframeWalkThatChangesBothNativeStandingAndSittingModels() throws {
+        let native = try JSONDecoder().decode(
+            NativeWalk.self, from: Data(contentsOf: TestResources.repositoryURL("Modules/Engine/Meshing/Tests/Fixtures/NativeCamelWalk.json")))
+        XCTAssertEqual(native.version, "1.21.1")
+        XCTAssertEqual(native.clientSHA256, "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99")
+        XCTAssertEqual(native.profiles.count, 12)
+        XCTAssertEqual(native.samples.count, 96)
+        let models = try XCTUnwrap(TestResources.java1211Materials().objects)
+        for (key, profile) in native.profiles {
+            let value = entity(
+                "camel",
+                extra: [
+                    "LastPoseTick": .long(profile.sitting ? -1234 : 1234), "Age": .int(profile.baby ? -100 : 0),
+                    "Rotation": .list(type: 5, [.float(0), .float(profile.pitch)]),
+                ])
+            let bytes = try NBTWriter.encode(value.data)
+            XCTAssertTrue(EntityAnimationClips.available(value, models: models).contains(.walk), key)
+            for time in [0.0, 0.25, 1, 5] {
+                let pair = native.samples.filter { $0.profile == key && $0.seconds == time }
+                XCTAssertEqual(pair.count, 2, key)
+                let restInput = try XCTUnwrap(pair.first { !$0.walk })
+                let walkingInput = try XCTUnwrap(pair.first { $0.walk })
+                XCTAssertNotEqual(restInput.parts, walkingInput.parts, "\(key) at \(time)")
+            }
+            XCTAssertEqual(try NBTWriter.encode(value.data), bytes)
+        }
+    }
+
     func testEveryNativeCreatureOffersIdleExactlyWhenItsVisibleGeometryMoves() throws {
         let models = try XCTUnwrap(TestResources.java1211Materials().objects)
         XCTAssertEqual(models.creatures.count, 84)

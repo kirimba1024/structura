@@ -13,6 +13,7 @@ parser.add_argument('--output', type=Path, required=True)
 mode = parser.add_mutually_exclusive_group()
 mode.add_argument('--saved-poses', action='store_true')
 mode.add_argument('--camel-poses', action='store_true')
+mode.add_argument('--camel-walk', action='store_true')
 mode.add_argument('--fox-poses', action='store_true')
 mode.add_argument('--equipped-poses', action='store_true')
 mode.add_argument('--riding-poses', action='store_true')
@@ -55,6 +56,10 @@ elif args.fox_poses:
     entry, marker, fixture_name = 'ExtractFoxIdle', 'STRUCTURA_FOX_IDLE=', 'NativeFoxIdle.json'
     expected_samples, expected_profiles = 64, 16
     scope = 'Full native prepareMobModel/setupAnim for all Sitting/Sleeping/Crouching Fox flag combinations and model young flag; settled crouch amount 3, zero limb/look/head roll; unscaled native model-part coordinates and visibility; no world, window, downloads, mappings or client copy.'
+elif args.camel_walk:
+    entry, marker, fixture_name = 'ExtractCamelIdle', 'STRUCTURA_CAMEL_WALK=', 'NativeCamelWalk.json'
+    expected_samples, expected_profiles = 96, 12
+    scope = 'Paired native Camel setupAnim with zero/nonzero limb inputs for standing/settled sitting, adult/baby and pitch -25/0/45 at 0/.25/1/5 seconds; native Idle runs equally in both samples. Sitting getter verified from LastPoseTick. No world, window, downloads, mappings or client copy.'
 elif args.camel_poses:
     entry, marker, fixture_name = 'ExtractCamelIdle', 'STRUCTURA_CAMEL_IDLE=', 'NativeCamelIdle.json'
     expected_samples, expected_profiles = 48, 12
@@ -84,7 +89,11 @@ try:
         classpath = os.pathsep.join(str(p) for p in [directory, capture.client, *capture.libraries] if p == directory or p.is_file())
         javac, java = capture.tools('javac', 'java')
         capture.run([javac, '-J-Xmx256m', '-J-XX:ActiveProcessorCount=2', '-cp', classpath, '-d', str(directory), *map(str, sources)], directory, 'compile.log')
-        extra = [str(renderer_registry)] if args.death_roots else []
+        extra = []
+        if args.death_roots:
+            extra = [str(renderer_registry)]
+        elif args.camel_walk:
+            extra = ['--compare-walk']
         capture.run([java, '-Xmx256m', '-XX:ActiveProcessorCount=2', '-Djava.awt.headless=true', '-cp', classpath, 'dev.structura.tools.' + entry, *extra], directory, 'capture.log')
         text = (capture.output / 'capture.log').read_text().split(marker, 1)[1]
         native, _ = json.JSONDecoder().raw_decode(text)

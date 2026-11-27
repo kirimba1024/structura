@@ -1,0 +1,342 @@
+{
+  "date": "2026-11-28",
+  "scope": "AN3: saved pose keys affect only their consuming animal family; native keyframe Walk remains separate",
+  "head": "a628d0dbaac538f1e14b5c97bdd548de7158c865",
+  "baseline": {
+    "Modules/Engine/Meshing/Sources/EntityAnimationClips.swift": {
+      "object": "44c4b83134fb9c27826900b4d09ad7d1a9942105",
+      "sha256": "c50a8ac9324898edb180ae581c56a9c2767ab62f8777871aad0cced2f3dd1cb5"
+    },
+    "Modules/Engine/Meshing/Tests/EntityIdleAvailabilityTests.swift": {
+      "object": "fd6721113b58236256322298bd499cb061999ff2",
+      "sha256": "3a67119e948716e1ecb8f98c8aa733eaa8e7be38a66e0302551ed045375121d1"
+    },
+    "Modules/Shell/Tests/ModelPlaybackControlsTests.swift": {
+      "object": "b1e8b7dfcd5db6e4a598f23e75a722b35a247988",
+      "sha256": "e82a72c028118096e69feaf086b8c9d37f7897cf9136f3121352d1c70538b603"
+    },
+    "tools/minecraft/ExtractCamelIdle.java": {
+      "object": "44780b22445b46e72e74edb1b3824e7c31711521",
+      "sha256": "d2e7777f1ccfb40cc79c042063806e4b1262d7687716f8fbba4a5c4ddb483250"
+    },
+    "tools/minecraft/extract-idle-families.py": {
+      "object": "269ec75536c02f84a5f141f5aaea5e32f7f69c4c",
+      "sha256": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "docs/decisions/0633-native-camel-idle-in-saved-pose.md": {
+      "object": "6df281f2fd1d7f93e9ae3d6769e0dbebd82f6ed4",
+      "sha256": "42ddb817eb46e99878b5083a639cc1918356ca15814e3890ef558f98cd8b97d6"
+    },
+    "docs/research/2026-10-28-claude-entity-animation.md": {
+      "object": "f3be1762d4feff65965bfb63e31374b8b9318bf1",
+      "sha256": "7f0e8963999bc250debd15c49e9f9f1a4e8279a39227cf9b6527afbc0ff92f8c"
+    },
+    "docs/product/models-and-animation.md": {
+      "object": "5cc5e25d8d1f9b947e9514bf9f599933f6a61347",
+      "sha256": "f25f72383eb19fbb1ccaea21f62f2f2beb87c0795be599ffeb00798b3f2c7ea9"
+    }
+  },
+  "checks": [
+    {
+      "command": [
+        "./dev",
+        "test",
+        "EntityIdleAvailabilityTests",
+        "CamelIdlePoseTests",
+        "RidingPoseTests",
+        "ModelPlaybackControlsTests/testSavedCreaturePosesOfferPlayableClipsWithoutChangingData",
+        "ModelPlaybackControlsTests/testCompactMenuSliderAndReducedMotionKeepTheSelectedEntityUnchanged"
+      ],
+      "pid": 54970,
+      "exit_code": 1,
+      "sources_before": "71e5a4a39ca2c7035d58b30dc8b837c0d6765044f11038bfbcc22f16e4e2ef3d",
+      "sources_after": "71e5a4a39ca2c7035d58b30dc8b837c0d6765044f11038bfbcc22f16e4e2ef3d",
+      "id": "20261127T223827.768410Z-f6e6b2",
+      "report": "build/dev/runs/20261127T223827.768410Z-f6e6b2/run.json",
+      "status": "failed",
+      "source_sha256": "e8e060964fbb373084483666cb21c040b9fb589004307ba65c4c8a2fdbfafeb4",
+      "seconds": 28.494,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 54978,
+          "seconds": 27.49,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 9,
+            "passedTests": 8,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 2,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[MeshingTests.EntityIdleAvailabilityTests testForeignRestFieldsDoNotChangeAnotherNativeKindsAvailableClips]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261127T223827.768410Z-f6e6b2/package-tests.log"
+        }
+      ]
+    },
+    {
+      "command": [
+        "./dev",
+        "test",
+        "EntityIdleAvailabilityTests",
+        "CamelIdlePoseTests",
+        "RidingPoseTests",
+        "ModelPlaybackControlsTests/testSavedCreaturePosesOfferPlayableClipsWithoutChangingData",
+        "ModelPlaybackControlsTests/testCompactMenuSliderAndReducedMotionKeepTheSelectedEntityUnchanged"
+      ],
+      "pid": 55435,
+      "exit_code": 0,
+      "sources_before": "f909a0d9d0b91bc99273abdb837c3bcf37aa89822fa6c4d53a42e9ca8fd67d06",
+      "sources_after": "f909a0d9d0b91bc99273abdb837c3bcf37aa89822fa6c4d53a42e9ca8fd67d06",
+      "id": "20261127T224127.444774Z-9bbecc",
+      "report": "build/dev/runs/20261127T224127.444774Z-9bbecc/run.json",
+      "status": "passed",
+      "source_sha256": "143d4fe6df89e83e09f1c92ef28b17372188763e6f4f89419f2cc3a92e5fbf94",
+      "seconds": 64.282,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 55444,
+          "seconds": 17.809,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261127T224127.444774Z-9bbecc/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 55587,
+          "seconds": 45.614,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261127T224127.444774Z-9bbecc/tests.log"
+        }
+      ]
+    },
+    {
+      "command": [
+        "./dev",
+        "test",
+        "EntityIdleAvailabilityTests",
+        "CamelIdlePoseTests",
+        "RidingPoseTests",
+        "ModelPlaybackControlsTests/testSavedCreaturePosesOfferPlayableClipsWithoutChangingData",
+        "ModelPlaybackControlsTests/testCompactMenuSliderAndReducedMotionKeepTheSelectedEntityUnchanged",
+        "--asan"
+      ],
+      "pid": 55743,
+      "exit_code": 0,
+      "sources_before": "f909a0d9d0b91bc99273abdb837c3bcf37aa89822fa6c4d53a42e9ca8fd67d06",
+      "sources_after": "f909a0d9d0b91bc99273abdb837c3bcf37aa89822fa6c4d53a42e9ca8fd67d06",
+      "id": "20261127T224232.050812Z-29d0d2",
+      "report": "build/dev/runs/20261127T224232.050812Z-29d0d2/run.json",
+      "status": "passed",
+      "source_sha256": "143d4fe6df89e83e09f1c92ef28b17372188763e6f4f89419f2cc3a92e5fbf94",
+      "seconds": 98.169,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 55752,
+          "seconds": 40.428,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261127T224232.050812Z-29d0d2/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 56247,
+          "seconds": 57.082,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261127T224232.050812Z-29d0d2/tests.log"
+        }
+      ]
+    }
+  ],
+  "source_snapshots": {
+    "71e5a4a39ca2c7035d58b30dc8b837c0d6765044f11038bfbcc22f16e4e2ef3d": {
+      "Modules/Engine/Meshing/Sources/EntityAnimationClips.swift": {
+        "sha256": "2b4c08cc815223bbeec9c74173ab846ac9cb1433ced7e5acfb24238b5ae102a8",
+        "object": "05f958b9e42cd21a38e71bcbefb3dbc3072d2271"
+      },
+      "Modules/Engine/Meshing/Tests/EntityIdleAvailabilityTests.swift": {
+        "sha256": "7ac6c3a6974e964288765e4e5ad0c95b63da7c8159bfc0f28deb78860605b225",
+        "object": "fd53b2ba9086447a74d4d11e92f260dfa65b2a17"
+      },
+      "Modules/Engine/Meshing/Tests/CamelIdlePoseTests.swift": {
+        "sha256": "63962963f7cf023c5e36c7491d0a0663a50bd4d85cd3025033531568c5578a8d",
+        "object": "32fa8b32849bbf4c16a7a01c0e68adfe0f02ba64"
+      },
+      "Modules/Engine/Meshing/Tests/RidingPoseTests.swift": {
+        "sha256": "6d8507b2d7a84f17568b416cecb68fe439d22a5024f869077dbe4801fbdcabc0",
+        "object": "fd6a74a895690775d0a1caa50d173eaed434c763"
+      },
+      "Modules/Shell/Tests/ModelPlaybackControlsTests.swift": {
+        "sha256": "394f499fdfd2001970177c2fe9aba35f4e1d6f7885a946aee00c0303648d551c",
+        "object": "eaacd067759141a0d3f1cc91290816cadd43f8ae"
+      },
+      "Modules/Engine/Meshing/Tests/Fixtures/NativeCamelWalk.json": {
+        "sha256": "5249cfa415fdea00be12900324d6a7e469094c45679b3d1ac7867d0315603bf8",
+        "object": "4d14d835aba9965a6173ba673d723167224d5d8c"
+      },
+      "tools/minecraft/ExtractCamelIdle.java": {
+        "sha256": "469daf72f0e8c3adc8a0d0d611ae7869935cb76dbcda4b94123d740708be2176",
+        "object": "7e880787a4b3a7d95033698b448fb07e5a5252ed"
+      },
+      "tools/minecraft/extract-idle-families.py": {
+        "sha256": "5296eaf5a3cbe15523c16c1a345f1ef5687548309fc7f66750ad35a9b47a2563",
+        "object": "c4f79c159cad581d53afbcb6e8b226f2aef29fe9"
+      }
+    },
+    "f909a0d9d0b91bc99273abdb837c3bcf37aa89822fa6c4d53a42e9ca8fd67d06": {
+      "Modules/Engine/Meshing/Sources/EntityAnimationClips.swift": {
+        "sha256": "2b4c08cc815223bbeec9c74173ab846ac9cb1433ced7e5acfb24238b5ae102a8",
+        "object": "05f958b9e42cd21a38e71bcbefb3dbc3072d2271"
+      },
+      "Modules/Engine/Meshing/Tests/EntityIdleAvailabilityTests.swift": {
+        "sha256": "8df53d307afb0eaacdac0328b8e59c5f938f8e90b3268c622b22e914a65a23f8",
+        "object": "2a88ee4387fbfd1b5e053bef5c1f493e49b3de81"
+      },
+      "Modules/Engine/Meshing/Tests/CamelIdlePoseTests.swift": {
+        "sha256": "63962963f7cf023c5e36c7491d0a0663a50bd4d85cd3025033531568c5578a8d",
+        "object": "32fa8b32849bbf4c16a7a01c0e68adfe0f02ba64"
+      },
+      "Modules/Engine/Meshing/Tests/RidingPoseTests.swift": {
+        "sha256": "6d8507b2d7a84f17568b416cecb68fe439d22a5024f869077dbe4801fbdcabc0",
+        "object": "fd6a74a895690775d0a1caa50d173eaed434c763"
+      },
+      "Modules/Shell/Tests/ModelPlaybackControlsTests.swift": {
+        "sha256": "394f499fdfd2001970177c2fe9aba35f4e1d6f7885a946aee00c0303648d551c",
+        "object": "eaacd067759141a0d3f1cc91290816cadd43f8ae"
+      },
+      "Modules/Engine/Meshing/Tests/Fixtures/NativeCamelWalk.json": {
+        "sha256": "5249cfa415fdea00be12900324d6a7e469094c45679b3d1ac7867d0315603bf8",
+        "object": "4d14d835aba9965a6173ba673d723167224d5d8c"
+      },
+      "tools/minecraft/ExtractCamelIdle.java": {
+        "sha256": "469daf72f0e8c3adc8a0d0d611ae7869935cb76dbcda4b94123d740708be2176",
+        "object": "7e880787a4b3a7d95033698b448fb07e5a5252ed"
+      },
+      "tools/minecraft/extract-idle-families.py": {
+        "sha256": "5296eaf5a3cbe15523c16c1a345f1ef5687548309fc7f66750ad35a9b47a2563",
+        "object": "c4f79c159cad581d53afbcb6e8b226f2aef29fe9"
+      }
+    }
+  },
+  "status": "passed: 11 Debug and 11 ASan; no skips",
+  "native": {
+    "command": [
+      "python3",
+      "tools/minecraft/extract-idle-families.py",
+      "--camel-walk",
+      "--output",
+      "/private/tmp/structura-camel-walk-2026-11-28"
+    ],
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "fixture_sha256": "5249cfa415fdea00be12900324d6a7e469094c45679b3d1ac7867d0315603bf8",
+    "fixture_bytes": 91694,
+    "profiles": 12,
+    "samples": 96,
+    "standing_pairs_with_walk_difference": 24,
+    "sitting_pairs_with_walk_difference": 24,
+    "previous_idle_samples_preserved": 48,
+    "scope": "Paired native Camel setupAnim with zero/nonzero limb inputs for standing/settled sitting, adult/baby and pitch -25/0/45 at 0/.25/1/5 seconds; native Idle runs equally in both samples. Sitting getter verified from LastPoseTick. No world, window, downloads, mappings or client copy.",
+    "sources": {
+      "ExtractCamelIdle.java": "469daf72f0e8c3adc8a0d0d611ae7869935cb76dbcda4b94123d740708be2176",
+      "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+      "ExtractEntityLocomotion.java": "d9a96cf7e2122e45925d178ffac1c1de7ff1842fa24971e3ebe946611036b290",
+      "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09"
+    },
+    "processes": [
+      {
+        "pid": 54598,
+        "exit_code": 0,
+        "seconds": 1.2015935420000001,
+        "log": "compile.log"
+      },
+      {
+        "pid": 54599,
+        "exit_code": 0,
+        "seconds": 2.671852041,
+        "log": "capture.log"
+      }
+    ]
+  },
+  "native_inference_correction": "An initial post-capture assertion assumed sitting Camel would ignore explicit limb input; the native result and fuu bytecode rejected that assumption before product changes. Native keyframe Walk remains available.",
+  "boundaries": [
+    "Clip availability changes; no animation geometry, clocks, data edits or new clips.",
+    "Real native menu is offscreen at 304/320 pt; no live-window interaction acceptance.",
+    "Other pending shared work is preserved; hashes describe actual tested files."
+  ],
+  "failure_triage": [
+    {
+      "run": "20261127T223827.768410Z-f6e6b2",
+      "cause": "The new positive-control assertion assumed Fox Sleeping/Crouching only removed Walk. Existing accepted behavior also enables Fox Idle.",
+      "fix": "Correct only the new test expectation to keep native Fox Idle; production unchanged after the first run.",
+      "first_package_result": "8 passed, 1 failed; hosted tests were not started."
+    }
+  ],
+  "final_verification": {
+    "debug": "20261127T224127.444774Z-9bbecc",
+    "asan": "20261127T224232.050812Z-29d0d2",
+    "checks_per_configuration": 11,
+    "package_checks": 9,
+    "hosted_checks": 2,
+    "skipped": 0,
+    "native_kinds_with_foreign_field_checks": 84,
+    "foreign_field_cases": 246,
+    "real_rest_cases": 5,
+    "saved_pose_menu_cases": 13,
+    "menu_widths": [
+      304,
+      320
+    ],
+    "unchanged_successful_snapshot": true
+  },
+  "contract_projection": {
+    "working_owner": "docs/product/models-and-animation.md",
+    "working_sha256": "40bb6bad99aeb3336d512bfc750d06d163f4d93507132a09ed9de322539f5fbd",
+    "working_object": "bd6c75f1612a2e0013f336c02c782eccb0092217",
+    "head_owner": "docs/product/data-and-individual.md",
+    "scope": "Only the four-line saved-field availability clarification is projected into HEAD's existing contract; the ongoing contract split stays separate."
+  },
+  "cleanup": [
+    "Kept one 91694-byte native fixture as a test input; removed this block's raw native capture and bytecode dump after extracting the useful results.",
+    "Kept the useful shared runner cache; no copied client or isolated source tree."
+  ]
+}

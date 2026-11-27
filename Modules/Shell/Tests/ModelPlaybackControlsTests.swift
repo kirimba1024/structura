@@ -248,6 +248,11 @@ import XCTest
         cases.append(("fox", ["Crouching": .byte(1)], true, false))
         cases.append(("fox", ["Sleeping": .byte(1), "Crouching": .byte(1), "Age": .int(-100)], true, false))
         cases.append(("fox", ["Sleeping": .byte(1), "Crouching": .byte(1), "Sitting": .byte(1)], true, false))
+        cases.append(("cow", ["Sitting": .byte(1), "Sleeping": .byte(1), "Crouching": .byte(1)], false, true))
+        cases.append(("cat", ["Sitting": .byte(1)], false, false))
+        cases.append(("wolf", ["Sitting": .byte(1)], false, false))
+        cases.append(("camel", ["LastPoseTick": .long(-1234)], true, true))
+        cases.append(("camel", ["LastPoseTick": .long(1234), "Sitting": .byte(1), "Sleeping": .byte(1), "Crouching": .byte(1)], true, true))
         cases.append(
             ("piglin", ["HandItems": .list(type: 10, [.compound([:]), .compound(["id": .string("minecraft:gold_ingot"), "count": .int(1)])])], true, true))
         cases.append(
@@ -283,7 +288,8 @@ import XCTest
                 let host = makeHost(controls, width: width, height: 76)
                 try await settle(host)
                 let menu = try animationMenu(host)
-                let expected = ["Still"] + (idle ? ["Idle"] : []) + (walks ? ["Walk"] : []) + ["Hurt", "Death"]
+                let nativeClips = kind == "camel" ? ["Dash", "Sit", "Sit Pose", "Stand up"] : []
+                let expected = ["Still"] + (idle ? ["Idle"] : []) + (walks ? ["Walk"] : []) + nativeClips + ["Hurt", "Death"]
                 XCTAssertEqual(menu.itemTitles, expected, kind)
                 XCTAssertEqual(controls.availabilityText.contains("Try Walk"), !idle && walks, kind)
                 if idle || walks {
