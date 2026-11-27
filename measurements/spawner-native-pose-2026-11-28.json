@@ -1,0 +1,226 @@
+{
+  "date": "2026-11-28",
+  "scope": "AN6 static spawner pose: native dimensions, scale, -30 degree tilt and unchanged block ownership/data; runtime rotation remains open.",
+  "status": "passed: 4 ASan checks on unchanged sources; 4 Debug cases passed, with a README-only global snapshot change.",
+  "head": "4dd228f8ad6dd662b4a74d626ed9dd4b30b01016",
+  "baseline": {
+    "Modules/Engine/Meshing/Sources/SpawnerGeometry.swift": {
+      "before": "43bdbaed16ff98e38d0910915a0e2d760f630b56",
+      "sha256": "9f61bbf3fd904ff926c986f4954189ff1a57f0eb40be17746b09e2dd33c15dad"
+    },
+    "Modules/Engine/Meshing/Tests/SpawnerGeometryTests.swift": {
+      "before": "5c5b24f2553bff4f4d951740adea22ffec48a5fe",
+      "sha256": "a29f0c7ec4c16ee464ff05b443d0d0472b98cfcae674122c8edf444f8d40d318"
+    },
+    "Modules/Shell/Tests/SpawnerRenderingTests.swift": {
+      "before": "ed926755c8cf27b378bd4c0abfc7be95bf978767",
+      "sha256": "1baa353def8b5a43c3c020f0939a97ab72f72240f7ebd8cde53687c76f64763e"
+    },
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": {
+      "before": "70ba84b4d9afaf4fbe910058914233386e4deee5",
+      "sha256": "929c3757a08c432bc1cf0199ba247fb760afaa8d1ec90c59b1753dba1b4bdca7"
+    },
+    "docs/decisions/0178-saved-spawner-model.md": {
+      "before": "26ba155dfca583f6797363f8b0b03e6a366cd29d",
+      "sha256": "09ab7059ce12a3131e879be500e66e0381c55ad27d0ce09fca0e5a42216ca025"
+    },
+    "docs/product/models-and-animation.md": {
+      "before": "585495920682b97c2a2da8ea1ec2e5fdb12f891c",
+      "sha256": "58776b6c1131ebc1a216736d81cec57dc65ad816d03a56877fadb881c79e5b27"
+    },
+    "docs/product/data-and-individual.md": {
+      "before": "ebe7f10f7ae15507857e38599e32894a2b1ee482",
+      "sha256": "265ce34a4af692951729fd4de82607086e210193c3ec949d619f56b25fea6b0d"
+    },
+    "docs/research/2026-10-28-claude-entity-animation.md": {
+      "before": "a93893f5d2b9c1f650a5cd019d8155ecc37479ee",
+      "sha256": "ec915575cf5a639094a8066608bfb90c0afe1df27e7c8896ee44f5d74a993e3d"
+    },
+    "docs/plan.md": {
+      "before": "1388d43286361c709bbd34b3cd1e8551369ace47",
+      "sha256": "8cdba2cc31386685a4597458028a8061f07707db0af080b969bf93094e4e87ac"
+    },
+    "tools/README.md": {
+      "before": "68f6f384dfbb6e6df917d4fd93c6dc0e67f83cab",
+      "sha256": "0262f3f989cc1a856c2bf353a6cb99f9b390e59084cb0c283dced7a42841d68c"
+    },
+    "docs/research/2026-10-28-claude-followup.md": {
+      "before": "8187356a6eda9a657463789ca93a85d8abff910a",
+      "sha256": "85f015bb0cea92bbcb7ddb6585096f2617ed074599f63386a6ed268dd6f5fc6a"
+    }
+  },
+  "input_sha256": {
+    "Modules/Engine/Meshing/Sources/SpawnerGeometry.swift": "7960f56126eaf9480e4202bae12354e1b07fdc694a4b28b75fc77a5a3de5ea47",
+    "Modules/Engine/Meshing/Tests/SpawnerGeometryTests.swift": "7fb87120cd75604ff516dafc1bf0b99d43101d78534c0ef344d672108e8241c3",
+    "Modules/Shell/Tests/SpawnerRenderingTests.swift": "35ddd43dd915fdf98a6f6a85b19529f0377c61e14c8ff5c285b9749e19fccf51",
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": "baad403b14e6cadb24a63abca9445de84c0bf42fcbefa7c09efccbabcae8ad53",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeSpawnerPose.json": "6c701faf85a6ca53ad934d2fbbf30631c1e04b42b6e93495d2b704f6702062e4",
+    "tools/minecraft/extract-spawner-pose.py": "c547b30b6645b9918a16c6fab4c5317d389784c4bde924d3605de835082ea7b9",
+    "tools/minecraft/ExtractSpawnerPose.java": "2f448eb66a7febefdcc9b596c7cb0bef92dc4be80649392fec3f570839d3dcad"
+  },
+  "native": {
+    "command": [
+      "python3",
+      "tools/minecraft/extract-spawner-pose.py",
+      "--output",
+      "/private/tmp/structura-spawner-2026-11-28/capture"
+    ],
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "scope": "Actual ghp spawner renderer at partial tick and spin zero, stopped at its null render-dispatcher boundary after native PoseStack operations; registered EntityType dimensions with native half-scale baby dimensions, 11 profiles; no model setup, world, window, downloads, mappings or client copy.",
+    "source_sha256": "2f448eb66a7febefdcc9b596c7cb0bef92dc4be80649392fec3f570839d3dcad",
+    "fixture": "Modules/Engine/Meshing/Tests/Fixtures/NativeSpawnerPose.json",
+    "fixture_sha256": "6c701faf85a6ca53ad934d2fbbf30631c1e04b42b6e93495d2b704f6702062e4",
+    "fixture_bytes": 2684,
+    "profile_count": 11,
+    "baby_profiles": 4,
+    "processes": [
+      {
+        "pid": 61743,
+        "exit_code": 0,
+        "seconds": 0.483831166,
+        "log": "compile.log"
+      },
+      {
+        "pid": 61746,
+        "exit_code": 0,
+        "seconds": 1.874786833,
+        "log": "capture.log"
+      }
+    ],
+    "renderer_bytecode_sha256": "8692952f24bc6b6e5516221df4f73a6ac67967ce5da5ffab4691bacd7f92cf44"
+  },
+  "checks": [
+    {
+      "id": "20261127T232940.945840Z-7c7fd5",
+      "report": "build/dev/runs/20261127T232940.945840Z-7c7fd5/run.json",
+      "command": "test SpawnerGeometryTests SpawnerRenderingTests",
+      "status": "failed",
+      "pid": 61838,
+      "source_sha256": "f895ee82f7cbc93ff4306cef1e3c2d61a6ff2df24dd7cc91077017e94bd0c2dd",
+      "sources_unchanged": true,
+      "seconds": 1.57,
+      "changed_sources": [],
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 61847,
+          "seconds": 1.208,
+          "log": "<PROJECT>/build/dev/runs/20261127T232940.945840Z-7c7fd5/package-tests.log"
+        }
+      ]
+    },
+    {
+      "id": "20261127T233029.694153Z-b018e6",
+      "report": "build/dev/runs/20261127T233029.694153Z-b018e6/run.json",
+      "command": "test SpawnerGeometryTests SpawnerRenderingTests",
+      "status": "changed",
+      "pid": 61863,
+      "source_sha256": "f895ee82f7cbc93ff4306cef1e3c2d61a6ff2df24dd7cc91077017e94bd0c2dd",
+      "sources_unchanged": false,
+      "seconds": 157.481,
+      "changed_sources": [
+        "tools/README.md"
+      ],
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 61871,
+          "seconds": 63.762,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261127T233029.694153Z-b018e6/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 62652,
+          "seconds": 93.112,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261127T233029.694153Z-b018e6/tests.log"
+        }
+      ]
+    },
+    {
+      "id": "20261127T233359.223923Z-00cda7",
+      "report": "build/dev/runs/20261127T233359.223923Z-00cda7/run.json",
+      "command": "test --asan SpawnerGeometryTests SpawnerRenderingTests",
+      "status": "passed",
+      "pid": 62930,
+      "source_sha256": "af1188635db60862746d0359dbe54d74a99d15d5f6dd580e39ee9153a7c0b250",
+      "sources_unchanged": true,
+      "seconds": 189.777,
+      "changed_sources": [],
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 62938,
+          "seconds": 89.894,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261127T233359.223923Z-00cda7/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 63664,
+          "seconds": 99.231,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261127T233359.223923Z-00cda7/tests.log"
+        }
+      ]
+    }
+  ],
+  "failure_triage": [
+    "First attempt stopped at SwiftPM manifest preparation because the existing compiler cache was not writable in the restricted execution context; no tests ran.",
+    "Debug package 3 and offscreen 1 passed; global result changed because tools/README.md was completed during that run. Swift/Metal/Java/fixture input hashes stayed equal.",
+    "Final ASan runs both package and real offscreen/save/cache paths on an unchanged global snapshot; no Debug rerun solely for the README change."
+  ],
+  "final_verification": {
+    "run": "20261127T233359.223923Z-00cda7",
+    "status": "passed",
+    "package_checks": 3,
+    "offscreen_checks": 1,
+    "skipped": 0,
+    "native_profiles": 11,
+    "offscreen_saved_variants": 6,
+    "source_snapshot_unchanged": true
+  },
+  "boundaries": [
+    "Spawners remain block geometry and are visible with Creatures hidden; no separate entity selection or world motion clock.",
+    "No runtime spin, Delay ticking, player-distance checks, new motion ABI, live window or user world writes.",
+    "The outer native transform is compared against actual entity meshes; the existing accepted global 180 degree model placement convention is preserved.",
+    "Shared foreign work, including the canonical-document split, is preserved."
+  ],
+  "cleanup": "Temporary Java classes are removed by the capture helper. Raw native logs and disassembly are removed after compact provenance and the 2684-byte fixture are retained."
+}

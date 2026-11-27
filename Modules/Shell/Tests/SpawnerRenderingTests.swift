@@ -51,8 +51,11 @@ import simd
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
-        for id in ["zombie", "sheep"] {
-            let entity: NBT = .compound(["id": .string("minecraft:" + id), "CustomName": .string("Preserved"), "Foreign": .short(-7)])
+        for (id, baby) in [("zombie", false), ("zombie", true), ("sheep", false), ("sheep", true), ("chicken", false), ("chicken", true)] {
+            var fields: [String: NBT] = ["id": .string("minecraft:" + id), "CustomName": .string("Preserved"), "Foreign": .short(-7)]
+            if baby { fields[id == "zombie" ? "IsBaby" : "Age"] = id == "zombie" ? .byte(1) : .int(-100) }
+            let entity = NBT.compound(fields)
+            let name = id + (baby ? "-baby" : "-adult")
             let spawn: NBT = .compound(["entity": entity, "custom_spawn_rules": .compound(["Foreign": .long(9_007_199_254_740_993)])])
             let potentials: NBT = .list(type: 10, [.compound(["weight": .int(3), "data": spawn])])
             let data: NBT = .compound([
@@ -68,7 +71,7 @@ import simd
             let visible = try await render(packet, creatures: true)
             XCTAssertEqual(hidden, visible, "The saved mob is part of the spawner, not a scene creature")
             XCTAssertGreaterThan(zip(hidden, empty).filter { $0 != $1 }.count, 100, id)
-            let file = root.appendingPathComponent(id + ".nbt")
+            let file = root.appendingPathComponent(name + ".nbt")
             let value = BlockClipboard(
                 dataVersion: 3955, size: SIMD3(repeating: 1), palette: [BlockState(name: "minecraft:spawner", properties: [:])], indices: [0],
                 objects: populated.blockEntities)
@@ -85,7 +88,8 @@ import simd
             if let directory = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
                 var rgba = hidden
                 for index in stride(from: 0, to: rgba.count, by: 4) { rgba.swapAt(index, index + 2) }
-                try ExportImages.png(rgba, width: 320, height: 320).write(to: URL(fileURLWithPath: directory).appendingPathComponent("spawner-" + id + ".png"))
+                try ExportImages.png(rgba, width: 320, height: 320).write(
+                    to: URL(fileURLWithPath: directory).appendingPathComponent("spawner-" + name + ".png"))
             }
         }
         await renderer.finish()

@@ -1,5 +1,6 @@
 import Assets
 import Foundation
+import Voxel
 import WorldModel
 import simd
 
@@ -28,24 +29,16 @@ struct SpawnerGeometry {
         guard packet.objects.allSatisfy(\.valid) else {
             return Self(quads: [], approximate: packet.approximateStates, issues: ["Invalid model for \(id). Its data is kept."])
         }
-        guard let first = packet.objects.first?.points.first else {
+        guard !packet.objects.isEmpty else {
             return Self(quads: [], approximate: packet.approximateStates, issues: packet.issues.union(["No static model for \(id). Its data is kept."]))
         }
-        var lower = SIMD3(first.x, first.y, first.z)
-        var upper = lower
-        for quad in packet.objects {
-            try check()
-            for point in quad.points {
-                let point = SIMD3(point.x, point.y, point.z)
-                lower = min(lower, point)
-                upper = max(upper, point)
-            }
-        }
-        let center = (lower + upper) / 2
-        let scale = 0.65 / max((upper - lower).max(), 0.001)
+        let bounds = EntityBounds.box(entity)
+        let size = bounds.map { SIMD3<Float>($0.upper - $0.lower) } ?? .zero
+        let scale: Float = 0.53125 / max(1, max(size.x, size.y))
+        let tilt = simd_quatf(angle: -.pi / 6, axis: SIMD3(1, 0, 0))
         let quads = try packet.objects.map { quad in
             try check()
-            let points = quad.points.map { (SIMD3($0.x, $0.y, $0.z) - center) * scale + SIMD3<Float>(repeating: 0.5) }
+            let points = quad.points.map { tilt.act(SIMD3($0.x, $0.y, $0.z) * scale) + SIMD3<Float>(0.5, 0.2, 0.5) }
             return quad.reshaped(points).motion(0).creature(false)
         }
         return Self(quads: quads, approximate: packet.approximateStates, issues: packet.issues)

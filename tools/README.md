@@ -357,6 +357,11 @@ python3 tools/minecraft/object-gallery.py --output /tmp/structura-object-gallery
 `--mappings` указывает заранее разрешённый официальный client.txt; инструмент
 ничего не скачивает. В проект входят только компактный каталог и численные fixtures.
 
+`minecraft/extract-spawner-pose.py --output <новая-папка>` снимает трансформ
+нулевой фазы самого renderer спавнера: 11 размеров семи видов, включая детёнышей.
+Установленный signed-клиент 1.21.1; без мира, окна, mappings, копии JAR и загрузок.
+Захват останавливается перед диспетчером модели; вращение и runtime-тики не имитируются.
+
 ## Block states и новые ресурсы
 
 `extract-creative-catalog.py` извлекает настоящие вкладки Creative, их порядок,

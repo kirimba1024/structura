@@ -1,8 +1,10 @@
 import Assets
 import Foundation
 import Meshing
+import TestSupport
 import WorldModel
 import XCTest
+import simd
 
 final class SpawnerGeometryTests: XCTestCase {
     private let position = BlockPosition(x: -13, y: 17, z: -11)
@@ -43,7 +45,7 @@ final class SpawnerGeometryTests: XCTestCase {
         return try ObjectMesher(library: models()).attach(to: empty, column: column, cells: cells)
     }
 
-    func testSavedTypeFitsInsideItsCageAndRemainsBlockGeometryWithoutChangingNBT() throws {
+    func testSavedTypeUsesNativeScaleAndTiltAndRemainsBlockGeometryWithoutChangingNBT() throws {
         for (id, textureStart) in [("minecraft:zombie", Float(0)), ("minecraft:sheep", Float(0.5))] {
             let saved = data(
                 .compound([
@@ -58,18 +60,63 @@ final class SpawnerGeometryTests: XCTestCase {
             XCTAssertEqual(quad.material.w, quad.block(at: SIMD3(3, 17, 5)).material.w, id)
             XCTAssertEqual(quad.geometry.uv0.x, textureStart, accuracy: 0.001, id)
             let points = packet.objects.flatMap(\.points)
-            for point in points {
-                XCTAssertTrue((3.17...3.83).contains(point.x), id)
-                XCTAssertTrue((17.17...17.83).contains(point.y), id)
-                XCTAssertTrue((5.17...5.83).contains(point.z), id)
-            }
-            XCTAssertEqual(points.map(\.y).max()! - points.map(\.y).min()!, 0.65, accuracy: 0.001, id)
+            let height: Float = id == "minecraft:zombie" ? 1.95 : 1.3
+            let expected = 2 * 0.53125 / height * cos(Float.pi / 6)
+            XCTAssertEqual(points.map(\.y).max()! - points.map(\.y).min()!, expected, accuracy: 0.001, id)
             XCTAssertTrue(packet.entityRanges.isEmpty)
             XCTAssertTrue(packet.effects.isEmpty)
             XCTAssertTrue(packet.issues.isEmpty)
             XCTAssertTrue(packet.approximateStates.isEmpty)
             XCTAssertEqual(column.blockEntities.first?.data, saved)
             XCTAssertTrue(column.entities.isEmpty)
+        }
+    }
+
+    func testSpawnerTransformMatchesNativeRendererForElevenSizesAndKeepsBabyProportions() throws {
+        struct Reference: Decodable {
+            struct Profile: Decodable {
+                let kind: String
+                let baby: Bool
+            }
+            struct Sample: Decodable {
+                let profile: String
+                let matrix: [Float]
+            }
+            let profiles: [String: Profile]
+            let samples: [Sample]
+        }
+        let url = try XCTUnwrap(Bundle.module.url(forResource: "NativeSpawnerPose", withExtension: "json", subdirectory: "Fixtures"))
+        let reference = try JSONDecoder().decode(Reference.self, from: Data(contentsOf: url))
+        XCTAssertEqual(reference.samples.count, 11)
+        let materials = try TestResources.java1211Materials()
+        let library = try XCTUnwrap(materials.objects)
+        let empty = TerrainPacket(
+            address: .init(x: 0, z: 0), opaque: [], translucent: [], minimumY: 0, maximumY: 0, sourceFingerprint: 0, approximateStates: [])
+        for sample in reference.samples {
+            let profile = try XCTUnwrap(reference.profiles[sample.profile])
+            var fields: [String: NBT] = ["id": .string("minecraft:" + profile.kind)]
+            if profile.baby { fields[profile.kind == "zombie" ? "IsBaby" : "Age"] = profile.kind == "zombie" ? .byte(1) : .int(-100) }
+            let saved = data(.compound(fields))
+            let populated = column(saved)
+            let packet = try ObjectMesher(library: library, materials: materials).attach(to: empty, column: populated)
+            let entity = WorldEntity(id: "minecraft:" + profile.kind, position: .zero, yaw: 0, data: .compound(fields))
+            let source = ChunkColumn(address: empty.address, dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: [entity])
+            let original = try ObjectMesher(library: library, materials: materials).attach(to: empty, column: source)
+            XCTAssertFalse(original.objects.isEmpty, sample.profile)
+            XCTAssertEqual(packet.objects.count, original.objects.count, sample.profile)
+            let m = sample.matrix
+            XCTAssertEqual(m.count, 16)
+            let transform = simd_float4x4(
+                SIMD4(m[0], m[1], m[2], m[3]), SIMD4(m[4], m[5], m[6], m[7]), SIMD4(m[8], m[9], m[10], m[11]), SIMD4(m[12], m[13], m[14], m[15]))
+            for (actual, before) in zip(packet.objects, original.objects) {
+                for (point, vertex) in zip(actual.points, before.points) {
+                    let expected = transform * SIMD4(vertex.x, vertex.y, vertex.z, 1) + SIMD4<Float>(3, 17, 5, 0)
+                    for axis in 0..<3 { XCTAssertEqual(point[axis], expected[axis], accuracy: 0.00001, sample.profile) }
+                }
+            }
+            XCTAssertTrue(packet.entityRanges.isEmpty)
+            XCTAssertTrue(packet.objects.allSatisfy { !$0.isCreature && $0.motionIndex == 0 })
+            XCTAssertEqual(populated.blockEntities.first?.data, saved)
         }
     }
 
