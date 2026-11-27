@@ -111,20 +111,23 @@ final class InteractionRefinementTests: XCTestCase {
             address == column.address ? DocumentSource(column: column, digest: Data()) : nil
         }
         let environment = CameraEnvironment()
+        func camera(_ position: SIMD3<Double>) -> CameraSnapshot {
+            CameraSnapshot(position: position, forward: SIMD3(0, 0, 1), aspect: 1, inputAt: nil)
+        }
         let eye = SIMD3<Double>(1.5, 15.5, 1.5)
         environment.connect(document)
-        XCTAssertEqual(environment.fog(at: eye, revision: 0, enabled: true), .zero)
+        XCTAssertEqual(environment.fog(for: camera(eye), revision: 0, enabled: true), .zero)
         await environment.waitUntilIdle()
-        XCTAssertGreaterThan(environment.fog(at: eye, revision: 0, enabled: true).w, 0)
-        XCTAssertEqual(environment.fog(at: eye, revision: 0, enabled: true, water: false, lava: true), .zero)
-        XCTAssertGreaterThan(environment.fog(at: eye, revision: 0, enabled: true, water: true, lava: false).w, 0)
-        XCTAssertEqual(environment.fog(at: SIMD3(1.5, 15.99, 1.5), revision: 0, enabled: true), .zero)
-        XCTAssertEqual(environment.fog(at: eye, revision: 0, enabled: false), .zero)
-        XCTAssertEqual(environment.fog(at: SIMD3(32, 15.5, 1), revision: 0, enabled: true), .zero)
+        XCTAssertGreaterThan(environment.fog(for: camera(eye), revision: 0, enabled: true).w, 0)
+        XCTAssertEqual(environment.fog(for: camera(eye), revision: 0, enabled: true, water: false, lava: true), .zero)
+        XCTAssertGreaterThan(environment.fog(for: camera(eye), revision: 0, enabled: true, water: true, lava: false).w, 0)
+        XCTAssertEqual(environment.fog(for: camera(SIMD3(1.5, 15.99, 1.5)), revision: 0, enabled: true), .zero)
+        XCTAssertEqual(environment.fog(for: camera(eye), revision: 0, enabled: false), .zero)
+        XCTAssertEqual(environment.fog(for: camera(SIMD3(32, 15.5, 1)), revision: 0, enabled: true), .zero)
         await environment.waitUntilIdle()
-        XCTAssertEqual(environment.fog(at: SIMD3(32, 15.5, 1), revision: 0, enabled: true), .zero)
+        XCTAssertEqual(environment.fog(for: camera(SIMD3(32, 15.5, 1)), revision: 0, enabled: true), .zero)
         environment.connect(nil)
-        XCTAssertEqual(environment.fog(at: eye, revision: 0, enabled: true), .zero)
+        XCTAssertEqual(environment.fog(for: camera(eye), revision: 0, enabled: true), .zero)
     }
 
     func testFluidDetectionUsesEyeHeightAndRecognizesLavaAndWaterloggedBlocks() {

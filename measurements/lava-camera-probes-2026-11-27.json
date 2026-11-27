@@ -1,0 +1,233 @@
+{
+  "block": "RENDER25-06 lava camera near-plane probes",
+  "date": "2026-11-27",
+  "baseline_commit": "e11c893c7b9f35057a41cbd80294f9e5ae2681c3",
+  "checks": [
+    {
+      "command": "lava camera probes final: rotation, corners, water priority and fog continuity, Debug and ASan",
+      "pid": 33366,
+      "status": "passed",
+      "seconds": 151.292,
+      "source_sha256": "3f3720cd886227efab107867c909ef612db174042cb6d76b72b83dd2e6c87da8",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.FluidCameraProbeTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T040922.953686Z-d7eaa4/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 200691093504,
+            "build_bytes": 14619652096,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 33373,
+          "seconds": 33.497,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T040922.953686Z-d7eaa4/debug.xcresult",
+            "-only-testing:StructuraTests/CameraEnvironmentContinuityTests",
+            "-only-testing:StructuraTests/InteractionRefinementTests",
+            "-only-testing:StructuraTests/LavaCameraEnvironmentTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T040922.953686Z-d7eaa4/debug-tests.log",
+          "storage": {
+            "free_bytes": 200694951936,
+            "build_bytes": 14620778496,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 33859,
+          "seconds": 32.473,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T040922.953686Z-d7eaa4/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MeshingTests\\.FluidCameraProbeTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T040922.953686Z-d7eaa4/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 200691257344,
+            "build_bytes": 14622285824,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 33958,
+          "seconds": 42.536,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T040922.953686Z-d7eaa4/debug-asan.xcresult",
+            "-only-testing:StructuraTests/CameraEnvironmentContinuityTests",
+            "-only-testing:StructuraTests/InteractionRefinementTests",
+            "-only-testing:StructuraTests/LavaCameraEnvironmentTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T040922.953686Z-d7eaa4/asan-tests.log",
+          "storage": {
+            "free_bytes": 200661753856,
+            "build_bytes": 14622994432,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 34428,
+          "seconds": 42.245,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T040922.953686Z-d7eaa4/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T040922.953686Z-d7eaa4"
+    }
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/Meshing/Sources/FluidImmersion.swift": "162c8301ee8aa0cc083f7f32947d7ab1d52b5a49c12ecaf058276e121b5efb39",
+    "Modules/Shell/Sources/App/CameraEnvironment.swift": "5e46fca4a7d2ec436af41954c5c5112ef0eac6cd8d3796ab8f1a0c89d36785bd",
+    "Modules/Shell/Tests/LavaCameraEnvironmentTests.swift": "92fc26c7215e4d06b78e8d5ec16d6080b1cb3bea557fa8cc64ec3ac9f7771153",
+    "Modules/Engine/Meshing/Tests/FluidCameraProbeTests.swift": "fa47bafce51e0d0ee8809eda086155bcd9792bdb0e5c3ca73b9bfca23170c099",
+    "Modules/Shell/Tests/CameraEnvironmentContinuityTests.swift": "2c02da2d9db4160dc433baefae8418438019ffce02f0c8bb27441d310311c1c9",
+    "Modules/Shell/Tests/InteractionRefinementTests.swift": "09ac4c51e992e93cfd8ec40e649122a798bec4f5b8f9d9aa123611c3f5464b1c"
+  },
+  "integration_source_hashes": {
+    "Modules/Shell/Sources/App/MetalViewport.swift": "139ab2a20c61c2ccf6b2bfebf50795dcc24452088f61b1e8f0828b7203089859",
+    "Modules/Engine/Meshing/Sources/CameraSnapshot.swift": "d446ae1ec05af3c1de74199a22fcb45fcb0613fce66a5e37ae6fb6d1a9229789",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "e231983b70e151494a0250dafff315a1a708c518041a9e144d1f935abedd170a"
+  },
+  "groups": [
+    "FluidCameraProbeTests",
+    "LavaCameraEnvironmentTests",
+    "CameraEnvironmentContinuityTests",
+    "InteractionRefinementTests"
+  ],
+  "resources": {
+    "free_gib": 186.91,
+    "build_gib": 13.62
+  },
+  "coverage": [
+    "Native 0.05-block camera probe center and four corners, aspect ratio, pitched direction and orthographic span",
+    "Water uses only the eye with a strict height threshold and retains priority over near-plane lava; lava includes its exact surface",
+    "Fixed-eye rotation and eye-inside/near-plane-outside cases across positive and negative chunk/section edges",
+    "Corner-only lava, water/lava/off toggles, cross-column removal/Undo and previous ready fog retention",
+    "Actual MetalViewport presentation receives the full camera and draws/restores 96x96 offscreen fog; temporary structure source bytes remain unchanged",
+    "Existing camera continuity, late read, reconnect, observation and fog interaction checks"
+  ],
+  "limits": [
+    "Current checkout preserves unrelated changes; source hashes identify the tested snapshot",
+    "Native probe distance is 0.05 block; terrain GPU clipping, fluid mesh geometry, water thresholds and fog color/density are unchanged",
+    "At most nine column addresses per camera request, one existing LatestTask reader and no file I/O in the frame callback",
+    "No source-world writes, downloads, visible windows, new cache directories or Release",
+    "Offscreen application verification and existing native 1.21.1 bytecode evidence; a visible native client capture remains unperformed"
+  ],
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true
+}

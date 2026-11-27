@@ -10,7 +10,20 @@ package struct FluidImmersion: Sendable {
     package let fog: SIMD4<Float>
 
     package func contains(_ position: SIMD3<Double>) -> Bool {
-        kind != 0 && Int(floor(position.x)) == block.x && Int(floor(position.y)) == block.y && Int(floor(position.z)) == block.z && position.y < surface
+        kind != 0 && Int(floor(position.x)) == block.x && Int(floor(position.y)) == block.y && Int(floor(position.z)) == block.z
+            && (kind == 2 ? position.y <= surface : position.y < surface)
+    }
+
+    package static func probes(_ camera: CameraSnapshot) -> [(position: SIMD3<Double>, kind: Int)] {
+        let center = camera.position + SIMD3<Double>(camera.forward) * 0.05
+        let height = camera.orthographicSpan.map { Double($0) / 2 } ?? 0.05 * Double(CameraSnapshot.tangent)
+        let right = SIMD3<Double>(camera.right) * height * Double(camera.aspect)
+        let up = SIMD3<Double>(camera.up) * height
+        return [
+            (camera.position, 1), (center, 2),
+            (center - right - up, 2), (center - right + up, 2),
+            (center + right - up, 2), (center + right + up, 2),
+        ]
     }
 
     package static func sample(_ block: BlockPosition, column: ChunkColumn, colors: BiomeColors?) -> Self {

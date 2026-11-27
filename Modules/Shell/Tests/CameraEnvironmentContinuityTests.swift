@@ -21,25 +21,25 @@ import XCTest
                 let environment = CameraEnvironment()
                 let eye = point.vector + SIMD3(repeating: 0.5)
                 environment.connect(document)
-                XCTAssertEqual(environment.fog(at: eye, revision: 0, enabled: true), .zero)
+                XCTAssertEqual(environment.fog(for: camera(eye), revision: 0, enabled: true), .zero)
                 await environment.waitUntilIdle()
-                let ready = environment.fog(at: eye, revision: 0, enabled: true)
+                let ready = environment.fog(for: camera(eye), revision: 0, enabled: true)
                 XCTAssertGreaterThan(ready.w, 0)
                 XCTAssertEqual(environment.biome(at: eye), "minecraft:swamp")
                 let change = try await document.fill(
                     BlockSelection(.init(x: 40, y: 0, z: 8), .init(x: 40, y: 0, z: 8)),
                     with: .init(name: "minecraft:stone", properties: [:]), id: UUID())
                 XCTAssertGreaterThan(change.revision, 0)
-                XCTAssertEqual(environment.fog(at: eye, revision: change.revision, enabled: true), ready)
-                XCTAssertEqual(environment.fog(at: eye, revision: change.revision, enabled: false), .zero)
+                XCTAssertEqual(environment.fog(for: camera(eye), revision: change.revision, enabled: true), ready)
+                XCTAssertEqual(environment.fog(for: camera(eye), revision: change.revision, enabled: false), .zero)
                 XCTAssertEqual(
-                    environment.fog(at: eye, revision: change.revision, enabled: true, water: kind != "water", lava: kind != "lava"), .zero)
+                    environment.fog(for: camera(eye), revision: change.revision, enabled: true, water: kind != "water", lava: kind != "lava"), .zero)
                 await environment.waitUntilIdle()
-                XCTAssertEqual(environment.fog(at: eye, revision: change.revision, enabled: true), ready)
+                XCTAssertEqual(environment.fog(for: camera(eye), revision: change.revision, enabled: true), ready)
                 let outside = eye + SIMD3(64, 0, 0)
-                XCTAssertEqual(environment.fog(at: outside, revision: change.revision, enabled: true), .zero)
+                XCTAssertEqual(environment.fog(for: camera(outside), revision: change.revision, enabled: true), .zero)
                 await environment.waitUntilIdle()
-                XCTAssertEqual(environment.fog(at: outside, revision: change.revision, enabled: true), .zero)
+                XCTAssertEqual(environment.fog(for: camera(outside), revision: change.revision, enabled: true), .zero)
                 environment.connect(nil)
             }
         }
@@ -51,18 +51,18 @@ import XCTest
         let document = world(fluidColumn("water", at: point))
         let environment = CameraEnvironment()
         environment.connect(document)
-        _ = environment.fog(at: eye, revision: 0, enabled: true)
+        _ = environment.fog(for: camera(eye), revision: 0, enabled: true)
         await environment.waitUntilIdle()
-        let water = environment.fog(at: eye, revision: 0, enabled: true)
+        let water = environment.fog(for: camera(eye), revision: 0, enabled: true)
         XCTAssertGreaterThan(water.w, 0)
         let removal = try await document.fill(BlockSelection(point, point), with: .air, id: UUID())
-        XCTAssertEqual(environment.fog(at: eye, revision: removal.revision, enabled: true), water)
+        XCTAssertEqual(environment.fog(for: camera(eye), revision: removal.revision, enabled: true), water)
         await environment.waitUntilIdle()
-        XCTAssertEqual(environment.fog(at: eye, revision: removal.revision, enabled: true), .zero)
+        XCTAssertEqual(environment.fog(for: camera(eye), revision: removal.revision, enabled: true), .zero)
         let lava = BlockState(name: "minecraft:lava", properties: ["level": "0"])
         let replacement = try await document.fill(BlockSelection(point, point), with: lava, id: UUID())
         let changed = expectation(description: "Ready environment invalidates an idle observer")
-        XCTAssertEqual(environment.fog(at: eye, revision: replacement.revision, enabled: true), .zero)
+        XCTAssertEqual(environment.fog(for: camera(eye), revision: replacement.revision, enabled: true), .zero)
         withObservationTracking {
             _ = environment.revision
         } onChange: {
@@ -70,16 +70,16 @@ import XCTest
         }
         await environment.waitUntilIdle()
         await fulfillment(of: [changed], timeout: 1)
-        let readyLava = environment.fog(at: eye, revision: replacement.revision, enabled: true)
+        let readyLava = environment.fog(for: camera(eye), revision: replacement.revision, enabled: true)
         XCTAssertGreaterThan(readyLava.w, water.w)
         let undo = try await document.undo(id: UUID())
-        XCTAssertEqual(environment.fog(at: eye, revision: undo.revision, enabled: true), readyLava)
+        XCTAssertEqual(environment.fog(for: camera(eye), revision: undo.revision, enabled: true), readyLava)
         await environment.waitUntilIdle()
-        XCTAssertEqual(environment.fog(at: eye, revision: undo.revision, enabled: true), .zero)
+        XCTAssertEqual(environment.fog(for: camera(eye), revision: undo.revision, enabled: true), .zero)
         let redo = try await document.redo(id: UUID())
-        XCTAssertEqual(environment.fog(at: eye, revision: redo.revision, enabled: true), .zero)
+        XCTAssertEqual(environment.fog(for: camera(eye), revision: redo.revision, enabled: true), .zero)
         await environment.waitUntilIdle()
-        XCTAssertEqual(environment.fog(at: eye, revision: redo.revision, enabled: true), readyLava)
+        XCTAssertEqual(environment.fog(for: camera(eye), revision: redo.revision, enabled: true), readyLava)
         environment.connect(nil)
     }
 
@@ -92,7 +92,7 @@ import XCTest
             let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/old-camera-environment")) { await gate.read($0) }
             let environment = CameraEnvironment()
             environment.connect(document)
-            _ = environment.fog(at: eye, revision: 0, enabled: true)
+            _ = environment.fog(for: camera(eye), revision: 0, enabled: true)
             await fulfillment(of: [began], timeout: 1)
             let waiting = expectation(description: "Waiter attached to old environment work")
             let old = Task { @MainActor in
@@ -101,15 +101,15 @@ import XCTest
             }
             await fulfillment(of: [waiting], timeout: 1)
             environment.connect(disconnect ? nil : world(fluidColumn("lava", at: point)))
-            XCTAssertEqual(environment.fog(at: eye, revision: 0, enabled: true), .zero)
+            XCTAssertEqual(environment.fog(for: camera(eye), revision: 0, enabled: true), .zero)
             await environment.waitUntilIdle()
-            let expected = environment.fog(at: eye, revision: 0, enabled: true)
+            let expected = environment.fog(for: camera(eye), revision: 0, enabled: true)
             if disconnect { XCTAssertEqual(expected, .zero) } else { XCTAssertGreaterThan(expected.w, 0.1) }
             let revision = environment.revision
             await gate.release()
             await old.value
             XCTAssertEqual(environment.revision, revision)
-            XCTAssertEqual(environment.fog(at: eye, revision: 0, enabled: true), expected)
+            XCTAssertEqual(environment.fog(for: camera(eye), revision: 0, enabled: true), expected)
             environment.connect(nil)
         }
     }
@@ -168,6 +168,10 @@ import XCTest
         }
         await session.shutdown()
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
+    }
+
+    private func camera(_ position: SIMD3<Double>) -> CameraSnapshot {
+        CameraSnapshot(position: position, forward: SIMD3(0, 0, 1), aspect: 1, inputAt: nil)
     }
 
     private func fluidColumn(_ kind: String, at point: BlockPosition) -> ChunkColumn {

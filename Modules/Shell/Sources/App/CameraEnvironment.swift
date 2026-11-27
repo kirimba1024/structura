@@ -12,7 +12,6 @@ import WorldModel
     @ObservationIgnored private var document: WorldDocument?
     @ObservationIgnored private var colors: BiomeColors?
     @ObservationIgnored private var columns: [ColumnAddress: (revision: UInt64, value: ChunkColumn)] = [:]
-    @ObservationIgnored private var sample: FluidImmersion?
     @ObservationIgnored private var requested: ColumnAddress?
     @ObservationIgnored private var documentRevision: UInt64 = 0
     @ObservationIgnored private var retryAt = 0.0
@@ -24,14 +23,13 @@ import WorldModel
         self.document = document
         self.colors = colors
         columns = [:]
-        sample = nil
         requested = nil
         retryAt = 0
         documentRevision = 0
         revision &+= 1
     }
 
-    func fog(at position: SIMD3<Double>, revision: UInt64, enabled: Bool, water: Bool = true, lava: Bool = true) -> SIMD4<Float> {
+    func fog(for camera: CameraSnapshot, revision: UInt64, enabled: Bool, water: Bool = true, lava: Bool = true) -> SIMD4<Float> {
         guard let document else {
             if work.running {
                 work.cancel()
@@ -44,33 +42,42 @@ import WorldModel
             requested = nil
             documentRevision = revision
         }
-        let point = BlockPosition(x: Int(floor(position.x)), y: Int(floor(position.y)), z: Int(floor(position.z)))
-        if sample?.block != point {
-            sample = columns[point.column].map { FluidImmersion.sample(point, column: $0.value, colors: colors) }
+        let probes = FluidImmersion.probes(camera).map { probe in
+            (probe.position, probe.kind, BlockPosition(x: Int(floor(probe.position.x)), y: Int(floor(probe.position.y)), z: Int(floor(probe.position.z))))
         }
+        let point = probes[0].2
         let x = point.x & 15
         let z = point.z & 15
         let dx = x < 2 ? -1 : x > 13 ? 1 : 0
         let dz = z < 2 ? -1 : z > 13 ? 1 : 0
-        let needed = [point.column, point.column.offset(dx, 0), point.column.offset(0, dz), point.column.offset(dx, dz)]
+        var needed: [ColumnAddress] = []
+        for address in probes.map({ $0.2.column }) + [point.column.offset(dx, 0), point.column.offset(0, dz), point.column.offset(dx, dz)] {
+            if !needed.contains(address) { needed.append(address) }
+        }
         if let address = needed.first(where: { columns[$0]?.revision != revision }) {
             let now = ProcessInfo.processInfo.systemUptime
             if requested != address || !work.running && now >= retryAt {
                 requested = address
-                columns = columns.filter { abs($0.key.x - point.column.x) <= 1 && abs($0.key.z - point.column.z) <= 1 }
+                columns = columns.filter { needed.contains($0.key) }
                 work.start { [weak self] ticket in
                     let column = try? await document.column(address)
                     guard let self, work.accepts(ticket), self.document === document, documentRevision == revision else { return }
                     if let column {
                         columns[address] = (revision, column)
-                        if sample?.block.column == address { sample = nil }
                         self.revision &+= 1
                     }
                     retryAt = ProcessInfo.processInfo.systemUptime + 0.25
                 }
             }
         }
-        return enabled && (sample?.kind == 2 ? lava : water) && sample?.contains(position) == true ? sample!.fog : .zero
+        for (position, kind, point) in probes {
+            guard let column = columns[point.column]?.value else { continue }
+            let sample = FluidImmersion.sample(point, column: column, colors: colors)
+            if sample.kind == kind && sample.contains(position) {
+                return enabled && (kind == 2 ? lava : water) ? sample.fog : .zero
+            }
+        }
+        return .zero
     }
 
     func biome(at position: SIMD3<Double>) -> String? {
