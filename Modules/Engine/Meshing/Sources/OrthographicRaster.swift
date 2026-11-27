@@ -16,17 +16,19 @@ package struct RasterImage: Sendable {
     }
 }
 
-package enum OrthographicRaster {
-    private static func linear(_ byte: Float) -> Float {
-        let value = byte / 255
+package enum RasterColor {
+    package static func linear(_ byte: UInt8) -> Float {
+        let value = Float(byte) / 255
         return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
     }
 
-    private static func encoded(_ value: Float) -> UInt8 {
+    package static func encoded(_ value: Float) -> UInt8 {
         let value = value <= 0.0031308 ? value * 12.92 : 1.055 * pow(value, 1 / 2.4) - 0.055
         return UInt8(min(255, max(0, (value * 255).rounded())))
     }
+}
 
+package enum OrthographicRaster {
     package static func tile(_ mesh: SurfaceMesh, materials: MaterialLibrary, projection: OrthographicProjection, side: Int) throws -> RasterImage {
         guard (1...64).contains(side) else { throw WorldError.invalid("Invalid map tile size") }
         return try raster(mesh, materials: materials, width: side, height: side) { p in
@@ -196,7 +198,8 @@ package enum OrthographicRaster {
                 let y = min(h - 1, max(0, Int(floor((uv.y - floor(uv.y)) * Float(h)))))
                 let index = (x + y * w) * 4
                 let bytes = levels[level]
-                return SIMD4(linear(Float(bytes[index])), linear(Float(bytes[index + 1])), linear(Float(bytes[index + 2])), Float(bytes[index + 3]) / 255)
+                return SIMD4(
+                    RasterColor.linear(bytes[index]), RasterColor.linear(bytes[index + 1]), RasterColor.linear(bytes[index + 2]), Float(bytes[index + 3]) / 255)
             }
             for triangle in [[0, 1, 2], [0, 2, 3]] {
                 let a = projected[triangle[0]]
@@ -260,8 +263,8 @@ package enum OrthographicRaster {
                         let newAlpha = opacity + oldAlpha * (1 - opacity)
                         for channel in 0..<3 {
                             let color = texel[channel] * max(0, tint[channel])
-                            let blended = (color * opacity + linear(Float(pixels[index * 4 + channel])) * oldAlpha * (1 - opacity)) / max(newAlpha, 0.0001)
-                            pixels[index * 4 + channel] = encoded(blended)
+                            let blended = (color * opacity + RasterColor.linear(pixels[index * 4 + channel]) * oldAlpha * (1 - opacity)) / max(newAlpha, 0.0001)
+                            pixels[index * 4 + channel] = RasterColor.encoded(blended)
                         }
                         pixels[index * 4 + 3] = UInt8(clamping: Int(newAlpha * 255))
                         if face.material.alpha != .blend { depth[index] = z }

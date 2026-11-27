@@ -191,13 +191,13 @@ package final class MapTileCache: Sendable {
             for i in stride(from: 0, to: 1024, by: 4) {
                 let alpha = Float(image.pixels[i + 3]) / 255
                 let remaining = 1 - colors[i + 3]
-                for channel in 0..<3 { colors[i + channel] += Float(image.pixels[i + channel]) * alpha * remaining }
+                for channel in 0..<3 { colors[i + channel] += RasterColor.linear(image.pixels[i + channel]) * alpha * remaining }
                 colors[i + 3] += alpha * remaining
             }
         }
         var pixels = [UInt8](repeating: 0, count: 1024)
         for i in stride(from: 0, to: 1024, by: 4) where colors[i + 3] > 0 {
-            for channel in 0..<3 { pixels[i + channel] = UInt8(clamping: Int((colors[i + channel] / colors[i + 3]).rounded())) }
+            for channel in 0..<3 { pixels[i + channel] = RasterColor.encoded(colors[i + channel] / colors[i + 3]) }
             pixels[i + 3] = UInt8(clamping: Int((colors[i + 3] * 255).rounded()))
         }
         return RasterImage(width: 16, height: 16, pixels: pixels)

@@ -1,0 +1,400 @@
+{
+  "block": "RENDER25-10 ready map tile linear composition",
+  "date": "2026-11-27",
+  "baseline_commit": "d907e0311a8db684dbdf249d751f835afd9ee4b8",
+  "checks": [
+    {
+      "command": "map tile transparency final: linear color, projection parity and reuse, Debug and ASan",
+      "pid": 49980,
+      "status": "failed",
+      "seconds": 24.969,
+      "source_sha256": "869a6ef9a8b24146c8ede91e5813d06a00a8941898bc67349b9d5f8e4490b230",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MapsCoreTests\\.MapTextureLayersTests|MapsCoreTests\\.MapTexturePaletteTests|MapsCoreTests\\.MapTileCacheTests|MapsCoreTests\\.MapTransparencyTests|MeshingTests\\.ProjectionTransparencyTests|MeshingTests\\.TextureAlphaRasterTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T063949.914640Z-8b5fe6/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 199191117824,
+            "build_bytes": 14660616192,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 50002,
+          "seconds": 24.399,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "id": "20261127T063949.914640Z-8b5fe6"
+    },
+    {
+      "command": "map tile transparency final: linear color, projection parity and reuse, Debug and ASan",
+      "pid": 50858,
+      "status": "failed",
+      "seconds": 13.328,
+      "source_sha256": "6f29ffee2da483cd93cd1e23d794a7989a5662d5b0dc099ed44a467da9a1ad8b",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Features/Editing/AGENTS.md",
+        "Modules/Features/Maps/AGENTS.md",
+        "Modules/Features/Workshop/AGENTS.md"
+      ],
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MapsCoreTests\\.MapTextureLayersTests|MapsCoreTests\\.MapTexturePaletteTests|MapsCoreTests\\.MapTileCacheTests|MapsCoreTests\\.MapTransparencyTests|MeshingTests\\.ProjectionTransparencyTests|MeshingTests\\.TextureAlphaRasterTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T064428.558884Z-0ee2fd/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 195958669312,
+            "build_bytes": 14678151168,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 50864,
+          "seconds": 12.369,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "id": "20261127T064428.558884Z-0ee2fd"
+    },
+    {
+      "command": "map tile transparency final: linear color, projection parity and reuse, Debug and ASan",
+      "pid": 52449,
+      "status": "failed",
+      "seconds": 15.071,
+      "source_sha256": "a980260dec620bcd9755508866c02c0a3f56315440db211dde32ae00f8991f08",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MapsCoreTests\\.MapTextureLayersTests|MapsCoreTests\\.MapTexturePaletteTests|MapsCoreTests\\.MapTileCacheTests|MapsCoreTests\\.MapTransparencyTests|MeshingTests\\.ProjectionTransparencyTests|MeshingTests\\.TextureAlphaRasterTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T065539.714943Z-68de4f/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 194698739712,
+            "build_bytes": 14756319232,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 53263,
+          "seconds": 14.332,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "id": "20261127T065539.714943Z-68de4f"
+    },
+    {
+      "command": "map tile transparency final: linear color, projection parity and reuse, Debug and ASan",
+      "pid": 54910,
+      "status": "passed",
+      "seconds": 183.661,
+      "source_sha256": "fb6e87594e38675d1ab5265f090ed79293495b5ae9dbdb38356bd9fb9118caa9",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MapsCoreTests\\.MapTextureLayersTests|MapsCoreTests\\.MapTexturePaletteTests|MapsCoreTests\\.MapTileCacheTests|MapsCoreTests\\.MapTransparencyTests|MeshingTests\\.ProjectionTransparencyTests|MeshingTests\\.TextureAlphaRasterTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T070019.463432Z-a98d7b/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 198996881408,
+            "build_bytes": 14757126144,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 54918,
+          "seconds": 51.228,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T070019.463432Z-a98d7b/debug.xcresult",
+            "-only-testing:StructuraTests/ProjectionTransparencyRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T070019.463432Z-a98d7b/debug-tests.log",
+          "storage": {
+            "free_bytes": 198984228864,
+            "build_bytes": 14758768640,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 55427,
+          "seconds": 5.693,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T070019.463432Z-a98d7b/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MapsCoreTests\\.MapTextureLayersTests|MapsCoreTests\\.MapTexturePaletteTests|MapsCoreTests\\.MapTileCacheTests|MapsCoreTests\\.MapTransparencyTests|MeshingTests\\.ProjectionTransparencyTests|MeshingTests\\.TextureAlphaRasterTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T070019.463432Z-a98d7b/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 198981226496,
+            "build_bytes": 14759010304,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 55488,
+          "seconds": 119.427,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T070019.463432Z-a98d7b/debug-asan.xcresult",
+            "-only-testing:StructuraTests/ProjectionTransparencyRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T070019.463432Z-a98d7b/asan-tests.log",
+          "storage": {
+            "free_bytes": 194633502720,
+            "build_bytes": 14761136128,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 56245,
+          "seconds": 6.156,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T070019.463432Z-a98d7b/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T070019.463432Z-a98d7b"
+    }
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/Meshing/Sources/OrthographicRaster.swift": "f1cdb76e703596fa88027d90f9c15b38e0b0f942638ee396d63f4694b461743a",
+    "Modules/Engine/MapsCore/Sources/MapTileCache.swift": "b386c4a32fb715503d7ccee0d039146521a4536d9afd0f83eb4c7b32f2de6d81",
+    "Modules/Engine/MapsCore/Sources/MapTextureRaster.swift": "92069f1a3032e00ce3e13805af7084f2ae649125151288cf15e8b6c319c88660",
+    "Modules/Engine/MapsCore/Tests/MapTransparencyTests.swift": "756e73e5a893e6e969f71cd17e05fb872f99f9b42920bb67ffb2a097f8fb2a2b"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/MapsCore/Sources/MapTextureGrid.swift": "f058876c177f408bbe661c92979da7776a8c2a084d6e7ee64276f81f504caee1",
+    "Modules/Engine/MapsCore/Sources/MapTextureBuilder.swift": "5b6d96fc220768a0c9b8e3bc2d1d910bbfcc428ed0012f434744a91295bd1bb2",
+    "Modules/Engine/MapsCore/Sources/MapProjection.swift": "3661496b2fdd35528b04af2f62ffb889a95a8a5bcd454ebd73d7faa02e224657",
+    "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "c721a2b1ae33090db2a38ebe25723b2fcaa650580b0e8fc5357175414b11c1f4",
+    "Modules/Engine/Assets/Sources/SurfaceMaterial.swift": "b7558860381f45698bbeb500b24685eca49396d93475ddabd5fc6e328da11038",
+    "Modules/Engine/Rendering/Sources/Terrain.metal": "3c811af747b9994e7bbe5d8a0fda0459c14263b56659c14d721161a424b433e3",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "e231983b70e151494a0250dafff315a1a708c518041a9e144d1f935abedd170a",
+    "Modules/Shell/Tests/ProjectionTransparencyRenderingTests.swift": "262cfdaba2284b2bf17a0052d135b6b93eb3550be0e7fa6da95eb1d44f006dfa",
+    "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "c296604a110362bee00db13d4f7f93c88d80a0c428682ec190a3e5c80bc37046",
+    "Modules/Features/Editing/Sources/EditingFragments.swift": "1ef1fdb39480d05c9fbe4d17a61cc130eaf04ab5d869ebbc759fe4f777696833",
+    "Modules/Features/Editing/Composition/ReplaceSelectionPanel.swift": "51b4f3933a2cf282d5d05280a96f3323c6f831a14aacbd3627404cd09baaa10b"
+  },
+  "groups": [
+    "MapTransparencyTests",
+    "MapTileCacheTests",
+    "MapTextureLayersTests",
+    "MapTexturePaletteTests",
+    "ProjectionTransparencyTests",
+    "TextureAlphaRasterTests",
+    "ProjectionTransparencyRenderingTests"
+  ],
+  "resources": {
+    "free_gib": 185.33,
+    "build_gib": 13.74
+  },
+  "coverage": [
+    "Independent sRGB references for white half-alpha over black, red/blue layers with and without background, and a fully transparent foreground",
+    "Composited tile identity, cache reuse, eviction and count/byte budgets",
+    "Direct raster and cached tile output equality on six directions, Projection/Slice, four scales (1/8/16/32), alpha 128/254 and negative chunk/section boundaries",
+    "Opaque-alpha termination matches MapTextureLayers rounding rather than the old 0.995 threshold",
+    "Existing model/biome/cutout/NBT and deep-layer coverage, unchanged geometry linear color, and actual 96x96 Metal scene comparison"
+  ],
+  "limits": [
+    "Current checkout preserves unrelated work; hashes identify the tested snapshot",
+    "RasterColor shares the existing sRGB transfer functions between geometry and both map tile composition paths; no extra buffers, caches or tasks",
+    "Tile ordering, RGBA8 output, Slice copying and cache ownership remain unchanged",
+    "No source-world writes, downloads, visible windows, Release, or full-world speed claim"
+  ],
+  "documentation_hashes": {
+    "Modules/Engine/MapsCore/AGENTS.md": "b26d2a3a3ed2e1a8ccd1c536e9aeb4c8a2f9707685e8574ce8386413c4360ab0"
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "failure_notes": [
+    {
+      "run": "20261127T063949.914640Z-8b5fe6",
+      "stage": "debug package compilation",
+      "cause": "Unrelated StructureWorkshop WIP referenced EditingSession and LibraryCopyInput without importing Editing. The shared source gained import Editing at 06:42:30 UTC after the failed run.",
+      "repeat_reason": "The unrelated source has changed to include the missing import; own map code is unchanged."
+    },
+    {
+      "run": "20261127T064428.558884Z-0ee2fd",
+      "stage": "debug package compilation",
+      "cause": "Unrelated ReplaceSelectionPanel WIP uses BlockConditionSet but did not import its owner Voxel.",
+      "repeat_reason": "Added only import Voxel as a compilation prerequisite; own map behavior is unchanged."
+    },
+    {
+      "run": "20261127T065539.714943Z-68de4f",
+      "stage": "debug package compilation",
+      "cause": "The new test omitted import Formats for BlockCatalog and inferred Int indices instead of UInt16 for its material layer dictionary.",
+      "repeat_reason": "Added the direct owner import and used the three explicit layer IDs; production calculation unchanged."
+    }
+  ],
+  "compilation_prerequisites": [
+    "Modules/Features/Editing/Composition/ReplaceSelectionPanel.swift: import Voxel for the existing BlockConditionSet use"
+  ],
+  "final_tests": {
+    "Debug": 16,
+    "ASan": 16
+  },
+  "simplification": "Two existing transfer functions are shared by geometry and the two map composition paths; production changes add no buffers, caches, settings or tasks."
+}

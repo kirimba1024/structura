@@ -3,6 +3,7 @@ import Document
 import Editing
 import PixelUI
 import SwiftUI
+import Voxel
 
 extension DocumentSession {
     func openReplacement() {

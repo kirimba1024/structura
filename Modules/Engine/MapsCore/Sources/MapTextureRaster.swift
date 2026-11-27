@@ -58,9 +58,9 @@ package enum MapTextureRaster {
                     for i in stride(from: 0, to: color.count, by: 4) {
                         let remaining = 1 - color[i + 3]
                         let alpha = Float(tile.pixels[i + 3]) / 255
-                        for channel in 0..<3 { color[i + channel] += Float(tile.pixels[i + channel]) * alpha * remaining }
+                        for channel in 0..<3 { color[i + channel] += RasterColor.linear(tile.pixels[i + channel]) * alpha * remaining }
                         color[i + 3] += alpha * remaining
-                        if color[i + 3] < 0.995 { covered = false }
+                        if (color[i + 3] * 255).rounded() < 255 { covered = false }
                     }
                     if covered { break }
                 }
@@ -71,7 +71,7 @@ package enum MapTextureRaster {
                         let source = (px + py * scale) * 4
                         let alpha = color[source + 3]
                         if alpha > 0 {
-                            for channel in 0..<3 { pixels[target + channel] = UInt8(clamping: Int((color[source + channel] / alpha).rounded())) }
+                            for channel in 0..<3 { pixels[target + channel] = RasterColor.encoded(color[source + channel] / alpha) }
                             pixels[target + 3] = UInt8(clamping: Int((alpha * 255).rounded()))
                         }
                     }
