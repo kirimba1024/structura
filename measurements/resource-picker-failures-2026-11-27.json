@@ -1,0 +1,333 @@
+{
+  "block": "CLEAN03/G9: resource picker uses the common icon owner and surfaces actual lookup failures",
+  "date": "2026-11-27",
+  "baseline_commit": "456e7e879dcfabd71dbc88d33241fc0e23151846",
+  "checks": [
+    {
+      "command": "CLEAN03/G9 resource picker: common icon errors, recovery, absence and search/cancellation workflows; Debug and ASan",
+      "pid": 13669,
+      "status": "failed",
+      "reason": null,
+      "seconds": 9.512,
+      "source_sha256": "7c5695f198a16ca3ff686b5486a9ab42927afeb14e99682bbaa6692f7bde9ccc",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T152750.084316Z-cb7150/debug.xcresult",
+            "-only-testing:StructuraTests/CatalogPreviewTests/testPreparationFailureIsVisibleAndCancellationAndMissingModelsStayDistinct",
+            "-only-testing:StructuraTests/CatalogPreviewTests/testSuppliedCatalogFailureIsVisibleInThePreview",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests/testCancelledSlotWaiterDoesNotStartAndTheNextRequestWakesOnCompletion",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests/testCancellingOneSharedIconConsumerKeepsTheOtherResult",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests/testFailedIconCanBeRetriedAndConfirmedAbsenceIsCached",
+            "-only-testing:StructuraTests/ResourcePickerFailureTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T152750.084316Z-cb7150/debug-tests.log",
+          "storage": {
+            "free_bytes": 192959094784,
+            "build_bytes": 14856859648,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 13678,
+          "seconds": 8.648,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261127T152750.084316Z-cb7150"
+    },
+    {
+      "command": "CLEAN03/G9 resource picker: common icon errors, recovery, absence and search/cancellation workflows; Debug and ASan",
+      "pid": 13822,
+      "status": "failed",
+      "reason": null,
+      "seconds": 5.989,
+      "source_sha256": "3046b05216612d994384a19c36ad8bf560cf0d58412110632b61c681b97f129d",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T152949.864190Z-7b6bcd/debug.xcresult",
+            "-only-testing:StructuraTests/CatalogPreviewTests/testPreparationFailureIsVisibleAndCancellationAndMissingModelsStayDistinct",
+            "-only-testing:StructuraTests/CatalogPreviewTests/testSuppliedCatalogFailureIsVisibleInThePreview",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests/testCancelledSlotWaiterDoesNotStartAndTheNextRequestWakesOnCompletion",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests/testCancellingOneSharedIconConsumerKeepsTheOtherResult",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests/testFailedIconCanBeRetriedAndConfirmedAbsenceIsCached",
+            "-only-testing:StructuraTests/ResourcePickerFailureTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T152949.864190Z-7b6bcd/debug-tests.log",
+          "storage": {
+            "free_bytes": 194030137344,
+            "build_bytes": 14857437184,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 13830,
+          "seconds": 5.379,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261127T152949.864190Z-7b6bcd"
+    },
+    {
+      "command": "CLEAN03/G9 resource picker: common icon errors, recovery, absence and search/cancellation workflows; Debug and ASan",
+      "pid": 14045,
+      "status": "passed",
+      "reason": null,
+      "seconds": 114.142,
+      "source_sha256": "4d7c8dddf947856b0f7f1bccf804c08e24f1028e1f3a30db232ea07574200688",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T153309.114114Z-be9286/debug.xcresult",
+            "-only-testing:StructuraTests/CatalogPreviewTests/testPreparationFailureIsVisibleAndCancellationAndMissingModelsStayDistinct",
+            "-only-testing:StructuraTests/CatalogPreviewTests/testSuppliedCatalogFailureIsVisibleInThePreview",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests/testCancelledSlotWaiterDoesNotStartAndTheNextRequestWakesOnCompletion",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests/testCancellingOneSharedIconConsumerKeepsTheOtherResult",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests/testFailedIconCanBeRetriedAndConfirmedAbsenceIsCached",
+            "-only-testing:StructuraTests/ResourcePickerFailureTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T153309.114114Z-be9286/debug-tests.log",
+          "storage": {
+            "free_bytes": 197227454464,
+            "build_bytes": 14857781248,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 14053,
+          "seconds": 51.093,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 22,
+            "passedTests": 22,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T153309.114114Z-be9286/debug.xcresult"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T153309.114114Z-be9286/debug-asan.xcresult",
+            "-only-testing:StructuraTests/CatalogPreviewTests/testPreparationFailureIsVisibleAndCancellationAndMissingModelsStayDistinct",
+            "-only-testing:StructuraTests/CatalogPreviewTests/testSuppliedCatalogFailureIsVisibleInThePreview",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests/testCancelledSlotWaiterDoesNotStartAndTheNextRequestWakesOnCompletion",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests/testCancellingOneSharedIconConsumerKeepsTheOtherResult",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests/testFailedIconCanBeRetriedAndConfirmedAbsenceIsCached",
+            "-only-testing:StructuraTests/ResourcePickerFailureTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T153309.114114Z-be9286/asan-tests.log",
+          "storage": {
+            "free_bytes": 197228351488,
+            "build_bytes": 14859268096,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 14160,
+          "seconds": 62.36,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 22,
+            "passedTests": 22,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T153309.114114Z-be9286/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T153309.114114Z-be9286"
+    }
+  ],
+  "coverage": [
+    "Actual ResourcePicker in an offscreen hosting view: supplied block-catalog error yields an orange warning and the source reason/resource ID in the same resource.icon IssueLog callback as WorkspaceView",
+    "Replacing failed resources clears the warning without changing the field or browsing state; confirmed missing model and empty field produce no failure",
+    "Existing resource browser search/kind/selection/cancellation/late-result workflows",
+    "Shared resource icon owner: error retry versus cached nil, one cancelled consumer preserves the other, cancelled slot waiter stays out and completion wakes the next request",
+    "Existing CatalogPreview: supplied catalog error, geometry failure, normal absence and cancellation remain distinct"
+  ],
+  "review": [
+    "Remove the picker one-entry image dictionary, loop, raster conversion and suppressed icon throw; reuse existing ResourceIcon/ResourceIconImages instead of adding a cache or worker",
+    "Search/name ownership stays in the picker and captures exact NBTString ID, kind and materials identity for both success and failure",
+    "An icon is requested only after this lookup has completed, preserving typing debounce and avoiding per-keystroke icon work",
+    "Existing ResourceIcon, pixel preparation, shared cache limits, failure callbacks and the WorkspaceView Issues handler are unchanged",
+    "The old picker source visibly suppressed ResourcePreview.catalog and the outer lookup error; no executed old-code counterfactual run is claimed"
+  ],
+  "limits": [
+    "Metadata lookup failure from a damaged bundled ResourceGuide is guarded and shown by source review; the new UI fixture exercises a real supplied block-catalog icon failure without corrupting bundled files",
+    "Offscreen warning pixels and IssueLog callback are checked; no live focus, visible window, tooltip hover acceptance, Release speedup, new GPU protocol or custom-model completeness claim",
+    "Current shared checkout is tested; unrelated work is preserved and a clean standalone HEAD build is not claimed"
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/UI/DataUI/Sources/ResourcePicker.swift": "3ee66f5ac2635e34a39469b3eee80ec655641cc18cd7aa73248e09afdc095646",
+    "Modules/Shell/Tests/ResourcePickerFailureTests.swift": "6467ed04358f611db159a1faebd2a2931e93319f6af91511a0594134e404c51e"
+  },
+  "integration_source_hashes": {
+    "Modules/UI/DataUI/Sources/ResourceIcon.swift": "294a19e5562999667e82340f9848699bb69dd462257e4f7adf19d5a9b5c319f7",
+    "Modules/UI/DataUI/Sources/CatalogPreview.swift": "247ba8b202042ed88a691000186f0e28c5137e7b4f7b6494a844382583feff88",
+    "Modules/UI/DataUI/Sources/ResourceBrowserSession.swift": "3e8704ca69ec2b84640386fb55f3a8983b1e203bb123a5a9c018dbe3d78b56bf",
+    "Modules/UI/DataUI/Sources/ResourceSuggestions.swift": "e9d8afabec8f592aee03c2326f05892a0f6e607836c5accb9065d1423b38b740",
+    "Modules/Features/Analysis/Sources/ResourcePreview.swift": "1b509891ccaf79488ed63022d01da36df8da490ada56bec793f6cc24e3d9c018",
+    "Modules/Engine/Assets/Sources/Materials.swift": "0b6133cacb9d01ba6bdf526d467a617e7d2611703992c458cd2a24b292f76e05",
+    "Modules/Shell/Sources/App/WorkspaceView.swift": "17cce14ad7e53eec9618ef2e87b69e9a53dbc4a1ef03a99be918a82618c28448",
+    "Modules/Shell/Tests/UILayoutWait.swift": "c6075af3c2429b46da55b6c2f058c3ad750cf737cda5a7d11bba11ba672e4cd4",
+    "Modules/UI/DataUI/AGENTS.md": "74194c5009d408334fe9bebcfeaf977c5717085422eb692fe9a65a65517d6b42",
+    "docs/ui/editing.md": "894a77290ef8b04e3738439d9f8f89f760fa37317bd29b33fe499a45f1ce2457"
+  },
+  "resources": {
+    "free_gib": 183.68,
+    "build_gib": 13.84
+  },
+  "source_blobs": {
+    "Modules/UI/DataUI/Sources/ResourcePicker.swift": "99f1f931a6fe6b3dc2d49b9716efc0cbd8386449",
+    "Modules/Shell/Tests/ResourcePickerFailureTests.swift": "28cb1530d45b8f921eafc5e3df38b0d8f5cb7e51"
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "baseline_input_blobs": {
+    "Modules/UI/DataUI/Sources/ResourcePicker.swift": {
+      "oid": "4fd40a4ade76699f44dc7800b22a1e9a2f257422",
+      "sha256": "8b578382e1c8e0cf7b69c08a7a2999c04c3757c9fd02e2f0c54ca73c2cae32fd"
+    },
+    "Modules/UI/DataUI/AGENTS.md": {
+      "oid": "31e1499b2670354ccd2c3844b381160ed0f50242",
+      "sha256": "65d43280b5a706130937bea44339802f8b5a1e4afe02db62e00c4d595657a5d6"
+    },
+    "docs/ui/editing.md": {
+      "oid": "d78ebb3cd41192f084c964f7ceb129510adef5b8",
+      "sha256": "bdc6f34c77e2902ce0dd60f6577c6e98d9e5212a9b36ac3f2c8c8d1bb6a6480f"
+    },
+    "docs/research/2026-10-28-claude-followup.md": {
+      "oid": "2182d9b967cf275af6000b2359b7143145b3f833",
+      "sha256": "24739182df9867c5efc98c28fda97552cb8a167dea0170261a69fbf4f904221a"
+    },
+    "docs/decisions/0473-display-geometry-and-preview-errors.md": {
+      "oid": "7115834b7543ed6e66b929aaa7450b5cb33cb1db",
+      "sha256": "bda08b55230fa41bac8fa0a0cc77f48d96806fe0114a27063956f2ab968d5d1a"
+    }
+  },
+  "pre_test_failures": [
+    {
+      "run": "20261127T152750.084316Z-cb7150",
+      "tests_run": 0,
+      "reason": "Required Minecraft and Document imports were removed along with unused image-preparation imports; ResourceIdentifier/ObjectNames unresolved."
+    },
+    {
+      "run": "20261127T152949.864190Z-7b6bcd",
+      "tests_run": 0,
+      "reason": "Minecraft restored; Document import was still missing for ObjectNames. Both required imports are now present."
+    }
+  ],
+  "failed_bundles_removed": [
+    "build/dev/runs/20261127T152750.084316Z-cb7150/debug.xcresult",
+    "build/dev/runs/20261127T152949.864190Z-7b6bcd/debug.xcresult"
+  ]
+}

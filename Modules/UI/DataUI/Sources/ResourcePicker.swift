@@ -1,8 +1,6 @@
-import Analysis
 import Assets
 import Concurrency
 import Document
-import Meshing
 import Minecraft
 import PixelUI
 import SwiftUI
@@ -12,7 +10,7 @@ package struct ResourcePicker: View {
     private struct Query: Equatable {
         let identifier: NBTString
         let kind: String?
-        let materials: Data?
+        let materials: UUID?
     }
     @Binding package var identifier: String
     package let materials: MaterialLibrary?
@@ -25,12 +23,13 @@ package struct ResourcePicker: View {
     private enum Focus: Hashable { case identifier, browse }
     @FocusState private var focus: Focus?
     @State private var suggestions = ResourceSuggestions()
-    @State private var images: [String: CGImage] = [:]
-    @State private var selectedName: (identifier: String, name: String)?
+    @State private var resolved: (query: Query, name: String?, problem: String?)?
     @State private var browser: ResourceBrowserSession?
     @State private var returnTo: Focus?
     @State private var searchInput = ResourceSearchInput()
     private static let worker = WorkPool(name: "Resource identifier resolution", count: 1, priority: .maintenance)
+    private var query: Query { Query(identifier: NBTString(identifier), kind: kind, materials: materials?.identity) }
+    private var selectedName: String? { resolved?.query == query ? resolved?.name : nil }
 
     package var body: some View {
         VStack(alignment: .leading, spacing: 2) {
@@ -47,7 +46,7 @@ package struct ResourcePicker: View {
                     searchField
                 }
             }
-        }.font(Appearance.note).task(id: Query(identifier: NBTString(identifier), kind: kind, materials: materials?.fingerprint)) { await update() }
+        }.font(Appearance.note).task(id: query) { await update() }
             .onChange(of: browsing, initial: true) { _, shown in
                 if shown { openBrowser() } else { closeBrowser() }
             }
@@ -72,7 +71,7 @@ package struct ResourcePicker: View {
                             labelOverride
                                 ?? (identifier.isEmpty
                                     ? kind == "block" ? "Choose block…" : "Choose item…"
-                                    : selectedName?.identifier == identifier ? selectedName!.name : identifier)
+                                    : selectedName ?? identifier)
                         ).lineLimit(
                             1)
                         Spacer(minLength: 0)
@@ -138,14 +137,16 @@ package struct ResourcePicker: View {
 
     private func icon(_ id: String) -> some View {
         Group {
-            if let image = images[id] {
-                PixelArtImage(image)
-            } else {
-                if id.isEmpty {
-                    Image(systemName: "plus").foregroundStyle(Appearance.secondaryInk)
+            if id.isEmpty {
+                Image(systemName: "plus").foregroundStyle(Appearance.secondaryInk)
+            } else if let resolved, resolved.query == query {
+                if let problem = resolved.problem {
+                    CatalogThumbnail(image: nil, name: ObjectNames.display(id), kind: kind, identifier: id, problem: problem)
                 } else {
-                    CatalogThumbnail(image: nil, name: ObjectNames.display(id), kind: kind, identifier: id)
+                    ResourceIcon(id, kind: kind, materials: materials, side: 26)
                 }
+            } else {
+                CatalogThumbnail(image: nil, name: ObjectNames.display(id), kind: kind, identifier: id)
             }
         }.frame(width: 26, height: 26)
     }
@@ -156,34 +157,27 @@ package struct ResourcePicker: View {
     }
 
     private func update() async {
-        let query = identifier
+        let request = query
+        let text = identifier
         let kind = kind
         let materials = materials
-        let debounce = searchInput.receive(query, typing: focus == .identifier)
+        let debounce = searchInput.receive(text, typing: focus == .identifier)
         do {
             if debounce { try await Task.sleep(for: RequestTiming.resourceSearch) }
             let ready = try await Self.worker.runCancellable { check in
                 let guide = try materials?.guide ?? ResourceGuide.catalog.get()
-                let term = kind == "block" ? query.split(separator: "[", maxSplits: 1).first.map(String.init) ?? "" : query
+                let term = kind == "block" ? text.split(separator: "[", maxSplits: 1).first.map(String.init) ?? "" : text
                 let entries = guide.search(term, kind: kind, limit: 6)
-                var pixels: [String: RasterImage] = [:]
-                for id in [query] {
-                    try check()
-                    let iconID = kind == "block" ? (try? BlockState(identifier: id))?.name ?? id : id
-                    if let materials,
-                        let image = try? ResourcePreview.catalog(
-                            iconID, kind: kind, materials: materials, dataVersion: MinecraftTarget.dataVersion, models: false)
-                    {
-                        pixels[id] = image
-                    }
-                }
-                return (entries, pixels, guide.entry(term)?.name)
+                try check()
+                return (entries, guide.entry(term)?.name)
             }
-            guard !Task.isCancelled, identifier.utf8.elementsEqual(query.utf8), self.kind == kind else { return }
-            if let first = suggestions.receive(ready.0, for: query, current: identifier), browser == nil { choose(first) }
-            images = ready.1.compactMapValues { PixelImage.rgba(Data($0.pixels), width: $0.width, height: $0.height) }
-            selectedName = ready.2.map { (query, $0) }
-        } catch {}
+            guard !Task.isCancelled, query == request else { return }
+            if let first = suggestions.receive(ready.0, for: text, current: identifier), browser == nil { choose(first) }
+            resolved = (request, ready.1, nil)
+        } catch is CancellationError {} catch {
+            guard !Task.isCancelled, query == request else { return }
+            resolved = (request, nil, error.localizedDescription)
+        }
     }
     package init(
         identifier: Binding<String>, materials: MaterialLibrary?, kind: String? = "item", catalogFirst: Bool = false,
