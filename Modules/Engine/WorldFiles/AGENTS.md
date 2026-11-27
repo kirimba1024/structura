@@ -31,3 +31,5 @@ Native-копия Litematic проверяет содержимое каждог
 Подробности и открытые находки: [долг](../../../docs/debt.md).
 
 WorldLocations разрешает ярлыки через WorldDirectory/profileRoot и возвращает нормализованный порядок недавних миров; DIM и split-папки не создают дубли владельца. Поиск владельца заканчивается у корня пути, без ограничения глубины custom dimensions.
+
+FragmentLibrary.catalog проверяет JSON и format/name/tags через bounded map без декодирования clipboard/NBT; load сохраняет полную проверку payload/anchor. Теги каталога относятся к сохранённой записи.

@@ -24,15 +24,29 @@ package struct FragmentItem: Identifiable, Sendable {
     package let file: URL
     package let name: String
     package let legacy: Bool
+    package let tags: [String]
     package var id: String { file.path }
-    package init(file: URL, name: String, legacy: Bool) {
+    package init(file: URL, name: String, legacy: Bool, tags: [String] = []) {
         self.file = file
         self.name = name
         self.legacy = legacy
+        self.tags = tags
     }
 }
 
 package enum FragmentLibrary {
+    private struct Metadata: Decodable {
+        let format: Int
+        let name: String
+        let tags: [String]
+
+        func validate() throws {
+            guard format == 1, !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, name.count <= 120,
+                tags.count <= 32, tags.allSatisfy({ $0.count <= 80 })
+            else { throw WorldError.invalid("Invalid fragment name or tags") }
+        }
+    }
+
     package static var directory: URL {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Structura/Fragments")
     }
@@ -50,9 +64,12 @@ package enum FragmentLibrary {
         for file in native.items where file.pathExtension == "json" {
             try check()
             do {
-                let record = try load(file)
-                result.items.append(FragmentItem(file: file, name: record.name, legacy: false))
+                let bytes = try BoundedFile.map(file, limit: IOLimits.structureBytes, reason: "Fragment record exceeds 64 MiB")
+                let metadata = try JSONDecoder().decode(Metadata.self, from: bytes)
+                try metadata.validate()
+                result.items.append(FragmentItem(file: file, name: metadata.name, legacy: false, tags: metadata.tags))
             } catch { result.issues.append(FileReadIssue(file: file, message: error.localizedDescription)) }
+            try check()
         }
         let previous = FileCatalog<URL>.directory(legacy, keys: [.isDirectoryKey])
         result.issues += previous.issues
@@ -74,7 +91,7 @@ package enum FragmentLibrary {
                 guard metadata["schema"] as? Int == 1, let name = metadata["name"] as? String,
                     !name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, name.count <= 120
                 else { throw WorldError.invalid("Invalid legacy fragment record") }
-                result.items.append(FragmentItem(file: bundle, name: name, legacy: true))
+                result.items.append(FragmentItem(file: bundle, name: name, legacy: true, tags: metadata["tags"] as? [String] ?? []))
             } catch { result.issues.append(FileReadIssue(file: file, message: error.localizedDescription)) }
         }
         try check()
@@ -148,10 +165,9 @@ package enum FragmentLibrary {
     }
 
     private static func validate(_ record: FragmentRecord) throws {
+        try Metadata(format: record.format, name: record.name, tags: record.tags).validate()
         try record.clipboard.validate()
-        guard record.format == 1, !record.name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, record.name.count <= 120,
-            record.tags.count <= 32, record.tags.allSatisfy({ $0.count <= 80 }), record.clipboard.selection(at: BlockPosition.zero).contains(record.anchor)
-        else { throw WorldError.invalid("Invalid fragment name, tags or anchor") }
+        guard record.clipboard.selection(at: BlockPosition.zero).contains(record.anchor) else { throw WorldError.invalid("Invalid fragment anchor") }
     }
     private static func bounded(_ file: URL) throws -> Data {
         try BoundedFile.read(file, limit: IOLimits.structureBytes, reason: "Fragment record exceeds 64 MiB")

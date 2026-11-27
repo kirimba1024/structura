@@ -748,3 +748,4 @@
 | 0770 | [Общая подготовка ресурса принадлежит Analysis](0770-resource-preview-preparation-in-analysis.md) | принято; BOUND22-03 выполнен. |
 | 0771 | [Готовая модель без фиктивного документа](0771-ready-model-presentation-without-a-document.md) | принято; BOUND22-04 выполнен; два прежних числовых эталона открыты отдельно. |
 | 0772 | [Состояние самостоятельного шаблона принадлежит DataEditing](0772-independent-template-input-in-data-editing.md) | принято; BOUND22-07 выполнен. |
+| 0773 | [Каталог сохранённых структур читает метаданные](0773-saved-structure-catalog-reads-metadata.md) | принято; BOUND22-06 выполнен. |

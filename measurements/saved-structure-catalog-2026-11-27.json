@@ -1,0 +1,587 @@
+{
+  "block": "BOUND22-06 saved structure catalogue metadata",
+  "date": "2026-11-27",
+  "baseline_commit": "2532d1aa649819bfa5a0581c1d5825fcfaaae342",
+  "checks": [
+    {
+      "command": "saved structure catalogue metadata: errors, independent browse, exact Open/Paste, bounds, Debug and ASan",
+      "pid": 2258,
+      "status": "failed",
+      "seconds": 0.323,
+      "source_sha256": "30e271864d849f646e9c135c580219477b3755bb4bae4642c85efb0b9a457b58",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [],
+      "id": "20261127T130702.084150Z-9c5978",
+      "reason": "Unknown test group or class: StructureCollectionTests/testHundredAndThousandEntriesAreIndexedWithoutDecodingAndSourcesStayUntouched"
+    },
+    {
+      "command": "saved structure catalogue metadata: errors, independent browse, exact Open/Paste, bounds, Debug and ASan",
+      "pid": 2276,
+      "status": "failed",
+      "seconds": 29.217,
+      "source_sha256": "30e271864d849f646e9c135c580219477b3755bb4bae4642c85efb0b9a457b58",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorkshopTests\\.StructureCollectionDemandTests/testThousandEntrySearchAndPagingOnlyDecodeDemandedCardsAndBoundTheCache|WorkshopTests\\.StructureCollectionIndexTests/testHundredAndThousandEntriesAreIndexedWithoutDecodingAndSourcesStayUntouched|WorkshopTests\\.StructureCollectionIndexTests/testScanCancellationIsExplicitAndAFileIsNotAnEmptyCollection|WorkshopTests\\.StructureLibraryTests|WorldFilesTests\\.FragmentCatalogTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T130832.591717Z-3a372c/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 197672706048,
+            "build_bytes": 14844309504,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 2282,
+          "seconds": 28.778,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 10,
+            "passedTests": 9,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 1,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[WorldFilesTests.FragmentCatalogTests testCatalogueRejectsOversizedFilesAndCancellationWithoutReadingPayload]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261127T130832.591717Z-3a372c"
+    },
+    {
+      "command": "saved structure catalogue metadata: errors, independent browse, exact Open/Paste, bounds, Debug and ASan",
+      "pid": 2825,
+      "status": "failed",
+      "seconds": 14.607,
+      "source_sha256": "34c143a22320b1aba860b2d4f9b764524eec66b4c42765b2179c4a67db4fe140",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorkshopTests\\.StructureCollectionDemandTests/testThousandEntrySearchAndPagingOnlyDecodeDemandedCardsAndBoundTheCache|WorkshopTests\\.StructureCollectionIndexTests/testHundredAndThousandEntriesAreIndexedWithoutDecodingAndSourcesStayUntouched|WorkshopTests\\.StructureCollectionIndexTests/testScanCancellationIsExplicitAndAFileIsNotAnEmptyCollection|WorkshopTests\\.StructureLibraryTests|WorldFilesTests\\.FragmentCatalogTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T130948.163094Z-1aeab8/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 197649125376,
+            "build_bytes": 14845435904,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 2831,
+          "seconds": 14.164,
+          "exit_code": 1,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 10,
+            "passedTests": 9,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 1,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[WorldFilesTests.FragmentCatalogTests testCatalogueRejectsOversizedFilesAndCancellationWithoutReadingPayload]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261127T130948.163094Z-1aeab8"
+    },
+    {
+      "command": "saved structure catalogue metadata: errors, independent browse, exact Open/Paste, bounds, Debug and ASan",
+      "pid": 2979,
+      "status": "failed",
+      "seconds": 42.852,
+      "source_sha256": "f1ba338b850e98e189d20433319300fb3bf9930a82be6a5920ca172da4c5cff1",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorkshopTests\\.StructureCollectionDemandTests/testThousandEntrySearchAndPagingOnlyDecodeDemandedCardsAndBoundTheCache|WorkshopTests\\.StructureCollectionIndexTests/testHundredAndThousandEntriesAreIndexedWithoutDecodingAndSourcesStayUntouched|WorkshopTests\\.StructureCollectionIndexTests/testScanCancellationIsExplicitAndAFileIsNotAnEmptyCollection|WorkshopTests\\.StructureLibraryTests|WorldFilesTests\\.FragmentCatalogTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T131112.463178Z-50b0bc/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 197629743104,
+            "build_bytes": 14845480960,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 2985,
+          "seconds": 13.769,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T131112.463178Z-50b0bc/debug.xcresult",
+            "-only-testing:StructuraTests/SavedStructureCatalogWorkflowTests",
+            "-only-testing:StructuraTests/StructureCollectionWorkflowTests/testCatalogBlocksHiddenDocumentCommandsAndKeepsHelpQuitAndBackOnTheActiveEditor",
+            "-only-testing:StructuraTests/UnifiedLibraryAndShellTests/testClosingTheLibraryRejectsALatePasteAndKeepsTheCurrentClipboard",
+            "-only-testing:StructuraTests/UnifiedLibraryAndShellTests/testOneLibraryPastesBothKindsAtTheirAnchorsAndOpensSavedCopiesWithoutChangingSources",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T131112.463178Z-50b0bc/debug-tests.log",
+          "storage": {
+            "free_bytes": 197629452288,
+            "build_bytes": 14845530112,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 3127,
+          "seconds": 28.584,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 4,
+            "passedTests": 3,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"NSMenuItem\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "StructureCollectionWorkflowTests/testCatalogBlocksHiddenDocumentCommandsAndKeepsHelpQuitAndBackOnTheActiveEditor()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/StructureCollectionWorkflowTests/testCatalogBlocksHiddenDocumentCommandsAndKeepsHelpQuitAndBackOnTheActiveEditor",
+                "testName": "testCatalogBlocksHiddenDocumentCommandsAndKeepsHelpQuitAndBackOnTheActiveEditor()"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261127T131112.463178Z-50b0bc"
+    },
+    {
+      "command": "saved structure catalogue metadata: errors, independent browse, exact Open/Paste, bounds, Debug and ASan",
+      "pid": 3224,
+      "status": "passed",
+      "seconds": 113.339,
+      "source_sha256": "521986ccc4a743b8224a6a560fd7a4d076b76e8dad55f5ed40478d683130c10b",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorkshopTests\\.StructureCollectionDemandTests/testThousandEntrySearchAndPagingOnlyDecodeDemandedCardsAndBoundTheCache|WorkshopTests\\.StructureCollectionIndexTests/testHundredAndThousandEntriesAreIndexedWithoutDecodingAndSourcesStayUntouched|WorkshopTests\\.StructureCollectionIndexTests/testScanCancellationIsExplicitAndAFileIsNotAnEmptyCollection|WorkshopTests\\.StructureLibraryTests|WorldFilesTests\\.FragmentCatalogTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T131308.310110Z-2c0046/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 197464027136,
+            "build_bytes": 14916034560,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 3230,
+          "seconds": 13.098,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T131308.310110Z-2c0046/debug.xcresult",
+            "-only-testing:StructuraTests/SavedStructureCatalogWorkflowTests",
+            "-only-testing:StructuraTests/StructureCollectionWorkflowTests/testCatalogBlocksHiddenDocumentCommandsAndKeepsHelpQuitAndBackOnTheActiveEditor",
+            "-only-testing:StructuraTests/UnifiedLibraryAndShellTests/testClosingTheLibraryRejectsALatePasteAndKeepsTheCurrentClipboard",
+            "-only-testing:StructuraTests/UnifiedLibraryAndShellTests/testOneLibraryPastesBothKindsAtTheirAnchorsAndOpensSavedCopiesWithoutChangingSources",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T131308.310110Z-2c0046/debug-tests.log",
+          "storage": {
+            "free_bytes": 197463986176,
+            "build_bytes": 14916050944,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 3353,
+          "seconds": 15.819,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T131308.310110Z-2c0046/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "WorkshopTests\\.StructureCollectionDemandTests/testThousandEntrySearchAndPagingOnlyDecodeDemandedCardsAndBoundTheCache|WorkshopTests\\.StructureCollectionIndexTests/testHundredAndThousandEntriesAreIndexedWithoutDecodingAndSourcesStayUntouched|WorkshopTests\\.StructureCollectionIndexTests/testScanCancellationIsExplicitAndAFileIsNotAnEmptyCollection|WorkshopTests\\.StructureLibraryTests|WorldFilesTests\\.FragmentCatalogTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T131308.310110Z-2c0046/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 197462638592,
+            "build_bytes": 14916546560,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 3385,
+          "seconds": 50.749,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T131308.310110Z-2c0046/debug-asan.xcresult",
+            "-only-testing:StructuraTests/SavedStructureCatalogWorkflowTests",
+            "-only-testing:StructuraTests/StructureCollectionWorkflowTests/testCatalogBlocksHiddenDocumentCommandsAndKeepsHelpQuitAndBackOnTheActiveEditor",
+            "-only-testing:StructuraTests/UnifiedLibraryAndShellTests/testClosingTheLibraryRejectsALatePasteAndKeepsTheCurrentClipboard",
+            "-only-testing:StructuraTests/UnifiedLibraryAndShellTests/testOneLibraryPastesBothKindsAtTheirAnchorsAndOpensSavedCopiesWithoutChangingSources",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T131308.310110Z-2c0046/asan-tests.log",
+          "storage": {
+            "free_bytes": 197426757632,
+            "build_bytes": 14918275072,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 3910,
+          "seconds": 33.137,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T131308.310110Z-2c0046/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T131308.310110Z-2c0046"
+    }
+  ],
+  "coverage": [
+    "Catalogue validates JSON, format, names and tags without decoding BlockClipboard or typed NBT",
+    "Corrupt selected payload fails Preview, Open and Paste while preserving the current document, clipboard, history and original file",
+    "Metadata, size and cancellation errors remain explicit per-file issues",
+    "Existing ordinary/saved search, 100/1000 indexing, demanded previews and cache quotas, Open/Paste anchors and exact typed NBT remain covered",
+    "One bounded comparison of 100 logical saved entries of 32768 cells against the former complete-load operation; hardlinks reuse one small generated payload"
+  ],
+  "limits": [
+    "JSONDecoder still scans the JSON representation of each record; this is metadata projection rather than a separate header index",
+    "Existing unified Structures ownership from ADR0708 is preserved; only remaining native catalogue payload decoding changes",
+    "Shared working checkout preserves unrelated concurrent changes; source and integration hashes capture the actual tested files",
+    "No new storage format, migration, runtime worker/cache, dependency, full source copy, download, Release or visible window"
+  ],
+  "status": "passed",
+  "groups": [
+    "FragmentCatalogTests",
+    "StructureLibraryTests",
+    "StructureCollectionIndexTests/testHundredAndThousandEntriesAreIndexedWithoutDecodingAndSourcesStayUntouched",
+    "StructureCollectionIndexTests/testScanCancellationIsExplicitAndAFileIsNotAnEmptyCollection",
+    "StructureCollectionDemandTests/testThousandEntrySearchAndPagingOnlyDecodeDemandedCardsAndBoundTheCache",
+    "SavedStructureCatalogWorkflowTests",
+    "UnifiedLibraryAndShellTests/testOneLibraryPastesBothKindsAtTheirAnchorsAndOpensSavedCopiesWithoutChangingSources",
+    "UnifiedLibraryAndShellTests/testClosingTheLibraryRejectsALatePasteAndKeepsTheCurrentClipboard",
+    "StructureCollectionWorkflowTests/testCatalogBlocksHiddenDocumentCommandsAndKeepsHelpQuitAndBackOnTheActiveEditor"
+  ],
+  "source_hashes": {
+    "Modules/Engine/WorldFiles/Sources/FragmentLibrary.swift": "f630eae54f5cd83f5ba216e6d9288537b333d8fb929e48558f3893e23af9ce84",
+    "Modules/Engine/WorldFiles/Tests/FragmentCatalogTests.swift": "f57e56702b81582822a783b8feada0295428ac7fb9cb6b9c7e733efe1baee15e",
+    "Modules/Shell/Tests/SavedStructureCatalogWorkflowTests.swift": "f043d1535464afc4f188f6e803ea90f187b671de3c47dce3af50d8b39372e1dd",
+    "Modules/Shell/Tests/StructureCollectionWorkflowTests.swift": "927710f73574255c733292d49ee8ccfcb90b0dd8397f6bf1d4b8320d04193375"
+  },
+  "integration_source_hashes": {
+    "Modules/Features/Workshop/Sources/StructureCollection.swift": "e330de8401f5167055caaabc7635bdf9e618612ef8801a58019336b70828d792",
+    "Modules/Features/Workshop/Sources/StructureCollectionIndex.swift": "c16947dcfe16ae32013b96f1ae35797a3e0072d59b404085b95ab8270ff3aaff",
+    "Modules/Features/Workshop/Sources/StructureCollectionPreview.swift": "38ba7dd739439b3f3e91238a8f169b97969d749ca795c3cbefc6c88f8ce15324",
+    "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "f8d6cee858bd05385f506d32c564de73ccbcaa456bb7ca4e61eb76e6228da36d",
+    "Modules/Features/Editing/Sources/EditingFileOperations.swift": "d5588588c082f735f7d43cb728579aa6cd160caebc6e24cec8b9f5d87811a110",
+    "Modules/Features/Workshop/Tests/StructureLibraryTests.swift": "514aee3f79b7c6e9bea14acf7b466eaf89f3647ed5fa1760da956896d31808c8",
+    "Modules/Features/Workshop/Tests/StructureCollectionTests.swift": "ce41809b2b0637de9fb77a8abfb79b0be0f43da5ca12b7633cf94b6c7a694af5",
+    "Modules/Shell/Tests/UnifiedLibraryAndShellTests.swift": "1678f7f83749a159d5897af7b625db8588ed16885cd39967ee7f382bb6c20db5",
+    "Modules/Shell/Tests/StructureCollectionWorkflowTests.swift": "927710f73574255c733292d49ee8ccfcb90b0dd8397f6bf1d4b8320d04193375"
+  },
+  "documentation_hashes": {
+    "Modules/Engine/WorldFiles/AGENTS.md": "7f59bea5eaac81d614b05fc3065b8cf15e771846469958b1bc18bff25b2f5924",
+    "Modules/Features/Workshop/AGENTS.md": "a445078a234dddee1f0f5beef74e39707063ae626420b5554e2ecf466a90d89d"
+  },
+  "resources": {
+    "free_gib": 183.9,
+    "build_gib": 13.89
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "documentation_hashes_unchanged": true,
+  "preparation_failures": [
+    "The initial selector used the source filename StructureCollectionTests instead of its declared test classes; no build/test step ran. The selectors now name StructureCollectionIndexTests and StructureCollectionDemandTests.",
+    "The first executed package run passed 9/10; one new test compared /var and /private/var spellings of the same temporary directory. Its fixture now resolves the temporary root before creating files. Production source did not change.",
+    "Resolving a not-yet-created temporary path still retained the /var alias, so the next run repeated the same 9/10 result. The per-file issue assertion now checks its filename, which is the relevant identity within the single-file fixture; the payload size and cancellation assertions remain unchanged.",
+    "The catalogue package tests passed 10/10 and affected Open/Paste tests passed 3/3; the extra menu test still unwrapped Import structure, which ADR0714 removed. Its expectation now requires that obsolete command to be absent; direct blocked Undo/Save checks are preserved."
+  ],
+  "first_final_run_passed": false,
+  "final_tests": {
+    "Debug": {
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    "ASan": {
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "benchmark": {
+    "debug": {
+      "entries": 100,
+      "cells_per_entry": 32768,
+      "unique_payload_bytes": 65748,
+      "metadata_seconds": 0.06730595830595121,
+      "full_load_seconds": 0.7651808750233613,
+      "full_over_metadata": 11.368694455624501
+    },
+    "asan": {
+      "entries": 100,
+      "cells_per_entry": 32768,
+      "unique_payload_bytes": 65748,
+      "metadata_seconds": 0.09156233334215358,
+      "full_load_seconds": 2.55821637500776,
+      "full_over_metadata": 27.939615359605575
+    },
+    "conditions": "One pass per configuration; 100 temporary hardlinks to one generated valid JSON record, hot/reusable filesystem cache. No cold-I/O or general memory claim."
+  },
+  "resources_after": {
+    "free_gib": 183.49,
+    "build_gib": 13.89
+  },
+  "commit_scope": [
+    "Remaining metadata catalogue change and shared header validation, new regression tests, and the obsolete Import structure menu expectation",
+    "FragmentItem tags with a defaulted initializer are included because metadata results expose the names and tags used by the existing unified library; its other routing, limits and ownership changes remain outside this commit",
+    "Owner cards and plan/product contracts are reconciled in the shared checkout; scoped owner-card additions and ADR0773 are committed without staging unrelated documentation changes"
+  ],
+  "quick_preparation_failure": {
+    "pid": 4030,
+    "status": "failed",
+    "source_sha256": "521986ccc4a743b8224a6a560fd7a4d076b76e8dad55f5ed40478d683130c10b",
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "repository-policy",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261127T132134.929014Z-7365d3/repository-policy.log",
+        "pid": 4036,
+        "seconds": 0.1,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "source-format",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-format.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261127T132134.929014Z-7365d3/source-format.log",
+        "pid": 4056,
+        "seconds": 0.137,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "architecture",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-architecture.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261127T132134.929014Z-7365d3/architecture.log",
+        "pid": 4068,
+        "seconds": 7.034,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "module-map",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/agent-map.py",
+          "--check"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261127T132134.929014Z-7365d3/module-map.log",
+        "pid": 4071,
+        "seconds": 0.178,
+        "exit_code": 1,
+        "tests": null
+      }
+    ],
+    "reason": "ADR0773 initially combined Date and Status on one line; the generated decision index reads a Status-only line immediately after the title. The metadata line was corrected; no Swift source changed."
+  }
+}
