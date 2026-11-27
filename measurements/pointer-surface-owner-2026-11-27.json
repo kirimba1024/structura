@@ -1,0 +1,606 @@
+{
+  "block": "CLEAN03/G9: PointerTools requires its actual DocumentSession instead of an unused product fallback",
+  "date": "2026-11-27",
+  "baseline_commit": "74cbb1ce89c77413363a98ca8d5ca8c721934a0e",
+  "checks": [
+    {
+      "command": "CLEAN03/G9 PointerTools required session: existing tool navigation, surfaces and native Erase size; Debug and ASan",
+      "pid": 19249,
+      "status": "failed",
+      "reason": null,
+      "seconds": 39.284,
+      "source_sha256": "5e41addb0871a3d901ff4775160e42fdbd820a6d4e3fd6ed0cec217a852c3925",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T164731.256250Z-05fa8a/debug.xcresult",
+            "-only-testing:StructuraTests/IntegerStepperTests/testEraseTypedWidthIsExactAndIndependentOfCylinderHeight",
+            "-only-testing:StructuraTests/ToolContextSurfaceTests",
+            "-only-testing:StructuraTests/ToolNavigationOwnershipTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T164731.256250Z-05fa8a/debug-tests.log",
+          "storage": {
+            "free_bytes": 192681492480,
+            "build_bytes": 14861983744,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 19259,
+          "seconds": 38.143,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 6,
+            "passedTests": 4,
+            "failedTests": 2,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"HoverHintTarget\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "ToolContextSurfaceTests/testEveryToolContextHasAnOpaqueSurfaceAndKeepsItsPaddingOutOfTheScene()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ToolContextSurfaceTests/testEveryToolContextHasAnOpaqueSurfaceAndKeepsItsPaddingOutOfTheScene",
+                "testName": "testEveryToolContextHasAnOpaqueSurfaceAndKeepsItsPaddingOutOfTheScene()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"[[241, 93, 109, 255], [241, 93, 109, 255], [241, 93, 109, 255], [241, 93, 109, 255], [241, 93, 109, 255], [241, 93, 109, 255]]\") is not equal to (\"[[117, 203, 121, 255], [117, 203, 121, 255], [117, 203, 121, 255], [117, 203, 121, 255], [117, 203, 121, 255], [117, 203, 121, 255]]\") - Erase\n light",
+                "targetName": "StructuraTests",
+                "testIdentifier": 3,
+                "testIdentifierString": "ToolContextSurfaceTests/testSceneButtonsAndChoicesHaveOpaqueSurfacesInBothThemes()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ToolContextSurfaceTests/testSceneButtonsAndChoicesHaveOpaqueSurfacesInBothThemes",
+                "testName": "testSceneButtonsAndChoicesHaveOpaqueSurfacesInBothThemes()"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261127T164731.256250Z-05fa8a"
+    },
+    {
+      "command": "CLEAN03/G9 PointerTools: two corrected surface checks in Debug and complete ASan, production unchanged",
+      "pid": 19894,
+      "status": "failed",
+      "reason": null,
+      "seconds": 27.439,
+      "source_sha256": "8512b61c7a5d0362f014789ef5081a94d99cda2e3d8bd025bff2b2d6957f1b68",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T170932.091557Z-1b59bc/debug.xcresult",
+            "-only-testing:StructuraTests/ToolContextSurfaceTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T170932.091557Z-1b59bc/debug-tests.log",
+          "storage": {
+            "free_bytes": 196792655872,
+            "build_bytes": 14924656640,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 19904,
+          "seconds": 26.881,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 2,
+            "passedTests": 1,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"[[223, 141, 169, 255], [223, 141, 169, 255], [223, 141, 169, 255], [223, 141, 169, 255], [223, 141, 169, 255], [223, 141, 169, 255]]\") is not equal to (\"[[144, 211, 171, 255], [144, 211, 171, 255], [144, 211, 171, 255], [144, 211, 171, 255], [144, 211, 171, 255], [144, 211, 171, 255]]\") - Erase blocks\n dark",
+                "targetName": "StructuraTests",
+                "testIdentifier": 2,
+                "testIdentifierString": "ToolContextSurfaceTests/testSceneButtonsAndChoicesHaveOpaqueSurfacesInBothThemes()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ToolContextSurfaceTests/testSceneButtonsAndChoicesHaveOpaqueSurfacesInBothThemes",
+                "testName": "testSceneButtonsAndChoicesHaveOpaqueSurfacesInBothThemes()"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261127T170932.091557Z-1b59bc"
+    },
+    {
+      "command": "CLEAN03/G9 pointer owner and opaque selected button surface: complete final Debug and ASan",
+      "pid": 20649,
+      "status": "failed",
+      "reason": null,
+      "seconds": 76.97,
+      "source_sha256": "d657a7d3eede8107b2200f87b7b1b08722c08b76bdf2cc78d8517bce46ad05ea",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T173336.799252Z-a24527/debug.xcresult",
+            "-only-testing:StructuraTests/IntegerStepperTests/testEraseTypedWidthIsExactAndIndependentOfCylinderHeight",
+            "-only-testing:StructuraTests/PixelActionGlyphTests/testButtonsKeepTheirSizeHintsAndSelectedDisabledStates",
+            "-only-testing:StructuraTests/ToolContextSurfaceTests",
+            "-only-testing:StructuraTests/ToolNavigationOwnershipTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T173336.799252Z-a24527/debug-tests.log",
+          "storage": {
+            "free_bytes": 196615372800,
+            "build_bytes": 14993838080,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 20660,
+          "seconds": 27.411,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T173336.799252Z-a24527/debug.xcresult"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T173336.799252Z-a24527/debug-asan.xcresult",
+            "-only-testing:StructuraTests/IntegerStepperTests/testEraseTypedWidthIsExactAndIndependentOfCylinderHeight",
+            "-only-testing:StructuraTests/PixelActionGlyphTests/testButtonsKeepTheirSizeHintsAndSelectedDisabledStates",
+            "-only-testing:StructuraTests/ToolContextSurfaceTests",
+            "-only-testing:StructuraTests/ToolNavigationOwnershipTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T173336.799252Z-a24527/asan-tests.log",
+          "storage": {
+            "free_bytes": 196432343040,
+            "build_bytes": 15063887872,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 20799,
+          "seconds": 48.768,
+          "exit_code": 65,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 7,
+            "passedTests": 6,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "failed - The main run loop did not complete a layout cycle",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "IntegerStepperTests/testEraseTypedWidthIsExactAndIndependentOfCylinderHeight()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/IntegerStepperTests/testEraseTypedWidthIsExactAndIndependentOfCylinderHeight",
+                "testName": "testEraseTypedWidthIsExactAndIndependentOfCylinderHeight()"
+              }
+            ]
+          }
+        }
+      ],
+      "id": "20261127T173336.799252Z-a24527"
+    },
+    {
+      "command": "CLEAN03/G9 unchanged single ASan retry after native main-run-loop timeout",
+      "pid": 21427,
+      "status": "passed",
+      "reason": null,
+      "seconds": 30.308,
+      "source_sha256": "d657a7d3eede8107b2200f87b7b1b08722c08b76bdf2cc78d8517bce46ad05ea",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T174105.769701Z-5cc2f0/debug-asan.xcresult",
+            "-only-testing:StructuraTests/IntegerStepperTests/testEraseTypedWidthIsExactAndIndependentOfCylinderHeight",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T174105.769701Z-5cc2f0/asan-tests.log",
+          "storage": {
+            "free_bytes": 190848163840,
+            "build_bytes": 15064113152,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 21438,
+          "seconds": 29.354,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T174105.769701Z-5cc2f0/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T174105.769701Z-5cc2f0"
+    },
+    {
+      "command": "CLEAN03/G9 pointer owner and opaque selected button surface: complete final Debug and ASan",
+      "pid": 22424,
+      "status": "failed",
+      "reason": null,
+      "seconds": 20.837,
+      "source_sha256": "452b590da7fcc146cf572ff4d888a7ed6b80d5b5af42a69e5eab4eb262441816",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T180602.877486Z-1c8396/debug.xcresult",
+            "-only-testing:StructuraTests/IntegerStepperTests/testEraseTypedWidthIsExactAndIndependentOfCylinderHeight",
+            "-only-testing:StructuraTests/PixelActionGlyphTests/testButtonsKeepTheirSizeHintsAndSelectedDisabledStates",
+            "-only-testing:StructuraTests/ToolContextSurfaceTests",
+            "-only-testing:StructuraTests/ToolNavigationOwnershipTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T180602.877486Z-1c8396/debug-tests.log",
+          "storage": {
+            "free_bytes": 196187074560,
+            "build_bytes": 15064047616,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 22436,
+          "seconds": 20.065,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261127T180602.877486Z-1c8396"
+    },
+    {
+      "command": "CLEAN03/G9 pointer owner and opaque selected button surface: complete final Debug and ASan",
+      "pid": 25437,
+      "status": "failed",
+      "reason": null,
+      "seconds": 9.869,
+      "source_sha256": "5495f4d2127fe583d32456dae9ed044a50db14cf36c852eb841de091a741da83",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/Document/Sources/NBTProperties.swift",
+        "Modules/Features/Workshop/Composition/StructureWorkshop.swift",
+        "Modules/Shell/Tests/StructureCollectionWorkflowTests.swift",
+        "Modules/Shell/Tests/WorkspaceContextTests.swift"
+      ],
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T182303.308900Z-c2624d/debug.xcresult",
+            "-only-testing:StructuraTests/IntegerStepperTests/testEraseTypedWidthIsExactAndIndependentOfCylinderHeight",
+            "-only-testing:StructuraTests/PixelActionGlyphTests/testButtonsKeepTheirSizeHintsAndSelectedDisabledStates",
+            "-only-testing:StructuraTests/ToolContextSurfaceTests",
+            "-only-testing:StructuraTests/ToolNavigationOwnershipTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T182303.308900Z-c2624d/debug-tests.log",
+          "storage": {
+            "free_bytes": 190735908864,
+            "build_bytes": 15103193088,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 25449,
+          "seconds": 9.199,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261127T182303.308900Z-c2624d"
+    }
+  ],
+  "coverage": [
+    "Existing tool navigation: another tool cancels only unfinished Paint, returning to the same tool retains the exact prepared preview, 20 map/Wiki transitions retain tool/Terrain/document",
+    "Both-theme scene buttons/choices and each tool context keep opaque surfaces and padding outside the scene",
+    "Actual Erase integer field preserves exact width 4 independently of cylinder height 5, through its real session owner",
+    "All seven product constructions already supplied DocumentSession; compilation now rejects its omission; only tests without a session are adapted",
+    "Existing PixelActionGlyph normal/selected/disabled controls preserve their 28 pt hit areas, hints and command symbols"
+  ],
+  "review": [
+    "Remove optional session and all alternate direct-Editing action/selection/disabled paths; palette and tool commands use the session path already used by every product entry",
+    "Keep the editing-owned brush settings fallback when no pointer tool is active in Search/Wiki/Fly; removing the nil-session API does not change that rule",
+    "Navigation controls and selected-state behavior are unchanged for existing product callers",
+    "Existing broad layout tests only receive mechanical API/context adaptations; standalone Terrain layout uses TerrainBrushPanel directly and its implementation is unchanged",
+    "No new view, session, wrapper, worker, cache, validation layer or synthetic document"
+  ],
+  "limits": [
+    "The deferred 0572/wide layout tests are not selected or resumed; compilation of their source is not execution/acceptance",
+    "No new test mirrors this API removal; existing behavior and native input tests provide the useful coverage",
+    "Debug/ASan offscreen scope only: no live focus/window or Release speedup claim",
+    "Current shared checkout is tested, unrelated source changes remain outside this snapshot commit"
+  ],
+  "status": "own UI snapshot verified; current shared checkout verification remains changed by concurrent edits",
+  "source_hashes": {
+    "Modules/Features/Editing/Composition/PointerTools.swift": "10510ffe12438e1ce341c1608514b959a8d25ebcf3cb838b8d6f58dad471e64a",
+    "Modules/Shell/Tests/IntegerStepperTests.swift": "0b5d9dacdd545be21abf8399bac41e6644163c09203ec19250c0bb4b24b6d1ba",
+    "Modules/Shell/Tests/InterfaceTests.swift": "4b2e9cd18f41d6f7333f09301e28bca84c3a81a5033d5617456711c20308b275",
+    "Modules/Shell/Tests/ToolContextSurfaceTests.swift": "41d3bd4ef427a2d63b6307c77b4ad911db7730ecd194eb8b87918a1e50fe1ea8",
+    "Modules/UI/PixelUI/Sources/Appearance.swift": "c0006d13bdc7ed03e9b793748b10a854c25e924db4fafb70fc7007e1342c796b"
+  },
+  "integration_source_hashes": {
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "3863bd75a85736f970f805aab0328b309dd389a53411aff2d2b3b0acee469223",
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "e052d0bfd5fc10551cedb99d2f7ce41ed2550505587d5590c7e268eb6d2ccb21",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "bb106f33cbf1c0d1c82fb1fd19c2177194f576dfe7c3f93aaa2dab66d49458d1",
+    "Modules/Shell/Sources/App/PaintWorkspace.swift": "ca11f2c32dd2b8bb2f1fe3f07147e6bcab1ac709117a0f44b0e2e3e9108cf83b",
+    "Modules/Shell/Sources/App/WikiWorkspace.swift": "292938a2e8b89775e88ca3fbe62dbb6e35f30647d4c932ab4acdda41a9f9011b",
+    "Modules/Shell/Tests/ToolNavigationOwnershipTests.swift": "fd7f81d22bb220e0da24b07cf393c43f450ee0d4f28bed29f3d1fe4fafcae6e6",
+    "Modules/Features/Editing/Composition/TerrainBrushPanel.swift": "15d29774135a00727a23c69c8d7cae8814c0be5821bf71fddf4f591b86c88921"
+  },
+  "resources": {
+    "free_gib": 177.64,
+    "build_gib": 14.07
+  },
+  "source_blobs": {
+    "Modules/Features/Editing/Composition/PointerTools.swift": "6aa84eff5fe2d4945643a80e825f66d71b06f639",
+    "Modules/Shell/Tests/IntegerStepperTests.swift": "4a5a95d7543be590c9ea9a29a77329f0aecdf0c6",
+    "Modules/Shell/Tests/InterfaceTests.swift": "3140170754b6462d50f4029050bbfd887e7c74c0",
+    "Modules/Shell/Tests/ToolContextSurfaceTests.swift": "a7194df138684d0b6db009044c081589bff67b7d",
+    "Modules/UI/PixelUI/Sources/Appearance.swift": "49c6acd3bcdd78f33e294d3ca50be91fc2bcab02"
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "first_snapshot_source_hashes": {
+    "Modules/Features/Editing/Composition/PointerTools.swift": "ac2396f286a2ad8d580c416fccf34510fa8c4d39deef2ec828a6d099fcca78bc",
+    "Modules/Shell/Tests/IntegerStepperTests.swift": "0b5d9dacdd545be21abf8399bac41e6644163c09203ec19250c0bb4b24b6d1ba",
+    "Modules/Shell/Tests/InterfaceTests.swift": "4b2e9cd18f41d6f7333f09301e28bca84c3a81a5033d5617456711c20308b275"
+  },
+  "first_snapshot_source_blobs": {
+    "Modules/Features/Editing/Composition/PointerTools.swift": "ee8557ce0205f14a6f3169598bc79485c370785d",
+    "Modules/Shell/Tests/IntegerStepperTests.swift": "4a5a95d7543be590c9ea9a29a77329f0aecdf0c6",
+    "Modules/Shell/Tests/InterfaceTests.swift": "3140170754b6462d50f4029050bbfd887e7c74c0"
+  },
+  "first_failure_triage": {
+    "run": "20261127T164731.256250Z-05fa8a",
+    "passed_debug_kept": 4,
+    "failures": [
+      "Standalone IconActionButton/PixelIconToggle opacity test never references PointerTools/DocumentSession; it sampled the 28 pt hit area instead of the contract 16 pt painted surface",
+      "The original before-change PointerTools blob already labels Erase entities; the broad test still searched Erase creatures"
+    ],
+    "resolution": "Keep hit area 28 pt assertions, sample the painted 16 pt surface; keep opacity/geometry/padding assertions and use current Entities wording. Target helper names a missing prefix for precise failure output."
+  },
+  "verification_followup": "Source changes arrived before commit in PointerTools, WorkspaceNavigation and WikiWorkspace. Preserve them; rerun the complete selected final Debug/ASan set on the current checkout. The separate pending Erase disabled-reason edit is not included in this commit projection.",
+  "second_failure_triage": {
+    "run": "20261127T170932.091557Z-1b59bc",
+    "passed": [
+      "All twelve tool-context modes, both sizes/themes, panel opacity/padding and existing data/source checks"
+    ],
+    "remaining": "Within the actual 16 pt painted surface, selected Erase blocks still blends with the scene in dark mode. This is a real opaque-control defect; keep the failing assertion.",
+    "fix": "PixelButtonStyle gets an opaque Appearance.paper base under the existing controlColor and selection/hover/press overlays, within exactly the same painted bounds."
+  },
+  "own_pointer_after_object": "ee8557ce0205f14a6f3169598bc79485c370785d",
+  "concurrent_changes_before_commit": [
+    "Modules/Features/Editing/Composition/PointerTools.swift",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift",
+    "Modules/Shell/Sources/App/WikiWorkspace.swift"
+  ],
+  "shared_build_repair": {
+    "path": "Modules/Features/Editing/Sources/EditingFragments.swift",
+    "before_oid": "e487c59cff6f1287103113ba79ed4e65223efa3b",
+    "before_sha256": "1ef1fdb39480d05c9fbe4d17a61cc130eaf04ab5d869ebbc759fe4f777696833",
+    "after_oid": "c613e51d609d6ae22ea0c7606aaf2576f64648c3",
+    "after_sha256": "f8de72156ab5d2b592244306405b16f5229c75a87320b26b979fe6de845772c3",
+    "reason": "Concurrent LibraryCopyInput move left record internal while Shell StructureWorkshop consumes it. Make only record package-visible; preserve the move and all other operations."
+  },
+  "baseline_input_blobs": {
+    "Modules/Features/Editing/Composition/PointerTools.swift": {
+      "oid": "46212f18282c1d71b02277a3cd4faa96bfa54dd4",
+      "sha256": "acd4bf402242e704e21d78cf1747eed015ce31eccf3ed1bf9be24bc9e0673463"
+    },
+    "Modules/Shell/Tests/IntegerStepperTests.swift": {
+      "oid": "6f3d6959bea0db9f35f89cc8291b5befe68dbb43",
+      "sha256": "8981492993ddf887b5e887c27fb61484316ac6a8d60023cb4c38821223a21e92"
+    },
+    "Modules/Shell/Tests/InterfaceTests.swift": {
+      "oid": "12937f5cd1d467539c28d8c8327ba4ee3d7b3d21",
+      "sha256": "e2fcc1e8ae4a917687cb6c22104cb977d2d64c04d56c3e9ef943d1d97e46b121"
+    },
+    "docs/decisions/0581-owned-tool-restoration-and-flight-transitions.md": {
+      "oid": "6839ce09a3856b64ffe935f23104856d0bcf53f7",
+      "sha256": "91fdcaa53c89d6b4a1a53209378a0da090b66adc0218dda15f94b3822c3073a8"
+    },
+    "docs/research/2026-10-28-claude-followup.md": {
+      "oid": "3c992e4b348e3f3ba6e8fe2b2961ed86b6c02786",
+      "sha256": "1c1d08bf70c3eec07f7305ac4f4f2bed180255d8d199ed1e023b3be2ff88884f"
+    },
+    "Modules/Shell/Tests/ToolContextSurfaceTests.swift": {
+      "oid": "fa853784a74b2146494e00798c04020c861f25bb",
+      "sha256": "f7eb0345999ca9aa5c58a1c4d0626bf586bb4f76f3e0a62d67b1f9ce952106b7"
+    },
+    "Modules/UI/PixelUI/Sources/Appearance.swift": {
+      "oid": "661fbbdd6428dac2adae5b7be5e40c592093fdfd",
+      "sha256": "37d78e159638a6ecdfd6a8bb1ecd5aba271e30c06ce9ae00734912fba6b92e82"
+    }
+  },
+  "final_verification": {
+    "verified_ui_run": "20261127T173336.799252Z-a24527",
+    "debug_passed": 7,
+    "asan_passed": 6,
+    "unchanged_single_asan_retry": "20261127T174105.769701Z-5cc2f0",
+    "retry_passed": 1,
+    "skipped": 0,
+    "current_shared_checkout_build": "Later shared NBT run compiled and passed 19 tests, but was marked changed; neither it nor the two earlier compile failures verify the current shared snapshot."
+  },
+  "current_build_blockers": [
+    "NBTInputPreparation.swift: roots.remember is missing the new replacing argument",
+    "NBTInputPreparation.swift: preservingEmptyListTypes now throws but its map closure is not marked try"
+  ],
+  "style_projection": {
+    "path": "Modules/UI/PixelUI/Sources/Appearance.swift",
+    "reason": "HEAD already has an opaque Appearance.paper base. Preserve it in the index instead of importing concurrent icon-geometry/style changes; tested current 16 pt style is repaired in the working checkout and recorded as Git blobs/hashes.",
+    "before_object": "661fbbdd6428dac2adae5b7be5e40c592093fdfd",
+    "current_object": "49c6acd3bcdd78f33e294d3ca50be91fc2bcab02"
+  },
+  "own_pointer_projection": "Use own_pointer_after_object from the verified UI snapshot; preserve the later concurrent Erase disabled-reason edit outside this commit.",
+  "failed_bundles_removed": [
+    "build/dev/runs/20261127T182303.308900Z-c2624d/debug.xcresult"
+  ],
+  "pointer_projection": "Mechanically remove the nil-session branches from HEAD while preserving its pre-existing explicit accessibility and isLocalWorkspace behavior. The working checkout retains the concurrent interface evolution and Erase guard.",
+  "latest_shared_build_observation": {
+    "run": "20261127T192004.063744Z-ca6c92",
+    "status": "changed",
+    "package_tests_passed": 11,
+    "hosted_tests_passed": 8,
+    "reason": "Sources changed during the run; results do not verify the current snapshot.",
+    "scope": "Existing shared NBT run observed read-only; not a rerun of this UI block."
+  }
+}

@@ -39,7 +39,12 @@ import XCTest
             let backdrop = try XCTUnwrap(descendants(host).compactMap { $0 as? ContextBackdropView }.first)
             for title in ["Erase\n", "Erase blocks\n", "Brush shape", "Brush size"] {
                 let control = try target(title, in: host)
-                let rect = control.convert(control.bounds, to: host)
+                var rect = control.convert(control.bounds, to: host)
+                if title == "Erase\n" || title == "Erase blocks\n" {
+                    XCTAssertEqual(rect.width, Appearance.controlHeight, accuracy: 0.5)
+                    XCTAssertEqual(rect.height, Appearance.controlHeight, accuracy: 0.5)
+                    rect = rect.insetBy(dx: (rect.width - Appearance.iconSize) / 2, dy: (rect.height - Appearance.iconSize) / 2)
+                }
                 backdrop.color = .systemGreen
                 await waitForLayout(host)
                 let first = try sample(host, rect: rect)
@@ -153,7 +158,7 @@ import XCTest
                     let gap = CGPoint(x: 46, y: 60)
                     XCTAssertTrue(host.hitTest(host.convert(gap, to: host.superview)) === backdrop, name + ": gap beside the rail must reach the scene")
                     if mode == "Erase" {
-                        for title in ["Brush size", "Erase blocks", "Erase creatures", "Erase dropped items", "Brush shape"] {
+                        for title in ["Brush size", "Erase blocks", "Erase entities", "Erase dropped items", "Brush shape"] {
                             let control = try target(title, in: host)
                             XCTAssertTrue(context.insetBy(dx: 7, dy: 7).contains(control.convert(control.bounds, to: host)), name + ": " + title)
                         }
@@ -190,7 +195,8 @@ import XCTest
     private func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
 
     private func target(_ prefix: String, in host: NSView) throws -> HoverHintTarget {
-        try XCTUnwrap(descendants(host).compactMap { $0 as? HoverHintTarget }.first { $0.accessibilityHelp()?.hasPrefix(prefix) == true })
+        try XCTUnwrap(
+            descendants(host).compactMap { $0 as? HoverHintTarget }.first { $0.accessibilityHelp()?.hasPrefix(prefix) == true }, "Missing control: " + prefix)
     }
 
     private func sample(_ view: NSView, rect: CGRect) throws -> [[Int]] {

@@ -536,7 +536,7 @@ import XCTest
             })
         editing.brushModel.pointerTool = .erase
         _ = try await loadedLayout(
-            PointerTools(editing: editing).frame(width: 304).padding(8).background(Appearance.paper), size: CGSize(width: 320, height: 240),
+            PointerTools(editing: editing, session: session).frame(width: 304).padding(8).background(Appearance.paper), size: CGSize(width: 320, height: 240),
             name: "audit-erase-options")
         _ = try await loadedLayout(
             PasteOptionsEditor(editing: editing, dismiss: {}).background(Appearance.paper), size: CGSize(width: 336, height: 260), name: "audit-paste-options")
@@ -3501,16 +3501,16 @@ import XCTest
         editing.brushModel.pointerTool = .terrain
         editing.brushModel.terrainOperation = .raise
         XCTAssertEqual(
-            try layout(PointerTools(editing: editing).terrainSettings.frame(width: Appearance.panelWidth - 16), name: "terrain-brush").width,
+            try layout(TerrainBrushPanel(editing: editing).frame(width: Appearance.panelWidth - 16), name: "terrain-brush").width,
             Appearance.panelWidth - 16)
         editing.brushModel.terrainOperation = .level
         XCTAssertEqual(
-            try layout(PointerTools(editing: editing).terrainSettings.frame(width: Appearance.panelWidth - 16), name: "terrain-level").width,
+            try layout(TerrainBrushPanel(editing: editing).frame(width: Appearance.panelWidth - 16), name: "terrain-level").width,
             Appearance.panelWidth - 16)
         editing.brushModel.terrainOperation = .smooth
         editing.brushModel.moveWithTerrain = true
         XCTAssertEqual(
-            try layout(PointerTools(editing: editing).terrainSettings.frame(width: Appearance.panelWidth - 16), name: "terrain-smooth").width,
+            try layout(TerrainBrushPanel(editing: editing).frame(width: Appearance.panelWidth - 16), name: "terrain-smooth").width,
             Appearance.panelWidth - 16)
         editing.brushModel.pointerTool = .select
         XCTAssertEqual(try layout(WorkspaceView(session: session).frame(width: 680, height: 452), name: "whole-window-680"), CGSize(width: 680, height: 452))

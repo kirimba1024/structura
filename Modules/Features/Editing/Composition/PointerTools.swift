@@ -9,7 +9,7 @@ import WorldModel
 
 struct PointerTools: View {
     @Bindable var editing: EditingSession
-    var session: DocumentSession? = nil
+    let session: DocumentSession
     var columns: Int? = nil
     var activated: (() -> Void)? = nil
     var includesNavigation = true
@@ -22,7 +22,7 @@ struct PointerTools: View {
                         ResourcePicker(
                             identifier: Binding(
                                 get: { editing.materialModel.blockIdentifier },
-                                set: { if let session { session.choosePalette($0, kind: .block) } else { editing.chooseMaterial($0) } }),
+                                set: { session.choosePalette($0, kind: .block) }),
                             materials: editing.exportMaterials, kind: "block")
                         if let bounds = editing.editingBounds {
                             PixelIntegerField(
@@ -105,7 +105,7 @@ struct PointerTools: View {
         }.disabled(reason: settingsUnavailable)
     }
 
-    private var settingsTool: PointerTool { session?.selectedPointerTool ?? editing.brushModel.pointerTool }
+    private var settingsTool: PointerTool { session.selectedPointerTool ?? editing.brushModel.pointerTool }
 
     private var settingsUnavailable: String? {
         if editing.busy { return "Wait for the current edit to finish" }
@@ -113,14 +113,10 @@ struct PointerTools: View {
         return editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil
     }
 
-    private var toolUnavailable: String? {
-        if let session { return WorkspaceCommand.findObjects.disabledReason(in: session) }
-        if editing.busy { return "Wait for the current edit to finish" }
-        return editing.preview != nil ? "Apply or cancel the current preview first" : nil
-    }
+    private var toolUnavailable: String? { WorkspaceCommand.findObjects.disabledReason(in: session) }
 
     private var sceneToolUnavailable: String? {
-        if let session, session.commandContext == .jigsaw { return "Jigsaw is view only" }
+        if session.commandContext == .jigsaw { return "Jigsaw is view only" }
         return toolUnavailable
     }
 
@@ -150,7 +146,7 @@ struct PointerTools: View {
                         symbol, title: tool.rawValue, detail: detail,
                         selected: selected(tool), disabledReason: sceneToolUnavailable
                     ) {
-                        if let session { session.choosePointerTool(tool) } else { editing.choosePointerTool(tool) }
+                        session.choosePointerTool(tool)
                         activated?()
                     }.accessibilityLabel(tool.rawValue).accessibilityAddTraits(selected(tool) ? .isSelected : [])
                         .workspaceToolFrame("anchor." + tool.rawValue)
@@ -166,44 +162,39 @@ struct PointerTools: View {
     }
 
     @ViewBuilder private var navigationControls: some View {
-        if let session {
-            IconActionButton(
-                "magnifyingglass", title: "Search", detail: "Find supported objects in the active document by name, ID or UUID, then go to a result.",
-                selected: !session.isFlying && session.editorMode == .search, disabledReason: WorkspaceCommand.findObjects.disabledReason(in: session)
-            ) {
-                session.openSearch()
-                session.startSelecting()
-                activated?()
-            }
-            .accessibilityLabel("Search").accessibilityAddTraits(!session.isFlying && session.editorMode == .search ? .isSelected : [])
-            .workspaceToolFrame("anchor.Search")
-            IconActionButton(
-                "book", title: "Wiki", detail: "Read useful Minecraft reference articles here. Opening the website is a separate action.",
-                selected: !session.isFlying && session.editorMode == .wiki
-            ) {
-                session.openWiki()
-                session.startSelecting()
-                activated?()
-            }
-            .accessibilityLabel("Wiki").accessibilityAddTraits(!session.isFlying && session.editorMode == .wiki ? .isSelected : [])
-            .workspaceToolFrame("anchor.Wiki")
+        IconActionButton(
+            "magnifyingglass", title: "Search", detail: "Find supported objects in the active document by name, ID or UUID, then go to a result.",
+            selected: !session.isFlying && session.editorMode == .search, disabledReason: WorkspaceCommand.findObjects.disabledReason(in: session)
+        ) {
+            session.openSearch()
+            session.startSelecting()
+            activated?()
         }
+        .accessibilityLabel("Search").accessibilityAddTraits(!session.isFlying && session.editorMode == .search ? .isSelected : [])
+        .workspaceToolFrame("anchor.Search")
+        IconActionButton(
+            "book", title: "Wiki", detail: "Read useful Minecraft reference articles here. Opening the website is a separate action.",
+            selected: !session.isFlying && session.editorMode == .wiki
+        ) {
+            session.openWiki()
+            session.startSelecting()
+            activated?()
+        }
+        .accessibilityLabel("Wiki").accessibilityAddTraits(!session.isFlying && session.editorMode == .wiki ? .isSelected : [])
+        .workspaceToolFrame("anchor.Wiki")
     }
 
     private func selected(_ tool: PointerTool) -> Bool {
-        if let session {
-            if session.isFlying { return false }
-            if session.isLocalWorkspace {
-                return session.showsScene && session.selectedPointerTool == tool
-            }
-            switch tool {
-            case .select: return session.editorMode == .select
-            case .paint: return session.editorMode == .paint
-            case .erase: return session.editorMode == .erase
-            case .terrain: return session.editorMode == .terrain
-            }
+        if session.isFlying { return false }
+        if session.isLocalWorkspace {
+            return session.showsScene && session.selectedPointerTool == tool
         }
-        return editing.brushModel.pointerTool == tool
+        switch tool {
+        case .select: return session.editorMode == .select
+        case .paint: return session.editorMode == .paint
+        case .erase: return session.editorMode == .erase
+        case .terrain: return session.editorMode == .terrain
+        }
     }
 
 }

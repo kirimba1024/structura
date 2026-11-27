@@ -103,7 +103,7 @@ import XCTest
         fixture.session.choosePointerTool(.erase)
         editing.brushModel.brushShape = .cylinder
         editing.brushModel.brushHeight = 5
-        let input = StepperInputFixture(PointerTools(editing: editing))
+        let input = StepperInputFixture(PointerTools(editing: editing, session: fixture.session))
         defer { input.close() }
         await waitForLayout(input.host, when: { (try? input.field("Brush size")) != nil })
         try await input.enter("4", title: "Brush size")
