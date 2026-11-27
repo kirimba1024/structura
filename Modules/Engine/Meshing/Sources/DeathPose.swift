@@ -10,7 +10,7 @@ enum DeathPose {
 
     static func active(_ entity: WorldEntity) -> Bool {
         entity.id.hasPrefix("minecraft:") && ticks(entity.data) > 0
-            && (LivingRootPose.named.contains(entity.id.minecraftPath) || entity.id == "minecraft:player")
+            && (LivingRootPose.supported.contains(entity.id.minecraftPath) || entity.id == "minecraft:player")
     }
 
     static func angle(_ kind: String) -> Float {

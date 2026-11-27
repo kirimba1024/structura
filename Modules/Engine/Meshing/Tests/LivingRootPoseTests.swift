@@ -40,7 +40,7 @@ final class LivingRootPoseTests: XCTestCase {
             XCTAssertEqual(
                 try XCTUnwrap(EntityBounds.standingEyeHeight(entity(String(id.dropFirst(10)), extra: ["Age": .int(-1)])), id), eye, accuracy: 0.000001, id)
         }
-        for kind in LivingRootPose.common { XCTAssertNotNil(EntityBounds.standingEyeHeight(try entity(kind)), kind) }
+        for kind in LivingRootPose.supported { XCTAssertNotNil(EntityBounds.standingEyeHeight(try entity(kind)), kind) }
         XCTAssertEqual(native.eyeHeights.count, 82)
         XCTAssertEqual(native.babyEyeHeights.count, 33)
         XCTAssertEqual(native.facings, ["north": [0, -1], "south": [0, 1], "west": [-1, 0], "east": [1, 0]])
@@ -93,7 +93,7 @@ final class LivingRootPoseTests: XCTestCase {
         XCTAssertFalse(
             NamedEntityPose.active(try entity("villager", extra: ["CustomName": .string("\"Dinnerbone\""), "sleeping_pos": .ints([0, 64, 0])]).data))
         XCTAssertTrue(NamedEntityPose.active(try entity("villager", extra: ["CustomName": .string("\"Dinnerbone\""), "DeathTime": .short(-1)]).data))
-        for kind in ["squid", "armor_stand", "player", "pufferfish", "camel", "phantom", "custom:villager"] {
+        for kind in ["squid", "armor_stand", "player", "custom:villager"] {
             let saved = try entity(kind, yaw: 20, extra: sleeping(0, 64, 0))
             let plain = try entity(kind, yaw: 20)
             XCTAssertNil(LivingRootPose.sleeping(saved, bed: bed("north"), body: 20), kind)
@@ -143,7 +143,12 @@ final class LivingRootPoseTests: XCTestCase {
 
     func testWorldPreviewPickingAndExportShareTheBedAlignedPose() throws {
         let materials = try TestResources.java1211Materials()
-        for (kind, extra) in [("villager", [:]), ("villager", ["Age": NBT.int(-1)]), ("zombie", ["IsBaby": .byte(1)]), ("spider", [:])]
+        for (kind, extra) in [
+            ("villager", [:]), ("villager", ["Age": NBT.int(-1)]), ("zombie", ["IsBaby": .byte(1)]), ("spider", [:]),
+            ("camel", ["LastPoseTick": .long(1234)]), ("camel", ["LastPoseTick": .long(1234), "Age": .int(-100)]),
+            ("pufferfish", ["PuffState": .int(1)]), ("slime", ["Size": .int(3)]), ("magma_cube", ["Size": .int(3)]),
+            ("phantom", ["Size": .int(5)]), ("wither", ["Invul": .int(220)]),
+        ]
             as [(String, [String: NBT])]
         {
             let point = BlockPosition(x: 3, y: 64, z: 5)
@@ -162,11 +167,11 @@ final class LivingRootPoseTests: XCTestCase {
             XCTAssertFalse(worldFaces.isEmpty, kind)
             XCTAssertEqual(faces(worldFaces), faces(mesh.faces.map { Array($0.points) }), kind)
             XCTAssertEqual(shape.faces, mesh.faces.map { Array($0.points) }, kind)
-            XCTAssertEqual(preview.shape?.faces, shape.faces, kind)
+            XCTAssertEqual(faces(try XCTUnwrap(preview.shape, kind).faces), faces(shape.faces), kind)
             XCTAssertNotEqual(
                 faces(mesh.faces.map { Array($0.points) }), faces(try SurfaceMesh.build(entity: saved, materials: materials).faces.map { Array($0.points) }),
                 kind)
-            if kind != "spider" {
+            if ["villager", "zombie"].contains(kind) {
                 let points = world.objects.flatMap {
                     $0.points.map { SIMD3($0.x, $0.y, $0.z) + SIMD3(Float(column.address.x * 16), 0, Float(column.address.z * 16)) }
                 }

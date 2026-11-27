@@ -4,25 +4,24 @@ import WorldModel
 import simd
 
 package enum LivingRootPose {
-    package static let common: Set<String> = [
+    package static let supported: Set<String> = [
         "allay", "armadillo", "axolotl", "bat", "bee", "blaze", "bogged", "breeze",
-        "cat", "cave_spider", "chicken", "cod", "cow", "creeper", "dolphin", "donkey",
+        "camel", "cat", "cave_spider", "chicken", "cod", "cow", "creeper", "dolphin", "donkey",
         "drowned", "elder_guardian", "enderman", "endermite", "evoker", "fox", "frog", "ghast",
         "giant", "goat", "guardian", "hoglin", "horse", "husk", "illusioner", "iron_golem",
-        "llama", "mooshroom", "mule", "ocelot", "panda", "parrot", "pig", "piglin",
-        "piglin_brute", "pillager", "polar_bear", "rabbit", "ravager", "salmon", "sheep", "shulker",
-        "silverfish", "skeleton", "skeleton_horse", "sniffer", "snow_golem", "spider", "stray", "strider",
+        "llama", "magma_cube", "mooshroom", "mule", "ocelot", "panda", "parrot", "phantom", "pig", "piglin",
+        "piglin_brute", "pillager", "polar_bear", "pufferfish", "rabbit", "ravager", "salmon", "sheep", "shulker",
+        "silverfish", "skeleton", "skeleton_horse", "slime", "sniffer", "snow_golem", "spider", "stray", "strider",
         "tadpole", "trader_llama", "tropical_fish", "turtle", "vex", "villager", "vindicator", "wandering_trader",
-        "warden", "witch", "wither_skeleton", "wolf", "zoglin", "zombie", "zombie_horse", "zombie_villager",
+        "warden", "witch", "wither", "wither_skeleton", "wolf", "zoglin", "zombie", "zombie_horse", "zombie_villager",
         "zombified_piglin",
     ]
-    static let named = common.union(["camel", "pufferfish", "slime", "magma_cube", "phantom", "wither"])
     private static let facings: [String: (angle: Float, step: SIMD2<Float>)] = [
         "south": (90, SIMD2(0, 1)), "west": (0, SIMD2(-1, 0)), "north": (270, SIMD2(0, -1)), "east": (180, SIMD2(1, 0)),
     ]
 
     package static func asleep(_ entity: WorldEntity) -> Bool {
-        entity.id.hasPrefix("minecraft:") && common.contains(String(entity.id.dropFirst(10))) && !dying(entity.data) && usesSleepingPose(entity.data)
+        entity.id.hasPrefix("minecraft:") && supported.contains(String(entity.id.dropFirst(10))) && !dying(entity.data) && usesSleepingPose(entity.data)
     }
 
     package static func dying(_ data: NBT) -> Bool { DeathPose.ticks(data) > 0 }
@@ -33,7 +32,7 @@ package enum LivingRootPose {
 
     package static func sleepingPosition(_ data: NBT) -> BlockPosition? {
         if case .ints(let values)? = data["sleeping_pos"], values.count == 3 { return BlockPosition(x: Int(values[0]), y: Int(values[1]), z: Int(values[2])) }
-        let values = ["SleepingX", "SleepingY", "SleepingZ"].compactMap { data[$0].flatMap(storedInt) }
+        let values = ["SleepingX", "SleepingY", "SleepingZ"].compactMap { data[$0]?.javaInt.map(Int.init) }
         return values.count == 3 ? BlockPosition(x: values[0], y: values[1], z: values[2]) : nil
     }
 
@@ -66,19 +65,4 @@ package enum LivingRootPose {
         simd_float4x4(simd_quatf(angle: degrees * Float.pi / 180, axis: axis))
     }
 
-    private static func storedInt(_ value: NBT) -> Int? {
-        switch value {
-        case .byte(let value): Int(value)
-        case .short(let value): Int(value)
-        case .int(let value): Int(value)
-        case .long(let value): Int(Int32(truncatingIfNeeded: value))
-        case .float(let value): javaFloor(Double(value))
-        case .double(let value): javaFloor(value)
-        default: nil
-        }
-    }
-
-    private static func javaFloor(_ value: Double) -> Int {
-        value.isNaN ? 0 : Int(min(Double(Int32.max), max(Double(Int32.min), value.rounded(.down))))
-    }
 }

@@ -1,0 +1,384 @@
+{
+  "date": "2026-11-28",
+  "scope": "AN1 / 0389: native sleeping roots for Camel, Pufferfish, Slime/MagmaCube, Phantom and Wither; shared supported-family owner",
+  "head": "89cfb4b340834178725421e10e8caaebde009fc4",
+  "baseline": {
+    "Modules/Engine/Meshing/Sources/LivingRootPose.swift": {
+      "object": "387321e255300466f9a0fb39b65271f2fc011d9e",
+      "sha256": "f01ccc3e99c372d957d1ebb99bd60f895c16c9d5e9f67cfdc9d6990a30e76369"
+    },
+    "Modules/Engine/Meshing/Tests/LivingRootPoseTests.swift": {
+      "object": "c9fc903fbc8622a8a28ebbce80d5c9a86ea2392e",
+      "sha256": "afc1d7f0181dbf4c4145bb392439d92829a0fc4d1c76c225437a4d1763398331"
+    },
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": {
+      "object": "6d08c2234b892c50eddb51f881d5509ee16123bc",
+      "sha256": "2e4db62725eb1bbbc4edd319745e1cb9d489f090328a72cad187b95ce130a81d"
+    },
+    "tools/minecraft/extract-idle-families.py": {
+      "object": "269ec75536c02f84a5f141f5aaea5e32f7f69c4c",
+      "sha256": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f"
+    },
+    "docs/decisions/0389-native-bed-sleeping-pose.md": {
+      "object": "0199462f904c0b257c8679d3be4e7b2e7df4c213",
+      "sha256": "fda7fa90e411f1787cb877376f04c753ae5b59e116a94a3e07888b9e49342988"
+    },
+    "docs/decisions/0640-native-named-model-families.md": {
+      "object": "f418a32347669a85b22725d45fec8c51b5e7a2f9",
+      "sha256": "741ec1fe3e89a36eb3be34ced749d1103b97d69fe8523bbf455ef59a27512a93"
+    },
+    "docs/research/2026-10-28-claude-entity-animation.md": {
+      "object": "8065c780472bb30159888a05635e094a9055b3bb",
+      "sha256": "b294e7a4169f65ae648a017973d47ca71fc060968f7d1af677098b970d81c3df"
+    },
+    "docs/product/models-and-animation.md": {
+      "object": "bf974112c7193b6c2780e9bd179dc26ca0a3ec94",
+      "sha256": "9d3fb404c8b860361d8672b04f8cb2cbeb102780aee39194298ae971cfac76e6"
+    },
+    "Modules/Engine/Meshing/AGENTS.md": {
+      "object": "5c38996646b347f73d0c239c7a56208df6264d03",
+      "sha256": "35bbbd2ed56d42d8c7bed894c8438bbcfbf6baed633339a18768e906d7575226"
+    },
+    "Modules/Engine/Meshing/Sources/DeathPose.swift": {
+      "object": "eb76e53806e8a9150e4408d64ebf95f1d4c2d8d6",
+      "sha256": "fa30f407dcb0a5358c05602468c38868552820df85bda18049601132fdd68d35"
+    },
+    "Modules/Engine/Meshing/Sources/NamedEntityPose.swift": {
+      "object": "8a2915780f3f84e64ed9c184f53b264b82b58f0a",
+      "sha256": "0823923dcf05735c8f3e597494e16042262dc0e86ac48b679da06a96f481d4ff"
+    },
+    "Modules/Engine/Meshing/Sources/EntityAppearance.swift": {
+      "object": "f1fcca96b9b301abe60c8163b546d50f947740b8",
+      "sha256": "de1b9c3f272467bf2a977d66f18b3fbb87fe7f2357d15d2c84cf8dca570cf98f"
+    }
+  },
+  "checks": [
+    {
+      "command": [
+        "./dev",
+        "test",
+        "SleepingSpecialRootTests",
+        "LivingRootPoseTests",
+        "NamedSpecialRootTests",
+        "DeathPoseTests",
+        "NamedEntityPoseTests"
+      ],
+      "pid": 50978,
+      "exit_code": 1,
+      "sources_before": "e14b19c5856d1759ddb76bb0138ff1da3d71f1a03439e87ec6fa6cb129384494",
+      "sources_after": "e14b19c5856d1759ddb76bb0138ff1da3d71f1a03439e87ec6fa6cb129384494",
+      "id": "20261127T220227.743808Z-a14c7f",
+      "report": "build/dev/runs/20261127T220227.743808Z-a14c7f/run.json",
+      "status": "failed",
+      "source_sha256": "84529212f0ce0d0c0e9a693cb7cdd00144c1646d8e05630884a35faa03f7c3f4",
+      "seconds": 66.212,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 50986,
+          "seconds": 65.15,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 26,
+            "passedTests": 23,
+            "failedTests": 3,
+            "skippedTests": 0,
+            "assertionFailures": 8,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[MeshingTests.LivingRootPoseTests testWorldPreviewPickingAndExportShareTheBedAlignedPose]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[MeshingTests.SleepingSpecialRootTests testSleepingCoordinatesKeepNativeNumericReadsAndOriginalTypes]",
+                "failureText": "Test case failed; see full log"
+              },
+              {
+                "testIdentifierString": "-[MeshingTests.SleepingSpecialRootTests testSleepingRootsMatchNativeFamiliesBedsPassengersNamesAndDeath]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261127T220227.743808Z-a14c7f/package-tests.log"
+        }
+      ]
+    },
+    {
+      "command": [
+        "./dev",
+        "test",
+        "SleepingSpecialRootTests",
+        "LivingRootPoseTests",
+        "NamedSpecialRootTests",
+        "DeathPoseTests",
+        "NamedEntityPoseTests"
+      ],
+      "pid": 51776,
+      "exit_code": 0,
+      "sources_before": "386c36be957607ab5435cd0edcb462febeee1b2fa52afb4dd118bc19b2401cfb",
+      "sources_after": "386c36be957607ab5435cd0edcb462febeee1b2fa52afb4dd118bc19b2401cfb",
+      "id": "20261127T220941.666460Z-5bd71a",
+      "report": "build/dev/runs/20261127T220941.666460Z-5bd71a/run.json",
+      "status": "passed",
+      "source_sha256": "d8f2d1fffc3d2582fd744e56d4018e0ff6fb549e326c0eaa07ec99d26a82534c",
+      "seconds": 39.649,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 51785,
+          "seconds": 38.669,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 26,
+            "passedTests": 26,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261127T220941.666460Z-5bd71a/package-tests.log"
+        }
+      ]
+    },
+    {
+      "command": [
+        "./dev",
+        "test",
+        "SleepingSpecialRootTests",
+        "LivingRootPoseTests",
+        "NamedSpecialRootTests",
+        "DeathPoseTests",
+        "NamedEntityPoseTests",
+        "--asan"
+      ],
+      "pid": 52275,
+      "exit_code": 0,
+      "sources_before": "386c36be957607ab5435cd0edcb462febeee1b2fa52afb4dd118bc19b2401cfb",
+      "sources_after": "386c36be957607ab5435cd0edcb462febeee1b2fa52afb4dd118bc19b2401cfb",
+      "id": "20261127T221021.783892Z-f0ce2d",
+      "report": "build/dev/runs/20261127T221021.783892Z-f0ce2d/run.json",
+      "status": "passed",
+      "source_sha256": "d8f2d1fffc3d2582fd744e56d4018e0ff6fb549e326c0eaa07ec99d26a82534c",
+      "seconds": 70.675,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 52284,
+          "seconds": 69.975,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 26,
+            "passedTests": 26,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261127T221021.783892Z-f0ce2d/package-tests.log"
+        }
+      ]
+    }
+  ],
+  "source_snapshots": {
+    "e14b19c5856d1759ddb76bb0138ff1da3d71f1a03439e87ec6fa6cb129384494": {
+      "Modules/Engine/Meshing/Sources/LivingRootPose.swift": {
+        "sha256": "44be833f938a24a3e9e954e1a324237bf495c8f1060a20d12f26ff2474434816",
+        "object": "d56abe1554b6253f3a9f456f1974ff337451eeed"
+      },
+      "Modules/Engine/Meshing/Sources/DeathPose.swift": {
+        "sha256": "e4369209067fca87d071892642ef0aa52623cce4c95e3c5f149b5f5a773fdd5c",
+        "object": "6c41fa53a9c9475d43849297c28bd7e0acae268c"
+      },
+      "Modules/Engine/Meshing/Sources/NamedEntityPose.swift": {
+        "sha256": "36bdd27d9caeeb7a8261979910c01601e9912264d72b9fcf70c2cfc9a5b1a214",
+        "object": "e496a6964a7e542052854aa1656250ad94063a3b"
+      },
+      "Modules/Engine/Meshing/Sources/EntityAppearance.swift": {
+        "sha256": "de1b9c3f272467bf2a977d66f18b3fbb87fe7f2357d15d2c84cf8dca570cf98f",
+        "object": "f1fcca96b9b301abe60c8163b546d50f947740b8"
+      },
+      "Modules/Engine/Voxel/Sources/EntityBounds.swift": {
+        "sha256": "db18a78e6d653a81c8497c7875fd2f2ed5d4be4d7df6ec1e04c1e0e5294578e1",
+        "object": "998eaa116e8a000447082c9bc0547974dbbabb7c"
+      },
+      "Modules/Engine/Assets/Sources/ObjectModels.swift": {
+        "sha256": "2e4db62725eb1bbbc4edd319745e1cb9d489f090328a72cad187b95ce130a81d",
+        "object": "6d08c2234b892c50eddb51f881d5509ee16123bc"
+      },
+      "Modules/Engine/Meshing/Tests/LivingRootPoseTests.swift": {
+        "sha256": "31d6ce029c931b0faffcfaaeee77b214b023d30c96e68b61eab47946a0d662ba",
+        "object": "f6defbddfae54300c8ecb9828b73923ede7fdc23"
+      },
+      "Modules/Engine/Meshing/Tests/SleepingSpecialRootTests.swift": {
+        "sha256": "c54c1085d697247ac071143bfd5adaad4d9c6edca8d3f9a71651bfe6eb29a6f0",
+        "object": "169022806495dedb2ba6738fe2cda1b55a8acad0"
+      },
+      "Modules/Engine/Meshing/Tests/Fixtures/NativeSleepingRoots.json": {
+        "sha256": "341da88e91df3ba953a8c3ffed873c1b5dc4950979ce058508c47335f0af9587",
+        "object": "eb7ea21b5a81911b8657de38c7b9aee747c9514c"
+      },
+      "Modules/TestSupport/NativeNamedRootProfile.swift": {
+        "sha256": "593f3ab41e257b3be527a0733cf1f1a3c0e9e18a7b3df050385dbc9957e55d58",
+        "object": "f1f16f55d01d13ad30e3953a99b64e1334a8eee0"
+      }
+    },
+    "386c36be957607ab5435cd0edcb462febeee1b2fa52afb4dd118bc19b2401cfb": {
+      "Modules/Engine/Meshing/Sources/LivingRootPose.swift": {
+        "sha256": "b94c8085756f45cbe30abe82e2c1bd8cebfc5eb64a8e93fd0e62dfee00d5afda",
+        "object": "97c4e173353c4b1dcb308b2ca0e2bcec36b13c79"
+      },
+      "Modules/Engine/Meshing/Sources/DeathPose.swift": {
+        "sha256": "e4369209067fca87d071892642ef0aa52623cce4c95e3c5f149b5f5a773fdd5c",
+        "object": "6c41fa53a9c9475d43849297c28bd7e0acae268c"
+      },
+      "Modules/Engine/Meshing/Sources/NamedEntityPose.swift": {
+        "sha256": "36bdd27d9caeeb7a8261979910c01601e9912264d72b9fcf70c2cfc9a5b1a214",
+        "object": "e496a6964a7e542052854aa1656250ad94063a3b"
+      },
+      "Modules/Engine/Meshing/Sources/EntityAppearance.swift": {
+        "sha256": "db5786784813aa8eb6ba2190617badfac1c98dca5c3d0aef57a9fcec9db0ccec",
+        "object": "91ffad24939aeec8024172e30e5dbd0daa1ad1b1"
+      },
+      "Modules/Engine/Voxel/Sources/EntityBounds.swift": {
+        "sha256": "db18a78e6d653a81c8497c7875fd2f2ed5d4be4d7df6ec1e04c1e0e5294578e1",
+        "object": "998eaa116e8a000447082c9bc0547974dbbabb7c"
+      },
+      "Modules/Engine/Assets/Sources/ObjectModels.swift": {
+        "sha256": "2e4db62725eb1bbbc4edd319745e1cb9d489f090328a72cad187b95ce130a81d",
+        "object": "6d08c2234b892c50eddb51f881d5509ee16123bc"
+      },
+      "Modules/Engine/Meshing/Tests/LivingRootPoseTests.swift": {
+        "sha256": "e15137d94ff7748436dce0eec2ec352c98307ae3845b96895cf27f1e78461527",
+        "object": "c67aa8a528ddbe770d71ab3825d28bc7ca769984"
+      },
+      "Modules/Engine/Meshing/Tests/SleepingSpecialRootTests.swift": {
+        "sha256": "c54c1085d697247ac071143bfd5adaad4d9c6edca8d3f9a71651bfe6eb29a6f0",
+        "object": "169022806495dedb2ba6738fe2cda1b55a8acad0"
+      },
+      "Modules/Engine/Meshing/Tests/Fixtures/NativeSleepingRoots.json": {
+        "sha256": "341da88e91df3ba953a8c3ffed873c1b5dc4950979ce058508c47335f0af9587",
+        "object": "eb7ea21b5a81911b8657de38c7b9aee747c9514c"
+      },
+      "Modules/TestSupport/NativeNamedRootProfile.swift": {
+        "sha256": "593f3ab41e257b3be527a0733cf1f1a3c0e9e18a7b3df050385dbc9957e55d58",
+        "object": "f1f16f55d01d13ad30e3953a99b64e1334a8eee0"
+      }
+    }
+  },
+  "status": "passed: 26 Debug and 26 ASan; no skips",
+  "native": {
+    "command": [
+      "python3",
+      "tools/minecraft/extract-idle-families.py",
+      "--sleeping-roots",
+      "--output",
+      "/private/tmp/structura-sleeping-roots-2026-11-28"
+    ],
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "fixture_sha256": "341da88e91df3ba953a8c3ffed873c1b5dc4950979ce058508c47335f0af9587",
+    "fixture_bytes": 318973,
+    "profiles": 380,
+    "samples": 1520,
+    "scope": "Actual native renderer constructors and setupRotations/scale for sleeping Camel, Pufferfish, Slime/MagmaCube, Phantom and Wither, with Cow/Spider/Shulker controls; four bed facings and none, names, living passengers, saved yaw, death, Camel baby and Sitting precedence, size/puff/invulnerability and all six Shulker attachments; pure bed-facing getter input in hidden native subclasses, no loaded world; native standing-eye prefix before renderer setup, outer attribute scale 1; numeric coordinate getter inputs, signed original JAR, no window, downloads, mappings or client copy.",
+    "sources": {
+      "ExtractSleepingRoots.java": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b",
+      "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e",
+      "ExtractEntityLocomotion.java": "d9a96cf7e2122e45925d178ffac1c1de7ff1842fa24971e3ebe946611036b290",
+      "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+      "ExtractEquippedIdle.java": "16f395f1433c0431c3f278ec1630ea656c8523418e1b5ec871d26a3b9ebc36dc",
+      "ExtractRidingPose.java": "bc3e88e9363cd4d7f851bf9edf393d2785f4444602cb7dd95a44cd6a0be5437f",
+      "ExtractSpecialRoots.java": "33ae8e02824e05b0acab182ce2a03473372691b76d6bc9aeb91ef65090b1c34c",
+      "NativeRendererContext.java": "f0598c2bf0928c3dc90d208b51ad6f29b907001a57d8887dc97a084de5d62f2f",
+      "ExtractDeathRoots.java": "cb5f7b5071ccb493e13ffa4e4ce892c76f22238b8956b58dd085f44193e6d157",
+      "NativeNumericInputs.java": "020d6df32ba9427df2ca4d29a2aa24c6a12c40f3a1af32fc005aa5646c902ac2"
+    },
+    "processes": [
+      {
+        "pid": 50252,
+        "exit_code": 0,
+        "seconds": 0.844295875,
+        "log": "compile.log"
+      },
+      {
+        "pid": 50254,
+        "exit_code": 0,
+        "seconds": 2.1780155,
+        "log": "capture.log"
+      }
+    ]
+  },
+  "boundaries": [
+    "No full application, Release or live interaction acceptance is claimed by the package checks.",
+    "Original signed installed client, no world, window, downloads or client copy; Java heap 256 MiB, two active processors.",
+    "Previously prepared sleeping probe and fingerprint 52 were completed/reused; unrelated shared work remains separate.",
+    "Common world/Preview/picking/export geometry and original typed NBT are checked on the expanded existing scene fixture."
+  ],
+  "failure_triage": [
+    {
+      "run": "20261127T220227.743808Z-a14c7f",
+      "reason": "23 package tests passed; three exposed failures in newly covered sleeping cases.",
+      "native_coordinates": "Legacy local clamp differed from native/javaInt for float -Infinity, double below Int32.min and double -Infinity; use existing common conversion and delete duplicate functions.",
+      "native_shulker": "Four zero-death matrices for sleeping named/plain living passengers with no bed used a fixed 180 instead of vehicle body yaw +180; use existing placementYaw owner.",
+      "preview_geometry": "Four fast-path model shapes enumerate the same complete quads in a different order. Existing 4096-precision face multiset comparison is shared with world/export; no production geometry change or removed quads.",
+      "maximum_matching_quad_vertex_difference": {
+        "pufferfish": 2.399999999846969e-07,
+        "slime": 0,
+        "magma_cube": 0,
+        "phantom": 5.00000000069889e-07
+      }
+    }
+  ],
+  "final_verification": {
+    "debug": "20261127T220941.666460Z-5bd71a",
+    "asan": "20261127T221021.783892Z-f0ce2d",
+    "checks_per_configuration": 26,
+    "skipped": 0,
+    "maximum_world_matrix_error": 2.3841858e-06,
+    "native_profiles": 380,
+    "native_matrices": 1520,
+    "world_preview_picking_export_cases": 11,
+    "unchanged_successful_snapshot": true
+  },
+  "supported_family_audit": {
+    "count": 79,
+    "name_and_death_membership_preserved": true,
+    "added_sleeping": [
+      "camel",
+      "magma_cube",
+      "phantom",
+      "pufferfish",
+      "slime",
+      "wither"
+    ],
+    "removed_duplicate_coordinate_functions": true
+  },
+  "prepared_inputs": {
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": {
+      "sha256": "2e4db62725eb1bbbc4edd319745e1cb9d489f090328a72cad187b95ce130a81d",
+      "object": "6d08c2234b892c50eddb51f881d5509ee16123bc"
+    },
+    "tools/minecraft/extract-idle-families.py": {
+      "sha256": "0f04af8951560f0a3a501521b0827d70600572219e9fc049a8cb920a02418c8f",
+      "object": "269ec75536c02f84a5f141f5aaea5e32f7f69c4c"
+    },
+    "tools/minecraft/ExtractSleepingRoots.java": {
+      "sha256": "fb2ea28eedde5d6b06a4b2702657fed97c064d82e7528d4d51fc728a534f397b",
+      "object": "ef074b0d48ceac898b929e59a685d040006ae0ca"
+    }
+  },
+  "cleanup": [
+    "Imported the single 318973-byte native fixture into Meshing test inputs; no other fixture is duplicated in the repository.",
+    "Removed this block's raw native capture folder after retaining hashes, command, process results and the native fixture.",
+    "Kept the useful shared build cache; no clean or alternate build cache."
+  ],
+  "contract_projection": {
+    "working_owner": "docs/product/models-and-animation.md",
+    "working_sha256": "f25f72383eb19fbb1ccaea21f62f2f2beb87c0795be599ffeb00798b3f2c7ea9",
+    "working_object": "5cc5e25d8d1f9b947e9514bf9f599933f6a61347",
+    "head_owner": "docs/product/data-and-individual.md",
+    "scope": "Only the three-line sleeping-family clarification is projected into HEAD's existing contract; the ongoing contract split remains in the working checkout."
+  }
+}

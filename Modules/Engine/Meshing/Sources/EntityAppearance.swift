@@ -45,6 +45,7 @@ package struct EntityAppearance {
 
     package func modelTransform(_ entity: WorldEntity, bed: BlockState? = nil, forDeath: Bool = false) -> simd_float4x4? {
         let attachment = ShulkerPose.attachment(entity.data, baseline: baseline)
+        let sleepingYaw = layer == "SHULKER" ? 180 + placementYaw(bodyYaw) : bodyYaw
         let death: simd_float4x4? =
             !forDeath && DeathPose.active(entity)
             ? LivingRootPose.usesSleepingPose(entity.data)
@@ -54,7 +55,7 @@ package struct EntityAppearance {
         let pose: simd_float4x4? =
             forDeath
             ? nil
-            : (death ?? LivingRootPose.sleeping(entity, bed: bed, body: layer == "SHULKER" ? 180 : bodyYaw).map { placed($0, yaw: bodyYaw) }
+            : (death ?? LivingRootPose.sleeping(entity, bed: bed, body: sleepingYaw).map { placed($0, yaw: bodyYaw) }
                 ?? NamedEntityPose.transform(entity, baseline: baseline, scale: scale))
         var renderer: simd_float4x4?
         if offset != .zero {

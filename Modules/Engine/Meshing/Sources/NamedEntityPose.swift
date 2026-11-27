@@ -9,7 +9,7 @@ package enum NamedEntityPose {
     }
 
     package static func upsideDown(_ data: NBT) -> Bool {
-        guard let id = data["id"]?.text, id.hasPrefix("minecraft:"), LivingRootPose.named.contains(String(id.dropFirst(10)))
+        guard let id = data["id"]?.text, id.hasPrefix("minecraft:"), LivingRootPose.supported.contains(String(id.dropFirst(10)))
         else { return false }
         return named(data)
     }
