@@ -1,0 +1,256 @@
+{
+  "date": "2026-11-28",
+  "scope": "AN1 / 0378: one baby-form reader for mesh, bounds and standing eye; ineligible native kinds ignore foreign age flags",
+  "head": "dfe12ae2a9385031776eb3b3b14dc8196db4478f",
+  "baseline": {
+    "Modules/Engine/Voxel/Sources/EntityBounds.swift": {
+      "object": "998eaa116e8a000447082c9bc0547974dbbabb7c",
+      "sha256": "db18a78e6d653a81c8497c7875fd2f2ed5d4be4d7df6ec1e04c1e0e5294578e1"
+    },
+    "Modules/Engine/Meshing/Sources/EntityAppearance.swift": {
+      "object": "91ffad24939aeec8024172e30e5dbd0daa1ad1b1",
+      "sha256": "db5786784813aa8eb6ba2190617badfac1c98dca5c3d0aef57a9fcec9db0ccec"
+    },
+    "Modules/Engine/Meshing/Tests/RendererScaleTests.swift": {
+      "object": "87bb99068755f77b005cd7cb7b2eeaf272172833",
+      "sha256": "874073e846421451ce39f04857232cba664f920c380910a3aa035108bf18fbb5"
+    },
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": {
+      "object": "6d08c2234b892c50eddb51f881d5509ee16123bc",
+      "sha256": "2e4db62725eb1bbbc4edd319745e1cb9d489f090328a72cad187b95ce130a81d"
+    },
+    "docs/decisions/0378-native-renderer-scale.md": {
+      "object": "d0cf822b7feb276f92b16c3b114833d9f6577259",
+      "sha256": "7ce54a00dbb9aad26a2acee00f573c10fd85e57c2f4b63bcf351caab4fd7982f"
+    },
+    "docs/research/2026-10-28-claude-entity-animation.md": {
+      "object": "0a7c2a61e6701eb9d220faf88cf29fc8b348e14c",
+      "sha256": "8f83eec5e7f712787834b0a955b2ea37ba0957778139402c8d90a305203a17ed"
+    },
+    "docs/product/models-and-animation.md": {
+      "object": "bd6c75f1612a2e0013f336c02c782eccb0092217",
+      "sha256": "40bb6bad99aeb3336d512bfc750d06d163f4d93507132a09ed9de322539f5fbd"
+    }
+  },
+  "checks": [
+    {
+      "command": [
+        "./dev",
+        "test",
+        "RendererScaleTests",
+        "LivingRootPoseTests",
+        "NamedSpecialRootTests",
+        "SavedAnimalPoseTests",
+        "RidingPoseTests",
+        "SleepingSpecialRootTests"
+      ],
+      "pid": 57894,
+      "exit_code": 1,
+      "sources_before": "e7fd8c47a93b5db2118443cc7b386634eda7076a3052d53e41e513818984077e",
+      "sources_after": "e7fd8c47a93b5db2118443cc7b386634eda7076a3052d53e41e513818984077e",
+      "id": "20261127T230249.716023Z-8a9b4b",
+      "report": "build/dev/runs/20261127T230249.716023Z-8a9b4b/run.json",
+      "status": "failed",
+      "source_sha256": "08522ca0d7d22140bb9256041ec57cbbc0f0d1c99cab536f99c1d50f70cbbccb",
+      "seconds": 14.937,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 57902,
+          "seconds": 14.359,
+          "tests": null,
+          "log": "<PROJECT>/build/dev/runs/20261127T230249.716023Z-8a9b4b/package-tests.log"
+        }
+      ]
+    },
+    {
+      "command": [
+        "./dev",
+        "test",
+        "RendererScaleTests",
+        "LivingRootPoseTests",
+        "NamedSpecialRootTests",
+        "SavedAnimalPoseTests",
+        "RidingPoseTests",
+        "SleepingSpecialRootTests"
+      ],
+      "pid": 58220,
+      "exit_code": 0,
+      "sources_before": "703a1ef80f78b3e8a198f9e0941d211e94cd77c31eafb322ae03b08c4f6cd936",
+      "sources_after": "703a1ef80f78b3e8a198f9e0941d211e94cd77c31eafb322ae03b08c4f6cd936",
+      "id": "20261127T230527.427436Z-b48ae1",
+      "report": "build/dev/runs/20261127T230527.427436Z-b48ae1/run.json",
+      "status": "passed",
+      "source_sha256": "550a83d6de9ad7f6ef71b6ff02b09fb768393ae72951db5f5426830d1eb52067",
+      "seconds": 26.335,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 58228,
+          "seconds": 25.876,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 28,
+            "passedTests": 28,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261127T230527.427436Z-b48ae1/package-tests.log"
+        }
+      ]
+    },
+    {
+      "command": [
+        "./dev",
+        "test",
+        "RendererScaleTests",
+        "LivingRootPoseTests",
+        "NamedSpecialRootTests",
+        "SavedAnimalPoseTests",
+        "RidingPoseTests",
+        "SleepingSpecialRootTests",
+        "--asan"
+      ],
+      "pid": 58668,
+      "exit_code": 0,
+      "sources_before": "703a1ef80f78b3e8a198f9e0941d211e94cd77c31eafb322ae03b08c4f6cd936",
+      "sources_after": "703a1ef80f78b3e8a198f9e0941d211e94cd77c31eafb322ae03b08c4f6cd936",
+      "id": "20261127T230554.065617Z-4ad1bd",
+      "report": "build/dev/runs/20261127T230554.065617Z-4ad1bd/run.json",
+      "status": "passed",
+      "source_sha256": "550a83d6de9ad7f6ef71b6ff02b09fb768393ae72951db5f5426830d1eb52067",
+      "seconds": 64.643,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 58676,
+          "seconds": 64.065,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 28,
+            "passedTests": 28,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261127T230554.065617Z-4ad1bd/package-tests.log"
+        }
+      ]
+    }
+  ],
+  "source_snapshots": {
+    "e7fd8c47a93b5db2118443cc7b386634eda7076a3052d53e41e513818984077e": {
+      "Modules/Engine/Voxel/Sources/EntityBounds.swift": {
+        "sha256": "789e276b71200bbadf06a067894894deafeb4735ee8a507110160b58425b6803",
+        "object": "fe42e59fcda1c915f8866e17b26d28b389e5a970"
+      },
+      "Modules/Engine/Meshing/Sources/EntityAppearance.swift": {
+        "sha256": "bd4996f4a529b0541b47ff737a32802e59752e87dab61706535cfbc55ff45728",
+        "object": "5f21e238060d3bda542ce0da1ef43fbbe1e4175e"
+      },
+      "Modules/Engine/Meshing/Tests/RendererScaleTests.swift": {
+        "sha256": "eb426dfdd1b6c1609e0511b22d53d51b3fdd3ba62670248ba8069057ba759af4",
+        "object": "820f5d15e90a699bbc175bb9fcb3debd76cde524"
+      },
+      "Modules/Engine/Assets/Sources/ObjectModels.swift": {
+        "sha256": "929c3757a08c432bc1cf0199ba247fb760afaa8d1ec90c59b1753dba1b4bdca7",
+        "object": "70ba84b4d9afaf4fbe910058914233386e4deee5"
+      },
+      "Modules/Engine/Meshing/Tests/LivingRootPoseTests.swift": {
+        "sha256": "e15137d94ff7748436dce0eec2ec352c98307ae3845b96895cf27f1e78461527",
+        "object": "c67aa8a528ddbe770d71ab3825d28bc7ca769984"
+      },
+      "Modules/Engine/Meshing/Tests/NamedSpecialRootTests.swift": {
+        "sha256": "96cb26fb43029edf37576ad5c076d1d945c91dcd1492fe80ed404c768e0568c0",
+        "object": "b1b90cd1afb8eb54ff5af5998bb9bdb9e826d519"
+      },
+      "Modules/Engine/Meshing/Tests/SavedAnimalPoseTests.swift": {
+        "sha256": "ad3b984459943a3b48e40f3964c1143040161b905a267dd20a02af83cb8c1022",
+        "object": "cfc3ee09fdd04fc52792aed14157ea59bd42f390"
+      },
+      "Modules/Engine/Meshing/Tests/RidingPoseTests.swift": {
+        "sha256": "6d8507b2d7a84f17568b416cecb68fe439d22a5024f869077dbe4801fbdcabc0",
+        "object": "fd6a74a895690775d0a1caa50d173eaed434c763"
+      },
+      "Modules/Engine/Meshing/Tests/SleepingSpecialRootTests.swift": {
+        "sha256": "c54c1085d697247ac071143bfd5adaad4d9c6edca8d3f9a71651bfe6eb29a6f0",
+        "object": "169022806495dedb2ba6738fe2cda1b55a8acad0"
+      }
+    },
+    "703a1ef80f78b3e8a198f9e0941d211e94cd77c31eafb322ae03b08c4f6cd936": {
+      "Modules/Engine/Voxel/Sources/EntityBounds.swift": {
+        "sha256": "789e276b71200bbadf06a067894894deafeb4735ee8a507110160b58425b6803",
+        "object": "fe42e59fcda1c915f8866e17b26d28b389e5a970"
+      },
+      "Modules/Engine/Meshing/Sources/EntityAppearance.swift": {
+        "sha256": "bd4996f4a529b0541b47ff737a32802e59752e87dab61706535cfbc55ff45728",
+        "object": "5f21e238060d3bda542ce0da1ef43fbbe1e4175e"
+      },
+      "Modules/Engine/Meshing/Tests/RendererScaleTests.swift": {
+        "sha256": "0d349352eed43c148e920c5cec4233b3198c4fbd50865b33967c64b650a25fff",
+        "object": "ab08e605fef0fb2b0147c2204386bd906a706216"
+      },
+      "Modules/Engine/Assets/Sources/ObjectModels.swift": {
+        "sha256": "929c3757a08c432bc1cf0199ba247fb760afaa8d1ec90c59b1753dba1b4bdca7",
+        "object": "70ba84b4d9afaf4fbe910058914233386e4deee5"
+      },
+      "Modules/Engine/Meshing/Tests/LivingRootPoseTests.swift": {
+        "sha256": "e15137d94ff7748436dce0eec2ec352c98307ae3845b96895cf27f1e78461527",
+        "object": "c67aa8a528ddbe770d71ab3825d28bc7ca769984"
+      },
+      "Modules/Engine/Meshing/Tests/NamedSpecialRootTests.swift": {
+        "sha256": "96cb26fb43029edf37576ad5c076d1d945c91dcd1492fe80ed404c768e0568c0",
+        "object": "b1b90cd1afb8eb54ff5af5998bb9bdb9e826d519"
+      },
+      "Modules/Engine/Meshing/Tests/SavedAnimalPoseTests.swift": {
+        "sha256": "ad3b984459943a3b48e40f3964c1143040161b905a267dd20a02af83cb8c1022",
+        "object": "cfc3ee09fdd04fc52792aed14157ea59bd42f390"
+      },
+      "Modules/Engine/Meshing/Tests/RidingPoseTests.swift": {
+        "sha256": "6d8507b2d7a84f17568b416cecb68fe439d22a5024f869077dbe4801fbdcabc0",
+        "object": "fd6a74a895690775d0a1caa50d173eaed434c763"
+      },
+      "Modules/Engine/Meshing/Tests/SleepingSpecialRootTests.swift": {
+        "sha256": "c54c1085d697247ac071143bfd5adaad4d9c6edca8d3f9a71651bfe6eb29a6f0",
+        "object": "169022806495dedb2ba6738fe2cda1b55a8acad0"
+      }
+    }
+  },
+  "status": "passed: 28 Debug and 28 ASan; no skips",
+  "boundaries": [
+    "Existing supported-kind list and aliases retained; no new version or format interpretation.",
+    "Geometry tests remain headless; no live window or full application acceptance.",
+    "Other shared work remains separate; actual input hashes are captured."
+  ],
+  "failure_triage": [
+    {
+      "run": "20261127T230249.716023Z-8a9b4b",
+      "cause": "New test compared Corners directly, but Corners is not Equatable; compilation stopped before tests.",
+      "fix": "Compare the complete vertex arrays, as the existing test does; production unchanged."
+    }
+  ],
+  "final_verification": {
+    "debug": "20261127T230527.427436Z-b48ae1",
+    "asan": "20261127T230554.065617Z-4ad1bd",
+    "checks_per_configuration": 28,
+    "skipped": 0,
+    "unchanged_successful_snapshot": true,
+    "ineligible_kind_flag_cases": 32,
+    "supported_alias_identity_cases": 4,
+    "world_preview_picking_export_cases": 10
+  },
+  "contract_projection": {
+    "working_owner": "docs/product/models-and-animation.md",
+    "working_sha256": "58776b6c1131ebc1a216736d81cec57dc65ad816d03a56877fadb881c79e5b27",
+    "working_object": "585495920682b97c2a2da8ea1ec2e5fdb12f891c",
+    "head_owner": "docs/product/data-and-individual.md",
+    "scope": "Only the three-line baby-form clarification is projected into HEAD's existing owner; the ongoing contract split remains separate."
+  },
+  "cleanup": "No new native capture, source copy, fixture or alternate cache; useful shared build cache retained."
+}

@@ -224,6 +224,7 @@ mappings.dev видны [FrogAnimation](https://mappings.dev/1.21/net/minecraft/
 Сверка с байткодом локального 1.21.1, 01.11.2026 (`javap`, без загрузок):
 
 - Размер: этап `scale()` renderer принят в [0378](../decisions/0378-native-renderer-scale.md).
+  Там же объединён разбор возраста модели/размеров: чужие baby-поля не уменьшают вид без детской формы.
 - Посадка: `model.riding = isPassenger()` для любого транспорта, но флаг читают только
   HumanoidModel и IllagerModel: ноги −1.4137167 рад, ±π/10, ±0.0785398; руки −π/5.
   VillagerModel его не читает: житель в лодке в 1.21.1 стоит, это native-вид.

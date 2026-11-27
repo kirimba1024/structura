@@ -68,6 +68,7 @@ final class RendererScaleTests: XCTestCase {
         for (kind, extra) in [
             ("villager", [:]), ("villager", ["Age": NBT.int(-1)]), ("cat", [:]), ("horse", [:]), ("polar_bear", [:]), ("wither", ["Invul": .int(110)]),
             ("phantom", ["Size": .int(5)]), ("slime", ["Size": .int(3)]),
+            ("slime", ["Size": .int(3), "IsBaby": .byte(1)]), ("pufferfish", ["PuffState": .int(1), "Age": .int(-100)]),
         ] as [(String, [String: NBT])] {
             let saved = try entity(kind, yaw: 37, extra: extra)
             let before = saved.data
@@ -111,6 +112,46 @@ final class RendererScaleTests: XCTestCase {
         XCTAssertTrue(
             try packet(entity("skeleton_horse", extra: ["Age": .int(-1)]), materials: materials).approximateStates.contains(
                 "Baby proportions: minecraft:skeleton_horse"))
+    }
+
+    func testForeignBabyFieldsDoNotShrinkKindsWithoutABabyForm() throws {
+        let materials = try TestResources.java1211Materials()
+        let models = try XCTUnwrap(materials.objects)
+        for kind in ["skeleton", "bat", "pufferfish", "slime", "magma_cube", "phantom", "wither", "armor_stand"] {
+            let adult = try entity(kind)
+            let appearance = try XCTUnwrap(EntityAppearance(adult, models: models), kind)
+            let bounds = try XCTUnwrap(EntityBounds.box(adult), kind)
+            let mesh = try SurfaceMesh.build(entity: adult, materials: materials)
+            for field: [String: NBT] in [["IsBaby": .byte(1)], ["is_baby": .byte(1)], ["Age": .int(-100)], ["age": .int(-100)]] {
+                let saved = try entity(kind, extra: field)
+                let bytes = try NBTWriter.encode(saved.data)
+                let actual = try XCTUnwrap(EntityAppearance(saved, models: models), kind)
+                XCTAssertFalse(actual.baby, kind)
+                XCTAssertFalse(actual.approximateBaby, kind)
+                XCTAssertEqual(actual.layer, appearance.layer, kind)
+                XCTAssertEqual(actual.scale, appearance.scale, kind)
+                let actualBounds = try XCTUnwrap(EntityBounds.box(saved), kind)
+                XCTAssertEqual(actualBounds.lower, bounds.lower, kind)
+                XCTAssertEqual(actualBounds.upper, bounds.upper, kind)
+                XCTAssertEqual(EntityBounds.standingEyeHeight(saved), EntityBounds.standingEyeHeight(adult), kind)
+                XCTAssertEqual(
+                    try SurfaceMesh.build(entity: saved, materials: materials).faces.map { Array($0.points) }, mesh.faces.map { Array($0.points) }, kind)
+                XCTAssertEqual(try NBTWriter.encode(saved.data), bytes, kind)
+            }
+        }
+    }
+
+    func testSharedBabyReaderUsesTheExplicitEntityIdentityAndKeepsSupportedAliases() throws {
+        let models = try XCTUnwrap(TestResources.java1211Materials().objects)
+        for (kind, field): (String, [String: NBT]) in [
+            ("cow", ["Age": .int(-100)]), ("cow", ["age": .int(-100)]),
+            ("zombie", ["IsBaby": .byte(1)]), ("zombie", ["is_baby": .byte(1)]),
+        ] {
+            let saved = WorldEntity(id: "minecraft:" + kind, position: .zero, yaw: 0, data: .compound(field))
+            XCTAssertTrue(EntityBounds.isBaby(saved.data, identifier: saved.id), kind)
+            XCTAssertTrue(try XCTUnwrap(EntityAppearance(saved, models: models)).baby, kind)
+            XCTAssertFalse(EntityBounds.isBaby(saved.data, identifier: "example:" + kind), kind)
+        }
     }
 
     private func faces(_ values: [[SIMD3<Float>]]) -> [[SIMD3<Float>]: Int] {

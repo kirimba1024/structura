@@ -12,7 +12,7 @@ package struct EntityAppearance {
     }
 
     package static func isBaby(_ data: NBT) -> Bool {
-        (data["IsBaby"]?.number ?? data["is_baby"]?.number ?? 0) != 0 || (data["Age"]?.number ?? data["age"]?.number ?? 0) < 0
+        EntityBounds.isBaby(data, identifier: data["id"]?.text ?? "")
     }
     package struct Placement {
         let c: Float
@@ -199,7 +199,7 @@ package struct EntityAppearance {
             offset = SIMD3(0, 21, 3)
         default: break
         }
-        baby = Self.isBaby(data)
+        baby = EntityBounds.isBaby(data, identifier: entity.id)
         exactBaby = baby && models.models[layer + "_BABY"] != nil
         approximateBaby = baby && !exactBaby && kind != "villager" && kind != "strider"
         self.offset = offset
