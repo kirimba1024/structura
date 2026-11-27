@@ -51,7 +51,7 @@ package struct SelectionModel: Sendable {
                 let vertex = PreviewVertex(
                     position: SIMD4(face.points[i], face.previewFlags),
                     texture: SIMD4(face.uv[i].x, face.uv[i].y, Float(face.texture), Float(RenderPackPreviewReference(0, UInt32(motionIndex), 0))),
-                    color: face.color(at: i))
+                    color: face.baseColor, shade: face.shade, ambient: face.previewAmbient(at: i))
                 if face.overlay || face.layer > 0 && face.material.alpha != .blend {
                     overlays.append(vertex)
                 } else if face.material.alpha == .blend {

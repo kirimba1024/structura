@@ -35,7 +35,9 @@ package struct SurfaceFace: Sendable {
     package let uv: Corners<SIMD2<Float>>
     package var texture: Int
     package var savedLight: UInt8?
-    package let color: SIMD4<Float>
+    package let baseColor: SIMD4<Float>
+    package let shade: Float
+    package var color: SIMD4<Float> { SIMD4(baseColor.x * shade, baseColor.y * shade, baseColor.z * shade, baseColor.w) }
     package let ambient: SIMD4<Float>?
     package var overlay = false
     package var layer: UInt8 = 0
@@ -59,12 +61,13 @@ package struct SurfaceFace: Sendable {
 
     package init(
         points: [SIMD3<Float>], uv: [SIMD2<Float>], texture: Int, color: SIMD4<Float>, ambient: [Float]? = nil,
-        material: SurfaceMaterial = .init(alpha: .cutout)
+        material: SurfaceMaterial = .init(alpha: .cutout), shade: Float = 1
     ) {
         self.points = Corners(points)
         self.uv = Corners(uv)
         self.texture = texture
-        self.color = color
+        self.baseColor = color
+        self.shade = shade
         self.ambient = ambient.map { SIMD4($0[0], $0[1], $0[2], $0[3]) }
         self.material = material
     }
@@ -72,6 +75,9 @@ package struct SurfaceFace: Sendable {
     package func color(at corner: Int) -> SIMD4<Float> {
         let factor = ambient?[corner] ?? 1
         return SIMD4(color.x * factor, color.y * factor, color.z * factor, color.w)
+    }
+    package func previewAmbient(at corner: Int) -> UInt32 {
+        UInt32(((1 - (ambient?[corner] ?? 1)) / RenderAmbientStep).rounded())
     }
 }
 
@@ -244,15 +250,16 @@ package struct SurfaceMesh: Sendable {
         let corners = (0..<4).map { Int(RenderTerrainCorner(quad.surface, UInt32($0))) }
         return SurfaceFace(
             points: corners.map { points[$0] + block + offset }, uv: corners.map { uv[$0] }, texture: Int(quad.surface & RenderTextureMask),
-            color: color(quad.tint, shade: shade, alpha: 1), ambient: corners.map { AmbientOcclusion.factor(quad.surface, corner: $0) }, material: material)
+            color: color(quad.tint, shade: 1, alpha: 1), ambient: corners.map { AmbientOcclusion.factor(quad.surface, corner: $0) }, material: material,
+            shade: shade)
     }
 
     package static func unpack(_ object: ObjectQuad, offset: SIMD3<Float>, motions: [EntityPartMotion] = []) -> SurfaceFace {
         let g = object.geometry
         var face = SurfaceFace(
             points: object.points.map { SIMD3($0.x, $0.y, $0.z) + offset }, uv: [g.uv0, g.uv1, g.uv2, g.uv3],
-            texture: object.texture ?? -1, color: color(object.material.x, shade: object.surface.shaded ? g.p0.w : 1, alpha: object.opacity),
-            material: object.surface)
+            texture: object.texture ?? -1, color: color(object.material.x, shade: 1, alpha: object.opacity),
+            material: object.surface, shade: object.surface.shaded ? g.p0.w : 1)
         face.layer = object.surfaceLayer
         if object.material.z & RenderObjectSavedLight != 0 { face.savedLight = UInt8(object.material.x >> 24) }
         if object.motionIndex > 0, motions.indices.contains(Int(object.motionIndex) - 1) {

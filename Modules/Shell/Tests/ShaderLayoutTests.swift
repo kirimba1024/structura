@@ -39,8 +39,10 @@ final class ShaderLayoutTests: XCTestCase {
 
     func testPreviewWeatherAndMotionMemoryMatchesTheSharedShaderContract() {
         layout(PreviewVertex.self, RenderPreviewVertex.self)
-        offset(\PreviewVertex.position, \RenderPreviewVertex.position)
-        offset(\PreviewVertex.texture, \RenderPreviewVertex.texture)
+        offset(\PreviewVertex.pointShade, \RenderPreviewVertex.pointShade)
+        offset(\PreviewVertex.uv, \RenderPreviewVertex.uv)
+        offset(\PreviewVertex.style, \RenderPreviewVertex.style)
+        offset(\PreviewVertex.reference, \RenderPreviewVertex.reference)
         offset(\PreviewVertex.color, \RenderPreviewVertex.color)
         layout(WeatherColumn.self, RenderWeatherColumn.self)
         offset(\WeatherColumn.cell, \RenderWeatherColumn.cell)

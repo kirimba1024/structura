@@ -57,8 +57,10 @@ typedef struct {
     RenderFloat4 z;
 } RenderPartTransform;
 typedef struct {
-    RenderFloat4 position;
-    RenderFloat4 texture;
+    RenderFloat4 pointShade;
+    RenderFloat2 uv;
+    unsigned int style;
+    unsigned int reference;
     RenderFloat4 color;
 } RenderPreviewVertex;
 typedef struct {
@@ -298,6 +300,9 @@ STRUCTURA_CONSTANT unsigned int RenderPreviewIntegerLimit = 0xffffffu;
 STRUCTURA_CONSTANT unsigned int RenderPreviewSavedLight = 1u << 11;
 STRUCTURA_CONSTANT unsigned int RenderPreviewBilinearLight = 1u << 12;
 STRUCTURA_CONSTANT unsigned int RenderPreviewVertexCount = 6u;
+STRUCTURA_CONSTANT unsigned int RenderPreviewTextureMask = 0x1ffffu;
+STRUCTURA_CONSTANT unsigned int RenderPreviewStyleShift = 17u;
+STRUCTURA_CONSTANT unsigned int RenderPreviewAOShift = 30u;
 STRUCTURA_CONSTANT float RenderGuideChunk = 0.0f;
 STRUCTURA_CONSTANT float RenderGuideSection = 1.0f;
 STRUCTURA_CONSTANT float RenderGuideGrid = 2.0f;
@@ -370,6 +375,20 @@ static inline unsigned int RenderPackPreviewFlags(unsigned int surface, unsigned
 static inline unsigned int RenderPreviewSurfaceFlags(unsigned int flags) { return flags & ~(RenderPreviewSavedLight | RenderPreviewBilinearLight); }
 static inline unsigned int RenderPreviewHasLight(unsigned int flags) { return (flags & RenderPreviewSavedLight) != 0u; }
 static inline unsigned int RenderPreviewInterpolatesLight(unsigned int flags) { return (flags & RenderPreviewBilinearLight) != 0u; }
+static inline unsigned int RenderPreviewPackedStyle(unsigned int texture, unsigned int flags, unsigned int ambient) {
+    return (texture & RenderPreviewTextureMask) | ((flags & 0x1fffu) << RenderPreviewStyleShift) | ((ambient & 3u) << RenderPreviewAOShift);
+}
+static inline unsigned int RenderPreviewPackedReference(unsigned int reference, unsigned int flags) {
+    return (reference & RenderPreviewIntegerLimit) | ((flags >> RenderPreviewLayerShift) << 24u);
+}
+static inline unsigned int RenderPreviewVertexFlags(unsigned int style, unsigned int reference) {
+    return ((style >> RenderPreviewStyleShift) & 0x1fffu) | ((reference >> 24u) << RenderPreviewLayerShift);
+}
+static inline int RenderPreviewTexture(unsigned int style) {
+    unsigned int texture = style & RenderPreviewTextureMask;
+    return texture == RenderPreviewTextureMask ? -1 : (int)texture;
+}
+static inline float RenderPreviewAmbient(unsigned int style) { return 1.0f - (float)(style >> RenderPreviewAOShift) * RenderAmbientStep; }
 static inline unsigned int RenderPackPreviewReference(unsigned int metadata, unsigned int motion, unsigned int sample) {
     return (metadata & RenderPreviewMetadataMask) | ((motion & RenderPreviewMotionMask) << RenderPreviewMotionShift) |
            ((sample & RenderLightCornerMask) << RenderPreviewLightShift);

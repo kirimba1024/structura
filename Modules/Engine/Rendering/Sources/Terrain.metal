@@ -473,8 +473,8 @@ struct PreviewFragment {
 };
 
 PreviewOutput previewOutput(PreviewInput input, constant CameraFrame &camera, constant float4 &origin, const device PartMotion *motions, float3 light) {
-    float3 point = input.position.xyz;
-    uint motionIndex = RenderPreviewMotion(uint(input.texture.w));
+    float3 point = input.pointShade.xyz;
+    uint motionIndex = RenderPreviewMotion(input.reference);
     point = animatedEntityPoint(point, motionIndex, motions, camera);
     float3 relative = point + origin.xyz;
     if (camera.previewRotation.z != 1 || camera.previewRotation.w != 0) {
@@ -490,11 +490,13 @@ PreviewOutput previewOutput(PreviewInput input, constant CameraFrame &camera, co
         out.clipping[2 + axis * 2] = camera.isolationEnabled != 0 ? relative[axis] - camera.isolationLower[axis] : 1;
         out.clipping[3 + axis * 2] = camera.isolationEnabled != 0 ? camera.isolationUpper[axis] - relative[axis] : 1;
     }
-    out.surfaceFlags = RenderPreviewSurfaceFlags(uint(input.position.w));
-    out.uv = input.texture.xy;
-    out.layer = int(input.texture.z);
-    out.erase = RenderPreviewMode(uint(input.texture.w));
+    out.surfaceFlags = RenderPreviewSurfaceFlags(RenderPreviewVertexFlags(input.style, input.reference));
+    out.uv = input.uv;
+    out.layer = RenderPreviewTexture(input.style);
+    out.erase = RenderPreviewMode(input.reference);
     out.color = input.color;
+    out.color.rgb *= ((camera.flags & RenderDisableFaceShading) != 0 ? 1.0 : input.pointShade.w) *
+                     ((camera.flags & RenderDisableAmbientOcclusion) != 0 ? 1.0 : RenderPreviewAmbient(input.style));
     if (camera.acceptedPreview > 0) {
         out.erase = out.erase == RenderPreviewRemoved ? RenderPreviewHidden : RenderPreviewCommitted;
     }
@@ -516,15 +518,15 @@ vertex PreviewOutput worldPreviewVertex(uint id [[vertex_id]], const device Prev
                                         constant float4 *lightmap [[buffer(5)]], const device uint *order [[buffer(6), function_constant(usesOrder)]]) {
     uint source = usesOrder ? order[id / RenderPreviewVertexCount] * RenderPreviewVertexCount + id % RenderPreviewVertexCount : id;
     PreviewInput input = vertices[source];
-    uint flags = uint(input.position.w);
+    uint flags = RenderPreviewVertexFlags(input.style, input.reference);
     float3 light = float3(RenderFallbackLight(camera.flags, camera.daylightLevel));
     if ((camera.flags & RenderSavedLighting) != 0 && RenderPreviewHasLight(flags) != 0 && (flags & RenderSurfaceEmissive) == 0) {
         if (RenderPreviewInterpolatesLight(flags) != 0) {
             const device PreviewInput *face = vertices + RenderPreviewFaceBase(source);
-            uint corners = RenderPreviewCornerLights(uint(face[0].texture.w), uint(face[1].texture.w), uint(face[2].texture.w), uint(face[3].texture.w));
-            light = sampledFaceLight(corners, RenderPreviewClippedLightUV(input.texture.xy), lightmap);
+            uint corners = RenderPreviewCornerLights(face[0].reference, face[1].reference, face[2].reference, face[3].reference);
+            light = sampledFaceLight(corners, RenderPreviewClippedLightUV(input.uv), lightmap);
         } else {
-            light = lightmap[RenderPreviewLightSample(uint(input.texture.w))].rgb;
+            light = lightmap[RenderPreviewLightSample(input.reference)].rgb;
         }
     }
     return previewOutput(input, camera, origin, motions, light);

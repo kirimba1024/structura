@@ -74,7 +74,7 @@ package enum PreviewBlocks {
                 vertices.append(
                     PreviewVertex(
                         position: SIMD4(face.points[i], flags), texture: SIMD4(face.uv[i].x, face.uv[i].y, Float(face.texture), Float(reference)),
-                        color: face.color(at: i)))
+                        color: face.baseColor, shade: face.shade, ambient: face.previewAmbient(at: i)))
             }
         }
         let blocks = RenderBlockCache(materials: materials)

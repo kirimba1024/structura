@@ -1,0 +1,356 @@
+{
+  "block": "RENDER25-03 Preview face shading and AO",
+  "date": "2026-11-27",
+  "baseline_commit": "32ccd7d6a7af154b32332ed7d97be222f95ec5ff",
+  "checks": [
+    {
+      "command": "preview shading final: 48-byte packed ABI, Paint Apply Undo pixels and independent toggles, Debug and ASan",
+      "pid": 20858,
+      "status": "failed",
+      "seconds": 193.434,
+      "source_sha256": "6c6cd9cda7e46485db364ba4e91ea1050380cf9a2245f89d9254a7104bd6a3b4",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.USDZAmbientTests|MeshingTests\\.PreviewShadingTests|MeshingTests\\.PreviewSurfaceLightTests|MeshingTests\\.SurfaceMaterialFlowTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T022110.263112Z-c49cb7/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 201015496704,
+            "build_bytes": 14528286720,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 20865,
+          "seconds": 115.439,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T022110.263112Z-c49cb7/debug.xcresult",
+            "-only-testing:StructuraTests/LightingRegressionTests/testFaceShadingAndAmbientOcclusionSwitchIndependentlyInMetal",
+            "-only-testing:StructuraTests/NativeHurtPreviewTests/testModelPixelsMatchNativeOverlayWithoutMovingOrFillingCutouts",
+            "-only-testing:StructuraTests/PreviewShadingContinuityTests",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests/testBlockPreviewAndAcceptedPreviewKeepSavedZeroAcrossTerrainPaths",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests/testClippedPreviewKeepsFourLightSamplesAfterSortingAndInOverlays",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests/testLavaKeepsItsOwnBrightnessAtNightWithAndWithoutSavedLight",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests/testPreviewRejectsIncompleteFacesAndInconsistentMetadataBeforeUpload",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T022110.263112Z-c49cb7/debug-tests.log",
+          "storage": {
+            "free_bytes": 201013768192,
+            "build_bytes": 14529921024,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 21927,
+          "seconds": 77.505,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261127T022110.263112Z-c49cb7"
+    },
+    {
+      "command": "preview shading final: 48-byte packed ABI, Paint Apply Undo pixels and independent toggles, Debug and ASan",
+      "pid": 22364,
+      "status": "passed",
+      "seconds": 389.37,
+      "source_sha256": "6286cf1977a8a478a8641537f8de9a862ad00812b9a4e920e639a0d0786182fa",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.USDZAmbientTests|MeshingTests\\.PreviewShadingTests|MeshingTests\\.PreviewSurfaceLightTests|MeshingTests\\.SurfaceMaterialFlowTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T022729.491007Z-94d533/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 201012011008,
+            "build_bytes": 14532218880,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 22370,
+          "seconds": 38.238,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T022729.491007Z-94d533/debug.xcresult",
+            "-only-testing:StructuraTests/LightingRegressionTests/testFaceShadingAndAmbientOcclusionSwitchIndependentlyInMetal",
+            "-only-testing:StructuraTests/NativeHurtPreviewTests/testModelPixelsMatchNativeOverlayWithoutMovingOrFillingCutouts",
+            "-only-testing:StructuraTests/PreviewShadingContinuityTests",
+            "-only-testing:StructuraTests/ShaderLayoutTests",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests/testBlockPreviewAndAcceptedPreviewKeepSavedZeroAcrossTerrainPaths",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests/testClippedPreviewKeepsFourLightSamplesAfterSortingAndInOverlays",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests/testLavaKeepsItsOwnBrightnessAtNightWithAndWithoutSavedLight",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests/testPreviewRejectsIncompleteFacesAndInconsistentMetadataBeforeUpload",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T022729.491007Z-94d533/debug-tests.log",
+          "storage": {
+            "free_bytes": 200991277056,
+            "build_bytes": 14549291008,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 22868,
+          "seconds": 64.958,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T022729.491007Z-94d533/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.USDZAmbientTests|MeshingTests\\.PreviewShadingTests|MeshingTests\\.PreviewSurfaceLightTests|MeshingTests\\.SurfaceMaterialFlowTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T022729.491007Z-94d533/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 200991551488,
+            "build_bytes": 14550851584,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 22997,
+          "seconds": 156.894,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T022729.491007Z-94d533/debug-asan.xcresult",
+            "-only-testing:StructuraTests/LightingRegressionTests/testFaceShadingAndAmbientOcclusionSwitchIndependentlyInMetal",
+            "-only-testing:StructuraTests/NativeHurtPreviewTests/testModelPixelsMatchNativeOverlayWithoutMovingOrFillingCutouts",
+            "-only-testing:StructuraTests/PreviewShadingContinuityTests",
+            "-only-testing:StructuraTests/ShaderLayoutTests",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests/testBlockPreviewAndAcceptedPreviewKeepSavedZeroAcrossTerrainPaths",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests/testClippedPreviewKeepsFourLightSamplesAfterSortingAndInOverlays",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests/testLavaKeepsItsOwnBrightnessAtNightWithAndWithoutSavedLight",
+            "-only-testing:StructuraTests/WorldLightingStabilityTests/testPreviewRejectsIncompleteFacesAndInconsistentMetadataBeforeUpload",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T022729.491007Z-94d533/asan-tests.log",
+          "storage": {
+            "free_bytes": 200943087616,
+            "build_bytes": 14570733568,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 24080,
+          "seconds": 128.68,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T022729.491007Z-94d533/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T022729.491007Z-94d533"
+    }
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "ae9ed57a8f02683f20c09ac1cce21730c3759305cb40f2ee9d66602ec0bd8bec",
+    "Modules/Engine/Meshing/Sources/PreviewGeometry.swift": "b2de66886378ae883030a58ab2657fb20b2c6c67992d8301aa6693e5a5fdc6a2",
+    "Modules/Engine/Meshing/Sources/PreviewBlocks.swift": "041ca51b26f8bda07fdc7b730148539d9d138a92ec51a6f7c880c0639cca933a",
+    "Modules/Engine/Meshing/Sources/EntityPreview.swift": "b2f25ac2726a250f0f1c6806d56fe94c1784f7ca681698f792d5ee4f29d3354c",
+    "Modules/Engine/Meshing/Sources/SelectionModel.swift": "4bd6b5e2ad6a11f76bdb78427b1d31b4bbf9225159ee9a2047b8721b2211f70d",
+    "Modules/Engine/RenderStyle/include/RenderStyle.h": "92f94e8f06381bc7ce0b0772095644fe9ef10bc1dec647764551d50e1d443583",
+    "Modules/Engine/Rendering/Sources/Terrain.metal": "5769cd7b77b610498feb192297f3c96e7959982417d8df2773980270f7a09843",
+    "Modules/Engine/Meshing/Tests/PreviewShadingTests.swift": "b9ab2272e020aca305ffbf8524aa62fbfba338628bf5e2efcbe4c769fe2488ee",
+    "Modules/Shell/Tests/PreviewShadingContinuityTests.swift": "770f0f5d4a9dc0e264c604a95ebf20e084244d6f699f1bc4e3d62b18bb383f1c",
+    "Modules/Shell/Tests/ShaderLayoutTests.swift": "415dbaddff6fd2c70e0acae5a4b62e4744a4fd1561f5d94c470e54c0f32bfcb9"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "edb6acb2d7dec9340b87dc97995ba4880072f98bd287dd7bba95b345f2f65050",
+    "Modules/Engine/Rendering/Sources/BlendOrder.swift": "6014773c2abe5378649d2bc4ca2a5313fa55d1b57213b816568b6ae9ec10b391",
+    "Modules/Engine/Rendering/Sources/RenderPreview.swift": "a048ea11bd187c3fa9b362ee2aec5d661b82ca23adfd346c5e975e42ebf4b93f",
+    "Modules/Engine/Meshing/Sources/EditPreview.swift": "f70dd55699e9495d49cb2631ae02eece291fa0ccfac734590001214196d156e8",
+    "Modules/TestSupport/MeshColumnsFixture.swift": "b7006d296ada21b7abc94aff1f60938ad827aa891deb0e609f28793d1fd4a363"
+  },
+  "groups": [
+    "PreviewShadingTests",
+    "SurfaceMaterialFlowTests",
+    "PreviewSurfaceLightTests",
+    "USDZAmbientTests",
+    "PreviewShadingContinuityTests",
+    "LightingRegressionTests/testFaceShadingAndAmbientOcclusionSwitchIndependentlyInMetal",
+    "WorldLightingStabilityTests/testClippedPreviewKeepsFourLightSamplesAfterSortingAndInOverlays",
+    "WorldLightingStabilityTests/testPreviewRejectsIncompleteFacesAndInconsistentMetadataBeforeUpload",
+    "WorldLightingStabilityTests/testBlockPreviewAndAcceptedPreviewKeepSavedZeroAcrossTerrainPaths",
+    "NativeHurtPreviewTests/testModelPixelsMatchNativeOverlayWithoutMovingOrFillingCutouts",
+    "WorldLightingStabilityTests/testLavaKeepsItsOwnBrightnessAtNightWithAndWithoutSavedLight",
+    "ShaderLayoutTests"
+  ],
+  "resources": {
+    "free_gib": 187.21,
+    "build_gib": 13.53
+  },
+  "coverage": [
+    "Face shading and AO remain separate from exact full-precision color and native model shade; all four combinations use the same prepared geometry",
+    "48-byte Swift/C/Metal PreviewVertex ABI preserves maximum texture/layer/light/motion metadata and all native two-bit AO codes without enlarging buffers",
+    "Contextual Paint, standalone placement, local model and composed preview preserve shading attributes; CPU/export colors and tint opacity retain old meaning",
+    "Actual in-memory WorldDocument Paint -> live Preview -> accepted Preview -> installed terrain -> Undo in a 96x96 frame: all four toggle states agree to one output level",
+    "Existing saved-zero and bilinear clipped light/overlay/sorting, invalid metadata rejection, native hurt/cutouts, lava emissive lighting and USDZ/GLB ambient checks"
+  ],
+  "limits": [
+    "Current checkout with unrelated changes preserved; source hashes identify the complete tested worktree",
+    "No Release, full matrix, visible windows, downloads, source-world writes or separate caches; common runner jobs 2",
+    "Native AO is kept exactly as its two-bit code; RGB, alpha and model shade retain full Float precision; PreviewVertex remains 48 bytes",
+    "No new cache/worker/timer; switches are shader uniforms and do not rebuild or upload geometry; no FPS or energy claim"
+  ],
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "retry_reason": "Initial package checks passed 15 tests; hosted compilation exposed stale ShaderLayoutTests offset paths for the old PreviewVertex fields. Updated the actual ABI offset checks, exposed package wire fields for those checks, and added ShaderLayoutTests to the final set; no GPU scenario test had run."
+}

@@ -7,12 +7,28 @@ import WorldModel
 import simd
 
 package struct PreviewVertex: Sendable {
-    package let position: SIMD4<Float>
-    package let texture: SIMD4<Float>
+    package let pointShade: SIMD4<Float>
+    package let uv: SIMD2<Float>
+    package let style: UInt32
+    package let reference: UInt32
     package let color: SIMD4<Float>
-    package init(position: SIMD4<Float>, texture: SIMD4<Float>, color: SIMD4<Float>) {
-        self.position = position
-        self.texture = texture
+    package var position: SIMD4<Float> {
+        SIMD4(pointShade.x, pointShade.y, pointShade.z, pointShade.w.isFinite ? Float(RenderPreviewVertexFlags(style, reference)) : .nan)
+    }
+    package var texture: SIMD4<Float> { SIMD4(uv.x, uv.y, Float(RenderPreviewTexture(style)), Float(reference & RenderPreviewIntegerLimit)) }
+    package var shade: Float { pointShade.w }
+    package var ambient: UInt32 { style >> RenderPreviewAOShift }
+    package init(position: SIMD4<Float>, texture: SIMD4<Float>, color: SIMD4<Float>, shade: Float = 1, ambient: UInt32 = 0) {
+        let flags = UInt32(exactly: position.w)
+        let layer = Int(exactly: texture.z)
+        let value = UInt32(exactly: texture.w)
+        let valid =
+            flags.map { $0 & ~0x00ff_1fff == 0 } == true && layer.map { (-1...65535).contains($0) } == true
+            && value.map { $0 <= RenderPreviewIntegerLimit } == true && ambient <= 3 && shade.isFinite
+        pointShade = SIMD4(position.x, position.y, position.z, valid ? shade : .nan)
+        uv = SIMD2(texture.x, texture.y)
+        style = RenderPreviewPackedStyle(UInt32(truncatingIfNeeded: layer ?? 0), flags ?? 0, ambient)
+        reference = RenderPreviewPackedReference(value ?? 0, flags ?? 0)
         self.color = color
     }
 }
@@ -162,7 +178,9 @@ package struct PreviewGeometry: Sendable {
                 let motion = RenderPreviewMotion(reference)
                 texture.w = Float(
                     RenderPackPreviewReference(RenderPreviewMetadata(reference), motion == 0 ? 0 : firstMotion + motion, RenderPreviewLightSample(reference)))
-                vertices.append(PreviewVertex(position: vertex.position + SIMD4(offset, 0), texture: texture, color: vertex.color))
+                vertices.append(
+                    PreviewVertex(
+                        position: vertex.position + SIMD4(offset, 0), texture: texture, color: vertex.color, shade: vertex.shade, ambient: vertex.ambient))
             }
             replacedBlocks += part.replacedBlocks
             replacedBlocks += part.sourceMask?.blocks ?? []
@@ -276,7 +294,7 @@ package struct PreviewGeometry: Sendable {
                             texture: SIMD4(
                                 face.uv[i].x, face.uv[i].y, Float(face.texture),
                                 Float(RenderPackPreviewReference((erase ? RenderPreviewRemoved : 0) | (face.overlay ? RenderPreviewOverlay : 0), motion, 0))),
-                            color: face.color(at: i)))
+                            color: face.baseColor, shade: face.shade, ambient: face.previewAmbient(at: i)))
                 }
             }
         }

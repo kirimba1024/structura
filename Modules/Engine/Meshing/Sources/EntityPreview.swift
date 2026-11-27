@@ -34,7 +34,7 @@ package struct EntityPreview: Sendable {
                         texture: SIMD4(
                             face.uv[i].x, face.uv[i].y, Float(face.texture),
                             Float(RenderPackPreviewReference(0, motionIndex, UInt32(face.savedLight ?? 0)))),
-                        color: face.color(at: i)))
+                        color: face.baseColor, shade: face.shade, ambient: face.previewAmbient(at: i)))
             }
         }
         let nodes = try EntityTree.renderEntities([before.data], vehicle: before.vehicle) + EntityTree.renderEntities([after.data], vehicle: after.vehicle)
@@ -70,7 +70,7 @@ package struct EntityPreview: Sendable {
                         if index & 4095 == 0 { try check() }
                         var texture = vertex.texture
                         texture.w = Float(UInt32(texture.w) & ~RenderPreviewModeMask | RenderPreviewRemoved)
-                        return PreviewVertex(position: vertex.position, texture: texture, color: vertex.color)
+                        return PreviewVertex(position: vertex.position, texture: texture, color: vertex.color, shade: vertex.shade, ambient: vertex.ambient)
                     }, origin: geometry.origin, changedCells: 1, replacedEntities: geometry.replacedEntities, motions: geometry.motions)
             }
             try builder.append(geometry, check: check)

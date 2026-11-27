@@ -21,6 +21,7 @@ sceneCamera/prepareSceneGeometry готовят камеру, видимость
 drawWeather кодирует погоду, drawVolumeOverlay возвращает продолжение encoder, encodeCapture добавляет blit. draw резервирует слот и вызывает encoded; submitFrame связывает present/completion, completed возвращает слот после GPU.
 Profile записывает фактически выбранный Preview, принятую ревизию и ожидающие retained-колонки, включая ещё не загруженные. Normal/Off не обходят terrain для этих меток; generation без явного тела не выдаётся за показ.
 Контракты — [архитектура](../../../docs/architecture.md), проверки — [разработка](../../../docs/dev.md).
+Face shading и AO применяются в общем previewOutput к отдельным коэффициентам готового тела; current/accepted Preview и модель используют те же выключатели, что terrain.
 
 Границы принятых удалений красные до установки нужной ревизии; разные объединённые типы имеют нейтральный контур. Тип захвачен с операцией, не взят из текущего инструмента. Готовый Delete скрывает красные грани после Apply, сохраняя маску источника ([0658](../../../docs/decisions/0658-deletion-preview-and-mesh-handoff.md)).
 Контур намерения strokeOutline получает готовые рёбра и захваченный erase; Paint/Erase показываются объёмом, Terrain поверхностью. Renderer не восстанавливает тип мазка по текущему инструменту.
