@@ -64,6 +64,7 @@ import XCTest
         await root.application.jigsawCommandTask?.value
         let scene = try XCTUnwrap(root.workshop.activeEditor)
         XCTAssertTrue(scene.isJigsawAssembly)
+        XCTAssertNil(scene.editing)
         XCTAssertTrue(root.workshop.jigsawReturnDocument === isolated)
         let pack = root.application.jigsaw.project
         for _ in 0..<3 {
@@ -71,6 +72,7 @@ import XCTest
             XCTAssertTrue(root.workshop.activeEditor === isolated)
             isolated.showJigsaw()
             XCTAssertTrue(root.workshop.activeEditor === scene)
+            XCTAssertNil(scene.editing)
         }
         XCTAssertEqual(root.workshop.documents.count, 2)
         root.application.jigsaw.selectedInstance = "hall"

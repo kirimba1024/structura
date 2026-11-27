@@ -37,7 +37,7 @@ extension DocumentSession {
         try Task.checkCancellation()
         guard workspace.identifier == project, workspace.revision == revision, !root.closing else { throw CancellationError() }
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("Structura/Assembly.nbt")
-        let materials = editing?.exportMaterials ?? root.editing?.exportMaterials ?? previous?.editing?.exportMaterials
+        let materials = sceneMaterials ?? root.sceneMaterials ?? previous?.sceneMaterials
         let source = try await workspace.sceneSource(prepared, file: file)
         let child = DocumentSession(
             options: root.options, application: application,
@@ -55,7 +55,7 @@ extension DocumentSession {
                 Task { @MainActor in child.cancelOpening() }
             }
             try Task.checkCancellation()
-            guard child.editing != nil else { throw WorldError.invalid(child.details) }
+            guard child.renderer != nil, child.sceneBounds != nil else { throw WorldError.invalid(child.details) }
             guard workspace.identifier == project, workspace.revision == revision, !root.closing else { throw CancellationError() }
             child.sceneViewportSize = root.workshop.activeEditor?.sceneViewportSize ?? sceneViewportSize
             if let previous, let scene = previous.jigsawScene, scene.projectID == project {
@@ -74,7 +74,7 @@ extension DocumentSession {
     }
 
     private var jigsawFitsView: Bool {
-        guard let bounds = editing?.documentBounds else { return false }
+        guard let bounds = sceneBounds else { return false }
         let area = jigsawFramingArea
         let view = CameraSnapshot(
             position: camera.position, forward: camera.forward, aspect: Float(max(1, sceneViewportSize.width) / max(1, sceneViewportSize.height)), inputAt: nil)

@@ -223,7 +223,7 @@ extension DocumentSession {
 
     func showScene(tool: PointerTool? = nil, preservingPreview: Bool = false) { showWorkspace(.scene, tool: tool, preservingPreview: preservingPreview) }
 
-    var canNavigateWorkspace: Bool { !closing && !exit.busy && openingStage == nil && sheet != .exit && editing != nil }
+    var canNavigateWorkspace: Bool { !closing && !exit.busy && openingStage == nil && sheet != .exit && renderer != nil }
     var acceptsSceneInput: Bool { canNavigateWorkspace && sheet == nil && showsScene }
 
     func chooseSceneLook(_ looking: Bool) {
@@ -232,7 +232,7 @@ extension DocumentSession {
     }
 
     func escapeWorkspace() {
-        guard sheet == nil, editing != nil else { return }
+        guard sheet == nil, renderer != nil else { return }
         if editing?.cancelActiveStroke() == true {
             invalidateSceneInput()
             return

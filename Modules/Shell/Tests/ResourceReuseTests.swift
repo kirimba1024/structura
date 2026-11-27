@@ -3,6 +3,7 @@ import Assets
 import Concurrency
 import Document
 import Formats
+import Meshing
 import Rendering
 import Synchronization
 import TestSupport
@@ -103,6 +104,39 @@ import XCTest
         XCTAssertTrue(first.editing === original)
         await second.shutdown()
         await first.shutdown()
+    }
+
+    func testChangingResourcesKeepsTheReadOnlyJigsawSceneWithoutCreatingAnEditor() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        let world = try SaveWorldFixture()
+        defer { world.remove() }
+        try world.prepareForOpening()
+        let root = DocumentSession(options: try LaunchOptions(["--no-cache", "--assets", fixture.client.path]))
+        root.open(world.world)
+        await root.waitForOpening()
+        root.openJigsawExample()
+        await root.application.jigsawCommandTask?.value
+        let scene = try XCTUnwrap(root.workshop.activeEditor, root.application.jigsaw.error)
+        XCTAssertNil(scene.editing)
+        let renderer = try XCTUnwrap(scene.renderer)
+        let camera = scene.cameraPresentation
+        let bounds = scene.sceneBounds
+        let project = root.application.jigsaw.project
+        let changed = await root.changeResources(client: fixture.client, packs: [fixture.red])
+        XCTAssertTrue(changed)
+        XCTAssertTrue(root.workshop.activeEditor === scene)
+        XCTAssertNil(scene.editing)
+        XCTAssertNil(scene.historyContext)
+        XCTAssertFalse(scene.renderer === renderer)
+        XCTAssertEqual(try color(XCTUnwrap(scene.sceneMaterials)), [210, 60, 40])
+        XCTAssertEqual(scene.cameraPresentation, camera)
+        XCTAssertEqual(scene.sceneBounds, bounds)
+        XCTAssertEqual(root.application.jigsaw.project, project)
+        let texture = try SceneCapture.texture(in: scene)
+        let view = CameraSnapshot(position: scene.camera.position, forward: scene.camera.forward, aspect: 1.6, inputAt: nil)
+        XCTAssertNotNil(MetalViewport(session: scene).presentationFrame(texture: texture, camera: view))
+        await root.shutdown()
     }
 
     func testRepeatedResourcesShareStorageAndChangingPackOrderRebuilds() async throws {

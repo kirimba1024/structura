@@ -9,7 +9,7 @@ Sources не знают GUI/Metal и DocumentSession; Composition компили
 Занятый lock возвращает отказ без ожидания; отметки остаются прежними, повтор доступен. Принятая запись завершается под lock без отмены.
 Открытие и Save используют прежнюю StructureWorkshop/Document цепочку, без записи при просмотре.
 Composition хранит Isolate и read-only сцену Jigsaw; возврат/resume сохраняют их роль.
-Jigsaw не создаёт редактируемую часть и не становится адресатом Save.
+Jigsaw использует общую подготовленную сцену без EditingSession; камера, материалы и доставка независимы от правок. Редактируемая часть и адресат Save не создаются.
 Неизвестная схема/ошибка/лимит видны; отсутствие thumbnail не мешает открыть структуру.
 
 Проверки: ./dev test Workshop StructureCollectionWorkflowTests WorkshopTerrainActivityTests IsolatedStructureTests.

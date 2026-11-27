@@ -20,8 +20,9 @@ import XCTest
         root.openJigsawExample()
         await root.application.jigsawCommandTask?.value
         let scene = try XCTUnwrap(root.workshop.activeEditor, root.application.jigsaw.error)
-        let shown = try XCTUnwrap(scene.editing)
-        let shownBefore = await shown.document.snapshot()
+        XCTAssertNil(scene.editing)
+        let shownBounds = try XCTUnwrap(scene.sceneBounds)
+        let renderer = try XCTUnwrap(scene.renderer)
         let project = root.application.jigsaw.project
         for session in [root, scene] {
             XCTAssertEqual(session.commandContext, .jigsaw)
@@ -48,13 +49,13 @@ import XCTest
             XCTAssertFalse(session.canManipulateScene)
         }
         let after = await source.document.snapshot()
-        let shownAfter = await shown.document.snapshot()
         let afterHistory = await source.document.history()
         XCTAssertEqual(after.stateDigest, before.stateDigest)
         XCTAssertEqual(after.revision, before.revision)
         XCTAssertEqual(afterHistory, history)
-        XCTAssertEqual(shownAfter.stateDigest, shownBefore.stateDigest)
-        XCTAssertEqual(shownAfter.revision, shownBefore.revision)
+        XCTAssertNil(scene.editing)
+        XCTAssertEqual(scene.sceneBounds, shownBounds)
+        XCTAssertTrue(scene.renderer === renderer)
         XCTAssertEqual(root.application.jigsaw.project, project)
         XCTAssertTrue(root.application.pendingChanges.isEmpty)
         XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)

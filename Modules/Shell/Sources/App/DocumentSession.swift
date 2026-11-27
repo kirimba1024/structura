@@ -220,6 +220,8 @@ struct TerrainRequestGate {
     @ObservationIgnored private var workspace: DocumentWorkspace?
     var renderer: MetalRenderer? { workspace?.renderer }
     var coordinator: TerrainCoordinator? { workspace?.coordinator }
+    var sceneMaterials: MaterialLibrary? { workspace?.materials }
+    var sceneBounds: BlockSelection? { editing?.documentBounds ?? workspace?.source.structure?.bounds }
     let device: (any MTLDevice)? = MTLCreateSystemDefaultDevice()
     var options: LaunchOptions { application.options }
     let preferences: WorkspacePreferences
@@ -365,7 +367,7 @@ struct TerrainRequestGate {
                         guard let assets else { throw WorldError.invalid(MinecraftClient.missing) }
                         return try await application.resources.load(from: assets, packs: packs, using: setup) { loading.update($0) }
                     }, device: device, openedAt: timestamp, materialStore: application.renderMaterials,
-                    setup: setup, cache: cache, maps: maps, preferences: preferences, issues: issues, dialogs: dialogs, isolatedWorkspace: isLocalWorkspace,
+                    setup: setup, cache: cache, maps: maps, preferences: preferences, issues: issues, dialogs: dialogs, role: role,
                     progress: { step in
                         guard self.generation == ticket, !self.closing else { return }
                         request.update(step)
@@ -417,10 +419,10 @@ struct TerrainRequestGate {
                 let document = workspace.document
                 self.editing = editing
                 clipboardID = clipboard?.id
-                if let clipboard { editing.clipboardAnchor = clipboard.anchor }
+                if let clipboard { editing?.clipboardAnchor = clipboard.anchor }
                 if let structure {
-                    editing.brushModel.placeBlocks = true
-                    editing.brushModel.planeY = structure.bounds.lower.y
+                    editing?.brushModel.placeBlocks = true
+                    editing?.brushModel.planeY = structure.bounds.lower.y
                     self.input.prefersLook = false
                     if let candidate = framingCandidates(for: structure.bounds).first {
                         let center = (structure.bounds.lower.vector + structure.bounds.upper.vector + 1) / 2
@@ -431,7 +433,7 @@ struct TerrainRequestGate {
                         camera.position.y += options.heightOffset ?? 0
                     }
                 }
-                if newStructure {
+                if newStructure, let editing {
                     editing.isNewStructure = true
                     if let structure, structure.clipboard.palette.allSatisfy(\.isAir), structure.clipboard.entities?.isEmpty != false,
                         structure.clipboard.objects.isEmpty
@@ -449,8 +451,8 @@ struct TerrainRequestGate {
                         self.input.prefersLook = false
                     }
                 }
-                editing.reviewDrafts = { [weak self] in self?.reviewNBTDrafts() }
-                editing.savedStructure = { [weak self, weak editing] source in
+                editing?.reviewDrafts = { [weak self] in self?.reviewNBTDrafts() }
+                editing?.savedStructure = { [weak self, weak editing] source in
                     guard let self, let editing, self.editing === editing, !self.closing else { return }
                     self.currentInput = source.file
                     self.documentName = source.file.lastPathComponent
@@ -882,12 +884,12 @@ struct TerrainRequestGate {
     }
 
     private func updateTerrainDemand() {
-        guard !closing, let editing, let coordinator else { return }
-        let paused = !terrainActive || editing.isolation != nil
+        guard !closing, let coordinator else { return }
+        let paused = !terrainActive || editing?.isolation != nil
         terrainDemand.start { [weak self] ticket in
-            guard let self, terrainDemand.accepts(ticket), self.editing === editing else { return }
+            guard let self, terrainDemand.accepts(ticket), self.coordinator === coordinator else { return }
             await coordinator.setSuspended(paused)
-            guard terrainDemand.accepts(ticket), self.editing === editing else { return }
+            guard terrainDemand.accepts(ticket), self.coordinator === coordinator else { return }
             if !paused { await coordinator.update(position: camera.position) }
         }
     }
@@ -1235,7 +1237,7 @@ struct TerrainRequestGate {
     }
 
     private var structureViewCenter: SIMD3<Double>? {
-        guard let editing, canOrbitScene, let bounds = editing.isolation ?? editing.preview?.extent ?? editing.selection ?? editing.documentBounds else {
+        guard canOrbitScene, let bounds = editing?.isolation ?? editing?.preview?.extent ?? editing?.selection ?? sceneBounds else {
             return nil
         }
         return (bounds.lower.vector + bounds.upper.vector) / 2 + 0.5

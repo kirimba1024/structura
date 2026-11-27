@@ -3,9 +3,11 @@ import PixelUI
 import SwiftUI
 
 extension DocumentSession {
-    var documentContextTitle: String { editing.map { documentContextTitle(for: $0) } ?? "No document" }
-    func documentContextTitle(for editing: EditingSession) -> String {
+    var documentContextTitle: String {
         if isJigsawWorkspace { return "Jigsaw · " + (application.jigsaw.project?.title ?? "Assembly") }
+        return editing.map { documentContextTitle(for: $0) } ?? "No document"
+    }
+    func documentContextTitle(for editing: EditingSession) -> String {
         return (editing.structure == nil ? "World · " : "Structure · ") + (documentName ?? editing.structure?.file.lastPathComponent ?? "Untitled")
     }
     var returnDocumentTitle: String {

@@ -32,7 +32,10 @@ import simd
         let context = try XCTUnwrap(scene.jigsawScene)
         XCTAssertNil(context.seed)
         XCTAssertTrue(context.details.contains("Original generation seed: 42"))
-        XCTAssertEqual(scene.editing?.documentBounds?.dimensions, SIMD3(27, 5, 28))
+        XCTAssertNil(scene.editing)
+        XCTAssertNil(scene.historyContext)
+        XCTAssertNotNil(scene.sceneMaterials)
+        XCTAssertEqual(scene.sceneBounds?.dimensions, SIMD3(27, 5, 28))
         root.workshop.returnToDocument()
         root.workshop.resume(scene)
         XCTAssertTrue(root.workshop.isJigsawRoom)
@@ -43,7 +46,7 @@ import simd
         for view in JigsawView.allCases {
             scene.chooseJigsawView(view)
             let camera = CameraSnapshot(position: scene.camera.position, forward: scene.camera.forward, aspect: 1.6, inputAt: nil)
-            var frame = MetalViewport(session: scene).sceneFrame(texture: texture, camera: camera)
+            var frame = try XCTUnwrap(MetalViewport(session: scene).presentationFrame(texture: texture, camera: camera))
             frame.time = 0
             frame.view.animatedTextures = false
             frame.view.savedLighting = false
@@ -91,6 +94,18 @@ import simd
         let whole = scene.cameraPresentation
         scene.fitJigsawAssembly(part: "hall")
         XCTAssertNotEqual(scene.cameraPresentation, whole)
+        XCTAssertTrue(scene.canOrbitScene)
+        let focused = scene.cameraPresentation
+        scene.orbitStructure(dx: 45, dy: 10, time: 1)
+        XCTAssertNotEqual(scene.cameraPresentation, focused)
+        let orbitPosition = scene.camera.position
+        scene.zoomStructure(factor: 0.5, time: 2)
+        XCTAssertNotEqual(scene.camera.position, orbitPosition)
+        scene.chooseFly()
+        XCTAssertTrue(scene.isFlying)
+        scene.startSelecting()
+        XCTAssertFalse(scene.isFlying)
+        XCTAssertNil(scene.editing)
         root.application.jigsaw.connectionsShown = false
         XCTAssertEqual(root.application.jigsaw.selectedInstance, "hall")
         XCTAssertEqual(root.application.jigsaw.project, original)
@@ -112,7 +127,7 @@ import simd
         try await root.openJigsawFileNow(file)
         let scene = try XCTUnwrap(root.workshop.activeEditor)
         XCTAssertEqual(scene.sceneViewportSize, root.sceneViewportSize)
-        let bounds = try XCTUnwrap(scene.editing?.documentBounds)
+        let bounds = try XCTUnwrap(scene.sceneBounds)
         for size in [CGSize(width: 1040, height: 480), CGSize(width: 1440, height: 900)] {
             scene.sceneViewportSize = size
             for view in JigsawView.allCases {

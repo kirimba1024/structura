@@ -28,13 +28,14 @@ import WorldModel
     private let changed: @MainActor () -> Void
     private var connected = false
     private var ready = false
-    private let isolatedWorkspace: Bool
+    private let role: DocumentRole
     private var active = true
     private var retirement: Task<Void, Never>?
     private var renderingRetirement: Task<Void, Never>?
 
     private var editingSession: EditingSession?
-    var editing: EditingSession {
+    var editing: EditingSession? {
+        if case .jigsaw = role { return nil }
         if let editingSession { return editingSession }
         let renderer = renderer
         let editing = EditingSession(
@@ -65,7 +66,7 @@ import WorldModel
         source: DocumentOpening, content: DocumentContent, prepareMaterials: @MainActor () async throws -> MaterialLibrary,
         device: any MTLDevice, openedAt: Double, materialStore: RenderMaterialStore? = nil, setup: WorkPool, cache: TerrainCache?, maps: MapSession,
         preferences: WorkspacePreferences, issues: IssueLog, dialogs: WindowDialogs,
-        isolatedWorkspace: Bool = false, progress: @MainActor (LoadingStep) -> Void,
+        role: DocumentRole = .document, progress: @MainActor (LoadingStep) -> Void,
         publish: @escaping @MainActor @Sendable (StreamingStatus) -> Void, changed: @escaping @MainActor () -> Void
     ) async throws -> DocumentWorkspace {
         try Task.checkCancellation()
@@ -88,7 +89,7 @@ import WorldModel
                 store: content.store, documentView: await content.document.snapshot(), publish: publish)
             return DocumentWorkspace(
                 source: source, content: content, materials: materials, renderer: renderer, coordinator: coordinator,
-                maps: maps, preferences: preferences, issues: issues, dialogs: dialogs, isolatedWorkspace: isolatedWorkspace, changed: changed)
+                maps: maps, preferences: preferences, issues: issues, dialogs: dialogs, role: role, changed: changed)
         } catch {
             await renderer.finish()
             throw error
@@ -99,7 +100,7 @@ import WorldModel
 
     private init(
         source: DocumentOpening, content: DocumentContent, materials: MaterialLibrary, renderer: MetalRenderer, coordinator: TerrainCoordinator,
-        maps: MapSession, preferences: WorkspacePreferences, issues: IssueLog, dialogs: WindowDialogs, isolatedWorkspace: Bool,
+        maps: MapSession, preferences: WorkspacePreferences, issues: IssueLog, dialogs: WindowDialogs, role: DocumentRole,
         changed: @escaping @MainActor () -> Void
     ) {
         self.source = source
@@ -112,7 +113,7 @@ import WorldModel
         self.issues = issues
         self.changed = changed
         self.dialogs = dialogs
-        self.isolatedWorkspace = isolatedWorkspace
+        self.role = role
     }
 
     func connect(clipboard: BlockClipboard?) async throws {
@@ -122,7 +123,7 @@ import WorldModel
         await entityShapes.connect(materials) { position in
             try await document.column(position.column).flatMap { LivingRootPose.bed(at: position, in: $0) }
         }
-        if !isolatedWorkspace {
+        if case .document = role {
             await maps.connect(store: store, materials: materials, height: source.height, document: document, bounds: source.structure?.bounds) {
                 [weak self] issue in
                 guard let self, self.active else { return }
@@ -131,18 +132,20 @@ import WorldModel
         }
         try Task.checkCancellation()
         guard active else { throw CancellationError() }
-        editing.retainClipboard(clipboard)
-        editing.statusModel.saveNotice = source.writeNotice?.saveNotice
-        if let bounds = source.structure?.bounds { editing.select(bounds) }
+        if let editing {
+            editing.retainClipboard(clipboard)
+            editing.statusModel.saveNotice = source.writeNotice?.saveNotice
+            if let bounds = source.structure?.bounds { editing.select(bounds) }
+            await editing.refreshStatus()
+        }
         ready = true
-        await editing.refreshStatus()
     }
 
     private func deliver(_ change: DocumentChange) async {
         guard active else { return }
         await coordinator.invalidate(change)
         guard active else { return }
-        if !isolatedWorkspace { await maps.documentChanged(change) }
+        if case .document = role { await maps.documentChanged(change) }
         guard active else { return }
         changed()
     }

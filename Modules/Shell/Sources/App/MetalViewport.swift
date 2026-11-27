@@ -56,7 +56,7 @@ struct ViewportHoverCadence {
 }
 
 private struct SceneBackdropState: Equatable {
-    let document: ObjectIdentifier
+    let renderer: ObjectIdentifier
     let navigation: UInt64
     let revision: UInt64
     let preview: UInt64
@@ -443,7 +443,7 @@ private struct SceneBackdropState: Equatable {
     }
 
     func presentationFrame(texture: any MTLTexture, drawable: (any CAMetalDrawable)? = nil, camera: CameraSnapshot) -> DrawableFrame? {
-        guard !session.closing, !session.maps.shown, !session.atlasShown, let editing = session.editing else {
+        guard !session.closing, !session.maps.shown, !session.atlasShown, let renderer = session.renderer else {
             backdropState = nil
             presentationID = nil
             return nil
@@ -452,12 +452,13 @@ private struct SceneBackdropState: Equatable {
             backdropState = nil
         } else {
             let planes = session.clipPlanes
+            let editing = session.editing
             let state = SceneBackdropState(
-                document: ObjectIdentifier(editing), navigation: session.workspaceRevision,
-                revision: editing.documentRevision, preview: editing.previewTicket, presentation: editing.presentedPreview?.generation,
-                volume: editing.roomVolumeOverlay?.id,
-                volumeSection: editing.roomVolumeSection, volumeContours: editing.roomVolumeContours,
-                presentationBuffer: editing.presentedPreview?.render?.identity,
+                renderer: ObjectIdentifier(renderer), navigation: session.workspaceRevision,
+                revision: editing?.documentRevision ?? 0, preview: editing?.previewTicket ?? 0, presentation: editing?.presentedPreview?.generation,
+                volume: editing?.roomVolumeOverlay?.id,
+                volumeSection: editing?.roomVolumeSection, volumeContours: editing?.roomVolumeContours ?? false,
+                presentationBuffer: editing?.presentedPreview?.render?.identity,
                 player: session.scenePlayer.revision, camera: session.cameraPresentation, pixels: SIMD2(texture.width, texture.height),
                 options: session.sceneViewOptions, environment: session.sceneEnvironment, cameraEnvironment: session.environment.revision,
                 effectPlayback: session.effectPlayback.revision,
@@ -531,15 +532,14 @@ private struct SceneBackdropState: Equatable {
         let brush = painting && session.editing?.presentedPreview?.render != nil ? nil : brushCursor
         let planes = session.clipPlanes
         let options = session.sceneViewOptions
-        let buildPlane = session.canOrbitScene ? session.editing?.buildingBounds : nil
-        let structureBounds =
-            session.isIsolatedWorkspace || session.editing?.structure != nil
-            ? session.editing?.historyInspection?.bounds ?? session.editing?.documentBounds : nil
+        let buildPlane = session.canOrbitScene ? session.editing?.buildingBounds ?? session.sceneBounds : nil
+        let structureBounds = session.sceneBounds.map { session.editing?.historyInspection?.bounds ?? $0 }
         let guides =
             options.chunkColumns || options.sectionGrid || buildPlane != nil || structureBounds != nil
             ? GuideLines(
                 chunks: options.chunkColumns, sections: options.sectionGrid, height: session.heightRange, buildPlane: buildPlane,
-                planeY: session.editing?.buildPlaneY, structureBounds: structureBounds, expansion: session.editing?.schematicExpansion) : nil
+                planeY: session.editing?.buildPlaneY ?? session.sceneBounds?.lower.y, structureBounds: structureBounds,
+                expansion: session.editing?.schematicExpansion) : nil
         var frame = DrawableFrame(
             texture: texture, drawable: drawable, camera: camera,
             selection: session.canPickScene && brush == nil && !selectionHandles.isDragging ? session.editing?.overlay : nil,

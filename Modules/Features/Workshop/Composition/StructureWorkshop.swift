@@ -456,7 +456,7 @@ struct WorkshopContainer: View {
                     if document.sheet == .exit && value == nil { document.exit.continueEditing() } else { document.sheet = value }
                 })
         ) { sheet in WorkspaceSheetContent(session: document, sheet: sheet) }
-        .modifier(MinecraftActionArtwork(application: session.application, materials: document.editing?.exportMaterials))
+        .modifier(MinecraftActionArtwork(application: session.application, materials: document.sceneMaterials))
         .onChange(of: workshop.collectionShown) { _, _ in updateTitle() }
         .onChange(of: workshop.active) { _, _ in updateTitle() }
         .onChange(of: (workshop.activeEditor ?? session).title, initial: true) { _, _ in updateTitle() }

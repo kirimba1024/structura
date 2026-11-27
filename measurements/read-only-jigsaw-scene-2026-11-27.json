@@ -1,0 +1,341 @@
+{
+  "block": "BOUND22-05 read-only Jigsaw scene without EditingSession",
+  "date": "2026-11-27",
+  "baseline_commit": "b602b50a933971fc2aafafff20b511db0f510b09",
+  "checks": [
+    {
+      "command": "read-only Jigsaw scene final: no editor, shared rendering/input/resources, opening/Isolate and backdrop, Debug and ASan",
+      "pid": 5238,
+      "status": "failed",
+      "reason": null,
+      "seconds": 38.855,
+      "source_sha256": "7075903d451134e71063201c607869a43d07280a4af915a3f2d8f43d7ac1db99",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 65,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T134102.479270Z-869543/debug.xcresult",
+            "-only-testing:StructuraTests/DirectEditingExperienceTests/testStructureOrbitAndZoomKeepTheModelInViewWithoutEditingIt",
+            "-only-testing:StructuraTests/FrameDeliveryContinuityTests",
+            "-only-testing:StructuraTests/IsolateWorkspaceTests/testJigsawIsAMainModeThatLeavesIsolationAndKeepsItsProjectOnExit",
+            "-only-testing:StructuraTests/IsolatedStructureTests/testWorldIsolationOwnsItsApplyHistoryAndExplicitStructureSave",
+            "-only-testing:StructuraTests/JigsawAssemblyWorkflowTests",
+            "-only-testing:StructuraTests/JigsawPreparedConnectionWorkflowTests",
+            "-only-testing:StructuraTests/JigsawRoomTests",
+            "-only-testing:StructuraTests/JigsawWorkflowTests",
+            "-only-testing:StructuraTests/OpeningTests/testCancelledOpeningCannotInstallADocumentLater",
+            "-only-testing:StructuraTests/OpeningTests/testResourceFailureKeepsThePreviousDocumentAndItsUnsavedHistory",
+            "-only-testing:StructuraTests/OpeningTests/testScenePreparationCanFailAndRetryWithTheSameAlreadyEditedData",
+            "-only-testing:StructuraTests/ResourceReuseTests/testChangingResourcesKeepsBothDocumentsTheirHistoryInputsPreviewAndNavigation",
+            "-only-testing:StructuraTests/ResourceReuseTests/testChangingResourcesKeepsTheReadOnlyJigsawSceneWithoutCreatingAnEditor",
+            "-only-testing:StructuraTests/ResourceReuseTests/testDocumentsShareResourcesButKeepEditsAndFailedOpeningSeparate",
+            "-only-testing:StructuraTests/WorkshopTerrainActivityTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T134102.479270Z-869543/debug-tests.log",
+          "storage": {
+            "free_bytes": 198543462400,
+            "build_bytes": 14849085440,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 5245,
+          "seconds": 38.366,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "id": "20261127T134102.479270Z-869543"
+    },
+    {
+      "command": "read-only Jigsaw scene final: no editor, shared rendering/input/resources, opening/Isolate and backdrop, Debug and ASan",
+      "pid": 5382,
+      "status": "passed",
+      "reason": null,
+      "seconds": 157.258,
+      "source_sha256": "da0d38832082e3a6fef9e9681186a7f80b8e82d76a4f9c7f336e76397b0c4865",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T134300.429286Z-2ef6ee/debug.xcresult",
+            "-only-testing:StructuraTests/DirectEditingExperienceTests/testStructureOrbitAndZoomKeepTheModelInViewWithoutEditingIt",
+            "-only-testing:StructuraTests/FrameDeliveryContinuityTests",
+            "-only-testing:StructuraTests/IsolateWorkspaceTests/testJigsawIsAMainModeThatLeavesIsolationAndKeepsItsProjectOnExit",
+            "-only-testing:StructuraTests/IsolatedStructureTests/testWorldIsolationOwnsItsApplyHistoryAndExplicitStructureSave",
+            "-only-testing:StructuraTests/JigsawAssemblyWorkflowTests",
+            "-only-testing:StructuraTests/JigsawPreparedConnectionWorkflowTests",
+            "-only-testing:StructuraTests/JigsawRoomTests",
+            "-only-testing:StructuraTests/JigsawWorkflowTests",
+            "-only-testing:StructuraTests/OpeningTests/testCancelledOpeningCannotInstallADocumentLater",
+            "-only-testing:StructuraTests/OpeningTests/testResourceFailureKeepsThePreviousDocumentAndItsUnsavedHistory",
+            "-only-testing:StructuraTests/OpeningTests/testScenePreparationCanFailAndRetryWithTheSameAlreadyEditedData",
+            "-only-testing:StructuraTests/ResourceReuseTests/testChangingResourcesKeepsBothDocumentsTheirHistoryInputsPreviewAndNavigation",
+            "-only-testing:StructuraTests/ResourceReuseTests/testChangingResourcesKeepsTheReadOnlyJigsawSceneWithoutCreatingAnEditor",
+            "-only-testing:StructuraTests/ResourceReuseTests/testDocumentsShareResourcesButKeepEditsAndFailedOpeningSeparate",
+            "-only-testing:StructuraTests/WorkshopTerrainActivityTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T134300.429286Z-2ef6ee/debug-tests.log",
+          "storage": {
+            "free_bytes": 198541602816,
+            "build_bytes": 14850732032,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 5388,
+          "seconds": 52.63,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 26,
+            "passedTests": 26,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T134300.429286Z-2ef6ee/debug.xcresult"
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T134300.429286Z-2ef6ee/debug-asan.xcresult",
+            "-only-testing:StructuraTests/DirectEditingExperienceTests/testStructureOrbitAndZoomKeepTheModelInViewWithoutEditingIt",
+            "-only-testing:StructuraTests/FrameDeliveryContinuityTests",
+            "-only-testing:StructuraTests/IsolateWorkspaceTests/testJigsawIsAMainModeThatLeavesIsolationAndKeepsItsProjectOnExit",
+            "-only-testing:StructuraTests/IsolatedStructureTests/testWorldIsolationOwnsItsApplyHistoryAndExplicitStructureSave",
+            "-only-testing:StructuraTests/JigsawAssemblyWorkflowTests",
+            "-only-testing:StructuraTests/JigsawPreparedConnectionWorkflowTests",
+            "-only-testing:StructuraTests/JigsawRoomTests",
+            "-only-testing:StructuraTests/JigsawWorkflowTests",
+            "-only-testing:StructuraTests/OpeningTests/testCancelledOpeningCannotInstallADocumentLater",
+            "-only-testing:StructuraTests/OpeningTests/testResourceFailureKeepsThePreviousDocumentAndItsUnsavedHistory",
+            "-only-testing:StructuraTests/OpeningTests/testScenePreparationCanFailAndRetryWithTheSameAlreadyEditedData",
+            "-only-testing:StructuraTests/ResourceReuseTests/testChangingResourcesKeepsBothDocumentsTheirHistoryInputsPreviewAndNavigation",
+            "-only-testing:StructuraTests/ResourceReuseTests/testChangingResourcesKeepsTheReadOnlyJigsawSceneWithoutCreatingAnEditor",
+            "-only-testing:StructuraTests/ResourceReuseTests/testDocumentsShareResourcesButKeepEditsAndFailedOpeningSeparate",
+            "-only-testing:StructuraTests/WorkshopTerrainActivityTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T134300.429286Z-2ef6ee/asan-tests.log",
+          "storage": {
+            "free_bytes": 198550671360,
+            "build_bytes": 14851850240,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 5436,
+          "seconds": 104.083,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 26,
+            "passedTests": 26,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T134300.429286Z-2ef6ee/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T134300.429286Z-2ef6ee"
+    }
+  ],
+  "coverage": [
+    "Jigsaw creates no EditingSession/history context while ready frames in three views use the shared renderer and preserve input files",
+    "Read-only scene bounds/materials, orbit, zoom, Fly and return do not require an editor",
+    "Successful resource replacement keeps the same read-only viewer/camera/bounds/project and still creates no editor",
+    "Old menu and keyboard entrypoints cannot change the viewer or its source world/Isolate; cancellation and failure preserve the prior viewer",
+    "Existing edited-data opening/retry, cancellation, independent Isolate Undo/Save, terrain activation and rejected-backdrop retry remain covered"
+  ],
+  "limits": [
+    "Current shared checkout contains unrelated work; exact actual sources and integration hashes are captured, not a claim of a clean standalone HEAD build",
+    "Existing WorldDocument/WorldStore still provide read-only scene data to the shared renderer; editor operations are not exposed to Jigsaw",
+    "No new runtime module, worker, cache, rendering pipeline, external dependency, download, full source copy, Release or visible window",
+    "Tests are headless/offscreen, including native hosting where needed; live input and local server generation are not claimed"
+  ],
+  "status": "passed",
+  "groups": [
+    "JigsawRoomTests",
+    "JigsawWorkflowTests",
+    "JigsawAssemblyWorkflowTests",
+    "JigsawPreparedConnectionWorkflowTests",
+    "ResourceReuseTests/testChangingResourcesKeepsTheReadOnlyJigsawSceneWithoutCreatingAnEditor",
+    "ResourceReuseTests/testDocumentsShareResourcesButKeepEditsAndFailedOpeningSeparate",
+    "ResourceReuseTests/testChangingResourcesKeepsBothDocumentsTheirHistoryInputsPreviewAndNavigation",
+    "OpeningTests/testScenePreparationCanFailAndRetryWithTheSameAlreadyEditedData",
+    "OpeningTests/testResourceFailureKeepsThePreviousDocumentAndItsUnsavedHistory",
+    "OpeningTests/testCancelledOpeningCannotInstallADocumentLater",
+    "WorkshopTerrainActivityTests",
+    "DirectEditingExperienceTests/testStructureOrbitAndZoomKeepTheModelInViewWithoutEditingIt",
+    "FrameDeliveryContinuityTests",
+    "IsolatedStructureTests/testWorldIsolationOwnsItsApplyHistoryAndExplicitStructureSave",
+    "IsolateWorkspaceTests/testJigsawIsAMainModeThatLeavesIsolationAndKeepsItsProjectOnExit"
+  ],
+  "source_hashes": {
+    "Modules/Shell/Sources/App/DocumentWorkspace.swift": "2b3640261578a5c0454de621a4ae4841ac9ad74be52de77fd9d254cf5fac2b9b",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "9ea1ef91751c5d6c1e7a3f121b099e498877024c4833f916a22877f1bad36b4c",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "698e6340d1803f68d501b2aab5e5fbd6c1f5e75a5b65b8411867c4586547c117",
+    "Modules/Shell/Sources/App/SceneIsolation.swift": "4c8c2e824b74a4ff4f00cfd43a864f4395667cfa23bf4dc0785d3759f4ab8588",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "ede6eeb1537a90c1e204d076b37cc066c82fe7681895a20c004eaa14aeddd2f7",
+    "Modules/Shell/Sources/App/WorkspaceDocumentContext.swift": "9da9d9fc843906a7253ca72904f72c71cfd43c599fd1a0a3e120f1712e9fef98",
+    "Modules/Features/Jigsaw/Composition/JigsawSceneActions.swift": "d287d28a659ae21a986123d2d04127342079a1936f74a31847243690627ef905",
+    "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "d4d61da4722f65c4799713fd9f16eb1231ca512820c3ec4fe8009f51d12d3e66",
+    "Modules/Shell/Tests/JigsawWorkflowTests.swift": "032c6ca3f41bcb06497cb7e2d5787e81e4df529dad041253f71a9dff7566bbef",
+    "Modules/Shell/Tests/JigsawAssemblyWorkflowTests.swift": "3f625a37b0e71972aa4a4b0dbea071a25ab9f5a382bf423b6e9f5de2d0199fc4",
+    "Modules/Shell/Tests/JigsawRoomTests.swift": "025a22d78f3e5842d3334bb2c6f6c66a0f6db6bce23694730d9a15c0614b28ce",
+    "Modules/Shell/Tests/ResourceReuseTests.swift": "bb955e8e37ef018e117475feae9188dfc5c4607ba58526f924756483ffd91bef"
+  },
+  "integration_source_hashes": {
+    "Modules/Features/Jigsaw/Sources/JigsawScene.swift": "9cfc954999ee040c00ed103155b246996e038f6fd5632feb070f4392f36bab11",
+    "Modules/Features/Jigsaw/Sources/JigsawWorkspace.swift": "e9de6e2d75a3ee6913ad174957e267eb3052742fcdbb800fac8314f8bc93ab2a",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "bdcc3c702e063d6d66998edfb2c5e06dd3c29540a07d178936b985e1135b5db0",
+    "Modules/Engine/Streaming/Sources/Delivery/DocumentContent.swift": "2f24b209acfc4425b130f448bcea5f2d21d75a91bae254c5495742d19d0fc9d9",
+    "Modules/Engine/Streaming/Sources/Delivery/TerrainCoordinator.swift": "7b69721b9c82c65bfbe4ba67522393f3c56ab8e4ef6c5d4d4e67c1bfc705cf9e",
+    "Modules/Features/Jigsaw/Composition/JigsawActions.swift": "d72ea666adec00ab071a9cab25ad23242159dd325ca381e4107962d517eb3920",
+    "Modules/Shell/Sources/App/EditorCommand.swift": "e9f85e9a4e5e267a76c7634214fee51f31753a44843408ff7bb8e86f4831dac0",
+    "Modules/Shell/Sources/App/CameraEnvironment.swift": "5e46fca4a7d2ec436af41954c5c5112ef0eac6cd8d3796ab8f1a0c89d36785bd",
+    "Modules/Shell/Tests/JigsawPreparedConnectionWorkflowTests.swift": "f955280ea846de592b9e83aa1f99c48a4cfbc23cf229ffaa792ba0481d83b6d5",
+    "Modules/Shell/Tests/FrameDeliveryContinuityTests.swift": "5971e6557a5c4007f509761f3c43720d65d67664d22f9e0cbc50e206abf3c813",
+    "Modules/Shell/Tests/OpeningTests.swift": "2eb1be9c03a9c4f5a28f67d2ff5b5c30b3cd86ea9ddfbfd8b17b24d5baf8a7a2"
+  },
+  "documentation_hashes": {
+    "Modules/Shell/AGENTS.md": "490e4e0d328a3b428f44972ea7ed2635e6ac4711ee0a4507ba4e06b29d44f5f1",
+    "Modules/Features/Jigsaw/AGENTS.md": "6c8d7cf6676285b1d0f93831cba9554d87063addef6f5cac83ceee390d3be782",
+    "Modules/Features/Workshop/AGENTS.md": "a82d527e6dfb0ca60f1faa789ac953e4643f8e621d74443b8b3d3fb5e82086e0"
+  },
+  "resources": {
+    "free_gib": 184.91,
+    "build_gib": 13.83
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "documentation_hashes_unchanged": true,
+  "preparation_failures": [
+    "The new read-only resource-replacement test needed an explicit Meshing import for CameraSnapshot; the build stopped before tests, and the missing import was added."
+  ],
+  "first_final_run_passed": false,
+  "final_tests": {
+    "Debug": {
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0
+    },
+    "ASan": {
+      "passed": 26,
+      "failed": 0,
+      "skipped": 0
+    }
+  },
+  "commit_scope": [
+    "Only the read-only Jigsaw ownership/capability change, its tests, owner-card rules and product contract",
+    "Existing shared resource-preparation, Bounds, independent-input and NO-DRAFTS changes are preserved in the working checkout and not folded wholesale into this commit",
+    "The old HEAD reviewDrafts hook is only made optional so the scoped commit preserves the old interface while the shared checkout removes that hook separately",
+    "Source hashes describe the actual tested checkout; clean standalone HEAD validation is not claimed"
+  ],
+  "resources_after": {
+    "free_gib": 184.63,
+    "build_gib": 13.83
+  },
+  "quick_preparation_failure": {
+    "pid": 5796,
+    "status": "failed",
+    "source_sha256": "da0d38832082e3a6fef9e9681186a7f80b8e82d76a4f9c7f336e76397b0c4865",
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "repository-policy",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/repository_policy.py"
+        ],
+        "status": "passed",
+        "log": "<PROJECT>/build/dev/runs/20261127T135205.187570Z-5fb4f5/repository-policy.log",
+        "pid": 5802,
+        "seconds": 0.18,
+        "exit_code": 0,
+        "tests": null
+      },
+      {
+        "name": "source-format",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "<PROJECT>/tools/check-format.py"
+        ],
+        "status": "failed",
+        "log": "<PROJECT>/build/dev/runs/20261127T135205.187570Z-5fb4f5/source-format.log",
+        "pid": 5842,
+        "seconds": 0.519,
+        "exit_code": 1,
+        "tests": null
+      }
+    ],
+    "reason": "The scoped staged projection retained an old one-line GuideLines argument list; the added scene-bound fallback made that staged line too long. The staged source was formatted through stdin; the tested working source and behavior did not change."
+  }
+}

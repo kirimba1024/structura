@@ -5,7 +5,7 @@ import WorldModel
 extension DocumentSession {
     var sceneEnvironment: WorldEnvironment? { worldEnvironment }
     var sceneDimension: String { dimensionID }
-    var canOrbitScene: Bool { editing?.structure != nil || editing?.isolation != nil }
+    var canOrbitScene: Bool { sceneBounds != nil || editing?.isolation != nil }
     var canIsolateSelection: Bool { isolateSelectionUnavailable == nil }
     var isolateWorkspaceUnavailable: String? {
         guard editing != nil else { return "Open a document first" }
