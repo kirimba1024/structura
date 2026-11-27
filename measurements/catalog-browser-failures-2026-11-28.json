@@ -1,0 +1,266 @@
+{
+  "date": "2026-11-28",
+  "scope": "CLEAN03 / G9: per-card resource catalog image failures; the existing page worker and freshness guards remain the owner",
+  "head": "64b83a8657a890fea22b0e6fa3eafa3585884cff",
+  "baseline": {
+    "Modules/UI/DataUI/Sources/ResourceBrowserSession.swift": {
+      "object": "b747d75b1d3f6956d89bd70e3e47c5be1d1d4646",
+      "sha256": "3e8704ca69ec2b84640386fb55f3a8983b1e203bb123a5a9c018dbe3d78b56bf"
+    },
+    "Modules/UI/DataUI/Sources/ResourceBrowser.swift": {
+      "object": "59f842b588182cd5dc0a64c3f22e184c746992f4",
+      "sha256": "5c5d8c6dd0c4f9bfd7789666433dfac31ab044cc3b4dcf5cd88034d50ea280b7"
+    },
+    "Modules/UI/DataUI/AGENTS.md": {
+      "object": "ce27ff9b3d5a5ddd10efbf77ad5c7e18ab3d3363",
+      "sha256": "55a4c51c4b74b21a5c7db8e236318022a68fa65389b0f71094a1ff5980e15fd0"
+    },
+    "docs/decisions/0473-display-geometry-and-preview-errors.md": {
+      "object": "50e96e51285a54e7a6112b9d2757c2d867b4306c",
+      "sha256": "9de741b6fa4bf4bb53c75772585ee513e50131fb66ac5e4b0e00731ec779ee6c"
+    },
+    "docs/research/2026-10-28-claude-followup.md": {
+      "object": "a4dde5e536ee4196cefd3dc87902313eb6ce3790",
+      "sha256": "1ee34563d8ae8b498304ae9f84c37203e0b0748e0c0bb6ef23f9c0095066cbd6"
+    },
+    "docs/ui/presentation.md": {
+      "object": "b1b87a550d4b602872d396bc0bdff1741172e38e",
+      "sha256": "cf657823f2ee0fbf0a59ef25ef4c46ec203e8edeb88287a2209c8340da60b7a3"
+    }
+  },
+  "checks": [
+    {
+      "command": [
+        "./dev",
+        "test",
+        "ResourceBrowserFailureTests",
+        "ResourceCatalogBrowsingTests",
+        "ResourceBrowserWorkflowTests/testCancellingARefreshCannotReactivateThePreviousCards",
+        "ResourceBrowserWorkflowTests/testCancelledEarlierSearchDoesNotClearANewerSearchWithTheSameQuery",
+        "ResourceBrowserWorkflowTests/testLoadedIconsAndRapidQueriesKeepOnlyTheLatestSearch",
+        "ResourceBrowserKeyboardTests/testAnOldFocusedCardCannotBeChosenWhileTheQueryChangesOrHasNoMatches",
+        "ResourceBrowserKeyboardTests/testSearchCaretDoesNotWaitForTheResourceRefresh"
+      ],
+      "pid": 45518,
+      "exit_code": 65,
+      "id": "20261127T211748.525710Z-cbf0ed",
+      "report": "build/dev/runs/20261127T211748.525710Z-cbf0ed/run.json",
+      "status": "failed",
+      "source_sha256": "5cdcc5a2abb0822e2b296dc605bc77f478a889e78a968f998c71f64671859a87",
+      "seconds": 7.178,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 45540,
+          "seconds": 6.75,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261127T211748.525710Z-cbf0ed/tests.log"
+        }
+      ],
+      "sources_before": "890e55c7b8bcd32a64759b1ceda53ad3f07abb43faf457bb52ff93208d5faec3",
+      "sources_after": "890e55c7b8bcd32a64759b1ceda53ad3f07abb43faf457bb52ff93208d5faec3"
+    },
+    {
+      "command": [
+        "./dev",
+        "test",
+        "ResourceBrowserFailureTests",
+        "ResourceCatalogBrowsingTests",
+        "ResourceBrowserWorkflowTests/testCancellingARefreshCannotReactivateThePreviousCards",
+        "ResourceBrowserWorkflowTests/testCancelledEarlierSearchDoesNotClearANewerSearchWithTheSameQuery",
+        "ResourceBrowserWorkflowTests/testLoadedIconsAndRapidQueriesKeepOnlyTheLatestSearch",
+        "ResourceBrowserKeyboardTests/testAnOldFocusedCardCannotBeChosenWhileTheQueryChangesOrHasNoMatches",
+        "ResourceBrowserKeyboardTests/testSearchCaretDoesNotWaitForTheResourceRefresh"
+      ],
+      "pid": 46382,
+      "exit_code": 1,
+      "sources_before": "8be2ac0cac12f80572370f3b4a37048f1a49f3f0bba5250f62fb4a8aed1571a0",
+      "sources_after": "8be2ac0cac12f80572370f3b4a37048f1a49f3f0bba5250f62fb4a8aed1571a0",
+      "status": "not started",
+      "reason": "The shared runner was occupied; the verified existing process was awaited."
+    },
+    {
+      "command": [
+        "./dev",
+        "test",
+        "ResourceBrowserFailureTests",
+        "ResourceCatalogBrowsingTests",
+        "ResourceBrowserWorkflowTests/testCancellingARefreshCannotReactivateThePreviousCards",
+        "ResourceBrowserWorkflowTests/testCancelledEarlierSearchDoesNotClearANewerSearchWithTheSameQuery",
+        "ResourceBrowserWorkflowTests/testLoadedIconsAndRapidQueriesKeepOnlyTheLatestSearch",
+        "ResourceBrowserKeyboardTests/testAnOldFocusedCardCannotBeChosenWhileTheQueryChangesOrHasNoMatches",
+        "ResourceBrowserKeyboardTests/testSearchCaretDoesNotWaitForTheResourceRefresh"
+      ],
+      "pid": 47989,
+      "exit_code": 0,
+      "id": "20261127T213038.570637Z-4d18e5",
+      "report": "build/dev/runs/20261127T213038.570637Z-4d18e5/run.json",
+      "status": "passed",
+      "source_sha256": "6d8ddeed5b3cd93861a7d330136371e6d66cd5d43a54cc91bf5ec479a597ebb0",
+      "seconds": 32.883,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 48101,
+          "seconds": 31.564,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261127T213038.570637Z-4d18e5/tests.log"
+        }
+      ],
+      "sources_before": "8be2ac0cac12f80572370f3b4a37048f1a49f3f0bba5250f62fb4a8aed1571a0",
+      "sources_after": "8be2ac0cac12f80572370f3b4a37048f1a49f3f0bba5250f62fb4a8aed1571a0"
+    },
+    {
+      "command": [
+        "./dev",
+        "test",
+        "ResourceBrowserFailureTests",
+        "ResourceCatalogBrowsingTests",
+        "ResourceBrowserWorkflowTests/testCancellingARefreshCannotReactivateThePreviousCards",
+        "ResourceBrowserWorkflowTests/testCancelledEarlierSearchDoesNotClearANewerSearchWithTheSameQuery",
+        "ResourceBrowserWorkflowTests/testLoadedIconsAndRapidQueriesKeepOnlyTheLatestSearch",
+        "ResourceBrowserKeyboardTests/testAnOldFocusedCardCannotBeChosenWhileTheQueryChangesOrHasNoMatches",
+        "ResourceBrowserKeyboardTests/testSearchCaretDoesNotWaitForTheResourceRefresh",
+        "--asan"
+      ],
+      "pid": 48165,
+      "exit_code": 0,
+      "id": "20261127T213111.983808Z-209c7b",
+      "report": "build/dev/runs/20261127T213111.983808Z-209c7b/run.json",
+      "status": "passed",
+      "source_sha256": "6d8ddeed5b3cd93861a7d330136371e6d66cd5d43a54cc91bf5ec479a597ebb0",
+      "seconds": 52.166,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 48176,
+          "seconds": 51.245,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261127T213111.983808Z-209c7b/tests.log"
+        }
+      ],
+      "sources_before": "8be2ac0cac12f80572370f3b4a37048f1a49f3f0bba5250f62fb4a8aed1571a0",
+      "sources_after": "8be2ac0cac12f80572370f3b4a37048f1a49f3f0bba5250f62fb4a8aed1571a0"
+    }
+  ],
+  "status": "passed: 12 Debug and 12 ASan; no skips",
+  "boundaries": [
+    "Native catalog warning and IssueLog callback are offscreen; live focus/hover is not claimed.",
+    "No new loader, worker or cache; image results and failures retain one current page.",
+    "Shared checkout contains other work; hashes describe the actual tested files."
+  ],
+  "failure_triage": [
+    {
+      "run": "20261127T211748.525710Z-cbf0ed",
+      "cause": "New test used Shell.IssueLog without importing Shell; compilation stopped before any tests.",
+      "fix": "Import Shell in the hosted test; production unchanged."
+    }
+  ],
+  "source_snapshots": {
+    "890e55c7b8bcd32a64759b1ceda53ad3f07abb43faf457bb52ff93208d5faec3": {
+      "Modules/UI/DataUI/Sources/ResourceBrowserSession.swift": {
+        "sha256": "68c3da8801c6531a2985ba7aa9818250721467ef789656a85d4f5eed0cedb208",
+        "object": "ff1973bbaa2f10b6846ab53849ee9fad1baec8eb"
+      },
+      "Modules/UI/DataUI/Sources/ResourceBrowser.swift": {
+        "sha256": "6be3a26edccf117757598c75063e9fb4e064d28e83d40076afda9e63ad27e350",
+        "object": "717d3ba83042f35d626f17e28c66c0567f5013af"
+      },
+      "Modules/Shell/Tests/ResourceBrowserFailureTests.swift": {
+        "sha256": "df449c3a9b501304c825ff0d3910d9c040d12d2500111bbfd31ca3f138faedbf",
+        "object": "36fb3b434e51c4b278de2a3bdae1fd49eefd1377"
+      },
+      "Modules/UI/DataUI/Sources/CatalogPreview.swift": {
+        "sha256": "247ba8b202042ed88a691000186f0e28c5137e7b4f7b6494a844382583feff88",
+        "object": "8f48daa98fbc8c80b3e19233a861b2e45a4ffced"
+      },
+      "Modules/Features/Analysis/Sources/ResourcePreview.swift": {
+        "sha256": "1b509891ccaf79488ed63022d01da36df8da490ada56bec793f6cc24e3d9c018",
+        "object": "9976deaf8e8d374f0d13164843856ba9c91fd674"
+      },
+      "Modules/Shell/Tests/ResourceCatalogBrowsingTests.swift": {
+        "sha256": "722979c909125530fd6be2df65777515802ae8ee1cea404c22a1da66ed45a353",
+        "object": "5bd4670c0dd7ff4c7416e27cdcbfc853879e2602"
+      },
+      "Modules/Shell/Tests/ResourceBrowserWorkflowTests.swift": {
+        "sha256": "9c9c4c598a5c306fd8ea167b1fe12eb95e6cf80ddc77d563577a82cc44637881",
+        "object": "60bb8b6491ce0fa0567e8e749c882143938fb1e7"
+      },
+      "Modules/Shell/Tests/ResourceBrowserKeyboardTests.swift": {
+        "sha256": "4fc4feebddf0d4e04c955ea0f01877078943bf1efe7a70e8b630b1d4356ec81a",
+        "object": "3930f3ba11c0c4fff3dc2ea1eb511b05cd722613"
+      }
+    },
+    "8be2ac0cac12f80572370f3b4a37048f1a49f3f0bba5250f62fb4a8aed1571a0": {
+      "Modules/UI/DataUI/Sources/ResourceBrowserSession.swift": {
+        "sha256": "68c3da8801c6531a2985ba7aa9818250721467ef789656a85d4f5eed0cedb208",
+        "object": "ff1973bbaa2f10b6846ab53849ee9fad1baec8eb"
+      },
+      "Modules/UI/DataUI/Sources/ResourceBrowser.swift": {
+        "sha256": "6be3a26edccf117757598c75063e9fb4e064d28e83d40076afda9e63ad27e350",
+        "object": "717d3ba83042f35d626f17e28c66c0567f5013af"
+      },
+      "Modules/Shell/Tests/ResourceBrowserFailureTests.swift": {
+        "sha256": "01d195300d2627895ec228260c9d884a6f5d1813653d85aa16402fbe03dc0945",
+        "object": "00f17aee248fd435c19ca49ef51e7003a0688195"
+      },
+      "Modules/UI/DataUI/Sources/CatalogPreview.swift": {
+        "sha256": "247ba8b202042ed88a691000186f0e28c5137e7b4f7b6494a844382583feff88",
+        "object": "8f48daa98fbc8c80b3e19233a861b2e45a4ffced"
+      },
+      "Modules/Features/Analysis/Sources/ResourcePreview.swift": {
+        "sha256": "1b509891ccaf79488ed63022d01da36df8da490ada56bec793f6cc24e3d9c018",
+        "object": "9976deaf8e8d374f0d13164843856ba9c91fd674"
+      },
+      "Modules/Shell/Tests/ResourceCatalogBrowsingTests.swift": {
+        "sha256": "722979c909125530fd6be2df65777515802ae8ee1cea404c22a1da66ed45a353",
+        "object": "5bd4670c0dd7ff4c7416e27cdcbfc853879e2602"
+      },
+      "Modules/Shell/Tests/ResourceBrowserWorkflowTests.swift": {
+        "sha256": "9c9c4c598a5c306fd8ea167b1fe12eb95e6cf80ddc77d563577a82cc44637881",
+        "object": "60bb8b6491ce0fa0567e8e749c882143938fb1e7"
+      },
+      "Modules/Shell/Tests/ResourceBrowserKeyboardTests.swift": {
+        "sha256": "4fc4feebddf0d4e04c955ea0f01877078943bf1efe7a70e8b630b1d4356ec81a",
+        "object": "3930f3ba11c0c4fff3dc2ea1eb511b05cd722613"
+      }
+    }
+  },
+  "final_verification": {
+    "debug": "20261127T213038.570637Z-4d18e5",
+    "asan": "20261127T213111.983808Z-209c7b",
+    "checks_per_configuration": 12,
+    "skipped": 0,
+    "code_unchanged_between_successful_runs": true,
+    "coverage": [
+      "Failed real block-only wall-sign image alongside a valid apple icon and a missing unknown entity model.",
+      "Search replaces page images and failures, including an empty page and a retry.",
+      "Offscreen warning pixels and IssueLog callback; the failed card is accepted only by explicit keyboard choice.",
+      "Cancellation, stale search, bounded page/filter reuse and native search keyboard guards."
+    ]
+  }
+}

@@ -145,7 +145,7 @@ package struct ResourceBrowser: View {
                                 image: ["minecraft:air", "minecraft:cave_air", "minecraft:void_air", "minecraft:structure_void"].contains(entry.identifier)
                                     ? nil : browser.images[entry.identifier], name: entry.name,
                                 frames: preview.identifier == entry.identifier ? preview.frames : [], kind: entry.kind, identifier: entry.identifier,
-                                problem: preview.identifier == entry.identifier ? preview.problem : nil
+                                problem: (preview.identifier == entry.identifier ? preview.problem : nil) ?? browser.imageProblems[entry.id]
                             )
                             .frame(width: usesModels ? 44 : 32, height: usesModels ? 44 : 32)
                             .frame(width: cellWidth, height: geometry.thumbnailHeight)

@@ -6,6 +6,7 @@ import Foundation
 import Meshing
 import Minecraft
 import Observation
+import WorldModel
 
 package enum ResourceCatalogKind: String, CaseIterable, Identifiable, Sendable {
     case block, item, entity, effect, worldEffect, player
@@ -173,6 +174,7 @@ package struct ResourceCatalogPage: Sendable {
     package private(set) var pageSize = ResourceCatalogPage.size
     package private(set) var content: ResourceCatalogPage?
     package private(set) var images: [String: CGImage] = [:]
+    package private(set) var imageProblems: [String: String] = [:]
     package private(set) var loading = false
     package private(set) var error = ""
     package private(set) var shownRequest: ResourceBrowserRequest?
@@ -291,14 +293,20 @@ package struct ResourceCatalogPage: Sendable {
                 let content =
                     matches.map { ResourceCatalogPage(results: $0, page: requested.page, size: requested.pageSize, offset: requested.offset) }
                     ?? ResourceCatalogPage(profiles: profiles, request: requested)
-                var pixels: [String: RasterImage] = [:]
+                var pixels: [String: Result<RasterImage?, Error>] = [:]
                 for choice in content.choices where choice.kind != "player" {
                     try check()
-                    if let materials,
-                        let image = try? ResourcePreview.catalog(
-                            choice.identifier, kind: choice.kind, materials: materials, dataVersion: MinecraftTarget.dataVersion, models: requested.models)
-                    {
-                        pixels[choice.identifier] = image
+                    if let materials {
+                        do {
+                            pixels[choice.id] = .success(
+                                try ResourcePreview.catalog(
+                                    choice.identifier, kind: choice.kind, materials: materials, dataVersion: MinecraftTarget.dataVersion,
+                                    models: requested.models))
+                        } catch is CancellationError {
+                            throw CancellationError()
+                        } catch {
+                            pixels[choice.id] = .failure(error)
+                        }
                     }
                 }
                 return (guide, prepared, matches, content, pixels)
@@ -308,9 +316,24 @@ package struct ResourceCatalogPage: Sendable {
             self.catalog = ready.1
             self.results = ready.2
             content = ready.3
-            images = ready.4.compactMapValues { PixelImage.rgba(Data($0.pixels), width: $0.width, height: $0.height) }
+            var images: [String: CGImage] = [:]
+            var problems: [String: String] = [:]
+            for choice in ready.3.choices {
+                guard let result = ready.4[choice.id] else { continue }
+                do {
+                    guard let pixels = try result.get() else { continue }
+                    guard let image = PixelImage.rgba(Data(pixels.pixels), width: pixels.width, height: pixels.height) else {
+                        throw WorldError.invalid("The preview has invalid image data")
+                    }
+                    images[choice.identifier] = image
+                } catch {
+                    problems[choice.id] = error.localizedDescription
+                }
+            }
+            self.images = images
+            imageProblems = problems
             shownRequest = requested
-        } catch {
+        } catch is CancellationError {} catch {
             guard updateID == id, !Task.isCancelled, request == requested else { return }
             self.error = "Could not load resources. Try searching again."
         }
