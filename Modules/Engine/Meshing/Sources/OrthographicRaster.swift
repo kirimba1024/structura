@@ -17,6 +17,16 @@ package struct RasterImage: Sendable {
 }
 
 package enum OrthographicRaster {
+    private static func linear(_ byte: Float) -> Float {
+        let value = byte / 255
+        return value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+    }
+
+    private static func encoded(_ value: Float) -> UInt8 {
+        let value = value <= 0.0031308 ? value * 12.92 : 1.055 * pow(value, 1 / 2.4) - 0.055
+        return UInt8(min(255, max(0, (value * 255).rounded())))
+    }
+
     package static func tile(_ mesh: SurfaceMesh, materials: MaterialLibrary, projection: OrthographicProjection, side: Int) throws -> RasterImage {
         guard (1...64).contains(side) else { throw WorldError.invalid("Invalid map tile size") }
         return try raster(mesh, materials: materials, width: side, height: side) { p in
@@ -186,7 +196,7 @@ package enum OrthographicRaster {
                 let y = min(h - 1, max(0, Int(floor((uv.y - floor(uv.y)) * Float(h)))))
                 let index = (x + y * w) * 4
                 let bytes = levels[level]
-                return SIMD4(Float(bytes[index]), Float(bytes[index + 1]), Float(bytes[index + 2]), Float(bytes[index + 3]))
+                return SIMD4(linear(Float(bytes[index])), linear(Float(bytes[index + 1])), linear(Float(bytes[index + 2])), Float(bytes[index + 3]) / 255)
             }
             for triangle in [[0, 1, 2], [0, 2, 3]] {
                 let a = projected[triangle[0]]
@@ -195,6 +205,14 @@ package enum OrthographicRaster {
                 let area = (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
                 guard area.isFinite else { throw WorldError.invalid("Projection geometry exceeds its numeric range") }
                 if abs(area) < 0.00001 || face.singleSided && area * winding >= 0 { continue }
+                let direction: Float = area > 0 ? 1 : -1
+                func ownsEdge(_ start: SIMD3<Float>, _ end: SIMD3<Float>) -> Bool {
+                    let delta = (end - start) * direction
+                    return delta.y < 0 || delta.y == 0 && delta.x > 0
+                }
+                let ownsU = ownsEdge(b, c)
+                let ownsV = ownsEdge(c, a)
+                let ownsW = ownsEdge(a, b)
                 let x0 = Int(max(0, min(Float(width), floor(min(a.x, b.x, c.x)))))
                 let x1 = Int(min(Float(width - 1), max(-1, ceil(max(a.x, b.x, c.x)))))
                 let y0 = Int(max(0, min(Float(height), floor(min(a.y, b.y, c.y)))))
@@ -214,11 +232,17 @@ package enum OrthographicRaster {
                     for x in x0...x1 {
                         let px = Float(x) + 0.5
                         let py = Float(y) + 0.5
-                        let v = ((px - a.x) * (c.y - a.y) - (py - a.y) * (c.x - a.x)) / area
-                        let w = ((b.x - a.x) * (py - a.y) - (b.y - a.y) * (px - a.x)) / area
-                        let u = 1 - v - w
-                        guard u >= 0, v >= 0, w >= 0 else { continue }
-                        if triangle[1] == 2 && w == 0 { continue }
+                        let edges =
+                            SIMD3(
+                                (c.x - b.x) * (py - b.y) - (c.y - b.y) * (px - b.x),
+                                (a.x - c.x) * (py - c.y) - (a.y - c.y) * (px - c.x),
+                                (b.x - a.x) * (py - a.y) - (b.y - a.y) * (px - a.x)) * direction
+                        guard edges.x > 0 || edges.x == 0 && ownsU,
+                            edges.y > 0 || edges.y == 0 && ownsV,
+                            edges.z > 0 || edges.z == 0 && ownsW
+                        else { continue }
+                        let weights = edges / abs(area)
+                        let (u, v, w) = (weights.x, weights.y, weights.z)
                         let z = u * a.z + v * b.z + w * c.z
                         let index = x + y * width
                         guard strictDepth ? z < depth[index] - 0.00001 : z <= depth[index] + 0.00001 else { continue }
@@ -226,27 +250,18 @@ package enum OrthographicRaster {
                         guard uv.x.isFinite, uv.y.isFinite else { throw WorldError.invalid("Projection texture coordinates exceed their numeric range") }
                         var texel = sample(uv, level: level)
                         if fraction > 0 {
-                            let next = sample(uv, level: level + 1)
-                            for channel in 0..<3 {
-                                func linear(_ x: Float) -> Float {
-                                    let x = x / 255
-                                    return x <= 0.04045 ? x / 12.92 : pow((x + 0.055) / 1.055, 2.4)
-                                }
-                                let color = linear(texel[channel]) * (1 - fraction) + linear(next[channel]) * fraction
-                                texel[channel] = (color <= 0.0031308 ? color * 12.92 : 1.055 * pow(color, 1 / 2.4) - 0.055) * 255
-                            }
-                            texel.w = texel.w * (1 - fraction) + next.w * fraction
+                            texel = texel * (1 - fraction) + sample(uv, level: level + 1) * fraction
                         }
                         let tint = face.color(at: triangle[0]) * u + face.color(at: triangle[1]) * v + face.color(at: triangle[2]) * w
-                        let alpha = texel.w / 255 * face.color.w
+                        let alpha = texel.w * face.color.w
                         guard alpha >= face.material.cutoff else { continue }
                         let opacity = RenderSurfaceOpacity(alpha, face.material.flags)
                         let oldAlpha = Float(pixels[index * 4 + 3]) / 255
                         let newAlpha = opacity + oldAlpha * (1 - opacity)
                         for channel in 0..<3 {
-                            let color = texel[channel] * pow(max(0, tint[channel]), 1 / 2.2)
-                            let blended = (color * opacity + Float(pixels[index * 4 + channel]) * oldAlpha * (1 - opacity)) / max(newAlpha, 0.0001)
-                            pixels[index * 4 + channel] = UInt8(min(255, max(0, blended.rounded())))
+                            let color = texel[channel] * max(0, tint[channel])
+                            let blended = (color * opacity + linear(Float(pixels[index * 4 + channel])) * oldAlpha * (1 - opacity)) / max(newAlpha, 0.0001)
+                            pixels[index * 4 + channel] = encoded(blended)
                         }
                         pixels[index * 4 + 3] = UInt8(clamping: Int(newAlpha * 255))
                         if face.material.alpha != .blend { depth[index] = z }

@@ -1,0 +1,330 @@
+{
+  "block": "RENDER25-09 CPU surface seams and linear color",
+  "date": "2026-11-27",
+  "baseline_commit": "8bbed564584c6100e35822700a22d159a247cc68",
+  "checks": [
+    {
+      "command": "CPU surface transparency final: shared edges, linear color and Metal parity, Debug and ASan",
+      "pid": 45151,
+      "status": "failed",
+      "seconds": 24.199,
+      "source_sha256": "8bc791b9eaf6c93cf3f82596015f1e8ec503e6caa48ffa49f8fc4d3f1ebc8a6f",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MapsCoreTests\\.MapTileCacheTests|MeshingTests\\.EndCrystalModelTests/testCPUThumbnailKeepsTheNativeHalfAlphaTexelsAndFaceOrder|MeshingTests\\.FluidFlowTextureTests/testCPUProjectionsShowOppositeFlowAndASeparateStillTexture|MeshingTests\\.ProjectionTransparencyTests|MeshingTests\\.RasterInputTests|MeshingTests\\.TextureAlphaRasterTests|MeshingTests\\.TransparentDepthRasterTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T061820.595631Z-4550d6/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 195994652672,
+            "build_bytes": 14710820864,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 45158,
+          "seconds": 23.49,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "id": "20261127T061820.595631Z-4550d6"
+    },
+    {
+      "command": "CPU surface transparency final: shared edges, linear color and Metal parity, Debug and ASan",
+      "pid": 45526,
+      "status": "passed",
+      "seconds": 195.756,
+      "source_sha256": "965bab680f77d010c8c1e2998e021b9e2b3569990ef66ec347c2afb75207d123",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MapsCoreTests\\.MapTileCacheTests|MeshingTests\\.EndCrystalModelTests/testCPUThumbnailKeepsTheNativeHalfAlphaTexelsAndFaceOrder|MeshingTests\\.FluidFlowTextureTests/testCPUProjectionsShowOppositeFlowAndASeparateStillTexture|MeshingTests\\.ProjectionTransparencyTests|MeshingTests\\.RasterInputTests|MeshingTests\\.TextureAlphaRasterTests|MeshingTests\\.TransparentDepthRasterTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T062104.049646Z-49ed31/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 194914971648,
+            "build_bytes": 14711009280,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 45534,
+          "seconds": 31.828,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T062104.049646Z-49ed31/debug.xcresult",
+            "-only-testing:StructuraTests/ProjectionTransparencyRenderingTests",
+            "-only-testing:StructuraTests/WaterloggedDepthRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T062104.049646Z-49ed31/debug-tests.log",
+          "storage": {
+            "free_bytes": 194915745792,
+            "build_bytes": 14711549952,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 45848,
+          "seconds": 29.862,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T062104.049646Z-49ed31/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "MapsCoreTests\\.MapTileCacheTests|MeshingTests\\.EndCrystalModelTests/testCPUThumbnailKeepsTheNativeHalfAlphaTexelsAndFaceOrder|MeshingTests\\.FluidFlowTextureTests/testCPUProjectionsShowOppositeFlowAndASeparateStillTexture|MeshingTests\\.ProjectionTransparencyTests|MeshingTests\\.RasterInputTests|MeshingTests\\.TextureAlphaRasterTests|MeshingTests\\.TransparentDepthRasterTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T062104.049646Z-49ed31/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 193823145984,
+            "build_bytes": 14712971264,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 45973,
+          "seconds": 89.497,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T062104.049646Z-49ed31/debug-asan.xcresult",
+            "-only-testing:StructuraTests/ProjectionTransparencyRenderingTests",
+            "-only-testing:StructuraTests/WaterloggedDepthRenderingTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T062104.049646Z-49ed31/asan-tests.log",
+          "storage": {
+            "free_bytes": 194845126656,
+            "build_bytes": 14730326016,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 46528,
+          "seconds": 43.313,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T062104.049646Z-49ed31/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T062104.049646Z-49ed31"
+    }
+  ],
+  "status": "passed",
+  "source_hashes": {
+    "Modules/Engine/Meshing/Sources/OrthographicRaster.swift": "7fc4996d86e559d42b2ed41a2684b872f896e08e822ca9bc19c314e67e91b438",
+    "Modules/Engine/Meshing/Tests/ProjectionTransparencyTests.swift": "cd028647e82c55caf2fcf296aa0066d88b11f27019df96b755ebbb6c6cf6d333",
+    "Modules/Shell/Tests/ProjectionTransparencyRenderingTests.swift": "262cfdaba2284b2bf17a0052d135b6b93eb3550be0e7fa6da95eb1d44f006dfa"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "c721a2b1ae33090db2a38ebe25723b2fcaa650580b0e8fc5357175414b11c1f4",
+    "Modules/Engine/Assets/Sources/SurfaceMaterial.swift": "b7558860381f45698bbeb500b24685eca49396d93475ddabd5fc6e328da11038",
+    "Modules/Engine/Assets/Sources/TextureMipmaps.swift": "697c3c04f1aeb71847e85a4e02592e657b813dea24011b5260b9d4aa9f4aab1c",
+    "Modules/Engine/Rendering/Sources/Terrain.metal": "3c811af747b9994e7bbe5d8a0fda0459c14263b56659c14d721161a424b433e3",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "e231983b70e151494a0250dafff315a1a708c518041a9e144d1f935abedd170a",
+    "Modules/Engine/RenderStyle/include/RenderStyle.h": "218ed27c7ba463b802a957bb2af5b2f562b24c95f8f1869f21c05ac2a84e6d57",
+    "Modules/Engine/MapsCore/Sources/MapTileCache.swift": "5562a85d5f25624cdb15f138ba294b9041f1730a2e559a64d064b8210cc6068f"
+  },
+  "groups": [
+    "ProjectionTransparencyTests",
+    "TextureAlphaRasterTests",
+    "TransparentDepthRasterTests",
+    "RasterInputTests",
+    "MapTileCacheTests",
+    "FluidFlowTextureTests/testCPUProjectionsShowOppositeFlowAndASeparateStillTexture",
+    "EndCrystalModelTests/testCPUThumbnailKeepsTheNativeHalfAlphaTexelsAndFaceOrder",
+    "ProjectionTransparencyRenderingTests",
+    "WaterloggedDepthRenderingTests"
+  ],
+  "resources": {
+    "free_gib": 181.53,
+    "build_gib": 13.7
+  },
+  "coverage": [
+    "Exact 4x4 RGBA equality for one face, vertical/horizontal splits through pixel centers, four adjacent faces and both diagonals, each winding and face order",
+    "Independent analytic sRGB references: white half-alpha over black is 188, two red/blue layers with and without background, and tint of a grey texture",
+    "Actual 96x96 MetalRenderer object pass compared to CPU for one/two transparent layers and grey tint, fixed emissive inputs, maximum one output level difference",
+    "Existing BLEND/cutout mipmaps, strict opaque depth and deliberate overlays, waterlogged slabs in CPU and Metal, invalid raster geometry, native End crystal half-alpha, fluid flow projections, map tile reuse/eviction/composition"
+  ],
+  "limits": [
+    "Current checkout preserves unrelated work; hashes identify the tested source snapshot",
+    "The geometry rasterizer retains one RGBA8 output and one Float depth buffer, existing limits and transparent ordering; no new buffers, caches or GPU changes",
+    "Separate MapsCore compositing of ready tile images still uses encoded bytes and remains a following queue item; this block only fixes geometry rasterization",
+    "No source-world writes, visible windows, downloads, Release or full-world performance measurement"
+  ],
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "failure_notes": [
+    {
+      "run": "20261127T061820.595631Z-4550d6",
+      "stage": "debug package compilation",
+      "cause": "Swift inferred the expected mixed integer literal array as [Any]; the new test now specifies [UInt8]. No runtime assertions ran.",
+      "repeat_reason": "Corrected test compilation; production source unchanged."
+    }
+  ],
+  "final_tests": {
+    "Debug": 16,
+    "ASan": 16
+  },
+  "linear_color_reference": {
+    "white_128_over_black_srgb": 188,
+    "red_blue_over_black_rgba": [
+      137,
+      0,
+      188,
+      255
+    ],
+    "red_blue_no_background_rgba": [
+      156,
+      0,
+      213,
+      191
+    ],
+    "grey_128_tint_rgba": [
+      66,
+      92,
+      128,
+      255
+    ],
+    "maximum_cpu_vs_metal_channel_difference": 1
+  },
+  "documentation_hashes": {
+    "Modules/Engine/Meshing/AGENTS.md": "b12c05af745199aa1a74ffee6f72dafd1d34f1d74c009c585956bd9907c40da1"
+  },
+  "post_test_documentation_changes": [
+    {
+      "file": "Modules/Engine/Meshing/AGENTS.md",
+      "tested_sha256": "0e938af24a50c9b8167016a1d646df081d33e303748a661d857776072592d0a2",
+      "final_sha256": "b12c05af745199aa1a74ffee6f72dafd1d34f1d74c009c585956bd9907c40da1",
+      "reason": "Only the line break was removed to keep the module card within the 40-line repository limit. Runtime source hashes remain unchanged."
+    }
+  ],
+  "quick_checks": [
+    {
+      "id": "20261127T062606.108685Z-16e039",
+      "status": "failed",
+      "stage": "module-map",
+      "reason": "Module card grew to 41 lines; identical text compacted to 40 lines."
+    }
+  ]
+}
