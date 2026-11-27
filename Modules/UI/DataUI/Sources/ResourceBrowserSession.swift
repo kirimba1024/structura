@@ -1,8 +1,10 @@
+import Analysis
 import Assets
 import Concurrency
 import CoreGraphics
 import Foundation
 import Meshing
+import Minecraft
 import Observation
 
 package enum ResourceCatalogKind: String, CaseIterable, Identifiable, Sendable {
@@ -293,7 +295,8 @@ package struct ResourceCatalogPage: Sendable {
                 for choice in content.choices where choice.kind != "player" {
                     try check()
                     if let materials,
-                        let image = try? InventoryItemIcon.catalog(choice.identifier, kind: choice.kind, materials: materials, models: requested.models)
+                        let image = try? ResourcePreview.catalog(
+                            choice.identifier, kind: choice.kind, materials: materials, dataVersion: MinecraftTarget.dataVersion, models: requested.models)
                     {
                         pixels[choice.identifier] = image
                     }

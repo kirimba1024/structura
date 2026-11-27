@@ -1,3 +1,4 @@
+import Analysis
 import Assets
 import Concurrency
 import CoreGraphics
@@ -15,7 +16,7 @@ import PixelUI
     private let worker: WorkPool
     private let loader: Loader
 
-    package init(worker: WorkPool = .inventory, loader: @escaping Loader = InventoryItemIcon.image) {
+    package init(worker: WorkPool = .inventory, loader: @escaping Loader = ResourcePreview.image) {
         self.worker = worker
         self.loader = loader
     }

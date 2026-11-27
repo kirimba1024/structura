@@ -1,3 +1,4 @@
+import Analysis
 import Assets
 import Concurrency
 import Document
@@ -41,9 +42,9 @@ package struct ResourceIcon: View {
                 let entity = entity
                 do {
                     let ready = try await ResourceIconImages.shared.image(key, cache: entity == nil || !key.appearance.isEmpty) {
-                        if let entity { return try InventoryItemIcon.entity(entity, materials: materials) }
+                        if let entity { return try ResourcePreview.entity(entity, materials: materials) }
                         let identifier = (try? BlockState(identifier: key.identifier))?.name ?? key.identifier
-                        return try InventoryItemIcon.catalog(identifier, kind: key.kind, materials: materials)
+                        return try ResourcePreview.catalog(identifier, kind: key.kind, materials: materials, dataVersion: MinecraftTarget.dataVersion)
                     }
                     guard !Task.isCancelled, request == key else { return }
                     image = ready

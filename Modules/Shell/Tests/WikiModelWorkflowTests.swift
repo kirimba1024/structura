@@ -17,6 +17,16 @@ import XCTest
 @testable import Shell
 
 @MainActor final class WikiModelWorkflowTests: XCTestCase {
+    func testSuppliedCatalogFailureIsVisibleInTheWikiModel() async {
+        let materials = MaterialLibrary(textures: [], layers: [:], blockCatalog: .failure(WorldError.invalid("Wiki preview refused")))
+        let model = WikiModelSession()
+        await model.load(
+            .init(presentation: .model, resource: .init(resourceID: "minecraft:stone", kind: .block), blocker: nil), materials: materials)
+        XCTAssertTrue(model.failure?.contains("Wiki preview refused") == true)
+        XCTAssertNil(model.projections.model)
+        XCTAssertFalse(model.running)
+    }
+
     func testResourcesUseTheCommonModelRendererAndAnIndependentOrbit() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

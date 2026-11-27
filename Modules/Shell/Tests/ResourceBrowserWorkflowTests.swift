@@ -1,8 +1,10 @@
+import Analysis
 import Assets
 import Concurrency
 import DataUI
 import MapsCore
 import Meshing
+import Minecraft
 import Synchronization
 import TestSupport
 import Voxel
@@ -147,17 +149,18 @@ import XCTest
     func testDisplayTypesUseExplicitSymbolsInsteadOfAnInventedStoneInstance() async throws {
         let materials = try TestResources.materials()
         for id in ["minecraft:block_display", "minecraft:item_display", "minecraft:text_display"] {
-            let symbol = try XCTUnwrap(InventoryItemIcon.typeSymbol(id, kind: "entity"))
-            let expected = try XCTUnwrap(InventoryItemIcon.image(symbol, materials: materials))
+            let symbol = try XCTUnwrap(ResourcePreview.typeSymbol(id, kind: "entity"))
+            let expected = try XCTUnwrap(ResourcePreview.image(symbol, materials: materials))
             for models in [false, true] {
-                let image = try XCTUnwrap(InventoryItemIcon.catalog(id, kind: "entity", materials: materials, models: models))
+                let image = try XCTUnwrap(
+                    ResourcePreview.catalog(id, kind: "entity", materials: materials, dataVersion: MinecraftTarget.dataVersion, models: models))
                 XCTAssertEqual(image.pixels, expected.pixels)
             }
-            XCTAssertNil(try InventoryItemIcon.mesh(id, kind: "entity", materials: materials))
+            XCTAssertNil(try ResourcePreview.mesh(id, kind: "entity", materials: materials, dataVersion: MinecraftTarget.dataVersion))
         }
-        XCTAssertNil(InventoryItemIcon.typeSymbol("example:block_display", kind: "entity"))
-        let mob = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:wither", kind: "entity", materials: materials))
-        let effect = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:wither", kind: "effect", materials: materials))
+        XCTAssertNil(ResourcePreview.typeSymbol("example:block_display", kind: "entity"))
+        let mob = try XCTUnwrap(ResourcePreview.catalog("minecraft:wither", kind: "entity", materials: materials, dataVersion: MinecraftTarget.dataVersion))
+        let effect = try XCTUnwrap(ResourcePreview.catalog("minecraft:wither", kind: "effect", materials: materials, dataVersion: MinecraftTarget.dataVersion))
         XCTAssertNotEqual(mob.pixels, effect.pixels)
     }
 
@@ -172,12 +175,12 @@ import XCTest
             let id = "minecraft:" + color + "candle_cake"
             XCTAssertTrue(materials.guide?.entry(id)?.kinds.contains("block") == true)
             XCTAssertFalse(materials.guide?.entry(id)?.kinds.contains("item") == true)
-            let image = try XCTUnwrap(InventoryItemIcon.catalog(id, kind: "block", materials: materials), id)
+            let image = try XCTUnwrap(ResourcePreview.catalog(id, kind: "block", materials: materials, dataVersion: MinecraftTarget.dataVersion), id)
             XCTAssertGreaterThan(image.pixels.enumerated().filter { $0.offset % 4 == 3 && $0.element > 0 }.count, 100, id)
             seen.insert(Data(image.pixels))
         }
         XCTAssertGreaterThan(seen.count, 12)
-        XCTAssertNil(try InventoryItemIcon.catalog("example:missing_candle_cake", kind: "block", materials: materials))
+        XCTAssertNil(try ResourcePreview.catalog("example:missing_candle_cake", kind: "block", materials: materials, dataVersion: MinecraftTarget.dataVersion))
     }
 
     func testTypingFindsEveryResourceInTheCatalogAndRespectsTheFieldKind() async throws {

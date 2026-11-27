@@ -1,3 +1,4 @@
+import Analysis
 import AppKit
 import Assets
 import Concurrency
@@ -113,7 +114,7 @@ import WorldModel
             case .item(let id, let fallback):
                 sources[source] = artwork.textures[fallback]
                 do {
-                    if let materials = activeMaterials, let raster = try InventoryItemIcon.image(id, materials: materials) {
+                    if let materials = activeMaterials, let raster = try ResourcePreview.image(id, materials: materials) {
                         sources[source] = ObjectIcon(width: raster.width, height: raster.height, pixels: raster.pixels, outlined: false)
                     }
                 } catch is CancellationError { throw CancellationError() } catch {

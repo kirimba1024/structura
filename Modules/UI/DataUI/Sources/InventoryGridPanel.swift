@@ -1,3 +1,4 @@
+import Analysis
 import Assets
 import DataEditing
 import Document
@@ -455,7 +456,7 @@ package struct InventoryGridPanel: View {
         do {
             let icon = try await Self.worker.runCancellable { check in
                 try check()
-                return try InventoryItemIcon.image(ResourceIdentifier(item).identifier, materials: materials)
+                return try ResourcePreview.image(ResourceIdentifier(item).identifier, materials: materials)
             }
             guard !Task.isCancelled, editor.item == item, self.materials?.fingerprint == materials.fingerprint, let icon else { return }
             pendingIconID = ResourceIdentifier(item).identifier

@@ -1,9 +1,11 @@
+import Analysis
 import AppKit
 import Assets
 import Concurrency
 import DataUI
 import Formats
 import Meshing
+import Minecraft
 import TestSupport
 import WorldModel
 import XCTest
@@ -91,9 +93,9 @@ import XCTest
         for id in identifiers {
             XCTAssertNil(models.itemVisuals[id])
             XCTAssertNil(materials.creativeCatalog?.blockItems?[id])
-            let mesh = try XCTUnwrap(InventoryItemIcon.mesh(id, kind: "block", materials: materials))
+            let mesh = try XCTUnwrap(ResourcePreview.mesh(id, kind: "block", materials: materials, dataVersion: MinecraftTarget.dataVersion))
             XCTAssertGreaterThan(mesh.faces.count, 6)
-            let icon = try XCTUnwrap(InventoryItemIcon.catalog(id, kind: "block", materials: materials))
+            let icon = try XCTUnwrap(ResourcePreview.catalog(id, kind: "block", materials: materials, dataVersion: MinecraftTarget.dataVersion))
             XCTAssertEqual(icon.width, 64)
             XCTAssertEqual(icon.height, 64)
             XCTAssertTrue(stride(from: 3, to: icon.pixels.count, by: 4).contains { icon.pixels[$0] == 0 })
@@ -106,15 +108,16 @@ import XCTest
 
     func testChickenFoodAndCreatureKeepTheirOwnImagesAndWitherKeepsItsRegistryKind() throws {
         let materials = try TestResources.java1211Materials()
-        let item = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:chicken", kind: "item", materials: materials))
-        let creature = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:chicken", kind: "entity", materials: materials))
-        XCTAssertEqual(item.pixels, try InventoryItemIcon.image("minecraft:chicken", materials: materials)?.pixels)
+        let item = try XCTUnwrap(ResourcePreview.catalog("minecraft:chicken", kind: "item", materials: materials, dataVersion: MinecraftTarget.dataVersion))
+        let creature = try XCTUnwrap(
+            ResourcePreview.catalog("minecraft:chicken", kind: "entity", materials: materials, dataVersion: MinecraftTarget.dataVersion))
+        XCTAssertEqual(item.pixels, try ResourcePreview.image("minecraft:chicken", materials: materials)?.pixels)
         XCTAssertNotEqual(item.pixels, creature.pixels)
-        let mob = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:wither", kind: "entity", materials: materials))
-        let effect = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:wither", kind: "effect", materials: materials))
+        let mob = try XCTUnwrap(ResourcePreview.catalog("minecraft:wither", kind: "entity", materials: materials, dataVersion: MinecraftTarget.dataVersion))
+        let effect = try XCTUnwrap(ResourcePreview.catalog("minecraft:wither", kind: "effect", materials: materials, dataVersion: MinecraftTarget.dataVersion))
         XCTAssertNotEqual(mob.pixels, effect.pixels)
         for kind in ["block", "item", "entity", "effect"] {
-            XCTAssertNil(try InventoryItemIcon.catalog("example:chicken", kind: kind, materials: materials))
+            XCTAssertNil(try ResourcePreview.catalog("example:chicken", kind: kind, materials: materials, dataVersion: MinecraftTarget.dataVersion))
         }
     }
 
@@ -169,10 +172,10 @@ import XCTest
                 totals[kind, default: 0] += 1
                 if invisible.contains(record.resourceID) { continue }
                 do {
-                    let image = try InventoryItemIcon.catalog(record.resourceID, kind: kind, materials: materials)
+                    let image = try ResourcePreview.catalog(record.resourceID, kind: kind, materials: materials, dataVersion: MinecraftTarget.dataVersion)
                     let visible = image.map { value in stride(from: 3, to: value.pixels.count, by: 4).contains { value.pixels[$0] != 0 } } ?? false
                     if !visible {
-                        let fallback = InventoryItemIcon.placeholder(record.resourceID, kind: kind)
+                        let fallback = CatalogThumbnail.placeholder(record.resourceID, kind: kind)
                         if fallback.flatMap({ NSImage(systemSymbolName: $0, accessibilityDescription: nil) }) == nil {
                             missing.append(kind + " " + record.resourceID)
                         }
@@ -189,8 +192,8 @@ import XCTest
         for id in ["minecraft:item", "minecraft:ominous_item_spawner"] {
             let empty = WorldEntity(
                 id: id, position: .zero, yaw: 0, data: .compound(["id": .string(id), "Pos": .list(type: 6, [.double(0), .double(0), .double(0)])]))
-            XCTAssertNil(try InventoryItemIcon.entity(empty, materials: materials))
-            let symbol = try XCTUnwrap(InventoryItemIcon.placeholder(id, kind: "entity"))
+            XCTAssertNil(try ResourcePreview.entity(empty, materials: materials))
+            let symbol = try XCTUnwrap(CatalogThumbnail.placeholder(id, kind: "entity"))
             XCTAssertNotNil(NSImage(systemSymbolName: symbol, accessibilityDescription: nil))
             let data: NBT = .compound([
                 "id": .string(id), "Pos": .list(type: 6, [.double(0), .double(0), .double(0)]),
@@ -198,15 +201,15 @@ import XCTest
             ])
             let filled = WorldEntity(id: id, position: .zero, yaw: 0, data: data)
             XCTAssertEqual(
-                try InventoryItemIcon.entity(filled, materials: materials)?.pixels,
-                try InventoryItemIcon.image("minecraft:diamond", materials: materials)?.pixels)
+                try ResourcePreview.entity(filled, materials: materials)?.pixels,
+                try ResourcePreview.image("minecraft:diamond", materials: materials)?.pixels)
             XCTAssertEqual(filled.data, data)
         }
         let preview = CatalogPreview()
         await preview.load("minecraft:moving_piston", kind: "block", materials: materials, motion: false)
         XCTAssertFalse(preview.frames.isEmpty)
         XCTAssertFalse(preview.isModel)
-        XCTAssertNil(InventoryItemIcon.typeSymbol("example:moving_piston", kind: "block"))
-        XCTAssertNil(InventoryItemIcon.placeholder("example:item", kind: "entity"))
+        XCTAssertNil(ResourcePreview.typeSymbol("example:moving_piston", kind: "block"))
+        XCTAssertNil(CatalogThumbnail.placeholder("example:item", kind: "entity"))
     }
 }

@@ -1,14 +1,25 @@
+import Analysis
 import AppKit
 import Assets
 import DataUI
 import Document
 import Formats
 import Meshing
+import Minecraft
 import TestSupport
 import WorldModel
 import XCTest
 
 @MainActor final class CatalogPreviewTests: XCTestCase {
+    func testSuppliedCatalogFailureIsVisibleInThePreview() async {
+        let materials = MaterialLibrary(textures: [], layers: [:], blockCatalog: .failure(WorldError.invalid("Catalog preview refused")))
+        let preview = CatalogPreview()
+        await preview.load("minecraft:stone", kind: "block", materials: materials, motion: false)
+        XCTAssertTrue(preview.problem?.contains("Catalog preview refused") == true)
+        XCTAssertTrue(preview.frames.isEmpty)
+        XCTAssertFalse(preview.running)
+    }
+
     func testPreparationFailureIsVisibleAndCancellationAndMissingModelsStayDistinct() async throws {
         let materials = try TestResources.java1211Materials()
         let data: NBT = .compound([
@@ -40,7 +51,7 @@ import XCTest
         let materials = try TestResources.java1211Materials()
         let atlas = try XCTUnwrap(materials.objects?.atlas)
         let tile = try XCTUnwrap(atlas.tiles["item/porkchop"])
-        let image = try XCTUnwrap(InventoryItemIcon.image("minecraft:porkchop", materials: materials))
+        let image = try XCTUnwrap(ResourcePreview.image("minecraft:porkchop", materials: materials))
         XCTAssertEqual(image.width, Int(tile.size.x))
         XCTAssertEqual(image.height, Int(tile.size.y))
         for y in 0..<image.height {
@@ -95,12 +106,12 @@ import XCTest
         let materials = try TestResources.materials()
         for name in ["acacia_stairs", "bamboo_pressure_plate", "oak_fence", "redstone_lamp", "piston", "chest", "white_bed", "oak_sign"] {
             let id = "minecraft:" + name
-            let item = try XCTUnwrap(InventoryItemIcon.mesh(id, kind: "item", materials: materials))
-            let block = try XCTUnwrap(InventoryItemIcon.mesh(id, kind: "block", materials: materials))
+            let item = try XCTUnwrap(ResourcePreview.mesh(id, kind: "item", materials: materials, dataVersion: MinecraftTarget.dataVersion))
+            let block = try XCTUnwrap(ResourcePreview.mesh(id, kind: "block", materials: materials, dataVersion: MinecraftTarget.dataVersion))
             XCTAssertFalse(item.faces.isEmpty, id)
             XCTAssertEqual(item.limitations, block.limitations, id)
             let expected = try OrthographicRaster.thumbnail(block, materials: materials, side: 64, yaw: 0.64, fit: true)
-            let actual = try XCTUnwrap(InventoryItemIcon.catalog(id, kind: "item", materials: materials, models: true))
+            let actual = try XCTUnwrap(ResourcePreview.catalog(id, kind: "item", materials: materials, dataVersion: MinecraftTarget.dataVersion, models: true))
             XCTAssertTrue(actual.pixels == expected.pixels, id)
             try snapshot(actual, name: name)
         }
@@ -110,7 +121,7 @@ import XCTest
         let materials = try TestResources.materials()
         for name in ["diamond_sword", "apple", "egg", "redstone"] {
             let id = "minecraft:" + name
-            let image = try XCTUnwrap(InventoryItemIcon.catalog(id, kind: "item", materials: materials, models: true))
+            let image = try XCTUnwrap(ResourcePreview.catalog(id, kind: "item", materials: materials, dataVersion: MinecraftTarget.dataVersion, models: true))
             let visible = (0..<image.width * image.height).filter { image.pixels[$0 * 4 + 3] > 0 }
             let xs = visible.map { $0 % image.width }
             let ys = visible.map { $0 / image.width }
@@ -128,7 +139,7 @@ import XCTest
         XCTAssertFalse(items.isEmpty)
         var markers: [String] = []
         for entry in items {
-            if let mesh = try InventoryItemIcon.mesh(entry.id, kind: "item", materials: materials),
+            if let mesh = try ResourcePreview.mesh(entry.id, kind: "item", materials: materials, dataVersion: MinecraftTarget.dataVersion),
                 mesh.limitations.contains(MeshApproximation.entity("minecraft:item"))
             {
                 markers.append(entry.id)
@@ -140,8 +151,8 @@ import XCTest
     func testUnavailableItemModelsDoNotBecomeWorldEntityMarkers() throws {
         let materials = try TestResources.materials()
         for id in ["example:diamond_sword", "minecraft:no_such_item"] {
-            XCTAssertNil(try InventoryItemIcon.mesh(id, kind: "item", materials: materials), id)
-            XCTAssertNil(try InventoryItemIcon.catalog(id, kind: "item", materials: materials, models: true), id)
+            XCTAssertNil(try ResourcePreview.mesh(id, kind: "item", materials: materials, dataVersion: MinecraftTarget.dataVersion), id)
+            XCTAssertNil(try ResourcePreview.catalog(id, kind: "item", materials: materials, dataVersion: MinecraftTarget.dataVersion, models: true), id)
         }
     }
 
@@ -149,8 +160,8 @@ import XCTest
         let materials = try TestResources.materials()
         let preview = CatalogPreview()
         for id in ["example:chicken", "minecraft:no_such_entity"] {
-            XCTAssertNil(try InventoryItemIcon.mesh(id, kind: "entity", materials: materials), id)
-            XCTAssertNil(try InventoryItemIcon.catalog(id, kind: "entity", materials: materials, models: true), id)
+            XCTAssertNil(try ResourcePreview.mesh(id, kind: "entity", materials: materials, dataVersion: MinecraftTarget.dataVersion), id)
+            XCTAssertNil(try ResourcePreview.catalog(id, kind: "entity", materials: materials, dataVersion: MinecraftTarget.dataVersion, models: true), id)
             await preview.load(id, kind: "entity", materials: materials, motion: false)
             XCTAssertTrue(preview.frames.isEmpty, id)
         }
@@ -173,7 +184,7 @@ import XCTest
         let materials = try TestResources.materials()
         let preview = CatalogPreview()
         for id in ["minecraft:acacia_stairs", "minecraft:diamond_sword"] {
-            let image = try XCTUnwrap(InventoryItemIcon.catalog(id, kind: "item", materials: materials, models: true))
+            let image = try XCTUnwrap(ResourcePreview.catalog(id, kind: "item", materials: materials, dataVersion: MinecraftTarget.dataVersion, models: true))
             await preview.load(id, kind: "item", materials: materials, motion: false)
             let expected = try XCTUnwrap(OrthographicRaster.fitted([image]).first)
             let first = try XCTUnwrap(preview.frames.first)

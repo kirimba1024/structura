@@ -5,6 +5,7 @@ import DataUI
 import Foundation
 import Meshing
 import Metal
+import Minecraft
 import Rendering
 import Synchronization
 import TestSupport
@@ -41,7 +42,7 @@ import XCTest
                 operation: {
                     try await Task.sleep(for: .milliseconds(120))
                     model = try await WorkPool.inventory.runCancellable { check in
-                        guard let mesh = try InventoryItemIcon.mesh(id, kind: kind, materials: materials) else {
+                        guard let mesh = try ResourcePreview.mesh(id, kind: kind, materials: materials, dataVersion: MinecraftTarget.dataVersion) else {
                             throw WorldError.invalid("The experiment requires a supported model")
                         }
                         return try SelectionModel.build(mesh, materials: materials, check: check)

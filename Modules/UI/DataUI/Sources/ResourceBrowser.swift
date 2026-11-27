@@ -1,3 +1,4 @@
+import Analysis
 import AppKit
 import Assets
 import Meshing
@@ -163,7 +164,7 @@ package struct ResourceBrowser: View {
                         .id(entry.id)
                         .hoverHint(
                             entry.name + "\n" + entry.detail
-                                + (InventoryItemIcon.typeSymbol(entry.identifier, kind: entry.kind) == nil
+                                + (ResourcePreview.typeSymbol(entry.identifier, kind: entry.kind) == nil
                                     ? "" : "\nType symbol; actual contents belong to each instance.")
                         ).accessibilityLabel(entry.name + ", " + entry.identifier)
                         .accessibilityValue(keyboardChoice == entry.id ? "Keyboard selection" : entry.identifier == selected ? "Current resource" : "")

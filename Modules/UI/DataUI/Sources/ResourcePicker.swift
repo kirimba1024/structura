@@ -1,3 +1,4 @@
+import Analysis
 import Assets
 import Concurrency
 import Document
@@ -169,7 +170,12 @@ package struct ResourcePicker: View {
                 for id in [query] {
                     try check()
                     let iconID = kind == "block" ? (try? BlockState(identifier: id))?.name ?? id : id
-                    if let materials, let image = try? InventoryItemIcon.catalog(iconID, kind: kind, materials: materials, models: false) { pixels[id] = image }
+                    if let materials,
+                        let image = try? ResourcePreview.catalog(
+                            iconID, kind: kind, materials: materials, dataVersion: MinecraftTarget.dataVersion, models: false)
+                    {
+                        pixels[id] = image
+                    }
                 }
                 return (entries, pixels, guide.entry(term)?.name)
             }

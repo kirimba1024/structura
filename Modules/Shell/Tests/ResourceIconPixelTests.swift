@@ -1,9 +1,11 @@
+import Analysis
 import AppKit
 import Assets
 import Concurrency
 import DataUI
 import Formats
 import ImageIO
+import Minecraft
 import PixelUI
 import SwiftUI
 import TestSupport
@@ -18,7 +20,8 @@ import XCTest
         let data = try XCTUnwrap(archive.read("assets/minecraft/textures/item/cooked_beef.png"))
         let source = try XCTUnwrap(CGImageSourceCreateWithData(data as CFData, nil))
         let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
-        let native = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:cooked_beef", kind: "item", materials: materials))
+        let native = try XCTUnwrap(
+            ResourcePreview.catalog("minecraft:cooked_beef", kind: "item", materials: materials, dataVersion: MinecraftTarget.dataVersion))
         XCTAssertEqual(native.width, 16)
         XCTAssertEqual(native.height, 16)
         XCTAssertEqual(native.pixels, Array(try XCTUnwrap(TexturePixel.rgba(image))))
@@ -90,7 +93,7 @@ import XCTest
                     && targets.contains { $0.accessibilityHelp() == "Steak ×1\nOpen local reference." }
                     && !targets.contains { $0.accessibilityHelp()?.contains("Type symbol.") == true }
             })
-        let beef = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:beef", kind: "item", materials: materials))
+        let beef = try XCTUnwrap(ResourcePreview.catalog("minecraft:beef", kind: "item", materials: materials, dataVersion: MinecraftTarget.dataVersion))
         let expected = Set(stride(from: 0, to: beef.pixels.count, by: 4).filter { beef.pixels[$0 + 3] == 255 }.map { Array(beef.pixels[$0..<$0 + 3]) })
         for scale in [1, 2] {
             let bitmap = try XCTUnwrap(
@@ -175,7 +178,7 @@ import XCTest
 
     func testSmallResourceSlotsUseTheirAreaWithoutBlendingTheNativePalette() throws {
         let materials = try TestResources.java1211Materials()
-        let native = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:beef", kind: "item", materials: materials))
+        let native = try XCTUnwrap(ResourcePreview.catalog("minecraft:beef", kind: "item", materials: materials, dataVersion: MinecraftTarget.dataVersion))
         let image = try XCTUnwrap(PixelImage.rgba(Data(native.pixels), width: native.width, height: native.height))
         let palette = Set(stride(from: 0, to: native.pixels.count, by: 4).filter { native.pixels[$0 + 3] == 255 }.map { Array(native.pixels[$0..<$0 + 3]) })
         let opaque = stride(from: 0, to: native.pixels.count, by: 4).filter { native.pixels[$0 + 3] == 255 }.count

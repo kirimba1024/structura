@@ -5,6 +5,7 @@
 Исходники: `Modules/UI/DataUI/Sources`.
 InventoryWorkspace при selectedObject держит одного владельца без пассажирского выбора; NBTPropertiesPanel показывает общие действия и Mixed без индивидуальной агрегации.
 InventoryWorkspace/InventoryGridPanel — формы; состояние ввода принадлежит DataEditing.
+Иконки и геометрия ресурсов готовятся общим Analysis.ResourcePreview; CatalogPreview владеет только запросом, свежестью и доставкой изображений. Версия входит в ключ кадров, SF Symbols пустого просмотра остаются у CatalogThumbnail.
 NBTOutlineView получает полный root и раскрывает ветви по запросу; NBTFieldSession.rows передаётся только для непустого поиска.
 SaveFormat сохраняет порядок и названия пунктов UI; расширения структур берёт из StructureFileFormat владельца Formats.
 ResourceBrowser хранит выбор карточки отдельно от native field editor; ResourceBrowserKeyInput принимает события только своего окна и контрола внутри каталога, оставляет marked text нативному вводу и снимает монитор при отсоединении. onClose возвращает закрытие полю/слоту. ResourcePicker отклоняет callback старого экземпляра, Inventory связывает его с владельцем и слотом.

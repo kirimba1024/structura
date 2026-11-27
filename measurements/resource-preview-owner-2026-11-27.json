@@ -1,0 +1,333 @@
+{
+  "block": "BOUND22-03 resource preparation owned by Analysis",
+  "date": "2026-11-27",
+  "baseline_commit": "9037567ff564544bb04ba9240aaafc98acd51f4f",
+  "checks": [
+    {
+      "command": "resource preview owner final: supplied catalog, icons, catalog frames and Wiki, Debug and ASan",
+      "pid": 93097,
+      "status": "failed",
+      "seconds": 22.183,
+      "source_sha256": "76f9b99f18045bd0c3c91d022b74c4774f636191719a7e89d6c175472132e49c",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 1,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.ResourcePreviewTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261127T113052.395500Z-16071d/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 198024019968,
+            "build_bytes": 14808039424,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 93105,
+          "seconds": 21.693,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ],
+      "id": "20261127T113052.395500Z-16071d"
+    },
+    {
+      "command": "resource preview owner final: supplied catalog, icons, catalog frames and Wiki, Debug and ASan",
+      "pid": 93344,
+      "status": "passed",
+      "seconds": 323.301,
+      "source_sha256": "e2e2cc1545fdfd2cf9d7374210878d1cd151acb8b17badc06b94daa1db63fe08",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "exit_code": 0,
+      "steps": [
+        {
+          "name": "debug-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.ResourcePreviewTests"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T113206.645260Z-ce393a/debug-package-tests.log",
+          "storage": {
+            "free_bytes": 198019915776,
+            "build_bytes": 14809096192,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 93350,
+          "seconds": 28.433,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "debug-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T113206.645260Z-ce393a/debug.xcresult",
+            "-only-testing:StructuraTests/CatalogPreviewTests",
+            "-only-testing:StructuraTests/InventoryImagesTests",
+            "-only-testing:StructuraTests/NativeResourceCatalogTests",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests",
+            "-only-testing:StructuraTests/ResourceIconPixelTests",
+            "-only-testing:StructuraTests/WikiCatalogIconTests",
+            "-only-testing:StructuraTests/WikiEffectPresentationTests",
+            "-only-testing:StructuraTests/WikiModelWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T113206.645260Z-ce393a/debug-tests.log",
+          "storage": {
+            "free_bytes": 198017970176,
+            "build_bytes": 14809710592,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 93574,
+          "seconds": 99.733,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 57,
+            "passedTests": 57,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T113206.645260Z-ce393a/debug.xcresult"
+        },
+        {
+          "name": "asan-package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug-asan",
+            "--configuration",
+            "debug",
+            "--filter",
+            "AnalysisTests\\.ResourcePreviewTests",
+            "--sanitize",
+            "address"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T113206.645260Z-ce393a/asan-package-tests.log",
+          "storage": {
+            "free_bytes": 198008115200,
+            "build_bytes": 14813044736,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug-asan/out/Products/Debug",
+          "pid": 93767,
+          "seconds": 57.939,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "asan-tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug-asan",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-enableAddressSanitizer",
+            "YES",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261127T113206.645260Z-ce393a/debug-asan.xcresult",
+            "-only-testing:StructuraTests/CatalogPreviewTests",
+            "-only-testing:StructuraTests/InventoryImagesTests",
+            "-only-testing:StructuraTests/NativeResourceCatalogTests",
+            "-only-testing:StructuraTests/ResourceBrowserWorkflowTests",
+            "-only-testing:StructuraTests/ResourceIconIdentityTests",
+            "-only-testing:StructuraTests/ResourceIconPixelTests",
+            "-only-testing:StructuraTests/WikiCatalogIconTests",
+            "-only-testing:StructuraTests/WikiEffectPresentationTests",
+            "-only-testing:StructuraTests/WikiModelWorkflowTests",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261127T113206.645260Z-ce393a/asan-tests.log",
+          "storage": {
+            "free_bytes": 197993582592,
+            "build_bytes": 14814871552,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 94056,
+          "seconds": 136.625,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 57,
+            "passedTests": 57,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261127T113206.645260Z-ce393a/debug-asan.xcresult"
+        }
+      ],
+      "id": "20261127T113206.645260Z-ce393a"
+    }
+  ],
+  "coverage": [
+    "Injected defaults and validation catalog produce the expected prototype and matching item/block geometry; a strict catalog proves neither step falls back to the global catalog",
+    "The explicit prototype version is retained; entity-only preparation does not consume an unused failed block catalog",
+    "Failure reasons reach both CatalogPreview and Wiki, and cancellation remains distinct from missing models",
+    "Existing inventory pixels, typed catalog/effect identity, special block/item models, bounded rotating frames, request cancellation and Wiki GPU model rendering remain covered"
+  ],
+  "limits": [
+    "The current shared checkout preserves concurrent data-input work; exact hashes identify the tested source and integration scope",
+    "BOUND22-04 remains open: no attempt to change ProjectionSession or the Wiki document/view lifetime in this block",
+    "No new runtime target, queue, cache, downloaded resource, full source copy, Release or visible window",
+    "Analysis receives a direct Minecraft dependency for ResourceIdentifier; individual prototypes remain in Document and geometry in Meshing"
+  ],
+  "status": "passed",
+  "groups": [
+    "ResourcePreviewTests",
+    "CatalogPreviewTests",
+    "WikiModelWorkflowTests",
+    "WikiCatalogIconTests",
+    "InventoryImagesTests",
+    "ResourceBrowserWorkflowTests",
+    "ResourceIconIdentityTests",
+    "ResourceIconPixelTests",
+    "WikiEffectPresentationTests",
+    "NativeResourceCatalogTests"
+  ],
+  "source_hashes": {
+    "Modules/Package.swift": "14ecf842ac339f52574195451b3206fceb35e6875889a642f435cd58df88578c",
+    "Modules/Shell/Sources/App/CommandArtwork.swift": "77921ffca5f5b52049fd35b620964dff5ce05db7303f856ee65eb35f11cfd96b",
+    "Modules/Shell/Sources/App/WikiModelPreview.swift": "8f135689578cfe13b3e24aedfcddc6842f362ca75092a87014de12a74d8ad765",
+    "Modules/Shell/Tests/CatalogPreviewGPUExperimentTests.swift": "f9fb5630b760eb330b77d07103e90fc6bef7a291375209acdccf4bda1920a5b8",
+    "Modules/Shell/Tests/CatalogPreviewTests.swift": "3a75bb732b36ae69f8b57bb6a7eaaba3f72577e0cd005bd6993f45397fab86c5",
+    "Modules/Shell/Tests/NativeResourceCatalogTests.swift": "6882043e214424aa7284ee9699b1f8070245e0ef2356c20a1d622893815c33b7",
+    "Modules/Shell/Tests/ResourceBrowserWorkflowTests.swift": "9c9c4c598a5c306fd8ea167b1fe12eb95e6cf80ddc77d563577a82cc44637881",
+    "Modules/Shell/Tests/ResourceIconIdentityTests.swift": "0c2f78f5b807168cfb7818e5ac56f72c86d807116afaf95fa38cc63d0a7565b8",
+    "Modules/Shell/Tests/ResourceIconPixelTests.swift": "c13e67d9184ac319032cbdff8ee2ac8acd337a5bdf7a6fff68d5a47f26ff30c1",
+    "Modules/Shell/Tests/WikiCatalogIconTests.swift": "52b20a1bd75bb10ad11aa3973b743a791837069c21f998b9362b49596bdd9be2",
+    "Modules/Shell/Tests/WikiEffectPresentationTests.swift": "4a7629e91d561f32d86d19e1ddc8d6170ecf120663062ecd4fac6d13bcb59c34",
+    "Modules/UI/DataUI/Sources/CatalogPreview.swift": "247ba8b202042ed88a691000186f0e28c5137e7b4f7b6494a844382583feff88",
+    "Modules/UI/DataUI/Sources/InventoryGridPanel.swift": "29c7edcee52e65e6b61fca556ddbedd5936cbd1087251f394983f4429fcb99f9",
+    "Modules/UI/DataUI/Sources/InventoryImages.swift": "ab94e4461c16a99e57b0201e43e69bc81e732557dfac45b10dfd3596b69f24d9",
+    "Modules/UI/DataUI/Sources/ResourceBrowser.swift": "5c5d8c6dd0c4f9bfd7789666433dfac31ab044cc3b4dcf5cd88034d50ea280b7",
+    "Modules/UI/DataUI/Sources/ResourceBrowserSession.swift": "3e8704ca69ec2b84640386fb55f3a8983b1e203bb123a5a9c018dbe3d78b56bf",
+    "Modules/UI/DataUI/Sources/ResourceIcon.swift": "294a19e5562999667e82340f9848699bb69dd462257e4f7adf19d5a9b5c319f7",
+    "Modules/UI/DataUI/Sources/ResourcePicker.swift": "8b578382e1c8e0cf7b69c08a7a2999c04c3757c9fd02e2f0c54ca73c2cae32fd",
+    "Modules/Shell/Tests/WikiModelWorkflowTests.swift": "8d06c3292a6f1bee424615ccc706b580cf94db4837d79b556b3b55b8f393fc14",
+    "Modules/Features/Analysis/Sources/ResourcePreview.swift": "1b509891ccaf79488ed63022d01da36df8da490ada56bec793f6cc24e3d9c018",
+    "Modules/Features/Analysis/Tests/ResourcePreviewTests.swift": "75fcf1440c887d23457396f175b6ac3e99ea524dc51ff130fb45853b2a720df2"
+  },
+  "integration_source_hashes": {
+    "Modules/Engine/Document/Sources/IndividualTemplate.swift": "f86f68a2bebdc11d0b5e3e7734f094c8ba21684b7f4e08a3917e6bf4ff6276d8",
+    "Modules/Engine/Assets/Sources/Materials.swift": "0b6133cacb9d01ba6bdf526d467a617e7d2611703992c458cd2a24b292f76e05",
+    "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "c721a2b1ae33090db2a38ebe25723b2fcaa650580b0e8fc5357175414b11c1f4",
+    "Modules/Engine/Meshing/Sources/EntityItems.swift": "2d7515772aabdd03e224516749cb3bbcd816187ee7eef936906d117d0a6fc99e",
+    "Modules/Engine/Meshing/Sources/ItemGUIRaster.swift": "6b977d43597ccb9d3a373b8e709627b752f66b80eb89f0568c062fd45c23afcd",
+    "Modules/Engine/Meshing/Sources/OrthographicRaster.swift": "f1cdb76e703596fa88027d90f9c15b38e0b0f942638ee396d63f4694b461743a",
+    "Modules/Engine/Minecraft/Sources/MinecraftTarget.swift": "f68af62bbd7fac3b2742f918c02491b3f38d273bf431baf1e1185676882897b0"
+  },
+  "documentation_hashes": {
+    "Modules/Features/Analysis/AGENTS.md": "8fca64d1c943a97a498acfb92aaa3d0c3e03fd1ac10aadd0801f54f7eef919b9",
+    "Modules/UI/DataUI/AGENTS.md": "65d43280b5a706130937bea44339802f8b5a1e4afe02db62e00c4d595657a5d6",
+    "Modules/Shell/AGENTS.md": "2fb4413ebcfcfe1be2429c93037ad7a0b40bf8d652b8e4368cf8ca6d6b8791c8"
+  },
+  "resources": {
+    "free_gib": 184.42,
+    "build_gib": 13.79
+  },
+  "source_hashes_unchanged": true,
+  "integration_source_hashes_unchanged": true,
+  "documentation_hashes_unchanged": true,
+  "final_tests": {
+    "debug": {
+      "passed": 61,
+      "failed": 0
+    },
+    "asan": {
+      "passed": 61,
+      "failed": 0
+    }
+  },
+  "first_attempt": "Build failed because the Wiki worker still explicitly named the Meshing.SelectionModel return type after its import was removed; the required Meshing import was restored, then all four selected steps passed.",
+  "first_final_run_passed": false,
+  "final_source_snapshot_unchanged": true,
+  "resources_after": {
+    "free_gib": 184.25,
+    "build_gib": 13.81
+  }
+}

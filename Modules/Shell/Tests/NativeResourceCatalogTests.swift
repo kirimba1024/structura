@@ -1,7 +1,9 @@
+import Analysis
 import AppKit
 import Assets
 import DataUI
 import Meshing
+import Minecraft
 import PixelUI
 import SwiftUI
 import TestSupport
@@ -59,22 +61,23 @@ import XCTest
     func testDefaultSpritesUseRealLayersTintEffectPixelsAndNativeBlockItemAliases() throws {
         let materials = try TestResources.java1211Materials()
         let objects = try XCTUnwrap(materials.objects)
-        let door = try XCTUnwrap(InventoryItemIcon.image("minecraft:acacia_door", materials: materials))
+        let door = try XCTUnwrap(ResourcePreview.image("minecraft:acacia_door", materials: materials))
         XCTAssertEqual(door.pixels, objects.atlas.icon("item/acacia_door")?.pixels)
-        let effect = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:strength", kind: "effect", materials: materials))
+        let effect = try XCTUnwrap(
+            ResourcePreview.catalog("minecraft:strength", kind: "effect", materials: materials, dataVersion: MinecraftTarget.dataVersion))
         XCTAssertEqual(effect.pixels, objects.atlas.icon("mob_effect/strength")?.pixels)
-        let wall = try XCTUnwrap(InventoryItemIcon.image("minecraft:oak_wall_sign", materials: materials))
-        XCTAssertEqual(wall.pixels, try InventoryItemIcon.image("minecraft:oak_sign", materials: materials)?.pixels)
-        let pig = try XCTUnwrap(InventoryItemIcon.image("minecraft:pig_spawn_egg", materials: materials))
-        let cow = try XCTUnwrap(InventoryItemIcon.image("minecraft:cow_spawn_egg", materials: materials))
+        let wall = try XCTUnwrap(ResourcePreview.image("minecraft:oak_wall_sign", materials: materials))
+        XCTAssertEqual(wall.pixels, try ResourcePreview.image("minecraft:oak_sign", materials: materials)?.pixels)
+        let pig = try XCTUnwrap(ResourcePreview.image("minecraft:pig_spawn_egg", materials: materials))
+        let cow = try XCTUnwrap(ResourcePreview.image("minecraft:cow_spawn_egg", materials: materials))
         XCTAssertNotEqual(pig.pixels, cow.pixels)
         let base = try XCTUnwrap(objects.atlas.icon("item/spawn_egg"))
         let overlay = try XCTUnwrap(objects.atlas.icon("item/spawn_egg_overlay"))
         let index = try XCTUnwrap(stride(from: 0, to: base.pixels.count, by: 4).first { base.pixels[$0 + 3] == 255 && overlay.pixels[$0 + 3] == 0 })
         let tint: [Float] = [Float(0xf0), Float(0xa5), Float(0xa2)]
         for c in 0..<3 { XCTAssertEqual(Float(pig.pixels[index + c]), Float(base.pixels[index + c]) * tint[c] / 255, accuracy: 1) }
-        XCTAssertNil(try InventoryItemIcon.image("workshop:acacia_door", materials: materials))
-        XCTAssertNil(try InventoryItemIcon.catalog("workshop:strength", kind: "effect", materials: materials))
+        XCTAssertNil(try ResourcePreview.image("workshop:acacia_door", materials: materials))
+        XCTAssertNil(try ResourcePreview.catalog("workshop:strength", kind: "effect", materials: materials, dataVersion: MinecraftTarget.dataVersion))
     }
 
     func testNativeGuiModelsFillTheIconAndRenderTheRepresentativeResourceMatrix() throws {
@@ -86,7 +89,9 @@ import XCTest
         ]
         var icons: [(String, RasterImage)] = []
         for name in values {
-            let image = try XCTUnwrap(InventoryItemIcon.catalog("minecraft:" + name, kind: name == "strength" ? "effect" : nil, materials: materials), name)
+            let image = try XCTUnwrap(
+                ResourcePreview.catalog(
+                    "minecraft:" + name, kind: name == "strength" ? "effect" : nil, materials: materials, dataVersion: MinecraftTarget.dataVersion), name)
             XCTAssertTrue(stride(from: 3, to: image.pixels.count, by: 4).contains { image.pixels[$0] > 0 }, name)
             XCTAssertLessThanOrEqual(image.width, 128)
             XCTAssertLessThanOrEqual(image.height, 128)

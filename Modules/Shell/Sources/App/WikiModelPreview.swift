@@ -1,10 +1,10 @@
 import Analysis
 import Assets
 import Concurrency
-import DataUI
 import Document
 import Foundation
 import Meshing
+import Minecraft
 import Observation
 import PixelUI
 import SwiftUI
@@ -39,12 +39,8 @@ import WorldModel
         defer { if request == ticket { running = false } }
         do {
             let value = try await WorkPool.inventory.runCancellable { check -> SelectionModel? in
-                try check()
-                guard let mesh = try InventoryItemIcon.mesh(resource.resourceID, kind: resource.kind.rawValue, materials: materials), !mesh.faces.isEmpty else {
-                    return nil
-                }
-                guard mesh.faces.count <= 4096 else { throw WorldError.invalid("The Wiki model exceeds 4,096 faces") }
-                return try SelectionModel.build(mesh, materials: materials, check: check)
+                try ResourcePreview.model(
+                    resource.resourceID, kind: resource.kind.rawValue, materials: materials, dataVersion: MinecraftTarget.dataVersion, check: check)
             }
             guard request == ticket, !Task.isCancelled else { return }
             guard let value else {

@@ -1,14 +1,11 @@
+import Analysis
 import Assets
 import Concurrency
 import CoreGraphics
-import Document
-import Formats
-import Meshing
 import Minecraft
 import Observation
 import PixelUI
 import SwiftUI
-import Voxel
 import WorldModel
 
 @MainActor @Observable package final class CatalogPreview {
@@ -27,27 +24,30 @@ import WorldModel
         let count: Int
         let side: Int
         let iconOnly: Bool
+        let dataVersion: Int
 
         func canReuseFrames(_ other: Self) -> Bool {
             identifier == other.identifier && kind == other.kind && materials == other.materials && entity == other.entity && iconOnly == other.iconOnly
+                && dataVersion == other.dataVersion
         }
     }
     private var content: Content?
     private var prepared: Content?
     package init() {}
 
-    package func matches(_ identifier: String, kind: String?, materials: MaterialLibrary?) -> Bool {
-        content?.identifier == identifier && content?.kind == kind && content?.materials == materials?.fingerprint
+    package func matches(_ identifier: String, kind: String?, materials: MaterialLibrary?, dataVersion: Int = MinecraftTarget.dataVersion) -> Bool {
+        content?.identifier == identifier && content?.kind == kind && content?.materials == materials?.fingerprint && content?.dataVersion == dataVersion
     }
 
     package func load(
         _ identifier: String?, kind: String?, materials: MaterialLibrary?, motion: Bool = true, views: Int = 1, entity: WorldEntity? = nil,
-        iconOnly: Bool = false, side: Int = 64
+        iconOnly: Bool = false, side: Int = 64, dataVersion: Int = MinecraftTarget.dataVersion
     ) async {
         let count = motion ? 72 : max(1, min(8, views))
         let resolution = min(256, max(32, side))
         let content = Content(
-            identifier: identifier, kind: kind, materials: materials?.fingerprint, entity: entity, count: count, side: resolution, iconOnly: iconOnly)
+            identifier: identifier, kind: kind, materials: materials?.fingerprint, entity: entity, count: count, side: resolution, iconOnly: iconOnly,
+            dataVersion: dataVersion)
         if prepared == content, !running { return }
         let ticket = UUID()
         request = ticket
@@ -69,49 +69,10 @@ import WorldModel
         }
         do {
             try await Task.sleep(for: .milliseconds(120))
-            let prepared = try await worker.runCancellable { check -> (images: [RasterImage], model: Bool, problem: String?) in
-                if entity == nil,
-                    kind == "effect" || InventoryItemIcon.typeSymbol(identifier, kind: kind) != nil
-                        || InventoryItemIcon.placeholder(identifier, kind: kind) != nil
-                {
-                    return (try InventoryItemIcon.catalog(identifier, kind: kind, materials: materials).map { [$0] } ?? [], false, nil)
-                }
-                if iconOnly, kind == "entity", let objects = materials.objects {
-                    let selected =
-                        try entity
-                        ?? WorldEntity.read(
-                            .list(
-                                type: 10,
-                                IndividualTemplate.create(kind: .entity, identifier: identifier, dataVersion: MinecraftTarget.dataVersion).clipboard().entities
-                                    ?? [])
-                        ).first
-                    if let selected, let icon = EntityIcons.icon(selected, models: objects) {
-                        return ([RasterImage(width: icon.width, height: icon.height, pixels: icon.pixels)], false, nil)
-                    }
-                }
-                let effect: EntityEffect?
-                if let entity {
-                    effect = try EntityEffect.read(entity)
-                } else if EntityEffect.supports(identifier) {
-                    let value = try IndividualTemplate.create(kind: .entity, identifier: identifier, dataVersion: MinecraftTarget.dataVersion).clipboard()
-                    effect = try WorldEntity.read(.list(type: 10, value.entities ?? [])).first.flatMap { try EntityEffect.read($0) }
-                } else {
-                    effect = nil
-                }
-                let mesh =
-                    effect == nil
-                    ? try entity.map { try SurfaceMesh.build(entity: EntityTransform.aligned($0), materials: materials, check: check) }
-                        ?? InventoryItemIcon.mesh(identifier, kind: kind, materials: materials) : nil
-                guard (mesh?.faces.count ?? 0) <= 4096 else { throw WorldError.invalid("The preview exceeds its limit of 4,096 faces") }
-                guard effect != nil || mesh?.faces.isEmpty == false else { return ([], false, nil) }
-                let images = try (0..<count).map { frame in
-                    try check()
-                    let yaw = (kind == "entity" ? Float.pi : 0) + Float(0.64) + Float(frame) * 2 * Float.pi / Float(count)
-                    if let effect { return EffectThumbnail.image(effect, yaw: yaw) }
-                    return try OrthographicRaster.thumbnail(mesh!, materials: materials, side: resolution, yaw: yaw, fit: count == 1)
-                }
-                try check()
-                return (OrthographicRaster.fitted(images), true, mesh?.limitations.isEmpty == false ? mesh?.limitations.joined(separator: "\n") : nil)
+            let prepared = try await worker.runCancellable { check in
+                try ResourcePreview.frames(
+                    identifier, kind: kind, materials: materials, dataVersion: dataVersion, count: count, side: resolution,
+                    entity: entity, iconOnly: iconOnly, check: check)
             }
             guard request == ticket, !Task.isCancelled, self.identifier == identifier else { return }
             frames = try prepared.images.map {
@@ -155,6 +116,15 @@ package struct CatalogThumbnail: View {
         self.identifier = identifier
         self.problem = problem
     }
+    package static func placeholder(_ id: String?, kind: String?) -> String? {
+        guard kind == "entity" else { return nil }
+        switch id {
+        case "minecraft:item": return "square.stack.3d.up"
+        case "minecraft:ominous_item_spawner": return "sparkles"
+        default: return nil
+        }
+    }
+
     package var body: some View {
         content.overlay(alignment: .bottomTrailing) {
             if let problem {
@@ -174,7 +144,7 @@ package struct CatalogThumbnail: View {
             picture(image)
         } else {
             Group {
-                if let symbol = InventoryItemIcon.placeholder(identifier, kind: kind) {
+                if let symbol = Self.placeholder(identifier, kind: kind) {
                     Image(systemName: symbol).resizable().scaledToFit().padding(3)
                 } else {
                     Image(

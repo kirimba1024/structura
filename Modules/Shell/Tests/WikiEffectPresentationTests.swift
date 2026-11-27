@@ -1,8 +1,10 @@
+import Analysis
 import AppKit
 import Assets
 import DataUI
 import Editing
 import Meshing
+import Minecraft
 import PixelUI
 import SwiftUI
 import TestSupport
@@ -24,7 +26,7 @@ import XCTest
         let revision = editing.documentRevision
         for identifier in ["minecraft:poison", "minecraft:regeneration"] {
             let entry = try XCTUnwrap(materials.guide?.entry(identifier))
-            let native = try XCTUnwrap(InventoryItemIcon.catalog(identifier, kind: "effect", materials: materials))
+            let native = try XCTUnwrap(ResourcePreview.catalog(identifier, kind: "effect", materials: materials, dataVersion: MinecraftTarget.dataVersion))
             session.openWiki()
             session.wiki.open(.resource(entry, kind: "effect"))
             let host = host(WikiWorkspace(session: session, editing: editing, height: 500))

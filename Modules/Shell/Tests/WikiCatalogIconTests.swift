@@ -1,8 +1,10 @@
+import Analysis
 import Assets
 import CoreGraphics
 import DataUI
 import Foundation
 import Meshing
+import Minecraft
 import TestSupport
 import XCTest
 
@@ -14,7 +16,7 @@ import XCTest
             browser.search = identifier
             await browser.update()
             XCTAssertEqual(browser.content?.choices.first?.kind, kind)
-            let expected = try XCTUnwrap(InventoryItemIcon.catalog(identifier, kind: kind, materials: materials))
+            let expected = try XCTUnwrap(ResourcePreview.catalog(identifier, kind: kind, materials: materials, dataVersion: MinecraftTarget.dataVersion))
             try compare(try XCTUnwrap(browser.images[identifier]), expected: expected)
         }
     }
@@ -35,7 +37,8 @@ import XCTest
                 for choice in content.choices {
                     XCTAssertEqual(choice.kind, "effect")
                     seen.insert(choice.identifier)
-                    let icon = try XCTUnwrap(InventoryItemIcon.catalog(choice.identifier, kind: "effect", materials: materials))
+                    let icon = try XCTUnwrap(
+                        ResourcePreview.catalog(choice.identifier, kind: "effect", materials: materials, dataVersion: MinecraftTarget.dataVersion))
                     XCTAssertTrue(stride(from: 3, to: icon.pixels.count, by: 4).contains { icon.pixels[$0] > 0 }, choice.identifier)
                     try compare(try XCTUnwrap(browser.images[choice.identifier], choice.identifier), expected: icon)
                 }
