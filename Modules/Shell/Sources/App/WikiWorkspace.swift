@@ -301,10 +301,10 @@ struct WikiWorkspace: View {
                     wiki.browse(guide: editing.exportMaterials?.guide) { NSWorkspace.shared.open($0) }
                 }
                 IconActionButton(
-                    "arrow.backward", title: "Back · Esc", detail: "Return to the previous local reference or resource index.",
+                    CommandIcon.back.symbol, title: "Back · Esc", detail: "Return to the previous local reference or resource index.",
                     disabledReason: wiki.canGoBack ? nil : "Already at the Wiki index. Esc returns to Select."
                 ) { wiki.goBack() }
-                IconActionButton("xmark", title: "Close Wiki", detail: "Return to the scene, keeping the reference and its index position.") {
+                IconActionButton(CommandIcon.cancel.symbol, title: "Close Wiki", detail: "Return to the scene, keeping the reference and its index position.") {
                     session.closeToolControls()
                 }
             }.padding(8)

@@ -30,11 +30,11 @@ struct EntityGroupPanel: View {
                     Text("blocks").font(Appearance.note)
                 }
                 PixelActionGroup {
-                    IconActionButton("viewfinder", title: "Frame entity group", detail: "Move the camera to see the selected group.") {
+                    IconActionButton(CommandIcon.frameSelection.symbol, title: "Frame entity group", detail: "Move the camera to see the selected group.") {
                         session.frameSelection()
                     }
                     IconActionButton(
-                        "trash", title: "Delete selected entities", detail: "Delete exactly this group as one undoable action.",
+                        CommandIcon.delete.symbol, title: "Delete selected entities", detail: "Delete exactly this group as one undoable action.",
                         disabledReason: EditorCommand.delete.disabledReason(in: session)
                     ) { EditorCommand.delete.perform(in: session) }
                     IconActionButton(

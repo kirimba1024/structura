@@ -27,11 +27,12 @@ struct QuarantineRecordsPanel: View {
             if review.offset > 0 || review.query.map({ $0.entries.count < $0.total }) == true {
                 PixelActionGroup {
                     IconActionButton(
-                        "chevron.left", title: "Previous records", detail: "Show the previous page of unreadable records. World data stays unchanged.",
+                        CommandIcon.chevronLeft.symbol, title: "Previous records",
+                        detail: "Show the previous page of unreadable records. World data stays unchanged.",
                         disabledReason: review.canGoBack ? nil : pageBusyReason ?? "This is the first page"
                     ) { review.previousPage() }
                     IconActionButton(
-                        "chevron.right", title: "Next records", detail: "Show the next page of unreadable records. World data stays unchanged.",
+                        CommandIcon.chevronRight.symbol, title: "Next records", detail: "Show the next page of unreadable records. World data stays unchanged.",
                         disabledReason: review.canGoForward ? nil : pageBusyReason ?? "This is the last page"
                     ) { review.nextPage() }
                 }

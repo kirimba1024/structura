@@ -56,7 +56,7 @@ struct WorldAtlasWorkspace: View {
                 VStack(spacing: 0) {
                     PixelActionLayout {
                         PixelActionGroup {
-                            IconActionButton("arrow.left", title: "Back · Esc", detail: "Return to 3D. Atlas progress and position are kept.") {
+                            IconActionButton(CommandIcon.back.symbol, title: "Back · Esc", detail: "Return to 3D. Atlas progress and position are kept.") {
                                 session.closeAtlas()
                             }
                         }
@@ -276,18 +276,19 @@ struct WorldAtlasNavigation: View {
     var body: some View {
         PixelActionGroup {
             IconActionButton(
-                "arrow.clockwise", title: "Refresh saved world", detail: "Read new saved terrain. Returning to the globe continues the existing overview.",
+                CommandIcon.refresh.symbol, title: "Refresh saved world",
+                detail: "Read new saved terrain. Returning to the globe continues the existing overview.",
                 disabledReason: atlas.running ? "Finish the current overview before refreshing saved terrain" : nil
             ) { atlas.refresh() }
             IconActionButton(
-                atlas.paused ? "play.fill" : "pause.fill", title: atlas.paused ? "Resume atlas" : "Pause atlas",
+                atlas.paused ? CommandIcon.resume.symbol : CommandIcon.pause.symbol, title: atlas.paused ? "Resume atlas" : "Pause atlas",
                 detail: "Keep the current progress and continue from the same point.", selected: atlas.paused,
                 disabledReason: atlas.running || atlas.refinementProgress != nil || atlas.paused ? nil : "No atlas preparation is running"
             ) { if atlas.paused { atlas.resume() } else { atlas.pause() } }
-            IconActionButton("minus.magnifyingglass", title: "Zoom atlas out", detail: "Show a wider part of the saved world.") { atlas.zoom(0.5) }
-            IconActionButton("plus.magnifyingglass", title: "Zoom atlas in", detail: "Inspect the saved overview at a larger scale.") { atlas.zoom(2) }
+            IconActionButton(CommandIcon.zoomOut.symbol, title: "Zoom atlas out", detail: "Show a wider part of the saved world.") { atlas.zoom(0.5) }
+            IconActionButton(CommandIcon.zoomIn.symbol, title: "Zoom atlas in", detail: "Inspect the saved overview at a larger scale.") { atlas.zoom(2) }
             IconActionButton(
-                "viewfinder", title: "Fit saved world", detail: "Fit all saved areas without moving the scene camera.",
+                CommandIcon.frameSelection.symbol, title: "Fit saved world", detail: "Fit all saved areas without moving the scene camera.",
                 disabledReason: atlas.index == nil && atlas.footprint == nil ? "Wait for the saved area index" : nil
             ) { atlas.fit() }
             IconActionButton(

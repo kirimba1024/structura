@@ -33,7 +33,7 @@ struct WorkspaceSelectionOverlay: View {
                 HStack(spacing: Appearance.grid) {
                     identity
                     IconActionButton(
-                        "info.circle", title: InspectorPage.info.title, detail: InspectorPage.info.detail, enabled: session.canChangeEditorMode,
+                        CommandIcon.info.symbol, title: InspectorPage.info.title, detail: InspectorPage.info.detail, enabled: session.canChangeEditorMode,
                         selected: session.selectionInspectorPage == .info
                     ) {
                         session.openSelectionInspector(.info)
@@ -129,7 +129,7 @@ struct WorkspaceSelectionDetails: View {
             HStack(spacing: Appearance.grid) {
                 Text(session.selectionInspectorPage.title).font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                 IconActionButton(
-                    "xmark", title: "Close selection details · Esc", detail: "Close these details and keep the selected tool and object."
+                    CommandIcon.cancel.symbol, title: "Close selection details · Esc", detail: "Close these details and keep the selected tool and object."
                 ) { session.closeSelectionInspector() }
             }.padding(Appearance.panelPadding)
             WorkspaceInspector(

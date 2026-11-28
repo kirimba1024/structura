@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Structure cleanup</title>
+  <g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path transform="translate(1.5 -0.7) rotate(40 12 12)" d="M12 10.8V3.4M9.7 10.8H14.3V14H9.7ZM9.7 14L7.3 20.2H16.7L14.3 14M12 17.1V20.2"/>
+  </g>
+</svg>

@@ -22,7 +22,7 @@ struct SaveRestrictionNotice: View {
                 }
                 if let export {
                     IconActionButton(
-                        "square.and.arrow.up", title: "Export selection",
+                        CommandIcon.exportStructure.symbol, title: "Export selection",
                         detail: "Write the current selection to a separate structure file. The source world and its files stay unchanged.", enabled: canExport,
                         action: export
                     ).frame(width: Appearance.controlHeight)

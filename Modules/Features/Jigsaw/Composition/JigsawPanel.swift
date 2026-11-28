@@ -34,7 +34,7 @@ struct JigsawPanel: View {
                         session.generateJigsawAssembly(seed: seed)
                     }
                     IconActionButton(
-                        "stop.fill", title: "Stop generation", detail: "Cancel this request and keep the previous assembly.",
+                        CommandIcon.stop.symbol, title: "Stop generation", detail: "Cancel this request and keep the previous assembly.",
                         disabledReason: busy ? nil : "No generation is running"
                     ) {
                         workspace.cancel()
@@ -101,8 +101,10 @@ struct JigsawPanel: View {
 
     private func runtimeFile(_ title: String, value: URL?, kind: JigsawRuntimeFile) -> some View {
         HStack(spacing: 8) {
-            IconActionButton("folder", title: "Choose " + title, detail: value?.path ?? "Choose an existing local file. Nothing is downloaded.", enabled: !busy)
-            {
+            IconActionButton(
+                CommandIcon.open.symbol, title: "Choose " + title, detail: value?.path ?? "Choose an existing local file. Nothing is downloaded.",
+                enabled: !busy
+            ) {
                 session.chooseJigsawRuntimeFile(kind)
             }
             VStack(alignment: .leading, spacing: 2) {

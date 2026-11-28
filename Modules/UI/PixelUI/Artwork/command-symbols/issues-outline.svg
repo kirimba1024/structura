@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Issues</title>
+  <g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M10.7 4.4Q12 2.1 13.3 4.4L20.8 17.7Q21.9 19.6 19.6 19.6H4.4Q2.1 19.6 3.2 17.7Z"/>
+    <path d="M12 9.2V12.9"/>
+    <circle cx="12" cy="16.4" r="1.1" fill="#000" stroke="none"/>
+  </g>
+</svg>

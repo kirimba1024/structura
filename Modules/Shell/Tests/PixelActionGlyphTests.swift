@@ -62,12 +62,7 @@ import XCTest
             }
             if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
                 for scale in [1, 2] {
-                    let image = try XCTUnwrap(
-                        NSBitmapImageRep(
-                            bitmapDataPlanes: nil, pixelsWide: width * scale, pixelsHigh: height * scale,
-                            bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
-                    image.size = host.bounds.size
-                    host.cacheDisplay(in: host.bounds, to: image)
+                    let image = try bitmap(from: host, scale: scale)
                     try XCTUnwrap(image.representation(using: .png, properties: [:])).write(
                         to: URL(fileURLWithPath: folder).appendingPathComponent("command-action-states-\(first/24+1)-\(scale)x.png"))
                 }
@@ -75,7 +70,7 @@ import XCTest
         }
     }
 
-    func testActionGroupsCaptureSystemSymbols() throws {
+    func testActionGroupsCaptureSystemSymbols() async throws {
         let names = ["cursorarrow", "paintbrush", "eraser", "mountain.2", "magnifyingglass", "cube.transparent", "puzzlepiece.extension", "book"]
         let files = [
             "folder", "square.and.arrow.down", "structura.save", "doc.on.doc", "plus.square.on.square", "doc.on.clipboard", "arrow.uturn.backward",
@@ -95,11 +90,11 @@ import XCTest
             }
         }.padding(8).background(Appearance.paper).frame(width: 300)
         if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
+            let host = NSHostingView(rootView: toolbar)
+            host.frame.size = host.fittingSize
+            await waitForLayout(host)
             for scale in [1, 2] {
-                let renderer = ImageRenderer(content: toolbar)
-                renderer.scale = CGFloat(scale)
-                let image = try XCTUnwrap(renderer.cgImage)
-                let representation = NSBitmapImageRep(cgImage: image)
+                let representation = try bitmap(from: host, scale: scale)
                 try XCTUnwrap(representation.representation(using: .png, properties: [:])).write(
                     to: URL(fileURLWithPath: folder).appendingPathComponent("command-controls-system-\(scale)x.png"))
             }
@@ -109,53 +104,99 @@ import XCTest
         }
     }
 
-    func testBundledCustomToolsKeepTheirColorsAndCompactButtonStates() async throws {
-        let names = ["cursorarrow"]
-        for name in names {
-            let image = try XCTUnwrap(CustomActionArtwork.image(name), name)
-            let representations = image.representations.compactMap { $0 as? NSBitmapImageRep }.sorted { $0.pixelsWide < $1.pixelsWide }
-            XCTAssertEqual(representations.count, 2, name)
-            XCTAssertEqual(representations.last?.pixelsWide, (representations.first?.pixelsWide ?? 0) * 2, name)
-            for theme in [ColorScheme.light, .dark] {
-                for scale in [CGFloat(1), CGFloat(2)] {
-                    for state in 0..<3 {
-                        let button = ImageRenderer(
-                            content: IconActionButton(
-                                name, title: name, detail: "Tool", enabled: state != 2, selected: state == 1
-                            ) {}.environment(\.colorScheme, theme).environment(\.displayScale, scale))
-                        button.scale = scale
-                        let actual = try XCTUnwrap(button.cgImage)
-                        XCTAssertEqual(actual.width, Int(28 * scale), name)
-                        XCTAssertEqual(actual.height, Int(28 * scale), name)
-                        let expected = ImageRenderer(
-                            content: Image(nsImage: image).renderingMode(.original).resizable().interpolation(.none)
-                                .frame(width: 20, height: 20)
-                                .environment(\.colorScheme, theme))
-                        expected.scale = scale
-                        let crop = try XCTUnwrap(actual.cropping(to: CGRect(x: 4 * scale, y: 4 * scale, width: 20 * scale, height: 20 * scale)))
-                        let content = try XCTUnwrap(TexturePixel.rgba(crop))
-                        let original = try XCTUnwrap(TexturePixel.rgba(XCTUnwrap(expected.cgImage)))
-                        var opaque = 0
-                        var changed = 0
-                        for y in Int(2 * scale)..<Int(18 * scale) {
-                            for x in Int(2 * scale)..<Int(18 * scale) {
-                                let index = (y * crop.width + x) * 4
-                                guard original[index + 3] == 255 else { continue }
-                                opaque += 1
-                                if (0..<3).contains(where: { abs(Int(content[index + $0]) - Int(original[index + $0])) > 1 }) { changed += 1 }
-                            }
+    func testCoreToolsUseMonochromeSystemGlyphsInsideTheirIconAreaAtBothScales() throws {
+        for name in ["cursorarrow", "paintbrush", "mountain.2"] {
+            XCTAssertEqual(PixelActionSymbols.systemSymbol(name), name)
+            XCTAssertNotNil(NSImage(systemSymbolName: name, accessibilityDescription: nil))
+            for scale in [1, 2] {
+                let renderer = ImageRenderer(content: ActionIcon(name, size: 24).foregroundStyle(Color.black).padding(4))
+                renderer.scale = CGFloat(scale)
+                let image = try XCTUnwrap(renderer.cgImage)
+                let pixels = Array(try XCTUnwrap(TexturePixel.rgba(image)))
+                let visible = stride(from: 0, to: pixels.count, by: 4).filter { pixels[$0 + 3] != 0 }
+                let iconArea = (4 * scale)..<(28 * scale)
+                XCTAssertFalse(visible.isEmpty, name)
+                XCTAssertTrue(visible.allSatisfy { pixels[$0] == pixels[$0 + 1] && pixels[$0 + 1] == pixels[$0 + 2] }, name)
+                XCTAssertTrue(
+                    visible.allSatisfy { offset in
+                        let pixel = offset / 4
+                        return iconArea.contains(pixel % image.width) && iconArea.contains(pixel / image.width)
+                    }, name)
+            }
+        }
+    }
+
+    func testApprovedEraseOutlineUsesTheControlTintAtBothSizesAndScales() throws {
+        for size in [16, 24] {
+            for scale in [1, 2] {
+                let red = Color(red: 1, green: 0, blue: 0)
+                let icon = ImageRenderer(content: ActionIcon("eraser", size: CGFloat(size)).foregroundStyle(red))
+                let fallback = ImageRenderer(content: ActionIcon("eraser", size: CGFloat(size), gameArtwork: true).foregroundStyle(red))
+                icon.scale = CGFloat(scale)
+                fallback.scale = CGFloat(scale)
+                let image = try XCTUnwrap(icon.cgImage)
+                XCTAssertEqual(image.width, size * scale)
+                XCTAssertEqual(image.height, size * scale)
+                let pixels = Array(try XCTUnwrap(TexturePixel.rgba(image)))
+                XCTAssertEqual(pixels[3], 0, "The corner of the template is transparent")
+                XCTAssertTrue(
+                    stride(from: 0, to: pixels.count, by: 4).contains {
+                        pixels[$0 + 3] > 180 && pixels[$0] > 150 && pixels[$0 + 1] < 20 && pixels[$0 + 2] < 20
+                    }, "The approved contour takes its color from the control")
+                let fallbackPixels = try XCTUnwrap(TexturePixel.rgba(XCTUnwrap(fallback.cgImage)))
+                XCTAssertNotEqual(Data(pixels), fallbackPixels, "Erase uses the installed template")
+            }
+        }
+    }
+
+    func testAuthorCommandsUseDistinctTintedVectorsAtBothSizesAndScales() throws {
+        let distinct: [[CommandIcon]] = [
+            [.lighting, .lightingNoon, .exposedBlocks],
+            [.goTo, .mapCenter, .mapFollowPlane],
+            [.open, .openStructure, .files, .structures],
+            [.isometric, .previewModel, .openStructure],
+            [.surface, .projection, .slice],
+            [.properties, .pasteOptions, .selectionOptions, .restoreSelection],
+            [.save, .apply, .cancel, .quit, .delete],
+            [.savedTime, .history],
+        ]
+        XCTAssertEqual(CommandIcon.allCases.count, 98)
+        for command in CommandIcon.allCases {
+            let image = try XCTUnwrap(command.template, command.rawValue)
+            XCTAssertTrue(image.representations.contains { $0 is NSPDFImageRep }, command.rawValue)
+            XCTAssertEqual(image.size, NSSize(width: 24, height: 24), command.rawValue)
+            XCTAssertTrue(image.isTemplate, command.rawValue)
+            XCTAssertNotNil(NSImage(systemSymbolName: command.systemSymbol, accessibilityDescription: nil), command.rawValue)
+        }
+        for scheme in [ColorScheme.light, .dark] {
+            for size in [16, 24] {
+                for scale in [1, 2] {
+                    var masks: [CommandIcon: Data] = [:]
+                    for command in CommandIcon.allCases {
+                        let ink = scheme == .dark ? Color.white : .black
+                        let renderer = ImageRenderer(
+                            content: ActionIcon(command.symbol, size: CGFloat(size)).foregroundStyle(ink).environment(\.colorScheme, scheme))
+                        renderer.scale = CGFloat(scale)
+                        let image = try XCTUnwrap(renderer.cgImage, command.rawValue)
+                        XCTAssertEqual(image.width, size * scale)
+                        XCTAssertEqual(image.height, size * scale)
+                        let pixels = Array(try XCTUnwrap(TexturePixel.rgba(image)))
+                        XCTAssertEqual(pixels[3], 0, command.rawValue)
+                        var alpha: [UInt8] = []
+                        var colored = false
+                        for offset in stride(from: 0, to: pixels.count, by: 4) {
+                            alpha.append(pixels[offset + 3])
+                            if pixels[offset + 3] > 128, scheme == .dark ? pixels[offset] > 128 : pixels[offset] < 20 { colored = true }
                         }
-                        XCTAssertGreaterThan(opaque, 0, name)
-                        if state == 2 {
-                            XCTAssertGreaterThan(changed, 0, "Disabled artwork: " + name)
-                        } else {
-                            XCTAssertEqual(changed, 0, name + " / \(theme) / \(state)")
-                        }
+                        XCTAssertTrue(colored, command.rawValue)
+                        masks[command] = Data(alpha)
+                    }
+                    for group in distinct {
+                        XCTAssertEqual(Set(group.compactMap { masks[$0] }).count, group.count, group.map(\.rawValue).joined(separator: ", "))
                     }
                 }
             }
         }
-        XCTAssertNil(CustomActionArtwork.image("unmapped.command"))
     }
 
     private func pixels(_ name: String, images: ActionIconImages, scale: CGFloat) throws -> [UInt8] {
@@ -165,6 +206,16 @@ import XCTest
         XCTAssertEqual(image.width, Int(24 * scale))
         XCTAssertEqual(image.height, Int(24 * scale))
         return Array(try XCTUnwrap(TexturePixel.rgba(image)))
+    }
+
+    private func bitmap(from host: NSView, scale: Int) throws -> NSBitmapImageRep {
+        let image = try XCTUnwrap(
+            NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: Int(host.bounds.width) * scale, pixelsHigh: Int(host.bounds.height) * scale,
+                bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+        image.size = host.bounds.size
+        host.cacheDisplay(in: host.bounds, to: image)
+        return image
     }
 
     private func targets(_ view: NSView) -> [HoverHintTarget] {

@@ -30,6 +30,7 @@ package enum PixelActionSymbols {
     package static var sources: Set<PixelActionSymbol.Source> { Set(artwork.values.flatMap { [$0.source] + [$0.badge, $0.fallback].compactMap { $0 } }) }
     package static func definition(_ name: String) -> PixelActionSymbol? { artwork[aliases[name] ?? name] }
     package static func systemSymbol(_ name: String) -> String {
+        if let command = CommandIcon(symbol: name) { return command.systemSymbol }
         if let value = systemSymbols[name] { return value }
         let key = aliases[name] ?? name
         if let value = systemSymbols[key] { return value }

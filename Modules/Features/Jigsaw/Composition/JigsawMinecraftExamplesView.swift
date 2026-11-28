@@ -18,7 +18,7 @@ struct JigsawMinecraftExamplesView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
-                    IconActionButton("arrow.left", title: "Back to project", detail: "Keep the current project and leave the example list.") {
+                    IconActionButton(CommandIcon.back.symbol, title: "Back to project", detail: "Keep the current project and leave the example list.") {
                         workspace.cancel()
                         workspace.stopBrowsingMinecraftExamples()
                     }
@@ -31,18 +31,21 @@ struct JigsawMinecraftExamplesView: View {
                     HStack(spacing: 8) {
                         ProgressView().controlSize(.small)
                         Text(workspace.minecraftExamplesLoading ? "Reading local examples…" : workspace.message).font(Appearance.note)
-                        IconActionButton("stop", title: "Stop loading", detail: "Cancel loading and keep the current pack.") { workspace.cancel() }
+                        IconActionButton(CommandIcon.stop.symbol, title: "Stop loading", detail: "Cancel loading and keep the current pack.") {
+                            workspace.cancel()
+                        }
                     }
                 }
                 if !workspace.minecraftExamplesError.isEmpty {
                     PanelNote(workspace.minecraftExamplesError).foregroundStyle(.red).textSelection(.enabled)
                     HStack(spacing: 4) {
                         IconActionButton(
-                            "folder", title: "Choose Minecraft client…", detail: "Choose an installed Minecraft client containing jigsaw examples."
+                            CommandIcon.open.symbol, title: "Choose Minecraft client…",
+                            detail: "Choose an installed Minecraft client containing jigsaw examples."
                         ) {
                             session.chooseClient()
                         }
-                        IconActionButton("arrow.clockwise", title: "Try again", detail: "Read jigsaw examples from the selected local client again.") {
+                        IconActionButton(CommandIcon.refresh.symbol, title: "Try again", detail: "Read jigsaw examples from the selected local client again.") {
                             workspace.loadMinecraftExamples(session.client)
                         }
                     }.buttonStyle(PixelButtonStyle()).disabled(busy)

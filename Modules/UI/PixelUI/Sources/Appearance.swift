@@ -8,7 +8,9 @@ package enum Appearance {
     package static let panelContentWidth = panelWidth - panelPadding * 2
     package static let minimumWorkspaceWidth: CGFloat = panelWidth * 2 + 400
     package static let controlHeight: CGFloat = 28
-    package static let iconSize: CGFloat = 20
+    package static let iconSize: CGFloat = 24
+    package static let commandSymbolSize: CGFloat = 20
+    package static let inlineIconSize: CGFloat = 16
     package static let cornerRadius: CGFloat = 6
     package static let bodySize: CGFloat = 13
     package static let mapWidth = panelWidth
@@ -45,7 +47,7 @@ package struct PanelHelp: View {
         Button {
             shown.toggle()
         } label: {
-            ActionIcon("questionmark.circle").font(.system(size: 14))
+            ActionIcon(CommandIcon.help.symbol, size: Appearance.inlineIconSize)
         }
         .buttonStyle(.plain).frame(width: 24, height: Appearance.controlHeight)
         .hoverHint("Help\n" + text).accessibilityLabel("Help").accessibilityHint(text)

@@ -125,7 +125,9 @@ struct MapWorkspace: View {
                                 }.background(Appearance.paper)
                             }
                         }
-                        IconActionButton("xmark", title: "Close map · M / Esc", detail: "Return to the 3D editor. The map keeps its position and zoom.") {
+                        IconActionButton(
+                            CommandIcon.cancel.symbol, title: "Close map · M / Esc", detail: "Return to the 3D editor. The map keeps its position and zoom."
+                        ) {
                             session.toggleMap()
                         }
                     }.fixedSize().environment(\.pixelOverlayControls, true).padding(8)
@@ -147,7 +149,7 @@ struct MapWorkspace: View {
                 values: session.maps.planeDirections, label: { session.maps.mode == .slice ? ["X", "Y", "Z"][$0.depthAxis] : $0.viewLabel })
             if session.maps.mode == .slice {
                 IconActionButton(
-                    "arrow.left.and.right", title: "View other side of slice",
+                    CommandIcon.sliceOtherSide.symbol, title: "View other side of slice",
                     detail: "Show the opposite faces of the same plane. The axis, coordinate, position and zoom stay unchanged.",
                     selected: session.maps.projection != session.maps.planeSelection
                 ) { session.maps.flipSlice() }
@@ -161,7 +163,8 @@ struct MapWorkspace: View {
                 Text("blocks").font(Appearance.note)
             }.fixedSize(horizontal: true, vertical: false)
             IconActionButton(
-                "location.fill", title: "Follow camera", detail: "Follow the camera coordinate. Side projections start there; Slice shows only that plane.",
+                CommandIcon.mapFollowPlane.symbol, title: "Follow camera",
+                detail: "Follow the camera coordinate. Side projections start there; Slice shows only that plane.",
                 selected: session.maps.slice == nil,
                 disabledReason: session.maps.slice == nil ? "The plane already follows the camera." : nil
             ) { session.maps.setPlane(nil) }
@@ -176,24 +179,26 @@ struct MapWorkspace: View {
         }
         if session.maps.mode == .surface {
             PixelIconToggle(
-                "waveform.path", title: "Contours", detail: "Show height contours every 8 blocks.",
+                CommandIcon.contours.symbol, title: "Contours", detail: "Show height contours every 8 blocks.",
                 isOn: Binding(get: { session.maps.colorStyle.contours }, set: { session.maps.colorStyle.contours = $0 })
             )
             .disabled(session.maps.projection.depthAxis != 1)
         }
         if session.maps.mode == .isometric {
-            IconActionButton("rotate.left", title: "Rotate map left", detail: "Turn the isometric map 90 degrees left. The camera and document stay unchanged.")
-            { session.maps.isometricTurn = (session.maps.isometricTurn + 3) % 4 }
             IconActionButton(
-                "rotate.right", title: "Rotate map right", detail: "Turn the isometric map 90 degrees right. The camera and document stay unchanged."
+                CommandIcon.rotateLeft.symbol, title: "Rotate map left",
+                detail: "Turn the isometric map 90 degrees left. The camera and document stay unchanged."
+            ) { session.maps.isometricTurn = (session.maps.isometricTurn + 3) % 4 }
+            IconActionButton(
+                CommandIcon.rotate.symbol, title: "Rotate map right", detail: "Turn the isometric map 90 degrees right. The camera and document stay unchanged."
             ) { session.maps.isometricTurn = (session.maps.isometricTurn + 1) % 4 }
         }
         PixelIconToggle(
-            "grid", title: "Grid", detail: "Show chunk boundaries across the map.",
+            CommandIcon.grid.symbol, title: "Grid", detail: "Show chunk boundaries across the map.",
             isOn: Binding(get: { session.maps.chunkGrid }, set: { session.maps.chunkGrid = $0 }))
         if session.maps.mode != .isometric {
             PixelIconToggle(
-                "structura.names", title: "Entity names",
+                CommandIcon.entityNames.symbol, title: "Entity names",
                 detail: "Show background entity names. Hovered and selected entities keep their names when this is off.",
                 isOn: Binding(get: { session.maps.names }, set: { session.maps.names = $0 }))
             PixelPicker(
@@ -258,7 +263,9 @@ struct MapWorkspace: View {
         PixelActionGroup {
             ForEach([MapMode.surface, .slice, .projection, .isometric], id: \.self) { mode in
                 IconActionButton(
-                    mode == .surface ? "map" : mode == .slice ? "square.3.layers.3d" : mode == .projection ? "rectangle.on.rectangle" : "cube",
+                    mode == .surface
+                        ? CommandIcon.map.symbol
+                        : mode == .slice ? CommandIcon.slice.symbol : mode == .projection ? CommandIcon.projection.symbol : CommandIcon.isometric.symbol,
                     title: mode.title,
                     detail: mode == .surface
                         ? "Show the top surface of the terrain."
@@ -280,20 +287,20 @@ struct MapWorkspace: View {
         } else {
             PixelActionGroup {
                 IconActionButton(
-                    "minus.magnifyingglass", title: "Zoom map out", detail: "Show twice as much map without moving the camera.",
+                    CommandIcon.zoomOut.symbol, title: "Zoom map out", detail: "Show twice as much map without moving the camera.",
                     disabledReason: session.maps.canZoom(0.5) ? nil : "The whole map area is already in view."
                 ) {
                     session.maps.zoom(0.5)
                 }
                 IconActionButton(
-                    "plus.magnifyingglass", title: "Zoom map in", detail: "Show the map at twice the scale without moving the camera.",
+                    CommandIcon.zoomIn.symbol, title: "Zoom map in", detail: "Show the map at twice the scale without moving the camera.",
                     disabledReason: session.maps.canZoom(2) ? nil : "This is the closest zoom."
                 ) {
                     session.maps.zoom(2)
                 }
                 MapCenterButton(maps: session.maps)
                 IconActionButton(
-                    "viewfinder", title: "Fit local map", detail: "Show the current 32-chunk radius.",
+                    CommandIcon.frameSelection.symbol, title: "Fit local map", detail: "Show the current 32-chunk radius.",
                     disabledReason: session.maps.contents[session.maps.projection]?.frame == nil ? "Wait for this map projection to be ready." : nil
                 ) { session.maps.fitWorld() }
             }
@@ -306,7 +313,8 @@ struct WorldAtlasButton: View {
     let session: DocumentSession
     var body: some View {
         IconActionButton(
-            "globe", title: "World atlas", detail: "Show all saved terrain in this dimension. Progress, position and zoom are kept when changing map views.",
+            CommandIcon.worldAtlas.symbol, title: "World atlas",
+            detail: "Show all saved terrain in this dimension. Progress, position and zoom are kept when changing map views.",
             selected: session.atlasShown, disabledReason: session.atlasDisabledReason
         ) { session.openAtlas() }
     }
@@ -321,12 +329,12 @@ struct MapMiniNavigationControls: View {
         HStack(spacing: 4) {
             MapCenterButton(maps: maps, projection: projection)
             IconActionButton(
-                "minus.magnifyingglass", title: "Zoom map out",
+                CommandIcon.zoomOut.symbol, title: "Zoom map out",
                 detail: "Show a wider area in this mini-map. Camera and document contents stay unchanged.",
                 disabledReason: maps.canZoomCrossSection(projection, factor: 0.5) ? nil : "The whole map area is already in view."
             ) { maps.zoomCrossSection(projection, factor: 0.5, region: region) }
             IconActionButton(
-                "plus.magnifyingglass", title: "Zoom map in",
+                CommandIcon.zoomIn.symbol, title: "Zoom map in",
                 detail: "Show more detail in this mini-map. Camera and document contents stay unchanged.",
                 disabledReason: maps.canZoomCrossSection(projection, factor: 2) ? nil : "This is the closest zoom."
             ) { maps.zoomCrossSection(projection, factor: 2, region: region) }
@@ -340,7 +348,7 @@ struct MapCenterButton: View {
 
     var body: some View {
         IconActionButton(
-            "location", title: "Center on current position",
+            CommandIcon.mapCenter.symbol, title: "Center on current position",
             detail: "Put your current position (the red marker) at the center, keeping this map's zoom and view. The minimap follows your next movement."
         ) { maps.centerOnCamera(projection) }
         .accessibilityIdentifier("map.center.\(projection?.rawValue.lowercased() ?? "workspace")")

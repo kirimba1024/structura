@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Entity names</title>
+  <g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.2 7.7L7.7 4.5H18.9Q20.5 4.5 20.5 6.1V17.9Q20.5 19.5 18.9 19.5H7.7L4.2 16.3Q3.5 15.7 3.5 14.7V9.3Q3.5 8.3 4.2 7.7Z"/>
+    <circle cx="7.8" cy="12" r="1" fill="#000" stroke="none"/>
+    <path d="M11.4 12H17.3"/>
+  </g>
+</svg>

@@ -66,7 +66,7 @@ struct WorkspaceInspector: View {
                     PixelActionGroup {
                         if let region = editing.selectionModel.region, let a = region.selected.a {
                             IconActionButton(
-                                "arrow.left", title: "Back to selection",
+                                CommandIcon.back.symbol, title: "Back to selection",
                                 detail:
                                     "Restore the outer region and its bounds: \(BlockSelection(a,region.selected.b ?? a).description). The contents stay unchanged."
                             ) { _ = editing.focusRegion() }
@@ -371,7 +371,7 @@ struct SelectionActions: View {
         switch action {
         case .selection:
             button(
-                "selection.pin.in.out", title: "Selection shape and connectivity",
+                CommandIcon.selectionOptions.symbol, title: "Selection shape and connectivity",
                 detail: "Choose which blocks inside this region are affected. Selection options do not change document contents.",
                 reason: editing.selectedEntity != nil || editing.virtualStructure != nil ? "Select existing blocks or a region first" : nil
             ) { session.openTools(.selection) }
@@ -383,14 +383,15 @@ struct SelectionActions: View {
             ) { session.openTools(.extrusion) }
         case .fill:
             button(
-                "paintbrush.pointed", title: "Replace blocks",
+                CommandIcon.replaceBlocks.symbol, title: "Replace blocks",
                 detail:
                     "Choose From and To for this selection. From All replaces every block; To Air clears matching blocks. The form stays open beside the scene during Preview.",
                 reason: editing.selectedEntity != nil || editing.virtualStructure != nil ? "Select existing blocks or a region first" : nil
             ) { session.openReplacement() }
         case .frame:
             button(
-                "camera.viewfinder", title: "Frame selection · F", detail: "Find a clear camera view of this object without changing its position.",
+                CommandIcon.frameSelection.symbol, title: "Frame selection · F",
+                detail: "Find a clear camera view of this object without changing its position.",
                 allowsPreview: contextual
             ) {
                 session.frameSelection()
@@ -402,7 +403,8 @@ struct SelectionActions: View {
             ) { session.openDataEditor(tab: .inventory) }
         case .move:
             button(
-                "move.3d", title: "Move", detail: "Move this selection with the scene handles or coordinates. Apply accepts the preview; Esc cancels it.",
+                CommandIcon.move.symbol, title: "Move",
+                detail: "Move this selection with the scene handles or coordinates. Apply accepts the preview; Esc cancels it.",
                 reason: editing.virtualStructure == nil
                     ? editing.selectionCaptureUnavailable : "A virtual structure has no source blocks to move; use Duplicate to place copies"
             ) {
@@ -410,7 +412,8 @@ struct SelectionActions: View {
             }
         case .copy:
             button(
-                "doc.on.doc", title: "Copy · ⌘C", detail: "Keep a reusable copy on the clipboard. The original stays in place; Paste can reuse it elsewhere.",
+                CommandIcon.copy.symbol, title: "Copy · ⌘C",
+                detail: "Keep a reusable copy on the clipboard. The original stays in place; Paste can reuse it elsewhere.",
                 reason: editing.selectionCaptureUnavailable
             ) { session.copySelection() }
         case .copyTrimmed:
@@ -422,7 +425,7 @@ struct SelectionActions: View {
             ) { editing.preparePlacementClipboard(trimOnly: true) }
         case .isolate:
             button(
-                "square.on.square.dashed", title: "Copy to Isolate",
+                CommandIcon.copyToIsolate.symbol, title: "Copy to Isolate",
                 detail: "Open an independent copy of this selection. The source stays unchanged; existing room changes are reviewed before replacement.",
                 reason: session.isolateSelectionUnavailable, allowsPreview: true
             ) { SelectionCopyToIsolateButton(session: session).perform() }
@@ -441,7 +444,7 @@ struct SelectionActions: View {
             ) { session.copySelection(.duplicate) }
         case .paste:
             button(
-                "doc.on.clipboard", title: "Paste · ⌘V",
+                CommandIcon.paste.symbol, title: "Paste · ⌘V",
                 detail: "Place the clipboard contents with a cursor preview. The same copy can be pasted more than once.",
                 reason: session.availableClipboard == nil ? "Copy a selection or import a structure first" : nil
             ) { session.pasteClipboard() }
@@ -454,17 +457,18 @@ struct SelectionActions: View {
             ) { session.openDataEditor(tab: .nbt) }
         case .exportStructure:
             button(
-                "square.and.arrow.up", title: "Export structure",
+                CommandIcon.exportStructure.symbol, title: "Export structure",
                 detail: "Write this selection to a new Minecraft structure file. Export does not change the source document."
             ) { editing.exportSelection() }
         case .exportModel:
             button(
-                "shippingbox.and.arrow.backward", title: "Export 3D model",
+                CommandIcon.exportModel.symbol, title: "Export 3D model",
                 detail: "Export the visible geometry and textures of this selection for use in another 3D application."
             ) { editing.exportModel() }
         case .delete:
             button(
-                "trash", title: editing.virtualStructure == nil ? "Delete selection" : "Dismiss virtual structure",
+                editing.virtualStructure == nil ? CommandIcon.delete.symbol : CommandIcon.cancel.symbol,
+                title: editing.virtualStructure == nil ? "Delete selection" : "Dismiss virtual structure",
                 detail: editing.virtualStructure == nil
                     ? "Remove the selected blocks and entities inside, or only the selected entity. Preview waits for Apply; Immediate applies now. Undo restores the contents."
                     : "Clear this prepared virtual structure from the inspector. No document blocks are removed.",

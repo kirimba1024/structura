@@ -38,9 +38,11 @@ package struct IconActionButton: View {
 
     package var body: some View {
         Button(action: action) {
-            ActionIcon(symbol).font(.system(size: 16, weight: .medium)).frame(width: 20, height: 20).frame(maxWidth: .infinity)
+            ActionIcon(symbol, size: Appearance.iconSize)
         }
-        .buttonStyle(PixelButtonStyle(expands: true, selected: selected, horizontalPadding: Appearance.grid, borderColor: borderColor, bordered: false)).frame(
+        .buttonStyle(
+            PixelButtonStyle(expands: true, selected: selected, horizontalPadding: 0, borderColor: borderColor, bordered: false)
+        ).frame(
             width: Appearance.controlHeight, height: Appearance.controlHeight
         )
         .hoverHint(title + "\n" + detail).accessibilityLabel(title).accessibilityHint(explanation)
@@ -103,25 +105,30 @@ package struct ActionIcon: View {
     package var body: some View {
         if !symbol.isEmpty {
             Group {
-                if gameArtwork, let image = images.image(symbol, size: size ?? 16) {
+                let imageSize = size ?? Appearance.inlineIconSize
+                if gameArtwork, let image = images.image(symbol, size: imageSize) {
                     Image(decorative: image, scale: 1).renderingMode(.original).resizable().interpolation(.none)
-                        .frame(width: size ?? 16, height: size ?? 16)
-                } else if let image = CustomActionArtwork.image(symbol) {
-                    Image(nsImage: image).renderingMode(.original).resizable().interpolation(.none)
-                        .frame(width: size ?? Appearance.iconSize, height: size ?? Appearance.iconSize)
+                        .frame(width: imageSize, height: imageSize)
+                } else if !gameArtwork, let image = CommandIcon(symbol: symbol)?.template {
+                    Image(nsImage: image).renderingMode(.template).resizable().scaledToFit()
+                        .frame(width: imageSize, height: imageSize)
                 } else if let size {
-                    systemImage.font(.system(size: min(size, 16), weight: .medium)).frame(width: size, height: size)
+                    let image = systemImage
+                    ViewThatFits {
+                        image.fixedSize()
+                        image.resizable().scaledToFit()
+                    }.font(.system(size: min(size, Appearance.commandSymbolSize), weight: .medium))
+                        .frame(width: size, height: size)
                 } else {
                     systemImage
                 }
-            }.opacity(enabled ? 1 : 0.4).contentShape(Rectangle())
+            }.symbolRenderingMode(.monochrome).opacity(enabled ? 1 : 0.4).contentShape(Rectangle())
         }
     }
 
-    private var systemImage: some View {
+    private var systemImage: Image {
         let name = PixelActionSymbols.systemSymbol(symbol)
         return Image(systemName: NSImage(systemSymbolName: name, accessibilityDescription: nil) == nil ? "square.dashed" : name)
-            .symbolRenderingMode(.monochrome)
     }
 }
 
@@ -156,7 +163,8 @@ package struct ActionLabel: View {
     }
     package var body: some View {
         HStack(spacing: 4) {
-            ActionIcon(symbol).font(.system(size: 16, weight: .medium)).frame(width: 20, height: 20)
+            ActionIcon(symbol).font(.system(size: Appearance.inlineIconSize, weight: .medium))
+                .frame(width: Appearance.inlineIconSize, height: Appearance.inlineIconSize)
             Text(title)
         }.accessibilityElement(children: .combine)
     }

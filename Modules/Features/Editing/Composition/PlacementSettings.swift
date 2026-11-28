@@ -27,7 +27,7 @@ struct PlacementSettings: View {
             Text(placementHint).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(2)
             if let clipboard = editing.paintClipboard ?? editing.preview?.placement?.clipboard, !clipboard.isEntityOnly {
                 IconActionButton(
-                    "slider.horizontal.3", title: "Copy placement options",
+                    CommandIcon.pasteOptions.symbol, title: "Copy placement options",
                     detail: "Adjust this block copy's orientation, spacing and destination filter. Opening these options does not place a copy.",
                     disabledReason: editing.busy || editing.fileBusy
                         ? "Wait for the current operation to finish" : session == nil ? "Open this document's Paint controls to change copy options" : nil
@@ -86,7 +86,7 @@ struct PlacementSettings: View {
                 PixelPicker(title: "Rotation axis", selection: $editing.transformAxis, values: BlockAxis.allCases)
                     .hoverHint("Rotation axis\nChoose the axis for a quarter turn.")
                 IconActionButton(
-                    "rotate.right", title: "Rotate copy 90°", detail: "Turn the clipboard copy around the chosen axis.",
+                    CommandIcon.rotate.symbol, title: "Rotate copy 90°", detail: "Turn the clipboard copy around the chosen axis.",
                     disabledReason: unavailable ? "This copy cannot rotate around this axis" : nil
                 ) { editing.transform(mirror: false) }
             }
@@ -94,7 +94,7 @@ struct PlacementSettings: View {
                 Text("Mirror").font(Appearance.note)
                 PixelPicker(title: "Mirror axis", selection: $editing.mirrorAxis, values: BlockAxis.allCases)
                     .hoverHint("Mirror axis\nChoose the axis to reflect the clipboard copy.")
-                IconActionButton("arrow.left.and.right", title: "Mirror copy", detail: "Reflect the clipboard copy around the chosen axis.") {
+                IconActionButton(CommandIcon.mirror.symbol, title: "Mirror copy", detail: "Reflect the clipboard copy around the chosen axis.") {
                     editing.transform(mirror: true)
                 }
             }

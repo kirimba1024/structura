@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Copy</title>
+  <g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 16V5.3Q4 3.6 5.7 3.6H14"/>
+    <path d="M8.4 9.2Q8.4 7.5 10 7.5H15.7L20 11.8V18.8Q20 20.5 18.3 20.5H10Q8.4 20.5 8.4 18.8Z M15.7 7.5V11.8H20"/>
+  </g>
+</svg>

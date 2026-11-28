@@ -92,7 +92,7 @@ struct SceneModeControls: View {
     @ViewBuilder var controls: some View {
         Group {
             IconActionButton(
-                "sidebar.left", title: session.sidePanelsShown ? "Hide side panels · ⌘\\" : "Show side panels · ⌘\\",
+                CommandIcon.sidePanels.symbol, title: session.sidePanelsShown ? "Hide side panels · ⌘\\" : "Show side panels · ⌘\\",
                 detail: session.isLocalWorkspace
                     ? "Use the full room width, or restore the local inspector. The camera and pending input stay in place."
                     : "Use the full scene width, or restore the inspector and maps. The camera and pending input stay in place.",

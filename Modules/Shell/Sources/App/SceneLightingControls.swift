@@ -25,7 +25,7 @@ struct SceneLightingControls: View {
 
     var body: some View {
         IconActionButton(
-            "sun.max", title: "Lighting",
+            CommandIcon.lighting.symbol, title: "Lighting",
             detail: (isEditor ? "Editor working light." : "World light · " + DaylightPreview(time: time).clock + ".")
                 + " Adjust viewport lighting, time and weather without changing the document.", selected: session.lightingShown
         ) {
@@ -43,7 +43,7 @@ struct SceneLightingControls: View {
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         PixelIconToggle(
-                            "clock", title: "Saved time",
+                            CommandIcon.savedTime.symbol, title: "Saved time",
                             detail: "Follow the world's saved time. Moving the time slider switches to a local preview without changing world files.",
                             isOn: Binding(
                                 get: { session.viewOptions.useWorldTime == true },
@@ -61,14 +61,14 @@ struct SceneLightingControls: View {
                         .hoverHint("Time of day\nPreview the sky and sunlight at the shown time. World files stay unchanged.")
                         .disabled(isEditor)
                     PixelActionGroup {
-                        preset("Dawn", "sunrise", 0)
-                        preset("Noon", "sun.max", 6000)
-                        preset("Dusk", "sunset", 12000)
-                        preset("Night", "moon.stars", 18000)
+                        preset("Dawn", CommandIcon.dawn.symbol, 0)
+                        preset("Noon", CommandIcon.lightingNoon.symbol, 6000)
+                        preset("Dusk", CommandIcon.dusk.symbol, 12000)
+                        preset("Night", CommandIcon.night.symbol, 18000)
                     }.disabled(isEditor)
                     HStack(spacing: 4) {
                         PixelIconToggle(
-                            "lightbulb", title: "Saved light", detail: savedLightInfo,
+                            CommandIcon.savedLight.symbol, title: "Saved light", detail: savedLightInfo,
                             isOn: Binding(get: { session.sceneViewOptions.savedLighting == true }, set: { session.viewOptions.savedLighting = $0 })
                         ).frame(width: Appearance.controlHeight).disabled(isEditor)
                         Spacer(minLength: 4)
@@ -104,22 +104,22 @@ struct SceneLightingControls: View {
                     .font(Appearance.note).lineLimit(1)
                     PixelActionGroup {
                         PixelIconToggle(
-                            "cloud", title: "Clouds", detail: "Show clouds in the world lighting preview. World files stay unchanged.",
+                            CommandIcon.clouds.symbol, title: "Clouds", detail: "Show clouds in the world lighting preview. World files stay unchanged.",
                             isOn: Binding(get: { hasClouds && session.viewOptions.clouds != false }, set: { session.viewOptions.clouds = $0 })
                         ).disabled(
                             reason: !hasClouds ? "Clouds are unavailable in this dimension." : isEditor ? "Switch to World lighting to show clouds." : nil)
                         PixelIconToggle(
-                            "cloud.fog", title: "Distance fog", detail: "Fade distant terrain into the sky in the world lighting preview.",
+                            CommandIcon.distanceFog.symbol, title: "Distance fog", detail: "Fade distant terrain into the sky in the world lighting preview.",
                             isOn: Binding(get: { session.viewOptions.distanceFog != false }, set: { session.viewOptions.distanceFog = $0 })
                         ).disabled(isEditor)
                         PixelIconToggle(
-                            "drop", title: "Underwater fog", detail: "Show water fog when the camera is underwater.",
+                            CommandIcon.underwaterFog.symbol, title: "Underwater fog", detail: "Show water fog when the camera is underwater.",
                             isOn: Binding(get: { session.viewOptions.waterFogEnabled }, set: { session.viewOptions.setWaterFog($0) }))
                         PixelIconToggle(
-                            "flame", title: "Lava fog", detail: "Show lava fog when the camera is inside lava.",
+                            CommandIcon.lavaFog.symbol, title: "Lava fog", detail: "Show lava fog when the camera is inside lava.",
                             isOn: Binding(get: { session.viewOptions.lavaFogEnabled }, set: { session.viewOptions.setLavaFog($0) }))
                         PixelIconToggle(
-                            "sparkles", title: "Effect previews",
+                            CommandIcon.effectPreviews.symbol, title: "Effect previews",
                             detail: "Show saved world effects in the viewport. This does not simulate or change the world.",
                             isOn: Binding(get: { session.viewOptions.effectPreviews != false }, set: { session.viewOptions.effectPreviews = $0 }))
                     }
@@ -155,7 +155,8 @@ struct SceneLightingControls: View {
                         : "Show the world's sky and saved lighting with the selected time and weather. World files stay unchanged."
                 })
             IconActionButton(
-                "info.circle", title: "About viewport lighting", detail: "Show lighting and saved-light details in this panel.", selected: savedLightInfoShown
+                CommandIcon.info.symbol, title: "About viewport lighting", detail: "Show lighting and saved-light details in this panel.",
+                selected: savedLightInfoShown
             ) {
                 savedLightInfoShown.toggle()
             }

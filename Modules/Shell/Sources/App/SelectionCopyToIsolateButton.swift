@@ -9,7 +9,7 @@ struct SelectionCopyToIsolateButton: View {
     var disabledReason: String? { session.isolateSelectionUnavailable }
 
     var body: some View {
-        IconActionButton("square.on.square.dashed", title: title, detail: detail, disabledReason: disabledReason, action: perform)
+        IconActionButton(CommandIcon.copyToIsolate.symbol, title: title, detail: detail, disabledReason: disabledReason, action: perform)
     }
 
     func perform() {

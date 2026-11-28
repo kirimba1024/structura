@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Undo</title>
+  <g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8.3 4.3L3.8 8.8L8.3 13.3M3.8 8.8H14.5C18 8.8 20.4 11 20.4 14.2S18 19.6 14.5 19.6H9"/>
+  </g>
+</svg>

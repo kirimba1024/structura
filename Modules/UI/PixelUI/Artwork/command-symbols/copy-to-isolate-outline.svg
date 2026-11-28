@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Copy to Isolate</title>
+  <g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.5 14.7V6Q3.5 4.5 5 4.5H14.7"/>
+    <path d="M9.3 8.5H6.9V11.1M17.7 8.5H20.4V11.1M20.4 17.3V20H17.7M9.3 20H6.9V17.3"/>
+    <rect x="11.1" y="11.4" width="5.1" height="5.7" rx="0.65"/>
+  </g>
+</svg>

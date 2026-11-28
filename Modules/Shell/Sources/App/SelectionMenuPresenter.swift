@@ -19,7 +19,7 @@ import Voxel
         }
 
         func add(
-            _ id: String, _ title: String, hint: String? = nil, reason: @escaping () -> String? = { nil }, closes: Bool = true,
+            _ id: String, _ title: String, icon: CommandIcon? = nil, hint: String? = nil, reason: @escaping () -> String? = { nil }, closes: Bool = true,
             action: @escaping () -> Void
         ) {
             let item = CommandMenuItem(
@@ -35,6 +35,7 @@ import Voxel
                     action()
                 })
             item.identifier = .init(id)
+            item.image = icon?.menuImage()
             item.isEnabled = item.validateMenuItem(item)
             menu.addItem(item)
         }
@@ -44,7 +45,8 @@ import Voxel
             let title = command.title.components(separatedBy: " · ").first ?? command.title
             let opens = [SelectionActions.Action.selection, .extrude, .fill, .inventory, .nbt, .exportStructure, .exportModel].contains(action)
             add(
-                String(describing: action), title + (opens ? "…" : ""), hint: command.title + "\n" + command.detail,
+                String(describing: action), title + (opens ? "…" : ""), icon: CommandIcon(symbol: command.symbol),
+                hint: command.title + "\n" + command.detail,
                 reason: { commands.command(action).disabledReason }
             ) {
                 commands.command(action).perform()

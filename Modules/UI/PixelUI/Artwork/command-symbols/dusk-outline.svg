@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Dusk</title>
+  <g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.4 16.7H20.6M5.7 20.1H18.3M6.6 16.7A5.4 5.4 0 0 1 17.4 16.7"/>
+    <path transform="translate(0 12.1) scale(1 -1)" d="M12 8.7V3.4M8.9 6.5L12 3.4L15.1 6.5"/>
+  </g>
+</svg>

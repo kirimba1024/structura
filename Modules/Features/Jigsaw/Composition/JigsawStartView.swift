@@ -20,7 +20,9 @@ struct JigsawStartView: View {
                             .font(Appearance.body).foregroundStyle(Appearance.secondaryInk)
                         if workspace.importChoices.isEmpty {
                             PixelActionGroup {
-                                IconActionButton("folder", title: "Open Jigsaw…", detail: "Open a .structurajigsaw project or datapack ZIP.", enabled: !busy) {
+                                IconActionButton(
+                                    CommandIcon.open.symbol, title: "Open Jigsaw…", detail: "Open a .structurajigsaw project or datapack ZIP.", enabled: !busy
+                                ) {
                                     session.applicationRoot.openJigsawProject()
                                 }.accessibilityIdentifier("jigsaw.open")
                                 IconActionButton(
@@ -41,7 +43,7 @@ struct JigsawStartView: View {
                         } else {
                             ForEach(workspace.importChoices, id: \.self) { id in
                                 HStack(spacing: 8) {
-                                    IconActionButton("arrow.right", title: "View " + JigsawNames.label(id), detail: id, enabled: !busy) {
+                                    IconActionButton(CommandIcon.forward.symbol, title: "View " + JigsawNames.label(id), detail: id, enabled: !busy) {
                                         session.applicationRoot.chooseJigsawStructure(id)
                                     }
                                     Text(JigsawNames.label(id)).font(Appearance.body)
@@ -55,7 +57,7 @@ struct JigsawStartView: View {
                             HStack(spacing: 8) {
                                 ProgressView().controlSize(.small)
                                 Text(workspace.message).font(Appearance.note)
-                                IconActionButton("stop", title: "Stop", detail: "Cancel this request and keep the previous pack.") {
+                                IconActionButton(CommandIcon.stop.symbol, title: "Stop", detail: "Cancel this request and keep the previous pack.") {
                                     workspace.cancel()
                                     session.application.jigsawCommandTask?.cancel()
                                 }

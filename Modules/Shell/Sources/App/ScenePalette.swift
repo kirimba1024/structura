@@ -59,7 +59,7 @@ struct ScenePalette: View {
                     Text(session.isWorkshop ? "Build structure" : "Add to world")
                     Spacer(minLength: 0)
                     IconActionButton(
-                        "xmark", title: "Close palette · Esc",
+                        CommandIcon.cancel.symbol, title: "Close palette · Esc",
                         detail: "Return to Select in this document. Closing the catalog does not add its selected resource."
                     ) { session.choosePointerTool(.select) }
                 }.padding(.horizontal, 12).padding(.top, 8)
@@ -85,7 +85,7 @@ struct ScenePalette: View {
                     Text("Visual previews").font(Appearance.note)
                     Spacer(minLength: 0)
                     IconActionButton(
-                        session.effectPlayback.paused ? "play.fill" : "pause.fill",
+                        session.effectPlayback.paused ? CommandIcon.resume.symbol : CommandIcon.pause.symbol,
                         title: session.effectPlayback.paused ? "Play effect previews" : "Pause effect previews",
                         detail: "Approximate animation without game simulation. Playback does not change saved data."
                     ) { session.effectPlayback.toggle() }

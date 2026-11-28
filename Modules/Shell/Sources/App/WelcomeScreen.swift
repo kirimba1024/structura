@@ -15,13 +15,16 @@ struct WelcomeScreen: View {
                         Text("Create a structure or continue in a Minecraft world.").font(Appearance.note).foregroundStyle(Appearance.secondaryInk)
                     }
                     HStack(spacing: Appearance.grid) {
-                        TextActionButton("Open world…", symbol: "folder", detail: "Open a Minecraft world folder or level.dat. ⌘O") { session.chooseWorld() }
-                            .accessibilityIdentifier("welcome.open-world")
-                        TextActionButton("Open structure…", symbol: "cube", detail: "Open a structure file in any supported format.") {
+                        TextActionButton("Open world…", symbol: CommandIcon.open.symbol, detail: "Open a Minecraft world folder or level.dat. ⌘O") {
+                            session.chooseWorld()
+                        }
+                        .accessibilityIdentifier("welcome.open-world")
+                        TextActionButton("Open structure…", symbol: CommandIcon.openStructure.symbol, detail: "Open a structure file in any supported format.")
+                        {
                             session.workshop.openFile()
                         }
                         .accessibilityIdentifier("welcome.open-structure")
-                        TextActionButton("Open Jigsaw…", symbol: "puzzlepiece.extension", detail: "Open a prepared pack and explore its variations.") {
+                        TextActionButton("Open Jigsaw…", symbol: CommandIcon.jigsaw.symbol, detail: "Open a prepared pack and explore its variations.") {
                             session.openJigsawProject()
                         }.accessibilityIdentifier("welcome.open-jigsaw")
                     }.disabled(busy)
@@ -44,7 +47,7 @@ struct WelcomeScreen: View {
 
     private var actions: some View {
         VStack(alignment: .leading, spacing: 12) {
-            TextActionButton("New structure", symbol: "plus.square", detail: "Start an empty structure on a build grid. ⌘N") {
+            TextActionButton("New structure", symbol: CommandIcon.newStructure.symbol, detail: "Start an empty structure on a build grid. ⌘N") {
                 session.workshop.createEmpty()
             }.disabled(busy).accessibilityIdentifier("welcome.new-structure")
             if let editor = session.workshop.editor {
@@ -63,7 +66,7 @@ struct WelcomeScreen: View {
             if session.client == nil {
                 Text("Minecraft textures are required. Choose an installed Java client to get started.")
                     .font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
-                TextActionButton("Choose Minecraft client…", symbol: "folder", detail: "Use textures and models from an installed client JAR.") {
+                TextActionButton("Choose Minecraft client…", symbol: CommandIcon.open.symbol, detail: "Use textures and models from an installed client JAR.") {
                     session.chooseClient()
                 }.disabled(busy)
             }
@@ -71,7 +74,7 @@ struct WelcomeScreen: View {
             if let failure = session.openingFailure { OpeningFailureNotice(session: session, failure: failure) }
             if !session.issues.issues.isEmpty {
                 IconActionButton(
-                    "exclamationmark.triangle", title: "Issues",
+                    CommandIcon.issues.symbol, title: "Issues",
                     detail: "\(session.issues.issues.count) recorded issues. Read errors and recovery details for this session."
                 ) {
                     session.sheet = .issues
@@ -143,7 +146,8 @@ struct OpeningProgressNotice: View {
                     }
                 }
                 PixelProgressBar(value: progress?.step.fraction, height: 5)
-                IconActionButton("stop", title: "Cancel opening · Esc", detail: "Keep the previous document and discard the pending opening.") {
+                IconActionButton(CommandIcon.stop.symbol, title: "Cancel opening · Esc", detail: "Keep the previous document and discard the pending opening.")
+                {
                     session.cancelOpening()
                 }
             }.padding(12).background(Appearance.input, in: RoundedRectangle(cornerRadius: 8))

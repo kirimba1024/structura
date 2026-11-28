@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Map slice</title>
+  <g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.7 12L12 7.7L20.3 12L12 16.3Z"/>
+    <path d="M3.7 4.9V7.5M20.3 4.9V7.5M3.7 16.5V19.1M20.3 16.5V19.1"/>
+  </g>
+</svg>

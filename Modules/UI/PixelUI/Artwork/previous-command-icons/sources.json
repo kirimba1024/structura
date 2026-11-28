@@ -1,0 +1,81 @@
+{
+  "source_project": "IMG GEN",
+  "images": [
+    {
+      "file": "tool-paint.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-paint.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "38fbcc2cc85e36ede3871a4e6757c83d47e8c85a7d597fcbf5abbac722a132d3"
+    },
+    {
+      "file": "tool-paint@2x.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-paint@2x.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "7407a19f332afc66cdb2b6185fb3beaffb5e1f7fda9c149bf36fd5d505ece301"
+    },
+    {
+      "file": "tool-terrain.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-terrain.png",
+      "size": [
+        32,
+        32
+      ],
+      "sha256": "0ad53d62ddaadd278290151e86abb833e5f73225ba7d0624e8f3673d40440c1f"
+    },
+    {
+      "file": "tool-terrain@2x.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-terrain@2x.png",
+      "size": [
+        64,
+        64
+      ],
+      "sha256": "06cca6b93f34ba58436935d2604902753790b1af7b3657b30e19845be8b9e23e"
+    },
+    {
+      "file": "tool-erase.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-erase.png",
+      "size": [
+        48,
+        48
+      ],
+      "sha256": "37ab0e50dbcb45134b5a780df799780197cc84f7d5f7d5746dbd54fa3cf38db0"
+    },
+    {
+      "file": "tool-erase@2x.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-erase@2x.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "5becbcdf6a817aa6ad5bbca935e28c169c352ed82d7ea405e433034a52ae0f7e"
+    },
+    {
+      "file": "tool-select.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-select.png",
+      "size": [
+        96,
+        96
+      ],
+      "sha256": "ffc62021a590238a3ca995289d8b76b78f22ad9e35a446ae6478748ee81de509",
+      "approved": "Select v3d",
+      "native_grid": 24
+    },
+    {
+      "file": "tool-select@2x.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-select@2x.png",
+      "size": [
+        192,
+        192
+      ],
+      "sha256": "561384b552e2cde09455f60e0211f752c70bea7ec09bc203930cfa5f14e619aa",
+      "approved": "Select v3d",
+      "native_grid": 24
+    }
+  ]
+}

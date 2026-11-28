@@ -33,7 +33,7 @@ struct SelectionToolsPanel: View {
             SelectionMaskPanel(editing: editing)
             HStack(spacing: Appearance.grid) {
                 IconActionButton(
-                    "link", title: "Connected blocks",
+                    CommandIcon.connectedBlocks.symbol, title: "Connected blocks",
                     detail: "Select connected blocks from corner A inside the current region. This changes only the selection."
                 ) {
                     editing.selectConnected(planar: false)
@@ -44,13 +44,15 @@ struct SelectionToolsPanel: View {
                 PixelPicker(title: "Plane axis", selection: $editing.transformAxis, values: BlockAxis.allCases)
             }
             PixelActionGroup {
-                IconActionButton("square.3.layers.3d", title: "Surface", detail: "Select the highest block in each column inside this region.") {
+                IconActionButton(CommandIcon.surface.symbol, title: "Surface", detail: "Select the highest block in each column inside this region.") {
                     editing.selectSurface()
                 }
                 IconActionButton(
                     "arrow.up.to.line", title: "Above surface", detail: "Select the empty cell above the highest block of each column inside this region."
                 ) { editing.selectSurface(above: true) }
-                IconActionButton("sun.max", title: "Exposed blocks", detail: "Select blocks with at least one side next to air inside this region.") {
+                IconActionButton(
+                    CommandIcon.exposedBlocks.symbol, title: "Exposed blocks", detail: "Select blocks with at least one side next to air inside this region."
+                ) {
                     editing.selectExposed()
                 }
             }

@@ -18,7 +18,7 @@ struct MapEntityFilterPanel: View {
     var body: some View {
         HStack(alignment: .top, spacing: Appearance.grid) {
             IconActionButton(
-                "plus", title: "Add map filter",
+                CommandIcon.add.symbol, title: "Add map filter",
                 detail: "Choose an entity type to add immediately. The map shows any listed type. An empty list shows every type.",
                 selected: !maps.entityFilter.isAll
             ) {
@@ -37,7 +37,7 @@ struct MapEntityFilterPanel: View {
                                 Text(ObjectNames.display(identifier)).lineLimit(1).truncationMode(.tail)
                                 Spacer(minLength: 0)
                                 IconActionButton(
-                                    "xmark", title: "Remove " + ObjectNames.display(identifier),
+                                    CommandIcon.remove.symbol, title: "Remove " + ObjectNames.display(identifier),
                                     detail: "Remove this type from the map filter. Removing the last type shows everything."
                                 ) { maps.entityFilter.remove(identifier) }
                             }.hoverHint(identifier)

@@ -21,12 +21,12 @@ struct FilesWorkspace: View {
                     detail: "Choose a structure file and place its copy in Paint."
                 ) { session.importClipboard() }
                 IconActionButton(
-                    "square.and.arrow.up", title: "Export structure",
+                    CommandIcon.exportStructure.symbol, title: "Export structure",
                     detail: "Export this selection to a separate structure file."
                 ) { editing.exportSelection() }
                 .disabled(reason: editing.selection == nil && editing.virtualStructure == nil ? "Select blocks or a region first" : nil)
                 IconActionButton(
-                    "shippingbox.and.arrow.backward", title: "Export 3D model",
+                    CommandIcon.exportModel.symbol, title: "Export 3D model",
                     detail: "Export this selection's geometry and textures."
                 ) { editing.exportModel() }
                 .disabled(reason: editing.selection == nil && editing.virtualStructure == nil ? "Select blocks or a region first" : nil)

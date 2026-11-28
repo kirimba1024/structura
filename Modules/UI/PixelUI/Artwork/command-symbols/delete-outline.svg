@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Delete selection</title>
+  <g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.8 6.9H20.2M8.1 6.9V4.7Q8.1 3.5 9.3 3.5H14.7Q15.9 3.5 15.9 4.7V6.9"/>
+    <path d="M5.7 6.9L6.7 19.1Q6.8 20.5 8.3 20.5H15.7Q17.2 20.5 17.3 19.1L18.3 6.9M10 10.5V16.8M14 10.5V16.8"/>
+  </g>
+</svg>

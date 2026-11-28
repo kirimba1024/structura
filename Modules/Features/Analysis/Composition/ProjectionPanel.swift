@@ -117,7 +117,7 @@ struct ModelControls: View {
             Button {
                 presentation.rotationPaused.toggle()
             } label: {
-                ActionIcon(presentation.rotationPaused || reduceMotion ? "play.fill" : "pause.fill")
+                ActionIcon(presentation.rotationPaused || reduceMotion ? CommandIcon.resume.symbol : CommandIcon.pause.symbol)
             }
             .frame(width: Appearance.controlHeight).hoverHint(
                 reduceMotion

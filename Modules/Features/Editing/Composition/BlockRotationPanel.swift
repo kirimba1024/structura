@@ -50,7 +50,7 @@ struct BlockRotationPanel: View {
         let value = quarters < 0 ? "−90°" : "+90°"
         let title = "Rotate " + value + " around " + axis.rawValue
         return IconActionButton(
-            quarters < 0 ? "rotate.left" : "rotate.right", title: title,
+            quarters < 0 ? CommandIcon.rotateLeft.symbol : CommandIcon.rotate.symbol, title: title,
             detail: "Turn the selection one quarter turn around world " + axis.rawValue + ". Undo restores its previous state.",
             borderColor: Appearance.axes[axis.index]
         ) { turn(axis, quarters) }

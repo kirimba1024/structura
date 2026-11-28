@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Exposed blocks</title>
+  <g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.1 9.1L9.6 5.5L16.1 9.1V16.3L9.6 20L3.1 16.3ZM3.1 9.1L9.6 12.8L16.1 9.1M9.6 12.8V20"/>
+    <path d="M17.8 5.6L19.6 4.2M19.6 10.9H21.4M19 15.8L21 17.2"/>
+  </g>
+</svg>

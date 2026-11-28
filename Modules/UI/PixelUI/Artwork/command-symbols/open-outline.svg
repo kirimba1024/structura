@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Open / Browse</title>
+  <g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.5 16.7V6.2Q3.5 4.7 5 4.7H9.1L11.4 7.1H18.8Q20.5 7.1 20.5 8.8V9.8"/>
+    <path d="M5.5 10.3H20.1Q21.7 10.3 21.2 11.8L19.2 17.8Q18.8 19.3 17.1 19.3H5.1Q3.3 19.3 3.6 17.6L4.1 11.7Q4.3 10.3 5.5 10.3Z"/>
+  </g>
+</svg>

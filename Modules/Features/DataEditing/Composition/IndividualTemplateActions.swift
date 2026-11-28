@@ -19,7 +19,7 @@ struct IndividualTemplateActions: View {
                     .hintPopover(isPresented: $failureShown) { Text(failure).font(Appearance.note).padding(8).frame(width: 264).background(Appearance.paper) }
             }
             IconActionButton(
-                "checkmark.shield", title: "Validate copy",
+                CommandIcon.validateCopy.symbol, title: "Validate copy",
                 detail: "Check this copy's properties, inventory and quantity. The source and current selection stay unchanged.", enabled: !individual.busy
             ) {
                 individual.refresh(in: session)

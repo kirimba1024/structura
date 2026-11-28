@@ -3,6 +3,7 @@ import DataEditing
 import Document
 import Editing
 import Foundation
+import PixelUI
 
 enum EditorSaveOwner: Equatable {
     case document
@@ -88,12 +89,12 @@ enum EditorCommand: CaseIterable, Hashable {
     }
     var symbol: String {
         switch self {
-        case .undo: "arrow.uturn.backward"
-        case .redo: "arrow.uturn.forward"
-        case .apply: "checkmark"
-        case .cancel: "xmark"
-        case .save: "structura.save"
-        case .delete: "trash"
+        case .undo: CommandIcon.undo.symbol
+        case .redo: CommandIcon.redo.symbol
+        case .apply: CommandIcon.apply.symbol
+        case .cancel: CommandIcon.cancel.symbol
+        case .save: CommandIcon.save.symbol
+        case .delete: CommandIcon.delete.symbol
         }
     }
 

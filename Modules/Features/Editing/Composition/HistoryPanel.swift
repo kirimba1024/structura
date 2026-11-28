@@ -50,7 +50,7 @@ struct HistoryPanel: View {
                 let target = selectedIndex(history)
                 let entry = target > 0 ? history.entries[target - 1] : nil
                 IconActionButton(
-                    "eye", title: "Inspect this action",
+                    CommandIcon.inspect.symbol, title: "Inspect this action",
                     detail:
                         "Frame this operation and show a read-only preview. Double-click its row for the same view. The history cursor and Redo stay unchanged.",
                     disabledReason: entry?.canInspect != true

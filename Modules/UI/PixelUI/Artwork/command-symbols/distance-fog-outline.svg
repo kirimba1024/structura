@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Distance fog</title>
+  <g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 11.2L8.7 5.6L12.2 9.7L15 6.9L19.1 11.2"/>
+    <path d="M3.5 15.6H20.5M6.5 19.5H17.5"/>
+  </g>
+</svg>

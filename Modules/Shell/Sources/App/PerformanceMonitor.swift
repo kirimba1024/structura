@@ -49,9 +49,10 @@ struct PerformanceMonitor: View {
     var details: some View {
         VStack(spacing: 0) {
             HStack(spacing: Appearance.grid) {
-                Text("Performance").font(Appearance.note).frame(maxWidth: .infinity, alignment: .leading)
+                ActionLabel("Performance", symbol: CommandIcon.performance.symbol).font(Appearance.note)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 IconActionButton(
-                    "doc.on.doc", title: "Copy performance report",
+                    CommandIcon.copy.symbol, title: "Copy performance report",
                     detail: "Copy the current measurements and workspace context."
                 ) { session.copyPerformanceReport() }
                 IconActionButton("xmark", title: "Close performance details", detail: "Return to the workspace.") { shown = false }

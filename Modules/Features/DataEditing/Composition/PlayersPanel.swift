@@ -35,7 +35,7 @@ struct PlayersPanel: View {
                 VStack(alignment: .leading, spacing: 8) {
                     PixelActionGroup {
                         IconActionButton(
-                            "slider.horizontal.3", title: "Player properties",
+                            CommandIcon.properties.symbol, title: "Player properties",
                             detail:
                                 "Open this saved profile in the shared data editor. Its properties, movement, backup tools and complete typed NBT stay together.",
                             enabled: players.selected != nil
@@ -46,7 +46,7 @@ struct PlayersPanel: View {
                             enabled: players.selected != nil
                         ) { session.openPlayerDataEditor(tab: .inventory) }.frame(width: Appearance.controlHeight)
                         IconActionButton(
-                            "location", title: "Go to player",
+                            CommandIcon.goTo.symbol, title: "Go to player",
                             detail: "Move the camera to this player's saved position and dimension. The saved player stays in place.",
                             enabled: players.selected?.position != nil
                         ) { if let player = players.selected { session.goToPlayer(player) } }.frame(width: Appearance.controlHeight)
@@ -77,7 +77,7 @@ struct PlayersPanel: View {
                 Text(players.status).font(Appearance.note).lineLimit(1).hoverHint(players.status)
                 Spacer()
                 IconActionButton(
-                    "arrow.clockwise", title: "Reload players",
+                    CommandIcon.refresh.symbol, title: "Reload players",
                     detail: "Read this world's saved profile list again. Unsaved profile drafts and pending fields are kept.",
                     enabled: !players.busy && session.editing?.busy != true
                 ) { Task { await players.reload() } }.frame(width: Appearance.controlHeight)

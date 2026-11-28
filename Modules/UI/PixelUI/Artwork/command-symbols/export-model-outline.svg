@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Export 3D model</title>
+  <g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M15.5 8.8L9.5 5.2L3.1 9V16.2L9.5 20L13.6 17.6M3.1 9L9.5 12.8L15.5 9.2M9.5 12.8V20"/>
+    <path d="M13.1 13.6H21M18 10.6L21 13.6L18 16.6"/>
+  </g>
+</svg>

@@ -119,7 +119,8 @@ package struct BlockConditionsPanel: View {
                                 next.properties[key] = text
                                 update(next)
                             }), values: knownProperties[key] ?? [value.properties[key] ?? ""], label: { $0 })
-                    IconActionButton("minus", title: "Remove property condition", detail: "Stop restricting the destination by " + key + ".") {
+                    IconActionButton(CommandIcon.remove.symbol, title: "Remove property condition", detail: "Stop restricting the destination by " + key + ".")
+                    {
                         var next = value
                         next.properties[key] = nil
                         update(next)
@@ -130,7 +131,7 @@ package struct BlockConditionsPanel: View {
                 HStack(spacing: Appearance.grid) {
                     PixelPicker(title: "Block property", selection: $property, values: knownProperties.keys.sorted(), label: { $0 })
                     IconActionButton(
-                        "plus", title: "Add property condition", detail: "Choose a supported value for the reference block's property.",
+                        CommandIcon.add.symbol, title: "Add property condition", detail: "Choose a supported value for the reference block's property.",
                         disabledReason: property.isEmpty || value.properties[property] != nil ? "Choose a property not already in this condition" : nil
                     ) {
                         guard let first = knownProperties[property]?.first else { return }

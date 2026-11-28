@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Paint outline draft</title>
+  <g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M6 3H18Q19 3 19 4V10Q19 11 18 11H14V19Q14 21 12 21Q10 21 10 19V11H6Q5 11 5 10V4Q5 3 6 3Z"/>
+    <path d="M5 8H19M9 3V5.5M15 3V5.5"/>
+  </g>
+</svg>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Move selection</title>
+  <g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M8.1 13V8.1Q8.1 6.2 9.8 6.2Q11.5 6.2 11.5 8.1V9.9V5.9Q11.5 4 13.2 4Q14.9 4 14.9 5.9V9.9V7.1Q14.9 5.4 16.6 5.4Q18.3 5.4 18.3 7.1V10.9Q18.3 9.4 19.7 9.4Q21 9.4 21 11V14Q21 17.5 18.4 20.6H10.6Q9.1 19.7 7.9 18.1L4.2 14.3Q3 13 4.2 12Q5.4 11 6.7 12.1Z"/>
+  </g>
+</svg>

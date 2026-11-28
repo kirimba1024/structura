@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Refresh / Retry</title>
+  <g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.4 9.1C5.8 5.7 8.8 4 12.1 4C15.8 4 18.7 6.3 19.6 9.6M19.6 5V9.6H15.2"/>
+    <path transform="rotate(180 12 12)" d="M4.4 9.1C5.8 5.7 8.8 4 12.1 4C15.8 4 18.7 6.3 19.6 9.6M19.6 5V9.6H15.2"/>
+  </g>
+</svg>

@@ -42,9 +42,13 @@ struct GoToSheet: View {
             }
             if !problem.isEmpty { Text(problem).fixedSize(horizontal: false, vertical: true) }
             PixelActionGroup {
-                IconActionButton("xmark", title: "Cancel", detail: "Close the destination form and keep the current camera and document.") { dismiss() }
-                    .keyboardShortcut(.cancelAction)
-                IconActionButton("location", title: "Go", detail: "Move the camera to the entered destination. This does not move or edit world objects.") {
+                IconActionButton(CommandIcon.cancel.symbol, title: "Cancel", detail: "Close the destination form and keep the current camera and document.") {
+                    dismiss()
+                }
+                .keyboardShortcut(.cancelAction)
+                IconActionButton(
+                    CommandIcon.goTo.symbol, title: "Go", detail: "Move the camera to the entered destination. This does not move or edit world objects."
+                ) {
                     go()
                 }.keyboardShortcut(.defaultAction)
             }

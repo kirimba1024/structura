@@ -108,11 +108,11 @@ extension PlacementGizmo {
     private func drawQuarterTurns(_ projection: GizmoProjection) {
         for turn in quarterTurns {
             let color = hoveredTurn == turn ? NSColor.systemYellow : NSColor(Appearance.sceneAxes[turn.axis.index])
-            drawControlSymbol(turn.quarters > 0 ? "arrow.clockwise" : "arrow.counterclockwise", in: turn.rect, color: color)
+            drawControlSymbol(turn.quarters > 0 ? .rotate : .rotateLeft, in: turn.rect, color: color)
         }
         if let rect = mirrorRect, let selectedAxis {
             drawControlSymbol(
-                "arrow.left.and.right.righttriangle.left.righttriangle.right", in: rect,
+                .mirror, in: rect,
                 color: hoveredMirror ? .systemYellow : NSColor(Appearance.sceneAxes[selectedAxis.index]))
         }
         if let axis = selectedAxis, let box = bodyBox {
@@ -176,10 +176,13 @@ extension PlacementGizmo {
         )
     }
 
-    private func drawControlSymbol(_ name: String, in rect: CGRect, color: NSColor) {
+    private func drawControlSymbol(_ command: CommandIcon, in rect: CGRect, color: NSColor) {
         let config = NSImage.SymbolConfiguration(pointSize: 14, weight: .medium)
             .applying(NSImage.SymbolConfiguration(paletteColors: [color]))
-        guard let symbol = NSImage(systemSymbolName: name, accessibilityDescription: nil)?.withSymbolConfiguration(config) else { return }
+        let artwork = command.template
+        guard let symbol = artwork ?? NSImage(systemSymbolName: command.systemSymbol, accessibilityDescription: nil)?.withSymbolConfiguration(config) else {
+            return
+        }
         NSGraphicsContext.saveGraphicsState()
         let shadow = NSShadow()
         shadow.shadowColor = NSColor.black
@@ -187,8 +190,18 @@ extension PlacementGizmo {
         shadow.set()
         let size = symbol.size
         let scale = min(18 / max(1, size.width), 18 / max(1, size.height))
-        symbol.draw(
-            in: CGRect(x: rect.midX - size.width * scale / 2, y: rect.midY - size.height * scale / 2, width: size.width * scale, height: size.height * scale))
+        let glyph = CGRect(
+            x: rect.midX - size.width * scale / 2, y: rect.midY - size.height * scale / 2, width: size.width * scale, height: size.height * scale)
+        if artwork != nil, let context = NSGraphicsContext.current?.cgContext {
+            context.beginTransparencyLayer(auxiliaryInfo: nil)
+            symbol.draw(in: glyph)
+            context.setBlendMode(.sourceIn)
+            context.setFillColor(color.cgColor)
+            context.fill(glyph)
+            context.endTransparencyLayer()
+        } else {
+            symbol.draw(in: glyph)
+        }
         NSGraphicsContext.restoreGraphicsState()
     }
 

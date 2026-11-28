@@ -1,5 +1,6 @@
 import Editing
 import Foundation
+import PixelUI
 
 enum InspectorPage: CaseIterable {
     case model, textures, info, generation, cleanup
@@ -15,11 +16,11 @@ enum InspectorPage: CaseIterable {
     }
     var symbol: String {
         switch self {
-        case .model: "cube"
-        case .textures: "square.grid.2x2"
-        case .info: "info.circle"
-        case .generation: "oval.tophalf.filled"
-        case .cleanup: "wand.and.stars"
+        case .model: CommandIcon.previewModel.symbol
+        case .textures: CommandIcon.originalTextures.symbol
+        case .info: CommandIcon.info.symbol
+        case .generation: CommandIcon.groundDome.symbol
+        case .cleanup: CommandIcon.cleanup.symbol
         }
     }
     var title: String {

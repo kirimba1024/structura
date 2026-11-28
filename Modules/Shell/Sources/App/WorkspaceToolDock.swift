@@ -80,15 +80,15 @@ struct WorkspaceSceneNavigation: View {
     var body: some View {
         Group {
             if showsFrame {
-                IconActionButton("camera.viewfinder", title: "Frame selection · F", detail: "Fit the selected object in the scene.") {
+                IconActionButton(CommandIcon.frameSelection.symbol, title: "Frame selection · F", detail: "Fit the selected object in the scene.") {
                     session.frameSelection()
                 }.workspaceToolFrame("control.frame")
             }
-            IconActionButton("minus.magnifyingglass", title: "Zoom out", detail: "Move the camera farther from the structure.") {
+            IconActionButton(CommandIcon.zoomOut.symbol, title: "Zoom out", detail: "Move the camera farther from the structure.") {
                 session.zoomStructure(factor: 1.25)
             }
             .accessibilityLabel("Zoom out").workspaceToolFrame("control.zoom-out")
-            IconActionButton("plus.magnifyingglass", title: "Zoom in", detail: "Move the camera closer to the structure.") {
+            IconActionButton(CommandIcon.zoomIn.symbol, title: "Zoom in", detail: "Move the camera closer to the structure.") {
                 session.zoomStructure(factor: 0.8)
             }
             .accessibilityLabel("Zoom in").workspaceToolFrame("control.zoom-in")
@@ -167,7 +167,7 @@ struct WorkspaceToolDock: View {
     private var rail: some View {
         VStack(spacing: Self.gap * 2) {
             IconActionButton(
-                "airplane", title: "Fly · Tab",
+                CommandIcon.fly.symbol, title: "Fly · Tab",
                 detail:
                     "Explore the scene with the mouse and WASD; E and Q move up and down. Tab returns to editing. Selection, camera and pending edits stay with their tool.",
                 selected: session.isFlying, disabledReason: session.flyUnavailable
@@ -181,14 +181,14 @@ struct WorkspaceToolDock: View {
                 PointerTools(editing: editing, session: session, columns: 1, activated: { session.toolControlsShown = true }).navigationButtons
                 PixelActionGroup(columns: 1) {
                     IconActionButton(
-                        "clock.arrow.circlepath", title: "History", detail: "Review the document's accepted actions and Undo or Redo.",
+                        CommandIcon.history.symbol, title: "History", detail: "Review the document's accepted actions and Undo or Redo.",
                         enabled: session.canNavigateWorkspace, selected: session.toolWorkspace == .history
                     ) {
                         session.openTools(.history)
                         session.toolControlsShown = true
                     }.workspaceToolFrame("anchor.History")
                     IconActionButton(
-                        "folder", title: "Files", detail: "Inspect the document's files and available exports.",
+                        CommandIcon.files.symbol, title: "Files", detail: "Inspect the document's files and available exports.",
                         enabled: session.canNavigateWorkspace, selected: session.toolWorkspace == .files
                     ) {
                         session.openTools(.files)
@@ -196,7 +196,7 @@ struct WorkspaceToolDock: View {
                     }.workspaceToolFrame("anchor.Files")
                     if jigsaw {
                         IconActionButton(
-                            "puzzlepiece.extension", title: "Jigsaw project", detail: "Inspect this pack and configure its local generator.",
+                            CommandIcon.jigsaw.symbol, title: "Jigsaw project", detail: "Inspect this pack and configure its local generator.",
                             selected: session.toolControlsShown
                         ) {
                             session.toolControlsShown = true
@@ -209,7 +209,7 @@ struct WorkspaceToolDock: View {
 
     private var closeButton: some View {
         IconActionButton(
-            "xmark", title: "Close " + title.lowercased() + " controls",
+            CommandIcon.cancel.symbol, title: "Close " + title.lowercased() + " controls",
             detail: "Return space to the scene. Accepted changes and pending input stay with their document."
         ) {
             session.closeToolControls()

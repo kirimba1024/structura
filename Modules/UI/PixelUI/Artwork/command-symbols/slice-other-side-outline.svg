@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>View other side of slice</title>
+  <g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4.1 8.2H19.9M16.9 5.2L19.9 8.2L16.9 11.2"/>
+    <path d="M19.9 15.8H4.1M7.1 12.8L4.1 15.8L7.1 18.8"/>
+  </g>
+</svg>

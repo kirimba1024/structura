@@ -179,7 +179,7 @@ struct IssuesButton: View {
     var body: some View {
         Button(action: open) {
             HStack(spacing: 3) {
-                ActionIcon(log.issues.isEmpty ? "list.bullet.rectangle" : "exclamationmark.triangle.fill", size: 24)
+                ActionIcon(log.issues.isEmpty ? CommandIcon.issuesLog.symbol : CommandIcon.issues.symbol, size: 24)
                 if !log.issues.isEmpty {
                     Text(log.issues.count > 99 ? "99+" : "\(log.issues.count)").font(.system(size: 12, weight: .bold, design: .monospaced))
                 }
@@ -236,8 +236,10 @@ struct IssuesSheet: View {
                     log.clear()
                     dismiss()
                 }.disabled(log.issues.isEmpty)
-                IconActionButton("xmark", title: "Close", detail: "Close Issues and return to the editor. The recorded issues remain available.") { dismiss() }
-                    .keyboardShortcut(.defaultAction)
+                IconActionButton(
+                    CommandIcon.cancel.symbol, title: "Close", detail: "Close Issues and return to the editor. The recorded issues remain available."
+                ) { dismiss() }
+                .keyboardShortcut(.defaultAction)
             }
         }
         .padding(20).frame(width: recordsShown ? 760 : 560).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)

@@ -21,7 +21,8 @@ struct ExitSheet: View {
                 Text("Quit Structura?").font(Appearance.title)
                 Spacer(minLength: 0)
                 IconActionButton(
-                    "xmark", title: "Continue editing · Esc", detail: "Close this dialog and return to the current document.", enabled: !session.exit.busy
+                    CommandIcon.cancel.symbol, title: "Continue editing · Esc", detail: "Close this dialog and return to the current document.",
+                    enabled: !session.exit.busy
                 ) { session.exit.continueEditing() }
                 .keyboardShortcut(.cancelAction)
             }
@@ -43,26 +44,34 @@ struct ExitSheet: View {
                 }
             }.frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 8) {
-                Button("Save") { session.exit.saveFiles() }
-                    .disabled(session.exit.busy || !session.exit.hasUnsavedDocumentChanges)
-                    .hoverHint("Save\nWrite document and player changes. This dialog stays open.")
-                    .keyboardShortcut(.defaultAction)
-                    .background {
-                        Button("Save") { session.exit.saveFiles() }
-                            .keyboardShortcut("s", modifiers: .command)
-                            .disabled(session.exit.busy || !session.exit.hasUnsavedDocumentChanges)
-                            .hidden()
-                    }
-                Button("Quit", role: pending.isEmpty ? nil : .destructive) {
+                Button {
+                    session.exit.saveFiles()
+                } label: {
+                    ActionLabel("Save", symbol: CommandIcon.save.symbol)
+                }
+                .disabled(session.exit.busy || !session.exit.hasUnsavedDocumentChanges)
+                .hoverHint("Save\nWrite document and player changes. This dialog stays open.")
+                .keyboardShortcut(.defaultAction)
+                .background {
+                    Button("Save") { session.exit.saveFiles() }
+                        .keyboardShortcut("s", modifiers: .command)
+                        .disabled(session.exit.busy || !session.exit.hasUnsavedDocumentChanges)
+                        .hidden()
+                }
+                Button(role: pending.isEmpty ? nil : .destructive) {
                     session.exit.quit(save: false, discardTemplates: templates)
+                } label: {
+                    ActionLabel("Quit", symbol: CommandIcon.quit.symbol)
                 }
                 .disabled(session.exit.busy)
                 .hoverHint(
                     pending.isEmpty
                         ? "Quit\nClose Structura."
                         : "Quit\nDiscard the listed pending changes and close Structura. Accepted writes finish first.")
-                Button("Main menu", role: pending.isEmpty ? nil : .destructive) {
+                Button(role: pending.isEmpty ? nil : .destructive) {
                     session.exit.mainMenu(discardTemplates: templates)
+                } label: {
+                    ActionLabel("Main menu", symbol: CommandIcon.mainMenu.symbol)
                 }
                 .disabled(session.exit.busy || !session.exit.canReturnToMainMenu)
                 .hoverHint(

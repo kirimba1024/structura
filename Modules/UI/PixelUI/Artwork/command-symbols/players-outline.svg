@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+  <title>Players</title>
+  <g fill="none" stroke="#000" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="10" cy="7.7" r="3.3"/>
+    <path d="M3.8 18.8V17.2C3.8 14.6 6.5 13.2 10 13.2S16.2 14.6 16.2 17.2V18.8ZM16.4 5C18.1 5.2 19.1 6.3 19.1 7.8C19.1 9.3 18.2 10.4 16.8 10.7M18.4 13.5Q20.6 14.5 20.6 17.2V18.8"/>
+  </g>
+</svg>

@@ -3,6 +3,7 @@ import Assets
 import Editing
 import Formats
 import Meshing
+import PixelUI
 import Rendering
 import Voxel
 
@@ -69,7 +70,7 @@ import Voxel
     }
 
     @discardableResult func add(
-        _ title: String, to menu: NSMenu, key: String = "", hint: String? = nil, allowInCollection: Bool = false,
+        _ title: String, to menu: NSMenu, key: String = "", icon: CommandIcon? = nil, hint: String? = nil, allowInCollection: Bool = false,
         enabled: @autoclosure @escaping () -> Bool = true,
         disabledReason: @autoclosure @escaping () -> String? = nil, checked: Bool? = nil, action: @escaping () -> Void
     ) -> NSMenuItem {
@@ -91,15 +92,26 @@ import Voxel
                 guard origin.sheet == nil else { return (false, "Close the current dialog before using this command") }
                 return (true, nil)
             }, action: action)
+        item.image = icon?.menuImage()
         if let checked { item.state = checked ? .on : .off }
         menu.addItem(item)
         return item
     }
 
-    private func command(_ command: WorkspaceCommand, to menu: NSMenu, title: String? = nil) {
+    private func command(_ command: WorkspaceCommand, to menu: NSMenu, title: String? = nil, key: String = "") {
         let session = session
+        let icon: CommandIcon? =
+            switch command {
+            case .findObjects: .search
+            case .players: .players
+            case .diagnostics: nil
+            case .editData, .editEntities, .individual: .properties
+            case .studySelection: .info
+            case .structure: .isolate
+            case .selectionActions: .selectionActions
+            }
         add(
-            title ?? command.title, to: menu, hint: command.hint,
+            title ?? command.title, to: menu, key: key, icon: icon, hint: command.hint,
             enabled: command.enabled(in: session), disabledReason: command.disabledReason(in: session)
         ) { command.perform(in: session) }
     }
@@ -111,7 +123,7 @@ import Voxel
         let owner = requestedOwner ?? origin.saveOwner
         let hint = command == .save && owner == .document ? command.hint(in: origin.editing) : command.hint(in: origin)
         return add(
-            title ?? command.title(in: origin), to: menu, key: key, hint: hint,
+            title ?? command.title(in: origin), to: menu, key: key, icon: CommandIcon(symbol: command.symbol), hint: hint,
             enabled: (command != .save || requestedOwner != nil || origin.saveOwner == owner) && command.disabledReason(in: origin, saving: owner) == nil,
             disabledReason: command == .save && requestedOwner == nil && origin.saveOwner != owner
                 ? "The save target changed; reopen this menu" : command.disabledReason(in: origin, saving: owner)
@@ -134,13 +146,15 @@ import Voxel
         let rootSession = rootSession
         if session.workshop.isJigsawRoom {
             add("Open Jigsaw…", to: menu, key: "o") { session.openJigsawProject() }
-            add("New variation", to: menu, enabled: session.application.jigsaw.generationUnavailable == nil) { session.generateJigsawAssembly() }
+            add("New variation", to: menu, icon: .newVariation, enabled: session.application.jigsaw.generationUnavailable == nil) {
+                session.generateJigsawAssembly()
+            }
             return
         }
-        add("Open world…", to: menu, key: "o", allowInCollection: true) { session.chooseWorld() }
-        add("Open structure…", to: menu, allowInCollection: true) { rootSession.workshop.openFile() }
+        add("Open world…", to: menu, key: "o", icon: .open, allowInCollection: true) { session.chooseWorld() }
+        add("Open structure…", to: menu, icon: .openStructure, allowInCollection: true) { rootSession.workshop.openFile() }
         add("Open Jigsaw…", to: menu, allowInCollection: true) { rootSession.openJigsawProject() }
-        add("New structure", to: menu, key: "n", allowInCollection: true) { rootSession.workshop.createEmpty() }
+        add("New structure", to: menu, key: "n", icon: .newStructure, allowInCollection: true) { rootSession.workshop.createEmpty() }
         let editing = session.editing
         let ready = { editing != nil && editing?.busy == false && editing?.fileBusy == false }
         command(.save, to: menu, key: "s")
@@ -187,11 +201,11 @@ import Voxel
             if EditorCommand.cancel.enabled(in: session) { command(.cancel, to: menu, title: "Cancel preview") }
             if session.commandContext == .jigsaw { return }
             menu.addItem(.separator())
-            add("Copy selection", to: menu, key: "c", enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) {
+            add("Copy selection", to: menu, key: "c", icon: .copy, enabled: ready() && (editing?.selection != nil || editing?.virtualStructure != nil)) {
                 origin.copySelection()
             }
-            add("Move selection…", to: menu, key: "x", enabled: ready() && editing?.selection != nil) { origin.copySelection(.move) }
-            add("Paste", to: menu, key: "v", enabled: ready() && origin.availableClipboard != nil) { origin.pasteClipboard() }
+            add("Move selection…", to: menu, key: "x", icon: .move, enabled: ready() && editing?.selection != nil) { origin.copySelection(.move) }
+            add("Paste", to: menu, key: "v", icon: .paste, enabled: ready() && origin.availableClipboard != nil) { origin.pasteClipboard() }
             command(.delete, to: menu, key: "\u{8}")
             let deselect = add("Deselect", to: menu, key: "a", enabled: ready() && origin.hasSelection) { origin.clearSelection() }
             deselect.keyEquivalentModifierMask = [.command, .shift]
@@ -292,20 +306,22 @@ import Voxel
         command(.selectionActions, to: menu)
         menu.addItem(.separator())
         let blocks = editing?.selection != nil && editing?.selectedEntity == nil && editing?.selectedGroup == nil && editing?.virtualStructure == nil
-        add("Replace selected blocks…", to: menu, enabled: blocks) { session.openTools(.blocks) }
-        add("Selection shape and connectivity…", to: menu, enabled: blocks) {
+        add("Replace selected blocks…", to: menu, icon: .replaceBlocks, enabled: blocks) { session.openTools(.blocks) }
+        add("Selection shape and connectivity…", to: menu, icon: .selectionOptions, enabled: blocks) {
             session.openTools(.selection)
         }
         add("Extend layer…", to: menu, enabled: blocks) { session.openTools(.extrusion) }
-        add("Ground and dome…", to: menu, enabled: blocks) { session.openTools(.generation) }
-        add(session.isIsolatedWorkspace ? "Structure cleanup…" : "Clean a copy in Isolate…", to: menu, enabled: blocks) { session.openTools(.cleanup) }
+        add("Ground and dome…", to: menu, icon: .groundDome, enabled: blocks) { session.openTools(.generation) }
+        add(session.isIsolatedWorkspace ? "Structure cleanup…" : "Clean a copy in Isolate…", to: menu, icon: .cleanup, enabled: blocks) {
+            session.openTools(.cleanup)
+        }
         menu.addItem(.separator())
         command(
             .editData, to: menu,
             title: blocks && (editing?.selection?.volume ?? 0) > 1 ? "Properties of block at A…" : WorkspaceCommand.editData.title)
         if editing?.selectedEntity == nil { command(.editEntities, to: menu) }
         menu.addItem(.separator())
-        add("Copy to Isolate…", to: menu, enabled: session.canIsolateSelection, disabledReason: session.isolateSelectionUnavailable) {
+        add("Copy to Isolate…", to: menu, icon: .copyToIsolate, enabled: session.canIsolateSelection, disabledReason: session.isolateSelectionUnavailable) {
             session.isolateSelection()
         }
     }
@@ -323,11 +339,11 @@ import Voxel
         if !session.isLocalWorkspace {
             add(session.maps.shown || session.atlasShown ? "Close map (M)" : "Open map (M)", to: menu, enabled: ready) { session.toggleMap() }
         }
-        add("Frame selection (F)", to: menu, enabled: ready) { session.frameSelection() }
-        if !session.isLocalWorkspace { add("Go to coordinates…", to: menu, enabled: ready) { session.sheet = .goTo } }
+        add("Frame selection (F)", to: menu, icon: .frameSelection, enabled: ready) { session.frameSelection() }
+        if !session.isLocalWorkspace { add("Go to coordinates…", to: menu, icon: .goTo, enabled: ready) { session.sheet = .goTo } }
         menu.addItem(.separator())
         if !session.isLocalWorkspace {
-            add("Lighting…", to: menu, enabled: ready) {
+            add("Lighting…", to: menu, icon: .lighting, enabled: ready) {
                 session.showScene()
                 session.lightingShown = true
             }

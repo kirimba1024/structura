@@ -28,7 +28,7 @@ package struct MaterialChoices: View {
                             .hoverHint(title + " · " + identifier)
                         Spacer(minLength: 0)
                         IconActionButton(
-                            "minus", title: "Remove from " + title.lowercased(),
+                            CommandIcon.remove.symbol, title: "Remove from " + title.lowercased(),
                             detail: identifier + " leaves this condition. Existing blocks stay unchanged until an edit is accepted."
                         ) { update(selected.filter { $0 != identifier }) }
                     }

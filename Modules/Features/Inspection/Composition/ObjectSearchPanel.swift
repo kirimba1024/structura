@@ -86,7 +86,7 @@ struct ObjectSearchPanel: View {
                     }
                 }
                 IconActionButton(
-                    search.running ? "stop.fill" : "magnifyingglass", title: search.running ? "Stop search" : "Find objects · Return",
+                    search.running ? CommandIcon.stop.symbol : CommandIcon.search.symbol, title: search.running ? "Stop search" : "Find objects · Return",
                     detail: search.running
                         ? "Stop reading more data and keep the results found so far, marked as partial."
                         : "Search the selected categories by name, ID or UUID in "
@@ -196,7 +196,7 @@ struct ObjectSearchPanel: View {
                     IconActionButton("square", title: "Clear marked entities", detail: "Clear the marks on all result pages.", enabled: !search.marked.isEmpty)
                     { search.clearMarks() }
                     IconActionButton(
-                        "cursorarrow", title: "Select marked entities",
+                        CommandIcon.select.symbol, title: "Select marked entities",
                         detail: "Select exactly the marked entities for a shared move or deletion. Blocks and unmarked entities stay outside the selection.",
                         disabledReason: groupSelectionUnavailable
                     ) { selectMarkedEntities() }
@@ -206,13 +206,13 @@ struct ObjectSearchPanel: View {
             if search.pageCount > 1 {
                 HStack {
                     IconActionButton(
-                        "chevron.left", title: "Previous results", detail: "Show the previous page of up to 64 matches.",
+                        CommandIcon.chevronLeft.symbol, title: "Previous results", detail: "Show the previous page of up to 64 matches.",
                         disabledReason: search.page == 0 ? "This is the first page." : nil
                     ) { search.turnPage(-1) }
                     let first = search.page * ObjectSearchSession.pageSize
                     Text("\((first+1).formatted())–\((first+search.rows.count).formatted()) of \(result.matches.count.formatted())")
                     IconActionButton(
-                        "chevron.right", title: "Next results", detail: "Show the next page of up to 64 matches.",
+                        CommandIcon.chevronRight.symbol, title: "Next results", detail: "Show the next page of up to 64 matches.",
                         disabledReason: search.page + 1 >= search.pageCount ? "This is the last page." : nil
                     ) { search.turnPage(1) }
                 }
@@ -225,12 +225,12 @@ struct ObjectSearchPanel: View {
             let match = search.chosen
             PixelActionGroup {
                 IconActionButton(
-                    "location", title: "Go to result",
+                    CommandIcon.goTo.symbol, title: "Go to result",
                     detail: "Move the camera to this result. A saved player opens its dimension; document data stays unchanged.",
                     disabledReason: match == nil ? "Choose a result first." : search.stale ? "Search again for current results." : nil
                 ) { if let match { go(match) } }
                 IconActionButton(
-                    "cursorarrow", title: "Select result", detail: "Select this object in the active document without changing its data.",
+                    CommandIcon.select.symbol, title: "Select result", detail: "Select this object in the active document without changing its data.",
                     disabledReason: match == nil
                         ? "Choose a result first."
                         : search.stale
@@ -244,7 +244,7 @@ struct ObjectSearchPanel: View {
                     Task { _ = await session.selectSearchResult(match, editing: editing, generation: generation) }
                 }
                 IconActionButton(
-                    "slider.horizontal.3", title: "Inspect result",
+                    CommandIcon.properties.symbol, title: "Inspect result",
                     detail: "Open the shared data editor for this object or saved player. An inventory match opens its exact item field.",
                     disabledReason: match == nil
                         ? "Choose a result first."

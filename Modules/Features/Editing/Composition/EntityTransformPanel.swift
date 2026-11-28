@@ -56,12 +56,12 @@ struct EntityTransformPanel: View {
                             HStack(spacing: Appearance.grid) {
                                 Text(axis.rawValue).font(Appearance.note).foregroundStyle(Appearance.axes[axis.index])
                                 IconActionButton(
-                                    "rotate.left", title: "Rotate −90° around " + axis.rawValue,
+                                    CommandIcon.rotateLeft.symbol, title: "Rotate −90° around " + axis.rawValue,
                                     detail: "Turn the attached object one quarter turn backwards around world " + axis.rawValue
                                         + ". Undo restores its previous state.", borderColor: Appearance.axes[axis.index]
                                 ) { transform.turn(axis, quarters: -1, in: session) }
                                 IconActionButton(
-                                    "rotate.right", title: "Rotate +90° around " + axis.rawValue,
+                                    CommandIcon.rotate.symbol, title: "Rotate +90° around " + axis.rawValue,
                                     detail: "Turn the attached object one quarter turn forwards around world " + axis.rawValue
                                         + ". Undo restores its previous state.", borderColor: Appearance.axes[axis.index]
                                 ) { transform.turn(axis, quarters: 1, in: session) }

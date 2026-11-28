@@ -25,11 +25,11 @@ struct ClipboardPanel: View {
             if showsActions {
                 PixelActionGroup {
                     IconActionButton(
-                        "doc.on.doc", title: "Copy · ⌘C", detail: "Keep the current selection on the clipboard. The original stays unchanged.",
+                        CommandIcon.copy.symbol, title: "Copy · ⌘C", detail: "Keep the current selection on the clipboard. The original stays unchanged.",
                         disabledReason: editing.selection != nil || editing.virtualStructure != nil ? nil : "Select blocks or a region first"
                     ) { session.copySelection() }
                     IconActionButton(
-                        "doc.on.clipboard", title: "Paste · ⌘V",
+                        CommandIcon.paste.symbol, title: "Paste · ⌘V",
                         detail: "Place an independent clipboard copy with a cursor preview. Apply accepts it; Undo reverses placement.",
                         disabledReason: session.availableClipboard != nil ? nil : "Copy a selection or import a structure first"
                     ) { session.pasteClipboard() }
@@ -45,7 +45,7 @@ struct ClipboardPanel: View {
                 Section("Clipboard · \(clipboard.size.x) × \(clipboard.size.y) × \(clipboard.size.z)") {
                     PixelActionGroup {
                         IconActionButton(
-                            "selection.pin.in.out", title: "Restore selection",
+                            CommandIcon.restoreSelection.symbol, title: "Restore selection",
                             detail: "Select the original copied area again. This does not paste or change blocks."
                         ) { session.restoreCopiedSelection() }
                         .disabled(
@@ -53,7 +53,7 @@ struct ClipboardPanel: View {
                                 ? nil
                                 : editing.preview != nil ? "Apply or cancel the current preview first" : "The copied area is not available in this document")
                         IconActionButton(
-                            "doc.on.clipboard", title: "Paste at original position",
+                            CommandIcon.paste.symbol, title: "Paste at original position",
                             detail: "Preview a complete clipboard copy at its original lower corner. Apply accepts it; the original contents stay unchanged.",
                             disabledReason: session.originalClipboardPasteUnavailable
                         ) { session.pasteClipboard(atOriginalPosition: true) }
@@ -73,11 +73,11 @@ struct ClipboardPanel: View {
                         ) { session.pasteClipboard(usingOptions: true) }.disabled(
                             reason: editing.preview != nil ? "Apply or cancel the current preview first" : nil)
                         IconActionButton(
-                            "slider.horizontal.3", title: "Paste options…",
+                            CommandIcon.pasteOptions.symbol, title: "Paste options…",
                             detail: "Open clipboard copy count, step and destination filter. Opening the form does not change the document."
                         ) { session.openCopyOptions() }
                         IconActionButton(
-                            "square.and.arrow.up", title: "Export clipboard…",
+                            CommandIcon.exportStructure.symbol, title: "Export clipboard…",
                             detail: "Write the clipboard contents to a separate structure file. The source document stays unchanged."
                         ) { editing.exportStructure() }.disabled(reason: editing.fileBusy ? "Wait for the current file operation to finish" : nil)
                     }.buttonStyle(PixelButtonStyle(expands: true))

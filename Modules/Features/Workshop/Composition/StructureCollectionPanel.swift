@@ -105,11 +105,11 @@ struct StructureCollectionPanel: View {
                 workshop.documentForPresentation?.sheet = .issues
             }
             IconActionButton(
-                "folder", title: "Choose collection folder", detail: "Browse structures without changing their files.",
+                CommandIcon.open.symbol, title: "Choose collection folder", detail: "Browse structures without changing their files.",
                 disabledReason: collection.saving || workshop.busy ? "Wait for the current operation." : nil
             ) { workshop.chooseCollectionFolder() }
             IconActionButton(
-                "arrow.clockwise", title: "Refresh collection", detail: "Read the file list again and refresh visible previews.",
+                CommandIcon.refresh.symbol, title: "Refresh collection", detail: "Read the file list again and refresh visible previews.",
                 disabledReason: collection.requestedFolder == nil || collection.saving || workshop.busy
                     ? "Choose a folder and finish the current operation first." : nil
             ) { collection.refresh() }
@@ -164,12 +164,12 @@ struct StructureCollectionPanel: View {
             Spacer(minLength: 4)
             if collection.pageCount > 1 {
                 IconActionButton(
-                    "chevron.left", title: "Previous page", detail: "Browse the previous structures.",
+                    CommandIcon.chevronLeft.symbol, title: "Previous page", detail: "Browse the previous structures.",
                     disabledReason: collection.pageIndex == 0 ? "This is the first page." : nil
                 ) { collection.page(collection.pageIndex - 1) }
                 Text("\(collection.pageIndex+1) / \(collection.pageCount)").font(Appearance.note).monospacedDigit()
                 IconActionButton(
-                    "chevron.right", title: "Next page", detail: "Browse the next structures.",
+                    CommandIcon.chevronRight.symbol, title: "Next page", detail: "Browse the next structures.",
                     disabledReason: collection.pageIndex + 1 == collection.pageCount ? "This is the last page." : nil
                 ) { collection.page(collection.pageIndex + 1) }
             }
@@ -181,7 +181,7 @@ struct StructureCollectionPanel: View {
             ActionIcon("exclamationmark.triangle")
             Text(message).font(Appearance.note).textSelection(.enabled).lineLimit(4).hoverHint(message)
             Spacer(minLength: 0)
-            IconActionButton("arrow.clockwise", title: "Retry", detail: "Retry this collection operation.", action: retry)
+            IconActionButton(CommandIcon.refresh.symbol, title: "Retry", detail: "Retry this collection operation.", action: retry)
                 .disabled(collection.saving || workshop.busy)
             IconActionButton("folder", title: "Browse…", detail: "Choose a different structure collection folder.") { workshop.chooseCollectionFolder() }
                 .disabled(collection.saving || workshop.busy)

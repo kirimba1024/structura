@@ -77,7 +77,7 @@ struct LoadingStatusBar: View {
                     }
                 if retry {
                     IconActionButton(
-                        "arrow.clockwise", title: "Retry unavailable terrain",
+                        CommandIcon.refresh.symbol, title: "Retry unavailable terrain",
                         detail: "Retry loading terrain that failed. Accepted document edits stay unchanged. Check Issues if the same source cannot be read."
                     ) { Task { await session.coordinator?.retry() } }
                 }
@@ -108,12 +108,16 @@ struct LoadingDetailsPanel: View {
                     Text(title).font(Appearance.body).lineLimit(2)
                     Spacer(minLength: 4)
                     if let cancelOpening {
-                        headerButton("stop", title: "Cancel opening", detail: "Cancel this opening and keep the previous document.", action: cancelOpening)
+                        headerButton(
+                            CommandIcon.stop.symbol, title: "Cancel opening", detail: "Cancel this opening and keep the previous document.",
+                            action: cancelOpening)
                     }
                     headerButton(
                         "arrow.clockwise", title: "Reload unavailable terrain", detail: "Retry unavailable columns. Accepted document edits stay unchanged.",
                         action: reload)
-                    headerButton("xmark", title: "Close loading details", detail: "Return to the scene. Loading and accepted changes continue.", action: close)
+                    headerButton(
+                        CommandIcon.cancel.symbol, title: "Close loading details", detail: "Return to the scene. Loading and accepted changes continue.",
+                        action: close)
                 }
                 ForEach(uniqueMessages, id: \.self) { message in
                     Text(message).font(Appearance.note).fixedSize(horizontal: false, vertical: true).textSelection(.enabled)

@@ -36,7 +36,7 @@ struct WorkspaceToolbar: View {
     @ViewBuilder func control(_ part: Part) -> some View {
         switch part {
         case .returnToSource:
-            IconActionButton("arrow.left", title: session.returnDocumentTitle, detail: session.returnDocumentDetail) {
+            IconActionButton(CommandIcon.back.symbol, title: session.returnDocumentTitle, detail: session.returnDocumentDetail) {
                 if acceptsAction() { session.showWorld() }
             }
         case .editing:
@@ -91,7 +91,7 @@ struct WorkspaceRoomControls: View {
 
     @ViewBuilder var controls: some View {
         IconActionButton(
-            "cube.transparent", title: "Isolate",
+            CommandIcon.isolate.symbol, title: "Isolate",
             detail:
                 "Open your independent room. Right-click for New, Open and the structure collection. Returning keeps the room's work, camera and selection.",
             selected: session.isIsolatedWorkspace && !session.workshop.isJigsawRoom, disabledReason: session.isolateWorkspaceUnavailable
@@ -102,7 +102,7 @@ struct WorkspaceRoomControls: View {
             Button("Structure collection…") { if acceptsAction() { session.workshop.browseCollection() } }
         }.disabled(session.workshop.busy)
         IconActionButton(
-            "puzzlepiece.extension", title: "Jigsaw",
+            CommandIcon.jigsaw.symbol, title: "Jigsaw",
             detail: "Open a prepared Jigsaw pack, inspect its assembly and roll the dice for another variation. Returning keeps the current view.",
             enabled: session.canChangeEditorMode, selected: session.workshop.isJigsawRoom
         ) { if acceptsAction() { session.showJigsaw() } }

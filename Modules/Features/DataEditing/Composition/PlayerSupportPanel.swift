@@ -48,7 +48,7 @@ struct PlayerSupportPanel: View {
             ) { expanded.toggle() }.frame(width: Appearance.controlHeight)
                 .hintPopover(isPresented: $expanded) { controls.padding(8).frame(width: 304).background(Appearance.paper).font(Appearance.note) }
             IconActionButton(
-                "location", title: "Go to last death", detail: "Move the camera to the saved death location and open its dimension.\n" + deathNote,
+                CommandIcon.goTo.symbol, title: "Go to last death", detail: "Move the camera to the saved death location and open its dimension.\n" + deathNote,
                 disabledReason: death == nil ? deathNote : nil
             ) { Task { await session.goToLastDeath(id: id) } }.frame(width: Appearance.controlHeight)
             IconActionButton(

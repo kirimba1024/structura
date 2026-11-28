@@ -126,10 +126,10 @@ struct PointerTools: View {
                 ForEach(PointerTool.allCases, id: \.self) { tool in
                     let symbol =
                         switch tool {
-                        case .select: "cursorarrow"
-                        case .paint: "paintbrush"
-                        case .erase: "eraser"
-                        case .terrain: "mountain.2"
+                        case .select: CommandIcon.select.symbol
+                        case .paint: CommandIcon.paint.symbol
+                        case .erase: CommandIcon.erase.symbol
+                        case .terrain: CommandIcon.terrain.symbol
                         }
                     let detail =
                         switch tool {
@@ -163,7 +163,7 @@ struct PointerTools: View {
 
     @ViewBuilder private var navigationControls: some View {
         IconActionButton(
-            "magnifyingglass", title: "Search", detail: "Find supported objects in the active document by name, ID or UUID, then go to a result.",
+            CommandIcon.search.symbol, title: "Search", detail: "Find supported objects in the active document by name, ID or UUID, then go to a result.",
             selected: !session.isFlying && session.editorMode == .search, disabledReason: WorkspaceCommand.findObjects.disabledReason(in: session)
         ) {
             session.openSearch()
@@ -173,7 +173,7 @@ struct PointerTools: View {
         .accessibilityLabel("Search").accessibilityAddTraits(!session.isFlying && session.editorMode == .search ? .isSelected : [])
         .workspaceToolFrame("anchor.Search")
         IconActionButton(
-            "book", title: "Wiki", detail: "Read useful Minecraft reference articles here. Opening the website is a separate action.",
+            CommandIcon.wiki.symbol, title: "Wiki", detail: "Read useful Minecraft reference articles here. Opening the website is a separate action.",
             selected: !session.isFlying && session.editorMode == .wiki
         ) {
             session.openWiki()

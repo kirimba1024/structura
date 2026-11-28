@@ -36,7 +36,7 @@ struct JigsawRoomView: View {
                                     Text("\(Int(context.date.timeIntervalSince(start))) s").font(Appearance.note).monospacedDigit()
                                 }
                             }
-                            IconActionButton("stop", title: "Stop", detail: "Cancel this request and keep the previous assembly.") {
+                            IconActionButton(CommandIcon.stop.symbol, title: "Stop", detail: "Cancel this request and keep the previous assembly.") {
                                 workspace.cancel()
                                 session.application.jigsawCommandTask?.cancel()
                             }
@@ -85,14 +85,14 @@ struct JigsawRoomView: View {
     private var header: some View {
         HStack(spacing: 8) {
             PixelActionGroup {
-                IconActionButton("arrow.left", title: session.returnDocumentTitle, detail: "Keep this view and return to the previous document.") {
+                IconActionButton(CommandIcon.back.symbol, title: session.returnDocumentTitle, detail: "Keep this view and return to the previous document.") {
                     session.workshop.returnToDocument()
                 }
-                IconActionButton("folder", title: "Open Jigsaw…", detail: "Open one prepared project or datapack ZIP.", enabled: !busy) {
+                IconActionButton(CommandIcon.open.symbol, title: "Open Jigsaw…", detail: "Open one prepared project or datapack ZIP.", enabled: !busy) {
                     session.applicationRoot.openJigsawProject()
                 }
                 TextActionButton(
-                    "New variation", symbol: "dice",
+                    "New variation", symbol: CommandIcon.newVariation.symbol,
                     detail: "Generate another layout of this pack with a new seed. The previous result stays visible until it is ready.",
                     disabledReason: busy ? "Wait for the current request" : workspace.generationUnavailable, prominent: true
                 ) {
