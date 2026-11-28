@@ -9,110 +9,41 @@ import XCTest
 
 final class InventoryNBTSaveTests: XCTestCase {
     func testReorderedContainerComponentKeepsTypedItemsThroughWorldSaveAndConflict() async throws {
-        let fixture = try SaveWorldFixture()
-        defer { fixture.remove() }
-        let point = BlockPosition(x: 2, y: 1, z: 2)
-        let selection = BlockSelection(point, point)
-        let region = fixture.world.appendingPathComponent("region")
-        let file = region.appendingPathComponent("r.0.0.mca")
-        let containerPath = try NBTPath("Items[0].components.minecraft:container")
         let first = containerItem("minecraft:iron_pickaxe", slot: 2, type: 4)
         let second = containerItem("minecraft:stone", slot: 7, type: 8)
-        let stack: NBT = .compound([
+        let original: NBT = .compound([
             "Slot": .byte(0), "id": .string("minecraft:shulker_box"), "count": .int(1),
             "components": .compound(["minecraft:container": .list(type: 10, [first, second]), "minecraft:custom_data": SaveWorldFixture.typed]),
         ])
-        var chunk = try SaveWorldFixture.fields(fixture.root())
-        let chest = try XCTUnwrap(chunk["block_entities"]?.items.first)
-        let initial = try NBTPath("Items").replacing(in: chest, with: .list(type: 10, [stack]))
-        chunk["block_entities"] = .list(type: 10, [initial])
-        try AnvilWriter.write([point.column: NBTWriter.encode(.compound(chunk))], to: region)
-        let originalBytes = try Data(contentsOf: file)
-
-        let document = fixture.document()
-        let original = try await document.readSelection(selection)
-        XCTAssertEqual(original.objects.first.map { $0.moved(to: point).data }, initial)
         let changedItem = try NBTPath("item.count").replacing(in: second, with: .int(3))
-        let edited = try containerPath.replacing(in: initial, with: .list(type: 10, [changedItem, first]))
-        let command = try BlockNBTEdit(
-            original: original, point: point, text: SNBT.encode(edited), baseline: SNBT.encode(initial), remove: false
-        ).proposal
-        _ = try await document.edit(command.validatedEdits(), label: command.label, id: UUID())
-        XCTAssertEqual(try Data(contentsOf: file), originalBytes)
-
-        let externalPath = NBTPath(
-            components: containerPath.components + [.index(0), .key("item"), .key("components"), .key("minecraft:custom_data"), .key("test:long")])
-        let externalChest = try externalPath.replacing(in: initial, with: .long(9_007_199_254_740_997))
-        chunk["block_entities"] = .list(type: 10, [externalChest])
-        try AnvilWriter.write([point.column: NBTWriter.encode(.compound(chunk))], to: region)
-        let externalBytes = try Data(contentsOf: file)
-        do {
-            _ = try await document.save()
-            XCTFail("The external inventory change was overwritten")
-        } catch {
-            XCTAssertTrue(error.localizedDescription.contains("changed"), error.localizedDescription)
-        }
-        XCTAssertEqual(try Data(contentsOf: file), externalBytes)
-        let pending = await document.status()
-        XCTAssertTrue(pending.isDirty)
-        XCTAssertTrue(pending.canUndo)
-
-        try originalBytes.write(to: file, options: .atomic)
-        _ = try await document.save()
-        XCTAssertEqual(try fixture.root()["block_entities"]?.items.first, edited)
-        let reopened = try await fixture.document().readSelection(selection)
-        XCTAssertEqual(reopened.objects.first.map { $0.moved(to: point).data }, edited)
-        _ = try await document.undo(id: UUID())
-        _ = try await document.save()
-        XCTAssertEqual(try fixture.root()["block_entities"]?.items.first, initial)
-        _ = try await document.redo(id: UUID())
-        _ = try await document.save()
-        XCTAssertEqual(try fixture.root()["block_entities"]?.items.first, edited)
+        let edited = try NBTPath("components.minecraft:container").replacing(in: original, with: .list(type: 10, [changedItem, first]))
+        let externalPath = try NBTPath("components.minecraft:container[0].item.components.minecraft:custom_data.test:long")
+        let external = try externalPath.replacing(in: original, with: .long(9_007_199_254_740_997))
+        try await checkInventorySave(originalStack: original, editedStack: edited, externalStack: external)
     }
 
     func testRemovedChargedProjectileKeepsTheRemainingForeignNBTThroughWorldSave() async throws {
-        func projectile(_ id: String, type: UInt8, marker: Int64) -> NBT {
-            .compound([
-                "id": .string(id), "count": .int(1),
-                "components": .compound([
-                    "minecraft:custom_data": .compound(["test:empty": .list(type: type, []), "test:long": .long(marker)])
-                ]),
-            ])
-        }
-        let fixture = try SaveWorldFixture()
-        defer { fixture.remove() }
-        let point = BlockPosition(x: 2, y: 1, z: 2)
-        let selection = BlockSelection(point, point)
-        let arrow = projectile("minecraft:arrow", type: 4, marker: 9_007_199_254_740_993)
-        let rocket = projectile("minecraft:firework_rocket", type: 8, marker: 9_007_199_254_740_995)
-        let crossbow: NBT = .compound([
+        let arrow = stack("minecraft:arrow", type: 4, marker: 9_007_199_254_740_993)
+        let rocket = stack("minecraft:firework_rocket", type: 8, marker: 9_007_199_254_740_995)
+        let original: NBT = .compound([
             "Slot": .byte(0), "id": .string("minecraft:crossbow"), "count": .int(1),
             "components": .compound(["minecraft:charged_projectiles": .list(type: 10, [arrow, rocket])]),
         ])
-        var chunk = try SaveWorldFixture.fields(fixture.root())
-        let chest = try XCTUnwrap(chunk["block_entities"]?.items.first)
-        let initial = try NBTPath("Items").replacing(in: chest, with: .list(type: 10, [crossbow]))
-        chunk["block_entities"] = .list(type: 10, [initial])
-        try AnvilWriter.write([point.column: NBTWriter.encode(.compound(chunk))], to: fixture.world.appendingPathComponent("region"))
+        let edited = try NBTPath("components.minecraft:charged_projectiles").replacing(in: original, with: .list(type: 10, [rocket]))
+        try await checkInventorySave(originalStack: original, editedStack: edited)
+    }
 
-        let document = fixture.document()
-        let original = try await document.readSelection(selection)
-        XCTAssertEqual(original.objects.first.map { $0.moved(to: point).data }, initial)
-        let path = try NBTPath("Items[0].components.minecraft:charged_projectiles")
-        let edited = try path.replacing(in: initial, with: .list(type: 10, [rocket]))
-        let command = try BlockNBTEdit(
-            original: original, point: point, text: SNBT.encode(edited), baseline: SNBT.encode(initial), remove: false
-        ).proposal
-        _ = try await document.edit(command.validatedEdits(), label: command.label, id: UUID())
-        _ = try await document.save()
-        let reopened = try await fixture.document().readSelection(selection)
-        XCTAssertEqual(reopened.objects.first.map { $0.moved(to: point).data }, edited)
-        _ = try await document.undo(id: UUID())
-        _ = try await document.save()
-        XCTAssertEqual(try fixture.root()["block_entities"]?.items.first, initial)
-        _ = try await document.redo(id: UUID())
-        _ = try await document.save()
-        XCTAssertEqual(try fixture.root()["block_entities"]?.items.first, edited)
+    func testRemovingAnItemFromABundleKeepsTheRemainingForeignNBTThroughWorldSaveAndConflict() async throws {
+        let stone = stack("minecraft:stone", type: 4, marker: 9_007_199_254_740_993)
+        let oak = stack("minecraft:oak_planks", type: 8, marker: 9_007_199_254_740_995)
+        let original: NBT = .compound([
+            "Slot": .byte(0), "id": .string("minecraft:bundle"), "count": .int(1),
+            "components": .compound(["minecraft:bundle_contents": .list(type: 10, [stone, oak])]),
+        ])
+        let edited = try NBTPath("components.minecraft:bundle_contents").replacing(in: original, with: .list(type: 10, [oak]))
+        let externalPath = try NBTPath("components.minecraft:bundle_contents[1].components.minecraft:custom_data.test:long")
+        let external = try externalPath.replacing(in: original, with: .long(9_007_199_254_740_999))
+        try await checkInventorySave(originalStack: original, editedStack: edited, externalStack: external)
     }
 
     func testAmbiguousBlockInventoryRefusesBeforeApplyAndUnchangedItemsSurviveUndoRedoSave() async throws {
@@ -160,14 +91,70 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
+    private func checkInventorySave(originalStack: NBT, editedStack: NBT, externalStack: NBT? = nil) async throws {
+        let fixture = try SaveWorldFixture()
+        defer { fixture.remove() }
+        let point = BlockPosition(x: 2, y: 1, z: 2)
+        let selection = BlockSelection(point, point)
+        let region = fixture.world.appendingPathComponent("region")
+        let file = region.appendingPathComponent("r.0.0.mca")
+        let itemsPath = try NBTPath("Items")
+        var chunk = try SaveWorldFixture.fields(fixture.root())
+        let chest = try XCTUnwrap(chunk["block_entities"]?.items.first)
+        let initial = try itemsPath.replacing(in: chest, with: .list(type: 10, [originalStack]))
+        let edited = try itemsPath.replacing(in: chest, with: .list(type: 10, [editedStack]))
+        chunk["block_entities"] = .list(type: 10, [initial])
+        try AnvilWriter.write([point.column: NBTWriter.encode(.compound(chunk))], to: region)
+        let originalBytes = try Data(contentsOf: file)
+
+        let document = fixture.document()
+        let original = try await document.readSelection(selection)
+        XCTAssertEqual(original.objects.first.map { $0.moved(to: point).data }, initial)
+        let command = try BlockNBTEdit(
+            original: original, point: point, text: SNBT.encode(edited), baseline: SNBT.encode(initial), remove: false
+        ).proposal
+        _ = try await document.edit(command.validatedEdits(), label: command.label, id: UUID())
+        XCTAssertEqual(try Data(contentsOf: file), originalBytes)
+
+        if let externalStack {
+            let externalChest = try itemsPath.replacing(in: chest, with: .list(type: 10, [externalStack]))
+            chunk["block_entities"] = .list(type: 10, [externalChest])
+            try AnvilWriter.write([point.column: NBTWriter.encode(.compound(chunk))], to: region)
+            let externalBytes = try Data(contentsOf: file)
+            do {
+                _ = try await document.save()
+                XCTFail("The external inventory change was overwritten")
+            } catch {
+                XCTAssertTrue(error.localizedDescription.contains("changed"), error.localizedDescription)
+            }
+            XCTAssertEqual(try Data(contentsOf: file), externalBytes)
+            let pending = await document.status()
+            XCTAssertTrue(pending.isDirty)
+            XCTAssertTrue(pending.canUndo)
+            try originalBytes.write(to: file, options: .atomic)
+        }
+
+        _ = try await document.save()
+        XCTAssertEqual(try fixture.root()["block_entities"]?.items.first, edited)
+        let reopened = try await fixture.document().readSelection(selection)
+        XCTAssertEqual(reopened.objects.first.map { $0.moved(to: point).data }, edited)
+        _ = try await document.undo(id: UUID())
+        _ = try await document.save()
+        XCTAssertEqual(try fixture.root()["block_entities"]?.items.first, initial)
+        _ = try await document.redo(id: UUID())
+        _ = try await document.save()
+        XCTAssertEqual(try fixture.root()["block_entities"]?.items.first, edited)
+    }
+
     private func containerItem(_ id: String, slot: Int32, type: UInt8) -> NBT {
+        .compound(["slot": .int(slot), "item": stack(id, type: type, marker: 9_007_199_254_740_993)])
+    }
+
+    private func stack(_ id: String, type: UInt8, marker: Int64) -> NBT {
         .compound([
-            "slot": .int(slot),
-            "item": .compound([
-                "id": .string(id), "count": .int(1),
-                "components": .compound([
-                    "minecraft:custom_data": .compound(["test:empty": .list(type: type, []), "test:long": .long(9_007_199_254_740_993)])
-                ]),
+            "id": .string(id), "count": .int(1),
+            "components": .compound([
+                "minecraft:custom_data": .compound(["test:empty": .list(type: type, []), "test:long": .long(marker)])
             ]),
         ])
     }

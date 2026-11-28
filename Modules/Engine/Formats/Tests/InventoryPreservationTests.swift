@@ -117,8 +117,8 @@ final class InventoryPreservationTests: XCTestCase {
     }
 
     func testChargedProjectilesWithTheSameIDKeepTheirTypesAfterReorderRemovalAndEdit() throws {
-        let first = projectile(type: 4, marker: 9_007_199_254_740_993)
-        let second = projectile(type: 8, marker: 9_007_199_254_740_995)
+        let first = stack("minecraft:arrow", type: 4, marker: 9_007_199_254_740_993)
+        let second = stack("minecraft:arrow", type: 8, marker: 9_007_199_254_740_995)
         let original = crossbow([first, second])
         let edited = try NBTPath("count").replacing(in: second, with: .int(2))
         for entries in [[second, first], [second], [edited, first]] {
@@ -129,16 +129,37 @@ final class InventoryPreservationTests: XCTestCase {
     }
 
     func testIndistinguishableProjectileDeletionRefusesOnlyWhenTypesDiffer() throws {
-        let first = projectile(type: 4, marker: 9_007_199_254_740_993)
-        let second = projectile(type: 8, marker: 9_007_199_254_740_993)
+        let first = stack("minecraft:arrow", type: 4, marker: 9_007_199_254_740_993)
+        let second = stack("minecraft:arrow", type: 8, marker: 9_007_199_254_740_993)
         let original = crossbow([first, second])
         let unchanged = try SNBT.decode(SNBT.encode(original))
         XCTAssertEqual(try unchanged.preservingEmptyListTypes(from: original), original)
         let parsed = try SNBT.decode(SNBT.encode(crossbow([first])))
         XCTAssertThrowsError(try parsed.preservingEmptyListTypes(from: original)) {
-            XCTAssertTrue($0.localizedDescription.contains("ambiguous changes to charged projectiles"))
+            XCTAssertTrue($0.localizedDescription.contains("ambiguous changes to minecraft:charged_projectiles"))
         }
         XCTAssertEqual(try parsed.preservingEmptyListTypes(from: crossbow([first, first])), crossbow([first]))
+    }
+
+    func testBundlePreservesInputOrderAndNamesTheComponentOnAmbiguousRemoval() throws {
+        func bundle(_ items: [NBT]) -> NBT {
+            .compound([
+                "id": .string("minecraft:bundle"),
+                "components": .compound(["minecraft:bundle_contents": .list(type: 10, items)]),
+            ])
+        }
+        let stone = stack("minecraft:stone", type: 4, marker: 9_007_199_254_740_993)
+        let oak = stack("minecraft:oak_planks", type: 8, marker: 9_007_199_254_740_995)
+        let original = bundle([stone, oak])
+        let expected = bundle([oak, stone])
+        let reordered = try SNBT.decode(SNBT.encode(expected))
+        XCTAssertEqual(try reordered.preservingEmptyListTypes(from: original), expected)
+
+        let otherStone = stack("minecraft:stone", type: 8, marker: 9_007_199_254_740_993)
+        let removed = try SNBT.decode(SNBT.encode(bundle([stone, oak])))
+        XCTAssertThrowsError(try removed.preservingEmptyListTypes(from: bundle([stone, otherStone, oak]))) {
+            XCTAssertTrue($0.localizedDescription.contains("ambiguous changes to minecraft:bundle_contents"))
+        }
     }
 
     private func crossbow(_ items: [NBT]) -> NBT {
@@ -148,9 +169,9 @@ final class InventoryPreservationTests: XCTestCase {
         ])
     }
 
-    private func projectile(type: UInt8, marker: Int64) -> NBT {
+    private func stack(_ id: String, type: UInt8, marker: Int64) -> NBT {
         .compound([
-            "id": .string("minecraft:arrow"), "count": .int(1),
+            "id": .string(id), "count": .int(1),
             "components": .compound([
                 "minecraft:custom_data": .compound(["test:empty": .list(type: type, []), "test:long": .long(marker)])
             ]),

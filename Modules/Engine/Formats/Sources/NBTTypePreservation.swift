@@ -36,7 +36,8 @@ package enum NBTTypePreservation {
 private enum NBTTypeContext: Equatable {
     case ordered
     case inventory(slotKey: String)
-    case entities, projectiles, itemComponents
+    case itemStacks(component: String)
+    case entities, itemComponents
 }
 
 private final class NBTTypeFrame {
@@ -86,7 +87,8 @@ private final class NBTTypeFrame {
             }
             switch kind {
             case .entities where type == 10 && oldType == 10: matchedEntries = try Self.matchEntities(values, old: old)
-            case .projectiles where type == 10 && oldType == 10: matchedEntries = try Self.matchProjectiles(values, old: old)
+            case .itemStacks(let component) where type == 10 && oldType == 10:
+                matchedEntries = try Self.matchItemStacks(values, old: old, component: component)
             default: matchedEntries = nil
             }
             items.reserveCapacity(values.count)
@@ -105,7 +107,8 @@ private final class NBTTypeFrame {
             case "Entities", "Passengers": childContext = .entities
             case "components" where previousFields["id"]?.text != nil: childContext = .itemComponents
             case "minecraft:container" where context == .itemComponents: childContext = .inventory(slotKey: "slot")
-            case "minecraft:charged_projectiles" where context == .itemComponents: childContext = .projectiles
+            case "minecraft:charged_projectiles", "minecraft:bundle_contents":
+                childContext = context == .itemComponents ? .itemStacks(component: name) : .ordered
             default: childContext = .ordered
             }
             return (value, previousFields[name], childContext)
@@ -121,7 +124,7 @@ private final class NBTTypeFrame {
 
     func result() -> NBT { compound ? .compound(fields) : .list(type: tag, items) }
 
-    private static func matchProjectiles(_ values: [NBT], old: [NBT]) throws -> [NBT?]? {
+    private static func matchItemStacks(_ values: [NBT], old: [NBT], component: String) throws -> [NBT?]? {
         guard !values.isEmpty, old.contains(where: hasTypedEmptyLists) else { return nil }
         var matches = [NBT?](repeating: nil, count: values.count)
         var used = Set<Int>()
@@ -136,7 +139,7 @@ private final class NBTTypeFrame {
                 }
             } else if sources.contains(where: { hasTypedEmptyLists(old[$0]) }) {
                 throw WorldError.invalid(
-                    "Cannot preserve empty NBT list types after ambiguous changes to charged projectiles. Review the original entries before applying."
+                    "Cannot preserve empty NBT list types after ambiguous changes to \(component). Review the original entries before applying."
                 )
             }
         }
