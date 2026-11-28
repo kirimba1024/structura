@@ -130,6 +130,72 @@ import XCTest
         await session.shutdown()
     }
 
+    func testSurfaceStyleAndContoursShareTheTopRowAndReturnAfterProjection() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        session.openMap(.top)
+        session.maps.colorStyle = MapColorStyle(coloring: .relief, contours: false)
+        let host = NSHostingView(rootView: MapWorkspace(session: session, usesMetal: false).hoverHints())
+
+        func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
+        func popup(_ title: String) -> PixelPopUpButton? {
+            descendants(host).compactMap { $0 as? PixelPopUpButton }.first { $0.accessibilityLabel() == title }
+        }
+        func hint(_ title: String) -> HoverHintTarget? {
+            descendants(host).compactMap { $0 as? HoverHintTarget }.first {
+                !$0.visibleRect.isEmpty && ($0.accessibilityHelp() == title || $0.accessibilityHelp()?.hasPrefix(title + "\n") == true)
+            }
+        }
+
+        for width in [1440, Appearance.minimumWorkspaceWidth] {
+            host.frame = CGRect(x: 0, y: 0, width: width, height: 480)
+            await waitForLayout(host, when: { popup("Map style") != nil && hint("Map style · Relief") != nil && hint("Contours") != nil })
+            let control = try XCTUnwrap(popup("Map style"))
+            let style = try XCTUnwrap(hint("Map style · Relief"))
+            let surface = try XCTUnwrap(hint(MapMode.surface.title))
+            let contours = try XCTUnwrap(hint("Contours"))
+            let styleFrame = control.convert(control.bounds, to: host)
+            let contoursFrame = contours.convert(contours.bounds, to: host)
+            XCTAssertEqual(styleFrame, style.convert(style.bounds, to: host))
+            XCTAssertTrue(host.bounds.contains(styleFrame))
+            XCTAssertTrue(host.bounds.contains(contoursFrame))
+            for frame in [styleFrame, contoursFrame] {
+                XCTAssertEqual(frame.width, Appearance.controlHeight, accuracy: 0.5)
+                XCTAssertEqual(frame.height, Appearance.controlHeight, accuracy: 0.5)
+                XCTAssertEqual(frame.midY, surface.convert(surface.bounds, to: host).midY, accuracy: 0.5)
+            }
+            XCTAssertEqual(contoursFrame.minX - styleFrame.maxX, Appearance.grid, accuracy: 0.5)
+            let cell = try XCTUnwrap(control.cell as? NSPopUpButtonCell)
+            XCTAssertEqual(cell.arrowPosition, .noArrow)
+            XCTAssertFalse(cell.usesItemFromMenu)
+            XCTAssertTrue(cell.menuItem?.title.isEmpty == true)
+            XCTAssertNotNil(cell.menuItem?.image)
+            XCTAssertEqual(control.itemTitles, ["Material", "Height", "Slope", "Relief"])
+            XCTAssertEqual(control.itemArray.map(\.state), [.off, .off, .off, .on])
+        }
+
+        let control = try XCTUnwrap(popup("Map style"))
+        control.selectItem(withTitle: "Height")
+        XCTAssertTrue(control.sendAction(control.action, to: control.target))
+        await waitForLayout(host, when: { hint("Map style · Height") != nil })
+        XCTAssertEqual(session.maps.colorStyle.coloring, .height)
+        XCTAssertEqual(control.itemArray.map(\.state), [.off, .on, .off, .off])
+        session.maps.colorStyle.contours = true
+
+        session.selectLocalMap(.projection)
+        session.maps.selectProjection(.east)
+        await waitForLayout(host, when: { popup("Plane") != nil && popup("Map style") == nil && hint("Contours") == nil })
+        XCTAssertEqual(session.maps.projection, .east)
+        session.selectLocalMap(.surface)
+        await waitForLayout(host, when: { popup("Map style") != nil && hint("Map style · Height") != nil && hint("Contours") != nil })
+        XCTAssertEqual(session.maps.projection, .top)
+        XCTAssertTrue(session.maps.colorStyle.contours)
+        XCTAssertEqual(try XCTUnwrap(popup("Map style")).itemArray.map(\.state), [.off, .on, .off, .off])
+        await session.shutdown()
+    }
+
     func testSliceHasThreePlanesAndItsOtherSideKeepsTheExactPlanePanAndZoom() {
         let maps = MapSession()
         maps.chooseMode(.slice)

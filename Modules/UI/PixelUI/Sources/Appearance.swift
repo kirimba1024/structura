@@ -226,24 +226,31 @@ package struct PixelPicker<Value: Hashable>: View {
     package let label: (Value) -> String
     package let prominent: Bool
     package let expands: Bool
+    private let icon: CommandIcon?
 
     package var body: some View {
-        PixelChoiceMenu(selection: $selection, values: values, label: label, title: title.isEmpty ? nil : title, prominent: prominent, expands: expands)
-            .frame(height: Appearance.controlHeight)
-            .background(Appearance.paper, in: RoundedRectangle(cornerRadius: Appearance.cornerRadius))
-            .modifier(WorkspaceToolControlFrame())
-            .accessibilityLabel(title.isEmpty ? label(selection) : title)
-            .accessibilityValue(label(selection))
-            .hoverHint((title.isEmpty ? "" : title + " · ") + label(selection))
+        PixelChoiceMenu(
+            selection: $selection, values: values, label: label, title: title.isEmpty ? nil : title,
+            prominent: prominent, expands: expands, icon: icon
+        )
+        .frame(height: Appearance.controlHeight)
+        .background(Appearance.paper, in: RoundedRectangle(cornerRadius: Appearance.cornerRadius))
+        .modifier(WorkspaceToolControlFrame())
+        .accessibilityLabel(title.isEmpty ? label(selection) : title)
+        .accessibilityValue(label(selection))
+        .hoverHint((title.isEmpty ? "" : title + " · ") + label(selection))
     }
-    package init(title: String, selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String, prominent: Bool = false, expands: Bool = false)
-    {
+    package init(
+        title: String, selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String,
+        prominent: Bool = false, expands: Bool = false, icon: CommandIcon? = nil
+    ) {
         self.title = title
         self._selection = selection
         self.values = values
         self.label = label
         self.prominent = prominent
         self.expands = expands
+        self.icon = icon
     }
 }
 

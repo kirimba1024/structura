@@ -67,6 +67,14 @@ struct MapWorkspace: View {
                             } action: {
                                 controlFrames[0] = $0
                             }
+                            if !session.atlasShown, session.maps.mode == .surface {
+                                surfaceControls.onGeometryChange(for: CGRect.self) {
+                                    $0.frame(in: .named("map workspace"))
+                                } action: {
+                                    controlFrames[7] = $0
+                                }
+                                .onDisappear { controlFrames[7] = nil }
+                            }
                             if !session.atlasShown {
                                 MapEntityFilterPanel(session: session).onGeometryChange(for: CGRect.self) {
                                     $0.frame(in: .named("map workspace"))
@@ -171,19 +179,23 @@ struct MapWorkspace: View {
         }
     }
 
-    @ViewBuilder private var displayControls: some View {
-        if session.maps.mode == .surface && session.maps.projection.depthAxis == 1 {
-            PixelPicker(
-                title: "Color", selection: Binding(get: { session.maps.colorStyle.coloring }, set: { session.maps.colorStyle.coloring = $0 }),
-                values: MapColoring.allCases, label: { $0.title })
-        }
-        if session.maps.mode == .surface {
+    private var surfaceControls: some View {
+        PixelActionGroup {
+            if session.maps.projection.depthAxis == 1 {
+                PixelPicker(
+                    title: "Map style", selection: Binding(get: { session.maps.colorStyle.coloring }, set: { session.maps.colorStyle.coloring = $0 }),
+                    values: MapColoring.allCases, label: { $0.title }, icon: .materialLayers
+                )
+            }
             PixelIconToggle(
                 CommandIcon.contours.symbol, title: "Contours", detail: "Show height contours every 8 blocks.",
                 isOn: Binding(get: { session.maps.colorStyle.contours }, set: { session.maps.colorStyle.contours = $0 })
             )
             .disabled(session.maps.projection.depthAxis != 1)
-        }
+        }.fixedSize()
+    }
+
+    @ViewBuilder private var displayControls: some View {
         if session.maps.mode == .isometric {
             IconActionButton(
                 CommandIcon.rotateLeft.symbol, title: "Rotate map left",

@@ -7,6 +7,7 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
     package let title: String?
     package let prominent: Bool
     package let expands: Bool
+    private let icon: CommandIcon?
     @Environment(\.isEnabled) private var enabled
 
     package func makeCoordinator() -> Coordinator { Coordinator(selection: $selection, values: values) }
@@ -26,6 +27,7 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
     }
 
     package func sizeThatFits(_ proposal: ProposedViewSize, nsView: PixelPopUpButton, context: Context) -> CGSize? {
+        if icon != nil { return nsView.intrinsicContentSize }
         let natural = nsView.intrinsicContentSize.width
         let chosen = nsView.width(fitting: [nsView.titleOfSelectedItem ?? ""])
         let width =
@@ -53,6 +55,7 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
         let index = selected ?? values.count
         if button.indexOfSelectedItem != index { button.selectItem(at: index) }
         button.updateCheckmark()
+        button.displayIcon = icon
         button.isEnabled = enabled && !values.isEmpty
         if button.prominent != prominent {
             button.prominent = prominent
@@ -78,7 +81,8 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
         }
     }
     package init(
-        selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String, title: String? = nil, prominent: Bool = false, expands: Bool = false
+        selection: Binding<Value>, values: [Value], label: @escaping (Value) -> String,
+        title: String? = nil, prominent: Bool = false, expands: Bool = false, icon: CommandIcon? = nil
     ) {
         self._selection = selection
         self.values = values
@@ -86,6 +90,7 @@ package struct PixelChoiceMenu<Value: Hashable>: NSViewRepresentable {
         self.title = title
         self.prominent = prominent
         self.expands = expands
+        self.icon = icon
     }
 }
 
@@ -97,8 +102,33 @@ extension PixelChoiceMenu where Value: RawRepresentable, Value.RawValue == Strin
 
 package final class PixelPopUpButton: NSPopUpButton {
     package var prominent = false
+
+    fileprivate var displayIcon: CommandIcon? {
+        didSet {
+            guard displayIcon != oldValue, let cell = cell as? NSPopUpButtonCell else { return }
+            cell.usesItemFromMenu = displayIcon == nil
+            cell.arrowPosition = displayIcon == nil ? .arrowAtBottom : .noArrow
+            isBordered = displayIcon == nil
+            imagePosition = displayIcon == nil ? .imageLeft : .imageOnly
+            if let displayIcon {
+                let item = NSMenuItem(title: "", action: nil, keyEquivalent: "")
+                let image = displayIcon.menuImage()
+                image?.size = NSSize(width: Appearance.iconSize, height: Appearance.iconSize)
+                item.image = image
+                cell.menuItem = item
+            } else {
+                cell.synchronizeTitleAndSelectedItem()
+            }
+            invalidateIntrinsicContentSize()
+        }
+    }
     package override var intrinsicContentSize: NSSize {
-        NSSize(width: max(Appearance.controlHeight, super.intrinsicContentSize.width), height: Appearance.controlHeight)
+        let side = Appearance.controlHeight
+        let width = displayIcon == nil ? max(side, super.intrinsicContentSize.width) : side
+        return NSSize(width: width, height: side)
+    }
+    package override var alignmentRectInsets: NSEdgeInsets {
+        displayIcon == nil ? super.alignmentRectInsets : NSEdgeInsets()
     }
     package func width(fitting titles: [String]) -> CGFloat {
         guard let measurement = cell?.copy() as? NSPopUpButtonCell else { return intrinsicContentSize.width }

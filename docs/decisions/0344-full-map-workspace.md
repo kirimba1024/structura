@@ -19,3 +19,21 @@ Slice имеет три координатные плоскости X/Y/Z. Об�
 1×/2×, все шесть направлений, anchors/pan, края input и старые контракты карт.
 Offscreen-кадры осмотрены. Последующие компактные переключатели/меню и фильтр
 имеют собственную проверку; художественная замена значков — UI30-09.
+
+28.11.2026. В Surface значок Map style и Contours перенесены в верхний ряд
+рядом с видами карты. Значок занимает одну ячейку 28×28 pt. Нативное меню
+показывает Material, Height, Slope и Relief с отметкой выбора, а подсказка
+называет стиль. После перехода в Projection и обратно сохраняются стиль
+и горизонтали. [Контракт карты](../product/maps.md).
+
+Первые прогоны `20261128T120501.689020Z-902260` и
+`20261128T121353.108012Z-5c0ada` (оба 2/3) показали ширину нативной области
+33 pt при ячейке 28 pt. Offscreen-проверка с собранным PixelUI измерила
+`alignmentRectInsets.left` у AppKit в 5 pt. При нулевом отступе области
+кнопки и подсказки совпали (28×28 pt). Исправление действует при показе иконки.
+
+Финальная проверка `TOOLCHAINS=com.apple.dt.toolchain.Metal.32023.922.4 ./dev test MapViewportTests/testSurfaceStyleAndContoursShareTheTopRowAndReturnAfterProjection PixelChoiceMenuTests/testMenusShowDisclosureAndNeverCutTheChosenLabel`
+прошла 2/2 в Debug при ширинах Surface 1040 и 1440 pt. Прогон
+`20261128T122207.451530Z-bf7210`, PID 26754, журнал `tests.log`.
+SHA-256 неизменного снимка
+`0cc6bf0243eed10bee3b3370735ec64e7a011ac4977428194e4f331546f6da0f`.
