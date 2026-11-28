@@ -1,0 +1,219 @@
+{
+  "date": "2026-11-28",
+  "scope": "AN2 existing skeletal sampling path and 64-zombie Release measurement; no production rewrite or new cache format.",
+  "status": "passed; current path verified and measured, further EntityRig/cache migration retained as an unselected candidate.",
+  "head": "26a5ee916e849422df8edb4afc78b126897b42f6",
+  "configuration": "Release",
+  "source_sha256": "b761a1d87fa2e3f7abfa8a366673add2d745b19a48a4c296017b68ae601689e3",
+  "source_files_sha256": {
+    "Modules/Shell/Tests/EntityRigMeasurementsTests.swift": "92e99b086903bedf117434c87ba94fcbbb21bfbe60e3ac55d035bdd53e294a6d",
+    "Modules/Shell/Tests/ModelMotionIsolationTests.swift": "590a2c898da661c0e9fe5c5d7fe79568051a66c84cdba2596660bde4f8ff4a2f",
+    "Modules/Shell/Tests/HurtTargetTests.swift": "cd80dfb9b343f38bee6e9377df7499a607652318f84f9d11ed9c1e6e623e4b39",
+    "Modules/Shell/Tests/EntityIdlePreviewTests.swift": "0a29c922de3fbb637efcdba51713b8c4f1495c6dfa8df9fb4383b9831ed31065",
+    "Modules/Engine/Meshing/Tests/EntityIdleMotionTests.swift": "481d7eef9a66fdc2a76ce5f09133c9042673894351f6969928c712cd1510c46b",
+    "Modules/Engine/Meshing/Sources/EntityMotion.swift": "e777d000c9b15ca47c121aba9f174b1ed6edb197bd64b1eb6fe36263c2f0c80d",
+    "Modules/Engine/Meshing/Sources/EntityIdleMotion.swift": "67eaa6c671e886c93a000bb8cb6de6ec83be543aad6065626c122d99eca9122b",
+    "Modules/Engine/Rendering/Sources/EntityMotionBuffers.swift": "9aaa3e4fe4a1c8c21449caa9f3c640615642ae85baf15b57a0b26e0141cca974",
+    "Modules/Engine/Streaming/Sources/Cache/TerrainPacketCodec.swift": "c619d3c878915db637e992f77a5b64df4ce54a703d33135e4929fea2e83c53b7"
+  },
+  "measurement": {
+    "animated_isolation_bytes": 590080,
+    "animated_packet_bytes": 544000,
+    "animated_packet_cache_supported": false,
+    "creatures": 64,
+    "geometry_rebuilt_per_frame": false,
+    "matrix_bytes_per_frame": 15360,
+    "motion_definition_bytes": 238848,
+    "moving_parts": 320,
+    "previous_cache_format_rejected": true,
+    "profiles": [
+      {
+        "checksum": 0,
+        "mode": "paused",
+        "thread_cpu_ms": [
+          0.003667,
+          0.003584,
+          0.003541,
+          0.003541,
+          0.003667,
+          0.003584,
+          0.003583,
+          0.003542,
+          0.003583,
+          0.003792,
+          0.003625,
+          0.003583,
+          0.003667,
+          0.003625,
+          0.003625,
+          0.003625,
+          0.003625,
+          0.003667,
+          0.003625,
+          0.003625,
+          0.003625,
+          0.003625,
+          0.003666,
+          0.003666,
+          0.003666,
+          0.003667,
+          0.003625,
+          0.003625,
+          0.003667,
+          0.003666,
+          0.003542,
+          0.003583
+        ],
+        "median_ms": 0.003625,
+        "p95_ms": 0.003667,
+        "maximum_ms": 0.003792,
+        "warmup_frames": 4,
+        "measured_frames": 32,
+        "quantile_method": "nearest rank"
+      },
+      {
+        "checksum": 0.11962813138961792,
+        "mode": "idle",
+        "thread_cpu_ms": [
+          0.037458,
+          0.037417,
+          0.037083,
+          0.03725,
+          0.03725,
+          0.037208,
+          0.037417,
+          0.037166,
+          0.037209,
+          0.037292,
+          0.037166,
+          0.037292,
+          0.03725,
+          0.037167,
+          0.037167,
+          0.037166,
+          0.037292,
+          0.037333,
+          0.037375,
+          0.037333,
+          0.037417,
+          0.037375,
+          0.0375,
+          0.037417,
+          0.0375,
+          0.037375,
+          0.037459,
+          0.037375,
+          0.037375,
+          0.037209,
+          0.037375,
+          0.037458
+        ],
+        "median_ms": 0.037333,
+        "p95_ms": 0.0375,
+        "maximum_ms": 0.0375,
+        "warmup_frames": 4,
+        "measured_frames": 32,
+        "quantile_method": "nearest rank"
+      }
+    ],
+    "source_data_unchanged": true,
+    "stationary_encoded_bytes": 52856,
+    "stationary_isolation_bytes": 305152,
+    "stationary_packet_bytes": 305152,
+    "three_matrix_buffers_allocated_bytes": 46080,
+    "uuid_phase_count": 64,
+    "method": "Thread CPU time in the actual EntityMotionBuffers.sample used by Rendering; geometry and definitions prepared before 4 warmup and 32 measured frames. Pause and Idle sample the same 320 part motions in the same process. Real prepareIsolation measures total owned bytes for static and animated packets.",
+    "baseline_kind": "current paused/static versus current animated; not an old/new implementation benchmark",
+    "gpu_duration_measured": false,
+    "live_fps_measured": false,
+    "prepare_latency_measured": false
+  },
+  "verification": {
+    "report": "build/dev/runs/20261127T234921.361497Z-84057b/run.json",
+    "command": "test --configuration Release EntityRigMeasurementsTests EntityIdleMotionTests/testNestedChannelsPreserveRestHierarchyAndEntityPlacement EntityIdleMotionTests/testUUIDPhaseIsStableAndDifferentBetweenCreatures ModelMotionIsolationTests EntityIdlePreviewTests/testReduceMotionKeepsThirtyPreviewFramesStillAndManualInputAvailable HurtTargetTests",
+    "environment": {
+      "STRUCTURA_ENTITY_RIG_MEASUREMENTS": "/private/tmp/structura-rig-cost-2026-11-28/raw.json",
+      "TEST_RUNNER_STRUCTURA_ENTITY_RIG_MEASUREMENTS": "/private/tmp/structura-rig-cost-2026-11-28/raw.json"
+    },
+    "pid": 65273,
+    "seconds": 741.348,
+    "status": "passed",
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "package-tests",
+        "status": "passed",
+        "pid": 65281,
+        "seconds": 306.304,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 2,
+          "passedTests": 2,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261127T234921.361497Z-84057b/package-tests.log"
+      },
+      {
+        "name": "tests",
+        "status": "passed",
+        "pid": 65959,
+        "seconds": 434.328,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 9,
+          "passedTests": 9,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "log": "<PROJECT>/build/dev/runs/20261127T234921.361497Z-84057b/tests.log"
+      }
+    ]
+  },
+  "requirements": {
+    "hierarchy": "Existing multi-axis/nested-channel test passed in Release.",
+    "phase": "Existing UUID stability/phase test and 64 unique fixture phases passed; remeshing the same saved entities yields equal motions.",
+    "clocks_and_pause": "All 3 ModelMotionIsolationTests passed; texture/camera and creature time remain separate.",
+    "targeted_hurt": "All 4 HurtTargetTests passed, including absent/hidden targets and selection generation.",
+    "reduced_motion": "30-frame preview and manual-input test passed.",
+    "cache": "Static packet round-trip matched geometry/ranges; STQ6 with recomputed valid checksum rejected. Joint motions explicitly remain unsupported for terrain disk caching.",
+    "cost": "64 zombies, 320 motions, Release CPU samples and exact packet/buffer/Isolate byte counts retained.",
+    "proposed_types_and_bone_cache": "No new EntityRig type or persistent joint table was implemented; these remain an architectural candidate, not a completed feature."
+  },
+  "decision": "The current pose stage uses about 0.037 ms CPU and 45 KiB for three matrix buffers. This measurement supplies no performance reason for a second rig representation or animated terrain cache. Further migration is removed from active execution and kept as a conditional candidate; original AN2 proposal is preserved.",
+  "limits": [
+    "Headless/offscreen targeted Release checks only; no live window, world writes, downloads, new caches or full matrix.",
+    "No product code, animation formulas, CPU/GPU ABI or persistent cache format changed.",
+    "The measurements describe this run; no speedup, total frame cost, energy or cross-implementation equivalence is claimed."
+  ],
+  "baseline": {
+    "docs/plan.md": {
+      "before": "1388d43286361c709bbd34b3cd1e8551369ace47",
+      "sha256": "8cdba2cc31386685a4597458028a8061f07707db0af080b969bf93094e4e87ac"
+    },
+    "docs/research/2026-10-28-claude-entity-animation.md": {
+      "before": "34f8d87c98658689039f328adff27f23735a01e1",
+      "sha256": "6248ee6e52350e6880eb2a6f2cb0204e2dbdaa827c80e45e5e8b73bd98456451"
+    },
+    "docs/research/2026-10-28-claude-followup.md": {
+      "before": "c351fb3ffbea44dbee519549c29523700f868d98",
+      "sha256": "61b0b361c696302ca41e0d86133aabb1de9ac81eddc905914ed2678b30d7622f"
+    },
+    "docs/decisions/0455-native-creature-animation-clips.md": {
+      "before": "1fd606825da3ad26e59c60fdc4bb801010742d45",
+      "sha256": "4f06b347b8f307be6ff3e6ee020aefe04b2793ff4b2c90bde782ec394db71c0e"
+    },
+    "docs/product/models-and-animation.md": {
+      "before": "1f5f546fb2a1b5334101d4c3d39342416b854737",
+      "sha256": "50f6c0573f43fb42bc81e0a29b3119ab1e52113a10b0c4068776b8ca74eaacba"
+    },
+    "docs/product/data-and-individual.md": {
+      "before": "ebe7f10f7ae15507857e38599e32894a2b1ee482",
+      "sha256": "265ce34a4af692951729fd4de82607086e210193c3ec949d619f56b25fea6b0d"
+    }
+  },
+  "cleanup": "Raw measurement and staging metadata removed after this compact report and committed test retain their useful content."
+}
