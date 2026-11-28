@@ -1,4 +1,5 @@
 import Concurrency
+import Darwin
 import DataEditing
 import Diagnostics
 import Document
@@ -10,7 +11,15 @@ import XCTest
 
 @MainActor final class NBTRootSessionTests: XCTestCase {
     func testFormsAndPathsShareOneDecodeAndAcceptedTypedChangesReuseTheirResult() async throws {
-        try await sharedForms()
+        guard ProcessInfo.processInfo.environment["STRUCTURA_NBT_FIELD_MEASUREMENT"] == "1" else {
+            return try await sharedForms()
+        }
+        let before = cpuMilliseconds()
+        let (result, memory) = await ProcessMemory.observing(every: .milliseconds(10)) { @MainActor in try await self.sharedForms() }
+        let cpu = cpuMilliseconds() - before
+        try result.get()
+        let report: [String: Any] = ["pid": ProcessInfo.processInfo.processIdentifier, "cpu_ms": cpu, "memory": memory.fields]
+        print("A12_NBT_PROCESS " + String(decoding: try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys]), as: UTF8.self))
     }
 
     private func sharedForms() async throws {
@@ -34,6 +43,7 @@ import XCTest
             let targets = try await worker.run { try InventoryTargets.read(document, entities: false, includeEquipment: true) }
             XCTAssertFalse(targets.isEmpty)
             let ready = start.duration(to: .now)
+            var formsReady = ready
             for cycle in 0..<20 {
                 let gridRoot = try await roots.read(text, worker: worker)
                 let key = cycle.isMultiple(of: 2) ? "Items" : "EnderItems"
@@ -45,10 +55,32 @@ import XCTest
                 await properties.refresh(text, dataVersion: 3955)
                 await fields.refresh(text, search: "")
                 await sections.refresh(text, entities: false, worker: worker, roots: roots)
+                if cycle == 0 { formsReady = start.duration(to: .now) }
             }
             XCTAssertEqual(decodes.withLock { $0 }, 1)
+            let switches = start.duration(to: .now)
+            let updatesStarted = ContinuousClock.now
+            var outputBytes = 0
+            for step in 1...10 {
+                text = try await fields.replacing(text, at: [.key("Health")], with: String(20 - step), player: false)
+                outputBytes += text.utf8.count
+                await fields.refresh(text, search: "Health")
+                await properties.refresh(text, dataVersion: 3955)
+                await sections.refresh(text, entities: false, worker: worker, roots: roots)
+                let root = try await roots.read(text, worker: worker)
+                let grid = try await worker.run {
+                    try InventoryGridData(document: root, key: "Items", path: [], player: false, equipment: false, dataVersion: 3955)
+                }
+                XCTAssertEqual(grid.entries.count, 1)
+                XCTAssertEqual(root["Health"], .float(Float(20 - step)))
+                XCTAssertEqual(fields.rows.map(\.label), ["Health"])
+                XCTAssertFalse(properties.fields.isEmpty)
+                XCTAssertEqual(decodes.withLock { $0 }, 1)
+            }
+            let updates = updatesStarted.duration(to: .now)
+            let inventoryRoot = try await roots.read(text, worker: worker)
             let editor = inventory.editor(key: "Items", path: [], dataVersion: 3955)
-            editor.reconcile(entries: [0: try XCTUnwrap(document["Items"]?.items.first)], owner: try InventoryOwner(root: document, path: []))
+            editor.reconcile(entries: [0: try XCTUnwrap(inventoryRoot["Items"]?.items.first)], owner: try InventoryOwner(root: inventoryRoot, path: []))
             editor.countText = "9"
             editor.acceptInput(source: text, key: "Items", path: [], dataVersion: 3955, acceptance: "", current: { text }, accept: { text = $0 })
             await editor.waitUntilIdle()
@@ -57,11 +89,24 @@ import XCTest
             XCTAssertEqual(updated["Items"]?.items.first?["count"], .int(9))
             XCTAssertEqual(updated["Foreign"], .long(9_007_199_254_740_993))
             XCTAssertEqual(updated["Empty"], document["Empty"])
+            XCTAssertEqual(updated["Health"], .float(10))
+            XCTAssertEqual(updated["Payload"], document["Payload"])
             XCTAssertEqual(decodes.withLock { $0 }, 1)
-            print(
-                "AUD11-30 \(bytes) bytes: data ready \(ready), 20 form/path switches \(start.duration(to: .now)), decodes \(decodes.withLock { $0 }), before \(before?.fields ?? [:]), after \(ProcessMemory.read()?.fields ?? [:])"
-            )
+            let milliseconds: (Duration) -> Double = { Double($0.components.seconds) * 1000 + Double($0.components.attoseconds) / 1e15 }
+            let report: [String: Any] = [
+                "payload_bytes": bytes, "initial_root_ms": milliseconds(ready), "initial_forms_ms": milliseconds(formsReady),
+                "initial_switches": 20, "initial_switches_ms": milliseconds(switches), "field_updates": 10, "field_updates_ms": milliseconds(updates),
+                "field_output_utf8_bytes": outputBytes, "root_decode_calls": decodes.withLock { $0 },
+                "memory_before": before?.fields as Any? ?? NSNull(), "memory_after": ProcessMemory.read()?.fields as Any? ?? NSNull(),
+            ]
+            print("A12_NBT_SAMPLE " + String(decoding: try JSONSerialization.data(withJSONObject: report, options: [.sortedKeys]), as: UTF8.self))
         }
+    }
+
+    private func cpuMilliseconds() -> Double {
+        var usage = rusage()
+        getrusage(RUSAGE_SELF, &usage)
+        return Double(usage.ru_utime.tv_sec + usage.ru_stime.tv_sec) * 1000 + Double(usage.ru_utime.tv_usec + usage.ru_stime.tv_usec) / 1000
     }
 
     func testConcurrentReadersShareWorkExactBytesInvalidateAndInvalidRawHasNoRoot() async throws {
