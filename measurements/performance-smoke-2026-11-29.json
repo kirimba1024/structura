@@ -1,0 +1,185 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "O5 absolute gates from a prepared Release snapshot. Five existing verified scenarios execute in one headless Normal XCTest process. Relative comparisons use the independent paired series.",
+  "process_id": 75577,
+  "sample_count_per_scenario": 1,
+  "scenarios": {
+    "entity-move": {
+      "result": {
+        "status": "passed",
+        "milliseconds": 7.736999999906402,
+        "budget_ms": 1000
+      },
+      "sample": {
+        "cpuMilliseconds": 7.776999999999987,
+        "footprintAfter": 94536616,
+        "footprintBefore": 94438312,
+        "milliseconds": 7.736999999906402,
+        "residentAfter": 129581056,
+        "residentBefore": 129449984,
+        "thermalAfter": 0,
+        "thermalBefore": 0
+      },
+      "fixture_sha256": "9f2b071daa7c088729785ff2449f883e4f0fa6a8cbe5a105810237378655c88f",
+      "cache": "warm",
+      "work": {}
+    },
+    "map-cold-column": {
+      "result": {
+        "status": "passed",
+        "milliseconds": 227.4524583335733,
+        "budget_ms": 1000
+      },
+      "sample": {
+        "cpuMilliseconds": 97.43200000000002,
+        "footprintAfter": 77448032,
+        "footprintBefore": 69616480,
+        "milliseconds": 227.4524583335733,
+        "residentAfter": 109166592,
+        "residentBefore": 101318656,
+        "thermalAfter": 0,
+        "thermalBefore": 0
+      },
+      "fixture_sha256": "55dc1a00c451eca461c227b8419b3e0257e498b56eebb975eea3f1ac9c50c20a",
+      "cache": "fresh-store-os-cache-uncontrolled",
+      "work": {
+        "decodes": 1,
+        "known_surface_pixels": 256,
+        "reads": 1
+      }
+    },
+    "open-first": {
+      "result": {
+        "status": "passed",
+        "milliseconds": 848.965416669671,
+        "budget_ms": 15000
+      },
+      "sample": {
+        "cpuMilliseconds": 892.3629999999998,
+        "footprintAfter": 188630120,
+        "footprintBefore": 173540384,
+        "milliseconds": 848.965416669671,
+        "residentAfter": 320438272,
+        "residentBefore": 267059200,
+        "thermalAfter": 0,
+        "thermalBefore": 0
+      },
+      "fixture_sha256": "b83f03dc0da0a2f1023aff84bef41399e95e6ab73e6288e02f989c9e24b361f6",
+      "cache": "fresh-session-os-cache-uncontrolled",
+      "work": {}
+    },
+    "render-32": {
+      "result": {
+        "status": "passed",
+        "milliseconds": 7.278333338035736,
+        "budget_ms": 1000
+      },
+      "sample": {
+        "cpuMilliseconds": 4.044999999999959,
+        "footprintAfter": 210109328,
+        "footprintBefore": 210092944,
+        "milliseconds": 7.278333338035736,
+        "residentAfter": 120995840,
+        "residentBefore": 120963072,
+        "thermalAfter": 0,
+        "thermalBefore": 0
+      },
+      "fixture_sha256": "55dc1a00c451eca461c227b8419b3e0257e498b56eebb975eea3f1ac9c50c20a",
+      "cache": "warm",
+      "work": {}
+    },
+    "save-recover": {
+      "result": {
+        "status": "passed",
+        "milliseconds": 5.796166668005753,
+        "budget_ms": 1000
+      },
+      "sample": {
+        "cpuMilliseconds": 2.009999999999991,
+        "footprintAfter": 87704464,
+        "footprintBefore": 87704464,
+        "milliseconds": 5.796166668005753,
+        "residentAfter": 122486784,
+        "residentBefore": 122486784,
+        "thermalAfter": 0,
+        "thermalBefore": 0
+      },
+      "fixture_sha256": "6230b624e80d002374007a4038f2c0eb9465012cfec8b513cb9e71209aa8e945",
+      "cache": "fresh-document",
+      "work": {}
+    }
+  },
+  "full_dev_invocation_seconds": 6.05,
+  "runner_smoke_seconds": 5.265,
+  "duration_budget_seconds": 180,
+  "tool_tests_passed": 31,
+  "files_sha256": {
+    "Modules/Shell/Tests/ScenarioBenchmark.swift": "f20c52fd9fcae3db0419f2963ffff642a356cd614e650d5cb41a915b9146832b",
+    "tools/performance.py": "3719bd322078e47a6e5eced1b107206f03dd699163a6be2aa396ee665916d17f",
+    "tools/test_performance.py": "0c4a00d946aed4bd0ef630d95beff73fae70ae9e665b8feaf4c187cb56b84bb2"
+  },
+  "verification": {
+    "head": "df9e804e307208551e766f48dabf33986e8a770d",
+    "source_sha256": "fe087477fb88cacd6e20f9667bab38a3b7ff6eee9d91350f82bfe19d56c1b226",
+    "sources_unchanged": true,
+    "products_sha256": "71b89ceaac2f4488bfb4cba821b98e4bba17e631c47a67331b5fec4ea4c36cfc",
+    "artifact_preparation": {
+      "run": "build/dev/runs/20261128T235028.868927Z-49ed83/run.json",
+      "command": "perf prepare --output <PROJECT>/build/dev/performance-smoke-2026-11-29/artifact",
+      "pid": 75511,
+      "seconds": 12.156,
+      "log": "build/dev/runs/20261128T235028.868927Z-49ed83/performance.log"
+    },
+    "dev_smoke": {
+      "run": "build/dev/runs/20261128T235041.330307Z-307a31/run.json",
+      "command": "perf smoke <PROJECT>/build/dev/performance-smoke-2026-11-29/artifact --output <PROJECT>/build/dev/performance-smoke-2026-11-29/result",
+      "pid": 75566,
+      "seconds": 5.766,
+      "log": "build/dev/runs/20261128T235041.330307Z-307a31/performance.log"
+    },
+    "xctest": {
+      "run": "build/dev/performance-smoke-2026-11-29/result/sample/runs/20261128T235042.223770Z-c59646/run.json",
+      "command": "performance tests",
+      "pid": 75574,
+      "seconds": 4.495,
+      "log": "build/dev/performance-smoke-2026-11-29/result/sample/runs/20261128T235042.223770Z-c59646/tests.log"
+    },
+    "test_summary": {
+      "result": "Passed",
+      "totalTestCount": 5,
+      "passedTests": 5,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": [],
+      "slowestTests": [
+        {
+          "test": "WorkflowPerformanceTests/testOpenReopenAndCancelWithoutWindow()",
+          "seconds": 1.7295199632644653,
+          "result": "Passed"
+        },
+        {
+          "test": "ScenePerformanceTests/testColdReadDecodeAndFirstLocalMapPublication()",
+          "seconds": 0.544293999671936,
+          "result": "Passed"
+        },
+        {
+          "test": "WorkflowPerformanceTests/testEntityMoveUndoRedoPreservesTypedInventoryAndPassengerLinks()",
+          "seconds": 0.04572498798370361,
+          "result": "Passed"
+        },
+        {
+          "test": "ScenePerformanceTests/testOffscreenGPUCompletionKeepsIdenticalPixelsInEveryMode()",
+          "seconds": 0.036746978759765625,
+          "result": "Passed"
+        },
+        {
+          "test": "WorkflowPerformanceTests/testDurableSaveAndRecovery()",
+          "seconds": 0.02416396141052246,
+          "result": "Passed"
+        }
+      ]
+    },
+    "raw_measurements": "build/dev/performance-smoke-2026-11-29/result"
+  }
+}

@@ -61,6 +61,35 @@ def collection(root, milliseconds=100, cpu=80, modes=("normal",), suite="opening
 
 
 class PerformanceComparisonTests(unittest.TestCase):
+    def test_smoke_uses_one_process_and_checks_absolute_budgets_and_wall_time(self):
+        expected = {"open-first", "map-cold-column", "entity-move", "save-recover", "render-32"}
+        for value, duration, status, code in [(100, 3, "passed", 0), (1001, 3, "regression", 1),
+                                               (0, 3, "inconclusive", 2), (100, 181, "regression", 1)]:
+            with self.subTest(value=value, duration=duration), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory).resolve()
+                args = SimpleNamespace(artifact=root / "release", output=root / "result")
+                artifact = {"xcode": "test", "source_sha256": "a" * 64, "products_sha256": "b" * 64}
+                rows = {name: report(milliseconds=value if name == "save-recover" else 100) | {"processID": 1567} for name in expected}
+                with patch.object(performance, "read_artifact", return_value=(artifact, root / "test.xctestrun")), \
+                        patch.object(performance, "xcode_version", return_value="test"), patch.object(performance, "verify_products"), \
+                        patch.object(performance, "source_snapshot", return_value={"sha256": "c" * 64}), \
+                        patch.object(performance.time, "monotonic", side_effect=[0, duration]), \
+                        patch.object(performance, "measure_process", return_value=("invocation", rows)) as execute, \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(performance.smoke(args), code)
+                execute.assert_called_once()
+                _, _, mode, build, command = execute.call_args.args
+                self.assertEqual(mode, "normal")
+                self.assertEqual(build["samples_per_run"], 1)
+                self.assertEqual(required_scenarios(build), expected)
+                self.assertEqual(len(performance.selectors_for(build)), 5)
+                self.assertIn("-xctestrun", command)
+                self.assertNotIn("-project", command)
+                result = json.loads((args.output / "smoke.json").read_text())
+                self.assertEqual(result["status"], status)
+                self.assertEqual(result["duration_seconds"], duration)
+                self.assertEqual(set(result["scenarios"]), expected)
+
     def test_alternating_runs_record_twenty_pairs_and_reject_incompatible_processes(self):
         for fault in (None, "reused process", "changed cache"):
             with self.subTest(fault=fault), tempfile.TemporaryDirectory() as directory:

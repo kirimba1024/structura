@@ -71,6 +71,7 @@ import simd
         let samples: [Sample]
     }
     private let test: XCTestCase
+    private let selectedScenarios: Set<String>
     let directory: URL
     let mode: DiagnosticMode
     let repetitions: Int
@@ -101,6 +102,8 @@ import simd
         self.mode = mode
         self.repetitions = repetitions
         self.extended = extended
+        let names = ProcessInfo.processInfo.environment["STRUCTURA_PERFORMANCE_SCENARIOS"] ?? ""
+        selectedScenarios = Set(names.split(separator: ",").map(String.init))
         WorkScheduler.shared.configure(mode, profile: DiagnosticLogging.profile)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }
@@ -111,6 +114,7 @@ import simd
         prepare: () async throws -> Void = {}, operation: () async throws -> Value,
         verify: (Value) async throws -> Void, cleanup: () async throws -> Void = {}, counters: () async throws -> [String: Int] = { [:] }
     ) async throws {
+        guard selectedScenarios.isEmpty || selectedScenarios.contains(name) else { return }
         let failures = test.testRun?.failureCount ?? 0
         var samples: [Sample] = []
         do {

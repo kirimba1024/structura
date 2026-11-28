@@ -8,6 +8,7 @@ import re
 import statistics
 import subprocess
 import sys
+import time
 import uuid
 from pathlib import Path
 from dev_runs import execute, source_snapshot, write_json
@@ -25,6 +26,14 @@ STREAMING = {"store-cold-16", "store-warm-16", "store-refresh-pending", "store-m
 OPENING = {"open-first", "open-reopen", "open-warm"}
 RENDERING = {f"render-{scene}-{size}" for scene in ("terrain", "mixed", "entities") for size in ("256x160", "960x600")}
 RENDERING_TEST = "RenderScenePerformanceTests/testSixOffscreenScenesKeepReadyGeometryAndControlPixels"
+SMOKE_TESTS = {
+    "open-first": "WorkflowPerformanceTests/testOpenReopenAndCancelWithoutWindow",
+    "map-cold-column": "ScenePerformanceTests/testColdReadDecodeAndFirstLocalMapPublication",
+    "entity-move": "WorkflowPerformanceTests/testEntityMoveUndoRedoPreservesTypedInventoryAndPassengerLinks",
+    "save-recover": "WorkflowPerformanceTests/testDurableSaveAndRecovery",
+    "render-32": "ScenePerformanceTests/testOffscreenGPUCompletionKeepsIdenticalPixelsInEveryMode",
+}
+SMOKE_SECONDS = 180
 EDITING = {"edit-single-center", "edit-single-face", "edit-single-corner", "edit-prepare-4096", "edit-digest-4096", "edit-stroke-2000",
     "edit-16384", "edit-32768", "edit-65536", "save-recover"}
 INTERACTION = {"picking-32", "picking-64", "picking-128", "cursor-preview-100", "entity-drag-cancel", "entity-drag-apply", "entity-drag-immediate",
@@ -45,6 +54,8 @@ XCODE_DESTINATION = ["-destination", "platform=macOS,arch=arm64", "-parallel-tes
 
 
 def required_scenarios(build):
+    if build.get("suite") == "smoke":
+        return set(SMOKE_TESTS)
     if build.get("suite") == "opening":
         return OPENING
     if build.get("suite") == "rendering":
@@ -319,6 +330,8 @@ def binary_uuids(derived):
 
 def selectors_for(build):
     suite = build["suite"]
+    if suite == "smoke":
+        return list(SMOKE_TESTS.values())
     if suite == "editing":
         return EDITING_TESTS + (["WorkflowPerformanceTests/testLargeEditAndHistory"] if build["extended"] else [])
     return {"interaction": ["InteractionPerformanceTests"], "streaming": STREAMING_TESTS,
@@ -331,6 +344,7 @@ def measure_process(root, folder, mode, build, common):
     values = {"STRUCTURA_PERFORMANCE": "1", "STRUCTURA_PERFORMANCE_OUTPUT": str(folder), "STRUCTURA_DIAGNOSTICS": mode,
         "STRUCTURA_PERFORMANCE_REPETITIONS": str(build["samples_per_run"]), "STRUCTURA_PERFORMANCE_EXTENDED": "1" if build["extended"] else "0",
         "STRUCTURA_PERFORMANCE_RUN_ID": build["id"], "STRUCTURA_PERFORMANCE_INVOCATION_ID": invocation,
+        "STRUCTURA_PERFORMANCE_SCENARIOS": ",".join(SMOKE_TESTS) if build["suite"] == "smoke" else "",
         "STRUCTURA_PERFORMANCE_SOURCE_SHA256": build["source_sha256"]}
     environment = values | {"TEST_RUNNER_" + key: value for key, value in values.items()}
     command = common + ["test-without-building"] + ["-only-testing:StructuraTests/" + name for name in selectors_for(build)]
@@ -510,6 +524,50 @@ def alternate(args):
     return exit_code
 
 
+def smoke(args):
+    started = time.monotonic()
+    root = output_directory(args.output)
+    artifact_root = args.artifact.resolve()
+    result = {"format": 1, "comparison": "absolute Release check", "status": "inconclusive", "duration_budget_seconds": SMOKE_SECONDS,
+              "mode": "normal", "scenarios": {}}
+    try:
+        artifact, xctestrun = read_artifact(artifact_root)
+        if artifact["xcode"] != xcode_version():
+            raise ValueError("Use the Xcode version that built the Release artifact")
+        snapshot = source_snapshot(PROJECT)
+        write_json(root / "sources.json", snapshot)
+        build = artifact | {"id": uuid.uuid4().hex, "suite": "smoke", "extended": False, "samples_per_run": 1,
+                            "runner_source_sha256": snapshot["sha256"]}
+        command = ["xcodebuild", "-jobs", "2", "-quiet", "-xctestrun", str(xctestrun), *XCODE_DESTINATION]
+        invocation, rows = measure_process(root, root / "sample", "normal", build, command)
+        verify_products(artifact_root, artifact)
+        if source_snapshot(PROJECT)["sha256"] != snapshot["sha256"]:
+            raise ValueError("Runner sources changed during the absolute check")
+        result.update(artifact_source_sha256=artifact["source_sha256"], products_sha256=artifact["products_sha256"], invocation=invocation,
+                      process_id=next(iter(rows.values()))["processID"], process="sample/process.json")
+        for name, report in rows.items():
+            milliseconds = report["samples"][0].get("milliseconds")
+            budget = report.get("absoluteMilliseconds")
+            if any(type(value) not in (int, float) or not math.isfinite(value) or value <= 0 for value in (milliseconds, budget)):
+                result["scenarios"][name] = {"status": "inconclusive", "reason": "Invalid scenario duration or absolute budget"}
+            else:
+                result["scenarios"][name] = {"status": "regression" if milliseconds > budget else "passed",
+                                              "milliseconds": milliseconds, "budget_ms": budget}
+        result["status"] = combined_status(result["scenarios"].values())
+    except subprocess.CalledProcessError as error:
+        result.update(status="interrupted" if error.returncode == 130 else "failed", reason=str(error))
+    except KeyboardInterrupt:
+        result.update(status="interrupted", reason="Absolute check interrupted")
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+        result.update(reason=str(error))
+    elapsed = time.monotonic() - started
+    result["duration_seconds"] = round(elapsed, 3)
+    if result["status"] == "passed" and elapsed > SMOKE_SECONDS:
+        result.update(status="regression", reason="Full check exceeded its duration budget")
+    write_result(root, "smoke.json", result)
+    return {"passed": 0, "regression": 1, "failed": 1, "inconclusive": 2, "interrupted": 130}[result["status"]]
+
+
 def main():
     parser = argparse.ArgumentParser(description="Headless Release scenario measurements; 0 passed, 1 regression/failure, 2 inconclusive")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -534,6 +592,9 @@ def main():
     paired.add_argument("--mode", choices=["off", "normal", "profile"], default="normal")
     paired.add_argument("--extended", action="store_true")
     paired.add_argument("--suite", choices=SUITES, default="opening")
+    quick = sub.add_parser("smoke", help="Check five absolute budgets in one prepared Release process")
+    quick.add_argument("artifact", type=Path)
+    quick.add_argument("--output", type=Path, required=True)
     inspect = sub.add_parser("compare")
     inspect.add_argument("reference", type=Path)
     inspect.add_argument("candidate", type=Path)
@@ -550,6 +611,8 @@ def main():
         if not 20 <= args.pairs <= 100 or not 1 <= args.repetitions <= 100:
             parser.error("Alternating comparison requires 20–100 pairs and 1–100 samples per process")
         return alternate(args)
+    if args.command == "smoke":
+        return smoke(args)
     result = compare(args.reference, args.candidate, mode=args.mode, overhead=args.overhead)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return {"passed": 0, "regression": 1, "inconclusive": 2}[result["status"]]
