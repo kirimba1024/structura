@@ -437,7 +437,11 @@ import WorldModel
             let keepChanges = hasChanges && (!revertingChanges || fresh == nil)
             if keepChanges || (fresh == nil && unreadable.contains(previous.source.file)) {
                 updated[id] = previous
-            } else if hasChanges || fresh?.source.digest != previous.source.digest {
+            } else if !hasChanges, let fresh, fresh.source.file == previous.source.file, fresh.source.digest == previous.source.digest {
+                var kept = previous
+                kept.source = fresh.source
+                updated[id] = kept
+            } else {
                 changedProfiles.insert(id)
             }
         }
@@ -631,7 +635,7 @@ import WorldModel
             }
         }
         for id in ids {
-            try await savePlayer(id, acceptingInput: false)
+            try await savePlayer(id, acceptingInput: false, reloadingCatalog: id == ids.last)
             guard scope == lifetime, !Task.isCancelled else { throw CancellationError() }
         }
         guard !hasUnsavedChanges, !hasUnacceptedInput else { throw WorldError.invalid("Player data changed while saving") }
@@ -649,7 +653,7 @@ import WorldModel
         } catch { return false }
     }
 
-    private func savePlayer(_ playerID: String, acceptingInput: Bool = true) async throws {
+    private func savePlayer(_ playerID: String, acceptingInput: Bool = true, reloadingCatalog: Bool = true) async throws {
         guard acceptsSaves else { throw CancellationError() }
         let scope = lifetime
         while let saving {
@@ -662,7 +666,7 @@ import WorldModel
         let id = UUID()
         let task = Task {
             guard lifetime == scope else { throw CancellationError() }
-            try await saveDocument(for: playerID, acceptingInput: acceptingInput)
+            try await saveDocument(for: playerID, acceptingInput: acceptingInput, reloadingCatalog: reloadingCatalog)
         }
         saving = SaveOperation(id: id, playerID: playerID, task: task)
         acceptedSaves[id] = task
@@ -673,7 +677,7 @@ import WorldModel
         try await task.value
     }
 
-    private func saveDocument(for playerID: String, acceptingInput: Bool) async throws {
+    private func saveDocument(for playerID: String, acceptingInput: Bool, reloadingCatalog: Bool) async throws {
         guard !busy else { throw WorldError.invalid("Player data is busy; wait for it to finish") }
         guard let player = documentData(for: playerID), let world else { throw WorldError.invalid("Choose a saved player first") }
         let activity = issues?.beginActivity(command: "Save player", screen: "Players", revision: revision)
@@ -705,14 +709,17 @@ import WorldModel
             guard generation == ticket else { throw CancellationError() }
             recordSavedFile(saved, in: world)
             acceptSave(saved, text: accepted.text)
-            do {
-                install(try await read(world, ticket: ticket))
-                status = "Player saved" + (readIssues.isEmpty ? "" : " · \(readIssues.count) issues")
-            } catch {
-                guard generation == ticket else { throw CancellationError() }
-                status = "Player saved, but reloading failed: " + error.localizedDescription
-                issues?.report(status)
+            if reloadingCatalog {
+                do {
+                    install(try await read(world, ticket: ticket))
+                } catch {
+                    guard generation == ticket else { throw CancellationError() }
+                    status = "Player saved, but reloading failed: " + error.localizedDescription
+                    issues?.report(status)
+                    return
+                }
             }
+            status = "Player saved" + (readIssues.isEmpty ? "" : " · \(readIssues.count) issues")
         } catch {
             if generation == ticket {
                 if let failure = error as? PlayerSaveInstallationFailure {

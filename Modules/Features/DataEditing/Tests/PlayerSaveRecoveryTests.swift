@@ -113,6 +113,89 @@ import XCTest
         }
     }
 
+    func testSaveAllReadsTheCatalogOnceAndKeepsCompletedWritesIfTheNextSaveFails() async throws {
+        for fails in [false, true] {
+            let scenario = try PlayerSaveScenario(nested: false, rich: true)
+            defer { scenario.remove() }
+            let ids = [scenario.player.id, "22345678-1234-1234-1234-123456789abc", "32345678-1234-1234-1234-123456789abc"]
+            let second = ids[1]
+            let last = ids[2]
+            let files = ids.map { scenario.file.deletingLastPathComponent().appendingPathComponent($0 + ".dat") }
+            for file in files.dropFirst() { try scenario.original.write(to: file) }
+            let calls = Mutex((reads: 0, writes: [String]()))
+            let started = XCTestExpectation(description: "Second profile write started")
+            let (held, release) = AsyncStream<Void>.makeStream()
+            let worker = WorkPool(name: "Three profile saves", count: 1)
+            let players = PlayerSession(
+                worker: worker,
+                load: { world in
+                    try await worker.run {
+                        calls.withLock { $0.reads += 1 }
+                        return try PlayerStorage.catalog(world)
+                    }
+                },
+                write: { player, text in
+                    calls.withLock { $0.writes.append(player.id) }
+                    if fails, player.id == second {
+                        started.fulfill()
+                        for await _ in held {}
+                        throw WorldError.invalid("Second profile could not be saved")
+                    }
+                    return try await worker.run { try PlayerStorage.save(player, SNBT.decode(text).preservingEmptyListTypes(from: player.player)) }
+                })
+            players.world = scenario.world
+            await players.reload()
+            let key = try NBTPath("CustomPlayer")
+            for (index, id) in ids.enumerated() {
+                let chosen = await players.choose(id)
+                XCTAssertTrue(chosen)
+                players.text = try SNBT.encode(key.replacing(in: scenario.player.player, with: .long(Int64(43 + index))))
+                try await players.acceptInventoryInput(for: id)
+            }
+            let newerText = try SNBT.encode(key.replacing(in: scenario.player.player, with: .long(47)))
+            XCTAssertEqual(calls.withLock { $0.reads }, 1)
+            let saving = Task { try await players.saveAll() }
+            if fails {
+                guard await XCTWaiter.fulfillment(of: [started], timeout: 5) == .completed else {
+                    release.finish()
+                    _ = await saving.result
+                    XCTFail("The second profile should enter the writer")
+                    continue
+                }
+                players.text = newerText
+                release.finish()
+                do {
+                    try await saving.value
+                    XCTFail("Save all should report the second profile failure")
+                } catch { XCTAssertEqual(error.localizedDescription, "Second profile could not be saved") }
+                XCTAssertEqual(calls.withLock { $0.reads }, 1)
+                XCTAssertEqual(calls.withLock { $0.writes }, Array(ids.prefix(2)))
+                XCTAssertEqual(players.savedFiles, [SavedFileChange(file: scenario.file)])
+                XCTAssertFalse(players.hasUnsavedChanges(for: scenario.player.id))
+                XCTAssertTrue(players.hasUnsavedChanges(for: second))
+                XCTAssertTrue(players.hasUnsavedChanges(for: last))
+                XCTAssertTrue(players.hasUnacceptedInput(for: last))
+                XCTAssertEqual(players.text, newerText)
+                for file in files.dropFirst() { XCTAssertEqual(try Data(contentsOf: file), scenario.original) }
+            } else {
+                release.finish()
+                try await saving.value
+                XCTAssertEqual(calls.withLock { $0.reads }, 2)
+                XCTAssertEqual(calls.withLock { $0.writes }, ids)
+                XCTAssertFalse(players.hasUnsavedChanges)
+                XCTAssertFalse(players.hasUnacceptedInput)
+            }
+            XCTAssertEqual(players.chosen, last)
+            let saved = try PlayerStorage.list(scenario.world)
+            for (index, id) in ids.enumerated() {
+                let player = try XCTUnwrap(saved.first { $0.id == id })
+                let expected = fails && index > 0 ? 42 : 43 + index
+                XCTAssertEqual(player.player["CustomPlayer"], .long(Int64(expected)))
+                XCTAssertEqual(player.player["Foreign"], scenario.player.player["Foreign"])
+            }
+        }
+    }
+
     func testCleanProfileDoesNotReachTheWriterWithAnotherDirtyProfileOrAfterPendingInputIsSaved() async throws {
         for nested in [false, true] {
             let scenario = try PlayerSaveScenario(nested: nested, rich: true)

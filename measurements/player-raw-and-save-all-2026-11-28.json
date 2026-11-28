@@ -1,0 +1,56 @@
+{
+  "date": "2026-11-28",
+  "scope": [
+    "Apply compact Raw, Save, optional Reload, Undo and Redo check exact UTF-8 and native player data. An external edit invalidates the old history.",
+    "Three changed profiles use one catalog refresh after writing. On failure of the second write, the first stays saved and newer input on the selected profile is kept."
+  ],
+  "head": "691c3e145f91406c49d5c3b7da4c7895986bf08b",
+  "verification": [
+    {
+      "command": "./dev test PlayerSaveRecoveryTests PlayerReloadInputTests PlayerLifetimeTests PlayerSupportWorkflowTests/testPlayerRawHistoryKeepsTheAcceptedTextAfterSaveAndReload PlayerSupportWorkflowTests/testPlayerPreviewKeepsInputsAndApplyRecordsOneUndoableChange ApplicationExitTests/testSaveAllAfterClearHistoryKeepsWorldStructureAndRichPlayerDataInBothLayouts --package-build-system native",
+      "pid": 66324,
+      "test_pid": 66334,
+      "status": "failed",
+      "seconds": 24.873,
+      "source_sha256": "e2404c41eb6323406fc3d82f86fbdf22a51eb628d62c2cad8d21628383b39b3a",
+      "sources_unchanged": true,
+      "passed": 16,
+      "failed": 1,
+      "skipped": 0,
+      "reason": "The success branch registered an expectation used only by the failure branch. XCTest stopped the runner before the Xcode step.",
+      "log": "build/dev/runs/20261128T152024.707973Z-921f4e/package-tests.log"
+    },
+    {
+      "command": "./dev test PlayerSaveRecoveryTests/testSaveAllReadsTheCatalogOnceAndKeepsCompletedWritesIfTheNextSaveFails PlayerSupportWorkflowTests/testPlayerRawHistoryKeepsTheAcceptedTextAfterSaveAndReload PlayerSupportWorkflowTests/testPlayerPreviewKeepsInputsAndApplyRecordsOneUndoableChange ApplicationExitTests/testSaveAllAfterClearHistoryKeepsWorldStructureAndRichPlayerDataInBothLayouts --package-build-system native",
+      "pid": 66648,
+      "status": "passed",
+      "seconds": 83.801,
+      "source_sha256": "62dd816edd5d6a022da2a6997dd7c27930a76b58228e3dfab2a3e76934eb980d",
+      "sources_unchanged": true,
+      "files_at_start_sha256": {
+        "Modules/Features/DataEditing/Sources/PlayerSession.swift": "71342e624ce787a6008e5dd1f10fcafa9076ca77f0b536d01506f834bbb59fd3",
+        "Modules/Features/DataEditing/Tests/PlayerSaveRecoveryTests.swift": "9008f04125312370f6efe2d89cf882389aafb4b3dfe67b51667024225e28ada8",
+        "Modules/Shell/Tests/PlayerSupportWorkflowTests.swift": "6a69239938e92db7d012930d7ca41cbc6e9e02ebd4c138848adbb0e0a516214e"
+      },
+      "steps": [
+        {
+          "name": "SwiftPM Debug",
+          "pid": 66663,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "log": "build/dev/runs/20261128T152119.765318Z-a3bc35/package-tests.log"
+        },
+        {
+          "name": "Xcode Debug offscreen",
+          "pid": 66854,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "log": "build/dev/runs/20261128T152119.765318Z-a3bc35/tests.log"
+        }
+      ]
+    }
+  ],
+  "between_runs": "The PlayerSession source was identical. This block changed one test expectation. Parallel Open work also changed WorldDirectory, LegacyOpeningTests and DocumentSession. The explicit level.dat path normalization does not affect the package profile fixtures, which open their world directories."
+}

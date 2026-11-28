@@ -9,6 +9,53 @@ import XCTest
 @testable import Shell
 
 @MainActor final class PlayerSupportWorkflowTests: XCTestCase {
+    func testPlayerRawHistoryKeepsTheAcceptedTextAfterSaveAndReload() async throws {
+        for reload in [false, true] {
+            let scenario = try PlayerSaveScenario(nested: false, rich: true)
+            defer { scenario.remove() }
+            let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", scenario.world.appendingPathComponent("logs").path]))
+            session.open(scenario.world, preparedMaterials: try TestResources.java1211Materials())
+            await session.waitForOpening()
+            let editing = try XCTUnwrap(session.editing, session.details)
+            await session.players.loadIfNeeded()
+            session.openPlayerDataEditor()
+            _ = try XCTUnwrap(session.playerSaveContext)
+            let before = session.players.text
+            let key = try NBTPath("CustomPlayer")
+            let change = try key.replacing(in: scenario.player.player, with: .long(43))
+            let canonical = try SNBT.encode(change)
+            let raw = " " + canonical.replacingOccurrences(of: "\n", with: "") + " "
+            session.players.text = raw
+            EditorCommand.apply.perform(in: session)
+            await session.waitForDataAcceptance()
+            XCTAssertEqual(editing.statusModel.history.entries.count, 1)
+            XCTAssertTrue(session.players.text.utf8.elementsEqual(raw.utf8))
+            await session.savePlayerData()
+            if reload { await session.reloadPlayers() }
+            XCTAssertFalse(session.players.hasUnsavedChanges)
+            XCTAssertTrue(session.players.text.utf8.elementsEqual(raw.utf8))
+
+            editing.undo()
+            await editing.waitForAction()
+            XCTAssertTrue(session.players.text.utf8.elementsEqual(before.utf8))
+            XCTAssertTrue(session.players.hasUnsavedChanges)
+            editing.redo()
+            await editing.waitForAction()
+            XCTAssertTrue(session.players.text.utf8.elementsEqual(raw.utf8))
+            XCTAssertFalse(session.players.hasUnsavedChanges)
+            let stored = try XCTUnwrap(PlayerStorage.list(scenario.world).first { $0.id == scenario.player.id })
+            XCTAssertEqual(stored.player, change)
+            if reload {
+                let external = try key.replacing(in: stored.player, with: .long(44))
+                try PlayerStorage.save(stored, external)
+                await session.reloadPlayers()
+                XCTAssertEqual(session.players.acceptedData(for: stored.id)?.player.player, external)
+                XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+            }
+            await session.shutdown()
+        }
+    }
+
     func testRejectedBackupKeepsUnacceptedInventoryInputAndProfileText() async throws {
         let scenario = try PlayerSaveScenario(nested: true, rich: true)
         defer { scenario.remove() }
