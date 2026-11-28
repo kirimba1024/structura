@@ -131,7 +131,7 @@ struct CrashReportPanel: View {
                     } ?? []
                 if entities.count == 1 {
                     editing.selectCreature(entities[0])
-                    await editing.waitForSelection()
+                    await editing.waitForSelection(includingEntityShape: false)
                 } else if entities.count > 1 {
                     status = "Several entities share this location; use Find objects to choose the exact target"
                     return
@@ -148,6 +148,10 @@ struct CrashReportPanel: View {
                     editing.choose(hint.position, extending: false)
                 }
                 guard work.accepts(ticket), session.editing === editing else { return }
+                if entities.count == 1, !editing.isSelected(entities[0]) {
+                    status = "The reported entity could not be selected; inspect the current world again"
+                    return
+                }
                 session.openDataEditor()
             } catch { status = error.localizedDescription }
         }

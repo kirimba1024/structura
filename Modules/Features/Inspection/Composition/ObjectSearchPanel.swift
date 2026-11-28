@@ -1,6 +1,7 @@
 import DataUI
 import Document
 import Editing
+import Formats
 import Inspection
 import MapsCore
 import Meshing
@@ -393,8 +394,15 @@ extension DocumentSession {
         } else {
             editing.choose(match.block, extending: false)
         }
-        await editing.waitForSelection()
+        await editing.waitForSelection(includingEntityShape: false)
         guard await search.validate(generation: request), self.editing === editing, canNavigateWorkspace else { return false }
+        if let expected = match.entity {
+            guard editing.isSelected(expected) else { return false }
+        } else if match.isCreature {
+            guard let entity = editing.selectedEntity, (try? EntityTree.block(entity.data)) == match.block else { return false }
+        } else {
+            guard editing.selectedEntity == nil, editing.selection == BlockSelection(match.block, match.block) else { return false }
+        }
         return true
     }
 

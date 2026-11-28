@@ -1,8 +1,11 @@
 import Document
 import Editing
+import Formats
 import Foundation
+import Inspection
 import Streaming
 import TestSupport
+import Voxel
 import WorldModel
 import XCTest
 
@@ -104,15 +107,140 @@ import XCTest
         }
     }
 
+    func testSearchAndMarkerSelectionExposeCurrentEntityDataBeforeItsOutlineFinishes() async throws {
+        for entry in 0..<3 {
+            let actual = try entity(identified: entry != 2)
+            let expected = entry == 2 ? actual : try entity(marker: 1)
+            let column = ChunkColumn(
+                address: .init(x: 0, z: 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: [actual])
+            let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/entity-data-selection-\(entry)")) { address in
+                address == column.address ? DocumentSource(column: column, digest: Data([1])) : nil
+            }
+            let baseline = await document.history()
+            let editing = EditingSession(document: document) { _ in }
+            let log = IssueLog(directory: nil)
+            editing.issues = log
+            let started = expectation(description: "Outline started for entry \(entry)")
+            let reader = HeldBed(started: started)
+            let cache = EntityShapeCache()
+            await cache.connect(nil) { _ in try await reader.read() }
+            editing.entityShapes = cache
+            if entry == 1 { editing.selectCreature(at: .init(x: 3, y: 64, z: 5)) } else { editing.selectCreature(expected) }
+            await fulfillment(of: [started], timeout: 5)
+            XCTAssertEqual(editing.selectedEntity, actual)
+            XCTAssertEqual(editing.selectionIdentity?.title, "Villager")
+            XCTAssertTrue(editing.selectionModel.preparingEntityShape)
+            if let request = editing.entityDataRequest {
+                do {
+                    let data = try await document.readEntities(request)
+                    XCTAssertEqual(data.entities.count, 1)
+                    XCTAssertEqual(data.entities.first?["Foreign"], .long(9_007_199_254_740_993))
+                } catch { XCTFail(error.localizedDescription) }
+            } else {
+                XCTFail("The selected entity's data target must be available while the outline is preparing")
+            }
+            await reader.release()
+            await editing.waitForSelection()
+            XCTAssertEqual(editing.selectedEntity, actual)
+            XCTAssertEqual(editing.selectionModel.entityShapeFailure, "Late previous bed failure")
+            XCTAssertFalse(editing.selectionModel.informationUnavailable)
+            XCTAssertNotNil(editing.sceneEntityBox)
+            XCTAssertEqual(log.issues.count, 1)
+            let history = await document.history()
+            XCTAssertEqual(history.entries, baseline.entries)
+            XCTAssertFalse(editing.statusModel.isDirty)
+            await editing.finish()
+        }
+    }
+
+    func testUnreadableOrMissingEntityDataCannotSelectAnOldSearchResult() async throws {
+        let expected = try entity()
+        for failed in [true, false] {
+            for byCell in [true, false] {
+                let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/entity-data-unavailable")) { _ in
+                    if failed { throw WorldError.invalid("Broken entity source") }
+                    return nil
+                }
+                let editing = EditingSession(document: document) { _ in }
+                let log = IssueLog(directory: nil)
+                editing.issues = log
+                if byCell { editing.selectCreature(at: .init(x: 3, y: 64, z: 5)) } else { editing.selectCreature(expected) }
+                await editing.waitForSelection()
+                XCTAssertNil(editing.selectedEntity)
+                XCTAssertNil(editing.entityDataRequest)
+                XCTAssertTrue(editing.statusModel.message.contains(failed ? "Broken entity source" : "The entity is no longer here"))
+                XCTAssertEqual(log.issues.isEmpty, !failed)
+                await editing.finish()
+            }
+        }
+    }
+
+    func testSearchPropertiesOpenBeforeOutlinePreparationFinishes() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let source = fixture.value
+        guard case .compound(var fields)? = source.entities?.first else { return XCTFail("Missing fixture entity") }
+        fields["SleepingX"] = .int(3)
+        fields["SleepingY"] = .int(1)
+        fields["SleepingZ"] = .int(3)
+        let value = BlockClipboard(
+            dataVersion: source.dataVersion, size: source.size, palette: source.palette, indices: source.indices, objects: source.objects,
+            entities: [.compound(fields)])
+        try StructureFormat.write(value, to: fixture.file)
+        let bytes = try Data(contentsOf: fixture.file)
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing, session.details)
+        let search = editing.search
+        search.kind = .creatures
+        search.find(selection: nil, cells: nil, center: .zero)
+        await search.waitUntilIdle()
+        let match = try XCTUnwrap(search.result?.matches.first)
+        let started = expectation(description: "Search result outline started")
+        let opened = expectation(description: "Search Properties opened independently")
+        let reader = HeldBed(started: started)
+        let cache = EntityShapeCache()
+        await cache.connect(nil) { _ in try await reader.read() }
+        editing.entityShapes = cache
+        let opening = Task {
+            await session.openSearchResultProperties(match, editing: editing)
+            opened.fulfill()
+        }
+        await fulfillment(of: [started, opened], timeout: 5)
+        XCTAssertEqual(session.dataEditor?.target, .entities)
+        XCTAssertTrue(editing.isSelected(try XCTUnwrap(match.entity)))
+        await editing.waitForDataChange()
+        do {
+            let root = try SNBT.decode(editing.objectModel.entitiesNBT)
+            XCTAssertEqual(root["Entities"]?.items.first?["CustomCow"], .long(42))
+        } catch { XCTFail(error.localizedDescription) }
+        await reader.release()
+        await opening.value
+        await editing.waitForSelection()
+        XCTAssertEqual(session.dataEditor?.target, .entities)
+        XCTAssertEqual(editing.selectionModel.entityShapeFailure, "Late previous bed failure")
+        session.closeTools()
+        let missing = try entity(sleeping: false)
+        let obsolete = ObjectMatch(
+            id: 999, isCreature: true, identity: missing.id, block: .init(x: 3, y: 64, z: 5), position: missing.position, entity: missing)
+        await session.openSearchResultProperties(obsolete, editing: editing)
+        XCTAssertNil(session.dataEditor)
+        XCTAssertTrue(editing.isSelected(try XCTUnwrap(match.entity)))
+        XCTAssertEqual(editing.statusModel.message, "The entity is no longer here")
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
+        await session.shutdown()
+    }
+
     private func document() -> WorldDocument {
         WorldDocument(world: URL(fileURLWithPath: "/in-memory/selection-entity-shape")) { _ in nil }
     }
 
-    private func entity(sleeping: Bool = true) throws -> WorldEntity {
+    private func entity(sleeping: Bool = true, identified: Bool = true, marker: Int64 = 9_007_199_254_740_993) throws -> WorldEntity {
         var fields: [String: NBT] = [
-            "id": .string("minecraft:villager"), "UUID": .ints([1, 2, 3, sleeping ? 4 : 5]),
-            "Pos": .list(type: 6, [.double(3.5), .double(64.6875), .double(5.5)]), "Foreign": .long(9_007_199_254_740_993),
+            "id": .string("minecraft:villager"),
+            "Pos": .list(type: 6, [.double(3.5), .double(64.6875), .double(5.5)]), "Foreign": .long(marker),
         ]
+        if identified { fields["UUID"] = .ints([1, 2, 3, sleeping ? 4 : 5]) }
         if sleeping {
             fields["SleepingX"] = .int(3)
             fields["SleepingY"] = .int(64)

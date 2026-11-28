@@ -64,12 +64,12 @@ extension EditingSession {
         selectionModel.picking.start { [self] ticket in
             do {
                 let column = try await document.column(point.column)
-                guard selectionModel.picking.accepts(ticket) else { return }
+                guard selectionModel.picking.accepts(ticket), preview == nil, !brushModel.strokeActive else { return }
                 guard let entity = column?.entities.first(where: { (try? EntityTree.block($0.data)) == point }) else {
                     statusModel.message = "The entity is no longer here"
                     return
                 }
-                try await selectPrepared(entity, ticket: ticket)
+                select(entity)
             } catch is CancellationError {
             } catch { if selectionModel.picking.accepts(ticket) { fail(error) } }
         }
@@ -87,21 +87,15 @@ extension EditingSession {
                     })
                 else {
                     if column?.entities.contains(expected) == true {
-                        try await selectPrepared(expected, ticket: ticket)
+                        select(expected)
                     } else {
                         statusModel.message = "The entity is no longer here"
                     }
                     return
                 }
-                try await selectPrepared(entity, ticket: ticket)
+                select(entity)
             } catch { if selectionModel.picking.accepts(ticket), !(error is CancellationError) { fail(error) } }
         }
-    }
-
-    private func selectPrepared(_ entity: WorldEntity, ticket: OperationTicket) async throws {
-        let shape = try await entityShapes?.shape(entity)
-        guard selectionModel.picking.accepts(ticket), preview == nil, !brushModel.strokeActive else { return }
-        select(entity, shape: shape)
     }
 
     package func setCorner(_ point: BlockPosition, second: Bool) {
@@ -175,9 +169,14 @@ extension EditingSession {
         }
     }
 
-    package func waitForSelection() async {
+    package func waitForSelection(includingEntityShape: Bool = true) async {
         await selectionModel.picking.wait()
-        await selectionModel.information.wait()
+        if includingEntityShape || selectedEntity == nil { await selectionModel.information.wait() }
+    }
+
+    package func isSelected(_ entity: WorldEntity) -> Bool {
+        guard let selectedEntity else { return false }
+        return EntityIdentity(entity.data).map { EntityIdentity(selectedEntity.data) == $0 } ?? (selectedEntity == entity)
     }
 
     package func select(_ entity: WorldEntity, shape: EntityShape? = nil) {

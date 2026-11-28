@@ -1,0 +1,134 @@
+{
+  "scope": "CLEAN03/M1: Search, markers and diagnostics select current entity data independently of outline preparation",
+  "base_commit": "7bbbbb6358b233793755d9af5fd3c1b5450a9ea3",
+  "snapshot": "Actual shared working tree; unrelated edits preserved. No clean-commit build claimed.",
+  "changes": [
+    "Removed the preliminary EntityShapeCache read and selectPrepared helper; EditingSelectionModel owns outline preparation.",
+    "Data-facing Search and crash-report entry points await selection data without entity geometry; ordinary shape-aware waits keep their behavior.",
+    "Search and crash-report transitions verify that the intended entity or cell was selected before opening Properties."
+  ],
+  "sources_sha256": {
+    "Modules/Features/Editing/Sources/EditingSelection.swift": "b39757cb119f97b12e07fd0aac234e347cbe569e42d75718dfb2431a7dd91156",
+    "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift": "352cdf8831b12c1b5a4ff85b1d57f167333aa6467632659fedb3f0189f4c02f3",
+    "Modules/Shell/Sources/App/CrashReportPanel.swift": "7b931ab26389f665d845c8b3babf8b8702b6248d1328404b2de24d89c93c7760",
+    "Modules/Shell/Tests/SelectionEntityShapeFailureTests.swift": "059a5fd3d52a522ba53703d9e402216b85ec0d6860bbbbf007ab4b9ab8d1b09f"
+  },
+  "verification": [
+    {
+      "run": "20261128T024824.988842Z-7f4d0f",
+      "command": "test SelectionEntityShapeFailureTests SemanticWorkflowContinuityTests/testCrashReportSurvivesInspectingTwoLocationsAndClearsWithItsDocument",
+      "pid": 82844,
+      "status": "passed",
+      "seconds": 17.144,
+      "source_sha256": "a343069138f6a71aa70723b5ab71a71dc14030778fcea28db98a42944321c084",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 82852,
+          "status": "passed",
+          "seconds": 16.749,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "run": "20261128T024948.824615Z-9bbfb8",
+      "command": "test SelectionEntityShapeFailureTests SemanticWorkflowContinuityTests/testCrashReportSurvivesInspectingTwoLocationsAndClearsWithItsDocument --asan",
+      "pid": 82911,
+      "status": "passed",
+      "seconds": 23.976,
+      "source_sha256": "a343069138f6a71aa70723b5ab71a71dc14030778fcea28db98a42944321c084",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 82919,
+          "status": "passed",
+          "seconds": 23.497,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Headless and offscreen checks; no visible window or native mouse input.",
+    "Ray hit testing keeps its geometry requirements.",
+    "The broader M1 queue remains open."
+  ],
+  "initial_verification": "20261128T024138.572281Z-039a45: compilation stopped before tests; ObjectSearchPanel needed its explicit Formats import for EntityTree. Fixed before the final checks.",
+  "verification_before_final_review": [
+    {
+      "run": "20261128T024343.141325Z-bc0249",
+      "command": "test SelectionEntityShapeFailureTests PassengerEditingTests SearchWorkspaceTests SemanticWorkflowContinuityTests/testCrashReportSurvivesInspectingTwoLocationsAndClearsWithItsDocument",
+      "pid": 82491,
+      "status": "passed",
+      "seconds": 85.281,
+      "source_sha256": "5dd8d906f0069b2b6a21ba1dffa444bfda79cc6d518df6c8b5f90f1771e1df8a",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 82499,
+          "status": "passed",
+          "seconds": 84.889,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "run": "20261128T024551.587494Z-e7efd1",
+      "command": "test SelectionEntityShapeFailureTests PassengerEditingTests SearchWorkspaceTests SemanticWorkflowContinuityTests/testCrashReportSurvivesInspectingTwoLocationsAndClearsWithItsDocument --asan",
+      "pid": 82655,
+      "status": "passed",
+      "seconds": 106.732,
+      "source_sha256": "5dd8d906f0069b2b6a21ba1dffa444bfda79cc6d518df6c8b5f90f1771e1df8a",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 82663,
+          "status": "passed",
+          "seconds": 106.085,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 18,
+            "passedTests": 18,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "review_correction": "Moved the crash-report target mismatch message after the existing ticket/document guard so a cancelled or superseded inspection cannot publish that message. Final focused checks cover this changed report boundary; passenger and other search checks passed above.",
+  "commit_projection": "Own source and contract changes are projected onto HEAD. The extra entity probe through the uncommitted CrashReportReview remains in the working test with that existing refactor; the committed test covers Search and the common entity-selection data boundary. All run results refer to the shared working hashes, not a clean HEAD build.",
+  "projected_sources_sha256": {
+    "Modules/Features/Editing/Sources/EditingSelection.swift": "b39757cb119f97b12e07fd0aac234e347cbe569e42d75718dfb2431a7dd91156",
+    "Modules/Shell/Tests/SelectionEntityShapeFailureTests.swift": "68da066389fd1075ae6cbba2ab9851f8f0e344b9c8bc3d6d6b0ed4c0f86ec18d",
+    "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift": "c6d8e8338a36f62d5935851b80e193908205ac338afe243d884eab9c8c6d75ed",
+    "Modules/Shell/Sources/App/CrashReportPanel.swift": "beb4691442cc97097b085df952a3eef332c2bba54df9f29622162617158a541b"
+  }
+}
