@@ -40,7 +40,7 @@ package struct DocumentOpening: Sendable {
         } else {
             let directory = try WorldDirectory(file)
             let reader = AnvilReader(world: file)
-            profileWorld = directory.profileRoot
+            profileWorld = directory.resolvedProfileRoot
             dimensions = try directory.dimensions()
             let start = try WorldStart(world: file)
             dayTime = start.dayTime

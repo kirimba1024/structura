@@ -34,6 +34,10 @@ package struct WorldDirectory: Sendable {
         return base
     }
 
+    package var resolvedProfileRoot: URL {
+        URL(fileURLWithPath: profileRoot.resolvingSymlinksInPath().standardizedFileURL.path, isDirectory: true)
+    }
+
     package var usesDimensionFolders: Bool {
         ["overworld", "the_nether", "the_end"].contains { Self.isDirectory(root.appendingPathComponent("dimensions/minecraft/" + $0)) }
     }

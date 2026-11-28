@@ -31,7 +31,7 @@ package enum PlayerStorage {
 
     package static func index(_ input: URL, limit: Int = 100_000, check: () throws -> Void = {}) throws -> FileCatalog<PlayerReference> {
         guard limit > 0 else { throw WorldError.invalid("The player catalog limit must be positive") }
-        let world = try WorldDirectory(input).profileRoot.resolvingSymlinksInPath().standardizedFileURL
+        let world = try WorldDirectory(input).resolvedProfileRoot
         let worldDirectory = try WorldDirectory(world)
         let parent = world.deletingLastPathComponent()
         let caches =

@@ -62,7 +62,7 @@ final class ServerWorldTests: XCTestCase {
             let opening = try DocumentOpening(input, region: nil, paletteIndex: 0)
             XCTAssertEqual(opening.world, expected[id])
             XCTAssertEqual(opening.dimensionID, id)
-            XCTAssertEqual(opening.profileWorld, server.overworld)
+            XCTAssertEqual(opening.profileWorld, URL(fileURLWithPath: server.overworld.resolvingSymlinksInPath().path, isDirectory: true))
             XCTAssertEqual(opening.height, height)
             XCTAssertEqual(opening.location.position, SIMD3(12, 72, -7))
             XCTAssertEqual(try AnvilReader(world: opening.world).read(.init(x: 0, z: 0))?.sections[0]?.palette.first?.name, server.blocks[id])
@@ -90,7 +90,7 @@ final class ServerWorldTests: XCTestCase {
             XCTAssertEqual(catalog.items.count, 1)
             XCTAssertEqual(player.id, id)
             XCTAssertEqual(player.name, "ServerBuilder")
-            XCTAssertEqual(player.world, server.overworld.resolvingSymlinksInPath())
+            XCTAssertEqual(player.world, URL(fileURLWithPath: server.overworld.resolvingSymlinksInPath().path, isDirectory: true))
             XCTAssertEqual(player.file.resolvingSymlinksInPath().standardizedFileURL, file.resolvingSymlinksInPath().standardizedFileURL)
             XCTAssertEqual(player.player, profile)
         }
@@ -120,7 +120,7 @@ final class ServerWorldTests: XCTestCase {
         let opening = try DocumentOpening(server.netherRoot, region: nil, paletteIndex: 0)
         XCTAssertEqual(opening.world, server.nether)
         XCTAssertEqual(opening.dimensionID, "minecraft:the_nether")
-        XCTAssertEqual(opening.profileWorld, server.netherRoot)
+        XCTAssertEqual(opening.profileWorld, URL(fileURLWithPath: server.netherRoot.resolvingSymlinksInPath().path, isDirectory: true))
         XCTAssertEqual(opening.dimensions, [WorldDimension(id: "minecraft:the_nether", storage: server.nether)])
     }
 

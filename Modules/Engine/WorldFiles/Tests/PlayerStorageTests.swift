@@ -9,6 +9,19 @@ import XCTest
 @testable import WorldModel
 
 final class PlayerStorageTests: XCTestCase {
+    func testOpeningAndCatalogUseTheSameProfileDirectoryURL() throws {
+        let scenario = try PlayerSaveScenario(nested: false)
+        defer { scenario.remove() }
+        let directory = URL(fileURLWithPath: scenario.world.path, isDirectory: true)
+        let input = URL(fileURLWithPath: directory.path, isDirectory: false)
+        let opening = try DocumentOpening(input, region: nil, paletteIndex: 0)
+        let openedRoot = try XCTUnwrap(opening.profileWorld)
+        let profile = try XCTUnwrap(PlayerStorage.index(directory).items.first)
+        XCTAssertTrue(openedRoot.hasDirectoryPath)
+        XCTAssertEqual(openedRoot, profile.world)
+        XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
+    }
+
     func testFiveThousandServerProfilesKeepTheFirstAndLastPlayerAvailable() throws {
         let scenario = try PlayerSaveScenario(nested: false)
         defer { scenario.remove() }
