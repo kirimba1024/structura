@@ -262,24 +262,42 @@ private final class NBTTypeFrame {
         var counts: [EntityKey: Int] = [:]
         for (index, keys) in previous.enumerated() { for key in keys { sources[key, default: []].append(index) } }
         for keys in current { for key in keys { counts[key, default: 0] += 1 } }
+        let ambiguous = WorldError.invalid(
+            "Cannot preserve empty NBT list types after ambiguous entity changes. Keep unique UUIDs or review the typed fields before applying.")
         var unchanged: Bool?
         var typed: Bool?
-        return try values.indices.map { index in
+        var used = Set<Int>()
+        var unresolved: [EntityKey: [Int]] = [:]
+        var restored = try values.indices.map { index -> NBT? in
             for key in current[index] {
                 if case .kind = key, values.count != 1 || old.count != 1 { continue }
-                if counts[key] == 1, let matches = sources[key], matches.count == 1 { return old[matches[0]] }
+                if counts[key] == 1, let matches = sources[key], matches.count == 1 {
+                    let source = matches[0]
+                    used.insert(source)
+                    return old[source]
+                }
             }
             if let identity = EntityIdentity(values[index]), counts[.uuid(identity)] == 1, (sources[.uuid(identity)]?.count ?? 0) == 0 { return nil }
             if !current[index].isEmpty, current[index].allSatisfy({ sources[$0] == nil }) { return nil }
             if unchanged == nil { unchanged = try SNBT.encode(.list(type: 10, values)) == SNBT.encode(.list(type: 10, old)) }
             if unchanged == true { return old[index] }
             if typed == nil { typed = old.contains(where: hasTypedEmptyLists) }
-            guard typed != true else {
-                throw WorldError.invalid(
-                    "Cannot preserve empty NBT list types after ambiguous entity changes. Keep unique UUIDs or review the typed fields before applying.")
-            }
+            guard typed != true else { throw ambiguous }
+            if let key = current[index].last { unresolved[key, default: []].append(index) }
             return nil
         }
+        for (key, targets) in unresolved {
+            guard targets.contains(where: { hasEmptyList(values[$0]) }) else { continue }
+            let candidates = sources[key, default: []].filter { !used.contains($0) }.map { old[$0] }
+            guard candidates.contains(where: hasListType) else { continue }
+            switch listTypeAgreement(for: targets.map { values[$0] }, from: candidates) {
+            case .irrelevant: continue
+            case .shared:
+                for (index, candidate) in zip(targets, candidates) { restored[index] = candidate }
+            case .ambiguous: throw ambiguous
+            }
+        }
+        return restored
     }
 
     private static func hasEmptyList(_ value: NBT) -> Bool {

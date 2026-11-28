@@ -31,6 +31,59 @@ final class StructureEntityPreservationTests: XCTestCase {
         }
     }
 
+    func testAnonymousEntityClearingUsesOnlyUnmatchedSourcesForTheListType() async throws {
+        func pig(_ marker: Int64, x: Double = 0.5, type: UInt8, values: [NBT]) -> NBT {
+            .compound([
+                "id": .string("minecraft:pig"), "Pos": .list(type: 6, [.double(x), .double(0.5), .double(0.5)]),
+                "test:long": .long(marker), "test:values": .list(type: type, values),
+            ])
+        }
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let marker: Int64 = 9_007_199_254_740_993
+        let different = pig(marker, type: 4, values: [.long(42)])
+        let shared = pig(marker, type: 8, values: [.string("Keep this")])
+        let second = pig(marker + 2, type: 8, values: [.string("Clear this")])
+        let separate = pig(marker + 4, x: 1.5, type: 4, values: [.long(13)])
+        let cleared = try NBTPath("test:values").replacing(in: second, with: .list(type: 8, []))
+        for (first, conflict) in [(different, true), (shared, false)] {
+            let file = folder.appendingPathComponent(conflict ? "conflict.nbt" : "shared.nbt")
+            let initial = [first, second, separate]
+            let fixture = clipboard(initial)
+            try StructureFormat.write(fixture, to: file)
+            let bytes = try Data(contentsOf: file)
+            let document = try document(file)
+            let request = SelectionRequest(selection: fixture.selection(at: .zero))
+            let captured = try await document.readEntities(request)
+            XCTAssertEqual(captured.entities, initial)
+            let edited = [cleared, first, separate]
+            let baseline = try SNBT.encode(.compound(["Entities": .list(type: 10, initial)]))
+            let raw = try SNBT.encode(.compound(["Entities": .list(type: 10, edited)]))
+            let prepare = { try EntityNBTEdit(original: captured, request: request, text: raw, baseline: baseline, remove: false).proposal }
+            if conflict {
+                XCTAssertThrowsError(try prepare()) {
+                    XCTAssertTrue($0.localizedDescription.contains("ambiguous entity changes"))
+                }
+                let unchanged = try await document.readEntities(request)
+                XCTAssertEqual(unchanged.entities, initial)
+                let history = await document.history()
+                XCTAssertTrue(history.entries.isEmpty)
+                XCTAssertEqual(try Data(contentsOf: file), bytes)
+                continue
+            }
+            let proposal = try prepare()
+            _ = try await document.edit(proposal.validatedEdits(), label: proposal.label, id: UUID())
+            for phase in 0..<3 {
+                if phase == 1 { _ = try await document.undo(id: UUID()) }
+                if phase == 2 { _ = try await document.redo(id: UUID()) }
+                _ = try await document.save()
+                let saved = try XCTUnwrap(StructureSource(file: file).clipboard.entities)
+                XCTAssertEqual(saved.count, initial.count)
+                XCTAssertEqual(Set(saved), Set(phase == 1 ? initial : edited))
+            }
+        }
+    }
+
     func testMultiRegionAndNamedSaveKeepExternalEntitiesInTheirOriginalRegion() async throws {
         let folder = try folder()
         defer { try? FileManager.default.removeItem(at: folder) }
