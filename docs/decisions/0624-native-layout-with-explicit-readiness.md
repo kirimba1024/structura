@@ -216,3 +216,26 @@ PID 35373, журнал `tests.log`. SHA-256 неизменного снимка
 `42e9d4cb6382d919a347035df17d14f2cf92e506da82c2c3f68bbb3c8b0c871e`.
 SHA-256 файла теста
 `c793531fb0b13df88821e58896c6eee9503de50f8290ca7580319dd7dc2650c1`.
+
+Продолжение ST3 от 28.11.2026. Два сценария Info в SelectionPreviewRegressionTests
+ждут опубликованные данные и нативные подсказки вместо шести пауз по 150 ms.
+Виртуальная копия показывает восемь gold_block и сохраняет исходное выделение.
+Во втором сценарии тот же инспектор остаётся смонтирован после смены выделения.
+Переход в Model скрывает материалы прежней цели. После открытия Info видны
+27 gold_block, а исходная строка с восемью stone снята.
+
+Первый Debug-прогон подтвердил смену выделения. Строка виртуальной копии стала
+доступна в предварительном составе, затем обе подсказки исчезли при переходе
+к полному анализу. Проверка теперь ждёт завершённый анализ и его нативную строку.
+Точечно повторён только изменённый сценарий копии.
+
+Оба прогона использовали `TOOLCHAINS=com.apple.dt.toolchain.Metal.32023.922.4`.
+Первый `./dev test SelectionPreviewRegressionTests/testVirtualCopyInfoListsItsMaterialsWhileKeepingTheSourceSelection SelectionPreviewRegressionTests/testSelectionPagesToggleBackToModelAndNewSelectionsDoNotStartAnalysis`
+дал 1/2, `20261128T103718.932506Z-30f6fb`, PID 44985, SHA-256 снимка
+`1c021c4b70f0b9e8729a93a5eb39b5b698a6641d28fa1b2b102d02335f79d604`.
+Повтор `./dev test SelectionPreviewRegressionTests/testVirtualCopyInfoListsItsMaterialsWhileKeepingTheSourceSelection`
+дал 1/1, `20261128T104230.304862Z-107ee6`, PID 47219, SHA-256 снимка
+`487e0fd03fd144bee96b7f39c76a19692f960f58d65b8b3ad1750c73e684a029`.
+Оба снимка неизменны внутри прогона, пропусков нет. Журналы — `tests.log`.
+SHA-256 проверенного файла после повтора
+`65101319640853f97842890ad9151ff8546ed2ab403bf18b14affcd41dda86d1`.

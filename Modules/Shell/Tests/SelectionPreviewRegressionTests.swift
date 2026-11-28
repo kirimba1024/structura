@@ -28,12 +28,18 @@ import XCTest
         XCTAssertEqual(editing.selection, scenario.a)
         XCTAssertEqual(InspectorPage.available(in: session, editing: editing), [.model, .textures, .info])
         let host = host(WorkspaceInspector(session: session, editing: editing, height: 900, initialPage: .info), size: CGSize(width: 320, height: 900))
-        await settle(host)
-        await editing.waitForDataChange()
-        await settle(host)
-        XCTAssertTrue(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Selection materials\n") == true })
-        XCTAssertTrue(hints(host).contains { $0.accessibilityHelp() == "minecraft:gold_block · 8 blocks" })
-        XCTAssertFalse(hints(host).contains { $0.accessibilityHelp() == "minecraft:stone · 8 blocks" })
+        let copyMaterial = "minecraft:gold_block · 8 blocks"
+        await waitForLayout(
+            host,
+            when: {
+                editing.currentAnalysis != nil && !editing.fileBusy
+                    && self.hints(host).contains { $0.accessibilityHelp() == copyMaterial }
+            })
+        let displayed = hints(host).compactMap { $0.accessibilityHelp() }
+        XCTAssertTrue(displayed.contains { $0.hasPrefix("Selection materials\n") })
+        XCTAssertTrue(displayed.contains(copyMaterial))
+        XCTAssertFalse(displayed.contains("minecraft:stone · 8 blocks"))
+        XCTAssertEqual(editing.selection, scenario.a)
         host.rootView = AnyView(EmptyView())
         await session.shutdown()
     }
@@ -58,22 +64,33 @@ import XCTest
         session.openSelectionInspector(.info)
         let panel = WorkspaceInspector(session: session, editing: editing, height: 900, externalModel: true, selectionOverlay: true, selectionDetailsOnly: true)
         let host = host(panel, size: CGSize(width: 320, height: 900))
-        await settle(host)
-        await editing.waitForDataChange()
+        await waitForLayout(
+            host,
+            when: {
+                editing.currentAnalysis?.analysis.structure.occupiedCells == 8
+                    && self.hints(host).contains { $0.accessibilityHelp() == "minecraft:stone · 8 blocks" }
+            })
         XCTAssertEqual(editing.currentAnalysis?.analysis.structure.occupiedCells, 8)
         editing.select(scenario.b)
         XCTAssertEqual(session.selectionInspectorPage, .model)
-        host.rootView = AnyView(EmptyView())
-        await settle(host)
-        host.rootView = AnyView(panel.hoverHints())
-        await settle(host)
+        await waitForLayout(
+            host,
+            when: { self.hints(host).allSatisfy { $0.accessibilityHelp()?.hasPrefix("Selection materials\n") != true } })
+        await editing.waitForSelection()
         await editing.waitForDataChange()
         XCTAssertNil(editing.currentAnalysis)
+        XCTAssertFalse(editing.analyzingSelection)
         XCTAssertFalse(editing.fileBusy)
         session.openSelectionInspector(.info)
-        await settle(host)
+        await waitForLayout(
+            host,
+            when: {
+                editing.currentAnalysis?.analysis.structure.occupiedCells == 27
+                    && self.hints(host).contains { $0.accessibilityHelp() == "minecraft:gold_block · 27 blocks" }
+            })
         await editing.waitForDataChange()
         XCTAssertEqual(editing.currentAnalysis?.analysis.structure.occupiedCells, 27)
+        XCTAssertFalse(hints(host).contains { $0.accessibilityHelp() == "minecraft:stone · 8 blocks" })
         editing.showVirtual(scenario.fixture.value, name: "Virtual copy")
         XCTAssertEqual(session.selectionInspectorPage, .model)
         host.rootView = AnyView(EmptyView())
