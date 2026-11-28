@@ -5,7 +5,7 @@ enum PlantSupportRule {
     case soil(SurfacePlacement.Soil)
     case upperHalf, hangingPropagule
     case attachedStem(fruit: String, stem: String)
-    case cactus, cane, seagrass, lilyPad, mushroom
+    case cactus, cane, seagrass, seaPickle, lilyPad, mushroom
     case smallDripleaf, bamboo, floorAttachment, ceilingAttachment, wallAttachment
     case multiface, vine
     case growing(BlockDirection, String, String)
@@ -22,6 +22,7 @@ enum PlantSupportRule {
         case "minecraft:sugar_cane": self = .cane
         case "minecraft:seagrass": self = .seagrass
         case "minecraft:tall_seagrass": self = plant.properties["half"] == "upper" ? .upperHalf : .seagrass
+        case "minecraft:sea_pickle": self = .seaPickle
         case "minecraft:kelp", "minecraft:kelp_plant": self = .growing(.up, "minecraft:kelp", "minecraft:kelp_plant")
         case "minecraft:lily_pad": self = .lilyPad
         case "minecraft:brown_mushroom", "minecraft:red_mushroom": self = .mushroom
@@ -118,6 +119,8 @@ enum PlantSupportRule {
             accepts = try caneSupported(soil, at: support, read: read)
         case .seagrass:
             accepts = try soil.name != "minecraft:magma_block" && JavaBlockSupport.supports(soil, face: .up, dataVersion: dataVersion)
+        case .seaPickle:
+            accepts = try JavaBlockSupport.supportsSeaPickles(soil, dataVersion: dataVersion)
         case .lilyPad:
             accepts =
                 (FluidKind.of(soil) == 1 && (soil.name != "minecraft:water" || soil.properties["level", default: "0"] == "0"))

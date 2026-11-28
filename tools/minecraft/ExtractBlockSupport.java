@@ -53,6 +53,9 @@ public final class ExtractBlockSupport {
         Method collision = state.getMethod("k", getter, position);
         Method luminance = state.getMethod("h"), motionBlocking = state.getMethod("d");
         Method fullFace = block.getMethod("a", collision.getReturnType(), direction);
+        Object seaPickle = blocks.get("minecraft:sea_pickle");
+        Method seaPickleSupport = seaPickle.getClass().getDeclaredMethod("b", state, getter, position);
+        seaPickleSupport.setAccessible(true);
         StringJoiner profile = new StringJoiner(",", "{", "}");
         int count = 0;
         for (var entry : blocks.entrySet()) {
@@ -82,6 +85,12 @@ public final class ExtractBlockSupport {
                 reads[0] = false;
                 if ((Boolean) opaque.invoke(candidate, probe, zero)) mask |= 1L << 8;
                 if (reads[0]) mask |= 1L << 15;
+                reads[0] = false;
+                boolean acceptsSeaPickle = (Boolean) seaPickleSupport.invoke(seaPickle, candidate, probe, zero);
+                boolean sturdyTop = (mask & ((1L << 4) | (1L << 13))) == (1L << 4);
+                if (acceptsSeaPickle) mask |= 1L << 47;
+                if (reads[0] && !sturdyTop) mask |= 1L << 48;
+                mask |= 1L << 49;
                 masks.put(properties(candidate), mask);
                 if (candidate.equals(defaultState)) defaultMask = mask;
                 count++;

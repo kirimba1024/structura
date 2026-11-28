@@ -12,10 +12,11 @@ package enum JavaBlockSupport {
             throw WorldError.invalid("Verified block support data are missing")
         }
         let decoded = try JSONDecoder().decode([String: [String: Rule]].self, from: Inflater.decode(Data(contentsOf: file)))
+        let maskRange = 0..<(1 << 50)
         var profiles: [Int: [String: Rule]] = [:]
         for (key, rules) in decoded {
             guard let version = Int(key), !rules.isEmpty,
-                rules.values.allSatisfy({ (0...0x7FFF_FFFF_FFFF).contains($0.mask) && $0.variants.values.allSatisfy { (0...0x7FFF_FFFF_FFFF).contains($0) } })
+                rules.values.allSatisfy({ maskRange.contains($0.mask) && $0.variants.values.allSatisfy { maskRange.contains($0) } })
             else { throw WorldError.invalid("Verified block support data are invalid") }
             profiles[version] = rules
         }
@@ -58,6 +59,15 @@ package enum JavaBlockSupport {
             throw WorldError.invalid("The plant's support needs additional block context. Use Exact state instead")
         }
         return mask & (1 << 8) != 0
+    }
+
+    package static func supportsSeaPickles(_ block: BlockState, dataVersion: Int) throws -> Bool {
+        let value = try mask(block, dataVersion: dataVersion)
+        guard value & (1 << 49) != 0 else { throw WorldError.invalid("Verified sea pickle support data are missing") }
+        guard value & (1 << 48) == 0 else {
+            throw WorldError.invalid("The sea pickle's support needs additional block context. Use Exact state instead")
+        }
+        return value & (1 << 47) != 0
     }
 
     package static func canAttach(to block: BlockState, face: BlockDirection, dataVersion: Int) throws -> Bool {

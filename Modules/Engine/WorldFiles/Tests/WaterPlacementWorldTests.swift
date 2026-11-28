@@ -295,6 +295,69 @@ final class WaterPlacementWorldTests: XCTestCase {
         }
     }
 
+    func testSeaPickleSupportAcceptsAFenceAndRestoresWaterThroughSaveAndUndo() async throws {
+        let wet = BlockPosition(x: 6, y: 1, z: 6)
+        let dry = BlockPosition(x: 8, y: 1, z: 6)
+        let blocked = BlockPosition(x: 10, y: 1, z: 6)
+        let below = BlockDirection.down.vector
+        let water = try BlockCatalog.resolve("water")
+        let fence = try BlockCatalog.resolve("oak_fence[north=true,east=true,south=true,west=true]")
+        let top = try BlockCatalog.resolve("stone_slab[type=top]")
+        let bottom = try BlockCatalog.resolve("stone_slab[type=bottom]")
+        let supports = [(wet + below, fence), (dry + below, top), (blocked + below, bottom)]
+        let targets: [(BlockPosition, BlockState)] = [(wet, water), (dry, .air), (blocked, .air)]
+        let choice = try SurfacePlacement.choice("sea_pickle[pickles=4]")
+        let selection = BlockSelection(wet, blocked)
+        let rejected = try RegionEdit(selection: selection, state: choice.state, pattern: BlockPattern(choice), cells: [wet, blocked])
+            .updatingConnections(true)
+        let paint = try RegionEdit(selection: selection, state: choice.state, pattern: BlockPattern(choice), cells: [wet, dry])
+            .updatingConnections(true)
+        let erase = RegionEdit(selection: BlockSelection(wet + below, dry + below), state: .air, cells: [wet + below, dry + below])
+        let brushErase = try erase.updatingConnections(true)
+        let placed: [(BlockPosition, BlockState)] = [
+            (wet, try BlockCatalog.resolve("sea_pickle[pickles=4,waterlogged=true]")),
+            (dry, try BlockCatalog.resolve("sea_pickle[pickles=4,waterlogged=false]")),
+            (blocked, .air),
+        ]
+        let removed: [(BlockPosition, BlockState)] = [(wet + below, .air), (dry + below, .air), supports[2]] + targets
+        for version in [3700, 3837, 3955] {
+            let fixture = try SaveWorldFixture(version: version)
+            defer { fixture.remove() }
+            let address = SaveWorldFixture.first
+            try seed(fixture, address: address, states: supports + targets)
+            let document = fixture.document()
+            do {
+                _ = try await document.edit([rejected], label: "Paint above bottom slab", id: UUID())
+                XCTFail("Paint accepted sea pickles on a bottom slab")
+            } catch { XCTAssertTrue(error.localizedDescription.contains("known support"), error.localizedDescription) }
+            let status = await document.status()
+            XCTAssertFalse(status.isDirty)
+            XCTAssertFalse(status.canUndo)
+            _ = try await document.edit([paint], label: "Paint on fence and top slab", id: UUID())
+            _ = try await document.save()
+            try WorldEditNBTCheck.verify(fixture, states: supports + placed, version: version)
+
+            let exact = try await document.prepareEdit([erase], label: "Exact erase")
+            XCTAssertEqual(exact.edit.command.changedBlocks, 2)
+            let preview = try await document.prepareEdit([brushErase], label: "Erase sea pickle supports", context: [address])
+            XCTAssertEqual(preview.edit.command.changedBlocks, 4)
+            let section = try XCTUnwrap(preview.after[address]?.sections[0])
+            for (point, state) in removed { XCTAssertEqual(section.state(point.x, point.y, point.z), state) }
+            let region = fixture.world.appendingPathComponent("region/r.0.0.mca")
+            let beforeErase = try Data(contentsOf: region)
+            _ = try await document.apply(preview.edit, id: UUID())
+            let history = await document.history()
+            XCTAssertEqual(history.entries.count, 2)
+            XCTAssertEqual(try Data(contentsOf: region), beforeErase)
+            for step in 0..<3 {
+                if step == 1 { _ = try await document.undo(id: UUID()) }
+                if step == 2 { _ = try await document.redo(id: UUID()) }
+                _ = try await document.save()
+                try WorldEditNBTCheck.verify(fixture, states: step == 1 ? supports + placed : removed, version: version)
+            }
+        }
+    }
+
     func testMixedSchemaFailureCannotApplyTheKnownWaterCellFirst() async throws {
         let fixture = try SaveWorldFixture()
         defer { fixture.remove() }
