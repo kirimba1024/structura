@@ -22,7 +22,7 @@ import simd
             XCTAssertEqual(environment.fog(for: forward, revision: 0, enabled: true), .zero)
             await ready(environment, camera: forward)
             let lava = environment.fog(for: forward, revision: 0, enabled: true)
-            XCTAssertEqual(lava.w, 0.5)
+            XCTAssertEqual(lava.w, 0.2)
             XCTAssertEqual(environment.fog(for: forward, revision: 0, enabled: false), .zero)
             XCTAssertEqual(environment.fog(for: forward, revision: 0, enabled: true, lava: false), .zero)
             XCTAssertEqual(environment.fog(for: forward, revision: 0, enabled: true, water: false), lava)
@@ -49,7 +49,7 @@ import simd
             environment.connect(world(value.cells))
             await ready(environment, camera: value.camera)
             let fog = environment.fog(for: value.camera, revision: 0, enabled: true)
-            XCTAssertEqual(fog.w, value.kind == 2 ? 0.5 : value.kind == 1 ? 1 / 60.0 : 0)
+            XCTAssertEqual(fog.w, value.kind == 2 ? 0.2 : value.kind == 1 ? 1 / 60.0 : 0)
             if value.kind == 1 {
                 XCTAssertEqual(environment.fog(for: value.camera, revision: 0, enabled: true, water: false), .zero)
             }
@@ -67,7 +67,7 @@ import simd
         let backward = camera(eye, forward: SIMD3(0, 0, -1))
         await ready(environment, camera: forward)
         let lava = environment.fog(for: forward, revision: 0, enabled: true)
-        XCTAssertEqual(lava.w, 0.5)
+        XCTAssertEqual(lava.w, 0.2)
         let removal = try await document.fill(BlockSelection(point, point), with: .air, id: UUID())
         XCTAssertEqual(environment.fog(for: forward, revision: removal.revision, enabled: true), lava)
         XCTAssertEqual(environment.fog(for: backward, revision: removal.revision, enabled: true), .zero)
@@ -108,7 +108,7 @@ import simd
                 await ready(session.environment, camera: camera, revision: editing.documentRevision)
                 var frame = try XCTUnwrap(view.presentationFrame(texture: texture, camera: camera))
                 frame.time = 0
-                XCTAssertEqual(frame.fog.w, direction.z > 0 ? 0.5 : 0)
+                XCTAssertEqual(frame.fog.w, direction.z > 0 ? 0.2 : 0)
                 let shown = try await SceneCapture.pixels(frame, in: session)
                 frame.fog = .zero
                 let clear = try await SceneCapture.pixels(frame, in: session)

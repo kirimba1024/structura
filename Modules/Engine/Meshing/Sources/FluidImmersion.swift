@@ -34,7 +34,7 @@ package struct FluidImmersion: Sendable {
         let biome = column.biomes?[block.section]?.name(block.x, block.y, block.z) ?? "minecraft:plains"
         let packed = kind == 2 ? BiomeColors.packed(0x991a00) : colors?.entries[biome]?.waterFog ?? BiomeColors.packed(0x050533)
         let color = SIMD3(Float(packed & 255), Float(packed >> 8 & 255), Float(packed >> 16 & 255)) / 255
-        return Self(block: block, kind: kind, surface: surface, fog: SIMD4(color, kind == 2 ? 1 / 2.0 : 1 / 60.0))
+        return Self(block: block, kind: kind, surface: surface, fog: SIMD4(color, kind == 2 ? 1 / 5.0 : 1 / 60.0))
     }
     package init(block: BlockPosition, kind: Int, surface: Double, fog: SIMD4<Float>) {
         self.block = block
