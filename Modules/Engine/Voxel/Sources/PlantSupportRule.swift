@@ -6,13 +6,27 @@ enum PlantSupportRule {
     case upperHalf, hangingPropagule
     case attachedStem(fruit: String, stem: String)
     case cactus, cane, seagrass, seaPickle, lilyPad, mushroom
-    case smallDripleaf, bamboo, floorAttachment, ceilingAttachment, wallAttachment
+    case smallDripleaf, bamboo, ceilingAttachment, wallAttachment
+    case floorAttachment(center: Bool)
     case multiface, vine
     case growing(BlockDirection, String, String)
     case bigDripleaf(stem: Bool)
     case cocoa
     case chorusStem, chorusFlower
     case pointedDripstone(BlockDirection)
+
+    private static let coralAttachments: [String: Self] = {
+        var attachments: [String: Self] = [:]
+        for family in ["tube", "brain", "bubble", "fire", "horn"] {
+            for prefix in ["", "dead_"] {
+                let name = "minecraft:\(prefix)\(family)_coral"
+                attachments[name] = .floorAttachment(center: false)
+                attachments[name + "_fan"] = .floorAttachment(center: false)
+                attachments[name + "_wall_fan"] = .wallAttachment
+            }
+        }
+        return attachments
+    }()
 
     init?(_ plant: BlockState) {
         switch plant.name {
@@ -39,13 +53,16 @@ enum PlantSupportRule {
         case ChorusSupport.stem: self = .chorusStem
         case ChorusSupport.flower: self = .chorusFlower
         case PointedDripstone.name: self = .pointedDripstone(PointedDripstone.direction(of: plant))
-        case "minecraft:torch", "minecraft:soul_torch", "minecraft:redstone_torch": self = .floorAttachment
+        case "minecraft:torch", "minecraft:soul_torch", "minecraft:redstone_torch": self = .floorAttachment(center: true)
         case "minecraft:wall_torch", "minecraft:soul_wall_torch", "minecraft:redstone_wall_torch": self = .wallAttachment
-        case "minecraft:lantern", "minecraft:soul_lantern": self = plant.properties["hanging"] == "true" ? .ceilingAttachment : .floorAttachment
+        case "minecraft:lantern", "minecraft:soul_lantern":
+            self = plant.properties["hanging"] == "true" ? .ceilingAttachment : .floorAttachment(center: true)
         case "minecraft:hanging_roots": self = .ceilingAttachment
         case "minecraft:mangrove_propagule" where plant.properties["hanging"] == "true": self = .hangingPropagule
         default:
-            if let soil = SurfacePlacement.plantSoil(plant) {
+            if let coral = Self.coralAttachments[plant.name] {
+                self = coral
+            } else if let soil = SurfacePlacement.plantSoil(plant) {
                 self = .soil(soil)
             } else if plant.properties["half"] == "upper" {
                 var properties = plant.properties
@@ -138,8 +155,8 @@ enum PlantSupportRule {
                 SurfacePlacement.Soil.ground.accepts(soil.name) && soil.name != "minecraft:farmland"
                 || SurfacePlacement.Soil.sand.accepts(soil.name)
                 || ["minecraft:gravel", "minecraft:suspicious_gravel", "minecraft:bamboo", "minecraft:bamboo_sapling"].contains(soil.name)
-        case .floorAttachment:
-            accepts = try JavaBlockSupport.supports(soil, face: .up, center: true, dataVersion: dataVersion)
+        case .floorAttachment(let center):
+            accepts = try JavaBlockSupport.supports(soil, face: .up, center: center, dataVersion: dataVersion)
         case .ceilingAttachment:
             accepts = try JavaBlockSupport.supports(soil, face: .down, center: plant.name != "minecraft:hanging_roots", dataVersion: dataVersion)
         case .wallAttachment:
