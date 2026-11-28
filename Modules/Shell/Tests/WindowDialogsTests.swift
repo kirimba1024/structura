@@ -28,6 +28,26 @@ final class WindowDialogsTests: XCTestCase {
         XCTAssertEqual(Set(SaveFormat.structures.map(\.fileExtension)), Set(StructureFileFormat.allCases.map(\.rawValue)))
     }
 
+    @MainActor func testSparseStructureExportPickerOnlyOffersFormatsThatPreserveOmittedBlocks() async {
+        let shown = expectation(description: "Export format picker shown")
+        let dialogs = WindowDialogs { window, finish in
+            defer {
+                finish(.cancel)
+                shown.fulfill()
+            }
+            guard let panel = window as? NSSavePanel, let row = panel.accessoryView as? NSStackView,
+                let formats = row.arrangedSubviews.compactMap({ $0 as? NSPopUpButton }).first
+            else {
+                return XCTFail("Expected an export format picker")
+            }
+            XCTAssertEqual(formats.itemTitles, ["Structure block (.nbt)", "Bedrock structure (.mcstructure)", "SNBT text (.snbt)"])
+            XCTAssertEqual(panel.nameFieldStringValue, "Selection.nbt")
+        }
+        let result = await WorkspaceFiles.choose(.structure(name: "Selection", sparse: true), using: dialogs, preferences: nil)
+        XCTAssertNil(result)
+        await fulfillment(of: [shown], timeout: 5)
+    }
+
     @MainActor private final class Answer {
         var response = NSApplication.ModalResponse.alertThirdButtonReturn
         var presentations = 0

@@ -128,12 +128,16 @@ package struct StructureSource: Sendable {
             scope: clipboard.anchorScope)
     }
 
-    package func export(_ value: BlockClipboard, to destination: URL, extent: BlockSelection? = nil, publication: DurableFile.Publication = .replace) throws {
+    package func validateExportDestination(_ destination: URL) throws {
         guard destination.standardizedFileURL != file.standardizedFileURL,
             destination.resolvingSymlinksInPath().standardizedFileURL != storageFile
         else {
             throw WorldError.invalid("Choose a new file for Export")
         }
+    }
+
+    package func export(_ value: BlockClipboard, to destination: URL, extent: BlockSelection? = nil, publication: DurableFile.Publication = .replace) throws {
+        try validateExportDestination(destination)
         try DurableFile.write(encoded(value, to: destination, extent: extent, output: .game), to: destination, publication: publication)
     }
 

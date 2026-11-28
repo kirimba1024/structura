@@ -60,6 +60,90 @@ import XCTest
         await editing.finish()
     }
 
+    func testExportsRefuseTheOpenedStructureThroughItsPathAndLinks() async throws {
+        for linked in [false, true] {
+            let root = try folder()
+            defer { try? FileManager.default.removeItem(at: root) }
+            let manager = FileManager.default
+            let target = root.appendingPathComponent("source.nbt")
+            let openedFile = linked ? root.appendingPathComponent("opened.nbt") : target
+            let alias = root.appendingPathComponent("alias.nbt")
+            let other = root.appendingPathComponent("other.nbt")
+            let stone = try BlockCatalog.resolve("stone")
+            let value = BlockClipboard(dataVersion: 3955, size: .init(2, 1, 1), palette: [stone], indices: [0, 0], objects: [])
+            guard case .compound(var fields) = try StructureFormat.root(value, spongeVersion: nil) else {
+                return XCTFail("The structure fixture must have a compound root")
+            }
+            let foreign: NBT = .compound(["Counter": .long(9_007_199_254_740_993), "Items": .list(type: 12, [])])
+            fields["Foreign"] = foreign
+            try StructureFormat.writeRoot(.compound(fields), to: target)
+            let original = try Data(contentsOf: target)
+            if linked { try manager.createSymbolicLink(at: openedFile, withDestinationURL: target) }
+            try manager.createSymbolicLink(at: alias, withDestinationURL: target)
+            let source = try StructureSource(file: openedFile)
+            if linked {
+                try original.write(to: other)
+                try manager.removeItem(at: openedFile)
+                try manager.createSymbolicLink(at: openedFile, withDestinationURL: other)
+            }
+            let backing = DocumentPersistence.structure(source)
+            let document = WorldDocument(world: openedFile, bounds: source.bounds, persistence: backing) { try backing.source($0) }
+            let area = BlockSelection(.zero, .zero)
+            let glass = try BlockCatalog.resolve("glass")
+            _ = try await document.fill(area, with: glass, id: UUID())
+            let before = await document.status()
+            let history = await document.history()
+            let editing = EditingSession(document: document, structure: source, chooseFile: { _ in openedFile }) { _ in }
+            await editing.refreshStatus()
+            editing.select(area)
+            await editing.waitForSelection()
+            let copied = clipboard()
+            editing.retainClipboard(copied)
+
+            let destinations: [URL?] = linked ? [nil, target, alias] : [nil, alias]
+            for destination in destinations {
+                editing.exportSelection(to: destination)
+                await editing.settleCurrentAction()
+                XCTAssertEqual(editing.statusModel.fileMessage, "Choose a new file for Export")
+                editing.exportStructure(to: destination)
+                await editing.settleCurrentAction()
+                XCTAssertEqual(editing.statusModel.fileMessage, "Choose a new file for Export")
+                XCTAssertEqual(try Data(contentsOf: target), original)
+                XCTAssertEqual(try manager.destinationOfSymbolicLink(atPath: alias.path), target.path)
+            }
+            if linked {
+                XCTAssertEqual(try manager.destinationOfSymbolicLink(atPath: openedFile.path), other.path)
+                XCTAssertEqual(try Data(contentsOf: other), original)
+            }
+
+            let output = root.appendingPathComponent("export.nbt")
+            editing.exportSelection(to: output)
+            await editing.settleCurrentAction()
+            let selected = try StructureFormat.read(output)
+            XCTAssertEqual(selected.size, SIMD3(repeating: 1))
+            XCTAssertEqual(selected.state(.zero), glass)
+            editing.exportStructure(to: output)
+            await editing.settleCurrentAction()
+            XCTAssertEqual(try StructureFormat.read(output).objects.first?.data["custom"], copied.objects.first?.data["custom"])
+            XCTAssertEqual(try Data(contentsOf: target), original)
+            let after = await document.status()
+            let afterHistory = await document.history()
+            XCTAssertEqual(after.revision, before.revision)
+            XCTAssertTrue(after.isDirty)
+            XCTAssertTrue(after.canUndo)
+            XCTAssertEqual(afterHistory, history)
+
+            try await editing.saveAccepted(refreshView: false)
+            let saved = try StructureSource(file: target)
+            XCTAssertEqual(saved.clipboard.state(.zero), glass)
+            XCTAssertEqual(saved.clipboard.state(.init(x: 1, y: 0, z: 0)), stone)
+            XCTAssertEqual(saved.root["Foreign"], foreign)
+            let savedStatus = await document.status()
+            XCTAssertFalse(savedStatus.isDirty)
+            await editing.finish()
+        }
+    }
+
     func testCancelledRetiredAndSupersededChoicesCannotImportOrWrite() async throws {
         for operation in ["import", "export"] {
             for change in ["cancel", "retire", "clipboard"] {
@@ -292,25 +376,100 @@ import XCTest
         await fixture.session.shutdown()
     }
 
+    func testStructureExportDistinguishesCapturedOmissionsFromAirAndRecognizesEntitySelection() async throws {
+        let stone = try BlockCatalog.resolve("stone")
+        let creature: NBT = .compound([
+            "id": .string("minecraft:pig"), "UUID": .ints([1, 2, 3, 4]),
+            "Pos": .list(type: 6, [.double(0.5), .double(0), .double(0.5)]), "Foreign": .long(9_007_199_254_740_993),
+        ])
+        let second = BlockPosition(x: 1, y: 0, z: 0)
+        for (omitted, entityOnly) in [(true, false), (false, false), (false, true)] {
+            let root = try folder()
+            defer { try? FileManager.default.removeItem(at: root) }
+            let input = root.appendingPathComponent("input.nbt")
+            let output = root.appendingPathComponent("output.nbt")
+            let value = BlockClipboard(
+                dataVersion: 3955, size: .init(2, 1, 1), palette: [stone, .air], indices: [0, omitted ? BlockClipboard.omitted : 1], objects: [],
+                entities: [creature])
+            try StructureFormat.write(value, to: input)
+            let source = try StructureSource(file: input)
+            let backing = DocumentPersistence.structure(source)
+            let document = WorldDocument(world: input, bounds: source.bounds, persistence: backing) { try backing.source($0) }
+            let editing = EditingSession(
+                document: document, structure: source,
+                chooseFile: { request in
+                    guard case .structure(_, let sparse) = request else {
+                        XCTFail("Expected a structure destination")
+                        return nil
+                    }
+                    XCTAssertEqual(sparse, omitted || entityOnly)
+                    return output
+                }
+            ) { _ in }
+            if entityOnly {
+                let column = try await document.column(BlockPosition.zero.column)
+                editing.select(try XCTUnwrap(column?.entities.first))
+            } else {
+                editing.select(source.bounds)
+            }
+            editing.exportSelection()
+            await editing.settleCurrentAction()
+            let exported = try StructureFormat.read(output)
+            XCTAssertEqual(exported.entities?.first?["Foreign"], creature["Foreign"])
+            if entityOnly {
+                XCTAssertTrue(exported.isEntityOnly)
+            } else if exported.size == value.size {
+                XCTAssertEqual(exported.state(.zero), stone)
+                XCTAssertEqual(exported.state(second), omitted ? nil : .air)
+            } else {
+                XCTFail("Exported selection changed size")
+            }
+            await editing.finish()
+        }
+    }
+
     func testSelectionChangedWhileChoosingExportKeepsDestinationUntouched() async throws {
-        let root = try folder()
-        defer { try? FileManager.default.removeItem(at: root) }
-        let destination = root.appendingPathComponent("output.nbt")
-        let original = Data("existing destination".utf8)
-        try original.write(to: destination)
-        let shown = expectation(description: "Selection destination held")
-        let choice = EditingFileChoice(shown: shown)
-        let editing = EditingSession(document: WorldDocument(world: root) { _ in nil }, chooseFile: { _ in await choice.file() }) { _ in }
-        editing.select(BlockSelection(.zero, .zero))
-        editing.exportSelection()
-        await fulfillment(of: [shown], timeout: 5)
-        editing.select(BlockSelection(BlockPosition(x: 1, y: 0, z: 0), BlockPosition(x: 1, y: 0, z: 0)))
-        choice.finish(destination)
-        await editing.fileSelection.wait()
-        await editing.settleCurrentAction()
-        XCTAssertEqual(try Data(contentsOf: destination), original)
-        XCTAssertTrue(editing.statusModel.fileMessage.contains("source changed"))
-        await editing.finish()
+        for change in ["selection", "blocks", "cancel"] {
+            let root = try folder()
+            defer { try? FileManager.default.removeItem(at: root) }
+            let input = root.appendingPathComponent("input.nbt")
+            try StructureFormat.write(clipboard(), to: input)
+            let source = try StructureSource(file: input)
+            let backing = DocumentPersistence.structure(source)
+            let document = WorldDocument(world: input, bounds: source.bounds, persistence: backing) { try backing.source($0) }
+            let destination = root.appendingPathComponent("output.nbt")
+            let original = Data("existing destination".utf8)
+            try original.write(to: destination)
+            let shown = expectation(description: "Selection destination held")
+            let choice = EditingFileChoice(shown: shown)
+            let editing = EditingSession(document: document, structure: source, chooseFile: { _ in await choice.file() }) { _ in }
+            editing.select(source.bounds)
+            editing.exportSelection()
+            guard await XCTWaiter.fulfillment(of: [shown], timeout: 5) == .completed else {
+                editing.retire()
+                choice.finish(nil)
+                await editing.finish()
+                XCTFail("The export dialog should open after reading the selection")
+                continue
+            }
+            if change == "selection" {
+                let next = BlockPosition(x: 1, y: 0, z: 0)
+                editing.select(BlockSelection(next, next))
+            } else if change == "blocks" {
+                do {
+                    _ = try await document.fill(source.bounds, with: BlockCatalog.resolve("glass"), id: UUID())
+                } catch {
+                    choice.finish(nil)
+                    await editing.finish()
+                    throw error
+                }
+            }
+            choice.finish(change == "cancel" ? nil : destination)
+            await editing.settleCurrentAction()
+            XCTAssertEqual(try Data(contentsOf: destination), original)
+            if change != "cancel" { XCTAssertTrue(editing.statusModel.fileMessage.contains("source changed")) }
+            await editing.finish()
+        }
     }
 
     func testAnAcceptedExportFinishesAfterRetirement() async throws {

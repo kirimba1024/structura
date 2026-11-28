@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-28",
+  "scope": [
+    "Selection and clipboard Export refuse the opened logical path, the captured physical path and aliases, including a retargeted Open link.",
+    "A separate Export and the subsequent ordinary Save preserve accepted changes, history and typed foreign NBT.",
+    "Omitted blocks, explicit air and entity-only selections use the captured payload to determine offered formats. Cancel, selection changes and source edits leave the existing destination intact."
+  ],
+  "command": "./dev test EditingFileWorkflowTests WindowDialogsTests/testSparseStructureExportPickerOnlyOffersFormatsThatPreserveOmittedBlocks WindowDialogsTests/testStructureFormatsKeepTheirNamesOrderAndTypedExtensions StructureLinkSaveTests/testExportCannotOverwriteTheCapturedSourceThroughAnotherLink --package-build-system native",
+  "head": "691c3e145f91406c49d5c3b7da4c7895986bf08b",
+  "pid": 64697,
+  "status": "passed",
+  "seconds": 94.702,
+  "source_sha256": "3a328e6caf6706f0d7e63c7c8f74e00645f9bba212a5f3f12227eeffe5f6b45b",
+  "sources_unchanged": true,
+  "files_at_start_sha256": {
+    "Modules/Engine/Formats/Sources/StructureFileFormat.swift": "1a90de0542bcb490bfb117706e5f855b7acdb27fb0266d0bb63b24012f3f8ac8",
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "71e83e3fd10f1db91cb605d999ddb6bb1107f050a969e423be4793e22b0219d1",
+    "Modules/Features/Editing/Sources/EditingFileOperations.swift": "6772c4af1498f8b9d43eaa2133d9bd02dc5a8a80eaaacdf1777d023ac815a15f",
+    "Modules/Shell/Sources/App/WorkspaceFiles.swift": "a124ac597e4bdf7b4d3d7cb0925c7cf88c4c7cf1bff6d86451e875dd5d40bee5",
+    "Modules/Shell/Tests/EditingFileWorkflowTests.swift": "1d112311c2aa3ae7a8e98bfac827ef219318b19932a8d3ae67b86700619faf25",
+    "Modules/Shell/Tests/WindowDialogsTests.swift": "717dec7a48361c34796cd2ea4943ece26b7d9e96413edad5bde961ec3c2e30f5"
+  },
+  "steps": [
+    {
+      "name": "SwiftPM Debug",
+      "pid": 64708,
+      "seconds": 20.108,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "build/dev/runs/20261128T151110.139378Z-d909c3/package-tests.log"
+    },
+    {
+      "name": "Xcode Debug offscreen",
+      "pid": 64830,
+      "seconds": 74.014,
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0,
+      "log": "build/dev/runs/20261128T151110.139378Z-d909c3/tests.log"
+    }
+  ]
+}

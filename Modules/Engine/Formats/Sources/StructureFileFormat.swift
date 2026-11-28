@@ -4,4 +4,11 @@ package enum StructureFileFormat: String, CaseIterable, Sendable {
     package init?(fileExtension: String) {
         self.init(rawValue: fileExtension.lowercased())
     }
+
+    package var preservesOmittedBlocks: Bool {
+        switch self {
+        case .nbt, .snbt, .mcstructure: true
+        case .schem, .litematic, .schematic: false
+        }
+    }
 }
