@@ -22,6 +22,23 @@ final class InventoryNBTSaveTests: XCTestCase {
         try await checkInventorySave(originalStack: original, editedStack: edited, externalStack: external)
     }
 
+    func testClearingContainerListsWithDuplicateSlotsChecksTheOriginalType() async throws {
+        let first = containerItem("minecraft:stone", slot: 2, type: 4, list: [.long(42)])
+        let firstWithStrings = containerItem("minecraft:stone", slot: 2, type: 8, list: [.string("Keep this")])
+        let second = containerItem("minecraft:dirt", slot: 2, type: 8, list: [.string("Clear this")])
+        let cleared = containerItem("minecraft:dirt", slot: 2, type: 8)
+        let contents = try NBTPath("components.minecraft:container")
+        let cases: [(NBT, String?)] = [(first, "unique slot"), (firstWithStrings, nil)]
+        for (other, refusal) in cases {
+            let original: NBT = .compound([
+                "Slot": .byte(0), "id": .string("minecraft:shulker_box"), "count": .int(1),
+                "components": .compound(["minecraft:container": .list(type: 10, [other, second])]),
+            ])
+            let edited = try contents.replacing(in: original, with: .list(type: 10, [cleared, other]))
+            try await checkInventorySave(originalStack: original, editedStack: edited, expectedRefusal: refusal)
+        }
+    }
+
     func testCustomDataWithItemShapedRecordsKeepsItsTypesThroughWorldSave() async throws {
         let first = containerItem("minecraft:stone", slot: 2, type: 4)
         let second = containerItem("minecraft:dirt", slot: 2, type: 8)
@@ -162,7 +179,9 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
-    private func checkInventorySave(originalStack: NBT, editedStack: NBT, externalStack: NBT? = nil, version: Int = 3955) async throws {
+    private func checkInventorySave(
+        originalStack: NBT, editedStack: NBT, externalStack: NBT? = nil, version: Int = 3955, expectedRefusal: String? = nil
+    ) async throws {
         let fixture = try SaveWorldFixture(version: version)
         defer { fixture.remove() }
         let point = BlockPosition(x: 2, y: 1, z: 2)
@@ -181,9 +200,23 @@ final class InventoryNBTSaveTests: XCTestCase {
         let document = fixture.document()
         let original = try await document.readSelection(selection)
         XCTAssertEqual(original.objects.first.map { $0.moved(to: point).data }, initial)
-        let command = try BlockNBTEdit(
-            original: original, point: point, text: SNBT.encode(edited), baseline: SNBT.encode(initial), remove: false
-        ).proposal
+        let prepare = {
+            try BlockNBTEdit(
+                original: original, point: point, text: SNBT.encode(edited), baseline: SNBT.encode(initial), remove: false
+            ).proposal
+        }
+        if let expectedRefusal {
+            XCTAssertThrowsError(try prepare()) {
+                XCTAssertTrue($0.localizedDescription.contains(expectedRefusal))
+            }
+            let unchanged = try await document.readSelection(selection)
+            XCTAssertEqual(unchanged.objects, original.objects)
+            let history = await document.history()
+            XCTAssertTrue(history.entries.isEmpty)
+            XCTAssertEqual(try Data(contentsOf: file), originalBytes)
+            return
+        }
+        let command = try prepare()
         _ = try await document.edit(command.validatedEdits(), label: command.label, id: UUID())
         XCTAssertEqual(try Data(contentsOf: file), originalBytes)
 
@@ -217,8 +250,8 @@ final class InventoryNBTSaveTests: XCTestCase {
         XCTAssertEqual(try fixture.root()["block_entities"]?.items.first, edited)
     }
 
-    private func containerItem(_ id: String, slot: Int32, type: UInt8) -> NBT {
-        .compound(["slot": .int(slot), "item": stack(id, type: type, marker: 9_007_199_254_740_993)])
+    private func containerItem(_ id: String, slot: Int32, type: UInt8, list: [NBT] = []) -> NBT {
+        .compound(["slot": .int(slot), "item": stack(id, type: type, marker: 9_007_199_254_740_993, list: list)])
     }
 
     private func stack(_ id: String, type: UInt8, marker: Int64, list: [NBT] = []) -> NBT {

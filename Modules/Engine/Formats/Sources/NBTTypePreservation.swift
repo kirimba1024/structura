@@ -76,7 +76,7 @@ private final class NBTTypeFrame {
                     slots = (slotKey, Dictionary(uniqueKeysWithValues: zip(oldKeys, old)))
                 } else {
                     slots = nil
-                    if old.contains(where: Self.hasTypedEmptyLists), try NBTString(SNBT.encode(value)) != NBTString(SNBT.encode(original)) {
+                    if Self.hasInventoryTypeRisk(values, old: old), try NBTString(SNBT.encode(value)) != NBTString(SNBT.encode(original)) {
                         throw WorldError.invalid(
                             "Cannot preserve empty NBT list types after ambiguous inventory changes. Keep unique \(slotKey) values or review the typed fields before applying."
                         )
@@ -129,9 +129,13 @@ private final class NBTTypeFrame {
 
     func result() -> NBT { compound ? .compound(fields) : .list(type: tag, items) }
 
+    private static func hasInventoryTypeRisk(_ values: [NBT], old: [NBT]) -> Bool {
+        if old.contains(where: hasTypedEmptyLists) { return true }
+        return values.contains(where: hasEmptyList) && old.contains(where: hasListType)
+            && listTypeAgreement(for: values, from: old) == .ambiguous
+    }
+
     private static func matchItemStacks(_ values: [NBT], old: [NBT], field: String) throws -> [NBT?]? {
-        func hasEmptyList(_ value: NBT) -> Bool { containsList(value) { _, isEmpty in isEmpty } }
-        func hasListType(_ value: NBT) -> Bool { containsList(value) { type, _ in type != 0 } }
         guard values.contains(where: hasEmptyList), old.contains(where: hasListType) else { return nil }
         var matches = [NBT?](repeating: nil, count: values.count)
         var used = Set<Int>()
@@ -175,7 +179,7 @@ private final class NBTTypeFrame {
         return matches
     }
 
-    private enum ListTypeAgreement { case irrelevant, shared, ambiguous }
+    private enum ListTypeAgreement: Equatable { case irrelevant, shared, ambiguous }
 
     private struct ListPathStep: Hashable {
         let parent: Int
@@ -276,6 +280,14 @@ private final class NBTTypeFrame {
             }
             return nil
         }
+    }
+
+    private static func hasEmptyList(_ value: NBT) -> Bool {
+        containsList(value) { _, isEmpty in isEmpty }
+    }
+
+    private static func hasListType(_ value: NBT) -> Bool {
+        containsList(value) { type, _ in type != 0 }
     }
 
     private static func hasTypedEmptyLists(_ value: NBT) -> Bool {
