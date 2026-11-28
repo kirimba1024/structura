@@ -16,7 +16,7 @@
 
 ## Очередь — уточнено 22.11
 
-**[22.11](research/2026-11-22-live-editor-feedback.md):** небо ждёт воспроизведения, Isolate — уточнения жеста. [BUG23-29](decisions/0707-inventory-items-follow-destination-game.md): Inventory защищён; старые реестры ожидают разрешения. [BUG23-21](decisions/0704-captured-source-version-before-move.md) и [25/26](decisions/0705-native-entity-versions-in-transfer.md) закрыты. [QUALITY25](research/2026-11-25-code-review.md) ✓.
+**[22.11](research/2026-11-22-live-editor-feedback.md):** небо ждёт воспроизведения, Isolate — уточнения жеста. [BUG23-29](decisions/0707-inventory-items-follow-destination-game.md): Inventory защищён; старые реестры ожидают разрешения. [BUG23-21](decisions/0704-captured-source-version-before-move.md) и [25/26](decisions/0705-native-entity-versions-in-transfer.md) закрыты. [QUALITY25](research/2026-11-25-code-review.md) ✓. [Bat и подписи гизмы](research/2026-11-28-animation-ui-feedback.md) ✓.
 Далее — доступные [задачи 10–14.11](research/2026-11-10-live-editor-fixes.md); принятые исправления повторно не брать.
 Приняты [объёмы Isolate](decisions/0576-independent-isolate-volume-publication.md) и [этапы кадра K5](decisions/0577-named-scene-preparation-and-submission.md); живой клик не проверен.
 Приняты [S2](decisions/0581-owned-tool-restoration-and-flight-transitions.md) и [M3/S3](decisions/0580-workspace-drain-and-independent-editing-tests.md).

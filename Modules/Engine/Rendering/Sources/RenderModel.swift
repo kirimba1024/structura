@@ -6,6 +6,7 @@ import WorldModel
 
 package struct RenderModel: @unchecked Sendable {
     let owner: UUID
+    let twoSidedOpaque: Bool
     let opaque: (buffer: any MTLBuffer, count: Int)?
     let translucent: (buffer: any MTLBuffer, count: Int)?
     let overlays: (buffer: any MTLBuffer, count: Int)?
@@ -24,12 +25,16 @@ package struct RenderModel: @unchecked Sendable {
         guard value.opaque.count + value.translucent.count + value.overlays.count <= SelectionModel.faceLimit * 6,
             value.motions.count <= Int(RenderMotionLimit), value.motions.allSatisfy(\.valid)
         else { throw WorldError.invalid("Invalid model geometry or motion") }
-        for vertices in [value.opaque, value.translucent, value.overlays] {
+        var twoSidedOpaque = false
+        for (section, vertices) in [value.opaque, value.translucent, value.overlays].enumerated() {
             for (index, vertex) in vertices.enumerated() {
                 if index & 4095 == 0 { try check() }
                 guard let reference = UInt32(exactly: vertex.texture.w), reference <= RenderPreviewIntegerLimit,
                     Int(RenderPreviewMotion(reference)) <= value.motions.count
                 else { throw WorldError.invalid("Invalid model motion references") }
+                if section == 0 && !twoSidedOpaque, let flags = UInt32(exactly: vertex.position.w), flags & RenderSurfaceTwoSided != 0 {
+                    twoSidedOpaque = true
+                }
             }
         }
         func buffer(_ vertices: [PreviewVertex]) throws -> (buffer: any MTLBuffer, count: Int)? {
@@ -48,6 +53,7 @@ package struct RenderModel: @unchecked Sendable {
                     value.translucent, buffer: $0.buffer, slots: RenderingResources.modelFrameSlots, device: device, motions: value.motions, check: check)
             } ?? nil
         try check()
-        return Self(owner: owner, opaque: opaque, translucent: translucent, overlays: overlays, motions: motions, blendOrder: order)
+        return Self(
+            owner: owner, twoSidedOpaque: twoSidedOpaque, opaque: opaque, translucent: translucent, overlays: overlays, motions: motions, blendOrder: order)
     }
 }

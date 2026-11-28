@@ -343,11 +343,15 @@ extension PlacementGizmo {
         (text as NSString).draw(at: CGPoint(x: x + 6, y: y + 4), withAttributes: attributes)
     }
 
-    private func drawLabel(_ text: String, at point: CGPoint, color: NSColor, size: CGFloat = 10) {
-        let font = NSFont.monospacedSystemFont(ofSize: size, weight: .medium)
+    private func drawLabel(_ text: String, at point: CGPoint, color: NSColor, size: CGFloat = 12) {
+        let font = NSFont.monospacedSystemFont(ofSize: size, weight: .semibold)
         let size = (text as NSString).size(withAttributes: [.font: font])
         let origin = CGPoint(x: point.x - size.width / 2, y: point.y - size.height / 2)
-        (text as NSString).draw(at: origin, withAttributes: [.font: font, .foregroundColor: color, .strokeColor: NSColor.black, .strokeWidth: -3])
+        for offset in [CGPoint(x: -1, y: -1), CGPoint(x: 1, y: 1), CGPoint(x: 1, y: -1), CGPoint(x: -1, y: 1)] {
+            (text as NSString).draw(
+                at: CGPoint(x: origin.x + offset.x, y: origin.y + offset.y), withAttributes: [.font: font, .foregroundColor: NSColor.black])
+        }
+        (text as NSString).draw(at: origin, withAttributes: [.font: font, .foregroundColor: color])
     }
 
     private func drawHandles() {

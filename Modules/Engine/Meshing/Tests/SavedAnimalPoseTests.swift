@@ -19,10 +19,12 @@ final class SavedAnimalPoseTests: XCTestCase {
     private struct Fixture: Decodable {
         let version: String
         let clientSHA256: String
+        let batFlyingMilliseconds: Int
         let poses: [String: NativePart]
         private enum CodingKeys: String, CodingKey {
             case version, poses
             case clientSHA256 = "client_sha256"
+            case batFlyingMilliseconds = "bat_flying_milliseconds"
         }
     }
 
@@ -33,6 +35,7 @@ final class SavedAnimalPoseTests: XCTestCase {
         XCTAssertEqual(fixture.version, "1.21.1")
         XCTAssertEqual(fixture.clientSHA256, "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99")
         XCTAssertEqual(fixture.poses.count, 16)
+        XCTAssertEqual(fixture.batFlyingMilliseconds, 83)
         let variants: [(String, String, NBT)] = poses.map { ($0.0, $0.1, .byte(1)) } + [("bat", "BatFlags", .byte(0)), ("parrot", "Sitting", .byte(0))]
         for (kind, flag, value) in variants {
             for age in kind == "cat" || kind == "fox" ? [0, -24000] : [0] {
@@ -105,6 +108,20 @@ final class SavedAnimalPoseTests: XCTestCase {
             let foreign = try entity("example:" + kind, flag: flag)
             XCTAssertEqual(ArticulatedModel.faces(root, data: foreign.data), ArticulatedModel.faces(root, data: try entity("example:" + kind).data))
             XCTAssertFalse(EntityModelParts.requiresPose(foreign.data))
+        }
+    }
+
+    func testFlyingBatHasVisibleWingsBeyondTheHeadWithoutChangingSavedData() throws {
+        let models = try XCTUnwrap(TestResources.java1211Materials().objects)
+        let root = try XCTUnwrap(models.parts["BAT"])
+        for flag: NBT in [.byte(0), .byte(2), .int(4)] {
+            let bat = try entity("bat", flag: "BatFlags", value: flag)
+            let head = ArticulatedModel.faces(root, data: bat.data, only: ["head"]).flatMap { $0 }
+            let left = ArticulatedModel.faces(root, data: bat.data, only: ["left_wing_tip"]).flatMap { $0 }
+            let right = ArticulatedModel.faces(root, data: bat.data, only: ["right_wing_tip"]).flatMap { $0 }
+            XCTAssertGreaterThan(try XCTUnwrap(left.map { $0[0] }.max()), try XCTUnwrap(head.map { $0[0] }.max()))
+            XCTAssertLessThan(try XCTUnwrap(right.map { $0[0] }.min()), try XCTUnwrap(head.map { $0[0] }.min()))
+            XCTAssertEqual(bat.data["BatFlags"], flag)
         }
     }
 

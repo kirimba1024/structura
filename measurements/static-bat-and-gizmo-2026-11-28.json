@@ -1,0 +1,380 @@
+{
+  "date": "2026-11-28",
+  "scope": "Keep the user-approved removal of creature animations; fix readable gizmo labels and a representative static flying Bat pose",
+  "findings_closed": [
+    "GIZMO28",
+    "BAT28"
+  ],
+  "head_before": "8ef84182437fd2447367b83aa587b48d178f09ea",
+  "verification_context": "Tests use the current shared working tree including the approved animation removal; this change is committed separately from that removal.",
+  "changes": {
+    "gizmo": "12 pt semibold, 1 pt black outline; ring and hit regions unchanged",
+    "bat": "Frozen native 1.21.1 flying frame at 83 ms; low BatFlags bit still selects the unchanged resting pose; NBT unchanged",
+    "model_surfaces": "Only model views with opaque two-sided surfaces draw backs before fronts, resolving depth ties consistently without new GPU buffers or shader changes",
+    "material_fingerprint": "56 -> 57 invalidates cached old pose geometry"
+  },
+  "sources_sha256": {
+    "Modules/Engine/Meshing/Sources/SavedAnimalPose.swift": "72ddf50686f225edebe3d456b30abccf463edddb0858f3537e1749d3b9ca2190",
+    "Modules/Engine/Meshing/Tests/SavedAnimalPoseTests.swift": "bc8b5903438328547d1fe9add8aedee19579f8dc9b8d28875928608d4a883e09",
+    "Modules/Engine/Meshing/Tests/SavedLookPoseTests.swift": "e10034eaa544a6e655dedde34501da578f3b6a4b4abc9ad863efda0435c0887b",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeSavedAnimalPoses.json": "d39aae2918a81fb3d7ca589784b0a78d3e6a6df525b89416043f7a7b02a9c907",
+    "Modules/Features/Editing/Composition/PlacementGizmoDrawing.swift": "204bdcfed785fa6fc51f12ce390529eb7640e84798b3ec72010bf560362ed98c",
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": "c7100b7ef57544c6831cd5dfa06b8c35ad59556349b0e18c9e74c59143f20bc3",
+    "Modules/Shell/Tests/CreaturePlaneScenario.swift": "46baafdb3a31d98d24d7a8ddab601e9c53afc49522434e76487c74995160fa43",
+    "Modules/Engine/Rendering/Sources/RenderModel.swift": "9bb3419f1612edc2136b30ddb92f6d8f9eb7c772223034cf1d606303ced29e2a",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "843df61b2f1ae78933d3bd17da871d5ddf2c350c95302613754b353cd400fd50"
+  },
+  "native_reference": {
+    "source_commit": "8ef84182437fd2447367b83aa587b48d178f09ea",
+    "native_definitions_sha256": "f687f3dd6f14a89a9f8f4e493e60c6c3ccf7eeb14fc5108b3ddffe03305bb627",
+    "independent_jvm_samples_sha256": "fb31b92ca18540dd2db74312fdeb5174f5f70d98c25f076cdf75a93f4a946211",
+    "validated_seconds": [
+      0.0,
+      0.137,
+      0.255,
+      0.435,
+      0.75
+    ],
+    "validated_components": 450,
+    "maximum_error": 1.1152460999142022e-06
+  },
+  "checks": [
+    {
+      "command": "gizmo-and-bat-offscreen: fixed static Bat and readable gizmo",
+      "pid": 53150,
+      "status": "passed",
+      "source_sha256": "a6493995961368741bd292c40177bbfe3f1b7d3d06a0407ea2ae1d079192af71",
+      "sources_unchanged": true,
+      "head": "8ef84182437fd2447367b83aa587b48d178f09ea",
+      "directory": "<PROJECT>/build/dev/runs/20261128T080604.362250Z-4820b3",
+      "seconds": 29.108,
+      "steps": [
+        {
+          "name": "gizmo-and-bat-offscreen",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261128T080604.362250Z-4820b3/debug.xcresult",
+            "-only-testing:StructuraTests/RotationGizmoTests/testHeadTiltControlIsSeparateFromMoveArrowsAndHorizontalDragDoesNotEdit",
+            "-only-testing:StructuraTests/RotationGizmoTests/testGizmoRendersHoverScaleAndActiveAngleWithoutOpeningAWindow",
+            "-only-testing:StructuraTests/ModelInspectionTests/testPlayerAndDonkeyPreviewRenderAsCompleteModels",
+            "-only-testing:StructuraTests/ModelInspectionTests/testBatPreviewFromBothSidesDoesNotDependOnCoplanarFaceOrder",
+            "-only-testing:StructuraTests/ModelInspectionTests/testNativeFlatCreaturePartsKeepTheirTexturesWhenFacesAreReordered",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261128T080604.362250Z-4820b3/gizmo-and-bat-offscreen.log",
+          "storage": {
+            "free_bytes": 199515353088,
+            "build_bytes": 15786737664,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 53209,
+          "seconds": 28.774,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": [],
+            "slowestTests": [
+              {
+                "test": "ModelInspectionTests/testBatPreviewFromBothSidesDoesNotDependOnCoplanarFaceOrder()",
+                "seconds": 5.651048898696899,
+                "result": "Passed"
+              },
+              {
+                "test": "RotationGizmoTests/testGizmoRendersHoverScaleAndActiveAngleWithoutOpeningAWindow()",
+                "seconds": 1.0812170505523682,
+                "result": "Passed"
+              },
+              {
+                "test": "ModelInspectionTests/testPlayerAndDonkeyPreviewRenderAsCompleteModels()",
+                "seconds": 0.6246250867843628,
+                "result": "Passed"
+              },
+              {
+                "test": "ModelInspectionTests/testNativeFlatCreaturePartsKeepTheirTexturesWhenFacesAreReordered()",
+                "seconds": 0.21126794815063477,
+                "result": "Passed"
+              },
+              {
+                "test": "RotationGizmoTests/testHeadTiltControlIsSeparateFromMoveArrowsAndHorizontalDragDoesNotEdit()",
+                "seconds": 0.043554067611694336,
+                "result": "Passed"
+              }
+            ]
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261128T080604.362250Z-4820b3/debug.xcresult"
+        }
+      ]
+    },
+    {
+      "command": "native-static-poses: fixed static Bat and readable gizmo",
+      "pid": 53150,
+      "status": "failed",
+      "source_sha256": "a6493995961368741bd292c40177bbfe3f1b7d3d06a0407ea2ae1d079192af71",
+      "sources_unchanged": true,
+      "head": "8ef84182437fd2447367b83aa587b48d178f09ea",
+      "directory": "<PROJECT>/build/dev/runs/20261128T080633.551322Z-81947e",
+      "seconds": 2.739,
+      "steps": [
+        {
+          "name": "native-static-poses",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "RendererScaleTests|SavedAnimalPoseTests|SavedLookPoseTests"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261128T080633.551322Z-81947e/native-static-poses.log",
+          "storage": {
+            "free_bytes": 199583256576,
+            "build_bytes": 15713644544,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/out/Products/Debug",
+          "pid": 53495,
+          "seconds": 2.49,
+          "exit_code": 1,
+          "summary_error": "Swift XCTest summary is missing."
+        }
+      ]
+    },
+    {
+      "command": "native-static-poses-fallback: fixed static Bat and readable gizmo",
+      "pid": 53150,
+      "status": "changed",
+      "source_sha256": "a6493995961368741bd292c40177bbfe3f1b7d3d06a0407ea2ae1d079192af71",
+      "sources_unchanged": false,
+      "head": "8ef84182437fd2447367b83aa587b48d178f09ea",
+      "directory": "<PROJECT>/build/dev/runs/20261128T080636.292287Z-f4e9e1",
+      "seconds": 97.414,
+      "steps": [
+        {
+          "name": "native-static-poses-fallback",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "RendererScaleTests|SavedAnimalPoseTests|SavedLookPoseTests",
+            "--build-system",
+            "native"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261128T080636.292287Z-f4e9e1/native-static-poses-fallback.log",
+          "storage": {
+            "free_bytes": 199582924800,
+            "build_bytes": 15713644544,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug",
+          "pid": 53605,
+          "seconds": 97.18,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "slowestTests": [
+              {
+                "test": "-[MeshingTests.RendererScaleTests testEveryLivingCreatureUsesTheNativeRendererScaleStage]",
+                "seconds": 5.52,
+                "result": "passed"
+              },
+              {
+                "test": "-[MeshingTests.SavedLookPoseTests testSavedPassengerLookMatchesNativeStateEntryAndDinnerboneInputs]",
+                "seconds": 0.183,
+                "result": "passed"
+              },
+              {
+                "test": "-[MeshingTests.SavedLookPoseTests testSavedLookUsesTheSameWorldPreviewPickingAndHeadOriginGeometry]",
+                "seconds": 0.11,
+                "result": "passed"
+              },
+              {
+                "test": "-[MeshingTests.SavedAnimalPoseTests testWorldPreviewExportPickingAndCollarsUseOnePoseAndKeepExactNBT]",
+                "seconds": 0.083,
+                "result": "passed"
+              },
+              {
+                "test": "-[MeshingTests.RendererScaleTests testWorldPreviewPickingAndExportShareTheNativeScaleAndKeepSavedData]",
+                "seconds": 0.048,
+                "result": "passed"
+              },
+              {
+                "test": "-[MeshingTests.SavedAnimalPoseTests testSavedPosesMatchNative1211TransformsAndVisibilityForAdultsAndBabies]",
+                "seconds": 0.025,
+                "result": "passed"
+              },
+              {
+                "test": "-[MeshingTests.SavedLookPoseTests testNamedHorseLookKeepsNativePreparePitchWhileOtherNamesUseRendererPitch]",
+                "seconds": 0.021,
+                "result": "passed"
+              },
+              {
+                "test": "-[MeshingTests.RendererScaleTests testForeignBabyFieldsDoNotShrinkKindsWithoutABabyForm]",
+                "seconds": 0.018,
+                "result": "passed"
+              },
+              {
+                "test": "-[MeshingTests.SavedAnimalPoseTests testMissingFalseUnknownFlagsAndForeignNamespacesKeepTheirPreviousGeometry]",
+                "seconds": 0.012,
+                "result": "passed"
+              },
+              {
+                "test": "-[MeshingTests.RendererScaleTests testRendererScaledBabiesAreExactWhileMissingBabyModelsStayApproximate]",
+                "seconds": 0.002,
+                "result": "passed"
+              },
+              {
+                "test": "-[MeshingTests.RendererScaleTests testVillagerHeightFollowsTheNativeRendererScale]",
+                "seconds": 0.002,
+                "result": "passed"
+              },
+              {
+                "test": "-[MeshingTests.SavedAnimalPoseTests testFlyingBatHasVisibleWingsBeyondTheHeadWithoutChangingSavedData]",
+                "seconds": 0.002,
+                "result": "passed"
+              },
+              {
+                "test": "-[MeshingTests.SavedAnimalPoseTests testFoxPosePrecedenceAndSleepingHeadIgnoreRuntimeLookPitch]",
+                "seconds": 0.001,
+                "result": "passed"
+              },
+              {
+                "test": "-[MeshingTests.SavedAnimalPoseTests testRestingBatUsesTheLowFlagBitAndIgnoresSavedLookPitchWithoutLosingOtherBits]",
+                "seconds": 0.001,
+                "result": "passed"
+              },
+              {
+                "test": "-[MeshingTests.RendererScaleTests testSharedBabyReaderUsesTheExplicitEntityIdentityAndKeepsSupportedAliases]",
+                "seconds": 0.0,
+                "result": "passed"
+              }
+            ],
+            "testFailures": []
+          }
+        }
+      ],
+      "changed_sources": [
+        "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift",
+        "Modules/Shell/Sources/App/DocumentSession.swift",
+        "Modules/Shell/Tests/PixelActionGlyphTests.swift",
+        "Modules/Shell/Tests/WorkspaceToolDockTests.swift",
+        "Modules/UI/PixelUI/Artwork/command-symbols/erase-outline.svg",
+        "Modules/UI/PixelUI/Sources/CommandArt/symbols/erase-outline.pdf",
+        "Modules/UI/PixelUI/Sources/IconActionButton.swift"
+      ]
+    }
+  ],
+  "native_dependency_scope": {
+    "targets": [
+      "Assets",
+      "Concurrency",
+      "Document",
+      "FileIO",
+      "Formats",
+      "MapsCore",
+      "Meshing",
+      "MeshingTests",
+      "Minecraft",
+      "RenderStyle",
+      "TestSupport",
+      "Voxel",
+      "WorldFiles",
+      "WorldModel"
+    ],
+    "file_count": 603,
+    "sha256": "ae7c33cc8b2c5311eeb9406708f56a94b9d7b469f394c07aa74352b507e1cf3a",
+    "changed_files": [],
+    "excluded_concurrent_changes": [
+      "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift",
+      "Modules/Shell/Sources/App/DocumentSession.swift",
+      "Modules/Shell/Tests/PixelActionGlyphTests.swift",
+      "Modules/Shell/Tests/WorkspaceToolDockTests.swift",
+      "Modules/UI/PixelUI/Artwork/command-symbols/erase-outline.svg",
+      "Modules/UI/PixelUI/Sources/CommandArt/symbols/erase-outline.pdf",
+      "Modules/UI/PixelUI/Sources/IconActionButton.swift"
+    ]
+  },
+  "native_metrics": {
+    "saved_look_profiles": 396,
+    "part_comparisons": 1920,
+    "maximum_angle_radians": 1.3490198415069658e-07,
+    "maximum_position_model_units": 3.8146973e-06
+  },
+  "artifacts": {
+    "preview-bat.png": {
+      "path": "<LOCAL>/attachment-818d819b041a",
+      "sha256": "590ce2454c9cbf2c235a4059f67ca01d3f74e098dd95bb47185ba79b8339a490",
+      "bytes": 7298,
+      "reviewed": true
+    },
+    "gizmo-head-light.png": {
+      "path": "<LOCAL>/attachment-f5eeed5f2129",
+      "sha256": "ac05d76d66ae63698513f15ea824af487088a201a85b3e0e1140c981668e0fea",
+      "bytes": 73096,
+      "reviewed": true
+    },
+    "gizmo-head-dark.png": {
+      "path": "<LOCAL>/attachment-fa30a834d3ce",
+      "sha256": "db407d15e085b9f8330fb2de4bea0eeb9450b067a81f09853345c7cca130ca5d",
+      "bytes": 69087,
+      "reviewed": true
+    }
+  },
+  "log": {
+    "path": "<LOCAL>/attachment-e5a607ef9ec3",
+    "sha256": "43d26885ca1cdc2f45888a6b70979062a3fcf8d32bd3a0bb4c462c494fad70af"
+  },
+  "quick": {
+    "command": "./dev check --quick",
+    "trigger": "tools/hooks/pre-commit",
+    "required_before_commit": true
+  },
+  "limits": [
+    "Headless/offscreen; no windows, downloads or user-world writes.",
+    "The first SwiftBuild pose attempt failed because it could not resolve the installed Metal Toolchain. The native build engine reused the shared swift-debug cache.",
+    "The native run globally reports changed because seven unrelated Shell/PixelUI files changed. All 603 MeshingTests dependency inputs remained identical; the offscreen run was globally unchanged."
+  ]
+}

@@ -867,7 +867,15 @@ package actor MetalRenderer: TerrainDestination {
                 lastTransparencySortCPU += sorted.cpuMilliseconds
                 vertices += sorted.count * 6
             } else {
+                if model.twoSidedOpaque && !overlay {
+                    encoder.setCullMode(.front)
+                    encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: part.count)
+                    encoder.setCullMode(.back)
+                    drawCalls += 1
+                    vertices += part.count
+                }
                 encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: part.count)
+                encoder.setCullMode(.none)
                 vertices += part.count
             }
             drawCalls += 1

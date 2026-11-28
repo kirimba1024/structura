@@ -25,6 +25,14 @@ final class SavedLookPoseTests: XCTestCase {
         }
     }
 
+    private struct StaticPoses: Decodable {
+        struct Part: Decodable {
+            let transform: [Float]
+            let children: [String: Part]
+        }
+        let poses: [String: Part]
+    }
+
     func testSavedPassengerLookMatchesNativeStateEntryAndDinnerboneInputs() throws {
         let capture = try capture()
         let models = try XCTUnwrap(TestResources.java1211Materials().objects)
@@ -36,6 +44,15 @@ final class SavedLookPoseTests: XCTestCase {
         var maximumAngle = 0.0
         var maximumPosition: Float = 0
         var comparisons = 0
+        let staticURL = try XCTUnwrap(Bundle.module.url(forResource: "NativeSavedAnimalPoses", withExtension: "json", subdirectory: "Fixtures"))
+        let staticPoses = try JSONDecoder().decode(StaticPoses.self, from: Data(contentsOf: staticURL))
+        var flyingBat: [String: [Float]] = [:]
+        func collectBat(_ part: StaticPoses.Part, name: String) {
+            flyingBat[name] = part.transform
+            for (key, child) in part.children { collectBat(child, name: key) }
+        }
+        collectBat(try XCTUnwrap(staticPoses.poses["bat-flying"]), name: "")
+        flyingBat["root"] = flyingBat[""]
         for sample in capture.samples {
             let profile = try XCTUnwrap(capture.profiles[sample.profile])
             let entity = profile.entity
@@ -56,7 +73,9 @@ final class SavedLookPoseTests: XCTestCase {
             for (path, values) in sample.parts {
                 var local = try actual(path)
                 if !path.isEmpty { local = try actual(path.split(separator: "/").dropLast().joined(separator: "/")).inverse * local }
-                let expected = EntityPartTransform.local(values)
+                let name = path.split(separator: "/").last.map(String.init) ?? ""
+                let staticFlyingBat = profile.kind == "bat" && (data["BatFlags"]?.integer ?? 0) & 1 == 0
+                let expected = EntityPartTransform.local(staticFlyingBat ? try XCTUnwrap(flyingBat[name]) : values)
                 let delta = rotation(local) * rotation(expected).inverse
                 let angle = 2 * atan2(simd_length(delta.imag), abs(delta.real))
                 XCTAssertLessThanOrEqual(angle, 0.001, "\(sample.profile)/\(path)")

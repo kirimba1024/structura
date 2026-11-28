@@ -47,10 +47,12 @@ package enum SavedAnimalPose {
         case "minecraft:bat":
             if !restingBat(data) {
                 switch name {
-                case "body": t[3] = 0.6981317
-                case "feet": t[3] = 0.17453292
-                case "left_wing", "right_wing": t[4] = name == "left_wing" ? -1.4835298 : 1.4835298
-                case "left_wing_tip", "right_wing_tip": t[4] = name == "left_wing_tip" ? -0.18325958 : 0.18325958
+                case "body", "head":
+                    t[1] = 15.672
+                    t[3] = name == "body" ? 0.7705629 : 0.23177972
+                case "feet": t[3] = -0.18762289
+                case "left_wing", "right_wing": t[4] = name == "left_wing" ? 0.13892823 : -0.13892823
+                case "left_wing_tip", "right_wing_tip": t[4] = name == "left_wing_tip" ? -0.27569598 : 0.27569598
                 default: break
                 }
                 return t
