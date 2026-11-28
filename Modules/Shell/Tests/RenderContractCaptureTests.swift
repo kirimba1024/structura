@@ -64,7 +64,7 @@ import simd
             let column = try XCTUnwrap(ClipboardColumns.build(value)[.init(x: 0, z: 0)])
             let page = try XCTUnwrap(column.sections[0])
             let root = NBT.compound([
-                "DataVersion": .int(3955), "xPos": .int(0), "zPos": .int(0),
+                "DataVersion": .int(3955), "xPos": .int(0), "zPos": .int(0), "isLightOn": .byte(1),
                 "sections": .list(
                     type: 10,
                     [

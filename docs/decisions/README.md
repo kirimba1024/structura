@@ -750,3 +750,4 @@
 | 0772 | [Состояние самостоятельного шаблона принадлежит DataEditing](0772-independent-template-input-in-data-editing.md) | принято; BOUND22-07 выполнен. |
 | 0773 | [Каталог сохранённых структур читает метаданные](0773-saved-structure-catalog-reads-metadata.md) | принято; BOUND22-06 выполнен. |
 | 0774 | [Общая сцена Jigsaw без редакторского сеанса](0774-read-only-jigsaw-scene-without-editing-session.md) | принято; BOUND22-05 выполнен. |
+| 0788 | [Пространственные подсказки поверх сцены](0788-depth-independent-scene-guides.md) | — |

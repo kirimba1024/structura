@@ -87,6 +87,54 @@ final class RenderingTests: XCTestCase {
         await renderer.finish()
     }
 
+    func testSelectionOutlineKeepsTheSamePixelsAcrossAndBehindAWorldFace() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let pixel: [UInt8] = [96, 96, 96, 255]
+        let gray = Array(repeating: pixel, count: 256).flatMap { $0 }
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: gray)], layers: ["stone": 0])
+        let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: 128, height: 96, mipmapped: false)
+        descriptor.storageMode = .shared
+        descriptor.usage = [.renderTarget, .shaderRead]
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        let camera = CameraSnapshot(position: SIMD3(8, 8, -12), forward: SIMD3(0, 0, 1), aspect: 128.0 / 96, inputAt: nil, orthographicSpan: 16)
+        var frame = DrawableFrame(texture: texture, camera: camera)
+        frame.view.animatedTextures = false
+        frame.time = 0
+
+        func selection(at z: Int) -> SelectionOverlay {
+            SelectionOverlay(selection: BlockSelection(.init(x: 6, y: 6, z: z), .init(x: 9, y: 9, z: z)), preview: false, erase: false)
+        }
+        func yellowPixels(_ bytes: [UInt8]) -> [Int] {
+            stride(from: 0, to: bytes.count, by: 4).filter { bytes[$0] < 140 && bytes[$0 + 1] > 190 && bytes[$0 + 2] > 230 }
+        }
+
+        frame.selection = selection(at: 8)
+        let clearScene = try await image(renderer, frame: frame)
+        let expected = yellowPixels(clearScene)
+        XCTAssertGreaterThan(expected.count, 100)
+
+        let column = ChunkColumn(
+            address: .init(x: 0, z: 0), dataVersion: 3955,
+            sections: [
+                0: SectionPage(y: 0, palette: [BlockState.air, try BlockCatalog.resolve("stone")], indices: (0..<4096).map { ($0 / 16) % 16 == 4 ? 1 : 0 })
+            ],
+            sourceBytes: 0, fingerprint: 0)
+        _ = await renderer.retain([column.address], revision: 1)
+        _ = try await renderer.install(TerrainMesher.build(column, neighbors: [:], materials: materials))
+        frame.selection = nil
+        let wall = try await image(renderer, frame: frame)
+        XCTAssertNotEqual(wall, clearScene)
+        XCTAssertTrue(yellowPixels(wall).isEmpty)
+        for z in [3, 4, 8] {
+            frame.selection = selection(at: z)
+            let pixels = try await image(renderer, frame: frame)
+            XCTAssertEqual(yellowPixels(pixels), expected, "Selection plane Z = \(z)")
+            for index in expected { XCTAssertEqual(pixels[index..<(index + 4)], clearScene[index..<(index + 4)]) }
+        }
+        await renderer.finish()
+    }
+
     func testSubmittedCaptureMatchesTheGPUTextureWithUnalignedRows() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let materials = MaterialLibrary(

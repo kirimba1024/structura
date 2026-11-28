@@ -1,0 +1,37 @@
+{
+  "command": "test CornerPresentationTests SelectionHandlePriorityTests RenderingTests/testSelectionOutlineKeepsTheSamePixelsAcrossAndBehindAWorldFace RenderingTests/testVolumeContinuationKeepsViewportClippingForFogAndGuides RenderContractCaptureTests/testOffscreenFrameCorpus PixelActionGlyphTests/testAuthorCommandsUseDistinctTintedVectorsAtBothSizesAndScales ApplicationExitTests/testExitCanSaveOnlyTheOpenPlayerInputAndKeepsItAfterInvalidRaw ApplicationExitTests/testSaveAllAfterClearHistoryKeepsWorldStructureAndRichPlayerDataInBothLayouts ApplicationExitTests/testPlayerInputAfterItsSaveKeepsTheApplicationOpenUntilRetry PlayerCloseTests/testDontSaveDiscardsCurrentPlayerInputWithoutWritingTheProfile SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument NoSeparateDraftWorkflowTests/testClosingPropertiesCancelsUnappliedInputWithoutMakingASavedOwner WorkspaceToolDockTests/testCaptureSelectedBlockRegionForReview",
+  "run": "build/dev/runs/20261128T091950.736109Z-6716aa",
+  "log": "tests.log",
+  "runner_pid": 93303,
+  "xcodebuild_pid": 97180,
+  "head_before_run": "172817368d358fd9c0a24b98618466d32acfc243",
+  "source_sha256": "82f2fb80e123fd97fdac2058c6bc61c3f3febff1162ef8862c6ee4cf574a44c4",
+  "tests": {
+    "passed": 16,
+    "failed": 0,
+    "skipped": 0
+  },
+  "run_status": "changed",
+  "changed_sources": [
+    "Modules/Features/DataEditing/Sources/PlayerSession.swift",
+    "Modules/Features/DataEditing/Tests/PlayerReloadInputTests.swift",
+    "Modules/Shell/Tests/UserScenarioRepairTests.swift"
+  ],
+  "verified_current_source_sha256": {
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "ac1fc806f270469b0ae3fa4d5137998192dd45c8f9ba13b7e27fb74e68092673",
+    "Modules/Engine/Rendering/Sources/Terrain.metal": "46505257b2a3c5b9be6e83153e7dbd58716ffcbca6cec509cc3b6edfaf9173f8",
+    "Modules/Features/Editing/Composition/SelectionCornerLabels.swift": "afe9ccb19b9c945a258e3936247e6561c22fc53802d466ed9ecc8089c05d3200",
+    "Modules/Shell/Tests/CornerPresentationTests.swift": "3d51c8c6af9a5d734c8d1454c295eec60e4b1fdcaa3401202f250ec78c465644",
+    "Modules/Shell/Tests/PixelActionGlyphTests.swift": "4913cfa050e8ea711153a7f8de09dff823e20f60fc60205839d1e0347d4cf937",
+    "Modules/Shell/Tests/RenderContractCaptureTests.swift": "2d4ab8d057e332b967b8dec3e532ed62136a3a380d0c3bdf24e00a2e9616b835",
+    "Modules/Shell/Tests/RenderingTests.swift": "ee45726cc70dcb868055433e385c052b48212744c9b0e1f7c8add923fb705df6",
+    "Modules/UI/PixelUI/Sources/CommandIcon.swift": "93de27e4d33855c4a686bb5e8430a2f8888ca9587ec577a41c733752c2a2cd9f",
+    "Modules/UI/PixelUI/Sources/IconActionButton.swift": "92244043fa583b8e5d686e400739f08e5e28079545b68f73991fb2fa46265e46"
+  },
+  "checks": {
+    "corner_blocks": "red A and blue B, coordinate order reversed, labels unavailable, coincident endpoints",
+    "overlays": "pixel equality before, coplanar with, and behind a wall, viewport clipping, offscreen frame corpus",
+    "command_art": "98 colored template vectors, 16 and 24 pt, 1× and 2×, light and dark",
+    "capture": "selected-block-region-corners.png from an offscreen editor fixture"
+  }
+}

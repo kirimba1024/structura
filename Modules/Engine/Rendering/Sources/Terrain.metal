@@ -443,7 +443,7 @@ fragment float4 selectionFragment(SelectionVertex in [[stage_in]]) {
     return in.color;
 }
 
-SelectionVertex edgeRibbon(float3 a, float3 b, uint corner, float4 color, float dashed, float width, constant CameraFrame &camera) {
+SelectionVertex edgeRibbon(float3 a, float3 b, uint corner, float4 color, float width, constant CameraFrame &camera) {
     SelectionVertex out;
     float4 p = projectEdgePoint(a, b, camera), q = projectEdgePoint(b, a, camera);
     float2 delta = (q.xy / q.w - p.xy / p.w) * camera.viewport.xy;
@@ -453,10 +453,9 @@ SelectionVertex edgeRibbon(float3 a, float3 b, uint corner, float4 color, float 
     constexpr float sides[6] = {-1, -1, 1, -1, 1, 1};
     out.position = endpoints[corner] == 0 ? p : q;
     out.position.xy += normal * sides[corner] * out.position.w;
-    out.position.z += 0.000002 * out.position.w;
     out.color = color;
-    out.dashed = dashed;
-    out.dashDistance = float(endpoints[corner]) * length * 0.5;
+    out.dashed = 0;
+    out.dashDistance = 0;
     return out;
 }
 
@@ -464,17 +463,16 @@ vertex SelectionVertex outlineVertex(uint id [[vertex_id]], constant SelectionUn
                                      constant float &width [[buffer(4)]]) {
     constexpr uint edges[24] = {0, 1, 0, 2, 0, 4, 1, 3, 1, 5, 2, 3, 2, 6, 3, 7, 4, 5, 4, 6, 5, 7, 6, 7};
     uint a = edges[(id / 6) * 2], b = edges[(id / 6) * 2 + 1];
-    float3 lo = box.lower.xyz - 0.003, hi = box.upper.xyz + 0.003;
+    float3 lo = box.lower.xyz, hi = box.upper.xyz;
     float3 first = mix(lo, hi, float3(a & 1, (a >> 1) & 1, (a >> 2) & 1));
     float3 second = mix(lo, hi, float3(b & 1, (b >> 1) & 1, (b >> 2) & 1));
-    return edgeRibbon(first, second, id % 6, box.color, float(box.dashed), width, camera);
+    return edgeRibbon(first, second, id % 6, box.color, width, camera);
 }
 
 vertex SelectionVertex brushOutlineVertex(uint id [[vertex_id]], const device float4 *vertices [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
                                           constant float4 &color [[buffer(2)]], constant float4 &origin [[buffer(3)]], constant float &width [[buffer(4)]]) {
     float3 a = vertices[(id / 6) * 2].xyz + origin.xyz, b = vertices[(id / 6) * 2 + 1].xyz + origin.xyz;
-    float3 lift = -camera.forward.xyz * 0.004;
-    return edgeRibbon(a + lift, b + lift, id % 6, color, 0, width, camera);
+    return edgeRibbon(a, b, id % 6, color, width, camera);
 }
 
 vertex SelectionVertex entityStrokeVertex(uint id [[vertex_id]], uint instance [[instance_id]], const device float4 *bounds [[buffer(0)]],
@@ -486,7 +484,7 @@ vertex SelectionVertex entityStrokeVertex(uint id [[vertex_id]], uint instance [
     float a = float(edge) * 2 * M_PI_F / float(segments), b = float(edge + 1) * 2 * M_PI_F / float(segments);
     float3 first = ring == 0 ? float3(cos(a), 0, sin(a)) : ring == 1 ? float3(cos(a), sin(a), 0) : float3(0, cos(a), sin(a));
     float3 second = ring == 0 ? float3(cos(b), 0, sin(b)) : ring == 1 ? float3(cos(b), sin(b), 0) : float3(0, cos(b), sin(b));
-    return edgeRibbon(center + first * radius, center + second * radius, id % 6, color, 0, width, camera);
+    return edgeRibbon(center + first * radius, center + second * radius, id % 6, color, width, camera);
 }
 
 typedef RenderPreviewVertex PreviewInput;
@@ -643,11 +641,6 @@ vertex SelectionVertex guideVertex(uint id [[vertex_id]], const device float4 *p
 struct BuildGridVertex {
     float4 position [[position]];
 };
-struct BuildGridFragment {
-    float4 color [[color(0)]];
-    float depth [[depth(any)]];
-};
-
 vertex BuildGridVertex buildGridVertex(uint id [[vertex_id]]) {
     constexpr float2 points[] = {float2(-1, -1), float2(3, -1), float2(-1, 3)};
     return {float4(points[id], 0, 1)};
@@ -660,8 +653,7 @@ float gridCoverage(float2 coordinate) {
     return max(line.x, line.y);
 }
 
-fragment BuildGridFragment buildGridFragment(BuildGridVertex in [[stage_in]], constant CameraFrame &camera [[buffer(1)]],
-                                             constant float4 *plane [[buffer(0)]]) {
+fragment float4 buildGridFragment(BuildGridVertex in [[stage_in]], constant CameraFrame &camera [[buffer(1)]], constant float4 *plane [[buffer(0)]]) {
     float2 screen = float2(in.position.x * 2 / camera.viewport.x - 1, 1 - in.position.y * 2 / camera.viewport.y);
     float3 offset = camera.right.xyz * screen.x / camera.projection.x + camera.up.xyz * screen.y / camera.projection.y;
     float3 origin = (camera.flags & RenderOrthographicProjection) != 0 ? offset : float3(0);
@@ -694,7 +686,7 @@ fragment BuildGridFragment buildGridFragment(BuildGridVertex in [[stage_in]], co
     if (color.a < 0.001) {
         discard_fragment();
     }
-    return {color, depth};
+    return color;
 }
 
 struct VolumeSurfaceVertex {

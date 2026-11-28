@@ -8,15 +8,15 @@ import Voxel
 import WorldModel
 
 @MainActor package final class SelectionCornerLabels: NSView {
-    private struct Label {
+    private struct Corner {
         let second: Bool
         let point: BlockPosition
         let marker: CGRect
         let edges: [(CGPoint, CGPoint)]
-        let host: NSHostingView<SelectionCornerReadout>
+        let host: NSHostingView<SelectionCornerReadout>?
     }
     package var blocked: ((CGPoint) -> Bool)?
-    private var labels: [Label] = []
+    private var corners: [Corner] = []
     private var activations = [0, 0]
     private weak var editing: EditingSession?
     private var releaseInput: (() -> Void)?
@@ -36,12 +36,13 @@ import WorldModel
     }
     private var layoutKey: LayoutKey?
     package override var isOpaque: Bool { false }
-    package var controlRects: [CGRect] { labels.map { $0.host.frame } }
+    package var controlRects: [CGRect] { corners.compactMap { $0.host?.frame } }
     package static let readoutFont = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .regular)
     fileprivate static let letterWidth: CGFloat = 18
     fileprivate static let fieldSpacing: CGFloat = 4
     fileprivate static let barWidth: CGFloat = 2
     fileprivate static let barGap: CGFloat = 3
+    fileprivate static func ink(second: Bool) -> Color { Appearance.sceneAxes[second ? 2 : 0] }
     package static func fieldWidth(_ value: Int) -> CGFloat {
         barWidth + barGap + ceil((String(value) as NSString).size(withAttributes: [.font: readoutFont]).width)
     }
@@ -56,9 +57,9 @@ import WorldModel
         self.releaseInput = releaseInput
         guard enabled, let editing, let a = editing.cornerA, editing.selectedEntity == nil else {
             layoutKey = nil
-            if !labels.isEmpty {
-                for label in labels { label.host.removeFromSuperview() }
-                labels = []
+            if !corners.isEmpty {
+                for corner in corners { corner.host?.removeFromSuperview() }
+                corners = []
                 needsDisplay = true
             }
             return
@@ -77,7 +78,7 @@ import WorldModel
         guard key != layoutKey else { return }
         layoutKey = key
         var occupied = excluding
-        var next: [Label] = []
+        var next: [Corner] = []
         for (index, point) in points.enumerated() {
             let low = point.vector
             let high = low + 1
@@ -104,28 +105,34 @@ import WorldModel
                 }
             }
             guard !marker.isNull, marker.intersects(bounds) else { continue }
-            let width = Self.readoutWidth(point)
-            guard let rect = Self.labelRect(marker: marker, width: width, in: controlBounds, excluding: occupied) else { continue }
             let second = index == 1
-            let root = SelectionCornerReadout(editing: editing, point: point, second: second, activation: activations[index], releaseInput: releaseInput)
-            let host: NSHostingView<SelectionCornerReadout>
-            if let previous = labels.first(where: { $0.second == second }) {
-                host = previous.host
-                if previous.point != point || host.rootView.editing !== editing || host.rootView.activation != activations[index]
-                    || host.rootView.editable != (editing.preview == nil && !editing.busy)
-                {
-                    host.rootView = root
+            let host: NSHostingView<SelectionCornerReadout>?
+            if let rect = Self.labelRect(marker: marker, width: Self.readoutWidth(point), in: controlBounds, excluding: occupied) {
+                let root = SelectionCornerReadout(editing: editing, point: point, second: second, activation: activations[index], releaseInput: releaseInput)
+                let label: NSHostingView<SelectionCornerReadout>
+                if let previous = corners.first(where: { $0.second == second }), let existing = previous.host {
+                    label = existing
+                    if previous.point != point || label.rootView.editing !== editing || label.rootView.activation != activations[index]
+                        || label.rootView.editable != (editing.preview == nil && !editing.busy)
+                    {
+                        label.rootView = root
+                    }
+                } else {
+                    label = NSHostingView(rootView: root)
+                    addSubview(label)
                 }
+                label.frame = rect
+                occupied.append(rect.insetBy(dx: -4, dy: -4))
+                host = label
             } else {
-                host = NSHostingView(rootView: root)
-                addSubview(host)
+                host = nil
             }
-            host.frame = rect
-            next.append(Label(second: second, point: point, marker: marker, edges: edges, host: host))
-            occupied.append(rect.insetBy(dx: -4, dy: -4))
+            next.append(Corner(second: second, point: point, marker: marker, edges: points.count == 2 ? edges : [], host: host))
         }
-        for previous in labels where !next.contains(where: { $0.host === previous.host }) { previous.host.removeFromSuperview() }
-        labels = next
+        for previous in corners {
+            if let host = previous.host, !next.contains(where: { $0.host === host }) { host.removeFromSuperview() }
+        }
+        corners = next
         needsDisplay = true
     }
 
@@ -146,41 +153,47 @@ import WorldModel
 
     package override func hitTest(_ point: NSPoint) -> NSView? {
         let point = convert(point, from: superview)
-        if labels.contains(where: { $0.host.frame.contains(point) }) { return super.hitTest(convert(point, to: superview)) }
+        if corners.contains(where: { $0.host?.frame.contains(point) == true }) { return super.hitTest(convert(point, to: superview)) }
         guard editing?.preview == nil, editing?.busy == false, blocked?(point) != true else { return nil }
-        return labels.contains(where: { $0.marker.contains(point) }) ? self : nil
+        return corners.contains(where: { $0.host != nil && $0.marker.contains(point) }) ? self : nil
     }
 
     package override func mouseDown(with event: NSEvent) {
-        guard let index = labels.firstIndex(where: { $0.marker.contains(convert(event.locationInWindow, from: nil)) }), let editing else { return }
-        let label = labels[index]
-        let slot = label.second ? 1 : 0
+        let point = convert(event.locationInWindow, from: nil)
+        guard let corner = corners.first(where: { $0.host != nil && $0.marker.contains(point) }), let host = corner.host, let editing else { return }
+        let slot = corner.second ? 1 : 0
         releaseInput?()
         activations[slot] += 1
-        label.host.rootView = SelectionCornerReadout(
-            editing: editing, point: label.point, second: label.second, activation: activations[slot], releaseInput: releaseInput ?? {})
+        host.rootView = SelectionCornerReadout(
+            editing: editing, point: corner.point, second: corner.second, activation: activations[slot], releaseInput: releaseInput ?? {})
     }
 
     package override func draw(_ dirtyRect: NSRect) {
-        for label in labels {
-            let path = NSBezierPath()
-            if !label.marker.insetBy(dx: -16, dy: -16).intersects(label.host.frame) {
-                let rect = label.host.frame
-                let start = CGPoint(x: max(label.marker.minX, min(label.marker.maxX, rect.midX)), y: max(label.marker.minY, min(label.marker.maxY, rect.midY)))
-                path.move(to: start)
-                path.line(to: CGPoint(x: max(rect.minX, min(rect.maxX, start.x)), y: max(rect.minY, min(rect.maxY, start.y))))
+        for corner in corners where !corner.edges.isEmpty {
+            if let rect = corner.host?.frame, !corner.marker.insetBy(dx: -16, dy: -16).intersects(rect) {
+                let leader = NSBezierPath()
+                let marker = corner.marker
+                let start = CGPoint(x: max(marker.minX, min(marker.maxX, rect.midX)), y: max(marker.minY, min(marker.maxY, rect.midY)))
+                leader.move(to: start)
+                leader.line(to: CGPoint(x: max(rect.minX, min(rect.maxX, start.x)), y: max(rect.minY, min(rect.maxY, start.y))))
+                stroke(leader, color: .white.withAlphaComponent(0.6), width: 1)
             }
-            for (a, b) in label.edges {
+            let path = NSBezierPath()
+            for (a, b) in corner.edges {
                 path.move(to: a)
                 path.line(to: b)
             }
-            NSColor.black.withAlphaComponent(0.7).setStroke()
-            path.lineWidth = 2.5
-            path.stroke()
-            NSColor.white.withAlphaComponent(0.6).setStroke()
-            path.lineWidth = 1
-            path.stroke()
+            stroke(path, color: NSColor(Self.ink(second: corner.second)), width: 1.75)
         }
+    }
+
+    private func stroke(_ path: NSBezierPath, color: NSColor, width: CGFloat) {
+        NSColor.black.withAlphaComponent(0.7).setStroke()
+        path.lineWidth = width + 1.5
+        path.stroke()
+        color.setStroke()
+        path.lineWidth = width
+        path.stroke()
     }
 }
 
@@ -204,7 +217,7 @@ private struct SelectionCornerReadout: View {
     var body: some View {
         HStack(spacing: SelectionCornerLabels.fieldSpacing) {
             Button(second ? "B" : "A") { begin(.x) }.buttonStyle(.plain).fontWeight(.semibold)
-                .foregroundStyle(Appearance.axes[second ? 2 : 0])
+                .foregroundStyle(SelectionCornerLabels.ink(second: second))
                 .frame(width: SelectionCornerLabels.letterWidth, height: 28).contentShape(Rectangle())
                 .hoverHint("Selection corner \(second ? "B" : "A")\nEdit whole-block coordinates here. White handles resize the boundary.")
             ForEach(BlockAxis.allCases, id: \.self) { axis in
