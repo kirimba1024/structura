@@ -260,5 +260,5 @@ UI26 — [аудит 26.10: двенадцать дефектов и один р
 ## Автоматические проверки M1/M2/M4/M5
 
 - M1/M2: автоматические R512 cold/warm/flight/teleport, стыки, первый/точный offscreen GPU-кадр и память; Metal lifetime отдельно.
-- M4: расширять запись item components после typed round-trip, конфликтов и сохранения чужих полей. Новая поддержка чтения не разрешает запись.
+- M4. [Вложенный `minecraft:container`](decisions/0623-explicit-nbt-palette-and-visibility-mapping.md) проверен на Save, Undo/Redo и конфликте файла. Для записи других компонентов нужны такие же проверки точных типов и чужих полей.
 - M5: [автоматическая локальная проверка закрыта 09.11](../measurements/packaged-app-2026-11-09.json): Release arm64, ad-hoc codesign, provenance, права, только системные dylib и 15 batch-сценариев из перенесённого пути с пробелами без инструментов в PATH. macOS 15, Developer ID и notarization требуют отдельного доступного окружения и не заявляются проверенными. Временные app/ZIP/dSYM-копии после извлечения UUID и SHA удалены.

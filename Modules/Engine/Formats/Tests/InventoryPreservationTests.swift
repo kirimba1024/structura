@@ -72,4 +72,65 @@ final class InventoryPreservationTests: XCTestCase {
             }
         }
     }
+
+    func testContainerComponentKeepsItsOwnTypesAcrossReorderRemovalAndInsertion() throws {
+        let first = containerItem("minecraft:stone", slot: 2, type: 4)
+        let second = containerItem("minecraft:dirt", slot: 7, type: 8)
+        let inserted = containerItem("minecraft:glass", slot: 1, type: 0)
+        let original = container([first, second])
+        for entries in [[second, first], [second], [second, inserted, first]] {
+            let expected = container(entries)
+            let parsed = try SNBT.decode(SNBT.encode(expected))
+            XCTAssertEqual(try parsed.preservingEmptyListTypes(from: original), expected)
+        }
+    }
+
+    func testAmbiguousContainerComponentRejectsOnlyChangesWithTypesAtRisk() throws {
+        for slot in [0, nil] as [Int32?] {
+            let first = containerItem("minecraft:stone", slot: slot, type: 4)
+            let second = containerItem("minecraft:dirt", slot: slot, type: 8)
+            let original = container([first, second])
+            let unchanged = try SNBT.decode(SNBT.encode(original))
+            XCTAssertEqual(try unchanged.preservingEmptyListTypes(from: original), original)
+            let changed = try SNBT.decode(SNBT.encode(container([second, first])))
+            XCTAssertThrowsError(try changed.preservingEmptyListTypes(from: original)) {
+                XCTAssertTrue($0.localizedDescription.contains("unique slot"))
+            }
+            XCTAssertEqual(try changed.preservingEmptyListTypes(from: unchanged), changed)
+        }
+    }
+
+    func testSameNamedFieldInsideCustomDataKeepsItsOrderedTypes() throws {
+        let first = containerItem("minecraft:stone", slot: 2, type: 4)
+        let second = containerItem("minecraft:dirt", slot: 2, type: 8)
+        let foreignPath = NBTPath(components: [.key("components"), .key("minecraft:custom_data"), .key("minecraft:container")])
+        let original: NBT = .compound([
+            "id": .string("minecraft:shulker_box"),
+            "components": .compound([
+                "minecraft:custom_data": .compound(["minecraft:container": .list(type: 10, [first, second])])
+            ]),
+        ])
+        let edited = try NBTPath("item.count").replacing(in: first, with: .int(3))
+        let expected = try foreignPath.replacing(in: original, with: .list(type: 10, [edited, second]))
+        let parsed = try SNBT.decode(SNBT.encode(expected))
+        XCTAssertEqual(try parsed.preservingEmptyListTypes(from: original), expected)
+    }
+
+    private func container(_ items: [NBT]) -> NBT {
+        .compound([
+            "id": .string("minecraft:shulker_box"),
+            "components": .compound(["minecraft:container": .list(type: 10, items)]),
+        ])
+    }
+
+    private func containerItem(_ id: String, slot: Int32?, type: UInt8) -> NBT {
+        var entry = NBTCompound([
+            "item": .compound([
+                "id": .string(id), "count": .int(1),
+                "components": .compound(["minecraft:custom_data": .compound(["test:empty": .list(type: type, [])])]),
+            ])
+        ])
+        entry["slot"] = slot.map(NBT.int)
+        return .compound(entry)
+    }
 }

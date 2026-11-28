@@ -199,7 +199,8 @@ Dirty, свежесть и повторное использование NBT с�
 [Правило](../decisions/0718-unambiguous-nbt-paths.md).
 
 Пустые NBT-списки в Items/Inventory/EnderItems восстанавливают типы по уникальным
-Slot. Если Slot отсутствуют или повторяются и исходник содержит typed empty lists,
+`Slot`. В компоненте предмета `minecraft:container` действует то же правило
+по полю `slot`. Если номера отсутствуют или повторяются и исходник содержит typed empty lists,
 изменённый неоднозначный Raw NBT отклоняется до Apply/Save с сохранением ввода.
 Неизменный по точным байтам SNBT сохраняет исходные типы; без теряемых типов
 дополнительного запрета нет. [0623](../decisions/0623-explicit-nbt-palette-and-visibility-mapping.md).

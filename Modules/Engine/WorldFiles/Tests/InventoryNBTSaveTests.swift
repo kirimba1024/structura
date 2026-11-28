@@ -1,12 +1,75 @@
 import Document
 import Formats
 import Foundation
+import TestSupport
 import Voxel
 import WorldFiles
 import WorldModel
 import XCTest
 
 final class InventoryNBTSaveTests: XCTestCase {
+    func testReorderedContainerComponentKeepsTypedItemsThroughWorldSaveAndConflict() async throws {
+        let fixture = try SaveWorldFixture()
+        defer { fixture.remove() }
+        let point = BlockPosition(x: 2, y: 1, z: 2)
+        let selection = BlockSelection(point, point)
+        let region = fixture.world.appendingPathComponent("region")
+        let file = region.appendingPathComponent("r.0.0.mca")
+        let containerPath = try NBTPath("Items[0].components.minecraft:container")
+        let first = containerItem("minecraft:iron_pickaxe", slot: 2, type: 4)
+        let second = containerItem("minecraft:stone", slot: 7, type: 8)
+        let stack: NBT = .compound([
+            "Slot": .byte(0), "id": .string("minecraft:shulker_box"), "count": .int(1),
+            "components": .compound(["minecraft:container": .list(type: 10, [first, second]), "minecraft:custom_data": SaveWorldFixture.typed]),
+        ])
+        var chunk = try SaveWorldFixture.fields(fixture.root())
+        let chest = try XCTUnwrap(chunk["block_entities"]?.items.first)
+        let initial = try NBTPath("Items").replacing(in: chest, with: .list(type: 10, [stack]))
+        chunk["block_entities"] = .list(type: 10, [initial])
+        try AnvilWriter.write([point.column: NBTWriter.encode(.compound(chunk))], to: region)
+        let originalBytes = try Data(contentsOf: file)
+
+        let document = fixture.document()
+        let original = try await document.readSelection(selection)
+        XCTAssertEqual(original.objects.first.map { $0.moved(to: point).data }, initial)
+        let changedItem = try NBTPath("item.count").replacing(in: second, with: .int(3))
+        let edited = try containerPath.replacing(in: initial, with: .list(type: 10, [changedItem, first]))
+        let command = try BlockNBTEdit(
+            original: original, point: point, text: SNBT.encode(edited), baseline: SNBT.encode(initial), remove: false
+        ).proposal
+        _ = try await document.edit(command.validatedEdits(), label: command.label, id: UUID())
+        XCTAssertEqual(try Data(contentsOf: file), originalBytes)
+
+        let externalPath = NBTPath(
+            components: containerPath.components + [.index(0), .key("item"), .key("components"), .key("minecraft:custom_data"), .key("test:long")])
+        let externalChest = try externalPath.replacing(in: initial, with: .long(9_007_199_254_740_997))
+        chunk["block_entities"] = .list(type: 10, [externalChest])
+        try AnvilWriter.write([point.column: NBTWriter.encode(.compound(chunk))], to: region)
+        let externalBytes = try Data(contentsOf: file)
+        do {
+            _ = try await document.save()
+            XCTFail("The external inventory change was overwritten")
+        } catch {
+            XCTAssertTrue(error.localizedDescription.contains("changed"), error.localizedDescription)
+        }
+        XCTAssertEqual(try Data(contentsOf: file), externalBytes)
+        let pending = await document.status()
+        XCTAssertTrue(pending.isDirty)
+        XCTAssertTrue(pending.canUndo)
+
+        try originalBytes.write(to: file, options: .atomic)
+        _ = try await document.save()
+        XCTAssertEqual(try fixture.root()["block_entities"]?.items.first, edited)
+        let reopened = try await fixture.document().readSelection(selection)
+        XCTAssertEqual(reopened.objects.first.map { $0.moved(to: point).data }, edited)
+        _ = try await document.undo(id: UUID())
+        _ = try await document.save()
+        XCTAssertEqual(try fixture.root()["block_entities"]?.items.first, initial)
+        _ = try await document.redo(id: UUID())
+        _ = try await document.save()
+        XCTAssertEqual(try fixture.root()["block_entities"]?.items.first, edited)
+    }
+
     func testAmbiguousBlockInventoryRefusesBeforeApplyAndUnchangedItemsSurviveUndoRedoSave() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -50,5 +113,17 @@ final class InventoryNBTSaveTests: XCTestCase {
             XCTAssertEqual(saved["Items"], .list(type: 10, items))
             XCTAssertEqual(saved["CustomName"], .string(step == 1 ? "Before" : "After"))
         }
+    }
+
+    private func containerItem(_ id: String, slot: Int32, type: UInt8) -> NBT {
+        .compound([
+            "slot": .int(slot),
+            "item": .compound([
+                "id": .string(id), "count": .int(1),
+                "components": .compound([
+                    "minecraft:custom_data": .compound(["test:empty": .list(type: type, []), "test:long": .long(9_007_199_254_740_993)])
+                ]),
+            ]),
+        ])
     }
 }

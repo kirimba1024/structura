@@ -2,7 +2,7 @@ import WorldModel
 
 package enum NBTTypePreservation {
     package static func restore(_ input: NBT, from original: NBT) throws -> NBT {
-        var current: (NBT, NBT?, NBTListKind)? = (input, original, .ordered)
+        var current: (NBT, NBT?, NBTTypeContext)? = (input, original, .ordered)
         var value: NBT?
         var stack: [NBTTypeFrame] = []
         while true {
@@ -33,22 +33,28 @@ package enum NBTTypePreservation {
     }
 }
 
-private enum NBTListKind { case ordered, inventory, entities }
+private enum NBTTypeContext: Equatable {
+    case ordered
+    case inventory(slotKey: String)
+    case entities, itemComponents
+}
 
 private final class NBTTypeFrame {
     private var cursor: NBTChildCursor
+    private let context: NBTTypeContext
     private let compound: Bool
     private let previousFields: NBTCompound
     private let previousItems: [NBT]
-    private let slots: [Int: NBT]?
+    private let slots: (key: String, entries: [Int: NBT])?
     private let entitySources: [NBT?]?
     private let tag: UInt8
     private var name: String?
     private var fields = NBTCompound()
     private var items: [NBT] = []
 
-    init?(_ value: NBT, original: NBT, kind: NBTListKind) throws {
+    init?(_ value: NBT, original: NBT, kind: NBTTypeContext) throws {
         cursor = NBTChildCursor(value, depth: 0)
+        context = kind
         switch (value, original) {
         case (.compound, .compound(let old)):
             compound = true
@@ -62,22 +68,21 @@ private final class NBTTypeFrame {
             previousFields = NBTCompound()
             previousItems = old
             tag = values.first?.tag ?? oldType
-            let inventory = kind == .inventory && oldType == 10 && (type == 10 || values.isEmpty)
-            let keys = inventory ? values.compactMap { $0["Slot"]?.integer } : []
-            let oldKeys = keys.count == values.count ? old.compactMap { $0["Slot"]?.integer } : []
-            if inventory, keys.count == values.count, oldKeys.count == old.count,
-                Set(keys).count == keys.count, Set(oldKeys).count == oldKeys.count
-            {
-                slots = Dictionary(uniqueKeysWithValues: zip(oldKeys, old))
+            if case .inventory(let slotKey) = kind, oldType == 10, type == 10 || values.isEmpty {
+                let keys = values.compactMap { $0[slotKey]?.integer }
+                let oldKeys = old.compactMap { $0[slotKey]?.integer }
+                if keys.count == values.count, oldKeys.count == old.count, Set(keys).count == keys.count, Set(oldKeys).count == oldKeys.count {
+                    slots = (slotKey, Dictionary(uniqueKeysWithValues: zip(oldKeys, old)))
+                } else {
+                    slots = nil
+                    if old.contains(where: Self.hasTypedEmptyLists), try NBTString(SNBT.encode(value)) != NBTString(SNBT.encode(original)) {
+                        throw WorldError.invalid(
+                            "Cannot preserve empty NBT list types after ambiguous inventory changes. Keep unique \(slotKey) values or review the typed fields before applying."
+                        )
+                    }
+                }
             } else {
                 slots = nil
-                if inventory, old.contains(where: Self.hasTypedEmptyLists),
-                    try NBTString(SNBT.encode(value)) != NBTString(SNBT.encode(original))
-                {
-                    throw WorldError.invalid(
-                        "Cannot preserve empty NBT list types after ambiguous inventory changes. Keep unique Slot values or review the typed fields before applying."
-                    )
-                }
             }
             entitySources = kind == .entities && type == 10 && oldType == 10 ? try Self.matchEntities(values, old: old) : nil
             items.reserveCapacity(values.count)
@@ -85,16 +90,22 @@ private final class NBTTypeFrame {
         }
     }
 
-    func next() -> (NBT, NBT?, NBTListKind)? {
+    func next() -> (NBT, NBT?, NBTTypeContext)? {
         let index = cursor.index
         guard let (name, value) = cursor.next() else { return nil }
         self.name = name
         if let name {
-            let kind: NBTListKind =
-                ["Items", "Inventory", "EnderItems"].contains(name) ? .inventory : ["Entities", "Passengers"].contains(name) ? .entities : .ordered
-            return (value, previousFields[name], kind)
+            let childContext: NBTTypeContext
+            switch name {
+            case "Items", "Inventory", "EnderItems": childContext = .inventory(slotKey: "Slot")
+            case "Entities", "Passengers": childContext = .entities
+            case "components" where previousFields["id"]?.text != nil: childContext = .itemComponents
+            case "minecraft:container" where context == .itemComponents: childContext = .inventory(slotKey: "slot")
+            default: childContext = .ordered
+            }
+            return (value, previousFields[name], childContext)
         }
-        if let slots { return (value, value["Slot"]?.integer.flatMap { slots[$0] }, .ordered) }
+        if let slots { return (value, value[slots.key]?.integer.flatMap { slots.entries[$0] }, .ordered) }
         if let entitySources { return (value, entitySources[index], .ordered) }
         return (value, index < previousItems.count ? previousItems[index] : nil, .ordered)
     }
