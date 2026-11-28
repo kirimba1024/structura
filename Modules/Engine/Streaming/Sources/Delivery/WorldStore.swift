@@ -226,9 +226,13 @@ package actor WorldStore {
         let io = io
         let structure = structure
         let task = Task {
-            try await io.run {
-                try structure?.columns[address] ?? AnvilReader.decode(source, address: address)
+            let column: ChunkColumn? = try await io.run {
+                do { return try structure?.columns[address] ?? AnvilReader.decode(source, address: address) } catch WorldError.notGenerated {
+                    return nil
+                }
             }
+            guard let column else { throw WorldError.notGenerated }
+            return column
         }
         terrainDecoded[version] = task
         decodes += 1

@@ -34,3 +34,24 @@ worker при отмене сохранён. Окна и исходные мир
 неизменном снимке; повторов не было. Это улучшение причин новых отчётов, не
 реконструкция исторических 4943 отказов и не измерение CPU/GPU/энергии.
 [Команда, PID, хеши и результаты](../../measurements/work-failure-reasons-2026-11-20.json).
+
+28.11.2026. `AnvilReader` сообщал о незавершённой генерации исключением внутри
+`WorkPool`, поэтому `World reading` учитывал нормальный исход как отказ чтения.
+Пул теперь завершает проверку чанка с этим статусом обычным результатом.
+`WorldStore` передаёт вызывающему `WorldError.notGenerated` после выхода из пула.
+Реальные ошибки распаковки и NBT сохраняют исходную причину и увеличивают счётчик.
+Тот же путь учёта существовал в `ba173897` до отчёта 04.11. В старом отчёте
+сохранилось общее число попыток с отказом, доля каждого исхода неизвестна.
+
+Пакетные проверки использовали `swift test --jobs 2 --package-path Modules
+--scratch-path build/dev/derived/swift-debug --configuration debug --build-system native --filter <фильтр>`.
+Тест `testUnfinishedGenerationKeepsItsReceiptWithoutRecordingAReadFailure` прошёл
+в прогоне `20261128T093107.550179Z-cc06bd` (PID 6637, SHA-256
+`d21e82dad0d27863f425c98bfc2b6e67aac42e71d6ae7e01fe5f654660c5d41b`).
+Общий прогон содержал один отказ независимой проверки роста.
+Повторное чтение повреждённых данных, диагностика регионов и доставка причины
+в карту прошли 4/4 в прогоне `20261128T093331.822111Z-3302cc` (PID 8587, SHA-256
+`b1877f03f996d45b626fbac52667825979eba494c82096572f183c1c337f92ce`).
+Проверены `testMalformedTerrainReceiptsRetryAfterRepairWithoutEvictingHealthyColumns`,
+`MalformedWorldDataTests` и `testCorruptColumnReportsItsCauseWhileNeighborAndUnknownCoverageSurvive`.
+Исходники в обоих прогонах неизменны, журнал каждого хранится в `package-tests.log`.

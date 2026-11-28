@@ -33,7 +33,9 @@ final class WorldStoreInvalidationTests: XCTestCase {
                     XCTFail("Malformed fixture was readable")
                     continue
                 } catch { expected = error as NSError }
-                let store = WorldStore(world: world)
+                let scheduler = WorkScheduler()
+                let io = WorkPool(name: "World reading", count: 1, scheduler: scheduler)
+                let store = WorldStore(world: world, io: io)
                 let healthy = try await store.read(neighbor)
                 let healthyEntry = await store.entries[neighbor]
                 let retained = try XCTUnwrap(healthyEntry)
@@ -53,6 +55,14 @@ final class WorldStoreInvalidationTests: XCTestCase {
                     XCTAssertEqual(kept?.terrain?.fingerprint, healthy?.fingerprint)
                     XCTAssertEqual(stats.bytes, retained.bytes)
                 }
+                let report = try await io.run { scheduler.report() }
+                let reading = try XCTUnwrap(report.categories.first)
+                XCTAssertEqual(reading.failed, 2)
+                let reason = try XCTUnwrap(reading.failureReasons?.first)
+                XCTAssertEqual(reason.count, 2)
+                XCTAssertEqual(reason.domain, expected.domain)
+                XCTAssertEqual(reason.code, expected.code)
+                XCTAssertEqual(reason.message, expected.localizedDescription)
                 try original.write(to: file)
                 let repaired = try await recoveryColumn(store, at: address, mode: mode)
                 XCTAssertEqual(repaired?.fingerprint, expectedColumn.fingerprint)
@@ -97,7 +107,7 @@ final class WorldStoreInvalidationTests: XCTestCase {
         XCTAssertEqual(repaired?.entities.map(\.data), [entity])
     }
 
-    func testNotGeneratedRetainsItsKnownReceiptUntilExplicitRefresh() async throws {
+    func testUnfinishedGenerationKeepsItsReceiptWithoutRecordingAReadFailure() async throws {
         let world = try fourColumnWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let address = ColumnAddress(x: 0, z: 0)
@@ -108,7 +118,9 @@ final class WorldStoreInvalidationTests: XCTestCase {
         guard case .compound(var root) = try reader.read() else { return XCTFail("Expected fixture compound") }
         root["Status"] = .string("minecraft:structure_starts")
         try rewriteRecoveryPayload(try NBTWriter.encode(.compound(root)), compression: 3, in: file)
-        let store = WorldStore(world: world)
+        let scheduler = WorkScheduler()
+        let io = WorkPool(name: "World reading", count: 1, scheduler: scheduler)
+        let store = WorldStore(world: world, io: io)
         for _ in 0..<2 {
             do {
                 _ = try await store.readTerrain(address)
@@ -119,6 +131,15 @@ final class WorldStoreInvalidationTests: XCTestCase {
         }
         let before = await store.statistics()
         XCTAssertEqual(before.reads, 1)
+        let report = try await io.run { scheduler.report() }
+        let reading = try XCTUnwrap(report.categories.first)
+        XCTAssertEqual(reading.completed, 3)
+        XCTAssertEqual(reading.failed, 0)
+        XCTAssertEqual(reading.cancelled, 0)
+        XCTAssertNil(reading.failureReasons)
+        let terrain = TerrainProducts(world: world, materials: MaterialLibrary(textures: [], layers: [:]), store: store)
+        let pendingTerrain = try await terrain.prepare(address)
+        XCTAssertNil(pendingTerrain)
         try original.write(to: file)
         await store.refresh(DocumentPersistence.world(world), affected: [address])
         let repaired = try await store.readTerrain(address)
