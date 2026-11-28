@@ -36,8 +36,8 @@ package enum NBTTypePreservation {
 private enum NBTTypeContext: Equatable {
     case ordered
     case inventory(slotKey: String)
-    case itemStacks(component: String)
-    case entities, itemComponents
+    case itemStacks(field: String)
+    case entities, itemComponents, legacyCrossbowTag
 }
 
 private final class NBTTypeFrame {
@@ -87,8 +87,8 @@ private final class NBTTypeFrame {
             }
             switch kind {
             case .entities where type == 10 && oldType == 10: matchedEntries = try Self.matchEntities(values, old: old)
-            case .itemStacks(let component) where type == 10 && oldType == 10:
-                matchedEntries = try Self.matchItemStacks(values, old: old, component: component)
+            case .itemStacks(let field) where type == 10 && oldType == 10:
+                matchedEntries = try Self.matchItemStacks(values, old: old, field: field)
             default: matchedEntries = nil
             }
             items.reserveCapacity(values.count)
@@ -108,7 +108,10 @@ private final class NBTTypeFrame {
             case "components" where previousFields["id"]?.text != nil: childContext = .itemComponents
             case "minecraft:container" where context == .itemComponents: childContext = .inventory(slotKey: "slot")
             case "minecraft:charged_projectiles", "minecraft:bundle_contents":
-                childContext = context == .itemComponents ? .itemStacks(component: name) : .ordered
+                childContext = context == .itemComponents ? .itemStacks(field: name) : .ordered
+            case "tag" where previousFields["id"]?.text == "minecraft:crossbow" && previousFields["Count"]?.integer != nil && previousFields["count"] == nil:
+                childContext = .legacyCrossbowTag
+            case "ChargedProjectiles" where context == .legacyCrossbowTag: childContext = .itemStacks(field: "tag.ChargedProjectiles")
             default: childContext = .ordered
             }
             return (value, previousFields[name], childContext)
@@ -124,7 +127,7 @@ private final class NBTTypeFrame {
 
     func result() -> NBT { compound ? .compound(fields) : .list(type: tag, items) }
 
-    private static func matchItemStacks(_ values: [NBT], old: [NBT], component: String) throws -> [NBT?]? {
+    private static func matchItemStacks(_ values: [NBT], old: [NBT], field: String) throws -> [NBT?]? {
         func hasEmptyList(_ value: NBT) -> Bool { containsList(value) { _, isEmpty in isEmpty } }
         func hasListType(_ value: NBT) -> Bool { containsList(value) { type, _ in type != 0 } }
         guard values.contains(where: hasEmptyList), old.contains(where: hasListType) else { return nil }
@@ -141,7 +144,7 @@ private final class NBTTypeFrame {
                 }
             } else if targets.contains(where: { hasEmptyList(values[$0]) }), sources.contains(where: { hasListType(old[$0]) }) {
                 throw WorldError.invalid(
-                    "Cannot preserve empty NBT list types after ambiguous changes to \(component). Review the original entries before applying."
+                    "Cannot preserve empty NBT list types after ambiguous changes to \(field). Review the original entries before applying."
                 )
             }
         }

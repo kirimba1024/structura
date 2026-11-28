@@ -33,6 +33,24 @@ final class InventoryNBTSaveTests: XCTestCase {
         try await checkInventorySave(originalStack: original, editedStack: edited)
     }
 
+    func testRemovingALegacyChargedProjectileKeepsTypedDataThroughWorldSaveAndConflict() async throws {
+        func projectile(_ id: String, type: UInt8, marker: Int64) -> NBT {
+            .compound([
+                "id": .string(id), "Count": .byte(1),
+                "tag": .compound(["test:empty": .list(type: type, []), "test:long": .long(marker)]),
+            ])
+        }
+        let arrow = projectile("minecraft:arrow", type: 4, marker: 9_007_199_254_740_993)
+        let rocket = projectile("minecraft:firework_rocket", type: 8, marker: 9_007_199_254_740_995)
+        let original: NBT = .compound([
+            "Slot": .byte(0), "id": .string("minecraft:crossbow"), "Count": .byte(1),
+            "tag": .compound(["Charged": .byte(1), "ChargedProjectiles": .list(type: 10, [arrow, rocket])]),
+        ])
+        let edited = try NBTPath("tag.ChargedProjectiles").replacing(in: original, with: .list(type: 10, [rocket]))
+        let external = try NBTPath("tag.ChargedProjectiles[1].tag.test:long").replacing(in: original, with: .long(9_007_199_254_740_999))
+        try await checkInventorySave(originalStack: original, editedStack: edited, externalStack: external, version: 3700)
+    }
+
     func testRemovingAnItemFromABundleKeepsTheRemainingForeignNBTThroughWorldSaveAndConflict() async throws {
         let stone = stack("minecraft:stone", type: 4, marker: 9_007_199_254_740_993)
         let oak = stack("minecraft:oak_planks", type: 8, marker: 9_007_199_254_740_995)
@@ -104,8 +122,8 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
-    private func checkInventorySave(originalStack: NBT, editedStack: NBT, externalStack: NBT? = nil) async throws {
-        let fixture = try SaveWorldFixture()
+    private func checkInventorySave(originalStack: NBT, editedStack: NBT, externalStack: NBT? = nil, version: Int = 3955) async throws {
+        let fixture = try SaveWorldFixture(version: version)
         defer { fixture.remove() }
         let point = BlockPosition(x: 2, y: 1, z: 2)
         let selection = BlockSelection(point, point)

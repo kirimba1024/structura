@@ -173,6 +173,38 @@ final class InventoryPreservationTests: XCTestCase {
         XCTAssertEqual(try parsed.preservingEmptyListTypes(from: crossbow([second])), crossbow([cleared]))
     }
 
+    func testLegacyProjectileMatchingUsesTheHistoricalCrossbowTag() throws {
+        func projectile(_ type: UInt8) -> NBT {
+            .compound([
+                "id": .string("minecraft:arrow"), "Count": .byte(1),
+                "tag": .compound(["test:empty": .list(type: type, [])]),
+            ])
+        }
+        func item(_ id: String, countKey: String, count: NBT, projectiles: [NBT]) -> NBT {
+            .compound([
+                "id": .string(id), countKey: count,
+                "tag": .compound(["Charged": .byte(1), "ChargedProjectiles": .list(type: 10, projectiles)]),
+            ])
+        }
+        let first = projectile(4)
+        let second = projectile(8)
+        for (id, countKey, count) in [
+            ("minecraft:crossbow", "Count", NBT.byte(1)), ("minecraft:crossbow", "Count", .int(1)),
+            ("minecraft:stick", "Count", .byte(1)), ("minecraft:crossbow", "count", .int(1)),
+        ] {
+            let initial = item(id, countKey: countKey, count: count, projectiles: [first, second])
+            let edited = item(id, countKey: countKey, count: count, projectiles: [first])
+            let parsed = try SNBT.decode(SNBT.encode(edited))
+            if id == "minecraft:crossbow", countKey == "Count" {
+                XCTAssertThrowsError(try parsed.preservingEmptyListTypes(from: initial)) {
+                    XCTAssertTrue($0.localizedDescription.contains("ambiguous changes to tag.ChargedProjectiles"))
+                }
+            } else {
+                XCTAssertEqual(try parsed.preservingEmptyListTypes(from: initial), edited)
+            }
+        }
+    }
+
     private func crossbow(_ items: [NBT]) -> NBT {
         .compound([
             "id": .string("minecraft:crossbow"),
