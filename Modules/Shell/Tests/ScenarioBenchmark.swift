@@ -8,6 +8,7 @@ import Formats
 import MapsCore
 import Meshing
 import Metal
+import Rendering
 import Streaming
 import Voxel
 import WorldFiles
@@ -40,6 +41,15 @@ import simd
         let thermalBefore: Int
         let thermalAfter: Int
     }
+    struct RenderControl: Encodable {
+        let cameraPosition: [Double]
+        let cameraForward: [Float]
+        let view: ViewOptions
+        let animationTime: Double
+        let readyColumns: Int
+        let readyObjects: Int
+        let pixelSHA256: String
+    }
     struct Report: Encodable {
         let format = 2
         let status: String
@@ -56,6 +66,7 @@ import simd
         let absoluteMilliseconds: Double
         let resourceAllowances: ResourceAllowances
         let environment: [String: String]
+        let rendering: RenderControl?
         let work: [String: Int]?
         let samples: [Sample]
     }
@@ -96,7 +107,7 @@ import simd
 
     func measure<Value>(
         _ name: String, fixture: Data, units: Int, cache: String = "warm", budget: Double, viewport: String = "256x160 offscreen",
-        resources: ResourceAllowances = .init(), warmUp: Bool = true,
+        resources: ResourceAllowances = .init(), warmUp: Bool = true, rendering: RenderControl? = nil,
         prepare: () async throws -> Void = {}, operation: () async throws -> Value,
         verify: (Value) async throws -> Void, cleanup: () async throws -> Void = {}, counters: () async throws -> [String: Int] = { [:] }
     ) async throws {
@@ -134,18 +145,18 @@ import simd
             let work = try await counters()
             try write(
                 name, fixture: fixture, units: units, cache: cache, budget: budget, viewport: viewport, resources: resources, status: "complete", reason: nil,
-                work: work, samples: samples)
+                rendering: rendering, work: work, samples: samples)
         } catch {
             try write(
                 name, fixture: fixture, units: units, cache: cache, budget: budget, viewport: viewport, resources: resources, status: "failed",
-                reason: error.localizedDescription, work: nil, samples: samples)
+                reason: error.localizedDescription, rendering: rendering, work: nil, samples: samples)
             throw error
         }
     }
 
     private func write(
         _ name: String, fixture: Data, units: Int, cache: String, budget: Double, viewport: String, resources: ResourceAllowances, status: String,
-        reason: String?, work: [String: Int]?, samples: [Sample]
+        reason: String?, rendering: RenderControl?, work: [String: Int]?, samples: [Sample]
     ) throws {
         let info = ProcessInfo.processInfo
         let device = MTLCreateSystemDefaultDevice()
@@ -165,8 +176,8 @@ import simd
             status: status, reason: reason, runID: info.environment["STRUCTURA_PERFORMANCE_RUN_ID"],
             invocationID: info.environment["STRUCTURA_PERFORMANCE_INVOCATION_ID"], sourceSHA256: info.environment["STRUCTURA_PERFORMANCE_SOURCE_SHA256"],
             processID: info.processIdentifier, scenario: name, fixtureDigest: SHA256.hash(data: fixture).map { String(format: "%02x", $0) }.joined(),
-            units: units, mode: mode.rawValue, cache: cache, absoluteMilliseconds: budget, resourceAllowances: resources, environment: environment, work: work,
-            samples: samples)
+            units: units, mode: mode.rawValue, cache: cache, absoluteMilliseconds: budget, resourceAllowances: resources, environment: environment,
+            rendering: rendering, work: work, samples: samples)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         try encoder.encode(report).write(to: directory.appendingPathComponent(name + ".json"), options: .atomic)

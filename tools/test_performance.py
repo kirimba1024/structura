@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import performance
-from performance import EDITING, INTERACTION, OPENING, STREAMING, assess, compare, interval, required_scenarios
+from performance import EDITING, INTERACTION, OPENING, RENDERING, STREAMING, assess, compare, interval, required_scenarios
 
 
 def report(milliseconds=100, cpu=80, resident=100, footprint=80):
@@ -49,6 +49,11 @@ def collection(root, milliseconds=100, cpu=80, modes=("normal",), suite="opening
                     value["resourceAllowances"] = allowances
                 value.update(format=2, status="complete", runID=build["id"], invocationID=invocation,
                              sourceSHA256=build["source_sha256"], processID=1000 + index, scenario=name, mode=mode)
+                if name in RENDERING:
+                    value["environment"]["viewport"] = name.rsplit("-", 1)[-1] + " offscreen"
+                    value["rendering"] = {"cameraPosition": [44, 42, -36], "cameraForward": [0, 0, 1], "view": {}, "animationTime": 8,
+                                          "readyColumns": 4, "readyObjects": 256 if name.startswith("render-entities-") else 0,
+                                          "pixelSHA256": "a" * 64}
                 write_object(folder / (name + ".json"), value)
     return build
 
@@ -197,6 +202,32 @@ class PerformanceComparisonTests(unittest.TestCase):
         self.assertEqual(required_scenarios({"suite": "interaction", "extended": False}), INTERACTION)
         self.assertTrue(INTERACTION < required_scenarios({"suite": "all", "extended": False}))
         self.assertTrue(INTERACTION < required_scenarios({"extended": False}))
+
+    def test_rendering_suite_requires_three_distinct_scenes_at_two_sizes(self):
+        self.assertEqual(required_scenarios({"suite": "rendering", "extended": False}), {
+            "render-terrain-256x160", "render-terrain-960x600", "render-mixed-256x160", "render-mixed-960x600",
+            "render-entities-256x160", "render-entities-960x600",
+        })
+
+    def test_rendering_comparison_requires_ready_objects_and_matching_pixels(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            reference, candidate = root / "before", root / "after"
+            collection(reference, suite="rendering")
+            collection(candidate, milliseconds=70, suite="rendering")
+            path = candidate / "005-normal/render-entities-960x600.json"
+            value = json.loads(path.read_text())
+            value["rendering"]["pixelSHA256"] = "b" * 64
+            write_object(path, value)
+            result = compare(reference, candidate)
+            self.assertEqual(result["status"], "inconclusive")
+            self.assertEqual(result["scenarios"]["render-entities-960x600"]["status"], "inconclusive")
+            self.assertEqual(result["scenarios"]["render-terrain-960x600"]["status"], "passed")
+            value["rendering"]["readyObjects"] = 255
+            write_object(path, value)
+            result = compare(reference, candidate)
+            self.assertEqual(result["status"], "inconclusive")
+            self.assertIn("Rendering control is missing or incomplete", result["reason"])
 
     def test_missing_interaction_variant_is_inconclusive(self):
         with tempfile.TemporaryDirectory() as directory:

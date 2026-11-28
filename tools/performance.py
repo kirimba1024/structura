@@ -22,6 +22,8 @@ STREAMING_TESTS = ["ScenePerformanceTests/testWorldStoreColdAndWarmReads", "Scen
     "WorkflowPerformanceTests/testDurableSaveAndRecovery"]
 STREAMING = {"store-cold-16", "store-warm-16", "store-refresh-pending", "store-map-ready-16", "store-map-drained-16", "map-cold-column", "save-recover"}
 OPENING = {"open-first", "open-reopen", "open-warm"}
+RENDERING = {f"render-{scene}-{size}" for scene in ("terrain", "mixed", "entities") for size in ("256x160", "960x600")}
+RENDERING_TEST = "RenderScenePerformanceTests/testSixOffscreenScenesKeepReadyGeometryAndControlPixels"
 EDITING = {"edit-single-center", "edit-single-face", "edit-single-corner", "edit-prepare-4096", "edit-digest-4096", "edit-stroke-2000",
     "edit-16384", "edit-32768", "edit-65536", "save-recover"}
 INTERACTION = {"picking-32", "picking-64", "picking-128", "cursor-preview-100", "entity-drag-cancel", "entity-drag-apply", "entity-drag-immediate",
@@ -41,6 +43,8 @@ COMPARISON_FORMAT = 3
 def required_scenarios(build):
     if build.get("suite") == "opening":
         return OPENING
+    if build.get("suite") == "rendering":
+        return RENDERING
     if build.get("suite") == "interaction":
         return INTERACTION
     if build.get("suite") == "streaming":
@@ -137,6 +141,15 @@ def process_reports(root, folder, mode, build):
             raise ValueError(f"Scenario environment is incomplete: {file}")
         if report["environment"]["configuration"] != "Release":
             raise ValueError(f"Scenario was not measured in Release: {file}")
+        name = report["scenario"]
+        if name in RENDERING:
+            control = report.get("rendering")
+            required = {"cameraPosition", "cameraForward", "view", "animationTime", "readyColumns", "readyObjects", "pixelSHA256"}
+            if (not isinstance(control, dict) or not required <= control.keys() or control["readyColumns"] != 4
+                    or control["readyObjects"] != (256 if name.startswith("render-entities-") else 0)
+                    or not re.fullmatch(r"[a-f0-9]{64}", control["pixelSHA256"])
+                    or report["environment"]["viewport"] != name.rsplit("-", 1)[-1] + " offscreen"):
+                raise ValueError(f"Rendering control is missing or incomplete in {file}")
         pid = report.get("processID")
         if type(pid) is not int or pid <= 0:
             raise ValueError(f"Scenario has no valid sample process ID: {file}")
@@ -220,6 +233,9 @@ def compare(reference, candidate, mode="normal", overhead=False):
             continue
         keys = sorted(a)
         baseline_rows, candidate_rows = [a[k] for k in keys], [b[k] for k in keys]
+        if name in RENDERING and any(row["rendering"] != baseline_rows[0]["rendering"] for row in baseline_rows + candidate_rows):
+            outcomes[name] = {"status": "inconclusive", "reason": "Rendering control changed between process runs"}
+            continue
         if overhead:
             metrics = {"cpuMilliseconds": assess(baseline_rows, candidate_rows, metric="cpuMilliseconds", tolerance=0.01)}
         else:
@@ -258,7 +274,8 @@ def managed_step(folder, name, command, environment=None):
     def steps(directory):
         nonlocal report
         report = directory / "run.json"
-        return [(name, command, [])]
+        arguments = command + ["-resultBundlePath", str(directory / "tests.xcresult")] if "test-without-building" in command else command
+        return [(name, arguments, [])]
     with measurement_environment(environment or {}):
         code = execute(PROJECT, folder, "performance " + name, steps)
     return code, report
@@ -270,7 +287,7 @@ def run(args):
         raise ValueError("Output directory must be new or empty; previous results must not be mixed")
     root.mkdir(parents=True, exist_ok=True)
     derived = args.derived.resolve()
-    common = ["xcodebuild", "-quiet", "-project", str(PROJECT / "Structura.xcodeproj"), "-scheme", "StructuraPerformance",
+    common = ["xcodebuild", "-jobs", "2", "-quiet", "-project", str(PROJECT / "Structura.xcodeproj"), "-scheme", "StructuraPerformance",
         "-destination", "platform=macOS,arch=arm64", "-configuration", "Release", "-derivedDataPath", str(derived),
         "CODE_SIGNING_ALLOWED=NO", "ENABLE_TESTABILITY=YES", "-enableCodeCoverage", "NO", "-enableAddressSanitizer", "NO",
         "-enableThreadSanitizer", "NO", "-parallel-testing-enabled", "NO"]
@@ -318,8 +335,9 @@ def run(args):
                     selectors = EDITING_TESTS + (["WorkflowPerformanceTests/testLargeEditAndHistory"] if args.extended else [])
                 if args.suite == "opening":
                     selectors = ["WorkflowPerformanceTests/testOpenReopenAndCancelWithoutWindow"]
-                command = common + ["test-without-building", "-resultBundlePath", str(folder / "tests.xcresult")] \
-                    + ["-only-testing:StructuraTests/" + name for name in selectors]
+                if args.suite == "rendering":
+                    selectors = [RENDERING_TEST]
+                command = common + ["test-without-building"] + ["-only-testing:StructuraTests/" + name for name in selectors]
                 code, report = managed_step(folder, "tests", command, environment)
                 write_json(folder / "process.json", {"id": invocation, "report": str(report.relative_to(root))})
                 if code:
@@ -369,7 +387,7 @@ def main():
     execute.add_argument("--repetitions", type=int, default=3)
     execute.add_argument("--extended", action="store_true")
     execute.add_argument("--profile", action="store_true")
-    execute.add_argument("--suite", choices=["all", "interaction", "editing", "streaming", "opening"], default="all")
+    execute.add_argument("--suite", choices=["all", "interaction", "editing", "streaming", "opening", "rendering"], default="all")
     inspect = sub.add_parser("compare")
     inspect.add_argument("reference", type=Path)
     inspect.add_argument("candidate", type=Path)

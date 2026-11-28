@@ -105,8 +105,11 @@ CPU/GPU остаётся неизвестной. Повторы имеют пр�
 проверяет прежний кадр, освобождение частичных буферов и успешный retry. Использует
 синтетические тела и offscreen 160×120, без клиента/окна и без исчерпания памяти ОС.
 
-`./dev perf run --suite <opening|streaming|editing|interaction|all> --output <новая-папка> --derived build/dev/derived/performance`
+`./dev perf run --suite <opening|streaming|editing|interaction|rendering|all> --output <новая-папка> --derived build/dev/derived/performance`
 запускает существующий Release-харнесс; для R512 streaming нужен `--extended`.
+Набор `rendering` рисует плотный рельеф, листву со стеклом и водой и сцену с 256 свиньями при 256×160 и 960×600.
+Сцены генерируются в памяти. Материалы читаются из установленного клиента Java 1.21.1.
+Отчёт сохраняет камеру, настройки, готовые колонки и сущности и SHA-256 пикселей. Изменение контрольного результата делает численное сравнение inconclusive.
 Готовое сравнение: `./dev perf compare <baseline> <candidate>`.
 Сборка и каждый процесс имеют управляемый run.json, PID, XCTest summary и
 снимок исходников; сценарии связаны с ними через runID/invocationID/sourceSHA256.

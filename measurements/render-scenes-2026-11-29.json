@@ -1,0 +1,754 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "O13 warm offscreen GPU completion for four synthetic columns per scene. Two fresh Release processes, one per diagnostic mode. A comparative verdict requires at least 20 matched process pairs.",
+  "materials": {
+    "minecraft_java": "1.21.1",
+    "archive_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99"
+  },
+  "checks": [
+    "Dense terrain exposes opaque geometry, mixed terrain contains both cutout variants and blended water, and the entity fixture has 256 unique ready meshes.",
+    "The populated controls differ from the empty frame. The entity control changes when creatures are hidden.",
+    "Each measured group ends with the control pixels. All six control digests also agree across Off and Normal and with the first verification.",
+    "The managed XCTest summaries and bounded logs remain after successful bundles are deleted."
+  ],
+  "files_sha256": {
+    "Modules/Shell/Tests/RenderScenePerformanceTests.swift": "27de451f641eaec804cc41f46b730db5b8f4a4d5ff04f4922bf2351ff66dd40f",
+    "Modules/Shell/Tests/ScenarioBenchmark.swift": "bcb41387db614bef007059ea24481176a8ecf4515af2b89a57a82c6f85eeb4c7",
+    "Modules/Shell/Tests/SceneCapture.swift": "a9a06cc390dbc2b3c12c5f54e87f279548419e93f4b8256d9b778e41601d502f",
+    "Structura.xcodeproj/xcshareddata/xcschemes/StructuraPerformance.xcscheme": "3945920d51874a8ced7b314ed34825ca8554af49cb7588008460e8a2fc2ab5ad",
+    "tools/performance.py": "11d7d9dd12c9d6bfd1f38df26494f31e72fd3ddae8d6920efaddaa73f385e616",
+    "tools/test_performance.py": "b6da3346e37fc62844db8737096da06e32ff34502372e4138dfaf8c12ca2c360"
+  },
+  "cases": {
+    "render-entities-256x160": {
+      "drawable": "256x160 offscreen",
+      "rendering": {
+        "animationTime": 8,
+        "cameraForward": [
+          -0.40176675,
+          -0.5309061,
+          0.7461382
+        ],
+        "cameraPosition": [
+          44,
+          42,
+          -36
+        ],
+        "pixelSHA256": "c99ae31373f17fe00e81eba6d30904776f348a47471a1e60a09ca9b490e714e8",
+        "readyColumns": 4,
+        "readyObjects": 256,
+        "view": {
+          "ambientOcclusion": true,
+          "animatedTextures": false,
+          "chunkColumns": false,
+          "faceShading": true,
+          "fluidFog": true,
+          "sectionGrid": false,
+          "showsCreatures": true,
+          "surfaceGrid": false,
+          "useWorldTime": false
+        }
+      },
+      "work": {
+        "object_quads": 10752,
+        "terrain_blend_quads": 0,
+        "terrain_opaque_quads": 2006
+      },
+      "fixture_sha256": "af27c1bf343885fd939a3fca5170c3050ba47f1e21d3ce1cde33e55e46b4573a",
+      "frames_per_sample": 16,
+      "budget_ms": 1000,
+      "modes": {
+        "off": {
+          "samples": [
+            {
+              "cpuMilliseconds": 2.270999999999958,
+              "footprintAfter": 293831712,
+              "footprintBefore": 293815328,
+              "milliseconds": 8.78279167227447,
+              "residentAfter": 236109824,
+              "residentBefore": 236093440,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 2.1590000000001055,
+              "footprintAfter": 293831712,
+              "footprintBefore": 293831712,
+              "milliseconds": 8.520458330167457,
+              "residentAfter": 236109824,
+              "residentBefore": 236109824,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 1.9420000000000073,
+              "footprintAfter": 293831712,
+              "footprintBefore": 293831712,
+              "milliseconds": 4.153791669523343,
+              "residentAfter": 236109824,
+              "residentBefore": 236109824,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            }
+          ],
+          "wall_median_ms": 8.52
+        },
+        "normal": {
+          "samples": [
+            {
+              "cpuMilliseconds": 1.9869999999998527,
+              "footprintAfter": 293012464,
+              "footprintBefore": 292996080,
+              "milliseconds": 5.988416662148666,
+              "residentAfter": 232603648,
+              "residentBefore": 232587264,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 1.9939999999999145,
+              "footprintAfter": 293012464,
+              "footprintBefore": 293012464,
+              "milliseconds": 5.872791669389699,
+              "residentAfter": 232603648,
+              "residentBefore": 232603648,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 2.004000000000133,
+              "footprintAfter": 293028848,
+              "footprintBefore": 293012464,
+              "milliseconds": 5.961541668511927,
+              "residentAfter": 232620032,
+              "residentBefore": 232603648,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            }
+          ],
+          "wall_median_ms": 5.962
+        }
+      }
+    },
+    "render-entities-960x600": {
+      "drawable": "960x600 offscreen",
+      "rendering": {
+        "animationTime": 8,
+        "cameraForward": [
+          -0.40176675,
+          -0.5309061,
+          0.7461382
+        ],
+        "cameraPosition": [
+          44,
+          42,
+          -36
+        ],
+        "pixelSHA256": "d5f2e8c943749a2a6fd44cd4637cf5c4ab2f98998fd18a62dd037e8a6dd633f8",
+        "readyColumns": 4,
+        "readyObjects": 256,
+        "view": {
+          "ambientOcclusion": true,
+          "animatedTextures": false,
+          "chunkColumns": false,
+          "faceShading": true,
+          "fluidFog": true,
+          "sectionGrid": false,
+          "showsCreatures": true,
+          "surfaceGrid": false,
+          "useWorldTime": false
+        }
+      },
+      "work": {
+        "object_quads": 10752,
+        "terrain_blend_quads": 0,
+        "terrain_opaque_quads": 2006
+      },
+      "fixture_sha256": "af27c1bf343885fd939a3fca5170c3050ba47f1e21d3ce1cde33e55e46b4573a",
+      "frames_per_sample": 16,
+      "budget_ms": 1000,
+      "modes": {
+        "off": {
+          "samples": [
+            {
+              "cpuMilliseconds": 1.8350000000000364,
+              "footprintAfter": 298353696,
+              "footprintBefore": 298353696,
+              "milliseconds": 3.5009583370992914,
+              "residentAfter": 236126208,
+              "residentBefore": 236126208,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 1.8430000000000746,
+              "footprintAfter": 298370080,
+              "footprintBefore": 298353696,
+              "milliseconds": 3.491208335617557,
+              "residentAfter": 236142592,
+              "residentBefore": 236126208,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 1.818000000000211,
+              "footprintAfter": 298370080,
+              "footprintBefore": 298370080,
+              "milliseconds": 3.4804166643880308,
+              "residentAfter": 236142592,
+              "residentBefore": 236142592,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            }
+          ],
+          "wall_median_ms": 3.491
+        },
+        "normal": {
+          "samples": [
+            {
+              "cpuMilliseconds": 1.9750000000001364,
+              "footprintAfter": 297534448,
+              "footprintBefore": 297534448,
+              "milliseconds": 3.9488333350163884,
+              "residentAfter": 232620032,
+              "residentBefore": 232620032,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 1.8810000000000855,
+              "footprintAfter": 297550832,
+              "footprintBefore": 297534448,
+              "milliseconds": 3.737750004802365,
+              "residentAfter": 232636416,
+              "residentBefore": 232620032,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 1.8630000000000564,
+              "footprintAfter": 297550832,
+              "footprintBefore": 297550832,
+              "milliseconds": 3.625791665399447,
+              "residentAfter": 232636416,
+              "residentBefore": 232636416,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            }
+          ],
+          "wall_median_ms": 3.738
+        }
+      }
+    },
+    "render-mixed-256x160": {
+      "drawable": "256x160 offscreen",
+      "rendering": {
+        "animationTime": 8,
+        "cameraForward": [
+          -0.40176675,
+          -0.5309061,
+          0.7461382
+        ],
+        "cameraPosition": [
+          44,
+          42,
+          -36
+        ],
+        "pixelSHA256": "a0f7ac81e2b7f9f34bdcb45de87e8a553a39fd040192a4aa860b395268cecf24",
+        "readyColumns": 4,
+        "readyObjects": 0,
+        "view": {
+          "ambientOcclusion": true,
+          "animatedTextures": false,
+          "chunkColumns": false,
+          "faceShading": true,
+          "fluidFog": true,
+          "sectionGrid": false,
+          "showsCreatures": true,
+          "surfaceGrid": false,
+          "useWorldTime": false
+        }
+      },
+      "work": {
+        "object_quads": 0,
+        "terrain_blend_quads": 512,
+        "terrain_opaque_quads": 2126
+      },
+      "fixture_sha256": "daf176b98e938baee27f0b0ee8432d07b8ea3227368f6002993a8db34c97eab6",
+      "frames_per_sample": 16,
+      "budget_ms": 1000,
+      "modes": {
+        "off": {
+          "samples": [
+            {
+              "cpuMilliseconds": 2.056999999999789,
+              "footprintAfter": 289391648,
+              "footprintBefore": 289391648,
+              "milliseconds": 5.29991666553542,
+              "residentAfter": 231604224,
+              "residentBefore": 231604224,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 2.0370000000000346,
+              "footprintAfter": 289391648,
+              "footprintBefore": 289391648,
+              "milliseconds": 5.333374996553175,
+              "residentAfter": 231604224,
+              "residentBefore": 231604224,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 2.008000000000038,
+              "footprintAfter": 289391648,
+              "footprintBefore": 289391648,
+              "milliseconds": 5.291374996886589,
+              "residentAfter": 231604224,
+              "residentBefore": 231604224,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            }
+          ],
+          "wall_median_ms": 5.3
+        },
+        "normal": {
+          "samples": [
+            {
+              "cpuMilliseconds": 2.064000000000078,
+              "footprintAfter": 288588784,
+              "footprintBefore": 288588784,
+              "milliseconds": 5.330083331500646,
+              "residentAfter": 228114432,
+              "residentBefore": 228114432,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 2.0389999999999873,
+              "footprintAfter": 288588784,
+              "footprintBefore": 288588784,
+              "milliseconds": 5.284874998324085,
+              "residentAfter": 228114432,
+              "residentBefore": 228114432,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 2.048000000000002,
+              "footprintAfter": 288588784,
+              "footprintBefore": 288588784,
+              "milliseconds": 5.405083335062955,
+              "residentAfter": 228114432,
+              "residentBefore": 228114432,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            }
+          ],
+          "wall_median_ms": 5.33
+        }
+      }
+    },
+    "render-mixed-960x600": {
+      "drawable": "960x600 offscreen",
+      "rendering": {
+        "animationTime": 8,
+        "cameraForward": [
+          -0.40176675,
+          -0.5309061,
+          0.7461382
+        ],
+        "cameraPosition": [
+          44,
+          42,
+          -36
+        ],
+        "pixelSHA256": "ea3bbc4248ce52ac980c510741fd9d50823a3555f97e276f0e0c77305c7e489d",
+        "readyColumns": 4,
+        "readyObjects": 0,
+        "view": {
+          "ambientOcclusion": true,
+          "animatedTextures": false,
+          "chunkColumns": false,
+          "faceShading": true,
+          "fluidFog": true,
+          "sectionGrid": false,
+          "showsCreatures": true,
+          "surfaceGrid": false,
+          "useWorldTime": false
+        }
+      },
+      "work": {
+        "object_quads": 0,
+        "terrain_blend_quads": 512,
+        "terrain_opaque_quads": 2126
+      },
+      "fixture_sha256": "daf176b98e938baee27f0b0ee8432d07b8ea3227368f6002993a8db34c97eab6",
+      "frames_per_sample": 16,
+      "budget_ms": 1000,
+      "modes": {
+        "off": {
+          "samples": [
+            {
+              "cpuMilliseconds": 1.7810000000001764,
+              "footprintAfter": 291685408,
+              "footprintBefore": 291685408,
+              "milliseconds": 3.586416663893033,
+              "residentAfter": 231620608,
+              "residentBefore": 231620608,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 1.8840000000000146,
+              "footprintAfter": 291685408,
+              "footprintBefore": 291685408,
+              "milliseconds": 3.4938333337777294,
+              "residentAfter": 231620608,
+              "residentBefore": 231620608,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 1.8859999999999673,
+              "footprintAfter": 291701792,
+              "footprintBefore": 291685408,
+              "milliseconds": 3.5042083327425644,
+              "residentAfter": 231636992,
+              "residentBefore": 231620608,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            }
+          ],
+          "wall_median_ms": 3.504
+        },
+        "normal": {
+          "samples": [
+            {
+              "cpuMilliseconds": 1.928000000000111,
+              "footprintAfter": 290882544,
+              "footprintBefore": 290882544,
+              "milliseconds": 4.418916665599681,
+              "residentAfter": 228130816,
+              "residentBefore": 228130816,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 1.95699999999988,
+              "footprintAfter": 290898928,
+              "footprintBefore": 290882544,
+              "milliseconds": 4.0108333341777325,
+              "residentAfter": 228147200,
+              "residentBefore": 228130816,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 1.9069999999999254,
+              "footprintAfter": 290898928,
+              "footprintBefore": 290898928,
+              "milliseconds": 3.727958333911374,
+              "residentAfter": 228147200,
+              "residentBefore": 228147200,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            }
+          ],
+          "wall_median_ms": 4.011
+        }
+      }
+    },
+    "render-terrain-256x160": {
+      "drawable": "256x160 offscreen",
+      "rendering": {
+        "animationTime": 8,
+        "cameraForward": [
+          -0.40176675,
+          -0.5309061,
+          0.7461382
+        ],
+        "cameraPosition": [
+          44,
+          42,
+          -36
+        ],
+        "pixelSHA256": "2d4b905cbc36205fab0c46a876a9bf22a2424f33d6c74ada3f0ae1a7c4df10d2",
+        "readyColumns": 4,
+        "readyObjects": 0,
+        "view": {
+          "ambientOcclusion": true,
+          "animatedTextures": false,
+          "chunkColumns": false,
+          "faceShading": true,
+          "fluidFog": true,
+          "sectionGrid": false,
+          "showsCreatures": true,
+          "surfaceGrid": false,
+          "useWorldTime": false
+        }
+      },
+      "work": {
+        "object_quads": 0,
+        "terrain_blend_quads": 0,
+        "terrain_opaque_quads": 11859
+      },
+      "fixture_sha256": "7ab3d34a00aace4e0b4f052f9de46644f8a8c2d1aedc1e1ce513280677bd05b2",
+      "frames_per_sample": 16,
+      "budget_ms": 1000,
+      "modes": {
+        "off": {
+          "samples": [
+            {
+              "cpuMilliseconds": 2.09699999999998,
+              "footprintAfter": 290309128,
+              "footprintBefore": 290309128,
+              "milliseconds": 6.871999998111278,
+              "residentAfter": 231424000,
+              "residentBefore": 231407616,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 1.94399999999996,
+              "footprintAfter": 290309128,
+              "footprintBefore": 290309128,
+              "milliseconds": 6.78258333937265,
+              "residentAfter": 231424000,
+              "residentBefore": 231424000,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 2.0359999999999445,
+              "footprintAfter": 290309128,
+              "footprintBefore": 290309128,
+              "milliseconds": 6.790749997890089,
+              "residentAfter": 231424000,
+              "residentBefore": 231424000,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            }
+          ],
+          "wall_median_ms": 6.791
+        },
+        "normal": {
+          "samples": [
+            {
+              "cpuMilliseconds": 1.9739999999999327,
+              "footprintAfter": 289555440,
+              "footprintBefore": 289555440,
+              "milliseconds": 6.645499997830484,
+              "residentAfter": 227934208,
+              "residentBefore": 227917824,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 1.97199999999998,
+              "footprintAfter": 289555440,
+              "footprintBefore": 289555440,
+              "milliseconds": 6.650416667980608,
+              "residentAfter": 227934208,
+              "residentBefore": 227934208,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 2.048000000000002,
+              "footprintAfter": 289555440,
+              "footprintBefore": 289555440,
+              "milliseconds": 6.83950000529876,
+              "residentAfter": 227934208,
+              "residentBefore": 227934208,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            }
+          ],
+          "wall_median_ms": 6.65
+        }
+      }
+    },
+    "render-terrain-960x600": {
+      "drawable": "960x600 offscreen",
+      "rendering": {
+        "animationTime": 8,
+        "cameraForward": [
+          -0.40176675,
+          -0.5309061,
+          0.7461382
+        ],
+        "cameraPosition": [
+          44,
+          42,
+          -36
+        ],
+        "pixelSHA256": "64c945642ec6dfc102976fd3371bb2b89a9b9c1ea48d731affd3b85e6dc4018d",
+        "readyColumns": 4,
+        "readyObjects": 0,
+        "view": {
+          "ambientOcclusion": true,
+          "animatedTextures": false,
+          "chunkColumns": false,
+          "faceShading": true,
+          "fluidFog": true,
+          "sectionGrid": false,
+          "showsCreatures": true,
+          "surfaceGrid": false,
+          "useWorldTime": false
+        }
+      },
+      "work": {
+        "object_quads": 0,
+        "terrain_blend_quads": 0,
+        "terrain_opaque_quads": 11859
+      },
+      "fixture_sha256": "7ab3d34a00aace4e0b4f052f9de46644f8a8c2d1aedc1e1ce513280677bd05b2",
+      "frames_per_sample": 16,
+      "budget_ms": 1000,
+      "modes": {
+        "off": {
+          "samples": [
+            {
+              "cpuMilliseconds": 1.9679999999998472,
+              "footprintAfter": 293028872,
+              "footprintBefore": 293028872,
+              "milliseconds": 5.643291668093298,
+              "residentAfter": 231473152,
+              "residentBefore": 231473152,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 1.9500000000000455,
+              "footprintAfter": 293028872,
+              "footprintBefore": 293028872,
+              "milliseconds": 5.604041667538695,
+              "residentAfter": 231473152,
+              "residentBefore": 231473152,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 1.9539999999999509,
+              "footprintAfter": 293028872,
+              "footprintBefore": 293028872,
+              "milliseconds": 5.62095833447529,
+              "residentAfter": 231473152,
+              "residentBefore": 231473152,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            }
+          ],
+          "wall_median_ms": 5.621
+        },
+        "normal": {
+          "samples": [
+            {
+              "cpuMilliseconds": 2.0470000000000255,
+              "footprintAfter": 292258800,
+              "footprintBefore": 292258800,
+              "milliseconds": 5.5602083302801475,
+              "residentAfter": 227983360,
+              "residentBefore": 227983360,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 2.0109999999999673,
+              "footprintAfter": 292258800,
+              "footprintBefore": 292258800,
+              "milliseconds": 5.701833331841044,
+              "residentAfter": 227983360,
+              "residentBefore": 227983360,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            },
+            {
+              "cpuMilliseconds": 2.01400000000001,
+              "footprintAfter": 292258800,
+              "footprintBefore": 292258800,
+              "milliseconds": 5.747499999415595,
+              "residentAfter": 227983360,
+              "residentBefore": 227983360,
+              "thermalAfter": 0,
+              "thermalBefore": 0
+            }
+          ],
+          "wall_median_ms": 5.702
+        }
+      }
+    }
+  },
+  "verification": {
+    "command": "perf run --suite rendering --pairs 1 --repetitions 3 (selected offscreen test sources)",
+    "runner": "build/dev/runs/20261128T231348.631918Z-88d832/run.json",
+    "pid": 70394,
+    "head": "aa07123664b4fc686a493bfdd48bd17985b22ec3",
+    "source_sha256": "5c6794a9dc7844096d6c8ccb296988d7b0305e292ec1e6163b23db4e8f406500",
+    "sources_unchanged": true,
+    "build": {
+      "report": "build/dev/render-scenes-2026-11-29-checked/build/runs/20261128T231349.372442Z-37dba8/run.json",
+      "log": "build/dev/render-scenes-2026-11-29-checked/build/runs/20261128T231349.372442Z-37dba8/build.log",
+      "pid": 70404,
+      "seconds": 3.705,
+      "status": "passed"
+    },
+    "processes": {
+      "off": {
+        "report": "build/dev/render-scenes-2026-11-29-checked/000-off/runs/20261128T231353.370198Z-e390ba/run.json",
+        "log": "build/dev/render-scenes-2026-11-29-checked/000-off/runs/20261128T231353.370198Z-e390ba/tests.log",
+        "pid": 70436,
+        "seconds": 3.202,
+        "status": "passed",
+        "passed_tests": 1,
+        "result_bundle_removed": true,
+        "test_process_id": 70448,
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2.1 (Build 26B131)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "see case"
+        }
+      },
+      "normal": {
+        "report": "build/dev/render-scenes-2026-11-29-checked/000-normal/runs/20261128T231356.894057Z-22e1d7/run.json",
+        "log": "build/dev/render-scenes-2026-11-29-checked/000-normal/runs/20261128T231356.894057Z-22e1d7/tests.log",
+        "pid": 70455,
+        "seconds": 3.199,
+        "status": "passed",
+        "passed_tests": 1,
+        "result_bundle_removed": true,
+        "test_process_id": 70466,
+        "environment": {
+          "MTL_CAPTURE_ENABLED": "unset",
+          "MTL_DEBUG_LAYER": "unset",
+          "MTL_SHADER_VALIDATION": "unset",
+          "configuration": "Release",
+          "cpu": "Apple M4 Pro",
+          "gpu": "Apple M4 Pro",
+          "gpu_device_type": "AGXG16SDevice",
+          "machine": "<DEVICE>",
+          "metal_capture_active": "false",
+          "os": "Version 27.2.1 (Build 26B131)",
+          "page_cache": "uncontrolled",
+          "processors": "12",
+          "thermal_state": "0",
+          "viewport": "see case"
+        }
+      }
+    }
+  }
+}
