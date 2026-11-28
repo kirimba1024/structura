@@ -177,3 +177,25 @@ Command Save/журнал при закрытии и прямой приняты
 двух файлах: 2 → 0; это статический счёт, не замер ускорения. Широкие отложенные
 layout-сценарии и поведение приложения этим блоком не меняются.
 [Сценарии и результат](../../measurements/native-control-readiness-2026-11-28.json).
+
+Продолжение ST3 от 28.11.2026. Проверки Isolate, панели Terrain и уведомлений
+ожидают layout и нативные признаки готовности. Isolate ждёт команду возврата
+в toolbar, исходная сцена — элементы карты. Terrain ждёт подсказку текущего
+числового поля. Панель уведомлений ждёт счётчик Issues для текущего журнала.
+В трёх файлах число безусловных `Task.sleep` сократилось с четырёх до нуля.
+
+Первый `./dev test` подтвердил Isolate и Issues. Terrain всё ещё искал
+отдельные кнопки операций и одну подсказку на число. Тест теперь проверяет
+действующий [текстовый выбор Terrain](../ui/editing.md), подписи поля и
+стрелок, их границы и доступность редактирования. Повторялся только Terrain.
+
+`./dev test IsolatedWorkspaceChromeTests/testIsolatedRegionsAndEntitiesKeepLocalActionsWithoutWorldMapsOrCameraReadouts TerrainWorkspaceTests/testTerrainControlsKeepOperationsShapesAndTypedSteppersCompact WorkspaceNoticeTests/testSceneKeepsIssuesAccessibleWithoutRepeatingErrorsOrMovingActions`
+дал 2/3 в `20261128T095643.844404Z-04cfe8` (PID 18590, SHA-256
+`695cbac3c125863095c6373c6d23416f4166b63541030240a44f35a142e930f6`).
+`./dev test TerrainWorkspaceTests/testTerrainControlsKeepOperationsShapesAndTypedSteppersCompact`
+дал 1/1 в `20261128T100127.752310Z-94e95f` (PID 20015, SHA-256
+`f8bd31539d6116904e9d294dc06b5f02ca92444843b09f4e6e3b72439a9977dd`).
+Оба прогона использовали `TOOLCHAINS=com.apple.dt.toolchain.Metal.32023.922.4`.
+Оба Debug-снимка неизменны внутри прогона, пропусков нет. Между прогонами
+также изменились соседние блоки NBT и правил опор растений. Журналы — `tests.log`
+в соответствующих каталогах. Проверки выполнялись offscreen.

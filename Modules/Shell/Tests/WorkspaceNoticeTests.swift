@@ -25,16 +25,12 @@ import XCTest
                     .frame(width: width, alignment: .topLeading))
             host.appearance = NSAppearance(named: .aqua)
             host.frame = CGRect(x: 0, y: 0, width: width, height: 160)
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(200))
-            host.layoutSubtreeIfNeeded()
+            await waitForIssueHint(in: host, log: session.issues)
             let before = try frames(in: host)
             let height = host.fittingSize.height
             for (index, message) in messages.enumerated() {
                 editing.fail(WorldError.invalid(message))
-                host.layoutSubtreeIfNeeded()
-                try await Task.sleep(for: .milliseconds(100))
-                host.layoutSubtreeIfNeeded()
+                await waitForIssueHint(in: host, log: session.issues)
                 let targets = hints(in: host)
                 XCTAssertFalse(targets.contains { $0.accessibilityHelp() == message })
                 XCTAssertTrue(targets.contains { $0.accessibilityHelp()?.hasPrefix("Issues ·") == true })
@@ -49,6 +45,15 @@ import XCTest
 
     private func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
     private func hints(in view: NSView) -> [HoverHintTarget] { descendants(view).compactMap { $0 as? HoverHintTarget } }
+
+    private func waitForIssueHint(in host: NSView, log: IssueLog) async {
+        let prefix = "Issues · \(log.countDescription)\n"
+        await waitForLayout(
+            host,
+            when: {
+                self.hints(in: host).contains { $0.accessibilityHelp()?.hasPrefix(prefix) == true }
+            })
+    }
 
     private func frames(in host: NSView) throws -> [String: CGRect] {
         let targets = hints(in: host)

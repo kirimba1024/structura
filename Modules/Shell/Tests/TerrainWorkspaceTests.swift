@@ -131,25 +131,41 @@ import simd
             let host = NSHostingView(
                 rootView: TerrainBrushPanel(editing: editing).padding(8).frame(width: 320, height: 200, alignment: .topLeading).hoverHints())
             host.frame = NSRect(x: 0, y: 0, width: 320, height: 200)
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(150))
-            host.layoutSubtreeIfNeeded()
+            let valueTitle = operation == .level ? "Target height · Y" : "Height change"
+            await waitForLayout(
+                host,
+                when: {
+                    self.targets(host).contains { $0.accessibilityHelp()?.hasPrefix(valueTitle + "\n") == true }
+                })
             let hints = targets(host)
-            for name in ["Raise", "Lower", "Level", "Smooth", editing.brushModel.terrainShape.rawValue] {
-                let target = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(name + "\n") == true })
-                XCTAssertEqual(target.bounds.size, CGSize(width: 28, height: 28))
+            let modes = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Terrain operation\n") == true })
+            let shape = editing.brushModel.terrainShape == .disk ? "Round" : "Square"
+            let footprint = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Brush footprint · " + shape) == true })
+            for target in [modes, footprint] {
+                XCTAssertEqual(target.bounds.height, Appearance.controlHeight)
                 let rect = target.convert(target.bounds, to: host)
                 XCTAssertGreaterThanOrEqual(rect.minX, 8)
                 XCTAssertLessThanOrEqual(rect.maxX, 312)
             }
-            let fields = descendants(host).compactMap { $0 as? NSTextField }
-            let steppers = descendants(host).compactMap { $0 as? NSStepper }
+            let controls = descendants(host)
+            let operations = ["Raise", "Lower", "Level", "Smooth"]
+            let segments = try XCTUnwrap(controls.compactMap { $0 as? NSSegmentedControl }.first { $0.segmentCount == operations.count })
+            XCTAssertEqual((0..<segments.segmentCount).compactMap { segments.label(forSegment: $0) }, operations)
+            XCTAssertEqual(segments.selectedSegment, try XCTUnwrap(operations.firstIndex(of: operation.rawValue)))
+            let fields = controls.compactMap { $0 as? NSTextField }
+            let steppers = controls.compactMap { $0 as? NSStepper }
             XCTAssertEqual(fields.count, 2)
             XCTAssertEqual(steppers.count, 2)
-            for name in ["Brush size", operation == .level ? "Target height" : "Height change"] {
-                let fieldHint = hints.filter { $0.accessibilityHelp()?.hasPrefix(name + " · ") == true }
-                XCTAssertEqual(fieldHint.count, 1, name)
-                XCTAssertEqual(fieldHint.first?.bounds.height, Appearance.controlHeight)
+            for name in ["Brush size", valueTitle] {
+                let numericHints = hints.filter { $0.accessibilityHelp()?.hasPrefix(name + "\n") == true }
+                let frames = numericHints.map { $0.convert($0.bounds, to: host) }
+                XCTAssertEqual(frames.count, 2, name)
+                for frame in frames {
+                    XCTAssertGreaterThan(frame.height, 0, name)
+                    XCTAssertLessThanOrEqual(frame.height, Appearance.controlHeight, name)
+                    XCTAssertGreaterThanOrEqual(frame.minX, 8, name)
+                    XCTAssertLessThanOrEqual(frame.maxX, 312, name)
+                }
             }
             for field in fields {
                 XCTAssertFalse(field.isHidden)

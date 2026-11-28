@@ -168,10 +168,15 @@ import XCTest
             window.contentView = nil
             window.close()
         }
-        host.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(400))
         window.setContentSize(size)
-        host.layoutSubtreeIfNeeded()
+        await waitForLayout(
+            window.contentView?.superview ?? host,
+            when: {
+                if session.isIsolatedWorkspace {
+                    return window.toolbar?.items.contains { $0.itemIdentifier.rawValue == "returnToSource" } == true
+                }
+                return self.descendants(host).contains { $0 is MapScrollInput.Control }
+            })
         try inspect(host)
         if let folder = ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] {
             let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
