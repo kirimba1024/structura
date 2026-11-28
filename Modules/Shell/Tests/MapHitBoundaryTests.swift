@@ -1,9 +1,11 @@
 import AppKit
 import Assets
+import Document
 import Editing
 import Maps
 import MapsCore
 import Meshing
+import Streaming
 import Voxel
 import WorldModel
 import XCTest
@@ -66,6 +68,53 @@ import XCTest
         XCTAssertEqual(session.camera.position, SIMD3(0.5, 17, 0.5))
         XCTAssertFalse(session.maps.shown)
         XCTAssertEqual(editing.selectionModel.snapshot, selection.value)
+        await session.shutdown()
+    }
+
+    func testEmptyDoubleClickSupersedesAnEarlierPendingTerrainRead() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let document = editing.document
+        let began = expectation(description: "Surface column read began")
+        let gate = BrushPathReadGate(began)
+        let delayed = WorldDocument(world: fixture.root) { address in
+            await gate.wait()
+            return try await document.source(address)
+        }
+        await session.maps.connect(
+            store: WorldStore(world: fixture.root), materials: MaterialLibrary(textures: [], layers: [:]),
+            height: WorldHeight(minimum: 0, height: 8), document: delayed, bounds: nil)
+        session.openMap(.top)
+        await session.maps.waitUntilIdle()
+        session.maps.creatures = .off
+        let camera = session.camera.position
+        let selection = editing.selectionModel.snapshot
+        let size = CGSize(width: 160, height: 160)
+        let point = CGPoint(x: 20, y: 20)
+        var frame = self.frame(documentRevision: await delayed.revision)
+        frame.isApproximate = true
+        let canvas = MapCanvas(session: session, frame: frame, image: nil, projection: .top, usesMetal: false)
+        canvas.click(point, size: size, region: frame.region, teleport: true)
+        await fulfillment(of: [began], timeout: 3)
+        let waiting = expectation(description: "Waiting for the first Surface point")
+        let pending = Task {
+            waiting.fulfill()
+            await session.maps.waitForPicking()
+        }
+        await fulfillment(of: [waiting], timeout: 3)
+        clickCanvas(mode: 1, teleport: true, point: point, size: size, frame: frame, session: session)
+        await gate.release()
+        await pending.value
+        XCTAssertEqual(session.camera.position, camera)
+        XCTAssertEqual(editing.selectionModel.snapshot, selection)
+        XCTAssertTrue(session.maps.shown)
+
+        canvas.click(point, size: size, region: frame.region, teleport: true)
+        await session.maps.waitForPicking()
+        XCTAssertEqual(session.camera.position, SIMD3(0.5, 2, 0.5))
         await session.shutdown()
     }
 

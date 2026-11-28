@@ -99,7 +99,7 @@ struct MapCanvas: View {
                     }
                 )
                 .simultaneousGesture(
-                    DragGesture(minimumDistance: 4).updating($translation) { value, state, _ in
+                    DragGesture(minimumDistance: MapInteraction.dragThreshold).updating($translation) { value, state, _ in
                         state = value.translation
                     }.onEnded { value in session.maps.pan(value.translation, size: size, frame: presentedFrame, projection: projection) }
                 )
@@ -197,6 +197,7 @@ struct MapCanvas: View {
     func click(_ point: CGPoint, size: CGSize, region: MapViewRegion, teleport: Bool, extending: Bool = false, excluding exclusions: [CGRect] = []) {
         let frame = presentedFrame
         guard MapInteraction.contains(point, size: size), !exclusions.contains(where: { $0.contains(point) }) else { return }
+        if teleport { session.maps.cancelPicking() }
         if !session.maps.shown, projection.depthAxis != 1,
             frame?.geometry?.mode != .projection,
             frame?.geometry?.plane != Int(floor(session.camera.position[projection.depthAxis]))

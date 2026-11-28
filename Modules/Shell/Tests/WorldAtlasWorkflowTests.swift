@@ -2,9 +2,11 @@ import AppKit
 import Assets
 import Atlas
 import AtlasCore
+import Document
 import Formats
 import Minecraft
 import PixelUI
+import Streaming
 import SwiftUI
 import TestSupport
 import WorldFiles
@@ -32,7 +34,14 @@ import XCTest
             ]))
         session.open(world, preparedMaterials: materials())
         await session.waitForOpening()
-        XCTAssertNotNil(session.editing, session.details)
+        let document = try XCTUnwrap(session.editing, session.details).document
+        let began = expectation(description: "Atlas column read began")
+        let gate = BrushPathReadGate(began)
+        let delayed = WorldDocument(world: world) { address in
+            await gate.wait()
+            return try await document.source(address)
+        }
+        await session.maps.connect(store: WorldStore(world: world), materials: materials(), height: .overworld, document: delayed, bounds: nil)
         let before = try WorldAtlasSource.read(world: world)
         let footprint = try AtlasFootprint(catalog: AtlasCatalog.read(world: world, level: 2, side: 256))
         let event = try JSONEncoder().encode(WorldAtlasEvent.footprint(footprint)).base64EncodedString()
@@ -48,10 +57,33 @@ import XCTest
         XCTAssertTrue(session.atlas.running)
         XCTAssertNil(session.atlas.manifest)
         XCTAssertTrue(session.atlas.images.isEmpty)
-        session.goToAtlasPoint(SIMD2(360, 240))
+        session.atlas.resize(SIMD2(720, 480))
+        session.atlas.viewport = WorldAtlasViewport(center: SIMD2(7.5, 7.5), blocksPerPoint: 1)
+        let center = SIMD2<Double>(360, 240)
+        XCTAssertNotNil(session.atlas.point(at: center))
+        XCTAssertNil(session.atlas.point(at: .zero))
+        let camera = session.camera.position
+        session.goToAtlasPoint(center)
+        await fulfillment(of: [began], timeout: 3)
+        let waiting = expectation(description: "Waiting for the first Atlas point")
+        let pending = Task {
+            waiting.fulfill()
+            await session.maps.waitForPicking()
+        }
+        await fulfillment(of: [waiting], timeout: 3)
+        session.goToAtlasPoint(.zero)
+        let miss = session.atlas.pointFailure
+        await gate.release()
+        await pending.value
+        XCTAssertEqual(session.camera.position, camera)
+        XCTAssertNotNil(miss)
+        XCTAssertEqual(session.atlas.pointFailure, miss)
+
+        session.goToAtlasPoint(center)
         await session.maps.waitForPicking()
         XCTAssertTrue(session.showsScene, session.atlas.pointFailure ?? "")
         XCTAssertEqual(session.camera.position, SIMD3(7.5, 17, 7.5))
+        XCTAssertNil(session.atlas.pointFailure)
         XCTAssertEqual(try WorldAtlasSource.read(world: world), before)
         await session.shutdown()
         await WorldAtlasProcess.waitUntilIdle()

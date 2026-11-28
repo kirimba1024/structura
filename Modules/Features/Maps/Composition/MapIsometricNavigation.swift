@@ -8,7 +8,12 @@ import WorldModel
 
 @MainActor final class MapIsometricNavigation {
     private let work = LatestTask()
+    private let readColumn: @MainActor @Sendable (MapSession, ColumnAddress) async -> ChunkColumn?
     var presentedRegion: IsometricMapRegion?
+
+    init(readColumn: @escaping @MainActor @Sendable (MapSession, ColumnAddress) async -> ChunkColumn? = { await $0.cachedColumn($1) }) {
+        self.readColumn = readColumn
+    }
 
     func ray(at point: CGPoint, size: CGSize) -> BlockRay? {
         guard let presentedRegion, MapInteraction.contains(point, size: size) else { return nil }
@@ -16,19 +21,24 @@ import WorldModel
     }
 
     func click(_ point: CGPoint, size: CGSize, in session: DocumentSession, count: Int) {
-        guard count > 1, let ray = ray(at: point, size: size) else { return }
-        click(ray, in: session, count: count)
+        guard count > 1 else { return }
+        click(ray(at: point, size: size), in: session, count: count)
     }
 
-    func click(_ ray: BlockRay, in session: DocumentSession, count: Int) {
-        guard count > 1, session.canNavigateWorkspace, session.maps.shown, session.maps.mode == .isometric,
+    func click(_ ray: BlockRay?, in session: DocumentSession, count: Int) {
+        guard count > 1 else { return }
+        guard let ray, session.canNavigateWorkspace, session.maps.shown, session.maps.mode == .isometric,
             let editing = session.editing, !editing.busy, editing.preview == nil, !editing.brushModel.strokeActive,
             let bounds = session.maps.contents[.top]?.frame.geometry?.bounds,
             let distance = ray.distance(to: bounds.lower.vector, bounds.upper.vector + 1)
-        else { return }
+        else {
+            cancel()
+            return
+        }
         let document = editing.document
         let maps = session.maps
         let navigation = session.workspaceRevision
+        let readColumn = readColumn
         var clipped = BlockRay(origin: ray.origin + ray.direction * (distance + 0.001), direction: ray.direction, bounds: bounds)
         clipped.includesFluids = true
         clipped.maximumDistance = 4096
@@ -40,7 +50,7 @@ import WorldModel
                 guard address.x >= bounds.lower.column.x, address.x <= bounds.upper.column.x,
                     address.z >= bounds.lower.column.z, address.z <= bounds.upper.column.z
                 else { return nil }
-                return await maps.cachedColumn(address).map { view.column($0) } ?? view.created[address].map { view.column($0) }
+                return await readColumn(maps, address).map { view.column($0) } ?? view.created[address].map { view.column($0) }
             }
             let revision = await document.revision
             guard let point, let session, self.work.accepts(ticket), session.editing === editing, session.canNavigateWorkspace,

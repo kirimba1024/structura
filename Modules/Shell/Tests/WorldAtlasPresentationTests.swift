@@ -15,10 +15,10 @@ import XCTest
         let view = WorldAtlasPointerView(frame: CGRect(x: 0, y: 0, width: 720, height: 480))
         view.wantsLayer = true
         var hover: CGPoint?
-        var destination: CGPoint?
+        var destinations: [CGPoint] = []
         var pan: SIMD2<Double>?
         view.hover = { hover = $0 }
-        view.navigate = { destination = $0 }
+        view.navigate = { destinations.append($0) }
         view.pan = { pan = $0 }
         func event(_ type: NSEvent.EventType, at point: CGPoint, clicks: Int = 1) throws -> NSEvent {
             let point = view.convert(point, to: nil)
@@ -34,6 +34,7 @@ import XCTest
                 ))
         }
         for scale: CGFloat in [1, 2] {
+            destinations = []
             view.layer?.contentsScale = scale
             view.mouseEntered(with: try event(.mouseEntered, at: .init(x: 100, y: 120)))
             XCTAssertEqual(hover, .init(x: 100, y: 120))
@@ -42,8 +43,22 @@ import XCTest
             XCTAssertEqual(hover, .init(x: 130, y: 140))
             XCTAssertEqual(pan, .init(30, 20))
             view.mouseUp(with: try event(.leftMouseUp, at: .init(x: 130, y: 140)))
-            view.mouseDown(with: try event(.leftMouseDown, at: .init(x: 330, y: 220), clicks: 2))
-            XCTAssertEqual(destination, .init(x: 330, y: 220))
+            let start = CGPoint(x: 330, y: 220)
+            let near = CGPoint(x: 332, y: 220)
+            view.mouseDown(with: try event(.leftMouseDown, at: start, clicks: 2))
+            view.mouseDragged(with: try event(.leftMouseDragged, at: near, clicks: 2))
+            XCTAssertTrue(destinations.isEmpty)
+            XCTAssertEqual(pan, .init(30, 20))
+            view.mouseUp(with: try event(.leftMouseUp, at: near, clicks: 2))
+            XCTAssertEqual(destinations, [near])
+
+            view.mouseDown(with: try event(.leftMouseDown, at: start, clicks: 2))
+            view.mouseDragged(with: try event(.leftMouseDragged, at: .init(x: 334, y: 220), clicks: 2))
+            XCTAssertEqual(pan, .init(4, 0))
+            view.mouseDragged(with: try event(.leftMouseDragged, at: start, clicks: 2))
+            XCTAssertEqual(pan, .init(-4, 0))
+            view.mouseUp(with: try event(.leftMouseUp, at: start, clicks: 2))
+            XCTAssertEqual(destinations, [near])
             XCTAssertTrue(view.acceptsFirstMouse(for: nil))
             view.mouseExited(with: try event(.mouseExited, at: .zero))
             XCTAssertNil(hover)

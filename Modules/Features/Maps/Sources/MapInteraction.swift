@@ -8,6 +8,12 @@ package enum MapScrollMotion: Sendable {
 }
 
 package enum MapInteraction {
+    package static let dragThreshold: CGFloat = 4
+
+    package static func isClick(from start: CGPoint, to end: CGPoint) -> Bool {
+        hypot(end.x - start.x, end.y - start.y) < dragThreshold
+    }
+
     package static func boundedSpan(_ span: Double, extent: Double, mini: Bool = false) -> Double {
         let minimum = mini ? 16.0 : MapViewRegion.minimumSpan
         let maximum = max(minimum, extent)

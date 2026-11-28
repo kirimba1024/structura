@@ -40,7 +40,7 @@ struct MapIsometricCanvas: View {
                 }
             )
             .simultaneousGesture(
-                DragGesture(minimumDistance: 4).updating($translation) { value, state, _ in state = value.translation }
+                DragGesture(minimumDistance: MapInteraction.dragThreshold).updating($translation) { value, state, _ in state = value.translation }
                     .onEnded { session.maps.pan($0.translation, size: size) }
             )
             .onChange(of: region) { navigation.cancel() }

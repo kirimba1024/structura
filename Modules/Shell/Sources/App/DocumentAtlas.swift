@@ -65,7 +65,9 @@ extension DocumentSession {
     }
 
     func goToAtlasPoint(_ pointer: SIMD2<Double>) {
-        guard case .atlas = destination, let point = atlas.point(at: pointer) else {
+        guard case .atlas = destination else { return }
+        guard let point = atlas.point(at: pointer) else {
+            maps.cancelPicking()
             atlas.pointFailure = atlas.canNavigate ? "No saved terrain is indexed at this coordinate" : "Saved areas are still being located"
             return
         }

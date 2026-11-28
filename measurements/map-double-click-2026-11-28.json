@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-28",
+  "head": "691c3e145f91406c49d5c3b7da4c7895986bf08b",
+  "scope": [
+    "Atlas accepts a double-click at release. Two points of motion still count as a click. Four points begin a drag even when the pointer returns to the initial position.",
+    "While a real terrain read is held, a later double-click outside Atlas coverage, on empty Surface, or outside the Isometric terrain bounds supersedes that read.",
+    "A subsequent valid double-click moves the camera. Existing scenarios exercise the presented Isometric view, entity selection after a pending block read, and a terrain read failure."
+  ],
+  "command": "./dev test WorldAtlasPresentationTests/testAtlasPointerKeepsHoverCoordinatesDuringPanAndPassesTheDoubleClickPosition WorldAtlasWorkflowTests/testDoubleClickChecksTheCurrentColumnBeforeTheOverviewHasAnyColors MapHitBoundaryTests MapIsometricTests/testDoubleClickPastTerrainBoundsSupersedesAnEarlierPendingTerrainRead MapIsometricTests/testNavigationUsesThePresentedRegionWhileTheNextZoomIsPending CurrentInteractionTests/testIsometricIgnoresSingleClicksAndTeleportsToTerrainWithoutSelectingTheAnimal MapSessionTests/testMapEntitySelectionSupersedesAPendingBlockPick MapIssueDeliveryTests/testFailedPointResolutionKeepsCameraSelectionAndMapOpen",
+  "verification": [
+    {
+      "status": "build failed before tests",
+      "pid": 70265,
+      "test_pid": 70286,
+      "seconds": 48.436,
+      "source_sha256": "5dd32401cc6effe86979c4bf2769288d675e5e8e515d73b06047172bb75da11e",
+      "sources_unchanged": true,
+      "reason": "OpenReplacementTests did not import Assets for MaterialLibrary.",
+      "log": "build/dev/runs/20261128T153437.406077Z-e64029/tests.log"
+    },
+    {
+      "status": "passed",
+      "pid": 70941,
+      "test_pid": 70951,
+      "seconds": 55.786,
+      "source_sha256": "b2be2ca80e7ee66070ef71a4af983c06d6ebbe17d99b717d93b789ec0e7bf6a5",
+      "sources_unchanged": true,
+      "changed_paths_since_build_failure": [
+        "Modules/Engine/Formats/Sources/LitematicFormat.swift",
+        "Modules/Shell/Tests/MapHitBoundaryTests.swift",
+        "Modules/Shell/Tests/MapIsometricTests.swift",
+        "Modules/Shell/Tests/OpenReplacementTests.swift"
+      ],
+      "files_at_start_sha256": {
+        "Modules/Features/Maps/Sources/MapInteraction.swift": "45a737c2d04f0e31eb1c0ddd2ecbd89b263e1fd94ff6c38d69219e7942249097",
+        "Modules/Features/Maps/Sources/MapScrollInput.swift": "67e577eb16e59e282ee9bf15fbc7066c1cff71c4bf3205111a50ed61884dec70",
+        "Modules/Features/Maps/Composition/MapCanvas.swift": "ca143dec83dc52fcd3586e4e3887b4b92e7f3cbd331bd7ace41a01c609a434fe",
+        "Modules/Features/Maps/Composition/MapIsometricCanvas.swift": "f21982bf6c6eb422edba9b5b1c1ae93a1d0113d828ed56f1a242579c9973798a",
+        "Modules/Features/Maps/Composition/MapIsometricNavigation.swift": "0097af31c3fff183c1f0be39667f565c662ea020c9b9697aec31ad37a0cf5e52",
+        "Modules/Features/Maps/Composition/WorldAtlasWorkspace.swift": "c54792757cbd72a5a3d54b67a415783186877144584f384988003a6a818aca54",
+        "Modules/Shell/Sources/App/DocumentAtlas.swift": "380525bede8b5a97fa72bfdf518070a9988b9c9189e92dddbd42eebcbf9213df",
+        "Modules/Shell/Tests/WorldAtlasPresentationTests.swift": "dfb9666821bbc24847912897c5f183f09683b6eff19165706e655834ec623cf5",
+        "Modules/Shell/Tests/WorldAtlasWorkflowTests.swift": "1a4efe8294f4af547743ca01dd7ef97eeb2465ee69fd71459bb31f40864e5377",
+        "Modules/Shell/Tests/MapHitBoundaryTests.swift": "528753a0f2473316c3c6ceba6a9f5140c50e32c71c05ee091c246d7a36558253",
+        "Modules/Shell/Tests/MapIsometricTests.swift": "7fa6d3a9fc2f8468114ceaf73b1e20e2bfd91d979fd0757186df9f3befd49a11"
+      },
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "tests": [
+        "CurrentInteractionTests/testIsometricIgnoresSingleClicksAndTeleportsToTerrainWithoutSelectingTheAnimal()",
+        "MapHitBoundaryTests/testCanvasIgnoresUnknownEmptyOutsideAndOverlayPointsWithoutMovingCameraOrSelection()",
+        "MapHitBoundaryTests/testEmptyDoubleClickSupersedesAnEarlierPendingTerrainRead()",
+        "MapHitBoundaryTests/testMapInputDoesNotDispatchClicksOverOverlayControlsOrBeyondItsVisibleBounds()",
+        "MapHitBoundaryTests/testOnlyVisibleKnownTerrainAcceptsCoordinatesAtEveryPixelScale()",
+        "MapHitBoundaryTests/testStaleSideFrameDoesNotDispatchTerrainClick()",
+        "MapIsometricTests/testDoubleClickPastTerrainBoundsSupersedesAnEarlierPendingTerrainRead()",
+        "MapIsometricTests/testNavigationUsesThePresentedRegionWhileTheNextZoomIsPending()",
+        "MapIssueDeliveryTests/testFailedPointResolutionKeepsCameraSelectionAndMapOpen()",
+        "MapSessionTests/testMapEntitySelectionSupersedesAPendingBlockPick()",
+        "WorldAtlasPresentationTests/testAtlasPointerKeepsHoverCoordinatesDuringPanAndPassesTheDoubleClickPosition()",
+        "WorldAtlasWorkflowTests/testDoubleClickChecksTheCurrentColumnBeforeTheOverviewHasAnyColors()"
+      ],
+      "log": "build/dev/runs/20261128T153636.862342Z-9aa5b2/tests.log"
+    }
+  ],
+  "limits": "Xcode Debug offscreen with temporary inputs and synthetic AppKit events at 1x and 2x. The live window and full world A were outside this run."
+}

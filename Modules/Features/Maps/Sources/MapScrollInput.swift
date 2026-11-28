@@ -101,7 +101,7 @@ package struct MapScrollInput: NSViewRepresentable {
                 pressed = accepts(point) ? point : nil
                 dragging = false
             case .leftMouseDragged:
-                if let pressed, hypot(point.x - pressed.x, point.y - pressed.y) >= 4 {
+                if let pressed, !MapInteraction.isClick(from: pressed, to: point) {
                     self.pressed = nil
                     dragging = true
                 }
@@ -114,7 +114,7 @@ package struct MapScrollInput: NSViewRepresentable {
                     window?.invalidateCursorRects(for: self)
                     (accepts(point) ? mapCursor : NSCursor.arrow).set()
                 }
-                if let start, hypot(point.x - start.x, point.y - start.y) < 4, accepts(point) {
+                if let start, MapInteraction.isClick(from: start, to: point), accepts(point) {
                     click?(point, bounds.size, event.clickCount, event.modifierFlags)
                 }
             default: break

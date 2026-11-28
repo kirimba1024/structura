@@ -36,6 +36,52 @@ import simd
         XCTAssertNil(navigation.ray(at: CGPoint(x: size.width, y: 0), size: size))
     }
 
+    func testDoubleClickPastTerrainBoundsSupersedesAnEarlierPendingTerrainRead() async throws {
+        let fixture = try EditorFeedbackFixture(size: SIMD3(32, 8, 8), floorHeight: 8)
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        session.openMap(.top)
+        session.maps.chooseMode(.isometric)
+        await session.maps.waitUntilIdle()
+        let camera = session.camera.position
+        let selection = editing.selection
+        let began = expectation(description: "Isometric column read began")
+        let gate = BrushPathReadGate(began)
+        let navigation = MapIsometricNavigation { maps, address in
+            let column = await maps.cachedColumn(address)
+            await gate.wait()
+            return column
+        }
+        navigation.presentedRegion = IsometricMapRegion(center: SIMD3(2.5, 7.9, 2.5), span: 32, aspect: 1)
+        let size = CGSize(width: 160, height: 160)
+        let center = CGPoint(x: 80, y: 80)
+        let miss = CGPoint(x: 150, y: 80)
+        let bounds = try XCTUnwrap(session.maps.contents[.top]?.frame.geometry?.bounds)
+        let outside = try XCTUnwrap(navigation.ray(at: miss, size: size))
+        XCTAssertNil(outside.distance(to: bounds.lower.vector, bounds.upper.vector + 1))
+        navigation.click(center, size: size, in: session, count: 2)
+        await fulfillment(of: [began], timeout: 3)
+        let waiting = expectation(description: "Waiting for the first Isometric point")
+        let pending = Task {
+            waiting.fulfill()
+            await navigation.waitUntilIdle()
+        }
+        await fulfillment(of: [waiting], timeout: 3)
+        navigation.click(miss, size: size, in: session, count: 2)
+        await gate.release()
+        await pending.value
+        XCTAssertEqual(session.camera.position, camera)
+        XCTAssertEqual(editing.selection, selection)
+        XCTAssertTrue(session.maps.shown)
+
+        navigation.click(center, size: size, in: session, count: 2)
+        await navigation.waitUntilIdle()
+        XCTAssertEqual(session.camera.position, SIMD3(2.5, 9, 2.5))
+        await session.shutdown()
+    }
+
     func testUnchangedMapDoesNotRequestAnotherDrawButNavigationAndTerrainStillRefresh() {
         let view = IsometricRedrawProbe()
         let region = IsometricMapRegion(center: SIMD3(8, 8, 8), span: 40, aspect: 4 / 3)

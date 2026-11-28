@@ -2,6 +2,7 @@ import AppKit
 import Atlas
 import AtlasCore
 import Concurrency
+import Maps
 import Observation
 import PixelUI
 import SwiftUI
@@ -328,7 +329,8 @@ final class WorldAtlasPointerView: NSView {
     var navigate: ((CGPoint) -> Void)?
     var hover: ((CGPoint?) -> Void)?
     var back: (() -> Void)?
-    private var previous: CGPoint?
+    private var pressed: CGPoint?
+    private var dragPoint: CGPoint?
     override var isFlipped: Bool { true }
     override var acceptsFirstResponder: Bool { true }
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
@@ -343,18 +345,28 @@ final class WorldAtlasPointerView: NSView {
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
         let point = convert(event.locationInWindow, from: nil)
+        pressed = point
+        dragPoint = nil
         hover?(point)
-        if event.clickCount == 2 { navigate?(point) } else { previous = point }
     }
     override func mouseDragged(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
         hover?(point)
-        if let previous { pan?(SIMD2(Double(point.x - previous.x), Double(point.y - previous.y))) }
-        previous = point
+        guard let pressed, dragPoint != nil || !MapInteraction.isClick(from: pressed, to: point) else { return }
+        let previous = dragPoint ?? pressed
+        dragPoint = point
+        pan?(SIMD2(Double(point.x - previous.x), Double(point.y - previous.y)))
     }
     override func mouseUp(with event: NSEvent) {
-        previous = nil
-        hover?(convert(event.locationInWindow, from: nil))
+        let point = convert(event.locationInWindow, from: nil)
+        let start = pressed
+        let dragged = dragPoint != nil
+        pressed = nil
+        dragPoint = nil
+        hover?(point)
+        if event.clickCount == 2, let start, !dragged, bounds.contains(point), MapInteraction.isClick(from: start, to: point) {
+            navigate?(point)
+        }
     }
     override func mouseEntered(with event: NSEvent) { hover?(convert(event.locationInWindow, from: nil)) }
     override func mouseMoved(with event: NSEvent) { hover?(convert(event.locationInWindow, from: nil)) }
