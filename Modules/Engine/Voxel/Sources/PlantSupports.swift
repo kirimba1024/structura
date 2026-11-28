@@ -18,6 +18,7 @@ enum PlantSupports {
         var queued = Set<BlockPosition>()
         var seen = Set<BlockPosition>()
         var chorusStems = Set<BlockPosition>()
+        var dripstones = Set<BlockPosition>()
         var updates: [BlockPosition: BlockState] = [:]
         var dependencies = Set<ColumnAddress>()
         var schemas: [Int: JavaBlockRegistry.Schema] = [:]
@@ -65,6 +66,12 @@ enum PlantSupports {
             }
             return BlockState(name: value.name, properties: definition.defaults.merging(value.properties, uniquingKeysWith: { _, explicit in explicit }))
         }
+        func countCandidate(_ point: BlockPosition) throws {
+            seen.insert(point)
+            guard seen.count <= limit else {
+                throw WorldError.invalid("Plant support updates cover up to \(limit.formatted()) plants. Use a smaller stroke")
+            }
+        }
         func enqueue(_ point: BlockPosition, supportedBy support: BlockPosition? = nil) throws {
             guard bounds?.contains(point) != false, let value = state(point), let rule = PlantSupportRule(value) else { return }
             if let support, !rule.dependencies(of: value, at: point, stateAt: state).contains(support),
@@ -73,10 +80,7 @@ enum PlantSupports {
                 return
             }
             guard queued.insert(point).inserted else { return }
-            seen.insert(point)
-            guard seen.count <= limit else {
-                throw WorldError.invalid("Plant support updates cover up to \(limit.formatted()) plants. Use a smaller stroke")
-            }
+            try countCandidate(point)
             pending.append(point)
         }
         func dependents(of point: BlockPosition) throws {
@@ -105,6 +109,7 @@ enum PlantSupports {
             let plant = try read(point, version: column.dataVersion)
             guard let rule = PlantSupportRule(plant) else { continue }
             if case .chorusStem = rule { chorusStems.insert(point) }
+            if case .pointedDripstone = rule { dripstones.insert(point) }
             let placed = directlyChanged(point)
             if placed, ["minecraft:seagrass", "minecraft:tall_seagrass", "minecraft:kelp", "minecraft:kelp_plant"].contains(plant.name) {
                 guard let original = before[point.column], original.isFullyGenerated else {
@@ -145,6 +150,29 @@ enum PlantSupports {
                 let connected = try ChorusSupport.connections(
                     for: plant, at: point, sides: sides, read: { try read($0, version: column.dataVersion) })
                 if connected != plant { try store(connected, at: point, in: column) }
+            }
+        }
+        var shapePending = Array(dripstones)
+        var shapeIndex = 0
+        while shapeIndex < shapePending.count {
+            try check()
+            let point = shapePending[shapeIndex]
+            shapeIndex += 1
+            dripstones.remove(point)
+            guard let column = columns[point.column], state(point)?.name == PointedDripstone.name else { continue }
+            let placed = directlyChanged(point)
+            if placed, placement?.entry(at: point).fixedConnections.contains("thickness") == true { continue }
+            let plant = try read(point, version: column.dataVersion)
+            let thickness = try PointedDripstone.thickness(of: plant, at: point, allowsMerge: placed) { try read($0, version: column.dataVersion) }
+            guard thickness != plant.properties["thickness"] else { continue }
+            var properties = plant.properties
+            properties["thickness"] = thickness
+            try store(BlockState(name: plant.name, properties: properties), at: point, in: column)
+            for side in [BlockDirection.up, .down] {
+                let neighbor = point + side.vector
+                guard state(neighbor)?.name == PointedDripstone.name, dripstones.insert(neighbor).inserted else { continue }
+                try countCandidate(neighbor)
+                shapePending.append(neighbor)
             }
         }
         return Update(states: updates, candidates: seen.count, dependencies: dependencies, pages: dependencies.isEmpty ? [:] : pages)

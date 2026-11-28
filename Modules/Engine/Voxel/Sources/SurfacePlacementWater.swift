@@ -16,6 +16,7 @@ extension SurfacePlacement {
         let connections =
             BlockDirection.horizontal.map(\.rawValue) + ["up", "shape"] + (JavaChestConnections.kinds.contains(state.name) ? ["type"] : [])
             + (state.name == ChorusSupport.stem ? ["down"] : [])
+            + (state.name == PointedDripstone.name ? ["thickness"] : [])
         return BlockPattern.Entry(
             state: state, retainsWater: retainsWater, fixedConnections: Set(explicit.properties.keys).intersection(connections))
     }

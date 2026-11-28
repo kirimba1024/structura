@@ -1,6 +1,7 @@
 import Editing
 import Formats
 import Meshing
+import Voxel
 import WorldModel
 import XCTest
 
@@ -17,7 +18,9 @@ import XCTest
         let bytes = try Data(contentsOf: fixture.file)
         let support = BlockPosition(x: 9, y: 1, z: 2)
         let point = support + SIMD3(1, 0, 0)
-        _ = try await editing.document.fill(BlockSelection(support, support), with: BlockCatalog.resolve("stone"), id: UUID())
+        let stone = try BlockCatalog.resolve("stone")
+        let anchors = [support, point + BlockDirection.up.vector, point + BlockDirection.down.vector]
+        _ = try await editing.document.edit(anchors.map { RegionEdit(selection: BlockSelection($0, $0), state: stone) }, label: "Prepare anchors", id: UUID())
         await editing.refreshStatus()
         editing.choosePointerTool(.paint)
         editing.brushModel.placeBlocks = true

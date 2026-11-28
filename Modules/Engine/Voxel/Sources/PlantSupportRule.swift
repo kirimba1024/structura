@@ -12,6 +12,7 @@ enum PlantSupportRule {
     case bigDripleaf(stem: Bool)
     case cocoa
     case chorusStem, chorusFlower
+    case pointedDripstone(BlockDirection)
 
     init?(_ plant: BlockState) {
         switch plant.name {
@@ -36,6 +37,7 @@ enum PlantSupportRule {
         case "minecraft:cocoa": self = .cocoa
         case ChorusSupport.stem: self = .chorusStem
         case ChorusSupport.flower: self = .chorusFlower
+        case PointedDripstone.name: self = .pointedDripstone(PointedDripstone.direction(of: plant))
         case "minecraft:torch", "minecraft:soul_torch", "minecraft:redstone_torch": self = .floorAttachment
         case "minecraft:wall_torch", "minecraft:soul_wall_torch", "minecraft:redstone_wall_torch": self = .wallAttachment
         case "minecraft:lantern", "minecraft:soul_lantern": self = plant.properties["hanging"] == "true" ? .ceilingAttachment : .floorAttachment
@@ -78,6 +80,7 @@ enum PlantSupportRule {
             [point + BlockDirection.down.vector, point + BlockDirection.up.vector]
                 + BlockDirection.horizontal.flatMap { [point + $0.vector, point + $0.vector + BlockDirection.down.vector] }
         case .chorusFlower: [point + BlockDirection.down.vector] + BlockDirection.horizontal.map { point + $0.vector }
+        case .pointedDripstone(let direction): [point + direction.opposite.vector, point + direction.vector]
         default: [point + BlockDirection.down.vector]
         }
     }
@@ -170,6 +173,8 @@ enum PlantSupportRule {
             accepts = try ChorusSupport.stemSurvives(on: soil, at: point, read: read)
         case .chorusFlower:
             accepts = try ChorusSupport.flowerSurvives(on: soil, at: point, read: read)
+        case .pointedDripstone(let direction):
+            accepts = try PointedDripstone.supports(soil, facing: direction, dataVersion: dataVersion)
         case .multiface, .vine: return nil
         }
         return accepts ? nil : try removed()
