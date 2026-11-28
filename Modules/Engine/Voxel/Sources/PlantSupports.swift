@@ -12,11 +12,12 @@ enum PlantSupports {
 
     static func updates(
         in columns: [ColumnAddress: ChunkColumn], before: [ColumnAddress: ChunkColumn], changed: [ColumnAddress: [Int: Data]],
-        bounds: BlockSelection?, limit: Int, check: @Sendable () throws -> Void
+        bounds: BlockSelection?, limit: Int, placement: BlockPattern? = nil, check: @Sendable () throws -> Void
     ) throws -> Update {
         var pending: [BlockPosition] = []
         var queued = Set<BlockPosition>()
         var seen = Set<BlockPosition>()
+        var chorusStems = Set<BlockPosition>()
         var updates: [BlockPosition: BlockState] = [:]
         var dependencies = Set<ColumnAddress>()
         var schemas: [Int: JavaBlockRegistry.Schema] = [:]
@@ -84,6 +85,12 @@ enum PlantSupports {
                 try enqueue(point + BlockDirection.up.vector + direction.vector, supportedBy: point)
             }
         }
+        func store(_ value: BlockState, at point: BlockPosition, in column: ChunkColumn) throws {
+            guard !column.blockEntities.contains(where: { $0.position == point }) else {
+                throw WorldError.invalid("The plant contains protected block data. Review it in Issues before changing its support or connections")
+            }
+            updates[point] = value
+        }
         try HorizontalConnections.cells(changed, check: check) { point in
             try enqueue(point)
             try dependents(of: point)
@@ -97,6 +104,7 @@ enum PlantSupports {
             guard let column = columns[point.column], let value = state(point), PlantSupportRule(value) != nil else { continue }
             let plant = try read(point, version: column.dataVersion)
             guard let rule = PlantSupportRule(plant) else { continue }
+            if case .chorusStem = rule { chorusStems.insert(point) }
             let placed = directlyChanged(point)
             if placed, ["minecraft:seagrass", "minecraft:tall_seagrass", "minecraft:kelp", "minecraft:kelp_plant"].contains(plant.name) {
                 guard let original = before[point.column], original.isFullyGenerated else {
@@ -118,11 +126,26 @@ enum PlantSupports {
                     growthChanged: { !placed && (directlyChanged($0) || updates[$0] != nil) }, read: { try read($0, version: column.dataVersion) })
             else { continue }
             guard !placed else { throw WorldError.invalid("This plant needs its known support; no blocks were changed") }
-            guard !column.blockEntities.contains(where: { $0.position == point }) else {
-                throw WorldError.invalid("The unsupported plant contains protected block data. Review it in Issues before changing its support")
-            }
-            updates[point] = replacement
+            try store(replacement, at: point, in: column)
             try dependents(of: point)
+        }
+        if !chorusStems.isEmpty {
+            let supportChanges = Set(updates.keys)
+            for point in chorusStems {
+                try check()
+                guard let column = columns[point.column], state(point)?.name == ChorusSupport.stem else { continue }
+                let placed = directlyChanged(point)
+                let fixed = placed ? placement?.entry(at: point).fixedConnections ?? [] : []
+                let sides = BlockDirection.faces.filter { side in
+                    let neighbor = point + side.vector
+                    return !fixed.contains(side.rawValue) && (placed || directlyChanged(neighbor) || supportChanges.contains(neighbor))
+                }
+                guard !sides.isEmpty else { continue }
+                let plant = try read(point, version: column.dataVersion)
+                let connected = try ChorusSupport.connections(
+                    for: plant, at: point, sides: sides, read: { try read($0, version: column.dataVersion) })
+                if connected != plant { try store(connected, at: point, in: column) }
+            }
         }
         return Update(states: updates, candidates: seen.count, dependencies: dependencies, pages: dependencies.isEmpty ? [:] : pages)
     }

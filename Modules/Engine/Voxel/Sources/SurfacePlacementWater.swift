@@ -13,7 +13,9 @@ extension SurfacePlacement {
         let type = try BlockCatalog.shared.get().blocks[state.name]?.type
         let doubleSlab = state.properties["type"] == "double" && (type == "minecraft:slab" || type == "minecraft:weathering_copper_slab")
         let retainsWater = state.properties["waterlogged"] != nil && explicit.properties["waterlogged"] == nil && !doubleSlab
-        let connections = BlockDirection.horizontal.map(\.rawValue) + ["up", "shape"] + (JavaChestConnections.kinds.contains(state.name) ? ["type"] : [])
+        let connections =
+            BlockDirection.horizontal.map(\.rawValue) + ["up", "shape"] + (JavaChestConnections.kinds.contains(state.name) ? ["type"] : [])
+            + (state.name == ChorusSupport.stem ? ["down"] : [])
         return BlockPattern.Entry(
             state: state, retainsWater: retainsWater, fixedConnections: Set(explicit.properties.keys).intersection(connections))
     }

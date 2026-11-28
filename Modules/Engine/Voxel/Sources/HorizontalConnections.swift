@@ -42,7 +42,9 @@ package enum HorizontalConnections {
         var updates: [ColumnAddress: [BlockPosition: BlockState]] = [:]
         var dependencies = Set<ColumnAddress>()
         var shaped = Set<BlockPosition>()
-        let plantUpdate = try PlantSupports.updates(in: columns, before: before, changed: changed, bounds: bounds, limit: candidateLimit, check: check)
+        let plantUpdate = try PlantSupports.updates(
+            in: columns, before: before, changed: changed, bounds: bounds, limit: candidateLimit,
+            placement: edits.first(where: \.updatesConnections)?.pattern, check: check)
         let changedPlants = Set(plantUpdate.states.keys)
         dependencies.formUnion(plantUpdate.dependencies)
         var connectionMasks = changed

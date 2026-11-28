@@ -11,6 +11,7 @@ enum PlantSupportRule {
     case growing(BlockDirection, String, String)
     case bigDripleaf(stem: Bool)
     case cocoa
+    case chorusStem, chorusFlower
 
     init?(_ plant: BlockState) {
         switch plant.name {
@@ -33,6 +34,8 @@ enum PlantSupportRule {
         case "minecraft:big_dripleaf": self = .bigDripleaf(stem: false)
         case "minecraft:big_dripleaf_stem": self = .bigDripleaf(stem: true)
         case "minecraft:cocoa": self = .cocoa
+        case ChorusSupport.stem: self = .chorusStem
+        case ChorusSupport.flower: self = .chorusFlower
         case "minecraft:torch", "minecraft:soul_torch", "minecraft:redstone_torch": self = .floorAttachment
         case "minecraft:wall_torch", "minecraft:soul_wall_torch", "minecraft:redstone_wall_torch": self = .wallAttachment
         case "minecraft:lantern", "minecraft:soul_lantern": self = plant.properties["hanging"] == "true" ? .ceilingAttachment : .floorAttachment
@@ -71,6 +74,10 @@ enum PlantSupportRule {
             }
         case .bigDripleaf(let stem): [point + BlockDirection.down.vector] + (stem ? [point + BlockDirection.up.vector] : [])
         case .cocoa: [point + facing(plant).vector]
+        case .chorusStem:
+            [point + BlockDirection.down.vector, point + BlockDirection.up.vector]
+                + BlockDirection.horizontal.flatMap { [point + $0.vector, point + $0.vector + BlockDirection.down.vector] }
+        case .chorusFlower: [point + BlockDirection.down.vector] + BlockDirection.horizontal.map { point + $0.vector }
         default: [point + BlockDirection.down.vector]
         }
     }
@@ -159,6 +166,10 @@ enum PlantSupportRule {
             }
         case .cocoa:
             accepts = ["minecraft:jungle_log", "minecraft:jungle_wood", "minecraft:stripped_jungle_log", "minecraft:stripped_jungle_wood"].contains(soil.name)
+        case .chorusStem:
+            accepts = try ChorusSupport.stemSurvives(on: soil, at: point, read: read)
+        case .chorusFlower:
+            accepts = try ChorusSupport.flowerSurvives(on: soil, at: point, read: read)
         case .multiface, .vine: return nil
         }
         return accepts ? nil : try removed()
