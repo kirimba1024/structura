@@ -36,6 +36,7 @@ extension MapOverview {
 
     package func project(_ geometry: MapGeometry, view: DocumentView, revision: UInt64) async -> MapFrame? {
         guard surfaceRequestsAllowed, geometry.mode == .surface, geometry.projection == .top else { return nil }
+        let reportIssue = reportSurfaceIssue
         let missing = geometry.columns.filter { !surfaceTiles.contains($0) }
         lastMissingColumns = missing.count
         lastMissingSources = await store.knownCartographySources(missing)
@@ -49,11 +50,16 @@ extension MapOverview {
         let materials = materials
         let cache = tileCache
         let rasters = rasterCache
-        guard
-            var frame = try? await compute.runCancellable({ check in
+        var frame: MapFrame
+        do {
+            frame = try await compute.runCancellable { check in
                 try rasters.build(tiles, geometry: geometry, materials: materials, tiles: cache, check: check)
-            }), !Task.isCancelled, surfaceRequestsAllowed
-        else { return nil }
+            }
+        } catch {
+            if !Task.isCancelled, surfaceRequestsAllowed { await reportIssue(MapIssue(error)) }
+            return nil
+        }
+        guard !Task.isCancelled, surfaceRequestsAllowed else { return nil }
         frame.revision = revision
         frame.documentRevision = view.revision
         return frame

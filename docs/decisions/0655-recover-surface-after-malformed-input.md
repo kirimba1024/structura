@@ -58,3 +58,17 @@ Modules --scratch-path build/dev/derived/swift-debug --configuration debug
 лог `package-tests.log`. После повторного чтения того же чанка Surface показывает
 известный воздух без высоты. Участок без сохранённого чанка остаётся неизвестным,
 соседний готовый тайл сохраняется. Хеши production-файлов совпали между прогонами.
+
+28.11.2026. Сборка кадра Surface из готовых плиток передаёт отказ через общий
+MapIssue. Запрос удерживает обработчик своей конфигурации. Если очередь
+заполнена, Issues показывает исходную причину расчёта, а карта сохраняет
+последний кадр. Следующий запрос после освобождения очереди может опубликовать
+новую область. Отмена проходит через существующий фильтр MapIssue.
+
+Тест `MapIssueTests/testSurfaceFrameQueueRefusalReportsItsCauseAndKeepsTheLastFrameUntilRetry`
+подтверждает один Issue, отсутствие нового кадра до освобождения очереди и
+успешную публикацию при повторе. Прогон
+`20261128T105431.722326Z-be4a14` дал 22/22 в Debug без пропусков. Команда
+`swift test --jobs 2 --package-path Modules --scratch-path build/dev/derived/swift-debug --configuration debug --filter 'MapCachedTerrainTests|MapIssueTests|MapNoticeTests' --build-system native`.
+PID runner 56005, журнал `package-tests.log`, SHA-256 неизменного снимка
+`630e3addaf9807590308414b70ff89beba05cc6100bd10ac26423f1720e20b94`.

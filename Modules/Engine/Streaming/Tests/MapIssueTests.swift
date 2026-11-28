@@ -247,6 +247,66 @@ import XCTest
         await overview.stop()
     }
 
+    func testSurfaceFrameQueueRefusalReportsItsCauseAndKeepsTheLastFrameUntilRetry() async throws {
+        let fixture = try SaveWorldFixture()
+        defer { fixture.remove() }
+        let store = WorldStore(world: fixture.world)
+        let received = MapIssueResults()
+        let materials = MaterialLibrary(textures: [], layers: [:])
+        let scheduler = WorkScheduler()
+        let compute = WorkPool(name: "Local surface", count: 1, scheduler: scheduler)
+        let overview = MapOverview(store: store, materials: materials, compute: compute, waitForNotice: {})
+        let map = WorldMap(store: store, materials: materials, localPresentation: true) { received.frames.append($0) }
+        let view = DocumentView()
+        await store.configureCartography(materials: materials, history: overview, view: view) { received.issues.append($0) }
+        await map.useOverview(overview)
+        let address = SaveWorldFixture.first
+        _ = try await store.source(address)
+        await store.prepareCartographySurface([address])
+        await overview.waitUntilIdle()
+        let prepared = await overview.historyTiles[address]
+        XCTAssertNotNil(prepared)
+
+        let initial = MapGeometry(bounds: BlockSelection(.zero, .init(x: 7, y: 15, z: 7)), projection: .top, mode: .surface, plane: 0)
+        let wider = MapGeometry(bounds: BlockSelection(.zero, .init(x: 15, y: 15, z: 15)), projection: .top, mode: .surface, plane: 0)
+        await map.update(geometry: initial, view: view, revision: 1, includeMarkers: false)
+        await map.waitUntilIdle()
+        XCTAssertEqual(received.frames.map(\.revision), [1])
+
+        do {
+            let blocker = scheduler.register(name: "Held map queue", limit: 1, priority: .maintenance)
+            let release = DispatchSemaphore(value: 0)
+            let queued = (0..<1024).map { _ in UUID() }
+            defer {
+                for id in queued { scheduler.cancel(client: blocker, id: id) }
+                scheduler.retire(blocker)
+                release.signal()
+            }
+            XCTAssertTrue(
+                scheduler.enqueue(client: blocker, id: UUID(), cancelled: { false }) {
+                    release.wait()
+                    return .completed
+                })
+            XCTAssertTrue(queued.allSatisfy { scheduler.enqueue(client: blocker, id: $0, cancelled: { false }) { .completed } })
+            XCTAssertEqual(scheduler.statistics.waiting, queued.count)
+
+            await map.update(geometry: wider, view: view, revision: 2, includeMarkers: false)
+            await map.waitUntilIdle()
+            XCTAssertEqual(received.frames.map(\.revision), [1])
+            XCTAssertEqual(received.issues.map(\.description), ["Map preparation: \(WorkSchedulingError.full.localizedDescription)"])
+        }
+
+        await map.update(geometry: wider, view: view, revision: 3, includeMarkers: false)
+        await map.waitUntilIdle()
+        XCTAssertEqual(received.frames.map(\.revision), [1, 3])
+        let frame = try XCTUnwrap(received.frames.last)
+        XCTAssertEqual(frame.geometry, wider)
+        XCTAssertEqual(frame.known?.first, 255)
+        XCTAssertEqual(received.issues.count, 1)
+        await map.finish()
+        await overview.stop()
+    }
+
     func testCachedSurfaceReportsTheOriginalReadFailure() async throws {
         let fixture = try SaveWorldFixture()
         defer { fixture.remove() }
