@@ -186,6 +186,63 @@ final class WaterPlacementWorldTests: XCTestCase {
         }
     }
 
+    func testErasingUpperHalvesClearsTheirPartnersAndRetainsWaterThroughSaveAndHistory() async throws {
+        let families = [
+            ("sunflower", "", "dirt", "air", true),
+            ("pitcher_crop", "age=3,", "farmland", "air", true),
+            ("tall_seagrass", "", "stone", "water", true),
+            ("small_dripleaf", "facing=north,waterlogged=true,", "clay", "water", true),
+            ("pitcher_crop", "age=2,", "farmland", "air", false),
+        ]
+        var before: [(BlockPosition, BlockState)] = []
+        var after: [(BlockPosition, BlockState)] = []
+        var cut = Set<BlockPosition>()
+        for (index, family) in families.enumerated() {
+            let (name, properties, floorName, replacementName, paired) = family
+            let lower = BlockPosition(x: 4 + index, y: 7, z: 4)
+            let upper = lower + SIMD3(0, 1, 0)
+            let floor = lower + SIMD3(0, -1, 0)
+            let support = try BlockCatalog.resolve(floorName)
+            let base = try BlockCatalog.resolve(name + "[" + properties + "half=lower]")
+            let tip = try BlockCatalog.resolve(name + "[" + properties + "half=upper]")
+            let replacement = try BlockCatalog.resolve(replacementName)
+            before += [(floor, support), (lower, base), (upper, tip)]
+            after += [(floor, support), (lower, paired ? replacement : base), (upper, replacement)]
+            cut.insert(upper)
+        }
+        let selection = BlockSelection(BlockPosition(x: 4, y: 8, z: 4), BlockPosition(x: 8, y: 8, z: 4))
+        let erase = BlockPattern(BlockPattern.Entry(state: .air, retainsWater: true))
+        let exact = RegionEdit(selection: selection, state: .air, pattern: erase, cells: cut)
+        let stroke = try exact.updatingConnections(true)
+        for version in [3700, 3837, 3955] {
+            let fixture = try SaveWorldFixture(version: version)
+            defer { fixture.remove() }
+            let address = SaveWorldFixture.first
+            try seed(fixture, address: address, states: before)
+            let file = fixture.world.appendingPathComponent("region/r.0.0.mca")
+            let original = try Data(contentsOf: file)
+            let document = fixture.document()
+            let exactPreview = try await document.prepareEdit([exact], label: "Exact erase")
+            XCTAssertEqual(exactPreview.edit.command.changedBlocks, 5)
+            let preview = try await document.prepareEdit([stroke], label: "Erase upper halves", context: [address])
+            XCTAssertEqual(preview.edit.command.changedBlocks, 9)
+            let section = try XCTUnwrap(preview.after[address]?.sections[0])
+            for (point, state) in after { XCTAssertEqual(section.state(point.x, point.y, point.z), state) }
+            _ = try await document.apply(preview.edit, id: UUID())
+            let history = await document.history()
+            XCTAssertEqual(history.entries.count, 1)
+            XCTAssertEqual(try Data(contentsOf: file), original)
+            _ = try await document.save()
+            try WorldEditNBTCheck.verify(fixture, states: after, version: version)
+            _ = try await document.undo(id: UUID())
+            _ = try await document.save()
+            try WorldEditNBTCheck.verify(fixture, states: before, version: version)
+            _ = try await document.redo(id: UUID())
+            _ = try await document.save()
+            try WorldEditNBTCheck.verify(fixture, states: after, version: version)
+        }
+    }
+
     func testWaterStatesSurviveExactPreviewApplyUndoRedoAndIndependentSaveRead() async throws {
         let water = try BlockCatalog.resolve("water")
         let fence = try BlockCatalog.resolve("oak_fence[waterlogged=true]")

@@ -7,6 +7,10 @@ extension SurfacePlacement {
         "minecraft:small_dripleaf",
     ]
 
+    static func pitcherHasUpperHalf(_ state: BlockState) -> Bool {
+        (Int(state.properties["age"] ?? "0") ?? 0) >= 3
+    }
+
     package static func addingPairs(
         to input: RegionEdit, allowed: @Sendable (BlockPosition) -> Bool = { _ in true },
         check: @Sendable () throws -> Void = {}
@@ -15,7 +19,7 @@ extension SurfacePlacement {
         func isPaired(_ state: BlockState) -> Bool {
             let type = catalog.blocks[state.name]?.type ?? ""
             return verticalPairs.contains(type) || type == "minecraft:bed"
-                || type == "minecraft:pitcher_crop" && (Int(state.properties["age"] ?? "0") ?? 0) >= 3
+                || type == "minecraft:pitcher_crop" && pitcherHasUpperHalf(state)
         }
         guard
             isPaired(input.state) || input.pattern.map({ isPaired($0.base.state) }) == true
@@ -139,7 +143,7 @@ extension SurfacePlacement {
         let type = catalog.blocks[state.name]?.type
         var properties = state.properties
         let offset: SIMD3<Int>
-        if verticalPairs.contains(type ?? "") || type == "minecraft:pitcher_crop" && (Int(properties["age"] ?? "0") ?? 0) >= 3 {
+        if verticalPairs.contains(type ?? "") || type == "minecraft:pitcher_crop" && pitcherHasUpperHalf(state) {
             guard let half = properties["half"], ["lower", "upper"].contains(half) else { throw WorldError.invalid("A paired block needs a valid half") }
             offset = SIMD3(0, half == "lower" ? 1 : -1, 0)
             properties["half"] = half == "lower" ? "upper" : "lower"

@@ -76,11 +76,15 @@ enum PlantSupportRule {
     }
 
     func correction(
-        for plant: BlockState, at point: BlockPosition, dataVersion: Int, growthChanged: (BlockPosition) -> Bool,
+        for plant: BlockState, at point: BlockPosition, dataVersion: Int, changedUpperHalf: BlockPosition?, growthChanged: (BlockPosition) -> Bool,
         read: (BlockPosition) throws -> BlockState
     ) throws -> BlockState? {
         func removed() throws -> BlockState {
             try SurfacePlacement.waterState(.init(state: .air, retainsWater: true), replacing: plant, dataVersion: dataVersion)
+        }
+        if let changedUpperHalf {
+            let upper = try read(changedUpperHalf)
+            if upper.name != plant.name || upper.properties["half"] != "upper" { return try removed() }
         }
         switch self {
         case .multiface, .vine:

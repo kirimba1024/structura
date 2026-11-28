@@ -31,6 +31,16 @@ enum PlantSupports {
         func directlyChanged(_ point: BlockPosition) -> Bool {
             changed[point.column]?[point.section].map { $0[point.index >> 3] & (1 << (point.index & 7)) != 0 } == true
         }
+        func changedUpperHalf(of plant: BlockState, at point: BlockPosition) -> BlockPosition? {
+            let above = point + BlockDirection.up.vector
+            guard plant.properties["half"] != "upper", directlyChanged(above),
+                let column = before[above.column], column.isFullyGenerated,
+                let upper = column.sections[above.section]?.state(above.x & 15, above.y & 15, above.z & 15),
+                upper.name == plant.name, case .upperHalf? = PlantSupportRule(upper),
+                plant.name != "minecraft:pitcher_crop" || SurfacePlacement.pitcherHasUpperHalf(plant)
+            else { return nil }
+            return above
+        }
         func registry(_ version: Int) throws -> JavaBlockRegistry.Schema {
             if let known = schemas[version] { return known }
             let schema = try JavaBlockRegistry.schema(dataVersion: version)
@@ -56,7 +66,11 @@ enum PlantSupports {
         }
         func enqueue(_ point: BlockPosition, supportedBy support: BlockPosition? = nil) throws {
             guard bounds?.contains(point) != false, let value = state(point), let rule = PlantSupportRule(value) else { return }
-            if let support, !rule.dependencies(of: value, at: point, stateAt: state).contains(support) { return }
+            if let support, !rule.dependencies(of: value, at: point, stateAt: state).contains(support),
+                changedUpperHalf(of: value, at: point) != support
+            {
+                return
+            }
             guard queued.insert(point).inserted else { return }
             seen.insert(point)
             guard seen.count <= limit else {
@@ -100,6 +114,7 @@ enum PlantSupports {
             guard
                 let replacement = try rule.correction(
                     for: plant, at: point, dataVersion: column.dataVersion,
+                    changedUpperHalf: placed ? nil : changedUpperHalf(of: plant, at: point),
                     growthChanged: { !placed && (directlyChanged($0) || updates[$0] != nil) }, read: { try read($0, version: column.dataVersion) })
             else { continue }
             guard !placed else { throw WorldError.invalid("This plant needs its known support; no blocks were changed") }
