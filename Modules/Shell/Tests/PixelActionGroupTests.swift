@@ -20,7 +20,7 @@ import XCTest
                         ) {}
                     }
                 }
-                let host = try await host(group, width: width, height: 240)
+                let host = await host(group, width: width, height: 240)
                 let targets = targets(host).filter { $0.accessibilityHelp()?.hasPrefix("Cell ") == true }.sorted { number($0) < number($1) }
                 XCTAssertEqual(targets.count, 11)
                 let capacity = min(columns ?? 11, (width - 8 + 4) / 32)
@@ -53,7 +53,7 @@ import XCTest
             IconActionButton("cube", title: "Plain", detail: "Unframed control") {}
             Text("Saved").frame(height: 28).hoverHint("Status")
         }.frame(maxWidth: .infinity)
-        let host = try await host(view, width: 416, height: 80)
+        let host = await host(view, width: 416, height: 80)
         let hints = targets(host)
         var centers: [CGFloat] = []
         for prefix in ["Grouped\n", "Plain\n", "Status"] {
@@ -99,14 +99,14 @@ import XCTest
             }
             for immediate in [false, true] {
                 editing.setApplyImmediately(immediate)
-                let inspector = try await host(WorkspaceInspector(session: session, editing: editing, height: 650), width: 320, height: 650)
+                let inspector = await host(WorkspaceInspector(session: session, editing: editing, height: 650), width: 320, height: 650)
                 XCTAssertFalse(
                     targets(inspector).contains {
                         let help = $0.accessibilityHelp() ?? ""
                         return help.hasPrefix("Apply immediately\n") || help.hasPrefix("Preview\n") || help.hasPrefix("Apply · Return")
                             || help.hasPrefix("Cancel preview · Esc")
                     })
-                let host = try await host(WorkspaceToolbar(session: session, editing: editing), width: 1040, height: 36)
+                let host = await host(WorkspaceToolbar(session: session, editing: editing), width: 1040, height: 36)
                 let targets = targets(host)
                 @MainActor func frame(_ prefix: String) throws -> CGRect {
                     let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(prefix) == true }, prefix)
@@ -137,14 +137,12 @@ import XCTest
         await session.shutdown()
     }
 
-    private func host<V: View>(_ view: V, width: Int, height: Int) async throws -> NSHostingView<some View> {
+    private func host<V: View>(_ view: V, width: Int, height: Int) async -> NSHostingView<some View> {
         let host = NSHostingView(
             rootView: view.font(Appearance.body).foregroundStyle(Appearance.ink).preferredColorScheme(.light).buttonStyle(PixelButtonStyle()).hoverHints())
         host.appearance = NSAppearance(named: .aqua)
         host.frame = CGRect(x: 0, y: 0, width: CGFloat(width), height: CGFloat(height))
-        host.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(100))
-        host.layoutSubtreeIfNeeded()
+        await waitForLayout(host)
         return host
     }
 

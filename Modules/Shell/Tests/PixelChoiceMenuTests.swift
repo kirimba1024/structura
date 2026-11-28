@@ -18,15 +18,15 @@ import XCTest
         XCTAssertGreaterThan(width, 70)
         for value in values.options {
             values.selection = value
-            try await settle(host)
+            await waitForLayout(host)
             XCTAssertEqual(button.bounds.width, width)
         }
         values.options.append("A much longer choice")
-        try await settle(host)
+        await waitForLayout(host)
         XCTAssertGreaterThan(button.bounds.width, width)
         XCTAssertLessThanOrEqual(button.bounds.width, 304)
         host.frame.size.width = 96
-        try await settle(host)
+        await waitForLayout(host)
         XCTAssertLessThanOrEqual(button.bounds.width, 96)
     }
 
@@ -56,15 +56,15 @@ import XCTest
         button.item(at: 0)?.state = .on
         button.item(at: 2)?.state = .off
         button.sendAction(button.action, to: button.target)
-        try await settle(host)
+        await waitForLayout(host)
         XCTAssertEqual(values.selection, "Rain")
         XCTAssertEqual(button.titleOfSelectedItem, "Rain")
         XCTAssertEqual(button.itemArray.map(\.state), [.off, .off, .on, .off])
         values.selection = "Clear"
-        try await settle(host)
+        await waitForLayout(host)
         XCTAssertEqual(button.itemArray.map(\.state), [.off, .on, .off, .off])
         values.options.reverse()
-        try await settle(host)
+        await waitForLayout(host)
         XCTAssertEqual(button.titleOfSelectedItem, "Clear")
         XCTAssertEqual(button.itemArray.map(\.state), [.off, .off, .on, .off])
     }
@@ -82,7 +82,7 @@ import XCTest
         button.sendAction(button.action, to: button.target)
         XCTAssertEqual(values.selection, "right")
         values.options = ["right", "left"]
-        try await settle(host)
+        await waitForLayout(host)
         XCTAssertEqual(button.indexOfSelectedItem, 0)
         button.selectItem(at: 1)
         button.sendAction(button.action, to: button.target)
@@ -99,7 +99,7 @@ import XCTest
         button.selectItem(at: 2)
         button.sendAction(button.action, to: button.target)
         XCTAssertEqual(values.selection, "2")
-        try await settle(host)
+        await waitForLayout(host)
         XCTAssertEqual(button.titleOfSelectedItem, "Adventure")
         XCTAssertEqual(button.itemTitles, ["Survival", "Creative", "Adventure", "Spectator"])
     }
@@ -113,7 +113,7 @@ import XCTest
         button.sendAction(button.action, to: button.target)
         XCTAssertEqual(values.selection, "keep")
         values.options = ["other", "keep"]
-        try await settle(host)
+        await waitForLayout(host)
         XCTAssertTrue(button.isEnabled)
         XCTAssertEqual(button.indexOfSelectedItem, 1)
     }
@@ -125,7 +125,7 @@ import XCTest
         XCTAssertEqual(targets.count, 2)
         let host = NSHostingView(rootView: PassengerView(values: values))
         host.frame = NSRect(x: 0, y: 0, width: 304, height: 360)
-        for _ in 0..<100 where popups(host).first?.numberOfItems != 2 { try await settle(host) }
+        await waitForLayout(host, when: { self.popups(host).first?.numberOfItems == 2 })
         let button = try XCTUnwrap(popups(host).first)
         XCTAssertEqual(Set(button.itemTitles).count, 2)
         XCTAssertTrue(button.itemTitles[0].contains("Entities[0]"))
@@ -135,11 +135,11 @@ import XCTest
             button.sendAction(button.action, to: button.target)
             let target = targets[index]
             let editor = values.input.editor(key: target.key, path: target.path, dataVersion: 3955, equipment: true)
-            for _ in 0..<100 where editor.item.isEmpty { try await settle(host) }
+            await waitForLayout(host, when: { !editor.item.isEmpty })
             XCTAssertEqual(editor.item, "minecraft:stone")
             editor.countText = String(amount)
             try await values.input.acceptAll(current: { values.text }, accept: { values.text = $0 })
-            try await settle(host)
+            await waitForLayout(host)
             XCTAssertEqual(button.indexOfSelectedItem, index)
         }
         let updated = try SNBT.decode(values.text)
@@ -164,17 +164,12 @@ import XCTest
 
     private func popup<V: View>(_ host: NSHostingView<V>) async throws -> NSPopUpButton {
         host.frame = NSRect(x: 0, y: 0, width: 304, height: 28)
-        try await settle(host)
+        await waitForLayout(host, when: { self.popups(host).first != nil })
         return try XCTUnwrap(popups(host).first)
     }
 
     private func popups(_ view: NSView) -> [NSPopUpButton] { (view as? NSPopUpButton).map { [$0] } ?? view.subviews.flatMap(popups) }
 
-    private func settle(_ host: NSView) async throws {
-        host.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(100))
-        host.layoutSubtreeIfNeeded()
-    }
 }
 
 @MainActor private final class ChoiceValues: ObservableObject {

@@ -1,0 +1,58 @@
+{
+  "scope": "CLEAN03/ST3: native choices and compact button groups wait for layout/data readiness",
+  "base_commit": "1a4e7f5c7cd14dbac5743fab33c3e7e444dad394",
+  "snapshot": "Actual shared working tree; no clean-HEAD build claimed. App sources and shared layout waiter are unchanged by this block.",
+  "changes": [
+    "PixelChoiceMenuTests uses existing waitForLayout directly; the fixed 100 ms settle helper is removed.",
+    "Initial popup creation waits for its native control; asynchronous passenger inventory waits for the actual menu choices and item. Two count-based polling loops are removed.",
+    "PixelActionGroupTests waits for layout after host creation and no longer exposes an unnecessary throwing helper. Existing assertions stay identical."
+  ],
+  "static_counts": {
+    "Modules/Shell/Tests/PixelChoiceMenuTests.swift": {
+      "sleep_before": 1,
+      "sleep_after": 0,
+      "assertion_lines_unchanged": 46
+    },
+    "Modules/Shell/Tests/PixelActionGroupTests.swift": {
+      "sleep_before": 1,
+      "sleep_after": 0,
+      "assertion_lines_unchanged": 35
+    }
+  },
+  "sources_sha256": {
+    "Modules/Shell/Tests/PixelChoiceMenuTests.swift": "e9b2152c5f4ea0d6b3770c0d79521aa91bb8f918ab5234fb9db74a5e0760b4ea",
+    "Modules/Shell/Tests/PixelActionGroupTests.swift": "46a5e11a20c7f898f2cb2e1039f81dc96faf1c691134f88f3102c661b41688ba",
+    "Modules/Shell/Tests/UILayoutWait.swift": "c6075af3c2429b46da55b6c2f058c3ad750cf737cda5a7d11bba11ba672e4cd4"
+  },
+  "verification": {
+    "command": "test PixelChoiceMenuTests PixelActionGroupTests/testRowsWrapWholeCellsAndCenterEveryIncompleteRow PixelActionGroupTests/testMixedToolbarControlsShareTheirVerticalCenter UILayoutWaitTests",
+    "pid": 90912,
+    "status": "passed",
+    "seconds": 11.496,
+    "source_sha256": "2c32e3fba1ef17778f5c5727dfb9cf4c3bd3be6e7b76c8254d6ce41f23779a8f",
+    "sources_unchanged": true,
+    "run": "20261128T041831.750043Z-95e863",
+    "steps": [
+      {
+        "name": "tests",
+        "pid": 90920,
+        "status": "passed",
+        "seconds": 11.079,
+        "log": "<PROJECT>/build/dev/runs/20261128T041831.750043Z-95e863/tests.log",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 12,
+          "passedTests": 12,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      }
+    ]
+  },
+  "limits": [
+    "The narrow compact group tests, native menus and common layout waiter are selected explicitly. Deferred broad layout tests are not resumed.",
+    "No runtime speedup is claimed from the static count; no before/after performance experiment is needed for these correctness waits.",
+    "Other ST3 waits and real visible-window focus/mouse acceptance remain open."
+  ],
+  "status": "complete for the two native control helpers and selected narrow scenarios; other ST3 waits remain open"
+}
