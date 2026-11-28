@@ -261,6 +261,8 @@ Cancel доступен, параметры формы сохраняются д
 Terrain показывает Raise / Lower / Level / Smooth текстовым выбором; Footprint,
 Brush size и Height change / Target height подписаны. Automatic subsoil и Move with
 terrain — независимые флажки. Параметры и один жест сохраняют прежний смысл.
+Level behavior идёт сразу после общих флажков и перед выбором материала.
+Переключение Automatic subsoil добавляет или убирает только выбор материала.
 
 Каталог делится только на Blocks / Items / Creatures / World effects. Внутри типа
 одна сетка без подкатегорий, Creative-вкладок и All categories — в мире, Isolate,

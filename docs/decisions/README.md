@@ -754,3 +754,4 @@
 | 0782 | [Размер и подсветка кнопок с иконками](0782-readable-command-icons-and-hover.md) | — |
 | 0783 | [Монохромные контурные значки команд](0783-monochrome-command-symbols.md) | — |
 | 0788 | [Пространственные подсказки поверх сцены](0788-depth-independent-scene-guides.md) | — |
+| 0789 | [Устойчивые строки и ввод в рабочих формах](0789-stable-history-and-inline-editing.md) | — |

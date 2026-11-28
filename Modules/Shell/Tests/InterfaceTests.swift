@@ -757,6 +757,39 @@ import XCTest
         await session.shutdown()
     }
 
+    func testHistoryKeepsAnOlderRowAndItsScrollPositionUntilThatRowIsReplaced() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let entries = (1...80).map { HistoryEntry(index: $0, label: "Edit \($0)", changedBlocks: $0, commandID: UUID()) }
+        editing.statusModel.history = DocumentHistory(entries: entries, cursor: 80)
+        _ = try await loadedLayout(
+            HistoryPanel(editing: editing, maximumRowsHeight: 300).frame(width: 320),
+            size: CGSize(width: 320, height: 376), name: "history-older-selection",
+            afterLayout: { host in
+                let table = try XCTUnwrap(self.reviewDescendants(host).compactMap { $0 as? NSTableView }.first)
+                let scroll = try XCTUnwrap(table.enclosingScrollView)
+                table.selectRowIndexes(IndexSet(integer: 7), byExtendingSelection: false)
+                table.scrollRowToVisible(7)
+                await waitForLayout(host)
+                let offset = scroll.contentView.bounds.minY
+
+                editing.statusModel.history.cursor = 67
+                editing.statusModel.history.entries.append(.init(index: 81, label: "New action", changedBlocks: 1))
+                await waitForLayout(host, when: { table.numberOfRows == 82 })
+                XCTAssertEqual(table.selectedRow, 7)
+                XCTAssertEqual(scroll.contentView.bounds.minY, offset, accuracy: 0.5)
+                XCTAssertTrue(table.visibleRect.insetBy(dx: -1, dy: -1).contains(table.rect(ofRow: 7)))
+
+                editing.statusModel.history.entries[6] = .init(index: 7, label: "Other action", changedBlocks: 1, commandID: UUID())
+                await waitForLayout(host, when: { table.selectedRow == 67 })
+                XCTAssertTrue(table.visibleRect.insetBy(dx: -1, dy: -1).contains(table.rect(ofRow: 67)))
+            })
+        await session.shutdown()
+    }
+
     func testCompactFootersCenterOnlyTheirActions() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -2374,6 +2407,7 @@ import XCTest
         editing.brushModel.brushWidth = 5
         editing.brushModel.terrainTargetY = 2
         var actionFrames: [[CGRect]] = []
+        var levelBehaviorFrame: CGRect?
         @MainActor func numberControls(_ view: NSView) -> [NSControl] {
             if let field = view as? NSTextField, field.isEditable { return [field] }
             if let stepper = view as? NSStepper { return [stepper] }
@@ -2399,16 +2433,34 @@ import XCTest
                         let footprint = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Brush footprint · ") == true })
                         XCTAssertTrue(host.bounds.contains(footprint.convert(footprint.bounds, to: host)))
                     }
-                    if operation == nil {
-                        XCTAssertEqual(targets.filter { $0.accessibilityHelp()?.hasPrefix("Brush size\n") == true }.count, 1)
-                    } else {
-                        for title in ["Brush size", operation == .level ? "Target height" : "Height change"] {
-                            XCTAssertEqual(targets.filter { $0.accessibilityHelp()?.hasPrefix(title + " · ") == true }.count, 1, title)
+                    var numericLabels = ["Brush size"]
+                    if let operation { numericLabels.append(operation == .level ? "Target height · Y" : "Height change") }
+                    for label in numericLabels {
+                        let controls = targets.filter { $0.accessibilityHelp()?.hasPrefix(label + "\n") == true }
+                        let frames = controls.map { $0.convert($0.bounds, to: host) }
+                        XCTAssertEqual(frames.count, 2, label)
+                        XCTAssertTrue(frames.allSatisfy { host.bounds.contains($0) }, label)
+                        if frames.count == 2 {
+                            XCTAssertFalse(frames[0].intersects(frames[1]), label)
                         }
                     }
                     XCTAssertEqual(targets.contains { $0.accessibilityHelp()?.hasPrefix("Place blocks\n") == true }, operation == nil)
                     XCTAssertEqual(session.editorMode, operation == nil ? .paint : .terrain)
+                    if operation == .level {
+                        let behavior = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Level behavior\n") == true })
+                        levelBehaviorFrame = behavior.convert(behavior.bounds, to: host)
+                    }
                 })
+            if operation == .level {
+                editing.brushModel.terrainFill = "minecraft:dirt"
+                _ = try await loadedLayout(
+                    WorkspaceView(session: session).frame(width: size.width, height: size.height), size: size, name: "brush-level-manual-subsoil",
+                    inspect: { host in
+                        let behavior = try XCTUnwrap(hints(host).first { $0.accessibilityHelp()?.hasPrefix("Level behavior\n") == true })
+                        XCTAssertEqual(behavior.convert(behavior.bounds, to: host), levelBehaviorFrame)
+                    })
+                editing.brushModel.terrainFill = ""
+            }
             guard operation == .raise || operation == .level else { continue }
             var ray = fixture.ray(8.5)
             ray.terrain = true

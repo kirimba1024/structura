@@ -5,8 +5,13 @@ import SwiftUI
 import WorldModel
 
 struct HistoryPanel: View {
+    private enum RowSelection {
+        case start
+        case entry(HistoryEntry)
+    }
+
     @Bindable var editing: EditingSession
-    @State private var chosen: Int?
+    @State private var chosen: RowSelection?
     @State private var clearing: DocumentHistory?
     let maximumRowsHeight: CGFloat
     let showsHeader: Bool
@@ -56,7 +61,7 @@ struct HistoryPanel: View {
                     disabledReason: entry?.canInspect != true
                         ? "Choose an action with a spatial history record" : !editing.canNavigateHistory ? "Finish the current edit or preview first" : nil
                 ) {
-                    if let entry { editing.inspectHistory(entry, frame: frame) }
+                    if let entry { inspect(entry) }
                 }
                 IconActionButton(
                     "arrow.uturn.backward.circle", title: "Undo this action only",
@@ -81,8 +86,10 @@ struct HistoryPanel: View {
                 ) { clearing = history }
                 .disabled(!editing.canClearHistory)
             }
-            HistoryRows(history: history, enabled: editing.canNavigateHistory, chosen: Binding(get: { selectedIndex(history) }, set: { chosen = $0 })) {
-                index in
+            HistoryRows(
+                history: history, enabled: editing.canNavigateHistory, followsCursor: chosenIndex(history) == nil,
+                chosen: Binding(get: { selectedIndex(history) }, set: { select($0, in: history) })
+            ) { index in
                 row(index, text: index == 0 ? "History start" : history.entries[index - 1].summary, history: history)
                     .font(Appearance.body).frame(maxWidth: .infinity).frame(height: 44).hoverHints()
             }
@@ -91,8 +98,9 @@ struct HistoryPanel: View {
                     max(44, maximumRowsHeight - (editing.inspectedHistoryEntry == nil ? 0 : 76) - (history.capacityWarning == nil ? 0 : 52)),
                     CGFloat(history.entries.count + 1) * 44)
             )
-            .onChange(of: history.cursor) { _, _ in chosen = nil }
-            .onChange(of: history.entries) { _, _ in chosen = nil }
+            .onChange(of: history.entries) { _, _ in
+                if chosenIndex(history) == nil { chosen = nil }
+            }
             if let entry = editing.inspectedHistoryEntry {
                 HStack(alignment: .top, spacing: 4) {
                     VStack(alignment: .leading, spacing: 4) {
@@ -115,7 +123,7 @@ struct HistoryPanel: View {
         let entry = index > 0 ? history.entries[index - 1] : nil
         let selected = selectedIndex(history) == index
         return Button {
-            chosen = index
+            select(index, in: history)
         } label: {
             HStack(spacing: 4) {
                 Text("\(index)").monospacedDigit().frame(width: 36, alignment: .trailing)
@@ -132,10 +140,10 @@ struct HistoryPanel: View {
                 .border(selected ? Appearance.accent : Appearance.muted.opacity(0.6), width: 1)
                 .padding(.vertical, 2).contentShape(Rectangle())
         }.buttonStyle(.plain)
-            .simultaneousGesture(TapGesture(count: 2).onEnded { _ in if let entry { editing.inspectHistory(entry, frame: frame) } })
+            .simultaneousGesture(TapGesture(count: 2).onEnded { _ in if let entry { inspect(entry) } })
             .contextMenu {
                 if let entry {
-                    Button("Inspect this action") { editing.inspectHistory(entry, frame: frame) }.disabled(!editing.canNavigateHistory || !entry.canInspect)
+                    Button("Inspect this action") { inspect(entry) }.disabled(!editing.canNavigateHistory || !entry.canInspect)
                     Button("Undo this action only") { editing.undoOnlyHistory(entry) }.disabled(
                         !editing.canNavigateHistory || index > history.cursor || entry.commandID == nil)
                 }
@@ -153,8 +161,27 @@ struct HistoryPanel: View {
     }
 
     private func selectedIndex(_ history: DocumentHistory) -> Int {
-        if let chosen, (0...history.entries.count).contains(chosen) { return chosen }
-        return min(history.entries.count, max(0, history.cursor))
+        chosenIndex(history) ?? min(history.entries.count, max(0, history.cursor))
+    }
+
+    private func chosenIndex(_ history: DocumentHistory) -> Int? {
+        switch chosen {
+        case .start: return 0
+        case .entry(let entry) where entry.index > 0 && entry.index <= history.entries.count && history.entries[entry.index - 1] == entry:
+            return entry.index
+        default: return nil
+        }
+    }
+
+    private func select(_ index: Int, in history: DocumentHistory) {
+        guard (0...history.entries.count).contains(index) else { return }
+        chosen = index == 0 ? .start : .entry(history.entries[index - 1])
+    }
+
+    private func inspect(_ entry: HistoryEntry) {
+        guard editing.canNavigateHistory, entry.canInspect else { return }
+        chosen = .entry(entry)
+        editing.inspectHistory(entry, frame: frame)
     }
 
     @ViewBuilder private func commandButton(_ command: EditorCommand, history: DocumentHistory) -> some View {
@@ -193,6 +220,7 @@ struct HistoryActionCount: View {
 private struct HistoryRows<Content: View>: NSViewRepresentable {
     let history: DocumentHistory
     let enabled: Bool
+    let followsCursor: Bool
     @Binding var chosen: Int
     let row: (Int) -> Content
 
@@ -208,15 +236,26 @@ private struct HistoryRows<Content: View>: NSViewRepresentable {
     func updateNSView(_ view: HistoryScrollView, context: Context) {
         let previous = context.coordinator.parent
         context.coordinator.parent = self
-        view.cursor = history.cursor
+        view.automaticRow = followsCursor ? history.cursor : nil
+        let offset = view.contentView.bounds.origin
         context.coordinator.updating = true
         defer { context.coordinator.updating = false }
         if previous.history != history || previous.enabled != enabled || context.coordinator.lastChosen != chosen || view.table.numberOfRows == 0 {
             view.table.reloadData()
         }
-        if (0..<view.table.numberOfRows).contains(chosen) { view.table.selectRowIndexes(IndexSet(integer: chosen), byExtendingSelection: false) }
+        if view.table.selectedRow != chosen, (0..<view.table.numberOfRows).contains(chosen) {
+            view.table.selectRowIndexes(IndexSet(integer: chosen), byExtendingSelection: false)
+        }
         context.coordinator.lastChosen = chosen
-        if previous.history.cursor != history.cursor || previous.history.entries != history.entries || !context.coordinator.loaded {
+        if !followsCursor {
+            view.reveal = nil
+            if view.contentView.bounds.origin != offset {
+                view.contentView.scroll(to: view.contentView.constrainBoundsRect(CGRect(origin: offset, size: view.contentView.bounds.size)).origin)
+                view.reflectScrolledClipView(view.contentView)
+            }
+        } else if previous.history.cursor != history.cursor || previous.history.entries != history.entries || !previous.followsCursor
+            || !context.coordinator.loaded
+        {
             view.reveal = history.cursor
             view.needsLayout = true
         }
@@ -246,7 +285,7 @@ private struct HistoryRows<Content: View>: NSViewRepresentable {
 
 private final class HistoryScrollView: NSScrollView {
     let table = NSTableView()
-    var cursor = 0
+    var automaticRow: Int?
     var reveal: Int?
     private var viewportSize = CGSize.zero
     init() {
@@ -275,7 +314,7 @@ private final class HistoryScrollView: NSScrollView {
         table.tableColumns.first?.width = contentSize.width
         if viewportSize != contentSize {
             viewportSize = contentSize
-            reveal = cursor
+            reveal = automaticRow
         }
         if let reveal {
             if (0..<table.numberOfRows).contains(reveal) { table.scrollRowToVisible(reveal) }

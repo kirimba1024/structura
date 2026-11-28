@@ -38,11 +38,6 @@ struct TerrainBrushPanel: View {
                     )
                 }
             }
-            if editing.brushModel.terrainOperation == .level {
-                PixelSegmentedPicker(
-                    title: "Level behavior", selection: $editing[dynamicMember: \.brushModel.terrainLevelMode],
-                    values: [TerrainLevelMode.both, .cut, .fill], label: { $0.rawValue })
-            }
             VStack(alignment: .leading, spacing: Appearance.grid) {
                 Toggle(
                     "Automatic subsoil",
@@ -56,6 +51,11 @@ struct TerrainBrushPanel: View {
                     .hoverHint(
                         "Move with terrain\nMove supported blocks and creatures together. Connected objects move whole; blocked moves are skipped. When off, occupied columns are skipped."
                     )
+                if editing.brushModel.terrainOperation == .level {
+                    PixelSegmentedPicker(
+                        title: "Level behavior", selection: $editing[dynamicMember: \.brushModel.terrainLevelMode],
+                        values: [TerrainLevelMode.both, .cut, .fill], label: { $0.rawValue })
+                }
                 if !editing.brushModel.terrainFill.isEmpty {
                     ResourcePicker(identifier: $editing[dynamicMember: \.brushModel.terrainFill], materials: editing.exportMaterials, kind: "block")
                 }
