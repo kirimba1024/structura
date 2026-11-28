@@ -80,9 +80,10 @@ Inventory/Equipment. [Формы данных ST3](../decisions/0625-data-forms-
 При отказе SwiftPM на записи в системный `ModuleCache` переиспользовать
 существующий кэш `build/dev/derived/swift-debug/out/ModuleCache.noindex`.
 Если пакетный шаг сообщает об отсутствии установленного Metal Toolchain,
-проверить `xcrun --no-cache metal --version` в том же окружении. Для пакетных
-проверок данных подтвердился `--build-system native`. Компиляцию Metal
-подтверждает Xcode-прогон.
+проверить `xcrun --no-cache metal --version` в том же окружении. План смешанного
+прогона с устаревающим `native` для пакетного шага показывает команда
+`./dev test PlayerSaveRecoveryTests SaveOwnerRoutingTests --package-build-system native --dry-run`.
+Компиляцию Metal подтверждает Xcode-прогон.
 
 При расхождении статуса runner и результата XCTest сверить код завершения
 тестового процесса, список завершившихся сценариев, итоговый счётчик и хеши

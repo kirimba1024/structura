@@ -141,7 +141,9 @@ def steps_for(args, run_dir):
             steps.append(("tool-tests", [sys.executable, "-m", "unittest", "discover", "-s", str(TOOLS), "-p", "test_*.py"], []))
         if package or all_tests:
             excluded = FAST_EXTENDED_TESTS if args.groups == ["fast"] else ()
-            steps.append(("package-tests", package_test_command(args.configuration, package, args.asan, excluded), []))
+            command = package_test_command(args.configuration, package, args.asan, excluded,
+                                           build_system=getattr(args, "package_build_system", None))
+            steps.append(("package-tests", command, []))
         if all_tests or "contracts" in args.groups:
             steps.append(("world-contracts", world_contract_command(args.configuration, run_dir / "world-contracts", args.asan), []))
         if hosted or all_tests:
@@ -171,7 +173,7 @@ def steps_for(args, run_dir):
     return steps
 
 
-def package_test_command(configuration, modules=(), asan=False, excluded=()):
+def package_test_command(configuration, modules=(), asan=False, excluded=(), *, build_system=None):
     variant = "swift-" + configuration.lower() + ("-asan" if asan else "")
     command = ["swift", "test", "--jobs", "2", "--package-path", str(ROOT / "Modules"), "--scratch-path",
                str(ROOT / "build/dev/derived" / variant), "--configuration", configuration.lower()]
@@ -181,6 +183,8 @@ def package_test_command(configuration, modules=(), asan=False, excluded=()):
         command.extend(["--skip", "|".join("^" + re.escape(name) + "$" for name in excluded)])
     if asan:
         command.extend(["--sanitize", "address"])
+    if build_system is not None:
+        command.extend(["--build-system", build_system])
     return command
 
 
@@ -248,6 +252,7 @@ def main():
     test.add_argument("--since", default="HEAD", help="Base commit for --affected, including working and untracked changes")
     test.add_argument("--configuration", choices=["Debug", "Release"], default="Debug")
     test.add_argument("--asan", action="store_true")
+    test.add_argument("--package-build-system", choices=["native", "swiftbuild"], help="Select the SwiftPM build system for package tests")
     test.add_argument("--app-host", action="store_true", help="Launch explicit application tests inside the visible Structura app")
     test.add_argument("--dry-run", action="store_true")
     sub.add_parser("health")

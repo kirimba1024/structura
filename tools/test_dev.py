@@ -473,6 +473,21 @@ class DevelopmentCommandsTests(unittest.TestCase):
         self.assertEqual(package, ["FormatsTests.NBTPreservationTests/testUnknownNBTTypesRoundTrip"])
         self.assertEqual(hosted, [])
 
+    def test_mixed_dry_run_only_overrides_the_package_build_system(self):
+        argv = ["dev", "test", "PlayerSaveRecoveryTests", "SaveOwnerRoutingTests", "--dry-run"]
+        plans = []
+        for options in ([], ["--package-build-system", "native"]):
+            output = io.StringIO()
+            with patch.object(sys, "argv", argv + options), contextlib.redirect_stdout(output):
+                self.assertEqual(dev.main(), 0)
+            plans.append(json.loads(output.getvalue()))
+        default, native = plans
+        self.assertEqual([step[0] for step in default], ["package-tests", "tests"])
+        self.assertEqual(native, [
+            ["package-tests", default[0][1] + ["--build-system", "native"], default[0][2]],
+            default[1],
+        ])
+
     def test_contracts_build_the_adapter_and_run_the_independent_verifier_in_each_configuration(self):
         package, hosted, all_tests = dev.route_tests(["contracts"])
         self.assertEqual(package, ["DataEditingTests.LatestProfileContractTests", "WorldFilesTests.EditSequenceContractTests",
