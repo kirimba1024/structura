@@ -41,7 +41,7 @@ UI: [0553/0561/0565/0583/0587/0566/0562](decisions/README.md) приняты; д
    [G6/G9 и остаток G7](research/2026-10-28-claude-followup.md#ownership-findings) — кандидаты, не новая принятая функциональность.
 6. **M1/M2/M4:** [offscreen GPU/lifetime и typed round-trip](debt.md#automatic-checks); остаток M5 — macOS 15/Developer ID при доступном окружении.
    Разделять вычисления, кадр и поставку; не запускать полную матрицу без причины.
-7. **Ресурсы/Wiki — остатки:** UI28-15/25/26, MAP28-02, [Wiki](proposals/2026-10-28-editorial-wiki.md), экспорт вкладок модлоадеров и нестандартные renderers.
+7. **Ресурсы/Wiki:** UI28-15, [редактура](proposals/2026-10-28-editorial-wiki.md), [остаток Creative](decisions/0302-native-creative-catalog.md), нестандартные renderers, [ранний цветной обзор Atlas](product/maps.md).
 8. **JIG08-05 — живое окно:** [границы проверки](../measurements/jigsaw-live-2026-11-08.json); для приёмки фокуса, мыши и Open нужен щелчок по видимому тестовому окну.
     Широкий JIG27 [отложен](product/jigsaw-structure-packs.md#оставшаяся-игровая-проверка-jig27); доработки COL03 с registry/ресурсами модов исключены пользователем 08.11.
 9. **Анимации: AN1/AN3/AN4/AN5 ✓** в принятых границах 1.21.1; [результаты и точный остаток](research/2026-10-28-claude-entity-animation.md#текущий-статус).
