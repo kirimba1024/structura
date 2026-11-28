@@ -1,0 +1,105 @@
+{
+  "scope": "CLEAN03/M1: Search Properties requires a successful current entity pick; diagnostic inspection reuses its validated entity",
+  "base_commit": "365680714b92b510f19b4123c084251f2c58a92e",
+  "snapshot": "Actual shared working tree; pre-existing edits preserved. No clean-HEAD build claimed.",
+  "failure": "When an entity was already selected, failed or missing source reads left that selection intact. Search checked only its identity and could open old Properties despite the failed new pick.",
+  "changes": [
+    "selectCreature calls onSelect only after accepting the current source and the selection. No new stored receipt or task owner.",
+    "Search checks that accepted entity before opening Properties. Missing, failed, cancelled and superseded picks cannot reuse old selection identity.",
+    "The diagnostic route selects its already-read current entity synchronously, checks acceptance and removes the duplicate column read and identity recheck."
+  ],
+  "sources_sha256": {
+    "Modules/Features/Editing/Sources/EditingSelection.swift": "647bea520d1f8ec6b991817f1c8029b3eed59a2fdfc30f23548db7149ba22516",
+    "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift": "6a18ceebc2d7aaf987fd6aac8179413339580dca1f900f839f2dd16f6af87867",
+    "Modules/Shell/Sources/App/CrashReportPanel.swift": "9902fbd723291e831cb8239c80cafd2f9cdbcc33df4478190828ca08b3f3ebb9",
+    "Modules/Shell/Tests/SearchEntitySelectionFailureTests.swift": "9866e68731c28f6c185960cd90d3f3376af3f1681e086f5b75d9b424ae201785"
+  },
+  "verification": [
+    {
+      "command": "test SearchEntitySelectionFailureTests SelectionEntityShapeFailureTests SearchWorkspaceTests SemanticWorkflowContinuityTests/testCrashReportSurvivesInspectingTwoLocationsAndClearsWithItsDocument",
+      "pid": 89515,
+      "status": "passed",
+      "seconds": 19.137,
+      "source_sha256": "d0d2991ce2933dc78ce8591213d8555c17d4eb6788320702ac6d2517e8638dbe",
+      "sources_unchanged": true,
+      "run": "20261128T040847.469698Z-c95a9a",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 89523,
+          "status": "passed",
+          "seconds": 18.716,
+          "log": "<PROJECT>/build/dev/runs/20261128T040847.469698Z-c95a9a/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 19,
+            "passedTests": 19,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    },
+    {
+      "command": "test SearchEntitySelectionFailureTests SelectionEntityShapeFailureTests SearchWorkspaceTests SemanticWorkflowContinuityTests/testCrashReportSurvivesInspectingTwoLocationsAndClearsWithItsDocument --asan",
+      "pid": 89554,
+      "status": "passed",
+      "seconds": 67.253,
+      "source_sha256": "d0d2991ce2933dc78ce8591213d8555c17d4eb6788320702ac6d2517e8638dbe",
+      "sources_unchanged": true,
+      "run": "20261128T040938.455494Z-cad249",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 89562,
+          "status": "passed",
+          "seconds": 66.608,
+          "log": "<PROJECT>/build/dev/runs/20261128T040938.455494Z-cad249/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 19,
+            "passedTests": 19,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Existing selection is preserved after a failed request; it does not count as success of that request.",
+    "Successful rereading of identical entity data is accepted even if the selection version does not change.",
+    "Validation uses small temporary worlds and controlled in-memory reads, without visible windows or writes to user worlds."
+  ],
+  "initial_verification": {
+    "command": "test SearchEntitySelectionFailureTests SelectionEntityShapeFailureTests SearchWorkspaceTests SemanticWorkflowContinuityTests/testCrashReportSurvivesInspectingTwoLocationsAndClearsWithItsDocument",
+    "pid": 89338,
+    "status": "failed",
+    "seconds": 59.59,
+    "source_sha256": "a67ed0476559776c812482364e62c8b2f6aeadeff62b339b50c958b4e225696c",
+    "sources_unchanged": true,
+    "run": "20261128T040519.062678Z-785b27",
+    "tests": {
+      "totalTestCount": 19,
+      "passedTests": 18,
+      "failedTests": 1,
+      "skippedTests": 0
+    },
+    "correction": "The first integration setup changed files without invalidating WorldStore receipts, so reads correctly reused cached bytes. The regression now invokes the existing document sourcesChanged callback for the affected column before attempting the new pick, and verifies the actual truncated-file read error independently."
+  },
+  "status": "complete for the current-pick admission boundary; other M1 failures remain open",
+  "covered_regressions": {
+    "search_properties": "Identity and cell routes each see missing and truncated entity-region files after the existing source invalidation callback. The prior selection stays identical, but no data editor opens; source bytes and history are restored/unchanged.",
+    "failed_pick": "Both routes decline acknowledgement after missing data, a read error or cancellation even when the same entity is already selected. The real error reaches Issues; absence and cancellation remain distinct.",
+    "unchanged_pick": "Both routes acknowledge a successful identical reread exactly once although targetVersion remains unchanged.",
+    "superseded_pick": "A held old read cannot acknowledge after a new cell selection; an explicit gate releases it without fixed sleeps.",
+    "neighbouring_routes": "Existing Search/marker freshness, entity outline failures, Properties before outline readiness, search fields/inventory and diagnostic reentry scenarios pass with the change."
+  },
+  "commit_projection": "Only own changes are projected onto HEAD. The existing ObjectMatch optional-position changes, CrashReportReview refactor and contract rewrites remain in working files; Debug/ASan verify that shared snapshot, not a clean commit build.",
+  "projected_sources_sha256": {
+    "Modules/Features/Editing/Sources/EditingSelection.swift": "647bea520d1f8ec6b991817f1c8029b3eed59a2fdfc30f23548db7149ba22516",
+    "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift": "89715efd16c4746422639780e15d399d8b9dcfa54e9d6b58009a697fb534dea2",
+    "Modules/Shell/Sources/App/CrashReportPanel.swift": "cf9af06d9fccae34844c4eabe53f3129cb06ed8ecd78ee7ac2fd3c86abdab369",
+    "Modules/Shell/Tests/SearchEntitySelectionFailureTests.swift": "9866e68731c28f6c185960cd90d3f3376af3f1681e086f5b75d9b424ae201785"
+  }
+}

@@ -387,19 +387,18 @@ extension DocumentSession {
         guard await search.validate(generation: request), self.editing === editing, canNavigateWorkspace,
             !editing.busy, editing.preview == nil, !editing.brushModel.strokeActive, match.playerID == nil
         else { return false }
+        var pickedEntity: WorldEntity?
         if let entity = match.entity {
-            editing.selectCreature(entity)
+            editing.selectCreature(entity) { pickedEntity = $0 }
         } else if match.isCreature {
-            editing.selectCreature(at: match.block)
+            editing.selectCreature(at: match.block) { pickedEntity = $0 }
         } else {
             editing.choose(match.block, extending: false)
         }
         await editing.waitForSelection(includingEntityShape: false)
         guard await search.validate(generation: request), self.editing === editing, canNavigateWorkspace else { return false }
-        if let expected = match.entity {
-            guard editing.isSelected(expected) else { return false }
-        } else if match.isCreature {
-            guard let entity = editing.selectedEntity, (try? EntityTree.block(entity.data)) == match.block else { return false }
+        if match.entity != nil || match.isCreature {
+            guard let pickedEntity, editing.isSelected(pickedEntity) else { return false }
         } else {
             guard editing.selectedEntity == nil, editing.selection == BlockSelection(match.block, match.block) else { return false }
         }

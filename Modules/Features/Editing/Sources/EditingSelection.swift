@@ -58,7 +58,7 @@ extension EditingSession {
         submit(.edit(edit, label: "Delete selection"), immediately: brushModel.applyImmediately)
     }
 
-    package func selectCreature(at point: BlockPosition) {
+    package func selectCreature(at point: BlockPosition, onSelect: (@MainActor (WorldEntity) -> Void)? = nil) {
         guard !busy, preview == nil, !brushModel.strokeActive else { return }
         let document = document
         selectionModel.picking.start { [self] ticket in
@@ -69,13 +69,13 @@ extension EditingSession {
                     statusModel.message = "The entity is no longer here"
                     return
                 }
-                select(entity)
+                if select(entity) { onSelect?(entity) }
             } catch is CancellationError {
             } catch { if selectionModel.picking.accepts(ticket) { fail(error) } }
         }
     }
 
-    package func selectCreature(_ expected: WorldEntity) {
+    package func selectCreature(_ expected: WorldEntity, onSelect: (@MainActor (WorldEntity) -> Void)? = nil) {
         guard !busy, preview == nil, !brushModel.strokeActive else { return }
         selectionModel.picking.start { [self] ticket in
             do {
@@ -87,13 +87,13 @@ extension EditingSession {
                     })
                 else {
                     if column?.entities.contains(expected) == true {
-                        select(expected)
+                        if select(expected) { onSelect?(expected) }
                     } else {
                         statusModel.message = "The entity is no longer here"
                     }
                     return
                 }
-                select(entity)
+                if select(entity) { onSelect?(entity) }
             } catch { if selectionModel.picking.accepts(ticket), !(error is CancellationError) { fail(error) } }
         }
     }
@@ -179,15 +179,16 @@ extension EditingSession {
         return EntityIdentity(entity.data).map { EntityIdentity(selectedEntity.data) == $0 } ?? (selectedEntity == entity)
     }
 
-    package func select(_ entity: WorldEntity, shape: EntityShape? = nil) {
-        guard let point = try? EntityTree.block(entity.data) else { return }
+    @discardableResult package func select(_ entity: WorldEntity, shape: EntityShape? = nil) -> Bool {
+        guard let point = try? EntityTree.block(entity.data) else { return false }
         let region = selectionModel.region ?? (selectedEntity == nil && (selection?.volume ?? 0) > 1 ? selectionModel.snapshot : nil)
         let preservesRegion = region?.selected.a.map { BlockSelection($0, region?.selected.b ?? $0).contains(point) } == true
-        guard setSelection(a: point, b: point, entity: entity, preservingRegion: preservesRegion) else { return }
+        guard setSelection(a: point, b: point, entity: entity, preservingRegion: preservesRegion) else { return false }
         if let shape { selectionModel.showInformation(shape, for: entity) }
         if preservesRegion { selectionModel.region = region }
         selectionModel.pickingCorner = nil
         statusModel.message = "Selected \(ObjectNames.label(entity))"
+        return true
     }
 
     @discardableResult package func focusRegion() -> Bool {

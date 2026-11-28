@@ -34,5 +34,5 @@ ReplacementContext связывает Preview с точными UTF-8 входа
 QuarantineReview связывает поля/hex с выбранным raw record; смена записи скрывает прежние детали до чтения. Ошибки запроса колонок и инспекции независимы; поздний результат или ошибка другой записи не публикуются.
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Для Composition и видимого поведения: [общие UI-каноны](../../../docs/ui.md), [редактирование](../../../docs/ui/editing.md).
-Из корня: `./dev map Editing`; пакетные `./dev test Editing` проверяют операции и NBT без Shell/Metal device; `./dev test editing` — интеграцию приложения.
+selectCreature передаёт onSelect только после успешного текущего выбора; select возвращает его принятие. Из корня: `./dev map Editing`; пакетные `./dev test Editing` проверяют операции и NBT без Shell/Metal device; `./dev test editing` — интеграцию приложения.
 Подробности и открытые находки: [долг](../../../docs/debt.md).
