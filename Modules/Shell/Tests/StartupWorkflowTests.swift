@@ -4,6 +4,7 @@ import Document
 import Editing
 import Formats
 import Meshing
+import Observation
 import TestSupport
 import Voxel
 import WorldFiles
@@ -109,13 +110,66 @@ import XCTest
         let session = fixture.session
         session.preferences.recentWorlds = [world.appendingPathComponent("DIM-1").path, world.path]
         session.catalog.refreshWorlds()
-        let deadline = Date(timeIntervalSinceNow: 5)
-        while session.catalog.refreshing, Date() < deadline { try await Task.sleep(for: .milliseconds(10)) }
-        XCTAssertFalse(session.catalog.refreshing)
+        await waitForCatalog(session.catalog)
         XCTAssertEqual(session.preferences.recentWorlds, [world.path])
         XCTAssertEqual(session.catalog.worldShortcuts.first?.url.path, world.path)
         XCTAssertTrue(session.catalog.worldShortcuts.first?.available == true)
         await session.shutdown()
+    }
+
+    func testWorldCatalogKeepsShortcutsWhenSavesCannotBeReadAndRecoversOnRefresh() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent("World catalog " + UUID().uuidString)
+        let saves = root.appendingPathComponent("saves")
+        let original = root.appendingPathComponent("Recent")
+        let another = root.appendingPathComponent("Another recent")
+        let automatic = saves.appendingPathComponent("Discovered")
+        defer { try? FileManager.default.removeItem(at: root) }
+        for world in [original, another, automatic] {
+            try FileManager.default.createDirectory(at: world, withIntermediateDirectories: true)
+            try Data().write(to: world.appendingPathComponent("level.dat"))
+        }
+        let preferences = WorkspacePreferences()
+        preferences.recentWorlds = [original.path]
+        let log = IssueLog(directory: nil, mode: .off)
+        let catalog = DocumentCatalog(preferences: preferences, issues: log, savesDirectory: saves)
+        defer { catalog.stop() }
+        await waitForCatalog(catalog)
+        XCTAssertEqual(catalog.worldShortcuts.map(\.id), [original.path, automatic.path])
+        XCTAssertTrue(log.issues.isEmpty)
+
+        try FileManager.default.removeItem(at: saves)
+        try Data().write(to: saves)
+        preferences.recentWorlds = [another.path, original.path]
+        catalog.refreshWorlds()
+        await waitForCatalog(catalog)
+        XCTAssertEqual(catalog.worldShortcuts.map(\.id), [another.path, original.path, automatic.path])
+        XCTAssertTrue(catalog.worldShortcuts.allSatisfy(\.available))
+        XCTAssertEqual(preferences.recentWorlds, [another.path, original.path])
+        XCTAssertThrowsError(try FileManager.default.contentsOfDirectory(at: saves, includingPropertiesForKeys: nil)) { error in
+            XCTAssertEqual(log.issues.map(\.text), ["Unable to read worlds: " + error.localizedDescription])
+        }
+
+        try FileManager.default.removeItem(at: saves)
+        let replacement = saves.appendingPathComponent("Discovered again")
+        try FileManager.default.createDirectory(at: replacement, withIntermediateDirectories: true)
+        try Data().write(to: replacement.appendingPathComponent("level.dat"))
+        catalog.refreshWorlds()
+        await waitForCatalog(catalog)
+        XCTAssertEqual(catalog.worldShortcuts.map(\.id), [another.path, original.path, replacement.path])
+        XCTAssertEqual(log.issues.count, 1)
+    }
+
+    private func waitForCatalog(_ catalog: DocumentCatalog) async {
+        if catalog.refreshing {
+            let ready = expectation(description: "World catalog completed")
+            withObservationTracking {
+                _ = catalog.refreshing
+            } onChange: {
+                ready.fulfill()
+            }
+            await fulfillment(of: [ready], timeout: 5)
+        }
+        XCTAssertFalse(catalog.refreshing)
     }
 
     func testWorldOpeningReplacesTheMissingShortcutOnlyAfterSuccessAndRemembersItsOwner() async throws {

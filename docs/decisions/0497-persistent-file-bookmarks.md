@@ -32,3 +32,31 @@ WorkspacePreferences сохраняет URL вместе с Foundation bookmark 
 
 Контракт — [открытие](../product/open-and-fly.md).
 SDK — [разрешение bookmarks](https://developer.apple.com/documentation/foundation/nsurl/init%28resolvingbookmarkdata%3Aoptions%3Arelativeto%3Abookmarkdataisstale%3A%29).
+
+28.11.2026. Чтение каталога saves может завершиться отказом независимо от
+недавних путей. WorldLocations возвращает нормализованные недавние ярлыки
+и результат чтения каталога. Отсутствующая папка даёт пустой найденный список.
+Оборванная ссылка и другие ошибки сохраняют исходную причину.
+
+Shell принимает недавние ярлыки текущего запроса даже при отказе каталога.
+Issues показывает причину, а предыдущий найденный список остаётся доступен
+до успешного чтения. Совпадающие ярлыки показываются один раз в порядке
+недавних миров. Поздний результат по старому запросу отклоняется.
+
+Пакетный шаг `./dev test --package-build-system native WorldFilesTests.WorldLocationsTests`
+прошёл 6/6 без пропусков в составе `20261128T112408.127540Z-64fe8c`.
+PID runner 73547, SHA-256 неизменного снимка
+`ce44faa3ec588501b8fab2e021e210fc2c6b4e9b74c26693c9475536184e04d1`.
+Журнал `package-tests.log`. Проверены отсутствие saves, оборванная ссылка,
+дедупликация level.dat и наследование владельца серверных и пользовательских измерений.
+
+Три проверки Shell прошли в общем offscreen Debug-прогоне
+`20261128T113603.529836Z-de3668`, PID 80939, журнал `tests.log`.
+Их запустил `./dev test` с селекторами
+`StartupWorkflowTests/testWorldCatalogKeepsShortcutsWhenSavesCannotBeReadAndRecoversOnRefresh`,
+`StartupWorkflowTests/testCatalogMigratesDimensionBookmarksWithoutInventingAdditionalWorlds` и
+`PreferencesTests/testFilePreferencesFollowMovedParentAndRefreshForAnotherRestart`.
+XCTest подтвердил каждый результат. Общий набор дал 11/12 из-за отдельного сценария Isolate.
+SHA-256 неизменного снимка
+`9327902d25dc0406f8560410bcff16d89e08b5adfb3aed9f1cc55745deb57007`.
+Все пять Swift-файлов каталога совпали в пакетном и offscreen-прогонах.

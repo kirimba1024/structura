@@ -16,29 +16,43 @@ package enum WorldLocations {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/minecraft/saves", isDirectory: true)
     }
 
-    package static func discover(recent: [String]) -> (shortcuts: [WorldShortcut], recent: [String]) {
-        let manager = FileManager.default
-        let found = (try? manager.contentsOfDirectory(at: minecraftSaves, includingPropertiesForKeys: [.isDirectoryKey], options: .skipsHiddenFiles)) ?? []
+    package static func discover(
+        recent: [String], in savesDirectory: URL = minecraftSaves
+    ) -> (recent: [WorldShortcut], discovered: Result<[WorldShortcut], any Error>) {
+        let remembered = shortcuts(recent.map { URL(fileURLWithPath: $0) }, keepingUnavailable: true)
+        let discovered = Result {
+            let worlds = try entries(in: savesDirectory)
+            return shortcuts(
+                worlds.sorted { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending },
+                keepingUnavailable: false)
+        }
+        return (remembered, discovered)
+    }
+
+    private static func shortcuts(_ urls: [URL], keepingUnavailable: Bool) -> [WorldShortcut] {
         var seen = Set<String>()
-        var remembered = Set<String>()
-        var paths: [String] = []
-        var shortcuts: [WorldShortcut] = []
-        func append(_ world: URL, keepingUnavailable: Bool) {
-            guard seen.insert(world.path).inserted else { return }
-            let available = manager.fileExists(atPath: world.appendingPathComponent("level.dat").path)
-            guard available || keepingUnavailable else { return }
-            shortcuts.append(WorldShortcut(url: world, available: available))
+        return urls.compactMap { url in
+            let world = root(url)
+            guard seen.insert(world.path).inserted else { return nil }
+            let available = FileManager.default.fileExists(atPath: world.appendingPathComponent("level.dat").path)
+            return available || keepingUnavailable ? WorldShortcut(url: world, available: available) : nil
         }
-        for path in recent {
-            let world = root(URL(fileURLWithPath: path))
-            guard remembered.insert(world.path).inserted else { continue }
-            paths.append(world.path)
-            append(world, keepingUnavailable: true)
+    }
+
+    private static func entries(in directory: URL) throws -> [URL] {
+        let manager = FileManager.default
+        do {
+            return try manager.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.isDirectoryKey], options: .skipsHiddenFiles)
+        } catch let error as CocoaError where isMissing(error) {
+            do { _ = try manager.attributesOfItem(atPath: directory.path) } catch let lookup as CocoaError where isMissing(lookup) { return [] }
+            throw error
         }
-        for url in found.sorted(by: { $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending }) {
-            append(root(url), keepingUnavailable: false)
-        }
-        return (shortcuts, paths)
+    }
+
+    private static func isMissing(_ error: CocoaError) -> Bool {
+        guard error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile else { return false }
+        guard let cause = error.userInfo[NSUnderlyingErrorKey] as? NSError, cause.domain == NSPOSIXErrorDomain else { return true }
+        return cause.code == Int(POSIXErrorCode.ENOENT.rawValue)
     }
 
     private static func root(_ input: URL) -> URL {
