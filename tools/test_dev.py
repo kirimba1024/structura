@@ -169,6 +169,50 @@ class DevelopmentCommandsTests(unittest.TestCase):
                                 env=environment, capture_output=True, text=True, timeout=15)
         self.assertEqual(result.returncode, 0, result.stderr)
 
+    def test_pre_commit_refuses_changes_to_the_effective_index(self):
+        hooks = Path(__file__).resolve().parent / "hooks"
+        git = ["git", "-C", str(self.root)]
+        commit = [*git, "-c", f"core.hooksPath={hooks}", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                  "commit", "-qm", "Fixture changes"]
+        head = subprocess.check_output([*git, "rev-parse", "HEAD"])
+        (self.root / "picked.txt").write_text("Reviewed\n")
+        (self.root / "late.txt").touch()
+        subprocess.run([*git, "add", "--", "picked.txt"], check=True)
+        subprocess.run([*git, "add", "-N", "--", "late.txt"], check=True)
+        dev = self.root / "dev"
+        check = "#!/bin/sh\nset -eu\n[ \"$STRUCTURA_FORMAT_STAGED\" = 1 ]\n[ \"$*\" = 'check --quick' ]\n"
+        dev.write_text(check + "git add -- late.txt\n")
+        dev.chmod(0o700)
+
+        partial = ["--", "picked.txt"]
+        alternate = dict(os.environ, GIT_INDEX_FILE=str(self.root / "alternate.index"))
+        subprocess.run([*git, "read-tree", "HEAD"], env=alternate, check=True)
+        subprocess.run([*git, "add", "--", "picked.txt"], env=alternate, check=True)
+        for mode, selection, environment in (("default", [], None), ("path", partial, None), ("alternate", [], alternate)):
+            with self.subTest(mode=mode):
+                result = subprocess.run([*commit, *selection], env=environment, capture_output=True, text=True, timeout=10)
+                self.assertEqual(result.returncode, 1, result.stderr)
+                self.assertIn("Staged Git content changed during pre-commit checks", result.stderr)
+                self.assertEqual(subprocess.check_output([*git, "rev-parse", "HEAD"]), head)
+
+        dev.write_text(check + "touch picked.txt\ngit update-index --refresh\n")
+        (self.root / "picked.txt").write_text("Selected working content\n")
+        subprocess.run([*commit, *partial], check=True, capture_output=True, timeout=10)
+        committed_paths = [*git, "diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD"]
+        self.assertEqual(subprocess.check_output(committed_paths).splitlines(), [b"picked.txt"])
+        self.assertEqual(subprocess.check_output([*git, "show", "HEAD:picked.txt"]), b"Selected working content\n")
+        remaining = subprocess.check_output([*git, "diff", "--cached", "--name-only"])
+        self.assertEqual(remaining.splitlines(), [b"late.txt"])
+
+        default_index = [*git, "ls-files", "--stage", "-z"]
+        default_entries = subprocess.check_output(default_index)
+        (self.root / "alternate.txt").write_text("Selected through GIT_INDEX_FILE\n")
+        subprocess.run([*git, "read-tree", "HEAD"], env=alternate, check=True)
+        subprocess.run([*git, "add", "--", "alternate.txt"], env=alternate, check=True)
+        subprocess.run(commit, env=alternate, check=True, capture_output=True, timeout=10)
+        self.assertEqual(subprocess.check_output(committed_paths).splitlines(), [b"alternate.txt"])
+        self.assertEqual(subprocess.check_output(default_index), default_entries)
+
     def test_failure_is_recorded_and_stops_following_steps(self):
         with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
             result = dev_runs.run_steps(self.root, "failure", lambda folder: [

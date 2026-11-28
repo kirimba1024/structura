@@ -1,4 +1,29 @@
 #!/bin/sh
 set -eu
+
+staged_content_hash() {
+    python3 - <<'PY'
+import hashlib
+import subprocess
+
+try:
+    empty_tree = subprocess.check_output(["git", "hash-object", "-t", "tree", "--stdin"], input=b"").decode("ascii").strip()
+    staged = subprocess.check_output([
+        "git", "--no-optional-locks", "diff", "--cached", "--raw", "-z", "--no-abbrev",
+        "--no-renames", "--no-ext-diff", "--no-color", "--no-relative",
+        "--ignore-submodules=none", "--ita-invisible-in-index", empty_tree, "--",
+    ])
+except (OSError, subprocess.CalledProcessError):
+    raise SystemExit("Cannot read staged Git content for pre-commit verification.")
+print(hashlib.sha256(staged).hexdigest())
+PY
+}
+
 export STRUCTURA_FORMAT_STAGED=1
-exec ./dev check --quick
+before=$(staged_content_hash)
+./dev check --quick
+after=$(staged_content_hash)
+if [ "$before" != "$after" ]; then
+    printf '%s\n' 'Staged Git content changed during pre-commit checks. Review the staged changes and retry the commit.' >&2
+    exit 1
+fi
