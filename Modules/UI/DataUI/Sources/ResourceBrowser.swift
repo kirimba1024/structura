@@ -9,6 +9,7 @@ package struct ResourceBrowser: View {
     @Bindable package var browser: ResourceBrowserSession
     package let selected: String
     package let choose: (CatalogChoice) -> Void
+    private let chooseFromCard: ((CatalogChoice) -> Void)?
     private let types: [ResourceCatalogKind]
     private let typeSelection: Binding<ResourceCatalogKind>?
     private let canChangeType: Bool
@@ -138,7 +139,7 @@ package struct ResourceBrowser: View {
             LazyVGrid(columns: columns, spacing: 4) {
                 ForEach(browser.content?.choices ?? []) { entry in
                     Button {
-                        select(entry)
+                        select(entry, using: chooseFromCard)
                     } label: {
                         VStack(spacing: 0) {
                             CatalogThumbnail(
@@ -225,9 +226,9 @@ package struct ResourceBrowser: View {
         }
     }
 
-    private func select(_ entry: CatalogChoice) {
+    private func select(_ entry: CatalogChoice, using action: ((CatalogChoice) -> Void)? = nil) {
         guard browser.isCurrent, canChoose else { return }
-        choose(entry)
+        (action ?? choose)(entry)
         if !embedded { close() }
     }
 
@@ -255,7 +256,7 @@ package struct ResourceBrowser: View {
         if event.keyCode == 36 || event.keyCode == 76 || event.keyCode == 49 && keyboardChoice != nil {
             if !event.isARepeat {
                 if let keyboardChoice {
-                    if let entry = browser.content?.choices.first(where: { $0.id == keyboardChoice }) { select(entry) }
+                    if let entry = browser.content?.choices.first(where: { $0.id == keyboardChoice }) { select(entry, using: chooseFromCard) }
                 } else if searching {
                     if browser.isCurrent { selectFirst() } else { submitted = browser.request }
                 }
@@ -297,11 +298,12 @@ package struct ResourceBrowser: View {
         showsNames: Bool = true, allows3DPreviews: Bool = true, types: [ResourceCatalogKind] = [], typeSelection: Binding<ResourceCatalogKind>? = nil,
         canChangeType: Bool = true,
         customIdentifier: ((String) -> Void)? = nil, maximumContentHeight: CGFloat? = nil, onClose: (() -> Void)? = nil,
-        choose: @escaping (CatalogChoice) -> Void
+        chooseFromCard: ((CatalogChoice) -> Void)? = nil, choose: @escaping (CatalogChoice) -> Void
     ) {
         self.browser = browser
         self.selected = selected
         self.choose = choose
+        self.chooseFromCard = chooseFromCard
         self.types = types
         self.typeSelection = typeSelection
         self.canChangeType = canChangeType

@@ -75,7 +75,10 @@ struct ScenePalette: View {
                         get: { tab.catalogKind },
                         set: { value in
                             if let tab = ScenePaletteTab.allCases.first(where: { $0.catalogKind == value }) { session.choosePaletteTab(tab) }
-                        }), canChangeType: session.canChangeEditorMode
+                        }), canChangeType: session.canChangeEditorMode,
+                    chooseFromCard: { entry in
+                        session.choosePalette(entry.identifier, kind: tab.kind, closeBlockControls: embedded)
+                    }
                 ) { entry in
                     session.choosePalette(entry.identifier, kind: tab.kind)
                 }.id(tab)
@@ -131,13 +134,14 @@ extension DocumentSession {
         choosePointerTool(.paint)
     }
 
-    func choosePalette(_ identifier: String, kind: IndividualKind) {
+    func choosePalette(_ identifier: String, kind: IndividualKind, closeBlockControls: Bool = false) {
         guard canChoosePalette, kind != .player, let editing else { return }
         let tab: ScenePaletteTab = kind == .block ? .blocks : kind == .item ? .items : .init(entity: identifier)
         guard beginPaintPlacement(tab) else { return }
         entityTransform.reset()
         let version = editing.structure?.clipboard.dataVersion ?? editing.worldDataVersion ?? MinecraftTarget.dataVersion
         let navigation = workspaceRevision
+        let controlsRevision = closeBlockControls && toolControlsShown ? toolControlsVisibilityRevision : nil
         let materials = editing.exportMaterials
         palettePlacement.start { [self] ticket in
             do {
@@ -150,6 +154,7 @@ extension DocumentSession {
                 else { return }
                 if kind == .block {
                     editing.chooseMaterial(identifier)
+                    if controlsRevision == toolControlsVisibilityRevision { toolControlsShown = false }
                 } else {
                     let value = try await editing.files.run { try template.clipboard(catalog: materials?.blockCatalog) }
                     guard palettePlacement.accepts(ticket), self.editing === editing, workspaceRevision == navigation, canChoosePalette, paintCatalogShown,

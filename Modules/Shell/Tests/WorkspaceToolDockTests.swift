@@ -2,7 +2,6 @@ import AppKit
 import Assets
 import Concurrency
 import CryptoKit
-import DataUI
 import Editing
 import Formats
 import Maps
@@ -18,6 +17,7 @@ import WorldModel
 import XCTest
 import simd
 
+@testable import DataUI
 @testable import PixelUI
 @testable import Shell
 
@@ -952,6 +952,62 @@ private struct CapturedWorkspaceControls: View {
             }
             host.rootView = AnyView(EmptyView())
         }
+        await session.shutdown()
+    }
+
+    func testChoosingPaintBlockCardClosesControlsAndReopensWithItsMaterial() async throws {
+        defer { closeHosts() }
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let identifier = "minecraft:oak_log"
+        XCTAssertNotEqual(editing.materialModel.blockIdentifier, identifier)
+        session.choosePointerTool(.paint)
+        session.preparePaletteBrowsers()
+        let browser = try XCTUnwrap(session.paletteBrowsers[.blocks])
+        browser.search = identifier
+        let host = host(WorkspaceView(session: session), size: CGSize(width: 1040, height: 600))
+        await waitForLayout(
+            host,
+            when: {
+                browser.isCurrent && browser.content?.choices.first?.identifier == identifier
+                    && session.sceneOverlayFrames["overlay.context"] != nil
+                    && self.hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Oak Log\n") == true }
+            })
+
+        let card = try target("Oak Log", in: host)
+        let point = card.convert(CGPoint(x: card.bounds.midX, y: card.bounds.midY), to: nil)
+        let viewport = try XCTUnwrap(descendants(host).compactMap { $0 as? MetalViewport }.first)
+        XCTAssertTrue(session.toolControlsShown)
+        XCTAssertFalse(viewport.pointsAtScene(point))
+
+        let input = try XCTUnwrap(descendants(host).compactMap { $0 as? ResourceBrowserKeyView }.first)
+        let initialChoice = session.palettePlacement.generation
+        for (text, code) in [("\u{f701}", UInt16(125)), ("\r", 36)] {
+            let event = try XCTUnwrap(
+                NSEvent.keyEvent(
+                    with: .keyDown, location: .zero, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                    windowNumber: 0, context: nil, characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: code))
+            XCTAssertTrue(try XCTUnwrap(input.handle)(event), "The mounted catalog did not handle key \(code)")
+            await waitForLayout(host)
+        }
+        XCTAssertGreaterThan(session.palettePlacement.generation, initialChoice)
+
+        await session.palettePlacement.wait()
+        await waitForLayout(host, when: { !session.sceneOverlayFrames.keys.contains { $0.hasPrefix("overlay.context") } })
+        XCTAssertEqual(editing.materialModel.blockIdentifier, identifier)
+        XCTAssertEqual(session.selectedPointerTool, .paint)
+        XCTAssertTrue(session.paintCatalogShown)
+        XCTAssertFalse(session.toolControlsShown)
+        XCTAssertTrue(viewport.pointsAtScene(point))
+
+        session.choosePointerTool(.paint)
+        await waitForLayout(host, when: { session.sceneOverlayFrames["overlay.context.catalog"] != nil })
+        XCTAssertTrue(session.toolControlsShown)
+        XCTAssertEqual(browser.search, identifier)
+        XCTAssertEqual(try target("Paint material", in: host).accessibilityHelp(), "Paint material\n" + identifier)
         await session.shutdown()
     }
 

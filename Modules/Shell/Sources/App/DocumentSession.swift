@@ -187,7 +187,10 @@ struct TerrainRequestGate {
     var scenePanelWidth: CGFloat { 0 }
     var sceneOverlayFrames: [String: CGRect] = [:]
     var sceneOverlayExclusions: [CGRect] { sceneOverlayFrames.keys.sorted().compactMap { sceneOverlayFrames[$0] } }
-    var toolControlsShown = false
+    var toolControlsShown = false {
+        didSet { if toolControlsShown != oldValue { toolControlsVisibilityRevision &+= 1 } }
+    }
+    @ObservationIgnored private(set) var toolControlsVisibilityRevision: UInt64 = 0
     var selectionInspector: (target: SelectionInspectorTarget, page: InspectorPage)?
     var selectionActions: SelectionActionsContext?
     var inspectorPage: InspectorPage?
