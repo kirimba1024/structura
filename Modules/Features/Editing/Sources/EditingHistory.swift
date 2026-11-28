@@ -201,11 +201,11 @@ import WorldModel
         releaseUnreachableStates()
     }
 
-    package func discardPlayerActions() {
+    package func discardPlayerActions(for identities: Set<String>? = nil) {
         let previous = cursor
         cursor = 0
         actions = actions.enumerated().compactMap { index, action in
-            if case .player = action { return nil }
+            if case .player(let player) = action, identities?.contains(player.identity) ?? true { return nil }
             if index < previous { cursor += 1 }
             return action
         }

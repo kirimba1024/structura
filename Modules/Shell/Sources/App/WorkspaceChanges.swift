@@ -34,7 +34,7 @@ import WorldModel
         case .document(_, let editing):
             editing.objectModel.drafts.isDirty ? "Unapplied object fields" : "Unsaved document"
         case .player(let session, let player):
-            (session.players.hasPendingInput(for: player.id) ? "Unapplied player fields" : "Unsaved player data") + " · " + player.world.lastPathComponent
+            (session.players.hasUnacceptedInput(for: player.id) ? "Unapplied player changes" : "Unsaved player data") + " · " + player.world.lastPathComponent
         case .template: "Template changes have no saved file"
         }
     }
@@ -70,7 +70,7 @@ extension AppSession {
     var pendingChanges: [WorkspaceChange] {
         documentSessions.filter { !$0.isJigsawWorkspace }.flatMap { session in
             let document = session.editing.flatMap { $0.hasUnsavedChanges ? WorkspaceChange.document(session, $0) : nil }
-            return (document.map { [$0] } ?? []) + session.players.pendingProfiles.map { WorkspaceChange.player(session, $0) }
+            return (document.map { [$0] } ?? []) + session.players.profilesForSaveAll.map { WorkspaceChange.player(session, $0) }
         } + individual.modifiedDrafts.map(WorkspaceChange.template)
     }
 }

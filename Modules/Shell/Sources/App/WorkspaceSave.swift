@@ -37,7 +37,7 @@ import WorldModel
         var unsaved = false
         for target in targets {
             let dirty = await target.editing?.needsSaving() == true
-            unsaved = unsaved || dirty || target.players.hasUnsavedChanges
+            unsaved = unsaved || dirty || target.players.hasUnsavedChanges || target.players.hasUnacceptedInput
         }
         try checkCurrent()
         guard !unsaved else { throw WorldError.invalid("New changes appeared while saving. Review them before quitting.") }

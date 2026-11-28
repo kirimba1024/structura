@@ -44,7 +44,11 @@ import Voxel
     }
 
     func response(to alert: NSAlert) async -> NSApplication.ModalResponse {
-        await present(alert.window) { window, completion in
+        await response(to: alert, allowingAttachedSheet: false)
+    }
+
+    func response(to alert: NSAlert, allowingAttachedSheet: Bool) async -> NSApplication.ModalResponse {
+        await present(alert.window, allowingAttachedSheet: allowingAttachedSheet) { window, completion in
             alert.beginSheetModal(for: window, completionHandler: completion)
         }
     }

@@ -118,7 +118,7 @@ import XCTest
             XCTAssertFalse(editing.hasUnsavedChanges)
             XCTAssertEqual(try Data(contentsOf: profile.file), profile.original)
             XCTAssertEqual(session.players.text, playerText)
-            XCTAssertTrue(session.players.hasUnsavedChanges(for: profile.player.id))
+            XCTAssertTrue(session.players.hasUnacceptedInput(for: profile.player.id))
             XCTAssertEqual(session.players.hasPendingInput(for: profile.player.id), pendingInput)
             let savedBytes = try Data(contentsOf: fixture.file)
             session.open(fixture.file)

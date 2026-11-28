@@ -30,6 +30,7 @@ import XCTest
         await session.reload()
         await session.choose(scenario.player.id)
         session.text = try SNBT.encode(scenario.updated)
+        try await session.acceptInventoryInput(for: scenario.player.id)
         await session.choose(second.id)
         session.text = session.text.replacingOccurrences(of: "42L", with: "43L")
         do {
@@ -142,7 +143,7 @@ import XCTest
         return session
     }
 
-    func testChoosingReopeningAndRefreshingKeepEachPlayersDraft() async throws {
+    func testChoosingReopeningAndRefreshingKeepEachPlayersAppliedChanges() async throws {
         let scenario = try PlayerSaveScenario(nested: false)
         defer { scenario.remove() }
         let second = try secondPlayer(scenario)
@@ -151,9 +152,11 @@ import XCTest
         session.text = firstText
         await session.choose(scenario.player.id)
         XCTAssertEqual(session.text, firstText)
+        try await session.acceptInventoryInput(for: scenario.player.id)
         await session.choose(second.id)
         let secondText = session.text.replacingOccurrences(of: "42L", with: "43L")
         session.text = secondText
+        try await session.acceptInventoryInput(for: second.id)
         await session.choose(scenario.player.id)
         await session.loadIfNeeded()
         await session.reload()
@@ -161,7 +164,7 @@ import XCTest
         await session.choose(second.id)
         XCTAssertEqual(session.text, secondText)
         XCTAssertTrue(session.hasUnsavedChanges)
-        await session.reload(discardingDrafts: true)
+        await session.refreshCatalog(revertingChanges: true)
         XCTAssertFalse(session.hasUnsavedChanges)
         XCTAssertEqual(try SNBT.decode(session.text), second.player)
     }
@@ -184,12 +187,13 @@ import XCTest
         XCTAssertEqual(try Data(contentsOf: scenario.file), external)
     }
 
-    func testSaveAllWritesBothDraftsAndKeepsTheChosenPlayer() async throws {
+    func testSaveAllWritesAppliedProfilesAndCurrentInputWithoutChangingTheChosenPlayer() async throws {
         let scenario = try PlayerSaveScenario(nested: false)
         defer { scenario.remove() }
         let second = try secondPlayer(scenario)
         let session = await session(scenario)
         session.text = try SNBT.encode(scenario.updated)
+        try await session.acceptInventoryInput(for: scenario.player.id)
         await session.choose(second.id)
         session.text = session.text.replacingOccurrences(of: "42L", with: "43L")
         var choices: [String?] = []

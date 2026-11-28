@@ -45,6 +45,8 @@ enum EditorSaveOwner: Equatable {
                 detail = "Choose a saved player first."
             } else if session.entityTransform.hasPlayerPreview, session.scenePlayer.selected?.id == id {
                 detail = "Player position preview. Save player accepts this position and writes the profile."
+            } else if let id, session.players.hasUnacceptedInput(for: id) {
+                detail = "Current player input awaits Apply or Save player. Save validates all tabs before writing."
             } else if unsaved {
                 detail = "Unsaved player changes. Save player validates and writes this profile."
             } else {
@@ -217,6 +219,11 @@ enum EditorCommand: CaseIterable, Hashable {
             if self == .cancel { return nil }
         }
         if self == .save { return saveDisabledReason(in: session, owner: owner ?? session.saveOwner) }
+        if self == .apply, let id = session.playerSaveContext?.playerID {
+            if session.players.busy { return "Wait for the current player operation to finish" }
+            return session.players.hasUnacceptedInput(for: id) ? nil : "There are no player changes to apply"
+        }
+        if self == .cancel, let id = session.playerSaveContext?.playerID, session.players.hasUnacceptedInput(for: id) { return nil }
         if self == .apply, let context = session.activeDataContext, context.target != .player, let editing = session.editing, editing.preview == nil {
             if editing.retired { return "This document is no longer active" }
             if editing.busy || editing.fileBusy { return "Wait for the current edit or file operation to finish" }
@@ -275,6 +282,14 @@ enum EditorCommand: CaseIterable, Hashable {
             case .player: session.saveCurrentPlayer()
             case .document: perform(in: session.editing)
             }
+            return
+        }
+        if self == .apply, session.playerSaveContext != nil {
+            session.applyPlayerDataChanges()
+            return
+        }
+        if self == .cancel, let id = session.playerSaveContext?.playerID, session.players.hasUnacceptedInput(for: id) {
+            session.players.cancelFieldInput()
             return
         }
         if self == .apply, let context = session.activeDataContext, context.target != .player, session.editing?.preview == nil {

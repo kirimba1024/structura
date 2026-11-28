@@ -24,7 +24,7 @@ import XCTest
 }
 
 @MainActor final class PlayerSaveRecoveryTests: XCTestCase {
-    func testAmbiguousInventoryRefusesRawSaveAndKeepsTheDraftAndOriginalProfile() async throws {
+    func testAmbiguousInventoryRefusesRawSaveAndKeepsCurrentInputAndOriginalProfile() async throws {
         for nested in [false, true] {
             let scenario = try PlayerSaveScenario(nested: nested)
             defer { scenario.remove() }
@@ -47,7 +47,8 @@ import XCTest
             let accepted = await players.save()
             XCTAssertFalse(accepted)
             XCTAssertEqual(players.text, text)
-            XCTAssertTrue(players.hasUnsavedChanges)
+            XCTAssertFalse(players.hasUnsavedChanges)
+            XCTAssertTrue(players.hasUnacceptedInput(for: scenario.player.id))
             XCTAssertTrue(players.savedFiles.isEmpty)
             XCTAssertEqual(try Data(contentsOf: scenario.file), bytes)
             XCTAssertTrue(issues.issues.contains { $0.text.contains("ambiguous inventory") })
@@ -139,13 +140,14 @@ import XCTest
             XCTAssertTrue(writes.withLock { $0.isEmpty })
             await players.choose(otherID)
             players.text = players.text.replacingOccurrences(of: "42L", with: "43L")
+            try await players.acceptInventoryInput(for: otherID)
             let otherDraft = players.text
             await players.choose(scenario.player.id)
             let stillClean = await players.save()
             XCTAssertTrue(stillClean, players.status)
             XCTAssertTrue(writes.withLock { $0.isEmpty })
             XCTAssertTrue(players.hasUnsavedChanges)
-            XCTAssertEqual(players.draftText(for: otherID), otherDraft)
+            XCTAssertEqual(players.documentText(for: otherID), otherDraft)
             XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
             let input = players.inventoryInput(for: scenario.player.id).editor(key: "Inventory", path: [], dataVersion: 3955)
             let stack = try XCTUnwrap(scenario.player.player["Inventory"]?.items.first { $0["Slot"] == .byte(3) })
@@ -168,7 +170,7 @@ import XCTest
             XCTAssertEqual(saved.player["Inventory"]?.items.first { $0["Slot"] == .byte(3) }?["count"], .int(5))
             XCTAssertEqual(saved.player["Health"], .float(9.25))
             XCTAssertEqual(saved.player["Foreign"], scenario.player.player["Foreign"])
-            XCTAssertEqual(players.draftText(for: otherID), otherDraft)
+            XCTAssertEqual(players.documentText(for: otherID), otherDraft)
             XCTAssertEqual(try Data(contentsOf: other), otherBytes)
         }
     }
@@ -272,6 +274,34 @@ import XCTest
         }
     }
 
+    func testSaveWritesAcceptedDataAndKeepsRawChangedDuringAcceptance() async throws {
+        for saveAll in [false, true] {
+            let scenario = try PlayerSaveScenario(nested: false, rich: true)
+            defer { scenario.remove() }
+            let session = PlayerSession()
+            session.world = scenario.world
+            await session.reload()
+            let newer = try NBTPath("CustomPlayer").replacing(in: scenario.updated, with: .long(43))
+            let newerText = try SNBT.encode(newer)
+            session.text = try SNBT.encode(scenario.updated)
+            session.acceptedChange = { [weak session] _ in session?.text = newerText }
+
+            if saveAll {
+                do {
+                    try await session.saveAll()
+                    XCTFail("Save all must report newer input still pending")
+                } catch { XCTAssertEqual(error.localizedDescription, "Player data changed while saving") }
+            } else {
+                let saved = await session.save()
+                XCTAssertTrue(saved, session.status)
+            }
+            try scenario.verify()
+            XCTAssertTrue(session.text.utf8.elementsEqual(newerText.utf8))
+            XCTAssertTrue(session.hasUnacceptedInput)
+            XCTAssertFalse(session.hasUnsavedChanges)
+        }
+    }
+
     func testNewInputSurvivesReloadFailureAfterItsEarlierVersionWasSaved() async throws {
         let scenario = try PlayerSaveScenario(nested: false, rich: true)
         defer { scenario.remove() }
@@ -293,7 +323,8 @@ import XCTest
         let saved = await saving.value
         XCTAssertTrue(saved, session.status)
         XCTAssertEqual(session.text, text)
-        XCTAssertTrue(session.hasUnsavedChanges)
+        XCTAssertFalse(session.hasUnsavedChanges)
+        XCTAssertTrue(session.hasUnacceptedInput(for: scenario.player.id))
         XCTAssertEqual(try PlayerStorage.list(scenario.world).first?.player, scenario.updated)
         let reloaded = await session.reload()
         XCTAssertTrue(reloaded)

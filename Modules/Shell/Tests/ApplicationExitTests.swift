@@ -42,6 +42,74 @@ import XCTest
         await session.shutdown()
     }
 
+    func testReloadKeepsOpenRawUntilExitSaveWritesOnlyThatProfile() async throws {
+        let profile = try PlayerSaveScenario(nested: false, rich: true)
+        defer { profile.remove() }
+        let region = profile.world.appendingPathComponent("region/r.0.0.mca")
+        let terrain = try Data(contentsOf: region)
+        let options = try LaunchOptions(["--no-cache", "--logs", profile.world.appendingPathComponent("logs").path])
+        let session = DocumentSession(options: options)
+        session.open(profile.world, preparedMaterials: try TestResources.materials())
+        await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing, session.details)
+        await session.players.reload()
+        let chosen = await session.players.choose(profile.player.id)
+        XCTAssertTrue(chosen)
+        session.openPlayerDataEditor(tab: .nbt)
+        XCTAssertEqual(session.dataEditor?.playerID, profile.player.id)
+
+        let invalid = "{Inventory:"
+        session.players.text = invalid
+        let secondID = "22345678-1234-1234-1234-123456789abc"
+        let second = profile.file.deletingLastPathComponent().appendingPathComponent(secondID + ".dat")
+        try profile.original.write(to: second)
+        session.sheet = .players
+        await session.reloadPlayers()
+        XCTAssertTrue(session.players.profiles.contains { $0.id == secondID })
+        XCTAssertEqual(session.players.chosen, profile.player.id)
+        XCTAssertEqual(session.dataEditor?.playerID, profile.player.id)
+        XCTAssertTrue(session.players.text.utf8.elementsEqual(invalid.utf8))
+        XCTAssertFalse(editing.hasUnsavedChanges)
+        XCTAssertTrue(session.players.pendingProfiles.isEmpty)
+        session.exit.request()
+        XCTAssertEqual(session.sheet, .exit)
+        XCTAssertTrue(session.exit.hasUnsavedDocumentChanges)
+        XCTAssertEqual(session.application.pendingChanges.map(\.detail), ["Unapplied player changes · " + profile.world.lastPathComponent])
+        session.exit.saveFiles()
+        await session.exit.waitForSaving()
+        XCTAssertEqual(session.sheet, .exit)
+        XCTAssertFalse(session.exit.error.isEmpty)
+        XCTAssertEqual(session.players.text, invalid)
+        XCTAssertEqual(try Data(contentsOf: profile.file), profile.original)
+
+        session.exit.continueEditing()
+        XCTAssertNil(session.sheet)
+        XCTAssertEqual(session.dataEditor?.playerID, profile.player.id)
+        XCTAssertEqual(session.players.text, invalid)
+        session.players.text = try SNBT.encode(profile.updated)
+        session.exit.request()
+        XCTAssertTrue(session.exit.hasUnsavedDocumentChanges)
+        session.exit.saveFiles()
+        await session.exit.waitForSaving()
+        XCTAssertEqual(session.sheet, .exit)
+        XCTAssertTrue(session.exit.error.isEmpty)
+        XCTAssertTrue(session.application.pendingChanges.isEmpty)
+        try profile.verify()
+        XCTAssertEqual(try Data(contentsOf: region), terrain)
+        XCTAssertEqual(try Data(contentsOf: second), profile.original)
+
+        session.exit.continueEditing()
+        session.players.text = invalid
+        var terminations = 0
+        session.exit.terminate = { terminations += 1 }
+        session.exit.request()
+        session.exit.quit(save: false)
+        await session.exit.waitForSaving()
+        XCTAssertEqual(terminations, 1)
+        try profile.verify()
+        await session.shutdown()
+    }
+
     func testCancellingFirstSaveReturnsToQuitWithoutCancellationError() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -382,6 +450,7 @@ import XCTest
         let root = scenario.session
         let child = try XCTUnwrap(root.workshop.editor)
         root.players.text = try SNBT.encode(scenario.player.updated)
+        try await root.players.acceptInventoryInput(for: scenario.player.player.id)
         var terminations = 0
         root.exit.terminate = { terminations += 1 }
         let delegate = ApplicationDelegate(session: root)
@@ -539,7 +608,7 @@ import XCTest
                 XCTAssertTrue(editing.hasUnsavedChanges)
             }
             XCTAssertTrue(root.exit.hasUnsavedChanges)
-            XCTAssertTrue(root.players.hasUnsavedChanges)
+            XCTAssertTrue(root.players.hasUnacceptedInput)
             var terminations = 0
             root.exit.terminate = { terminations += 1 }
             child.exit.quit(save: true)
@@ -629,7 +698,7 @@ import XCTest
         await root.exit.waitForSaving()
         XCTAssertEqual(terminations, 0)
         XCTAssertFalse(root.closing)
-        XCTAssertTrue(root.players.hasUnsavedChanges)
+        XCTAssertTrue(root.players.hasUnacceptedInput)
         XCTAssertEqual(try SNBT.decode(root.players.text), newer)
         XCTAssertTrue(root.exit.error.contains("New changes"))
         root.exit.quit(save: true)

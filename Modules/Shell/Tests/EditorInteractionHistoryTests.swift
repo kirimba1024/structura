@@ -183,7 +183,7 @@ import XCTest
         let value = try NBTPath("CustomPlayer").replacing(in: scenario.player.player, with: .long(77))
         let after = try SNBT.encode(value)
         session.dataWork.accept { _ in
-            XCTAssertTrue(players.replaceDraft(scenario.player.id, expected: before, text: after, typeSource: value))
+            XCTAssertTrue(players.replaceData(scenario.player.id, expected: before, text: after, typeSource: value))
             await session.recordPlayerChange(
                 player: scenario.player.replacing(value), before: before, after: after, editing: editing, beforeValue: scenario.player.player)
         }
@@ -211,8 +211,9 @@ import XCTest
         context.beginSourceRead()
         XCTAssertFalse(editing.canNavigateHistory)
         editing.brushModel.brushWidth = 9
-        _ = await players.reload(discardingDrafts: true)
-        editing.editHistory.discardPlayerActions()
+        let refreshed = await players.refreshCatalog(revertingChanges: true)
+        let changedProfiles = try XCTUnwrap(refreshed)
+        editing.editHistory.discardPlayerActions(for: changedProfiles)
         editing.updateHistoryStatus()
         context.endSourceRead()
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)

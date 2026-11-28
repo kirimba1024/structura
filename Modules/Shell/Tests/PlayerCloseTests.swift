@@ -129,7 +129,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testDontSaveDiscardsPlayerDraftButAChangedDraftRejectsTheOldAnswer() async throws {
+    func testDontSaveDiscardsCurrentPlayerInputButNewInputRejectsTheOldAnswer() async throws {
         let scenario = try PlayerSaveScenario(nested: false)
         defer { scenario.remove() }
         let shown = expectation(description: "Player close confirmation")
@@ -146,7 +146,8 @@ import XCTest
         reply?(.alertSecondButtonReturn)
         let discarded = await closing.value
         XCTAssertFalse(discarded)
-        XCTAssertTrue(session.players.hasUnsavedChanges)
+        XCTAssertFalse(session.players.hasUnsavedChanges)
+        XCTAssertTrue(session.players.hasUnacceptedInput)
         XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
         let revision = session.players.revision
         try session.players.discardChanges(expectedRevision: revision)
@@ -154,7 +155,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testDontSaveDiscardsPlayerDraftWithoutWritingTheProfile() async throws {
+    func testDontSaveDiscardsCurrentPlayerInputWithoutWritingTheProfile() async throws {
         let scenario = try PlayerSaveScenario(nested: false)
         defer { scenario.remove() }
         let dialogs = WindowDialogs { _, completion in completion(.alertSecondButtonReturn) }

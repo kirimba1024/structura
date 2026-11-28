@@ -24,7 +24,7 @@ struct PlayerSupportPanel: View {
         self.players = players
         self.id = id
         _inputOwner = State(initialValue: players.supportRequest(for: id))
-        if let player = players.draftSource(for: id), let position = player.position {
+        if let player = players.documentData(for: id), let position = player.position {
             _coordinates = State(initialValue: [position.x, position.y, position.z].map { String($0) })
             _dimension = State(initialValue: player.dimension)
         }
@@ -35,7 +35,7 @@ struct PlayerSupportPanel: View {
         session.dataWork.accepting || players.busy || players.chosen != id || session.editing?.busy != false || session.editing?.fileBusy != false
             || session.editing?.preview != nil || session.editing?.playerPreview == true
     }
-    private var readOnly: Bool { players.draftSource(for: id)?.canSave != true }
+    private var readOnly: Bool { players.documentData(for: id)?.canSave != true }
     private var dimensions: [String] {
         Array(Set(session.dimensions.map(\.id) + ["minecraft:overworld", "minecraft:the_nether", "minecraft:the_end", dimension])).sorted()
     }
@@ -118,7 +118,7 @@ struct PlayerSupportPanel: View {
             entered = false
             message = ""
             inputOwner = request
-            let player = players.draftSource(for: id)
+            let player = players.documentData(for: id)
             coordinates = player?.position.map { [$0.x, $0.y, $0.z].map { String($0) } } ?? ["", "", ""]
             dimension = player?.dimension ?? "minecraft:overworld"
         }

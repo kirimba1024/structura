@@ -265,6 +265,13 @@ struct TerrainRequestGate {
         cache = application.options.cacheDirectory.map { TerrainCache(directory: $0) }
         viewOptions = application.preferences.view
         inspection.issues = application.issues
+        self.players.acceptedChange = { [weak self] change in
+            guard let self, let editing, !closing, self.players.world == change.player.world else { return }
+            await recordPlayerChange(
+                player: change.player, before: change.before, after: change.after, editing: editing,
+                title: "Edit player data", beforeValue: change.beforeValue)
+            await updatePlayerDisplay(change.player)
+        }
         if application.document == nil { application.document = self }
     }
 
@@ -1014,6 +1021,12 @@ struct TerrainRequestGate {
         if commandContext == .jigsaw, destination != .scene { return }
         if isLocalWorkspace || workshop.isJigsawRoom, case .map = destination { return }
         if isLocalWorkspace || workshop.isJigsawRoom, case .atlas = destination { return }
+        if let dataEditor, dataEditor.target == .player {
+            switch destination {
+            case .data(let context) where context.target == .player && context.playerID == dataEditor.playerID: break
+            default: players.cancelFieldInput()
+            }
+        }
         if case .atlas = destination {} else { atlas.pause() }
         let historyNavigation = destination == .tools(.history) || self.destination == .tools(.history)
         if !historyNavigation {
@@ -1548,7 +1561,9 @@ struct TerrainRequestGate {
         let playerRevision = players.revision
         let nbtRevision = editing.objectModel.drafts.revision
         guard ticket == generation, !closing, !exit.busy, !Task.isCancelled else { return false }
-        guard state.isDirty || editing.objectModel.drafts.isDirty || editing.isNewStructure || players.hasUnsavedChanges else { return true }
+        guard state.isDirty || editing.objectModel.drafts.isDirty || editing.isNewStructure || players.hasUnsavedChanges || players.hasUnacceptedInput else {
+            return true
+        }
         releaseInput(preservingPreview: replacing)
         let alert = NSAlert()
         alert.messageText = replacing ? "Save changes to \(title) before replacing it?" : "Save changes before closing?"
@@ -1572,7 +1587,7 @@ struct TerrainRequestGate {
                 try await players.saveAll()
                 try await editing.saveUnsavedChanges()
                 let unsaved = await editing.needsSaving()
-                return ticket == generation && !closing && !exit.busy && !players.hasUnsavedChanges && !unsaved
+                return ticket == generation && !closing && !exit.busy && !players.hasUnsavedChanges && !players.hasUnacceptedInput && !unsaved
             } catch is CancellationError {
                 return false
             } catch {

@@ -15,9 +15,9 @@ import XCTest
         let chosen = session.chosen
         let chosenText = session.text
         XCTAssertEqual(session.players.count, 16)
-        XCTAssertNil(session.draftSource(for: player.id))
+        XCTAssertNil(session.documentData(for: player.id))
         let raw = "  " + (try SNBT.encode(player.player)) + "  "
-        let reading = try await session.historyDraft(for: player.id, matching: raw, value: player.player)
+        let reading = try await session.historyDocument(for: player.id, matching: raw, value: player.player)
         let draft = try XCTUnwrap(reading)
         XCTAssertEqual(draft.text, raw)
         XCTAssertEqual(draft.baseline, raw)
@@ -27,13 +27,13 @@ import XCTest
         XCTAssertEqual(session.revision, revision)
         let updated = try NBTPath("Foreign").replacing(in: player.player, with: .long(9_007_199_254_740_994))
         let text = try SNBT.encode(updated)
-        XCTAssertTrue(session.replaceHistoryDraft(draft, text: text, typeSource: updated))
+        XCTAssertTrue(session.replaceHistoryDocument(draft, text: text, typeSource: updated))
         XCTAssertEqual(session.chosen, chosen)
         XCTAssertEqual(session.text, chosenText)
         XCTAssertEqual(session.players.count, 17)
         XCTAssertEqual(session.dirtyCount, 1)
-        XCTAssertEqual(session.draftSource(for: player.id)?.player, updated)
-        XCTAssertEqual(session.draftSource(for: player.id)?.player["Empty"], .list(type: 4, []))
+        XCTAssertEqual(session.documentData(for: player.id)?.player, updated)
+        XCTAssertEqual(session.documentData(for: player.id)?.player["Empty"], .list(type: 4, []))
         session.world = nil
     }
 
@@ -52,7 +52,7 @@ import XCTest
                     }
                 }
                 await fulfillment(of: [occupied], timeout: 5)
-                let reading = Task { try await session.historyDraft(for: player.id, matching: "expected", value: player.player) }
+                let reading = Task { try await session.historyDocument(for: player.id, matching: "expected", value: player.player) }
                 try await waitForQueuedWork(pool, 2)
                 if interruption == "scope" { session.world = player.world }
                 if interruption == "input" { session.text += " " }
@@ -67,7 +67,7 @@ import XCTest
                 } catch { XCTAssertTrue(error is CancellationError, error.localizedDescription) }
                 XCTAssertEqual(session.historyState, state)
                 XCTAssertEqual(session.revision, revision)
-                XCTAssertNil(session.draftSource(for: player.id))
+                XCTAssertNil(session.documentData(for: player.id))
                 session.world = nil
             }
         }

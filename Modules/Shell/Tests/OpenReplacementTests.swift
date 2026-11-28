@@ -152,7 +152,7 @@ import XCTest
         await session.players.reload()
         await session.players.choose(scenario.player.id)
         session.players.text = try SNBT.encode(scenario.updated)
-        XCTAssertTrue(session.players.hasUnsavedChanges)
+        XCTAssertTrue(session.players.hasUnacceptedInput)
         let playerText = session.players.text
         let playerRevision = session.players.revision
         let before = await snapshot(editing)
@@ -194,7 +194,7 @@ import XCTest
             try await assertRetained(session, editing: editing, renderer: renderer, before: before)
             XCTAssertEqual(session.players.text, playerText)
             XCTAssertEqual(session.players.revision, playerRevision)
-            XCTAssertTrue(session.players.hasUnsavedChanges)
+            XCTAssertTrue(session.players.hasUnacceptedInput)
             XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
             XCTAssertEqual(try Data(contentsOf: region), regionBytes)
         }

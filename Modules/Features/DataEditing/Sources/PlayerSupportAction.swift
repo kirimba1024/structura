@@ -14,7 +14,7 @@ package enum PlayerSupportAction: Sendable {
     }
 }
 
-package struct PlayerDraftChange: Sendable {
+package struct PlayerChange: Sendable {
     package let player: PlayerData
     package let before: String
     package let after: String

@@ -92,12 +92,12 @@ import XCTest
     func testPlayerFeedbackDoesNotBorrowDocumentSaveProgressOrWarning() async throws {
         let profile = try PlayerSaveScenario(nested: false, rich: true)
         defer { profile.remove() }
-        let fixture = try EditorFeedbackFixture()
-        defer { fixture.remove() }
-        await fixture.open()
-        let session = fixture.session
-        let editing = try XCTUnwrap(session.editing)
-        session.players.world = profile.world
+        let input = URL(fileURLWithPath: profile.player.world.path, isDirectory: false)
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache"]))
+        session.open(input, preparedMaterials: try TestResources.materials())
+        await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing, session.details)
+        XCTAssertEqual(session.players.world, profile.player.world)
         await session.players.reload()
         await session.players.choose(profile.player.id)
         session.openPlayerDataEditor()
@@ -111,17 +111,37 @@ import XCTest
         XCTAssertEqual(session.saveOwner, .player(profile.player.id))
         XCTAssertFalse(EditorSaveFeedback(session: session).unsaved)
         session.players.text = try SNBT.encode(profile.updated)
+        let pending = EditorSaveFeedback(session: session)
+        XCTAssertFalse(pending.unsaved)
+        XCTAssertTrue(pending.detail.hasPrefix("Current player input awaits"))
+        XCTAssertNil(pending.progress)
+        XCTAssertNil(pending.notice)
+        let host = NSHostingView(rootView: ActionBar(session: session).unframed)
+        host.frame.size = CGSize(width: ActionBar.width, height: 80)
+        await waitForLayout(host, when: { self.saveHint(in: host)?.contains(pending.detail) == true })
+        let before = hints(in: host).map { $0.convert($0.bounds, to: host) }
+
+        let historyCursor = editing.statusModel.history.cursor
+        XCTAssertTrue(EditorCommand.apply.enabled(in: session))
+        EditorCommand.apply.perform(in: session)
+        await session.waitForDataAcceptance()
         let player = EditorSaveFeedback(session: session)
         XCTAssertTrue(player.unsaved)
         XCTAssertTrue(player.detail.hasPrefix("Unsaved player changes."))
         XCTAssertNil(player.progress)
         XCTAssertNil(player.notice)
-        let host = NSHostingView(rootView: ActionBar(session: session).unframed)
-        host.frame.size = CGSize(width: ActionBar.width, height: 80)
         await waitForLayout(host, when: { self.saveHint(in: host)?.contains(player.detail) == true })
         XCTAssertFalse(try XCTUnwrap(saveHint(in: host)).contains("Document save refused"))
-        let before = hints(in: host).map { $0.convert($0.bounds, to: host) }
-        session.players.text = originalText
+        XCTAssertEqual(hints(in: host).map { $0.convert($0.bounds, to: host) }, before)
+
+        XCTAssertEqual(editing.historyReadiness?.isPending, false)
+        XCTAssertEqual(editing.statusModel.history.entries.map(\.label), ["Edit player data · \(profile.player.name)"])
+        XCTAssertFalse(session.players.inputBusy)
+        XCTAssertEqual(editing.statusModel.history.cursor, historyCursor + 1)
+        XCTAssertNil(EditorCommand.undo.disabledReason(in: session))
+        EditorCommand.undo.perform(in: session)
+        await editing.waitForAction()
+        XCTAssertEqual(session.players.text, originalText)
         await waitForLayout(
             host,
             when: {

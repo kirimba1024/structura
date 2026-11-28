@@ -65,8 +65,8 @@ import XCTest
         await editing.waitForAcceptedWrites()
         XCTAssertFalse(editing.statusModel.isDirty)
         XCTAssertEqual(try Data(contentsOf: fixture.file), fixture.original)
-        XCTAssertEqual(session.players.pendingProfiles.map(\.id), [fixture.player.id])
-        XCTAssertTrue(session.players.hasUnsavedChanges)
+        XCTAssertEqual(session.players.profilesForSaveAll.map(\.id), [fixture.player.id])
+        XCTAssertTrue(session.players.hasUnacceptedInput)
         for x in 1...3 {
             _ = editing.objectModel.drafts.install(.block(.init(x: x, y: 1, z: 1)), revision: editing.documentRevision, text: "{}", reload: false)
             editing.objectModel.drafts.blockText = "{Custom: \(x)}"
@@ -80,7 +80,7 @@ import XCTest
         XCTAssertEqual(session.sheet, .drafts)
         XCTAssertNotNil(editing.preview)
         XCTAssertEqual(editing.objectModel.drafts.pending.map(\.text), inputs)
-        XCTAssertEqual(session.players.pendingProfiles.count, 1)
+        XCTAssertEqual(session.players.profilesForSaveAll.count, 1)
         session.sheet = nil
         editing.cancel()
         session.reviewNBTDrafts()

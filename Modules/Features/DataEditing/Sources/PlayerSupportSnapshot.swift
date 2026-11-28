@@ -35,15 +35,15 @@ package struct PlayerSupportSnapshot: Sendable {
 
 extension PlayerSession {
     package func supportRequest(for id: String) -> PlayerSupportRequest {
-        PlayerSupportRequest(scope: scopeID, playerID: id, text: draftText(for: id) ?? "")
+        PlayerSupportRequest(scope: scopeID, playerID: id, text: documentText(for: id) ?? "")
     }
 
     package func supportSnapshot(_ request: PlayerSupportRequest) async throws -> PlayerSupportSnapshot {
         try Task.checkCancellation()
-        guard chosen == request.playerID, request == supportRequest(for: request.playerID), draftText(for: request.playerID) != nil else {
+        guard chosen == request.playerID, request == supportRequest(for: request.playerID), documentText(for: request.playerID) != nil else {
             throw CancellationError()
         }
-        let player = draftSource(for: request.playerID)
+        let player = documentData(for: request.playerID)
         do {
             let snapshot = try await worker.runCancellable { check in try PlayerSupportSnapshot(text: request.text, player: player, check: check) }
             try Task.checkCancellation()

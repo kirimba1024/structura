@@ -457,7 +457,7 @@ struct DataWorkspace: View {
                 ).frame(width: Appearance.controlHeight)
                 IconActionButton(
                     "arrow.trianglehead.2.clockwise", title: "Update player preview",
-                    detail: "Show the current profile draft in the model. This does not save the profile.", enabled: !busy && !session.playerData.running
+                    detail: "Show the current profile input in the model.", enabled: !busy && !session.playerData.running
                 ) { session.refreshPlayerDataPreview(context) }.frame(width: 28)
 
             }
@@ -528,7 +528,7 @@ struct DataWorkspace: View {
         case .player:
             let id = context.playerID ?? players.chosen
             return Binding(
-                get: { id.flatMap { players.draftText(for: $0) } ?? "" },
+                get: { id.flatMap { players.documentText(for: $0) } ?? "" },
                 set: { value in
                     guard session.editing === editing, session.activeDataContext?.id == context.id, context.matches(in: editing), players.chosen == id else {
                         return

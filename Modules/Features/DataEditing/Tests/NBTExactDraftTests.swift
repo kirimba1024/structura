@@ -4,6 +4,7 @@ import Document
 import Formats
 import Foundation
 import Synchronization
+import TestSupport
 import WorldFiles
 import WorldModel
 import XCTest
@@ -80,14 +81,14 @@ import XCTest
     func testPlayerHistoryRestoresTypedInputWithoutReplacingTheCurrentFileBaseline() async throws {
         let (session, id) = try await playerSession()
         let original = session.text
-        let source = try XCTUnwrap(session.draftSource(for: id))
+        let source = try XCTUnwrap(session.documentData(for: id))
         let restored = try NBTPath("Inventory").replacing(in: source.player, with: .list(type: 3, []))
-        XCTAssertTrue(session.replaceDraft(id, expected: original, text: original, typeSource: restored))
+        XCTAssertTrue(session.replaceData(id, expected: original, text: original, typeSource: restored))
         let history = session.historyState
         session.text = try SNBT.encode(NBTPath("Health").replacing(in: restored, with: .float(7)))
         session.restoreHistory(history)
         XCTAssertTrue(session.hasUnsavedChanges)
-        XCTAssertEqual(session.draftSource(for: id)?.player["Inventory"], .list(type: 3, []))
+        XCTAssertEqual(session.documentData(for: id)?.player["Inventory"], .list(type: 3, []))
         let saved = await session.save(id)
         XCTAssertTrue(saved)
         XCTAssertFalse(session.hasUnsavedChanges)
@@ -100,14 +101,49 @@ import XCTest
 
     func testPlayerDraftFreshnessUsesExactBytes() async throws {
         let (session, id) = try await playerSession()
+        let accepted = session.text
         session.text = composed
         let before = session.historyState
         let request = session.supportRequest(for: id)
         session.text = decomposed
-        XCTAssertFalse(session.replaceDraft(id, expected: composed, text: "{}"))
-        XCTAssertNotEqual(before, session.historyState)
+        XCTAssertFalse(session.replaceData(id, expected: composed, text: "{}"))
+        XCTAssertEqual(before, session.historyState)
         XCTAssertNotEqual(request, session.supportRequest(for: id))
         XCTAssertTrue(session.text.utf8.elementsEqual(decomposed.utf8))
+        session.restoreHistory(before)
+        XCTAssertTrue(session.text.utf8.elementsEqual(accepted.utf8))
+        XCTAssertFalse(session.hasUnacceptedInput)
+    }
+
+    func testSwitchingPlayersDiscardsCanonicalUnicodeOnlyRawInput() async throws {
+        let scenario = try PlayerSaveScenario(nested: false)
+        defer { scenario.remove() }
+        var fields = try SaveWorldFixture.fields(scenario.player.root)
+        fields["Foreign"] = .string("\u{e9}")
+        let original = try Deflater.encode(NBTWriter.encode(.compound(fields)), gzip: true)
+        try original.write(to: scenario.file)
+        let otherID = "22345678-1234-1234-1234-123456789abc"
+        let otherFile = scenario.file.deletingLastPathComponent().appendingPathComponent(otherID + ".dat")
+        try scenario.original.write(to: otherFile)
+
+        let session = PlayerSession()
+        session.world = scenario.world
+        await session.reload()
+        let initiallySelected = await session.choose(scenario.player.id)
+        XCTAssertTrue(initiallySelected)
+        let accepted = session.text
+        let unaccepted = accepted.replacingOccurrences(of: "\u{e9}", with: "e\u{301}", options: .literal)
+        XCTAssertFalse(unaccepted.utf8.elementsEqual(accepted.utf8))
+        session.text = unaccepted
+        XCTAssertTrue(session.hasUnacceptedInput)
+        let switched = await session.choose(otherID)
+        XCTAssertTrue(switched)
+        let returned = await session.choose(scenario.player.id)
+        XCTAssertTrue(returned)
+        XCTAssertTrue(session.text.utf8.elementsEqual(accepted.utf8))
+        XCTAssertFalse(session.hasUnacceptedInput)
+        XCTAssertFalse(session.hasUnsavedChanges)
+        XCTAssertEqual(try Data(contentsOf: scenario.file), original)
     }
 
     private func playerSession() async throws -> (PlayerSession, String) {

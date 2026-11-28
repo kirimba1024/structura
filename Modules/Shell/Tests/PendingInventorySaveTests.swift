@@ -27,8 +27,8 @@ import XCTest
                     editor.cancel()
                 }
                 removeSlot(editor, players: players, id: scenario.player.id)
-                XCTAssertTrue(players.hasUnsavedChanges)
-                XCTAssertEqual(players.dirtyCount, 1)
+                XCTAssertTrue(players.hasUnacceptedInput)
+                XCTAssertEqual(players.dirtyCount, 0)
                 XCTAssertFalse(editor.hasInputChanges)
                 let began = expectation(description: "Player save requested")
                 var finished = false
@@ -112,10 +112,10 @@ import XCTest
     }
 
     private func removeSlot(_ editor: InventorySlotSession, players: PlayerSession, id: String) {
-        let source = players.draftText(for: id)!
+        let source = players.documentText(for: id)!
         editor.update(
             0, source: source, key: "Inventory", path: [], dataVersion: 3955, acceptance: "Save player to accept.",
-            current: { players.draftText(for: id) ?? "" }, accept: { _ = players.replaceDraft(id, expected: source, text: $0) })
+            current: { players.documentText(for: id) ?? "" }, accept: { _ = players.replaceData(id, expected: source, text: $0) })
     }
 
     private func withoutSlot(_ player: NBT) throws -> NBT {

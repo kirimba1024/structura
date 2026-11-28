@@ -27,7 +27,7 @@ import XCTest
             fixture.editing.undo()
             await fixture.editing.waitForAction()
             XCTAssertEqual(fixture.editing.editHistory.cursor, 1, fixture.editing.statusModel.message)
-            XCTAssertEqual(fixture.players.draftSource(for: fixture.scenario.player.id)?.player, before)
+            XCTAssertEqual(fixture.players.documentData(for: fixture.scenario.player.id)?.player, before)
             XCTAssertEqual(fixture.players.chosen, chosen)
             XCTAssertEqual(fixture.players.text, text)
             fixture.editing.undo()
@@ -40,7 +40,7 @@ import XCTest
             fixture.editing.redo()
             await fixture.editing.waitForAction()
             XCTAssertEqual(fixture.editing.editHistory.cursor, 2, fixture.editing.statusModel.message)
-            XCTAssertEqual(fixture.players.draftSource(for: fixture.scenario.player.id)?.player, moved)
+            XCTAssertEqual(fixture.players.documentData(for: fixture.scenario.player.id)?.player, moved)
             XCTAssertEqual(try Data(contentsOf: fixture.scenario.file), saved)
             await fixture.session.shutdown()
         }
@@ -75,7 +75,7 @@ import XCTest
             fixture.editing.undoOnlyHistory(entry)
             await fixture.editing.waitForAction()
             XCTAssertEqual(fixture.editing.editHistory.cursor, 3, fixture.editing.statusModel.message)
-            XCTAssertEqual(fixture.players.draftSource(for: fixture.scenario.player.id)?.player, before)
+            XCTAssertEqual(fixture.players.documentData(for: fixture.scenario.player.id)?.player, before)
             XCTAssertEqual(fixture.players.chosen, chosen)
             XCTAssertEqual(fixture.players.text, otherText)
             let unchangedBlock = try await fixture.block()
@@ -83,10 +83,10 @@ import XCTest
             XCTAssertEqual(try Data(contentsOf: fixture.scenario.file), saved)
             fixture.editing.undo()
             await fixture.editing.waitForAction()
-            XCTAssertEqual(fixture.players.draftSource(for: fixture.scenario.player.id)?.player, after)
+            XCTAssertEqual(fixture.players.documentData(for: fixture.scenario.player.id)?.player, after)
             fixture.editing.redo()
             await fixture.editing.waitForAction()
-            XCTAssertEqual(fixture.players.draftSource(for: fixture.scenario.player.id)?.player, before)
+            XCTAssertEqual(fixture.players.documentData(for: fixture.scenario.player.id)?.player, before)
             let inverseSaved = await fixture.players.save(fixture.scenario.player.id)
             XCTAssertTrue(inverseSaved, fixture.players.status)
             let reloaded = try PlayerStorage.load(PlayerReference(fixture.scenario.player))
@@ -120,14 +120,14 @@ import XCTest
         XCTAssertEqual(fixture.editing.editHistory.cursor, 0, fixture.editing.statusModel.message)
         let restoredBlock = try await fixture.block()
         XCTAssertEqual(restoredBlock, "minecraft:stone")
-        for id in ids { XCTAssertEqual(fixture.players.draftSource(for: id)?.player, before[id]) }
+        for id in ids { XCTAssertEqual(fixture.players.documentData(for: id)?.player, before[id]) }
         XCTAssertEqual(fixture.players.chosen, chosen)
         fixture.editing.restoreHistory(to: ids.count + 1)
         await fixture.editing.waitForAction()
         XCTAssertEqual(fixture.editing.editHistory.cursor, ids.count + 1, fixture.editing.statusModel.message)
         let redoneBlock = try await fixture.block()
         XCTAssertEqual(redoneBlock, "minecraft:glass")
-        for id in ids { XCTAssertEqual(fixture.players.draftSource(for: id)?.player, after[id]) }
+        for id in ids { XCTAssertEqual(fixture.players.documentData(for: id)?.player, after[id]) }
         XCTAssertEqual(fixture.players.chosen, chosen)
         await fixture.session.shutdown()
     }
@@ -157,7 +157,7 @@ import XCTest
             XCTAssertEqual(fixture.editing.editHistory.presentation, history)
             let unchangedBlock = try await fixture.block()
             XCTAssertEqual(unchangedBlock, "minecraft:glass")
-            XCTAssertNil(fixture.players.draftSource(for: fixture.scenario.player.id))
+            XCTAssertNil(fixture.players.documentData(for: fixture.scenario.player.id))
             XCTAssertEqual(fixture.players.chosen, chosen)
             XCTAssertEqual(fixture.players.text, text)
             XCTAssertEqual(try? Data(contentsOf: fixture.scenario.file), bytes)
@@ -180,7 +180,7 @@ import XCTest
             } else if input == "typed" {
                 let value = try NBTPath("Foreign.empty").replacing(in: XCTUnwrap(fixture.players.selected).player, with: .list(type: 2, []))
                 XCTAssertTrue(
-                    fixture.players.replaceDraft(fixture.scenario.player.id, expected: fixture.players.text, text: fixture.players.text, typeSource: value))
+                    fixture.players.replaceData(fixture.scenario.player.id, expected: fixture.players.text, text: fixture.players.text, typeSource: value))
             } else {
                 let editor = fixture.players.inventoryInput(for: fixture.scenario.player.id).editor(key: "Inventory", path: [], dataVersion: 3955)
                 let entries = try InventoryEditing.items(XCTUnwrap(fixture.players.selected).player, key: "Inventory")
@@ -230,7 +230,7 @@ import XCTest
             let unchangedBlock = try await fixture.block()
             XCTAssertEqual(unchangedBlock, "minecraft:glass")
             XCTAssertFalse(fixture.editing.editHistory.running)
-            XCTAssertNil(fixture.players.draftSource(for: fixture.scenario.player.id))
+            XCTAssertNil(fixture.players.documentData(for: fixture.scenario.player.id))
             await fixture.session.shutdown()
         }
     }
@@ -283,7 +283,7 @@ import XCTest
                 let chosen = await players.choose(id)
                 XCTAssertTrue(chosen, players.status)
             }
-            XCTAssertNil(players.draftText(for: scenario.player.id))
+            XCTAssertNil(players.documentText(for: scenario.player.id))
             XCTAssertLessThanOrEqual(players.players.count, 16)
         }
 

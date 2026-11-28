@@ -365,33 +365,64 @@ import XCTest
         await session.shutdown()
     }
 
-    func testPlayerReloadPreservesAllDraftsAndExplicitDiscardCanBeCancelled() async throws {
+    func testPlayerReloadPreservesAppliedChangesAndExplicitDiscardCanBeCancelled() async throws {
         let scenario = try PlayerSaveScenario(nested: false)
         defer { scenario.remove() }
         let secondFile = scenario.file.deletingLastPathComponent().appendingPathComponent("22345678-1234-1234-1234-123456789abc.dat")
-        try scenario.original.write(to: secondFile)
+        var secondRoot = try SaveWorldFixture.fields(scenario.player.root)
+        secondRoot["Name"] = .string("Bea")
+        try Deflater.encode(NBTWriter.encode(.compound(secondRoot)), gzip: true).write(to: secondFile)
         let answer = ReloadAnswer()
-        let dialogs = WindowDialogs { _, reply in
+        let host = PlayersHostWindow(contentRect: .zero, styleMask: [], backing: .buffered, defer: true)
+        let playersSheet = NSWindow(contentRect: .zero, styleMask: [], backing: .buffered, defer: true)
+        host.playersSheet = playersSheet
+        var labels = [String]()
+        func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
+        let dialogs = WindowDialogs(parentPresenter: { parent, alert, reply in
+            XCTAssertTrue(parent === playersSheet)
+            labels = alert.contentView.map { descendants($0).compactMap { $0 as? NSTextField }.map(\.stringValue) } ?? []
             answer.presentations += 1
             reply(answer.value)
-        }
+        })
         let session = try await playerSession(scenario, dialogs: dialogs)
         let players = session.players
+        dialogs.window = host
+        session.sheet = .players
+        let blocked = await dialogs.response(to: NSAlert())
+        XCTAssertEqual(blocked, .cancel)
         let second = try XCTUnwrap(players.profiles.first { $0.id != scenario.player.id })
         players.text = try SNBT.encode(scenario.updated)
+        try await players.acceptInventoryInput(for: scenario.player.id)
         await players.choose(second.id)
         players.text = players.text.replacingOccurrences(of: "42L", with: "43L")
         let secondDraft = players.text
-        await players.reload()
+        try await players.acceptInventoryInput(for: second.id)
+        await session.reloadPlayers()
         XCTAssertEqual(players.dirtyCount, 2)
         XCTAssertEqual(players.text, secondDraft)
-        await session.reloadPlayersDiscardingDrafts()
+        XCTAssertEqual(answer.presentations, 0)
+        await session.revertPlayerChanges()
         XCTAssertEqual(answer.presentations, 1)
         XCTAssertEqual(players.dirtyCount, 2)
         answer.value = .alertFirstButtonReturn
-        await session.reloadPlayersDiscardingDrafts()
+        await session.revertPlayerChanges()
         XCTAssertEqual(answer.presentations, 2)
         XCTAssertFalse(players.hasUnsavedChanges)
+        let restored = players.text
+        players.text = restored + " "
+        answer.value = .alertSecondButtonReturn
+        await session.revertPlayerChanges()
+        XCTAssertEqual(answer.presentations, 3)
+        XCTAssertTrue(labels.contains("Revert changes for “Bea”?"), labels.joined(separator: "\n"))
+        XCTAssertEqual(players.text, restored + " ")
+        XCTAssertEqual(session.sheet, .players)
+        XCTAssertTrue(host.attachedSheet === playersSheet)
+        XCTAssertFalse(host.isVisible)
+        XCTAssertFalse(playersSheet.isVisible)
+        answer.value = .alertFirstButtonReturn
+        await session.revertPlayerChanges()
+        XCTAssertEqual(answer.presentations, 4)
+        XCTAssertEqual(players.text, restored)
         XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
         await session.shutdown()
     }
@@ -415,32 +446,38 @@ import XCTest
         XCTAssertEqual(editing.documentRevision, revision)
         XCTAssertEqual(session.players.text, draft)
         XCTAssertEqual(editing.statusModel.history.cursor, 2)
-        XCTAssertTrue(editing.statusModel.message.contains("History was kept unchanged"))
+        XCTAssertTrue(editing.statusModel.message.contains("player data changed"))
         await session.savePlayerData()
         XCTAssertFalse(session.players.hasUnsavedChanges)
-        await session.reloadPlayersDiscardingDrafts()
+        let savedHistory = editing.statusModel.history
+        await session.reloadPlayers()
+        XCTAssertEqual(editing.statusModel.history, savedHistory)
+        try scenario.original.write(to: scenario.file)
+        await session.reloadPlayers()
         XCTAssertEqual(editing.statusModel.history.entries.count, 1)
         editing.undo()
         await editing.waitForAction()
         XCTAssertFalse(editing.statusModel.canUndo)
-        XCTAssertEqual(session.players.text, draft)
+        XCTAssertEqual(try SNBT.decode(session.players.text), scenario.player.player)
         await session.shutdown()
     }
 
-    func testDiscardReloadKeepsADraftWhoseProfileCannotBeRead() async throws {
+    func testDiscardReloadKeepsAppliedChangesWhoseProfileCannotBeRead() async throws {
         let scenario = try PlayerSaveScenario(nested: false)
         defer { scenario.remove() }
         let players = PlayerSession()
         players.world = scenario.world
         await players.reload()
         players.text = try SNBT.encode(scenario.updated)
+        try await players.acceptInventoryInput(for: scenario.player.id)
         let draft = players.text
         try Data([0]).write(to: scenario.file)
-        await players.reload(discardingDrafts: true)
+        let changed = await players.refreshCatalog(revertingChanges: true)
+        XCTAssertEqual(changed, Set<String>())
         XCTAssertEqual(players.text, draft)
         XCTAssertTrue(players.hasUnsavedChanges)
         XCTAssertEqual(players.readIssues.count, 1)
-        XCTAssertTrue(players.status.contains("drafts kept"))
+        XCTAssertTrue(players.status.contains("documents kept"))
     }
 
     func testQueuedUndoCanBeCancelledWithoutChangingPlayerOrHistory() async throws {

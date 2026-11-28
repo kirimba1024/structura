@@ -13,7 +13,7 @@ import XCTest
         let original = try XCTUnwrap(session.storedProfile(for: id))
         let text = "{Pos:[99d,80d,9d],Health:3f,Foreign:99L}"
         let typed = try SNBT.decode(text)
-        XCTAssertTrue(session.replaceDraft(id, expected: session.text, text: text, typeSource: typed))
+        XCTAssertTrue(session.replaceData(id, expected: session.text, text: text, typeSource: typed))
         XCTAssertNotEqual(session.selected?.player, original.player)
         XCTAssertEqual(session.storedProfile(for: id)?.player, original.player)
         session.world = nil

@@ -353,22 +353,16 @@ enum EntityTransformMode: String, CaseIterable {
             loaded, session.players.selected?.id == player.id
         else { return }
         let source = session.players.text
-        guard let profile = session.players.selected else { return }
         do {
-            let (before, updated, text) = try await session.players.worker.runCancellable { check in
-                let before = try SNBT.decode(source, check: check).preservingEmptyListTypes(from: profile.player)
-                guard case .compound(var fields) = before else { throw WorldError.invalid("Invalid player data") }
-                fields["Pos"] = candidate.data["Pos"]
-                fields["Rotation"] = candidate.data["Rotation"]
-                let updated = NBT.compound(fields)
-                return (before, updated, try SNBT.encode(updated))
+            let change = try await session.players.applyTransform(for: player.id, expected: player, candidate: candidate) { [weak self, weak session] in
+                guard let self, let session else { return false }
+                return generation == ticket && session.editing === editing && !session.closing && self.candidate == candidate
+                    && session.scenePlayer.selected?.id == player.id
             }
-            guard generation == ticket, !Task.isCancelled, session.editing === editing, !session.closing,
-                session.players.chosen == player.id, session.players.text.utf8.elementsEqual(source.utf8),
-                session.players.selected?.player == profile.player, session.scenePlayer.selected?.id == player.id
-            else { return }
-            guard session.players.replaceDraft(player.id, expected: source, text: text, typeSource: updated) else { return }
-            await session.recordPlayerChange(player: profile.replacing(updated), before: source, after: text, editing: editing, beforeValue: before)
+            guard generation == ticket, !Task.isCancelled, session.editing === editing, !session.closing else { return }
+            await session.recordPlayerChange(
+                player: change.player, before: change.before, after: change.after, editing: editing, beforeValue: change.beforeValue)
+            let updated = change.player.player
             editing.playerPreview = false
             self.player = nil
             enabled = false

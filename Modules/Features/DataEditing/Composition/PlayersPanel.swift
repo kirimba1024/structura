@@ -78,14 +78,14 @@ struct PlayersPanel: View {
                 Spacer()
                 IconActionButton(
                     CommandIcon.refresh.symbol, title: "Reload players",
-                    detail: "Read this world's saved profile list again. Unsaved profile drafts and pending fields are kept.",
+                    detail: "Read this world's saved profile list again and keep open player input.",
                     enabled: !players.busy && session.editing?.busy != true
-                ) { Task { await players.reload() } }.frame(width: Appearance.controlHeight)
+                ) { Task { await session.reloadPlayers() } }.frame(width: Appearance.controlHeight)
                 IconActionButton(
-                    "arrow.counterclockwise", title: "Discard drafts and reload",
-                    detail: "Confirm discarding profile drafts, then read their saved values again. Document edits stay unchanged.",
-                    enabled: !players.busy && session.editing?.busy != true
-                ) { Task { await session.reloadPlayersDiscardingDrafts() } }.frame(width: Appearance.controlHeight)
+                    "arrow.counterclockwise", title: "Revert player changes",
+                    detail: "Confirm restoring the saved values of changed profiles.",
+                    enabled: !players.busy && session.editing?.busy != true && !players.profilesForSaveAll.isEmpty
+                ) { Task { await session.revertPlayerChanges() } }.frame(width: Appearance.controlHeight)
             }.frame(height: Appearance.controlHeight)
         }.padding(16).frame(width: 600).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
             .task { await players.loadIfNeeded() }

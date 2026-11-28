@@ -167,7 +167,7 @@ import Voxel
         add(
             "Review changes…", to: menu,
             enabled: session.canReviewChanges
-                && (editing?.objectModel.drafts.isDirty == true || session.players.hasUnsavedChanges || editing?.preview != nil
+                && (editing?.objectModel.drafts.isDirty == true || !session.players.profilesForSaveAll.isEmpty || editing?.preview != nil
                     || editing?.playerPreview == true)
         ) { session.reviewNBTDrafts() }
         add("Saved files and fragments…", to: menu, enabled: editing != nil) { session.openTools(.files) }

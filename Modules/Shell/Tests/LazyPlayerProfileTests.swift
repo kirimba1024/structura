@@ -42,7 +42,7 @@ import XCTest
         XCTAssertEqual(try Data(contentsOf: fixture.file(4999)), fixture.original)
     }
 
-    func testCleanProfileCacheIsBoundedWhileDirtyDraftsSurviveAndSaveAllWritesThem() async throws {
+    func testCleanProfileCacheIsBoundedWhileAppliedChangesSurviveAndSaveAllWritesThem() async throws {
         let fixture = try LazyProfilesFixture(count: 24)
         defer { fixture.remove() }
         let session = PlayerSession()
@@ -50,13 +50,14 @@ import XCTest
         await session.reload()
         let draft = session.text.replacingOccurrences(of: "42L", with: "43L")
         session.text = draft
+        try await session.acceptInventoryInput(for: fixture.ids[0])
         for id in fixture.ids.dropFirst() {
             let chosen = await session.choose(id)
             XCTAssertTrue(chosen, session.status)
         }
         XCTAssertLessThanOrEqual(session.players.count, 17)
         XCTAssertEqual(session.dirtyCount, 1)
-        XCTAssertEqual(session.draftText(for: fixture.ids[0]), draft)
+        XCTAssertEqual(session.documentText(for: fixture.ids[0]), draft)
         let chosen = await session.choose(fixture.ids[0])
         XCTAssertTrue(chosen)
         XCTAssertEqual(session.text, draft)
@@ -89,7 +90,8 @@ import XCTest
         XCTAssertFalse(installed)
         XCTAssertEqual(session.chosen, fixture.ids[0])
         XCTAssertEqual(session.text, text)
-        XCTAssertTrue(session.hasUnsavedChanges)
+        XCTAssertFalse(session.hasUnsavedChanges)
+        XCTAssertTrue(session.hasUnacceptedInput)
         XCTAssertFalse(session.busy)
     }
 

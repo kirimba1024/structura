@@ -46,7 +46,7 @@ extension DocumentSession {
     }
 
     @discardableResult func reviewPlayerDraft(_ id: String, expectedSheet: WorkspaceSheet? = .drafts) -> Task<Void, Never>? {
-        guard sheet == expectedSheet, canReviewNBTDrafts, let editing, !players.busy, players.pendingProfiles.contains(where: { $0.id == id }) else {
+        guard sheet == expectedSheet, canReviewNBTDrafts, let editing, !players.busy, players.profilesForSaveAll.contains(where: { $0.id == id }) else {
             return nil
         }
         let scope = players.scopeID
@@ -117,7 +117,7 @@ struct PendingNBTDraftsPanel: View {
                             ) { discarding = draft }.frame(width: Appearance.controlHeight)
                         }
                     }
-                    ForEach(players.pendingProfiles, id: \.id) { player in
+                    ForEach(players.profilesForSaveAll, id: \.id) { player in
                         HStack(spacing: 8) {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("Player · " + player.name).font(Appearance.body)
@@ -132,7 +132,7 @@ struct PendingNBTDraftsPanel: View {
                             ) { session.reviewPlayerDraft(player.id) }.frame(width: Appearance.controlHeight)
                         }
                     }
-                    if drafts.pending.isEmpty && !players.hasUnsavedChanges { PanelNote("No pending object input or unsaved player profiles.") }
+                    if drafts.pending.isEmpty && players.profilesForSaveAll.isEmpty { PanelNote("No pending object input or unsaved player profiles.") }
                 }
             }.frame(maxHeight: .infinity)
             PixelActionGroup {

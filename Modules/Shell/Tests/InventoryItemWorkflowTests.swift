@@ -250,7 +250,7 @@ import XCTest
         XCTAssertTrue(draft.source.hasSuffix("EnderItems[0]"))
         XCTAssertEqual(try SNBT.decode(session.players.text)["EnderItems"]?.items.first?["count"], .int(7))
         XCTAssertEqual(session.players.selected?.player["EnderItems"]?.items.first?["count"], .int(11))
-        XCTAssertTrue(session.players.hasUnsavedChanges)
+        XCTAssertTrue(session.players.hasUnacceptedInput)
         XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
         XCTAssertTrue(session.individual.canPlace(in: session))
         await session.shutdown()

@@ -42,7 +42,7 @@ import XCTest
             let feedback = try XCTUnwrap(hints(in: form).first { $0.accessibilityHelp() == reason })
             XCTAssertGreaterThan(feedback.visibleRect.height, 10)
             XCTAssertEqual(session.players.text, invalid)
-            XCTAssertTrue(session.players.hasUnsavedChanges)
+            XCTAssertTrue(session.players.hasUnacceptedInput)
             XCTAssertTrue(session.players.savedFiles.isEmpty)
             XCTAssertEqual(try Data(contentsOf: profile.file), profile.original)
             session.closeDataEditor()
@@ -102,6 +102,7 @@ import XCTest
                 if phase == 1 {
                     await players.choose(otherID)
                     players.text = players.text.replacingOccurrences(of: "42L", with: "43L")
+                    try await players.acceptInventoryInput(for: otherID)
                     await players.choose(profile.player.id)
                 }
                 XCTAssertEqual(EditorCommand.save.disabledReason(in: session), "All player changes are saved")

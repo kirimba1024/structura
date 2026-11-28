@@ -539,7 +539,7 @@ import XCTest
         XCTAssertEqual(context.target, .player)
         XCTAssertEqual(context.playerID, scenario.player.id)
         session.players.text = try SNBT.encode(scenario.updated)
-        XCTAssertTrue(session.players.hasUnsavedChanges)
+        XCTAssertTrue(session.players.hasUnacceptedInput)
         let input = session.players.text
         session.refreshPlayerDataPreview(context)
         await session.playerData.wait()
@@ -561,7 +561,7 @@ import XCTest
         await session.players.choose(nil)
         XCTAssertEqual(data.text.wrappedValue, original)
         data.text.wrappedValue = "{WrongProfile:1b}"
-        XCTAssertEqual(session.players.draftText(for: scenario.player.id), original)
+        XCTAssertEqual(session.players.documentText(for: scenario.player.id), original)
         await session.shutdown()
     }
 

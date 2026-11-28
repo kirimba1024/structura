@@ -92,6 +92,52 @@ import XCTest
         }
     }
 
+    func testRefreshDiscoversAnotherProfileAndRevertWaitsForAReadableSavedProfile() async throws {
+        let scenario = try PlayerSaveScenario(nested: false, rich: true)
+        defer { scenario.remove() }
+        let players = PlayerSession()
+        players.world = scenario.world
+        await players.reload()
+        let id = scenario.player.id
+        let acceptedText = players.text
+        let edits = try await editFields(in: players, scenario: scenario)
+        players.text = acceptedText + " "
+        let currentText = players.text
+        let second = "22345678-1234-1234-1234-123456789abc"
+        let secondFile = scenario.file.deletingLastPathComponent().appendingPathComponent(second + ".dat")
+        try scenario.original.write(to: secondFile)
+        XCTAssertFalse(players.hasUnsavedChanges)
+
+        let refreshed = await players.reload()
+        XCTAssertTrue(refreshed, players.status)
+        XCTAssertEqual(Set(players.profiles.map(\.id)), [id, second])
+        XCTAssertEqual(players.chosen, id)
+        XCTAssertEqual(players.text, currentText)
+        XCTAssertTrue(players.inventoryInput(for: id) === edits.inventory)
+        XCTAssertTrue(players.propertyInput(for: id) === edits.properties)
+        XCTAssertEqual(edits.slot.countText, "5")
+        XCTAssertTrue(edits.properties.hasChanges)
+
+        try Data([0]).write(to: scenario.file)
+        let failed = await players.refreshCatalog(revertingChanges: true)
+        XCTAssertEqual(failed, Set<String>())
+        XCTAssertTrue(players.readIssues.contains { $0.file.resolvingSymlinksInPath() == scenario.file.resolvingSymlinksInPath() })
+        XCTAssertTrue(players.hasUnacceptedInput)
+        XCTAssertEqual(players.text, currentText)
+        XCTAssertEqual(edits.slot.countText, "5")
+        XCTAssertTrue(edits.properties.hasChanges)
+
+        try scenario.original.write(to: scenario.file)
+        let reverted = await players.refreshCatalog(revertingChanges: true)
+        XCTAssertEqual(reverted, [id])
+        XCTAssertFalse(players.hasUnacceptedInput)
+        XCTAssertEqual(players.text, acceptedText)
+        XCTAssertFalse(edits.inventory.hasChanges)
+        XCTAssertFalse(edits.properties.hasChanges)
+        XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
+        XCTAssertEqual(try Data(contentsOf: secondFile), scenario.original)
+    }
+
     private func editFields(in players: PlayerSession, scenario: PlayerSaveScenario) async throws -> (
         inventory: InventoryInputSession, slot: InventorySlotSession, properties: NBTPropertiesInputSession
     ) {
