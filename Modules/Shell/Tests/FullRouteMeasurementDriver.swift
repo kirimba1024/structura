@@ -57,8 +57,9 @@ struct FullRouteMapReport: Codable, Sendable {
     let size: CGSize
     var hasWindow: Bool { viewport.window != nil }
 
-    init(world: URL, materials: MaterialLibrary, output: URL, width: Int = 1280, height: Int = 720) async throws {
-        let opened = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", output.appendingPathComponent("logs").path]))
+    init(world: URL, materials: MaterialLibrary, output: URL, width: Int = 1280, height: Int = 720, cache: URL? = nil) async throws {
+        let cacheOptions = cache.map { ["--cache", $0.path] } ?? ["--no-cache"]
+        let opened = DocumentSession(options: try LaunchOptions(cacheOptions + ["--logs", output.appendingPathComponent("logs").path]))
         do {
             opened.open(world, preparedMaterials: materials)
             await opened.waitForOpening()
@@ -90,7 +91,7 @@ struct FullRouteMapReport: Codable, Sendable {
         }
     }
 
-    @discardableResult func draw(action: String?, record: Bool = true) async throws -> FullRouteFrameRecord {
+    @discardableResult func draw(action: String?, record: Bool = true, delta: Double? = nil) async throws -> FullRouteFrameRecord {
         guard frameCount < 90_000 else { throw WorldError.invalid("The route frame trace exceeded its bound") }
         guard let slot = availableSlots.min() else { throw WorldError.invalid("The route exceeded the renderer frame admission bound") }
         let index = frameCount
@@ -100,7 +101,7 @@ struct FullRouteMapReport: Codable, Sendable {
         let requested = ProcessInfo.processInfo.systemUptime
         let interval = lastRequestedAt.map { requested - $0 }
         lastRequestedAt = requested
-        session.tick(at: requested, delta: interval ?? 1.0 / 60, fast: false)
+        session.tick(at: requested, delta: delta ?? interval ?? 1.0 / 60, fast: false)
         let requestedRevision = editing.documentRevision
         let submitted = FullRouteSubmission()
         let gpu: Double?

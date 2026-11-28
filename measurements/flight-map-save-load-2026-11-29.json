@@ -1,0 +1,4191 @@
+{
+  "date": "2026-11-29",
+  "scope": "R7 / obs:O10 controlled map-point requests during ready scene, flight, and flight with accepted Save",
+  "status": "complete",
+  "method": {
+    "world": "An identical generated strip of blocks per fresh Release test process. Anvil headers contain the timestamp of each fixture generation. All three processes prepare the same 64-column edit before the timed section. The flight-map-and-save process performs one real Save. The temporary terrain cache supplies maintenance work and is removed with the fixture.",
+    "display": "1200 completed 320x180 offscreen frames at the same nominal 20 Hz. Flight advances 64 blocks/s by the fixed requested tick delta. The Surface side map continues to publish. Point queries execute between ticks through the existing MapSession resolver.",
+    "point_ready": "Start of the controlled exact point request through acceptance of its exact result. A request cancelled during the in-flight Save is retried once after that Save, and the first attempt stays in its measured latency.",
+    "queue": "Scheduler timing histograms are deltas across the section. Priority groups use the actual named work pools. Profile timing covers up to 60 seconds and 10000 jobs, then uses the scheduler’s normal 1-in-64 sampling. The point latency covers all 100 requests independently. Global queue peaks are observations at frame boundaries. Category peaks include setup.",
+    "limits": "One descriptive process per condition. OS page and driver caches uncontrolled. Offscreen GPU completion, with memory sampled only at the boundaries. Physical input-to-present and energy remain separate."
+  },
+  "verification": {
+    "run": "build/dev/runs/20261128T224913.202076Z-1cca0c/run.json",
+    "command": "Release build-for-testing + two 60-second O10 flight processes after activating offscreen flight input",
+    "head": "a20e460bdfbe0f5f239eef9c7f9fc610f3cd94b8",
+    "pid": 66784,
+    "source_sha256": "8a2d14d39b2d29a01fdb3763b7ff5a22fe12894041a40d926cc4aaf4365e82ba",
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "build",
+        "pid": 66790,
+        "seconds": 7.345,
+        "status": "passed",
+        "log": "build/dev/runs/20261128T224913.202076Z-1cca0c/build.log",
+        "selector": null,
+        "passed": null
+      },
+      {
+        "name": "flight-and-map",
+        "pid": 66821,
+        "seconds": 63.913,
+        "status": "passed",
+        "log": "build/dev/runs/20261128T224913.202076Z-1cca0c/flight-and-map.log",
+        "selector": "-only-testing:StructuraTests/SaveResponsivenessTests/testMeasureFlightAndMapInteractions",
+        "passed": 1
+      },
+      {
+        "name": "flight-map-and-save",
+        "pid": 66843,
+        "seconds": 63.753,
+        "status": "passed",
+        "log": "build/dev/runs/20261128T224913.202076Z-1cca0c/flight-map-and-save.log",
+        "selector": "-only-testing:StructuraTests/SaveResponsivenessTests/testMeasureFlightMapAndAcceptedSaveInteractions",
+        "passed": 1
+      }
+    ],
+    "baseline": {
+      "run": "build/dev/runs/20261128T224551.401611Z-109cc5/run.json",
+      "command": "Release build-for-testing + one Save contract and three separate 60-second O10 scenes with 100 map-point requests each",
+      "head": "a20e460bdfbe0f5f239eef9c7f9fc610f3cd94b8",
+      "pid": 66626,
+      "source_sha256": "8bde1c929cfab4a4f47d542447445b1a07ae562985b71ceef5b4ae8faa02d24c",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "build",
+          "pid": 66632,
+          "seconds": 7.495,
+          "status": "passed",
+          "log": "build/dev/runs/20261128T224551.401611Z-109cc5/build.log",
+          "selector": null,
+          "passed": null
+        },
+        {
+          "name": "save-contract",
+          "pid": 66665,
+          "seconds": 2.345,
+          "status": "passed",
+          "log": "build/dev/runs/20261128T224551.401611Z-109cc5/save-contract.log",
+          "selector": "-only-testing:StructuraTests/SaveResponsivenessTests/testSaveCompletionDoesNotWaitForSceneRefresh",
+          "passed": 1
+        },
+        {
+          "name": "ready-scene",
+          "pid": 66681,
+          "seconds": 63.598,
+          "status": "passed",
+          "log": "build/dev/runs/20261128T224551.401611Z-109cc5/ready-scene.log",
+          "selector": "-only-testing:StructuraTests/SaveResponsivenessTests/testMeasureReadySceneInteractions",
+          "passed": 1
+        },
+        {
+          "name": "flight-and-map",
+          "pid": 66710,
+          "seconds": 69.505,
+          "status": "failed",
+          "log": "build/dev/runs/20261128T224551.401611Z-109cc5/flight-and-map.log",
+          "selector": "-only-testing:StructuraTests/SaveResponsivenessTests/testMeasureFlightAndMapInteractions",
+          "passed": 0
+        }
+      ],
+      "first_flight_issue": "Offscreen input was inactive. Activating the input and checking the first frame affects only the flight branches. The ready-scene and functional Save results still apply."
+    },
+    "compiled_test_files": [
+      "FullRouteMeasurementDriver.swift",
+      "SaveMixedLoadMeasurements.swift",
+      "SaveResponsivenessTests.swift",
+      "ScenarioBenchmark.swift",
+      "SceneCapture.swift"
+    ]
+  },
+  "results": {
+    "ready-scene": {
+      "camera_distance_z": 0,
+      "drawn_frames": 1200,
+      "duration_seconds": 60.00585720833624,
+      "edited_region_sha256": "7d325581674c858e53a18f2df40d65b536c9dae0f593726491b5868ba60f3304",
+      "gpu_samples": 1200,
+      "gpu_total_ms": 438.1372500938596,
+      "memory_after": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 356745216,
+        "physical_footprint_bytes": 366986344,
+        "rss_bytes": 340819968,
+        "virtual_bytes": 500917600256
+      },
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 356614144,
+        "physical_footprint_bytes": 397837440,
+        "rss_bytes": 356614144,
+        "virtual_bytes": 500941225984
+      },
+      "overlapping_save_requests": 0,
+      "point_samples": [
+        {
+          "attempts": 1,
+          "completedAt": 60265.939726833334,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60265.93952008334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60266.55161658334,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60266.55070187501
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60267.144425625,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60267.14355937501
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60267.751480875006,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60267.75064608334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60268.35171725001,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60268.35084566667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60268.95134129167,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60268.95048804167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60269.550894583335,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60269.5503115
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60270.14373558334,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60270.142925
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60270.75249708334,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60270.75133875
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60271.344344958336,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60271.34368583334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60271.95134758334,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60271.950522875006
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60272.544884333336,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60272.54414608334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60273.143170083335,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60273.14248304167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60273.745021,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60273.74420545834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60274.34492979167,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60274.344185250004
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60274.942634708335,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60274.941884625005
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60275.54306991667,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60275.54234016667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60276.14546970834,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60276.144754
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60276.74775075,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60276.74699395834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60277.343206708334,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60277.342526
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60277.95125975001,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60277.950586583334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60278.551349625006,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60278.55061304167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60279.14986312501,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60279.149010583336
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60279.74785287501,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60279.74707583334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60280.34329929167,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60280.342551208334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60280.94499216667,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60280.94429404167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60281.54782866667,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60281.547069583336
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60282.144965750005,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60282.144240125
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60282.75122425,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60282.750504083335
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60283.34837916667,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60283.347672208336
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60283.95126575,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60283.950540125006
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60284.54518504167,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60284.5442915
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60285.14783979167,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60285.146957625
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60285.74853708334,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60285.747599208335
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60286.34494579167,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60286.344147875
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60286.94521641667,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60286.94436370834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60287.551327875,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60287.550614583335
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60288.14163891667,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60288.14090720833
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60288.74475354167,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60288.74402620834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60289.34485641667,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60289.34418383334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60289.941726875004,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60289.94097041667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60290.54128008334,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60290.540588
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60291.144762958334,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60291.14403041667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60291.74729754167,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60291.746609375004
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60292.351283208336,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60292.35052475001
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60292.95149054167,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60292.95069916667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60293.54494291667,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60293.54418891667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60294.14540550001,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60294.14484779167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60294.74858966667,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60294.74778616667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60295.34495391667,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60295.34419375
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60295.95118254167,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60295.950486500005
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60296.55070775,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60296.550245375
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60297.14327579167,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60297.14250475
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60297.74545066667,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60297.74434720834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60298.35168983334,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60298.350749083336
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60298.95155766667,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60298.95061770834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60299.546599875,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60299.54586595834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60300.14142816667,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60300.140708000006
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60300.749015208334,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60300.74789454167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60301.351433875,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60301.35054404167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60301.943434583336,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60301.9426745
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60302.55133104167,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60302.55055295834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60303.15142283334,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60303.150520250005
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60303.75145245834,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60303.75056979167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60304.351244375,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60304.350441375005
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60304.94490004167,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60304.944198625
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60305.54222604167,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60305.5413905
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60306.15131275,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60306.1505675
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60306.744866375004,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60306.74405616667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60307.35136945834,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60307.35058216667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60307.951254375,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60307.95047579167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60308.551301458334,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60308.5505895
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60309.14548479167,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60309.144755875
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60309.744691125,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60309.74398945834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60310.344922083335,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60310.344230875
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60310.94151208334,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60310.94084945834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60311.54531008334,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60311.54455879167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60312.151524,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60312.150760125005
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60312.74789666667,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60312.74717333334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60313.345009000004,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60313.34426133334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60313.951264,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60313.95054308334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60314.55122175001,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60314.550490625006
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60315.144771708336,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60315.14404875
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60315.74483533334,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60315.744173750005
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60316.343019458334,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60316.34224329167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60316.942067875,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60316.94136429167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60317.551614083335,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60317.55079837501
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60318.1450005,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60318.14420429167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60318.74488704167,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60318.74415391667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60319.35247991667,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60319.35153850001
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60319.95168858334,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60319.95074954167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60320.54594475,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60320.545065625
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60321.143326375,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60321.142498875
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60321.748239541674,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60321.747336375
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60322.34551116667,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60322.34469520834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60322.944935708336,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60322.944041250004
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60323.551390750006,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60323.550488625006
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60324.14326795834,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60324.142529833334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60324.74813416667,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60324.7472435
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60325.34147845834,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 8
+          },
+          "requestedAt": 60325.34075654167
+        }
+      ],
+      "process_cpu_ms": 1578.1109999999999,
+      "process_id": 66693,
+      "save": null,
+      "saved_columns": 0,
+      "scenario": "ready-scene",
+      "scheduler_running_sampled_peak": 0,
+      "scheduler_waiting_sampled_peak": 0,
+      "source_sha256": "8bde1c929cfab4a4f47d542447445b1a07ae562985b71ceef5b4ae8faa02d24c",
+      "status": "complete",
+      "surface_publications": 0,
+      "terrain_mesh_builds": 0,
+      "thermal_after": 0,
+      "thermal_before": 0,
+      "point_latency": {
+        "count": 100,
+        "median_ms": 0.7566249987576157,
+        "p95_ms": 0.9399583286722191,
+        "maximum_ms": 1.1583333398448303
+      },
+      "retries": 0,
+      "queue_profile": {
+        "bounds_ms": [
+          0.1,
+          0.25,
+          0.5,
+          1,
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096,
+          8192
+        ],
+        "profile_jobs_remaining": 9900,
+        "priorities": {
+          "interactive": {
+            "timed_jobs": 100,
+            "mean_wait_ms": 0.07799291648552753,
+            "p95_bucket_upper_ms": 0.1,
+            "buckets": [
+              99,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "accepted": 100,
+            "rejected": 0,
+            "categories": {
+              "Map point": {
+                "accepted": 100,
+                "rejected": 0,
+                "buckets": [
+                  99,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 7.799291648552753,
+                "client_waiting_peak_including_setup": 1
+              }
+            }
+          },
+          "foreground": {
+            "timed_jobs": 0,
+            "mean_wait_ms": null,
+            "p95_bucket_upper_ms": null,
+            "buckets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "accepted": 0,
+            "rejected": 0,
+            "categories": {}
+          },
+          "maintenance": {
+            "timed_jobs": 0,
+            "mean_wait_ms": null,
+            "p95_bucket_upper_ms": null,
+            "buckets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "accepted": 0,
+            "rejected": 0,
+            "categories": {}
+          },
+          "unclassified": {
+            "timed_jobs": 0,
+            "mean_wait_ms": null,
+            "p95_bucket_upper_ms": null,
+            "buckets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "accepted": 0,
+            "rejected": 0,
+            "categories": {}
+          }
+        }
+      }
+    },
+    "flight-and-map": {
+      "camera_distance_z": 3839.999999999918,
+      "drawn_frames": 1200,
+      "duration_seconds": 60.000965333332715,
+      "edited_region_sha256": "5b8d2a92e1d70ed085e8352e72eb3a8e59a1ba977e02aea199222742e5c917e8",
+      "gpu_samples": 1200,
+      "gpu_total_ms": 398.2547500199871,
+      "memory_after": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 549060608,
+        "physical_footprint_bytes": 498976016,
+        "rss_bytes": 540426240,
+        "virtual_bytes": 501007286272
+      },
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 353763328,
+        "physical_footprint_bytes": 396936320,
+        "rss_bytes": 353763328,
+        "virtual_bytes": 500930887680
+      },
+      "overlapping_save_requests": 0,
+      "point_samples": [
+        {
+          "attempts": 1,
+          "completedAt": 60465.515295083336,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 11
+          },
+          "requestedAt": 60465.51442033334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60466.128433958336,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 50
+          },
+          "requestedAt": 60466.124901375006
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60466.725926875006,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 88
+          },
+          "requestedAt": 60466.72482941667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60467.327870583336,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 126
+          },
+          "requestedAt": 60467.324830833335
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60467.92574883334,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 165
+          },
+          "requestedAt": 60467.92492104167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60468.518679,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 203
+          },
+          "requestedAt": 60468.518095125
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60469.12621170834,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 242
+          },
+          "requestedAt": 60469.12473666667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60469.72593366667,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 280
+          },
+          "requestedAt": 60469.72483404167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60470.326263291674,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 318
+          },
+          "requestedAt": 60470.324758208335
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60470.91935404167,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 357
+          },
+          "requestedAt": 60470.918837833335
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60471.52575391667,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 395
+          },
+          "requestedAt": 60471.52485679167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60472.128456583334,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 434
+          },
+          "requestedAt": 60472.12477904167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60472.72578879167,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 472
+          },
+          "requestedAt": 60472.724883333336
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60473.32502354167,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 510
+          },
+          "requestedAt": 60473.32344616667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60473.92590483334,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 549
+          },
+          "requestedAt": 60473.92493270834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60474.52618754167,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 587
+          },
+          "requestedAt": 60474.524785458336
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60475.12884795834,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 626
+          },
+          "requestedAt": 60475.12474758334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60475.72606575,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 664
+          },
+          "requestedAt": 60475.724796500006
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60476.326179375006,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 702
+          },
+          "requestedAt": 60476.32476812501
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60476.925883625,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 741
+          },
+          "requestedAt": 60476.92488570834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60477.52539641667,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 779
+          },
+          "requestedAt": 60477.52411004167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60478.12650766667,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 818
+          },
+          "requestedAt": 60478.12474583334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60478.725370500004,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 856
+          },
+          "requestedAt": 60478.72467704167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60479.32606804167,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 894
+          },
+          "requestedAt": 60479.324778375005
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60479.91736970834,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 933
+          },
+          "requestedAt": 60479.916664250006
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60480.52610545834,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 971
+          },
+          "requestedAt": 60480.52482816667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60481.12634116667,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 1010
+          },
+          "requestedAt": 60481.12474654167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60481.72607733334,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 1048
+          },
+          "requestedAt": 60481.72486166667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60482.325655583336,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 1086
+          },
+          "requestedAt": 60482.32482775
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60482.92585204167,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 1125
+          },
+          "requestedAt": 60482.92488979167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60483.51945079167,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 1163
+          },
+          "requestedAt": 60483.51841779167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60484.119286333334,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 1202
+          },
+          "requestedAt": 60484.115975125
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60484.725402000004,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 1240
+          },
+          "requestedAt": 60484.72481954167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60485.32627208334,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 1278
+          },
+          "requestedAt": 60485.324757875
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60485.925343291674,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 1317
+          },
+          "requestedAt": 60485.92474433334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60486.52596329167,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 1355
+          },
+          "requestedAt": 60486.52489937501
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60487.12332225,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 1394
+          },
+          "requestedAt": 60487.12169091667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60487.72607404167,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 1432
+          },
+          "requestedAt": 60487.724819208335
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60488.325282125006,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 1470
+          },
+          "requestedAt": 60488.324674375006
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60488.925738958336,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 1509
+          },
+          "requestedAt": 60488.92490066667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60489.52526250001,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 1547
+          },
+          "requestedAt": 60489.52466529167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60490.11878616667,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 1586
+          },
+          "requestedAt": 60490.11531404167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60490.725314208335,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 1624
+          },
+          "requestedAt": 60490.72468995834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60491.32612366667,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 1662
+          },
+          "requestedAt": 60491.324758875
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60491.91808416667,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 1701
+          },
+          "requestedAt": 60491.91743370834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60492.519880708336,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 1739
+          },
+          "requestedAt": 60492.518403875
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60493.12926870834,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 1778
+          },
+          "requestedAt": 60493.12478441667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60493.72589370834,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 1816
+          },
+          "requestedAt": 60493.724818208335
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60494.326118375,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 1854
+          },
+          "requestedAt": 60494.32478491667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60494.925793208335,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 1893
+          },
+          "requestedAt": 60494.92484570834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60495.51953041667,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 1931
+          },
+          "requestedAt": 60495.51829562501
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60496.12948204167,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 1970
+          },
+          "requestedAt": 60496.12476016667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60496.726070041674,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 2008
+          },
+          "requestedAt": 60496.72480820834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60497.32604970834,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 2046
+          },
+          "requestedAt": 60497.324818583336
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60497.92576020834,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 2085
+          },
+          "requestedAt": 60497.92492404167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60498.52586466667,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 2123
+          },
+          "requestedAt": 60498.524808125
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60499.12864829167,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 2162
+          },
+          "requestedAt": 60499.12478354167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60499.725482125,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 2200
+          },
+          "requestedAt": 60499.72483045833
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60500.326144625,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 2238
+          },
+          "requestedAt": 60500.32474666667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60500.92317845834,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 2277
+          },
+          "requestedAt": 60500.921297375
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60501.52618679167,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 2315
+          },
+          "requestedAt": 60501.52484529167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60502.123949125,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 2354
+          },
+          "requestedAt": 60502.12216666667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60502.72598629167,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 2392
+          },
+          "requestedAt": 60502.72482608334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60503.32596925001,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 2430
+          },
+          "requestedAt": 60503.324794750006
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60503.919043458336,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 2469
+          },
+          "requestedAt": 60503.91837854167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60504.526036083334,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 2507
+          },
+          "requestedAt": 60504.524909125
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60505.126673000006,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 2546
+          },
+          "requestedAt": 60505.12476379167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60505.715284000005,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 2584
+          },
+          "requestedAt": 60505.714742000004
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60506.32612233334,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 2622
+          },
+          "requestedAt": 60506.32476716667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60506.92478941667,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 2661
+          },
+          "requestedAt": 60506.922933125
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60507.52621220834,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 2699
+          },
+          "requestedAt": 60507.52482679167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60508.126663208335,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 2738
+          },
+          "requestedAt": 60508.12474575001
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60508.72534225001,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 2776
+          },
+          "requestedAt": 60508.72469945834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60509.32597854167,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 2814
+          },
+          "requestedAt": 60509.324722000005
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60509.92539141667,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 2853
+          },
+          "requestedAt": 60509.92473320834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60510.519506625,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 2891
+          },
+          "requestedAt": 60510.51837625
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60511.12681404167,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 2930
+          },
+          "requestedAt": 60511.124657375
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60511.72599729167,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 2968
+          },
+          "requestedAt": 60511.72480104167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60512.32617354167,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 3006
+          },
+          "requestedAt": 60512.32478437501
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60512.925882125004,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 3045
+          },
+          "requestedAt": 60512.92487704167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60513.517016958336,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 3083
+          },
+          "requestedAt": 60513.51632841667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60514.12979570834,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 3122
+          },
+          "requestedAt": 60514.12472858334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60514.72528166667,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 3160
+          },
+          "requestedAt": 60514.72468566667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60515.325959416674,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 3198
+          },
+          "requestedAt": 60515.324740625
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60515.92538675,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 3237
+          },
+          "requestedAt": 60515.924725083336
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60516.519674250005,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 3275
+          },
+          "requestedAt": 60516.51850854167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60517.129402583334,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 3314
+          },
+          "requestedAt": 60517.124759625
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60517.726297125,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 3352
+          },
+          "requestedAt": 60517.72481775
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60518.325222583335,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 3390
+          },
+          "requestedAt": 60518.32463733334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60518.926016875004,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 3429
+          },
+          "requestedAt": 60518.92488716667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60519.52531420834,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 3467
+          },
+          "requestedAt": 60519.52468075
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60520.12917404167,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 3506
+          },
+          "requestedAt": 60520.12482220834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60520.725376333336,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 3544
+          },
+          "requestedAt": 60520.72469716667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60521.326379625,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 3582
+          },
+          "requestedAt": 60521.324750750005
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60521.92545366667,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 3621
+          },
+          "requestedAt": 60521.9247315
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60522.52611325,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 3659
+          },
+          "requestedAt": 60522.52482295834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60523.12660845834,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 3698
+          },
+          "requestedAt": 60523.12467808334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60523.72590787501,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 3736
+          },
+          "requestedAt": 60523.72481241667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60524.32043879167,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 3774
+          },
+          "requestedAt": 60524.31995987501
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60524.92579633334,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 3813
+          },
+          "requestedAt": 60524.924902708335
+        }
+      ],
+      "process_cpu_ms": 51598.526,
+      "process_id": 66834,
+      "save": null,
+      "saved_columns": 0,
+      "scenario": "flight-and-map",
+      "scheduler_running_sampled_peak": 3,
+      "scheduler_waiting_sampled_peak": 2,
+      "source_sha256": "8a2d14d39b2d29a01fdb3763b7ff5a22fe12894041a40d926cc4aaf4365e82ba",
+      "status": "complete",
+      "surface_publications": 479,
+      "terrain_mesh_builds": 720,
+      "thermal_after": 0,
+      "thermal_before": 0,
+      "point_latency": {
+        "count": 100,
+        "median_ms": 1.2059583350492176,
+        "p95_ms": 4.10037500114413,
+        "maximum_ms": 5.06712499918649
+      },
+      "retries": 0,
+      "queue_profile": {
+        "bounds_ms": [
+          0.1,
+          0.25,
+          0.5,
+          1,
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096,
+          8192
+        ],
+        "profile_jobs_remaining": 0,
+        "priorities": {
+          "interactive": {
+            "timed_jobs": 314,
+            "mean_wait_ms": 0.015087845072722667,
+            "p95_bucket_upper_ms": 0.1,
+            "buckets": [
+              314,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "accepted": 820,
+            "rejected": 0,
+            "categories": {
+              "Graphics setup": {
+                "accepted": 720,
+                "rejected": 0,
+                "buckets": [
+                  276,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 4.12083335686475,
+                "client_waiting_peak_including_setup": 1
+              },
+              "Map point": {
+                "accepted": 100,
+                "rejected": 0,
+                "buckets": [
+                  38,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 0.6167499959701672,
+                "client_waiting_peak_including_setup": 1
+              }
+            }
+          },
+          "foreground": {
+            "timed_jobs": 9664,
+            "mean_wait_ms": 0.060043223107635074,
+            "p95_bucket_upper_ms": 0.25,
+            "buckets": [
+              8443,
+              1130,
+              74,
+              16,
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "accepted": 25377,
+            "rejected": 0,
+            "categories": {
+              "Local surface": {
+                "accepted": 957,
+                "rejected": 0,
+                "buckets": [
+                  290,
+                  50,
+                  11,
+                  12,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 29.81266670394689,
+                "client_waiting_peak_including_setup": 3
+              },
+              "Map preparation": {
+                "accepted": 4746,
+                "rejected": 0,
+                "buckets": [
+                  1817,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 28.62704160361318,
+                "client_waiting_peak_including_setup": 1
+              },
+              "Terrain cache": {
+                "accepted": 720,
+                "rejected": 0,
+                "buckets": [
+                  240,
+                  34,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 13.131166677339934,
+                "client_waiting_peak_including_setup": 3
+              },
+              "Terrain computation": {
+                "accepted": 720,
+                "rejected": 0,
+                "buckets": [
+                  247,
+                  17,
+                  10,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 13.08579165925039,
+                "client_waiting_peak_including_setup": 2
+              },
+              "World reading": {
+                "accepted": 18234,
+                "rejected": 0,
+                "buckets": [
+                  5849,
+                  1029,
+                  52,
+                  3,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 495.60104146803496,
+                "client_waiting_peak_including_setup": 4
+              }
+            }
+          },
+          "maintenance": {
+            "timed_jobs": 271,
+            "mean_wait_ms": 1.6044103631228244,
+            "p95_bucket_upper_ms": 4,
+            "buckets": [
+              89,
+              2,
+              0,
+              4,
+              64,
+              112,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "accepted": 720,
+            "rejected": 0,
+            "categories": {
+              "Terrain persistence": {
+                "accepted": 720,
+                "rejected": 0,
+                "buckets": [
+                  89,
+                  2,
+                  0,
+                  4,
+                  64,
+                  112,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 434.7952084062854,
+                "client_waiting_peak_including_setup": 7
+              }
+            }
+          },
+          "unclassified": {
+            "timed_jobs": 0,
+            "mean_wait_ms": null,
+            "p95_bucket_upper_ms": null,
+            "buckets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "accepted": 0,
+            "rejected": 0,
+            "categories": {}
+          }
+        }
+      }
+    },
+    "flight-map-and-save": {
+      "camera_distance_z": 3839.999999999918,
+      "drawn_frames": 1200,
+      "duration_seconds": 60.01011483332695,
+      "edited_region_sha256": "39f788f86dcf7e9246199b2a3b0b3d2f3c2b460657859ae71654281fc284e74b",
+      "gpu_samples": 1200,
+      "gpu_total_ms": 398.3878749786527,
+      "memory_after": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 540770304,
+        "physical_footprint_bytes": 500434192,
+        "rss_bytes": 540065792,
+        "virtual_bytes": 501015511040
+      },
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 345735168,
+        "physical_footprint_bytes": 387171432,
+        "rss_bytes": 345735168,
+        "virtual_bytes": 500927807488
+      },
+      "overlapping_save_requests": 1,
+      "point_samples": [
+        {
+          "attempts": 1,
+          "completedAt": 60529.315679625004,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 11
+          },
+          "requestedAt": 60529.314927750005
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60529.92863383334,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 50
+          },
+          "requestedAt": 60529.92540745834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60530.52631470834,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 88
+          },
+          "requestedAt": 60530.52529595834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60531.128730875,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 126
+          },
+          "requestedAt": 60531.12532579167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60531.72615516667,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 165
+          },
+          "requestedAt": 60531.725404125005
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60532.325779375,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 203
+          },
+          "requestedAt": 60532.32520287501
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60532.928070333335,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 242
+          },
+          "requestedAt": 60532.92535791667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60533.52627516667,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 280
+          },
+          "requestedAt": 60533.525319375
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60534.12663525,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 318
+          },
+          "requestedAt": 60534.12531908334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60534.72614608334,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 357
+          },
+          "requestedAt": 60534.72540945834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60535.32662187501,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 395
+          },
+          "requestedAt": 60535.325351666674
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60535.91861941667,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 434
+          },
+          "requestedAt": 60535.91715083334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60536.525804000004,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 472
+          },
+          "requestedAt": 60536.52530375
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60537.126501708335,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 510
+          },
+          "requestedAt": 60537.12527983334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60537.7181165,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 549
+          },
+          "requestedAt": 60537.71754929167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60538.32619391667,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 587
+          },
+          "requestedAt": 60538.32531791667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60538.92918429167,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 626
+          },
+          "requestedAt": 60538.925250375
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60539.526414375,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 664
+          },
+          "requestedAt": 60539.52531979167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60540.123114125,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 702
+          },
+          "requestedAt": 60540.12267075
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60540.72614308334,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 741
+          },
+          "requestedAt": 60540.725424958335
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60541.31866304167,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 779
+          },
+          "requestedAt": 60541.31824975
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60541.92939304167,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 818
+          },
+          "requestedAt": 60541.92525291667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60542.52566420834,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 856
+          },
+          "requestedAt": 60542.52519966667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60543.126534083334,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 894
+          },
+          "requestedAt": 60543.125321666674
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60543.71824354167,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 933
+          },
+          "requestedAt": 60543.71773629167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60544.32659841667,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 971
+          },
+          "requestedAt": 60544.325350583335
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60544.92677579167,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 1010
+          },
+          "requestedAt": 60544.92525691667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60545.526323375,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 1048
+          },
+          "requestedAt": 60545.52531441667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60546.126599250005,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 1086
+          },
+          "requestedAt": 60546.12526325
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60546.726168125,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 1125
+          },
+          "requestedAt": 60546.72537220834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60547.32644695834,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 1163
+          },
+          "requestedAt": 60547.325352708336
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60547.92089095834,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 1202
+          },
+          "requestedAt": 60547.91691854167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60548.52619612501,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 1240
+          },
+          "requestedAt": 60548.525320750006
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60549.126308583334,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 1278
+          },
+          "requestedAt": 60549.12531233334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60549.726316750006,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 1317
+          },
+          "requestedAt": 60549.725436541674
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60550.326391,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 1355
+          },
+          "requestedAt": 60550.325313500005
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60550.926898875005,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 1394
+          },
+          "requestedAt": 60550.92526441667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60551.52581891667,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 1432
+          },
+          "requestedAt": 60551.525221083335
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60552.12649545834,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 1470
+          },
+          "requestedAt": 60552.12525104167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60552.72569391667,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 1509
+          },
+          "requestedAt": 60552.72522850001
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60553.32656358334,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 1547
+          },
+          "requestedAt": 60553.325355583336
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60553.926771833336,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 1586
+          },
+          "requestedAt": 60553.92518254167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60554.52630929167,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 1624
+          },
+          "requestedAt": 60554.52531308334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60555.11698525,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 1662
+          },
+          "requestedAt": 60555.11650137501
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60555.72614620833,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 1701
+          },
+          "requestedAt": 60555.72539525
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60556.325780625004,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 1739
+          },
+          "requestedAt": 60556.32519716667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60556.92925354167,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 1778
+          },
+          "requestedAt": 60556.925313625004
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60557.52569062501,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 1816
+          },
+          "requestedAt": 60557.52516720834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60558.12665820833,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 1854
+          },
+          "requestedAt": 60558.12536687501
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60558.72578395834,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 1893
+          },
+          "requestedAt": 60558.725223333335
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60559.326488750005,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 1931
+          },
+          "requestedAt": 60559.32559545834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60559.919261,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 1970
+          },
+          "requestedAt": 60559.917423000006
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60560.526290375004,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 2008
+          },
+          "requestedAt": 60560.52530370834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60561.12673141667,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 2046
+          },
+          "requestedAt": 60561.12531316667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60561.72618870834,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 2085
+          },
+          "requestedAt": 60561.72540358334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60562.32649525,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 2123
+          },
+          "requestedAt": 60562.325336333335
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60562.92946916667,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 2162
+          },
+          "requestedAt": 60562.92525116667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60563.526335208335,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 2200
+          },
+          "requestedAt": 60563.52533983334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60564.126489375005,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 2238
+          },
+          "requestedAt": 60564.125285250004
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60564.72603483334,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 2277
+          },
+          "requestedAt": 60564.72537841667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60565.32589950001,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 2315
+          },
+          "requestedAt": 60565.32536391667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60565.92700229167,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 2354
+          },
+          "requestedAt": 60565.92525629167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60566.526079,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 2392
+          },
+          "requestedAt": 60566.52535641667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60567.12654979167,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 2430
+          },
+          "requestedAt": 60567.12529329167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60567.725820666674,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 2469
+          },
+          "requestedAt": 60567.72525591667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60568.32649608334,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 2507
+          },
+          "requestedAt": 60568.32530616667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60568.92696941667,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 2546
+          },
+          "requestedAt": 60568.925182750005
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60569.52628091667,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 2584
+          },
+          "requestedAt": 60569.5253145
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60570.12569666667,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 2622
+          },
+          "requestedAt": 60570.12521325
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60570.72617958334,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 2661
+          },
+          "requestedAt": 60570.72544833334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60571.31815095834,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 2699
+          },
+          "requestedAt": 60571.31755079167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60571.92013766667,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 2738
+          },
+          "requestedAt": 60571.91676575
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60572.51882533334,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 2776
+          },
+          "requestedAt": 60572.51838191667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60573.12675779167,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 2814
+          },
+          "requestedAt": 60573.12531070834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60573.72627025,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 2853
+          },
+          "requestedAt": 60573.72538766667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60574.32647033333,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 2891
+          },
+          "requestedAt": 60574.32533008334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60574.9269685,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 2930
+          },
+          "requestedAt": 60574.92517691667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60575.52624991667,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 2968
+          },
+          "requestedAt": 60575.525386500005
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60576.12627691667,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 3006
+          },
+          "requestedAt": 60576.12535283334
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60576.726200375,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 3045
+          },
+          "requestedAt": 60576.72540620834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60577.326429500004,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 3083
+          },
+          "requestedAt": 60577.32528700001
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60577.929993625,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 3122
+          },
+          "requestedAt": 60577.92540416667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60578.52581000001,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 3160
+          },
+          "requestedAt": 60578.525340625005
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60579.126579208336,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 3198
+          },
+          "requestedAt": 60579.12530329167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60579.725893500006,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 3237
+          },
+          "requestedAt": 60579.725229125004
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60580.3267005,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 3275
+          },
+          "requestedAt": 60580.325320125005
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60580.92697983333,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 3314
+          },
+          "requestedAt": 60580.92524941667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60581.52657720834,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 3352
+          },
+          "requestedAt": 60581.52532916667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60582.125818,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 3390
+          },
+          "requestedAt": 60582.12520270834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60582.72622900001,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 3429
+          },
+          "requestedAt": 60582.72539466667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60583.325728083335,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 3467
+          },
+          "requestedAt": 60583.32517820834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60583.929373000006,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 3506
+          },
+          "requestedAt": 60583.925290875006
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60584.52569445834,
+          "point": {
+            "x": 8,
+            "y": 15,
+            "z": 3544
+          },
+          "requestedAt": 60584.52519216667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60585.126751166674,
+          "point": {
+            "x": 9,
+            "y": 15,
+            "z": 3582
+          },
+          "requestedAt": 60585.12530845834
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60585.72588012501,
+          "point": {
+            "x": 10,
+            "y": 15,
+            "z": 3621
+          },
+          "requestedAt": 60585.72541366667
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60586.326469875006,
+          "point": {
+            "x": 11,
+            "y": 15,
+            "z": 3659
+          },
+          "requestedAt": 60586.325328625004
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60586.924593250005,
+          "point": {
+            "x": 4,
+            "y": 15,
+            "z": 3698
+          },
+          "requestedAt": 60586.922482
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60587.52623070834,
+          "point": {
+            "x": 5,
+            "y": 15,
+            "z": 3736
+          },
+          "requestedAt": 60587.52530554167
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60588.12635441667,
+          "point": {
+            "x": 6,
+            "y": 15,
+            "z": 3774
+          },
+          "requestedAt": 60588.125328
+        },
+        {
+          "attempts": 1,
+          "completedAt": 60588.726274625005,
+          "point": {
+            "x": 7,
+            "y": 15,
+            "z": 3813
+          },
+          "requestedAt": 60588.72541804167
+        }
+      ],
+      "process_cpu_ms": 51374.811,
+      "process_id": 66856,
+      "save": {
+        "completedAt": 60559.407309500006,
+        "requestedAt": 60559.32543033334,
+        "duration_ms": 81.87916666793171
+      },
+      "saved_columns": 64,
+      "scenario": "flight-map-and-save",
+      "scheduler_running_sampled_peak": 3,
+      "scheduler_waiting_sampled_peak": 2,
+      "source_sha256": "8a2d14d39b2d29a01fdb3763b7ff5a22fe12894041a40d926cc4aaf4365e82ba",
+      "status": "complete",
+      "surface_publications": 480,
+      "terrain_mesh_builds": 720,
+      "thermal_after": 0,
+      "thermal_before": 0,
+      "point_latency": {
+        "count": 100,
+        "median_ms": 0.9962291660485789,
+        "p95_ms": 3.939916663512122,
+        "maximum_ms": 4.5894583308836445
+      },
+      "retries": 0,
+      "queue_profile": {
+        "bounds_ms": [
+          0.1,
+          0.25,
+          0.5,
+          1,
+          2,
+          4,
+          8,
+          16,
+          32,
+          64,
+          128,
+          256,
+          512,
+          1024,
+          2048,
+          4096,
+          8192
+        ],
+        "profile_jobs_remaining": 0,
+        "priorities": {
+          "interactive": {
+            "timed_jobs": 312,
+            "mean_wait_ms": 0.016018429563794203,
+            "p95_bucket_upper_ms": 0.1,
+            "buckets": [
+              312,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "accepted": 823,
+            "rejected": 0,
+            "categories": {
+              "Document saving": {
+                "accepted": 2,
+                "rejected": 0,
+                "buckets": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 0,
+                "client_waiting_peak_including_setup": 1
+              },
+              "Edit preparation": {
+                "accepted": 1,
+                "rejected": 0,
+                "buckets": [
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 0,
+                "client_waiting_peak_including_setup": 1
+              },
+              "Graphics setup": {
+                "accepted": 720,
+                "rejected": 0,
+                "buckets": [
+                  273,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 4.254041690728627,
+                "client_waiting_peak_including_setup": 1
+              },
+              "Map point": {
+                "accepted": 100,
+                "rejected": 0,
+                "buckets": [
+                  39,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 0.7437083331751637,
+                "client_waiting_peak_including_setup": 1
+              }
+            }
+          },
+          "foreground": {
+            "timed_jobs": 9686,
+            "mean_wait_ms": 0.058731050858641734,
+            "p95_bucket_upper_ms": 0.25,
+            "buckets": [
+              8444,
+              1151,
+              81,
+              10,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "accepted": 25403,
+            "rejected": 0,
+            "categories": {
+              "Local surface": {
+                "accepted": 957,
+                "rejected": 0,
+                "buckets": [
+                  293,
+                  45,
+                  21,
+                  7,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 25.072374992305413,
+                "client_waiting_peak_including_setup": 3
+              },
+              "Map preparation": {
+                "accepted": 4746,
+                "rejected": 0,
+                "buckets": [
+                  1826,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 28.10674986540107,
+                "client_waiting_peak_including_setup": 1
+              },
+              "Terrain cache": {
+                "accepted": 720,
+                "rejected": 0,
+                "buckets": [
+                  254,
+                  18,
+                  2,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 11.413833344704472,
+                "client_waiting_peak_including_setup": 3
+              },
+              "Terrain computation": {
+                "accepted": 720,
+                "rejected": 0,
+                "buckets": [
+                  245,
+                  17,
+                  7,
+                  1,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 11.103416654805187,
+                "client_waiting_peak_including_setup": 2
+              },
+              "World reading": {
+                "accepted": 18260,
+                "rejected": 0,
+                "buckets": [
+                  5826,
+                  1070,
+                  51,
+                  2,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 493.1725837595877,
+                "client_waiting_peak_including_setup": 4
+              }
+            }
+          },
+          "maintenance": {
+            "timed_jobs": 273,
+            "mean_wait_ms": 1.5577771672667704,
+            "p95_bucket_upper_ms": 4,
+            "buckets": [
+              88,
+              4,
+              0,
+              1,
+              70,
+              110,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "accepted": 720,
+            "rejected": 0,
+            "categories": {
+              "Terrain persistence": {
+                "accepted": 720,
+                "rejected": 0,
+                "buckets": [
+                  88,
+                  4,
+                  0,
+                  1,
+                  70,
+                  110,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "total_wait_ms": 425.2731666638283,
+                "client_waiting_peak_including_setup": 7
+              }
+            }
+          },
+          "unclassified": {
+            "timed_jobs": 0,
+            "mean_wait_ms": null,
+            "p95_bucket_upper_ms": null,
+            "buckets": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "accepted": 0,
+            "rejected": 0,
+            "categories": {}
+          }
+        }
+      }
+    }
+  },
+  "files_sha256": {
+    "Modules/Shell/Tests/FullRouteMeasurementDriver.swift": "c91b48cd1bb079c11b0d0f79969aed1e28263ae5d6c5227cc0126d9293a911bd",
+    "Modules/Shell/Tests/SaveMixedLoadMeasurements.swift": "f9f2c2156cdd4b19a1a2683f451a211467b839613eb98220862df67799557f68",
+    "Modules/Shell/Tests/SaveResponsivenessTests.swift": "c6a8a38e3c819b8c4ea242074333664ec5ff3d7dcaa6906ec4955df8817ec5c0",
+    "Modules/Shell/Tests/ScenarioBenchmark.swift": "88dfbd287d8fbbd68e6ed2894794a1f26870a4798384fbd6e0c319a6509d0cfb",
+    "Modules/Shell/Tests/SceneCapture.swift": "3e1157eb3a72cc015b2d707cd5eef147281c743d5852df3504fe8312d5089ea1"
+  },
+  "reproduction": {
+    "configuration": "Release",
+    "environment": {
+      "TEST_RUNNER_STRUCTURA_PERFORMANCE": "1",
+      "TEST_RUNNER_STRUCTURA_PERFORMANCE_OUTPUT": "Absolute path to an empty local report directory",
+      "TEST_RUNNER_STRUCTURA_DIAGNOSTICS": "normal"
+    },
+    "dev_commands": [
+      [
+        "./dev",
+        "test",
+        "SaveResponsivenessTests/testMeasureReadySceneInteractions",
+        "--configuration",
+        "Release"
+      ],
+      [
+        "./dev",
+        "test",
+        "SaveResponsivenessTests/testMeasureFlightAndMapInteractions",
+        "--configuration",
+        "Release"
+      ],
+      [
+        "./dev",
+        "test",
+        "SaveResponsivenessTests/testMeasureFlightMapAndAcceptedSaveInteractions",
+        "--configuration",
+        "Release"
+      ]
+    ]
+  }
+}
