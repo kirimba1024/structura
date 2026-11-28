@@ -23,8 +23,6 @@ package actor WorldMap {
     package var overview: MapOverview?
     package let projections: MapProjectionCache
     package var ticket: UInt64 = 0
-    package var historyRevision: UInt64 = 0
-    package var cachedRevision: UInt64 = 0
     package var metrics = MapPreparationMetrics()
     package var requestStartedAt: [UInt64: Double] = [:]
 

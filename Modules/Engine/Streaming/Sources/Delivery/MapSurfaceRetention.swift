@@ -52,6 +52,10 @@ package struct MapSurfaceRetention {
 
     package func contains(_ address: ColumnAddress) -> Bool { active.contains(address) }
 
+    func activeSnapshot(at address: ColumnAddress) -> MapSurfaceSnapshot? {
+        active.contains(address) ? entries[address]?.snapshot : nil
+    }
+
     package func reusable(at address: ColumnAddress, signature: MapSurfaceSource.Signature) -> Entry? {
         guard let entry = entries[address], entry.signature == signature else { return nil }
         return entry

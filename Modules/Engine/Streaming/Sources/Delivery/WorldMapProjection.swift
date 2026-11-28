@@ -36,57 +36,58 @@ extension WorldMap {
         let visitedOnly = localPresentation || records
         let storeRevision =
             visitedOnly
-            ? geometry.mode == .surface ? 0 : await store.cartographySignature(geometry.columns)
+            ? geometry.mode == .surface ? 0 : await store.cartographySignature(points)
             : await store.cachedRevision
-        cachedRevision = storeRevision
-        historyRevision = 0
-        if geometry.mode == .surface, let overview {
-            let revision = await overview.historyRevision
-            historyRevision = revision
-        }
         let dependencies = request.dependencies
         let span = max(geometry.bounds.dimensions[geometry.projection.horizontalAxis], geometry.bounds.dimensions[geometry.projection.verticalAxis])
         let needsMarkers = includeMarkers && (localPresentation || span <= 528)
-        if var frame = projections.frame(geometry, dependencies: dependencies, sourceRevision: storeRevision, historyRevision: historyRevision) {
+        let surfaceOverview = (visitedOnly || geometry.step > 1 && span > 528) && geometry.mode == .surface && geometry.projection == .top ? overview : nil
+        let surfaceVersions: MapSurfaceVersions?
+        if let surfaceOverview {
+            guard let versions = await surfaceOverview.surfaceVersions(in: points) else { return }
+            surfaceVersions = versions
+        } else {
+            surfaceVersions = nil
+        }
+        guard !Task.isCancelled, ticket == self.ticket else { return }
+        if var frame = projections.frame(geometry, dependencies: dependencies, sourceRevision: storeRevision, surfaceVersions: surfaceVersions) {
             frame.revision = ticket
             frame.documentRevision = view.revision
             if needsMarkers, !frame.hasEntityMarkers {
-                let entities = await store.cartographyEntities(geometry.columns, view: view)
+                let entities = await store.cartographyEntities(points, view: view)
                 let (markers, images) = await markers(entities, geometry: geometry)
                 guard !Task.isCancelled, ticket == self.ticket else { return }
                 frame.entities = markers
                 frame.icons = images
                 frame.hasEntityMarkers = true
-                remember(frame, geometry: geometry, dependencies: dependencies)
+                projections.remember(frame, geometry: geometry, dependencies: dependencies, sourceRevision: storeRevision, surfaceVersions: surfaceVersions)
             }
             guard !Task.isCancelled, ticket == self.ticket else { return }
             await deliver(frame)
             return
         }
-        if visitedOnly || geometry.step > 1 && span > 528, geometry.mode == .surface, geometry.projection == .top, let overview {
-            let resolutions = [geometry.width]
-            for resolution in resolutions {
-                var request = geometry
-                request.step = max(geometry.step, (span + resolution - 1) / resolution)
-                let rasterStarted = ProcessInfo.processInfo.systemUptime
-                guard var frame = await overview.project(request, view: view, revision: ticket), !Task.isCancelled,
-                    ticket == self.ticket
-                else { return }
-                metrics.rasterMilliseconds = (ProcessInfo.processInfo.systemUptime - rasterStarted) * 1000
-                frame.documentRevision = view.revision
-                frame.dependencies = dependencies
-                frame.isComplete = frame.isComplete && resolution == resolutions.last
-                if needsMarkers, frame.isComplete {
-                    let entities = await store.cartographyEntities(geometry.columns, view: view)
-                    let (markers, images) = await markers(entities, geometry: geometry)
-                    guard !Task.isCancelled, ticket == self.ticket else { return }
-                    frame.entities = markers
-                    frame.icons = images
-                    frame.hasEntityMarkers = true
-                }
-                if frame.isComplete { remember(frame, geometry: geometry, dependencies: dependencies) }
-                await deliver(frame)
+        if let surfaceOverview {
+            var projectionGeometry = geometry
+            projectionGeometry.step = max(geometry.step, (span + geometry.width - 1) / geometry.width)
+            let rasterStarted = ProcessInfo.processInfo.systemUptime
+            guard let surface = await surfaceOverview.projectSurface(projectionGeometry, columns: points, view: view, revision: ticket),
+                !Task.isCancelled, ticket == self.ticket
+            else { return }
+            metrics.rasterMilliseconds = (ProcessInfo.processInfo.systemUptime - rasterStarted) * 1000
+            var frame = surface.frame
+            frame.dependencies = dependencies
+            if needsMarkers, frame.isComplete {
+                let entities = await store.cartographyEntities(points, view: view)
+                let (markers, images) = await markers(entities, geometry: geometry)
+                guard !Task.isCancelled, ticket == self.ticket else { return }
+                frame.entities = markers
+                frame.icons = images
+                frame.hasEntityMarkers = true
             }
+            if frame.isComplete {
+                projections.remember(frame, geometry: geometry, dependencies: dependencies, sourceRevision: storeRevision, surfaceVersions: surface.versions)
+            }
+            await deliver(frame)
             return
         }
         let addresses = Set(points)
@@ -127,7 +128,9 @@ extension WorldMap {
         var loaded = fingerprints.map { Set($0.keys).union(columns.keys).count } ?? columns.count
         var lastPublish = CACurrentMediaTime()
         if !columns.isEmpty, !missing.isEmpty {
-            await publishProjection(MapProjectionPublication(request: request, columns: columns, loaded: loaded, total: points.count, complete: false))
+            await publishProjection(
+                MapProjectionPublication(request: request, columns: columns, loaded: loaded, total: points.count, complete: false),
+                sourceRevision: storeRevision)
         }
         let store = store
         await withTaskGroup(of: (ColumnAddress, ChunkColumn?, MapIssue?).self) { group in
@@ -157,7 +160,9 @@ extension WorldMap {
                 }
                 let now = CACurrentMediaTime()
                 if loaded < points.count, now - lastPublish >= 0.05 || loaded == 1, !columns.isEmpty {
-                    await publishProjection(MapProjectionPublication(request: request, columns: columns, loaded: loaded, total: points.count, complete: false))
+                    await publishProjection(
+                        MapProjectionPublication(request: request, columns: columns, loaded: loaded, total: points.count, complete: false),
+                        sourceRevision: storeRevision)
                     lastPublish = CACurrentMediaTime()
                 }
             }
@@ -165,10 +170,11 @@ extension WorldMap {
         guard !Task.isCancelled, ticket == self.ticket else { return }
         await publishProjection(
             MapProjectionPublication(
-                request: request, columns: columns, loaded: loaded, total: points.count, complete: true, fingerprints: fingerprints, plan: plan))
+                request: request, columns: columns, loaded: loaded, total: points.count, complete: true, fingerprints: fingerprints, plan: plan),
+            sourceRevision: storeRevision)
     }
 
-    private func publishProjection(_ publication: MapProjectionPublication) async {
+    private func publishProjection(_ publication: MapProjectionPublication, sourceRevision: UInt64) async {
         let request = publication.request
         let geometry = request.geometry
         let view = request.view
@@ -244,12 +250,7 @@ extension WorldMap {
             frame.icons = images
         }
         guard !Task.isCancelled, ticket == self.ticket else { return }
-        if complete { remember(frame, geometry: geometry, dependencies: request.dependencies) }
+        if complete { projections.remember(frame, geometry: geometry, dependencies: request.dependencies, sourceRevision: sourceRevision) }
         await deliver(frame)
     }
-
-    private func remember(_ frame: MapFrame, geometry: MapGeometry, dependencies: DocumentDependencies) {
-        projections.remember(frame, geometry: geometry, dependencies: dependencies, sourceRevision: cachedRevision, historyRevision: historyRevision)
-    }
-
 }

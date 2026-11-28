@@ -12,18 +12,21 @@ package final class MapProjectionCache: Sendable {
         let geometry: MapGeometry
         let dependencies: DocumentDependencies
         let sourceRevision: UInt64
-        let historyRevision: UInt64
+        let surfaceVersions: MapSurfaceVersions?
         let frame: MapFrame
 
         let bytes: Int
     }
     private let entries = Mutex<[Entry]>([])
 
-    package func frame(_ geometry: MapGeometry, dependencies: DocumentDependencies, sourceRevision: UInt64, historyRevision: UInt64) -> MapFrame? {
+    package func frame(
+        _ geometry: MapGeometry, dependencies: DocumentDependencies, sourceRevision: UInt64, surfaceVersions: MapSurfaceVersions? = nil
+    ) -> MapFrame? {
         entries.withLock { values in
             guard
                 let index = values.firstIndex(where: {
-                    $0.geometry == geometry && $0.dependencies == dependencies && $0.sourceRevision == sourceRevision && $0.historyRevision == historyRevision
+                    $0.geometry == geometry && $0.dependencies == dependencies && $0.sourceRevision == sourceRevision
+                        && $0.surfaceVersions == surfaceVersions
                 })
             else { return nil }
             let entry = values.remove(at: index)
@@ -32,10 +35,12 @@ package final class MapProjectionCache: Sendable {
         }
     }
 
-    package func remember(_ frame: MapFrame, geometry: MapGeometry, dependencies: DocumentDependencies, sourceRevision: UInt64, historyRevision: UInt64) {
+    package func remember(
+        _ frame: MapFrame, geometry: MapGeometry, dependencies: DocumentDependencies, sourceRevision: UInt64, surfaceVersions: MapSurfaceVersions? = nil
+    ) {
         let entry = Entry(
-            geometry: geometry, dependencies: dependencies, sourceRevision: sourceRevision, historyRevision: historyRevision, frame: frame,
-            bytes: MemoryLayout<Entry>.stride + frame.estimatedBytes + dependencies.byteCount)
+            geometry: geometry, dependencies: dependencies, sourceRevision: sourceRevision, surfaceVersions: surfaceVersions, frame: frame,
+            bytes: MemoryLayout<Entry>.stride + frame.estimatedBytes + dependencies.byteCount + (surfaceVersions?.byteCount ?? 0))
         entries.withLock { values in
             values.removeAll { $0.geometry == geometry }
             values.append(entry)

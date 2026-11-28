@@ -108,8 +108,9 @@ import XCTest
     func undo() async throws { await maps.documentChanged(try await document.undo(id: UUID())) }
     func redo() async throws { await maps.documentChanged(try await document.redo(id: UUID())) }
 
-    func cacheKey(_ frame: MapFrame) async throws -> (MapGeometry, DocumentDependencies, UInt64, UInt64) {
-        (try XCTUnwrap(frame.geometry), try XCTUnwrap(frame.dependencies), await worker.cachedRevision, await worker.historyRevision)
+    func cacheKey(_ frame: MapFrame) async throws -> (MapGeometry, DocumentDependencies, UInt64) {
+        let geometry = try XCTUnwrap(frame.geometry)
+        return (geometry, try XCTUnwrap(frame.dependencies), await store.cartographySignature(geometry.columns))
     }
 
     func verifyOriginalFile() throws { XCTAssertEqual(try Data(contentsOf: file), original) }

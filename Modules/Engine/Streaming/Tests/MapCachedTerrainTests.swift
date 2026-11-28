@@ -24,6 +24,93 @@ final class MapCachedTerrainTests: XCTestCase {
         try await fixture.verifyTeleportReuseAfterEdit()
     }
 
+    func testSurfaceReusesItsFrameAcrossOutsideChangesAndRefreshesVisibleCoverage() async throws {
+        let store = WorldStore(world: URL(fileURLWithPath: "/in-memory/surface-visible-columns"))
+        let materials = MaterialLibrary(textures: [], layers: [:])
+        let overview = MapOverview(store: store, materials: materials, waitForNotice: {})
+        let output = Mutex<MapFrame?>(nil)
+        let map = WorldMap(store: store, materials: materials, localPresentation: true) { frame in output.withLock { $0 = frame } }
+        let geometry = MapGeometry(
+            bounds: BlockSelection(.zero, .init(x: 1023, y: 127, z: 1023)), projection: .top, mode: .surface, plane: 0)
+        let center = ColumnAddress(x: 32, z: 32)
+        let left = ColumnAddress(x: 0, z: 0)
+        let right = ColumnAddress(x: 1, z: 0)
+        let outside = ColumnAddress(x: 64, z: 0)
+        let target = BlockPosition(x: 2, y: 4, z: 3)
+        let replacement = BlockPosition(x: target.x, y: 7, z: target.z)
+
+        func tile(_ address: ColumnAddress, color: UInt32, height: Int32) -> MapOverviewColumn {
+            MapOverviewColumn(
+                address: address, sections: [:], surface: [UInt32](repeating: color, count: 256), heights: [Int32](repeating: height, count: 256))
+        }
+        func frame(_ ticket: UInt64, view: DocumentView) async throws -> MapFrame {
+            output.withLock { $0 = nil }
+            await map.update(geometry: geometry, view: view, revision: ticket, includeMarkers: false)
+            await map.waitUntilIdle()
+            return try XCTUnwrap(output.withLock { $0 })
+        }
+
+        await map.useOverview(overview)
+        await overview.setLocalCenter(center)
+        await overview.record(tile(left, color: 0xff00_0001, height: 4))
+        await overview.record(tile(right, color: 0xff00_0002, height: 5))
+        await overview.record(tile(outside, color: 0xff00_0003, height: 6))
+        var view = DocumentView()
+        let initial = try await frame(1, view: view)
+        let recorded = await overview.statistics()
+        let initialPreparation = await map.statistics()
+        let initialSource = await store.statistics()
+        let hit = initial.coordinates(target)
+        XCTAssertNotNil(initialPreparation.rasterMilliseconds)
+        XCTAssertEqual(initialPreparation.knownPixels, 512)
+        XCTAssertEqual(initial.exactPosition(x: hit.x, z: hit.y), target)
+
+        view.revision = 1
+        view.pageDigests[outside] = [0: Data([1])]
+        await overview.record(tile(outside, color: 0xff00_0004, height: 9))
+        let reused = try await frame(2, view: view)
+        let outsideMetrics = await overview.statistics()
+        let reusePreparation = await map.statistics()
+        let afterOutsideSource = await store.statistics()
+        XCTAssertEqual(outsideMetrics.revision, recorded.revision + 1)
+        XCTAssertEqual(outsideMetrics.raster?.hits, recorded.raster?.hits)
+        XCTAssertEqual(outsideMetrics.raster?.builds, recorded.raster?.builds)
+        XCTAssertNil(reusePreparation.rasterMilliseconds)
+        XCTAssertEqual(reusePreparation.knownPixels, initialPreparation.knownPixels)
+        XCTAssertEqual(afterOutsideSource.reads, initialSource.reads)
+        XCTAssertEqual(afterOutsideSource.decodes, initialSource.decodes)
+        XCTAssertEqual(reused.renderID, initial.renderID)
+        XCTAssertEqual(reused.revision, 2)
+        XCTAssertEqual(reused.documentRevision, view.revision)
+        XCTAssertEqual(reused.pixels, initial.pixels)
+        XCTAssertEqual(reused.depths, initial.depths)
+        XCTAssertEqual(reused.known, initial.known)
+
+        await overview.record(tile(left, color: 0xff00_0005, height: 7))
+        let updated = try await frame(3, view: view)
+        let visibleMetrics = await overview.statistics()
+        XCTAssertNotEqual(updated.renderID, initial.renderID)
+        XCTAssertNotEqual(updated.pixels, initial.pixels)
+        XCTAssertEqual(updated.exactPosition(x: hit.x, z: hit.y), replacement)
+        XCTAssertEqual(updated.known, initial.known)
+        XCTAssertEqual(visibleMetrics.raster?.builds, (recorded.raster?.builds ?? 0) + 1)
+
+        await overview.setLocalCenter(.init(x: TerrainRange.chunks + 3, z: center.z))
+        let missing = try await frame(4, view: view)
+        let missingPreparation = await map.statistics()
+        XCTAssertNil(missing.exactPosition(x: hit.x, z: hit.y))
+        XCTAssertEqual(missingPreparation.knownPixels, 256)
+        await overview.setLocalCenter(center)
+        await overview.record(tile(left, color: 0xff00_0005, height: 7))
+        let restored = try await frame(5, view: view)
+        XCTAssertEqual(restored.exactPosition(x: hit.x, z: hit.y), replacement)
+        XCTAssertEqual(restored.pixels, updated.pixels)
+        XCTAssertEqual(restored.depths, updated.depths)
+        XCTAssertEqual(restored.known, updated.known)
+        await map.finish()
+        await overview.stop()
+    }
+
     func testMovingTheMapCenterBackfillsAlreadyReadTerrainWithoutReadingOrDecodingAgain() async throws {
         let fixture = try CachedTerrainMapFixture()
         defer { fixture.remove() }

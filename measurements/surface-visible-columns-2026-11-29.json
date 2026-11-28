@@ -1,0 +1,118 @@
+{
+  "date": "2026-11-29",
+  "scope": "S4 / A4, retained Surface frame and outside updates",
+  "status": "passed",
+  "scenario": {
+    "test": "MapCachedTerrainTests/testSurfaceReusesItsFrameAcrossOutsideChangesAndRefreshesVisibleCoverage",
+    "viewport_cells": [
+      1024,
+      1024
+    ],
+    "ready_visible_columns": 2,
+    "after_outside_column_change": {
+      "source_reads": 0,
+      "source_decodes": 0,
+      "raster_tile_lookups": 0,
+      "raster_preparations": 0,
+      "frame_identity_reused": true,
+      "document_revision_updated": true
+    },
+    "after_visible_column_change": {
+      "tiles_rebuilt": 1,
+      "exact_click_height_before": 4,
+      "exact_click_height_after": 7
+    },
+    "coverage_after_retirement_cells": 256,
+    "coverage_after_return_cells": 512,
+    "limits": "Debug assertions on a sparse in-memory 1024-square frame. Xcode verified offscreen upload coverage. Frame latency, memory pressure and energy are outside this measurement."
+  },
+  "attempt": {
+    "run": "build/dev/runs/20261128T221651.685813Z-979c9d/run.json",
+    "command": "test MapCachedTerrainTests MapProjectionCacheBudgetTests MapNoticeTests MapHistoryKnowledgeTests MapProjectionDependencyTests MapRasterAssemblyTests MapEditContractTests MapReuseTests/testDistantEditsKeepReadyMapWithoutReads MapTextureUpdateTests/testCameraOverlayUpdatesDoNotRedrawAnUnchangedMapBackground MapTextureUpdateTests/testCoverageOnlyChangesReachTheGPUWithoutAnotherTextureOrColorUpload --package-build-system native (selected offscreen test sources)",
+    "pid": 62273,
+    "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+    "source_sha256": "3e06d42ef05cd85c5ce95b9c21741e36aa6b7ecd03ee4007cfd3a05dcbf46e63",
+    "sources_unchanged": true,
+    "status": "failed",
+    "steps": [
+      {
+        "name": "package-tests",
+        "pid": 62279,
+        "log": "build/dev/runs/20261128T221651.685813Z-979c9d/package-tests.log",
+        "seconds": 26.204,
+        "status": "passed",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 1
+      },
+      {
+        "name": "tests",
+        "pid": 62411,
+        "log": "build/dev/runs/20261128T221651.685813Z-979c9d/tests.log",
+        "seconds": 28.688,
+        "status": "failed",
+        "passed": 0,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "hosted_build_error": "The selected hosted test sources omitted ScenarioBenchmark.swift."
+  },
+  "verification": {
+    "run": "build/dev/runs/20261128T221852.048831Z-f637e8/run.json",
+    "command": "test MapCachedTerrainTests MapProjectionCacheBudgetTests MapNoticeTests MapHistoryKnowledgeTests MapProjectionDependencyTests MapRasterAssemblyTests MapEditContractTests MapReuseTests/testDistantEditsKeepReadyMapWithoutReads MapTextureUpdateTests/testCameraOverlayUpdatesDoNotRedrawAnUnchangedMapBackground MapTextureUpdateTests/testCoverageOnlyChangesReachTheGPUWithoutAnotherTextureOrColorUpload --package-build-system native (selected offscreen test sources)",
+    "pid": 62592,
+    "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+    "source_sha256": "0de0c3bd52565c0b1c0865d78507ab5f21051a73203cd6c6937d7acea96a49d5",
+    "sources_unchanged": true,
+    "status": "passed",
+    "steps": [
+      {
+        "name": "package-tests",
+        "pid": 62598,
+        "log": "build/dev/runs/20261128T221852.048831Z-f637e8/package-tests.log",
+        "seconds": 10.627,
+        "status": "passed",
+        "passed": 28,
+        "failed": 0,
+        "skipped": 1
+      },
+      {
+        "name": "tests",
+        "pid": 62662,
+        "log": "build/dev/runs/20261128T221852.048831Z-f637e8/tests.log",
+        "seconds": 8.246,
+        "status": "passed",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "hosted_cases": [
+      "MapEditContractTests/testAcceptedEditUndoRedoAndFrameEvictionMatchFreshCompleteRasters()",
+      "MapTextureUpdateTests/testCameraOverlayUpdatesDoNotRedrawAnUnchangedMapBackground()",
+      "MapTextureUpdateTests/testCoverageOnlyChangesReachTheGPUWithoutAnotherTextureOrColorUpload()",
+      "MapReuseTests/testDistantEditsKeepReadyMapWithoutReads()"
+    ],
+    "skipped_package_case": "MapRasterAssemblyTests/testMeasureLocalAssemblyAndUploadComparedWithFullRaster (opt-in Release measurement)",
+    "hosted_test_source_files": [
+      "MapEditContractDriver.swift",
+      "MapEditContractTests.swift",
+      "MapReuseTests.swift",
+      "MapTextureUpdateTests.swift",
+      "ScenarioBenchmark.swift"
+    ]
+  },
+  "files_sha256": {
+    "Modules/Engine/Streaming/Sources/Delivery/MapOverview.swift": "9b5909c1e35f3a5d39142190163f0f5ae38fb52dc9d24fffe45cf4492653e3dd",
+    "Modules/Engine/Streaming/Sources/Delivery/MapProjectionCache.swift": "dde910b8e42a7029b435bf4ce017127a70c3f4893c3b1a72d84ca28424e25fa3",
+    "Modules/Engine/Streaming/Sources/Delivery/MapSurfaceHistory.swift": "a51b9f9e9775a77f5973dd734776e1df4d558bf85e9b566a185eab7efeba637a",
+    "Modules/Engine/Streaming/Sources/Delivery/MapSurfaceRetention.swift": "b48e5bc7b2f5239574993c59eaeebdb7a5655f8a8eacb295807973d2e85cafe9",
+    "Modules/Engine/Streaming/Sources/Delivery/WorldMap.swift": "e6ae334a9c2fadf3a7b231051cafb39f84ef5616767df27a6e5f54597cf55807",
+    "Modules/Engine/Streaming/Sources/Delivery/WorldMapProjection.swift": "7833359df730a928bf77706b1122ad2dd8797eaa799e2fdb15f68e29dea19305",
+    "Modules/Engine/Streaming/Tests/MapCachedTerrainTests.swift": "192a288e2f3c88f1e838f7b87e42c905a7093c832f577e0a6f3873a15cd695af",
+    "Modules/Engine/Streaming/Tests/MapProjectionCacheBudgetTests.swift": "c0e4ca7289ffe6755665b7ff07a15aeb7e88f430196ed6f4f59b01eaa313b2a0",
+    "Modules/Shell/Tests/MapEditContractDriver.swift": "94193b57bfa52aa7f06091d2785cd20658a09d8f4ff01509b07c03399788b2c6",
+    "Modules/Shell/Tests/MapEditContractTests.swift": "c65961e9ef5fd936d5930b70465366662291618553eec0374efabe8259b9fe53"
+  }
+}

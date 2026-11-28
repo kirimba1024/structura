@@ -13,15 +13,14 @@ final class MapProjectionCacheBudgetTests: XCTestCase {
         let second = try frame(at: 16)
         let firstGeometry = try XCTUnwrap(first.geometry)
         let secondGeometry = try XCTUnwrap(second.geometry)
-        cache.remember(first, geometry: firstGeometry, dependencies: dependencies, sourceRevision: 0, historyRevision: 0)
-        let hit = cache.frame(firstGeometry, dependencies: dependencies, sourceRevision: 0, historyRevision: 0)
+        cache.remember(first, geometry: firstGeometry, dependencies: dependencies, sourceRevision: 0)
+        let hit = cache.frame(firstGeometry, dependencies: dependencies, sourceRevision: 0)
         XCTAssertEqual(hit?.entities.first?.entity?.data, first.entities.first?.entity?.data)
         XCTAssertEqual(hit?.icons["pig"], first.icons["pig"])
-        cache.remember(second, geometry: secondGeometry, dependencies: dependencies, sourceRevision: 0, historyRevision: 0)
-        XCTAssertNil(cache.frame(firstGeometry, dependencies: dependencies, sourceRevision: 0, historyRevision: 0))
-        XCTAssertNotNil(cache.frame(secondGeometry, dependencies: dependencies, sourceRevision: 0, historyRevision: 0))
-        XCTAssertNil(cache.frame(secondGeometry, dependencies: dependencies, sourceRevision: 1, historyRevision: 0))
-        XCTAssertNil(cache.frame(secondGeometry, dependencies: dependencies, sourceRevision: 0, historyRevision: 1))
+        cache.remember(second, geometry: secondGeometry, dependencies: dependencies, sourceRevision: 0)
+        XCTAssertNil(cache.frame(firstGeometry, dependencies: dependencies, sourceRevision: 0))
+        XCTAssertNotNil(cache.frame(secondGeometry, dependencies: dependencies, sourceRevision: 0))
+        XCTAssertNil(cache.frame(secondGeometry, dependencies: dependencies, sourceRevision: 1))
     }
 
     private func frame(at x: Int) throws -> MapFrame {

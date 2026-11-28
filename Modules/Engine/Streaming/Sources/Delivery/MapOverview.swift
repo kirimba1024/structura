@@ -14,6 +14,7 @@ package actor MapOverview {
     package let compute: WorkPool
     package let changed: @MainActor @Sendable () -> Void
     package let waitForNotice: @Sendable () async throws -> Void
+    let surfaceSourceID = UUID()
     private var localCenter = ColumnAddress(x: 0, z: 0)
     private var stopped = false
     package var surfaceRequestsAllowed: Bool { !stopped }
