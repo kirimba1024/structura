@@ -74,13 +74,13 @@ import simd
         #endif
     }
 
-    convenience init(test: XCTestCase) throws {
+    convenience init(test: XCTestCase, repetitions: Int? = nil) throws {
         try Self.requireReleaseProfile()
         let environment = ProcessInfo.processInfo.environment
         try self.init(
             test: test, directory: URL(fileURLWithPath: environment["STRUCTURA_PERFORMANCE_OUTPUT"] ?? "/tmp/structura-performance"),
             mode: DiagnosticMode(rawValue: environment["STRUCTURA_DIAGNOSTICS"] ?? "normal") ?? .normal,
-            repetitions: min(100, max(1, Int(environment["STRUCTURA_PERFORMANCE_REPETITIONS"] ?? "3") ?? 3)),
+            repetitions: repetitions ?? min(100, max(1, Int(environment["STRUCTURA_PERFORMANCE_REPETITIONS"] ?? "3") ?? 3)),
             extended: environment["STRUCTURA_PERFORMANCE_EXTENDED"] == "1")
     }
 
@@ -96,18 +96,20 @@ import simd
 
     func measure<Value>(
         _ name: String, fixture: Data, units: Int, cache: String = "warm", budget: Double, viewport: String = "256x160 offscreen",
-        resources: ResourceAllowances = .init(),
+        resources: ResourceAllowances = .init(), warmUp: Bool = true,
         prepare: () async throws -> Void = {}, operation: () async throws -> Value,
         verify: (Value) async throws -> Void, cleanup: () async throws -> Void = {}, counters: () async throws -> [String: Int] = { [:] }
     ) async throws {
         let failures = test.testRun?.failureCount ?? 0
         var samples: [Sample] = []
         do {
-            try await prepare()
-            let warm = try await operation()
-            try await verify(warm)
-            try await cleanup()
-            guard test.testRun?.failureCount == failures else { throw WorldError.invalid("Scenario result failed verification") }
+            if warmUp {
+                try await prepare()
+                let warm = try await operation()
+                try await verify(warm)
+                try await cleanup()
+                guard test.testRun?.failureCount == failures else { throw WorldError.invalid("Scenario result failed verification") }
+            }
             for _ in 0..<repetitions {
                 try await prepare()
                 let thermal = ProcessInfo.processInfo.thermalState.rawValue

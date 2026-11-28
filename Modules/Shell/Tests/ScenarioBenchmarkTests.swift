@@ -84,6 +84,28 @@ import XCTest
         }
     }
 
+    func testFirstUseRecordsTheFirstOperationAndTenRepeats() async throws {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let mode = WorkScheduler.shared.report().mode
+        defer {
+            try? FileManager.default.removeItem(at: directory)
+            WorkScheduler.shared.configure(mode, profile: DiagnosticLogging.profile)
+        }
+        let benchmark = try ScenarioBenchmark(test: self, directory: directory, mode: .off, repetitions: 11)
+        var calls = 0
+        var verified: [Int] = []
+        try await benchmark.measure(
+            "first-use", fixture: Data([1]), units: 1, cache: "first-then-repeated", budget: 1000, warmUp: false,
+            operation: {
+                calls += 1
+                return calls
+            }, verify: { verified.append($0) })
+        let report = try report(directory, "first-use")
+        XCTAssertEqual(verified, Array(1...11))
+        XCTAssertEqual((report["samples"] as? [[String: Any]])?.count, 11)
+        XCTAssertEqual(report["cache"] as? String, "first-then-repeated")
+    }
+
     private func report(_ directory: URL, _ name: String) throws -> [String: Any] {
         try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: directory.appendingPathComponent(name + ".json"))) as? [String: Any])
     }
