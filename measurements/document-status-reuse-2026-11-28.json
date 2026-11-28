@@ -1,0 +1,1853 @@
+{
+  "date": "2026-11-28",
+  "status": "verified",
+  "scope": "A7 repeated document status and history reads with stable content",
+  "implementation": "b7805a38 Reuse document snapshots and palette mappings during data preparation",
+  "fixture": {
+    "columns": [
+      1,
+      64,
+      1024,
+      4096
+    ],
+    "pages_per_column": 1,
+    "cells_per_page": 4096,
+    "history_entries": [
+      1,
+      1,
+      16,
+      64
+    ],
+    "saved_digest_from_seeded_contents": true,
+    "recorded_states": [
+      "Busy",
+      "Saving",
+      "incomplete Save",
+      "one local fill",
+      "Undo",
+      "Redo",
+      "branch after Undo",
+      "Clear history"
+    ]
+  },
+  "method": {
+    "build": "Release headless WorldOracle from the same checkout and SwiftPM cache",
+    "reference": "Clear only the existing content/history caches before each measured request. Both modes call the same current actor methods in the same binary.",
+    "reads": "1000 status and 1000 presentation requests after a priming read. Then apply one local edit and measure the first presentation.",
+    "actors": "Synchronous actor method thread CPU from CLOCK_THREAD_CPUTIME_ID. Request duration includes the await; process CPU additionally includes the caller and runtime.",
+    "memory": "Darwin ru_maxrss is the peak for the whole subprocess up to the end of each measured phase, including the fixture.",
+    "pairs": "Three per size, uncached/reuse, reuse/uncached, uncached/reuse. Separate processes all use the same executable.",
+    "checks": "Counters increment where values are built. Every run checks flags and digests. Digests after seeding, filling and branching match across both modes."
+  },
+  "limits": [
+    "The measurement uses synthetic in-memory columns and a bounded history.",
+    "The control reproduces cache rebuilds through the same current actor methods.",
+    "CPU and request probes add overhead to both modes. Reuse measurements include that overhead.",
+    "Correctness tests exercise file writes on temporary worlds. Timings cover status reads and their first publication after an edit.",
+    "The two hosted build attempts stopped in independent renderer changes before tests launched. The alternate headless scenarios cover partial Save, concurrent edits, Undo/Redo and cancellation at the Document and persistence boundary."
+  ],
+  "verification": [
+    {
+      "command": "A7: document status and history read reuse",
+      "pid": 65530,
+      "head": "463d1842d97eddce90e3f5a6aa3c56bac6d5a448",
+      "status": "passed",
+      "source_sha256": "2ba5c899067290e1bd912447a039bec35c7749f8626141e4da2d411f47b45fdf",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261128T083027.154672Z-6edd43",
+      "seconds": 33.779,
+      "steps": [
+        {
+          "name": "release-status-probe",
+          "command": [
+            "swift",
+            "build",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-release",
+            "--configuration",
+            "release",
+            "--product",
+            "structura-world-oracle"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261128T083027.154672Z-6edd43/release-status-probe.log",
+          "storage": {
+            "free_bytes": 199699005440,
+            "build_bytes": 16574337024,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 66326,
+          "seconds": 24.197,
+          "exit_code": 0,
+          "tests": null
+        },
+        {
+          "name": "paired-status-reads",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "/private/tmp/structura-status-reuse-2026-11-28/run.py",
+            "sample"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261128T083027.154672Z-6edd43/paired-status-reads.log",
+          "pid": 66527,
+          "seconds": 9.329,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "dependency_scope": {
+        "targets": [
+          "Assets",
+          "Concurrency",
+          "Document",
+          "FileIO",
+          "Formats",
+          "Minecraft",
+          "RenderStyle",
+          "Voxel",
+          "WorldFiles",
+          "WorldModel",
+          "WorldOracle"
+        ],
+        "file_count": 364,
+        "sha256": "3e9fdac02a1ef07771aef0b647cdf85013637f6cde84159b95ee0b56c2887381",
+        "unchanged": true
+      }
+    },
+    {
+      "command": "A7 correctness: document digest and history capacity",
+      "pid": 65530,
+      "head": "463d1842d97eddce90e3f5a6aa3c56bac6d5a448",
+      "status": "changed",
+      "source_sha256": "e727e0dec7afdec199d69df514154e1b630bad75989f975e2d9232270eb66a46",
+      "sources_unchanged": false,
+      "directory": "<PROJECT>/build/dev/runs/20261128T083101.057711Z-ae8a51",
+      "seconds": 120.684,
+      "steps": [
+        {
+          "name": "digest-and-history",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.DocumentDigestTests|DocumentTests\\.HistoryCapacityTests",
+            "--build-system",
+            "native"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261128T083101.057711Z-ae8a51/digest-and-history.log",
+          "storage": {
+            "free_bytes": 199706873856,
+            "build_bytes": 16566218752,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug",
+          "pid": 66569,
+          "seconds": 120.443,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 12,
+            "passedTests": 12,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "slowestTests": [
+              {
+                "test": "-[DocumentTests.HistoryCapacityTests testWarningPrecedesTheLimitAndClearLetsEditingContinueFromTheCurrentState]",
+                "seconds": 28.118,
+                "result": "passed"
+              },
+              {
+                "test": "-[DocumentTests.DocumentDigestTests testRepeatedStatusAndPresentationStayFreshAcrossBusyUndoAndClearHistory]",
+                "seconds": 0.02,
+                "result": "passed"
+              },
+              {
+                "test": "-[DocumentTests.DocumentDigestTests testHistoryCountMeaningIsStoredAndLegacyCommandsPrepareItOnceWhenDecoded]",
+                "seconds": 0.018,
+                "result": "passed"
+              },
+              {
+                "test": "-[DocumentTests.DocumentDigestTests testEveryPagePatchFieldRemainsPartOfFreshness]",
+                "seconds": 0.007,
+                "result": "passed"
+              },
+              {
+                "test": "-[DocumentTests.DocumentDigestTests testAllForeignNBTTypesAndDictionaryOrderKeepTheirDigestIdentity]",
+                "seconds": 0.005,
+                "result": "passed"
+              },
+              {
+                "test": "-[DocumentTests.DocumentDigestTests testCodableRoundTripKeepsPageContentsMasksAndDigest]",
+                "seconds": 0.003,
+                "result": "passed"
+              },
+              {
+                "test": "-[DocumentTests.HistoryCapacityTests testStaleOrCancelledClearKeepsTheHistoryAndTheCurrentView]",
+                "seconds": 0.003,
+                "result": "passed"
+              },
+              {
+                "test": "-[DocumentTests.DocumentDigestTests testApplyUndoRedoRestoresDigestsAndInvalidatesOnlyAffectedNeighbors]",
+                "seconds": 0.001,
+                "result": "passed"
+              },
+              {
+                "test": "-[DocumentTests.DocumentDigestTests testDigestDoesNotDependOnSectionInsertionOrderOrGrouping]",
+                "seconds": 0.001,
+                "result": "passed"
+              },
+              {
+                "test": "-[DocumentTests.DocumentDigestTests testEntityRemovalAndTypedMetadataSurviveUndoAlongsideBlockPatches]",
+                "seconds": 0.001,
+                "result": "passed"
+              },
+              {
+                "test": "-[DocumentTests.DocumentDigestTests testMixedBlockEntityAndQuarantineChangesRestoreEveryFreshnessComponent]",
+                "seconds": 0.001,
+                "result": "passed"
+              },
+              {
+                "test": "-[DocumentTests.DocumentDigestTests testTypedForeignBlockDataAndPreviewMasksRemainPartOfFreshness]",
+                "seconds": 0.001,
+                "result": "passed"
+              }
+            ],
+            "testFailures": []
+          }
+        }
+      ],
+      "changed_sources": [
+        "Modules/Engine/Rendering/Sources/MetalRenderer.swift"
+      ],
+      "dependency_scope": {
+        "targets": [
+          "Assets",
+          "Concurrency",
+          "Document",
+          "DocumentTests",
+          "FileIO",
+          "Formats",
+          "MapsCore",
+          "Meshing",
+          "Minecraft",
+          "RenderStyle",
+          "TestSupport",
+          "Voxel",
+          "WorldFiles",
+          "WorldModel"
+        ],
+        "file_count": 529,
+        "sha256": "e09a209961588ccedfecc1c8378b193c875163996be2caca391f18a519a778b0",
+        "unchanged": true
+      }
+    },
+    {
+      "command": "A7 correctness: headless save, retry and cancellation on the compiled Document inputs",
+      "pid": 69564,
+      "head": "463d1842d97eddce90e3f5a6aa3c56bac6d5a448",
+      "status": "passed",
+      "source_sha256": "539f933956a574c6dbb8b1d55908201f3a574bda1d466124746eab52ef7c8e17",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261128T083835.192600Z-8607ff",
+      "seconds": 3.586,
+      "steps": [
+        {
+          "name": "headless-save",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DocumentTests\\.PreparedEditTests/testCancellationWhileCheckingPreparedSourcesDoesNotAppendHistory|WorldFilesTests\\.DocumentBaselineSaveTests|WorldFilesTests\\.LocalSaveTests|WorldFilesTests\\.WorldSavePreservationTests/testSaveUndoRedoPreservesBlockStateContainerAndUnchangedPaletteMetadata",
+            "--build-system",
+            "native",
+            "--skip-build"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261128T083835.192600Z-8607ff/headless-save.log",
+          "storage": {
+            "free_bytes": 199532613632,
+            "build_bytes": 16720551936,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "resource_bundle_path": "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug",
+          "pid": 69684,
+          "seconds": 3.34,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "slowestTests": [
+              {
+                "test": "-[WorldFilesTests.LocalSaveTests testOneNewColumnAfterOneHundredSavedColumnsPreparesAndRefreshesOnlyThatColumn]",
+                "seconds": 1.047,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.WorldSavePreservationTests testSaveUndoRedoPreservesBlockStateContainerAndUnchangedPaletteMetadata]",
+                "seconds": 0.459,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.DocumentBaselineSaveTests testBaselinePreparationKeepsTheDocumentResponsiveAndAcceptedSaveSurvivesCallerCancellation]",
+                "seconds": 0.067,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.LocalSaveTests testAnEditToAnotherColumnDuringSaveRemainsPendingAndIsSavedLocallyNext]",
+                "seconds": 0.054,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.LocalSaveTests testPartialSaveThenUndoToTheSavedCheckpointStillRestoresTheInstalledColumn]",
+                "seconds": 0.048,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.LocalSaveTests testAnExternalChangeToAPreviouslySavedColumnStillRejectsTheNextSave]",
+                "seconds": 0.034,
+                "result": "passed"
+              },
+              {
+                "test": "-[DocumentTests.PreparedEditTests testCancellationWhileCheckingPreparedSourcesDoesNotAppendHistory]",
+                "seconds": 0.002,
+                "result": "passed"
+              }
+            ],
+            "testFailures": []
+          }
+        }
+      ],
+      "dependency_scope": {
+        "targets": [
+          "Assets",
+          "Concurrency",
+          "Diagnostics",
+          "Document",
+          "DocumentTests",
+          "FileIO",
+          "Formats",
+          "MapsCore",
+          "Meshing",
+          "Minecraft",
+          "RenderStyle",
+          "TestSupport",
+          "Voxel",
+          "WorldFiles",
+          "WorldFilesTests",
+          "WorldModel"
+        ],
+        "file_count": 620,
+        "sha256": "1e524228144de4b2622cc623aa1497cf47002441d0b03a736cc01981ab17f76c",
+        "unchanged": true
+      }
+    }
+  ],
+  "first_build_attempt": {
+    "command": [
+      "swift",
+      "build",
+      "--jobs",
+      "2",
+      "--package-path",
+      "<PROJECT>/Modules",
+      "--scratch-path",
+      "<PROJECT>/build/dev/derived/swift-release",
+      "--configuration",
+      "release",
+      "--product",
+      "structura-world-oracle"
+    ],
+    "run": "20261128T082640.991742Z-0d28d3",
+    "pid": 64816,
+    "reason": "Temporary probe used Int64 for Darwin ru_maxrss, imported as Int. Fixed the probe return type."
+  },
+  "hosted_save_build_attempts": [
+    {
+      "command": [
+        "xcodebuild",
+        "-jobs",
+        "2",
+        "-quiet",
+        "-project",
+        "<PROJECT>/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Debug",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/derived/debug",
+        "CODE_SIGNING_ALLOWED=NO",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261128T083301.863195Z-f5e1f0/debug.xcresult",
+        "-only-testing:StructuraTests/EditingCancellationTests/testNoOpAndUndoDoNotReportUnsavedChanges",
+        "-only-testing:StructuraTests/EditingCancellationTests/testCancelDiscardsPreparationAfterDocumentReadHasFinished",
+        "-only-testing:StructuraTests/SaveTests/testUnchangedSaveDoesNotWriteOrRefreshTheWorld",
+        "-only-testing:StructuraTests/SaveTests/testSaveUndoSaveKeepsSessionHistoryAndReopenStartsFresh",
+        "-only-testing:StructuraTests/SaveTests/testSaveSnapshotDoesNotMarkNewerEditsSaved",
+        "-only-testing:StructuraTests/SaveRetryTests",
+        "test"
+      ],
+      "run": "20261128T083301.863195Z-f5e1f0",
+      "pid": 67554,
+      "source_sha256": "9da7d3c29334432b5a4f1171d7d68974802c95f1f297b42574f88c5e0358bfa7",
+      "reason": "Unrelated renderer used selectionDepth after its declaration was removed. The tests had not started."
+    },
+    {
+      "command": "A7 correctness: cancellation, saved snapshots and retry",
+      "pid": 68718,
+      "head": "463d1842d97eddce90e3f5a6aa3c56bac6d5a448",
+      "status": "failed",
+      "source_sha256": "f98304df650f2cb340e8ccf0ea75dc0e34c0db475e726d9389372390a0293600",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261128T083512.566815Z-5a0db4",
+      "seconds": 7.796,
+      "steps": [
+        {
+          "name": "save-and-cancellation",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261128T083512.566815Z-5a0db4/debug.xcresult",
+            "-only-testing:StructuraTests/EditingCancellationTests/testNoOpAndUndoDoNotReportUnsavedChanges",
+            "-only-testing:StructuraTests/EditingCancellationTests/testCancelDiscardsPreparationAfterDocumentReadHasFinished",
+            "-only-testing:StructuraTests/SaveTests/testUnchangedSaveDoesNotWriteOrRefreshTheWorld",
+            "-only-testing:StructuraTests/SaveTests/testSaveUndoSaveKeepsSessionHistoryAndReopenStartsFresh",
+            "-only-testing:StructuraTests/SaveTests/testSaveSnapshotDoesNotMarkNewerEditsSaved",
+            "-only-testing:StructuraTests/SaveRetryTests",
+            "test"
+          ],
+          "status": "failed",
+          "log": "<PROJECT>/build/dev/runs/20261128T083512.566815Z-5a0db4/save-and-cancellation.log",
+          "storage": {
+            "free_bytes": 199511695360,
+            "build_bytes": 16741056512,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 68722,
+          "seconds": 7.512,
+          "exit_code": 65,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "headless_test_executable": {
+    "sha256": "47e8e5d7e506583683a3f0567ebee4777810df9980654bf5001a234567875ea9",
+    "compilation_run": "<PROJECT>/build/dev/runs/20261128T083101.057711Z-ae8a51",
+    "matching_document_inputs_sha256": "e09a209961588ccedfecc1c8378b193c875163996be2caca391f18a519a778b0"
+  },
+  "instrumentation": {
+    "original": {
+      "Modules/Engine/Document/Sources/WorldDocument.swift": "d7fe05cd576c30b407ee3bf23e1415524e69bcfb26d3ccfc2505ab141e8a08f2",
+      "Modules/Engine/Document/Sources/DocumentHistory.swift": "8dc659322063142c74c2c21a99176a5b9f9473f2085416e2e50572d045604f9d",
+      "Modules/Tools/WorldOracle/Sources/WorldOracle.swift": "1d943fb10b7942293046ef9f048db73ce1e365ecdea3611b397cd5298e2039f8"
+    },
+    "measured": {
+      "Modules/Engine/Document/Sources/WorldDocument.swift": "eee46af20f9a088e204f0e005b6734b827518d54970d8d2f4d95362e45b9373a",
+      "Modules/Engine/Document/Sources/DocumentHistory.swift": "4245a1dedeacc85b756f960d3a8d1891de229637f984ffd1aadc0b3e92bf9c5b",
+      "Modules/Tools/WorldOracle/Sources/WorldOracle.swift": "fb5ea56f78f889f345e832438690603df98a5d2f6159844f8e4d17b962769f78"
+    },
+    "patch": "--- a/Modules/Engine/Document/Sources/WorldDocument.swift\n+++ b/Modules/Engine/Document/Sources/WorldDocument.swift\n@@ -1,4 +1,5 @@\n import Concurrency\n+import Darwin\n import Formats\n import Foundation\n import Voxel\n@@ -16,6 +17,8 @@\n     package var savedFiles: [SavedFileChange] = []\n     package var view = DocumentView() { didSet { cachedContent = nil } }\n     var cachedHistory: DocumentHistory?\n+    private var statusReadDigestBuilds = 0\n+    var statusReadHistoryBuilds = 0\n     var structureBoundsCache: StructureBoundsSnapshot?\n     private var cachedContent: (digest: Data, pages: Int)?\n     private static let emptyDigest = DocumentView().stateDigest\n@@ -52,7 +55,10 @@\n     }\n     package var revision: UInt64 { view.revision }\n     package func status() -> DocumentStatus {\n-        if cachedContent == nil { cachedContent = (view.stateDigest, view.pageCount) }\n+        if cachedContent == nil {\n+            statusReadDigestBuilds += 1\n+            cachedContent = (view.stateDigest, view.pageCount)\n+        }\n         let content = cachedContent!\n         return DocumentStatus(\n             revision: view.revision, canUndo: archive.cursor > 0, canRedo: archive.cursor < archive.commands.count,\n@@ -255,3 +261,165 @@\n             changedBlocks: commands.reduce(0) { $0 + $1.changedBlocks }, label: label)\n     }\n }\n+\n+extension WorldDocument {\n+    package static func measureStatusReads(columns: Int, reuse: Bool) async throws -> Data {\n+        let document = try await statusReadFixture(columns: columns)\n+        let initial = await document.presentation()\n+        try verifyStatusRead(!initial.status.isDirty && initial.status.editedPages == columns, \"saved fixture\")\n+        let initialDigest = initial.view.stateDigest\n+        var samples: [[String: Any]] = []\n+        for withHistory in [false, true] {\n+            let before = await document.statusReadBuilds()\n+            var times: [Double] = []\n+            times.reserveCapacity(1000)\n+            var checksum = 0\n+            var actorCPU: UInt64 = 0\n+            let cpu = try statusReadUsage()\n+            let start = ContinuousClock.now\n+            for _ in 0..<1000 {\n+                let requested = ContinuousClock.now\n+                let (status, entries, cpuNanos) = await document.readMeasuredStatus(reuse: reuse, withHistory: withHistory)\n+                times.append(statusReadMilliseconds(requested))\n+                checksum += status.editedPages + entries\n+                actorCPU += cpuNanos\n+                try verifyStatusRead(\n+                    status.revision == initial.status.revision && status.canUndo && !status.canRedo && !status.isDirty && !status.busy && !status.saving,\n+                    \"stationary status\")\n+            }\n+            let elapsed = statusReadMilliseconds(start)\n+            let afterUsage = try statusReadUsage()\n+            let after = await document.statusReadBuilds()\n+            let digests = after.0 - before.0\n+            let histories = after.1 - before.1\n+            let expectedEntries = withHistory ? initial.history.entries.count : 0\n+            try verifyStatusRead(checksum == (columns + expectedEntries) * 1000, \"read values\")\n+            try verifyStatusRead(digests == (reuse ? 0 : 1000) && histories == (reuse || !withHistory ? 0 : 1000), \"construction counts\")\n+            times.sort()\n+            samples.append([\n+                \"kind\": withHistory ? \"presentation\" : \"status\", \"reads\": 1000, \"elapsed_ms\": elapsed,\n+                \"actor_cpu_ms\": Double(actorCPU) / 1e6, \"process_cpu_ms\": afterUsage.cpu - cpu.cpu,\n+                \"median_request_ms\": (times[499] + times[500]) / 2,\n+                \"p95_request_ms\": times[949], \"digest_builds\": digests, \"history_builds\": histories,\n+                \"process_peak_rss_bytes\": afterUsage.peak,\n+            ])\n+        }\n+        let beforeFlags = await document.statusReadBuilds()\n+        let busyID = UUID()\n+        try await document.begin(busyID)\n+        let busy = await document.status()\n+        try verifyStatusRead(busy.busy && !busy.isDirty, \"busy flag\")\n+        await document.finishOperation(busyID)\n+        await document.setStatusReadFlags(saving: true, incomplete: true)\n+        let saving = await document.status()\n+        try verifyStatusRead(saving.saving && saving.isDirty && !saving.busy, \"incomplete save flags\")\n+        await document.setStatusReadFlags(saving: false, incomplete: false)\n+        let restored = await document.status()\n+        let afterFlags = await document.statusReadBuilds()\n+        try verifyStatusRead(!restored.saving && !restored.isDirty && afterFlags == beforeFlags, \"flag update with reused content\")\n+\n+        let point = BlockPosition(x: -512, y: 0, z: -512)\n+        let selection = BlockSelection(point, point)\n+        let startedEdit = ContinuousClock.now\n+        _ = try await document.fill(selection, with: BlockState(name: \"minecraft:dirt\", properties: [:]), id: UUID())\n+        let editMilliseconds = statusReadMilliseconds(startedEdit)\n+        let beforePublication = await document.statusReadBuilds()\n+        let requestedEdit = ContinuousClock.now\n+        let edited = await document.presentation()\n+        let publishMilliseconds = statusReadMilliseconds(requestedEdit)\n+        let afterPublication = await document.statusReadBuilds()\n+        let editedDigest = edited.view.stateDigest\n+        try verifyStatusRead(\n+            edited.status.isDirty && edited.status.editedPages == columns && edited.history.cursor == initial.history.cursor + 1\n+                && editedDigest != initialDigest && afterPublication.0 == beforePublication.0 + 1 && afterPublication.1 == beforePublication.1 + 1,\n+            \"local edit and fresh publication\")\n+        _ = try await document.undo(id: UUID())\n+        let undone = await document.presentation()\n+        try verifyStatusRead(!undone.status.isDirty && undone.status.canRedo && undone.view.stateDigest == initialDigest, \"Undo restores saved content\")\n+        _ = try await document.redo(id: UUID())\n+        let redone = await document.presentation()\n+        try verifyStatusRead(redone.status.isDirty && !redone.status.canRedo && redone.view.stateDigest == editedDigest, \"Redo restores edited content\")\n+        _ = try await document.undo(id: UUID())\n+        _ = try await document.fill(selection, with: BlockState(name: \"minecraft:cobblestone\", properties: [:]), id: UUID())\n+        let branched = await document.presentation()\n+        try verifyStatusRead(branched.status.isDirty && !branched.status.canRedo && branched.view.stateDigest != editedDigest, \"branch replaces Redo\")\n+        _ = try await document.clearHistory(revision: branched.status.revision, id: UUID())\n+        let cleared = await document.presentation()\n+        try verifyStatusRead(\n+            cleared.history.entries.isEmpty && cleared.status.isDirty && cleared.view.stateDigest == branched.view.stateDigest,\n+            \"Clear history preserves changed content\")\n+        return try JSONSerialization.data(\n+            withJSONObject: [\n+                \"pid\": getpid(), \"columns\": columns, \"reuse\": reuse, \"history_entries\": initial.history.entries.count,\n+                \"samples\": samples, \"seed_digest\": initialDigest.base64EncodedString(), \"edited_digest\": editedDigest.base64EncodedString(),\n+                \"branch_digest\": cleared.view.stateDigest.base64EncodedString(), \"flags_rebuilt_content\": afterFlags.0 - beforeFlags.0,\n+                \"edit_ms\": editMilliseconds, \"first_presentation_after_edit_ms\": publishMilliseconds,\n+                \"after_edit_digest_builds\": afterPublication.0 - beforePublication.0, \"after_edit_history_builds\": afterPublication.1 - beforePublication.1,\n+            ], options: [.sortedKeys])\n+    }\n+\n+    private static func statusReadFixture(columns: Int) async throws -> WorldDocument {\n+        let stone = BlockState(name: \"minecraft:stone\", properties: [:])\n+        let patch = PagePatch(page: SectionPage(y: 0, palette: [stone], indices: [UInt16](repeating: 0, count: 4096)), removedObjects: [])\n+        var view = DocumentView()\n+        var commands: [DocumentCommand] = []\n+        for first in stride(from: 0, to: columns, by: 64) {\n+            let addresses = (first..<min(first + 64, columns)).map { ColumnAddress(x: $0 % 64 - 32, z: $0 / 64 - 32) }\n+            let changes = addresses.map { PageChange(address: .init(column: $0, y: 0), before: nil, after: patch) }\n+            try view.apply(changes, forward: true)\n+            let lower = addresses[0]\n+            let upper = addresses[addresses.count - 1]\n+            let selection = BlockSelection(.init(x: lower.x * 16, y: 0, z: lower.z * 16), .init(x: upper.x * 16 + 15, y: 15, z: upper.z * 16 + 15))\n+            commands.append(DocumentCommand(label: \"Seed pages\", selection: selection, changedBlocks: addresses.count * 4096, pages: changes))\n+        }\n+        let path = \"/in-memory/status-measurement\"\n+        let document = WorldDocument(world: URL(fileURLWithPath: path)) { address in\n+            DocumentSource(column: ChunkColumn(address: address, dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0), digest: Data([1]))\n+        }\n+        let archive = DocumentState(world: path, commands: commands, cursor: commands.count, savedDigest: view.stateDigest, savedCursor: commands.count)\n+        await document.setStatusReadFixture(view: view, archive: archive)\n+        return document\n+    }\n+\n+    private func setStatusReadFixture(view: DocumentView, archive: DocumentState) {\n+        self.view = view\n+        self.archive = archive\n+    }\n+\n+    private func setStatusReadFlags(saving: Bool, incomplete: Bool) {\n+        self.saving = saving\n+        archive.incompleteSave = incomplete\n+    }\n+\n+    private func statusReadBuilds() -> (Int, Int) { (statusReadDigestBuilds, statusReadHistoryBuilds) }\n+\n+    private func readMeasuredStatus(reuse: Bool, withHistory: Bool) -> (DocumentStatus, Int, UInt64) {\n+        let start = clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)\n+        if !reuse {\n+            cachedContent = nil\n+            if withHistory { cachedHistory = nil }\n+        }\n+        if withHistory {\n+            let value = presentation()\n+            return (value.status, value.history.entries.count, clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - start)\n+        }\n+        let value = status()\n+        return (value, 0, clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) - start)\n+    }\n+\n+    private static func verifyStatusRead(_ condition: Bool, _ context: String) throws {\n+        guard condition else { throw WorldError.invalid(\"Status measurement failed: \\(context)\") }\n+    }\n+\n+    private static func statusReadMilliseconds(_ start: ContinuousClock.Instant) -> Double {\n+        let time = start.duration(to: .now).components\n+        return Double(time.seconds) * 1000 + Double(time.attoseconds) / 1e15\n+    }\n+\n+    private static func statusReadUsage() throws -> (cpu: Double, peak: Int) {\n+        var value = rusage()\n+        try verifyStatusRead(getrusage(RUSAGE_SELF, &value) == 0, \"process CPU and RSS counters\")\n+        let cpu = Double(value.ru_utime.tv_sec + value.ru_stime.tv_sec) * 1000 + Double(value.ru_utime.tv_usec + value.ru_stime.tv_usec) / 1000\n+        return (cpu, value.ru_maxrss)\n+    }\n+}\n--- a/Modules/Engine/Document/Sources/DocumentHistory.swift\n+++ b/Modules/Engine/Document/Sources/DocumentHistory.swift\n@@ -68,6 +68,7 @@\n         }\n         let savedCursor = archive.savedCursor ?? (archive.savedDigest == nil ? 0 : nil)\n         let value = DocumentHistory(entries: entries, cursor: archive.cursor, savedCursor: savedCursor)\n+        statusReadHistoryBuilds += 1\n         cachedHistory = value\n         return value\n     }\n--- a/Modules/Tools/WorldOracle/Sources/WorldOracle.swift\n+++ b/Modules/Tools/WorldOracle/Sources/WorldOracle.swift\n@@ -149,6 +149,13 @@\n     }\n \n     private static func run(_ args: [String]) async throws {\n+        if args.count == 3, args.first == \"measure-status\", let columns = Int(args[1]), [1, 64, 1024, 4096].contains(columns),\n+            [\"reuse\", \"uncached\"].contains(args[2])\n+        {\n+            let result = try await WorldDocument.measureStatusReads(columns: columns, reuse: args[2] == \"reuse\")\n+            FileHandle.standardOutput.write(result)\n+            return\n+        }\n         guard let command = args.first, [\"inspect\", \"edit\", \"edit-block\", \"edit-blocks\", \"edit-sequence\", \"verify\", \"edit-stop\"].contains(command),\n             args.count == (command == \"edit-stop\" ? 5 : 4)\n         else {\n"
+  },
+  "cleanup": {
+    "restored_sources": true,
+    "removed_instrumented_executable": true,
+    "removed_instrumented_symbols_bytes": 19258880
+  },
+  "executable_sha256": "fd83114732fc768514bfc3a23b0188ddfb7baaac006b103050db5d3a54fefbea",
+  "summary": [
+    {
+      "columns": 1,
+      "history_entries": 1,
+      "modes": {
+        "uncached": {
+          "status": {
+            "actor_cpu_ms": 0.823966,
+            "digest_builds": 1000,
+            "elapsed_ms": 1.023333,
+            "history_builds": 0,
+            "median_request_ms": 0.001,
+            "p95_request_ms": 0.001041,
+            "process_cpu_ms": 1.028,
+            "process_peak_rss_bytes": 7766016,
+            "reads": 1000
+          },
+          "presentation": {
+            "actor_cpu_ms": 1.015857,
+            "digest_builds": 1000,
+            "elapsed_ms": 1.2415,
+            "history_builds": 1000,
+            "median_request_ms": 0.001208,
+            "p95_request_ms": 0.00125,
+            "process_cpu_ms": 1.242,
+            "process_peak_rss_bytes": 7831552,
+            "reads": 1000
+          },
+          "edit_ms": 5.760667,
+          "first_presentation_after_edit_ms": 0.003292
+        },
+        "reuse": {
+          "status": {
+            "actor_cpu_ms": 0.154629,
+            "digest_builds": 0,
+            "elapsed_ms": 0.360292,
+            "history_builds": 0,
+            "median_request_ms": 0.000333,
+            "p95_request_ms": 0.000334,
+            "process_cpu_ms": 0.36099999999999977,
+            "process_peak_rss_bytes": 7700480,
+            "reads": 1000
+          },
+          "presentation": {
+            "actor_cpu_ms": 0.218962,
+            "digest_builds": 0,
+            "elapsed_ms": 0.471416,
+            "history_builds": 0,
+            "median_request_ms": 0.000417,
+            "p95_request_ms": 0.000459,
+            "process_cpu_ms": 0.47299999999999986,
+            "process_peak_rss_bytes": 7749632,
+            "reads": 1000
+          },
+          "edit_ms": 6.503875,
+          "first_presentation_after_edit_ms": 0.003125
+        }
+      }
+    },
+    {
+      "columns": 64,
+      "history_entries": 1,
+      "modes": {
+        "uncached": {
+          "status": {
+            "actor_cpu_ms": 14.659057,
+            "digest_builds": 1000,
+            "elapsed_ms": 14.839833,
+            "history_builds": 0,
+            "median_request_ms": 0.015354,
+            "p95_request_ms": 0.015667,
+            "process_cpu_ms": 14.844000000000001,
+            "process_peak_rss_bytes": 8077312,
+            "reads": 1000
+          },
+          "presentation": {
+            "actor_cpu_ms": 15.228562,
+            "digest_builds": 1000,
+            "elapsed_ms": 15.437791,
+            "history_builds": 1000,
+            "median_request_ms": 0.01575,
+            "p95_request_ms": 0.015917,
+            "process_cpu_ms": 15.437999999999999,
+            "process_peak_rss_bytes": 8110080,
+            "reads": 1000
+          },
+          "edit_ms": 5.042625,
+          "first_presentation_after_edit_ms": 0.021709
+        },
+        "reuse": {
+          "status": {
+            "actor_cpu_ms": 0.112338,
+            "digest_builds": 0,
+            "elapsed_ms": 0.263208,
+            "history_builds": 0,
+            "median_request_ms": 0.00025,
+            "p95_request_ms": 0.00025,
+            "process_cpu_ms": 0.26700000000000035,
+            "process_peak_rss_bytes": 8044544,
+            "reads": 1000
+          },
+          "presentation": {
+            "actor_cpu_ms": 0.159243,
+            "digest_builds": 0,
+            "elapsed_ms": 0.34025,
+            "history_builds": 0,
+            "median_request_ms": 0.000333,
+            "p95_request_ms": 0.000334,
+            "process_cpu_ms": 0.3410000000000002,
+            "process_peak_rss_bytes": 8077312,
+            "reads": 1000
+          },
+          "edit_ms": 5.026417,
+          "first_presentation_after_edit_ms": 0.022
+        }
+      }
+    },
+    {
+      "columns": 1024,
+      "history_entries": 16,
+      "modes": {
+        "uncached": {
+          "status": {
+            "actor_cpu_ms": 257.634109,
+            "digest_builds": 1000,
+            "elapsed_ms": 257.841291,
+            "history_builds": 0,
+            "median_request_ms": 0.258625,
+            "p95_request_ms": 0.2705,
+            "process_cpu_ms": 257.82599999999996,
+            "process_peak_rss_bytes": 9420800,
+            "reads": 1000
+          },
+          "presentation": {
+            "actor_cpu_ms": 261.415306,
+            "digest_builds": 1000,
+            "elapsed_ms": 261.666833,
+            "history_builds": 1000,
+            "median_request_ms": 0.262083,
+            "p95_request_ms": 0.271959,
+            "process_cpu_ms": 261.651,
+            "process_peak_rss_bytes": 9502720,
+            "reads": 1000
+          },
+          "edit_ms": 5.750167,
+          "first_presentation_after_edit_ms": 0.274625
+        },
+        "reuse": {
+          "status": {
+            "actor_cpu_ms": 0.12371,
+            "digest_builds": 0,
+            "elapsed_ms": 0.291084,
+            "history_builds": 0,
+            "median_request_ms": 0.00025,
+            "p95_request_ms": 0.000292,
+            "process_cpu_ms": 0.29499999999999993,
+            "process_peak_rss_bytes": 9420800,
+            "reads": 1000
+          },
+          "presentation": {
+            "actor_cpu_ms": 0.168291,
+            "digest_builds": 0,
+            "elapsed_ms": 0.359833,
+            "history_builds": 0,
+            "median_request_ms": 0.000333,
+            "p95_request_ms": 0.000375,
+            "process_cpu_ms": 0.35999999999999943,
+            "process_peak_rss_bytes": 9453568,
+            "reads": 1000
+          },
+          "edit_ms": 5.305625,
+          "first_presentation_after_edit_ms": 0.282416
+        }
+      }
+    },
+    {
+      "columns": 4096,
+      "history_entries": 64,
+      "modes": {
+        "uncached": {
+          "status": {
+            "actor_cpu_ms": 1124.793092,
+            "digest_builds": 1000,
+            "elapsed_ms": 1125.0859580000001,
+            "history_builds": 0,
+            "median_request_ms": 1.126854,
+            "p95_request_ms": 1.152,
+            "process_cpu_ms": 1124.997,
+            "process_peak_rss_bytes": 12943360,
+            "reads": 1000
+          },
+          "presentation": {
+            "actor_cpu_ms": 1125.09544,
+            "digest_builds": 1000,
+            "elapsed_ms": 1125.41825,
+            "history_builds": 1000,
+            "median_request_ms": 1.1286045,
+            "p95_request_ms": 1.149792,
+            "process_cpu_ms": 1125.34,
+            "process_peak_rss_bytes": 13402112,
+            "reads": 1000
+          },
+          "edit_ms": 6.983833,
+          "first_presentation_after_edit_ms": 1.079416
+        },
+        "reuse": {
+          "status": {
+            "actor_cpu_ms": 0.119625,
+            "digest_builds": 0,
+            "elapsed_ms": 0.281292,
+            "history_builds": 0,
+            "median_request_ms": 0.00025,
+            "p95_request_ms": 0.000292,
+            "process_cpu_ms": 0.2840000000000025,
+            "process_peak_rss_bytes": 12943360,
+            "reads": 1000
+          },
+          "presentation": {
+            "actor_cpu_ms": 0.169869,
+            "digest_builds": 0,
+            "elapsed_ms": 0.36225,
+            "history_builds": 0,
+            "median_request_ms": 0.000333,
+            "p95_request_ms": 0.000375,
+            "process_cpu_ms": 0.3619999999999983,
+            "process_peak_rss_bytes": 12976128,
+            "reads": 1000
+          },
+          "edit_ms": 6.081416,
+          "first_presentation_after_edit_ms": 1.121542
+        }
+      }
+    }
+  ],
+  "samples": [
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "fYiPuo9efO0a8L6Eyr8U3F8JCNSm2kzAiDNak6iPVGM=",
+      "columns": 1,
+      "edit_ms": 11.454291,
+      "edited_digest": "rZ2Zxi9fPGOdTTiXpkxTTDSHcjc8A9YKKDyPXM7jnuc=",
+      "first_presentation_after_edit_ms": 0.005,
+      "flags_rebuilt_content": 0,
+      "history_entries": 1,
+      "pid": 66528,
+      "reuse": false,
+      "samples": [
+        {
+          "actor_cpu_ms": 1.680499,
+          "digest_builds": 1000,
+          "elapsed_ms": 2.072083,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.001959,
+          "p95_request_ms": 0.002083,
+          "process_cpu_ms": 2.0790000000000006,
+          "process_peak_rss_bytes": 7798784,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 2.017501,
+          "digest_builds": 1000,
+          "elapsed_ms": 2.493542,
+          "history_builds": 1000,
+          "kind": "presentation",
+          "median_request_ms": 0.002375,
+          "p95_request_ms": 0.002458,
+          "process_cpu_ms": 2.495000000000001,
+          "process_peak_rss_bytes": 7864320,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "i7ihBWRjiBx/s12+JZLr6Kh8+tmT/N9F03pTxUcJL+k=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "1",
+        "uncached"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "fYiPuo9efO0a8L6Eyr8U3F8JCNSm2kzAiDNak6iPVGM=",
+      "columns": 1,
+      "edit_ms": 7.429459,
+      "edited_digest": "rZ2Zxi9fPGOdTTiXpkxTTDSHcjc8A9YKKDyPXM7jnuc=",
+      "first_presentation_after_edit_ms": 0.003125,
+      "flags_rebuilt_content": 0,
+      "history_entries": 1,
+      "pid": 66529,
+      "reuse": true,
+      "samples": [
+        {
+          "actor_cpu_ms": 0.176591,
+          "digest_builds": 0,
+          "elapsed_ms": 0.4145,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.000375,
+          "p95_request_ms": 0.000416,
+          "process_cpu_ms": 0.41500000000000004,
+          "process_peak_rss_bytes": 7700480,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 0.250707,
+          "digest_builds": 0,
+          "elapsed_ms": 0.532416,
+          "history_builds": 0,
+          "kind": "presentation",
+          "median_request_ms": 0.0005,
+          "p95_request_ms": 0.0005,
+          "process_cpu_ms": 0.5329999999999995,
+          "process_peak_rss_bytes": 7749632,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "i7ihBWRjiBx/s12+JZLr6Kh8+tmT/N9F03pTxUcJL+k=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "1",
+        "reuse"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "fYiPuo9efO0a8L6Eyr8U3F8JCNSm2kzAiDNak6iPVGM=",
+      "columns": 1,
+      "edit_ms": 6.503875,
+      "edited_digest": "rZ2Zxi9fPGOdTTiXpkxTTDSHcjc8A9YKKDyPXM7jnuc=",
+      "first_presentation_after_edit_ms": 0.003084,
+      "flags_rebuilt_content": 0,
+      "history_entries": 1,
+      "pid": 66530,
+      "reuse": true,
+      "samples": [
+        {
+          "actor_cpu_ms": 0.154629,
+          "digest_builds": 0,
+          "elapsed_ms": 0.360292,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.000333,
+          "p95_request_ms": 0.000334,
+          "process_cpu_ms": 0.36099999999999977,
+          "process_peak_rss_bytes": 7700480,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 0.218962,
+          "digest_builds": 0,
+          "elapsed_ms": 0.471416,
+          "history_builds": 0,
+          "kind": "presentation",
+          "median_request_ms": 0.000417,
+          "p95_request_ms": 0.000459,
+          "process_cpu_ms": 0.47299999999999986,
+          "process_peak_rss_bytes": 7749632,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "i7ihBWRjiBx/s12+JZLr6Kh8+tmT/N9F03pTxUcJL+k=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "1",
+        "reuse"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "fYiPuo9efO0a8L6Eyr8U3F8JCNSm2kzAiDNak6iPVGM=",
+      "columns": 1,
+      "edit_ms": 5.760667,
+      "edited_digest": "rZ2Zxi9fPGOdTTiXpkxTTDSHcjc8A9YKKDyPXM7jnuc=",
+      "first_presentation_after_edit_ms": 0.002958,
+      "flags_rebuilt_content": 0,
+      "history_entries": 1,
+      "pid": 66531,
+      "reuse": false,
+      "samples": [
+        {
+          "actor_cpu_ms": 0.823966,
+          "digest_builds": 1000,
+          "elapsed_ms": 1.023333,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.001,
+          "p95_request_ms": 0.001041,
+          "process_cpu_ms": 1.028,
+          "process_peak_rss_bytes": 7766016,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 1.015857,
+          "digest_builds": 1000,
+          "elapsed_ms": 1.2415,
+          "history_builds": 1000,
+          "kind": "presentation",
+          "median_request_ms": 0.001208,
+          "p95_request_ms": 0.00125,
+          "process_cpu_ms": 1.242,
+          "process_peak_rss_bytes": 7831552,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "i7ihBWRjiBx/s12+JZLr6Kh8+tmT/N9F03pTxUcJL+k=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "1",
+        "uncached"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "fYiPuo9efO0a8L6Eyr8U3F8JCNSm2kzAiDNak6iPVGM=",
+      "columns": 1,
+      "edit_ms": 5.438334,
+      "edited_digest": "rZ2Zxi9fPGOdTTiXpkxTTDSHcjc8A9YKKDyPXM7jnuc=",
+      "first_presentation_after_edit_ms": 0.003292,
+      "flags_rebuilt_content": 0,
+      "history_entries": 1,
+      "pid": 66532,
+      "reuse": false,
+      "samples": [
+        {
+          "actor_cpu_ms": 0.789462,
+          "digest_builds": 1000,
+          "elapsed_ms": 0.978458,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.000958,
+          "p95_request_ms": 0.001,
+          "process_cpu_ms": 0.9819999999999998,
+          "process_peak_rss_bytes": 7766016,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 0.953577,
+          "digest_builds": 1000,
+          "elapsed_ms": 1.170125,
+          "history_builds": 1000,
+          "kind": "presentation",
+          "median_request_ms": 0.001125,
+          "p95_request_ms": 0.001167,
+          "process_cpu_ms": 1.17,
+          "process_peak_rss_bytes": 7831552,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "i7ihBWRjiBx/s12+JZLr6Kh8+tmT/N9F03pTxUcJL+k=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "1",
+        "uncached"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "fYiPuo9efO0a8L6Eyr8U3F8JCNSm2kzAiDNak6iPVGM=",
+      "columns": 1,
+      "edit_ms": 5.250584,
+      "edited_digest": "rZ2Zxi9fPGOdTTiXpkxTTDSHcjc8A9YKKDyPXM7jnuc=",
+      "first_presentation_after_edit_ms": 0.003292,
+      "flags_rebuilt_content": 0,
+      "history_entries": 1,
+      "pid": 66533,
+      "reuse": true,
+      "samples": [
+        {
+          "actor_cpu_ms": 0.123796,
+          "digest_builds": 0,
+          "elapsed_ms": 0.289666,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.00025,
+          "p95_request_ms": 0.000292,
+          "process_cpu_ms": 0.2929999999999997,
+          "process_peak_rss_bytes": 7700480,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 0.175571,
+          "digest_builds": 0,
+          "elapsed_ms": 0.374583,
+          "history_builds": 0,
+          "kind": "presentation",
+          "median_request_ms": 0.000334,
+          "p95_request_ms": 0.000375,
+          "process_cpu_ms": 0.375,
+          "process_peak_rss_bytes": 7749632,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "i7ihBWRjiBx/s12+JZLr6Kh8+tmT/N9F03pTxUcJL+k=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "1",
+        "reuse"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "U0lGbOEYCcsc7Zcyv34XOx6POGeAAR2WDgBFopCZPbg=",
+      "columns": 64,
+      "edit_ms": 5.122416,
+      "edited_digest": "8Lp8OqgZPTMMiAQDM+LxE0Ibn5/F1i8tj6twA9+XppE=",
+      "first_presentation_after_edit_ms": 0.021709,
+      "flags_rebuilt_content": 0,
+      "history_entries": 1,
+      "pid": 66534,
+      "reuse": false,
+      "samples": [
+        {
+          "actor_cpu_ms": 14.521516,
+          "digest_builds": 1000,
+          "elapsed_ms": 14.694583,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.01425,
+          "p95_request_ms": 0.015625,
+          "process_cpu_ms": 14.698999999999998,
+          "process_peak_rss_bytes": 8077312,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 15.034672,
+          "digest_builds": 1000,
+          "elapsed_ms": 15.242083,
+          "history_builds": 1000,
+          "kind": "presentation",
+          "median_request_ms": 0.015666,
+          "p95_request_ms": 0.015875,
+          "process_cpu_ms": 15.243000000000002,
+          "process_peak_rss_bytes": 8110080,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "acJ3IBUtY6Hsn9Nsx6DHEs40v+w1sk03xIcBODvWRhI=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "64",
+        "uncached"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "U0lGbOEYCcsc7Zcyv34XOx6POGeAAR2WDgBFopCZPbg=",
+      "columns": 64,
+      "edit_ms": 4.979125,
+      "edited_digest": "8Lp8OqgZPTMMiAQDM+LxE0Ibn5/F1i8tj6twA9+XppE=",
+      "first_presentation_after_edit_ms": 0.021667,
+      "flags_rebuilt_content": 0,
+      "history_entries": 1,
+      "pid": 66535,
+      "reuse": true,
+      "samples": [
+        {
+          "actor_cpu_ms": 0.112295,
+          "digest_builds": 0,
+          "elapsed_ms": 0.264041,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.00025,
+          "p95_request_ms": 0.00025,
+          "process_cpu_ms": 0.2679999999999998,
+          "process_peak_rss_bytes": 8044544,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 0.163489,
+          "digest_builds": 0,
+          "elapsed_ms": 0.347708,
+          "history_builds": 0,
+          "kind": "presentation",
+          "median_request_ms": 0.000333,
+          "p95_request_ms": 0.000334,
+          "process_cpu_ms": 0.34799999999999986,
+          "process_peak_rss_bytes": 8077312,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "acJ3IBUtY6Hsn9Nsx6DHEs40v+w1sk03xIcBODvWRhI=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "64",
+        "reuse"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "U0lGbOEYCcsc7Zcyv34XOx6POGeAAR2WDgBFopCZPbg=",
+      "columns": 64,
+      "edit_ms": 5.057041,
+      "edited_digest": "8Lp8OqgZPTMMiAQDM+LxE0Ibn5/F1i8tj6twA9+XppE=",
+      "first_presentation_after_edit_ms": 0.022041,
+      "flags_rebuilt_content": 0,
+      "history_entries": 1,
+      "pid": 66536,
+      "reuse": true,
+      "samples": [
+        {
+          "actor_cpu_ms": 0.112338,
+          "digest_builds": 0,
+          "elapsed_ms": 0.262833,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.00025,
+          "p95_request_ms": 0.00025,
+          "process_cpu_ms": 0.26700000000000035,
+          "process_peak_rss_bytes": 8044544,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 0.158584,
+          "digest_builds": 0,
+          "elapsed_ms": 0.34025,
+          "history_builds": 0,
+          "kind": "presentation",
+          "median_request_ms": 0.000333,
+          "p95_request_ms": 0.000334,
+          "process_cpu_ms": 0.3410000000000002,
+          "process_peak_rss_bytes": 8077312,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "acJ3IBUtY6Hsn9Nsx6DHEs40v+w1sk03xIcBODvWRhI=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "64",
+        "reuse"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "U0lGbOEYCcsc7Zcyv34XOx6POGeAAR2WDgBFopCZPbg=",
+      "columns": 64,
+      "edit_ms": 5.025792,
+      "edited_digest": "8Lp8OqgZPTMMiAQDM+LxE0Ibn5/F1i8tj6twA9+XppE=",
+      "first_presentation_after_edit_ms": 0.022458,
+      "flags_rebuilt_content": 0,
+      "history_entries": 1,
+      "pid": 66537,
+      "reuse": false,
+      "samples": [
+        {
+          "actor_cpu_ms": 14.659057,
+          "digest_builds": 1000,
+          "elapsed_ms": 14.839833,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.015354,
+          "p95_request_ms": 0.015667,
+          "process_cpu_ms": 14.844000000000001,
+          "process_peak_rss_bytes": 8077312,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 15.273818,
+          "digest_builds": 1000,
+          "elapsed_ms": 15.487417,
+          "history_builds": 1000,
+          "kind": "presentation",
+          "median_request_ms": 0.01575,
+          "p95_request_ms": 0.015917,
+          "process_cpu_ms": 15.486999999999998,
+          "process_peak_rss_bytes": 8110080,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "acJ3IBUtY6Hsn9Nsx6DHEs40v+w1sk03xIcBODvWRhI=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "64",
+        "uncached"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "U0lGbOEYCcsc7Zcyv34XOx6POGeAAR2WDgBFopCZPbg=",
+      "columns": 64,
+      "edit_ms": 5.042625,
+      "edited_digest": "8Lp8OqgZPTMMiAQDM+LxE0Ibn5/F1i8tj6twA9+XppE=",
+      "first_presentation_after_edit_ms": 0.020083,
+      "flags_rebuilt_content": 0,
+      "history_entries": 1,
+      "pid": 66538,
+      "reuse": false,
+      "samples": [
+        {
+          "actor_cpu_ms": 14.870813,
+          "digest_builds": 1000,
+          "elapsed_ms": 15.051625,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.015542,
+          "p95_request_ms": 0.015708,
+          "process_cpu_ms": 15.055,
+          "process_peak_rss_bytes": 8077312,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 15.228562,
+          "digest_builds": 1000,
+          "elapsed_ms": 15.437791,
+          "history_builds": 1000,
+          "kind": "presentation",
+          "median_request_ms": 0.01575,
+          "p95_request_ms": 0.015917,
+          "process_cpu_ms": 15.437999999999999,
+          "process_peak_rss_bytes": 8110080,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "acJ3IBUtY6Hsn9Nsx6DHEs40v+w1sk03xIcBODvWRhI=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "64",
+        "uncached"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "U0lGbOEYCcsc7Zcyv34XOx6POGeAAR2WDgBFopCZPbg=",
+      "columns": 64,
+      "edit_ms": 5.026417,
+      "edited_digest": "8Lp8OqgZPTMMiAQDM+LxE0Ibn5/F1i8tj6twA9+XppE=",
+      "first_presentation_after_edit_ms": 0.022,
+      "flags_rebuilt_content": 0,
+      "history_entries": 1,
+      "pid": 66539,
+      "reuse": true,
+      "samples": [
+        {
+          "actor_cpu_ms": 0.113001,
+          "digest_builds": 0,
+          "elapsed_ms": 0.263208,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.00025,
+          "p95_request_ms": 0.00025,
+          "process_cpu_ms": 0.2669999999999999,
+          "process_peak_rss_bytes": 8044544,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 0.159243,
+          "digest_builds": 0,
+          "elapsed_ms": 0.337167,
+          "history_builds": 0,
+          "kind": "presentation",
+          "median_request_ms": 0.000292,
+          "p95_request_ms": 0.000334,
+          "process_cpu_ms": 0.3380000000000001,
+          "process_peak_rss_bytes": 8077312,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "acJ3IBUtY6Hsn9Nsx6DHEs40v+w1sk03xIcBODvWRhI=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "64",
+        "reuse"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "bAzyavJhnn0S1wDkqOwFyt9frSGrUwWEWPLmNS1SxcI=",
+      "columns": 1024,
+      "edit_ms": 5.750167,
+      "edited_digest": "CiHfEfHA24a3BNLRQzOWpoXH3mmCPj16AB0jdYscCK4=",
+      "first_presentation_after_edit_ms": 0.274625,
+      "flags_rebuilt_content": 0,
+      "history_entries": 16,
+      "pid": 66540,
+      "reuse": false,
+      "samples": [
+        {
+          "actor_cpu_ms": 259.462537,
+          "digest_builds": 1000,
+          "elapsed_ms": 259.676917,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.260209,
+          "p95_request_ms": 0.270541,
+          "process_cpu_ms": 259.654,
+          "process_peak_rss_bytes": 9437184,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 261.415306,
+          "digest_builds": 1000,
+          "elapsed_ms": 261.666833,
+          "history_builds": 1000,
+          "kind": "presentation",
+          "median_request_ms": 0.262083,
+          "p95_request_ms": 0.271959,
+          "process_cpu_ms": 261.651,
+          "process_peak_rss_bytes": 9519104,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "VYe0ug6lG6dGW5DN1f8bRzlxaWz0Pj+MdMni+eUNyBQ=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "1024",
+        "uncached"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "bAzyavJhnn0S1wDkqOwFyt9frSGrUwWEWPLmNS1SxcI=",
+      "columns": 1024,
+      "edit_ms": 5.305625,
+      "edited_digest": "CiHfEfHA24a3BNLRQzOWpoXH3mmCPj16AB0jdYscCK4=",
+      "first_presentation_after_edit_ms": 0.284208,
+      "flags_rebuilt_content": 0,
+      "history_entries": 16,
+      "pid": 66541,
+      "reuse": true,
+      "samples": [
+        {
+          "actor_cpu_ms": 0.125207,
+          "digest_builds": 0,
+          "elapsed_ms": 0.294833,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.00025,
+          "p95_request_ms": 0.000292,
+          "process_cpu_ms": 0.29800000000000004,
+          "process_peak_rss_bytes": 9420800,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 0.171959,
+          "digest_builds": 0,
+          "elapsed_ms": 0.359833,
+          "history_builds": 0,
+          "kind": "presentation",
+          "median_request_ms": 0.000333,
+          "p95_request_ms": 0.000375,
+          "process_cpu_ms": 0.3600000000000012,
+          "process_peak_rss_bytes": 9453568,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "VYe0ug6lG6dGW5DN1f8bRzlxaWz0Pj+MdMni+eUNyBQ=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "1024",
+        "reuse"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "bAzyavJhnn0S1wDkqOwFyt9frSGrUwWEWPLmNS1SxcI=",
+      "columns": 1024,
+      "edit_ms": 5.296792,
+      "edited_digest": "CiHfEfHA24a3BNLRQzOWpoXH3mmCPj16AB0jdYscCK4=",
+      "first_presentation_after_edit_ms": 0.28,
+      "flags_rebuilt_content": 0,
+      "history_entries": 16,
+      "pid": 66542,
+      "reuse": true,
+      "samples": [
+        {
+          "actor_cpu_ms": 0.122711,
+          "digest_builds": 0,
+          "elapsed_ms": 0.2875,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.00025,
+          "p95_request_ms": 0.000292,
+          "process_cpu_ms": 0.29100000000000037,
+          "process_peak_rss_bytes": 9420800,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 0.167322,
+          "digest_builds": 0,
+          "elapsed_ms": 0.35775,
+          "history_builds": 0,
+          "kind": "presentation",
+          "median_request_ms": 0.000333,
+          "p95_request_ms": 0.000375,
+          "process_cpu_ms": 0.359,
+          "process_peak_rss_bytes": 9453568,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "VYe0ug6lG6dGW5DN1f8bRzlxaWz0Pj+MdMni+eUNyBQ=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "1024",
+        "reuse"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "bAzyavJhnn0S1wDkqOwFyt9frSGrUwWEWPLmNS1SxcI=",
+      "columns": 1024,
+      "edit_ms": 5.631542,
+      "edited_digest": "CiHfEfHA24a3BNLRQzOWpoXH3mmCPj16AB0jdYscCK4=",
+      "first_presentation_after_edit_ms": 0.276792,
+      "flags_rebuilt_content": 0,
+      "history_entries": 16,
+      "pid": 66543,
+      "reuse": false,
+      "samples": [
+        {
+          "actor_cpu_ms": 257.634109,
+          "digest_builds": 1000,
+          "elapsed_ms": 257.841291,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.258625,
+          "p95_request_ms": 0.268208,
+          "process_cpu_ms": 257.82599999999996,
+          "process_peak_rss_bytes": 9404416,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 261.771982,
+          "digest_builds": 1000,
+          "elapsed_ms": 262.044667,
+          "history_builds": 1000,
+          "kind": "presentation",
+          "median_request_ms": 0.26225,
+          "p95_request_ms": 0.272083,
+          "process_cpu_ms": 261.99300000000005,
+          "process_peak_rss_bytes": 9486336,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "VYe0ug6lG6dGW5DN1f8bRzlxaWz0Pj+MdMni+eUNyBQ=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "1024",
+        "uncached"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "bAzyavJhnn0S1wDkqOwFyt9frSGrUwWEWPLmNS1SxcI=",
+      "columns": 1024,
+      "edit_ms": 5.928458,
+      "edited_digest": "CiHfEfHA24a3BNLRQzOWpoXH3mmCPj16AB0jdYscCK4=",
+      "first_presentation_after_edit_ms": 0.266709,
+      "flags_rebuilt_content": 0,
+      "history_entries": 16,
+      "pid": 66544,
+      "reuse": false,
+      "samples": [
+        {
+          "actor_cpu_ms": 257.458948,
+          "digest_builds": 1000,
+          "elapsed_ms": 257.663792,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.258167,
+          "p95_request_ms": 0.2705,
+          "process_cpu_ms": 257.65500000000003,
+          "process_peak_rss_bytes": 9420800,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 260.346665,
+          "digest_builds": 1000,
+          "elapsed_ms": 260.598625,
+          "history_builds": 1000,
+          "kind": "presentation",
+          "median_request_ms": 0.2605415,
+          "p95_request_ms": 0.271917,
+          "process_cpu_ms": 260.58399999999995,
+          "process_peak_rss_bytes": 9502720,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "VYe0ug6lG6dGW5DN1f8bRzlxaWz0Pj+MdMni+eUNyBQ=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "1024",
+        "uncached"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "bAzyavJhnn0S1wDkqOwFyt9frSGrUwWEWPLmNS1SxcI=",
+      "columns": 1024,
+      "edit_ms": 5.365541,
+      "edited_digest": "CiHfEfHA24a3BNLRQzOWpoXH3mmCPj16AB0jdYscCK4=",
+      "first_presentation_after_edit_ms": 0.282416,
+      "flags_rebuilt_content": 0,
+      "history_entries": 16,
+      "pid": 66546,
+      "reuse": true,
+      "samples": [
+        {
+          "actor_cpu_ms": 0.12371,
+          "digest_builds": 0,
+          "elapsed_ms": 0.291084,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.00025,
+          "p95_request_ms": 0.000292,
+          "process_cpu_ms": 0.29499999999999993,
+          "process_peak_rss_bytes": 9404416,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 0.168291,
+          "digest_builds": 0,
+          "elapsed_ms": 0.3605,
+          "history_builds": 0,
+          "kind": "presentation",
+          "median_request_ms": 0.000333,
+          "p95_request_ms": 0.000375,
+          "process_cpu_ms": 0.35999999999999943,
+          "process_peak_rss_bytes": 9437184,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "VYe0ug6lG6dGW5DN1f8bRzlxaWz0Pj+MdMni+eUNyBQ=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "1024",
+        "reuse"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "gQnof9AY7g0loJIbUc7oIG/xM5jn2AvIw65HASC0jQU=",
+      "columns": 4096,
+      "edit_ms": 6.670125,
+      "edited_digest": "khiP8di10TjzqXxSMO6jd01Sd24KsOzj1ItpWZqvi+U=",
+      "first_presentation_after_edit_ms": 1.071375,
+      "flags_rebuilt_content": 0,
+      "history_entries": 64,
+      "pid": 66547,
+      "reuse": false,
+      "samples": [
+        {
+          "actor_cpu_ms": 1124.793092,
+          "digest_builds": 1000,
+          "elapsed_ms": 1125.0859580000001,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 1.126854,
+          "p95_request_ms": 1.152,
+          "process_cpu_ms": 1124.997,
+          "process_peak_rss_bytes": 12943360,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 1124.672156,
+          "digest_builds": 1000,
+          "elapsed_ms": 1125.005625,
+          "history_builds": 1000,
+          "kind": "presentation",
+          "median_request_ms": 1.1261045,
+          "p95_request_ms": 1.1485,
+          "process_cpu_ms": 1124.908,
+          "process_peak_rss_bytes": 13041664,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "BAS7oVrLINFjLm3W4dJOtZqqlWnDu7ZMKxMWz4RwyR4=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "4096",
+        "uncached"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "gQnof9AY7g0loJIbUc7oIG/xM5jn2AvIw65HASC0jQU=",
+      "columns": 4096,
+      "edit_ms": 6.081416,
+      "edited_digest": "khiP8di10TjzqXxSMO6jd01Sd24KsOzj1ItpWZqvi+U=",
+      "first_presentation_after_edit_ms": 1.074959,
+      "flags_rebuilt_content": 0,
+      "history_entries": 64,
+      "pid": 66548,
+      "reuse": true,
+      "samples": [
+        {
+          "actor_cpu_ms": 0.118168,
+          "digest_builds": 0,
+          "elapsed_ms": 0.278959,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.00025,
+          "p95_request_ms": 0.000292,
+          "process_cpu_ms": 0.28200000000000003,
+          "process_peak_rss_bytes": 12943360,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 0.169869,
+          "digest_builds": 0,
+          "elapsed_ms": 0.36225,
+          "history_builds": 0,
+          "kind": "presentation",
+          "median_request_ms": 0.000333,
+          "p95_request_ms": 0.000375,
+          "process_cpu_ms": 0.3619999999999983,
+          "process_peak_rss_bytes": 12976128,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "BAS7oVrLINFjLm3W4dJOtZqqlWnDu7ZMKxMWz4RwyR4=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "4096",
+        "reuse"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "gQnof9AY7g0loJIbUc7oIG/xM5jn2AvIw65HASC0jQU=",
+      "columns": 4096,
+      "edit_ms": 5.753,
+      "edited_digest": "khiP8di10TjzqXxSMO6jd01Sd24KsOzj1ItpWZqvi+U=",
+      "first_presentation_after_edit_ms": 1.121542,
+      "flags_rebuilt_content": 0,
+      "history_entries": 64,
+      "pid": 66549,
+      "reuse": true,
+      "samples": [
+        {
+          "actor_cpu_ms": 0.119625,
+          "digest_builds": 0,
+          "elapsed_ms": 0.28275,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.00025,
+          "p95_request_ms": 0.000292,
+          "process_cpu_ms": 0.2840000000000025,
+          "process_peak_rss_bytes": 12943360,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 0.174862,
+          "digest_builds": 0,
+          "elapsed_ms": 0.37325,
+          "history_builds": 0,
+          "kind": "presentation",
+          "median_request_ms": 0.000334,
+          "p95_request_ms": 0.000375,
+          "process_cpu_ms": 0.3730000000000011,
+          "process_peak_rss_bytes": 12976128,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "BAS7oVrLINFjLm3W4dJOtZqqlWnDu7ZMKxMWz4RwyR4=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "4096",
+        "reuse"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "gQnof9AY7g0loJIbUc7oIG/xM5jn2AvIw65HASC0jQU=",
+      "columns": 4096,
+      "edit_ms": 6.983833,
+      "edited_digest": "khiP8di10TjzqXxSMO6jd01Sd24KsOzj1ItpWZqvi+U=",
+      "first_presentation_after_edit_ms": 1.202083,
+      "flags_rebuilt_content": 0,
+      "history_entries": 64,
+      "pid": 66550,
+      "reuse": false,
+      "samples": [
+        {
+          "actor_cpu_ms": 1118.83672,
+          "digest_builds": 1000,
+          "elapsed_ms": 1119.168333,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 1.121417,
+          "p95_request_ms": 1.13825,
+          "process_cpu_ms": 1119.04,
+          "process_peak_rss_bytes": 12943360,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 1125.09544,
+          "digest_builds": 1000,
+          "elapsed_ms": 1125.41825,
+          "history_builds": 1000,
+          "kind": "presentation",
+          "median_request_ms": 1.1286045,
+          "p95_request_ms": 1.149792,
+          "process_cpu_ms": 1125.34,
+          "process_peak_rss_bytes": 13402112,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "BAS7oVrLINFjLm3W4dJOtZqqlWnDu7ZMKxMWz4RwyR4=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "4096",
+        "uncached"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "gQnof9AY7g0loJIbUc7oIG/xM5jn2AvIw65HASC0jQU=",
+      "columns": 4096,
+      "edit_ms": 7.241375,
+      "edited_digest": "khiP8di10TjzqXxSMO6jd01Sd24KsOzj1ItpWZqvi+U=",
+      "first_presentation_after_edit_ms": 1.079416,
+      "flags_rebuilt_content": 0,
+      "history_entries": 64,
+      "pid": 66552,
+      "reuse": false,
+      "samples": [
+        {
+          "actor_cpu_ms": 1129.922023,
+          "digest_builds": 1000,
+          "elapsed_ms": 1130.212791,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 1.131542,
+          "p95_request_ms": 1.152625,
+          "process_cpu_ms": 1130.139,
+          "process_peak_rss_bytes": 13320192,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 1133.207558,
+          "digest_builds": 1000,
+          "elapsed_ms": 1133.602708,
+          "history_builds": 1000,
+          "kind": "presentation",
+          "median_request_ms": 1.133625,
+          "p95_request_ms": 1.162208,
+          "process_cpu_ms": 1133.4610000000002,
+          "process_peak_rss_bytes": 13418496,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "BAS7oVrLINFjLm3W4dJOtZqqlWnDu7ZMKxMWz4RwyR4=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "4096",
+        "uncached"
+      ]
+    },
+    {
+      "after_edit_digest_builds": 1,
+      "after_edit_history_builds": 1,
+      "branch_digest": "gQnof9AY7g0loJIbUc7oIG/xM5jn2AvIw65HASC0jQU=",
+      "columns": 4096,
+      "edit_ms": 6.281583,
+      "edited_digest": "khiP8di10TjzqXxSMO6jd01Sd24KsOzj1ItpWZqvi+U=",
+      "first_presentation_after_edit_ms": 1.165917,
+      "flags_rebuilt_content": 0,
+      "history_entries": 64,
+      "pid": 66564,
+      "reuse": true,
+      "samples": [
+        {
+          "actor_cpu_ms": 0.11975,
+          "digest_builds": 0,
+          "elapsed_ms": 0.281292,
+          "history_builds": 0,
+          "kind": "status",
+          "median_request_ms": 0.00025,
+          "p95_request_ms": 0.000292,
+          "process_cpu_ms": 0.28500000000000014,
+          "process_peak_rss_bytes": 12943360,
+          "reads": 1000
+        },
+        {
+          "actor_cpu_ms": 0.167538,
+          "digest_builds": 0,
+          "elapsed_ms": 0.360125,
+          "history_builds": 0,
+          "kind": "presentation",
+          "median_request_ms": 0.000333,
+          "p95_request_ms": 0.000375,
+          "process_cpu_ms": 0.36100000000000065,
+          "process_peak_rss_bytes": 12976128,
+          "reads": 1000
+        }
+      ],
+      "seed_digest": "BAS7oVrLINFjLm3W4dJOtZqqlWnDu7ZMKxMWz4RwyR4=",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/out/Products/Release/structura-world-oracle",
+        "measure-status",
+        "4096",
+        "reuse"
+      ]
+    }
+  ]
+}
