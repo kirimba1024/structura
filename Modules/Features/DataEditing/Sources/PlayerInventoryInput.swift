@@ -1,4 +1,5 @@
 import Foundation
+import WorldFiles
 
 extension PlayerSession {
     package func treeInput(for id: String?) -> NBTTreeInput {
@@ -31,38 +32,29 @@ extension PlayerSession {
     }
 
     package func acceptInventoryInput(for id: String) async throws {
-        guard let world, draftSource(for: id) != nil else { throw CancellationError() }
-        let input = inventoryInput(for: id)
+        guard let world, let player = draftSource(for: id) else { throw CancellationError() }
+        guard hasPendingInput(for: id) else { return }
+        let scope = scopeID
+        let inventory = inventoryInput(for: id)
         let properties = propertyInput(for: id)
         let tree = treeInput(for: id)
-        try await tree.acceptAll(
-            worker: worker, player: true,
-            current: { [weak self] in
-                guard let self, self.world == world, treeInputs[id] === tree else { return "" }
-                return draftText(for: id) ?? ""
-            },
-            accept: { [weak self] value in
-                guard let self, self.world == world, treeInputs[id] === tree, let expected = draftText(for: id) else { return }
-                _ = replaceDraft(id, expected: expected, text: value)
-            })
-        try await properties.acceptAll(
-            current: { [weak self] in
-                guard let self, self.world == world, propertyInputs[id] === properties else { return "" }
-                return draftText(for: id) ?? ""
-            },
-            accept: { [weak self] value in
-                guard let self, self.world == world, propertyInputs[id] === properties, let expected = draftText(for: id) else { return }
-                _ = replaceDraft(id, expected: expected, text: value)
-            })
-        try await input.acceptAll(
-            current: { [weak self] in
-                guard let self, self.world == world, inventoryInputs[id] === input else { return "" }
-                return draftText(for: id) ?? ""
-            },
-            accept: { [weak self] value in
-                guard let self, self.world == world, inventoryInputs[id] === input, let expected = draftText(for: id) else { return }
-                _ = replaceDraft(id, expected: expected, text: value)
-            })
-        guard self.world == world, inventoryInputs[id] === input, draftSource(for: id) != nil else { throw CancellationError() }
+        let isCurrent: @MainActor () -> Bool = {
+            self.world == world && self.scopeID == scope && !self.busy
+                && self.treeInputs[id] === tree && self.propertyInputs[id] === properties && self.inventoryInputs[id] === inventory
+        }
+        let prepared: NBTInputPreparation
+        do {
+            prepared = try await NBTInputPreparation.prepare(
+                current: { isCurrent() ? self.draftText(for: id) ?? "" : "" },
+                tree: tree, properties: properties, inventory: inventory, worker: worker, player: true, typeBaseline: player.player)
+        } catch {
+            guard isCurrent() else { throw CancellationError() }
+            throw error
+        }
+        guard isCurrent() else { throw CancellationError() }
+        _ = try PlayerStorage.rootKeepingVersion(player, prepared.root)
+        try prepared.accept(
+            current: { self.draftText(for: id) ?? "" },
+            update: { _ = self.replaceDraft(id, expected: prepared.source, text: $0, typeSource: prepared.root) })
     }
 }

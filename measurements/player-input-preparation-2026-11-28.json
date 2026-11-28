@@ -1,0 +1,120 @@
+{
+  "scope": "Atomically accept Fields, Properties and Inventory during profile Save/Apply using the existing PlayerDraft API. The later Set-field and PlayerDocument cuts stay separate.",
+  "commit_boundary": "Shared NBT preparation, support in four input sessions, the existing PlayerInventoryInput caller and five tests. PlayerSession maintains its committed model and APIs.",
+  "original_candidate_base": "6c89bd3e196ad82c6fd146e6871cc09e7b93bdde",
+  "exact_HEAD_DataEditing_sources_checked_against": "5533335acad31cd2c168e956eafdd370d87bc58b",
+  "staged_source_sha256": {
+    "Modules/Features/DataEditing/Sources/NBTInputPreparation.swift": "32bf60b666ddccea328d29ca8e3b2cd1fa96366c6848cde35788a4c645816edf",
+    "Modules/Features/DataEditing/Sources/NBTFieldSession.swift": "6325a922ad55d0b529de7051d06d43f0ca60e016667d5679666c526fb6fe3938",
+    "Modules/Features/DataEditing/Sources/NBTRootSession.swift": "668449e5adc8130778d1b7fc3a82283534a21359980d9c8898a6931256e0d402",
+    "Modules/Features/DataEditing/Sources/NBTPropertiesInputSession.swift": "430978485af4412af4c2def9631e922c6d69000802a9f0105272d4ea9d4a9bf2",
+    "Modules/Features/DataEditing/Sources/InventoryInputSession.swift": "ff91d71b01669fe73e421f0aa4ca409cb0c2019d6c9fe68245ba18c11334eb18",
+    "Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift": "534f4b83f36827cdd8690bbd4a62b82c89bd998e555e9983feba6e94cc8df342",
+    "Modules/Features/DataEditing/Tests/NBTInputPreparationTests.swift": "2a683690d6a4ea10508b9d05c1bc55c9704253c6271a855a1bf250648b4085b7"
+  },
+  "verification": {
+    "isolation": "Compiled the committed DataEditing target and the exact candidate from their Swift sources. Linked existing shared swift-debug sibling module objects. Verified the working DataEditing target separately to cover the existing Set route.",
+    "cache": "build/dev/derived/swift-debug/arm64-apple-macosx/debug",
+    "test_tool": "xcrun xctest, local temporary bundles, Swift 6 with the variant import path first and cross-import overlays enabled",
+    "baseline_observation": {
+      "directory": "<PROJECT>/build/dev/runs/20261128T100449.284046Z-fe8286",
+      "test_process_pid": 23750,
+      "workspace_source_sha256": "f8bd31539d6116904e9d294dc06b5f02ca92444843b09f4e6e3b72439a9977dd",
+      "case": "testSaveKeepsAllPlayerInputWhenInventoryIsInvalid",
+      "suite_total": 1,
+      "assertion_failures": 6,
+      "observed_behavior": "Fields was accepted before Save refused the remaining input. The profile file stayed intact and retry remained refused.",
+      "retention": "Captured from the original merged XCTest output before the runner retired the log."
+    },
+    "before_final_note": "The initial candidate passed its three cases, while the temporary wrapper initially read the wrong XCTest output stream. The first version of the added selected-field test also attempted to parse a standalone value as a compound. Final checks read merged output and compare the editor value.",
+    "candidate_result": "5 passed. Atomic Save retains applied and unedited selected Fields. Acceptance preserves newer navigation in clean inventory editors, and newer input in a captured dirty editor causes rejection.",
+    "current_workspace_result": "8 passed, including the current Set route. Inventory history is captured before the first await and restricted to captured inputs.",
+    "final_run": {
+      "runner_pid": 32749,
+      "source_sha256": "f0374b2d3691035eb596cf628ad5d9e6ee8c57c26776d020abbf1f0e0daf7444",
+      "status": "passed",
+      "unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261128T102251.560004Z-f18104",
+      "steps": [
+        {
+          "name": "player-input-candidate",
+          "status": "passed",
+          "pid": 33190,
+          "seconds": 2.331,
+          "log": "<PROJECT>/build/dev/runs/20261128T102251.560004Z-f18104/player-input-candidate.log",
+          "log_sha256": "77bc2cce0fb7a345e54b1ccd5a7dc8c7f733f3f24c4809045cecb55797ce1b3e",
+          "XCTest_passed_cases": [
+            "testAcceptanceKeepsNewInventorySelectionAndRejectsNewSlotInput",
+            "testConflictingPathsAreNotAppliedInAnArbitraryOrder",
+            "testInvalidInventoryKeepsTheTreePropertiesAndRawTogether",
+            "testSaveKeepsAllPlayerInputWhenInventoryIsInvalid",
+            "testSaveRefreshesAnUneditedSelectedFieldFromTheAcceptedRoot"
+          ],
+          "XCTest_failed_cases": []
+        },
+        {
+          "name": "player-input-workspace",
+          "status": "passed",
+          "pid": 33210,
+          "seconds": 2.273,
+          "log": "<PROJECT>/build/dev/runs/20261128T102251.560004Z-f18104/player-input-workspace.log",
+          "log_sha256": "6123bd5c2919ce43eabc440e2eacdbee192bae08a1dc00e339c069b333af0402",
+          "XCTest_passed_cases": [
+            "testAcceptanceKeepsNewInventorySelectionAndRejectsNewSlotInput",
+            "testConflictingPathsAreNotAppliedInAnArbitraryOrder",
+            "testInvalidInventoryKeepsTheTreePropertiesAndRawTogether",
+            "testResetOfAnItemPreservesUnrelatedProperties",
+            "testSaveKeepsAllPlayerInputWhenInventoryIsInvalid",
+            "testSaveRefreshesAnUneditedSelectedFieldFromTheAcceptedRoot",
+            "testSetFieldAcceptsTheSameOperationBeforeItsNextApply",
+            "testSetFieldRefusesConflictsInvalidInputAndSeparateRawChangesWithoutPartialAcceptance"
+          ],
+          "XCTest_failed_cases": []
+        }
+      ]
+    },
+    "field_selection_run": {
+      "runner_pid": 27877,
+      "source_sha256": "afa8f342edc22a6f21cd8d58baa3d34dcb65e44c5faac1a4c893e97e37808cc4",
+      "status": "passed",
+      "unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261128T101134.170991Z-324264",
+      "steps": [
+        {
+          "name": "player-input-candidate",
+          "status": "passed",
+          "pid": 27884,
+          "seconds": 0.714,
+          "log": "<PROJECT>/build/dev/runs/20261128T101134.170991Z-324264/player-input-candidate.log",
+          "log_sha256": "5ab1274cdeba7ddcd625cd46f4392576d51226728f3e12bc040c6f015b6f4d3e",
+          "XCTest_passed_cases": [
+            "testConflictingPathsAreNotAppliedInAnArbitraryOrder",
+            "testInvalidInventoryKeepsTheTreePropertiesAndRawTogether",
+            "testSaveKeepsAllPlayerInputWhenInventoryIsInvalid",
+            "testSaveRefreshesAnUneditedSelectedFieldFromTheAcceptedRoot"
+          ],
+          "XCTest_failed_cases": []
+        },
+        {
+          "name": "player-input-workspace",
+          "status": "passed",
+          "pid": 27890,
+          "seconds": 2.564,
+          "log": "<PROJECT>/build/dev/runs/20261128T101134.170991Z-324264/player-input-workspace.log",
+          "log_sha256": "fdd538f8c98ebc47fd26f3af6b6f7db0a1cad9205d2b0f275374c92f5444f814",
+          "XCTest_passed_cases": [
+            "testConflictingPathsAreNotAppliedInAnArbitraryOrder",
+            "testInvalidInventoryKeepsTheTreePropertiesAndRawTogether",
+            "testResetOfAnItemPreservesUnrelatedProperties",
+            "testSaveKeepsAllPlayerInputWhenInventoryIsInvalid",
+            "testSaveRefreshesAnUneditedSelectedFieldFromTheAcceptedRoot",
+            "testSetFieldAcceptsTheSameOperationBeforeItsNextApply",
+            "testSetFieldRefusesConflictsInvalidInputAndSeparateRawChangesWithoutPartialAcceptance"
+          ],
+          "XCTest_failed_cases": []
+        }
+      ]
+    }
+  },
+  "followup": "Preserve f51c2e0d reload preflight and 7c4e6708 profile read errors and cancellation when adapting the recovered 0777 PlayerSession to PlayerDocument. No SEM37 profile-selection changes in this first block."
+}

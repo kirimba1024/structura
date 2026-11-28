@@ -30,10 +30,22 @@ import WorldModel
         editors.filter { $0.value.hasChanges }.mapValues(\.snapshot)
     }
     package var inputBusy: Bool { editors.values.contains(where: \.busy) }
+    package func waitForInput() async throws {
+        for editor in editors.values { try await editor.waitForUpdate() }
+    }
     package var hasNavigation: Bool { editors.values.contains { $0.selected != 0 || $0.input.allowCustomSlot } }
     package var historyState: [Target: InventorySlotSession.HistoryState] {
         editors.filter { $0.value.hasChanges || $0.value.selected != 0 || $0.value.input.allowCustomSlot }.mapValues(\.historyState)
     }
+    var preparationState: [Target: InventorySlotSession.HistoryState] { editors.mapValues(\.historyState) }
+
+    func acceptPrepared(_ values: [Target: InventorySlotSession.HistoryState]) {
+        for (target, value) in values {
+            editor(key: target.key, path: target.path, dataVersion: target.dataVersion, equipment: target.equipment, gameVersion: target.gameVersion)
+                .restoreHistory(value)
+        }
+    }
+
     package func restoreHistory(_ values: [Target: InventorySlotSession.HistoryState]) {
         discard()
         for (target, value) in values {

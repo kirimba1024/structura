@@ -37,6 +37,9 @@ import WorldModel
     }
     package var hasChanges: Bool { !edits.isEmpty }
     package var snapshot: Snapshot { Snapshot(baseline: baseline, edits: edits) }
+    package func waitForInput() async {
+        while busy { await withCheckedContinuation { waiters.append($0) } }
+    }
     package func restoreHistory(_ value: Snapshot?) {
         generation &+= 1
         busy = false

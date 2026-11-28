@@ -18,6 +18,12 @@ import WorldModel
         self.decode = decode
     }
 
+    package convenience init(root: NBT, text: String) {
+        self.init()
+        self.root = root
+        source = text
+    }
+
     package func read(_ text: String, worker: WorkPool) async throws -> NBT {
         try Task.checkCancellation()
         if source?.utf8.elementsEqual(text.utf8) == true, let root {

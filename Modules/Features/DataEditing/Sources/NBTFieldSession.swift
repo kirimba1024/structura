@@ -168,6 +168,10 @@ import WorldModel
         self.accept(field, source: updated)
     }
 
+    package func waitForInput() async {
+        while busy { await withCheckedContinuation { waiters.append($0) } }
+    }
+
     package func cancel() { generation &+= 1 }
 
     package func discard() {
