@@ -24,25 +24,14 @@ import simd
             if let viewport = view as? MetalViewport { return viewport }
             return view.subviews.lazy.compactMap(viewport).first
         }
-        host.layoutSubtreeIfNeeded()
-        XCTAssertTrue(try XCTUnwrap(viewport(host)).session === root)
+        await waitForLayout(host, when: { viewport(host)?.session === root })
         editing.select(BlockSelection(.zero, .init(x: 2, y: 0, z: 2)))
         root.isolateSelection()
         await root.workshop.waitUntilReady()
         let child = try XCTUnwrap(root.workshop.activeEditor)
-        for _ in 0..<5 {
-            await Task.yield()
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        XCTAssertTrue(try XCTUnwrap(viewport(host)).session === child)
+        await waitForLayout(host, when: { viewport(host)?.session === child })
         child.showWorld()
-        for _ in 0..<5 {
-            await Task.yield()
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(10))
-        }
-        XCTAssertTrue(try XCTUnwrap(viewport(host)).session === root)
+        await waitForLayout(host, when: { viewport(host)?.session === root })
         await root.shutdown()
     }
 

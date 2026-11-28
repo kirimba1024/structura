@@ -158,13 +158,13 @@ import XCTest
         await fixture.open()
         let host = NSHostingView(rootView: ExitSheet(session: fixture.session).hoverHints())
         host.frame = CGRect(x: 0, y: 0, width: 400, height: 280)
-        host.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(100))
-        host.layoutSubtreeIfNeeded()
         @MainActor func targets(_ view: NSView) -> [HoverHintTarget] { (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(targets) }
-        let controls = targets(host)
-        let menu = try XCTUnwrap(controls.first { $0.accessibilityHelp()?.hasPrefix("Main menu\n") == true })
-        let quit = try XCTUnwrap(controls.first { $0.accessibilityHelp()?.hasPrefix("Quit\n") == true })
+        func action(_ title: String) -> HoverHintTarget? {
+            targets(host).first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true }
+        }
+        await waitForLayout(host, when: { action("Main menu") != nil && action("Quit") != nil })
+        let menu = try XCTUnwrap(action("Main menu"))
+        let quit = try XCTUnwrap(action("Quit"))
         XCTAssertEqual(menu.convert(menu.bounds, to: host).midY, quit.convert(quit.bounds, to: host).midY, accuracy: 0.5)
         XCTAssertTrue(host.bounds.contains(menu.convert(menu.bounds, to: host)))
         await fixture.session.shutdown()

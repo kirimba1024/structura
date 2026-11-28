@@ -1,0 +1,166 @@
+{
+  "scope": "SEM38/39, Head tilt и CLEAN03/ST3: первое размещение в Isolate, актуальность навигации и смена владельца viewport",
+  "initial_verification": {
+    "command": "test IndividualWorkflowTests/testWorldIndividualEntersANewStructureWithoutAFileDialogAndReturnsWithACopy IndividualWorkflowTests/testNewIsolatePlacementKeepsTheOpenCopyOnCancelAndValidationFailure CopyToIsolateDiscoveryTests/testSelectHasOneIsolateIconWithTheSameIndependentResultAndRefusal StructureBoundsWorkflowTests/testIsolateFlightAndBoundsWithSixViewsOpenAndNoSelection LavaCameraEnvironmentTests PlacementSurfaceHandoffTests/testIsolateWetSandMovePublishesOneCoherentFramePerCell RotationGizmoTests/testHorseHeadLeverFollowsThePresentedTiltOnBothSidesOfTheCamera GoToFramingTests/testFrameSelectionContinuesWhileSearchChanges SearchWorkspaceTests/testNewPlayerGoRejectsEarlierFramingWhileTheProfileLoads SearchWorkspaceTests/testSearchTabAndMenuUseTheExistingSearchAndKeepItsSettingsAndResults SearchWorkspaceTests/testSearchAndLocalGoKeepPinnedPasteThroughCancelAndApply UserConvenienceTests/testANewSearchCannotAdoptAnEarlierPendingNavigationOrSelection PlayerSupportWorkflowTests/testGoToDeathOpensTheSavedDimensionWithoutChangingTheProfile",
+    "head": "670efb948b80eff91d594f2fa11e1c7320a65785",
+    "pid": 52461,
+    "source_sha256": "5b6e9520c27447b212ef5b3004290485c27d579e90b04cb2dfc9ca60f0ac199d",
+    "sources_unchanged": true,
+    "status": "failed",
+    "seconds": 45.493,
+    "exit_code": 65,
+    "test_pid": 52470,
+    "log": "build/dev/runs/20261128T142143.956557Z-51534c/tests.log",
+    "results": [
+      {
+        "test": "CopyToIsolateDiscoveryTests/testSelectHasOneIsolateIconWithTheSameIndependentResultAndRefusal()",
+        "result": "Passed"
+      },
+      {
+        "test": "GoToFramingTests/testFrameSelectionContinuesWhileSearchChanges()",
+        "result": "Passed"
+      },
+      {
+        "test": "IndividualWorkflowTests/testNewIsolatePlacementKeepsTheOpenCopyOnCancelAndValidationFailure()",
+        "result": "Passed"
+      },
+      {
+        "test": "IndividualWorkflowTests/testWorldIndividualEntersANewStructureWithoutAFileDialogAndReturnsWithACopy()",
+        "result": "Passed"
+      },
+      {
+        "test": "LavaCameraEnvironmentTests/testCornersTriggerLavaButWaterUsesOnlyTheEyeAndKeepsPriority()",
+        "result": "Passed"
+      },
+      {
+        "test": "LavaCameraEnvironmentTests/testNeighborLavaRefreshRetainsTheReadyResultAndRotationStillLeavesItImmediately()",
+        "result": "Passed"
+      },
+      {
+        "test": "LavaCameraEnvironmentTests/testRotationAtTheSameEyeEntersAndLeavesLavaAcrossChunkAndSectionEdges()",
+        "result": "Passed"
+      },
+      {
+        "test": "LavaCameraEnvironmentTests/testViewportUsesCameraDirectionAndDrawsTheBoundaryFogOffscreen()",
+        "result": "Passed"
+      },
+      {
+        "test": "PlacementSurfaceHandoffTests/testIsolateWetSandMovePublishesOneCoherentFramePerCell()",
+        "result": "Passed"
+      },
+      {
+        "test": "PlayerSupportWorkflowTests/testGoToDeathOpensTheSavedDimensionWithoutChangingTheProfile()",
+        "result": "Passed"
+      },
+      {
+        "test": "RotationGizmoTests/testHorseHeadLeverFollowsThePresentedTiltOnBothSidesOfTheCamera()",
+        "result": "Failed"
+      },
+      {
+        "test": "SearchWorkspaceTests/testNewPlayerGoRejectsEarlierFramingWhileTheProfileLoads()",
+        "result": "Passed"
+      },
+      {
+        "test": "SearchWorkspaceTests/testSearchAndLocalGoKeepPinnedPasteThroughCancelAndApply()",
+        "result": "Passed"
+      },
+      {
+        "test": "SearchWorkspaceTests/testSearchTabAndMenuUseTheExistingSearchAndKeepItsSettingsAndResults()",
+        "result": "Passed"
+      },
+      {
+        "test": "StructureBoundsWorkflowTests/testIsolateFlightAndBoundsWithSixViewsOpenAndNoSelection()",
+        "result": "Passed"
+      },
+      {
+        "test": "UserConvenienceTests/testANewSearchCannotAdoptAnEarlierPendingNavigationOrSelection()",
+        "result": "Passed"
+      }
+    ],
+    "failure": "Ручка наклона смещалась на 40 pt по X, когда подготовка Preview скрывала Expand, хотя показанная поза ещё не изменилась."
+  },
+  "attempts_without_test_execution": [
+    {
+      "command": "test IsolateWorkspaceTests/testWorkshopChangesTheNativeViewportOwnerWhenEnteringAndLeavingIsolation RotationGizmoTests/testHorseHeadLeverFollowsThePresentedTiltOnBothSidesOfTheCamera RotationGizmoTests/testHeadHandleRespondsToReversalImmediatelyAfterOvershootingEitherLimit RotationGizmoTests/testOffsetHeadTiltsAroundItsOwnFixedPivot RotationGizmoTests/testHeadTiltControlIsSeparateFromMoveArrowsAndHorizontalDragDoesNotEdit RotationGizmoTests/testRotationRowsFitTheSceneEdgesWithoutCoveringMoveOrExpandHandles RotationGizmoTests/testCollapsedControlAreaCannotProduceNonfiniteHandlesOrHeadTilt",
+      "head": "670efb948b80eff91d594f2fa11e1c7320a65785",
+      "pid": 55715,
+      "source_sha256": "20f617e3dbcb2871bbcdba4c5205246ab6802133c30dbd79abfc19cb3da84bd2",
+      "sources_unchanged": true,
+      "status": "failed",
+      "seconds": 1.93,
+      "exit_code": 74,
+      "test_pid": 55726,
+      "log": "build/dev/runs/20261128T144146.935986Z-ae282f/tests.log",
+      "reason": "Песочница запретила запись в штатный кэш манифеста SwiftPM. Тесты не стартовали."
+    },
+    {
+      "command": "test IsolateWorkspaceTests/testWorkshopChangesTheNativeViewportOwnerWhenEnteringAndLeavingIsolation RotationGizmoTests/testHorseHeadLeverFollowsThePresentedTiltOnBothSidesOfTheCamera RotationGizmoTests/testHeadHandleRespondsToReversalImmediatelyAfterOvershootingEitherLimit RotationGizmoTests/testOffsetHeadTiltsAroundItsOwnFixedPivot RotationGizmoTests/testHeadTiltControlIsSeparateFromMoveArrowsAndHorizontalDragDoesNotEdit RotationGizmoTests/testRotationRowsFitTheSceneEdgesWithoutCoveringMoveOrExpandHandles RotationGizmoTests/testCollapsedControlAreaCannotProduceNonfiniteHandlesOrHeadTilt",
+      "head": "670efb948b80eff91d594f2fa11e1c7320a65785",
+      "pid": 55912,
+      "source_sha256": "20f617e3dbcb2871bbcdba4c5205246ab6802133c30dbd79abfc19cb3da84bd2",
+      "sources_unchanged": true,
+      "status": "failed",
+      "seconds": 32.102,
+      "exit_code": 65,
+      "test_pid": 55921,
+      "log": "build/dev/runs/20261128T144222.419841Z-912fb6/tests.log",
+      "reason": "Swift остановился на изменяемом захвате в SelectionEntityShapeFailureTests. Тесты не стартовали."
+    },
+    {
+      "command": "test IsolateWorkspaceTests/testWorkshopChangesTheNativeViewportOwnerWhenEnteringAndLeavingIsolation RotationGizmoTests/testHorseHeadLeverFollowsThePresentedTiltOnBothSidesOfTheCamera RotationGizmoTests/testHeadHandleRespondsToReversalImmediatelyAfterOvershootingEitherLimit RotationGizmoTests/testOffsetHeadTiltsAroundItsOwnFixedPivot RotationGizmoTests/testHeadTiltControlIsSeparateFromMoveArrowsAndHorizontalDragDoesNotEdit RotationGizmoTests/testRotationRowsFitTheSceneEdgesWithoutCoveringMoveOrExpandHandles RotationGizmoTests/testCollapsedControlAreaCannotProduceNonfiniteHandlesOrHeadTilt SelectionEntityShapeFailureTests/testAnObsoleteEntityPickCannotChangeSelectionOrReportAReadFailure SelectionEntityShapeFailureTests/testUnreadableOrMissingEntityDataCannotSelectAnOldSearchResult SelectionEntityShapeFailureTests/testSearchAndReportPropertiesOpenBeforeOutlinePreparationFinishes SearchWorkspaceTests/testEarlierSearchActionsCannotReplaceTheNewSection",
+      "head": "670efb948b80eff91d594f2fa11e1c7320a65785",
+      "pid": 57043,
+      "source_sha256": "f751a44aee52c767eb76028f8db2ff05f8312ad4f93be34b065a96c588c579be",
+      "sources_unchanged": true,
+      "status": "failed",
+      "seconds": 10.892,
+      "exit_code": 65,
+      "test_pid": 57052,
+      "log": "build/dev/runs/20261128T144336.022658Z-43f966/tests.log",
+      "reason": "Swift остановился на пяти неименованных замыканиях в SearchEntitySelectionFailureTests. Тесты не стартовали."
+    }
+  ],
+  "shared_verification": {
+    "command": "test RotationGizmoTests SearchWorkspaceTests GoToFramingTests SelectionEntityShapeFailureTests SearchEntitySelectionFailureTests IndividualWorkflowTests/testWorldIndividualEntersANewStructureWithoutAFileDialogAndReturnsWithACopy IndividualWorkflowTests/testNewIsolatePlacementKeepsTheOpenCopyOnCancelAndValidationFailure IndividualWorkflowTests/testTemplatePlacesDirectlyIntoWorldAndStructureWithSeparateUndo IndividualWorkflowTests/testPaintCatalogAndEmptyIsolateUseTheWorldItemFormat CopyToIsolateDiscoveryTests/testSelectHasOneIsolateIconWithTheSameIndependentResultAndRefusal MapSessionTests/testShiftClickKeepsItsModifierUntilMapPointResolves UserConvenienceTests/testANewSearchCannotAdoptAnEarlierPendingNavigationOrSelection",
+    "head": "670efb948b80eff91d594f2fa11e1c7320a65785",
+    "pid": 57522,
+    "source_sha256": "5b995185e0f4c05e8905287d43c4fb1e093ef2f400a3d5099989a816be2d5e6e",
+    "sources_unchanged": true,
+    "status": "passed",
+    "seconds": 53.888,
+    "exit_code": 0,
+    "test_pid": 57547,
+    "log": "build/dev/runs/20261128T144534.732491Z-3701ae/tests.log",
+    "totalTestCount": 66,
+    "passedTests": 66,
+    "failedTests": 0,
+    "skippedTests": 0
+  },
+  "readiness_verification": {
+    "command": "test IsolateWorkspaceTests/testWorkshopChangesTheNativeViewportOwnerWhenEnteringAndLeavingIsolation SelectionSceneControlsTests/testCornerReturnDoesNotApplyAStaleDraftToAnotherSelection MainMenuTests/testExitOffersMainMenuAsAnIndependentCompactAction",
+    "head": "670efb948b80eff91d594f2fa11e1c7320a65785",
+    "pid": 58243,
+    "source_sha256": "5b1fe5a2f528b0b10af527dd975f5c354df03e85cba525fc37cdb9ab4a18f214",
+    "sources_unchanged": true,
+    "status": "passed",
+    "seconds": 32.306,
+    "exit_code": 0,
+    "test_pid": 58260,
+    "log": "build/dev/runs/20261128T144753.652980Z-605815/tests.log",
+    "totalTestCount": 3,
+    "passedTests": 3,
+    "failedTests": 0,
+    "skippedTests": 0,
+    "verified_files_sha256": {
+      "Modules/Shell/Tests/IsolateWorkspaceTests.swift": "3c376814ba8241712c597c79d6fc464543aff22f3f6551c04f874e7e9bc725ee",
+      "Modules/Shell/Tests/MainMenuTests.swift": "e615a907eabe470aae2583f79143c6354b512d64b8abff96c031c0801bbad2b3",
+      "Modules/Shell/Tests/SelectionSceneControlsTests.swift": "a10374a51b9093dad3b0c6f139752e9a70c3fdc9e05c779027949bb421e2f722"
+    },
+    "patch_sha256": "468ad6d6f4c03f9f7ed2b03a1408909c843fdfbf633b124c6f0ea75d96ca7752",
+    "coverage": [
+      "Смена владельца viewport при входе и возврате из Isolate",
+      "Отклонение устаревшего ввода координат A после смены выделения",
+      "Появление и размещение Main menu и Quit"
+    ]
+  }
+}
