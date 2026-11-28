@@ -209,7 +209,7 @@ private struct SaveSample: Encodable, Sendable {
     let completedAt: Double
 }
 
-private struct MixedLoadWorld: Sendable {
+struct MixedLoadWorld: Sendable {
     let root: URL
     var world: URL { root.appendingPathComponent("world") }
     var region: URL { world.appendingPathComponent("region/r.0.0.mca") }

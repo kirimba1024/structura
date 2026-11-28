@@ -24,6 +24,7 @@ struct FullRouteFrameRecord: Codable, Sendable {
     let requestedAt: Double
     let completedAt: Double
     let submittedAt: Double?
+    let rendererQueueMilliseconds: Double?
     let gpuMilliseconds: Double?
     let requestedDocumentRevision: UInt64
     let mapRenderID: UUID?
@@ -57,9 +58,11 @@ struct FullRouteMapReport: Codable, Sendable {
     let size: CGSize
     var hasWindow: Bool { viewport.window != nil }
 
-    init(world: URL, materials: MaterialLibrary, output: URL, width: Int = 1280, height: Int = 720, cache: URL? = nil) async throws {
+    init(
+        world: URL, materials: MaterialLibrary, output: URL, width: Int = 1280, height: Int = 720, cache: URL? = nil, issues: IssueLog? = nil
+    ) async throws {
         let cacheOptions = cache.map { ["--cache", $0.path] } ?? ["--no-cache"]
-        let opened = DocumentSession(options: try LaunchOptions(cacheOptions + ["--logs", output.appendingPathComponent("logs").path]))
+        let opened = DocumentSession(options: try LaunchOptions(cacheOptions + ["--logs", output.appendingPathComponent("logs").path]), issues: issues)
         do {
             opened.open(world, preparedMaterials: materials)
             await opened.waitForOpening()
@@ -91,7 +94,7 @@ struct FullRouteMapReport: Codable, Sendable {
         }
     }
 
-    @discardableResult func draw(action: String?, record: Bool = true, delta: Double? = nil) async throws -> FullRouteFrameRecord {
+    @discardableResult func draw(action: String?, record: Bool = true, delta: Double? = nil, tickSession: Bool = true) async throws -> FullRouteFrameRecord {
         guard frameCount < 90_000 else { throw WorldError.invalid("The route frame trace exceeded its bound") }
         guard let slot = availableSlots.min() else { throw WorldError.invalid("The route exceeded the renderer frame admission bound") }
         let index = frameCount
@@ -101,10 +104,11 @@ struct FullRouteMapReport: Codable, Sendable {
         let requested = ProcessInfo.processInfo.systemUptime
         let interval = lastRequestedAt.map { requested - $0 }
         lastRequestedAt = requested
-        session.tick(at: requested, delta: delta ?? interval ?? 1.0 / 60, fast: false)
+        if tickSession { session.tick(at: requested, delta: delta ?? interval ?? 1.0 / 60, fast: false) }
         let requestedRevision = editing.documentRevision
         let submitted = FullRouteSubmission()
         let gpu: Double?
+        let rendererQueue: Double?
         let mapID: UUID?
         let mapRevision: UInt64?
         let kind: String
@@ -114,6 +118,7 @@ struct FullRouteMapReport: Codable, Sendable {
             mapID = map?.renderID
             mapRevision = map?.documentRevision
             gpu = try await mapRenderer.draw(map, region: session.maps.region(session.maps.projection), slot: slot, submitted: submitted)
+            rendererQueue = nil
         } else {
             kind = session.showsScene ? "scene" : "waiting-map"
             mapID = nil
@@ -124,20 +129,22 @@ struct FullRouteMapReport: Codable, Sendable {
             var frame = viewport.sceneFrame(texture: textures[slot], camera: camera)
             frame.presentationState = "Offscreen"
             frame.presentationID = presentationID
-            frame.requestedAt = requested
             frame.callbackAt = requested
-            frame.requestInterval = interval
+            frame.requestInterval = interval.map { $0 * 1000 }
             frame.encoded = { submitted.mark() }
+            let enqueuedAt = ProcessInfo.processInfo.systemUptime
+            frame.requestedAt = enqueuedAt
             let ready = frame
-            let result = await withCheckedContinuation { (done: CheckedContinuation<(Double, String?), Never>) in
-                Task { await renderer.draw(ready) { milliseconds, error in done.resume(returning: (milliseconds, error)) } }
+            let result = await withCheckedContinuation { done in
+                Task { await drawRouteScene(ready, using: renderer, enqueuedAt: enqueuedAt, done: done) }
             }
-            if let error = result.1 { throw WorldError.invalid(error) }
-            gpu = result.0.isFinite && result.0 > 0 ? result.0 : nil
+            if let error = result.error { throw WorldError.invalid(error) }
+            gpu = result.gpu.isFinite && result.gpu > 0 ? result.gpu : nil
+            rendererQueue = result.queue
         }
         let row = FullRouteFrameRecord(
             index: index, slot: slot, action: action, view: kind, requestedAt: requested,
-            completedAt: ProcessInfo.processInfo.systemUptime, submittedAt: submitted.read(), gpuMilliseconds: gpu,
+            completedAt: ProcessInfo.processInfo.systemUptime, submittedAt: submitted.read(), rendererQueueMilliseconds: rendererQueue, gpuMilliseconds: gpu,
             requestedDocumentRevision: requestedRevision, mapRenderID: mapID, mapDocumentRevision: mapRevision)
         if lastFrame == nil || index > lastFrame!.index { lastFrame = row }
         if record { frames.append(row) }
@@ -182,6 +189,14 @@ struct FullRouteMapReport: Codable, Sendable {
     }
 
     func mapReport() async -> FullRouteMapReport { await mapRenderer.report() }
+}
+
+private func drawRouteScene(
+    _ frame: DrawableFrame, using renderer: isolated MetalRenderer, enqueuedAt: Double,
+    done: CheckedContinuation<(gpu: Double, error: String?, queue: Double), Never>
+) {
+    let queue = (ProcessInfo.processInfo.systemUptime - enqueuedAt) * 1000
+    renderer.draw(frame) { gpu, error in done.resume(returning: (gpu, error, queue)) }
 }
 
 private final class FullRouteSubmission: Sendable {
