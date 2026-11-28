@@ -1,10 +1,13 @@
+import AppKit
 import Assets
 import Document
 import Formats
 import Maps
 import MapsCore
 import Meshing
+import PixelUI
 import Streaming
+import SwiftUI
 import TestSupport
 import Voxel
 import WorldFiles
@@ -233,6 +236,58 @@ import XCTest
         await editing.waitForSelection()
         XCTAssertEqual(editing.selectedEntity?.data, data)
         XCTAssertNil(session.maps.marker)
+        await session.shutdown()
+    }
+
+    func testShiftClickKeepsItsModifierUntilMapPointResolves() async throws {
+        let fixture = try EditorFeedbackFixture(size: SIMD3(32, 16, 8))
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let anchor = BlockPosition(x: 2, y: 1, z: 5)
+        editing.choose(anchor, extending: false)
+        let began = expectation(description: "Shift-click begins the exact map point read")
+        let source = DelayedMapPointSource(began: began)
+        let document = WorldDocument(world: fixture.root) { try await source.read($0) }
+        await session.maps.connect(
+            store: WorldStore(world: fixture.root), materials: MaterialLibrary(textures: [], layers: [:]),
+            height: WorldHeight(minimum: 0, height: 16), document: document, bounds: nil)
+        session.openMap(.top)
+        await session.maps.waitUntilIdle()
+
+        let block = BlockPosition(x: 6, y: 0, z: 6)
+        let exact = block.replacing(.y, with: 15)
+        session.maps.pinnedCenter = block.vector + SIMD3(0.5, 0, 0.5)
+        let geometry = MapGeometry(bounds: .init(block, exact), projection: .top, mode: .surface, plane: 0)
+        let frame = MapFrame(
+            origin: block.column, width: 1, pixels: Data([160, 150, 140, 255]), loaded: 1, total: 1, geometry: geometry,
+            depths: [0], isApproximate: true, known: Data([255]), documentRevision: await document.revision)
+        let image = try XCTUnwrap(PixelImage.rgba(frame.pixels, width: frame.width, height: frame.height))
+        let host = NSHostingView(rootView: MapCanvas(session: session, frame: frame, image: image, projection: .top, usesMetal: false))
+        host.frame = CGRect(x: 0, y: 0, width: 128, height: 128)
+        func input(_ view: NSView) -> MapScrollInput.Control? {
+            view as? MapScrollInput.Control ?? view.subviews.compactMap(input).first
+        }
+        await waitForLayout(host, when: { input(host)?.click != nil })
+        let control = try XCTUnwrap(input(host))
+        let point = CGPoint(x: control.bounds.width / 2, y: control.bounds.height / 2)
+        for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+            let event = try XCTUnwrap(
+                NSEvent.mouseEvent(
+                    with: type, location: .zero, modifierFlags: [.shift], timestamp: 1, windowNumber: 0, context: nil, eventNumber: 0, clickCount: 1,
+                    pressure: 0))
+            control.mouseEvent(event, at: point)
+        }
+
+        await fulfillment(of: [began], timeout: 3)
+        XCTAssertEqual(session.maps.marker, block)
+        XCTAssertEqual(editing.cornerA, anchor)
+        XCTAssertEqual(editing.cornerB, anchor)
+        await source.release()
+        await session.maps.waitForPicking()
+        XCTAssertEqual(editing.cornerA, anchor)
+        XCTAssertEqual(editing.cornerB, exact)
         await session.shutdown()
     }
 

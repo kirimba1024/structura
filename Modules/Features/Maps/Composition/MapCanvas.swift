@@ -90,8 +90,8 @@ struct MapCanvas: View {
                 .background(
                     MapScrollInput(
                         enabled: true, zoomOnly: !session.maps.shown,
-                        click: { point, size, count, _ in
-                            click(point, size: size, region: region, teleport: count > 1, excluding: exclusions)
+                        click: { point, size, count, modifiers in
+                            click(point, size: size, region: region, teleport: count > 1, extending: modifiers.contains(.shift), excluding: exclusions)
                         }, exclusions: inputExclusions, cursor: hovered == nil ? .crosshair : .pointingHand
                     ) { motion, point, size in
                         session.maps.scroll(
@@ -194,7 +194,7 @@ struct MapCanvas: View {
         Color(.sRGBLinear, red: Double(shade), green: Double(shade), blue: Double(shade), opacity: 1)
     }
 
-    func click(_ point: CGPoint, size: CGSize, region: MapViewRegion, teleport: Bool, excluding exclusions: [CGRect] = []) {
+    func click(_ point: CGPoint, size: CGSize, region: MapViewRegion, teleport: Bool, extending: Bool = false, excluding exclusions: [CGRect] = []) {
         let frame = presentedFrame
         guard MapInteraction.contains(point, size: size), !exclusions.contains(where: { $0.contains(point) }) else { return }
         if !session.maps.shown, projection.depthAxis != 1,
@@ -218,7 +218,7 @@ struct MapCanvas: View {
         let known = session.maps.exactPosition(in: frame, x: unit.x, z: unit.y)
         if let known { position = known }
         let exact = known != nil
-        session.mapClick(position, teleport: teleport, exact: exact, projection: projection)
+        session.mapClick(position, teleport: teleport, exact: exact, projection: projection, extending: extending)
     }
 
     private var selectedEntity: WorldEntity? { session.scenePlayer.selected == nil ? session.editing?.selectedEntity : session.scenePlayer.entity }

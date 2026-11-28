@@ -119,32 +119,45 @@ import simd
         let original = BlockState(name: "minecraft:oak_log", properties: ["axis": "y"])
         let rotated = BlockState(name: "minecraft:oak_log", properties: ["axis": "z"])
         try await scenario.open(state: original)
-        let host = NSHostingView(rootView: WorkspaceView(session: scenario.fixture.session))
+        let session = scenario.fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let host = NSHostingView(rootView: WorkspaceView(session: session))
         host.frame = CGRect(x: 0, y: 0, width: 1040, height: 640)
-        host.layoutSubtreeIfNeeded()
-        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-        host.cacheDisplay(in: host.bounds, to: bitmap)
-        for immediate in [false, true] {
-            scenario.editing.setApplyImmediately(immediate)
-            try await scenario.dragRing(.x)
-            await scenario.editing.waitForAction()
-            try await Task.sleep(for: .milliseconds(200))
-            host.layoutSubtreeIfNeeded()
-            host.cacheDisplay(in: host.bounds, to: bitmap)
-            if !immediate {
-                XCTAssertEqual(scenario.editing.preview?.label, "Rotate")
-                try await scenario.verifyPreview(expected: rotated)
-                await scenario.apply()
-            }
-            XCTAssertEqual(scenario.editing.statusModel.history.entries.last { scenario.editing.editHistory.worldCommand($0) != nil }?.label, "Rotate")
-            try await scenario.verifyState(rotated)
-            await scenario.undoAndCancelPreview()
-            try await scenario.verifyState(original)
-            try await Task.sleep(for: .milliseconds(200))
-            host.layoutSubtreeIfNeeded()
-            host.cacheDisplay(in: host.bounds, to: bitmap)
+        func hasMountedViewport(_ view: NSView) -> Bool {
+            if let viewport = view as? MetalViewport { return viewport.session === session && !viewport.bounds.isEmpty }
+            return view.subviews.contains { hasMountedViewport($0) }
         }
-        await scenario.fixture.session.shutdown()
+        await waitForLayout(host, when: { hasMountedViewport(host) })
+        for immediate in [false, true] {
+            let initialCursor = editing.statusModel.history.cursor
+            editing.setApplyImmediately(immediate)
+            try await scenario.dragRing(.x)
+            await editing.waitForAction()
+            if !immediate {
+                await waitForLayout(host)
+                XCTAssertEqual(editing.preview?.label, "Rotate")
+                try await scenario.verifyPreview(expected: rotated)
+                XCTAssertEqual(editing.statusModel.history.cursor, initialCursor)
+                XCTAssertTrue(EditorCommand.apply.enabled(in: session))
+                EditorCommand.apply.perform(in: session)
+                await editing.waitForAction()
+                await editing.previewWork.wait()
+            }
+            await waitForLayout(host)
+            XCTAssertNil(editing.preview)
+            XCTAssertEqual(editing.statusModel.history.cursor, initialCursor + 1)
+            XCTAssertEqual(editing.statusModel.history.entries.last { editing.editHistory.worldCommand($0) != nil }?.label, "Rotate")
+            try await scenario.verifyState(rotated)
+            XCTAssertTrue(EditorCommand.undo.enabled(in: session))
+            EditorCommand.undo.perform(in: session)
+            await editing.waitForAction()
+            await editing.previewWork.wait()
+            await waitForLayout(host)
+            XCTAssertNil(editing.preview)
+            XCTAssertEqual(editing.statusModel.history.cursor, initialCursor)
+            try await scenario.verifyState(original)
+        }
+        await session.shutdown()
     }
 
     func testRotatedPreviewFollowsCursorCanBeDraggedByItsBodyAndKeepsOneUndo() async throws {

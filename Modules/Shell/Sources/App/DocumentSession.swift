@@ -924,17 +924,17 @@ struct TerrainRequestGate {
         maps.update(position: camera.position, sideVisible: sideVisible, force: force)
     }
 
-    func mapClick(_ point: CGPoint, size: CGSize, teleport: Bool, frame: MapFrame? = nil) {
+    func mapClick(_ point: CGPoint, size: CGSize, teleport: Bool, frame: MapFrame? = nil, extending: Bool = false) {
         guard let frame = frame ?? maps.frame, MapInteraction.contains(point, size: size) else { return }
         let x = point.x / size.width
         let z = point.y / size.height
         guard frame.containsTerrain(x: x, z: z) else { return }
         let known = maps.exactPosition(in: frame, x: x, z: z)
         let p = known ?? frame.position(x: x, z: z)
-        mapClick(p, teleport: teleport, exact: known != nil, projection: frame.geometry?.projection ?? .top)
+        mapClick(p, teleport: teleport, exact: known != nil, projection: frame.geometry?.projection ?? .top, extending: extending)
     }
 
-    func mapClick(_ p: BlockPosition, teleport: Bool, exact: Bool, projection: OrthographicProjection) {
+    func mapClick(_ p: BlockPosition, teleport: Bool, exact: Bool, projection: OrthographicProjection, extending: Bool = false) {
         maps.marker = p
         guard let editing else { return }
         maps.cancelPicking()
@@ -948,7 +948,7 @@ struct TerrainRequestGate {
                         if teleport, let point {
                             goToMapPoint(point, exact: true, projection: projection)
                         } else if let point {
-                            mapClick(point, teleport: false, exact: true, projection: projection)
+                            mapClick(point, teleport: false, exact: true, projection: projection, extending: extending)
                         } else {
                             details = "This map point has no exact blocks to select"
                         }
@@ -963,7 +963,7 @@ struct TerrainRequestGate {
         if teleport, exact {
             goToMapPoint(p, exact: true, projection: projection)
         } else if maps.shown, prepareMapSelection() {
-            editing.selectMapPoint(p, exact: exact, extending: NSEvent.modifierFlags.contains(.shift))
+            editing.selectMapPoint(p, exact: exact, extending: extending && !teleport)
         }
     }
 
