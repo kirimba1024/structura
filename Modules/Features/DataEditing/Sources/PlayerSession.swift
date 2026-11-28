@@ -336,7 +336,7 @@ import WorldModel
     package func loadIfNeeded() async { if !loaded { await reload() } }
 
     @discardableResult package func reload(discardingDrafts: Bool = false) async -> Bool {
-        guard !busy, let world else { return false }
+        guard !busy, !Task.isCancelled, let world else { return false }
         let activity = issues?.beginActivity(command: "Read players", screen: "Players", revision: revision)
         defer { issues?.endActivity(activity) }
         generation &+= 1

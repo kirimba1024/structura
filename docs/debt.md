@@ -94,6 +94,7 @@ Quick и шесть Release-контрактов, Create/Check и негатив
 требует успешного нового чтения; диагностика использует свой готовый результат без повторного I/O.
 [Чтение Players](../measurements/player-read-failures-2026-11-28.json) сохраняет текущий отказ каталога в Issues;
 отмена профиля завершает Reading и отклоняет поздние данные/ошибки.
+[Preflight Reload Players](../measurements/player-reload-preflight-2026-11-28.json) сохраняет ввод при busy/отмене запроса до старта.
 Остальной M1 остаётся открытым.
 
 10.11, CLEAN03/ST4: [геометрия блока/предмета получает готовый каталог материалов](decisions/0534-prepared-block-catalog-for-geometry.md).

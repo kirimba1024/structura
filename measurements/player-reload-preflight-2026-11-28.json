@@ -1,0 +1,80 @@
+{
+  "scope": "CLEAN03: rejected player reloads preserve pending input and do not start cancelled work",
+  "base_commit": "7c4e670858358377dbb05b0c620a57d92f4e6570",
+  "snapshot": "Actual shared working tree, including the existing no-drafts refactor. No clean-HEAD build claimed.",
+  "changes": [
+    "Reload checks busy, caller cancellation and world before clearing field input.",
+    "An already-cancelled request returns before starting catalogue IO.",
+    "An ongoing Save keeps its accepted snapshot while the refused Reload leaves the next Inventory/Properties edits intact."
+  ],
+  "sources_sha256": {
+    "Modules/Features/DataEditing/Sources/PlayerSession.swift": "5d6c00dfa7cc33408839a2057d52f39ed370d0a2058a533da242d0be54ec6809",
+    "Modules/Features/DataEditing/Tests/PlayerReloadInputTests.swift": "18e98f5b27e8d78d68e23905511c1afaae5548ba66f378129cc28ef71c934227"
+  },
+  "verification": [
+    {
+      "command": "test PlayerReloadInputTests PlayerReadFailureTests PlayerSupportSnapshotTests PlayerSaveRecoveryTests",
+      "pid": 95488,
+      "status": "passed",
+      "seconds": 7.849,
+      "source_sha256": "18699a03c64a7901856e215054acfea870ab100e1a339970ce1e983e3e527bdc",
+      "sources_unchanged": true,
+      "run": "20261128T050652.094516Z-93bb29",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 95496,
+          "status": "passed",
+          "seconds": 7.501,
+          "log": "<PROJECT>/build/dev/runs/20261128T050652.094516Z-93bb29/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 20,
+            "passedTests": 20,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    },
+    {
+      "command": "test PlayerReloadInputTests PlayerReadFailureTests PlayerSupportSnapshotTests PlayerSaveRecoveryTests --asan",
+      "pid": 95648,
+      "status": "passed",
+      "seconds": 13.608,
+      "source_sha256": "18699a03c64a7901856e215054acfea870ab100e1a339970ce1e983e3e527bdc",
+      "sources_unchanged": true,
+      "run": "20261128T050746.893145Z-db1306",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 95656,
+          "status": "passed",
+          "seconds": 13.26,
+          "log": "<PROJECT>/build/dev/runs/20261128T050746.893145Z-db1306/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 20,
+            "passedTests": 20,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Temporary rich player fixtures only; no user world writes or visible windows.",
+    "The existing no-drafts input cancellation is in the shared working tree. Its ordering correction stays with that refactor; HEAD already has busy before any such clearing, so only the explicit pre-cancellation check is projected into HEAD.",
+    "Other M1 and broad lifecycle/performance tasks remain open."
+  ],
+  "earlier_failed_attempt": {
+    "run": "20261128T050127.685852Z-3e57b1",
+    "reason": "The new test writer omitted the production empty-list type preservation, and the Inventory helper used the old file stack instead of current Raw. Both fixture mistakes were corrected before repeating the selected set. No production change was needed for these failures."
+  },
+  "status": "complete for refused Reload preflight; other CLEAN03/M1 work remains open",
+  "projected_sources_sha256": {
+    "Modules/Features/DataEditing/Sources/PlayerSession.swift": "e1f6a8d878a4a2aa12bffee763d33df543b2726a79545801043dbe9bb5ff8cd7",
+    "Modules/Features/DataEditing/Tests/PlayerReloadInputTests.swift": "18e98f5b27e8d78d68e23905511c1afaae5548ba66f378129cc28ef71c934227"
+  }
+}
