@@ -67,7 +67,10 @@ extension EditingSession {
                 title: "Selected region", kind: structure == nil ? "World region" : "Structure region",
                 detail: "\(size.x) × \(size.y) × \(size.z) · \(count). Blocks, air and entities inside this area are included.")
         }
-        let identity = blockIdentity(state: inspectionState, at: selection.lower, unavailable: selectionModel.informationUnavailable)
+        var identity = blockIdentity(state: inspectionState, at: selection.lower, unavailable: selectionModel.informationUnavailable)
+        if inspectionState == nil, preview == nil, placement.hint == nil, let reason = selectionModel.informationFailure {
+            identity = SelectionIdentity(title: identity.title, kind: identity.kind, detail: identity.detail + "\n" + reason)
+        }
         guard preview != nil else { return identity }
         return SelectionIdentity(
             title: identity.title, kind: identity.kind,

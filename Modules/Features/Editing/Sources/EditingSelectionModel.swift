@@ -66,7 +66,9 @@ import WorldModel
         set { shapeState = .ready(newValue) }
     }
     package var selectionState: BlockState?
-    package private(set) var informationUnavailable = false
+    package private(set) var informationFailure: String?
+    package var informationUnavailable: Bool { informationFailure != nil }
+    @ObservationIgnored package var issues: (any IssueSink)?
     package var selectionObject: NBT?
     @ObservationIgnored package var changed: @MainActor () -> Void = {}
     @ObservationIgnored package let picking = LatestTask()
@@ -82,16 +84,14 @@ import WorldModel
 
     package func updateInformation(document: WorldDocument, shapes: EntityShapeCache?) {
         information.cancel()
-        informationUnavailable = false
+        informationFailure = nil
+        selectionState = nil
+        selectionObject = nil
         selectedShape = nil
         guard let request = request else {
-            selectionState = nil
-            selectionObject = nil
             return
         }
         if let entity = request.entity, let shapes = shapes {
-            selectionState = nil
-            selectionObject = nil
             shapeState = .preparing
             information.start { [self] ticket in
                 let shape = try? await shapes.shape(entity)
@@ -101,8 +101,6 @@ import WorldModel
             return
         }
         guard request.entity == nil, request.selection.volume == 1 else {
-            selectionState = nil
-            selectionObject = nil
             return
         }
         let point = request.selection.lower
@@ -114,12 +112,16 @@ import WorldModel
                 selectionState = column.flatMap {
                     $0.sections[point.section].map { $0.palette[Int($0.indices[point.index])] } ?? ($0.isFullyGenerated ? .air : nil)
                 }
-                informationUnavailable = selectionState == nil
+                informationFailure = selectionState == nil ? "The selected block's data is unavailable." : nil
+            } catch is CancellationError {
             } catch {
                 if information.accepts(ticket), self.request == request {
-                    informationUnavailable = true
+                    informationFailure = error.localizedDescription
                     selectionState = nil
                     selectionObject = nil
+                    issues?.report(
+                        "Unable to read selected block at \(point.x), \(point.y), \(point.z): " + error.localizedDescription,
+                        code: "selection.read_failed", operation: nil)
                 }
             }
         }
@@ -135,7 +137,7 @@ import WorldModel
         picking.cancel()
         information.cancel()
         if preparingEntityShape { selectedShape = nil }
-        informationUnavailable = false
+        informationFailure = nil
     }
 
     package func showInformation(_ column: ChunkColumn, at point: BlockPosition) {
@@ -143,6 +145,6 @@ import WorldModel
         information.cancel()
         selectionObject = column.blockEntities.first { $0.position == point }?.data
         selectionState = column.sections[point.section].map { $0.palette[Int($0.indices[point.index])] } ?? (column.isFullyGenerated ? .air : nil)
-        informationUnavailable = selectionState == nil
+        informationFailure = selectionState == nil ? "The selected block's data is unavailable." : nil
     }
 }

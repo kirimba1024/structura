@@ -274,6 +274,7 @@ package enum CopyIntent { case copy, move, duplicate }
         didSet {
             operations.issues = issues
             search.issues = issues
+            selectionModel.issues = issues
         }
     }
     @ObservationIgnored package var clipboardWillCopy: (@MainActor () -> Void)?
@@ -474,6 +475,11 @@ package enum CopyIntent { case copy, move, duplicate }
         }
         selectionModel.updateInformation(document: document, shapes: entityShapes)
         updateRotationAxes()
+    }
+
+    package func reloadSelectionInformation() {
+        guard !retired else { return }
+        selectionModel.updateInformation(document: document, shapes: entityShapes)
     }
 
     package func setPlacement(blocks: Bool? = nil, creatures: Bool? = nil) {

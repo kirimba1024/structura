@@ -25,6 +25,7 @@ struct SelectionInformationPanel: View {
         let revision: UInt64
         let playerRevision: UInt64
         let profileRevision: UInt64
+        let attempt: Int
     }
     private struct AnalysisRequest: Equatable {
         let source: Request
@@ -34,11 +35,12 @@ struct SelectionInformationPanel: View {
     @State private var information: SelectionInstanceInformation?
     @State private var informationSource: Request?
     @State private var failure = ""
+    @State private var attempt = 0
     private var request: Request {
         Request(
             target: SelectionInspectorTarget(editing: editing, player: session.scenePlayer.selected?.id),
             revision: session.scenePlayer.selected == nil ? editing.documentRevision : 0, playerRevision: session.scenePlayer.revision,
-            profileRevision: session.scenePlayer.selected == nil ? 0 : players.revision)
+            profileRevision: session.scenePlayer.selected == nil ? 0 : players.revision, attempt: attempt)
     }
     private var region: Bool {
         session.scenePlayer.selected == nil && editing.selectedEntity == nil && editing.selectedGroup == nil
@@ -75,7 +77,16 @@ struct SelectionInformationPanel: View {
                     }
                 }
             } else if informationSource == request {
-                if !failure.isEmpty { Text(failure).font(Appearance.note).fixedSize(horizontal: false, vertical: true) }
+                if !failure.isEmpty {
+                    Text(failure).font(Appearance.note).fixedSize(horizontal: false, vertical: true)
+                    TextActionButton("Retry", detail: "Read this same selected instance again.") {
+                        guard request == source else { return }
+                        attempt &+= 1
+                        if session.scenePlayer.selected == nil, editing.selectedEntity == nil, editing.selectedGroup == nil, editing.selection?.volume == 1 {
+                            editing.reloadSelectionInformation()
+                        }
+                    }.disabled(editing.busy || editing.fileBusy || session.closing)
+                }
                 if let information {
                     ForEach(Array(information.facts.enumerated()), id: \.offset) { _, fact in
                         ReferenceFactRow(fact.title) { Text(fact.text).textSelection(.enabled) }

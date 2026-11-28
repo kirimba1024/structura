@@ -1,0 +1,132 @@
+{
+  "scope": "CLEAN03/M1 selected block metadata freshness, visible read failure and same-target Retry in Info; entity shape construction, data edits, history and Save remain separate.",
+  "base_commit": "2e3cec38dbe07dac4944866712f86a1daa8352db",
+  "source_sha256": {
+    "Modules/Features/Editing/Sources/EditingSelectionModel.swift": "7ff0c81edc3e2826147ea665805a4ad020256edeefec5ecfe62c51c1e4ec677e",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "136d2080bddb67d1cdea63afbf2d5915d942f51f41c51c890adfc2e48c873fc4",
+    "Modules/Features/Editing/Sources/SelectionInformation.swift": "6146dd2257f1a9f903bee17c7804406db249258167f1be3ca44983b0681d3614",
+    "Modules/Features/Editing/Composition/SelectionInformationPanel.swift": "aeefa985d53ecd7281a88b3cf9342e15553cf6f34bcdf3fa799a40e327dfef32",
+    "Modules/Shell/Tests/SelectionInformationRecoveryTests.swift": "83a9177fcc2eb01cfef9637e5f8ee328f534c344015628928e258c74ca238d24",
+    "Modules/Shell/Tests/SelectionInformationAndDataTests.swift": "d176a8902b8c78a36d68f9806746e196c8d3caf79bf2b463f3fa3ddcabdc40fe"
+  },
+  "verification": [
+    {
+      "status": "failed",
+      "command": "test SelectionInformationRecoveryTests SelectionInformationAndDataTests",
+      "pid": 78361,
+      "source_sha256": "e5b084341f6641a1f1823b793d52e9c3310156daea063ff66649bf94325cea5f",
+      "seconds": 70.74,
+      "sources_unchanged": true,
+      "run": "20261128T015918.875425Z-29a889",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 78369,
+          "seconds": 70.043,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 14,
+            "passedTests": 13,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"\") is not equal to (\"{\n  \"Entities\": [{\n      \"CustomCow\": 84L,\n      \"Pos\": [2.1d, 1.0d, 2.5d],\n      \"UUID\": [I;1,2,3,0],\n      \"id\": \"minecraft:horse\"\n    }]\n}\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 6,
+                "testIdentifierString": "SelectionInformationAndDataTests/testOldRawBindingAndAcceptanceCannotWriteIntoANewSameNamedEntity()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SelectionInformationAndDataTests/testOldRawBindingAndAcceptanceCannotWriteIntoANewSameNamedEntity",
+                "testName": "testOldRawBindingAndAcceptanceCannotWriteIntoANewSameNamedEntity()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261128T015918.875425Z-29a889/tests.log"
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "command": "test SelectionInformationRecoveryTests SelectionInformationAndDataTests",
+      "pid": 78590,
+      "source_sha256": "7d8ece4b10c953436850a39d1baf1a17635744bcdc712df098ed6b9d93f610b7",
+      "seconds": 17.871,
+      "sources_unchanged": true,
+      "run": "20261128T020326.178231Z-c76962",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 78598,
+          "seconds": 17.476,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261128T020326.178231Z-c76962/tests.log"
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "command": "test --asan SelectionInformationRecoveryTests SelectionInformationAndDataTests",
+      "pid": 78634,
+      "source_sha256": "7d8ece4b10c953436850a39d1baf1a17635744bcdc712df098ed6b9d93f610b7",
+      "seconds": 73.546,
+      "sources_unchanged": true,
+      "run": "20261128T020426.100155Z-9bdd47",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 78642,
+          "seconds": 72.92,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261128T020426.100155Z-9bdd47/tests.log"
+        }
+      ]
+    }
+  ],
+  "behavior": {
+    "new_selection": "selectionState and selectionObject clear before any asynchronous read, including reads for another block. No previous name/NBT are exposed at the new point.",
+    "read_failure": "One current informationFailure owns unavailable status. Underlying cause appears in the identity hint and Issues with block coordinates; late prior ticket/request and cancellation do not report.",
+    "retry": "Info Retry advances only its current Request attempt; clears prior Info content while re-reading the same source. Single-block metadata uses the same EditingSelectionModel read owner; player/entity/group Info does not trigger a block-header reload.",
+    "unknown": "Missing source remains unavailable; a known air section is a successful air value.",
+    "preservation": "Selection version, exact long Marker data, document history and dirty state stay unchanged by retry."
+  },
+  "coverage": {
+    "new_tests": 5,
+    "total_debug": 14,
+    "total_asan": 14,
+    "skipped": 0,
+    "scenarios": [
+      "Immediately hide prior block name and exact typed NBT when selecting another block",
+      "Read failure cause/coordinates reach identity hint and Issues; same-source retry recovers without editing",
+      "Delayed previous-column failure cannot overwrite the selected next block or appear in Issues",
+      "Unavailable source, known air, and neutral cancellation remain distinct",
+      "Offscreen Info exposes Retry only for the current failed read and removes it after selecting a valid next block"
+    ]
+  },
+  "failure_triage": {
+    "first_run": "All five new cases passed. One neighboring test expected the old closed Raw NBT form to retain its edited text. Current shared No-Drafts implementation intentionally clears it when changing target (docs/product/core.md, lines 93-108). Confirmed current DataWorkspace getter resolves only the active NBTEditInput target.",
+    "resolution": "Working test now checks that old binding reads empty, cannot write to the new entity, and leaves current text/history/Preview unchanged. No product change was made to raw bindings.",
+    "commit_boundary": "The working-only assertion correction is retained with the existing unrelated No-Drafts changes and is not part of this selection-information commit; its final source hash is recorded above."
+  },
+  "review": {
+    "semantic_boundary": "Block metadata/Info belong to current selection. Entity geometry and the separate data editor keep their owners; Retry is read-only and does not create a draft, edit or Save.",
+    "snapshot": "Debug and ASan verified the actual shared worktree, including existing unrelated changes. Commit projects only this block onto HEAD; no clean-HEAD build is claimed.",
+    "ui_limit": "Offscreen check covers Retry visibility and source changes. A real mouse click in a visible window was not performed.",
+    "remaining": "Other M1 consumers, other queued work and the pending spawner display choice are not closed by this block."
+  }
+}
