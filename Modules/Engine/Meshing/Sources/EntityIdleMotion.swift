@@ -4,7 +4,7 @@ import WorldModel
 import simd
 
 enum EntityIdleMotion {
-    static let approximateKinds: Set<String> = ["squid", "glow_squid", "witch"]
+    static let approximateKinds: Set<String> = ["squid", "glow_squid", "witch", "ender_dragon"]
     static let squidPeriodTicks: Float = 48
     static let witchNoseSpeed: Float = 0.05
     static let kinds: Set<String> = Set([

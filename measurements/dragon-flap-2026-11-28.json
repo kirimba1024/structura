@@ -1,0 +1,289 @@
+{
+  "scope": "AN6 selected dragon flap playback; native pose assembly, common CPU motion matrices, explicit clip clock, unchanged NBT and ordinary world; no AI, flight-history reconstruction, downloads or windows.",
+  "base_commit": "ab13e2b90680d9186d08d4b1be4ece29177f1ea8",
+  "native": {
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "source_sha256": {
+      "ExtractDragonFlap.java": "a7285a09cf80318d1ed86ec72ca69a2e69acd22770381e22a0ed1bd928f85cb6",
+      "ExtractEntityLocomotion.java": "d9a96cf7e2122e45925d178ffac1c1de7ff1842fa24971e3ebe946611036b290",
+      "ExtractEntityAnimations.java": "ec870a8dadd889a5d40d22ef679a29bc180157f319ff4bc61c94cfa89ffd6d09",
+      "ExtractEntityIdle.java": "ba8f387ffc1b3ce2fcfbd405abbc00f53b4aaa4c30437bf09d7770d7f3f16d0e"
+    },
+    "scope": "Actual gke$a model render, 390 face centers at seven flap phases for DragonPhase 0/5/6/7; constant zero flight history and renderer's +1 Z prefix, model-space pixels; no world, AI, window, mappings, downloads or client copy.",
+    "processes": [
+      {
+        "command": [
+          "/usr/bin/javac",
+          "-J-Xmx256m",
+          "-J-XX:ActiveProcessorCount=2",
+          "-cp",
+          "<LOCAL>/structura-dragon-flap-kaycftsj:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "-d",
+          "<LOCAL>/structura-dragon-flap-kaycftsj",
+          "<PROJECT>/tools/minecraft/ExtractDragonFlap.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityLocomotion.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityAnimations.java",
+          "<PROJECT>/tools/minecraft/ExtractEntityIdle.java"
+        ],
+        "cwd": "<LOCAL>/structura-dragon-flap-kaycftsj",
+        "pid": 72545,
+        "exit_code": 0,
+        "seconds": 0.562689209,
+        "log": "compile.log"
+      },
+      {
+        "command": [
+          "/usr/bin/java",
+          "-Xmx256m",
+          "-XX:ActiveProcessorCount=2",
+          "-Djava.awt.headless=true",
+          "-cp",
+          "<LOCAL>/structura-dragon-flap-kaycftsj:<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+          "dev.structura.tools.ExtractDragonFlap"
+        ],
+        "cwd": "<LOCAL>/structura-dragon-flap-kaycftsj",
+        "pid": 72547,
+        "exit_code": 0,
+        "seconds": 1.964974916,
+        "log": "capture.log"
+      }
+    ],
+    "fixture_sha256": "44a866f61808603fad61090007de576b65a1c6955c324c2023dd708a41af6d60"
+  },
+  "native_fixture": {
+    "path": "Modules/Engine/Meshing/Tests/Fixtures/NativeDragonFlap.json",
+    "samples": 28,
+    "dragon_phases": [
+      0,
+      5,
+      6,
+      7
+    ],
+    "flap_phases": [
+      0,
+      0.0625,
+      0.125,
+      0.25,
+      0.5,
+      0.75,
+      1
+    ],
+    "faces_per_sample": 390,
+    "static_and_motion_face_centers_compared": 21840,
+    "tolerance_model_pixels": 0.0002,
+    "bytes": 319443
+  },
+  "behavior": {
+    "still": "Flap 0, retained for the ordinary world, hit testing and static packet cache.",
+    "idle": "Native model transforms with fixed zero flight history. Native stationary rates 0.2 phase/tick, sitting DragonPhase 5-7 0.1; explicit approximate title/note because runtime history and flap timing are not saved.",
+    "geometry": "One DragonPose owner for assembly and sampled part transforms; prepared mesh reused during playback. Native lookup sine/cosine for segment placement.",
+    "clock": "Explicit clipTime controls all dragon parts; pause independent from texture time, Reduce Motion exposes only Still.",
+    "cache": "Static 390-face packets round-trip positions, shade, UV and material exactly; articulated animated packets are deliberately not persisted. ObjectModels fingerprint 56."
+  },
+  "source_sha256": {
+    "Modules/Engine/Minecraft/Sources/MinecraftMath.swift": "00115cc87ea87edd0d486dcce49a57cafea840a8ea43b9944288a4133187de81",
+    "Modules/Engine/WorldModel/Sources/EntityPartMotion.swift": "6fce54a70812c588b224fc8682b205743332323c488e1ad1cbf1f8b059ac1bdf",
+    "Modules/Engine/Meshing/Sources/DragonModel.swift": "647ac08c98cf0c8e3bb5b866ab6162e1cf4e4983aa4c0fa2448753998444944f",
+    "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "0449df74fcc0fe4ab118ad3eaea3a1ac69886e19c32525f4078b29a9212aa07c",
+    "Modules/Engine/Meshing/Sources/EntityMotion.swift": "001040149e85991f69a1bc31f2edd0d8165f1a47ef37eefe79ed9d09f555c9b9",
+    "Modules/Engine/Meshing/Sources/EntityIdleMotion.swift": "49a40f8b8218fa663af926ab04de08b952a7812ee7d62df21f7f1f86fc8d59f4",
+    "Modules/Engine/Meshing/Sources/EntityAnimationClips.swift": "75c9df61f18bf9fe2a334435260b1c1b27bd2797773bf058de446945dc8ae82d",
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": "a0b235e147ed52a71333c541d41257137a02c50f5b4c31384065c90de984ee8a",
+    "Modules/Engine/Meshing/Tests/DragonModelTests.swift": "cfa627343f692e40de18eba092e087eaac70b517cd599adaec6e1212df150d86",
+    "Modules/Shell/Tests/NativeIdleRenderingTests.swift": "08907414dbaa3ce08877e5096830035fbd151166911d6a67917a8ca49ef4c5d4",
+    "Modules/Engine/Meshing/Sources/DragonPose.swift": "0d360f617a3df198718c53f3fd36e6dc8ba43b05269d99451c048dd3f60cf184",
+    "Modules/Engine/Meshing/Tests/DragonFlapTests.swift": "498c41f33868654bddcedaea5e9b3ba4cbee814c9fe98b8f3b3a95760d3abb5e",
+    "Modules/Shell/Tests/DragonFlapRenderingTests.swift": "cd759853aed5b962f41503c5ceffd7aebdcfdcefce1defb8516db49d67201888",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeDragonFlap.json": "44a866f61808603fad61090007de576b65a1c6955c324c2023dd708a41af6d60",
+    "tools/minecraft/ExtractDragonFlap.java": "a7285a09cf80318d1ed86ec72ca69a2e69acd22770381e22a0ed1bd928f85cb6",
+    "tools/minecraft/extract-dragon-flap.py": "eab6aad97c4b13616b7d736cbfc31874568ba4d34af2587ad8a052b77ab4213f"
+  },
+  "verification": [
+    {
+      "status": "failed",
+      "command": "test DragonFlapTests DragonModelTests EntityLabelAnchorTests EntityObjectMotionTests ExperienceOrbTests EntityIdleMotionTests DragonFlapRenderingTests NativeIdleRenderingTests",
+      "pid": 72847,
+      "source_sha256": "738e54bef1950c27ad4f3ed76fb75c0e4dd250a729417fe5c524c17d3f19655f",
+      "seconds": 47.159,
+      "sources_unchanged": true,
+      "run": "20261128T011812.529528Z-76e88b",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 72855,
+          "seconds": 46.809,
+          "log": "<PROJECT>/build/dev/runs/20261128T011812.529528Z-76e88b/package-tests.log"
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "command": "test DragonFlapTests DragonModelTests EntityLabelAnchorTests EntityObjectMotionTests ExperienceOrbTests EntityIdleMotionTests DragonFlapRenderingTests NativeIdleRenderingTests",
+      "pid": 73306,
+      "source_sha256": "057e969de6f2ad0b0c10c4124ee5d4900850ebfb2934b1013be1a2130085ad6f",
+      "seconds": 31.195,
+      "sources_unchanged": true,
+      "run": "20261128T011946.767662Z-e79f33",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 73314,
+          "seconds": 30.843,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 24,
+            "passedTests": 23,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 672,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[MeshingTests.DragonFlapTests testAllNativeDragonFacesMatchStaticAndAnimatedPoses]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261128T011946.767662Z-e79f33/package-tests.log"
+        }
+      ]
+    },
+    {
+      "status": "failed",
+      "command": "test DragonFlapTests DragonModelTests EntityLabelAnchorTests EntityObjectMotionTests ExperienceOrbTests EntityIdleMotionTests DragonFlapRenderingTests NativeIdleRenderingTests",
+      "pid": 73807,
+      "source_sha256": "71db6c7be30f03cb0cb9e24b741fb47ca340ea1767668fd9180d63ce730c08cb",
+      "seconds": 80.67,
+      "sources_unchanged": true,
+      "run": "20261128T012105.346354Z-0423ff",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 73815,
+          "seconds": 18.71,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261128T012105.346354Z-0423ff/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 74204,
+          "seconds": 61.396,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261128T012105.346354Z-0423ff/tests.log"
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "command": "test DragonFlapRenderingTests NativeIdleRenderingTests",
+      "pid": 74492,
+      "source_sha256": "69f0c5098b5a1471c4db82d9073d0f9a6728cd735d0bdb05db8c89ecb20aba41",
+      "seconds": 56.954,
+      "sources_unchanged": true,
+      "run": "20261128T012322.528264Z-1e0621",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 74500,
+          "seconds": 56.378,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261128T012322.528264Z-1e0621/tests.log"
+        }
+      ]
+    },
+    {
+      "status": "passed",
+      "command": "test --asan DragonFlapTests DragonModelTests EntityLabelAnchorTests EntityObjectMotionTests ExperienceOrbTests EntityIdleMotionTests DragonFlapRenderingTests NativeIdleRenderingTests",
+      "pid": 74566,
+      "source_sha256": "69f0c5098b5a1471c4db82d9073d0f9a6728cd735d0bdb05db8c89ecb20aba41",
+      "seconds": 235.357,
+      "sources_unchanged": true,
+      "run": "20261128T012443.237198Z-833845",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 74574,
+          "seconds": 108.652,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 24,
+            "passedTests": 24,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261128T012443.237198Z-833845/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 75389,
+          "seconds": 126.055,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261128T012443.237198Z-833845/tests.log"
+        }
+      ]
+    }
+  ],
+  "triage": [
+    {
+      "run": "20261128T011812.529528Z-76e88b",
+      "cause": "New package test referred to the cache owner without a dependency. Moved codec assertions into the existing hosted rendering test; no package dependency added."
+    },
+    {
+      "run": "20261128T011946.767662Z-e79f33",
+      "cause": "Native phase 0.0625 exposed a neighboring sine-table index in the tail from Swift Float.pi rounding. Replaced 2*Float.pi by native float 6.2831855; comparison tolerance unchanged. Other package tests passed."
+    },
+    {
+      "run": "20261128T012105.346354Z-0423ff",
+      "cause": "All 24 package tests passed; hosted compilation stopped because new cache test compared non-Equatable ObjectQuad arrays. Compared complete points/shade, UV and material explicitly in the test; product code unchanged."
+    }
+  ],
+  "final_result": {
+    "debug_package_passed": 24,
+    "debug_hosted_passed": 2,
+    "asan_passed": 26,
+    "skipped": 0,
+    "note": "Debug package verification is from the third run, hosted Debug from the fourth after a test-only comparison fix; final ASan covers both on the same unchanged snapshot. Full repository quick is the commit gate."
+  },
+  "review": {
+    "semantic_boundary": "Saved entity data, explicit playback and ordinary world remain separate. Uses existing animation controls, mesh, matrix buffers and pause/camera owners. No new panel, clock service, rig subsystem or per-frame remeshing.",
+    "worktree": "Verified actual shared worktree including existing unrelated changes. Commit projects only the dragon hunk in ObjectMesher and own plan/contract wording onto HEAD; no clean-HEAD build is claimed.",
+    "remaining_AN6": "Spawner rotation; AN7 live world and AN8 audio remain separate unselected decisions."
+  }
+}

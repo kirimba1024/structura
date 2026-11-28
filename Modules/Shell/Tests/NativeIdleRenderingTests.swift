@@ -283,7 +283,7 @@ final class NativeIdleRenderingTests: XCTestCase {
             }
         }
         XCTAssertEqual(cases.count, 296)
-        XCTAssertEqual(moving, 137)
+        XCTAssertEqual(moving, 138)
         print("STRUCTURA_IDLE_FRAME_CATALOG=\(cases.count),moving=\(moving),static=\(cases.count - moving),side=\(size)")
         if !measurements.isEmpty {
             let data = try JSONSerialization.data(withJSONObject: ["side": size, "samples": measurements], options: [.sortedKeys])

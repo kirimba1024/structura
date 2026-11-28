@@ -68,7 +68,32 @@ package struct EntityPartMotion: Hashable, Sendable {
         package var valid: Bool { basis.valid && inverseBasis.valid && neutral.valid }
     }
     package enum Visibility: Int, Hashable, Sendable { case frogCroak, armadilloBody, armadilloShell, armadilloRear }
-    package enum Program: Int, Hashable, Sendable { case witherTail, endermanLimb, crystalOuter, crystalInner, crystalCore }
+    package enum DragonPart: Hashable, Sendable {
+        case root, head, jaw
+        case neck(Int)
+        case tail(Int)
+        case wing(left: Bool)
+        case wingTip(left: Bool)
+        case leg(hind: Bool, segment: Int)
+
+        var valid: Bool {
+            switch self {
+            case .neck(let index): (0..<5).contains(index)
+            case .tail(let index): (0..<12).contains(index)
+            case .leg(_, let segment): (0..<3).contains(segment)
+            default: true
+            }
+        }
+    }
+    package enum Program: Hashable, Sendable {
+        case witherTail, endermanLimb, crystalOuter, crystalInner, crystalCore
+        case dragon(DragonPart, sitting: Bool)
+
+        var valid: Bool {
+            if case .dragon(let part, _) = self { return part.valid }
+            return true
+        }
+    }
     package struct Channel: Hashable, Sendable {
         package static let squidPulse = 4
         package static let tickSine = 5
@@ -133,6 +158,7 @@ package struct EntityPartMotion: Hashable, Sendable {
                 && channels.count <= 16 && channels.allSatisfy(\.valid) && walk.count <= 16 && walk.allSatisfy(\.valid)
                 && clips.count <= 128 && clips.values.allSatisfy(\.valid)
                 && animationRest.count == 9 && animationRest.allSatisfy { $0.isFinite && abs($0) <= 65_536 }
+                && program?.valid != false
         }
         var byteCount: Int {
             MemoryLayout<Self>.stride + (channels.count + walk.count) * MemoryLayout<Channel>.stride
@@ -153,7 +179,11 @@ package struct EntityPartMotion: Hashable, Sendable {
     package var visibleAtRest: Bool { joints.allSatisfy { $0.visibility == nil || $0.savedVisible } }
     package var hasColorAnimation: Bool { billboard?.color != nil }
     package var hasIdleAnimation: Bool {
-        hasColorAnimation || joints.contains { !$0.channels.isEmpty || $0.program == .witherTail || $0.clips["idle"]?.channels.isEmpty == false }
+        hasColorAnimation
+            || joints.contains {
+                if case .dragon = $0.program { return true }
+                return !$0.channels.isEmpty || $0.program == .witherTail || $0.clips["idle"]?.channels.isEmpty == false
+            }
     }
 
     package init(

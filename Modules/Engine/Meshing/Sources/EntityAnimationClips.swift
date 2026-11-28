@@ -10,6 +10,7 @@ package enum EntityAnimationClips {
     package static func approximationNote(entity: WorldEntity?) -> String? {
         guard approximate(.idle, entity: entity) else { return nil }
         if entity?.id == "minecraft:witch" { return "The witch's runtime ID is not saved. Preview uses a representative nose speed." }
+        if entity?.id == "minecraft:ender_dragon" { return "Flight history and flap timing are not saved. Preview uses the native stationary flap cycle." }
         return "Saved data does not include the squid's animation timing."
     }
     package static func available(_ entity: WorldEntity, models: ObjectModels) -> [EntityAnimationID] {
@@ -38,6 +39,7 @@ package enum EntityAnimationClips {
     }
 
     package static func duration(_ clip: EntityAnimationID, entity: WorldEntity?, models: ObjectModels?) -> Double {
+        if clip == .idle, entity?.id == "minecraft:ender_dragon" { return DragonModel.period(phase: entity?.data["DragonPhase"]?.integer) }
         if clip == .idle, entity?.id == "minecraft:experience_orb" { return ExperienceOrbModel.period }
         if clip == .idle, let entity, ["minecraft:squid", "minecraft:glow_squid"].contains(entity.id) {
             return Double(EntityIdleMotion.squidPeriodTicks) / 20

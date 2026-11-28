@@ -2,10 +2,18 @@ import Foundation
 
 package enum MinecraftMath {
     package static func sine(_ angle: Float) -> Float {
+        sample(angle, offset: 0)
+    }
+
+    package static func cosine(_ angle: Float) -> Float {
+        sample(angle, offset: 16384)
+    }
+
+    private static func sample(_ angle: Float, offset: Float) -> Float {
         guard angle.isFinite else { return 0 }
         let tableIndexScale: Float = 10430.378
         let tableSize = 65_536
-        let scaledIndex = angle * tableIndexScale
+        let scaledIndex = angle * tableIndexScale + offset
         let clampedIndex: Int
         if scaledIndex >= Float(Int32.max) {
             clampedIndex = Int(Int32.max)

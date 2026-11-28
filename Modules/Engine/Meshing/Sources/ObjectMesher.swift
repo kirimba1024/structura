@@ -233,8 +233,10 @@ package struct ObjectMesher {
                         singleSided: !nativeCreature, surface: surface
                     ).motion(motionIndex(motion)).layered(surfaceLayer)
                 }
-                if kind == "ender_dragon", let hierarchy, let geometry = DragonModel.geometry(hierarchy, phase: entity.data["DragonPhase"]?.integer) {
-                    return geometry.map { quad($0, motion: nil) }
+                if kind == "ender_dragon", let hierarchy,
+                    let geometry = DragonModel.geometry(hierarchy, phase: entity.data["DragonPhase"]?.integer, animate: animate)
+                {
+                    return geometry.map { quad($0.vertices, motion: $0.motion) }
                 }
                 if needsPose, let hierarchy {
                     return ArticulatedModel.geometry(

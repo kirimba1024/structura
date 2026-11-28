@@ -33,6 +33,13 @@ package enum EntityMotion {
                 result *= EndCrystalModel.transforms(at: age)[component] * EndCrystalModel.transforms(at: 0)[component].inverse
                 continue
             }
+            if case .dragon(let part, let sitting) = joint.program, clip == .idle {
+                let flap = Float(position / DragonModel.period(phase: sitting ? 5 : 0))
+                guard flap.isFinite else { return .identity }
+                let pose = DragonPose(flap: flap, sitting: sitting).parameters(joint.animationRest, part: part)
+                result *= joint.parent.matrix * EntityPartTransform.local(pose) * joint.inverseRest.matrix
+                continue
+            }
             let track = clip == .still || clip == .hurt ? nil : joint.clips[clip.rawValue]
             let channels =
                 clip == .still || clip == .hurt
