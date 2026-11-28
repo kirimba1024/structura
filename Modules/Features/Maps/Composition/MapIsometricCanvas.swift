@@ -96,7 +96,7 @@ class IsometricMetalView: MTKView, MTKViewDelegate {
     private var image: Image?
     private var spare: (any MTLTexture)?
     private var graphicsSetup: Task<Void, Never>?
-    private var imageTask: Task<Void, Never>?
+    private(set) var imageTask: Task<Void, Never>?
     private var rebuilding = false
     private var active = true
     private var renderEpoch: UInt64 = 0

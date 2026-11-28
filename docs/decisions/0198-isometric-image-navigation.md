@@ -35,3 +35,21 @@ Pan и zoom показывают одно готовое GPU-изображен�
 Основание: [Dynmap HD maps](https://github.com/webbukkit/dynmap/wiki/HD-Map-Configuration)
 и [очередь обновления изображений](https://github.com/webbukkit/dynmap/blob/v3.0/spigot/src/main/resources/configuration.txt).
 Полная пирамида дисковых плиток для изометрии этим решением не вводится.
+
+28.11.2026, ST3. При закрытии offscreen-карты проверка удерживает запланированную
+задачу уточнения, подтверждает её отмену и ждёт завершения после повторного
+открытия. Затем сравнивает пиксели исходного и повторно показанного кадров.
+Счётчики подтверждают одну отрисовку terrain и одну аллокацию текстуры кэша.
+Для проверки доступен уже существующий дескриптор задачи с закрытой записью.
+
+`TOOLCHAINS=com.apple.dt.toolchain.Metal.32023.922.4 ./dev test IsometricImageCacheTests/testClosingCancelsPendingRefinementAndReopeningReusesTheImage IsometricImageCacheTests/testClosingRejectsTheInFlightResultAndItsError IsometricImageCacheTests/testClosingRejectsTheInFlightImageAndReopeningBuildsTheCurrentView`
+дал 3/3 на неизменном снимке `20261128T114506.060623Z-321db2`, PID 89816,
+SHA-256 `d31b20ca41ae357991a937f8a7bb7348c2a869602a8cef1f323e34fb72c45e3b`.
+
+Тем же `./dev test` точечно повторён
+`IsometricImageCacheTests/testClosingCancelsPendingRefinementAndReopeningReusesTheImage`.
+XCTest дал 1/1, процесс завершился с кодом 0. Прогон `20261128T114842.014400Z-2f89a4`,
+PID 992, стартовый SHA-256 `a3eca0351f8201b5452577112d23afc23c29edc4a4e348106f947105611fc264`.
+Общий runner отметил смену только `InspectorInstanceTests.swift`.
+Хеши `MapIsometricCanvas.swift` и `IsometricImageCacheTests.swift` совпали внутри
+прогона и с рабочей копией. Журналы обоих прогонов — `tests.log`.
