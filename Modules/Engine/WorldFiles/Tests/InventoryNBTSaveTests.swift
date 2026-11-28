@@ -22,6 +22,25 @@ final class InventoryNBTSaveTests: XCTestCase {
         try await checkInventorySave(originalStack: original, editedStack: edited, externalStack: external)
     }
 
+    func testCustomDataWithItemShapedRecordsKeepsItsTypesThroughWorldSave() async throws {
+        let first = containerItem("minecraft:stone", slot: 2, type: 4)
+        let second = containerItem("minecraft:dirt", slot: 2, type: 8)
+        let record: NBT = .compound([
+            "id": .string("test:saved_recipe"),
+            "components": .compound(["minecraft:container": .list(type: 10, [first, second])]),
+            "test:long": .long(9_007_199_254_740_995),
+        ])
+        let original: NBT = .compound([
+            "Slot": .byte(0), "id": .string("minecraft:stone"), "count": .int(1),
+            "components": .compound([
+                "minecraft:custom_data": .compound(["test:records": .list(type: 10, [record])])
+            ]),
+        ])
+        let count = try NBTPath("components.minecraft:custom_data.test:records[0].components.minecraft:container[1].item.count")
+        let edited = try count.replacing(in: original, with: .int(3))
+        try await checkInventorySave(originalStack: original, editedStack: edited)
+    }
+
     func testRemovedChargedProjectileKeepsTheRemainingForeignNBTThroughWorldSave() async throws {
         let arrow = stack("minecraft:arrow", type: 4, marker: 9_007_199_254_740_993)
         let rocket = stack("minecraft:firework_rocket", type: 8, marker: 9_007_199_254_740_995)

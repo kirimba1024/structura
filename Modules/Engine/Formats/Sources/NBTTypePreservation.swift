@@ -34,7 +34,7 @@ package enum NBTTypePreservation {
 }
 
 private enum NBTTypeContext: Equatable {
-    case ordered
+    case ordered, customData
     case inventory(slotKey: String)
     case itemStacks(field: String)
     case entities, itemComponents, legacyCrossbowTag
@@ -103,9 +103,11 @@ private final class NBTTypeFrame {
         if let name {
             let childContext: NBTTypeContext
             switch name {
+            case _ where context == .customData: childContext = .customData
             case "Items", "Inventory", "EnderItems": childContext = .inventory(slotKey: "Slot")
             case "Entities", "Passengers": childContext = .entities
             case "components" where previousFields["id"]?.text != nil: childContext = .itemComponents
+            case "minecraft:custom_data" where context == .itemComponents: childContext = .customData
             case "minecraft:container" where context == .itemComponents: childContext = .inventory(slotKey: "slot")
             case "minecraft:charged_projectiles", "minecraft:bundle_contents":
                 childContext = context == .itemComponents ? .itemStacks(field: name) : .ordered
@@ -118,7 +120,7 @@ private final class NBTTypeFrame {
         }
         if let slots { return (value, value[slots.key]?.integer.flatMap { slots.entries[$0] }, .ordered) }
         if let matchedEntries { return (value, matchedEntries[index], .ordered) }
-        return (value, index < previousItems.count ? previousItems[index] : nil, .ordered)
+        return (value, index < previousItems.count ? previousItems[index] : nil, context == .customData ? .customData : .ordered)
     }
 
     func accept(_ value: NBT) {
