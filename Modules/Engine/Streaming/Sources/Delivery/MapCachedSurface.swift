@@ -213,25 +213,38 @@ extension MapOverview {
                 let started = ProcessInfo.processInfo.systemUptime
                 var phase: MapSurfaceDecodeFailure? = .terrain
                 defer { if let phase { decodeFailure.withLock { $0 = phase } } }
-                var column = try request.volume?.column() ?? request.column ?? AnvilReader.decode(request.source, address: request.address)
-                let volume = request.volume ?? MapColumnVolume(column)
-                phase = .entities
-                let entities = try request.entityRecords ?? request.entities.map { try AnvilReader.entityRecords($0, address: request.address) }
-                if let entities { column = entities.applying(to: column) }
-                phase = nil
-                try check()
-                let decoded = ProcessInfo.processInfo.systemUptime
-                var colors: [BlockState: UInt32] = [:]
-                let tile = try MapOverviewColumn.build(request.view.column(column), materials: materials, colors: &colors, includeVolume: false)
-                try check()
-                return (
-                    tile: tile, decodeMilliseconds: (decoded - started) * 1000, surfaceMilliseconds: (ProcessInfo.processInfo.systemUptime - decoded) * 1000,
-                    entities: column.entities, volume: volume, quarantined: entities?.quarantined, entityVersion: entities?.version
-                )
+                do {
+                    var column = try request.volume?.column() ?? request.column ?? AnvilReader.decode(request.source, address: request.address)
+                    let volume = request.volume ?? MapColumnVolume(column)
+                    phase = .entities
+                    let entities = try request.entityRecords ?? request.entities.map { try AnvilReader.entityRecords($0, address: request.address) }
+                    if let entities { column = entities.applying(to: column) }
+                    phase = nil
+                    try check()
+                    let decoded = ProcessInfo.processInfo.systemUptime
+                    var colors: [BlockState: UInt32] = [:]
+                    let tile = try MapOverviewColumn.build(request.view.column(column), materials: materials, colors: &colors, includeVolume: false)
+                    try check()
+                    return Optional(
+                        (
+                            tile: tile, decodeMilliseconds: (decoded - started) * 1000,
+                            surfaceMilliseconds: (ProcessInfo.processInfo.systemUptime - decoded) * 1000,
+                            entities: column.entities, volume: volume, quarantined: entities?.quarantined, entityVersion: entities?.version
+                        ))
+                } catch WorldError.notGenerated {
+                    phase = nil
+                    try check()
+                    return nil
+                }
             }
             guard !Task.isCancelled, surfaceRequestsAllowed, containsLocally(request.address),
                 surfaceSourceSignatures[request.address] == signature
             else { return }
+            guard let result else {
+                surfaceSourceMetrics.notGenerated += 1
+                await store.markCartographyUnavailable(at: request.address, terrain: signature.digest)
+                return
+            }
             surfaceSourceMetrics.prepared += 1
             if request.volume != nil {
                 surfaceSourceMetrics.reusedVolumes += 1
@@ -249,11 +262,6 @@ extension MapOverview {
             record(result.tile, source: (signature, result.volume.fingerprint), entities: result.entities, entityVersion: result.entityVersion)
         } catch is CancellationError { return } catch {
             guard !Task.isCancelled, surfaceRequestsAllowed, surfaceSourceSignatures[request.address] == signature else { return }
-            if case WorldError.notGenerated = error {
-                surfaceSourceMetrics.notGenerated += 1
-                await store.markCartographyUnavailable(at: request.address, terrain: signature.digest)
-                return
-            }
             if let phase = decodeFailure.withLock({ $0 }), error is WorldError {
                 let entities = phase == .entities ? signature.entities : nil
                 await store.discardFailedReceipt(terrain: signature.digest, entities: entities, at: request.address)

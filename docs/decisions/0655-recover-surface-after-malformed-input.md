@@ -35,3 +35,26 @@ reuse, вытеснение, отмена, смена конфигурации �
 
 Маленькие временные регионы; World A, окна, загрузки и Release не использовались.
 Причины исторических 4943 отказов по прежнему счётчику не восстанавливаются.
+
+28.11.2026. Surface передаёт статус незавершённой генерации как результат
+из `WorkPool`. В отчёте `Local surface` проверка учитывается как завершённая;
+Surface увеличивает отдельный `notGenerated`, сохраняет неизвестное покрытие и
+пропускает повторную подготовку того же снимка. Повреждённый NBT увеличивает
+счётчик отказов и сохраняет исходный текст в диагностике и Issues.
+
+Проверки `MapIssueTests`, `MapCachedTerrainTests`, `MapNoticeTests` и
+`WorldStoreInvalidationTests/testUnfinishedGenerationKeepsItsReceiptWithoutRecordingAReadFailure`
+прошли 21/21 без пропусков. Runner выполнил `swift test --jobs 2 --package-path
+Modules --scratch-path build/dev/derived/swift-debug --configuration debug
+--build-system native --filter <выбранные тесты>`. Прогон
+`20261128T100726.712489Z-1461c2`, PID 25058, неизменный SHA-256
+`2b0da8783aaaa89cdc569771ee9bbef3996d9b2a586c016533463997fb7af81d`,
+лог `package-tests.log`. Проверены нулевой счётчик без готового тайла, реальный
+отказ с одним Issue и успешный ремонт, отмена и смена источника.
+
+Дополнительный фильтр `MapIssueTests/testSurfaceAfterGenerationDistinguishesKnownAirFromMissingCoverage`
+прошёл 1/1 в `20261128T101144.187772Z-875e08`, PID 27957, неизменный SHA-256
+`afa8f342edc22a6f21cd8d58baa3d34dcb65e44c5faac1a4c893e97e37808cc4`,
+лог `package-tests.log`. После повторного чтения того же чанка Surface показывает
+известный воздух без высоты. Участок без сохранённого чанка остаётся неизвестным,
+соседний готовый тайл сохраняется. Хеши production-файлов совпали между прогонами.

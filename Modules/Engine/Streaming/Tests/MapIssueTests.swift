@@ -256,7 +256,9 @@ import XCTest
         let store = WorldStore(world: fixture.world)
         let received = MapIssueResults()
         let materials = MaterialLibrary(textures: [], layers: [:])
-        let overview = MapOverview(store: store, materials: materials)
+        let scheduler = WorkScheduler()
+        let compute = WorkPool(name: "Local surface", count: 1, scheduler: scheduler)
+        let overview = MapOverview(store: store, materials: materials, compute: compute, waitForNotice: {})
         await store.configureCartography(materials: materials, history: overview, view: DocumentView()) { received.issues.append($0) }
         _ = try await store.source(SaveWorldFixture.first)
         for _ in 0..<3 {
@@ -268,6 +270,10 @@ import XCTest
         XCTAssertTrue(received.issues.first?.message.contains("NBT root must be a compound") == true)
         let statistics = await overview.cachedSurfaceStatistics()
         XCTAssertEqual(statistics.failed, 1)
+        let report = try await compute.run { scheduler.report() }
+        let localSurface = try XCTUnwrap(report.categories.first)
+        XCTAssertEqual(localSurface.failed, 1)
+        XCTAssertEqual(localSurface.failureReasons?.map(\.message), ["NBT root must be a compound"])
         let failed = await store.entries[SaveWorldFixture.first]
         let reads = await store.statistics()
         XCTAssertNil(failed)
@@ -335,7 +341,9 @@ import XCTest
         let store = WorldStore(world: fixture.world)
         let received = MapIssueResults()
         let materials = MaterialLibrary(textures: [], layers: [:])
-        let overview = MapOverview(store: store, materials: materials)
+        let scheduler = WorkScheduler()
+        let compute = WorkPool(name: "Local surface", count: 1, scheduler: scheduler)
+        let overview = MapOverview(store: store, materials: materials, compute: compute, waitForNotice: {})
         await store.configureCartography(materials: materials, history: overview, view: DocumentView()) { received.issues.append($0) }
         let read = try await store.inputs(SaveWorldFixture.first)
         let inputs = try XCTUnwrap(read)
@@ -347,11 +355,79 @@ import XCTest
         let statistics = await overview.cachedSurfaceStatistics()
         XCTAssertEqual(statistics.notGenerated, 1)
         XCTAssertEqual(statistics.failed, 0)
+        XCTAssertEqual(statistics.prepared, 0)
+        let report = try await compute.run { scheduler.report() }
+        let localSurface = try XCTUnwrap(report.categories.first)
+        XCTAssertEqual(localSurface.completed, 1)
+        XCTAssertEqual(localSurface.failed, 0)
+        XCTAssertEqual(localSurface.cancelled, 0)
+        XCTAssertNil(localSurface.failureReasons)
+        let tile = await overview.historyTiles[SaveWorldFixture.first]
+        XCTAssertNil(tile)
         let known = await store.knownCartographySources([SaveWorldFixture.first])
         XCTAssertEqual(known, 0)
         let columns = try await store.cartographyColumns([SaveWorldFixture.first])
         XCTAssertTrue(columns.isEmpty)
         XCTAssertTrue(received.issues.isEmpty)
+        await overview.stop()
+    }
+
+    func testSurfaceAfterGenerationDistinguishesKnownAirFromMissingCoverage() async throws {
+        let fixture = try SaveWorldFixture()
+        defer { fixture.remove() }
+        let address = SaveWorldFixture.first
+        let neighbor = SaveWorldFixture.neighbor
+        let absent = ColumnAddress(x: 2, z: 0)
+        let region = fixture.world.appendingPathComponent("region")
+        var fields = try SaveWorldFixture.fields(fixture.root())
+        fields["Status"] = .string("minecraft:carvers")
+        try AnvilWriter.write([address: try NBTWriter.encode(.compound(fields))], to: region)
+        let store = WorldStore(world: fixture.world)
+        let received = MapIssueResults()
+        let materials = MaterialLibrary(textures: [], layers: [:])
+        let overview = MapOverview(store: store, materials: materials)
+        let view = DocumentView()
+        await store.configureCartography(materials: materials, history: overview, view: view) { received.issues.append($0) }
+        let firstRead = try await store.source(address)
+        let incompleteSource = try XCTUnwrap(firstRead)
+        _ = try await store.source(neighbor)
+        let absentSource = try await store.source(absent)
+        XCTAssertNil(absentSource)
+        await store.prepareCartographySurface([address, neighbor, absent])
+        await overview.waitUntilIdle()
+        let geometry = MapGeometry(bounds: BlockSelection(.zero, .init(x: 47, y: 15, z: 15)), projection: .top, mode: .surface, plane: 0)
+        let first = geometry.coordinate(.zero)
+        let next = geometry.coordinate(.init(x: 16, y: 0, z: 0))
+        let gap = geometry.coordinate(.init(x: 32, y: 0, z: 0))
+        let firstIndex = first.x + first.y * geometry.width
+        let nextIndex = next.x + next.y * geometry.width
+        let gapIndex = gap.x + gap.y * geometry.width
+        let projectedBefore = await overview.project(geometry, view: view, revision: 1)
+        let before = try XCTUnwrap(projectedBefore)
+        XCTAssertEqual(before.known?[firstIndex], 0)
+        XCTAssertEqual(before.known?[nextIndex], 255)
+        XCTAssertEqual(before.known?[gapIndex], 0)
+
+        fields["Status"] = .string("minecraft:full")
+        fields["sections"] = .list(type: 10, [])
+        fields["block_entities"] = .list(type: 10, [])
+        try AnvilWriter.write([address: try NBTWriter.encode(.compound(fields))], to: region)
+        await store.refresh(DocumentPersistence.world(fixture.world), affected: [address])
+        let newRead = try await store.source(address)
+        let generatedSource = try XCTUnwrap(newRead)
+        XCTAssertNotEqual(generatedSource.digest, incompleteSource.digest)
+        await store.prepareCartographySurface([address])
+        await overview.waitUntilIdle()
+        let projectedAfter = await overview.project(geometry, view: view, revision: 2)
+        let after = try XCTUnwrap(projectedAfter)
+        XCTAssertEqual(after.known?[firstIndex], 255)
+        XCTAssertEqual(after.depths?[firstIndex], -1)
+        XCTAssertEqual(after.known?[nextIndex], 255)
+        XCTAssertEqual(after.known?[gapIndex], 0)
+        XCTAssertTrue(received.issues.isEmpty)
+        let stats = await overview.cachedSurfaceStatistics()
+        XCTAssertEqual(stats.prepared, 2)
+        XCTAssertEqual(stats.notGenerated, 1)
         await overview.stop()
     }
 

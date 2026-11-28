@@ -11,7 +11,7 @@ package actor MapOverview {
     package let materials: MaterialLibrary
     package let tileCache = MapTileCache()
     package let rasterCache = MapHistoryCache()
-    package let compute = WorkPool(name: "Local surface", count: surfacePreparationConcurrency)
+    package let compute: WorkPool
     package let changed: @MainActor @Sendable () -> Void
     package let waitForNotice: @Sendable () async throws -> Void
     private var localCenter = ColumnAddress(x: 0, z: 0)
@@ -50,11 +50,13 @@ package actor MapOverview {
 
     package init(
         store: WorldStore, materials: MaterialLibrary, surfaceByteLimit: Int = 256 << 20,
+        compute: WorkPool = WorkPool(name: "Local surface", count: MapOverview.surfacePreparationConcurrency),
         waitForNotice: @escaping @Sendable () async throws -> Void,
         changed: @escaping @MainActor @Sendable () -> Void = {}
     ) {
         self.store = store
         self.materials = materials
+        self.compute = compute
         self.changed = changed
         self.waitForNotice = waitForNotice
         surfaceTiles = MapSurfaceRetention(byteLimit: surfaceByteLimit)
