@@ -135,33 +135,6 @@ final class PlacementPreparationTests: XCTestCase {
         }
     }
 
-    func testLabelBasedComponentFilterMatchesThePreviousCellListResult() throws {
-        let stone = BlockState(name: "minecraft:stone", properties: [:])
-        let size = SIMD3(8, 3, 8)
-        let value = BlockClipboard(
-            dataVersion: 3955, size: size, palette: [stone, .air],
-            indices: (0..<192).map { $0 % 11 == 0 ? .max : $0 % 4 == 0 ? 0 : 1 }, objects: [])
-        for connectivity in [6, 26] {
-            for minimum in [1, 2, 4] {
-                for maximum in [1, 2, Int.max] {
-                    let groups = try ComponentFilter.components(value, connectivity: connectivity)
-                    let keep = Set(groups.filter { $0.count >= minimum }.prefix(maximum).flatMap { $0 })
-                    let expected = try PlacementAnalysis.replacing(
-                        value,
-                        states: value.indices.indices.map { i in
-                            let state = value.indices[i] == .max ? nil : value.palette[Int(value.indices[i])]
-                            return state?.isAir == false && !keep.contains(i) ? .air : nil
-                        })
-                    let result = try ComponentFilter.keeping(value, minimum: minimum, maximumParts: maximum, connectivity: connectivity)
-                    XCTAssertEqual(result.palette, expected.palette)
-                    XCTAssertEqual(result.indices, expected.indices)
-                    XCTAssertEqual(result.objects, expected.objects)
-                    XCTAssertEqual(result.entities, expected.entities)
-                }
-            }
-        }
-    }
-
     func testFullBoxCopyAndMovePreparationAvoidPerCellMasksAtEveryScale() throws {
         for height in [16, 64, 256] {
             let size = SIMD3(32, height, 32)

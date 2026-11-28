@@ -1,5 +1,5 @@
 # Voxel
-Чистые операции над блоками, выделениями и NBT; пространственный анализ.
+Чистые операции над блоками, выделениями и NBT; пространственный анализ. ComponentFilter.keeping использует VoxelComponents.label; прежний обход списков клеток хранится только в тестовом эталоне.
 EntityBounds владеет native-размерами Camel: высота LastPoseTick и масштаб детёныша 0.45 используются также корнем именованной модели.
 Он же задаёт Size слизней/фантома и PuffState иглобрюха для bounds, standing eye и именованного корня; преобразование чисел — WorldModel.NBT.javaInt.
 BlockStateTransform владеет пространственными свойствами палитры и известного piston.blockState; BlockTransform передаёт им один allowed. Картины после Mirror/Rotate Y получают anchor через WorldModel.EntityAttachment.reanchored; неподдержанная смена вертикали даёт отказ. VoxelRayTraversal — чистым обходом луча.

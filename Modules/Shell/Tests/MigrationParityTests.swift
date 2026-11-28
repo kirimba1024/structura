@@ -74,8 +74,9 @@ final class MigrationParityTests: XCTestCase {
     func testDiagonalComponentsAndMinimumFilterPreserveEntitiesAndObjects() throws {
         let value = BlockClipboard(
             dataVersion: 3955, size: SIMD3(3, 3, 3), palette: [stone, BlockState.air], indices: (0..<27).map { [0, 13, 26].contains($0) ? 0 : 1 }, objects: [])
-        XCTAssertEqual(try ComponentFilter.components(value).map(\.count), [3])
-        XCTAssertEqual(try ComponentFilter.components(value, connectivity: 6).map(\.count), [1, 1, 1])
+        let solid = try VoxelGrid(value).solid
+        XCTAssertEqual(try VoxelComponents.label(solid, size: value.size, connectivity: 26).sizes, [3])
+        XCTAssertEqual(try VoxelComponents.label(solid, size: value.size, connectivity: 6).sizes, [1, 1, 1])
         XCTAssertEqual(try ComponentFilter.keeping(value, minimum: 3).indices.filter { $0 == 0 }.count, 3)
         XCTAssertTrue(try ComponentFilter.keeping(value, minimum: 4).indices.allSatisfy { $0 == 1 })
         let color = try XCTUnwrap(PaletteColourReport.measure(value, colors: [stone.identifier: SIMD3(1, 0, 0)]))

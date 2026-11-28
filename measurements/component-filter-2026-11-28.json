@@ -1,0 +1,366 @@
+{
+  "scope": "A11: one runtime component traversal, parity/cancellation and CPU/RSS comparison on 128 cubed",
+  "base_commit": "a1e6e364f1716dfd54bb21e3f74e4974036b875c",
+  "status": "complete for A11 runtime cleanup, exact filter/cancellation checks and three fresh-process CPU/RSS comparisons on the specified 128-cubed input",
+  "sources_sha256": {
+    "Modules/Engine/Voxel/Sources/ComponentFilter.swift": "4b543704371a89cf67fb47028ee0666e53ae75d8d0ad318a48fdfbd9efa6559d",
+    "Modules/Engine/Voxel/Tests/PlacementPreparationTests.swift": "ebeb6b95e17d8976b9dd78f33ab44ca715144dfb9406d9db3f5c08c1028cef22",
+    "Modules/Shell/Tests/AlgorithmCancellationTests.swift": "5f8b1af8dcb3c67311ff93a77baace443848de2cb831a090a059a4d6215ccec9",
+    "Modules/Shell/Tests/MigrationParityTests.swift": "bfe4246030ecb757316fc8593fe86c29cd20ff66a055a6120c2ca0f7504ec323",
+    "Modules/Engine/Voxel/AGENTS.md": "4bc70f08690438f9ef6b32ac3491efd2876c1c544988233d5f887fbc23518ff7",
+    "Modules/Engine/Voxel/Tests/ComponentFilterTests.swift": "a16ade9c70c607c8fdf4a3eeb34436f4df62e685a4c0f0fb24b76b6c5ab7cc76"
+  },
+  "changes": [
+    "Removed ComponentFilter.components, whose consumers were tests only; application callers already use the label-based keeping operation.",
+    "Moved the previous cell-list/Set/state-array method into a test reference and extended exact comparison to typed container data, entity roots, stable equal-size ordering and omitted cells.",
+    "Worker cancellation now exercises the live keeping operation; diagonal component parity uses the live VoxelComponents labels."
+  ],
+  "measurement_plan": {
+    "mode_order": [
+      "lists",
+      "labels",
+      "labels",
+      "lists",
+      "lists",
+      "labels"
+    ],
+    "size": [
+      128,
+      128,
+      128
+    ],
+    "cells": 2097152,
+    "connectivity": 26,
+    "minimum": 2,
+    "maximum_parts": 1,
+    "fixture": "two equal large slabs, isolated cells and omitted cells; two typed block entities and one entity root"
+  },
+  "limits": [
+    "The current keeping algorithm predates this cleanup. Measurements compare it with a reconstruction of the historical cell-list algorithm, not performance caused by deleting an unused function.",
+    "Both algorithms use the current VoxelGrid/PlacementAnalysis dependencies in one Release build; no historical application binary is claimed.",
+    "Fresh XCTest processes, generated RAM inputs, process user+system CPU and kernel whole-process peak RSS through operation return. Expected output construction and validation occur after measurement.",
+    "No user-world writes, visible window, GPU or Minecraft-server acceptance.",
+    "Three samples per implementation are descriptive; no confidence interval or universal scaling claim. Initial Release invocation took 225.352 seconds including compilation; its test case took 0.209 seconds."
+  ],
+  "earlier_failed_attempt": {
+    "run": "20261128T054528.273913Z-97893e",
+    "result": "Package tests passed; Xcode test compilation stopped before execution because two replacement assertions omitted try for the rethrows default closure. The assertions were corrected; production behaviour did not change."
+  },
+  "historical_reference": {
+    "commit": "d3507ea8f529569b66ab05df6c9fba27489fbf23",
+    "path": "Modules/Engine/Voxel/Sources/ComponentFilter.swift",
+    "source_sha256": "61dd6e6b164767fc05f1e77f4f79c0d0573e0cd1d32eb22c3dafd1ab541e8e7d",
+    "note": "The previous cell-list traversal and Set/state-array selection are retained only as a test reference; current common value validation/replacement is used. Controls are fixed to valid positive limits."
+  },
+  "verification": [
+    {
+      "command": "test ComponentFilterTests PlacementPreparationTests AlgorithmCancellationTests MigrationParityTests",
+      "pid": 661,
+      "status": "passed",
+      "seconds": 19.308,
+      "source_sha256": "fb9590c8a45b710dd446602ee38ca6dc6b2e677edf6bc4bc89c25777c725a031",
+      "sources_unchanged": true,
+      "run": "20261128T054700.768088Z-35ab86",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 671,
+          "status": "passed",
+          "seconds": 6.73,
+          "log": "<PROJECT>/build/dev/runs/20261128T054700.768088Z-35ab86/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 1
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 825,
+          "status": "passed",
+          "seconds": 11.986,
+          "log": "<PROJECT>/build/dev/runs/20261128T054700.768088Z-35ab86/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 19,
+            "passedTests": 19,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    },
+    {
+      "command": "test ComponentFilterTests PlacementPreparationTests AlgorithmCancellationTests MigrationParityTests --asan",
+      "pid": 919,
+      "status": "passed",
+      "seconds": 69.149,
+      "source_sha256": "fb9590c8a45b710dd446602ee38ca6dc6b2e677edf6bc4bc89c25777c725a031",
+      "sources_unchanged": true,
+      "run": "20261128T054851.079653Z-f1032d",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 927,
+          "status": "passed",
+          "seconds": 40.99,
+          "log": "<PROJECT>/build/dev/runs/20261128T054851.079653Z-f1032d/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 1
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 1474,
+          "status": "passed",
+          "seconds": 27.632,
+          "log": "<PROJECT>/build/dev/runs/20261128T054851.079653Z-f1032d/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 19,
+            "passedTests": 19,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    }
+  ],
+  "measurements": [
+    {
+      "command": "test ComponentFilterTests/testMeasureLargeComponentFiltering --configuration Release",
+      "pid": 1583,
+      "status": "passed",
+      "seconds": 225.783,
+      "source_sha256": "fb9590c8a45b710dd446602ee38ca6dc6b2e677edf6bc4bc89c25777c725a031",
+      "sources_unchanged": true,
+      "run": "20261128T055027.062673Z-307cfa",
+      "step_pid": 1591,
+      "test_seconds": 0.209,
+      "sample": {
+        "cells": 2097152,
+        "connectivity": 26,
+        "cpu_ms": 184.62900000000002,
+        "fixture": "tied-slabs-singletons-and-omitted-v1",
+        "kept_cells": 524288,
+        "maximum_parts": 1,
+        "milliseconds": 184.628,
+        "minimum": 2,
+        "mode": "lists",
+        "peak_rss_before_bytes": 33914880,
+        "peak_rss_bytes": 121667584,
+        "pid": 2103,
+        "size": [
+          128,
+          128,
+          128
+        ]
+      }
+    },
+    {
+      "command": "test ComponentFilterTests/testMeasureLargeComponentFiltering --configuration Release",
+      "pid": 2156,
+      "status": "passed",
+      "seconds": 7.084,
+      "source_sha256": "fb9590c8a45b710dd446602ee38ca6dc6b2e677edf6bc4bc89c25777c725a031",
+      "sources_unchanged": true,
+      "run": "20261128T055501.840001Z-cde9a8",
+      "step_pid": 2164,
+      "test_seconds": 0.103,
+      "sample": {
+        "cells": 2097152,
+        "connectivity": 26,
+        "cpu_ms": 80.005,
+        "fixture": "tied-slabs-singletons-and-omitted-v1",
+        "kept_cells": 524288,
+        "maximum_parts": 1,
+        "milliseconds": 79.995584,
+        "minimum": 2,
+        "mode": "labels",
+        "peak_rss_before_bytes": 33898496,
+        "peak_rss_bytes": 65961984,
+        "pid": 2247,
+        "size": [
+          128,
+          128,
+          128
+        ]
+      }
+    },
+    {
+      "command": "test ComponentFilterTests/testMeasureLargeComponentFiltering --configuration Release",
+      "pid": 2310,
+      "status": "passed",
+      "seconds": 6.612,
+      "source_sha256": "fb9590c8a45b710dd446602ee38ca6dc6b2e677edf6bc4bc89c25777c725a031",
+      "sources_unchanged": true,
+      "run": "20261128T055557.029514Z-cdaed9",
+      "step_pid": 2318,
+      "test_seconds": 0.097,
+      "sample": {
+        "cells": 2097152,
+        "connectivity": 26,
+        "cpu_ms": 74.82000000000002,
+        "fixture": "tied-slabs-singletons-and-omitted-v1",
+        "kept_cells": 524288,
+        "maximum_parts": 1,
+        "milliseconds": 74.81325,
+        "minimum": 2,
+        "mode": "labels",
+        "peak_rss_before_bytes": 33914880,
+        "peak_rss_bytes": 65978368,
+        "pid": 2407,
+        "size": [
+          128,
+          128,
+          128
+        ]
+      }
+    },
+    {
+      "command": "test ComponentFilterTests/testMeasureLargeComponentFiltering --configuration Release",
+      "pid": 2482,
+      "status": "passed",
+      "seconds": 6.729,
+      "source_sha256": "fb9590c8a45b710dd446602ee38ca6dc6b2e677edf6bc4bc89c25777c725a031",
+      "sources_unchanged": true,
+      "run": "20261128T055726.727991Z-ddc448",
+      "step_pid": 2490,
+      "test_seconds": 0.198,
+      "sample": {
+        "cells": 2097152,
+        "connectivity": 26,
+        "cpu_ms": 176.139,
+        "fixture": "tied-slabs-singletons-and-omitted-v1",
+        "kept_cells": 524288,
+        "maximum_parts": 1,
+        "milliseconds": 176.139875,
+        "minimum": 2,
+        "mode": "lists",
+        "peak_rss_before_bytes": 33898496,
+        "peak_rss_bytes": 121651200,
+        "pid": 2573,
+        "size": [
+          128,
+          128,
+          128
+        ]
+      }
+    },
+    {
+      "command": "test ComponentFilterTests/testMeasureLargeComponentFiltering --configuration Release",
+      "pid": 2634,
+      "status": "passed",
+      "seconds": 6.762,
+      "source_sha256": "fb9590c8a45b710dd446602ee38ca6dc6b2e677edf6bc4bc89c25777c725a031",
+      "sources_unchanged": true,
+      "run": "20261128T055829.067402Z-398181",
+      "step_pid": 2642,
+      "test_seconds": 0.198,
+      "sample": {
+        "cells": 2097152,
+        "connectivity": 26,
+        "cpu_ms": 174.549,
+        "fixture": "tied-slabs-singletons-and-omitted-v1",
+        "kept_cells": 524288,
+        "maximum_parts": 1,
+        "milliseconds": 174.545667,
+        "minimum": 2,
+        "mode": "lists",
+        "peak_rss_before_bytes": 33898496,
+        "peak_rss_bytes": 121651200,
+        "pid": 2725,
+        "size": [
+          128,
+          128,
+          128
+        ]
+      }
+    },
+    {
+      "command": "test ComponentFilterTests/testMeasureLargeComponentFiltering --configuration Release",
+      "pid": 2781,
+      "status": "passed",
+      "seconds": 6.507,
+      "source_sha256": "fb9590c8a45b710dd446602ee38ca6dc6b2e677edf6bc4bc89c25777c725a031",
+      "sources_unchanged": true,
+      "run": "20261128T055905.757895Z-324f39",
+      "step_pid": 2789,
+      "test_seconds": 0.095,
+      "sample": {
+        "cells": 2097152,
+        "connectivity": 26,
+        "cpu_ms": 72.75999999999999,
+        "fixture": "tied-slabs-singletons-and-omitted-v1",
+        "kept_cells": 524288,
+        "maximum_parts": 1,
+        "milliseconds": 72.750125,
+        "minimum": 2,
+        "mode": "labels",
+        "peak_rss_before_bytes": 33898496,
+        "peak_rss_bytes": 65961984,
+        "pid": 2875,
+        "size": [
+          128,
+          128,
+          128
+        ]
+      }
+    }
+  ],
+  "summary": {
+    "lists": {
+      "milliseconds": {
+        "minimum": 174.545667,
+        "median": 176.139875,
+        "maximum": 184.628
+      },
+      "cpu_ms": {
+        "minimum": 174.549,
+        "median": 176.139,
+        "maximum": 184.62900000000002
+      },
+      "peak_rss_bytes": {
+        "minimum": 121651200,
+        "median": 121651200,
+        "maximum": 121667584
+      }
+    },
+    "labels": {
+      "milliseconds": {
+        "minimum": 72.750125,
+        "median": 74.81325,
+        "maximum": 79.995584
+      },
+      "cpu_ms": {
+        "minimum": 72.75999999999999,
+        "median": 74.82000000000002,
+        "maximum": 80.005
+      },
+      "peak_rss_bytes": {
+        "minimum": 65961984,
+        "median": 65961984,
+        "maximum": 65978368
+      }
+    },
+    "median_time_ratio_lists_over_labels": 2.3543941079955757,
+    "median_peak_rss_reduction_fraction": 0.45777777777777773
+  },
+  "snapshot": "Actual shared working tree; only this block is staged. Pre-existing Voxel card changes remain in working files. No clean-HEAD build is claimed.",
+  "runtime_lines_removed": 36,
+  "runtime_keeping_body_unchanged": true,
+  "commit_projection": "Only this block is included. The pre-existing Clear inside text at the end of the Voxel card remains in working files. The actual tested shared snapshot is recorded independently.",
+  "projected_sources_sha256": {
+    "Modules/Engine/Voxel/Sources/ComponentFilter.swift": "4b543704371a89cf67fb47028ee0666e53ae75d8d0ad318a48fdfbd9efa6559d",
+    "Modules/Engine/Voxel/Tests/PlacementPreparationTests.swift": "ebeb6b95e17d8976b9dd78f33ab44ca715144dfb9406d9db3f5c08c1028cef22",
+    "Modules/Shell/Tests/AlgorithmCancellationTests.swift": "5f8b1af8dcb3c67311ff93a77baace443848de2cb831a090a059a4d6215ccec9",
+    "Modules/Shell/Tests/MigrationParityTests.swift": "bfe4246030ecb757316fc8593fe86c29cd20ff66a055a6120c2ca0f7504ec323",
+    "Modules/Engine/Voxel/Tests/ComponentFilterTests.swift": "a16ade9c70c607c8fdf4a3eeb34436f4df62e685a4c0f0fb24b76b6c5ab7cc76"
+  }
+}

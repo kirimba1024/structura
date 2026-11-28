@@ -2,42 +2,6 @@ import Foundation
 import WorldModel
 
 package enum ComponentFilter {
-    package static func components(_ value: BlockClipboard, connectivity: Int = 26, check: @Sendable () throws -> Void = {}) throws -> [[Int]] {
-        try check()
-        guard connectivity == 6 || connectivity == 26 else { throw WorldError.invalid("Connectivity must be 6 or 26") }
-        try value.validate()
-        let grid = try VoxelGrid(value, check: check)
-        var seen = [Bool](repeating: false, count: grid.solid.count)
-        var result: [[Int]] = []
-        for start in seen.indices {
-            if start & 4095 == 0 { try check() }
-            guard grid.solid[start] && !seen[start] else { continue }
-            var queue = [start]
-            var cursor = 0
-            seen[start] = true
-            while cursor < queue.count {
-                let i = queue[cursor]
-                cursor += 1
-                if cursor & 4095 == 0 { try check() }
-                let p = PlacementAnalysis.position(i, size: value.size)
-                for dy in -1...1 {
-                    for dz in -1...1 {
-                        for dx in -1...1 {
-                            let distance = abs(dx) + abs(dy) + abs(dz)
-                            guard distance > 0, connectivity == 26 || distance == 1,
-                                let n = BlockVolumeIndex.index(BlockPosition(x: p.x + dx, y: p.y + dy, z: p.z + dz), size: value.size), grid.solid[n], !seen[n]
-                            else { continue }
-                            seen[n] = true
-                            queue.append(n)
-                        }
-                    }
-                }
-            }
-            result.append(queue)
-        }
-        return result.sorted { $0.count == $1.count ? $0[0] < $1[0] : $0.count > $1.count }
-    }
-
     package static func keeping(
         _ value: BlockClipboard, minimum: Int = 1, maximumParts: Int = Int.max, connectivity: Int = 26, check: @Sendable () throws -> Void = {}
     ) throws -> BlockClipboard {

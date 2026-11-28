@@ -25,7 +25,6 @@ final class AlgorithmCancellationTests: XCTestCase {
         let value = source()
         let solid = try VoxelGrid(value).solid
         let operations: [(String, (@Sendable () throws -> Void) throws -> Void)] = [
-            ("components", { _ = try ComponentFilter.components(value, check: $0) }),
             ("voxel labels", { _ = try VoxelComponents.label(solid, size: value.size, connectivity: 26, check: $0) }),
             ("keeping", { _ = try ComponentFilter.keeping(value, check: $0) }),
             ("spatial report", { _ = try SpatialAnalysis.report(value, check: $0) }),
@@ -71,7 +70,7 @@ final class AlgorithmCancellationTests: XCTestCase {
         let task = Task {
             try await pool.runCancellable { check in
                 defer { stopped.fulfill() }
-                return try ComponentFilter.components(
+                return try ComponentFilter.keeping(
                     value,
                     check: {
                         if calls.withLock({
