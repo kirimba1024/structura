@@ -73,6 +73,61 @@ final class WaterPlacementWorldTests: XCTestCase {
         }
     }
 
+    func testPruningRestoresGrowingTipsAndKeepsWaterThroughSaveAndHistory() async throws {
+        let families = [
+            ("twisting_vines[age=25]", "twisting_vines_plant", "twisting_vines[age=0]", 1, "air"),
+            ("weeping_vines[age=25]", "weeping_vines_plant", "weeping_vines[age=0]", -1, "air"),
+            ("cave_vines[age=25,berries=false]", "cave_vines_plant[berries=true]", "cave_vines[age=0,berries=true]", -1, "air"),
+            ("kelp[age=25]", "kelp_plant", "kelp[age=0]", 1, "water"),
+        ]
+        let stone = try BlockCatalog.resolve("stone")
+        var before: [(BlockPosition, BlockState)] = []
+        var after: [(BlockPosition, BlockState)] = []
+        var cut = Set<BlockPosition>()
+        for (index, family) in families.enumerated() {
+            let (oldTip, body, newTip, step, replacement) = family
+            let stem = BlockPosition(x: 4 + index, y: 7, z: 4)
+            let support = stem + SIMD3(0, -step, 0)
+            let end = stem + SIMD3(0, step, 0)
+            before += [(support, stone), (stem, try BlockCatalog.resolve(body)), (end, try BlockCatalog.resolve(oldTip))]
+            after += [(support, stone), (stem, try BlockCatalog.resolve(newTip)), (end, try BlockCatalog.resolve(replacement))]
+            cut.insert(end)
+        }
+        let selection = BlockSelection(BlockPosition(x: 4, y: 6, z: 4), BlockPosition(x: 7, y: 8, z: 4))
+        let erase = BlockPattern(BlockPattern.Entry(state: .air, retainsWater: true))
+        let exact = RegionEdit(selection: selection, state: .air, pattern: erase, cells: cut)
+        let stroke = try exact.updatingConnections(true)
+        for version in [3700, 3837, 3955] {
+            let fixture = try SaveWorldFixture(version: version)
+            defer { fixture.remove() }
+            let address = SaveWorldFixture.first
+            try seed(fixture, address: address, states: before)
+            let region = fixture.world.appendingPathComponent("region/r.0.0.mca")
+            let original = try Data(contentsOf: region)
+            let document = fixture.document()
+            let exactPreview = try await document.prepareEdit([exact], label: "Exact erase")
+            XCTAssertEqual(exactPreview.edit.command.changedBlocks, cut.count)
+            let preview = try await document.prepareEdit([stroke], label: "Prune plants", context: [address])
+            XCTAssertEqual(preview.edit.command.changedBlocks, cut.count * 2)
+            let section = try XCTUnwrap(preview.after[address]?.sections[0])
+            for (point, state) in after { XCTAssertEqual(section.state(point.x, point.y, point.z), state) }
+            XCTAssertEqual(try Data(contentsOf: region), original)
+
+            _ = try await document.apply(preview.edit, id: UUID())
+            let history = await document.history()
+            XCTAssertEqual(history.entries.count, 1)
+            XCTAssertEqual(try Data(contentsOf: region), original)
+            _ = try await document.save()
+            try WorldEditNBTCheck.verify(fixture, states: after, version: version)
+            _ = try await document.undo(id: UUID())
+            _ = try await document.save()
+            try WorldEditNBTCheck.verify(fixture, states: before, version: version)
+            _ = try await document.redo(id: UUID())
+            _ = try await document.save()
+            try WorldEditNBTCheck.verify(fixture, states: after, version: version)
+        }
+    }
+
     func testWaterStatesSurviveExactPreviewApplyUndoRedoAndIndependentSaveRead() async throws {
         let water = try BlockCatalog.resolve("water")
         let fence = try BlockCatalog.resolve("oak_fence[waterlogged=true]")

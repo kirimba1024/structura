@@ -28,6 +28,9 @@ enum PlantSupports {
             let value = column.sections[point.section]?.state(point.x & 15, point.y & 15, point.z & 15) ?? .air
             return value.isOmitted ? nil : value
         }
+        func directlyChanged(_ point: BlockPosition) -> Bool {
+            changed[point.column]?[point.section].map { $0[point.index >> 3] & (1 << (point.index & 7)) != 0 } == true
+        }
         func registry(_ version: Int) throws -> JavaBlockRegistry.Schema {
             if let known = schemas[version] { return known }
             let schema = try JavaBlockRegistry.schema(dataVersion: version)
@@ -80,7 +83,7 @@ enum PlantSupports {
             guard let column = columns[point.column], let value = state(point), PlantSupportRule(value) != nil else { continue }
             let plant = try read(point, version: column.dataVersion)
             guard let rule = PlantSupportRule(plant) else { continue }
-            let placed = changed[point.column]?[point.section].map { $0[point.index >> 3] & (1 << (point.index & 7)) != 0 } == true
+            let placed = directlyChanged(point)
             if placed, ["minecraft:seagrass", "minecraft:tall_seagrass", "minecraft:kelp", "minecraft:kelp_plant"].contains(plant.name) {
                 guard let original = before[point.column], original.isFullyGenerated else {
                     throw WorldError.invalid("Aquatic plants need known source water; no blocks were changed")
@@ -96,7 +99,8 @@ enum PlantSupports {
             }
             guard
                 let replacement = try rule.correction(
-                    for: plant, at: point, dataVersion: column.dataVersion, read: { try read($0, version: column.dataVersion) })
+                    for: plant, at: point, dataVersion: column.dataVersion,
+                    growthChanged: { !placed && (directlyChanged($0) || updates[$0] != nil) }, read: { try read($0, version: column.dataVersion) })
             else { continue }
             guard !placed else { throw WorldError.invalid("This plant needs its known support; no blocks were changed") }
             guard !column.blockEntities.contains(where: { $0.position == point }) else {

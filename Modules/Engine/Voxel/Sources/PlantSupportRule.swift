@@ -5,7 +5,7 @@ enum PlantSupportRule {
     case soil(SurfacePlacement.Soil)
     case upperHalf, hangingPropagule
     case attachedStem(fruit: String, stem: String)
-    case cactus, cane, seagrass, kelp, lilyPad, mushroom
+    case cactus, cane, seagrass, lilyPad, mushroom
     case smallDripleaf, bamboo, floorAttachment, ceilingAttachment, wallAttachment
     case multiface, vine
     case growing(BlockDirection, String, String)
@@ -20,7 +20,7 @@ enum PlantSupportRule {
         case "minecraft:sugar_cane": self = .cane
         case "minecraft:seagrass": self = .seagrass
         case "minecraft:tall_seagrass": self = plant.properties["half"] == "upper" ? .upperHalf : .seagrass
-        case "minecraft:kelp", "minecraft:kelp_plant": self = .kelp
+        case "minecraft:kelp", "minecraft:kelp_plant": self = .growing(.up, "minecraft:kelp", "minecraft:kelp_plant")
         case "minecraft:lily_pad": self = .lilyPad
         case "minecraft:brown_mushroom", "minecraft:red_mushroom": self = .mushroom
         case "minecraft:small_dripleaf": self = plant.properties["half"] == "upper" ? .upperHalf : .smallDripleaf
@@ -63,7 +63,8 @@ enum PlantSupportRule {
         case .cane: [point + BlockDirection.down.vector] + BlockDirection.horizontal.map { point + BlockDirection.down.vector + $0.vector }
         case .multiface: BlockDirection.faces.filter { plant.properties[$0.rawValue] == "true" }.map { point + $0.vector }
         case .vine: [point + BlockDirection.up.vector] + BlockDirection.horizontal.filter { plant.properties[$0.rawValue] == "true" }.map { point + $0.vector }
-        case .growing(let direction, _, _): [point + direction.opposite.vector]
+        case .growing(let direction, _, let body):
+            plant.name == body ? [point + direction.opposite.vector, point + direction.vector] : [point + direction.opposite.vector]
         case .bigDripleaf(let stem): [point + BlockDirection.down.vector] + (stem ? [point + BlockDirection.up.vector] : [])
         case .cocoa: [point + facing(plant).vector]
         default: [point + BlockDirection.down.vector]
@@ -71,7 +72,7 @@ enum PlantSupportRule {
     }
 
     func correction(
-        for plant: BlockState, at point: BlockPosition, dataVersion: Int,
+        for plant: BlockState, at point: BlockPosition, dataVersion: Int, growthChanged: (BlockPosition) -> Bool,
         read: (BlockPosition) throws -> BlockState
     ) throws -> BlockState? {
         func removed() throws -> BlockState {
@@ -99,10 +100,6 @@ enum PlantSupportRule {
             accepts = try caneSupported(soil, at: support, read: read)
         case .seagrass:
             accepts = try soil.name != "minecraft:magma_block" && JavaBlockSupport.supports(soil, face: .up, dataVersion: dataVersion)
-        case .kelp:
-            accepts =
-                try soil.name == "minecraft:kelp" || soil.name == "minecraft:kelp_plant"
-                || soil.name != "minecraft:magma_block" && JavaBlockSupport.supports(soil, face: .up, dataVersion: dataVersion)
         case .lilyPad:
             accepts =
                 (FluidKind.of(soil) == 1 && (soil.name != "minecraft:water" || soil.properties["level", default: "0"] == "0"))
@@ -127,7 +124,16 @@ enum PlantSupportRule {
         case .wallAttachment:
             accepts = try JavaBlockSupport.supports(soil, face: facing(plant), dataVersion: dataVersion)
         case .growing(let direction, let head, let body):
-            accepts = try soil.name == head || soil.name == body || JavaBlockSupport.supports(soil, face: direction, dataVersion: dataVersion)
+            guard head != "minecraft:kelp" || soil.name != "minecraft:magma_block",
+                try soil.name == head || soil.name == body || JavaBlockSupport.supports(soil, face: direction, dataVersion: dataVersion)
+            else { return try removed() }
+            let next = point + direction.vector
+            guard plant.name == body, growthChanged(next) else { return nil }
+            let neighbour = try read(next)
+            guard neighbour.name != head, neighbour.name != body else { return nil }
+            var properties = plant.properties
+            properties["age"] = "0"
+            return BlockState(name: head, properties: properties)
         case .bigDripleaf(let stem):
             guard
                 SurfacePlacement.Soil.ground.accepts(soil.name) || soil.name == "minecraft:clay" || soil.name == "minecraft:big_dripleaf_stem"
