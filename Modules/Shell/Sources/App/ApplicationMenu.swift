@@ -379,7 +379,7 @@ import Voxel
         add("Choose Minecraft client…", to: menu) { session.chooseClient() }
         add("Use installed Minecraft", to: menu, enabled: session.chosenClient != nil) { session.useInstalledClient() }
         menu.addItem(.separator())
-        add("Add resource pack…", to: menu) { session.chooseResourcePack() }
+        add("Add resource pack…", to: menu, icon: .resourcePacks) { session.chooseResourcePack() }
         for pack in session.resourcePacks { add(pack.lastPathComponent, to: menu, enabled: false) {} }
         add("Use vanilla resources", to: menu, enabled: !session.resourcePacks.isEmpty) { session.clearResourcePacks() }
     }
