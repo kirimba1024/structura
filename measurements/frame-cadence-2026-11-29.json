@@ -1,0 +1,71 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "O12 report verification with scripted submission, target and actual presentation timestamps. Physical display measurement remains in R7.",
+  "controlled_cases": [
+    {
+      "requested_hz": 60,
+      "requested_period_ms": 16.6667,
+      "observed_p50_ms": 18.3333,
+      "observed_p95_ms": 100,
+      "p95_to_budget_ratio": 6
+    },
+    {
+      "requested_hz": 120,
+      "requested_period_ms": 8.3333,
+      "observed_p50_ms": 9.1667,
+      "observed_p95_ms": 100,
+      "p95_to_budget_ratio": 12
+    }
+  ],
+  "per_case": {
+    "interval_samples": 10,
+    "intervals_over_50_ms": 3,
+    "intervals_over_100_ms": 1,
+    "presentation_targets_compared": 10,
+    "presentations_after_target": 2,
+    "cpu_submission_deadline_misses": 1
+  },
+  "checks": [
+    "Intervals at 50 and 100 ms exercise the exclusive threshold boundaries.",
+    "On-demand profiles retain observed intervals with no requested period. Offscreen profiles with no presentation timestamps leave the observed period absent.",
+    "Previous JSON decodes without cadence. The bounded performance.json snapshot contains the new cadence fields and CPU deadline counter."
+  ],
+  "files_sha256": {
+    "Modules/Engine/Diagnostics/Sources/FrameMetrics.swift": "529724f4e3757e1f1c75ba42f15c78b291c598261f8a63dc421b0dcc2d11cafd",
+    "Modules/Engine/Diagnostics/Sources/RendererReport.swift": "d6c4552c4af580621c5e7017b0e89e84cbb41db68e6385e8f441fc37d2032f5e",
+    "Modules/Engine/Diagnostics/Sources/RuntimeMetrics.swift": "97ed59242ceafa6a882b51e490f09cff39afc4b7d59461081092aac65d5463b0",
+    "Modules/Engine/Diagnostics/Tests/RuntimeMetricsTests.swift": "0315ed7926d34e27278f04a43a02308772da1e2c565afd13b588bfe0cbb1def2",
+    "Modules/Shell/Tests/DiagnosticsTests.swift": "2d9e2ff1bc1246ca426f4e3c233bb9bd793a05ea745e6457daeb60aad1bb3e8a"
+  },
+  "verification": {
+    "run": "build/dev/runs/20261128T230050.744112Z-595aa1/run.json",
+    "command": "test RuntimeMetricsTests FrameMetricsTests DiagnosticsTests/testFullCategoryReportFitsTheSnapshotAndIsWritten DiagnosticsTests/testOrdinaryReportPreservesStageTimingsAndDoesNotInventFrameRates --package-build-system native (selected offscreen test sources)",
+    "head": "e4cc99d52519956d4189f0e927510b14f62264cf",
+    "pid": 68344,
+    "source_sha256": "fe3e2d615c0052d5baf4ea51e54c5f5101367cddeb55604222aa3b1f0c87b6e0",
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "package-tests",
+        "pid": 68350,
+        "status": "passed",
+        "seconds": 20.327,
+        "log": "build/dev/runs/20261128T230050.744112Z-595aa1/package-tests.log",
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "name": "tests",
+        "pid": 68484,
+        "status": "passed",
+        "seconds": 30.594,
+        "log": "build/dev/runs/20261128T230050.744112Z-595aa1/tests.log",
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0
+      }
+    ]
+  }
+}

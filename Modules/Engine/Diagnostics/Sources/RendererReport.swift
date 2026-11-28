@@ -39,7 +39,7 @@ package struct RendererReport: Sendable {
             "seconds of system uptime; frame id is local to this renderer; presentation gaps attach only the same frame; missing samples stay absent"
         report["recent_window_seconds"] = RuntimeMetrics.window
         report["recent_frame_scope"] =
-            "Up to 5 s per activity, target FPS and presentation state; rates combine intervals within visits and exclude gaps between visits."
+            "Up to 5 s per activity, target FPS and presentation state. The observed period is p50 of the presentation intervals within visits."
         report["cpu_stages_unit"] = "milliseconds; elapsed on submitting thread; queue is wait time"
         report["gpu_scope"] = "whole command buffer; per-stage GPU attribution requires a Metal capture"
         report["gpu_index_bytes"] = indexBytes

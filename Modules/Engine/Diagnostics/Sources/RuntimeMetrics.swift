@@ -40,8 +40,9 @@ package struct FrameContext: Equatable, Codable, Sendable {
     package var activity: String?
     package var targetFPS: Float?
     package var primary: Bool?
-    var frameBudget: Double { targetFPS.map { 1000 / Double($0) } ?? 16.67 }
-    var hitchThreshold: Double { targetFPS == nil ? 25 : max(25, frameBudget * 1.5) }
+    var requestedPeriodMilliseconds: Double? { targetFPS.flatMap { $0.isFinite && $0 > 0 ? 1000 / Double($0) : nil } }
+    var frameBudget: Double { requestedPeriodMilliseconds ?? 16.67 }
+    var hitchThreshold: Double { requestedPeriodMilliseconds.map { max(25, $0 * 1.5) } ?? 25 }
     package init(
         lighting: String, savedLight: Bool, weather: String, clouds: Bool, width: Int, height: Int, dayTime: Int? = nil, visibleWidth: Int? = nil,
         terrainPath: String? = nil, scene: String? = nil, isolationReady: Bool? = nil, presentation: String? = nil,
@@ -136,6 +137,17 @@ package struct FrameHitch: Codable, Sendable {
     var cost: Double { max(presentationGap ?? 0, frame.map { $0.stages.max() } ?? 0, frame?.gpu ?? 0, frame?.requestInterval ?? 0) }
 }
 
+package struct FrameCadence: Codable, Sendable {
+    package let requestedPeriodMilliseconds: Double?
+    package let observedPeriodMilliseconds: Double?
+    package let p95ToRequestedPeriodRatio: Double?
+    package let intervalSamples: Int
+    package let intervalsOver50Milliseconds: Int
+    package let intervalsOver100Milliseconds: Int
+    package let presentationTargetsCompared: Int
+    package let presentationsAfterTarget: Int
+}
+
 package struct RuntimeProfile: Codable, Sendable {
     package let context: FrameContext
     package let samples: Int
@@ -143,6 +155,7 @@ package struct RuntimeProfile: Codable, Sendable {
     package let frameP95: Double?
     package let presentationSamples: Int
     package let presentationSeconds: Double
+    package let cadence: FrameCadence?
     package let displayLeadP95: Double?
     package let presentationLatenessP95: Double?
     package let gpuP95: Double?
@@ -308,25 +321,35 @@ package struct RuntimeMetrics: Sendable {
             let samples = recent.filter { $0.context == context }
             let latest = samples.max(by: { $0.at < $1.at })!
             let shown = presentations.filter { $0.context == context && $0.time >= time - Self.window && $0.time <= time }
-            let intervals = Dictionary(grouping: shown, by: \.segment).values.flatMap { segment in
+            let pairs = Dictionary(grouping: shown, by: \.segment).values.flatMap { segment in
                 let times = segment.map(\.time).sorted()
-                return zip(times.dropFirst(), times).map { ($0 - $1) * 1000 }
+                return zip(times, times.dropFirst()).map { (earlier: $0, later: $1) }
             }
+            let intervals = pairs.map { ($0.later - $0.earlier) * 1000 }
+            let intervalSummary = MetricSummary(intervals)
             let span = intervals.reduce(0, +) / 1000
+            let frameP95 = intervalSummary.value(at: 0.95)
+            let requestedPeriod = context.requestedPeriodMilliseconds
+            let presentationLateness = samples.compactMap { frame -> Double? in
+                guard let target = frame.timing?.targetPresentationAt, let shown = frame.timing?.presentedAt else { return nil }
+                return max(0, (shown - target) * 1000)
+            }
+            let cadence = FrameCadence(
+                requestedPeriodMilliseconds: requestedPeriod, observedPeriodMilliseconds: intervalSummary.value(at: 0.5),
+                p95ToRequestedPeriodRatio: requestedPeriod.flatMap { period in frameP95.map { $0 / period } }, intervalSamples: intervals.count,
+                intervalsOver50Milliseconds: pairs.count { $0.later > $0.earlier + 0.05 },
+                intervalsOver100Milliseconds: pairs.count { $0.later > $0.earlier + 0.1 },
+                presentationTargetsCompared: presentationLateness.count, presentationsAfterTarget: presentationLateness.count { $0 > 0 })
             let stages = Dictionary(uniqueKeysWithValues: FrameStage.allCases.map { stage in (stage.rawValue, Self.p95(samples.map { $0[stage] }) ?? 0) })
             return RuntimeProfile(
                 context: context, samples: samples.count, fps: span > 0 ? Double(intervals.count) / span : nil,
-                frameP95: Self.p95(intervals), presentationSamples: shown.count, presentationSeconds: span,
+                frameP95: frameP95, presentationSamples: shown.count, presentationSeconds: span, cadence: cadence,
                 displayLeadP95: Self.p95(
                     samples.compactMap { frame in
                         guard let target = frame.timing?.targetPresentationAt, let callback = frame.timing?.callbackAt else { return nil }
                         return max(0, (target - callback) * 1000)
                     }),
-                presentationLatenessP95: Self.p95(
-                    samples.compactMap { frame in
-                        guard let target = frame.timing?.targetPresentationAt, let shown = frame.timing?.presentedAt else { return nil }
-                        return max(0, (shown - target) * 1000)
-                    }), gpuP95: Self.p95(samples.compactMap(\.gpu)),
+                presentationLatenessP95: Self.p95(presentationLateness), gpuP95: Self.p95(samples.compactMap(\.gpu)),
                 cpuP95: Self.p95(samples.map { frame in FrameStage.allCases.filter { $0 != .queue }.reduce(0) { $0 + frame[$1] } }),
                 encodingCPUP95: Self.p95(samples.compactMap(\.encodingCPU)),
                 transparencySortCPUP95: Self.p95(samples.compactMap(\.transparencySortCPU)),

@@ -69,7 +69,8 @@ final class DiagnosticsTests: XCTestCase {
         for index in 0..<64 { _ = scheduler.register(name: "\(index)" + String(repeating: "N", count: 128), limit: 1, priority: .foreground) }
         var runtime = RuntimeMetrics()
         let context = FrameContext(
-            lighting: "World", savedLight: true, weather: "Thunder", clouds: true, width: 2960, height: 1622, scene: "World", presentation: "Foreground")
+            lighting: "World", savedLight: true, weather: "Thunder", clouds: true, width: 2960, height: 1622, scene: "World", presentation: "Foreground",
+            targetFPS: 60)
         for index in 0..<32 {
             let time = 123456.123456789 + Double(index)
             var frame = RuntimeFrame(at: time, context: context)
@@ -115,6 +116,13 @@ final class DiagnosticsTests: XCTestCase {
         XCTAssertLessThanOrEqual(data.count, ActionJournal.snapshotLimit)
         let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
         let rendering = try XCTUnwrap(json["rendering"] as? [String: Any])
+        let recent = try XCTUnwrap((rendering["recent_frames"] as? [[String: Any]])?.first)
+        let cadence = try XCTUnwrap(recent["cadence"] as? [String: Any])
+        XCTAssertEqual(try XCTUnwrap(cadence["requestedPeriodMilliseconds"] as? Double), 1000 / 60, accuracy: 0.001)
+        XCTAssertEqual(try XCTUnwrap(cadence["observedPeriodMilliseconds"] as? Double), 1000, accuracy: 0.001)
+        XCTAssertEqual(cadence["intervalsOver100Milliseconds"] as? Int, 4)
+        XCTAssertEqual(cadence["presentationsAfterTarget"] as? Int, 0)
+        XCTAssertEqual(recent["deadlineMisses"] as? Int, 0)
         let kept = try XCTUnwrap(rendering["recent_hitches"] as? [[String: Any]])
         let omitted = try XCTUnwrap(rendering["recent_hitches_omitted"] as? Int)
         XCTAssertGreaterThan(kept.count, 0)

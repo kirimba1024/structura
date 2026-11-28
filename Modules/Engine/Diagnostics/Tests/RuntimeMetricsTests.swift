@@ -142,6 +142,12 @@ final class RuntimeMetricsTests: XCTestCase {
         XCTAssertEqual(latest.presentationSeconds, 0.57, accuracy: 0.001)
         XCTAssertEqual(latest.cpuP95, 2)
         XCTAssertEqual(latest.stages["queue"], 100)
+        let cadence = try XCTUnwrap(latest.cadence)
+        XCTAssertNil(cadence.requestedPeriodMilliseconds)
+        XCTAssertNil(cadence.p95ToRequestedPeriodRatio)
+        XCTAssertEqual(try XCTUnwrap(cadence.observedPeriodMilliseconds), 10, accuracy: 0.001)
+        XCTAssertEqual(cadence.intervalSamples, 38)
+        XCTAssertEqual(cadence.intervalsOver50Milliseconds, 0)
         let slow = try XCTUnwrap(profiles.first { $0.context == world })
         XCTAssertEqual(try XCTUnwrap(slow.fps), 25, accuracy: 0.001)
         XCTAssertEqual(slow.gpuP95, 30)
@@ -160,6 +166,11 @@ final class RuntimeMetricsTests: XCTestCase {
         XCTAssertEqual(latest.samples, 1200)
         XCTAssertNil(latest.fps)
         XCTAssertNil(latest.frameP95)
+        let cadence = try XCTUnwrap(latest.cadence)
+        XCTAssertNil(cadence.observedPeriodMilliseconds)
+        XCTAssertNil(cadence.p95ToRequestedPeriodRatio)
+        XCTAssertEqual(cadence.intervalSamples, 0)
+        XCTAssertEqual(cadence.presentationTargetsCompared, 0)
         XCTAssertEqual(latest.gpuP95, 3)
         metrics.missed()
         metrics.missed(gpu: true)
@@ -253,6 +264,41 @@ final class RuntimeMetricsTests: XCTestCase {
         XCTAssertEqual(try XCTUnwrap(profile.presentationLatenessP95), 20, accuracy: 0.001)
     }
 
+    func testCadenceComparesObservedIntervalsWithRequestedBudgetsAt60And120Hz() throws {
+        for (rate, requestedMilliseconds) in [(Float(60), 16.6667), (120, 8.3333)] {
+            var metrics = RuntimeMetrics()
+            var context = context("World")
+            context.targetFPS = rate
+            let observedPeriod = 1.1 / Double(rate)
+            let gaps = Array(repeating: observedPeriod, count: 5) + [0.049, 0.05, 0.051, 0.1, 0.101]
+            var presentedAt = 10.0
+            for index in 0...gaps.count {
+                if index > 0 { presentedAt += gaps[index - 1] }
+                let latePresentation = index == 1 || index == 3
+                var frame = RuntimeFrame(at: presentedAt - 0.012, context: context)
+                frame.timing = FrameTiming(
+                    submissionDeadline: presentedAt - 0.008,
+                    targetPresentationAt: index == 0 ? nil : presentedAt - (latePresentation ? 0.004 : 0))
+                let id = try XCTUnwrap(metrics.record(frame))
+                let commitFinishedAt = presentedAt - (index == 2 ? 0.007 : 0.009)
+                metrics.committed(frameID: id, startedAt: presentedAt - 0.01, finishedAt: commitFinishedAt)
+                metrics.presented(at: presentedAt, context: context, frameID: id)
+            }
+            let profile = try XCTUnwrap(metrics.profiles(at: presentedAt).first)
+            let cadence = try XCTUnwrap(profile.cadence)
+            XCTAssertEqual(try XCTUnwrap(cadence.requestedPeriodMilliseconds), requestedMilliseconds, accuracy: 0.001)
+            XCTAssertEqual(try XCTUnwrap(cadence.observedPeriodMilliseconds), observedPeriod * 1000, accuracy: 0.001)
+            XCTAssertEqual(try XCTUnwrap(profile.frameP95), 100, accuracy: 0.001)
+            XCTAssertEqual(try XCTUnwrap(cadence.p95ToRequestedPeriodRatio), 100 / requestedMilliseconds, accuracy: 0.001)
+            XCTAssertEqual(cadence.intervalSamples, 10)
+            XCTAssertEqual(cadence.intervalsOver50Milliseconds, 3)
+            XCTAssertEqual(cadence.intervalsOver100Milliseconds, 1)
+            XCTAssertEqual(cadence.presentationTargetsCompared, 10)
+            XCTAssertEqual(cadence.presentationsAfterTarget, 2)
+            XCTAssertEqual(profile.deadlineMisses, 1)
+        }
+    }
+
     func testInvalidTimingDoesNotPoisonTheReport() throws {
         var metrics = RuntimeMetrics()
         var frame = RuntimeFrame(at: 1, context: context("Editor"))
@@ -264,7 +310,10 @@ final class RuntimeMetricsTests: XCTestCase {
         let profile = try XCTUnwrap(metrics.profiles(at: 1).first)
         XCTAssertEqual(profile.cpuP95, 0)
         XCTAssertNil(profile.gpuP95)
-        XCTAssertNoThrow(try JSONEncoder().encode(profile))
+        var olderProfile = try XCTUnwrap(JSONSerialization.jsonObject(with: JSONEncoder().encode(profile)) as? [String: Any])
+        olderProfile.removeValue(forKey: "cadence")
+        let decoded = try JSONDecoder().decode(RuntimeProfile.self, from: JSONSerialization.data(withJSONObject: olderProfile))
+        XCTAssertNil(decoded.cadence)
     }
 
     func testEncodingCPUIsSeparateFromElapsedFrameWorkAndQueueWait() throws {

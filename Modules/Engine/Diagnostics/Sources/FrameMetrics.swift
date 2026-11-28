@@ -108,8 +108,10 @@ package struct MetricSummary {
     package var maximum: Any { sorted.last as Any? ?? NSNull() }
     package init(_ values: [Double]) { sorted = values.sorted() }
 
-    package func percentile(_ quantile: Double) -> Any {
-        guard !sorted.isEmpty else { return NSNull() }
+    package func percentile(_ quantile: Double) -> Any { value(at: quantile) as Any? ?? NSNull() }
+
+    func value(at quantile: Double) -> Double? {
+        guard !sorted.isEmpty else { return nil }
         return sorted[min(sorted.count - 1, Int(Double(sorted.count - 1) * quantile))]
     }
 }
