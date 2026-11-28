@@ -1,4 +1,5 @@
 import collections
+from contextlib import nullcontext
 import datetime
 import fcntl
 import hashlib
@@ -277,7 +278,9 @@ def execute(root, folder, label, make_steps):
     previous_handler = signal.signal(signal.SIGTERM, interrupt)
     try:
         for name, command, inconclusive_codes in make_steps(run_dir):
-            step = {"name": name, "command": command, "status": "running", "log": str(run_dir / f"{name}.log")}
+            log_path = run_dir / f"{name}.log"
+            stderr_path = log_path.with_suffix(".stderr.log") if command[:2] == ["swift", "test"] else None
+            step = {"name": name, "command": command, "status": "running", "log": str(log_path)}
             metadata["steps"].append(step)
             write_json(report, metadata)
             print(f"Running {name}. Log: {step['log']}", flush=True)
@@ -285,22 +288,37 @@ def execute(root, folder, label, make_steps):
             if resource_heavy(command):
                 step["storage"] = require_storage_budget(root, folder)
                 write_json(report, metadata)
-            with Path(step["log"]).open("w") as log:
+            with log_path.open("wb") as log, (
+                stderr_path.open("w+b") if stderr_path is not None else nullcontext(subprocess.STDOUT)
+            ) as stderr:
+                if stderr_path is not None:
+                    step["stderr_log"] = str(stderr_path)
                 environment = command_environment(command)
                 if "PACKAGE_RESOURCE_BUNDLE_PATH" in environment:
                     step["resource_bundle_path"] = environment["PACKAGE_RESOURCE_BUNDLE_PATH"]
-                process = subprocess.Popen(command, cwd=root, env=environment, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
-                step["pid"] = process.pid
-                write_json(report, metadata)
-                exit_code = process.wait()
-            step["seconds"] = round(time.monotonic() - step_started, 3)
-            step["exit_code"] = exit_code
-            try:
-                step["tests"] = test_summary(command, step["log"])
-            except (OSError, ValueError, subprocess.CalledProcessError) as error:
-                if exit_code == 0:
-                    raise
-                step["summary_error"] = str(error)
+                try:
+                    process = subprocess.Popen(command, cwd=root, env=environment, stdout=log, stderr=stderr, start_new_session=True)
+                    step["pid"] = process.pid
+                    write_json(report, metadata)
+                    exit_code = process.wait()
+                    step["seconds"] = round(time.monotonic() - step_started, 3)
+                    step["exit_code"] = exit_code
+                    try:
+                        step["tests"] = test_summary(command, step["log"])
+                    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+                        if exit_code == 0:
+                            raise
+                        step["summary_error"] = str(error)
+                finally:
+                    if stderr_path is not None:
+                        stop_process(process)
+                        if stderr.tell():
+                            stderr.seek(0)
+                            log.write(b"\n[stderr]\n")
+                            shutil.copyfileobj(stderr, log)
+                            log.flush()
+                        stderr_path.unlink(missing_ok=True)
+                        del step["stderr_log"]
             tests = step.get("tests")
             if exit_code == 0 and tests is not None and (tests.get("result") != "Passed" or tests["passedTests"] == 0 or tests["failedTests"] > 0):
                 step["reason"] = "Test report is not Passed, has no passing tests, or contains failures."

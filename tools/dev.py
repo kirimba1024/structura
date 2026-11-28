@@ -278,7 +278,7 @@ def main():
         if args.command == "status":
             value = latest_run(ROOT)
             summary = {key: value[key] for key in ("status", "command", "pid", "source_sha256", "directory", "seconds", "reason") if key in value}
-            summary["steps"] = [{key: step[key] for key in ("name", "status", "pid", "seconds", "tests", "log") if key in step}
+            summary["steps"] = [{key: step[key] for key in ("name", "status", "pid", "seconds", "tests", "log", "stderr_log") if key in step}
                                 for step in value.get("steps", [])]
             print(json.dumps(summary, indent=2, ensure_ascii=False))
             return 0

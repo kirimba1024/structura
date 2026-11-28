@@ -576,6 +576,48 @@ class DevelopmentCommandsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             dev_runs.test_summary(["swift", "test"], log)
 
+    def test_swift_case_summary_survives_a_warning_written_between_stdout_fragments(self):
+        warning = "warning: '--build-system native' has been deprecated\n"
+        case_start = "Test Case 'Suite.test"
+        case_end = "Example' passed (0.01 seconds).\n"
+        suite = "Test Suite 'Suite.xctest' passed at now.\nExecuted 1 test, with 0 failures in 0.01 seconds.\n"
+        launch = subprocess.Popen
+        summarize = dev_runs.test_summary
+
+        def summarize_fixture(command, log):
+            running = dev_runs.latest_run(self.root)["steps"][0]
+            self.assertEqual(running["status"], "running")
+            self.assertEqual(Path(running["stderr_log"]).read_text(), warning)
+            self.assertNotIn(warning, Path(log).read_text())
+            return summarize(command, log)
+
+        for exit_code in (0, 7):
+            with self.subTest(exit_code=exit_code):
+                code = (f"import os\nos.write(1, {case_start.encode()!r})\n"
+                        f"os.write(2, {warning.encode()!r})\nos.write(1, {(case_end + suite).encode()!r})\n"
+                        f"raise SystemExit({exit_code})")
+
+                def launch_fixture(command, **options):
+                    return launch([sys.executable, "-c", code] if command == ["swift", "test"] else command, **options)
+
+                with patch.object(dev_runs.subprocess, "Popen", side_effect=launch_fixture), \
+                        patch.object(dev_runs, "require_storage_budget", return_value={}), \
+                        patch.object(dev_runs, "test_summary", side_effect=summarize_fixture), \
+                        contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+                    result = dev_runs.run_steps(self.root, "fixture", lambda folder: [("package-tests", ["swift", "test"], [])])
+                report = dev_runs.latest_run(self.root)
+                step = report["steps"][0]
+                self.assertEqual(result, exit_code, report.get("reason"))
+                self.assertEqual(step["exit_code"], exit_code)
+                self.assertEqual(step["status"], "failed" if exit_code else "passed")
+                self.assertEqual(step["tests"]["passedTests"], 1)
+                log_path = Path(step["log"])
+                self.assertNotIn("stderr_log", step)
+                self.assertFalse(log_path.with_suffix(".stderr.log").exists())
+                log = log_path.read_text()
+                self.assertIn(case_start + case_end, log)
+                self.assertIn(warning, log)
+
     def test_swift_summaries_include_singular_and_plural_skipped_cases(self):
         log = self.root / "tests.log"
         log.write_text("Test Case 'First.one' passed (0.01 seconds).\n"
