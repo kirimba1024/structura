@@ -6,8 +6,9 @@ enum PlantSupportRule {
     case upperHalf, hangingPropagule
     case attachedStem(fruit: String, stem: String)
     case cactus, cane, seagrass, seaPickle, lilyPad, mushroom
-    case smallDripleaf, bamboo, ceilingAttachment, wallAttachment
+    case smallDripleaf, bamboo, ceilingAttachment
     case floorAttachment(center: Bool)
+    case faceAttachment(defaultFacing: BlockDirection)
     case multiface, vine
     case growing(BlockDirection, String, String)
     case bigDripleaf(stem: Bool)
@@ -22,7 +23,7 @@ enum PlantSupportRule {
                 let name = "minecraft:\(prefix)\(family)_coral"
                 attachments[name] = .floorAttachment(center: false)
                 attachments[name + "_fan"] = .floorAttachment(center: false)
-                attachments[name + "_wall_fan"] = .wallAttachment
+                attachments[name + "_wall_fan"] = .faceAttachment(defaultFacing: .north)
             }
         }
         return attachments
@@ -54,7 +55,9 @@ enum PlantSupportRule {
         case ChorusSupport.flower: self = .chorusFlower
         case PointedDripstone.name: self = .pointedDripstone(PointedDripstone.direction(of: plant))
         case "minecraft:torch", "minecraft:soul_torch", "minecraft:redstone_torch": self = .floorAttachment(center: true)
-        case "minecraft:wall_torch", "minecraft:soul_wall_torch", "minecraft:redstone_wall_torch": self = .wallAttachment
+        case "minecraft:wall_torch", "minecraft:soul_wall_torch", "minecraft:redstone_wall_torch": self = .faceAttachment(defaultFacing: .north)
+        case "minecraft:small_amethyst_bud", "minecraft:medium_amethyst_bud", "minecraft:large_amethyst_bud", "minecraft:amethyst_cluster":
+            self = .faceAttachment(defaultFacing: .up)
         case "minecraft:lantern", "minecraft:soul_lantern":
             self = plant.properties["hanging"] == "true" ? .ceilingAttachment : .floorAttachment(center: true)
         case "minecraft:hanging_roots": self = .ceilingAttachment
@@ -75,12 +78,14 @@ enum PlantSupportRule {
         }
     }
 
-    private func facing(_ plant: BlockState) -> BlockDirection { BlockDirection(rawValue: plant.properties["facing"] ?? "north") ?? .north }
+    private func facing(_ plant: BlockState, fallback: BlockDirection = .north) -> BlockDirection {
+        BlockDirection(rawValue: plant.properties["facing"] ?? fallback.rawValue) ?? fallback
+    }
 
     func dependencies(of plant: BlockState, at point: BlockPosition, stateAt: (BlockPosition) -> BlockState? = { _ in nil }) -> [BlockPosition] {
         switch self {
         case .hangingPropagule, .ceilingAttachment: [point + BlockDirection.up.vector]
-        case .wallAttachment: [point + facing(plant).opposite.vector]
+        case .faceAttachment(let fallback): [point + facing(plant, fallback: fallback).opposite.vector]
         case .attachedStem: [point + BlockDirection.down.vector, point + facing(plant).vector]
         case .cactus: [point + BlockDirection.down.vector] + BlockDirection.faces.filter { $0 != .down }.map { point + $0.vector }
         case .cane: [point + BlockDirection.down.vector] + BlockDirection.horizontal.map { point + BlockDirection.down.vector + $0.vector }
@@ -159,8 +164,8 @@ enum PlantSupportRule {
             accepts = try JavaBlockSupport.supports(soil, face: .up, center: center, dataVersion: dataVersion)
         case .ceilingAttachment:
             accepts = try JavaBlockSupport.supports(soil, face: .down, center: plant.name != "minecraft:hanging_roots", dataVersion: dataVersion)
-        case .wallAttachment:
-            accepts = try JavaBlockSupport.supports(soil, face: facing(plant), dataVersion: dataVersion)
+        case .faceAttachment(let fallback):
+            accepts = try JavaBlockSupport.supports(soil, face: facing(plant, fallback: fallback), dataVersion: dataVersion)
         case .growing(let direction, let head, let body):
             guard head != "minecraft:kelp" || soil.name != "minecraft:magma_block",
                 try soil.name == head || soil.name == body || JavaBlockSupport.supports(soil, face: direction, dataVersion: dataVersion)
