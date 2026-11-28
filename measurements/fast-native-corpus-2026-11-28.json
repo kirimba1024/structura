@@ -1,0 +1,416 @@
+{
+  "scope": "admin:T11: genuine vanilla 1.21.1 corpus in fast, bounded test timing records and current fast budget",
+  "status": "Available T11 work complete: installed vanilla 1.21.1 corpus, bounded timings and the measured warm fast budget. Full T1 version/loader coverage remains open.",
+  "base_commit": "22511aff29ff3530c86933c60f0a44ef25a03e1c",
+  "snapshot": "Actual shared working tree; unrelated edits preserved. No clean-commit build claimed.",
+  "changes": [
+    "Two NativeWorldCorpusTests pin the existing six-file corpus, all 12 NBT types, separate entities/passenger ownership, Save/Undo/Redo and reopen. The only writable input is one temporary data copy.",
+    "Package and Xcode results retain at most 20 test durations before successful result bundles are removed. Missing Xcode timing data is reported separately from correctness.",
+    "Only plain fast excludes the exhaustive 403368-case rail matrix. Formats, an explicit class request, mixed fast/class requests and full checks retain it. All other rail checks, history capacity and Save tests stay in fast."
+  ],
+  "sources_sha256": {
+    "tools/dev.py": "b3e3c90a69d65e920f067fa34717e36f654e0b1790946710cc7bc8f69ae75f06",
+    "tools/dev_runs.py": "aaa494ff428b842919499285f010e0b2a22452576156e7cdc13a7241c8d186b8",
+    "tools/test_dev.py": "f6b3c2df6f8469ca361e33df1c26b39cf7211d41d6769a7d6ce64649ca24545e",
+    "Modules/Engine/WorldFiles/Tests/NativeWorldCorpusTests.swift": "194653e7608d06dded2f8e441daa251a146b9869544f219cfd0654996f74fad2",
+    "Modules/Engine/Formats/Tests/LitematicLayoutTests.swift": "7bed0ce1815f11d90f1d74d662d0158070f108fadf5c89ad400228536e0decb0",
+    "Modules/Shell/Tests/CommandAcknowledgementTests.swift": "726fbbab4dc25f59bbea0796513c41728022f672f03703777296f81f59931303"
+  },
+  "commit_projection": "Own tool, corpus test and documentation changes are committed. Two stale test corrections remain only in the shared working tree with the existing uncommitted resize/transform/no-drafts changes; no clean-HEAD build is claimed.",
+  "working_only_test_corrections": {
+    "Modules/Engine/Formats/Tests/LitematicLayoutTests.swift": "Decision 0701 permits explicit named-region resizing. Both old refusal assertions now verify resized blocks and untouched neighbouring region; mismatched scope and missing source-region refusal assertions remain.",
+    "Modules/Shell/Tests/CommandAcknowledgementTests.swift": "Move acknowledgement checks Preparing rather than its former Move-only wording. The queued Save test verifies that changing a player clears unaccepted input, then makes a new edit before testing scope retirement."
+  },
+  "input": {
+    "path": "fixtures/vanilla-server/1.21.1-r3",
+    "files": 6,
+    "bytes": 60589,
+    "sha256": {
+      "provenance.json": "046e7738e89bb0e5436a1b7a5c45d8aa18d2c9788bcaf47074bd9273be9f60cc",
+      "level.dat": "398ea930b7407935f3243ecb6483254bcb421e673bbca63efd2da4b46f91f102",
+      "region/r.0.0.mca": "c1f47bdc6fa1b831751e0bfbc62aa570b4d2f79491f59f1f856abbe01a8c5c58",
+      "region/r.1.0.mca": "b55e39a9f31d7fe629db42a329e8ed369e225a7ff2c318fa9a44b51398d0e8ef",
+      "entities/r.0.0.mca": "cd335b36ecceb7f85ca0bcb1b4beda654bc646d8e4a41b8ec5d7a7db880baa8c",
+      "entities/r.1.0.mca": "2c4b9a8f22f8e5a5ba5e243cbcb952cea37eaaf54639bffa8582ff7c7907d5f0"
+    }
+  },
+  "verification": [
+    {
+      "command": "test fast",
+      "pid": 87141,
+      "status": "passed",
+      "seconds": 178.311,
+      "source_sha256": "5fa12597f9c23f3dd8983d80c78d207eef15db871747f8b7ed69fdc36954f1e4",
+      "sources_unchanged": true,
+      "run": "20261128T034042.627255Z-889d59",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 87149,
+          "status": "passed",
+          "seconds": 156.865,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 917,
+            "passedTests": 909,
+            "failedTests": 0,
+            "skippedTests": 8,
+            "assertionFailures": 0,
+            "slowestTests": [
+              {
+                "test": "-[DocumentTests.HistoryCapacityTests testWarningPrecedesTheLimitAndClearLetsEditingContinueFromTheCurrentState]",
+                "seconds": 25.754,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.PaintingMirrorBugTests testCopyAndMoveKeepPaintingCenterWallAndIdentityThroughSavedHistory]",
+                "seconds": 7.846,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.MultiFileSaveFailureTests testEveryCrossRegionMoveFailureKeepsParentAndPassengerUUIDsAndConverges]",
+                "seconds": 7.299,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.AnvilPublicationTests testBothSidesOfThe255SectorBoundarySurviveEveryPublicationFailure]",
+                "seconds": 5.805,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.FragmentCatalogTests testUnrelatedNativeEntriesUseTheSameVisitBudgetAsLegacyRecords]",
+                "seconds": 5.796,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.ExternalEntityPlacementBugTests testWholeImportedStructuresKeepOutsideTreesAcrossPositiveAndNegativeSeams]",
+                "seconds": 3.75,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.EditSequenceContractTests testSequenceSeed3955]",
+                "seconds": 3.723,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.EditSequenceContractTests testSequenceSeedA17E]",
+                "seconds": 3.721,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.EditSequenceContractTests testSequenceSeed17]",
+                "seconds": 3.399,
+                "result": "passed"
+              },
+              {
+                "test": "-[FormatsTests.CompactStructureWriterTests testNodeBudgetAccumulatesAcrossCompactRecords]",
+                "seconds": 3.283,
+                "result": "passed"
+              },
+              {
+                "test": "-[FormatsTests.JavaCircuitConnectionTests testWireStepsComponentsAndDotCrossMatchAllThreeClients]",
+                "seconds": 3.069,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.ExternalEntityPlacementBugTests testInsideAndExplicitBlocksOnlyControlsKeepTheSameSaveHistory]",
+                "seconds": 2.49,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.AnvilPublicationTests testEveryExternalReplacementFailureKeepsTheCodecReceiptsAndNeighbors]",
+                "seconds": 2.407,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.WorldQuarantineTests testHealthyBlocksCanBeEditedAndSavedWithoutDroppingMalformedRecords]",
+                "seconds": 2.381,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.MultiFileSaveFailureTests testCyclicTransfersPublishBothEntityRegionsTogetherAndRetryEveryFailure]",
+                "seconds": 2.023,
+                "result": "passed"
+              },
+              {
+                "test": "-[FormatsTests.JavaStairConnectionTests testEveryNativeNeighbourCombinationMatchesAllThreeClients]",
+                "seconds": 2.022,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.PairedPlacementWorldTests testPairedPaintPreviewApplyUndoRedoSaveAcrossChunkAndSectionBoundaries]",
+                "seconds": 1.636,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.CircuitConnectionSaveTests testRailAndWireSaveReopenUndoRedoPreserveTypedForeignDataAcrossRegions]",
+                "seconds": 1.628,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.SpongeBiomeHistoryTests testExplicitAndAutomaticGrowthSaveUndoRedoKeepEveryBiomeOnEveryAxis]",
+                "seconds": 1.455,
+                "result": "passed"
+              },
+              {
+                "test": "-[FormatsTests.NBTWriterValidationTests testDepthAndAggregateNodeLimitsRemainEnforced]",
+                "seconds": 1.326,
+                "result": "passed"
+              }
+            ]
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 87518,
+          "status": "passed",
+          "seconds": 20.834,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 51,
+            "passedTests": 51,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "slowestTests": [
+              {
+                "test": "CommandAcknowledgementTests/testApplyAcknowledgesBeforeItsTaskCanRun()",
+                "seconds": 5.451896905899048,
+                "result": "Passed"
+              },
+              {
+                "test": "AlgorithmCancellationTests/testCancellationReachesInnerLoopsAndNestedAlgorithms()",
+                "seconds": 0.5739729404449463,
+                "result": "Passed"
+              },
+              {
+                "test": "LazyPlayerProfileTests/testFiveThousandProfilesReadOnlyTheSelectedEndpointsAndKeepUnreadableRows()",
+                "seconds": 0.4737430810928345,
+                "result": "Passed"
+              },
+              {
+                "test": "CommandAcknowledgementTests/testSaveAcknowledgesBeforeFileWorkRuns()",
+                "seconds": 0.38374805450439453,
+                "result": "Passed"
+              },
+              {
+                "test": "CommandAcknowledgementTests/testUndoAcknowledgesWithItsReasonBeforeHistoryRuns()",
+                "seconds": 0.3722200393676758,
+                "result": "Passed"
+              },
+              {
+                "test": "CommandAcknowledgementTests/testFindAcknowledgesBeforeScanningColumns()",
+                "seconds": 0.3604999780654907,
+                "result": "Passed"
+              },
+              {
+                "test": "CommandAcknowledgementTests/testFillShowsItsProposalInTheCallingTurn()",
+                "seconds": 0.36018192768096924,
+                "result": "Passed"
+              },
+              {
+                "test": "CommandAcknowledgementTests/testInspectAcknowledgesBeforeDecodingData()",
+                "seconds": 0.3600280284881592,
+                "result": "Passed"
+              },
+              {
+                "test": "CommandAcknowledgementTests/testEscapeRemovesTheGhostInTheCallingTurn()",
+                "seconds": 0.3599259853363037,
+                "result": "Passed"
+              },
+              {
+                "test": "CommandAcknowledgementTests/testMoveAcknowledgesPreparationBeforeReadingSelection()",
+                "seconds": 0.3580859899520874,
+                "result": "Passed"
+              },
+              {
+                "test": "CommandAcknowledgementTests/testOpenAcknowledgesWithRealProgressBeforeReadingSource()",
+                "seconds": 0.3548229932785034,
+                "result": "Passed"
+              },
+              {
+                "test": "SaveRetryTests/testPartialSaveKeepsEditsAndUndoAndCanBeRetried()",
+                "seconds": 0.06637394428253174,
+                "result": "Passed"
+              },
+              {
+                "test": "SaveRetryTests/testUndoAfterPartialSaveStillRequiresWritingTheRestoredState()",
+                "seconds": 0.04401600360870361,
+                "result": "Passed"
+              },
+              {
+                "test": "SaveRetryTests/testClearAfterPartialSaveKeepsThePendingRetryAndAllCurrentChanges()",
+                "seconds": 0.04363608360290527,
+                "result": "Passed"
+              },
+              {
+                "test": "DocumentHistoryTests/testSelectiveUndoKeepsLaterCellsThroughSaveReopenAndUndoRedo()",
+                "seconds": 0.038731932640075684,
+                "result": "Passed"
+              },
+              {
+                "test": "SaveTests/testSaveUndoSaveKeepsSessionHistoryAndReopenStartsFresh()",
+                "seconds": 0.038519978523254395,
+                "result": "Passed"
+              },
+              {
+                "test": "SaveRetryTests/testRetryStillRejectsExternalChangesAfterPartialSave()",
+                "seconds": 0.03715801239013672,
+                "result": "Passed"
+              },
+              {
+                "test": "SaveRetryTests/testFailureAfterReplacementKeepsTheReceiptWithoutClaimingSaveSuccess()",
+                "seconds": 0.03715205192565918,
+                "result": "Passed"
+              },
+              {
+                "test": "CommandAcknowledgementTests/testSavePlayerAcknowledgesBeforeItsTaskCanRun()",
+                "seconds": 0.03272199630737305,
+                "result": "Passed"
+              },
+              {
+                "test": "CommandAcknowledgementTests/testQueuedPlayerSaveCannotFollowAnotherProfileOrAReopenedScope()",
+                "seconds": 0.03219103813171387,
+                "result": "Passed"
+              }
+            ]
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261128T034042.627255Z-889d59/debug.xcresult"
+        }
+      ]
+    },
+    {
+      "command": "test NativeWorldCorpusTests",
+      "pid": 87843,
+      "status": "passed",
+      "seconds": 8.704,
+      "source_sha256": "68342ba82d74b6e44ed56d82dad3f4719a67039f8d63842f8aac36966a695791",
+      "sources_unchanged": true,
+      "run": "20261128T034951.079632Z-1b5bc5",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 87851,
+          "status": "passed",
+          "seconds": 8.365,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "slowestTests": [
+              {
+                "test": "-[WorldFilesTests.NativeWorldCorpusTests testNativeCorpusSaveUndoAndReopenKeepTheContainersAndEntityFiles]",
+                "seconds": 0.396,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.NativeWorldCorpusTests testNativeCorpusKeepsAllTwelveNBTTypesAndPassengerOwnershipAcrossTheRegionBoundary]",
+                "seconds": 0.027,
+                "result": "passed"
+              }
+            ],
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "warm_budget": {
+    "limit_seconds": 180,
+    "measured_seconds": 178.311,
+    "met": true,
+    "includes": "incremental package and Xcode commands, snapshots and compact duration extraction",
+    "limit": "One local warm run, not a cold-build or cross-machine guarantee.",
+    "source_sha256": "5fa12597f9c23f3dd8983d80c78d207eef15db871747f8b7ed69fdc36954f1e4"
+  },
+  "intentional_skips": [
+    {
+      "test": "-[WorldFilesTests.BlockVerificationMeasurementTests testMeasureVerificationAfterRealCaptureEncodeAndRead]",
+      "reason": "Explicit block-verification measurement"
+    },
+    {
+      "test": "-[WorldFilesTests.EntityRecordMeasurementsTests testOptionalNativeStructureSave]",
+      "reason": "Enable optional entity record measurements"
+    },
+    {
+      "test": "-[WorldFilesTests.LegacyCorpusAuditTests testRecordedCollectionThroughSwiftTranslationAndSpongeRoundTrip]",
+      "reason": "Explicit read-only audit of the recorded 2884-file collection"
+    },
+    {
+      "test": "-[WorldFilesTests.StructureEncodingMeasurementTests testMeasureStructureEncoding]",
+      "reason": "Explicit structure encoding measurement"
+    },
+    {
+      "test": "-[WorldFilesTests.StructureSourceCheckMeasurementTests testMeasureStoredSourceCheckAgainstFullReload]",
+      "reason": "Explicit source-check measurement"
+    },
+    {
+      "test": "-[FormatsTests.NBTValidationMeasurementTests testValidationWithoutOutput]",
+      "reason": "Set STRUCTURA_NBT_VALIDATE_MEASURE and STRUCTURA_NBT_VALIDATE_FIXTURE for explicit measurements"
+    },
+    {
+      "test": "-[FormatsTests.SNBTArrayOutputMeasurementTests testFixedRootByteArrayEncoding]",
+      "reason": "Set STRUCTURA_SNBT_ARRAY_MEASURE for an explicit isolated measurement"
+    },
+    {
+      "test": "-[DocumentTests.DocumentPreparationMeasurementTests testMeasureHistoryAndEntityPreparation]",
+      "reason": "Explicit bounded document measurement"
+    }
+  ],
+  "earlier_attempts": [
+    {
+      "run": "20261128T030847.468654Z-82585c",
+      "command": "test fast",
+      "pid": 84697,
+      "status": "failed",
+      "seconds": 219.991,
+      "source_sha256": "e72d0acfa1781b6b49151c9aabca4e661a6da573043a89b11cb7b2cfc419d5da",
+      "sources_unchanged": true,
+      "result": "Initial expectation compared an implicit root containerColumn to the explicit passenger owner; the existing named-region resize test also expected the old refusal. Rail sweep passed in 37.581 s."
+    },
+    {
+      "run": "20261128T032216.858469Z-e82101",
+      "command": "test fast",
+      "pid": 85962,
+      "status": "failed",
+      "seconds": 159.749,
+      "source_sha256": "3d29e999e8fae36db05339f3a75114c12547f74e756307522aaa9f0ec8acd243",
+      "sources_unchanged": true,
+      "result": "Native cases passed; a second old tiny-region shrink refusal was still asserted in the existing Litematic test."
+    },
+    {
+      "run": "20261128T032615.776717Z-2594ae",
+      "command": "test LitematicLayoutTests NativeWorldCorpusTests",
+      "pid": 86363,
+      "status": "passed",
+      "seconds": 8.047,
+      "source_sha256": "389d6c3633c1020bdfec9230b2278f49bdfd9af723865dbf85838a45e8d53272",
+      "sources_unchanged": true,
+      "result": "Native corpus and the corrected named-region resize checks passed together."
+    },
+    {
+      "run": "20261128T032733.999716Z-680447",
+      "command": "test fast",
+      "pid": 86535,
+      "status": "failed",
+      "seconds": 181.81,
+      "source_sha256": "389d6c3633c1020bdfec9230b2278f49bdfd9af723865dbf85838a45e8d53272",
+      "sources_unchanged": true,
+      "result": "917 package cases passed; two hosted expectations still assumed the old Move label and retained unaccepted input after changing player profiles."
+    },
+    {
+      "run": "20261128T034921.259776Z-b083c6",
+      "command": "check --quick (pre-commit)",
+      "status": "failed",
+      "result": "Swift strict naming lint rejected the provenance property server_sha256; corrected and rechecked."
+    }
+  ],
+  "limits": [
+    "The recorded genuine world is vanilla 1.21.1 only; older versions and loaders in T1 remain separate.",
+    "Fast does not launch Java or reproduce Minecraft ticks; R3 game acceptance remains its separate recorded result.",
+    "Input is the existing 60589-byte corpus. Only a temporary data copy is written, not the repository input."
+  ],
+  "final_review_correction": "The pre-commit Swift naming check rejected server_sha256. Renamed the decoded property to serverSha256 with Foundation snake-case decoding; the two corpus cases and strict Swift lint pass after this naming correction. The 178.311-second fast budget belongs to the preceding snapshot; no second full fast run was needed for this test-only decoding change."
+}

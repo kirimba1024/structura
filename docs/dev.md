@@ -30,6 +30,15 @@ Xcode 27.0, Metal Toolchain 27A266a, Swift 6.4, SDK 27.0; macOS 27.0.1, Apple M4
 | Решения / поиск по их тексту | `./dev decisions` / `./dev decisions loadUnaligned` |
 | Release-измерения | `./dev perf run --output <новая-папка> --derived build/dev/derived/performance` |
 
+`fast` включает чтение и Save/Undo настоящего корпуса vanilla 1.21.1-r3 без запуска Java.
+В `run.json` поле `steps[].tests.slowestTests` хранит до 20 самых долгих тестов
+пакета и Xcode до удаления успешного xcresult; `timing_error` обозначает недоступный замер.
+Время всего прогона включает сбор этого компактного результата.
+Полная native-матрица 403 368 вариантов рельсов остаётся в `./dev test Formats`
+и `./dev test JavaCircuitConnectionTests`; fast сохраняет остальные рельсовые
+проверки и не выполняет эту исчерпывающую матрицу. Явное добавление класса к fast
+возвращает полный набор.
+
 Тестовый bundle Xcode линкует тот же пакет самостоятельно; Launcher не запускается.
 `./dev test Minecraft WorldModel Concurrency Formats` проверяет чистые модули без приложения;
 классы и смешанные группы автоматически направляются в свой набор;

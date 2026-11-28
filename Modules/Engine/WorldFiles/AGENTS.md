@@ -27,7 +27,7 @@ Native-копия Litematic проверяет содержимое каждог
 Контракты — [архитектура](../../../docs/architecture.md), проверки — [разработка](../../../docs/dev.md).
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
-Из корня: `./dev map WorldFiles`; тесты — `./dev test WorldFiles`.
+Из корня: `./dev map WorldFiles`; тесты — `./dev test WorldFiles`. NativeWorldCorpusTests входит в fast через WorldFiles: настоящий 1.21.1-r3, точный NBT и Save/Undo/Reopen на одной маленькой временной копии, без Java.
 Подробности и открытые находки: [долг](../../../docs/debt.md).
 
 WorldLocations разрешает ярлыки через WorldDirectory/profileRoot и возвращает нормализованный порядок недавних миров; DIM и split-папки не создают дубли владельца. Поиск владельца заканчивается у корня пути, без ограничения глубины custom dimensions.

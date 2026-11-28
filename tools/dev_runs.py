@@ -3,6 +3,7 @@ import datetime
 import fcntl
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import re
@@ -48,8 +49,33 @@ def compact_output(step, run_dir):
     if step.get("tests") and "-resultBundlePath" in command:
         bundle = Path(command[command.index("-resultBundlePath") + 1])
         if bundle.parent.resolve() == run_dir.resolve() and bundle.is_dir() and not bundle.is_symlink():
+            try:
+                step["tests"]["slowestTests"] = xcresult_test_times(bundle)
+            except (OSError, ValueError, subprocess.SubprocessError) as error:
+                step["timing_error"] = str(error)
             shutil.rmtree(bundle)
             step["result_bundle_removed"] = str(bundle)
+
+
+def xcresult_test_times(bundle):
+    value = json.loads(subprocess.check_output(
+        ["xcrun", "xcresulttool", "get", "test-results", "tests", "--path", str(bundle), "--compact"], text=True, timeout=30))
+    if not isinstance(value, dict) or not isinstance(value.get("testNodes"), list):
+        raise ValueError("The XCTest timing tree is missing")
+    pending = list(value["testNodes"])
+    cases = []
+    while pending:
+        node = pending.pop()
+        pending.extend(node.get("children", []))
+        seconds = node.get("durationInSeconds")
+        if node.get("nodeType") != "Test Case" or type(seconds) not in (float, int) or not math.isfinite(seconds) or seconds < 0:
+            continue
+        name = node.get("nodeIdentifier") or node.get("name")
+        if name:
+            cases.append({"test": name, "seconds": seconds, "result": node.get("result", "unknown")})
+    if not cases:
+        raise ValueError("The XCTest report contains no test-case durations")
+    return sorted(cases, key=lambda case: (-case["seconds"], case["test"]))[:20]
 
 
 def prune_runs(folder):
@@ -191,9 +217,13 @@ def test_summary(command, log=None):
         counts = collections.Counter(status for _, status in cases)
         if counts["skipped"] != skipped:
             raise ValueError("Swift XCTest skipped test count differs from its suite summaries.")
+        timings = re.findall(r"^Test Case '([^'\n]+)' (passed|failed|skipped) \(([0-9]+(?:\.[0-9]+)?) seconds\)\.", output, re.MULTILINE)
+        slowest = sorted(({"test": name, "seconds": float(seconds), "result": status} for name, status, seconds in timings),
+                         key=lambda case: (-case["seconds"], case["test"]))[:20]
         return {"result": "Passed" if failures == 0 else "Failed", "totalTestCount": total,
                 "passedTests": counts["passed"], "failedTests": counts["failed"],
                 "skippedTests": counts["skipped"], "assertionFailures": failures,
+                "slowestTests": slowest,
                 "testFailures": [{"testIdentifierString": name, "failureText": "Test case failed; see full log"}
                                  for name, status in cases if status == "failed"]}
     if not command or command[0] != "xcodebuild" or not {"test", "test-without-building"}.intersection(command):
@@ -307,7 +337,6 @@ def execute(root, folder, label, make_steps):
                 metadata["status"] = "changed"
                 metadata["reason"] = "Sources changed during the run; results do not verify the current snapshot."
                 exit_code = 1
-        metadata["seconds"] = round(time.monotonic() - started, 3)
         metadata["exit_code"] = exit_code
         if metadata["steps"] and metadata["steps"][-1]["status"] == "running":
             metadata["steps"][-1]["status"] = metadata["status"]
@@ -318,6 +347,7 @@ def execute(root, folder, label, make_steps):
             metadata["retention_error"] = str(error)
             metadata["status"] = "failed"
             exit_code = metadata["exit_code"] = 1
+        metadata["seconds"] = round(time.monotonic() - started, 3)
         write_json(report, metadata)
         try:
             prune_runs(folder)

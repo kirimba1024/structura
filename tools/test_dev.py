@@ -60,10 +60,41 @@ class DevelopmentCommandsTests(unittest.TestCase):
         self.assertTrue(bundle.exists())
         self.assertGreater(log.stat().st_size, dev_runs.MAX_LOG_BYTES)
         step.update(status="passed", tests={"result": "Passed"})
-        dev_runs.compact_output(step, folder)
+        timings = [{"test": "Suite/testSlow", "seconds": 2.5, "result": "Passed"}]
+        with patch.object(dev_runs, "xcresult_test_times", return_value=timings) as extract:
+            dev_runs.compact_output(step, folder)
+        extract.assert_called_once_with(bundle)
+        self.assertEqual(step["tests"]["slowestTests"], timings)
         self.assertFalse(bundle.exists())
         self.assertTrue(step["log_truncated"])
         self.assertLess(log.stat().st_size, dev_runs.MAX_LOG_BYTES + 100)
+
+    def test_xcode_timings_keep_twenty_cases_without_counting_suites_or_case_runs(self):
+        cases = [{"nodeType": "Test Case", "nodeIdentifier": f"Suite/test{index}", "durationInSeconds": index + 0.25, "result": "Passed",
+                  "children": [{"nodeType": "Test Case Run", "durationInSeconds": 10000, "name": "run"}]} for index in range(25)]
+        for seconds in [None, -1, float("nan"), float("inf"), "15 s", True]:
+            cases.append({"nodeType": "Test Case", "name": "Invalid", "durationInSeconds": seconds})
+        value = {"testNodes": [{"nodeType": "Test Suite", "name": "Suite", "durationInSeconds": 20000, "children": cases}]}
+        with patch.object(dev_runs.subprocess, "check_output", return_value=json.dumps(value)):
+            timings = dev_runs.xcresult_test_times(self.root / "report.xcresult")
+        self.assertEqual(len(timings), 20)
+        self.assertEqual(timings[0], {"test": "Suite/test24", "seconds": 24.25, "result": "Passed"})
+        self.assertEqual(timings[-1]["test"], "Suite/test5")
+
+    def test_missing_timing_data_is_recorded_without_retaining_successful_bundles_or_changing_test_results(self):
+        folder = self.root / "timing-unavailable"
+        folder.mkdir()
+        log = folder / "test.log"
+        log.write_text("passed")
+        bundle = folder / "test.xcresult"
+        bundle.mkdir()
+        step = {"status": "passed", "log": str(log), "command": ["xcodebuild", "-resultBundlePath", str(bundle)], "tests": {"result": "Passed"}}
+        with patch.object(dev_runs, "xcresult_test_times", side_effect=ValueError("No timing tree")):
+            dev_runs.compact_output(step, folder)
+        self.assertEqual(step["status"], "passed")
+        self.assertEqual(step["tests"]["result"], "Passed")
+        self.assertEqual(step["timing_error"], "No timing tree")
+        self.assertFalse(bundle.exists())
 
     def test_storage_budget_refuses_low_free_space_before_measuring_output(self):
         with patch.object(dev_runs.shutil, "disk_usage", return_value=SimpleNamespace(free=dev_runs.MIN_FREE_BYTES-1)), \
@@ -498,6 +529,18 @@ class DevelopmentCommandsTests(unittest.TestCase):
         self.assertFalse(all_tests)
         self.assertEqual(set(hosted),{"StructuraTests/"+name for name in ["AlgorithmCancellationTests", "DocumentHistoryTests", "DocumentReadTests", "SaveResponsivenessTests", "SaveRetryTests", "SaveTests", "LazyPlayerProfileTests", "CommandAcknowledgementTests"]})
 
+    def test_fast_excludes_only_the_exhaustive_rail_matrix_and_explicit_requests_keep_it(self):
+        for groups in [["fast"], ["Formats"], ["fast", "JavaCircuitConnectionTests"]]:
+            args = SimpleNamespace(command="test", groups=groups, configuration="Debug", asan=False)
+            steps = dev.steps_for(args, self.root)
+            command = next(command for name, command, _ in steps if name == "package-tests")
+            self.assertEqual("--skip" in command, groups == ["fast"])
+            if "--skip" in command:
+                expression = command[command.index("--skip")+1]
+                self.assertRegex("FormatsTests.JavaCircuitConnectionTests/testRailEndpointsCurvesRisesAndJunctionsMatchAllThreeClients", expression)
+                self.assertNotRegex("FormatsTests.JavaCircuitConnectionTests/testRailKeepsPoweredWaterAndRejectsUnknownEndpoint", expression)
+                self.assertNotRegex("FormatsTests.JavaCircuitConnectionTests/testRailEndpointsCurvesRisesAndJunctionsMatchAllThreeClientsExtra", expression)
+
     def test_result_bundle_is_checked_for_executed_tests(self):
         value = {"result": "Passed", "totalTestCount": 0, "passedTests": 0, "failedTests": 0,
                  "skippedTests": 0, "testFailures": []}
@@ -524,6 +567,8 @@ class DevelopmentCommandsTests(unittest.TestCase):
         self.assertEqual(summary["assertionFailures"], 2)
         self.assertEqual(summary["result"], "Failed")
         self.assertEqual(summary["testFailures"], [{"testIdentifierString": "Second.one", "failureText": "Test case failed; see full log"}])
+        self.assertEqual(summary["slowestTests"], [{"test": name, "seconds": 0.01, "result": result}
+                                                  for name, result in [("First.one", "passed"), ("First.two", "passed"), ("Second.one", "failed")]])
 
     def test_swift_footer_cannot_replace_missing_xctest_results(self):
         log = self.root / "tests.log"

@@ -12,6 +12,11 @@ with the required local Java, server JAR, accepted EULA and oracle paths from
 
 [R3 acceptance and limits](../../measurements/r3-game-rewrite-2026-11-08.json).
 
+`./dev test fast` includes `NativeWorldCorpusTests` from WorldFiles: the pinned
+files, twelve NBT types, passengers, and Save/Undo/Redo/reopen are checked without
+starting Java. Writes use one temporary 60 KB copy; the recorded source stays unchanged.
+This does not replace the separate game tick checks or cover other game versions.
+
 `1.21.1-semantics` is a separate four-chunk vanilla input for physical relighting,
 Paint connections, paired plants and water flow. It contains the unedited
 glowstone room, connection neighbours, farmland and water tray.
