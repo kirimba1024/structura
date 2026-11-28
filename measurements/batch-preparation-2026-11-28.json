@@ -1,0 +1,2078 @@
+{
+  "scope": "A10: remove the unused pre-edit Batch capture; comparable CPU/RSS and output correctness for Fill/Replace",
+  "base_commit": "5854069129a30a8c9b61463df35cd30b69f99486",
+  "status": "specified A10 Fill/Replace scenarios verified; no permanent runtime changes in this measurement block",
+  "historical_reference": {
+    "commit": "d3507ea8f529569b66ab05df6c9fba27489fbf23",
+    "path": "Modules/Features/Batch/Sources/NativeBatch.swift",
+    "sha256": "69166ab24a571fbd10955cea2d1f78cc1b61c1e28a7d6d696f23de79af001107",
+    "existing_fix_commit": "b7805a384f2ac31db4b0ea842715967a63d49810"
+  },
+  "method": [
+    "One Release executable runs the current NativeBatch.run and BatchRequest through a temporary branch in the existing WorldOracle entry point. No GUI/app launcher is started.",
+    "Eager reconstructs the historical unused document.readSelection before Fill/Replace; lazy is the current operation. The extra result is dropped before editing, not artificially retained during export. This is not an old complete application binary.",
+    "Each sample is a separate executable and a fresh Python parent with exactly one child. perf_counter spans spawn through ready exported file, trace and process exit. RUSAGE_CHILDREN provides user+system CPU and Darwin whole-process peak RSS before independent output validation.",
+    "Three pairs for structure Replace and world Fill at 128 cubed use eager/lazy, lazy/eager, eager/lazy order. Other combinations have one pair and provide boundary/correctness samples, not statistically supported speed comparisons.",
+    "Both world and structure cover Fill and Replace at one cell, 128 cubed and 4,194,304 cells. Refusals cover above the edit cell budget, unavailable world column and outside structure bounds.",
+    "Existing independent Python NBT encoding/decoding from tools/world_contracts.py and tools/package-check.py constructs inputs and verifies outputs; no downloads or new parser."
+  ],
+  "fixtures": {
+    "input_bytes": 462491,
+    "input_sha256": {
+      "small.schem": {
+        "small.schem": "df4bdcc6f51b0a3767c01ba38197fbf78f98ca6a94241a89a4b25e7f6cb86924"
+      },
+      "world": {
+        "entities/r.0.0.mca": "2f9109c8721dd776880473c7fd37795fc208363c44c9621d663afcb179a28b0f",
+        "level.dat": "2bbbd7c39026af748a295f458fa35cc99fbce3153ba225941a5ef2f078300e79",
+        "region/r.-1.-1.mca": "360b76e642569d7d6e414ea08c56a6abc1e05cab7b7f9379a3ea36b3a1e97748",
+        "region/r.-1.0.mca": "41a285189d83f5389e011cb68013eeae3c7bbf925bba8424f990a945c7a665ab",
+        "region/r.0.-1.mca": "92ef8e90ae66e9e169221c033da3c7c858fb186c09878ee960d8d933457df788",
+        "region/r.0.0.mca": "c69e93edc232e371a86633b288fc62751ae7d5465cd30bc3c5a44bb76761cb8c"
+      },
+      "limit.schem": {
+        "limit.schem": "004e7262693a5561566763ce0bdc3f5247a08a68e0a694797e7525952856ec0c"
+      },
+      "large.schem": {
+        "large.schem": "f0f5066ef2cbce848a283a4f51e97afb12c4d5acf10af3a15397ac1a03fd6b29"
+      }
+    },
+    "structures": "Sponge v2: 4x4x4, 128x130x128 with air padding outside the 128-cubed edit, and 128x256x128 maximum volume. Stone body, chest outside smaller edits or retained by exact Replace, foreign root fields, exterior pig root with chicken passenger.",
+    "world": "Generated 1.21.1 level.dat, 100 known columns including one-column border, 24 sections per column, stone at Y 0...255 and air elsewhere. One pig with passenger in the selected large region. No source world is saved.",
+    "typed_data": "Foreign values cover all twelve NBT tags, signed zero float/double bytes, long 9007199254740993, typed empty long list, nested compound, arrays and chest item data.",
+    "requested_state": "minecraft:dirt; Replace source is exactly minecraft:stone. Equal-opacity states keep lighting a separate task."
+  },
+  "checks": {
+    "processes": 38,
+    "successful_outputs_independently_decoded": 32,
+    "refusals_without_output": 6,
+    "every_structure_cell_compared_with_independent_expected_edit": true,
+    "every_world_cell_expected_to_be_dirt": true,
+    "typed_root_container_items_and_entity_passengers_preserved_where_present": true,
+    "all_input_files_unchanged_after_every_sample": true,
+    "all_success_cases_have_identical_eager_and_lazy_output_sha256": true,
+    "one_export_capture_after_edit_in_each_success": true,
+    "before_edit_captures_eager": 1,
+    "before_edit_captures_lazy": 0
+  },
+  "counter_interpretation": [
+    "before_cells/after_cells are captured array lengths, not a count of every internal edit/encode cell access.",
+    "store_reads/store_decodes/store_hits are WorldStore-level counters. store_bytes is final resident cache cost, not bytes read from disk or cumulative allocated bytes.",
+    "The unused 128-cubed capture adds 2,097,152 UInt32 indices (8 MiB logical index payload); maximum adds 4,194,304 indices (16 MiB). No general allocator instrumentation or total-allocation claim."
+  ],
+  "summary": {
+    "over-limit": {
+      "eager": {
+        "samples": 1,
+        "milliseconds": 23.430332999999997,
+        "cpu_ms": 19.341,
+        "peak_rss_bytes": 13172736
+      },
+      "lazy": {
+        "samples": 1,
+        "milliseconds": 20.087249999999997,
+        "cpu_ms": 16.512999999999998,
+        "peak_rss_bytes": 13041664
+      },
+      "identical_outputs": false
+    },
+    "small-fill": {
+      "eager": {
+        "samples": 1,
+        "milliseconds": 481.325,
+        "cpu_ms": 26.343999999999998,
+        "peak_rss_bytes": 16924672
+      },
+      "lazy": {
+        "samples": 1,
+        "milliseconds": 29.96475,
+        "cpu_ms": 22.69,
+        "peak_rss_bytes": 16793600
+      },
+      "identical_outputs": true
+    },
+    "small-replace": {
+      "eager": {
+        "samples": 1,
+        "milliseconds": 28.366749999999996,
+        "cpu_ms": 21.535,
+        "peak_rss_bytes": 16957440
+      },
+      "lazy": {
+        "samples": 1,
+        "milliseconds": 29.65275,
+        "cpu_ms": 22.499,
+        "peak_rss_bytes": 16859136
+      },
+      "identical_outputs": true
+    },
+    "structure-large": {
+      "eager": {
+        "samples": 3,
+        "milliseconds": 493.1878750000001,
+        "cpu_ms": 484.566,
+        "peak_rss_bytes": 56066048
+      },
+      "lazy": {
+        "samples": 3,
+        "milliseconds": 352.151083,
+        "cpu_ms": 344.715,
+        "peak_rss_bytes": 47513600
+      },
+      "identical_outputs": true
+    },
+    "structure-large-fill": {
+      "eager": {
+        "samples": 1,
+        "milliseconds": 471.472959,
+        "cpu_ms": 465.04599999999994,
+        "peak_rss_bytes": 55066624
+      },
+      "lazy": {
+        "samples": 1,
+        "milliseconds": 350.937209,
+        "cpu_ms": 344.12199999999996,
+        "peak_rss_bytes": 49397760
+      },
+      "identical_outputs": true
+    },
+    "structure-limit": {
+      "eager": {
+        "samples": 1,
+        "milliseconds": 892.542958,
+        "cpu_ms": 882.232,
+        "peak_rss_bytes": 71778304
+      },
+      "lazy": {
+        "samples": 1,
+        "milliseconds": 611.4481669999999,
+        "cpu_ms": 602.834,
+        "peak_rss_bytes": 69353472
+      },
+      "identical_outputs": true
+    },
+    "structure-limit-replace": {
+      "eager": {
+        "samples": 1,
+        "milliseconds": 988.3458329999999,
+        "cpu_ms": 858.0739999999998,
+        "peak_rss_bytes": 62242816
+      },
+      "lazy": {
+        "samples": 1,
+        "milliseconds": 595.626417,
+        "cpu_ms": 588.6270000000001,
+        "peak_rss_bytes": 67960832
+      },
+      "identical_outputs": true
+    },
+    "structure-outside": {
+      "eager": {
+        "samples": 1,
+        "milliseconds": 20.305625,
+        "cpu_ms": 16.288,
+        "peak_rss_bytes": 14991360
+      },
+      "lazy": {
+        "samples": 1,
+        "milliseconds": 19.087417,
+        "cpu_ms": 16.006,
+        "peak_rss_bytes": 14467072
+      },
+      "identical_outputs": false
+    },
+    "unavailable": {
+      "eager": {
+        "samples": 1,
+        "milliseconds": 18.980209000000002,
+        "cpu_ms": 16.101999999999997,
+        "peak_rss_bytes": 13729792
+      },
+      "lazy": {
+        "samples": 1,
+        "milliseconds": 20.483625,
+        "cpu_ms": 17.316,
+        "peak_rss_bytes": 14385152
+      },
+      "identical_outputs": false
+    },
+    "world-large": {
+      "eager": {
+        "samples": 3,
+        "milliseconds": 468.155166,
+        "cpu_ms": 461.95599999999996,
+        "peak_rss_bytes": 34455552
+      },
+      "lazy": {
+        "samples": 3,
+        "milliseconds": 331.830333,
+        "cpu_ms": 325.019,
+        "peak_rss_bytes": 34258944
+      },
+      "identical_outputs": true
+    },
+    "world-large-replace": {
+      "eager": {
+        "samples": 1,
+        "milliseconds": 482.97520799999995,
+        "cpu_ms": 448.281,
+        "peak_rss_bytes": 35078144
+      },
+      "lazy": {
+        "samples": 1,
+        "milliseconds": 320.08095799999995,
+        "cpu_ms": 312.555,
+        "peak_rss_bytes": 34127872
+      },
+      "identical_outputs": true
+    },
+    "world-limit-fill": {
+      "eager": {
+        "samples": 1,
+        "milliseconds": 811.520375,
+        "cpu_ms": 800.4979999999999,
+        "peak_rss_bytes": 47759360
+      },
+      "lazy": {
+        "samples": 1,
+        "milliseconds": 555.146125,
+        "cpu_ms": 546.872,
+        "peak_rss_bytes": 47431680
+      },
+      "identical_outputs": true
+    },
+    "world-limit-replace": {
+      "eager": {
+        "samples": 1,
+        "milliseconds": 861.5698329999999,
+        "cpu_ms": 827.653,
+        "peak_rss_bytes": 48349184
+      },
+      "lazy": {
+        "samples": 1,
+        "milliseconds": 565.3969169999999,
+        "cpu_ms": 556.3149999999999,
+        "peak_rss_bytes": 49201152
+      },
+      "identical_outputs": true
+    },
+    "world-small": {
+      "eager": {
+        "samples": 1,
+        "milliseconds": 29.641292,
+        "cpu_ms": 21.73,
+        "peak_rss_bytes": 16875520
+      },
+      "lazy": {
+        "samples": 1,
+        "milliseconds": 28.490000000000002,
+        "cpu_ms": 20.901999999999997,
+        "peak_rss_bytes": 16957440
+      },
+      "identical_outputs": true
+    },
+    "world-small-fill": {
+      "eager": {
+        "samples": 1,
+        "milliseconds": 34.969208,
+        "cpu_ms": 22.742,
+        "peak_rss_bytes": 16859136
+      },
+      "lazy": {
+        "samples": 1,
+        "milliseconds": 27.954541999999996,
+        "cpu_ms": 20.58,
+        "peak_rss_bytes": 16908288
+      },
+      "identical_outputs": true
+    }
+  },
+  "verification": [
+    {
+      "run": "20261128T063221.280696Z-f7df2d",
+      "status": "changed",
+      "step_results": {
+        "batch-measurement-build": {
+          "status": "passed",
+          "seconds": 127.274
+        },
+        "batch-measurements": {
+          "status": "passed",
+          "seconds": 24.273
+        }
+      },
+      "changed_sources": [
+        "Modules/Features/DataEditing/Composition/DataWorkspace.swift",
+        "Modules/Features/DataEditing/Composition/PlayerEditing.swift",
+        "Modules/Features/DataEditing/Sources/PlayerSession.swift",
+        "Modules/Shell/Tests/ClientArtworkTests.swift",
+        "Modules/Shell/Tests/ClipboardAndRoomOwnershipTests.swift",
+        "Modules/UI/PixelUI/Artwork/sources.json",
+        "Modules/UI/PixelUI/Artwork/tool-export-model.png",
+        "Modules/UI/PixelUI/Sources/PixelActionSymbols.swift"
+      ],
+      "retention": "The shared runner pruned the original run metadata at its five-run limit; per-operation commands, PIDs, CPU/RSS and scoped dependency SHA-256 remain in this report."
+    },
+    {
+      "command": "A10 Batch remaining Fill/Replace size combinations on the same immutable measured executable",
+      "pid": 11359,
+      "head": "5854069129a30a8c9b61463df35cd30b69f99486",
+      "status": "changed",
+      "source_sha256": "72b4a1765707ab964df888086a2c10b0d1d88d6c0f6584fd1ef194cc48c4a66f",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Shell/Tests/OwnedAuxiliaryActionsTests.swift"
+      ],
+      "seconds": 21.051,
+      "steps": [
+        {
+          "name": "batch-remaining-cases",
+          "command": [
+            "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+            "-B",
+            "/private/tmp/structura-batch-preparation-2026-11-28/extra.py",
+            "suite",
+            "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261128T064147.771923Z-1392c1/batch-remaining-cases.log",
+          "pid": 11364,
+          "seconds": 20.658,
+          "exit_code": 0,
+          "tests": null
+        }
+      ],
+      "run": "20261128T064147.771923Z-1392c1"
+    }
+  ],
+  "source_verification": {
+    "paths": [
+      "Modules/Engine/Concurrency/",
+      "Modules/Engine/Minecraft/",
+      "Modules/Engine/WorldModel/",
+      "Modules/Engine/FileIO/",
+      "Modules/Engine/Formats/",
+      "Modules/Engine/Assets/",
+      "Modules/Engine/Voxel/",
+      "Modules/Engine/Meshing/",
+      "Modules/Engine/Document/",
+      "Modules/Engine/WorldFiles/",
+      "Modules/Engine/MapsCore/",
+      "Modules/Engine/Streaming/",
+      "Modules/Engine/RenderStyle/",
+      "Modules/Features/Batch/",
+      "Modules/Features/Analysis/",
+      "Modules/Tools/WorldOracle/"
+    ],
+    "file_count": 1034,
+    "sha256": "5970a4968abb99bebc0a896175e2b6964dbbc5a87d3b3219ad6f7ccf7ccea46a",
+    "unchanged_during_run": true,
+    "compiled_targets": [
+      "structura-world-oracle-product",
+      "Batch",
+      "Analysis",
+      "Streaming",
+      "MapsCore",
+      "WorldFiles",
+      "Document",
+      "Meshing",
+      "Voxel",
+      "Assets",
+      "Structura_Assets",
+      "RenderStyle",
+      "Concurrency",
+      "Formats",
+      "Structura_Formats",
+      "FileIO",
+      "WorldModel",
+      "Minecraft"
+    ],
+    "compiled_target_graph_sha256": "fa1f7e56eab85580a1ad733eaeb7a9530675498be63969e41b741553f6743f81",
+    "changes_outside_measured_dependencies": [
+      "Modules/Features/DataEditing/Composition/DataWorkspace.swift",
+      "Modules/Features/DataEditing/Composition/PlayerEditing.swift",
+      "Modules/Features/DataEditing/Sources/PlayerSession.swift",
+      "Modules/Shell/Tests/ClientArtworkTests.swift",
+      "Modules/Shell/Tests/ClipboardAndRoomOwnershipTests.swift",
+      "Modules/UI/PixelUI/Artwork/sources.json",
+      "Modules/UI/PixelUI/Artwork/tool-export-model.png",
+      "Modules/UI/PixelUI/Sources/PixelActionSymbols.swift"
+    ]
+  },
+  "temporary_instrumentation": {
+    "original_native_batch_sha256": "45f8cd0f99f041c94a7c3b192bcdd6d03fee1a9a0ca59ad56803bd1deb4d7e87",
+    "instrumented_native_batch_sha256": "039e368356bf13d93a98cb1a29466c94bc2ed18823bee31d95bb47fac153abde",
+    "patch": "--- a/Modules/Features/Batch/Sources/NativeBatch.swift\n+++ b/Modules/Features/Batch/Sources/NativeBatch.swift\n@@ -49,23 +49,39 @@\n         guard let selection = request.selection ?? source?.bounds else { throw WorldError.invalid(\"World batch operations require --selection x,y,z:x,y,z\") }\n         let input = try await pool.run { try DocumentOpening.storage(request.input) }\n         let context = source.map(DocumentPersistence.structure) ?? .world(input)\n-        let document = DocumentContent(world: input, structure: source, context: context).document\n+        let content = DocumentContent(world: input, structure: source, context: context)\n+        let document = content.document\n+        let measurement = ProcessInfo.processInfo.environment[\"STRUCTURA_BATCH_CAPTURE_MODE\"]\n+        var beforeCaptures = 0\n+        var beforeCells = 0\n+        var afterCaptures = 0\n+        var afterCells = 0\n         func selectionValue() async throws -> BlockClipboard {\n             if let source, request.selection == nil { return source.clipboard }\n-            return try await document.readSelection(selection)\n+            let value = try await document.readSelection(selection)\n+            beforeCaptures += 1\n+            beforeCells += value.indices.count\n+            return value\n         }\n         func exportDocument(worldSelection: BlockSelection) async throws {\n             if let source {\n                 let view = await document.snapshot()\n-                try await pool.run {\n-                    try source.export(source.capture(view), to: request.output, extent: view.extent, publication: .create)\n+                let count = try await pool.run {\n+                    let value = try source.capture(view)\n+                    try source.export(value, to: request.output, extent: view.extent, publication: .create)\n+                    return value.indices.count\n                 }\n+                afterCaptures += 1\n+                afterCells += count\n             } else {\n                 let result = try await document.copy(worldSelection, id: UUID())\n+                afterCaptures += 1\n+                afterCells += result.indices.count\n                 try await pool.run { try StructureFormat.write(result, to: request.output, publication: .create) }\n             }\n         }\n         var warnings: [String] = []\n+        if measurement == \"eager\", request.command == .fill || request.command == .replace { _ = try await selectionValue() }\n         switch request.command {\n         case .convert, .recoverDraft: break\n         case .ground, .dome:\n@@ -167,6 +183,16 @@\n             }\n             _ = try await document.edit([edit], label: request.command.rawValue.capitalized, id: UUID())\n             try await exportDocument(worldSelection: selection)\n+        }\n+        if let measurement {\n+            let stats = await content.store.statistics()\n+            let trace: [String: Any] = [\n+                \"mode\": measurement, \"before_captures\": beforeCaptures, \"before_cells\": beforeCells,\n+                \"after_captures\": afterCaptures, \"after_cells\": afterCells,\n+                \"store_reads\": stats.reads, \"store_decodes\": stats.decodes, \"store_hits\": stats.hits, \"store_bytes\": stats.bytes,\n+            ]\n+            let line = \"A10_BATCH_TRACE \" + String(decoding: try JSONSerialization.data(withJSONObject: trace, options: [.sortedKeys]), as: UTF8.self) + \"\\n\"\n+            try FileHandle.standardOutput.write(contentsOf: Data(line.utf8))\n         }\n         return try encode(ConversionResult(warnings: warnings, output: request.output.path))\n     }\n",
+    "bridge": {
+      "Modules/Package.swift": {
+        "original_sha256": "20e3cae5c72cbe5ff2f2e050f9c67aa65ef497247aa1cfb34bfcdec96833159d",
+        "instrumented_sha256": "a4b44c422315f6060c1558654ec24330ae2ee6b99d2dc381c768e85942877505",
+        "original_file": "bridge-original-0",
+        "patch": "--- a/Modules/Package.swift\n+++ b/Modules/Package.swift\n@@ -35,7 +35,7 @@\n             name: \"AtlasPrototype\", dependencies: [\"AtlasCore\", \"Assets\", \"Diagnostics\", \"Meshing\", \"WorldFiles\", \"WorldModel\", \"MapsCore\"],\n             path: \"Tools/AtlasPrototype/Sources\"),\n         .executableTarget(\n-            name: \"WorldOracle\", dependencies: [\"Concurrency\", \"Document\", \"Formats\", \"Minecraft\", \"Voxel\", \"WorldFiles\", \"WorldModel\"],\n+            name: \"WorldOracle\", dependencies: [\"Batch\", \"Concurrency\", \"Document\", \"Formats\", \"Minecraft\", \"Voxel\", \"WorldFiles\", \"WorldModel\"],\n             path: \"Tools/WorldOracle/Sources\"),\n         .testTarget(\n             name: \"WorldOracleTests\", dependencies: [\"WorldOracle\", \"TestSupport\", \"Formats\", \"WorldFiles\", \"WorldModel\"], path: \"Tools/WorldOracle/Tests\"),\n"
+      },
+      "Modules/Tools/WorldOracle/Sources/WorldOracle.swift": {
+        "original_sha256": "1d943fb10b7942293046ef9f048db73ce1e365ecdea3611b397cd5298e2039f8",
+        "instrumented_sha256": "403449d38d29bcf86e5bd37bbbeea35229c6d271829de3d9faf4b4779cd87ea9",
+        "original_file": "bridge-original-1",
+        "patch": "--- a/Modules/Tools/WorldOracle/Sources/WorldOracle.swift\n+++ b/Modules/Tools/WorldOracle/Sources/WorldOracle.swift\n@@ -1,3 +1,4 @@\n+import Batch\n import Darwin\n import Document\n import Formats\n@@ -149,6 +150,11 @@\n     }\n \n     private static func run(_ args: [String]) async throws {\n+        if args.first == \"--batch\" {\n+            let output = try await NativeBatch.run(BatchRequest(Array(args.dropFirst())))\n+            print(output)\n+            return\n+        }\n         guard let command = args.first, [\"inspect\", \"edit\", \"edit-block\", \"edit-blocks\", \"edit-sequence\", \"verify\", \"edit-stop\"].contains(command),\n             args.count == (command == \"edit-stop\" ? 5 : 4)\n         else {\n"
+      }
+    },
+    "restored_sources": {
+      "Modules/Features/Batch/Sources/NativeBatch.swift": "45f8cd0f99f041c94a7c3b192bcdd6d03fee1a9a0ca59ad56803bd1deb4d7e87",
+      "Modules/Package.swift": "20e3cae5c72cbe5ff2f2e050f9c67aa65ef497247aa1cfb34bfcdec96833159d",
+      "Modules/Tools/WorldOracle/Sources/WorldOracle.swift": "1d943fb10b7942293046ef9f048db73ce1e365ecdea3611b397cd5298e2039f8"
+    },
+    "executable": {
+      "sha256": "93c94891684bbe7f09b9313481aa854cca72ac8ec23ebe8b4c1d15d07e59feff",
+      "bytes": 16856552
+    },
+    "probe_sha256": "b3a3449489e9b53f856b42d6034379fbdde2f33ca36cb2b4ec777b72c62f92f9",
+    "extension_sha256": "fb54fe01996e597103ee08c3368b49b923f3d7a1abe10a676db0fb5a815ceddd"
+  },
+  "limits": [
+    "The whole-tree runner status is changed because other work edited files outside the 18 compiled target dependencies. The measured dependency closure (1,034 files) was unchanged during the first build/series; the second series used the same SHA-256-verified immutable executable. These results do not verify the entire application worktree.",
+    "Synthetic mostly uniform, highly compressible input; warm filesystem and three descriptive fresh-process pairs. The first one-cell eager launch took 481 ms wall but only 26 ms CPU, so its startup difference is not reported as a one-cell optimisation gain.",
+    "No visible window, GPU, physical cold-cache measurement, user-world write or server acceptance. World 128-cubed peak RSS was nearly unchanged; no universal memory-reduction claim.",
+    "The existing runtime fix predates this measurement. There is no new production feature, shared cache, permanent diagnostic switch or batch API.",
+    "A7/A8 measurements and concurrent user input I4 remain separate."
+  ],
+  "earlier_failed_build": {
+    "run": "20261128T062106.534547Z-283fac",
+    "command": "./dev release",
+    "pid": 5402,
+    "result": "Compilation stopped in unrelated Shell CommandArtwork: non-exhaustive artwork switch and missing ClientArtwork.resized. No Batch command executed. Target-only headless product was subsequently built with the common Release cache."
+  },
+  "samples": [
+    {
+      "case": "over-limit",
+      "mode": "eager",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/over-limit-eager-1.schem",
+        "--selection",
+        "0,0,0:127,256,127",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 8277,
+      "exit_code": 1,
+      "milliseconds": 23.430332999999997,
+      "cpu_ms": 19.341,
+      "peak_rss_bytes": 13172736,
+      "stderr": "Error: An editing selection supports up to 4,194,304 blocks across 64 chunk columns\n",
+      "refusal": "Error: An editing selection supports up to 4,194,304 blocks across 64 chunk columns"
+    },
+    {
+      "case": "over-limit",
+      "mode": "lazy",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/over-limit-lazy-1.schem",
+        "--selection",
+        "0,0,0:127,256,127",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 8279,
+      "exit_code": 1,
+      "milliseconds": 20.087249999999997,
+      "cpu_ms": 16.512999999999998,
+      "peak_rss_bytes": 13041664,
+      "stderr": "Error: An editing selection supports up to 4,194,304 blocks across 64 chunk columns\n",
+      "refusal": "Error: An editing selection supports up to 4,194,304 blocks across 64 chunk columns"
+    },
+    {
+      "case": "small-fill",
+      "mode": "eager",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/small.schem",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/small-fill-eager-1.schem",
+        "--selection",
+        "1,1,1:1,1,1",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 8252,
+      "exit_code": 0,
+      "milliseconds": 481.325,
+      "cpu_ms": 26.343999999999998,
+      "peak_rss_bytes": 16924672,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 64,
+        "before_captures": 1,
+        "before_cells": 1,
+        "mode": "eager",
+        "store_bytes": 11455,
+        "store_decodes": 1,
+        "store_hits": 1,
+        "store_reads": 1
+      },
+      "verified": {
+        "size": [
+          4,
+          4,
+          4
+        ],
+        "entities": 1,
+        "output_bytes": 513
+      },
+      "output_sha256": "b481fa5342a48e25f607dc194c9ca7bdece8744a778e60e67657b9990b955626"
+    },
+    {
+      "case": "small-fill",
+      "mode": "lazy",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/small.schem",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/small-fill-lazy-1.schem",
+        "--selection",
+        "1,1,1:1,1,1",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 8254,
+      "exit_code": 0,
+      "milliseconds": 29.96475,
+      "cpu_ms": 22.69,
+      "peak_rss_bytes": 16793600,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 64,
+        "before_captures": 0,
+        "before_cells": 0,
+        "mode": "lazy",
+        "store_bytes": 11455,
+        "store_decodes": 1,
+        "store_hits": 0,
+        "store_reads": 1
+      },
+      "verified": {
+        "size": [
+          4,
+          4,
+          4
+        ],
+        "entities": 1,
+        "output_bytes": 513
+      },
+      "output_sha256": "b481fa5342a48e25f607dc194c9ca7bdece8744a778e60e67657b9990b955626"
+    },
+    {
+      "case": "small-replace",
+      "mode": "eager",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "replace",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/small.schem",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/small-replace-eager-1.schem",
+        "--selection",
+        "1,1,1:1,1,1",
+        "--block",
+        "minecraft:dirt",
+        "--from",
+        "minecraft:stone"
+      ],
+      "pid": 8256,
+      "exit_code": 0,
+      "milliseconds": 28.366749999999996,
+      "cpu_ms": 21.535,
+      "peak_rss_bytes": 16957440,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 64,
+        "before_captures": 1,
+        "before_cells": 1,
+        "mode": "eager",
+        "store_bytes": 11455,
+        "store_decodes": 1,
+        "store_hits": 1,
+        "store_reads": 1
+      },
+      "verified": {
+        "size": [
+          4,
+          4,
+          4
+        ],
+        "entities": 1,
+        "output_bytes": 513
+      },
+      "output_sha256": "b481fa5342a48e25f607dc194c9ca7bdece8744a778e60e67657b9990b955626"
+    },
+    {
+      "case": "small-replace",
+      "mode": "lazy",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "replace",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/small.schem",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/small-replace-lazy-1.schem",
+        "--selection",
+        "1,1,1:1,1,1",
+        "--block",
+        "minecraft:dirt",
+        "--from",
+        "minecraft:stone"
+      ],
+      "pid": 8258,
+      "exit_code": 0,
+      "milliseconds": 29.65275,
+      "cpu_ms": 22.499,
+      "peak_rss_bytes": 16859136,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 64,
+        "before_captures": 0,
+        "before_cells": 0,
+        "mode": "lazy",
+        "store_bytes": 11455,
+        "store_decodes": 1,
+        "store_hits": 0,
+        "store_reads": 1
+      },
+      "verified": {
+        "size": [
+          4,
+          4,
+          4
+        ],
+        "entities": 1,
+        "output_bytes": 513
+      },
+      "output_sha256": "b481fa5342a48e25f607dc194c9ca7bdece8744a778e60e67657b9990b955626"
+    },
+    {
+      "case": "structure-large",
+      "mode": "eager",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "replace",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/large.schem",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/structure-large-eager-1.schem",
+        "--selection",
+        "0,1,0:127,128,127",
+        "--block",
+        "minecraft:dirt",
+        "--from",
+        "minecraft:stone"
+      ],
+      "pid": 8285,
+      "exit_code": 0,
+      "milliseconds": 493.1878750000001,
+      "cpu_ms": 484.566,
+      "peak_rss_bytes": 56000512,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 2129920,
+        "before_captures": 1,
+        "before_cells": 2097152,
+        "mode": "eager",
+        "store_bytes": 216765,
+        "store_decodes": 64,
+        "store_hits": 64,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          130,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 9863
+      },
+      "output_sha256": "8d02ab3551ba480fd91aaec661ed8b62dd209c34642780620acdfdfafafae0cf"
+    },
+    {
+      "case": "structure-large",
+      "mode": "eager",
+      "label": "2",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "replace",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/large.schem",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/structure-large-eager-2.schem",
+        "--selection",
+        "0,1,0:127,128,127",
+        "--block",
+        "minecraft:dirt",
+        "--from",
+        "minecraft:stone"
+      ],
+      "pid": 8298,
+      "exit_code": 0,
+      "milliseconds": 510.51337500000005,
+      "cpu_ms": 503.35799999999995,
+      "peak_rss_bytes": 57884672,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 2129920,
+        "before_captures": 1,
+        "before_cells": 2097152,
+        "mode": "eager",
+        "store_bytes": 216765,
+        "store_decodes": 64,
+        "store_hits": 64,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          130,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 9863
+      },
+      "output_sha256": "8d02ab3551ba480fd91aaec661ed8b62dd209c34642780620acdfdfafafae0cf"
+    },
+    {
+      "case": "structure-large",
+      "mode": "eager",
+      "label": "3",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "replace",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/large.schem",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/structure-large-eager-3.schem",
+        "--selection",
+        "0,1,0:127,128,127",
+        "--block",
+        "minecraft:dirt",
+        "--from",
+        "minecraft:stone"
+      ],
+      "pid": 8302,
+      "exit_code": 0,
+      "milliseconds": 489.98474999999996,
+      "cpu_ms": 481.56999999999994,
+      "peak_rss_bytes": 56066048,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 2129920,
+        "before_captures": 1,
+        "before_cells": 2097152,
+        "mode": "eager",
+        "store_bytes": 216765,
+        "store_decodes": 64,
+        "store_hits": 64,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          130,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 9863
+      },
+      "output_sha256": "8d02ab3551ba480fd91aaec661ed8b62dd209c34642780620acdfdfafafae0cf"
+    },
+    {
+      "case": "structure-large-fill",
+      "mode": "eager",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/large.schem",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/structure-large-fill-eager-1.schem",
+        "--selection",
+        "0,1,0:127,128,127",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 11370,
+      "exit_code": 0,
+      "milliseconds": 471.472959,
+      "cpu_ms": 465.04599999999994,
+      "peak_rss_bytes": 55066624,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 2129920,
+        "before_captures": 1,
+        "before_cells": 2097152,
+        "mode": "eager",
+        "store_bytes": 216765,
+        "store_decodes": 64,
+        "store_hits": 64,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          130,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 9863
+      },
+      "output_sha256": "8d02ab3551ba480fd91aaec661ed8b62dd209c34642780620acdfdfafafae0cf"
+    },
+    {
+      "case": "structure-large-fill",
+      "mode": "lazy",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/large.schem",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/structure-large-fill-lazy-1.schem",
+        "--selection",
+        "0,1,0:127,128,127",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 11373,
+      "exit_code": 0,
+      "milliseconds": 350.937209,
+      "cpu_ms": 344.12199999999996,
+      "peak_rss_bytes": 49397760,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 2129920,
+        "before_captures": 0,
+        "before_cells": 0,
+        "mode": "lazy",
+        "store_bytes": 216765,
+        "store_decodes": 64,
+        "store_hits": 0,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          130,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 9863
+      },
+      "output_sha256": "8d02ab3551ba480fd91aaec661ed8b62dd209c34642780620acdfdfafafae0cf"
+    },
+    {
+      "case": "structure-large",
+      "mode": "lazy",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "replace",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/large.schem",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/structure-large-lazy-1.schem",
+        "--selection",
+        "0,1,0:127,128,127",
+        "--block",
+        "minecraft:dirt",
+        "--from",
+        "minecraft:stone"
+      ],
+      "pid": 8287,
+      "exit_code": 0,
+      "milliseconds": 357.360208,
+      "cpu_ms": 349.78700000000003,
+      "peak_rss_bytes": 47513600,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 2129920,
+        "before_captures": 0,
+        "before_cells": 0,
+        "mode": "lazy",
+        "store_bytes": 216765,
+        "store_decodes": 64,
+        "store_hits": 0,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          130,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 9863
+      },
+      "output_sha256": "8d02ab3551ba480fd91aaec661ed8b62dd209c34642780620acdfdfafafae0cf"
+    },
+    {
+      "case": "structure-large",
+      "mode": "lazy",
+      "label": "2",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "replace",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/large.schem",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/structure-large-lazy-2.schem",
+        "--selection",
+        "0,1,0:127,128,127",
+        "--block",
+        "minecraft:dirt",
+        "--from",
+        "minecraft:stone"
+      ],
+      "pid": 8293,
+      "exit_code": 0,
+      "milliseconds": 352.151083,
+      "cpu_ms": 344.715,
+      "peak_rss_bytes": 47775744,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 2129920,
+        "before_captures": 0,
+        "before_cells": 0,
+        "mode": "lazy",
+        "store_bytes": 216765,
+        "store_decodes": 64,
+        "store_hits": 0,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          130,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 9863
+      },
+      "output_sha256": "8d02ab3551ba480fd91aaec661ed8b62dd209c34642780620acdfdfafafae0cf"
+    },
+    {
+      "case": "structure-large",
+      "mode": "lazy",
+      "label": "3",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "replace",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/large.schem",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/structure-large-lazy-3.schem",
+        "--selection",
+        "0,1,0:127,128,127",
+        "--block",
+        "minecraft:dirt",
+        "--from",
+        "minecraft:stone"
+      ],
+      "pid": 8307,
+      "exit_code": 0,
+      "milliseconds": 349.46695900000003,
+      "cpu_ms": 340.299,
+      "peak_rss_bytes": 47120384,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 2129920,
+        "before_captures": 0,
+        "before_cells": 0,
+        "mode": "lazy",
+        "store_bytes": 216765,
+        "store_decodes": 64,
+        "store_hits": 0,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          130,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 9863
+      },
+      "output_sha256": "8d02ab3551ba480fd91aaec661ed8b62dd209c34642780620acdfdfafafae0cf"
+    },
+    {
+      "case": "structure-limit",
+      "mode": "eager",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/limit.schem",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/structure-limit-eager-1.schem",
+        "--selection",
+        "0,0,0:127,255,127",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 8264,
+      "exit_code": 0,
+      "milliseconds": 892.542958,
+      "cpu_ms": 882.232,
+      "peak_rss_bytes": 71778304,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 4194304,
+        "before_captures": 1,
+        "before_cells": 4194304,
+        "mode": "eager",
+        "store_bytes": 220861,
+        "store_decodes": 64,
+        "store_hits": 64,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          256,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 18736
+      },
+      "output_sha256": "84e0b454181c6117080a032d0842acf0648359fe2a7f6b6de3c42e5d80c355c7"
+    },
+    {
+      "case": "structure-limit",
+      "mode": "lazy",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/limit.schem",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/structure-limit-lazy-1.schem",
+        "--selection",
+        "0,0,0:127,255,127",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 8266,
+      "exit_code": 0,
+      "milliseconds": 611.4481669999999,
+      "cpu_ms": 602.834,
+      "peak_rss_bytes": 69353472,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 4194304,
+        "before_captures": 0,
+        "before_cells": 0,
+        "mode": "lazy",
+        "store_bytes": 220861,
+        "store_decodes": 64,
+        "store_hits": 0,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          256,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 18736
+      },
+      "output_sha256": "84e0b454181c6117080a032d0842acf0648359fe2a7f6b6de3c42e5d80c355c7"
+    },
+    {
+      "case": "structure-limit-replace",
+      "mode": "eager",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "replace",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/limit.schem",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/structure-limit-replace-eager-1.schem",
+        "--selection",
+        "0,0,0:127,255,127",
+        "--block",
+        "minecraft:dirt",
+        "--from",
+        "minecraft:stone"
+      ],
+      "pid": 11399,
+      "exit_code": 0,
+      "milliseconds": 988.3458329999999,
+      "cpu_ms": 858.0739999999998,
+      "peak_rss_bytes": 62242816,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 4194304,
+        "before_captures": 1,
+        "before_cells": 4194304,
+        "mode": "eager",
+        "store_bytes": 220861,
+        "store_decodes": 64,
+        "store_hits": 64,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          256,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 18825
+      },
+      "output_sha256": "4e29a5ea384f5f38dea41df2736aeb6bd47cb94c479c695f2349287233cf6a58"
+    },
+    {
+      "case": "structure-limit-replace",
+      "mode": "lazy",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "replace",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/limit.schem",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/structure-limit-replace-lazy-1.schem",
+        "--selection",
+        "0,0,0:127,255,127",
+        "--block",
+        "minecraft:dirt",
+        "--from",
+        "minecraft:stone"
+      ],
+      "pid": 11402,
+      "exit_code": 0,
+      "milliseconds": 595.626417,
+      "cpu_ms": 588.6270000000001,
+      "peak_rss_bytes": 67960832,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 4194304,
+        "before_captures": 0,
+        "before_cells": 0,
+        "mode": "lazy",
+        "store_bytes": 220861,
+        "store_decodes": 64,
+        "store_hits": 0,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          256,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 18825
+      },
+      "output_sha256": "4e29a5ea384f5f38dea41df2736aeb6bd47cb94c479c695f2349287233cf6a58"
+    },
+    {
+      "case": "structure-outside",
+      "mode": "eager",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/small.schem",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/structure-outside-eager-1.schem",
+        "--selection",
+        "4,1,1:4,1,1",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 11437,
+      "exit_code": 1,
+      "milliseconds": 20.305625,
+      "cpu_ms": 16.288,
+      "peak_rss_bytes": 14991360,
+      "stderr": "Error: The edit extends beyond this structure. Keep the selection inside the document bounds\n",
+      "refusal": "Error: The edit extends beyond this structure. Keep the selection inside the document bounds"
+    },
+    {
+      "case": "structure-outside",
+      "mode": "lazy",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/small.schem",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/structure-outside-lazy-1.schem",
+        "--selection",
+        "4,1,1:4,1,1",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 11439,
+      "exit_code": 1,
+      "milliseconds": 19.087417,
+      "cpu_ms": 16.006,
+      "peak_rss_bytes": 14467072,
+      "stderr": "Error: The edit extends beyond this structure. Keep the selection inside the document bounds\n",
+      "refusal": "Error: The edit extends beyond this structure. Keep the selection inside the document bounds"
+    },
+    {
+      "case": "unavailable",
+      "mode": "eager",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "replace",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/unavailable-eager-1.schem",
+        "--selection",
+        "160,1,0:161,2,1",
+        "--block",
+        "minecraft:dirt",
+        "--from",
+        "minecraft:stone"
+      ],
+      "pid": 8281,
+      "exit_code": 1,
+      "milliseconds": 18.980209000000002,
+      "cpu_ms": 16.101999999999997,
+      "peak_rss_bytes": 13729792,
+      "stderr": "Error: The copied region is not fully available\n",
+      "refusal": "Error: The copied region is not fully available"
+    },
+    {
+      "case": "unavailable",
+      "mode": "lazy",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "replace",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/unavailable-lazy-1.schem",
+        "--selection",
+        "160,1,0:161,2,1",
+        "--block",
+        "minecraft:dirt",
+        "--from",
+        "minecraft:stone"
+      ],
+      "pid": 8283,
+      "exit_code": 1,
+      "milliseconds": 20.483625,
+      "cpu_ms": 17.316,
+      "peak_rss_bytes": 14385152,
+      "stderr": "Error: Column 10, 0 is unavailable; no blocks were changed\n",
+      "refusal": "Error: Column 10, 0 is unavailable; no blocks were changed"
+    },
+    {
+      "case": "world-large",
+      "mode": "eager",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/world-large-eager-1.schem",
+        "--selection",
+        "0,1,0:127,128,127",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 8315,
+      "exit_code": 0,
+      "milliseconds": 532.1968749999999,
+      "cpu_ms": 519.175,
+      "peak_rss_bytes": 34455552,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 2097152,
+        "before_captures": 1,
+        "before_cells": 2097152,
+        "mode": "eager",
+        "store_bytes": 735777,
+        "store_decodes": 64,
+        "store_hits": 128,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          128,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 9630
+      },
+      "output_sha256": "c544d556e3e6254b3b2bd1765e9db366f154e0b775d5e077432b57ba6bb973e7"
+    },
+    {
+      "case": "world-large",
+      "mode": "eager",
+      "label": "2",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/world-large-eager-2.schem",
+        "--selection",
+        "0,1,0:127,128,127",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 8322,
+      "exit_code": 0,
+      "milliseconds": 466.380083,
+      "cpu_ms": 458.176,
+      "peak_rss_bytes": 35078144,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 2097152,
+        "before_captures": 1,
+        "before_cells": 2097152,
+        "mode": "eager",
+        "store_bytes": 735777,
+        "store_decodes": 64,
+        "store_hits": 128,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          128,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 9630
+      },
+      "output_sha256": "c544d556e3e6254b3b2bd1765e9db366f154e0b775d5e077432b57ba6bb973e7"
+    },
+    {
+      "case": "world-large",
+      "mode": "eager",
+      "label": "3",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/world-large-eager-3.schem",
+        "--selection",
+        "0,1,0:127,128,127",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 8324,
+      "exit_code": 0,
+      "milliseconds": 468.155166,
+      "cpu_ms": 461.95599999999996,
+      "peak_rss_bytes": 34406400,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 2097152,
+        "before_captures": 1,
+        "before_cells": 2097152,
+        "mode": "eager",
+        "store_bytes": 735777,
+        "store_decodes": 64,
+        "store_hits": 128,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          128,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 9630
+      },
+      "output_sha256": "c544d556e3e6254b3b2bd1765e9db366f154e0b775d5e077432b57ba6bb973e7"
+    },
+    {
+      "case": "world-large",
+      "mode": "lazy",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/world-large-lazy-1.schem",
+        "--selection",
+        "0,1,0:127,128,127",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 8318,
+      "exit_code": 0,
+      "milliseconds": 331.584,
+      "cpu_ms": 323.679,
+      "peak_rss_bytes": 34258944,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 2097152,
+        "before_captures": 0,
+        "before_cells": 0,
+        "mode": "lazy",
+        "store_bytes": 735777,
+        "store_decodes": 64,
+        "store_hits": 64,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          128,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 9630
+      },
+      "output_sha256": "c544d556e3e6254b3b2bd1765e9db366f154e0b775d5e077432b57ba6bb973e7"
+    },
+    {
+      "case": "world-large",
+      "mode": "lazy",
+      "label": "2",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/world-large-lazy-2.schem",
+        "--selection",
+        "0,1,0:127,128,127",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 8320,
+      "exit_code": 0,
+      "milliseconds": 331.830333,
+      "cpu_ms": 325.019,
+      "peak_rss_bytes": 34062336,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 2097152,
+        "before_captures": 0,
+        "before_cells": 0,
+        "mode": "lazy",
+        "store_bytes": 735777,
+        "store_decodes": 64,
+        "store_hits": 64,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          128,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 9630
+      },
+      "output_sha256": "c544d556e3e6254b3b2bd1765e9db366f154e0b775d5e077432b57ba6bb973e7"
+    },
+    {
+      "case": "world-large",
+      "mode": "lazy",
+      "label": "3",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/world-large-lazy-3.schem",
+        "--selection",
+        "0,1,0:127,128,127",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 8326,
+      "exit_code": 0,
+      "milliseconds": 345.51495900000003,
+      "cpu_ms": 334.347,
+      "peak_rss_bytes": 35094528,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 2097152,
+        "before_captures": 0,
+        "before_cells": 0,
+        "mode": "lazy",
+        "store_bytes": 735777,
+        "store_decodes": 64,
+        "store_hits": 64,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          128,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 9630
+      },
+      "output_sha256": "c544d556e3e6254b3b2bd1765e9db366f154e0b775d5e077432b57ba6bb973e7"
+    },
+    {
+      "case": "world-large-replace",
+      "mode": "eager",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "replace",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/world-large-replace-eager-1.schem",
+        "--selection",
+        "0,1,0:127,128,127",
+        "--block",
+        "minecraft:dirt",
+        "--from",
+        "minecraft:stone"
+      ],
+      "pid": 11391,
+      "exit_code": 0,
+      "milliseconds": 482.97520799999995,
+      "cpu_ms": 448.281,
+      "peak_rss_bytes": 35078144,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 2097152,
+        "before_captures": 1,
+        "before_cells": 2097152,
+        "mode": "eager",
+        "store_bytes": 735777,
+        "store_decodes": 64,
+        "store_hits": 128,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          128,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 9630
+      },
+      "output_sha256": "c544d556e3e6254b3b2bd1765e9db366f154e0b775d5e077432b57ba6bb973e7"
+    },
+    {
+      "case": "world-large-replace",
+      "mode": "lazy",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "replace",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/world-large-replace-lazy-1.schem",
+        "--selection",
+        "0,1,0:127,128,127",
+        "--block",
+        "minecraft:dirt",
+        "--from",
+        "minecraft:stone"
+      ],
+      "pid": 11394,
+      "exit_code": 0,
+      "milliseconds": 320.08095799999995,
+      "cpu_ms": 312.555,
+      "peak_rss_bytes": 34127872,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 2097152,
+        "before_captures": 0,
+        "before_cells": 0,
+        "mode": "lazy",
+        "store_bytes": 735777,
+        "store_decodes": 64,
+        "store_hits": 64,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          128,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 9630
+      },
+      "output_sha256": "c544d556e3e6254b3b2bd1765e9db366f154e0b775d5e077432b57ba6bb973e7"
+    },
+    {
+      "case": "world-limit-fill",
+      "mode": "eager",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/world-limit-fill-eager-1.schem",
+        "--selection",
+        "0,0,0:127,255,127",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 11404,
+      "exit_code": 0,
+      "milliseconds": 811.520375,
+      "cpu_ms": 800.4979999999999,
+      "peak_rss_bytes": 47759360,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 4194304,
+        "before_captures": 1,
+        "before_cells": 4194304,
+        "mode": "eager",
+        "store_bytes": 735777,
+        "store_decodes": 64,
+        "store_hits": 128,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          256,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 18755
+      },
+      "output_sha256": "5a39530fe84cac4715bfe014b5a5b189726bf71cb38245c02c4e597e415ee815"
+    },
+    {
+      "case": "world-limit-fill",
+      "mode": "lazy",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/world-limit-fill-lazy-1.schem",
+        "--selection",
+        "0,0,0:127,255,127",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 11411,
+      "exit_code": 0,
+      "milliseconds": 555.146125,
+      "cpu_ms": 546.872,
+      "peak_rss_bytes": 47431680,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 4194304,
+        "before_captures": 0,
+        "before_cells": 0,
+        "mode": "lazy",
+        "store_bytes": 735777,
+        "store_decodes": 64,
+        "store_hits": 64,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          256,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 18755
+      },
+      "output_sha256": "5a39530fe84cac4715bfe014b5a5b189726bf71cb38245c02c4e597e415ee815"
+    },
+    {
+      "case": "world-limit-replace",
+      "mode": "eager",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "replace",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/world-limit-replace-eager-1.schem",
+        "--selection",
+        "0,0,0:127,255,127",
+        "--block",
+        "minecraft:dirt",
+        "--from",
+        "minecraft:stone"
+      ],
+      "pid": 11430,
+      "exit_code": 0,
+      "milliseconds": 861.5698329999999,
+      "cpu_ms": 827.653,
+      "peak_rss_bytes": 48349184,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 4194304,
+        "before_captures": 1,
+        "before_cells": 4194304,
+        "mode": "eager",
+        "store_bytes": 735777,
+        "store_decodes": 64,
+        "store_hits": 128,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          256,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 18755
+      },
+      "output_sha256": "5a39530fe84cac4715bfe014b5a5b189726bf71cb38245c02c4e597e415ee815"
+    },
+    {
+      "case": "world-limit-replace",
+      "mode": "lazy",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "replace",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/world-limit-replace-lazy-1.schem",
+        "--selection",
+        "0,0,0:127,255,127",
+        "--block",
+        "minecraft:dirt",
+        "--from",
+        "minecraft:stone"
+      ],
+      "pid": 11434,
+      "exit_code": 0,
+      "milliseconds": 565.3969169999999,
+      "cpu_ms": 556.3149999999999,
+      "peak_rss_bytes": 49201152,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 4194304,
+        "before_captures": 0,
+        "before_cells": 0,
+        "mode": "lazy",
+        "store_bytes": 735777,
+        "store_decodes": 64,
+        "store_hits": 64,
+        "store_reads": 64
+      },
+      "verified": {
+        "size": [
+          128,
+          256,
+          128
+        ],
+        "entities": 1,
+        "output_bytes": 18755
+      },
+      "output_sha256": "5a39530fe84cac4715bfe014b5a5b189726bf71cb38245c02c4e597e415ee815"
+    },
+    {
+      "case": "world-small",
+      "mode": "eager",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "replace",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/world-small-eager-1.schem",
+        "--selection",
+        "0,1,0:0,1,0",
+        "--block",
+        "minecraft:dirt",
+        "--from",
+        "minecraft:stone"
+      ],
+      "pid": 8260,
+      "exit_code": 0,
+      "milliseconds": 29.641292,
+      "cpu_ms": 21.73,
+      "peak_rss_bytes": 16875520,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 1,
+        "before_captures": 1,
+        "before_cells": 1,
+        "mode": "eager",
+        "store_bytes": 17638,
+        "store_decodes": 1,
+        "store_hits": 2,
+        "store_reads": 1
+      },
+      "verified": {
+        "size": [
+          1,
+          1,
+          1
+        ],
+        "entities": 0,
+        "output_bytes": 192
+      },
+      "output_sha256": "d30c96fed0984f7271dce0e9ca538a62df28b4d8fd3ddcffb1fccdfd225844cd"
+    },
+    {
+      "case": "world-small-fill",
+      "mode": "eager",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/world-small-fill-eager-1.schem",
+        "--selection",
+        "0,1,0:0,1,0",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 11366,
+      "exit_code": 0,
+      "milliseconds": 34.969208,
+      "cpu_ms": 22.742,
+      "peak_rss_bytes": 16859136,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 1,
+        "before_captures": 1,
+        "before_cells": 1,
+        "mode": "eager",
+        "store_bytes": 17638,
+        "store_decodes": 1,
+        "store_hits": 2,
+        "store_reads": 1
+      },
+      "verified": {
+        "size": [
+          1,
+          1,
+          1
+        ],
+        "entities": 0,
+        "output_bytes": 192
+      },
+      "output_sha256": "d30c96fed0984f7271dce0e9ca538a62df28b4d8fd3ddcffb1fccdfd225844cd"
+    },
+    {
+      "case": "world-small-fill",
+      "mode": "lazy",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "fill",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/world-small-fill-lazy-1.schem",
+        "--selection",
+        "0,1,0:0,1,0",
+        "--block",
+        "minecraft:dirt"
+      ],
+      "pid": 11368,
+      "exit_code": 0,
+      "milliseconds": 27.954541999999996,
+      "cpu_ms": 20.58,
+      "peak_rss_bytes": 16908288,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 1,
+        "before_captures": 0,
+        "before_cells": 0,
+        "mode": "lazy",
+        "store_bytes": 17638,
+        "store_decodes": 1,
+        "store_hits": 1,
+        "store_reads": 1
+      },
+      "verified": {
+        "size": [
+          1,
+          1,
+          1
+        ],
+        "entities": 0,
+        "output_bytes": 192
+      },
+      "output_sha256": "d30c96fed0984f7271dce0e9ca538a62df28b4d8fd3ddcffb1fccdfd225844cd"
+    },
+    {
+      "case": "world-small",
+      "mode": "lazy",
+      "label": "1",
+      "command": [
+        "<PROJECT>/build/dev/derived/swift-release/release/structura-world-oracle",
+        "--batch",
+        "replace",
+        "--input",
+        "/private/tmp/structura-batch-preparation-2026-11-28/inputs/world",
+        "--output",
+        "/private/tmp/structura-batch-preparation-2026-11-28/world-small-lazy-1.schem",
+        "--selection",
+        "0,1,0:0,1,0",
+        "--block",
+        "minecraft:dirt",
+        "--from",
+        "minecraft:stone"
+      ],
+      "pid": 8262,
+      "exit_code": 0,
+      "milliseconds": 28.490000000000002,
+      "cpu_ms": 20.901999999999997,
+      "peak_rss_bytes": 16957440,
+      "stderr": "",
+      "trace": {
+        "after_captures": 1,
+        "after_cells": 1,
+        "before_captures": 0,
+        "before_cells": 0,
+        "mode": "lazy",
+        "store_bytes": 17638,
+        "store_decodes": 1,
+        "store_hits": 1,
+        "store_reads": 1
+      },
+      "verified": {
+        "size": [
+          1,
+          1,
+          1
+        ],
+        "entities": 0,
+        "output_bytes": 192
+      },
+      "output_sha256": "d30c96fed0984f7271dce0e9ca538a62df28b4d8fd3ddcffb1fccdfd225844cd"
+    }
+  ],
+  "cleanup": {
+    "temporary_source_changes_restored_exactly": true,
+    "instrumented_executable_removed": true,
+    "retained_production_changes": false
+  }
+}
