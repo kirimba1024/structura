@@ -40,13 +40,16 @@ package struct EntityPartTransform: Codable, Hashable, Sendable {
 package struct EntityPartMotion: Hashable, Sendable {
     package struct Billboard: Codable, Hashable, Sendable {
         package enum Mode: String, Codable, Sendable { case fixed, vertical, horizontal, center }
+        package enum Color: String, Codable, Sendable { case experienceOrb }
         package let mode: Mode
         package let yaw: Float
         package let pitch: Float
-        package init(mode: Mode, yaw: Float, pitch: Float) {
+        package let color: Color?
+        package init(mode: Mode, yaw: Float, pitch: Float, color: Color? = nil) {
             self.mode = mode
             self.yaw = yaw
             self.pitch = pitch
+            self.color = color
         }
         package var valid: Bool { yaw.isFinite && pitch.isFinite && abs(yaw) <= 1_048_576 && abs(pitch) <= 1_048_576 }
     }
@@ -148,7 +151,10 @@ package struct EntityPartMotion: Hashable, Sendable {
     package let root: Root?
     package let billboard: Billboard?
     package var visibleAtRest: Bool { joints.allSatisfy { $0.visibility == nil || $0.savedVisible } }
-    package var hasIdleAnimation: Bool { joints.contains { !$0.channels.isEmpty || $0.program == .witherTail || $0.clips["idle"]?.channels.isEmpty == false } }
+    package var hasColorAnimation: Bool { billboard?.color != nil }
+    package var hasIdleAnimation: Bool {
+        hasColorAnimation || joints.contains { !$0.channels.isEmpty || $0.program == .witherTail || $0.clips["idle"]?.channels.isEmpty == false }
+    }
 
     package init(
         joints: [Joint], placement: simd_float4x4 = matrix_identity_float4x4, phaseTicks: Double = 0, deathAngle: Float = 0, root: Root? = nil,

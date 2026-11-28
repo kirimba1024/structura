@@ -12,7 +12,10 @@ enum EntityObjectMotion {
             ].contains(entity.id)
         else { return nil }
         return EntityPartMotion(
-            joints: [], billboard: .init(mode: .center, yaw: entity.yaw, pitch: Float(entity.data["Rotation"]?.items.dropFirst().first?.number ?? 0)))
+            joints: [],
+            billboard: .init(
+                mode: .center, yaw: entity.yaw, pitch: Float(entity.data["Rotation"]?.items.dropFirst().first?.number ?? 0),
+                color: entity.id == "minecraft:experience_orb" ? .experienceOrb : nil))
     }
 
     static func itemRest(_ data: NBT) -> [Float] {

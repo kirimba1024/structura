@@ -19,7 +19,7 @@
 | AN3 ✓ | Native Idle обычных семейств и сохранённых состояний, экипировка и посадка приняты в [0631](../decisions/0631-native-idle-family-acceptance.md)–[0636](../decisions/0636-native-passenger-model-context.md). Squid и runtime-фаза Witch имеют явную отметку approximate. |
 | AN4 ✓ | Общий выбор клипа, Pause/Play, время, скорость, Loop и шаг ±1 тик — [0455](../decisions/0455-native-creature-animation-clips.md). Меню при 304/320 pt, Reduce Motion и сохранность данных подтверждены в [последнем блоке доступности](../../measurements/walk-availability-2026-11-28.json). Look around отложен пользователем в [0278](../decisions/0278-native-saved-wolf-pose.md). |
 | AN5 ✓ | [37 native-клипов семи семейств](../decisions/0455-native-creature-animation-clips.md), сэмплер LINEAR/CATMULLROM и независимые JVM-эталоны. Для других версий неподдержанные клипы не предлагаются. |
-| AN6 открыт | Предмет, End Crystal и billboard спрайтов приняты в [0495](../decisions/0495-game-updates-and-object-motion.md). Native-масштаб/наклон спавнера исправлены в [0178](../decisions/0178-saved-spawner-model.md). Остались его вращение, время взмаха DragonModel и сверка перелива опыта; общая анимация мира этим не разрешена. |
+| AN6 открыт | Предмет, End Crystal, billboard спрайтов и native-показ/перелив сферы опыта приняты в [0495](../decisions/0495-game-updates-and-object-motion.md). Native-масштаб/наклон спавнера исправлены в [0178](../decisions/0178-saved-spawner-model.md). Остались его вращение и время взмаха DragonModel; общая анимация мира этим не разрешена. |
 
 Разворот моделей из 0389 ждёт выбора пользователя; AN7/AN8 — отдельные решения.
 Исторические фразы «остальные позы/клипы открыты» ниже относятся к дате своего

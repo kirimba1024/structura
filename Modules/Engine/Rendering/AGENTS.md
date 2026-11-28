@@ -1,6 +1,6 @@
 # Rendering
 
-Metal-показ, upload/replace/retire и ресурсы шейдеров. Получает готовую геометрию, не читает Minecraft и не меняет документ.
+Metal-показ, upload/replace/retire и ресурсы шейдеров. Получает готовую геометрию, не читает Minecraft и не меняет документ. EntityMotionBuffers хранит матрицы и отдельные цвета только у программ цвета; бюджет учитывает оба. bindEntityMotion связывает их вместе для модели/Preview/мира; размеры ABI матрицы и вершины сохраняются.
 Preview/Apply и ожидание установки мешей не переключают сохранённый свет чанка на Editor; пересчётом после Save распоряжается Minecraft ([0404](../../../docs/decisions/0404-saved-light-and-complete-move-preview.md)).
 
 Исходники — [Modules/Engine/Rendering/Sources](Sources).

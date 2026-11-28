@@ -188,7 +188,8 @@ final class NativeIdleRenderingTests: XCTestCase {
                         position: SIMD4(changed, vertex.position.w),
                         texture: SIMD4(
                             vertex.texture.x, vertex.texture.y, vertex.texture.z,
-                            Float(RenderPackPreviewReference(RenderPreviewMetadata(reference), 0, RenderPreviewLightSample(reference)))), color: vertex.color)
+                            Float(RenderPackPreviewReference(RenderPreviewMetadata(reference), 0, RenderPreviewLightSample(reference)))),
+                        color: vertex.color, shade: vertex.shade, ambient: vertex.ambient)
                 }
             }
             let expected = SelectionModel(
@@ -248,7 +249,8 @@ final class NativeIdleRenderingTests: XCTestCase {
                         vertices.map { vertex in
                             var position = vertex.position
                             position.w = Float(UInt32(position.w) & ~RenderSurfaceTwoSided | RenderSurfaceSingleSided)
-                            return PreviewVertex(position: position, texture: vertex.texture, color: vertex.color)
+                            return PreviewVertex(
+                                position: position, texture: vertex.texture, color: vertex.color, shade: vertex.shade, ambient: vertex.ambient)
                         }
                     }
                     let before = SelectionModel(

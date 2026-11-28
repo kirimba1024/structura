@@ -619,7 +619,7 @@ package actor MetalRenderer: TerrainDestination {
         let objects = BlendOrder.bytes(count: blended, slots: RenderingResources.frameSlots, device: device, partitioned: true)
         let opaque = blended > 0 ? ranges * MemoryLayout<Range<Int>>.stride : 0
         return packet.byteCount + terrain + objects + opaque
-            + EntityMotionBuffers.gpuBytes(count: packet.motions.count, slots: RenderingResources.frameSlots, device: device)
+            + EntityMotionBuffers.gpuBytes(packet.motions, slots: RenderingResources.frameSlots, device: device)
     }
 
     private nonisolated func objectBlend(
@@ -841,7 +841,7 @@ package actor MetalRenderer: TerrainDestination {
         encoder.setVertexBytes(&camera, length: MemoryLayout<CameraFrame>.stride, index: 1)
         encoder.setFragmentBytes(&camera, length: MemoryLayout<CameraFrame>.stride, index: 1)
         encoder.setVertexBytes(&origin, length: MemoryLayout<SIMD4<Float>>.stride, index: 2)
-        encoder.setVertexBuffer(model.motions?.buffers[slot] ?? models, offset: 0, index: 3)
+        bindEntityMotion(model.motions, slot: slot, encoder: encoder)
         encoder.setFragmentTexture(texture, index: 0)
         encoder.setFragmentTexture(objectTexture, index: 1)
         encoder.setFragmentTexture(portalSky, index: 5)
@@ -1356,7 +1356,7 @@ package actor MetalRenderer: TerrainDestination {
         encoder.setFragmentBuffer(animationBuffers[slot], offset: 0, index: 0)
         encoder.setFragmentTexture(blendMipTexture, index: 7)
         encoder.setFragmentTexture(texture, index: 1)
-        encoder.setVertexBuffer(models, offset: 0, index: 3)
+        bindEntityMotion(nil, slot: slot, encoder: encoder)
         let mask = drawing.preview?.mask
         let maskOrigin = drawing.maskOrigin
         func offset(from origin: BlockPosition) -> SIMD4<Int32> {
@@ -1369,6 +1369,14 @@ package actor MetalRenderer: TerrainDestination {
         encoder.setFragmentBytes(&maskOffsets, length: MemoryLayout<(SIMD4<Int32>, SIMD4<Int32>)>.stride, index: 4)
         var emptyMaskOffset = SIMD4<Float>.zero
         encoder.setVertexBytes(&emptyMaskOffset, length: MemoryLayout<SIMD4<Float>>.stride, index: 4)
+    }
+
+    private func bindEntityMotion(_ motion: EntityMotionBuffers?, slot: Int, encoder: any MTLRenderCommandEncoder) {
+        let colors = motion?.colors?[slot]
+        var hasColors: UInt32 = colors == nil ? 0 : 1
+        encoder.setVertexBuffer(motion?.buffers[slot] ?? models, offset: 0, index: 3)
+        encoder.setVertexBuffer(colors ?? models, offset: 0, index: 8)
+        encoder.setVertexBytes(&hasColors, length: MemoryLayout<UInt32>.size, index: 9)
     }
 
     private func drawQuads(_ buffer: any MTLBuffer, count: Int, first: Int = 0, stride: Int, encoder: any MTLRenderCommandEncoder) -> Int {
@@ -1448,7 +1456,7 @@ package actor MetalRenderer: TerrainDestination {
         encoder.setVertexBytes(&previewCamera, length: MemoryLayout<CameraFrame>.stride, index: 1)
         encoder.setFragmentBytes(&previewCamera, length: MemoryLayout<CameraFrame>.stride, index: 1)
         encoder.setVertexBytes(&origin, length: MemoryLayout<SIMD4<Float>>.stride, index: 2)
-        encoder.setVertexBuffer(ready.motions?.buffers[slot] ?? models, offset: 0, index: 3)
+        bindEntityMotion(ready.motions, slot: slot, encoder: encoder)
         encoder.setFragmentTexture(texture, index: 0)
         encoder.setFragmentTexture(objectTexture, index: 1)
         encoder.setCullMode(.none)
@@ -1510,7 +1518,7 @@ package actor MetalRenderer: TerrainDestination {
                 encoder.setFragmentTexture(objectTexture, index: 0)
                 var origin = SIMD4(SIMD3<Float>(actor.origin.vector - camera.position), 0)
                 encoder.setVertexBytes(&origin, length: MemoryLayout<SIMD4<Float>>.stride, index: 2)
-                encoder.setVertexBuffer(models, offset: 0, index: 3)
+                bindEntityMotion(nil, slot: slot, encoder: encoder)
                 var emptyMaskSize: UInt32 = 0
                 var maskOffset = SIMD4<Float>.zero
                 encoder.setFragmentBytes(&emptyMaskSize, length: MemoryLayout<UInt32>.size, index: 3)
@@ -1531,7 +1539,7 @@ package actor MetalRenderer: TerrainDestination {
                 let address = column.address
                 let geometry = column.part
                 guard let part = objects ? geometry.objects : overlay ? geometry.overlays : geometry.opaque else { continue }
-                encoder.setVertexBuffer(objects ? geometry.motions?.buffers[slot] ?? models : models, offset: 0, index: 3)
+                bindEntityMotion(objects ? geometry.motions : nil, slot: slot, encoder: encoder)
                 let columnCompact = supportsCompact && preview?.maskedColumns.contains(address) != true && (!objects || showsCreatures)
                 if currentCompact != columnCompact {
                     encoder.setRenderPipelineState(
@@ -1669,7 +1677,7 @@ package actor MetalRenderer: TerrainDestination {
                 buffer = part.buffer
                 let compact = supportsCompact && preview?.maskedColumns.contains(blend.address) != true && (!objects || showsCreatures)
                 encoder.setRenderPipelineState(objects ? compact ? compactObjectBlendPipeline : objectBlendPipeline : compact ? compactWater : waterPipeline)
-                encoder.setVertexBuffer(objects ? geometry.motions?.buffers[slot] ?? models : models, offset: 0, index: 3)
+                bindEntityMotion(objects ? geometry.motions : nil, slot: slot, encoder: encoder)
                 var origin = Self.columnOrigin(blend.address, terrain: !objects, camera: camera)
                 encoder.setVertexBytes(&origin, length: MemoryLayout<SIMD4<Float>>.stride, index: 2)
                 encoder.setFragmentBytes(&maskSize, length: MemoryLayout<UInt32>.size, index: 3)
@@ -1679,7 +1687,7 @@ package actor MetalRenderer: TerrainDestination {
                 encoder.setVertexBuffer(uniforms[slot], offset: 0, index: 1)
                 buffer = actor.buffer
                 encoder.setRenderPipelineState(compactObjects ? compactObjectBlendPipeline : objectBlendPipeline)
-                encoder.setVertexBuffer(models, offset: 0, index: 3)
+                bindEntityMotion(nil, slot: slot, encoder: encoder)
                 var origin = SIMD4(SIMD3<Float>(actor.origin.vector - camera.position), 0)
                 var maskOffset = SIMD4<Float>.zero
                 var emptyMaskSize: UInt32 = 0

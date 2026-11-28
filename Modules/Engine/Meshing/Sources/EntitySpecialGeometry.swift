@@ -36,7 +36,7 @@ extension EntityItems {
         if kind == "dragon_fireball" { return sprite("entity/enderdragon/dragon_fireball", entity: entity, size: SIMD2(repeating: 1)) }
         if kind == "fishing_bobber" { return sprite("entity/fishing_hook", entity: entity, size: SIMD2(repeating: 0.25)) }
         if kind == "experience_orb" {
-            return sprite("entity/experience_orb", entity: entity, size: SIMD2(repeating: 0.5), uvUpper: SIMD2(repeating: 0.25), tint: 0xff30_ff80)
+            return ExperienceOrbModel.quad(entity.data, atlas: library.atlas).map { orient([$0], entity: entity, scale: 1) }
         }
         if kind == "painting" {
             let variant = entity.data["variant"]?.text ?? entity.data["Variant"]?.text ?? "minecraft:kebab"

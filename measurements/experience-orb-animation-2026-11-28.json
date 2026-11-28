@@ -1,0 +1,383 @@
+{
+  "date": "2026-11-28",
+  "scope": "AN6 experience-orb native icon/quad/alpha and selected Idle color playback through shared model/Preview/world rendering; no world-clock or position simulation.",
+  "status": "passed: 17 Debug and 17 ASan; no skips.",
+  "baseline_head": "92e9942b",
+  "baseline": {
+    "Modules/Engine/WorldModel/Sources/EntityPartMotion.swift": {
+      "before": "d72f3827d9663bbf74464f82b02cefaf75db078a",
+      "sha256": "bb6f883402a80dc93b2d1dfd90b7037690b098a30b1e4f338aca3e01a661798b"
+    },
+    "Modules/Engine/Meshing/Sources/EntitySpecialGeometry.swift": {
+      "before": "96e25cdbbbf3ffdc21e8b1ba5ba5c420ea159824",
+      "sha256": "44cdd89dfcf36384918a7df6fd521afb19e9d511cd5937ce66329941cf372b7f"
+    },
+    "Modules/Engine/Meshing/Sources/EntityAnimationClips.swift": {
+      "before": "05f958b9e42cd21a38e71bcbefb3dbc3072d2271",
+      "sha256": "2b4c08cc815223bbeec9c74173ab846ac9cb1433ced7e5acfb24238b5ae102a8"
+    },
+    "Modules/Engine/Meshing/Sources/EntityObjectMotion.swift": {
+      "before": "b23b8da3504a312bc3ca6ccbd2d024b3446f708e",
+      "sha256": "cb1d35fa55c805b976fb2c25f2399d6a9d0f4dd5c06cc5e2e0d7e44a859746c0"
+    },
+    "Modules/Engine/Meshing/Sources/EntityMotion.swift": {
+      "before": "71298e8de3fca4fb915f4a33c720f89fb1d9e84d",
+      "sha256": "e777d000c9b15ca47c121aba9f174b1ed6edb197bd64b1eb6fe36263c2f0c80d"
+    },
+    "Modules/Engine/Rendering/Sources/EntityMotionBuffers.swift": {
+      "before": "8466dd43117099c70b063368a18ef79156a6d79a",
+      "sha256": "9aaa3e4fe4a1c8c21449caa9f3c640615642ae85baf15b57a0b26e0141cca974"
+    },
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": {
+      "before": "0567b911b8929ebcdcac53bc90e76f8f04fbe669",
+      "sha256": "520d9b9c3e008e0dda45d4e05c0749ca9901774acdb6c359867b5c047b729eab"
+    },
+    "Modules/Engine/Rendering/Sources/Terrain.metal": {
+      "before": "556d170678ea8c4e037ec590544c6244a0dc286d",
+      "sha256": "15b8810820f6bfbb9eeaa61f6685e0d33b55739452790ba5f2999d59ef95be48"
+    },
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": {
+      "before": "657cd7263d6d9c371e9177cf9b1a2671186c4541",
+      "sha256": "baad403b14e6cadb24a63abca9445de84c0bf42fcbefa7c09efccbabcae8ad53"
+    },
+    "docs/decisions/0495-game-updates-and-object-motion.md": {
+      "before": "28bed94777d6e10bba1271ea424f6ac31bfe3fbc",
+      "sha256": "11943c9ae36e081062d16e01e0caafa9af399f25110b335e6d32a90b88de2c0d"
+    },
+    "docs/product/models-and-animation.md": {
+      "before": "be80ea2781ecf1d865c5e0cd7c0cb61e5091c5d2",
+      "sha256": "a48cd934441bb2c315e4df98114b9b25f49d3f1394b6df2d546f90ab01863db6"
+    },
+    "docs/product/data-and-individual.md": {
+      "before": "ebe7f10f7ae15507857e38599e32894a2b1ee482",
+      "sha256": "265ce34a4af692951729fd4de82607086e210193c3ec949d619f56b25fea6b0d"
+    },
+    "docs/research/2026-10-28-claude-entity-animation.md": {
+      "before": "95b1cee1adebe976a71d96b6bf3bb526539afde8",
+      "sha256": "c4eda0d737c9642913c10aebaaab58a27f68f5a0cf4126b8900d156dcf89cd78"
+    },
+    "docs/research/2026-10-28-claude-followup.md": {
+      "before": "79d79a4f4caa8ed26f08db209cf4959b24118c9b",
+      "sha256": "ad42d696ed48c7f14b977474ea586b27599a13d58997139f5eb6fb313afd3822"
+    },
+    "Modules/Engine/Meshing/Tests/EntityObjectMotionTests.swift": {
+      "before": "76c5e29ed8d6811208da5e9cc9093dec4eee581a",
+      "sha256": "a3e8ebeda9e7c589029bc3940b1fb181a10232d5c6da97c34a9575f3993acfea"
+    },
+    "Modules/Engine/Rendering/AGENTS.md": {
+      "before": "d97fbba111d46c79e80107e39924c14ec87c9b52",
+      "sha256": "d3053e8a9a490e200f630199633d36dc235f3c73bb8f33ad85d3c995db855bd9"
+    },
+    "Modules/Engine/Meshing/AGENTS.md": {
+      "before": "52cbc7192406d98553e9a30870d2aba2b3d75a0a",
+      "sha256": "5d7fe0f7da0e2d7ea53a41ffd20fa2d5ab972add97dd42e1a0419d47dadd9b11"
+    },
+    "Modules/Shell/Tests/NativeClipRenderingTests.swift": {
+      "before": "87608ab26ae6eed0d84d9d98b4d62a533637b909",
+      "sha256": "d47e6369954e50e3c10d8bfb98a3b666d17c9e889454353361862fbbb2856e1f"
+    },
+    "Modules/Shell/Tests/NativeIdleRenderingTests.swift": {
+      "before": "8346566b20042386a3972df687ab1490fcf6384b",
+      "sha256": "56399a0d84a2236c6b13344b693b3c4ffccd158f8119625220a002cf46bde27c"
+    }
+  },
+  "source_files_sha256": {
+    "Modules/Engine/WorldModel/Sources/EntityPartMotion.swift": "3fc93cfafdf2c4f1da6bc0fffd6b9549e62dcf734576445af0fc22f2cabd2b23",
+    "Modules/Engine/Meshing/Sources/ExperienceOrbModel.swift": "708066bea9264d2e0d28cfbd3ded1906bd1d03ba88d32c8a4feffc1cd04755ea",
+    "Modules/Engine/Meshing/Sources/EntitySpecialGeometry.swift": "e0e41ebe91124b2c10b8c280d3a4147dac8daab057f6856b951dd0e11ae980a2",
+    "Modules/Engine/Meshing/Sources/EntityObjectMotion.swift": "102272c6146b8b9a4c6061aa45fd09f74ba440095a20b55dbc31cc30e94618a0",
+    "Modules/Engine/Meshing/Sources/EntityMotion.swift": "813cdd849db2c00678242cf16414566e06e0d593609eb71389c3b1c829063c23",
+    "Modules/Engine/Meshing/Sources/EntityAnimationClips.swift": "81a96a73e3027f6a77e1b02869a131b895c3948cd4844caff7e317c50518d4d2",
+    "Modules/Engine/Rendering/Sources/EntityMotionBuffers.swift": "ed63ee9d728eb93196d11297b508141fe33e018d393e064e6637ab57a1ae682e",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "41403332ecf563d78f0e23154ed5781e59a805fa69bc5a43e6e712d76f835394",
+    "Modules/Engine/Rendering/Sources/Terrain.metal": "2429ba2feaed6fe4611aaed6bd6096516faed3db357722f61a3c526b2b92d39c",
+    "Modules/Engine/Assets/Sources/ObjectModels.swift": "bcee29ae38926d3f8cdfcedd67d083b1ab0dcd11f3b4115b0dabfd6c3557b33f",
+    "Modules/Engine/Meshing/Tests/ExperienceOrbTests.swift": "def40d493b3738675c179012a81390c01d5323e0ff438bfc0d295c634cb6c933",
+    "Modules/Shell/Tests/ExperienceOrbRenderingTests.swift": "dc3e09cf5ea5ceb85eca2b08d3f17b7d16a5116b4c83dffedf9a8043ff472866",
+    "Modules/Engine/Meshing/Tests/Fixtures/NativeExperienceOrb.json": "4e5f462066aca98f7f091740088f2f2d94a0025ac5c861e25f63bdd11e8f44c8",
+    "tools/minecraft/ExtractExperienceOrb.java": "632b029acfd5c369c974a68ebec9d9bcb54206ef410084649baecd76f9f7fb1c",
+    "tools/minecraft/extract-experience-orb.py": "586ac3b9d62c040b16cdbd6b7d30c25f9591fca1c4b9f7a49fcbcfdcaf0767b3",
+    "Modules/Shell/Tests/NativeClipRenderingTests.swift": "df82c2271085c451d7e0a84d049c6d2a5987fd7e49a7eea2dca7807bad2345ab",
+    "Modules/Shell/Tests/NativeIdleRenderingTests.swift": "97839492f3804f25de228364570b944585c4678db99a3774eec6772a32a44c12"
+  },
+  "native": {
+    "command": [
+      "python3",
+      "tools/minecraft/extract-experience-orb.py",
+      "--output",
+      "/private/tmp/structura-orb-2026-11-28/capture"
+    ],
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "source_sha256": "632b029acfd5c369c974a68ebec9d9bcb54206ef410084649baecd76f9f7fb1c",
+    "scope": "Actual gkn render and btc icon getter, four final vertices/UV/RGBA before the name-tag boundary; 24 signed-short values, five runtime tick counts and three partial ticks; native camera quaternion identity, Unsafe-allocated renderer/entity/dispatcher; no model recreation, world, window, downloads, mappings or client copy.",
+    "fixture": "Modules/Engine/Meshing/Tests/Fixtures/NativeExperienceOrb.json",
+    "fixture_sha256": "4e5f462066aca98f7f091740088f2f2d94a0025ac5c861e25f63bdd11e8f44c8",
+    "fixture_bytes": 126368,
+    "samples": 360,
+    "saved_values": 24,
+    "runtime_ticks": 5,
+    "partial_ticks": 3,
+    "vertices_per_sample": 4,
+    "processes": [
+      {
+        "pid": 67662,
+        "exit_code": 0,
+        "seconds": 0.472891167,
+        "log": "compile.log"
+      },
+      {
+        "pid": 67664,
+        "exit_code": 0,
+        "seconds": 2.015081875,
+        "log": "capture.log"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "id": "20261128T003126.129154Z-f401cd",
+      "report": "build/dev/runs/20261128T003126.129154Z-f401cd/run.json",
+      "command": "test ExperienceOrbTests EntityObjectMotionTests ExperienceOrbRenderingTests NativeClipRenderingTests HurtTargetTests ModelMotionIsolationTests",
+      "status": "failed",
+      "pid": 67939,
+      "source_sha256": "b1c43f4f8b9c3e347b8946fac43a0501cb6726170cb33000708dc3494c90bac7",
+      "sources_unchanged": true,
+      "seconds": 74.055,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 67948,
+          "seconds": 73.71,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 6,
+            "passedTests": 5,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 1,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[MeshingTests.ExperienceOrbTests testStillAndInvalidTimesKeepTheNativeRestColorAndValueUsesNativeShort]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261128T003126.129154Z-f401cd/package-tests.log"
+        }
+      ]
+    },
+    {
+      "id": "20261128T003405.353467Z-b04d84",
+      "report": "build/dev/runs/20261128T003405.353467Z-b04d84/run.json",
+      "command": "test ExperienceOrbTests EntityObjectMotionTests ExperienceOrbRenderingTests NativeClipRenderingTests HurtTargetTests ModelMotionIsolationTests",
+      "status": "failed",
+      "pid": 68810,
+      "source_sha256": "f3b8a20124b19059f3d52589d389ffde4c247c6d2e1ac73f006e10b65b75ed45",
+      "sources_unchanged": true,
+      "seconds": 126.727,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 68819,
+          "seconds": 12.797,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261128T003405.353467Z-b04d84/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 68961,
+          "seconds": 113.241,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 10,
+            "passedTests": 9,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertLessThan failed: (\"4458\") is not less than (\"200\") - armadillo",
+                "targetName": "StructuraTests",
+                "testIdentifier": 10,
+                "testIdentifierString": "NativeClipRenderingTests/testNativeClipsUseSharedCPUMatricesAndPauseAndStillKeepTheirFrames()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeClipRenderingTests/testNativeClipsUseSharedCPUMatricesAndPauseAndStillKeepTheirFrames",
+                "testName": "testNativeClipsUseSharedCPUMatricesAndPauseAndStillKeepTheirFrames()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261128T003405.353467Z-b04d84/tests.log"
+        }
+      ]
+    },
+    {
+      "id": "20261128T003904.615082Z-41ab44",
+      "report": "build/dev/runs/20261128T003904.615082Z-41ab44/run.json",
+      "command": "test NativeClipRenderingTests",
+      "status": "failed",
+      "pid": 69306,
+      "source_sha256": "2217b1cefffe4ed8aa2b8c1c9480ef8b1d3a2f965f3590ed10e6b20fc617320f",
+      "sources_unchanged": true,
+      "seconds": 15.87,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 69318,
+          "seconds": 15.469,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 1,
+            "passedTests": 0,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertLessThan failed: (\"4458\") is not less than (\"200\") - armadillo",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "NativeClipRenderingTests/testNativeClipsUseSharedCPUMatricesAndPauseAndStillKeepTheirFrames()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/NativeClipRenderingTests/testNativeClipsUseSharedCPUMatricesAndPauseAndStillKeepTheirFrames",
+                "testName": "testNativeClipsUseSharedCPUMatricesAndPauseAndStillKeepTheirFrames()"
+              }
+            ]
+          },
+          "log": "<PROJECT>/build/dev/runs/20261128T003904.615082Z-41ab44/tests.log"
+        }
+      ]
+    },
+    {
+      "id": "20261128T004235.376198Z-075d2e",
+      "report": "build/dev/runs/20261128T004235.376198Z-075d2e/run.json",
+      "command": "test ExperienceOrbTests EntityObjectMotionTests ExperienceOrbRenderingTests NativeClipRenderingTests NativeIdleRenderingTests HurtTargetTests ModelMotionIsolationTests",
+      "status": "passed",
+      "pid": 69434,
+      "source_sha256": "5b3a6073326fc67e1b74f0c0fdb991ddab89f9916756ff84bf47404acdc83f32",
+      "sources_unchanged": true,
+      "seconds": 38.876,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 69443,
+          "seconds": 12.099,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261128T004235.376198Z-075d2e/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 69572,
+          "seconds": 26.384,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261128T004235.376198Z-075d2e/tests.log"
+        }
+      ]
+    },
+    {
+      "id": "20261128T004346.791042Z-7b3c5f",
+      "report": "build/dev/runs/20261128T004346.791042Z-7b3c5f/run.json",
+      "command": "test --asan ExperienceOrbTests EntityObjectMotionTests ExperienceOrbRenderingTests NativeClipRenderingTests NativeIdleRenderingTests HurtTargetTests ModelMotionIsolationTests",
+      "status": "passed",
+      "pid": 69648,
+      "source_sha256": "fa4f155ef40773282023e70c246a4a3802399d4c3f067d4b46bd3ab75c493d51",
+      "sources_unchanged": true,
+      "seconds": 260.168,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 69658,
+          "seconds": 102.762,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261128T004346.791042Z-7b3c5f/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 70493,
+          "seconds": 156.772,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "log": "<PROJECT>/build/dev/runs/20261128T004346.791042Z-7b3c5f/tests.log"
+        }
+      ]
+    }
+  ],
+  "failure_triage": [
+    "First attempt: five package cases passed; a new test entity lacked mandatory Pos in its NBT. Both new entity helpers now provide Pos. No product fallback or position validation was changed.",
+    "Second attempt: all new orb checks, color-buffer tests, cache, clocks and selected Hurt passed. The prior armadillo GPU-vs-CPU reference differed by 4458 channels.",
+    "Controlled diagnostic with the previous Terrain.metal and the same other sources reproduced the exact 4458-channel armadillo mismatch. The feature shader was restored immediately.",
+    "The old CPU reference rebuilt PreviewVertex without retaining its separate shade/AO fields. Preserve both fields in clip/idle reference copies; no thresholds or native cases were removed. The analogous optional culling-measurement copy also preserves both fields.",
+    "Final Debug passed all 17 cases. The later optional culling-helper metadata copy is test-only; the final ASan snapshot includes it. That optional performance branch itself was not run."
+  ],
+  "final_verification": {
+    "debug": "20261128T004235.376198Z-075d2e",
+    "asan": "20261128T004346.791042Z-7b3c5f",
+    "checks_each": 17,
+    "skipped": 0,
+    "native_colors_vertices_uv": 360,
+    "color_buffers_only_for_color_programs": true,
+    "shared_menu_including_reduce_motion": true,
+    "model_and_isolate_drawn": true,
+    "paused_and_still_frames": true,
+    "texture_time_independent": true,
+    "native_rgba_gpu_reference_max_channel_error": 1,
+    "billboard_cache_round_trip": true,
+    "existing_keyframes_idle_hurt_and_clocks": true,
+    "unchanged_asan_snapshot": true
+  },
+  "mechanism": {
+    "geometry": "Native value thresholds, 0.3 square, bottom Y 0.025, alpha 128/255 and native sine-table RGB.",
+    "time": "Explicit clip time; saved Age remains the lifetime field. Still/disabled uses the initial color.",
+    "buffers": "An optional UInt32 RGBA buffer per existing frame slot, only for motions carrying a color program. Three-row 48-byte spatial matrices and 48-byte vertices remain unchanged.",
+    "budget": "Additional color-buffer sizes participate in preflight and actual owned GPU byte accounting.",
+    "binding": "One bindEntityMotion binds/clears matrices and optional colors in model, Preview and world object draws.",
+    "cache": "Optional typed billboard color program is serialized with the existing billboard record. Old billboards without it decode with nil. ObjectModels fingerprint 55."
+  },
+  "contract_projection": "The active models-and-animation split is untracked shared work. Only this block clarification is projected into the tracked HEAD data-and-individual contract. Renderer/shader deltas retain HEAD origin bindings and do not import pending PreviewSpace work; verification hashes describe the actual shared worktree, not a clean HEAD build.",
+  "limits": [
+    "Selected visual playback only; no AI, default world animation, world writes, downloads, mappings, client copy or visible window.",
+    "Native reference covers quad positions, UV, color and alpha; no new native lighting-world corpus is claimed.",
+    "Spawner rotation and dragon flap time remain open in AN6."
+  ],
+  "cleanup": "Compact native fixture/provenance and source hashes retained; own raw capture logs, disassembly and staging metadata removed after commit."
+}

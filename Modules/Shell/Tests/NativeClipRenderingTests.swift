@@ -76,7 +76,8 @@ final class NativeClipRenderingTests: XCTestCase {
                         position: SIMD4(changed, vertex.position.w),
                         texture: SIMD4(
                             vertex.texture.x, vertex.texture.y, vertex.texture.z,
-                            Float(RenderPackPreviewReference(RenderPreviewMetadata(reference), 0, RenderPreviewLightSample(reference)))), color: vertex.color)
+                            Float(RenderPackPreviewReference(RenderPreviewMetadata(reference), 0, RenderPreviewLightSample(reference)))),
+                        color: vertex.color, shade: vertex.shade, ambient: vertex.ambient)
                 }
             }
             let baked = SelectionModel(

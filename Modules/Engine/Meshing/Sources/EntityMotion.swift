@@ -3,6 +3,13 @@ import WorldModel
 import simd
 
 package enum EntityMotion {
+    package static func color(_ motion: EntityPartMotion, at time: Double, clip: EntityAnimationID = .idle, clipTime: Double? = nil) -> UInt32? {
+        guard motion.billboard?.color == .experienceOrb else { return nil }
+        guard clip == .idle else { return ExperienceOrbModel.restTint }
+        let ticks = Float((clipTime ?? time) * 20)
+        return ticks.isFinite ? ExperienceOrbModel.tint(at: ticks) : ExperienceOrbModel.restTint
+    }
+
     package static func sample(
         _ motion: EntityPartMotion, at time: Double, clip: EntityAnimationID = .idle, clipTime: Double? = nil, forward: SIMD3<Float>? = nil,
         parentYaw: Float = 0

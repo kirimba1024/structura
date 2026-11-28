@@ -13,7 +13,7 @@ package enum EntityAnimationClips {
         return "Saved data does not include the squid's animation timing."
     }
     package static func available(_ entity: WorldEntity, models: ObjectModels) -> [EntityAnimationID] {
-        if models.version == "1.21.1", ["minecraft:item", "minecraft:end_crystal"].contains(entity.id) { return [.still, .idle] }
+        if models.version == "1.21.1", ["minecraft:item", "minecraft:end_crystal", "minecraft:experience_orb"].contains(entity.id) { return [.still, .idle] }
         guard entity.id.hasPrefix("minecraft:"), models.creatures[entity.id.minecraftPath] != nil,
             !LivingRootPose.dying(entity.data), !LivingRootPose.usesSleepingPose(entity.data)
         else { return [.still] }
@@ -38,6 +38,7 @@ package enum EntityAnimationClips {
     }
 
     package static func duration(_ clip: EntityAnimationID, entity: WorldEntity?, models: ObjectModels?) -> Double {
+        if clip == .idle, entity?.id == "minecraft:experience_orb" { return ExperienceOrbModel.period }
         if clip == .idle, let entity, ["minecraft:squid", "minecraft:glow_squid"].contains(entity.id) {
             return Double(EntityIdleMotion.squidPeriodTicks) / 20
         }

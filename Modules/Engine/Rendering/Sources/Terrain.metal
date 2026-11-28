@@ -268,6 +268,10 @@ float3 animatedEntityPoint(float3 point, uint index, const device PartMotion *mo
     return RenderEntityMotionPoint(float4(point, 1), motion).xyz;
 }
 
+uint entityColor(uint index, const device uint *colors, uint enabled) { return enabled != 0 && index != 0 ? colors[index - 1] : 0; }
+
+float4 entityColorValue(uint color) { return float4(color & 255, (color >> 8) & 255, (color >> 16) & 255, color >> 24) / 255.0; }
+
 float3 hurtOverlay(float3 color, float opacity) {
     if (opacity <= 0) {
         return color;
@@ -301,7 +305,8 @@ struct ObjectFragment {
 vertex ObjectVertex objectVertex(uint vertexID [[vertex_id]], const device ObjectQuad *quads [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
                                  constant float4 &origin [[buffer(2)]], const device PartMotion *motions [[buffer(3)]],
                                  constant float4 &maskOffset [[buffer(4)]], constant float4 *lightmap [[buffer(5)]],
-                                 const device uint *order [[buffer(6), function_constant(usesOrder)]]) {
+                                 const device uint *order [[buffer(6), function_constant(usesOrder)]], const device uint *colors [[buffer(8)]],
+                                 constant uint &colorEnabled [[buffer(9)]]) {
     uint instance = usesOrder ? order[vertexID / 4] : vertexID / 4;
     vertexID %= 4;
     ObjectQuad quad = quads[instance];
@@ -331,6 +336,12 @@ vertex ObjectVertex objectVertex(uint vertexID [[vertex_id]], const device Objec
                    ((quad.material.z & RenderObjectCreature) != 0 ? RenderObjectFragmentCreature : 0) | (quad.material.z & 0xffff0000u);
     out.opacity = RenderObjectOpacity(quad.material.z, quad.material.w);
     out.tintFog = float4(float3(tint & 255, (tint >> 8) & 255, (tint >> 16) & 255) / 255.0, 0);
+    uint color = entityColor(RenderObjectMotionIndex(quad.material.y), colors, colorEnabled);
+    if (color != 0) {
+        float4 value = entityColorValue(color);
+        out.tintFog.rgb = value.rgb;
+        out.opacity = value.a;
+    }
     bool emissive = (out.material & RenderSurfaceEmissive) != 0;
     out.light = emissive ? float3(1)
                 : (shading & RenderSavedLighting) != 0 && (quad.material.z & RenderObjectSavedLight) != 0
@@ -497,7 +508,8 @@ struct PreviewFragment {
     uint surfaceFlags [[flat]];
 };
 
-PreviewOutput previewOutput(PreviewInput input, constant CameraFrame &camera, constant float4 &origin, const device PartMotion *motions, float3 light) {
+PreviewOutput previewOutput(PreviewInput input, constant CameraFrame &camera, constant float4 &origin, const device PartMotion *motions, float3 light,
+                            const device uint *colors, uint colorEnabled) {
     float3 point = input.pointShade.xyz;
     uint motionIndex = RenderPreviewMotion(input.reference);
     point = animatedEntityPoint(point, motionIndex, motions, camera);
@@ -520,6 +532,10 @@ PreviewOutput previewOutput(PreviewInput input, constant CameraFrame &camera, co
     out.layer = RenderPreviewTexture(input.style);
     out.erase = RenderPreviewMode(input.reference);
     out.color = input.color;
+    uint color = entityColor(motionIndex, colors, colorEnabled);
+    if (color != 0) {
+        out.color = entityColorValue(color);
+    }
     out.color.rgb *= ((camera.flags & RenderDisableFaceShading) != 0 ? 1.0 : input.pointShade.w) *
                      ((camera.flags & RenderDisableAmbientOcclusion) != 0 ? 1.0 : RenderPreviewAmbient(input.style));
     if (camera.acceptedPreview > 0) {
@@ -533,14 +549,16 @@ PreviewOutput previewOutput(PreviewInput input, constant CameraFrame &camera, co
 
 vertex PreviewOutput previewVertex(uint id [[vertex_id]], const device PreviewInput *vertices [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
                                    constant float4 &origin [[buffer(2)]], const device PartMotion *motions [[buffer(3)]],
-                                   const device uint *order [[buffer(6), function_constant(usesOrder)]]) {
+                                   const device uint *order [[buffer(6), function_constant(usesOrder)]], const device uint *colors [[buffer(8)]],
+                                   constant uint &colorEnabled [[buffer(9)]]) {
     uint source = usesOrder ? order[id / RenderPreviewVertexCount] * RenderPreviewVertexCount + id % RenderPreviewVertexCount : id;
-    return previewOutput(vertices[source], camera, origin, motions, float3(RenderFallbackLight(camera.flags, camera.daylightLevel)));
+    return previewOutput(vertices[source], camera, origin, motions, float3(RenderFallbackLight(camera.flags, camera.daylightLevel)), colors, colorEnabled);
 }
 
 vertex PreviewOutput worldPreviewVertex(uint id [[vertex_id]], const device PreviewInput *vertices [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
                                         constant float4 &origin [[buffer(2)]], const device PartMotion *motions [[buffer(3)]],
-                                        constant float4 *lightmap [[buffer(5)]], const device uint *order [[buffer(6), function_constant(usesOrder)]]) {
+                                        constant float4 *lightmap [[buffer(5)]], const device uint *order [[buffer(6), function_constant(usesOrder)]],
+                                        const device uint *colors [[buffer(8)]], constant uint &colorEnabled [[buffer(9)]]) {
     uint source = usesOrder ? order[id / RenderPreviewVertexCount] * RenderPreviewVertexCount + id % RenderPreviewVertexCount : id;
     PreviewInput input = vertices[source];
     uint flags = RenderPreviewVertexFlags(input.style, input.reference);
@@ -554,7 +572,7 @@ vertex PreviewOutput worldPreviewVertex(uint id [[vertex_id]], const device Prev
             light = lightmap[RenderPreviewLightSample(input.reference)].rgb;
         }
     }
-    return previewOutput(input, camera, origin, motions, light);
+    return previewOutput(input, camera, origin, motions, light, colors, colorEnabled);
 }
 
 fragment float4 modelFragment(PreviewFragment in [[stage_in]], bool frontFacing [[front_facing]], constant CameraFrame &camera [[buffer(1)]],
