@@ -133,19 +133,29 @@ private final class NBTTypeFrame {
         guard values.contains(where: hasEmptyList), old.contains(where: hasListType) else { return nil }
         var matches = [NBT?](repeating: nil, count: values.count)
         var used = Set<Int>()
+        var withoutBaseline = Set<Int>()
         func pair(_ targets: [Int], from sources: [Int], identicalText: Bool) throws {
             guard let first = sources.first else { return }
             let sameOccurrences = identicalText && targets.count == sources.count
             let equivalentSources = targets.count <= sources.count && sources.dropFirst().allSatisfy { old[$0] == old[first] }
-            if sameOccurrences || equivalentSources {
-                for (target, source) in zip(targets, sources) {
-                    matches[target] = old[source]
-                    used.insert(source)
+            if !sameOccurrences, !equivalentSources {
+                guard targets.contains(where: { hasEmptyList(values[$0]) }), sources.contains(where: { hasListType(old[$0]) }) else { return }
+                switch listTypeAgreement(for: targets.map { values[$0] }, from: sources.map { old[$0] }) {
+                case .irrelevant:
+                    withoutBaseline.formUnion(targets)
+                    used.formUnion(sources.prefix(targets.count))
+                    return
+                case .shared:
+                    break
+                case .ambiguous:
+                    throw WorldError.invalid(
+                        "Cannot preserve empty NBT list types after ambiguous changes to \(field). Review the original entries before applying."
+                    )
                 }
-            } else if targets.contains(where: { hasEmptyList(values[$0]) }), sources.contains(where: { hasListType(old[$0]) }) {
-                throw WorldError.invalid(
-                    "Cannot preserve empty NBT list types after ambiguous changes to \(field). Review the original entries before applying."
-                )
+            }
+            for (target, source) in zip(targets, sources) {
+                matches[target] = old[source]
+                used.insert(source)
             }
         }
         let oldText = try Dictionary(grouping: old.indices) { try NBTString(SNBT.encode(old[$0])) }
@@ -154,11 +164,76 @@ private final class NBTTypeFrame {
             try pair(indices, from: oldText[text] ?? [], identicalText: true)
         }
         let remainingOld = Dictionary(grouping: old.indices.filter { !used.contains($0) }) { old[$0]["id"]?.text.map(NBTString.init) }
-        let remainingCurrent = Dictionary(grouping: values.indices.filter { matches[$0] == nil }) { values[$0]["id"]?.text.map(NBTString.init) }
+        let remainingCurrent = Dictionary(grouping: values.indices.filter { matches[$0] == nil && !withoutBaseline.contains($0) }) {
+            values[$0]["id"]?.text.map(NBTString.init)
+        }
         for (id, indices) in remainingCurrent {
             try pair(indices, from: remainingOld[id] ?? [], identicalText: false)
         }
         return matches
+    }
+
+    private enum ListTypeAgreement { case irrelevant, shared, ambiguous }
+
+    private struct ListPathStep: Hashable {
+        let parent: Int
+        let field: NBTString?
+    }
+
+    private static func listTypeAgreement(for targets: [NBT], from sources: [NBT]) -> ListTypeAgreement {
+        var paths: [ListPathStep: Int] = [:]
+        var requested = Set<Int>()
+        for target in targets {
+            _ = containsListAtPath(
+                target,
+                child: { step in
+                    if let id = paths[step] { return id }
+                    let id = paths.count + 1
+                    paths[step] = id
+                    return id
+                }
+            ) { path, _, empty, _ in
+                if empty { requested.insert(path) }
+                return false
+            }
+        }
+        var known: [Int: (tag: UInt8, sources: Int)] = [:]
+        for source in sources {
+            let conflict = containsListAtPath(source, child: { paths[$0] }) { path, tag, _, insideList in
+                guard tag != 0, requested.contains(path) else { return false }
+                let existing = known[path, default: (tag, 0)]
+                if insideList || existing.tag != tag { return true }
+                known[path] = (tag, existing.sources + 1)
+                return false
+            }
+            if conflict { return .ambiguous }
+        }
+        if known.isEmpty { return .irrelevant }
+        if targets.count <= sources.count, known.values.allSatisfy({ $0.sources == sources.count }) { return .shared }
+        return .ambiguous
+    }
+
+    private static func containsListAtPath(
+        _ value: NBT, child: (ListPathStep) -> Int?,
+        matching: (_ path: Int, _ tag: UInt8, _ empty: Bool, _ insideList: Bool) -> Bool
+    ) -> Bool {
+        if case .list(let tag, let items) = value, matching(0, tag, items.isEmpty, false) { return true }
+        var stack = [(cursor: NBTChildCursor(value, depth: 0), path: 0, insideList: false)]
+        while let index = stack.indices.last {
+            guard let (field, node) = stack[index].cursor.next() else {
+                stack.removeLast()
+                continue
+            }
+            switch node {
+            case .compound, .list: break
+            default: continue
+            }
+            let insideList = stack[index].insideList || field == nil
+            guard let path = child(ListPathStep(parent: stack[index].path, field: field.map(NBTString.init))) else { continue }
+            if case .list(let tag, let items) = node, matching(path, tag, items.isEmpty, insideList) { return true }
+            stack.append((NBTChildCursor(node, depth: stack.count), path, insideList))
+        }
+        return false
     }
 
     private enum EntityKey: Hashable {

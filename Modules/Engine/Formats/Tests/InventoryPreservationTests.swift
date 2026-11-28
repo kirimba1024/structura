@@ -142,12 +142,6 @@ final class InventoryPreservationTests: XCTestCase {
     }
 
     func testBundlePreservesInputOrderAndNamesTheComponentOnAmbiguousRemoval() throws {
-        func bundle(_ items: [NBT]) -> NBT {
-            .compound([
-                "id": .string("minecraft:bundle"),
-                "components": .compound(["minecraft:bundle_contents": .list(type: 10, items)]),
-            ])
-        }
         let stone = stack("minecraft:stone", type: 4, marker: 9_007_199_254_740_993)
         let oak = stack("minecraft:oak_planks", type: 8, marker: 9_007_199_254_740_995)
         let original = bundle([stone, oak])
@@ -158,6 +152,16 @@ final class InventoryPreservationTests: XCTestCase {
         let otherStone = stack("minecraft:stone", type: 8, marker: 9_007_199_254_740_993)
         let removed = try SNBT.decode(SNBT.encode(bundle([stone, oak])))
         XCTAssertThrowsError(try removed.preservingEmptyListTypes(from: bundle([stone, otherStone, oak]))) {
+            XCTAssertTrue($0.localizedDescription.contains("ambiguous changes to minecraft:bundle_contents"))
+        }
+    }
+
+    func testAmbiguousBundleClearingRefusesWhenOnlyOneCandidateHasTheListType() throws {
+        let typed = stack("minecraft:stone", type: 8, marker: 9_007_199_254_740_993, list: [.string("Word")])
+        let untyped = stack("minecraft:stone", type: 0, marker: 9_007_199_254_740_995)
+        let edited = stack("minecraft:stone", type: 0, marker: 9_007_199_254_740_997)
+        let raw = try SNBT.decode(SNBT.encode(bundle([edited])))
+        XCTAssertThrowsError(try raw.preservingEmptyListTypes(from: bundle([typed, untyped]))) {
             XCTAssertTrue($0.localizedDescription.contains("ambiguous changes to minecraft:bundle_contents"))
         }
     }
@@ -203,6 +207,13 @@ final class InventoryPreservationTests: XCTestCase {
                 XCTAssertEqual(try parsed.preservingEmptyListTypes(from: initial), edited)
             }
         }
+    }
+
+    private func bundle(_ items: [NBT]) -> NBT {
+        .compound([
+            "id": .string("minecraft:bundle"),
+            "components": .compound(["minecraft:bundle_contents": .list(type: 10, items)]),
+        ])
     }
 
     private func crossbow(_ items: [NBT]) -> NBT {

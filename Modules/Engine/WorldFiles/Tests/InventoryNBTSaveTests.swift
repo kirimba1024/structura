@@ -77,6 +77,27 @@ final class InventoryNBTSaveTests: XCTestCase {
         try await checkInventorySave(originalStack: original, editedStack: edited)
     }
 
+    func testAmbiguousBundleItemsCanSaveWhenTheirRequestedListTypesAreKnown() async throws {
+        let first = stack("minecraft:stone", type: 8, marker: 9_007_199_254_740_993, list: [.string("First")])
+        let second = stack("minecraft:stone", type: 8, marker: 9_007_199_254_740_995, list: [.string("Second")])
+        let original: NBT = .compound([
+            "Slot": .byte(0), "id": .string("minecraft:bundle"), "count": .int(1),
+            "components": .compound(["minecraft:bundle_contents": .list(type: 10, [first, second])]),
+        ])
+        let contents = try NBTPath("components.minecraft:bundle_contents")
+        let sharedType = stack("minecraft:stone", type: 8, marker: 9_007_199_254_740_997)
+        let differentPath = try NBTPath("components.minecraft:custom_data").replacing(
+            in: sharedType,
+            with: .compound([
+                "test:nested": .compound(["test:empty": .list(type: 0, [])]),
+                "test:long": .long(9_007_199_254_740_997),
+            ]))
+        for remaining in [sharedType, differentPath] {
+            let edited = try contents.replacing(in: original, with: .list(type: 10, [remaining]))
+            try await checkInventorySave(originalStack: original, editedStack: edited)
+        }
+    }
+
     func testAmbiguousBlockInventoryRefusesBeforeApplyAndUnchangedItemsSurviveUndoRedoSave() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
