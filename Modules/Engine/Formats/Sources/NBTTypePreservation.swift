@@ -125,7 +125,9 @@ private final class NBTTypeFrame {
     func result() -> NBT { compound ? .compound(fields) : .list(type: tag, items) }
 
     private static func matchItemStacks(_ values: [NBT], old: [NBT], component: String) throws -> [NBT?]? {
-        guard !values.isEmpty, old.contains(where: hasTypedEmptyLists) else { return nil }
+        func hasEmptyList(_ value: NBT) -> Bool { containsList(value) { _, isEmpty in isEmpty } }
+        func hasListType(_ value: NBT) -> Bool { containsList(value) { type, _ in type != 0 } }
+        guard values.contains(where: hasEmptyList), old.contains(where: hasListType) else { return nil }
         var matches = [NBT?](repeating: nil, count: values.count)
         var used = Set<Int>()
         func pair(_ targets: [Int], from sources: [Int], identicalText: Bool) throws {
@@ -137,7 +139,7 @@ private final class NBTTypeFrame {
                     matches[target] = old[source]
                     used.insert(source)
                 }
-            } else if sources.contains(where: { hasTypedEmptyLists(old[$0]) }) {
+            } else if targets.contains(where: { hasEmptyList(values[$0]) }), sources.contains(where: { hasListType(old[$0]) }) {
                 throw WorldError.invalid(
                     "Cannot preserve empty NBT list types after ambiguous changes to \(component). Review the original entries before applying."
                 )
@@ -197,13 +199,17 @@ private final class NBTTypeFrame {
     }
 
     private static func hasTypedEmptyLists(_ value: NBT) -> Bool {
+        containsList(value) { type, isEmpty in type != 0 && isEmpty }
+    }
+
+    private static func containsList(_ value: NBT, matching: (UInt8, Bool) -> Bool) -> Bool {
         var stack = [NBTChildCursor(value, depth: 0)]
         while !stack.isEmpty {
             guard let (_, node) = stack[stack.count - 1].next() else {
                 stack.removeLast()
                 continue
             }
-            if case .list(let type, let values) = node, values.isEmpty, type != 0 { return true }
+            if case .list(let type, let values) = node, matching(type, values.isEmpty) { return true }
             switch node {
             case .compound, .list: stack.append(NBTChildCursor(node, depth: stack.count))
             default: break

@@ -46,6 +46,19 @@ final class InventoryNBTSaveTests: XCTestCase {
         try await checkInventorySave(originalStack: original, editedStack: edited, externalStack: external)
     }
 
+    func testClearingTheRemainingBundleItemListKeepsItsTypeThroughWorldSave() async throws {
+        let stone = stack("minecraft:stone", type: 4, marker: 9_007_199_254_740_993, list: [.long(42)])
+        let oak = stack("minecraft:oak_planks", type: 8, marker: 9_007_199_254_740_995, list: [.string("Old text")])
+        let original: NBT = .compound([
+            "Slot": .byte(0), "id": .string("minecraft:bundle"), "count": .int(1),
+            "components": .compound(["minecraft:bundle_contents": .list(type: 10, [stone, oak])]),
+        ])
+        let payload = try NBTPath("components.minecraft:custom_data.test:empty")
+        let cleared = try payload.replacing(in: oak, with: .list(type: 8, []))
+        let edited = try NBTPath("components.minecraft:bundle_contents").replacing(in: original, with: .list(type: 10, [cleared]))
+        try await checkInventorySave(originalStack: original, editedStack: edited)
+    }
+
     func testAmbiguousBlockInventoryRefusesBeforeApplyAndUnchangedItemsSurviveUndoRedoSave() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -150,11 +163,11 @@ final class InventoryNBTSaveTests: XCTestCase {
         .compound(["slot": .int(slot), "item": stack(id, type: type, marker: 9_007_199_254_740_993)])
     }
 
-    private func stack(_ id: String, type: UInt8, marker: Int64) -> NBT {
+    private func stack(_ id: String, type: UInt8, marker: Int64, list: [NBT] = []) -> NBT {
         .compound([
             "id": .string(id), "count": .int(1),
             "components": .compound([
-                "minecraft:custom_data": .compound(["test:empty": .list(type: type, []), "test:long": .long(marker)])
+                "minecraft:custom_data": .compound(["test:empty": .list(type: type, list), "test:long": .long(marker)])
             ]),
         ])
     }

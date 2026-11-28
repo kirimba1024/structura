@@ -162,6 +162,17 @@ final class InventoryPreservationTests: XCTestCase {
         }
     }
 
+    func testClearingAProjectileListRefusesWhenItsOriginalTypeCannotBeMatched() throws {
+        let first = stack("minecraft:arrow", type: 4, marker: 9_007_199_254_740_993, list: [.long(42)])
+        let second = stack("minecraft:arrow", type: 8, marker: 9_007_199_254_740_993, list: [.string("Old text")])
+        let cleared = stack("minecraft:arrow", type: 8, marker: 9_007_199_254_740_993)
+        let parsed = try SNBT.decode(SNBT.encode(crossbow([cleared])))
+        XCTAssertThrowsError(try parsed.preservingEmptyListTypes(from: crossbow([first, second]))) {
+            XCTAssertTrue($0.localizedDescription.contains("ambiguous changes to minecraft:charged_projectiles"))
+        }
+        XCTAssertEqual(try parsed.preservingEmptyListTypes(from: crossbow([second])), crossbow([cleared]))
+    }
+
     private func crossbow(_ items: [NBT]) -> NBT {
         .compound([
             "id": .string("minecraft:crossbow"),
@@ -169,11 +180,11 @@ final class InventoryPreservationTests: XCTestCase {
         ])
     }
 
-    private func stack(_ id: String, type: UInt8, marker: Int64) -> NBT {
+    private func stack(_ id: String, type: UInt8, marker: Int64, list: [NBT] = []) -> NBT {
         .compound([
             "id": .string(id), "count": .int(1),
             "components": .compound([
-                "minecraft:custom_data": .compound(["test:empty": .list(type: type, []), "test:long": .long(marker)])
+                "minecraft:custom_data": .compound(["test:empty": .list(type: type, list), "test:long": .long(marker)])
             ]),
         ])
     }
