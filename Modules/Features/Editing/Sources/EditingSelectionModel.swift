@@ -52,11 +52,16 @@ import WorldModel
     private enum ShapeState {
         case preparing
         case ready(EntityShape?)
+        case failed(String)
     }
     private var shapeState = ShapeState.ready(nil)
     package var preparingEntityShape: Bool {
         if case .preparing = shapeState { return true }
         return false
+    }
+    package var entityShapeFailure: String? {
+        if case .failed(let reason) = shapeState { return reason }
+        return nil
     }
     package var selectedShape: EntityShape? {
         get {
@@ -94,9 +99,20 @@ import WorldModel
         if let entity = request.entity, let shapes = shapes {
             shapeState = .preparing
             information.start { [self] ticket in
-                let shape = try? await shapes.shape(entity)
-                guard information.accepts(ticket), self.request == request else { return }
-                selectedShape = shape
+                do {
+                    let shape = try await shapes.shape(entity)
+                    guard information.accepts(ticket), self.request == request else { return }
+                    selectedShape = shape
+                } catch is CancellationError {
+                    if information.accepts(ticket), self.request == request { selectedShape = nil }
+                } catch {
+                    guard information.accepts(ticket), self.request == request else { return }
+                    shapeState = .failed(error.localizedDescription)
+                    issues?.report(
+                        "Unable to prepare selection outline for \(entity.id) at \(entity.position.x), \(entity.position.y), \(entity.position.z): "
+                            + error.localizedDescription,
+                        code: "selection.shape_failed", operation: nil)
+                }
             }
             return
         }

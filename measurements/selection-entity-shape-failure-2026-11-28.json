@@ -1,0 +1,104 @@
+{
+  "date": "2026-11-28",
+  "scope": "CLEAN03/M1: selection entity outline failure and cancellation",
+  "baseline_commit": "7124e70e",
+  "snapshot": "Actual shared working tree; unrelated edits preserved. No clean-commit build claimed.",
+  "changes": [
+    "Current outline failures retain the cause and entity coordinates in Issues and selection help.",
+    "Entity data, identity and Properties target remain available independently of outline geometry.",
+    "Current cancellation releases preparation without an error; previous-target results and failures cannot publish."
+  ],
+  "verification": [
+    {
+      "run": "20261128T022136.755164Z-aa0009",
+      "command": "test SelectionEntityShapeFailureTests SelectionInformationRecoveryTests SelectionInformationAndDataTests EntityShapeCacheTests",
+      "pid": 80238,
+      "status": "passed",
+      "seconds": 77.167,
+      "source_sha256": "282acd8d13d77db7bb775c04adab9da6487fc17c2c3b380720e853c27350f562",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 80246,
+          "status": "passed",
+          "seconds": 37.094,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 80483,
+          "status": "passed",
+          "seconds": 39.516,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "run": "20261128T022317.957892Z-8e2600",
+      "command": "test SelectionEntityShapeFailureTests SelectionInformationRecoveryTests SelectionInformationAndDataTests EntityShapeCacheTests --asan",
+      "pid": 80603,
+      "status": "passed",
+      "seconds": 103.565,
+      "source_sha256": "282acd8d13d77db7bb775c04adab9da6487fc17c2c3b380720e853c27350f562",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 80611,
+          "status": "passed",
+          "seconds": 49.453,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 2,
+            "passedTests": 2,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "pid": 80840,
+          "status": "passed",
+          "seconds": 53.475,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 17,
+            "passedTests": 17,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    }
+  ],
+  "sources_sha256": {
+    "Modules/Features/Editing/Sources/EditingSelectionModel.swift": "e0a502943c8e25845d104972110103da0321daaf4d835a12e69e50d8ced05587",
+    "Modules/Features/Editing/Sources/SelectionInformation.swift": "448806c9514adf48754d28096d2d6c2efbbf48d614cb5d8d661ca263f8a3b4ea",
+    "Modules/Shell/Tests/SelectionEntityShapeFailureTests.swift": "10f16f3e55c4643d038ac4e3d8fe5258a5154ce6ae554acad0ca89cdc2822fea"
+  },
+  "limits": [
+    "Headless checks; visible mouse input was not exercised.",
+    "No new outline retry control; normal selection refresh uses the same preparation path.",
+    "Remaining M1 queue is open."
+  ],
+  "environment_retry": "Initial restricted run 20261128T021915.065364Z-72a76c could not write the existing clang module cache; no tests ran. Normal shared-cache runs above passed."
+}

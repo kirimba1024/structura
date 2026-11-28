@@ -40,8 +40,12 @@ extension EditingSession {
                     ? "A saved effect with an approximate visual preview. The editor does not simulate gameplay."
                     : "A saved entity in the scene. Inspect its properties, position and equipment."
             let name = ObjectNames.label(entity) + (entity.referenceIdentifier.hasPrefix("minecraft:") ? "" : " · " + entity.referenceIdentifier)
+            var detail = fallback
+            if preview == nil, placement.hint == nil, let reason = selectionModel.entityShapeFailure {
+                detail += "\nSelection outline is unavailable: " + reason
+            }
             return SelectionIdentity(
-                title: name, kind: kind, detail: fallback)
+                title: name, kind: kind, detail: detail)
         }
         if let virtualStructure {
             let size = virtualStructure.value.size
