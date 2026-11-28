@@ -84,6 +84,38 @@ final class StructureEntityPreservationTests: XCTestCase {
         }
     }
 
+    func testAnonymousUnicodeReorderRefusesBeforeChangingSavedListTypes() async throws {
+        let folder = try folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let file = folder.appendingPathComponent("entity-text.nbt")
+        let labels: [(String, UInt8)] = [("Caf\u{00e9}", 4), ("Cafe\u{0301}", 8)]
+        let initial = labels.map { label, type in
+            NBT.compound([
+                "id": .string("minecraft:pig"), "Pos": .list(type: 6, [.double(0.5), .double(0.5), .double(0.5)]),
+                "test:label": .string(label), "test:values": .list(type: type, []), "test:long": .long(9_007_199_254_740_993),
+            ])
+        }
+        let fixture = clipboard(initial)
+        try StructureFormat.write(fixture, to: file)
+        let bytes = try Data(contentsOf: file)
+        let document = try document(file)
+        let request = SelectionRequest(selection: fixture.selection(at: .zero))
+        let captured = try await document.readEntities(request)
+        XCTAssertEqual(captured.entities, initial)
+        let baseline = try SNBT.encode(.compound(["Entities": .list(type: 10, initial)]))
+        let reordered = try SNBT.encode(.compound(["Entities": .list(type: 10, Array(initial.reversed()))]))
+        XCTAssertFalse(baseline.utf8.elementsEqual(reordered.utf8))
+        let unchanged = try EntityNBTEdit(original: captured, request: request, text: baseline, baseline: baseline, remove: false)
+        XCTAssertEqual(try unchanged.proposal.validatedEdits().first?.entityReplacement?.roots, initial)
+        XCTAssertThrowsError(try EntityNBTEdit(original: captured, request: request, text: reordered, baseline: baseline, remove: false)) {
+            XCTAssertTrue($0.localizedDescription.contains("ambiguous entity changes"))
+        }
+        let history = await document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+        XCTAssertEqual(try Data(contentsOf: file), bytes)
+        XCTAssertEqual(try StructureSource(file: file).clipboard.entities, initial)
+    }
+
     func testMultiRegionAndNamedSaveKeepExternalEntitiesInTheirOriginalRegion() async throws {
         let folder = try folder()
         defer { try? FileManager.default.removeItem(at: folder) }

@@ -279,7 +279,9 @@ private final class NBTTypeFrame {
             }
             if let identity = EntityIdentity(values[index]), counts[.uuid(identity)] == 1, (sources[.uuid(identity)]?.count ?? 0) == 0 { return nil }
             if !current[index].isEmpty, current[index].allSatisfy({ sources[$0] == nil }) { return nil }
-            if unchanged == nil { unchanged = try SNBT.encode(.list(type: 10, values)) == SNBT.encode(.list(type: 10, old)) }
+            if unchanged == nil {
+                unchanged = try NBTString(SNBT.encode(.list(type: 10, values))) == NBTString(SNBT.encode(.list(type: 10, old)))
+            }
             if unchanged == true { return old[index] }
             if typed == nil { typed = old.contains(where: hasTypedEmptyLists) }
             guard typed != true else { throw ambiguous }
