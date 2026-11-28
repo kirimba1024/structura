@@ -346,7 +346,11 @@ import WorldModel
         do {
             install(try await read(world, ticket: ticket), discardingDrafts: discardingDrafts)
             return true
-        } catch is CancellationError { return false } catch { if generation == ticket { status = error.localizedDescription } }
+        } catch {
+            guard generation == ticket, !Task.isCancelled, !(error is CancellationError) else { return false }
+            status = error.localizedDescription
+            issues?.report("Unable to read saved players in \(world.lastPathComponent): " + status, code: "player.read", operation: nil)
+        }
         return false
     }
 
@@ -443,6 +447,7 @@ import WorldModel
             profileReading?.cancel()
             profileReading = nil
             busy = false
+            status = "\(profiles.count) saved players"
         }
         guard let id else {
             selectCached(nil)
@@ -465,6 +470,7 @@ import WorldModel
         let readProfile = readProfile
         let worker = worker
         let activity = issues?.beginActivity(command: "Read player", screen: "Players", revision: revision)
+        let previousStatus = status
         busy = true
         status = "Reading \(profile.name)…"
         let task = Task {
@@ -487,7 +493,8 @@ import WorldModel
             } onCancel: {
                 task.cancel()
             }
-            guard generation == ticket, !Task.isCancelled else { return false }
+            guard generation == ticket else { return false }
+            try Task.checkCancellation()
             drafts[id] = draft
             players.append(draft.source)
             if let index = profiles.firstIndex(where: { $0.id == id }) {
@@ -499,13 +506,17 @@ import WorldModel
             selectCached(id)
             status = "\(profiles.count) saved players"
             return true
-        } catch is CancellationError { return false } catch {
+        } catch {
             guard generation == ticket else { return false }
+            if Task.isCancelled || error is CancellationError {
+                status = previousStatus
+                return false
+            }
             let issue = FileReadIssue(file: profile.file, message: profile.name + ": " + error.localizedDescription)
             readIssues.removeAll { $0.file == profile.file }
             readIssues.append(issue)
             status = issue.description
-            issues?.report("Unable to read player data: " + issue.description)
+            issues?.report("Unable to read player data: " + issue.description, code: "player.read", operation: nil)
             return false
         }
     }

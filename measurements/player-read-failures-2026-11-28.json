@@ -1,0 +1,85 @@
+{
+  "scope": "CLEAN03/M1: current player catalogue errors and cancellation of lazy profile reads",
+  "base_commit": "32d8f81a0bd309a9d8a817dd08f3f03413abeeb0",
+  "snapshot": "Actual shared working tree; pre-existing no-drafts changes preserved. No clean-HEAD build claimed.",
+  "changes": [
+    "A current Reload catalogue error reaches Issues with world context; stale and cancelled errors are ignored.",
+    "Cancelled profile reads restore the previous status, including a late IO error or success from an uncooperative source.",
+    "Choosing another profile while a lazy read is pending ends its Reading caption; its late response cannot replace the new target."
+  ],
+  "sources_sha256": {
+    "Modules/Features/DataEditing/Sources/PlayerSession.swift": "2d11a2e28d30e39a14371c1638a8630cdcf970f9b91d327ba22c9d435739d887",
+    "Modules/Features/DataEditing/Tests/PlayerReadFailureTests.swift": "96605f675a17ab00f7eae656fb0da688c27ae443bdd9978ea18f67a48d504e3e"
+  },
+  "verification": [
+    {
+      "command": "test PlayerReadFailureTests PlayerLifetimeTests PlayerHistoryReadTests PlayerSaveRecoveryTests",
+      "pid": 93397,
+      "status": "passed",
+      "seconds": 21.402,
+      "source_sha256": "bbc834d01078734d40257eb4865d33f8ec4fba8c6d5bbad89bf81f7814813a6c",
+      "sources_unchanged": true,
+      "run": "20261128T044404.308959Z-3dc1a1",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 93405,
+          "status": "passed",
+          "seconds": 21.055,
+          "log": "<PROJECT>/build/dev/runs/20261128T044404.308959Z-3dc1a1/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 20,
+            "passedTests": 20,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    },
+    {
+      "command": "test PlayerReadFailureTests PlayerLifetimeTests PlayerHistoryReadTests PlayerSaveRecoveryTests --asan",
+      "pid": 93638,
+      "status": "passed",
+      "seconds": 41.197,
+      "source_sha256": "bbc834d01078734d40257eb4865d33f8ec4fba8c6d5bbad89bf81f7814813a6c",
+      "sources_unchanged": true,
+      "run": "20261128T044510.219159Z-8498b3",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 93646,
+          "status": "passed",
+          "seconds": 40.636,
+          "log": "<PROJECT>/build/dev/runs/20261128T044510.219159Z-8498b3/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 20,
+            "passedTests": 20,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Read-only behaviour and feedback only. No player Save semantics or NBT writing changes.",
+    "Temporary typed player profiles and explicit asynchronous gates; no visible windows or writes to user worlds.",
+    "Other CLEAN03/M1 and the separate GPU/lifetime conditions remain open."
+  ],
+  "status": "complete for player read failures/cancellation; other M1 work remains open",
+  "coverage": [
+    "Current catalogue failure records world context; retry loads the exact typed rich player and leaves original bytes unchanged.",
+    "Caller cancellation suppresses a late non-cancellation catalogue error; a stale old-world failure cannot reach the new world or Issues.",
+    "A current profile failure keeps the previous profile and records its real file and cause.",
+    "Profile cancellation restores status for a late IO failure, explicit CancellationError and uncooperative success.",
+    "Choosing a cached profile ends an outstanding read immediately and rejects its late error.",
+    "Existing player lifetime, history and save recovery scenarios pass in the same selected set."
+  ],
+  "commit_projection": "Only these source/contract additions are projected onto HEAD. The pre-existing PlayerDocument/no-drafts refactor and contract changes stay in working files; all runs verify their actual shared snapshot, not a clean-HEAD build.",
+  "projected_sources_sha256": {
+    "Modules/Features/DataEditing/Sources/PlayerSession.swift": "cd58e42f0a550083cdd17f67ecd579f5839462b8189662097bf0407842a69a3b",
+    "Modules/Features/DataEditing/Tests/PlayerReadFailureTests.swift": "96605f675a17ab00f7eae656fb0da688c27ae443bdd9978ea18f67a48d504e3e"
+  }
+}

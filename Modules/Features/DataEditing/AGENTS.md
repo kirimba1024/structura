@@ -26,3 +26,5 @@ PlayerLifetimeTests и PlayerSaveRecoveryTests находятся в DataEditing
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map DataEditing`; тесты — `./dev test DataEditing PlayerDraftTests InventoryItemWorkflowTests WorkflowQualityTests`.
 Подробности и открытые находки: [долг](../../../docs/debt.md).
+
+Players сохраняет актуальные отказы каталога/профиля в Issues; отмена чтения профиля завершает Reading и не публикует поздний результат или ошибку.
