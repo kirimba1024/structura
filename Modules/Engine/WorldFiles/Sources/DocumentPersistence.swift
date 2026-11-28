@@ -8,7 +8,13 @@ import Voxel
 import WorldModel
 
 package enum DocumentPersistence: DocumentBacking {
-    case world(URL, openedDirectory: WorldDirectory? = nil)
+    package struct OpenedWorld: Sendable {
+        let directory: WorldDirectory
+        let version: Int
+        let height: WorldHeight
+    }
+
+    case world(URL, opened: OpenedWorld? = nil)
     case structure(StructureSource)
     case newStructure(StructureSource, URL)
 
@@ -38,8 +44,8 @@ package enum DocumentPersistence: DocumentBacking {
 
     package func referenceScope() throws -> ObjectAnchors.Scope {
         switch self {
-        case .world(let world, let openedDirectory):
-            guard let directory = openedDirectory ?? (try? WorldDirectory(world)) else { return .structure }
+        case .world(let world, let opened):
+            guard let directory = opened?.directory ?? (try? WorldDirectory(world)) else { return .structure }
             return .structureIn(directory.dimension.id)
         case .structure(let source), .newStructure(let source, _): return source.clipboard.anchorScope
         }
@@ -54,9 +60,13 @@ package enum DocumentPersistence: DocumentBacking {
     }
 
     package func editingHeight() throws -> WorldHeight? {
-        guard case .world(let world, _) = self else { return nil }
-        guard (try? WorldDirectory(world)) != nil else { return .overworld }
-        return try AnvilReader(world: world).growthVersion().height
+        guard case .world(let world, let opened) = self else { return nil }
+        guard let directory = opened?.directory ?? (try? WorldDirectory(world)) else { return .overworld }
+        if let opened, !FileManager.default.fileExists(atPath: directory.root.appendingPathComponent("level.dat").path) {
+            try AnvilReader.requireGrowthVersion(opened.version)
+            return opened.height
+        }
+        return try AnvilReader(world: world).growthVersion(in: directory).height
     }
 
     package func validateCreation(_ columns: Set<ColumnAddress>, check: @Sendable () throws -> Void) throws {
@@ -129,8 +139,8 @@ package enum DocumentPersistence: DocumentBacking {
         -> any PreparedDocumentSave
     {
         switch self {
-        case .world(let world, let openedDirectory):
-            let lease = try SaveLease(document: world, isWorld: true, lockRoot: openedDirectory?.root)
+        case .world(let world, let opened):
+            let lease = try SaveLease(document: world, isWorld: true, lockRoot: opened?.directory.root)
             let plan = try WorldSavePlan(world: world, view: view, sources: sources, progress: progress)
             progress(LoadingStep(title: "Preparing changed files"))
             let writes =

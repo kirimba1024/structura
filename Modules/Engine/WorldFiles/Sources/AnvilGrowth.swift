@@ -5,16 +5,20 @@ import Voxel
 import WorldModel
 
 extension AnvilReader {
-    package func growthVersion() throws -> (version: Int, dimension: String, height: WorldHeight) {
-        let info = try dimensionInfo()
-        guard JavaWriteSupport.worldVersions.contains(info.version) else {
-            throw WorldError.invalid("New empty columns support Java 1.18–\(MinecraftTarget.name) dimensions")
-        }
+    package func growthVersion(in directory: WorldDirectory? = nil) throws -> (version: Int, dimension: String, height: WorldHeight) {
+        let info = try dimensionInfo(in: directory)
+        try Self.requireGrowthVersion(info.version)
         return info
     }
 
-    package func dimensionInfo() throws -> (version: Int, dimension: String, height: WorldHeight) {
-        let directory = try WorldDirectory(world)
+    static func requireGrowthVersion(_ version: Int) throws {
+        guard JavaWriteSupport.worldVersions.contains(version) else {
+            throw WorldError.invalid("New empty columns support Java 1.18–\(MinecraftTarget.name) dimensions")
+        }
+    }
+
+    package func dimensionInfo(in directory: WorldDirectory? = nil) throws -> (version: Int, dimension: String, height: WorldHeight) {
+        let directory = try directory ?? WorldDirectory(world)
         let root = try WorldMetadata.read(directory.root.appendingPathComponent("level.dat"))
         guard let version = root["Data"]?["DataVersion"]?.integer, version > 0 else { throw WorldError.invalid("level.dat has no valid DataVersion") }
         let height = try WorldHeight.read(directory, level: root)

@@ -42,7 +42,6 @@ package struct DocumentOpening: Sendable {
             let directory = try WorldDirectory(file)
             let file = directory.dimension.storage
             world = file
-            persistence = .world(file, openedDirectory: directory)
             let reader = AnvilReader(world: file)
             profileWorld = directory.resolvedProfileRoot
             dimensions = try directory.dimensions()
@@ -52,7 +51,8 @@ package struct DocumentOpening: Sendable {
             location = start.location
             openingIssues = start.issues
             dimensionID = directory.dimension.id
-            let info = try reader.dimensionInfo()
+            let info = try reader.dimensionInfo(in: directory)
+            persistence = .world(file, opened: .init(directory: directory, version: info.version, height: info.height))
             height = info.height
             worldDataVersion = info.version
             writeNotice = WorldWriteNotice.read(directory, position: location.position)

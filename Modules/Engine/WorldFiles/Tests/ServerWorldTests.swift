@@ -176,6 +176,42 @@ final class ServerWorldTests: XCTestCase {
         for (file, bytes) in server.original where file != changed { XCTAssertEqual(try Data(contentsOf: file), bytes, file.path) }
     }
 
+    func testFirstNetherEditKeepsOpenedBoundsWhenLevelDatIsMissing() async throws {
+        let server = try ServerWorld()
+        defer { server.remove() }
+        let opening = try DocumentOpening(server.netherRoot, region: nil, paletteIndex: 0)
+        XCTAssertEqual(opening.height, WorldHeight(minimum: 0, height: 128))
+        let backing = opening.persistence
+        let document = WorldDocument(world: opening.world, persistence: backing) { try backing.source($0) }
+        let region = opening.world.appendingPathComponent("region/r.0.0.mca")
+        let before = try Data(contentsOf: region)
+        let level = server.netherRoot.appendingPathComponent("level.dat")
+        try FileManager.default.moveItem(at: level, to: server.netherRoot.appendingPathComponent("temporary-level.dat"))
+        XCTAssertThrowsError(try WorldDirectory(opening.world))
+        XCTAssertThrowsError(try backing.growthInfo())
+
+        let state = BlockState(name: "minecraft:gold_block", properties: [:])
+        for y in [opening.height.minimum - 1, opening.height.maximum] {
+            let point = BlockPosition(x: 1, y: y, z: 1)
+            do {
+                _ = try await document.fill(BlockSelection(point, point), with: state, id: UUID())
+                XCTFail("Applied an edit beyond the opened dimension at Y=\(y)")
+            } catch { XCTAssertTrue(error.localizedDescription.contains("height range"), error.localizedDescription) }
+        }
+        let refused = await document.status()
+        XCTAssertFalse(refused.isDirty)
+        XCTAssertFalse(refused.canUndo)
+        XCTAssertEqual(try Data(contentsOf: region), before)
+
+        let point = BlockPosition(x: 1, y: 1, z: 1)
+        _ = try await document.fill(BlockSelection(point, point), with: state, id: UUID())
+        _ = try await document.save()
+        let saved = try XCTUnwrap(AnvilReader(world: opening.world).read(.init(x: 0, z: 0)))
+        XCTAssertEqual(saved.sections[0]?.state(1, 1, 1), state)
+        XCTAssertNil(saved.sections[-1])
+        XCTAssertNil(saved.sections[8])
+    }
+
     private func legacyChunk(version: Int, status: String) -> NBT {
         .compound([
             "DataVersion": .int(Int32(version)),

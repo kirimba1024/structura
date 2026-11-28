@@ -755,3 +755,4 @@
 | 0783 | [Монохромные контурные значки команд](0783-monochrome-command-symbols.md) | — |
 | 0788 | [Пространственные подсказки поверх сцены](0788-depth-independent-scene-guides.md) | — |
 | 0789 | [Устойчивые строки и ввод в рабочих формах](0789-stable-history-and-inline-editing.md) | — |
+| 0794 | [Границы открытого измерения при отсутствии level.dat](0794-opened-dimension-edit-height.md) | — |
