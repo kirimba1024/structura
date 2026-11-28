@@ -1,4 +1,5 @@
 import Darwin
+import Document
 import Formats
 import TestSupport
 import Voxel
@@ -132,6 +133,54 @@ final class SaveLeaseInputTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: fixture.profile), fixture.profileBytes)
         XCTAssertEqual(try Data(contentsOf: session), lockBytes)
         XCTAssertFalse(try lockedByAnotherProcess(session))
+    }
+
+    func testOpenDimensionSaveKeepsItsRootSessionLockWhenLevelDatIsMissing() async throws {
+        let fixture = try SaveWorldFixture()
+        defer { fixture.remove() }
+        try fixture.prepareForOpening()
+        let manager = FileManager.default
+        let dimension = fixture.world.appendingPathComponent("DIM-1", isDirectory: true)
+        try manager.createDirectory(at: dimension, withIntermediateDirectories: false)
+        for name in ["region", "entities", "poi"] {
+            try manager.moveItem(at: fixture.world.appendingPathComponent(name), to: dimension.appendingPathComponent(name))
+        }
+        let opened = try DocumentOpening(dimension, region: nil, paletteIndex: 0)
+        XCTAssertEqual(opened.dimensionID, "minecraft:the_nether")
+        let backing = opened.persistence
+        let document = WorldDocument(world: opened.world, persistence: backing) { try backing.source($0) }
+        let point = SaveWorldFixture.point
+        _ = try await document.fill(BlockSelection(point, point), with: SaveWorldFixture.glass, id: UUID())
+
+        let region = dimension.appendingPathComponent("region/r.0.0.mca")
+        let before = try Data(contentsOf: region)
+        let lock = fixture.world.appendingPathComponent("session.lock")
+        let missing = fixture.world.appendingPathComponent("missing-game-lock")
+        try manager.createSymbolicLink(at: lock, withDestinationURL: missing)
+        let level = fixture.world.appendingPathComponent("level.dat")
+        try manager.moveItem(at: level, to: fixture.world.appendingPathComponent("temporary-level.dat"))
+        XCTAssertThrowsError(try WorldDirectory(opened.world))
+        do {
+            _ = try await document.save()
+            XCTFail("Save bypassed the root session.lock of the opened dimension")
+        } catch { XCTAssertTrue(error.localizedDescription.contains("session.lock"), error.localizedDescription) }
+        let pending = await document.status()
+        XCTAssertTrue(pending.isDirty)
+        XCTAssertTrue(pending.canUndo)
+        XCTAssertEqual(try Data(contentsOf: region), before)
+        XCTAssertEqual(try manager.destinationOfSymbolicLink(atPath: lock.path), missing.path)
+
+        try manager.removeItem(at: lock)
+        let lockBytes = Data([1, 2, 3])
+        try lockBytes.write(to: lock)
+        _ = try await document.save()
+        let saved = await document.status()
+        XCTAssertFalse(saved.isDirty)
+        XCTAssertTrue(saved.canUndo)
+        let reopened = try AnvilReader(world: dimension).read(SaveWorldFixture.first)
+        XCTAssertEqual(reopened?.sections[0]?.state(point.x, point.y, point.z), SaveWorldFixture.glass)
+        XCTAssertEqual(try Data(contentsOf: lock), lockBytes)
+        XCTAssertFalse(manager.fileExists(atPath: dimension.appendingPathComponent("session.lock").path))
     }
 
     private func world() throws -> URL {

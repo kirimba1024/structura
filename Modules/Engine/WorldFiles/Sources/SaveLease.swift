@@ -8,9 +8,9 @@ import WorldModel
 package final class SaveLease: Sendable {
     private let handles: Mutex<[FileHandle]>
 
-    package init(document: URL, isWorld: Bool) throws {
+    package init(document: URL, isWorld: Bool, lockRoot: URL? = nil) throws {
         let manager = FileManager.default
-        let worldRoot = isWorld ? (try? WorldDirectory(document).root) ?? document : document
+        let worldRoot = isWorld ? lockRoot ?? (try? WorldDirectory(document).root) ?? document : document
         let key = SHA256.hash(data: Data(worldRoot.resolvingSymlinksInPath().standardizedFileURL.path.utf8)).map { String(format: "%02x", $0) }.joined()
         let lock = manager.temporaryDirectory.appendingPathComponent("Structura-save-locks").appendingPathComponent(key + ".lock")
         try manager.createDirectory(at: lock.deletingLastPathComponent(), withIntermediateDirectories: true)

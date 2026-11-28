@@ -8,13 +8,13 @@ import Voxel
 import WorldModel
 
 package enum DocumentPersistence: DocumentBacking {
-    case world(URL)
+    case world(URL, lockRoot: URL? = nil)
     case structure(StructureSource)
     case newStructure(StructureSource, URL)
 
     package var url: URL {
         switch self {
-        case .world(let url): url
+        case .world(let url, _): url
         case .structure(let source): source.file
         case .newStructure(_, let url): url
         }
@@ -38,7 +38,7 @@ package enum DocumentPersistence: DocumentBacking {
 
     package func referenceScope() throws -> ObjectAnchors.Scope {
         switch self {
-        case .world(let world):
+        case .world(let world, _):
             guard let directory = try? WorldDirectory(world) else { return .structure }
             return .structureIn(directory.dimension.id)
         case .structure(let source), .newStructure(let source, _): return source.clipboard.anchorScope
@@ -46,7 +46,7 @@ package enum DocumentPersistence: DocumentBacking {
     }
 
     package func growthInfo() throws -> DocumentGrowthInfo {
-        guard case .world(let world) = self else { throw WorldError.invalid("Create columns is available in Java worlds") }
+        guard case .world(let world, _) = self else { throw WorldError.invalid("Create columns is available in Java worlds") }
         let reader = AnvilReader(world: world)
         let info = try reader.growthVersion()
         _ = try reader.creationBiomes()
@@ -54,13 +54,13 @@ package enum DocumentPersistence: DocumentBacking {
     }
 
     package func editingHeight() throws -> WorldHeight? {
-        guard case .world(let world) = self else { return nil }
+        guard case .world(let world, _) = self else { return nil }
         guard (try? WorldDirectory(world)) != nil else { return .overworld }
         return try AnvilReader(world: world).growthVersion().height
     }
 
     package func validateCreation(_ columns: Set<ColumnAddress>, check: @Sendable () throws -> Void) throws {
-        guard case .world(let world) = self else { return }
+        guard case .world(let world, _) = self else { return }
         let reader = AnvilReader(world: world)
         for address in columns.sorted() {
             try check()
@@ -92,7 +92,7 @@ package enum DocumentPersistence: DocumentBacking {
             ? try current.growthInfo().version : nil
         for (address, digest) in expected {
             let digestOnDisk: Data?
-            if case .world(let world) = current {
+            if case .world(let world, _) = current {
                 digestOnDisk = try AnvilReader(world: world).documentDigest(address)
             } else {
                 digestOnDisk = try current.source(address)?.digest
@@ -116,7 +116,7 @@ package enum DocumentPersistence: DocumentBacking {
 
     package func source(_ address: ColumnAddress) throws -> DocumentSource? {
         switch self {
-        case .world(let world): return try AnvilReader(world: world).documentSource(address)
+        case .world(let world, _): return try AnvilReader(world: world).documentSource(address)
         case .structure(let source), .newStructure(let source, _):
             guard let column = source.columns[address], let receipt = source.source(address) else {
                 return .vacant(address, version: source.clipboard.dataVersion)
@@ -128,9 +128,9 @@ package enum DocumentPersistence: DocumentBacking {
     package func prepare(view: DocumentView, sources: [ColumnAddress: Data], progress: @Sendable (LoadingStep) -> Void = { _ in }) throws
         -> any PreparedDocumentSave
     {
-        let lease = try SaveLease(document: storageURL, isWorld: isWorld)
         switch self {
-        case .world(let world):
+        case .world(let world, let lockRoot):
+            let lease = try SaveLease(document: world, isWorld: true, lockRoot: lockRoot)
             let plan = try WorldSavePlan(world: world, view: view, sources: sources, progress: progress)
             progress(LoadingStep(title: "Preparing changed files"))
             let writes =
@@ -143,6 +143,7 @@ package enum DocumentPersistence: DocumentBacking {
             try validateCreation(plan.created, check: {})
             return DocumentWrite(backing: self, writes: writes, lease: lease, plan: plan)
         case .structure(let source), .newStructure(let source, _):
+            let lease = try SaveLease(document: storageURL, isWorld: false)
             progress(LoadingStep(title: "Preparing structure"))
             let value = try source.capture(view)
             let data = try source.encoded(value, to: url, extent: view.extent)

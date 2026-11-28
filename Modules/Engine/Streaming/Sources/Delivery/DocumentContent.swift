@@ -28,7 +28,6 @@ package struct DocumentContent: Sendable {
             return source
         }
         try Task.checkCancellation()
-        let persistence = source.structure.map(DocumentPersistence.structure) ?? .world(source.world)
-        return (source, DocumentContent(world: source.world, structure: source.structure, persistence: persistence))
+        return (source, DocumentContent(world: source.world, structure: source.structure, persistence: source.persistence))
     }
 }

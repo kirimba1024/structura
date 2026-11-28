@@ -41,7 +41,7 @@ package struct WorldWriteNotice: Sendable {
         }
         let saveNotice: String?
         do {
-            let lease = try SaveLease(document: directory.root, isWorld: true)
+            let lease = try SaveLease(document: directory.root, isWorld: true, lockRoot: directory.root)
             lease.release()
             saveNotice = nil
         } catch { saveNotice = error.localizedDescription }
