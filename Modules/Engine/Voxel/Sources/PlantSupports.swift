@@ -56,7 +56,7 @@ enum PlantSupports {
         }
         func enqueue(_ point: BlockPosition, supportedBy support: BlockPosition? = nil) throws {
             guard bounds?.contains(point) != false, let value = state(point), let rule = PlantSupportRule(value) else { return }
-            if let support, !rule.dependencies(of: value, at: point).contains(support) { return }
+            if let support, !rule.dependencies(of: value, at: point, stateAt: state).contains(support) { return }
             guard queued.insert(point).inserted else { return }
             seen.insert(point)
             guard seen.count <= limit else {

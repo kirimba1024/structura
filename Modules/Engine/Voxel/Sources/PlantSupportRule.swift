@@ -54,7 +54,7 @@ enum PlantSupportRule {
 
     private func facing(_ plant: BlockState) -> BlockDirection { BlockDirection(rawValue: plant.properties["facing"] ?? "north") ?? .north }
 
-    func dependencies(of plant: BlockState, at point: BlockPosition) -> [BlockPosition] {
+    func dependencies(of plant: BlockState, at point: BlockPosition, stateAt: (BlockPosition) -> BlockState? = { _ in nil }) -> [BlockPosition] {
         switch self {
         case .hangingPropagule, .ceilingAttachment: [point + BlockDirection.up.vector]
         case .wallAttachment: [point + facing(plant).opposite.vector]
@@ -63,8 +63,12 @@ enum PlantSupportRule {
         case .cane: [point + BlockDirection.down.vector] + BlockDirection.horizontal.map { point + BlockDirection.down.vector + $0.vector }
         case .multiface: BlockDirection.faces.filter { plant.properties[$0.rawValue] == "true" }.map { point + $0.vector }
         case .vine: [point + BlockDirection.up.vector] + BlockDirection.horizontal.filter { plant.properties[$0.rawValue] == "true" }.map { point + $0.vector }
-        case .growing(let direction, _, let body):
-            plant.name == body ? [point + direction.opposite.vector, point + direction.vector] : [point + direction.opposite.vector]
+        case .growing(let direction, let head, let body):
+            if plant.name == body || [head, body].contains(stateAt(point + direction.vector)?.name ?? "") {
+                [point + direction.opposite.vector, point + direction.vector]
+            } else {
+                [point + direction.opposite.vector]
+            }
         case .bigDripleaf(let stem): [point + BlockDirection.down.vector] + (stem ? [point + BlockDirection.up.vector] : [])
         case .cocoa: [point + facing(plant).vector]
         default: [point + BlockDirection.down.vector]
@@ -128,12 +132,14 @@ enum PlantSupportRule {
                 try soil.name == head || soil.name == body || JavaBlockSupport.supports(soil, face: direction, dataVersion: dataVersion)
             else { return try removed() }
             let next = point + direction.vector
-            guard plant.name == body, growthChanged(next) else { return nil }
+            guard growthChanged(next) else { return nil }
             let neighbour = try read(next)
-            guard neighbour.name != head, neighbour.name != body else { return nil }
+            let continues = neighbour.name == head || neighbour.name == body
+            let name = continues ? body : head
+            guard name != plant.name else { return nil }
             var properties = plant.properties
-            properties["age"] = "0"
-            return BlockState(name: head, properties: properties)
+            properties["age"] = continues ? nil : "0"
+            return BlockState(name: name, properties: properties)
         case .bigDripleaf(let stem):
             guard
                 SurfacePlacement.Soil.ground.accepts(soil.name) || soil.name == "minecraft:clay" || soil.name == "minecraft:big_dripleaf_stem"

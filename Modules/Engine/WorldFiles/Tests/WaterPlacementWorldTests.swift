@@ -128,6 +128,64 @@ final class WaterPlacementWorldTests: XCTestCase {
         }
     }
 
+    func testPaintingAnExtensionKeepsOnlyTheNewGrowingTipThroughSaveAndHistory() async throws {
+        let families = [
+            ("twisting_vines[age=25]", "twisting_vines_plant", "twisting_vines[age=6]", "air", 1),
+            ("weeping_vines[age=25]", "weeping_vines_plant", "weeping_vines[age=6]", "air", -1),
+            ("cave_vines[age=25,berries=true]", "cave_vines_plant[berries=true]", "cave_vines[age=6,berries=false]", "air", -1),
+            ("kelp[age=25]", "kelp_plant", "kelp[age=6]", "water", 1),
+        ]
+        let stone = try BlockCatalog.resolve("stone")
+        var before: [(BlockPosition, BlockState)] = []
+        var after: [(BlockPosition, BlockState)] = []
+        var paints: [(oldTip: BlockPosition, stem: BlockState, newTip: BlockPosition, choice: BlockPattern.Entry)] = []
+        for (index, family) in families.enumerated() {
+            let (oldTip, stemName, newTip, medium, step) = family
+            let start = BlockPosition(x: 4 + index, y: 7, z: 4)
+            let support = start + SIMD3(0, -step, 0)
+            let end = start + SIMD3(0, step, 0)
+            let stem = try BlockCatalog.resolve(stemName)
+            let choice = try SurfacePlacement.choice(newTip)
+            before += [(support, stone), (start, try BlockCatalog.resolve(oldTip)), (end, try BlockCatalog.resolve(medium))]
+            after += [(support, stone), (start, stem), (end, choice.state)]
+            paints.append((start, stem, end, choice))
+        }
+        for version in [3700, 3837, 3955] {
+            let fixture = try SaveWorldFixture(version: version)
+            defer { fixture.remove() }
+            let address = SaveWorldFixture.first
+            try seed(fixture, address: address, states: before)
+            let region = fixture.world.appendingPathComponent("region/r.0.0.mca")
+            let original = try Data(contentsOf: region)
+            let document = fixture.document()
+            for paint in paints {
+                let exact = edit(paint.choice, at: paint.newTip)
+                let exactPreview = try await document.prepareEdit([exact], label: "Exact fill")
+                XCTAssertEqual(exactPreview.edit.command.changedBlocks, 1)
+                let preview = try await document.prepareEdit([try exact.updatingConnections(true)], label: "Extend plant", context: [address])
+                XCTAssertEqual(preview.edit.command.changedBlocks, 2)
+                let section = try XCTUnwrap(preview.after[address]?.sections[0])
+                let old = paint.oldTip
+                let new = paint.newTip
+                XCTAssertEqual(section.state(old.x, old.y, old.z), paint.stem)
+                XCTAssertEqual(section.state(new.x, new.y, new.z), paint.choice.state)
+                let accepted = try await document.apply(preview.edit, id: UUID())
+                XCTAssertEqual(accepted?.changedBlocks, 2)
+            }
+            let history = await document.history()
+            XCTAssertEqual(history.entries.count, paints.count)
+            XCTAssertEqual(try Data(contentsOf: region), original)
+            _ = try await document.save()
+            try WorldEditNBTCheck.verify(fixture, states: after, version: version)
+            for _ in paints { _ = try await document.undo(id: UUID()) }
+            _ = try await document.save()
+            try WorldEditNBTCheck.verify(fixture, states: before, version: version)
+            for _ in paints { _ = try await document.redo(id: UUID()) }
+            _ = try await document.save()
+            try WorldEditNBTCheck.verify(fixture, states: after, version: version)
+        }
+    }
+
     func testWaterStatesSurviveExactPreviewApplyUndoRedoAndIndependentSaveRead() async throws {
         let water = try BlockCatalog.resolve("water")
         let fence = try BlockCatalog.resolve("oak_fence[waterlogged=true]")
