@@ -195,6 +195,47 @@ import XCTest
         for fails in [false, true] { try await closePicking(retiring: true, fails: fails) }
     }
 
+    func testMapEntitySelectionSupersedesAPendingBlockPick() async throws {
+        let fixture = try EditorFeedbackFixture(size: SIMD3(32, 16, 8))
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let data = try XCTUnwrap(fixture.value.entities?.last)
+        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, [data])).first)
+        let marker = MapEntity(name: "Cow", position: try EntityTree.block(entity.data), entity: entity)
+        let began = expectation(description: "Map block read began")
+        let source = DelayedMapPointSource(began: began)
+        let document = WorldDocument(world: fixture.root) { try await source.read($0) }
+        await session.maps.connect(
+            store: WorldStore(world: fixture.root), materials: MaterialLibrary(textures: [], layers: [:]),
+            height: WorldHeight(minimum: 0, height: 16), document: document, bounds: nil)
+        session.openMap(.top)
+        await session.maps.waitUntilIdle()
+        XCTAssertTrue(session.maps.shown)
+        let navigation = session.workspaceRevision
+        let block = BlockPosition(x: 6, y: 0, z: 6)
+        session.mapClick(block, teleport: false, exact: false, projection: .top)
+        await fulfillment(of: [began], timeout: 3)
+        XCTAssertEqual(session.maps.marker, block)
+        let waiting = expectation(description: "Waiting for the first map pick")
+        let pointRead = Task {
+            waiting.fulfill()
+            await session.maps.waitForPicking()
+        }
+        await fulfillment(of: [waiting], timeout: 3)
+        session.selectMapEntity(marker)
+        await editing.waitForSelection()
+        XCTAssertEqual(editing.selectedEntity?.data, data)
+        XCTAssertEqual(session.workspaceRevision, navigation)
+        await source.release()
+        await pointRead.value
+        await editing.waitForSelection()
+        XCTAssertEqual(editing.selectedEntity?.data, data)
+        XCTAssertNil(session.maps.marker)
+        await session.shutdown()
+    }
+
     func testChangingMapModeRejectsThePendingPointRead() async throws {
         for fails in [false, true] {
             let world = try makeTestWorld()

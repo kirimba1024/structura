@@ -983,6 +983,7 @@ struct TerrainRequestGate {
         guard let editing, !editing.busy, editing.preview == nil, !editing.brushModel.strokeActive else { return }
         maps.marker = nil
         guard prepareMapSelection() else { return }
+        maps.cancelPicking()
         if MapMarkerLayout.same(marker.entity, scenePlayer.entity) {
             scenePlayer.selectDisplayed(editing: editing)
             return
