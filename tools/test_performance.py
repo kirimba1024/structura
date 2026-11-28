@@ -2,6 +2,7 @@ import copy
 import contextlib
 import io
 import json
+import plistlib
 import tempfile
 from types import SimpleNamespace
 import unittest
@@ -9,6 +10,7 @@ from pathlib import Path
 from unittest.mock import patch
 import performance
 from performance import EDITING, INTERACTION, OPENING, RENDERING, STREAMING, assess, compare, interval, required_scenarios
+from performance_artifacts import products_digest
 
 
 def report(milliseconds=100, cpu=80, resident=100, footprint=80):
@@ -59,6 +61,77 @@ def collection(root, milliseconds=100, cpu=80, modes=("normal",), suite="opening
 
 
 class PerformanceComparisonTests(unittest.TestCase):
+    def test_alternating_runs_record_twenty_pairs_and_reject_incompatible_processes(self):
+        for fault in (None, "reused process", "changed cache"):
+            with self.subTest(fault=fault), tempfile.TemporaryDirectory() as directory:
+                root = Path(directory).resolve()
+                args = SimpleNamespace(reference=root / "A", candidate=root / "B", output=root / "result", pairs=20,
+                                       repetitions=1, extended=False, suite="opening", mode="normal")
+                runner = "c" * 64
+                launches = []
+
+                def artifact(path):
+                    source = ("a" if path == args.reference else "b") * 64
+                    return {"source_sha256": source, "xcode": "test"}, path / "StructuraPerformance.xctestrun"
+
+                def run_process(folder, _name, command, environment):
+                    side = Path(command[command.index("-xctestrun") + 1]).parent.name
+                    launches.append(side)
+                    source = environment["STRUCTURA_PERFORMANCE_SOURCE_SHA256"]
+                    self.assertEqual(source, ("a" if side == "A" else "b") * 64)
+                    self.assertEqual(environment["STRUCTURA_DIAGNOSTICS"], "normal")
+                    managed = folder / "run/run.json"
+                    write_object(managed, {"status": "passed", "sources_unchanged": True, "source_sha256": runner,
+                                           "steps": [{"tests": {"result": "Passed", "passedTests": 1, "failedTests": 0}}]})
+                    for scenario in OPENING:
+                        row = report(milliseconds=100 if side == "A" else 80)
+                        row.update(format=2, status="complete", scenario=scenario, fixtureDigest="f" * 64,
+                                   processID=1000 if fault == "reused process" else 1000 + len(launches), sourceSHA256=source,
+                                   runID=environment["STRUCTURA_PERFORMANCE_RUN_ID"], invocationID=environment["STRUCTURA_PERFORMANCE_INVOCATION_ID"])
+                        if len(launches) == 3 and fault == "changed cache":
+                            row["cache"] = "warm"
+                        write_object(folder / (scenario + ".json"), row)
+                    return 0, managed
+
+                with patch.object(performance, "read_artifact", side_effect=artifact), patch.object(performance, "verify_products"), \
+                        patch.object(performance, "xcode_version", return_value="test"), \
+                        patch.object(performance, "source_snapshot", return_value={"sha256": runner}), \
+                        patch.object(performance, "managed_step", side_effect=run_process), contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(performance.alternate(args), 2 if fault else 0)
+                schedule = json.loads((args.output / "pairs.json").read_text())
+                result = json.loads((args.output / "comparison.json").read_text())
+                expected = ["A", "B", "B", "A"] * 10
+                self.assertEqual(len(schedule["pairs"]), 20)
+                self.assertEqual(launches, expected[:len(launches)])
+                if fault:
+                    self.assertEqual(schedule["status"], "inconclusive")
+                    self.assertEqual(result["status"], "inconclusive")
+                    self.assertLess(len(launches), 40)
+                else:
+                    self.assertEqual(schedule["status"], "complete")
+                    self.assertEqual(result["status"], "passed")
+                    self.assertEqual(len({run["process_id"] for pair in schedule["pairs"] for run in pair["runs"]}), 40)
+
+    def test_changed_prepared_bundle_cannot_run(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory).resolve()
+            products = root / "products"
+            test = products / "Release/StructuraTests.xctest"
+            test.mkdir(parents=True)
+            executable = test / "executable"
+            executable.write_bytes(b"recorded executable")
+            xctestrun = products / "StructuraPerformance.xctestrun"
+            xctestrun.write_bytes(plistlib.dumps({"StructuraTests": {"TestBundlePath": "__TESTROOT__/Release/StructuraTests.xctest",
+                "DependentProductPaths": ["__TESTROOT__/Release/StructuraTests.xctest"],
+                "TestHostPath": "__PLATFORMS__/MacOSX.platform/Developer/Library/Xcode/Agents/xctest"}}))
+            write_object(root / "build/run.json", {"status": "passed", "sources_unchanged": True, "head": "test", "source_sha256": "a" * 64})
+            write_object(root / "artifact.json", {"format": 1, "build_report": "build/run.json", "head": "test", "source_sha256": "a" * 64,
+                "products_sha256": products_digest(products), "xctestrun": xctestrun.name, "binary_uuids": ["uuid"], "symbol_uuids": ["uuid"]})
+            self.assertEqual(performance.read_artifact(root)[1], xctestrun)
+            executable.write_bytes(b"changed executable")
+            with self.assertRaisesRegex(ValueError, "Release products changed"):
+                performance.read_artifact(root)
+
     def test_faster_result_does_not_hide_cpu_and_memory_regressions(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

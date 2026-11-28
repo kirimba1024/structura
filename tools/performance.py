@@ -11,6 +11,7 @@ import sys
 import uuid
 from pathlib import Path
 from dev_runs import execute, source_snapshot, write_json
+from performance_artifacts import export_products, valid_digest, verify_products
 
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -38,6 +39,9 @@ REQUIRED = {"edit-16384", "edit-32768", "edit-65536", "analysis-preview-4096", "
 ENVIRONMENT = ["os", "machine", "cpu", "gpu", "processors", "configuration", "viewport", "page_cache",
     "MTL_DEBUG_LAYER", "MTL_SHADER_VALIDATION", "MTL_CAPTURE_ENABLED", "metal_capture_active", "gpu_device_type"]
 COMPARISON_FORMAT = 3
+SUITES = ["all", "interaction", "editing", "streaming", "opening", "rendering"]
+SAMPLE_INPUTS = ["format", "scenario", "fixtureDigest", "units", "cache", "absoluteMilliseconds"]
+XCODE_DESTINATION = ["-destination", "platform=macOS,arch=arm64", "-parallel-testing-enabled", "NO"]
 
 
 def required_scenarios(build):
@@ -75,8 +79,7 @@ def assess(before, after, metric="milliseconds", tolerance=0, allowance=0):
     for a, b in zip(before, after):
         if metric == "milliseconds" and a.get("mode") != b.get("mode"):
             return result | {"reason": "Diagnostic mode differs"}
-        keys = ["format", "scenario", "fixtureDigest", "units", "cache", "absoluteMilliseconds"]
-        if any(a.get(key) != b.get(key) for key in keys):
+        if any(a.get(key) != b.get(key) for key in SAMPLE_INPUTS):
             return result | {"reason": "Fixture, scale, cache policy or budget differs"}
         if any(a["environment"].get(key) != b["environment"].get(key) for key in ENVIRONMENT):
             return result | {"reason": "Hardware, OS or measurement configuration differs"}
@@ -116,7 +119,8 @@ def process_reports(root, folder, mode, build):
     expected = required_scenarios(build)
     process = read_object(folder / "process.json")
     managed = read_object(root / process["report"])
-    if managed.get("status") != "passed" or managed.get("sources_unchanged") is not True or managed.get("source_sha256") != build["source_sha256"]:
+    runner_source = build.get("runner_source_sha256", build["source_sha256"])
+    if managed.get("status") != "passed" or managed.get("sources_unchanged") is not True or managed.get("source_sha256") != runner_source:
         raise ValueError(f"Unverified process snapshot: {folder.name}")
     tests = managed["steps"][-1].get("tests")
     if not isinstance(tests, dict) or tests.get("result") != "Passed" or tests.get("failedTests") != 0 or not tests.get("passedTests"):
@@ -139,6 +143,8 @@ def process_reports(root, folder, mode, build):
             raise ValueError(f"Thermal state is unknown or non-nominal: {file}")
         if not isinstance(report.get("environment"), dict) or any(not isinstance(report["environment"].get(key), str) for key in ENVIRONMENT):
             raise ValueError(f"Scenario environment is incomplete: {file}")
+        if report["environment"].get("thermal_state") != "0":
+            raise ValueError(f"Thermal state is unknown or non-nominal: {file}")
         if report["environment"]["configuration"] != "Release":
             raise ValueError(f"Scenario was not measured in Release: {file}")
         name = report["scenario"]
@@ -182,7 +188,7 @@ def completed_build(root):
     build = read_object(root / "build.json")
     if build.get("format") != 2 or build.get("status") != "complete" or build.get("sources_unchanged") is not True:
         raise ValueError(f"Measurement collection is incomplete or unverified: {root}")
-    if not isinstance(build.get("id"), str) or not build["id"] or not isinstance(build.get("source_sha256"), str) or not re.fullmatch(r"[a-f0-9]{64}", build["source_sha256"]):
+    if not isinstance(build.get("id"), str) or not build["id"] or not valid_digest(build.get("source_sha256")):
         raise ValueError(f"Measurement collection has no source identity: {root}")
     if type(build.get("samples_per_run")) is not int or build["samples_per_run"] < 1 or type(build.get("process_runs_per_mode")) is not int or build["process_runs_per_mode"] < 1:
         raise ValueError(f"Measurement collection has invalid sample or process counts: {root}")
@@ -222,6 +228,10 @@ def compare(reference, candidate, mode="normal", overhead=False):
         after = reports(candidate, mode, build)
     except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
         return {"format": COMPARISON_FORMAT, "status": "inconclusive", "comparison": comparison, "reason": str(error), "scenarios": {}}
+    return compare_collections(old, before, build, after, comparison, overhead)
+
+
+def compare_collections(old, before, build, after, comparison, overhead=False):
     outcomes = {}
     expected = required_scenarios(build)
     if old["xcode"] != build["xcode"] or required_scenarios(old) != expected:
@@ -281,16 +291,65 @@ def managed_step(folder, name, command, environment=None):
     return code, report
 
 
-def run(args):
-    root = args.output.resolve()
+def output_directory(path):
+    root = path.resolve()
     if root.exists() and any(root.iterdir()):
         raise ValueError("Output directory must be new or empty; previous results must not be mixed")
     root.mkdir(parents=True, exist_ok=True)
-    derived = args.derived.resolve()
-    common = ["xcodebuild", "-jobs", "2", "-quiet", "-project", str(PROJECT / "Structura.xcodeproj"), "-scheme", "StructuraPerformance",
-        "-destination", "platform=macOS,arch=arm64", "-configuration", "Release", "-derivedDataPath", str(derived),
+    return root
+
+
+def release_command(derived):
+    return ["xcodebuild", "-jobs", "2", "-quiet", "-project", str(PROJECT / "Structura.xcodeproj"), "-scheme", "StructuraPerformance",
+        *XCODE_DESTINATION, "-configuration", "Release", "-derivedDataPath", str(derived),
         "CODE_SIGNING_ALLOWED=NO", "ENABLE_TESTABILITY=YES", "-enableCodeCoverage", "NO", "-enableAddressSanitizer", "NO",
-        "-enableThreadSanitizer", "NO", "-parallel-testing-enabled", "NO"]
+        "-enableThreadSanitizer", "NO"]
+
+
+def xcode_version():
+    return subprocess.check_output(["xcodebuild", "-version"], text=True).strip()
+
+
+def binary_uuids(derived):
+    release = derived / "Build/Products/Release"
+    paths = {"binary_uuids": release / "Structura.app/Contents/MacOS/Structura", "symbol_uuids": release / "Structura.app.dSYM"}
+    return {key: sorted(re.findall(r"UUID: ([A-Fa-f0-9-]+)", subprocess.check_output(["dwarfdump", "--uuid", str(path)], text=True)))
+            for key, path in paths.items()}
+
+
+def selectors_for(build):
+    suite = build["suite"]
+    if suite == "editing":
+        return EDITING_TESTS + (["WorkflowPerformanceTests/testLargeEditAndHistory"] if build["extended"] else [])
+    return {"interaction": ["InteractionPerformanceTests"], "streaming": STREAMING_TESTS,
+            "opening": ["WorkflowPerformanceTests/testOpenReopenAndCancelWithoutWindow"], "rendering": [RENDERING_TEST]}.get(suite, CLASSES)
+
+
+def measure_process(root, folder, mode, build, common):
+    folder.mkdir(parents=True)
+    invocation = uuid.uuid4().hex
+    values = {"STRUCTURA_PERFORMANCE": "1", "STRUCTURA_PERFORMANCE_OUTPUT": str(folder), "STRUCTURA_DIAGNOSTICS": mode,
+        "STRUCTURA_PERFORMANCE_REPETITIONS": str(build["samples_per_run"]), "STRUCTURA_PERFORMANCE_EXTENDED": "1" if build["extended"] else "0",
+        "STRUCTURA_PERFORMANCE_RUN_ID": build["id"], "STRUCTURA_PERFORMANCE_INVOCATION_ID": invocation,
+        "STRUCTURA_PERFORMANCE_SOURCE_SHA256": build["source_sha256"]}
+    environment = values | {"TEST_RUNNER_" + key: value for key, value in values.items()}
+    command = common + ["test-without-building"] + ["-only-testing:StructuraTests/" + name for name in selectors_for(build)]
+    code, report = managed_step(folder, "tests", command, environment)
+    write_json(folder / "process.json", {"id": invocation, "report": str(report.relative_to(root))})
+    if code:
+        raise subprocess.CalledProcessError(code, command)
+    result = process_reports(root, folder, mode, build)
+    if "runner_source_sha256" in build:
+        duplicate = report.with_name("sources.json")
+        if duplicate.is_file() and read_object(duplicate).get("sha256") == build["runner_source_sha256"]:
+            duplicate.unlink()
+    return result
+
+
+def run(args):
+    root = output_directory(args.output)
+    derived = args.derived.resolve()
+    common = release_command(derived)
     snapshot = source_snapshot(PROJECT)
     write_json(root / "sources.json", snapshot)
     metadata = {"format": 2, "id": uuid.uuid4().hex, "status": "running", "source_sha256": snapshot["sha256"],
@@ -308,41 +367,14 @@ def run(args):
             raise subprocess.CalledProcessError(code, command)
         if read_object(report)["source_sha256"] != snapshot["sha256"]:
             raise ValueError("Sources changed before the measurement build")
-        executable = derived / "Build/Products/Release/Structura.app/Contents/MacOS/Structura"
-        symbols = derived / "Build/Products/Release/Structura.app.dSYM"
-        metadata["xcode"] = subprocess.check_output(["xcodebuild", "-version"], text=True).strip()
-        for key, path in [("binary_uuids", executable), ("symbol_uuids", symbols)]:
-            output = subprocess.check_output(["dwarfdump", "--uuid", str(path)], text=True)
-            metadata[key] = sorted(re.findall(r"UUID: ([A-Fa-f0-9-]+)", output))
+        metadata.update(xcode=xcode_version(), **binary_uuids(derived))
         for index in range(args.pairs):
             modes = ["off", "normal"] if index % 2 == 0 else ["normal", "off"]
             if args.profile:
                 modes.append("profile")
             for mode in modes:
-                folder = root / f"{index:03}-{mode}"
-                folder.mkdir()
-                invocation = uuid.uuid4().hex
-                values = {"STRUCTURA_PERFORMANCE": "1", "STRUCTURA_PERFORMANCE_OUTPUT": str(folder), "STRUCTURA_DIAGNOSTICS": mode,
-                    "STRUCTURA_PERFORMANCE_REPETITIONS": str(args.repetitions), "STRUCTURA_PERFORMANCE_EXTENDED": "1" if args.extended else "0",
-                    "STRUCTURA_PERFORMANCE_RUN_ID": metadata["id"], "STRUCTURA_PERFORMANCE_INVOCATION_ID": invocation,
-                    "STRUCTURA_PERFORMANCE_SOURCE_SHA256": metadata["source_sha256"]}
-                environment = values | {"TEST_RUNNER_" + key: value for key, value in values.items()}
                 print(f"Process {index + 1}/{args.pairs}: {mode}", flush=True)
-                selectors = ["InteractionPerformanceTests"] if args.suite == "interaction" else CLASSES
-                if args.suite == "streaming":
-                    selectors = STREAMING_TESTS
-                if args.suite == "editing":
-                    selectors = EDITING_TESTS + (["WorkflowPerformanceTests/testLargeEditAndHistory"] if args.extended else [])
-                if args.suite == "opening":
-                    selectors = ["WorkflowPerformanceTests/testOpenReopenAndCancelWithoutWindow"]
-                if args.suite == "rendering":
-                    selectors = [RENDERING_TEST]
-                command = common + ["test-without-building"] + ["-only-testing:StructuraTests/" + name for name in selectors]
-                code, report = managed_step(folder, "tests", command, environment)
-                write_json(folder / "process.json", {"id": invocation, "report": str(report.relative_to(root))})
-                if code:
-                    raise subprocess.CalledProcessError(code, command)
-                process_reports(root, folder, mode, metadata)
+                measure_process(root, root / f"{index:03}-{mode}", mode, metadata, common)
         metadata["status"] = "complete"
     except subprocess.CalledProcessError as error:
         exit_code = 130 if error.returncode == 130 else 1
@@ -376,6 +408,108 @@ def run(args):
     return 1 if any(r["status"] == "regression" for r in results) else 2 if any(r["status"] == "inconclusive" for r in results) else 0
 
 
+def prepare(args):
+    root = output_directory(args.output)
+    derived = args.derived.resolve()
+    code, report = managed_step(root / "build", "build", release_command(derived) + ["-only-testing:StructuraTests", "build-for-testing"])
+    if code:
+        return code
+    proof = read_object(report)
+    if proof.get("status") != "passed" or proof.get("sources_unchanged") is not True or not valid_digest(proof.get("source_sha256")):
+        raise ValueError("Release build has no verified source snapshot")
+    uuids = binary_uuids(derived)
+    if not uuids["binary_uuids"] or uuids["binary_uuids"] != uuids["symbol_uuids"]:
+        raise ValueError("Release binary and symbols do not match")
+    filename, digest = export_products(PROJECT, derived, root / "products")
+    artifact = {"format": 1, "xcode": xcode_version(), "source_sha256": proof["source_sha256"], "head": proof["head"],
+                "build_report": str(report.relative_to(root)), "xctestrun": filename, "products_sha256": digest, **uuids}
+    write_json(root / "artifact.json", artifact)
+    print(f"Captured Release products in {root}", flush=True)
+    return 0
+
+
+def read_artifact(root):
+    artifact = read_object(root / "artifact.json")
+    proof = read_object(root / artifact["build_report"])
+    if (artifact.get("format") != 1 or not valid_digest(artifact.get("source_sha256")) or not valid_digest(artifact.get("products_sha256"))
+            or proof.get("status") != "passed" or proof.get("sources_unchanged") is not True
+            or proof.get("head") != artifact.get("head") or proof.get("source_sha256") != artifact["source_sha256"]
+            or not artifact.get("binary_uuids") or artifact["binary_uuids"] != artifact.get("symbol_uuids")):
+        raise ValueError(f"Unverified Release build in {root}")
+    return artifact, verify_products(root, artifact)
+
+
+def alternate(args):
+    root = output_directory(args.output)
+    reference, candidate = args.reference.resolve(), args.candidate.resolve()
+    artifact_roots = {"reference": reference, "candidate": candidate}
+    sources = source_snapshot(PROJECT)
+    snapshot = sources["sha256"]
+    write_json(root / "sources.json", sources)
+    pairs = [{"order": list(artifact_roots)[::1 if index % 2 == 0 else -1], "runs": []} for index in range(args.pairs)]
+    manifest = {"format": 1, "status": "running", "runner_source_sha256": snapshot, "suite": args.suite, "mode": args.mode,
+                "samples_per_process": args.repetitions, "extended": args.extended, "pairs": pairs}
+    write_json(root / "pairs.json", manifest)
+    comparison = "alternating Release builds"
+    result = {"format": COMPARISON_FORMAT, "status": "inconclusive", "comparison": comparison, "scenarios": {}}
+    exit_code = 2
+    try:
+        if reference == candidate:
+            raise ValueError("Supply two separately captured Release builds")
+        prepared = {side: read_artifact(location) for side, location in artifact_roots.items()}
+        if {artifact["xcode"] for artifact, _ in prepared.values()} != {xcode_version()}:
+            raise ValueError("Use the Xcode version that built both Release artifacts")
+        manifest["artifacts"] = {side: {"directory": str(artifact_roots[side]), **artifact} for side, (artifact, _) in prepared.items()}
+        builds = {side: artifact | {"id": uuid.uuid4().hex, "suite": args.suite, "extended": args.extended,
+                                    "samples_per_run": args.repetitions, "runner_source_sha256": snapshot}
+                  for side, (artifact, _) in prepared.items()}
+        rows = {side: {} for side in artifact_roots}
+        pids, invocations, inputs = set(), set(), {}
+        for index, pair in enumerate(pairs):
+            for side in pair["order"]:
+                folder = root / side / f"{index:03}-{args.mode}"
+                launch = {"side": side, "directory": str(folder.relative_to(root))}
+                pair["runs"].append(launch)
+                write_json(root / "pairs.json", manifest)
+                command = ["xcodebuild", "-jobs", "2", "-quiet", "-xctestrun", str(prepared[side][1]), *XCODE_DESTINATION]
+                print(f"Pair {index + 1}/{args.pairs} {side}", flush=True)
+                invocation, scenarios = measure_process(root, folder, args.mode, builds[side], command)
+                pid = next(iter(scenarios.values()))["processID"]
+                if invocation in invocations or pid in pids:
+                    raise ValueError("A sample process was reused within the paired run")
+                pids.add(pid)
+                invocations.add(invocation)
+                for name, row in scenarios.items():
+                    identity = tuple(row.get(key) for key in SAMPLE_INPUTS) + tuple(row["environment"].get(key) for key in ENVIRONMENT)
+                    if not valid_digest(row.get("fixtureDigest")) or inputs.setdefault(name, identity) != identity:
+                        raise ValueError(f"Fixture, cache policy, budget or environment changed in {name}")
+                    rows[side].setdefault(name, {})[f"{index:03}"] = row
+                launch.update(process_id=pid, invocation=invocation)
+                write_json(root / "pairs.json", manifest)
+        for side, location in artifact_roots.items():
+            verify_products(location, prepared[side][0])
+        if source_snapshot(PROJECT)["sha256"] != snapshot:
+            raise ValueError("Runner sources changed during the paired run")
+        result = compare_collections(builds["reference"], rows["reference"], builds["candidate"], rows["candidate"], comparison)
+        manifest["status"] = "complete"
+        exit_code = {"passed": 0, "regression": 1, "inconclusive": 2}[result["status"]]
+    except subprocess.CalledProcessError as error:
+        exit_code = 130 if error.returncode == 130 else 1
+        manifest.update(status="interrupted" if exit_code == 130 else "failed", reason=str(error))
+    except KeyboardInterrupt:
+        exit_code = 130
+        manifest.update(status="interrupted", reason="Paired measurement interrupted")
+    except (OSError, ValueError, KeyError, TypeError, IndexError) as error:
+        manifest.update(status="inconclusive", reason=str(error))
+    finally:
+        write_json(root / "pairs.json", manifest)
+        result["schedule"] = "pairs.json"
+        if "reason" in manifest:
+            result["reason"] = manifest["reason"]
+        write_result(root, "comparison.json", result)
+    return exit_code
+
+
 def main():
     parser = argparse.ArgumentParser(description="Headless Release scenario measurements; 0 passed, 1 regression/failure, 2 inconclusive")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -387,7 +521,19 @@ def main():
     execute.add_argument("--repetitions", type=int, default=3)
     execute.add_argument("--extended", action="store_true")
     execute.add_argument("--profile", action="store_true")
-    execute.add_argument("--suite", choices=["all", "interaction", "editing", "streaming", "opening", "rendering"], default="all")
+    execute.add_argument("--suite", choices=SUITES, default="all")
+    capture = sub.add_parser("prepare", help="Capture runnable Release test products from the current source snapshot")
+    capture.add_argument("--output", type=Path, required=True)
+    capture.add_argument("--derived", type=Path, default=PROJECT / "build/dev/derived/release")
+    paired = sub.add_parser("alternate", help="Compare two prepared Release builds in A/B and B/A order")
+    paired.add_argument("reference", type=Path)
+    paired.add_argument("candidate", type=Path)
+    paired.add_argument("--output", type=Path, required=True)
+    paired.add_argument("--pairs", type=int, default=20)
+    paired.add_argument("--repetitions", type=int, default=3)
+    paired.add_argument("--mode", choices=["off", "normal", "profile"], default="normal")
+    paired.add_argument("--extended", action="store_true")
+    paired.add_argument("--suite", choices=SUITES, default="opening")
     inspect = sub.add_parser("compare")
     inspect.add_argument("reference", type=Path)
     inspect.add_argument("candidate", type=Path)
@@ -398,6 +544,12 @@ def main():
         if not 1 <= args.pairs <= 100 or not 1 <= args.repetitions <= 100:
             parser.error("Pairs and repetitions must be between 1 and 100")
         return run(args)
+    if args.command == "prepare":
+        return prepare(args)
+    if args.command == "alternate":
+        if not 20 <= args.pairs <= 100 or not 1 <= args.repetitions <= 100:
+            parser.error("Alternating comparison requires 20–100 pairs and 1–100 samples per process")
+        return alternate(args)
     result = compare(args.reference, args.candidate, mode=args.mode, overhead=args.overhead)
     print(json.dumps(result, ensure_ascii=False, indent=2))
     return {"passed": 0, "regression": 1, "inconclusive": 2}[result["status"]]

@@ -1,0 +1,960 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "O11 workflow validation. Two captured Release products share the application source and UUID. The reference test bundle includes DiagnosticsTests and the candidate excludes it. This checks the two-product collection and verdict pipeline.",
+  "suite": "rendering",
+  "diagnostics": "normal",
+  "independent_pairs": 20,
+  "independent_processes": 40,
+  "thermal": "Nominal at both sample boundaries and at report publication",
+  "scenario_reports": 240,
+  "scenarios": {
+    "render-entities-256x160": {
+      "fixture_sha256": "af27c1bf343885fd939a3fca5170c3050ba47f1e21d3ce1cde33e55e46b4573a",
+      "pixel_sha256": "c99ae31373f17fe00e81eba6d30904776f348a47471a1e60a09ca9b490e714e8",
+      "metrics": {
+        "milliseconds": {
+          "status": "inconclusive",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 8.647083337564254,
+          "after_median": 8.345354170160135,
+          "change_interval_95": [
+            -0.11962771680609385,
+            0.1590881655365446
+          ],
+          "allowed_change": 0.0,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "cpuMilliseconds": {
+          "status": "inconclusive",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 2.2349999999999,
+          "after_median": 2.12600000000009,
+          "change_interval_95": [
+            -0.07503320053119511,
+            0.007633587786296081
+          ],
+          "allowed_change": 0.0,
+          "reason": "Noise overlaps the allowed slowdown",
+          "absolute_allowance": 0
+        },
+        "residentAfter": {
+          "status": "passed",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 232808448.0,
+          "after_median": 232529920.0,
+          "change_interval_95": [
+            -0.0021447155614935376,
+            -0.0007038040609493867
+          ],
+          "allowed_change": 0.0,
+          "absolute_allowance": 0
+        },
+        "footprintAfter": {
+          "status": "passed",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 293053424.0,
+          "after_median": 292865020.0,
+          "change_interval_95": [
+            -0.0013130321665122402,
+            -5.593447582052935e-05
+          ],
+          "allowed_change": 0.0,
+          "absolute_allowance": 0
+        }
+      },
+      "status": "inconclusive"
+    },
+    "render-entities-960x600": {
+      "fixture_sha256": "af27c1bf343885fd939a3fca5170c3050ba47f1e21d3ce1cde33e55e46b4573a",
+      "pixel_sha256": "d5f2e8c943749a2a6fd44cd4637cf5c4ab2f98998fd18a62dd037e8a6dd633f8",
+      "metrics": {
+        "milliseconds": {
+          "status": "inconclusive",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 4.402895832754439,
+          "after_median": 4.410499997902662,
+          "change_interval_95": [
+            -0.032448323325309336,
+            0.07846641630072737
+          ],
+          "allowed_change": 0.0,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "cpuMilliseconds": {
+          "status": "inconclusive",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 1.9300000000000637,
+          "after_median": 1.9325000000000045,
+          "change_interval_95": [
+            -0.030917384693377237,
+            0.0445365095805339
+          ],
+          "allowed_change": 0.0,
+          "reason": "Noise overlaps the allowed slowdown",
+          "absolute_allowance": 0
+        },
+        "residentAfter": {
+          "status": "passed",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 232824832.0,
+          "after_median": 232546304.0,
+          "change_interval_95": [
+            -0.002110298255486809,
+            -0.0006336243311743095
+          ],
+          "allowed_change": 0.0,
+          "absolute_allowance": 0
+        },
+        "footprintAfter": {
+          "status": "passed",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 297583600.0,
+          "after_median": 297387004.0,
+          "change_interval_95": [
+            -0.001266207189268287,
+            -2.754356334633279e-05
+          ],
+          "allowed_change": 0.0,
+          "absolute_allowance": 0
+        }
+      },
+      "status": "inconclusive"
+    },
+    "render-mixed-256x160": {
+      "fixture_sha256": "daf176b98e938baee27f0b0ee8432d07b8ea3227368f6002993a8db34c97eab6",
+      "pixel_sha256": "a0f7ac81e2b7f9f34bdcb45de87e8a553a39fd040192a4aa860b395268cecf24",
+      "metrics": {
+        "milliseconds": {
+          "status": "inconclusive",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 5.34374999551801,
+          "after_median": 5.33716666905093,
+          "change_interval_95": [
+            -0.007533278310306257,
+            0.005183901648103673
+          ],
+          "allowed_change": 0.0,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "cpuMilliseconds": {
+          "status": "inconclusive",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 2.07650000000001,
+          "after_median": 2.0625,
+          "change_interval_95": [
+            -0.020038167938945528,
+            0.00797486708552464
+          ],
+          "allowed_change": 0.0,
+          "reason": "Noise overlaps the allowed slowdown",
+          "absolute_allowance": 0
+        },
+        "residentAfter": {
+          "status": "passed",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 228442112.0,
+          "after_median": 228147200.0,
+          "change_interval_95": [
+            -0.0020079601276489223,
+            -0.0009324343709654626
+          ],
+          "allowed_change": 0.0,
+          "absolute_allowance": 0
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 288703496.0,
+          "after_median": 288588784.0,
+          "change_interval_95": [
+            -0.001106222114365063,
+            5.6759928754201994e-05
+          ],
+          "allowed_change": 0.0,
+          "reason": "Noise overlaps the allowed slowdown",
+          "absolute_allowance": 0
+        }
+      },
+      "status": "inconclusive"
+    },
+    "render-mixed-960x600": {
+      "fixture_sha256": "daf176b98e938baee27f0b0ee8432d07b8ea3227368f6002993a8db34c97eab6",
+      "pixel_sha256": "ea3bbc4248ce52ac980c510741fd9d50823a3555f97e276f0e0c77305c7e489d",
+      "metrics": {
+        "milliseconds": {
+          "status": "inconclusive",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 4.220479167997837,
+          "after_median": 4.252645834640134,
+          "change_interval_95": [
+            -0.003131977771778205,
+            0.024264856123351164
+          ],
+          "allowed_change": 0.0,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "cpuMilliseconds": {
+          "status": "inconclusive",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 1.885499999999979,
+          "after_median": 1.9165000000000418,
+          "change_interval_95": [
+            -0.00548446069462849,
+            0.033671833244246496
+          ],
+          "allowed_change": 0.0,
+          "reason": "Noise overlaps the allowed slowdown",
+          "absolute_allowance": 0
+        },
+        "residentAfter": {
+          "status": "passed",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 228442112.0,
+          "after_median": 228147200.0,
+          "change_interval_95": [
+            -0.002007384306556226,
+            -0.0009325347010509244
+          ],
+          "allowed_change": 0.0,
+          "absolute_allowance": 0
+        },
+        "footprintAfter": {
+          "status": "inconclusive",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 290980872.0,
+          "after_median": 290866160.0,
+          "change_interval_95": [
+            -0.0010975673805261321,
+            2.8241896047109805e-05
+          ],
+          "allowed_change": 0.0,
+          "reason": "Noise overlaps the allowed slowdown",
+          "absolute_allowance": 0
+        }
+      },
+      "status": "inconclusive"
+    },
+    "render-terrain-256x160": {
+      "fixture_sha256": "7ab3d34a00aace4e0b4f052f9de46644f8a8c2d1aedc1e1ce513280677bd05b2",
+      "pixel_sha256": "2d4b905cbc36205fab0c46a876a9bf22a2424f33d6c74ada3f0ae1a7c4df10d2",
+      "metrics": {
+        "milliseconds": {
+          "status": "inconclusive",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 6.841999998869142,
+          "after_median": 6.847812499472639,
+          "change_interval_95": [
+            -0.011415677877048669,
+            0.00983698693614743
+          ],
+          "allowed_change": 0.0,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "cpuMilliseconds": {
+          "status": "inconclusive",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 2.098500000000058,
+          "after_median": 2.059500000000014,
+          "change_interval_95": [
+            -0.031486742424225,
+            0.013287401574796798
+          ],
+          "allowed_change": 0.0,
+          "reason": "Noise overlaps the allowed slowdown",
+          "absolute_allowance": 0
+        },
+        "residentAfter": {
+          "status": "passed",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 228237312.0,
+          "after_median": 227966976.0,
+          "change_interval_95": [
+            -0.0018300559781828651,
+            -0.0007897759908098712
+          ],
+          "allowed_change": 0.0,
+          "absolute_allowance": 0
+        },
+        "footprintAfter": {
+          "status": "passed",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 289719280.0,
+          "after_median": 289522672.0,
+          "change_interval_95": [
+            -0.001215447448676854,
+            -2.8282844129479123e-05
+          ],
+          "allowed_change": 0.0,
+          "absolute_allowance": 0
+        }
+      },
+      "status": "inconclusive"
+    },
+    "render-terrain-960x600": {
+      "fixture_sha256": "7ab3d34a00aace4e0b4f052f9de46644f8a8c2d1aedc1e1ce513280677bd05b2",
+      "pixel_sha256": "64c945642ec6dfc102976fd3371bb2b89a9b9c1ea48d731affd3b85e6dc4018d",
+      "metrics": {
+        "milliseconds": {
+          "status": "inconclusive",
+          "metric": "milliseconds",
+          "runs": 20,
+          "before_median": 5.534604166314239,
+          "after_median": 5.54641666894895,
+          "change_interval_95": [
+            -0.009170349747467776,
+            0.03104111398408871
+          ],
+          "allowed_change": 0.0,
+          "reason": "Noise overlaps the allowed slowdown"
+        },
+        "cpuMilliseconds": {
+          "status": "inconclusive",
+          "metric": "cpuMilliseconds",
+          "runs": 20,
+          "before_median": 1.982499999999959,
+          "after_median": 2.0090000000000714,
+          "change_interval_95": [
+            -0.008982035928073562,
+            0.028144016227178215
+          ],
+          "allowed_change": 0.0,
+          "reason": "Noise overlaps the allowed slowdown",
+          "absolute_allowance": 0
+        },
+        "residentAfter": {
+          "status": "passed",
+          "metric": "residentAfter",
+          "runs": 20,
+          "before_median": 228319232.0,
+          "after_median": 228016128.0,
+          "change_interval_95": [
+            -0.0019728818423129235,
+            -0.00089731165428375
+          ],
+          "allowed_change": 0.0,
+          "absolute_allowance": 0
+        },
+        "footprintAfter": {
+          "status": "passed",
+          "metric": "footprintAfter",
+          "runs": 20,
+          "before_median": 292439024.0,
+          "after_median": 292234212.0,
+          "change_interval_95": [
+            -0.0012602174564293467,
+            -5.6094673247630844e-05
+          ],
+          "allowed_change": 0.0,
+          "absolute_allowance": 0
+        }
+      },
+      "status": "inconclusive"
+    }
+  },
+  "comparative_status": "inconclusive",
+  "artifacts": {
+    "reference": {
+      "format": 1,
+      "xcode": "Xcode 27.2\nBuild version 27B52",
+      "source_sha256": "f44a15c217a76f67aa3354dd49b0124c032656ddba93ce18945149cbfc96d522",
+      "head": "bd7e636bc4352ca8b755b6fd508ef3fc04b9f6fa",
+      "build_report": "build/runs/20261128T234228.071566Z-c206f3/run.json",
+      "xctestrun": "StructuraPerformance_macosx27.2-arm64.xctestrun",
+      "products_sha256": "8381d0e161afd4c1e358b342413d0797fa77a99848e72423a9ec5cb4027a2add",
+      "binary_uuids": [
+        "local-id-9947c5f4f459"
+      ],
+      "symbol_uuids": [
+        "local-id-9947c5f4f459"
+      ],
+      "test_executable_sha256": "87bc6ca84d9ea2e53b4cc419716c983c42dfd8003576279cf3a23fd83f57e338"
+    },
+    "candidate": {
+      "format": 1,
+      "xcode": "Xcode 27.2\nBuild version 27B52",
+      "source_sha256": "f44a15c217a76f67aa3354dd49b0124c032656ddba93ce18945149cbfc96d522",
+      "head": "bd7e636bc4352ca8b755b6fd508ef3fc04b9f6fa",
+      "build_report": "build/runs/20261128T234237.946353Z-01e935/run.json",
+      "xctestrun": "StructuraPerformance_macosx27.2-arm64.xctestrun",
+      "products_sha256": "0946d6cf1ffb974a6f0dfcddcb0b1fd235f1adc897c8d792f009ba0fa74d4930",
+      "binary_uuids": [
+        "local-id-9947c5f4f459"
+      ],
+      "symbol_uuids": [
+        "local-id-9947c5f4f459"
+      ],
+      "test_executable_sha256": "024528d48cfdb9019708e4660bf7e5316870caba7f5e4bc4b1b4acfdea93c690"
+    }
+  },
+  "pairs": [
+    {
+      "index": 0,
+      "order": [
+        "reference",
+        "candidate"
+      ],
+      "runs": [
+        {
+          "side": "reference",
+          "directory": "reference/000-normal",
+          "process_id": 73718,
+          "invocation": "4840bb37038d4029aa51693a7f305636",
+          "started_utc": "20261128T234247.275359Z",
+          "managed_report": "reference/000-normal/runs/20261128T234247.275359Z-e630fb/run.json"
+        },
+        {
+          "side": "candidate",
+          "directory": "candidate/000-normal",
+          "process_id": 73730,
+          "invocation": "f0651e645be5438e83910afdeb124165",
+          "started_utc": "20261128T234250.912163Z",
+          "managed_report": "candidate/000-normal/runs/20261128T234250.912163Z-2ac715/run.json"
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "order": [
+        "candidate",
+        "reference"
+      ],
+      "runs": [
+        {
+          "side": "candidate",
+          "directory": "candidate/001-normal",
+          "process_id": 73740,
+          "invocation": "a2fef212ec6f42a784b64b57543e3f96",
+          "started_utc": "20261128T234254.442685Z",
+          "managed_report": "candidate/001-normal/runs/20261128T234254.442685Z-3472e7/run.json"
+        },
+        {
+          "side": "reference",
+          "directory": "reference/001-normal",
+          "process_id": 73751,
+          "invocation": "43a20b39bcd245008e0b2b15ddf68eeb",
+          "started_utc": "20261128T234257.288119Z",
+          "managed_report": "reference/001-normal/runs/20261128T234257.288119Z-de0d0a/run.json"
+        }
+      ]
+    },
+    {
+      "index": 2,
+      "order": [
+        "reference",
+        "candidate"
+      ],
+      "runs": [
+        {
+          "side": "reference",
+          "directory": "reference/002-normal",
+          "process_id": 73761,
+          "invocation": "1df90991f7444a329587e70b1c81f2b9",
+          "started_utc": "20261128T234300.120931Z",
+          "managed_report": "reference/002-normal/runs/20261128T234300.120931Z-a8a99d/run.json"
+        },
+        {
+          "side": "candidate",
+          "directory": "candidate/002-normal",
+          "process_id": 73771,
+          "invocation": "6fde3216d7cf4f669ddbe46e838c0192",
+          "started_utc": "20261128T234302.971109Z",
+          "managed_report": "candidate/002-normal/runs/20261128T234302.971109Z-cbdc6e/run.json"
+        }
+      ]
+    },
+    {
+      "index": 3,
+      "order": [
+        "candidate",
+        "reference"
+      ],
+      "runs": [
+        {
+          "side": "candidate",
+          "directory": "candidate/003-normal",
+          "process_id": 73781,
+          "invocation": "6a1f4d9e68ae4527b2cca5efd80c2489",
+          "started_utc": "20261128T234305.851879Z",
+          "managed_report": "candidate/003-normal/runs/20261128T234305.851879Z-222122/run.json"
+        },
+        {
+          "side": "reference",
+          "directory": "reference/003-normal",
+          "process_id": 73792,
+          "invocation": "26f7624bd3a44c07a51b7161606a016c",
+          "started_utc": "20261128T234308.692799Z",
+          "managed_report": "reference/003-normal/runs/20261128T234308.692799Z-218860/run.json"
+        }
+      ]
+    },
+    {
+      "index": 4,
+      "order": [
+        "reference",
+        "candidate"
+      ],
+      "runs": [
+        {
+          "side": "reference",
+          "directory": "reference/004-normal",
+          "process_id": 73802,
+          "invocation": "8e8c3d19aacc47d2bb23c4a5a3220902",
+          "started_utc": "20261128T234311.534301Z",
+          "managed_report": "reference/004-normal/runs/20261128T234311.534301Z-ff6f31/run.json"
+        },
+        {
+          "side": "candidate",
+          "directory": "candidate/004-normal",
+          "process_id": 73812,
+          "invocation": "f092ca0742f64ef0b99b6a34250b720a",
+          "started_utc": "20261128T234314.422368Z",
+          "managed_report": "candidate/004-normal/runs/20261128T234314.422368Z-4f4197/run.json"
+        }
+      ]
+    },
+    {
+      "index": 5,
+      "order": [
+        "candidate",
+        "reference"
+      ],
+      "runs": [
+        {
+          "side": "candidate",
+          "directory": "candidate/005-normal",
+          "process_id": 73831,
+          "invocation": "39237fd5e18c467b9736bf81e5a138c1",
+          "started_utc": "20261128T234317.267471Z",
+          "managed_report": "candidate/005-normal/runs/20261128T234317.267471Z-882818/run.json"
+        },
+        {
+          "side": "reference",
+          "directory": "reference/005-normal",
+          "process_id": 73841,
+          "invocation": "44b05f2956b44ef5af65dfc577ba766d",
+          "started_utc": "20261128T234320.124353Z",
+          "managed_report": "reference/005-normal/runs/20261128T234320.124353Z-18ec5c/run.json"
+        }
+      ]
+    },
+    {
+      "index": 6,
+      "order": [
+        "reference",
+        "candidate"
+      ],
+      "runs": [
+        {
+          "side": "reference",
+          "directory": "reference/006-normal",
+          "process_id": 73851,
+          "invocation": "272f58c1db4b44358889bdd4431ef723",
+          "started_utc": "20261128T234323.022243Z",
+          "managed_report": "reference/006-normal/runs/20261128T234323.022243Z-d77db7/run.json"
+        },
+        {
+          "side": "candidate",
+          "directory": "candidate/006-normal",
+          "process_id": 73862,
+          "invocation": "a9231ad61d9c43a1ae34a8fc0f31532b",
+          "started_utc": "20261128T234325.876907Z",
+          "managed_report": "candidate/006-normal/runs/20261128T234325.876907Z-387d86/run.json"
+        }
+      ]
+    },
+    {
+      "index": 7,
+      "order": [
+        "candidate",
+        "reference"
+      ],
+      "runs": [
+        {
+          "side": "candidate",
+          "directory": "candidate/007-normal",
+          "process_id": 73872,
+          "invocation": "1fa757aa03b14f6cafd32be563940427",
+          "started_utc": "20261128T234328.722679Z",
+          "managed_report": "candidate/007-normal/runs/20261128T234328.722679Z-165e33/run.json"
+        },
+        {
+          "side": "reference",
+          "directory": "reference/007-normal",
+          "process_id": 73885,
+          "invocation": "40f7960f2d034aa8a326da08d1ab4673",
+          "started_utc": "20261128T234331.583942Z",
+          "managed_report": "reference/007-normal/runs/20261128T234331.583942Z-b0d1d4/run.json"
+        }
+      ]
+    },
+    {
+      "index": 8,
+      "order": [
+        "reference",
+        "candidate"
+      ],
+      "runs": [
+        {
+          "side": "reference",
+          "directory": "reference/008-normal",
+          "process_id": 73895,
+          "invocation": "5b77f67720b348d29feb43d2890a89ae",
+          "started_utc": "20261128T234334.474097Z",
+          "managed_report": "reference/008-normal/runs/20261128T234334.474097Z-ba549e/run.json"
+        },
+        {
+          "side": "candidate",
+          "directory": "candidate/008-normal",
+          "process_id": 73906,
+          "invocation": "f384e9d77fe34070876e9444248486a0",
+          "started_utc": "20261128T234337.316467Z",
+          "managed_report": "candidate/008-normal/runs/20261128T234337.316467Z-39fe4c/run.json"
+        }
+      ]
+    },
+    {
+      "index": 9,
+      "order": [
+        "candidate",
+        "reference"
+      ],
+      "runs": [
+        {
+          "side": "candidate",
+          "directory": "candidate/009-normal",
+          "process_id": 73916,
+          "invocation": "0a0b7afd677849e6b97ca01f2caebabe",
+          "started_utc": "20261128T234340.158725Z",
+          "managed_report": "candidate/009-normal/runs/20261128T234340.158725Z-63ee54/run.json"
+        },
+        {
+          "side": "reference",
+          "directory": "reference/009-normal",
+          "process_id": 73926,
+          "invocation": "ce20954de5154aaaa9e2cca38f80da23",
+          "started_utc": "20261128T234343.053930Z",
+          "managed_report": "reference/009-normal/runs/20261128T234343.053930Z-3f8632/run.json"
+        }
+      ]
+    },
+    {
+      "index": 10,
+      "order": [
+        "reference",
+        "candidate"
+      ],
+      "runs": [
+        {
+          "side": "reference",
+          "directory": "reference/010-normal",
+          "process_id": 73937,
+          "invocation": "75184244fa834fce930cb556ccb0f068",
+          "started_utc": "20261128T234345.908623Z",
+          "managed_report": "reference/010-normal/runs/20261128T234345.908623Z-1946b4/run.json"
+        },
+        {
+          "side": "candidate",
+          "directory": "candidate/010-normal",
+          "process_id": 73947,
+          "invocation": "381f08578eff41a9b5792421e933cb89",
+          "started_utc": "20261128T234348.766749Z",
+          "managed_report": "candidate/010-normal/runs/20261128T234348.766749Z-1bb89e/run.json"
+        }
+      ]
+    },
+    {
+      "index": 11,
+      "order": [
+        "candidate",
+        "reference"
+      ],
+      "runs": [
+        {
+          "side": "candidate",
+          "directory": "candidate/011-normal",
+          "process_id": 73957,
+          "invocation": "4695a8f21ce94deb9ef27ae3a5eb3e23",
+          "started_utc": "20261128T234351.667525Z",
+          "managed_report": "candidate/011-normal/runs/20261128T234351.667525Z-049a8e/run.json"
+        },
+        {
+          "side": "reference",
+          "directory": "reference/011-normal",
+          "process_id": 73968,
+          "invocation": "eee1ce3d9da648efac59bace4aa58bdc",
+          "started_utc": "20261128T234354.526666Z",
+          "managed_report": "reference/011-normal/runs/20261128T234354.526666Z-aaf5ba/run.json"
+        }
+      ]
+    },
+    {
+      "index": 12,
+      "order": [
+        "reference",
+        "candidate"
+      ],
+      "runs": [
+        {
+          "side": "reference",
+          "directory": "reference/012-normal",
+          "process_id": 73978,
+          "invocation": "46f978230ca444efacfc616a8a2da4b4",
+          "started_utc": "20261128T234357.400565Z",
+          "managed_report": "reference/012-normal/runs/20261128T234357.400565Z-e10720/run.json"
+        },
+        {
+          "side": "candidate",
+          "directory": "candidate/012-normal",
+          "process_id": 73988,
+          "invocation": "158206d1a60441638b8a691619d9a4a0",
+          "started_utc": "20261128T234400.301400Z",
+          "managed_report": "candidate/012-normal/runs/20261128T234400.301400Z-02d6f0/run.json"
+        }
+      ]
+    },
+    {
+      "index": 13,
+      "order": [
+        "candidate",
+        "reference"
+      ],
+      "runs": [
+        {
+          "side": "candidate",
+          "directory": "candidate/013-normal",
+          "process_id": 73999,
+          "invocation": "1bdcef359c944185941ff9c39ec27d2d",
+          "started_utc": "20261128T234403.209595Z",
+          "managed_report": "candidate/013-normal/runs/20261128T234403.209595Z-50e3ec/run.json"
+        },
+        {
+          "side": "reference",
+          "directory": "reference/013-normal",
+          "process_id": 74010,
+          "invocation": "a4e8687654b14337a20a669fa3b96339",
+          "started_utc": "20261128T234406.082538Z",
+          "managed_report": "reference/013-normal/runs/20261128T234406.082538Z-cc6fd7/run.json"
+        }
+      ]
+    },
+    {
+      "index": 14,
+      "order": [
+        "reference",
+        "candidate"
+      ],
+      "runs": [
+        {
+          "side": "reference",
+          "directory": "reference/014-normal",
+          "process_id": 74020,
+          "invocation": "74eb4c9c89ab4bd39bade10f9f0c662e",
+          "started_utc": "20261128T234408.963319Z",
+          "managed_report": "reference/014-normal/runs/20261128T234408.963319Z-ec544b/run.json"
+        },
+        {
+          "side": "candidate",
+          "directory": "candidate/014-normal",
+          "process_id": 74030,
+          "invocation": "82cc54ecc04d47088acdcf7a56436155",
+          "started_utc": "20261128T234411.861273Z",
+          "managed_report": "candidate/014-normal/runs/20261128T234411.861273Z-eb09b9/run.json"
+        }
+      ]
+    },
+    {
+      "index": 15,
+      "order": [
+        "candidate",
+        "reference"
+      ],
+      "runs": [
+        {
+          "side": "candidate",
+          "directory": "candidate/015-normal",
+          "process_id": 74042,
+          "invocation": "54ea84cec6dd46f68a78fad43c15d567",
+          "started_utc": "20261128T234414.748514Z",
+          "managed_report": "candidate/015-normal/runs/20261128T234414.748514Z-e8b517/run.json"
+        },
+        {
+          "side": "reference",
+          "directory": "reference/015-normal",
+          "process_id": 74052,
+          "invocation": "891653a3004d4a69b1edec724acee72c",
+          "started_utc": "20261128T234417.634731Z",
+          "managed_report": "reference/015-normal/runs/20261128T234417.634731Z-f79750/run.json"
+        }
+      ]
+    },
+    {
+      "index": 16,
+      "order": [
+        "reference",
+        "candidate"
+      ],
+      "runs": [
+        {
+          "side": "reference",
+          "directory": "reference/016-normal",
+          "process_id": 74062,
+          "invocation": "db79387cec33494899222d22fff67420",
+          "started_utc": "20261128T234420.551660Z",
+          "managed_report": "reference/016-normal/runs/20261128T234420.551660Z-8db8ec/run.json"
+        },
+        {
+          "side": "candidate",
+          "directory": "candidate/016-normal",
+          "process_id": 74073,
+          "invocation": "5e1b662997db4b6999bc3b193643be0e",
+          "started_utc": "20261128T234423.435393Z",
+          "managed_report": "candidate/016-normal/runs/20261128T234423.435393Z-594e2c/run.json"
+        }
+      ]
+    },
+    {
+      "index": 17,
+      "order": [
+        "candidate",
+        "reference"
+      ],
+      "runs": [
+        {
+          "side": "candidate",
+          "directory": "candidate/017-normal",
+          "process_id": 74083,
+          "invocation": "4c2c5a9f652c4411886b4c5a70fdd320",
+          "started_utc": "20261128T234426.324733Z",
+          "managed_report": "candidate/017-normal/runs/20261128T234426.324733Z-287180/run.json"
+        },
+        {
+          "side": "reference",
+          "directory": "reference/017-normal",
+          "process_id": 74093,
+          "invocation": "99524f9509044902898db3d10951aee3",
+          "started_utc": "20261128T234429.249225Z",
+          "managed_report": "reference/017-normal/runs/20261128T234429.249225Z-1a933c/run.json"
+        }
+      ]
+    },
+    {
+      "index": 18,
+      "order": [
+        "reference",
+        "candidate"
+      ],
+      "runs": [
+        {
+          "side": "reference",
+          "directory": "reference/018-normal",
+          "process_id": 74104,
+          "invocation": "8cafa19ae1044e9e8e0bb2df736bbf49",
+          "started_utc": "20261128T234432.145050Z",
+          "managed_report": "reference/018-normal/runs/20261128T234432.145050Z-3b22be/run.json"
+        },
+        {
+          "side": "candidate",
+          "directory": "candidate/018-normal",
+          "process_id": 74114,
+          "invocation": "3ce3e8be0640463c87785700b55d1cd6",
+          "started_utc": "20261128T234435.044864Z",
+          "managed_report": "candidate/018-normal/runs/20261128T234435.044864Z-d30653/run.json"
+        }
+      ]
+    },
+    {
+      "index": 19,
+      "order": [
+        "candidate",
+        "reference"
+      ],
+      "runs": [
+        {
+          "side": "candidate",
+          "directory": "candidate/019-normal",
+          "process_id": 74124,
+          "invocation": "e19d472f5dfc4d7b93da112e145eab71",
+          "started_utc": "20261128T234437.963172Z",
+          "managed_report": "candidate/019-normal/runs/20261128T234437.963172Z-d7aeee/run.json"
+        },
+        {
+          "side": "reference",
+          "directory": "reference/019-normal",
+          "process_id": 74137,
+          "invocation": "0f5ae94ae5b14f1c9b8c8d42b5438a7a",
+          "started_utc": "20261128T234440.851671Z",
+          "managed_report": "reference/019-normal/runs/20261128T234440.851671Z-81ba32/run.json"
+        }
+      ]
+    }
+  ],
+  "files_sha256": {
+    "tools/performance.py": "6e10616ec5147213a636062b83e205dc3afb4122b6b862d3746ca12a9dbe3feb",
+    "tools/performance_artifacts.py": "d1dcf29c83462da47fd8623364455588244fc3d5a07ffdb3901905d395121066",
+    "tools/test_performance.py": "bdfa506f7c0c70c4837c932b360bd74815ce79f3b6f6ad1757e10c1b06a7f85f"
+  },
+  "verification": {
+    "command": "perf tool tests, two Release preparations, and 20 alternating offscreen rendering pairs",
+    "run": "build/dev/runs/20261128T234222.794255Z-f082a5/run.json",
+    "pid": 73601,
+    "head": "bd7e636bc4352ca8b755b6fd508ef3fc04b9f6fa",
+    "source_sha256": "f44a15c217a76f67aa3354dd49b0124c032656ddba93ce18945149cbfc96d522",
+    "sources_unchanged": true,
+    "steps": [
+      {
+        "name": "performance-tool-tests",
+        "pid": 73607,
+        "seconds": 4.598,
+        "status": "passed",
+        "exit_code": 0,
+        "log": "build/dev/runs/20261128T234222.794255Z-f082a5/performance-tool-tests.log"
+      },
+      {
+        "name": "prepare-reference",
+        "pid": 73611,
+        "seconds": 9.953,
+        "status": "passed",
+        "exit_code": 0,
+        "log": "build/dev/runs/20261128T234222.794255Z-f082a5/prepare-reference.log"
+      },
+      {
+        "name": "prepare-candidate",
+        "pid": 73659,
+        "seconds": 8.993,
+        "status": "passed",
+        "exit_code": 0,
+        "log": "build/dev/runs/20261128T234222.794255Z-f082a5/prepare-candidate.log"
+      },
+      {
+        "name": "alternate",
+        "pid": 73707,
+        "seconds": 118.201,
+        "status": "inconclusive",
+        "exit_code": 2,
+        "log": "build/dev/runs/20261128T234222.794255Z-f082a5/alternate.log"
+      }
+    ],
+    "raw_measurements": "build/dev/alternating-release-2026-11-29/result"
+  }
+}
