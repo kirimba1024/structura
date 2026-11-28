@@ -592,26 +592,11 @@ import XCTest
                         let targets = self.reviewHintTargets(host)
                         let mode = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(immediate ? "Apply immediately\n" : "Preview\n") == true })
                         let save = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Save structure") == true })
-                        let apply = targets.first { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true }
-                        let cancel = targets.first { $0.accessibilityHelp()?.hasPrefix("Cancel preview · Esc") == true }
-                        let a = mode.convert(mode.bounds, to: host)
-                        let d = save.convert(save.bounds, to: host)
-                        XCTAssertEqual(a.minY, d.minY, accuracy: 1)
-                        XCTAssertGreaterThan(d.minX, a.maxX)
-                        if immediate {
-                            XCTAssertNil(apply)
-                            XCTAssertNil(cancel)
-                        } else {
-                            let apply = try XCTUnwrap(apply)
-                            let cancel = try XCTUnwrap(cancel)
-                            let b = apply.convert(apply.bounds, to: host)
-                            let c = cancel.convert(cancel.bounds, to: host)
-                            XCTAssertEqual(a.minY, b.minY, accuracy: 1)
-                            XCTAssertEqual(a.minY, c.minY, accuracy: 1)
-                            XCTAssertEqual(d.minX - a.maxX, 4, accuracy: 1)
-                            XCTAssertEqual(b.minX - d.maxX, 4, accuracy: 1)
-                            XCTAssertEqual(c.minX - b.maxX, 4, accuracy: 1)
-                        }
+                        let apply = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true })
+                        let cancel = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Cancel preview · Esc") == true })
+                        let row = [mode, save, apply, cancel].map { $0.convert($0.bounds, to: host) }
+                        for rect in row.dropFirst() { XCTAssertEqual(rect.minY, row[0].minY, accuracy: 1) }
+                        for (left, right) in zip(row, row.dropFirst()) { XCTAssertEqual(right.minX - left.maxX, 4, accuracy: 1) }
                     })
             }
         }

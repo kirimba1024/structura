@@ -117,19 +117,13 @@ import XCTest
                 XCTAssertEqual(mode.midY, save.midY, accuracy: 0.1)
                 XCTAssertTrue(host.bounds.contains(mode))
                 XCTAssertTrue(host.bounds.contains(save))
-                if immediate {
-                    XCTAssertFalse(targets.contains { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true })
-                    XCTAssertFalse(targets.contains { $0.accessibilityHelp()?.hasPrefix("Cancel preview · Esc") == true })
-                    XCTAssertEqual(save.minX - mode.maxX, 4, accuracy: 0.1)
-                } else {
-                    let apply = try frame("Apply · Return")
-                    let cancel = try frame("Cancel preview · Esc")
-                    XCTAssertEqual(mode.midY, apply.midY, accuracy: 0.1)
-                    XCTAssertEqual(apply.midY, cancel.midY, accuracy: 0.1)
-                    XCTAssertEqual(apply.minX - mode.maxX, 4, accuracy: 0.1)
-                    XCTAssertEqual(cancel.minX - apply.maxX, 4, accuracy: 0.1)
-                    XCTAssertEqual(save.minX - cancel.maxX, 4, accuracy: 0.1)
-                }
+                let apply = try frame("Apply · Return")
+                let cancel = try frame("Cancel preview · Esc")
+                XCTAssertEqual(mode.midY, apply.midY, accuracy: 0.1)
+                XCTAssertEqual(apply.midY, cancel.midY, accuracy: 0.1)
+                XCTAssertEqual(save.minX - mode.maxX, 4, accuracy: 0.1)
+                XCTAssertEqual(apply.minX - save.maxX, 4, accuracy: 0.1)
+                XCTAssertEqual(cancel.minX - apply.maxX, 4, accuracy: 0.1)
                 try saveHosted(host, name: "compact-toolbar-\(tool)-\(immediate)")
             }
         }

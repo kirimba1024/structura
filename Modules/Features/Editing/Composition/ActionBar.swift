@@ -30,10 +30,8 @@ struct ActionBar: View {
             ApplyModeToggle(editing: editing, session: session, includesApply: false, acceptsAction: acceptsAction)
                 .workspaceToolFrame("control.apply-mode")
             commandButton(.save).workspaceToolFrame("control.save")
-            if !editing.brushModel.applyImmediately || editing.hasGenerationPreview || editing.preparingGeneration {
-                commandButton(.apply).workspaceToolFrame("control.apply")
-                commandButton(.cancel).workspaceToolFrame("control.cancel")
-            }
+            commandButton(.apply).workspaceToolFrame("control.apply")
+            commandButton(.cancel).workspaceToolFrame("control.cancel")
             if let owner = session.applyModeBlockingDocument, owner !== session {
                 IconActionButton(
                     "arrow.uturn.backward", title: "Return to unfinished work",
@@ -56,7 +54,7 @@ struct ActionBar: View {
     @ViewBuilder private func commandButton(_ command: EditorCommand) -> some View {
         if command == .save {
             EditorSaveButton(
-                session: session, title: command.title(in: session), baseHint: command.hint(in: session),
+                session: session, accessibilityTitle: command.title(in: session), baseHint: command.hint(in: session),
                 disabledReason: command.disabledReason(in: session), action: { run(command) })
         } else if command == .apply || command == .cancel {
             let hint = command.hint(in: session).split(separator: "\n", maxSplits: 1).map(String.init)
@@ -80,9 +78,9 @@ private struct PlayerActionBar<Content: View>: View {
 }
 
 private struct EditorSaveButton: View {
-    static let width: CGFloat = 120
+    static let width: CGFloat = 72
     @Bindable var session: DocumentSession
-    let title: String
+    let accessibilityTitle: String
     let baseHint: String
     let disabledReason: String?
     let action: () -> Void
@@ -106,14 +104,14 @@ private struct EditorSaveButton: View {
                                 Circle().fill(.primary).frame(width: 5, height: 5).accessibilityHidden(true)
                             }
                         }
-                    Text(title).font(Appearance.note).lineLimit(1)
+                    Text(EditorCommand.save.title).font(Appearance.note).lineLimit(1)
                 }.frame(width: Self.width - Appearance.grid * 2, height: Appearance.controlHeight)
             }.buttonStyle(
                 PixelButtonStyle(
                     expands: true, borderColor: notice == nil ? nil : .red,
                     prominent: disabledReason == nil && !saving && !EditorCommand.apply.enabled(in: session))
             )
-            .frame(width: Self.width, height: Appearance.controlHeight).hoverHint(hint).disabled(reason: disabledReason).accessibilityLabel(title)
+            .frame(width: Self.width, height: Appearance.controlHeight).hoverHint(hint).disabled(reason: disabledReason).accessibilityLabel(accessibilityTitle)
             .accessibilityValue(feedback.detail)
             .overlay(alignment: .bottom) {
                 if saving {

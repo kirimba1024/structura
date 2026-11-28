@@ -190,7 +190,7 @@ final class WorkspaceToolbarAnchor: NSView {
             editing: ObjectIdentifier(editing), owner: session.saveOwner, parts: palette.parts,
             state: EditorCommand.allCases.flatMap { [$0.title(in: session), $0.disabledReason(in: session) ?? ""] }
                 + [
-                    String(editing.brushModel.applyImmediately), String(editing.hasGenerationPreview), String(editing.preparingGeneration),
+                    String(editing.brushModel.applyImmediately), String(editing.preparingGeneration),
                     String(session.canChangeEditorMode), session.applyModeDisabledReason ?? "", session.isolateWorkspaceUnavailable ?? "",
                     String(session.sidePanelsShown), String(session.lightingShown), String(session.workshop.busy), session.returnDocumentTitle,
                     session.dimensionID,
@@ -310,9 +310,8 @@ final class WorkspaceToolbarAnchor: NSView {
                 "Apply immediately", to: menu, enabled: session.applyModeDisabledReason == nil, disabledReason: session.applyModeDisabledReason,
                 checked: editing.brushModel.applyImmediately
             ) { session.setApplyImmediately(!editing.brushModel.applyImmediately) }
-            menus.command(.save, to: menu)
-            if !editing.brushModel.applyImmediately || editing.hasGenerationPreview || editing.preparingGeneration {
-                for command in [EditorCommand.apply, .cancel] { menus.command(command, to: menu) }
+            for command in [EditorCommand.save, .apply, .cancel] {
+                menus.command(command, to: menu, title: command.title)
             }
             if let owner = session.applyModeBlockingDocument, owner !== session {
                 menus.add("Return to unfinished work in “" + owner.title + "”", to: menu) { session.returnToApplyModeBlocker() }

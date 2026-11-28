@@ -11,7 +11,7 @@ import XCTest
 
 @MainActor final class NativeWorkspaceToolbarTests: XCTestCase {
 
-    func testApplyModeKeepsOneNativeControlAndTheToolbarFitsOnlyVisibleCommands() async throws {
+    func testApplyModeKeepsOneNativeControlAndFixedEditActions() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -32,7 +32,10 @@ import XCTest
             (view as? NSPopUpButton).map { [$0] } ?? view.subviews.flatMap(choices)
         }
         let mode = try XCTUnwrap(choices(host).first { $0.accessibilityLabel() == "Apply mode" })
+        let actionTitles = ["Save structure ·", "Apply · Return", "Cancel preview · Esc"]
+        let menuTitles = ["Save", "Apply", "Cancel"]
         let previewWidth = host.fittingSize.width
+        let initialActions = try actionFrames(in: host, titles: actionTitles)
         for immediate in [true, false, true, false] {
             mode.selectItem(at: immediate ? 1 : 0)
             XCTAssertTrue(mode.sendAction(try XCTUnwrap(mode.action), to: mode.target))
@@ -46,8 +49,12 @@ import XCTest
                 XCTAssertEqual(mode.titleOfSelectedItem, immediate ? "Immediate" : "Preview")
                 XCTAssertEqual(mode.itemArray.map(\.state), immediate ? [.off, .on] : [.on, .off])
             }
-            let width = host.fittingSize.width
-            if immediate { XCTAssertLessThan(width, previewWidth - 100) } else { XCTAssertEqual(width, previewWidth, accuracy: 0.5) }
+            XCTAssertEqual(host.fittingSize.width, previewWidth, accuracy: 0.5)
+            XCTAssertEqual(try actionFrames(in: host, titles: actionTitles), initialActions)
+            let menu = try commands(controller)
+            XCTAssertEqual(menu.items.map(\.title).filter(menuTitles.contains), menuTitles)
+            XCTAssertFalse(available(try XCTUnwrap(menu.item(withTitle: "Apply"))))
+            XCTAssertFalse(available(try XCTUnwrap(menu.item(withTitle: "Cancel"))))
             let rect = mode.convert(mode.bounds, to: host)
             XCTAssertGreaterThanOrEqual(rect.minY, Appearance.grid / 2 - 0.5)
             XCTAssertLessThanOrEqual(rect.maxY, host.bounds.height - Appearance.grid / 2 + 0.5)
@@ -191,7 +198,8 @@ import XCTest
         XCTAssertEqual(editing.brushModel.applyImmediately, !immediate)
         controller.refresh()
         menu = try commands(controller)
-        let save = try item(starting: "Save structure", in: menu)
+        let save = try XCTUnwrap(menu.item(withTitle: "Save"))
+        XCTAssertTrue(save.toolTip?.hasPrefix("Save structure · ⌘S") == true)
         XCTAssertTrue(available(save))
         menu.performActionForItem(at: menu.index(of: save))
         await editing.waitForAcceptedWrites()
@@ -251,22 +259,33 @@ import XCTest
         await editing.waitForAction()
         controller.refresh()
         let menu = try commands(controller)
-        let save = try item(starting: "Save structure", in: menu)
+        let save = try XCTUnwrap(menu.item(withTitle: "Save"))
+        XCTAssertTrue(save.toolTip?.hasPrefix("Save structure · ⌘S") == true)
         XCTAssertTrue(available(save))
+        let itemHost = try XCTUnwrap(controller.toolbar.items.first { $0.itemIdentifier.rawValue == "editing" }?.view)
+        itemHost.frame.size = itemHost.fittingSize
+        await waitForLayout(itemHost)
+        let documentActions = try actionFrames(in: itemHost, titles: ["Save structure ·", "Apply · Return", "Cancel preview · Esc"])
         let bytes = try Data(contentsOf: fixture.file)
         session.players.world = player.world
         await session.players.reload()
         await session.players.choose(player.player.id)
         session.openPlayerDataEditor()
         session.players.text = try SNBT.encode(player.updated)
-        await settle(window, when: { (try? self.commands(controller))?.items.contains { $0.title.hasPrefix("Save player") } == true })
+        await settle(
+            window, when: { (try? self.commands(controller))?.item(withTitle: "Save")?.toolTip?.hasPrefix("Save player · ⌘S") == true })
+        itemHost.frame.size = itemHost.fittingSize
+        await waitForLayout(itemHost)
+        XCTAssertEqual(try actionFrames(in: itemHost, titles: ["Save player ·", "Apply player changes", "Cancel player input"]), documentActions)
         XCTAssertEqual(session.saveOwner, .player(player.player.id))
         XCTAssertFalse(available(save))
         menu.performActionForItem(at: menu.index(of: save))
         await editing.waitForAcceptedWrites()
         XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
         XCTAssertEqual(try Data(contentsOf: player.file), player.original)
-        XCTAssertTrue(available(try item(starting: "Save player", in: commands(controller))))
+        let playerSave = try XCTUnwrap(try commands(controller).item(withTitle: "Save"))
+        XCTAssertTrue(playerSave.toolTip?.hasPrefix("Save player · ⌘S") == true)
+        XCTAssertTrue(available(playerSave))
         session.open(fixture.file)
         await session.waitForOpening()
         await settle(window, when: { !self.available(save) })
@@ -274,6 +293,17 @@ import XCTest
         menu.performActionForItem(at: menu.index(of: save))
         XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
         await session.shutdown()
+    }
+
+    private func actionFrames(in host: NSView, titles: [String]) throws -> [CGRect] {
+        func targets(_ view: NSView) -> [HoverHintTarget] {
+            (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(targets)
+        }
+        let hints = targets(host)
+        return try titles.map { title in
+            let target = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(title) == true }, title)
+            return target.convert(target.bounds, to: host)
+        }
     }
 
     private func window(width: CGFloat = 1040) -> NSWindow {
