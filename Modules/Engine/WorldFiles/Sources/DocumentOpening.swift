@@ -23,11 +23,10 @@ package struct DocumentOpening: Sendable {
     }
 
     package init(_ file: URL, region: String?, paletteIndex: Int, structure prepared: StructureSource? = nil) throws {
-        let file = try prepared == nil ? Self.storage(file) : file
-        world = file
         let isStructure = prepared != nil || StructureFileFormat(fileExtension: file.pathExtension) != nil
         structure = try prepared ?? (isStructure ? StructureSource(file: file, region: region, paletteIndex: paletteIndex) : nil)
         if let structure {
+            world = file
             persistence = .structure(structure)
             profileWorld = nil
             openingIssues = structure.openingIssues
@@ -41,7 +40,9 @@ package struct DocumentOpening: Sendable {
             environment = nil
         } else {
             let directory = try WorldDirectory(file)
-            persistence = .world(file, lockRoot: directory.root)
+            let file = directory.dimension.storage
+            world = file
+            persistence = .world(file, openedDirectory: directory)
             let reader = AnvilReader(world: file)
             profileWorld = directory.resolvedProfileRoot
             dimensions = try directory.dimensions()

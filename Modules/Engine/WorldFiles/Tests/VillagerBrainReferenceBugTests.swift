@@ -96,6 +96,46 @@ final class VillagerBrainReferenceBugTests: XCTestCase {
         }
     }
 
+    func testCopyFromOpenNetherKeepsRelativeVillagerHomeWhenLevelDatIsMissing() async throws {
+        let fixture = try SaveWorldFixture()
+        defer { fixture.remove() }
+        try fixture.prepareForOpening()
+        let manager = FileManager.default
+        let dimension = fixture.world.appendingPathComponent("DIM-1", isDirectory: true)
+        try manager.createDirectory(at: dimension, withIntermediateDirectories: false)
+        try manager.moveItem(at: fixture.world.appendingPathComponent("region"), to: dimension.appendingPathComponent("region"))
+        let home: NBT = .compound(["value": .compound(["dimension": .string("minecraft:the_nether"), "pos": .ints([5, 1, 4])])])
+        let external: NBT = .compound([
+            "value": .compound(["dimension": .string("minecraft:overworld"), "pos": .ints([100, 60, 100]), "foreign": SaveWorldFixture.typed])
+        ])
+        let villager: NBT = .compound([
+            "id": .string("minecraft:villager"), "UUID": .ints([11, 12, 13, 14]),
+            "Pos": .list(type: 6, [.double(3.5), .double(1), .double(3.5)]),
+            "Brain": .compound(["memories": .compound(["minecraft:home": home, "minecraft:job_site": external])]),
+        ])
+        let entities: NBT = .compound(["DataVersion": .int(3955), "Position": .ints([0, 0]), "Entities": .list(type: 10, [villager])])
+        try AnvilWriter.write([SaveWorldFixture.first: NBTWriter.encode(entities)], to: dimension.appendingPathComponent("entities"))
+
+        let opened = try DocumentOpening(dimension, region: nil, paletteIndex: 0)
+        XCTAssertEqual(opened.dimensionID, "minecraft:the_nether")
+        let backing = opened.persistence
+        let document = WorldDocument(world: opened.world, persistence: backing) { try backing.source($0) }
+        try manager.moveItem(at: fixture.world.appendingPathComponent("level.dat"), to: fixture.world.appendingPathComponent("temporary-level.dat"))
+        XCTAssertThrowsError(try WorldDirectory(opened.world))
+
+        let selection = BlockSelection(.init(x: 2, y: 1, z: 2), .init(x: 6, y: 1, z: 6))
+        let copied = try await document.copy(SelectionRequest(selection: selection), id: UUID()).value
+        let file = fixture.world.appendingPathComponent("copied.nbt")
+        let source = try StructureSource(value: copied, file: file)
+        try source.encoded(copied, to: file).write(to: file)
+
+        let reopened = try StructureSource(file: file).clipboard
+        XCTAssertEqual(reopened.anchorScope, .structureIn("minecraft:the_nether"))
+        let memories = try XCTUnwrap(reopened.entities?.first?["Brain"]?["memories"])
+        XCTAssertEqual(memories["minecraft:home"]?["value"], .compound(["dimension": .string("minecraft:the_nether"), "pos": .ints([3, 0, 2])]))
+        XCTAssertEqual(memories["minecraft:job_site"], external)
+    }
+
     private func placement(name: String, move: Bool, selected: Bool) async throws {
         let fixture = try VillagerReferenceWorld()
         defer { fixture.remove() }

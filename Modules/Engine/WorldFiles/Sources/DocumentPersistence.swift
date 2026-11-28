@@ -8,7 +8,7 @@ import Voxel
 import WorldModel
 
 package enum DocumentPersistence: DocumentBacking {
-    case world(URL, lockRoot: URL? = nil)
+    case world(URL, openedDirectory: WorldDirectory? = nil)
     case structure(StructureSource)
     case newStructure(StructureSource, URL)
 
@@ -38,8 +38,8 @@ package enum DocumentPersistence: DocumentBacking {
 
     package func referenceScope() throws -> ObjectAnchors.Scope {
         switch self {
-        case .world(let world, _):
-            guard let directory = try? WorldDirectory(world) else { return .structure }
+        case .world(let world, let openedDirectory):
+            guard let directory = openedDirectory ?? (try? WorldDirectory(world)) else { return .structure }
             return .structureIn(directory.dimension.id)
         case .structure(let source), .newStructure(let source, _): return source.clipboard.anchorScope
         }
@@ -129,8 +129,8 @@ package enum DocumentPersistence: DocumentBacking {
         -> any PreparedDocumentSave
     {
         switch self {
-        case .world(let world, let lockRoot):
-            let lease = try SaveLease(document: world, isWorld: true, lockRoot: lockRoot)
+        case .world(let world, let openedDirectory):
+            let lease = try SaveLease(document: world, isWorld: true, lockRoot: openedDirectory?.root)
             let plan = try WorldSavePlan(world: world, view: view, sources: sources, progress: progress)
             progress(LoadingStep(title: "Preparing changed files"))
             let writes =

@@ -154,6 +154,16 @@ package struct SaveWorldFixture {
         return WorldDocument(world: world, persistence: persistence) { try DocumentPersistence.world(persistence.url).source($0) }
     }
 
+    package func prepareForOpening() throws {
+        let metadata: NBT = .compound([
+            "Data": .compound([
+                "DataVersion": original[Self.first]?["DataVersion"] ?? .int(3955), "LevelName": .string("Test world"),
+                "SpawnX": .int(8), "SpawnY": .int(12), "SpawnZ": .int(8),
+            ])
+        ])
+        try Deflater.encode(NBTWriter.encode(metadata), gzip: true).write(to: world.appendingPathComponent("level.dat"))
+    }
+
     package func edit(_ document: WorldDocument, entities: Bool = true) async throws {
         _ = try await document.fill(BlockSelection(Self.point, Self.point), with: Self.glass, id: UUID())
         _ = try await document.fill(BlockSelection(Self.distant, Self.distant), with: Self.glass, id: UUID())
