@@ -65,8 +65,8 @@ package struct BrushSettings: Equatable, Sendable {
 
 package enum BrushFootprint {
     private struct Edge: Hashable {
-        let a: SIMD3<Int>
-        let b: SIMD3<Int>
+        let start: SIMD3<Int>
+        let axis: Int
     }
 
     package static func lines(_ settings: BrushSettings) -> [SIMD4<Float>] {
@@ -77,43 +77,49 @@ package enum BrushFootprint {
         in cells: Set<BlockPosition>, origin: BlockPosition = .zero, pointLimit: Int = .max, check: @Sendable () throws -> Void = {}
     ) rethrows -> [SIMD4<Float>]? {
         var edges = Set<Edge>()
+        let tangents = [(1, 2), (0, 2), (0, 1)]
+        let sides = [-1, 1]
+        func contains(_ cell: SIMD3<Int>) -> Bool {
+            cells.contains(BlockPosition(x: cell.x, y: cell.y, z: cell.z))
+        }
         for (index, position) in cells.enumerated() {
             if index & 255 == 0 { try check() }
             let cell = SIMD3(position.x, position.y, position.z)
-            for axis in 0..<3 {
-                for side in [0, 1] {
+            for (axis, (u, v)) in tangents.enumerated() {
+                for side in sides {
                     var neighbor = cell
-                    neighbor[axis] += side == 0 ? -1 : 1
-                    guard !cells.contains(BlockPosition(x: neighbor.x, y: neighbor.y, z: neighbor.z)) else { continue }
-                    let axes = (0..<3).filter { $0 != axis }
+                    neighbor[axis] += side
+                    guard !contains(neighbor) else { continue }
                     var corner = cell
-                    corner[axis] += side
-                    for u in 0...1 {
-                        for v in 0...1 {
-                            var point = corner
-                            point[axes[0]] += u
-                            point[axes[1]] += v
-                            if u == 0 {
-                                var end = point
-                                end[axes[0]] += 1
-                                edges.insert(Edge(a: point, b: end))
+                    if side > 0 { corner[axis] += 1 }
+                    for (across, along) in [(u, v), (v, u)] {
+                        for edgeSide in sides {
+                            var adjacent = cell
+                            adjacent[across] += edgeSide
+                            if contains(adjacent) {
+                                var diagonal = neighbor
+                                diagonal[across] += edgeSide
+                                if !contains(diagonal) { continue }
                             }
-                            if v == 0 {
-                                var end = point
-                                end[axes[1]] += 1
-                                edges.insert(Edge(a: point, b: end))
-                            }
+                            var start = corner
+                            if edgeSide > 0 { start[across] += 1 }
+                            edges.insert(Edge(start: start, axis: along))
                             guard edges.count <= pointLimit / 2 else { return nil }
                         }
                     }
                 }
             }
         }
-        return edges.flatMap {
-            [
-                SIMD4(Float($0.a.x - origin.x), Float($0.a.y - origin.y), Float($0.a.z - origin.z), 1),
-                SIMD4(Float($0.b.x - origin.x), Float($0.b.y - origin.y), Float($0.b.z - origin.z), 1),
-            ]
+        var lines: [SIMD4<Float>] = []
+        lines.reserveCapacity(edges.count * 2)
+        let offset = SIMD3(origin.x, origin.y, origin.z)
+        for edge in edges {
+            let start = edge.start &- offset
+            var end = start
+            end[edge.axis] += 1
+            lines.append(SIMD4(Float(start.x), Float(start.y), Float(start.z), 1))
+            lines.append(SIMD4(Float(end.x), Float(end.y), Float(end.z), 1))
         }
+        return lines
     }
 }

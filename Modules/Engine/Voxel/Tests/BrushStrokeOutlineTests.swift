@@ -25,6 +25,45 @@ final class BrushStrokeOutlineTests: XCTestCase {
         XCTAssertEqual(Set(stride(from: 0, to: points.count, by: 2).map { Set([points[$0], points[$0 + 1]]) }), expected)
     }
 
+    func testVolumeOmitsFlatSeamsAndKeepsTheInsideEdgeOfAStep() throws {
+        let cells: Set<BlockPosition> = [.zero, .init(x: 1, y: 0, z: 0), .init(x: 0, y: 1, z: 0)]
+        let outline = try XCTUnwrap(BrushStrokeOutline.build(cells, shape: .volume, erase: true))
+        let edges = segments(outline)
+        XCTAssertEqual(outline.lines.count, 44)
+        XCTAssertEqual(edges.count, 22)
+        XCTAssertFalse(edges.contains([SIMD3(1, 0, 0), SIMD3(1, 0, 1)]))
+        XCTAssertFalse(edges.contains([SIMD3(1, 0, 0), SIMD3(1, 1, 0)]))
+        XCTAssertFalse(edges.contains([SIMD3(0, 1, 0), SIMD3(0, 1, 1)]))
+        XCTAssertTrue(edges.contains([SIMD3(1, 1, 0), SIMD3(1, 1, 1)]))
+        XCTAssertTrue(edges.contains([SIMD3(2, 1, 0), SIMD3(2, 1, 1)]))
+    }
+
+    func testVolumeKeepsOneEdgeWhenTwoCellsOnlyTouchAlongIt() throws {
+        let cells: Set<BlockPosition> = [.zero, .init(x: 1, y: 1, z: 0)]
+        let outline = try XCTUnwrap(BrushStrokeOutline.build(cells, shape: .volume))
+        let edges = segments(outline)
+        XCTAssertEqual(outline.lines.count, 46)
+        XCTAssertEqual(edges.count, 23)
+        XCTAssertTrue(edges.contains([SIMD3(1, 1, 0), SIMD3(1, 1, 1)]))
+    }
+
+    func testMaximumBoxSharesItsTwelveOutsideEdgesWithHoverWithoutFallingBack() throws {
+        let width = BrushSettings.widthRange.upperBound
+        let settings = BrushSettings(width: width, shape: .box)
+        let cells = Set(settings.offsets.map { BlockPosition(x: $0.x, y: $0.y, z: $0.z) })
+        let outline = try XCTUnwrap(BrushStrokeOutline.build(cells, shape: .volume, erase: true))
+        let hover = BrushFootprint.lines(settings)
+        XCTAssertFalse(outline.simplified)
+        XCTAssertEqual(outline.columns, width * width)
+        XCTAssertEqual(outline.lines.count, 12 * width * 2)
+        XCTAssertEqual(edges(hover, origin: .zero), segments(outline))
+        let bounds = try XCTUnwrap(cells.map(\.x).min())
+        for axis in 0..<3 {
+            XCTAssertEqual(hover.map { $0[axis] }.min(), Float(bounds))
+            XCTAssertEqual(hover.map { $0[axis] }.max(), Float(bounds + width))
+        }
+    }
+
     func testVolumePreservesSeparateHeightsInTheSameColumnAndBoundsItsFallback() throws {
         let cells: Set<BlockPosition> = [.init(x: -1, y: 2, z: 0), .init(x: -1, y: 5, z: 0)]
         let outline = try XCTUnwrap(BrushStrokeOutline.build(cells, shape: .volume))
@@ -109,7 +148,11 @@ final class BrushStrokeOutlineTests: XCTestCase {
     }
 
     private func segments(_ outline: BrushStrokeOutline) -> Set<Set<SIMD3<Int>>> {
-        let points = outline.lines.map { SIMD3(Int($0.x) + outline.origin.x, Int($0.y) + outline.origin.y, Int($0.z) + outline.origin.z) }
+        edges(outline.lines, origin: outline.origin)
+    }
+
+    private func edges(_ lines: [SIMD4<Float>], origin: BlockPosition) -> Set<Set<SIMD3<Int>>> {
+        let points = lines.map { SIMD3(Int($0.x) + origin.x, Int($0.y) + origin.y, Int($0.z) + origin.z) }
         return Set(stride(from: 0, to: points.count, by: 2).map { Set([points[$0], points[$0 + 1]]) })
     }
 }
