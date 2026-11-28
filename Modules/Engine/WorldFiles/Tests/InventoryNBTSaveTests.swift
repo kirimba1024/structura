@@ -134,6 +134,28 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
+    func testRemovingABeeFromAHiveKeepsTypedEntityDataThroughWorldSaveAndConflict() async throws {
+        func occupant(listType: UInt8, marker: Int64) -> NBT {
+            .compound([
+                "entity_data": .compound(["id": .string("minecraft:bee"), "test:empty": .list(type: listType, []), "test:long": .long(marker)]),
+                "ticks_in_hive": .int(20), "min_ticks_in_hive": .int(600),
+            ])
+        }
+        func hive(_ occupants: [NBT]) -> NBT {
+            .compound([
+                "Slot": .byte(0), "id": .string("minecraft:beehive"), "count": .int(1),
+                "components": .compound(["minecraft:bees": .list(type: 10, occupants)]),
+            ])
+        }
+        let first = occupant(listType: 4, marker: 9_007_199_254_740_993)
+        let second = occupant(listType: 8, marker: 9_007_199_254_740_995)
+        let external = occupant(listType: 8, marker: 9_007_199_254_740_999)
+        try await checkInventorySave(originalStack: hive([first, second]), editedStack: hive([second]), externalStack: hive([first, external]))
+        let indistinguishable = occupant(listType: 8, marker: 9_007_199_254_740_993)
+        try await checkInventorySave(
+            originalStack: hive([first, indistinguishable]), editedStack: hive([first]), expectedRefusal: "ambiguous changes to minecraft:bees")
+    }
+
     func testAmbiguousBlockInventoryRefusesBeforeApplyAndUnchangedItemsSurviveUndoRedoSave() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

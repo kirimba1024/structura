@@ -209,6 +209,42 @@ final class InventoryPreservationTests: XCTestCase {
         }
     }
 
+    func testBeeComponentKeepsTheInputOrderAndRefusesAmbiguousEmptyListTypes() throws {
+        func occupant(ticks: Int32, listType: UInt8) -> NBT {
+            .compound([
+                "entity_data": .compound(["id": .string("minecraft:bee"), "test:empty": .list(type: listType, [])]),
+                "ticks_in_hive": .int(ticks), "min_ticks_in_hive": .int(600),
+            ])
+        }
+        func nest(_ occupants: [NBT], customData: Bool = false) -> NBT {
+            let bees = NBTCompound(["minecraft:bees": .list(type: 10, occupants)])
+            let components = customData ? NBTCompound(["minecraft:custom_data": .compound(bees)]) : bees
+            return .compound([
+                "id": .string("minecraft:bee_nest"),
+                "components": .compound(components),
+            ])
+        }
+        let first = occupant(ticks: 10, listType: 4)
+        let second = occupant(ticks: 20, listType: 8)
+        let changed = occupant(ticks: 21, listType: 8)
+        let original = nest([first, second])
+        for occupants in [[second, first], [second], [changed, first]] {
+            let expected = nest(occupants)
+            let raw = try SNBT.decode(SNBT.encode(expected))
+            XCTAssertEqual(try raw.preservingEmptyListTypes(from: original), expected)
+        }
+
+        let duplicate = occupant(ticks: 10, listType: 8)
+        let removed = try SNBT.decode(SNBT.encode(nest([first])))
+        XCTAssertThrowsError(try removed.preservingEmptyListTypes(from: nest([first, duplicate]))) {
+            XCTAssertTrue($0.localizedDescription.contains("ambiguous changes to minecraft:bees"))
+        }
+
+        let custom = nest([first], customData: true)
+        let rawCustom = try SNBT.decode(SNBT.encode(custom))
+        XCTAssertEqual(try rawCustom.preservingEmptyListTypes(from: nest([first, duplicate], customData: true)), custom)
+    }
+
     private func bundle(_ items: [NBT]) -> NBT {
         .compound([
             "id": .string("minecraft:bundle"),

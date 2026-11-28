@@ -36,7 +36,7 @@ package enum NBTTypePreservation {
 private enum NBTTypeContext: Equatable {
     case ordered, customData
     case inventory(slotKey: String)
-    case itemStacks(field: String)
+    case listEntries(field: String, identityKey: String?)
     case entities, itemComponents, legacyCrossbowTag
 }
 
@@ -87,8 +87,8 @@ private final class NBTTypeFrame {
             }
             switch kind {
             case .entities where type == 10 && oldType == 10: matchedEntries = try Self.matchEntities(values, old: old)
-            case .itemStacks(let field) where type == 10 && oldType == 10:
-                matchedEntries = try Self.matchItemStacks(values, old: old, field: field)
+            case .listEntries(let field, let identityKey) where type == 10 && oldType == 10:
+                matchedEntries = try Self.matchListEntries(values, old: old, field: field, identityKey: identityKey)
             default: matchedEntries = nil
             }
             items.reserveCapacity(values.count)
@@ -110,10 +110,13 @@ private final class NBTTypeFrame {
             case "minecraft:custom_data" where context == .itemComponents: childContext = .customData
             case "minecraft:container" where context == .itemComponents: childContext = .inventory(slotKey: "slot")
             case "minecraft:charged_projectiles", "minecraft:bundle_contents":
-                childContext = context == .itemComponents ? .itemStacks(field: name) : .ordered
+                childContext = context == .itemComponents ? .listEntries(field: name, identityKey: "id") : .ordered
+            case "minecraft:bees" where context == .itemComponents:
+                childContext = .listEntries(field: name, identityKey: nil)
             case "tag" where previousFields["id"]?.text == "minecraft:crossbow" && previousFields["Count"]?.integer != nil && previousFields["count"] == nil:
                 childContext = .legacyCrossbowTag
-            case "ChargedProjectiles" where context == .legacyCrossbowTag: childContext = .itemStacks(field: "tag.ChargedProjectiles")
+            case "ChargedProjectiles" where context == .legacyCrossbowTag:
+                childContext = .listEntries(field: "tag.ChargedProjectiles", identityKey: "id")
             default: childContext = .ordered
             }
             return (value, previousFields[name], childContext)
@@ -135,8 +138,12 @@ private final class NBTTypeFrame {
             && listTypeAgreement(for: values, from: old) == .ambiguous
     }
 
-    private static func matchItemStacks(_ values: [NBT], old: [NBT], field: String) throws -> [NBT?]? {
+    private static func matchListEntries(_ values: [NBT], old: [NBT], field: String, identityKey: String?) throws -> [NBT?]? {
         guard values.contains(where: hasEmptyList), old.contains(where: hasListType) else { return nil }
+        func identity(_ value: NBT) -> NBTString? {
+            guard let identityKey else { return nil }
+            return value[identityKey]?.text.map(NBTString.init)
+        }
         var matches = [NBT?](repeating: nil, count: values.count)
         var used = Set<Int>()
         var withoutBaseline = Set<Int>()
@@ -169,9 +176,9 @@ private final class NBTTypeFrame {
         for (text, indices) in currentText {
             try pair(indices, from: oldText[text] ?? [], identicalText: true)
         }
-        let remainingOld = Dictionary(grouping: old.indices.filter { !used.contains($0) }) { old[$0]["id"]?.text.map(NBTString.init) }
+        let remainingOld = Dictionary(grouping: old.indices.filter { !used.contains($0) }) { identity(old[$0]) }
         let remainingCurrent = Dictionary(grouping: values.indices.filter { matches[$0] == nil && !withoutBaseline.contains($0) }) {
-            values[$0]["id"]?.text.map(NBTString.init)
+            identity(values[$0])
         }
         for (id, indices) in remainingCurrent {
             try pair(indices, from: remainingOld[id] ?? [], identicalText: false)
