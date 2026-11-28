@@ -36,7 +36,7 @@ package enum NBTTypePreservation {
 private enum NBTTypeContext: Equatable {
     case ordered
     case inventory(slotKey: String)
-    case entities, itemComponents
+    case entities, projectiles, itemComponents
 }
 
 private final class NBTTypeFrame {
@@ -46,7 +46,7 @@ private final class NBTTypeFrame {
     private let previousFields: NBTCompound
     private let previousItems: [NBT]
     private let slots: (key: String, entries: [Int: NBT])?
-    private let entitySources: [NBT?]?
+    private let matchedEntries: [NBT?]?
     private let tag: UInt8
     private var name: String?
     private var fields = NBTCompound()
@@ -61,7 +61,7 @@ private final class NBTTypeFrame {
             previousFields = old
             previousItems = []
             slots = nil
-            entitySources = nil
+            matchedEntries = nil
             tag = 0
         case (.list(let type, let values), .list(let oldType, let old)):
             compound = false
@@ -84,7 +84,11 @@ private final class NBTTypeFrame {
             } else {
                 slots = nil
             }
-            entitySources = kind == .entities && type == 10 && oldType == 10 ? try Self.matchEntities(values, old: old) : nil
+            switch kind {
+            case .entities where type == 10 && oldType == 10: matchedEntries = try Self.matchEntities(values, old: old)
+            case .projectiles where type == 10 && oldType == 10: matchedEntries = try Self.matchProjectiles(values, old: old)
+            default: matchedEntries = nil
+            }
             items.reserveCapacity(values.count)
         default: return nil
         }
@@ -101,12 +105,13 @@ private final class NBTTypeFrame {
             case "Entities", "Passengers": childContext = .entities
             case "components" where previousFields["id"]?.text != nil: childContext = .itemComponents
             case "minecraft:container" where context == .itemComponents: childContext = .inventory(slotKey: "slot")
+            case "minecraft:charged_projectiles" where context == .itemComponents: childContext = .projectiles
             default: childContext = .ordered
             }
             return (value, previousFields[name], childContext)
         }
         if let slots { return (value, value[slots.key]?.integer.flatMap { slots.entries[$0] }, .ordered) }
-        if let entitySources { return (value, entitySources[index], .ordered) }
+        if let matchedEntries { return (value, matchedEntries[index], .ordered) }
         return (value, index < previousItems.count ? previousItems[index] : nil, .ordered)
     }
 
@@ -115,6 +120,38 @@ private final class NBTTypeFrame {
     }
 
     func result() -> NBT { compound ? .compound(fields) : .list(type: tag, items) }
+
+    private static func matchProjectiles(_ values: [NBT], old: [NBT]) throws -> [NBT?]? {
+        guard !values.isEmpty, old.contains(where: hasTypedEmptyLists) else { return nil }
+        var matches = [NBT?](repeating: nil, count: values.count)
+        var used = Set<Int>()
+        func pair(_ targets: [Int], from sources: [Int], identicalText: Bool) throws {
+            guard let first = sources.first else { return }
+            let sameOccurrences = identicalText && targets.count == sources.count
+            let equivalentSources = targets.count <= sources.count && sources.dropFirst().allSatisfy { old[$0] == old[first] }
+            if sameOccurrences || equivalentSources {
+                for (target, source) in zip(targets, sources) {
+                    matches[target] = old[source]
+                    used.insert(source)
+                }
+            } else if sources.contains(where: { hasTypedEmptyLists(old[$0]) }) {
+                throw WorldError.invalid(
+                    "Cannot preserve empty NBT list types after ambiguous changes to charged projectiles. Review the original entries before applying."
+                )
+            }
+        }
+        let oldText = try Dictionary(grouping: old.indices) { try NBTString(SNBT.encode(old[$0])) }
+        let currentText = try Dictionary(grouping: values.indices) { try NBTString(SNBT.encode(values[$0])) }
+        for (text, indices) in currentText {
+            try pair(indices, from: oldText[text] ?? [], identicalText: true)
+        }
+        let remainingOld = Dictionary(grouping: old.indices.filter { !used.contains($0) }) { old[$0]["id"]?.text.map(NBTString.init) }
+        let remainingCurrent = Dictionary(grouping: values.indices.filter { matches[$0] == nil }) { values[$0]["id"]?.text.map(NBTString.init) }
+        for (id, indices) in remainingCurrent {
+            try pair(indices, from: remainingOld[id] ?? [], identicalText: false)
+        }
+        return matches
+    }
 
     private enum EntityKey: Hashable {
         case uuid(EntityIdentity)

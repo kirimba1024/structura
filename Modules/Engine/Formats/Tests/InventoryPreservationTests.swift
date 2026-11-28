@@ -116,6 +116,47 @@ final class InventoryPreservationTests: XCTestCase {
         XCTAssertEqual(try parsed.preservingEmptyListTypes(from: original), expected)
     }
 
+    func testChargedProjectilesWithTheSameIDKeepTheirTypesAfterReorderRemovalAndEdit() throws {
+        let first = projectile(type: 4, marker: 9_007_199_254_740_993)
+        let second = projectile(type: 8, marker: 9_007_199_254_740_995)
+        let original = crossbow([first, second])
+        let edited = try NBTPath("count").replacing(in: second, with: .int(2))
+        for entries in [[second, first], [second], [edited, first]] {
+            let expected = crossbow(entries)
+            let parsed = try SNBT.decode(SNBT.encode(expected))
+            XCTAssertEqual(try parsed.preservingEmptyListTypes(from: original), expected)
+        }
+    }
+
+    func testIndistinguishableProjectileDeletionRefusesOnlyWhenTypesDiffer() throws {
+        let first = projectile(type: 4, marker: 9_007_199_254_740_993)
+        let second = projectile(type: 8, marker: 9_007_199_254_740_993)
+        let original = crossbow([first, second])
+        let unchanged = try SNBT.decode(SNBT.encode(original))
+        XCTAssertEqual(try unchanged.preservingEmptyListTypes(from: original), original)
+        let parsed = try SNBT.decode(SNBT.encode(crossbow([first])))
+        XCTAssertThrowsError(try parsed.preservingEmptyListTypes(from: original)) {
+            XCTAssertTrue($0.localizedDescription.contains("ambiguous changes to charged projectiles"))
+        }
+        XCTAssertEqual(try parsed.preservingEmptyListTypes(from: crossbow([first, first])), crossbow([first]))
+    }
+
+    private func crossbow(_ items: [NBT]) -> NBT {
+        .compound([
+            "id": .string("minecraft:crossbow"),
+            "components": .compound(["minecraft:charged_projectiles": .list(type: 10, items)]),
+        ])
+    }
+
+    private func projectile(type: UInt8, marker: Int64) -> NBT {
+        .compound([
+            "id": .string("minecraft:arrow"), "count": .int(1),
+            "components": .compound([
+                "minecraft:custom_data": .compound(["test:empty": .list(type: type, []), "test:long": .long(marker)])
+            ]),
+        ])
+    }
+
     private func container(_ items: [NBT]) -> NBT {
         .compound([
             "id": .string("minecraft:shulker_box"),

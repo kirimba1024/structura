@@ -70,6 +70,51 @@ final class InventoryNBTSaveTests: XCTestCase {
         XCTAssertEqual(try fixture.root()["block_entities"]?.items.first, edited)
     }
 
+    func testRemovedChargedProjectileKeepsTheRemainingForeignNBTThroughWorldSave() async throws {
+        func projectile(_ id: String, type: UInt8, marker: Int64) -> NBT {
+            .compound([
+                "id": .string(id), "count": .int(1),
+                "components": .compound([
+                    "minecraft:custom_data": .compound(["test:empty": .list(type: type, []), "test:long": .long(marker)])
+                ]),
+            ])
+        }
+        let fixture = try SaveWorldFixture()
+        defer { fixture.remove() }
+        let point = BlockPosition(x: 2, y: 1, z: 2)
+        let selection = BlockSelection(point, point)
+        let arrow = projectile("minecraft:arrow", type: 4, marker: 9_007_199_254_740_993)
+        let rocket = projectile("minecraft:firework_rocket", type: 8, marker: 9_007_199_254_740_995)
+        let crossbow: NBT = .compound([
+            "Slot": .byte(0), "id": .string("minecraft:crossbow"), "count": .int(1),
+            "components": .compound(["minecraft:charged_projectiles": .list(type: 10, [arrow, rocket])]),
+        ])
+        var chunk = try SaveWorldFixture.fields(fixture.root())
+        let chest = try XCTUnwrap(chunk["block_entities"]?.items.first)
+        let initial = try NBTPath("Items").replacing(in: chest, with: .list(type: 10, [crossbow]))
+        chunk["block_entities"] = .list(type: 10, [initial])
+        try AnvilWriter.write([point.column: NBTWriter.encode(.compound(chunk))], to: fixture.world.appendingPathComponent("region"))
+
+        let document = fixture.document()
+        let original = try await document.readSelection(selection)
+        XCTAssertEqual(original.objects.first.map { $0.moved(to: point).data }, initial)
+        let path = try NBTPath("Items[0].components.minecraft:charged_projectiles")
+        let edited = try path.replacing(in: initial, with: .list(type: 10, [rocket]))
+        let command = try BlockNBTEdit(
+            original: original, point: point, text: SNBT.encode(edited), baseline: SNBT.encode(initial), remove: false
+        ).proposal
+        _ = try await document.edit(command.validatedEdits(), label: command.label, id: UUID())
+        _ = try await document.save()
+        let reopened = try await fixture.document().readSelection(selection)
+        XCTAssertEqual(reopened.objects.first.map { $0.moved(to: point).data }, edited)
+        _ = try await document.undo(id: UUID())
+        _ = try await document.save()
+        XCTAssertEqual(try fixture.root()["block_entities"]?.items.first, initial)
+        _ = try await document.redo(id: UUID())
+        _ = try await document.save()
+        XCTAssertEqual(try fixture.root()["block_entities"]?.items.first, edited)
+    }
+
     func testAmbiguousBlockInventoryRefusesBeforeApplyAndUnchangedItemsSurviveUndoRedoSave() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
