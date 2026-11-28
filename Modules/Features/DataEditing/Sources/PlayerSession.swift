@@ -188,7 +188,7 @@ import WorldModel
     package func saveRestriction(for player: PlayerData?) -> String? {
         guard let player else { return "Choose a saved player first" }
         if let reason = playerSaveRestriction(for: player) { return reason }
-        return hasUnsavedChanges(for: player.id) ? nil : "All changes are saved"
+        return hasUnsavedChanges(for: player.id) ? nil : "All player changes are saved"
     }
     package func storedProfile(for id: String) -> PlayerData? { drafts[id]?.source }
     package func draftText(for id: String) -> String? { drafts[id]?.text }

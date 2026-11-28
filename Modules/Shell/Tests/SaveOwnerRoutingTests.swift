@@ -13,10 +13,14 @@ import XCTest
 @testable import Shell
 
 @MainActor final class SaveOwnerRoutingTests: XCTestCase {
-    func testCleanSelectedPlayerCannotHideUnsavedWorldChanges() async throws {
+    func testCleanSelectedPlayerKeepsItsSaveTargetAndWorldSaveRemainsExplicit() async throws {
         for nested in [false, true] {
             let profile = try PlayerSaveScenario(nested: nested, rich: true)
             defer { profile.remove() }
+            let region = profile.world.appendingPathComponent("region/r.0.0.mca")
+            let metadata = profile.world.appendingPathComponent("level.dat")
+            let originalRegion = try Data(contentsOf: region)
+            let originalMetadata = try Data(contentsOf: metadata)
             let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", profile.world.appendingPathComponent("logs").path]))
             session.open(profile.world, preparedMaterials: try TestResources.java1211Materials())
             await session.waitForOpening()
@@ -35,10 +39,34 @@ import XCTest
             editing.perform { document, id in try await document.fill(.init(point, point), with: gold, id: id) }
             await editing.waitForAction()
             XCTAssertTrue(editing.hasUnsavedChanges)
-            XCTAssertEqual(session.saveOwner, .document)
-            XCTAssertEqual(EditorCommand.save.title(in: session), "Save world")
-            XCTAssertTrue(EditorCommand.save.enabled(in: session), EditorCommand.save.disabledReason(in: session) ?? "")
-            EditorCommand.save.perform(in: session)
+            XCTAssertEqual(session.saveOwner, .player(profile.player.id))
+            XCTAssertEqual(EditorCommand.save.title(in: session), "Save player")
+            XCTAssertFalse(EditorCommand.save.enabled(in: session))
+            session.openPlayerDataEditor()
+            XCTAssertEqual(session.saveOwner, .player(profile.player.id))
+            let file = NSMenu(title: "File")
+            let menus = ApplicationMenu(session: session)
+            menus.refresh(file)
+            let playerText = session.players.text
+            let playerSave = try XCTUnwrap(file.item(withTitle: "Save player"))
+            XCTAssertEqual(playerSave.keyEquivalent, "s")
+            XCTAssertTrue(playerSave.keyEquivalentModifierMask.contains(.command))
+            let playerValidator = try XCTUnwrap(playerSave.target as? NSMenuItemValidation)
+            XCTAssertFalse(playerValidator.validateMenuItem(playerSave))
+            XCTAssertEqual(playerSave.toolTip, "All player changes are saved")
+            _ = playerSave.target?.perform(try XCTUnwrap(playerSave.action), with: playerSave)
+            await session.waitForDataAcceptance()
+            await editing.waitForAcceptedWrites()
+            XCTAssertTrue(editing.hasUnsavedChanges)
+            XCTAssertEqual(try Data(contentsOf: region), originalRegion)
+            XCTAssertEqual(try Data(contentsOf: metadata), originalMetadata)
+            XCTAssertEqual(try Data(contentsOf: profile.file), profile.original)
+            XCTAssertEqual(session.players.text, playerText)
+
+            let documentSave = try XCTUnwrap(file.item(withTitle: "Save world"))
+            XCTAssertTrue(documentSave.keyEquivalent.isEmpty)
+            XCTAssertTrue(try XCTUnwrap(documentSave.target as? NSMenuItemValidation).validateMenuItem(documentSave))
+            _ = documentSave.target?.perform(try XCTUnwrap(documentSave.action), with: documentSave)
             await editing.waitForAcceptedWrites()
             XCTAssertFalse(editing.hasUnsavedChanges, editing.statusModel.fileMessage)
             XCTAssertEqual(try AnvilReader(world: profile.world).read(point.column)?.sections[point.section]?.state(1, 1, 1), gold)

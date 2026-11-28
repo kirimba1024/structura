@@ -126,7 +126,7 @@ import XCTest
             host,
             when: {
                 self.saveHint(in: host)?.contains("No unsaved player changes.") == true
-                    && self.saveHint(in: host)?.hasSuffix("\nUnavailable: All changes are saved") == true
+                    && self.saveHint(in: host)?.hasSuffix("\nUnavailable: All player changes are saved") == true
             }
         )
         XCTAssertEqual(hints(in: host).map { $0.convert($0.bounds, to: host) }, before)

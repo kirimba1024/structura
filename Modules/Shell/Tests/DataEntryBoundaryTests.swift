@@ -104,9 +104,9 @@ import XCTest
                     players.text = players.text.replacingOccurrences(of: "42L", with: "43L")
                     await players.choose(profile.player.id)
                 }
-                XCTAssertEqual(EditorCommand.save.disabledReason(in: session), "All changes are saved")
+                XCTAssertEqual(EditorCommand.save.disabledReason(in: session), "All player changes are saved")
                 XCTAssertFalse(validator.validateMenuItem(save))
-                XCTAssertEqual(save.toolTip, "All changes are saved")
+                XCTAssertEqual(save.toolTip, "All player changes are saved")
                 EditorCommand.save.perform(in: session)
                 XCTAssertFalse(session.dataWork.accepting)
                 XCTAssertNil(session.requestPlayerSaveData())
@@ -117,7 +117,7 @@ import XCTest
                     name: "player-clean-form-\(nested)-\(phase)")
                 for host in [list, form] {
                     let hint = try XCTUnwrap(hints(in: host).first { $0.accessibilityHelp()?.hasPrefix("Save player") == true })
-                    XCTAssertTrue(hint.accessibilityHelp()?.contains("Unavailable: All changes are saved") == true)
+                    XCTAssertTrue(hint.accessibilityHelp()?.contains("Unavailable: All player changes are saved") == true)
                 }
                 XCTAssertEqual(try Data(contentsOf: profile.file), profile.original)
             }
@@ -138,9 +138,9 @@ import XCTest
             }
             EditorCommand.save.perform(in: session)
             await session.waitForDataAcceptance()
-            XCTAssertEqual(EditorCommand.save.disabledReason(in: session), "All changes are saved")
+            XCTAssertEqual(EditorCommand.save.disabledReason(in: session), "All player changes are saved")
             XCTAssertFalse(validator.validateMenuItem(save))
-            XCTAssertEqual(save.toolTip, "All changes are saved")
+            XCTAssertEqual(save.toolTip, "All player changes are saved")
             XCTAssertNil(session.requestPlayerSaveData())
             XCTAssertTrue(players.hasUnsavedChanges)
             XCTAssertEqual(try PlayerStorage.list(profile.world).first { $0.id == profile.player.id }?.player["Health"], .float(9.25))

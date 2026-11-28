@@ -61,15 +61,8 @@ extension DocumentSession {
     }
 
     var saveOwner: EditorSaveOwner {
-        if let context = playerSaveContext { return playerOrDocumentSaveOwner(context.playerID) }
-        if showsScene, selectedPointerTool == .select, let player = scenePlayer.selected { return playerOrDocumentSaveOwner(player.id) }
-        return .document
-    }
-
-    private func playerOrDocumentSaveOwner(_ playerID: String?) -> EditorSaveOwner {
-        guard let playerID, !players.hasUnsavedChanges(for: playerID), !entityTransform.hasPlayerPreview,
-            editing?.hasUnsavedChanges == true || editing?.canQueueSave == true
-        else { return .player(playerID) }
+        if let context = playerSaveContext { return .player(context.playerID) }
+        if showsScene, selectedPointerTool == .select, let player = scenePlayer.selected { return .player(player.id) }
         return .document
     }
 }

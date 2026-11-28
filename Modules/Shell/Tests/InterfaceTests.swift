@@ -1555,7 +1555,7 @@ import XCTest
         host.frame = CGRect(x: 0, y: 0, width: ActionBar.width, height: Appearance.controlHeight + Appearance.grid * 2)
         for clean in [true, false, true, false] {
             session.players.text = try SNBT.encode(clean ? player.player.player : player.updated)
-            XCTAssertEqual(session.saveOwner, clean ? .document : .player(player.player.id))
+            XCTAssertEqual(session.saveOwner, .player(player.player.id))
             await waitForLayout(host)
             let hints = self.reviewHintTargets(host)
             let title = EditorCommand.save.title(in: session)

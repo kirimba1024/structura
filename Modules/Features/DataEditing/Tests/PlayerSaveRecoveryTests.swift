@@ -206,7 +206,7 @@ import XCTest
             let retried = await session.save()
             XCTAssertTrue(retried, session.status)
             XCTAssertFalse(session.hasUnsavedChanges)
-            XCTAssertEqual(session.saveRestriction(for: session.selected), "All changes are saved")
+            XCTAssertEqual(session.saveRestriction(for: session.selected), "All player changes are saved")
             try scenario.verify()
         }
     }
