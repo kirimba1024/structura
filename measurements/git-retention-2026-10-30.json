@@ -2,6 +2,7 @@
   "date": "2026-10-30",
   "status": "history rewritten, verified and published",
   "source_patch": "measurements/retired-variants-2026-10-30.patch",
+  "source_patch_retained_git": "303d02a2fb7d25aacc4d3697caac9dd805b26773:measurements/retired-variants-2026-10-30.patch",
   "source_patch_sha256": "8cf98ae8a091551767cc61ee051d1e3a08fa1e0591340d2f690e9a43dfc45517",
   "unique_sources": [
     {

@@ -6,7 +6,6 @@ import subprocess
 LIMIT = 512 * 1024
 CODE_SUFFIXES = {".swift", ".metal", ".py", ".sh", ".c", ".cpp", ".h", ".m", ".mm", ".js", ".ts"}
 KNOWN_INPUTS = {
-    "measurements/retired-variants-2026-10-30.patch": 6 * 1024 * 1024,
     "Modules/Engine/Assets/Sources/ObjectModels.json": 8 * 1024 * 1024,
     "Modules/Engine/Formats/Sources/JavaHistorical.json.gz": 1024 * 1024,
     "Modules/Engine/Meshing/Tests/Fixtures/NativeCamelPoses.json": 2 * 1024 * 1024,
