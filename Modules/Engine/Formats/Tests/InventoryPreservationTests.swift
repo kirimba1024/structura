@@ -389,6 +389,48 @@ final class InventoryPreservationTests: XCTestCase {
         }
     }
 
+    func testFoodEffectListsKeepTypesWithTheirEffectsAndLeaveForeignListsOrdered() throws {
+        func effect(_ id: String, duration: Int32, history: NBT) -> NBT {
+            .compound(["id": .string(id), "duration": .int(duration), "test:history": history])
+        }
+        let poison = effect("minecraft:poison", duration: 200, history: .list(type: 4, []))
+        let speed = effect("minecraft:speed", duration: 200, history: .list(type: 8, [.string("Original value")]))
+        let editedSpeed = effect("speed", duration: 80, history: .list(type: 8, []))
+        let newEffect = effect("mod:poison", duration: 40, history: .list(type: 0, []))
+        let edited = [editedSpeed, poison, newEffect]
+        let positional = [
+            effect("speed", duration: 80, history: .list(type: 4, [])),
+            effect("minecraft:poison", duration: 200, history: .list(type: 8, [])),
+            newEffect,
+        ]
+
+        for (name, wrapped) in [("minecraft:suspicious_stew_effects", false), ("suspicious_stew_effects", false), ("minecraft:food", true), ("food", true)] {
+            func component(_ effects: [NBT]) -> NBT {
+                guard wrapped else { return .list(type: 10, effects) }
+                let entries = effects.map { NBT.compound(["effect": $0, "probability": .float(0.5)]) }
+                return .compound(["nutrition": .int(6), "saturation": .float(0.5), "effects": .list(type: 10, entries)])
+            }
+            func item(_ effects: [NBT], custom: [NBT]) -> NBT {
+                .compound([
+                    "id": .string(wrapped ? "minecraft:bread" : "minecraft:suspicious_stew"), "count": .int(1),
+                    "components": .compound([name: component(effects), "minecraft:custom_data": .compound([name: component(custom)])]),
+                ])
+            }
+            let original = item([poison, speed], custom: [poison, speed])
+            let raw = try SNBT.decode(SNBT.encode(item(edited, custom: edited)))
+            XCTAssertEqual(try raw.preservingEmptyListTypes(from: original), item(edited, custom: positional), name)
+        }
+
+        func legacy(_ id: String, effects: [NBT]) -> NBT {
+            .compound(["id": .string(id), "Count": .byte(1), "tag": .compound(["effects": .list(type: 10, effects)])])
+        }
+        for (id, expected) in [("minecraft:suspicious_stew", edited), ("suspicious_stew", edited), ("mod:suspicious_stew", positional)] {
+            let original = legacy(id, effects: [poison, speed])
+            let raw = try SNBT.decode(SNBT.encode(legacy(id, effects: edited)))
+            XCTAssertEqual(try raw.preservingEmptyListTypes(from: original), legacy(id, effects: expected), id)
+        }
+    }
+
     private func bundle(_ items: [NBT]) -> NBT {
         .compound([
             "id": .string("minecraft:bundle"),

@@ -331,6 +331,61 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
+    func testEditingFoodEffectsPreservesTypedNBTThroughWorldSaveAndConflict() async throws {
+        enum Layout: String {
+            case legacyStew = "tag.effects"
+            case stew = "minecraft:suspicious_stew_effects"
+            case food = "minecraft:food.effects"
+        }
+        let schemas: [(Int, Layout)] = [(3700, .legacyStew), (3837, .stew), (3837, .food), (3955, .stew), (3955, .food)]
+        for (version, layout) in schemas {
+            func effect(_ id: String, history: NBT, marker: Int64) -> NBT {
+                let status = NBT.compound(["id": .string(id), "duration": .int(200), "test:history": history, "test:long": .long(marker)])
+                if layout == .food { return .compound(["effect": status, "probability": .float(0.5)]) }
+                return status
+            }
+            func item(_ effects: [NBT]) -> NBT {
+                let list = NBT.list(type: 10, effects)
+                var fields = NBTCompound(["Slot": .byte(0), "id": .string(layout == .food ? "minecraft:bread" : "minecraft:suspicious_stew")])
+                switch layout {
+                case .legacyStew:
+                    fields["Count"] = .byte(1)
+                    fields["tag"] = .compound(["effects": list, "test:foreign": SaveWorldFixture.typed])
+                case .stew:
+                    fields["count"] = .int(1)
+                    fields["components"] = .compound([layout.rawValue: list, "minecraft:custom_data": SaveWorldFixture.typed])
+                case .food:
+                    fields["count"] = .int(1)
+                    fields["components"] = .compound([
+                        "minecraft:food": .compound(["nutrition": .int(5), "saturation": .float(6), "effects": list]),
+                        "minecraft:custom_data": SaveWorldFixture.typed,
+                    ])
+                }
+                return .compound(fields)
+            }
+
+            let longHistory = NBT.list(type: 4, [.long(9_007_199_254_740_993)])
+            let first = effect("minecraft:poison", history: longHistory, marker: 9_007_199_254_740_995)
+            let second = effect("minecraft:speed", history: .list(type: 8, [.string("Original value")]), marker: 9_007_199_254_740_997)
+            let cleared = effect("speed", history: .list(type: 8, []), marker: 9_007_199_254_740_997)
+            let edited =
+                if layout == .food {
+                    try NBTPath("probability").replacing(in: cleared, with: .float(0.75))
+                } else {
+                    try NBTPath("duration").replacing(in: cleared, with: .int(80))
+                }
+            let externalPath = try NBTPath(layout == .food ? "effect.test:long" : "test:long")
+            let outside = try externalPath.replacing(in: second, with: .long(9_007_199_254_740_999))
+            try await checkInventorySave(
+                originalStack: item([first, second]), editedStack: item([edited]), externalStack: item([first, outside]), version: version)
+
+            let competing = effect("speed", history: longHistory, marker: 9_007_199_254_740_995)
+            try await checkInventorySave(
+                originalStack: item([competing, second]), editedStack: item([edited]), version: version,
+                expectedRefusal: "ambiguous changes to \(layout.rawValue)")
+        }
+    }
+
     func testAmbiguousBlockInventoryRefusesBeforeApplyAndUnchangedItemsSurviveUndoRedoSave() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
