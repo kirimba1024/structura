@@ -1,0 +1,137 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "O7 work counters for local edits, latest map requests and native Save on synthetic temporary worlds.",
+  "conditions": {
+    "terrain": "A warm initial load of 16 columns. Recorded packet bytes are mesh payload accepted by MetalRenderer.",
+    "map": "Scheduler profiling gates hold the first and final dispatched map jobs until supersession and explicit Cancel, respectively. Release is measured through idle after the final gate opens. Twelve repeats check depths, coverage, picking and offscreen Metal pixels.",
+    "save": "The file size measures the atomically replaced region. A fresh AnvilReader checks the changed value, region header, and distant chunk. Distant region bytes and the warmed decoded value are retained."
+  },
+  "scenarios": {
+    "terrain": {
+      "cases": [
+        {
+          "accepted_packet_bytes": 600,
+          "accepted_packets": 9,
+          "changed_cells": 1,
+          "decodes": 0,
+          "evaluated_sections": 9,
+          "loaded_columns": 16,
+          "meshed_columns": 9,
+          "reads": 0,
+          "sections_per_column": 1,
+          "unaffected_column_revision": 0
+        },
+        {
+          "accepted_packet_bytes": 2400,
+          "accepted_packets": 9,
+          "changed_cells": 1,
+          "decodes": 0,
+          "evaluated_sections": 144,
+          "loaded_columns": 16,
+          "meshed_columns": 9,
+          "reads": 0,
+          "sections_per_column": 16,
+          "unaffected_column_revision": 0
+        },
+        {
+          "accepted_packet_bytes": 8160,
+          "accepted_packets": 9,
+          "changed_cells": 1,
+          "decodes": 0,
+          "evaluated_sections": 576,
+          "loaded_columns": 16,
+          "meshed_columns": 9,
+          "reads": 0,
+          "sections_per_column": 64,
+          "unaffected_column_revision": 0
+        }
+      ],
+      "process_id": 77373
+    },
+    "map": {
+      "cancel_budget_ms": 250,
+      "cancel_to_idle_ms": 2.1197083333390765,
+      "cancelled_while_waiting": 18,
+      "discarded_map_requests": 100,
+      "fresh_exact_plane": 13,
+      "fresh_revision": 102,
+      "initial_upload_bytes": 66048,
+      "old_publications": 0,
+      "process_id": 77373,
+      "ready_decodes": 0,
+      "ready_raster_builds": 0,
+      "ready_reads": 0,
+      "ready_repeats": 12,
+      "ready_texture_allocations": 0,
+      "ready_uploaded_bytes": 0,
+      "ready_uploads": 0,
+      "replaced_before_start": 0,
+      "running_cancellation_requests": 2,
+      "started_map_requests": 100,
+      "targets": 100,
+      "workers_released_after_cancel": 2
+    },
+    "save": {
+      "changed_cells": 1,
+      "distant_decodes": 0,
+      "distant_reads": 0,
+      "native_saved_columns": 1,
+      "process_id": 77373,
+      "published_region_bytes": 12288,
+      "published_region_files": 1,
+      "region": "r.0.0.mca",
+      "save_decodes": 0,
+      "save_source_reads": 0
+    }
+  },
+  "verification": {
+    "configuration": "Release",
+    "runner": "Release offscreen work volume for edit, map Cancel and Save",
+    "runner_pid": 77330,
+    "xcodebuild_pid": 77337,
+    "included_test_sources": [
+      "MapWorkflowScenario.swift",
+      "ScenarioBenchmark.swift",
+      "ScenePerformanceTests.swift",
+      "WorkVolumeMeasurementsTests.swift"
+    ],
+    "selector": "StructuraTests/WorkVolumeMeasurementsTests",
+    "seconds": 11.572,
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 3,
+      "passedTests": 3,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": [],
+      "slowestTests": [
+        {
+          "test": "WorkVolumeMeasurementsTests/testOneCellUploadsOnlyItsTerrainDependenciesAtThreeHeights()",
+          "seconds": 0.23590302467346191,
+          "result": "Passed"
+        },
+        {
+          "test": "WorkVolumeMeasurementsTests/testCancellingOneHundredMapTargetsReleasesWorkAndReusesTheFreshFrame()",
+          "seconds": 0.05296897888183594,
+          "result": "Passed"
+        },
+        {
+          "test": "WorkVolumeMeasurementsTests/testOneChunkSavePublishesOneRegionAndKeepsDistantDecodedData()",
+          "seconds": 0.013863921165466309,
+          "result": "Passed"
+        }
+      ]
+    },
+    "head": "23f6d49003e95d3252329417f539fb4b7db935c6",
+    "source_sha256": "1795abb1368e59283eef6a06f1fcc774f0ec781ec3fc8b91d0a1b8aae63a94ff",
+    "sources_unchanged": true,
+    "run_report": "build/dev/runs/20261129T000413.724276Z-cae515/run.json",
+    "source_manifest": "build/dev/runs/20261129T000413.724276Z-cae515/sources.json",
+    "log": "build/dev/runs/20261129T000413.724276Z-cae515/work-volume.log",
+    "log_sha256": "402dd29ffcb6197167223a877d696b47b5a40be40b470c3f65381ec959822149"
+  },
+  "files_sha256": {
+    "Modules/Shell/Tests/WorkVolumeMeasurementsTests.swift": "52b5db683d80327e829c1e5fe034394e9b97b4b01a4a7fb1f68ca3af3f09808f"
+  }
+}
