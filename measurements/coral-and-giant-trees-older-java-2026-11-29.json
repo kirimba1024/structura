@@ -1,0 +1,1973 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "Eight coral conditions and all four clicked corners of three 2x2 tree families on both older installed Java versions",
+  "verification": {
+    "report": "build/dev/runs/20261129T030435.777232Z-8db571/run.json",
+    "pid": 11160,
+    "head": "3b1028aa3603c8046cd82800e9b4c72cc75db914",
+    "source_sha256": "31056c5acccc7fc47dd9fa2dd470095575e003d74726d72935aa53d38e7da294",
+    "sources_unchanged": true,
+    "files_sha256": {
+      "tools/probe_plant_soils.py": "b15ec40517b98bdfe5aa87d71cb5b21235dd9a716f9e586f59b03e06db115b24",
+      "tools/server_coral_growth.py": "7aa9dc944746a706659ccd38b42aba140c73c56bb2b21bc1b1a48df36863a340",
+      "tools/test_server_coral_growth.py": "118b206b9026410d5df49e82c86987f5af36e3b73c01f67dce9c42c966647d0f"
+    },
+    "steps": [
+      {
+        "name": "server_growth_client",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_server_growth_client.py"
+        ],
+        "pid": 11166,
+        "seconds": 0.046,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/server_growth_client.log"
+      },
+      {
+        "name": "server_bone_meal",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_server_bone_meal.py"
+        ],
+        "pid": 11167,
+        "seconds": 1.863,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/server_bone_meal.log"
+      },
+      {
+        "name": "server_coral_growth",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_server_coral_growth.py"
+        ],
+        "pid": 11168,
+        "seconds": 0.16,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/server_coral_growth.log"
+      },
+      {
+        "name": "1.20.4-create",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/loopback_player.py",
+          "create",
+          "--plants",
+          "--version",
+          "1.20.4",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-create"
+        ],
+        "pid": 11169,
+        "seconds": 8.621,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-create.log"
+      },
+      {
+        "name": "1.20.4-bone-meal-corals",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/loopback_player.py",
+          "--player",
+          "--profile",
+          "bone-meal-corals",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-create/corpus",
+          "--version",
+          "1.20.4",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-bone-meal-corals"
+        ],
+        "pid": 11188,
+        "seconds": 21.203,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-bone-meal-corals.log"
+      },
+      {
+        "name": "1.20.4-bone-meal-giant-spruce",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/loopback_player.py",
+          "--player",
+          "--profile",
+          "bone-meal-giant-spruce",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-create/corpus",
+          "--version",
+          "1.20.4",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-bone-meal-giant-spruce"
+        ],
+        "pid": 11207,
+        "seconds": 14.626,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-bone-meal-giant-spruce.log"
+      },
+      {
+        "name": "1.20.4-bone-meal-giant-jungle",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/loopback_player.py",
+          "--player",
+          "--profile",
+          "bone-meal-giant-jungle",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-create/corpus",
+          "--version",
+          "1.20.4",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-bone-meal-giant-jungle"
+        ],
+        "pid": 11221,
+        "seconds": 14.712,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-bone-meal-giant-jungle.log"
+      },
+      {
+        "name": "1.20.4-bone-meal-giant-dark-oak",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/loopback_player.py",
+          "--player",
+          "--profile",
+          "bone-meal-giant-dark-oak",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-create/corpus",
+          "--version",
+          "1.20.4",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-bone-meal-giant-dark-oak"
+        ],
+        "pid": 11235,
+        "seconds": 14.803,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-bone-meal-giant-dark-oak.log"
+      },
+      {
+        "name": "1.20.5-create",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/loopback_player.py",
+          "create",
+          "--plants",
+          "--version",
+          "1.20.5",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-create"
+        ],
+        "pid": 11249,
+        "seconds": 7.485,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-create.log"
+      },
+      {
+        "name": "1.20.5-bone-meal-corals",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/loopback_player.py",
+          "--player",
+          "--profile",
+          "bone-meal-corals",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-create/corpus",
+          "--version",
+          "1.20.5",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-bone-meal-corals"
+        ],
+        "pid": 11261,
+        "seconds": 20.362,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-bone-meal-corals.log"
+      },
+      {
+        "name": "1.20.5-bone-meal-giant-spruce",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/loopback_player.py",
+          "--player",
+          "--profile",
+          "bone-meal-giant-spruce",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-create/corpus",
+          "--version",
+          "1.20.5",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-bone-meal-giant-spruce"
+        ],
+        "pid": 11277,
+        "seconds": 13.387,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-bone-meal-giant-spruce.log"
+      },
+      {
+        "name": "1.20.5-bone-meal-giant-jungle",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/loopback_player.py",
+          "--player",
+          "--profile",
+          "bone-meal-giant-jungle",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-create/corpus",
+          "--version",
+          "1.20.5",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-bone-meal-giant-jungle"
+        ],
+        "pid": 11290,
+        "seconds": 13.423,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-bone-meal-giant-jungle.log"
+      },
+      {
+        "name": "1.20.5-bone-meal-giant-dark-oak",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/loopback_player.py",
+          "--player",
+          "--profile",
+          "bone-meal-giant-dark-oak",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-create/corpus",
+          "--version",
+          "1.20.5",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-bone-meal-giant-dark-oak"
+        ],
+        "pid": 11306,
+        "seconds": 13.566,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-bone-meal-giant-dark-oak.log"
+      },
+      {
+        "name": "1.21.1-create",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/loopback_player.py",
+          "create",
+          "--plants",
+          "--version",
+          "1.21.1",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.21.1-create"
+        ],
+        "pid": 11319,
+        "seconds": 7.563,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.21.1-create.log"
+      },
+      {
+        "name": "1.21.1-bone-meal-corals",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/loopback_player.py",
+          "--player",
+          "--profile",
+          "bone-meal-corals",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.21.1-create/corpus",
+          "--version",
+          "1.21.1",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.21.1-bone-meal-corals"
+        ],
+        "pid": 11331,
+        "seconds": 19.919,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T030435.777232Z-8db571/1.21.1-bone-meal-corals.log"
+      }
+    ]
+  },
+  "tests": {
+    "server_growth_client": {
+      "passed": 8,
+      "log": "build/dev/runs/20261129T030435.777232Z-8db571/server_growth_client.log",
+      "sha256": "c6352adff70a6982c739a1cd77bbb43d2425eefd2dc2112b92b0ceebf2a6ca31"
+    },
+    "server_bone_meal": {
+      "passed": 29,
+      "log": "build/dev/runs/20261129T030435.777232Z-8db571/server_bone_meal.log",
+      "sha256": "0ab079b81a31e063d2ed879811a997912aa53d7e125f5d7d83f7317783913a22"
+    },
+    "server_coral_growth": {
+      "passed": 8,
+      "log": "build/dev/runs/20261129T030435.777232Z-8db571/server_coral_growth.log",
+      "sha256": "81b6b0349a7724ac5d1a869b8a58829e265973b552afcfb3e83171ce370c2111"
+    }
+  },
+  "versions": {
+    "1.20.4": {
+      "data_version": 3700,
+      "native_client_sha256": "9221ab461a491bf9661cd8e773a5e662aaa43d600fa7970b8c12bbfb0431b838",
+      "count_key": "Count",
+      "count_tag": 1,
+      "source_corpus_unchanged": true,
+      "source_sha256": {
+        "provenance.json": "e3835e4053d72af9f9dc15818147840f8e1ab1fc56238c37331103bb08238daf",
+        "level.dat": "048b99de92c2024307ddc2fa29c00e361483baffab3c95ff4cf4e9d202f1253a",
+        "region/r.0.0.mca": "0167e0072b4b90c971be70c034daa68167a1159657b059d926f2853c504694b6",
+        "region/r.1.0.mca": "62c86a7e84d34986eaeb442a2d448d481994dfa98e9aa20b461d3d7ffa8b8987"
+      },
+      "create_pid": 11172,
+      "create_record": "build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-create/server.json",
+      "profiles": {
+        "corals": {
+          "cases": 8,
+          "stopped": 2,
+          "applied_packets": 264,
+          "accepted_edits": 49,
+          "requested_edits": 49,
+          "cells_per_read": 47096,
+          "native_pid": 11194,
+          "native_record": "build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-bone-meal-corals/server.json",
+          "native_log": "build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-bone-meal-corals/server.log",
+          "ticks": {
+            "before": 247,
+            "after": 448,
+            "minimum": 200,
+            "elapsed": 201
+          },
+          "known_platform_warnings": [
+            "[06:04:54] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ],
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "case_results": [
+            {
+              "id": "warm_up",
+              "point": [
+                503,
+                147,
+                15
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 33,
+              "before_sha256": "64de5761d02f1341dcf46c56cac2b60a909cd1162c18a2823292a6345054f2e2",
+              "after_sha256": "0ea1df0a7db99d04e0da90ec7b20b7305d50ce29eb124dca7c8ce8cd92410cc4",
+              "biome": "minecraft:warm_ocean",
+              "face": 1,
+              "families": [
+                "brain",
+                "bubble",
+                "fire",
+                "horn",
+                "tube"
+              ],
+              "forms": [
+                "fan",
+                "plant"
+              ]
+            },
+            {
+              "id": "warm_north",
+              "point": [
+                503,
+                165,
+                29
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 66,
+              "before_sha256": "17621c2fb3ebab5f51074be95f1c8b79faf17983c98afb9271eee1084de30329",
+              "after_sha256": "d5e8581e48d7605591ad187e8d5cc5d3283fd1d2d875055406f6dd83ca21c26d",
+              "biome": "minecraft:warm_ocean",
+              "face": 2,
+              "families": [
+                "brain",
+                "bubble",
+                "fire",
+                "horn",
+                "tube"
+              ],
+              "forms": [
+                "fan",
+                "plant",
+                "wall_fan"
+              ]
+            },
+            {
+              "id": "warm_south",
+              "point": [
+                503,
+                181,
+                1
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 99,
+              "before_sha256": "88d048c993a09f7868e226b1d4dc6d15f882fefa61fae4befbf2a4586374a312",
+              "after_sha256": "4f9d9c3de94f80d87e6b314269ba25dff8c94a69b22b9fc0861b8b480f79984c",
+              "biome": "minecraft:warm_ocean",
+              "face": 3,
+              "families": [
+                "brain",
+                "bubble",
+                "fire",
+                "horn"
+              ],
+              "forms": [
+                "fan",
+                "plant",
+                "wall_fan"
+              ]
+            },
+            {
+              "id": "warm_west",
+              "point": [
+                525,
+                197,
+                7
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 132,
+              "before_sha256": "f09d119f00781872d82d193620f993768e2b27501e083b6c9a60308bb40dbd66",
+              "after_sha256": "0a2142f8c2e4b597167f2df7730e044712014c409270d1d2a459dd595807eb09",
+              "biome": "minecraft:warm_ocean",
+              "face": 4,
+              "families": [
+                "brain",
+                "bubble",
+                "fire",
+                "horn",
+                "tube"
+              ],
+              "forms": [
+                "fan",
+                "plant",
+                "wall_fan"
+              ]
+            },
+            {
+              "id": "warm_east",
+              "point": [
+                497,
+                213,
+                7
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 165,
+              "before_sha256": "8e7b3e08933e3c90ff70f9035e5cafd9050da6a2ca7da4c665b415d37c546d38",
+              "after_sha256": "02dc372998ad860825e7099aed32e73d5574aeaef2d8e5dea180ddf6198b19ae",
+              "biome": "minecraft:warm_ocean",
+              "face": 5,
+              "families": [
+                "brain",
+                "bubble",
+                "fire",
+                "horn",
+                "tube"
+              ],
+              "forms": [
+                "fan",
+                "plant",
+                "wall_fan"
+              ]
+            },
+            {
+              "id": "plains_up",
+              "point": [
+                503,
+                227,
+                15
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 198,
+              "before_sha256": "782f74135ac97d1aa9c21934287dac2b8e77743d0bb5dabb0d37dba2a0875fc3",
+              "after_sha256": "28791841cef1c9e745a4daab6494c6701bce4cb96ab085da6ea89d8592fee1a5",
+              "biome": "minecraft:plains",
+              "face": 1,
+              "families": [],
+              "forms": []
+            },
+            {
+              "id": "flowing",
+              "point": [
+                503,
+                243,
+                15
+              ],
+              "stopped": true,
+              "remaining": 64,
+              "last_acknowledged_sequence": 231,
+              "before_sha256": "9edbdb927375fd3112fec4ee4dfcee9ee31f42f8c85022bd1a51d3ec240057ed",
+              "after_sha256": "26a1f8aefe698f915e9cd17fb7f59e0567441656e0c015fb4a63130bbb9bd268",
+              "biome": "minecraft:warm_ocean",
+              "face": 1,
+              "families": [],
+              "forms": []
+            },
+            {
+              "id": "dry",
+              "point": [
+                503,
+                259,
+                15
+              ],
+              "stopped": true,
+              "remaining": 64,
+              "last_acknowledged_sequence": 264,
+              "before_sha256": "3c29e723376777cfe6fb4b656517852fb82bd3578d0088cf1877a2e57d751005",
+              "after_sha256": "3c29e723376777cfe6fb4b656517852fb82bd3578d0088cf1877a2e57d751005",
+              "biome": "minecraft:warm_ocean",
+              "face": 1,
+              "families": [],
+              "forms": []
+            }
+          ]
+        },
+        "giant-spruce": {
+          "cases": 4,
+          "stopped": 0,
+          "applied_packets": 132,
+          "accepted_edits": 63,
+          "requested_edits": 69,
+          "cells_per_read": 197508,
+          "native_pid": 11212,
+          "native_record": "build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-bone-meal-giant-spruce/server.json",
+          "native_log": "build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-bone-meal-giant-spruce/server.log",
+          "ticks": {
+            "before": 247,
+            "after": 448,
+            "minimum": 200,
+            "elapsed": 201
+          },
+          "known_platform_warnings": [
+            "[06:05:13] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ],
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "case_results": [
+            {
+              "id": "giant_spruce_0",
+              "point": [
+                511,
+                -48,
+                15
+              ],
+              "stopped": false,
+              "remaining": 60,
+              "last_acknowledged_sequence": 33,
+              "before_sha256": "86dadf55c526819526fa3299c9f98ccf6f0b48c8fddef968c89dd362e8af166d",
+              "after_sha256": "298204559cea2904c49972fdcf4c62cc64d901c75dbe5c4fcac90419487682d9",
+              "podzol_blocks": 129,
+              "trunk_layers": 19,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  507,
+                  -45,
+                  11
+                ],
+                [
+                  516,
+                  -28,
+                  20
+                ]
+              ]
+            },
+            {
+              "id": "giant_spruce_1",
+              "point": [
+                512,
+                0,
+                15
+              ],
+              "stopped": false,
+              "remaining": 59,
+              "last_acknowledged_sequence": 66,
+              "before_sha256": "c4667912e565f13a593589b42d9aa43f9cf344770e43b065d7ce754e30c42bca",
+              "after_sha256": "41260e4996ef69bd39a36fb4a3a9a89b1f5f63033434d48e822422888d1d1c8d",
+              "podzol_blocks": 119,
+              "trunk_layers": 19,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  507,
+                  3,
+                  11
+                ],
+                [
+                  516,
+                  20,
+                  20
+                ]
+              ]
+            },
+            {
+              "id": "giant_spruce_2",
+              "point": [
+                511,
+                160,
+                16
+              ],
+              "stopped": false,
+              "remaining": 58,
+              "last_acknowledged_sequence": 99,
+              "before_sha256": "482c94844dc13e336a2f6d0f593c2e0a3a6e17b74aedfd94acf4b789d3483738",
+              "after_sha256": "ef578051f5078fe4cf6631305f2fbea10f81d39c4cabf23a99571bc68ba98343",
+              "podzol_blocks": 103,
+              "trunk_layers": 26,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  508,
+                  180,
+                  12
+                ],
+                [
+                  515,
+                  187,
+                  19
+                ]
+              ]
+            },
+            {
+              "id": "giant_spruce_3",
+              "point": [
+                512,
+                240,
+                16
+              ],
+              "stopped": false,
+              "remaining": 58,
+              "last_acknowledged_sequence": 132,
+              "before_sha256": "ca090613b26bd868426d36a1d7a8e152ea0e5ac7d7ba2e283e4f2f77da2b30f1",
+              "after_sha256": "eabdd77ce81e66eedd4f9402256d880e84163211108291f94c260676f1b25d7e",
+              "podzol_blocks": 109,
+              "trunk_layers": 22,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  508,
+                  256,
+                  12
+                ],
+                [
+                  515,
+                  263,
+                  19
+                ]
+              ]
+            }
+          ]
+        },
+        "giant-jungle": {
+          "cases": 4,
+          "stopped": 0,
+          "applied_packets": 132,
+          "accepted_edits": 63,
+          "requested_edits": 69,
+          "cells_per_read": 197508,
+          "native_pid": 11226,
+          "native_record": "build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-bone-meal-giant-jungle/server.json",
+          "native_log": "build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-bone-meal-giant-jungle/server.log",
+          "ticks": {
+            "before": 247,
+            "after": 448,
+            "minimum": 200,
+            "elapsed": 201
+          },
+          "known_platform_warnings": [
+            "[06:05:28] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ],
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "case_results": [
+            {
+              "id": "giant_jungle_0",
+              "point": [
+                511,
+                -48,
+                15
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 33,
+              "before_sha256": "165526969737944cb0938f20ec1ec7b35e8ca1bed2f4ad1254036b34853ec3b1",
+              "after_sha256": "a4d084b94d135cabd6716eab611b8c3ff6e7861aaa2589d8879e9709c6c734e6",
+              "vine_blocks": 145,
+              "trunk_layers": 12,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  506,
+                  -42,
+                  10
+                ],
+                [
+                  517,
+                  -35,
+                  21
+                ]
+              ]
+            },
+            {
+              "id": "giant_jungle_1",
+              "point": [
+                512,
+                0,
+                15
+              ],
+              "stopped": false,
+              "remaining": 62,
+              "last_acknowledged_sequence": 66,
+              "before_sha256": "846792bb46c4f094449724590e9a7de8f4f428dd3c41af9b70faf83074ce32a6",
+              "after_sha256": "244d38759820c25634ccf876a2d0232c429feb6610b84bf0997fd35e4ae4d167",
+              "vine_blocks": 217,
+              "trunk_layers": 16,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  506,
+                  10,
+                  10
+                ],
+                [
+                  517,
+                  17,
+                  21
+                ]
+              ]
+            },
+            {
+              "id": "giant_jungle_2",
+              "point": [
+                511,
+                160,
+                16
+              ],
+              "stopped": false,
+              "remaining": 55,
+              "last_acknowledged_sequence": 99,
+              "before_sha256": "425ae86d9897b9f9197d24b0e1e50b756165bc186d4d0c990b19a0ad62377fdd",
+              "after_sha256": "f14f96c5e314a606fbf0265b24d0063b96ebb4655b68d5757d4cce5cfa1814b9",
+              "vine_blocks": 203,
+              "trunk_layers": 17,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  506,
+                  171,
+                  10
+                ],
+                [
+                  519,
+                  178,
+                  21
+                ]
+              ]
+            },
+            {
+              "id": "giant_jungle_3",
+              "point": [
+                512,
+                240,
+                16
+              ],
+              "stopped": false,
+              "remaining": 62,
+              "last_acknowledged_sequence": 132,
+              "before_sha256": "d3e9d7c62c1e04e67b1885eac816ccd64a7042339fb1c206e1778ccc0a0b1114",
+              "after_sha256": "b36edc0c07f088d1b8e89fa3cc69b882e0fc2a17c8bbaaad3b105cf4b7762067",
+              "vine_blocks": 182,
+              "trunk_layers": 19,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  506,
+                  252,
+                  10
+                ],
+                [
+                  517,
+                  260,
+                  21
+                ]
+              ]
+            }
+          ]
+        },
+        "giant-dark-oak": {
+          "cases": 4,
+          "stopped": 0,
+          "applied_packets": 132,
+          "accepted_edits": 63,
+          "requested_edits": 69,
+          "cells_per_read": 197508,
+          "native_pid": 11240,
+          "native_record": "build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-bone-meal-giant-dark-oak/server.json",
+          "native_log": "build/dev/runs/20261129T030435.777232Z-8db571/1.20.4-bone-meal-giant-dark-oak/server.log",
+          "ticks": {
+            "before": 247,
+            "after": 448,
+            "minimum": 200,
+            "elapsed": 201
+          },
+          "known_platform_warnings": [
+            "[06:05:42] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ],
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "case_results": [
+            {
+              "id": "giant_dark_oak_0",
+              "point": [
+                511,
+                -48,
+                15
+              ],
+              "stopped": false,
+              "remaining": 62,
+              "last_acknowledged_sequence": 33,
+              "before_sha256": "635a56175c5b59d2fbc009c4f03c05a6c5be396192e9bdd9371d1c096fb18b12",
+              "after_sha256": "aacbfb129f92bc74b0913bb8aca9b0985f8e4dcc52399e886f696d23df11eda6",
+              "complete_trunk_layers": 8,
+              "trunk_layers": 5,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  508,
+                  -42,
+                  11
+                ],
+                [
+                  515,
+                  -40,
+                  18
+                ]
+              ]
+            },
+            {
+              "id": "giant_dark_oak_1",
+              "point": [
+                512,
+                0,
+                15
+              ],
+              "stopped": false,
+              "remaining": 59,
+              "last_acknowledged_sequence": 66,
+              "before_sha256": "baa0d211449efeea53bb28f573c6d6927f1e7df036e99f210d6d56939e42e544",
+              "after_sha256": "16e75349025b9f0262a9d0cfcd443c862aaf9b1713ab182fb47999b29d412cac",
+              "complete_trunk_layers": 7,
+              "trunk_layers": 7,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  508,
+                  5,
+                  12
+                ],
+                [
+                  515,
+                  8,
+                  19
+                ]
+              ]
+            },
+            {
+              "id": "giant_dark_oak_2",
+              "point": [
+                511,
+                160,
+                16
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 99,
+              "before_sha256": "50dab9256ab2f899efec40ee825275a9ee950f8aa8ef1c0f3099235df3d5beed",
+              "after_sha256": "1ddda070e92eadc6f952fef901e16137135fa5f9709faf0c15080e7dedaef5bd",
+              "complete_trunk_layers": 7,
+              "trunk_layers": 7,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  508,
+                  165,
+                  12
+                ],
+                [
+                  515,
+                  168,
+                  19
+                ]
+              ]
+            },
+            {
+              "id": "giant_dark_oak_3",
+              "point": [
+                512,
+                240,
+                16
+              ],
+              "stopped": false,
+              "remaining": 62,
+              "last_acknowledged_sequence": 132,
+              "before_sha256": "4565e38d7ab71dfeb7611a30a7c6dd7f06aa63b6f89958563ee9082ed0b001a3",
+              "after_sha256": "612168206460b8273501ec359f87f80baf4fee83e7d26fee5d4e73a877b7756f",
+              "complete_trunk_layers": 8,
+              "trunk_layers": 8,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  508,
+                  246,
+                  12
+                ],
+                [
+                  515,
+                  249,
+                  19
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "totals": {
+        "cases": 20,
+        "stopped": 2,
+        "applied_packets": 660,
+        "accepted_edits": 238,
+        "requested_edits": 256,
+        "cells_per_read": 639620
+      }
+    },
+    "1.20.5": {
+      "data_version": 3837,
+      "native_client_sha256": "49d5949adbb1021a7eb00c1b949f9e39934b10249cbf86d25004774d1b3ff510",
+      "count_key": "count",
+      "count_tag": 3,
+      "source_corpus_unchanged": true,
+      "source_sha256": {
+        "provenance.json": "d22028eb22f8602662a13c89eada490589bc83c79c56e9c30fd0f831a7b928e0",
+        "level.dat": "a39ee9b2057cbb6ff6d80dd2657ff3d18bacf91ca6ff3731ecaf2609ec2ad329",
+        "region/r.0.0.mca": "2597bd84c2303ed787220fadd3efce553de7125e5430b1179f347baa74f4103c",
+        "region/r.1.0.mca": "08c758390a6a78c7d87faa32d78cbc84d76fd3e08c150b76079de4ef512720ff"
+      },
+      "create_pid": 11252,
+      "create_record": "build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-create/server.json",
+      "profiles": {
+        "corals": {
+          "cases": 8,
+          "stopped": 2,
+          "applied_packets": 264,
+          "accepted_edits": 49,
+          "requested_edits": 49,
+          "cells_per_read": 47096,
+          "native_pid": 11267,
+          "native_record": "build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-bone-meal-corals/server.json",
+          "native_log": "build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-bone-meal-corals/server.log",
+          "ticks": {
+            "before": 246,
+            "after": 447,
+            "minimum": 200,
+            "elapsed": 201
+          },
+          "known_platform_warnings": [],
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "case_results": [
+            {
+              "id": "warm_up",
+              "point": [
+                503,
+                147,
+                15
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 33,
+              "before_sha256": "64de5761d02f1341dcf46c56cac2b60a909cd1162c18a2823292a6345054f2e2",
+              "after_sha256": "ebd1a01b34161f7c7203517baff5b2c5c80b2d62a19afe897914f2ba89e67eac",
+              "biome": "minecraft:warm_ocean",
+              "face": 1,
+              "families": [
+                "brain",
+                "bubble",
+                "fire",
+                "horn",
+                "tube"
+              ],
+              "forms": [
+                "fan",
+                "plant"
+              ]
+            },
+            {
+              "id": "warm_north",
+              "point": [
+                503,
+                165,
+                29
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 66,
+              "before_sha256": "17621c2fb3ebab5f51074be95f1c8b79faf17983c98afb9271eee1084de30329",
+              "after_sha256": "bb6f2b6201db99e5e0ef93025d73b0aee48d8ce3948cc436c8ff663a95f98537",
+              "biome": "minecraft:warm_ocean",
+              "face": 2,
+              "families": [
+                "brain",
+                "fire",
+                "horn",
+                "tube"
+              ],
+              "forms": [
+                "fan",
+                "plant",
+                "wall_fan"
+              ]
+            },
+            {
+              "id": "warm_south",
+              "point": [
+                503,
+                181,
+                1
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 99,
+              "before_sha256": "88d048c993a09f7868e226b1d4dc6d15f882fefa61fae4befbf2a4586374a312",
+              "after_sha256": "084dd59ecddcaa2ae0caadb20ba4c452b97fb5037dd8d29a4aee4c5a1dbbe59a",
+              "biome": "minecraft:warm_ocean",
+              "face": 3,
+              "families": [
+                "brain",
+                "bubble",
+                "fire",
+                "horn",
+                "tube"
+              ],
+              "forms": [
+                "wall_fan"
+              ]
+            },
+            {
+              "id": "warm_west",
+              "point": [
+                525,
+                197,
+                7
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 132,
+              "before_sha256": "f09d119f00781872d82d193620f993768e2b27501e083b6c9a60308bb40dbd66",
+              "after_sha256": "bdb1e2e31fa8cc2039d46667c961e5a64540f40ec38864d05f3cf28d975e9090",
+              "biome": "minecraft:warm_ocean",
+              "face": 4,
+              "families": [
+                "brain",
+                "bubble",
+                "fire",
+                "horn",
+                "tube"
+              ],
+              "forms": [
+                "fan",
+                "plant",
+                "wall_fan"
+              ]
+            },
+            {
+              "id": "warm_east",
+              "point": [
+                497,
+                213,
+                7
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 165,
+              "before_sha256": "8e7b3e08933e3c90ff70f9035e5cafd9050da6a2ca7da4c665b415d37c546d38",
+              "after_sha256": "34bff0cfe3baf283a05fc9b9a5dbae405d96362d45401bf9d6db5a4cbb96b166",
+              "biome": "minecraft:warm_ocean",
+              "face": 5,
+              "families": [
+                "brain",
+                "bubble",
+                "horn",
+                "tube"
+              ],
+              "forms": [
+                "fan",
+                "plant",
+                "wall_fan"
+              ]
+            },
+            {
+              "id": "plains_up",
+              "point": [
+                503,
+                227,
+                15
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 198,
+              "before_sha256": "782f74135ac97d1aa9c21934287dac2b8e77743d0bb5dabb0d37dba2a0875fc3",
+              "after_sha256": "adcb1c813628042466f0247e94bd9411121b0f94b1fea15e8d2eec7c4e1a707d",
+              "biome": "minecraft:plains",
+              "face": 1,
+              "families": [],
+              "forms": []
+            },
+            {
+              "id": "flowing",
+              "point": [
+                503,
+                243,
+                15
+              ],
+              "stopped": true,
+              "remaining": 64,
+              "last_acknowledged_sequence": 231,
+              "before_sha256": "9edbdb927375fd3112fec4ee4dfcee9ee31f42f8c85022bd1a51d3ec240057ed",
+              "after_sha256": "26a1f8aefe698f915e9cd17fb7f59e0567441656e0c015fb4a63130bbb9bd268",
+              "biome": "minecraft:warm_ocean",
+              "face": 1,
+              "families": [],
+              "forms": []
+            },
+            {
+              "id": "dry",
+              "point": [
+                503,
+                259,
+                15
+              ],
+              "stopped": true,
+              "remaining": 64,
+              "last_acknowledged_sequence": 264,
+              "before_sha256": "3c29e723376777cfe6fb4b656517852fb82bd3578d0088cf1877a2e57d751005",
+              "after_sha256": "3c29e723376777cfe6fb4b656517852fb82bd3578d0088cf1877a2e57d751005",
+              "biome": "minecraft:warm_ocean",
+              "face": 1,
+              "families": [],
+              "forms": []
+            }
+          ]
+        },
+        "giant-spruce": {
+          "cases": 4,
+          "stopped": 0,
+          "applied_packets": 132,
+          "accepted_edits": 63,
+          "requested_edits": 69,
+          "cells_per_read": 197508,
+          "native_pid": 11282,
+          "native_record": "build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-bone-meal-giant-spruce/server.json",
+          "native_log": "build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-bone-meal-giant-spruce/server.log",
+          "ticks": {
+            "before": 246,
+            "after": 447,
+            "minimum": 200,
+            "elapsed": 201
+          },
+          "known_platform_warnings": [],
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "case_results": [
+            {
+              "id": "giant_spruce_0",
+              "point": [
+                511,
+                -48,
+                15
+              ],
+              "stopped": false,
+              "remaining": 62,
+              "last_acknowledged_sequence": 33,
+              "before_sha256": "86dadf55c526819526fa3299c9f98ccf6f0b48c8fddef968c89dd362e8af166d",
+              "after_sha256": "159d52ab07112a50829525c1db034c877eca77f9575819c3c19a3d4a9bfac88f",
+              "podzol_blocks": 111,
+              "trunk_layers": 13,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  508,
+                  -40,
+                  12
+                ],
+                [
+                  515,
+                  -34,
+                  19
+                ]
+              ]
+            },
+            {
+              "id": "giant_spruce_1",
+              "point": [
+                512,
+                0,
+                15
+              ],
+              "stopped": false,
+              "remaining": 59,
+              "last_acknowledged_sequence": 66,
+              "before_sha256": "c4667912e565f13a593589b42d9aa43f9cf344770e43b065d7ce754e30c42bca",
+              "after_sha256": "c3fca2a0e2d4257f0abba1ae5552846bcc697e50da765b0d60e7f7c4af3f3c4c",
+              "podzol_blocks": 117,
+              "trunk_layers": 26,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  508,
+                  24,
+                  12
+                ],
+                [
+                  515,
+                  27,
+                  19
+                ]
+              ]
+            },
+            {
+              "id": "giant_spruce_2",
+              "point": [
+                511,
+                160,
+                16
+              ],
+              "stopped": false,
+              "remaining": 60,
+              "last_acknowledged_sequence": 99,
+              "before_sha256": "482c94844dc13e336a2f6d0f593c2e0a3a6e17b74aedfd94acf4b789d3483738",
+              "after_sha256": "462e6165bc2c0cd2add5c0403a94405d92713e2e72e54d7211667ff93a36c3ab",
+              "podzol_blocks": 102,
+              "trunk_layers": 14,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  508,
+                  168,
+                  12
+                ],
+                [
+                  515,
+                  175,
+                  19
+                ]
+              ]
+            },
+            {
+              "id": "giant_spruce_3",
+              "point": [
+                512,
+                240,
+                16
+              ],
+              "stopped": false,
+              "remaining": 49,
+              "last_acknowledged_sequence": 132,
+              "before_sha256": "ca090613b26bd868426d36a1d7a8e152ea0e5ac7d7ba2e283e4f2f77da2b30f1",
+              "after_sha256": "58d164141385300bb22123968a766e2bfb310923eb978b4977fb642cedd64ba5",
+              "podzol_blocks": 133,
+              "trunk_layers": 21,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  508,
+                  258,
+                  12
+                ],
+                [
+                  515,
+                  262,
+                  19
+                ]
+              ]
+            }
+          ]
+        },
+        "giant-jungle": {
+          "cases": 4,
+          "stopped": 0,
+          "applied_packets": 132,
+          "accepted_edits": 63,
+          "requested_edits": 69,
+          "cells_per_read": 197508,
+          "native_pid": 11296,
+          "native_record": "build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-bone-meal-giant-jungle/server.json",
+          "native_log": "build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-bone-meal-giant-jungle/server.log",
+          "ticks": {
+            "before": 246,
+            "after": 447,
+            "minimum": 200,
+            "elapsed": 201
+          },
+          "known_platform_warnings": [],
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "case_results": [
+            {
+              "id": "giant_jungle_0",
+              "point": [
+                511,
+                -48,
+                15
+              ],
+              "stopped": false,
+              "remaining": 59,
+              "last_acknowledged_sequence": 33,
+              "before_sha256": "165526969737944cb0938f20ec1ec7b35e8ca1bed2f4ad1254036b34853ec3b1",
+              "after_sha256": "1222356bcbc91d0eda87945d10fc7996c96238b1698ae8f6b51a395fc1f1b787",
+              "vine_blocks": 218,
+              "trunk_layers": 18,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  506,
+                  -36,
+                  10
+                ],
+                [
+                  517,
+                  -29,
+                  21
+                ]
+              ]
+            },
+            {
+              "id": "giant_jungle_1",
+              "point": [
+                512,
+                0,
+                15
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 66,
+              "before_sha256": "846792bb46c4f094449724590e9a7de8f4f428dd3c41af9b70faf83074ce32a6",
+              "after_sha256": "d5e83816749be715e153c0de73d5c4e3d5ec195afcd1d469ed9bd5155684dcb1",
+              "vine_blocks": 151,
+              "trunk_layers": 10,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  506,
+                  6,
+                  10
+                ],
+                [
+                  517,
+                  11,
+                  21
+                ]
+              ]
+            },
+            {
+              "id": "giant_jungle_2",
+              "point": [
+                511,
+                160,
+                16
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 99,
+              "before_sha256": "425ae86d9897b9f9197d24b0e1e50b756165bc186d4d0c990b19a0ad62377fdd",
+              "after_sha256": "9a0e088fea40ee721d72a9a92e9f40661de680805f6d02e7e8846a9415e8710a",
+              "vine_blocks": 300,
+              "trunk_layers": 24,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  506,
+                  172,
+                  10
+                ],
+                [
+                  519,
+                  185,
+                  21
+                ]
+              ]
+            },
+            {
+              "id": "giant_jungle_3",
+              "point": [
+                512,
+                240,
+                16
+              ],
+              "stopped": false,
+              "remaining": 60,
+              "last_acknowledged_sequence": 132,
+              "before_sha256": "d3e9d7c62c1e04e67b1885eac816ccd64a7042339fb1c206e1778ccc0a0b1114",
+              "after_sha256": "2951bf4c8191c5255be78052f310fd55934315dae2cdcbfb14c30159e9a31d88",
+              "vine_blocks": 272,
+              "trunk_layers": 25,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  506,
+                  253,
+                  10
+                ],
+                [
+                  517,
+                  266,
+                  22
+                ]
+              ]
+            }
+          ]
+        },
+        "giant-dark-oak": {
+          "cases": 4,
+          "stopped": 0,
+          "applied_packets": 132,
+          "accepted_edits": 63,
+          "requested_edits": 69,
+          "cells_per_read": 197508,
+          "native_pid": 11311,
+          "native_record": "build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-bone-meal-giant-dark-oak/server.json",
+          "native_log": "build/dev/runs/20261129T030435.777232Z-8db571/1.20.5-bone-meal-giant-dark-oak/server.log",
+          "ticks": {
+            "before": 246,
+            "after": 447,
+            "minimum": 200,
+            "elapsed": 201
+          },
+          "known_platform_warnings": [],
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "case_results": [
+            {
+              "id": "giant_dark_oak_0",
+              "point": [
+                511,
+                -48,
+                15
+              ],
+              "stopped": false,
+              "remaining": 60,
+              "last_acknowledged_sequence": 33,
+              "before_sha256": "635a56175c5b59d2fbc009c4f03c05a6c5be396192e9bdd9371d1c096fb18b12",
+              "after_sha256": "0b9a2e0346a13b6e6378cc9e8a9c72bccb1bd93f78b94b2a865bc01c1f2da5e4",
+              "complete_trunk_layers": 9,
+              "trunk_layers": 9,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  508,
+                  -41,
+                  12
+                ],
+                [
+                  515,
+                  -38,
+                  19
+                ]
+              ]
+            },
+            {
+              "id": "giant_dark_oak_1",
+              "point": [
+                512,
+                0,
+                15
+              ],
+              "stopped": false,
+              "remaining": 62,
+              "last_acknowledged_sequence": 66,
+              "before_sha256": "baa0d211449efeea53bb28f573c6d6927f1e7df036e99f210d6d56939e42e544",
+              "after_sha256": "8023b35f9fb7337945f10a7d417da2ce591a7bf48e226942c1c6c7835755415e",
+              "complete_trunk_layers": 7,
+              "trunk_layers": 4,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  508,
+                  5,
+                  13
+                ],
+                [
+                  515,
+                  8,
+                  20
+                ]
+              ]
+            },
+            {
+              "id": "giant_dark_oak_2",
+              "point": [
+                511,
+                160,
+                16
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 99,
+              "before_sha256": "50dab9256ab2f899efec40ee825275a9ee950f8aa8ef1c0f3099235df3d5beed",
+              "after_sha256": "d9f53ab21d550230eb0a09f92d20e1180ced241d131027d695c38f1ef77462f5",
+              "complete_trunk_layers": 8,
+              "trunk_layers": 7,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  509,
+                  166,
+                  12
+                ],
+                [
+                  516,
+                  169,
+                  19
+                ]
+              ]
+            },
+            {
+              "id": "giant_dark_oak_3",
+              "point": [
+                512,
+                240,
+                16
+              ],
+              "stopped": false,
+              "remaining": 57,
+              "last_acknowledged_sequence": 132,
+              "before_sha256": "4565e38d7ab71dfeb7611a30a7c6dd7f06aa63b6f89958563ee9082ed0b001a3",
+              "after_sha256": "169045c872da550dc2e2f9db38eb53a884fbe7d3408515155cfe59b41fc1026c",
+              "complete_trunk_layers": 7,
+              "trunk_layers": 5,
+              "trunk_columns": 4,
+              "crown_bounds": [
+                [
+                  508,
+                  245,
+                  10
+                ],
+                [
+                  515,
+                  247,
+                  17
+                ]
+              ]
+            }
+          ]
+        }
+      },
+      "totals": {
+        "cases": 20,
+        "stopped": 2,
+        "applied_packets": 660,
+        "accepted_edits": 238,
+        "requested_edits": 256,
+        "cells_per_read": 639620
+      }
+    },
+    "1.21.1": {
+      "data_version": 3955,
+      "native_client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "count_key": "count",
+      "count_tag": 3,
+      "source_corpus_unchanged": true,
+      "source_sha256": {
+        "provenance.json": "9c8f1d0dd9cfa239bee721362eb4affd9b6c2cde07dc2b3437ded81036714a27",
+        "level.dat": "86bcb6f100e507654334fc24a1f7cd319426fd104fb32c61abc55eccb2674ef8",
+        "region/r.0.0.mca": "d655b4f6e1603e302f19239d55b5582041cc8f5bfd956627d717c9d3eb8f4965",
+        "region/r.1.0.mca": "54f70c092de18304c39e3c2e9b1fa38f61d93f48d22bd2a07bfc425f336d3ffe"
+      },
+      "create_pid": 11322,
+      "create_record": "build/dev/runs/20261129T030435.777232Z-8db571/1.21.1-create/server.json",
+      "profiles": {
+        "corals": {
+          "cases": 8,
+          "stopped": 2,
+          "applied_packets": 264,
+          "accepted_edits": 49,
+          "requested_edits": 49,
+          "cells_per_read": 47096,
+          "native_pid": 11338,
+          "native_record": "build/dev/runs/20261129T030435.777232Z-8db571/1.21.1-bone-meal-corals/server.json",
+          "native_log": "build/dev/runs/20261129T030435.777232Z-8db571/1.21.1-bone-meal-corals/server.log",
+          "ticks": {
+            "before": 246,
+            "after": 447,
+            "minimum": 200,
+            "elapsed": 201
+          },
+          "known_platform_warnings": [],
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "case_results": [
+            {
+              "id": "warm_up",
+              "point": [
+                503,
+                147,
+                15
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 33,
+              "before_sha256": "64de5761d02f1341dcf46c56cac2b60a909cd1162c18a2823292a6345054f2e2",
+              "after_sha256": "cb553ea3e41bf712bc1e1c3ec1070a0724a196c4ac82588942e65b7b3434c418",
+              "biome": "minecraft:warm_ocean",
+              "face": 1,
+              "families": [
+                "brain",
+                "fire",
+                "horn",
+                "tube"
+              ],
+              "forms": [
+                "fan",
+                "plant"
+              ]
+            },
+            {
+              "id": "warm_north",
+              "point": [
+                503,
+                165,
+                29
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 66,
+              "before_sha256": "17621c2fb3ebab5f51074be95f1c8b79faf17983c98afb9271eee1084de30329",
+              "after_sha256": "81824a770186e01f9ba309325eba1a37c4b04b3a75f1bd90a926257c5ee24ee8",
+              "biome": "minecraft:warm_ocean",
+              "face": 2,
+              "families": [
+                "brain",
+                "bubble",
+                "fire",
+                "horn",
+                "tube"
+              ],
+              "forms": [
+                "fan",
+                "plant",
+                "wall_fan"
+              ]
+            },
+            {
+              "id": "warm_south",
+              "point": [
+                503,
+                181,
+                1
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 99,
+              "before_sha256": "88d048c993a09f7868e226b1d4dc6d15f882fefa61fae4befbf2a4586374a312",
+              "after_sha256": "504155238416deb184f438961d1756bf509cf6a0957fb687852815c013a81abf",
+              "biome": "minecraft:warm_ocean",
+              "face": 3,
+              "families": [
+                "brain",
+                "bubble",
+                "fire",
+                "horn",
+                "tube"
+              ],
+              "forms": [
+                "plant",
+                "wall_fan"
+              ]
+            },
+            {
+              "id": "warm_west",
+              "point": [
+                525,
+                197,
+                7
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 132,
+              "before_sha256": "f09d119f00781872d82d193620f993768e2b27501e083b6c9a60308bb40dbd66",
+              "after_sha256": "6368dadabd64f40dd168cd93a312ce383ca8f1f067c63b74fd6b35fc9684cb52",
+              "biome": "minecraft:warm_ocean",
+              "face": 4,
+              "families": [
+                "horn",
+                "tube"
+              ],
+              "forms": [
+                "plant",
+                "wall_fan"
+              ]
+            },
+            {
+              "id": "warm_east",
+              "point": [
+                497,
+                213,
+                7
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 165,
+              "before_sha256": "8e7b3e08933e3c90ff70f9035e5cafd9050da6a2ca7da4c665b415d37c546d38",
+              "after_sha256": "08ee8a48e66dfd625562eac11d0069aa2711946e78d9702ff92fdb0cbeab7815",
+              "biome": "minecraft:warm_ocean",
+              "face": 5,
+              "families": [
+                "brain",
+                "bubble",
+                "fire",
+                "horn"
+              ],
+              "forms": [
+                "fan",
+                "plant",
+                "wall_fan"
+              ]
+            },
+            {
+              "id": "plains_up",
+              "point": [
+                503,
+                227,
+                15
+              ],
+              "stopped": false,
+              "remaining": 61,
+              "last_acknowledged_sequence": 198,
+              "before_sha256": "782f74135ac97d1aa9c21934287dac2b8e77743d0bb5dabb0d37dba2a0875fc3",
+              "after_sha256": "990cb5bd65e511c0f05fc12e234203dd5137816ed9c4fbbd0bcf151329a7f7f2",
+              "biome": "minecraft:plains",
+              "face": 1,
+              "families": [],
+              "forms": []
+            },
+            {
+              "id": "flowing",
+              "point": [
+                503,
+                243,
+                15
+              ],
+              "stopped": true,
+              "remaining": 64,
+              "last_acknowledged_sequence": 231,
+              "before_sha256": "9edbdb927375fd3112fec4ee4dfcee9ee31f42f8c85022bd1a51d3ec240057ed",
+              "after_sha256": "26a1f8aefe698f915e9cd17fb7f59e0567441656e0c015fb4a63130bbb9bd268",
+              "biome": "minecraft:warm_ocean",
+              "face": 1,
+              "families": [],
+              "forms": []
+            },
+            {
+              "id": "dry",
+              "point": [
+                503,
+                259,
+                15
+              ],
+              "stopped": true,
+              "remaining": 64,
+              "last_acknowledged_sequence": 264,
+              "before_sha256": "3c29e723376777cfe6fb4b656517852fb82bd3578d0088cf1877a2e57d751005",
+              "after_sha256": "3c29e723376777cfe6fb4b656517852fb82bd3578d0088cf1877a2e57d751005",
+              "biome": "minecraft:warm_ocean",
+              "face": 1,
+              "families": [],
+              "forms": []
+            }
+          ]
+        }
+      },
+      "totals": {
+        "cases": 8,
+        "stopped": 2,
+        "applied_packets": 264,
+        "accepted_edits": 49,
+        "requested_edits": 49,
+        "cells_per_read": 47096
+      }
+    }
+  },
+  "runtime": {
+    "oracle_sha256": "e46407ba990070e48eb0c55e57b375a33d314c9c9a782aed5e093963ebe3dfee",
+    "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+    "loopback_sandbox": "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+    "launcher_sha256": "85c3dcd491d6c75ac60de209ab21f8fc6b4459ff077e5337274efa5977f28b77"
+  },
+  "cleanup": {
+    "temporary_worlds_and_corpora_removed": 15,
+    "file_bytes_removed": 118370142
+  }
+}

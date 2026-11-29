@@ -193,7 +193,8 @@ def paint(args):
     defaults = block_catalog(args.version) if dependent or extended or ecosystem or bone_meal else None
     if older:
         world_versions["edited"] = verify_version(world, args.version, PLANT_SCENARIO["columns"])
-        prepare_seed_light(world, args.version)
+        if not coral:
+            prepare_seed_light(world, args.version)
 
     def inspect(removed=False, grown=False):
         terrain, cache, states = roots(world, "region", columns), {}, []
@@ -201,7 +202,8 @@ def paint(args):
             entities = roots(world, "entities", columns) if any(case.get("drops") for case in cases) else None
             player_items = (read_player_bone_meal(world) if grown else {}) if args.player else None
             if coral:
-                return inspect_corals(cases, terrain, lambda point: block_state(terrain, point, cache), defaults, grown, player_items)
+                return inspect_corals(cases, terrain, lambda point: block_state(terrain, point, cache), defaults,
+                                      grown, player_items, version=args.version)
             return inspect_bone_meal(cases, lambda point: block_state(terrain, point, cache), defaults, terrain,
                                      grown=grown, entities=entities, player_items=player_items, version=args.version)
         if ecosystem:
@@ -304,6 +306,8 @@ def paint(args):
 
 
 def main():
+    player_only_profiles = ("bone-meal-corals", *GIANT_PROFILES)
+    bone_meal_profiles = (*DISPENSER_PROFILES, *player_only_profiles)
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-directory", type=Path, required=True)
     runtime = parser.add_mutually_exclusive_group(required=True)
@@ -313,15 +317,16 @@ def main():
     parser.add_argument("--java", required=True)
     parser.add_argument("--version", choices=list(WORLD_VERSIONS), default="1.21.1")
     parser.add_argument("--profile", choices=["berry", "ground", "special", "supports", "paired-supports", "dependent-supports",
-                                               "growth", "dark-growth", "other-growth", "ecosystem-growth", *DISPENSER_PROFILES,
-                                               "bone-meal-corals", *GIANT_PROFILES], default="berry")
+                                               "growth", "dark-growth", "other-growth", "ecosystem-growth", *bone_meal_profiles], default="berry")
     parser.add_argument("--paint-world", type=Path)
     parser.add_argument("--oracle", type=Path)
     parser.add_argument("--inspect-existing", action="store_true")
     parser.add_argument("--player", action="store_true", help="Apply bone meal through a bounded vanilla loopback player")
     args = parser.parse_args()
-    if args.version != "1.21.1" and (args.profile not in DISPENSER_PROFILES or not args.paint_world):
-        raise ValueError("Java 1.20.4 and 1.20.5 require one of the three saved bone meal profiles")
+    if args.version != "1.21.1" and (args.profile not in bone_meal_profiles or not args.paint_world):
+        raise ValueError("Java 1.20.4 and 1.20.5 require a saved bone meal profile")
+    if args.profile in player_only_profiles and not args.player:
+        raise ValueError("Coral and giant-tree growth require the saved --player route")
     storage = require_storage_budget(ROOT)
     accepted_eula(args.eula_file)
     if args.server_jar:
@@ -330,13 +335,11 @@ def main():
         server_command(args)
     if args.installed_client and not args.paint_world:
         raise ValueError("The installed-client runtime requires --paint-world")
-    if args.player and (not args.profile.startswith("bone-meal") or not args.paint_world):
+    if args.player and (args.profile not in bone_meal_profiles or not args.paint_world):
         raise ValueError("Player item use requires a saved bone-meal profile")
-    if (args.profile == "bone-meal-corals" or args.profile in GIANT_PROFILES) and not args.player:
-        raise ValueError("Coral and giant-tree growth require the saved --player route")
     if bool(args.paint_world) != bool(args.oracle) or args.paint_world and args.inspect_existing:
         raise ValueError("Paint verification requires both --paint-world and --oracle, without --inspect-existing")
-    if (args.profile in ["growth", "dark-growth", "other-growth", "ecosystem-growth"] or args.profile.startswith("bone-meal")) and not args.paint_world:
+    if (args.profile in ["growth", "dark-growth", "other-growth", "ecosystem-growth"] or args.profile in bone_meal_profiles) and not args.paint_world:
         raise ValueError("Growth verification requires the saved application result")
     if args.profile == "dependent-supports" and not args.paint_world:
         raise ValueError("Dependent support verification requires the saved application result")

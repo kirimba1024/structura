@@ -45,9 +45,9 @@ class CoralGrowthTests(unittest.TestCase):
             return self.state("air") if case["fluid"] == "minecraft:air" else self.state("water", level="1" if case["id"] == "flowing" else "0")
         return terrain, hands, read, changed
 
-    def inspect(self, case, fixture, grown=True):
+    def inspect(self, case, fixture, grown=True, version="1.21.1"):
         terrain, hands, read, _ = fixture
-        return inspect_corals([case], terrain, read, self.catalog, grown, hands)
+        return inspect_corals([case], terrain, read, self.catalog, grown, hands, version)
 
     def test_water_growth_requires_new_coral_as_well_as_item_consumption(self):
         case = coral_cases()[0]
@@ -92,6 +92,19 @@ class CoralGrowthTests(unittest.TestCase):
         fixture[1][case["id"]][1]["after"][1]["count"] = (3, 63)
         with self.assertRaisesRegex(ValueError, "Unsupported bone meal input consumed"):
             self.inspect(case, fixture)
+
+    def test_legacy_coral_route_requires_byte_counts_for_growth_and_untouched_controls(self):
+        for case, remaining in ((coral_cases()[0], 63), (coral_cases()[6], 64)):
+            fixture = self.fixture(case, corals=not case["stopped"])
+            hands = fixture[1][case["id"]][1]
+            for label in ("before", "after"):
+                item = hands[label][1]
+                item["Count"] = (1, item.pop("count")[1])
+            result = self.inspect(case, fixture, version="1.20.4")[0]
+            self.assertEqual(result["bone_meal_remaining"], remaining)
+            hands["after"][1]["Count"] = (3, remaining)
+            with self.assertRaisesRegex(ValueError, "invalid typed remaining count"):
+                self.inspect(case, fixture, version="1.20.4")
 
     def test_the_dry_control_cannot_silently_turn_into_water(self):
         case = coral_cases()[7]

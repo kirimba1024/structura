@@ -75,7 +75,7 @@ def coral_conditions(cases):
     return conditions
 
 
-def inspect_corals(cases, terrain, read, catalog, grown=False, player_items=None):
+def inspect_corals(cases, terrain, read, catalog, grown=False, player_items=None, version="1.21.1"):
     reports, all_families, all_forms = [], set(), set()
     for case in cases:
         y = case["water_y"]
@@ -134,7 +134,7 @@ def inspect_corals(cases, terrain, read, catalog, grown=False, player_items=None
                 raise ValueError("Unexpected underwater growth: " + str((point, name)))
             elif not case["stopped"] and values.get("level") != "0":
                 raise ValueError("Coral source water drained: " + str(point))
-        remaining = player_bone_meal_remaining(case, player_items) if grown else None
+        remaining = player_bone_meal_remaining(case, player_items, version) if grown else None
         if grown and not case["stopped"]:
             if case["biome"] == "minecraft:warm_ocean" and not coral_count:
                 raise ValueError("Warm water did not produce coral: " + case["id"])
