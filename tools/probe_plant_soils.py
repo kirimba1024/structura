@@ -15,7 +15,7 @@ from server_sequence import roots
 from server_growth_client import GrowthClient
 from server_growth_cases import growth_cases, growth_edits, inspect_growth
 from server_ecosystem_growth import ecosystem_cases, ecosystem_edits, inspect_ecosystem
-from server_bone_meal import bone_meal_cases, bone_meal_edits, bone_meal_commands, inspect_bone_meal, apply_player_bone_meal, read_player_bone_meal
+from server_bone_meal import GIANT_PROFILES, bone_meal_cases, bone_meal_edits, bone_meal_commands, inspect_bone_meal, apply_player_bone_meal, read_player_bone_meal
 from server_coral_growth import coral_cases, coral_edits, coral_conditions, prepare_coral_biomes, inspect_corals
 
 
@@ -293,7 +293,9 @@ def main():
     parser.add_argument("--eula-file", type=Path, required=True)
     parser.add_argument("--java", required=True)
     parser.add_argument("--version", choices=["1.21.1"], default="1.21.1")
-    parser.add_argument("--profile", choices=["berry", "ground", "special", "supports", "paired-supports", "dependent-supports", "growth", "dark-growth", "other-growth", "ecosystem-growth", "bone-meal", "bone-meal-plants", "bone-meal-trees", "bone-meal-corals", "bone-meal-giant-spruce", "bone-meal-giant-jungle"], default="berry")
+    parser.add_argument("--profile", choices=["berry", "ground", "special", "supports", "paired-supports", "dependent-supports",
+                                               "growth", "dark-growth", "other-growth", "ecosystem-growth", "bone-meal", "bone-meal-plants",
+                                               "bone-meal-trees", "bone-meal-corals", *GIANT_PROFILES], default="berry")
     parser.add_argument("--paint-world", type=Path)
     parser.add_argument("--oracle", type=Path)
     parser.add_argument("--inspect-existing", action="store_true")
@@ -309,7 +311,7 @@ def main():
         raise ValueError("The installed-client runtime requires --paint-world")
     if args.player and (not args.profile.startswith("bone-meal") or not args.paint_world):
         raise ValueError("Player item use requires a saved bone-meal profile")
-    if (args.profile == "bone-meal-corals" or args.profile.startswith("bone-meal-giant-")) and not args.player:
+    if (args.profile == "bone-meal-corals" or args.profile in GIANT_PROFILES) and not args.player:
         raise ValueError("Coral and giant-tree growth require the saved --player route")
     if bool(args.paint_world) != bool(args.oracle) or args.paint_world and args.inspect_existing:
         raise ValueError("Paint verification requires both --paint-world and --oracle, without --inspect-existing")

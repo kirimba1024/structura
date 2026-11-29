@@ -1,0 +1,640 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "Four dark oak sapling corners across four Java 1.21.1 chunks through saved Paint and native bone meal",
+  "verification": {
+    "runner": "Java 1.21.1 four dark oak sapling corners through Save and loopback-only services and player",
+    "run": "build/dev/runs/20261129T013859.438627Z-1a169e/run.json",
+    "log": "build/dev/runs/20261129T013859.438627Z-1a169e/native-dark-oak.log",
+    "pid": 96265,
+    "server_pid": 96276,
+    "elapsed_seconds": 12.937,
+    "head": "1adfd9d1f13e9682d43e649ddfbcb4651b72245c",
+    "source_sha256": "2b1b7217c5b4fd26fc0d6c8786bffc3a63109e94831daea852020471160a6635",
+    "sources_unchanged": true,
+    "files_sha256": {
+      "tools/server_bone_meal.py": "a46b2e2e3803957e90721c088c4c70d60401d9deef381cd82e1fcc0165f8dd23",
+      "tools/probe_plant_soils.py": "12eb505626f3c9ad396e032393febceb88990c035806753d9b8eb256a3467479",
+      "tools/test_server_bone_meal.py": "36c7194ee8d91701150c75f64eca373c4d41df70b130487eac109501f55d7e8c",
+      "tools/README.md": "af960ebdee4414ccbb8c73a27d5d3566e478df33b8c394f7c256c216bf0d1b47"
+    }
+  },
+  "command": [
+    "tools/probe_plant_soils.py",
+    "--installed-client",
+    "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+    "--eula-file",
+    "build/minecraft-runtime/1.21.1/eula.txt",
+    "--java",
+    "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+    "--oracle",
+    "build/dev/derived/swift-debug/debug/structura-world-oracle",
+    "--version",
+    "1.21.1",
+    "--profile",
+    "bone-meal-giant-dark-oak",
+    "--player",
+    "--paint-world",
+    "fixtures/vanilla-server/1.21.1-plants",
+    "--run-directory",
+    "build/dev/runs/20261129T013859.438627Z-1a169e/dark-oak"
+  ],
+  "runtime": {
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "oracle_sha256": "95664cdffcbd4c9bfbdbe79e0595de3c3d99000e043fd27353d666cbd8c46ced",
+    "existing_eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+    "entry_point": "net.minecraft.server.Main --nogui",
+    "network_sandbox": "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+    "local_services": {
+      "address": "http://127.0.0.1:50871",
+      "requests": [
+        "/publickeys"
+      ],
+      "profilePropertyKeys": [],
+      "playerCertificateKeys": []
+    },
+    "local_launcher": "build/dev/runs/20261129T013859.438627Z-1a169e/dark-oak/loopback_launcher.py",
+    "launcher_sha256": "c0aff27a15284aca5bf65e2d398eabe3783f896f63ee119fef0b8d219fbd6722",
+    "native_trunk_placer": {
+      "type": "minecraft:dark_oak_trunk_placer",
+      "base_height": 6,
+      "height_rand_a": 2,
+      "height_rand_b": 1
+    },
+    "native_bend": "Up to two horizontal steps along one direction, starting at most three layers before the top"
+  },
+  "source_fixture": {
+    "path": "fixtures/vanilla-server/1.21.1-plants",
+    "unchanged": true,
+    "inventory": {
+      "provenance.json": "78cb93a7f8aa9685373ef62505ea7ca539da744d7f8e1c28f9ed8930ca6b1073",
+      "level.dat": "e0e68973328c630b03287ecfcc6015b35b4664352ebd06a2a96418d2f7a7dd75",
+      "region/r.0.0.mca": "3aa21ea0fb9be8da62077faeaebaaf413e140a58fce02685582146abeca31662",
+      "region/r.1.0.mca": "891b025d96ab528bf9c97a01d7252709a67bbc413f5431ae8fcc584232b6ef34"
+    },
+    "retained": {
+      "plant_states_checked": 42,
+      "cases": 32,
+      "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+      "reader": "independent Python Anvil/NBT"
+    }
+  },
+  "summary": {
+    "cases": 4,
+    "paint_requests": 69,
+    "committed_edits": 63,
+    "native_tick_delta": 201,
+    "cells_before": 197508,
+    "cells_after": 197508,
+    "item_use_packets_acknowledged": 132,
+    "complete_trunk_layers": [
+      8,
+      8,
+      9,
+      7
+    ],
+    "bone_meal_consumed": [
+      11,
+      9,
+      3,
+      4
+    ],
+    "review": {
+      "errors": [],
+      "unclassified_warnings": []
+    }
+  },
+  "cases": [
+    {
+      "definition": {
+        "id": "giant_dark_oak_0",
+        "point": [
+          511,
+          -48,
+          15
+        ],
+        "block": "dark_oak_sapling[stage=0]",
+        "soil": "dirt",
+        "soil_radius": 7,
+        "light_distance": 2,
+        "seeds": [
+          [
+            511,
+            -48,
+            15
+          ],
+          [
+            512,
+            -48,
+            15
+          ],
+          [
+            511,
+            -48,
+            16
+          ],
+          [
+            512,
+            -48,
+            16
+          ]
+        ],
+        "stopped": false,
+        "stem": "minecraft:dark_oak_log",
+        "crown": "minecraft:dark_oak_leaves",
+        "bounds": [
+          496,
+          -48,
+          0,
+          527,
+          -1,
+          31
+        ],
+        "minimum_trunk_layers": 3,
+        "ground_decoration": null,
+        "vines": false
+      },
+      "before": {
+        "id": "giant_dark_oak_0",
+        "point": [
+          511,
+          -48,
+          15
+        ],
+        "stopped": false,
+        "route": "player",
+        "cells_checked": 49377,
+        "counts": {
+          "minecraft:air": 48923,
+          "minecraft:dark_oak_sapling": 4,
+          "minecraft:dirt": 446,
+          "minecraft:sea_lantern": 4
+        },
+        "states_sha256": "635a56175c5b59d2fbc009c4f03c05a6c5be396192e9bdd9371d1c096fb18b12",
+        "bone_meal_remaining": null,
+        "clock_ticks": [],
+        "flower_drops": null
+      },
+      "after": {
+        "id": "giant_dark_oak_0",
+        "point": [
+          511,
+          -48,
+          15
+        ],
+        "stopped": false,
+        "route": "player",
+        "cells_checked": 49377,
+        "counts": {
+          "minecraft:air": 48778,
+          "minecraft:dark_oak_leaves": 113,
+          "minecraft:dark_oak_log": 36,
+          "minecraft:dirt": 446,
+          "minecraft:sea_lantern": 4
+        },
+        "states_sha256": "26c2e4f194e5b9fa1461ecf52fcb6a6286648da6e4fab215b03c3f5f2d2e9f6d",
+        "bone_meal_remaining": 53,
+        "clock_ticks": [],
+        "flower_drops": null,
+        "trunk_layers": 8,
+        "trunk_columns": 4,
+        "crown_bounds": [
+          [
+            508,
+            -42,
+            12
+          ],
+          [
+            515,
+            -40,
+            19
+          ]
+        ],
+        "soil_counts": {
+          "minecraft:dirt": 223,
+          "minecraft:sea_lantern": 2
+        },
+        "complete_trunk_layers": 8
+      },
+      "packets": [
+        {
+          "sent": 11,
+          "sequence": 11,
+          "acknowledged": 11
+        },
+        {
+          "sent": 11,
+          "sequence": 22,
+          "acknowledged": 22
+        },
+        {
+          "sent": 11,
+          "sequence": 33,
+          "acknowledged": 33
+        }
+      ]
+    },
+    {
+      "definition": {
+        "id": "giant_dark_oak_1",
+        "point": [
+          512,
+          0,
+          15
+        ],
+        "block": "dark_oak_sapling[stage=0]",
+        "soil": "dirt",
+        "soil_radius": 7,
+        "light_distance": 2,
+        "seeds": [
+          [
+            511,
+            0,
+            15
+          ],
+          [
+            512,
+            0,
+            15
+          ],
+          [
+            511,
+            0,
+            16
+          ],
+          [
+            512,
+            0,
+            16
+          ]
+        ],
+        "stopped": false,
+        "stem": "minecraft:dark_oak_log",
+        "crown": "minecraft:dark_oak_leaves",
+        "bounds": [
+          496,
+          0,
+          0,
+          527,
+          47,
+          31
+        ],
+        "minimum_trunk_layers": 3,
+        "ground_decoration": null,
+        "vines": false
+      },
+      "before": {
+        "id": "giant_dark_oak_1",
+        "point": [
+          512,
+          0,
+          15
+        ],
+        "stopped": false,
+        "route": "player",
+        "cells_checked": 49377,
+        "counts": {
+          "minecraft:air": 49148,
+          "minecraft:dark_oak_sapling": 4,
+          "minecraft:dirt": 223,
+          "minecraft:sea_lantern": 2
+        },
+        "states_sha256": "baa0d211449efeea53bb28f573c6d6927f1e7df036e99f210d6d56939e42e544",
+        "bone_meal_remaining": null,
+        "clock_ticks": [],
+        "flower_drops": null
+      },
+      "after": {
+        "id": "giant_dark_oak_1",
+        "point": [
+          512,
+          0,
+          15
+        ],
+        "stopped": false,
+        "route": "player",
+        "cells_checked": 49377,
+        "counts": {
+          "minecraft:air": 48939,
+          "minecraft:dark_oak_leaves": 123,
+          "minecraft:dark_oak_log": 50,
+          "minecraft:dirt": 223,
+          "minecraft:sea_lantern": 2,
+          "minecraft:water": 40
+        },
+        "states_sha256": "5008a8f2484050103f193f532c9db924f802f0c11bbdfc4468cdeadb8de32800",
+        "bone_meal_remaining": 55,
+        "clock_ticks": [],
+        "flower_drops": null,
+        "trunk_layers": 8,
+        "trunk_columns": 4,
+        "crown_bounds": [
+          [
+            508,
+            6,
+            12
+          ],
+          [
+            515,
+            9,
+            19
+          ]
+        ],
+        "soil_counts": {
+          "minecraft:dirt": 223,
+          "minecraft:sea_lantern": 2
+        },
+        "complete_trunk_layers": 8
+      },
+      "packets": [
+        {
+          "sent": 11,
+          "sequence": 44,
+          "acknowledged": 44
+        },
+        {
+          "sent": 11,
+          "sequence": 55,
+          "acknowledged": 55
+        },
+        {
+          "sent": 11,
+          "sequence": 66,
+          "acknowledged": 66
+        }
+      ]
+    },
+    {
+      "definition": {
+        "id": "giant_dark_oak_2",
+        "point": [
+          511,
+          160,
+          16
+        ],
+        "block": "dark_oak_sapling[stage=0]",
+        "soil": "dirt",
+        "soil_radius": 7,
+        "light_distance": 2,
+        "seeds": [
+          [
+            511,
+            160,
+            15
+          ],
+          [
+            512,
+            160,
+            15
+          ],
+          [
+            511,
+            160,
+            16
+          ],
+          [
+            512,
+            160,
+            16
+          ]
+        ],
+        "stopped": false,
+        "stem": "minecraft:dark_oak_log",
+        "crown": "minecraft:dark_oak_leaves",
+        "bounds": [
+          496,
+          160,
+          0,
+          527,
+          207,
+          31
+        ],
+        "minimum_trunk_layers": 3,
+        "ground_decoration": null,
+        "vines": false
+      },
+      "before": {
+        "id": "giant_dark_oak_2",
+        "point": [
+          511,
+          160,
+          16
+        ],
+        "stopped": false,
+        "route": "player",
+        "cells_checked": 49377,
+        "counts": {
+          "minecraft:air": 49148,
+          "minecraft:dark_oak_sapling": 4,
+          "minecraft:dirt": 223,
+          "minecraft:sea_lantern": 2
+        },
+        "states_sha256": "50dab9256ab2f899efec40ee825275a9ee950f8aa8ef1c0f3099235df3d5beed",
+        "bone_meal_remaining": null,
+        "clock_ticks": [],
+        "flower_drops": null
+      },
+      "after": {
+        "id": "giant_dark_oak_2",
+        "point": [
+          511,
+          160,
+          16
+        ],
+        "stopped": false,
+        "route": "player",
+        "cells_checked": 49377,
+        "counts": {
+          "minecraft:air": 48981,
+          "minecraft:dark_oak_leaves": 124,
+          "minecraft:dark_oak_log": 47,
+          "minecraft:dirt": 223,
+          "minecraft:sea_lantern": 2
+        },
+        "states_sha256": "fb4129353d501f4c440ccc62bbd74c1d59ad18dd285e7c1dc89f815cc52f37d9",
+        "bone_meal_remaining": 61,
+        "clock_ticks": [],
+        "flower_drops": null,
+        "trunk_layers": 9,
+        "trunk_columns": 4,
+        "crown_bounds": [
+          [
+            508,
+            167,
+            12
+          ],
+          [
+            515,
+            169,
+            19
+          ]
+        ],
+        "soil_counts": {
+          "minecraft:dirt": 223,
+          "minecraft:sea_lantern": 2
+        },
+        "complete_trunk_layers": 9
+      },
+      "packets": [
+        {
+          "sent": 11,
+          "sequence": 77,
+          "acknowledged": 77
+        },
+        {
+          "sent": 11,
+          "sequence": 88,
+          "acknowledged": 88
+        },
+        {
+          "sent": 11,
+          "sequence": 99,
+          "acknowledged": 99
+        }
+      ]
+    },
+    {
+      "definition": {
+        "id": "giant_dark_oak_3",
+        "point": [
+          512,
+          240,
+          16
+        ],
+        "block": "dark_oak_sapling[stage=0]",
+        "soil": "dirt",
+        "soil_radius": 7,
+        "light_distance": 2,
+        "seeds": [
+          [
+            511,
+            240,
+            15
+          ],
+          [
+            512,
+            240,
+            15
+          ],
+          [
+            511,
+            240,
+            16
+          ],
+          [
+            512,
+            240,
+            16
+          ]
+        ],
+        "stopped": false,
+        "stem": "minecraft:dark_oak_log",
+        "crown": "minecraft:dark_oak_leaves",
+        "bounds": [
+          496,
+          240,
+          0,
+          527,
+          287,
+          31
+        ],
+        "minimum_trunk_layers": 3,
+        "ground_decoration": null,
+        "vines": false
+      },
+      "before": {
+        "id": "giant_dark_oak_3",
+        "point": [
+          512,
+          240,
+          16
+        ],
+        "stopped": false,
+        "route": "player",
+        "cells_checked": 49377,
+        "counts": {
+          "minecraft:air": 49148,
+          "minecraft:dark_oak_sapling": 4,
+          "minecraft:dirt": 223,
+          "minecraft:sea_lantern": 2
+        },
+        "states_sha256": "4565e38d7ab71dfeb7611a30a7c6dd7f06aa63b6f89958563ee9082ed0b001a3",
+        "bone_meal_remaining": null,
+        "clock_ticks": [],
+        "flower_drops": null
+      },
+      "after": {
+        "id": "giant_dark_oak_3",
+        "point": [
+          512,
+          240,
+          16
+        ],
+        "stopped": false,
+        "route": "player",
+        "cells_checked": 49377,
+        "counts": {
+          "minecraft:air": 48993,
+          "minecraft:dark_oak_leaves": 120,
+          "minecraft:dark_oak_log": 39,
+          "minecraft:dirt": 223,
+          "minecraft:sea_lantern": 2
+        },
+        "states_sha256": "53d0a3c2639fc25ec3bc26534d65f2cc7ca21090cc89c1b2196a01ea1a3592a6",
+        "bone_meal_remaining": 60,
+        "clock_ticks": [],
+        "flower_drops": null,
+        "trunk_layers": 4,
+        "trunk_columns": 4,
+        "crown_bounds": [
+          [
+            507,
+            245,
+            12
+          ],
+          [
+            514,
+            248,
+            19
+          ]
+        ],
+        "soil_counts": {
+          "minecraft:dirt": 223,
+          "minecraft:sea_lantern": 2
+        },
+        "complete_trunk_layers": 7
+      },
+      "packets": [
+        {
+          "sent": 11,
+          "sequence": 110,
+          "acknowledged": 110
+        },
+        {
+          "sent": 11,
+          "sequence": 121,
+          "acknowledged": 121
+        },
+        {
+          "sent": 11,
+          "sequence": 132,
+          "acknowledged": 132
+        }
+      ]
+    }
+  ],
+  "unit_tests": {
+    "command": "python3 -B -m unittest discover -s tools -p test_server_bone_meal.py",
+    "passed": 25
+  },
+  "first_attempt": {
+    "run": "build/dev/runs/20261129T013710.816443Z-376d84/run.json",
+    "status": "failed",
+    "reason": "Vanilla tried to read the real key service under a local-only network rule"
+  },
+  "limits": [
+    "Game version 1.21.1",
+    "Four selected corners with native random tree shape",
+    "Independent reads are scoped to the test cells"
+  ]
+}

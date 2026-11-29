@@ -10,9 +10,16 @@ from server_growth_client import FACE_OFFSETS
 from world_contracts import decode
 
 
+GIANT_PROFILES = {
+    "bone-meal-giant-spruce": ("spruce", 12),
+    "bone-meal-giant-jungle": ("jungle", 9),
+    "bone-meal-giant-dark-oak": ("dark_oak", 3),
+}
+
+
 def bone_meal_cases(profile="bone-meal"):
-    if profile in ("bone-meal-giant-spruce", "bone-meal-giant-jungle"):
-        return giant_cases(profile.removeprefix("bone-meal-giant-"))
+    if profile in GIANT_PROFILES:
+        return giant_cases(*GIANT_PROFILES[profile])
     if profile == "bone-meal-plants":
         return plant_cases()
     if profile == "bone-meal-trees":
@@ -74,8 +81,7 @@ def tree_cases():
     return cases
 
 
-def giant_cases(kind):
-    minimum = {"spruce": 12, "jungle": 9}[kind]
+def giant_cases(kind, minimum):
     cases = []
     for corner, y in enumerate((-48, 0, 160, 240)):
         seeds = [[511 + dx, y, 15 + dz] for dz in (0, 1) for dx in (0, 1)]
@@ -86,6 +92,25 @@ def giant_cases(kind):
                       "ground_decoration": "minecraft:podzol" if kind == "spruce" else None,
                       "vines": kind == "jungle"})
     return cases
+
+
+def dark_oak_trunk_layers(seeds, inspect):
+    x, y, z = map(min, zip(*seeds))
+
+    def layer(offset, dx, dz):
+        for a, b in product(range(2), repeat=2):
+            name, properties = inspect((x + dx + a, y + offset, z + dz + b))
+            if name != "minecraft:dark_oak_log" or dict(properties).get("axis") != "y":
+                return False
+        return True
+
+    directions = ((-1, 0), (1, 0), (0, -1), (0, 1))
+    for height in range(9, 5, -1):
+        for (dx, dz), bend, steps in product(directions, range(height - 3, height + 1), range(3)):
+            shifts = [min(max(0, offset - bend + 1), steps) for offset in range(height)]
+            if all(layer(offset, dx * shift, dz * shift) for offset, shift in enumerate(shifts)):
+                return height
+    return 0
 
 
 def plant_cases():
@@ -348,6 +373,11 @@ def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None,
                         raise ValueError("Giant jungle tree did not produce vines: " + case["id"])
                     structure = {"trunk_layers": layers, "trunk_columns": len(case["seeds"]), "crown_bounds": [lower, upper],
                                  "soil_counts": dict(sorted(soil_counts.items()))}
+                    if case["stem"] == "minecraft:dark_oak_log":
+                        height = dark_oak_trunk_layers(case["seeds"], inspect)
+                        if height == 0:
+                            raise ValueError("Dark oak did not form its complete 2x2 trunk: " + case["id"])
+                        structure["complete_trunk_layers"] = height
         elif "column" in case:
             column = case["column"]
             for offset in range(5):

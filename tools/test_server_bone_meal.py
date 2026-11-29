@@ -161,16 +161,18 @@ class ServerBoneMealTests(unittest.TestCase):
         self.assertEqual(len([c for c in commands if c.startswith("tp ")]), 1)
         self.assertEqual(sequence, 33)
 
-    def giant_fixture(self, case, grown=True, thin=False, flat=False, decorated=True, vines=True):
+    def giant_fixture(self, case, grown=True, thin=False, flat=False, decorated=True, vines=True, trunk_height=None):
         x, y, z = case["point"]
         seeds = {tuple(point) for point in case["seeds"]}
         columns = {(point[0], point[2]) for point in case["seeds"]}
-        height = case["minimum_trunk_layers"]
+        dark_oak = case["stem"] == "minecraft:dark_oak_log"
+        height = trunk_height if trunk_height is not None else 6 if dark_oak else case["minimum_trunk_layers"]
         def read(point):
             px, py, pz = point
             if not grown and point in seeds:
                 return self.state(case["block"])
-            if grown and (px, pz) in columns and y <= py < y + height:
+            stem_x = px - 1 if dark_oak and py >= y + 3 else px
+            if grown and (stem_x, pz) in columns and y <= py < y + height:
                 if not thin or py == y or (px, pz) == (x, z):
                     return self.state(case["stem"].removeprefix("minecraft:"))
             crown_y = (y + height,) if flat else range(y + height - 2, y + height + 1)
@@ -184,7 +186,7 @@ class ServerBoneMealTests(unittest.TestCase):
         return read
 
     def test_giant_inputs_cover_four_clicked_corners_without_losing_a_cross_region_sapling(self):
-        for kind in ("spruce", "jungle"):
+        for kind in ("spruce", "jungle", "dark-oak"):
             cases = bone_meal_cases("bone-meal-giant-" + kind)
             self.assertEqual({(c["point"][0], c["point"][2]) for c in cases}, {(511, 15), (512, 15), (511, 16), (512, 16)})
             for case in cases:
@@ -194,7 +196,7 @@ class ServerBoneMealTests(unittest.TestCase):
                     self.assertTrue(all(b - a < 32 for a, b in zip(edit["lower"], edit["upper"])))
 
     def test_four_base_logs_and_one_tall_column_cannot_pass_as_a_giant_trunk(self):
-        for kind in ("spruce", "jungle"):
+        for kind in ("spruce", "jungle", "dark-oak"):
             case = bone_meal_cases("bone-meal-giant-" + kind)[0]
             hand = self.player_hand(case, 60)
             result = inspect_bone_meal([case], self.giant_fixture(case), self.catalog, {}, grown=True, player_items=hand)[0]
@@ -202,6 +204,14 @@ class ServerBoneMealTests(unittest.TestCase):
             self.assertEqual(result["trunk_columns"], 4)
             with self.assertRaisesRegex(ValueError, "common 2x2 trunk"):
                 inspect_bone_meal([case], self.giant_fixture(case, thin=True), self.catalog, {}, grown=True, player_items=hand)
+
+    def test_dark_oak_requires_a_complete_bent_trunk(self):
+        case = bone_meal_cases("bone-meal-giant-dark-oak")[0]
+        hand = self.player_hand(case, 60)
+        result = inspect_bone_meal([case], self.giant_fixture(case), self.catalog, {}, grown=True, player_items=hand)[0]
+        self.assertEqual(result["complete_trunk_layers"], 6)
+        with self.assertRaisesRegex(ValueError, "complete 2x2 trunk"):
+            inspect_bone_meal([case], self.giant_fixture(case, trunk_height=5), self.catalog, {}, grown=True, player_items=hand)
 
     def test_giant_trees_require_a_layered_crown_and_their_own_ground_or_vines(self):
         spruce = bone_meal_cases("bone-meal-giant-spruce")[0]
