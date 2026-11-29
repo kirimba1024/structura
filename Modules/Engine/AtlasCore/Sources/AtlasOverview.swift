@@ -22,6 +22,8 @@ package struct AtlasOverview: Codable, Equatable, Sendable {
 }
 
 package final class AtlasOverviewBuilder: @unchecked Sendable {
+    private static let initialFactor = 8
+
     private struct Sample {
         var color = SIMD4<Double>.zero
         var weight: UInt64 = 0
@@ -35,6 +37,7 @@ package final class AtlasOverviewBuilder: @unchecked Sendable {
     private let lock = NSLock()
     private var contributions: [AtlasTileKey: [Int: Sample]] = [:]
     private var samples: [Sample]
+    private var initialSamples: [Int: Sample] = [:]
 
     package init(bounds: [Int], columns: Int, sourceKey: String) throws {
         guard bounds.count == 4, bounds.allSatisfy({ WorldLimits.horizontal.contains($0) }), bounds[0] <= bounds[2], bounds[1] <= bounds[3],
@@ -49,6 +52,42 @@ package final class AtlasOverviewBuilder: @unchecked Sendable {
         height = (bounds[3] - origin.y) / step + 1
         total = UInt64(columns) * 256
         samples = .init(repeating: Sample(), count: width * height)
+    }
+
+    func seed(from columns: some Sequence<ColumnAddress>, read: (ColumnAddress) throws -> AtlasSurface?) throws -> AtlasOverview? {
+        let factor = Self.initialFactor
+        let coarseWidth = (width + factor - 1) / factor
+        let span = step * factor
+        var nearest: [Int: (address: ColumnAddress, distance: Int)] = [:]
+        for (index, column) in columns.enumerated() {
+            if index & 4095 == 0 { try Task.checkCancellation() }
+            let x = column.x * 16 + 8 - origin.x
+            let z = column.z * 16 + 8 - origin.y
+            guard x >= 0, z >= 0, x / step < width, z / step < height else { continue }
+            let target = x / span + z / span * coarseWidth
+            let dx = x % span - span / 2
+            let dz = z % span - span / 2
+            let distance = dx * dx + dz * dz
+            if nearest[target].map({ distance < $0.distance }) ?? true {
+                nearest[target] = (column, distance)
+            }
+        }
+        var initial: [Int: Sample] = [:]
+        for index in nearest.keys.sorted() {
+            try Task.checkCancellation()
+            guard let candidate = nearest[index], let surface = try read(candidate.address) else { continue }
+            var sample = Sample()
+            for cell in surface.colors.indices where surface.known[cell] != 0 {
+                sample.color += SIMD4<Double>(surface.colors[cell])
+                sample.weight += 1
+            }
+            if sample.weight > 0 { initial[index] = sample }
+        }
+        guard !initial.isEmpty else { return nil }
+        return try lock.withLock {
+            initialSamples = initial
+            return try overview(factor: factor, detailed: samples.reduce(0) { $0 + $1.weight })
+        }
     }
 
     package func replace(_ tile: AtlasTile) throws -> AtlasOverview {
@@ -87,27 +126,38 @@ package final class AtlasOverviewBuilder: @unchecked Sendable {
             }
             contributions[tile.key] = next
             let known = samples.reduce(UInt64(0)) { $0 + $1.weight }
-            let factor = known * 16 < total ? 8 : known * 4 < total ? 4 : known * 2 < total ? 2 : 1
-            let w = (width + factor - 1) / factor
-            let h = (height + factor - 1) / factor
-            var coarse = [Sample](repeating: Sample(), count: w * h)
-            for z in 0..<height {
-                for x in 0..<width {
-                    let source = samples[x + z * width]
-                    let target = x / factor + z / factor * w
-                    coarse[target].color += source.color
-                    coarse[target].weight += source.weight
-                }
-            }
-            var pixels = Data(count: w * h * 4)
-            for (index, value) in coarse.enumerated() where value.weight > 0 {
-                let color = AtlasColor.rgba(SIMD4<Float>(value.color / Double(value.weight)))
-                for channel in 0..<4 { pixels[index * 4 + channel] = color[channel] }
-            }
-            let result = AtlasOverview(
-                sourceKey: sourceKey, origin: [origin.x, origin.y], step: step * factor, width: w, height: h, rgba: pixels, knownSourceCells: known)
-            try result.validate()
-            return result
+            let factor = known * 16 < total ? Self.initialFactor : known * 4 < total ? 4 : known * 2 < total ? 2 : 1
+            return try overview(factor: factor, detailed: known)
         }
+    }
+
+    private func overview(factor: Int, detailed: UInt64) throws -> AtlasOverview {
+        let w = (width + factor - 1) / factor
+        let h = (height + factor - 1) / factor
+        var coarse = [Sample](repeating: Sample(), count: w * h)
+        for z in 0..<height {
+            for x in 0..<width {
+                let source = samples[x + z * width]
+                let target = x / factor + z / factor * w
+                coarse[target].color += source.color
+                coarse[target].weight += source.weight
+            }
+        }
+        var known = detailed
+        if factor == Self.initialFactor {
+            for (index, sample) in initialSamples where coarse[index].weight == 0 {
+                coarse[index] = sample
+                known += sample.weight
+            }
+        }
+        var pixels = Data(count: w * h * 4)
+        for (index, value) in coarse.enumerated() where value.weight > 0 {
+            let color = AtlasColor.rgba(SIMD4<Float>(value.color / Double(value.weight)))
+            for channel in 0..<4 { pixels[index * 4 + channel] = color[channel] }
+        }
+        let result = AtlasOverview(
+            sourceKey: sourceKey, origin: [origin.x, origin.y], step: step * factor, width: w, height: h, rgba: pixels, knownSourceCells: known)
+        try result.validate()
+        return result
     }
 }

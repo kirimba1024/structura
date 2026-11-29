@@ -6,6 +6,8 @@ import WorldModel
 import simd
 
 package struct EntityAppearance {
+    private static let nativeLivingOrientation = LivingRootPose.supported.union(["armor_stand", "glow_squid", "player", "squid"])
+
     package static func boatWood(_ data: NBT) -> String? {
         if let type = data["Type"] { return type.text }
         return "oak"
@@ -38,7 +40,8 @@ package struct EntityAppearance {
     }
     package func placement(yaw: Float) -> Placement {
         let angle = placementYaw(yaw) * Float.pi / 180
-        return Placement(c: cos(angle), s: sin(angle), scale: scale, baseline: baseline)
+        let sign: Float = usesNativeLivingOrientation && layer != "SHULKER" ? -1 : 1
+        return Placement(c: sign * cos(angle), s: sign * sin(angle), scale: scale, baseline: baseline)
     }
 
     private func placementYaw(_ yaw: Float) -> Float { layer == "SHULKER" && !riding ? 0 : yaw }
@@ -114,6 +117,7 @@ package struct EntityAppearance {
     package let riding: Bool
     package let bodyYaw: Float
     package let headYaw: Float
+    private let usesNativeLivingOrientation: Bool
 
     package init?(_ entity: WorldEntity, models: ObjectModels) {
         guard ResourceIdentifier(entity.id).namespace == "minecraft" else { return nil }
@@ -216,6 +220,7 @@ package struct EntityAppearance {
         }
         self.layer = layer
         self.texture = texture
+        usesNativeLivingOrientation = Self.nativeLivingOrientation.contains(kind)
         riding = entity.vehicle != nil
         bodyYaw = RidingPose.bodyYaw(
             entity,

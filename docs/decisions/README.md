@@ -760,3 +760,6 @@
 | 0826 | [Туман непрерывен при установке меша](0826-fog-through-preview-handoff.md) | — |
 | 0827 | [Atlas разрешает путь после создания каталога кэша](0827-atlas-cache-resolves-existing-root.md) | — |
 | 0828 | [Общий Apply готовит данные над одним типизированным корнем](0828-apply-data-on-one-typed-root.md) | — |
+| 0829 | [Трекпад сохраняет полный показ при повороте](0829-trackpad-retains-complete-placement.md) | — |
+| 0830 | [Ранние цвета Atlas приходят из разных частей мира](0830-atlas-first-colors-from-distributed-columns.md) | — |
+| 0831 | [Живые модели смотрят по сохранённому направлению Java](0831-native-living-entity-orientation.md) | — |

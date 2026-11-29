@@ -45,7 +45,6 @@ final class NamedSpecialRootTests: XCTestCase {
         XCTAssertEqual(capture.profiles.count, 384)
         XCTAssertEqual(capture.samples.count, 1536)
         XCTAssertEqual(Set(capture.profiles.values.map(\.kind)), ["pufferfish", "slime", "magma_cube", "phantom", "wither"])
-        let reflection = simd_float4x4(diagonal: SIMD4<Float>(-1, 1, -1, 1))
         var maximumRoot: Float = 0
         var maximumHead: Float = 0
         var heads = 0
@@ -55,7 +54,7 @@ final class NamedSpecialRootTests: XCTestCase {
             let appearance = try XCTUnwrap(EntityAppearance(entity, models: models))
             XCTAssertEqual(appearance.layer.lowercased(), profile.modelKey)
             let actual = appearance.placement(yaw: appearance.bodyYaw).matrix(appearance.modelTransform(entity))
-            let expected = reflection * (try matrix(sample.root))
+            let expected = try matrix(sample.root)
             maximumRoot = max(maximumRoot, error(actual, expected))
             XCTAssertLessThan(error(actual, expected), 0.00005, "\(sample.profile):\(profile.kind),yaw=\(sample.yaw),death=\(sample.death)")
             let bounds = try XCTUnwrap(EntityBounds.box(entity))

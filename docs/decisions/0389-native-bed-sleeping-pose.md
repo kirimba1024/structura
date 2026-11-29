@@ -2,6 +2,8 @@
 
 Статус: принято 01.11.2026 — AN1, сон; Debug/Release по 180 пакетных (3 необязательных пропуска) и 95 hosted на одном снимке, один посторонний отказ; quick.
 
+Ориентация живых моделей исправлена и проверена по [0831](0831-native-living-entity-orientation.md).
+
 `SleepingX/Y/Z` любого числового типа (Java floor/усечение) или `sleeping_pos`
 дают позу SLEEPING. LivingEntityRenderer 1.21.1 до scale сдвигает модель на
 −facing·(eyeHeight(STANDING) − 0.1), если в сохранённой клетке кровать, и вместо

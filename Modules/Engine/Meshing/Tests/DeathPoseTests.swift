@@ -50,7 +50,7 @@ final class DeathPoseTests: XCTestCase {
             let appearance = try XCTUnwrap(EntityAppearance(entity, models: models))
             XCTAssertEqual(LivingRootPose.usesSleepingPose(entity.data), profile.sleepingPose)
             let actual = appearance.placement(yaw: appearance.bodyYaw).matrix(appearance.modelTransform(entity, bed: profile.sleeping ? bed : nil))
-            let expected = normalized(try matrix(sample.matrix), profile: profile)
+            let expected = try matrix(sample.matrix)
             var error: Float = 0
             for column in 0..<4 { for row in 0..<4 { error = max(error, abs(actual[column][row] - expected[column][row])) } }
             maximum = max(maximum, error)
@@ -98,7 +98,7 @@ final class DeathPoseTests: XCTestCase {
             let motion = EntityPartMotion(joints: [], deathAngle: DeathPose.angle(profile.kind)).placed(
                 placement, root: appearance.reactionRoot(entity, coordinates: coordinates, offset: .zero))
             let actual = EntityMotion.sample(motion, at: Double(sample.ticks) / 20, clip: .death).matrix * placement
-            let expected = normalized(try matrix(sample.matrix), profile: profile)
+            let expected = try matrix(sample.matrix)
             for column in 0..<4 {
                 for row in 0..<4 { XCTAssertEqual(actual[column][row], expected[column][row], accuracy: 0.00005, "\(sample.profile),\(sample.ticks)") }
             }
@@ -160,7 +160,7 @@ final class DeathPoseTests: XCTestCase {
             guard kinds.contains(profile.kind), !profile.sleepingPose else { continue }
             let desired = profile.entity(yaw: sample.yaw, ticks: sample.ticks)
             guard EntityHeadPose.read(desired, models: models).range != nil else { continue }
-            let native = normalized(try matrix(sample.matrix), profile: profile) * (try head(desired, models: models).local)
+            let native = try matrix(sample.matrix) * head(desired, models: models).local
             let origin = SIMD3<Double>(SIMD3(native.columns.3.x, native.columns.3.y, native.columns.3.z))
             let vector = native * SIMD4<Float>(0, 0, -1, 0)
             let target = origin + simd_normalize(SIMD3<Double>(SIMD3(vector.x, vector.y, vector.z))) * 4
@@ -215,11 +215,6 @@ final class DeathPoseTests: XCTestCase {
         case "-Infinity": -.infinity
         default: try XCTUnwrap(Double(text))
         }
-    }
-
-    private func normalized(_ matrix: simd_float4x4, profile: NativeDeathRootProfile) -> simd_float4x4 {
-        let reflected = !profile.sleepingPose && profile.kind != "shulker"
-        return simd_float4x4(diagonal: SIMD4<Float>(reflected ? -1 : 1, 1, reflected ? -1 : 1, 1)) * matrix
     }
 
     private func matrix(_ values: [Float]) throws -> simd_float4x4 {

@@ -121,7 +121,7 @@ final class EntityHeadPoseTests: XCTestCase {
             let head = try XCTUnwrap(models.parts["COW"]?.children["head"])
             let p = try matrix(XCTUnwrap(named.matrices["0-\(yaw)"])) * SIMD4(head.transform[0], head.transform[1], head.transform[2], 1)
             let actual = try XCTUnwrap(EntityHeadPose.read(cow, models: models).origin)
-            let expected = cow.position + SIMD3<Double>(-Double(p.x), Double(p.y), -Double(p.z))
+            let expected = cow.position + SIMD3<Double>(Double(p.x), Double(p.y), Double(p.z))
             for axis in 0..<3 { XCTAssertEqual(actual[axis], expected[axis], accuracy: 0.00002) }
         }
         let head = try XCTUnwrap(models.parts["SHULKER"]?.children["head"])
@@ -195,7 +195,7 @@ final class EntityHeadPoseTests: XCTestCase {
         let named = try entity("minecraft:cow", pitch: 12, yaw: -61, fields: ["DeathTime": .short(5), "CustomName": .string("Dinnerbone")])
         let origin = try XCTUnwrap(EntityHeadPose.read(plain, models: models).origin)
         XCTAssertEqual(EntityHeadPose.read(named, models: models).origin, origin)
-        for offset in [SIMD3<Double>(2, -1.5, 3), SIMD3(-3, 1, 0.5)] {
+        for offset in [SIMD3<Double>(-2, -1.5, -3), SIMD3(3, 1, -0.5)] {
             let expected = try XCTUnwrap(EntityHeadPose.aim(plain, models: models, to: origin + offset))
             XCTAssertEqual(EntityHeadPose.aim(named, models: models, to: origin + offset), SIMD2(expected.x, -expected.y))
         }

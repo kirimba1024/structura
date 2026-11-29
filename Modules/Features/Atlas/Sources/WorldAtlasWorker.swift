@@ -94,6 +94,11 @@ package enum WorldAtlasWorker {
             }
         }
         let overview = try AtlasOverviewBuilder(bounds: catalog.bounds, columns: catalog.columns, sourceKey: sourceKey)
+        if previous == nil, catalog.columns >= 4096,
+            let initial = try AtlasBuilder.seedOverview(overview, world: request.world, catalog: catalog, materials: materials, issue: { publish(.issue($0)) })
+        {
+            publish(.overview(initial))
+        }
         let refinement = WorldAtlasRefinement(
             catalog: catalog, source: source, materials: materials, cache: cache, store: store, demand: demand,
             previous: previous?.sourceKey == sourceKey ? previous : nil, limit: max(1, min(64, request.quotaBytes / 4 / 3_000_000)), publish: publish)

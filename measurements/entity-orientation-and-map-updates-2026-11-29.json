@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-29",
+  "head": "204fe2b2719d2d70966b3decc121bda935995af3",
+  "verification": [
+    {
+      "command": "./dev test LivingRootPoseTests SleepingSpecialRootTests DeathPoseTests NamedSpecialRootTests EntityHeadPoseTests RidingPoseTests EntityHeadControlTests NamedEntityPoseRenderingTests EntityOutlineRenderingTests",
+      "run": "20261129T132808.544559Z-261cd9",
+      "pid": 90313,
+      "source_sha256": "9fbd077673d87a5adff4a6167414df2464a8996ec628da7203983874b8feb442",
+      "sources_unchanged": true,
+      "package_passed": 28,
+      "hosted_passed": 12,
+      "hosted_failed": 1,
+      "failure": "Starting the same Move after Cancel compared against the cancelled pose, leaving Preview absent"
+    },
+    {
+      "command": "STRUCTURA_PERFORMANCE=1 ./dev test EntityHeadControlTests NamedEntityPoseRenderingTests EntityOutlineRenderingTests MapTextureUpdateTests/testLargeMapUpdatesMeasureAssemblyFrameUploadAndMemory --configuration Release",
+      "run": "20261129T133107.989058Z-c43f5e",
+      "pid": 91039,
+      "source_sha256": "9e9ca4441c23a1863f2c8f0ee558e06033b97ede44ceabc8679bf72e185bf45c",
+      "sources_unchanged": true,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "orientation": {
+    "native_root_matrices_compared_without_reflection": 4420,
+    "maximum_absolute_matrix_error": 0.000038146973,
+    "native_look_rays": 144,
+    "cancel_and_repeat_verified_in_release": true
+  },
+  "large_map_update": {
+    "scope": "Release, 1024x1024 Surface, 4096 ready 16x16 tiles, 8 color-only changes per fraction, offscreen GPU readback at 640x640",
+    "all_frames_equal_to_fresh_reference": true,
+    "medians": [
+      {"changed_tiles": 1, "assembly_ms": 1.185, "fresh_assembly_ms": 7.193, "tiles_to_readback_ms": 5.272, "gpu_upload_bytes": 1536},
+      {"changed_tiles": 256, "assembly_ms": 1.731, "fresh_assembly_ms": 6.843, "tiles_to_readback_ms": 6.110, "gpu_upload_bytes": 393216},
+      {"changed_tiles": 4096, "assembly_ms": 7.470, "fresh_assembly_ms": 6.842, "tiles_to_readback_ms": 15.829, "gpu_upload_bytes": 6291456}
+    ],
+    "limits": "One process and ready synthetic tiles. Exact pixels, depths, heights and coverage checked. Memory is from process stage snapshots, not an isolated peak, and physical display timing is outside the result."
+  }
+}

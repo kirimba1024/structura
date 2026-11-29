@@ -1,0 +1,44 @@
+{
+  "date": "2026-11-29",
+  "head": "204fe2b2719d2d70966b3decc121bda935995af3",
+  "verification": [
+    {
+      "command": "./dev test AtlasOverviewTests WorldAtlasWorkerTests WorldAtlasSessionTests",
+      "run": "20261129T131505.123139Z-283baa",
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "command": "./dev test TrackpadRotationTests IsolateCameraTests JigsawStartTests SheetDismissalTests WorldAtlasLargeWorldTests",
+      "run": "20261129T132149.048276Z-e8f454",
+      "pid": 88882,
+      "source_sha256": "0a5095a3b0c4515d17161f05a0809f527d99555b81d4878c54ddf7e937bfed70",
+      "sources_unchanged": true,
+      "passed": 17,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "atlas": {
+    "mode": "read-only world A, cold derived cache, local Minecraft 1.21.1 client, child worker stopped after the coarse coverage target",
+    "previous_30_second_colored_cells": 9,
+    "grid": [15, 14],
+    "colored_cells": 171,
+    "colored_quadrants": 4,
+    "coarse_overview_seconds": 10.3096,
+    "first_offscreen_frame_seconds": 10.3599,
+    "actual_known_source_cells": 43776,
+    "worker_cpu_seconds": 9.5105,
+    "child_peak_rss_bytes": 206864384,
+    "source_metadata_sha256": "ca0ec3769b6e65550bf2625777d9817023fa6b9c458f0058cf3a593d69bfcdcb",
+    "source_metadata_unchanged": true,
+    "temporary_cache_removed": true
+  },
+  "limits": {
+    "app_host": "Run 20261129T131625.135120Z-03d4b7 was interrupted after about five minutes waiting for AppKit/XCTest with the display asleep. It produced the worker binary but no test evidence.",
+    "native_input": "Offscreen AppKit events covered both supported Isolate gestures, existing trackpad rotation and the new repeated placement case. Physical trackpad motion, Spotlight results in a visible window, JIG08-05 and display timing were not certified.",
+    "unavailable_inputs": "Historical UX04/LOG04 records, old-game registries for BUG23-29, local Jigsaw server runtime and macOS 15 with a Developer ID identity were unavailable.",
+    "deferred": "SEM37 remained stopped by the user. 0572, JIG27 and clouds behind glass retained their prior deferrals."
+  }
+}

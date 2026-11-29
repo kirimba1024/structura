@@ -97,7 +97,7 @@ enum EntityTransformMode: String, CaseIterable {
         if !enabled || !matchesSelection(in: session) || self.pose(in: session) == nil { activate(.move, in: session) }
         guard finishing == nil, enabled, let original, let editing = session.editing, !editing.busy else { return }
         do {
-            let source = candidate ?? original
+            let source = player == nil && editing.preview == nil ? original : candidate ?? original
             let changed = try transformed(pose, from: source, in: session)
             candidate = changed
             if let player {

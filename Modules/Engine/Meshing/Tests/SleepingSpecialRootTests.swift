@@ -93,8 +93,7 @@ final class SleepingSpecialRootTests: XCTestCase {
             XCTAssertEqual(LivingRootPose.asleep(entity), profile.sleepingPose && sample.death == 0)
             XCTAssertEqual(try XCTUnwrap(EntityBounds.standingEyeHeight(entity)), profile.eye, accuracy: 0.00001)
             let actual = appearance.placement(yaw: appearance.bodyYaw).matrix(appearance.modelTransform(entity, bed: bed))
-            let reflected = !profile.sleepingPose && profile.kind != "shulker"
-            let expected = simd_float4x4(diagonal: SIMD4<Float>(reflected ? -1 : 1, 1, reflected ? -1 : 1, 1)) * (try matrix(sample.matrix))
+            let expected = try matrix(sample.matrix)
             var difference: Float = 0
             for column in 0..<4 { for row in 0..<4 { difference = max(difference, abs(actual[column][row] - expected[column][row])) } }
             maximum = max(maximum, difference)

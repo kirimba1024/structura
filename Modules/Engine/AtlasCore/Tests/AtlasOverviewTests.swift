@@ -1,8 +1,9 @@
-import AtlasCore
 import Foundation
 import Minecraft
 import WorldModel
 import XCTest
+
+@testable import AtlasCore
 
 final class AtlasOverviewTests: XCTestCase {
     private let source = String(repeating: "a", count: 64)
@@ -70,5 +71,35 @@ final class AtlasOverviewTests: XCTestCase {
             XCTAssertLessThanOrEqual(overview.origin[0], x)
             XCTAssertGreaterThan(overview.origin[0] + overview.width * overview.step, x + 32_767)
         }
+    }
+
+    func testEarlyOverviewSamplesOccupiedCellsAndYieldsToDetailedColors() throws {
+        let builder = try AtlasOverviewBuilder(bounds: [0, 0, 1023, 1023], columns: 4096, sourceKey: source)
+        let center = ColumnAddress(x: 3, z: 3)
+        let east = ColumnAddress(x: 35, z: 3)
+        let south = ColumnAddress(x: 3, z: 35)
+        let southeast = ColumnAddress(x: 35, z: 35)
+        let missing = ColumnAddress(x: 11, z: 3)
+        var addresses: [ColumnAddress] = []
+        let seed = try XCTUnwrap(
+            builder.seed(from: [.init(x: 0, z: 0), center, east, south, southeast, missing]) { column in
+                addresses.append(column)
+                guard column != missing else { return nil }
+                var surface = AtlasSurface()
+                surface.colors = .init(repeating: SIMD4(1, 0, 0, 1), count: 256)
+                return surface
+            })
+        XCTAssertEqual(Set(addresses), [center, east, south, southeast, missing])
+        XCTAssertEqual(seed.step, 128)
+        XCTAssertEqual(seed.width, 8)
+        XCTAssertEqual(seed.height, 8)
+        XCTAssertEqual(seed.knownSourceCells, 4 * 256)
+        XCTAssertEqual(seed.rgba[7], 0)
+        XCTAssertEqual(seed.rgba[(4 + 4 * seed.width) * 4], 255)
+        let fine = try builder.replace(tile([(.init(x: 0, z: 0), .init(0, 0, 1, 1))]))
+        XCTAssertEqual(fine.knownSourceCells, seed.knownSourceCells)
+        XCTAssertEqual(Array(fine.rgba.prefix(4)), [0, 0, 255, 255])
+        XCTAssertEqual(fine.rgba[(4 + 4 * fine.width) * 4], 255)
+        XCTAssertEqual(fine.rgba[7], 0)
     }
 }

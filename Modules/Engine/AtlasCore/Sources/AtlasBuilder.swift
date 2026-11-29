@@ -37,6 +37,29 @@ package struct AtlasBuildResult: Codable, Sendable {
 }
 
 package enum AtlasBuilder {
+    package static func seedOverview(
+        _ overview: AtlasOverviewBuilder, world: URL, catalog: AtlasCatalog, materials: MaterialLibrary,
+        issue: (AtlasIssue) -> Void
+    ) throws -> AtlasOverview? {
+        let raster = AtlasSurfaceRaster(materials: materials)
+        let reader = AnvilReader(world: world)
+        var issues = 0
+        return try overview.seed(from: catalog.jobs.lazy.flatMap(\.columns)) { address in
+            do {
+                guard let source = try reader.source(address) else { throw WorldError.invalid("Catalogued chunk disappeared during the atlas read") }
+                return try raster.render(AtlasTerrainSource(source, address: address), check: { try Task.checkCancellation() })
+            } catch WorldError.notGenerated {
+                return nil
+            } catch is CancellationError {
+                throw CancellationError()
+            } catch {
+                if issues < 16 { issue(AtlasIssue(error, phase: "terrain", location: "\(address.x),\(address.z)")) }
+                issues += 1
+                return nil
+            }
+        }
+    }
+
     package static func build(
         world: URL, catalog: AtlasCatalog, materials: MaterialLibrary, store: AtlasTileStore,
         workers: Int, reuse: Bool, limit: Int? = nil, partialInterval: Double? = nil,

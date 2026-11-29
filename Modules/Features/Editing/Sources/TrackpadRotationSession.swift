@@ -35,7 +35,7 @@ import WorldModel
             cancel()
             return nil
         }
-        return motionEnabled ? PreviewRotation(center: center, radians: RotationSense.radians(degrees, around: .y)) : nil
+        return motionEnabled && preview != nil ? PreviewRotation(center: center, radians: RotationSense.radians(degrees, around: .y)) : nil
     }
 
     @discardableResult package func update(_ delta: Double, camera: CameraSnapshot, counterclockwise: Int? = nil, in editing: EditingSession) -> Bool {
@@ -74,8 +74,11 @@ import WorldModel
     }
 
     private func prepare(in editing: EditingSession) {
-        let ticket = generation
         let placed = editing.preview?.placement
+        if let placed {
+            guard placed.repeatCount == 1, placed.tail == nil, placed.blocks, placed.creatures, placed.includeAir, case .any = placed.predicate else { return }
+        }
+        let ticket = generation
         let request = editing.selectionRequest
         let source = placed == nil ? request : placed?.source
         let version = selectionVersion

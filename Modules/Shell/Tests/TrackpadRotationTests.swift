@@ -95,6 +95,46 @@ import simd
         await fixture.session.shutdown()
     }
 
+    func testTrackpadKeepsRepeatedPreviewAndUsesWorldStepOnRelease() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        let value = BlockClipboard(
+            dataVersion: 3955, size: .init(2, 1, 1), palette: [.init(name: "minecraft:stone", properties: [:])], indices: [0, 0], objects: [])
+        let origin = BlockPosition(x: 5, y: 2, z: 4)
+        let step = SIMD3(4, 0, 0)
+        let plan = PlacementPlan(clipboard: value, origin: origin, repeatCount: 2, step: step)
+        editing.setApplyImmediately(false)
+        editing.replacePreview(.placement(plan), accepting: nil)
+        await editing.previewWork.wait()
+        editing.rotationAxes = [.y]
+        let preview = try XCTUnwrap(editing.presentedPreview?.render)
+        let revision = await editing.document.revision
+        let gesture = TrackpadRotationSession()
+        let camera = CameraSnapshot(position: SIMD3(12, 20, -15), forward: SIMD3(0, -0.5, 1), aspect: 1, inputAt: nil)
+        XCTAssertTrue(gesture.update(90, camera: camera, counterclockwise: 1, in: editing))
+        await gesture.waitForPreview()
+        XCTAssertNil(gesture.preview)
+        XCTAssertNil(gesture.rotation(in: editing))
+        XCTAssertEqual(editing.presentedPreview?.render?.identity, preview.identity)
+        XCTAssertEqual(editing.preview?.placement?.extent, plan.extent)
+        gesture.finish(in: editing)
+        await gesture.waitUntilIdle()
+        let turned = try XCTUnwrap(editing.preview?.placement)
+        XCTAssertEqual(turned.clipboard.size, .init(1, 1, 2))
+        XCTAssertEqual(turned.repeatCount, 2)
+        XCTAssertEqual(turned.step, step)
+        let beforeApply = await editing.document.revision
+        XCTAssertEqual(beforeApply, revision)
+        editing.apply()
+        await editing.waitForAction()
+        let status = await editing.document.status()
+        XCTAssertTrue(status.canUndo)
+        XCTAssertEqual(status.revision, revision + 1)
+        await fixture.session.shutdown()
+    }
+
     func testCancelAndReduceMotionLeaveTheDocumentAndPreviousPreviewIntact() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
