@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-29",
+  "scope": "T12 / M1–M2: offscreen world-frame completion during renderer replacement",
+  "status": "passed",
+  "platform": {
+    "name": "macOS",
+    "version": "27.2.1",
+    "build": "26B131"
+  },
+  "verification": {
+    "command": "xcodebuild test -configuration Debug -destination platform=macOS,arch=arm64 -enableAddressSanitizer YES -parallel-testing-enabled NO -only-testing:StructuraTests/MetalRendererLifetimeTests",
+    "included_xcode_test_sources": [
+      "Modules/Shell/Tests/MetalRendererLifetimeTests.swift",
+      "Modules/Shell/Tests/SceneCapture.swift"
+    ],
+    "run": "build/dev/runs/20261129T010557.451564Z-1f18b6/run.json",
+    "log": "build/dev/runs/20261129T010557.451564Z-1f18b6/metal-renderer-lifetime.log",
+    "pid": 87737,
+    "seconds": 6.065,
+    "head": "a8b57e28cf7f81e869e1be4a467e79fc6e34a186",
+    "source_sha256": "46c4d92506763b19301a06bd3224365332156bd635305e1fed7b6cf97e3eed78",
+    "sources_unchanged": true,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "case": "StructuraTests/MetalRendererLifetimeTests/testRetiringRendererDrainsItsGPUWorkWhileReplacementRenders",
+    "case_seconds": 0.10971105098724365
+  },
+  "observations": {
+    "old_gpu_frames_in_flight_before_release": 1,
+    "old_renderer_resident_geometry_bytes_after_eviction": 0,
+    "submitted_old_frame_callbacks_after_release": 1,
+    "old_gpu_frames_in_flight_after_finish": 0,
+    "old_center_bgra_after_eviction": [
+      0,
+      0,
+      255,
+      255
+    ],
+    "replacement_center_bgra_while_old_gpu_work_waits": [
+      0,
+      255,
+      0,
+      255
+    ],
+    "replacement_frame_bytes_unchanged_after_old_callback": 16384,
+    "late_submission_to_old_renderer": "Renderer unavailable"
+  },
+  "limits": [
+    "One macOS arm64 machine",
+    "World offscreen rendering",
+    "TSan, drawable presentation and macOS 15 were not run"
+  ],
+  "files_sha256": {
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "924dec6b89c381d6d678c1ec6e28a37512f400c4163576b43066a470d97f580b",
+    "Modules/Shell/Tests/MetalRendererLifetimeTests.swift": "83dedd3d0101dc26117d79eb007410071a112dec039021fe3f408042e42af5f8",
+    "Modules/Shell/Tests/SceneCapture.swift": "a9a06cc390dbc2b3c12c5f54e87f279548419e93f4b8256d9b778e41601d502f"
+  },
+  "repository_checks": {
+    "worktree_quick": {
+      "run": "build/dev/runs/20261129T010640.757173Z-5ffe73/run.json",
+      "repository_policy": "passed",
+      "source_format": "failed in seven paths outside the change",
+      "formatting_failure_paths": [
+        "Modules/Engine/Document/Sources/NBTEditing.swift",
+        "Modules/Engine/WorldFiles/Sources/DocumentWrite.swift",
+        "Modules/Features/Editing/Sources/EditingEntities.swift",
+        "Modules/Features/Editing/Sources/EditingSaving.swift",
+        "Modules/Shell/Tests/BulkNBTWorkflowTests.swift",
+        "Modules/Shell/Tests/SaveOwnerRoutingTests.swift",
+        "Modules/Shell/Tests/SearchWorkspaceTests.swift"
+      ]
+    },
+    "scoped_and_remaining_checks": {
+      "run": "build/dev/runs/20261129T010737.881503Z-a092d3/run.json",
+      "steps": {
+        "metal-source-format": "passed",
+        "architecture": "passed",
+        "module-map": "passed",
+        "tool-tests": "passed"
+      }
+    }
+  }
+}

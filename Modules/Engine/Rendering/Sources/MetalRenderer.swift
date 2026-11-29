@@ -318,7 +318,7 @@ package actor MetalRenderer: TerrainDestination {
 
     package init(
         device: any MTLDevice, materials: MaterialLibrary, openedAt: Double, byteLimit: Int = 768 << 20, diagnostics: DiagnosticMode = .normal,
-        materialStore: RenderMaterialStore? = nil,
+        materialStore: RenderMaterialStore? = nil, commandQueue: (any MTLCommandQueue)? = nil,
         modelAllocator: (@Sendable ([PreviewVertex]) -> (any MTLBuffer)?)? = nil,
         geometryAllocator: (@Sendable (UnsafeRawBufferPointer) -> (any MTLBuffer)?)? = nil
     ) throws {
@@ -329,7 +329,10 @@ package actor MetalRenderer: TerrainDestination {
                 vertices.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) }
             }
         allocateGeometryBuffer = geometryAllocator ?? { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) }
-        guard let queue = device.makeCommandQueue(), let library = try? device.makeDefaultLibrary(bundle: RenderingResources.bundle) else {
+        guard let queue = commandQueue ?? device.makeCommandQueue(), queue.device === device else {
+            throw WorldError.invalid("Metal command queue is unavailable for this device")
+        }
+        guard let library = try? device.makeDefaultLibrary(bundle: RenderingResources.bundle) else {
             throw WorldError.invalid("Metal library is unavailable")
         }
         self.queue = queue
