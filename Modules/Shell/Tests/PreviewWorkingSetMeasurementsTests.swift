@@ -76,11 +76,13 @@ import XCTest
         report["live_observed_preview_buffers"] = references.liveBuffers
         report["last_terrain_observation"] = references.lastTerrainObservation as Any? ?? NSNull()
         report["bounds"] = ["resident_bytes": residentBudget, "footprint_bytes": footprintBudget, "maximum_sample_gap_ms": 100]
+        report["energy_scope"] = "Kernel-accounted process CPU energy in joules from RUSAGE_INFO_V6, including fixture and observation work within each cycle."
+        report["gpu_scope"] = "Completed Metal frame durations and device allocation samples at preview stage boundaries."
         report["limits"] = [
             "Sampled process memory is a lower bound on the peak; allocator retention is not a live-resource count.",
             "One warmup and three measured rounds; descriptive samples, no causal speed or unbounded-retention claim.",
             "Weak buffer observations cover opaque/overlay/BLEND vertices and masks, not internal animation/order buffers.",
-            "No artificial memory pressure, visible window, input-to-present or whole-system energy measurement.",
+            "No artificial memory pressure, visible window, input-to-present, GPU energy or whole-system energy measurement.",
             "No Apply, Save or source-world write is submitted.",
         ]
         if let supplied {
@@ -125,12 +127,12 @@ import XCTest
             let editing = driver.editing
             let initial = await editing.document.status()
             let camera = driver.session.camera.position
-            let small = SIMD3(8, 8, 8)
+            let detailed = large ? SIMD3(32, 16, 32) : SIMD3(8, 8, 8)
             let cases = [
-                ("dense", large ? SIMD3(64, 32, 64) : small),
-                ("mixed", large ? SIMD3(48, 32, 48) : small),
-                ("transparent", large ? SIMD3(64, 16, 64) : small),
-                ("sparse", large ? SIMD3(128, 128, 128) : small),
+                ("dense", detailed),
+                ("mixed", detailed),
+                ("transparent", detailed),
+                ("sparse", large ? SIMD3(128, 128, 128) : detailed),
             ]
             let origin = BlockPosition(
                 x: Int(floor(camera.x / 16)) * 16 + (large ? 0 : 4),
@@ -141,25 +143,30 @@ import XCTest
                 for (kind, size) in cases {
                     let started = ProcessInfo.processInfo.systemUptime
                     let beforeCPU = ScenarioBenchmark.cpuTime()
+                    let beforeEnergy = previewAuditCPUEnergy()
+                    let beforeDeviceBytes = device.currentAllocatedSize
                     let value = try await Task.detached { try previewAuditValue(size: size, kind: kind) }.value
                     let boundsOnly = large && kind == "sparse"
                     let movement = boundsOnly ? 16 : 1
                     editing.retainClipboard(value)
                     try editing.preparePlacement(stamping: false, followCursor: false, origin: origin)
                     try await ready(editing, stage: "\(kind) round \(round) Preview", boundsOnly: boundsOnly)
-                    _ = try await driver.draw(action: kind + " Preview")
+                    let preview = try await driver.draw(action: kind + " Preview")
+                    let previewDeviceBytes = device.currentAllocatedSize
                     references.observe(editing, renderer: driver.renderer)
                     guard editing.movePreview(to: origin + SIMD3(movement, 0, 0)) else {
                         throw WorldError.invalid("Preview refused movement at \(kind) round \(round): \(editing.statusModel.message)")
                     }
                     try await ready(editing, stage: "\(kind) round \(round) Move", boundsOnly: boundsOnly)
-                    _ = try await driver.draw(action: kind + " Move")
+                    let moved = try await driver.draw(action: kind + " Move")
+                    let moveDeviceBytes = device.currentAllocatedSize
                     references.observe(editing, renderer: driver.renderer)
                     editing.transformAxis = .y
                     editing.mirrorAxis = .x
                     editing.transform(mirror: round.isMultiple(of: 2))
                     try await ready(editing, stage: "\(kind) round \(round) Transform", boundsOnly: boundsOnly)
                     let transformed = try await driver.draw(action: kind + " Transform")
+                    let transformDeviceBytes = device.currentAllocatedSize
                     references.observe(editing, renderer: driver.renderer)
                     editing.cancel()
                     await editing.waitForAction()
@@ -191,11 +198,16 @@ import XCTest
                         "preview_mode": boundsOnly ? "bounds" : "geometry",
                         "movement_blocks": movement,
                         "wall_ms": (ProcessInfo.processInfo.systemUptime - started) * 1000, "process_cpu_ms": ScenarioBenchmark.cpuTime() - beforeCPU,
+                        "process_cpu_energy_joules": previewAuditEnergyDifference(beforeEnergy) as Any? ?? NSNull(),
+                        "preview_gpu_ms": preview.gpuMilliseconds as Any? ?? NSNull(), "move_gpu_ms": moved.gpuMilliseconds as Any? ?? NSNull(),
                         "transform_gpu_ms": transformed.gpuMilliseconds as Any? ?? NSNull(), "cancel_gpu_ms": cancelled.gpuMilliseconds as Any? ?? NSNull(),
                         "loaded_columns": current.loaded, "source_cache_bytes": current.cpuBytes,
                         "terrain_mesh_builds": current.products.meshBuilds,
                         "terrain_mesh_builds_since_start": current.products.meshBuilds - terrain.products.meshBuilds,
                         "source_reads_since_start": current.readCount - terrain.readCount,
+                        "device_allocated_bytes_before_preview": beforeDeviceBytes,
+                        "device_allocated_bytes_with_preview": previewDeviceBytes,
+                        "device_allocated_bytes_after_move": moveDeviceBytes, "device_allocated_bytes_after_transform": transformDeviceBytes,
                         "device_allocated_bytes_after_cancel": device.currentAllocatedSize,
                         "live_preview_handles_after_cancel": references.liveHandles, "live_observed_preview_buffers_after_cancel": references.liveBuffers,
                         "memory_after_cancel": ProcessMemory.read()?.fields as Any? ?? NSNull(),

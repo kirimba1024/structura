@@ -1,0 +1,1838 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "R7/S4 read-only loaded R512 Preview, Move, Rotate/Mirror and Cancel; process CPU energy, process memory and Metal completion durations",
+  "verification": {
+    "runner_pid": 22637,
+    "head": "39d8edbfc81fd696779bf24479b044eddcba7cc2",
+    "source_sha256": "f74e22f2509863b33f40c0d477b9d7d49dfef086b26bf7c420bb6003de494cbc",
+    "run_report": "<PROJECT>/build/dev/runs/20261129T042803.266977Z-0fcdb5/run.json",
+    "seconds": 185.67,
+    "step": {
+      "pid": 22646,
+      "log": "<PROJECT>/build/dev/runs/20261129T042803.266977Z-0fcdb5/tests.log",
+      "command": [
+        "xcodebuild",
+        "-jobs",
+        "2",
+        "-quiet",
+        "-project",
+        "<PROJECT>/Structura.xcodeproj",
+        "-scheme",
+        "Structura",
+        "-destination",
+        "platform=macOS,arch=arm64",
+        "-configuration",
+        "Release",
+        "-derivedDataPath",
+        "<PROJECT>/build/dev/derived/release",
+        "CODE_SIGNING_ALLOWED=NO",
+        "ENABLE_TESTABILITY=YES",
+        "-resultBundlePath",
+        "<PROJECT>/build/dev/runs/20261129T042803.266977Z-0fcdb5/release.xcresult",
+        "-only-testing:StructuraTests/PreviewWorkingSetMeasurementsTests",
+        "test"
+      ],
+      "seconds": 185.046,
+      "status": "passed",
+      "exit_code": 0,
+      "tests": {
+        "result": "Passed",
+        "totalTestCount": 2,
+        "passedTests": 2,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": [],
+        "slowestTests": [
+          {
+            "test": "PreviewWorkingSetMeasurementsTests/testR512PreviewCancelCyclesMeasureTheLoadedWorkingSet()",
+            "seconds": 13.874047994613647,
+            "result": "Passed"
+          },
+          {
+            "test": "PreviewWorkingSetMeasurementsTests/testSmallWorldCancelCyclesReleasePreviewBuffersAndSessionOwners()",
+            "seconds": 0.5069139003753662,
+            "result": "Passed"
+          }
+        ]
+      }
+    },
+    "source_files_sha256": {
+      "Modules/Engine/Diagnostics/Sources/ProcessMemory.swift": "6b3f97d8400f36d8010fddf7da761eca6a97b7bcc958cdd3ab45502b30a65be5",
+      "Modules/Engine/Diagnostics/Sources/ProcessMemoryObservation.swift": "f4d006ecf87c0ef153ea351cc770780f56648ee6fb7e0cc9921610dd4200aaf8",
+      "Modules/Shell/Tests/FullRouteMeasurementDriver.swift": "364a1c3e682583d65ae398c50a08709bd8aed71fc6326aa1ad41eae70338da31",
+      "Modules/Shell/Tests/LargePreviewAuditTests.swift": "7bcc841b6c4b67290f96147cd13425aa19172284230786d314ab2ff7d093a4a1",
+      "Modules/Shell/Tests/PreviewWorkingSetMeasurementsTests.swift": "5868facf31dc3eb0d5578e36beedba95111966f026ce5c301b37e76cc8336ea0"
+    }
+  },
+  "first_attempt": {
+    "status": "failed",
+    "run_report": "<PROJECT>/build/dev/runs/20261129T041856.091131Z-40b891/run.json",
+    "source_sha256": "e49c35870606e0481e2650164d47d5e2b7224c42f699ff206e2c107d5ae29799",
+    "tests": {
+      "result": "Failed",
+      "totalTestCount": 2,
+      "passedTests": 1,
+      "failedTests": 1,
+      "skippedTests": 0,
+      "testFailures": [
+        {
+          "failureText": "failed: caught error: \"invalid(\"Preview not ready at dense round -1 Preview: Move the preview, click to fix its position, then Apply; Large preview: bounds only above 131,072 relit cells; Large preview: bounds only above 131,072 relit cells; edit=true, render=true\")\"",
+          "targetName": "StructuraTests",
+          "testIdentifier": 1,
+          "testIdentifierString": "PreviewWorkingSetMeasurementsTests/testR512PreviewCancelCyclesMeasureTheLoadedWorkingSet()",
+          "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PreviewWorkingSetMeasurementsTests/testR512PreviewCancelCyclesMeasureTheLoadedWorkingSet",
+          "testName": "testR512PreviewCancelCyclesMeasureTheLoadedWorkingSet()"
+        }
+      ]
+    },
+    "reason": "Preview not ready at dense round -1 Preview: Move the preview, click to fix its position, then Apply; Large preview: bounds only above 131,072 relit cells; Large preview: bounds only above 131,072 relit cells; edit=true, render=true",
+    "fixture_change": "Dense, mixed, and transparent R512 cases now share a 32x16x32 extent. The bounds-only case remains 128 cubed."
+  },
+  "input_integrity": {
+    "before": {
+      "files": 799,
+      "bytes": 2042792939,
+      "sha256": "8728ad8ee3050def9da885e18e9714bb2c8cb766a57618b146934425bccd5d5d",
+      "seconds": 0.70832325
+    },
+    "after": {
+      "files": 799,
+      "bytes": 2042792939,
+      "sha256": "8728ad8ee3050def9da885e18e9714bb2c8cb766a57618b146934425bccd5d5d",
+      "seconds": 1.1753132919999985,
+      "unchanged": true
+    },
+    "copy_count": 0,
+    "method": "SHA-256 of sorted relative path and size headers and all file bytes"
+  },
+  "r512": {
+    "summary": {
+      "measured_cycles": 12,
+      "warmup_cycles": 4,
+      "cpu_energy_total_joules": 28.433737221,
+      "completed_gpu_milliseconds": 678.5345417301869,
+      "gpu_samples": 48,
+      "rss_sample_max_gib": 1.27545166015625,
+      "footprint_sample_max_gib": 1.783342219889164,
+      "by_kind": {
+        "dense": {
+          "cycle_count": 3,
+          "cpu_energy_joules": {
+            "samples": [
+              2.221357974,
+              2.22077037,
+              2.213977616
+            ],
+            "median": 2.22077037,
+            "total": 6.6561059600000005
+          },
+          "completed_gpu_milliseconds": {
+            "samples": 12,
+            "total": 168.62916671379935,
+            "phase_medians": {
+              "preview_gpu_ms": 14.615166670409963,
+              "move_gpu_ms": 17.96166667190846,
+              "transform_gpu_ms": 15.435875000548549,
+              "cancel_gpu_ms": 7.961000010254793
+            }
+          },
+          "device_memory": {
+            "max_before_preview_bytes": 487358464,
+            "max_observed_bytes": 494239744,
+            "observed_after_cancel_bytes": [
+              487358464,
+              487358464,
+              487358464
+            ]
+          },
+          "wall_cycle_median_ms": 451.11495834134985
+        },
+        "mixed": {
+          "cycle_count": 3,
+          "cpu_energy_joules": {
+            "samples": [
+              1.782212816,
+              1.782948492,
+              1.753873935
+            ],
+            "median": 1.782212816,
+            "total": 5.319035243
+          },
+          "completed_gpu_milliseconds": {
+            "samples": 12,
+            "total": 173.9490416512126,
+            "phase_medians": {
+              "preview_gpu_ms": 16.992791672237217,
+              "move_gpu_ms": 17.23591666086577,
+              "transform_gpu_ms": 15.188374993158504,
+              "cancel_gpu_ms": 8.394333330215886
+            }
+          },
+          "device_memory": {
+            "max_before_preview_bytes": 487358464,
+            "max_observed_bytes": 495697920,
+            "observed_after_cancel_bytes": [
+              487358464,
+              487358464,
+              487358464
+            ]
+          },
+          "wall_cycle_median_ms": 361.37437498837244
+        },
+        "transparent": {
+          "cycle_count": 3,
+          "cpu_energy_joules": {
+            "samples": [
+              2.056113391,
+              2.097759743,
+              2.081462416
+            ],
+            "median": 2.081462416,
+            "total": 6.235335549999999
+          },
+          "completed_gpu_milliseconds": {
+            "samples": 12,
+            "total": 166.46604167181067,
+            "phase_medians": {
+              "preview_gpu_ms": 16.822375007905066,
+              "move_gpu_ms": 15.510041659581475,
+              "transform_gpu_ms": 17.7069583296543,
+              "cancel_gpu_ms": 6.081375002395362
+            }
+          },
+          "device_memory": {
+            "max_before_preview_bytes": 487358464,
+            "max_observed_bytes": 494419968,
+            "observed_after_cancel_bytes": [
+              487358464,
+              487358464,
+              487358464
+            ]
+          },
+          "wall_cycle_median_ms": 410.20587499951944
+        },
+        "sparse": {
+          "cycle_count": 3,
+          "cpu_energy_joules": {
+            "samples": [
+              3.405766832,
+              3.423811965,
+              3.393681671
+            ],
+            "median": 3.405766832,
+            "total": 10.223260468
+          },
+          "completed_gpu_milliseconds": {
+            "samples": 12,
+            "total": 169.49029169336427,
+            "phase_medians": {
+              "preview_gpu_ms": 18.52875000622589,
+              "move_gpu_ms": 16.44674999988638,
+              "transform_gpu_ms": 15.41749999159947,
+              "cancel_gpu_ms": 6.119416662841104
+            }
+          },
+          "device_memory": {
+            "max_before_preview_bytes": 487358464,
+            "max_observed_bytes": 487358464,
+            "observed_after_cancel_bytes": [
+              487358464,
+              487358464,
+              487358464
+            ]
+          },
+          "wall_cycle_median_ms": 643.681416666368
+        }
+      }
+    },
+    "report": {
+      "bounds": {
+        "footprint_bytes": 3221225472,
+        "maximum_sample_gap_ms": 100,
+        "resident_bytes": 2147483648
+      },
+      "cases": [
+        {
+          "cancel_gpu_ms": 6.085875007556751,
+          "cells": 16384,
+          "device_allocated_bytes_after_cancel": 487358464,
+          "device_allocated_bytes_after_move": 494206976,
+          "device_allocated_bytes_after_transform": 494206976,
+          "device_allocated_bytes_before_preview": 487358464,
+          "device_allocated_bytes_with_preview": 494239744,
+          "extent": [
+            32,
+            16,
+            32
+          ],
+          "kind": "dense",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 3357,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1325252608,
+            "physical_footprint_bytes": 1892042576,
+            "rss_bytes": 1316945920,
+            "virtual_bytes": 501580857344
+          },
+          "move_gpu_ms": 13.748416662565432,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 14.45675001014024,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 3.065576939,
+          "process_cpu_ms": 567.7259999999987,
+          "round": -1,
+          "source_cache_bytes": 268433925,
+          "source_reads_since_start": 3,
+          "terrain_mesh_builds": 3357,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 16.707916671293788,
+          "wall_ms": 486.2892083328916,
+          "warmup": true
+        },
+        {
+          "cancel_gpu_ms": 6.1726666608592495,
+          "cells": 16384,
+          "device_allocated_bytes_after_cancel": 487358464,
+          "device_allocated_bytes_after_move": 495566848,
+          "device_allocated_bytes_after_transform": 495697920,
+          "device_allocated_bytes_before_preview": 487358464,
+          "device_allocated_bytes_with_preview": 495648768,
+          "extent": [
+            32,
+            16,
+            32
+          ],
+          "kind": "mixed",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 3357,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1341145088,
+            "physical_footprint_bytes": 1906575208,
+            "rss_bytes": 1331494912,
+            "virtual_bytes": 501598486528
+          },
+          "move_gpu_ms": 16.795166666270234,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 16.7187083279714,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 1.775601143,
+          "process_cpu_ms": 315.8889999999992,
+          "round": -1,
+          "source_cache_bytes": 268433925,
+          "source_reads_since_start": 3,
+          "terrain_mesh_builds": 3357,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 16.97020832216367,
+          "wall_ms": 363.934833323583,
+          "warmup": true
+        },
+        {
+          "cancel_gpu_ms": 8.521374998963438,
+          "cells": 16384,
+          "device_allocated_bytes_after_cancel": 487358464,
+          "device_allocated_bytes_after_move": 493273088,
+          "device_allocated_bytes_after_transform": 494419968,
+          "device_allocated_bytes_before_preview": 487358464,
+          "device_allocated_bytes_with_preview": 493092864,
+          "extent": [
+            32,
+            16,
+            32
+          ],
+          "kind": "transparent",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 3357,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1341145088,
+            "physical_footprint_bytes": 1830799208,
+            "rss_bytes": 1331314688,
+            "virtual_bytes": 501598191616
+          },
+          "move_gpu_ms": 19.0627916745143,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 18.032874999335036,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 2.128563276,
+          "process_cpu_ms": 381.8139999999985,
+          "round": -1,
+          "source_cache_bytes": 268433925,
+          "source_reads_since_start": 3,
+          "terrain_mesh_builds": 3357,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 14.88950000202749,
+          "wall_ms": 430.6128333264496,
+          "warmup": true
+        },
+        {
+          "cancel_gpu_ms": 6.49566667561885,
+          "cells": 2097152,
+          "device_allocated_bytes_after_cancel": 487358464,
+          "device_allocated_bytes_after_move": 487358464,
+          "device_allocated_bytes_after_transform": 487358464,
+          "device_allocated_bytes_before_preview": 487358464,
+          "device_allocated_bytes_with_preview": 487358464,
+          "extent": [
+            128,
+            128,
+            128
+          ],
+          "kind": "sparse",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 3357,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1353777152,
+            "physical_footprint_bytes": 1852557184,
+            "rss_bytes": 1353777152,
+            "virtual_bytes": 501613953024
+          },
+          "move_gpu_ms": 15.195416679489426,
+          "movement_blocks": 16,
+          "preview_gpu_ms": 15.39362499897834,
+          "preview_mode": "bounds",
+          "process_cpu_energy_joules": 3.463072097,
+          "process_cpu_ms": 601.2339999999967,
+          "round": -1,
+          "source_cache_bytes": 268430231,
+          "source_reads_since_start": 9,
+          "terrain_mesh_builds": 3357,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 18.42525000392925,
+          "wall_ms": 653.9450833370211,
+          "warmup": true
+        },
+        {
+          "cancel_gpu_ms": 8.64637500490062,
+          "cells": 16384,
+          "device_allocated_bytes_after_cancel": 487358464,
+          "device_allocated_bytes_after_move": 494206976,
+          "device_allocated_bytes_after_transform": 494206976,
+          "device_allocated_bytes_before_preview": 487358464,
+          "device_allocated_bytes_with_preview": 494239744,
+          "extent": [
+            32,
+            16,
+            32
+          ],
+          "kind": "dense",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 3357,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1367605248,
+            "physical_footprint_bytes": 1858029440,
+            "rss_bytes": 1359249408,
+            "virtual_bytes": 501619163136
+          },
+          "move_gpu_ms": 17.96166667190846,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 14.615166670409963,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 2.221357974,
+          "process_cpu_ms": 404.5740000000005,
+          "round": 0,
+          "source_cache_bytes": 268430231,
+          "source_reads_since_start": 9,
+          "terrain_mesh_builds": 3357,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 15.435875000548549,
+          "wall_ms": 453.7652916624211,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 8.682791667524725,
+          "cells": 16384,
+          "device_allocated_bytes_after_cancel": 487358464,
+          "device_allocated_bytes_after_move": 495566848,
+          "device_allocated_bytes_after_transform": 495517696,
+          "device_allocated_bytes_before_preview": 487358464,
+          "device_allocated_bytes_with_preview": 495648768,
+          "extent": [
+            32,
+            16,
+            32
+          ],
+          "kind": "mixed",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 3357,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1370554368,
+            "physical_footprint_bytes": 1858586496,
+            "rss_bytes": 1359806464,
+            "virtual_bytes": 501619703808
+          },
+          "move_gpu_ms": 16.771875001722947,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 16.627749995677732,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 1.782212816,
+          "process_cpu_ms": 310.5509999999995,
+          "round": 0,
+          "source_cache_bytes": 268430231,
+          "source_reads_since_start": 9,
+          "terrain_mesh_builds": 3357,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 15.188374993158504,
+          "wall_ms": 358.92612500174437,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 6.130500012659468,
+          "cells": 16384,
+          "device_allocated_bytes_after_cancel": 487358464,
+          "device_allocated_bytes_after_move": 493273088,
+          "device_allocated_bytes_after_transform": 493387776,
+          "device_allocated_bytes_before_preview": 487358464,
+          "device_allocated_bytes_with_preview": 493092864,
+          "extent": [
+            32,
+            16,
+            32
+          ],
+          "kind": "transparent",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 3357,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1370554368,
+            "physical_footprint_bytes": 1857390464,
+            "rss_bytes": 1358610432,
+            "virtual_bytes": 501618475008
+          },
+          "move_gpu_ms": 17.922916667885147,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 16.87283333740197,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 2.056113391,
+          "process_cpu_ms": 362.7450000000026,
+          "round": 0,
+          "source_cache_bytes": 268430231,
+          "source_reads_since_start": 9,
+          "terrain_mesh_builds": 3357,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 18.022124990238808,
+          "wall_ms": 410.20587499951944,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 6.100750004407018,
+          "cells": 2097152,
+          "device_allocated_bytes_after_cancel": 487358464,
+          "device_allocated_bytes_after_move": 487358464,
+          "device_allocated_bytes_after_transform": 487358464,
+          "device_allocated_bytes_before_preview": 487358464,
+          "device_allocated_bytes_with_preview": 487358464,
+          "extent": [
+            128,
+            128,
+            128
+          ],
+          "kind": "sparse",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 3357,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1370554368,
+            "physical_footprint_bytes": 1854506880,
+            "rss_bytes": 1355726848,
+            "virtual_bytes": 501613953024
+          },
+          "move_gpu_ms": 17.570041673025116,
+          "movement_blocks": 16,
+          "preview_gpu_ms": 18.52875000622589,
+          "preview_mode": "bounds",
+          "process_cpu_energy_joules": 3.405766832,
+          "process_cpu_ms": 589.7769999999946,
+          "round": 0,
+          "source_cache_bytes": 268430231,
+          "source_reads_since_start": 9,
+          "terrain_mesh_builds": 3357,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 15.41749999159947,
+          "wall_ms": 644.8524166626157,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 7.961000010254793,
+          "cells": 16384,
+          "device_allocated_bytes_after_cancel": 487358464,
+          "device_allocated_bytes_after_move": 494206976,
+          "device_allocated_bytes_after_transform": 494206976,
+          "device_allocated_bytes_before_preview": 487358464,
+          "device_allocated_bytes_with_preview": 494239744,
+          "extent": [
+            32,
+            16,
+            32
+          ],
+          "kind": "dense",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 3357,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1370554368,
+            "physical_footprint_bytes": 1859684224,
+            "rss_bytes": 1360789504,
+            "virtual_bytes": 501618016256
+          },
+          "move_gpu_ms": 17.859916668385267,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 14.385500006028451,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 2.22077037,
+          "process_cpu_ms": 403.0109999999986,
+          "round": 1,
+          "source_cache_bytes": 268430231,
+          "source_reads_since_start": 9,
+          "terrain_mesh_builds": 3357,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 15.40220832976047,
+          "wall_ms": 451.11495834134985,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 6.186083322972991,
+          "cells": 16384,
+          "device_allocated_bytes_after_cancel": 487358464,
+          "device_allocated_bytes_after_move": 495566848,
+          "device_allocated_bytes_after_transform": 495697920,
+          "device_allocated_bytes_before_preview": 487358464,
+          "device_allocated_bytes_with_preview": 495648768,
+          "extent": [
+            32,
+            16,
+            32
+          ],
+          "kind": "mixed",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 3357,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 1860159360,
+            "rss_bytes": 1361199104,
+            "virtual_bytes": 501616328704
+          },
+          "move_gpu_ms": 17.720833333441988,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 16.992791672237217,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 1.782948492,
+          "process_cpu_ms": 312.86799999999494,
+          "round": 1,
+          "source_cache_bytes": 268430231,
+          "source_reads_since_start": 9,
+          "terrain_mesh_builds": 3357,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 17.812625010265037,
+          "wall_ms": 362.7706666738959,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 6.0545000014826655,
+          "cells": 16384,
+          "device_allocated_bytes_after_cancel": 487358464,
+          "device_allocated_bytes_after_move": 493273088,
+          "device_allocated_bytes_after_transform": 494419968,
+          "device_allocated_bytes_before_preview": 487358464,
+          "device_allocated_bytes_with_preview": 493092864,
+          "extent": [
+            32,
+            16,
+            32
+          ],
+          "kind": "transparent",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 3357,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 1859815296,
+            "rss_bytes": 1360855040,
+            "virtual_bytes": 501615460352
+          },
+          "move_gpu_ms": 15.510041659581475,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 14.824875004705973,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 2.097759743,
+          "process_cpu_ms": 382.71399999999994,
+          "round": 1,
+          "source_cache_bytes": 268430231,
+          "source_reads_since_start": 9,
+          "terrain_mesh_builds": 3357,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 17.7069583296543,
+          "wall_ms": 424.7952083387645,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 6.17320834135171,
+          "cells": 2097152,
+          "device_allocated_bytes_after_cancel": 487358464,
+          "device_allocated_bytes_after_move": 487358464,
+          "device_allocated_bytes_after_transform": 487358464,
+          "device_allocated_bytes_before_preview": 487358464,
+          "device_allocated_bytes_with_preview": 487358464,
+          "extent": [
+            128,
+            128,
+            128
+          ],
+          "kind": "sparse",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 3357,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 1854310272,
+            "rss_bytes": 1355350016,
+            "virtual_bytes": 501609938944
+          },
+          "move_gpu_ms": 16.44674999988638,
+          "movement_blocks": 16,
+          "preview_gpu_ms": 18.913374995463528,
+          "preview_mode": "bounds",
+          "process_cpu_energy_joules": 3.423811965,
+          "process_cpu_ms": 587.2250000000058,
+          "round": 1,
+          "source_cache_bytes": 268430231,
+          "source_reads_since_start": 9,
+          "terrain_mesh_builds": 3357,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 17.515041676233523,
+          "wall_ms": 643.681416666368,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 6.076041667256504,
+          "cells": 16384,
+          "device_allocated_bytes_after_cancel": 487358464,
+          "device_allocated_bytes_after_move": 494206976,
+          "device_allocated_bytes_after_transform": 494206976,
+          "device_allocated_bytes_before_preview": 487358464,
+          "device_allocated_bytes_with_preview": 494239744,
+          "extent": [
+            32,
+            16,
+            32
+          ],
+          "kind": "dense",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 3357,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 1854310272,
+            "rss_bytes": 1355350016,
+            "virtual_bytes": 501609938944
+          },
+          "move_gpu_ms": 19.10604166914709,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 14.672375007648952,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 2.213977616,
+          "process_cpu_ms": 401.9270000000033,
+          "round": 2,
+          "source_cache_bytes": 268430231,
+          "source_reads_since_start": 9,
+          "terrain_mesh_builds": 3357,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 16.507000007550232,
+          "wall_ms": 451.0067083319882,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 8.394333330215886,
+          "cells": 16384,
+          "device_allocated_bytes_after_cancel": 487358464,
+          "device_allocated_bytes_after_move": 495566848,
+          "device_allocated_bytes_after_transform": 495517696,
+          "device_allocated_bytes_before_preview": 487358464,
+          "device_allocated_bytes_with_preview": 495648768,
+          "extent": [
+            32,
+            16,
+            32
+          ],
+          "kind": "mixed",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 3357,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 1860061056,
+            "rss_bytes": 1361100800,
+            "virtual_bytes": 501615689728
+          },
+          "move_gpu_ms": 17.23591666086577,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 17.744916665833443,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 1.753873935,
+          "process_cpu_ms": 311.89100000000326,
+          "round": 2,
+          "source_cache_bytes": 268430231,
+          "source_reads_since_start": 9,
+          "terrain_mesh_builds": 3357,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 14.59074999729637,
+          "wall_ms": 361.37437498837244,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 6.081375002395362,
+          "cells": 16384,
+          "device_allocated_bytes_after_cancel": 487358464,
+          "device_allocated_bytes_after_move": 493273088,
+          "device_allocated_bytes_after_transform": 493387776,
+          "device_allocated_bytes_before_preview": 487358464,
+          "device_allocated_bytes_with_preview": 493092864,
+          "extent": [
+            32,
+            16,
+            32
+          ],
+          "kind": "transparent",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 3357,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 1858848640,
+            "rss_bytes": 1359888384,
+            "virtual_bytes": 501614460928
+          },
+          "move_gpu_ms": 15.486874995986,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 16.822375007905066,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 2.081462416,
+          "process_cpu_ms": 364.1360000000059,
+          "round": 2,
+          "source_cache_bytes": 268430231,
+          "source_reads_since_start": 9,
+          "terrain_mesh_builds": 3357,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 15.030666661914438,
+          "wall_ms": 405.9270833386108,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 6.119416662841104,
+          "cells": 2097152,
+          "device_allocated_bytes_after_cancel": 487358464,
+          "device_allocated_bytes_after_move": 487358464,
+          "device_allocated_bytes_after_transform": 487358464,
+          "device_allocated_bytes_before_preview": 487358464,
+          "device_allocated_bytes_with_preview": 487358464,
+          "extent": [
+            128,
+            128,
+            128
+          ],
+          "kind": "sparse",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 3357,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 1854326656,
+            "rss_bytes": 1355366400,
+            "virtual_bytes": 501609938944
+          },
+          "move_gpu_ms": 15.785541661898606,
+          "movement_blocks": 16,
+          "preview_gpu_ms": 16.075791674666107,
+          "preview_mode": "bounds",
+          "process_cpu_energy_joules": 3.393681671,
+          "process_cpu_ms": 590.5789999999979,
+          "round": 2,
+          "source_cache_bytes": 268430231,
+          "source_reads_since_start": 9,
+          "terrain_mesh_builds": 3357,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 14.844125005765818,
+          "wall_ms": 641.1231250094716,
+          "warmup": false
+        }
+      ],
+      "energy_scope": "Kernel-accounted process CPU energy in joules from RUSAGE_INFO_V6, including fixture and observation work within each cycle.",
+      "frames": 67,
+      "gpu_scope": "Completed Metal frame durations and device allocation samples at preview stage boundaries.",
+      "last_terrain_observation": {
+        "camera_after": [
+          16,
+          114,
+          16
+        ],
+        "camera_before": [
+          16,
+          114,
+          16
+        ],
+        "kind": "sparse",
+        "loaded_after": 3357,
+        "loaded_before": 3357,
+        "mesh_builds_after": 3357,
+        "mesh_builds_before": 3357,
+        "round": 2,
+        "source_cache_bytes_after": 268430231,
+        "source_cache_bytes_before": 268423282
+      },
+      "limits": [
+        "Sampled process memory is a lower bound on the peak; allocator retention is not a live-resource count.",
+        "One warmup and three measured rounds; descriptive samples, no causal speed or unbounded-retention claim.",
+        "Weak buffer observations cover opaque/overlay/BLEND vertices and masks, not internal animation/order buffers.",
+        "No artificial memory pressure, visible window, input-to-present, GPU energy or whole-system energy measurement.",
+        "No Apply, Save or source-world write is submitted."
+      ],
+      "live_observed_preview_buffers": 0,
+      "live_preview_handles": 0,
+      "loaded_columns": 3357,
+      "memory": {
+        "after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1371963392,
+          "physical_footprint_bytes": 1608517480,
+          "rss_bytes": 1271234560,
+          "virtual_bytes": 501491941376
+        },
+        "attempted_samples": 982,
+        "before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 40206336,
+          "physical_footprint_bytes": 12780312,
+          "rss_bytes": 40206336,
+          "virtual_bytes": 500739112960
+        },
+        "elapsed_ms": 13794.146499989438,
+        "interval_ms": 10,
+        "max_gap_ms": 15.142833333811723,
+        "max_observed_compressed_bytes": 0,
+        "max_observed_footprint_bytes": 1914849128,
+        "max_observed_rss_bytes": 1369505792,
+        "peak_kind": "Maximum sampled value; lower bound, not the exact operation peak",
+        "sampling_cancelled": false,
+        "unavailable_samples": 0,
+        "unobserved_intervals_lower_bound": 0
+      },
+      "memory_after_owner_release": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1371963392,
+        "physical_footprint_bytes": 342132464,
+        "rss_bytes": 799981568,
+        "virtual_bytes": 501016100864
+      },
+      "native_map": {
+        "lastUploadBytes": 3713024,
+        "outputTextureBytes": 11993088,
+        "textureAllocations": 3,
+        "uploadedBytes": 3713024,
+        "uploads": 1
+      },
+      "native_map_gpu_ms": 10.091250005643815,
+      "owners_released": true,
+      "pid": 22731,
+      "scope": "Read-only R512 terrain with completed Preview/Move/Rotate-or-Mirror/Cancel cycles",
+      "source_cache_bytes": 268423282,
+      "source_sha256": null,
+      "status": "complete",
+      "terrain_mesh_builds": 3357,
+      "world": "<LOCAL>/Library/Application Support/minecraft/saves/A"
+    }
+  },
+  "small_control": {
+    "summary": {
+      "measured_cycles": 12,
+      "warmup_cycles": 4,
+      "cpu_energy_total_joules": 0.488445745,
+      "completed_gpu_milliseconds": 2.4389166792389005,
+      "gpu_samples": 48,
+      "rss_sample_max_gib": 0.80328369140625,
+      "footprint_sample_max_gib": 0.5702072978019714,
+      "by_kind": {
+        "dense": {
+          "cycle_count": 3,
+          "cpu_energy_joules": {
+            "samples": [
+              0.044607072,
+              0.045290843,
+              0.04440459
+            ],
+            "median": 0.044607072,
+            "total": 0.134302505
+          },
+          "completed_gpu_milliseconds": {
+            "samples": 12,
+            "total": 0.7057082984829322,
+            "phase_medians": {
+              "preview_gpu_ms": 0.08337499457411468,
+              "move_gpu_ms": 0.06466665945481509,
+              "transform_gpu_ms": 0.06975000724196434,
+              "cancel_gpu_ms": 0.014124991139397025
+            }
+          },
+          "device_memory": {
+            "max_before_preview_bytes": 46415872,
+            "max_observed_bytes": 46645248,
+            "observed_after_cancel_bytes": [
+              46415872,
+              46415872,
+              46415872
+            ]
+          },
+          "wall_cycle_median_ms": 7.469874995877035
+        },
+        "mixed": {
+          "cycle_count": 3,
+          "cpu_energy_joules": {
+            "samples": [
+              0.050680328,
+              0.049612728,
+              0.050043976
+            ],
+            "median": 0.050043976,
+            "total": 0.15033703199999998
+          },
+          "completed_gpu_milliseconds": {
+            "samples": 12,
+            "total": 0.6772083870600909,
+            "phase_medians": {
+              "preview_gpu_ms": 0.08125000749714673,
+              "move_gpu_ms": 0.06250001024454832,
+              "transform_gpu_ms": 0.06758334347978234,
+              "cancel_gpu_ms": 0.01375000283587724
+            }
+          },
+          "device_memory": {
+            "max_before_preview_bytes": 46415872,
+            "max_observed_bytes": 46694400,
+            "observed_after_cancel_bytes": [
+              46415872,
+              46415872,
+              46415872
+            ]
+          },
+          "wall_cycle_median_ms": 7.2179999988293275
+        },
+        "transparent": {
+          "cycle_count": 3,
+          "cpu_energy_joules": {
+            "samples": [
+              0.046024219,
+              0.046177329,
+              0.047202099
+            ],
+            "median": 0.046177329,
+            "total": 0.139403647
+          },
+          "completed_gpu_milliseconds": {
+            "samples": 12,
+            "total": 0.6996666634222493,
+            "phase_medians": {
+              "preview_gpu_ms": 0.08250000246334821,
+              "move_gpu_ms": 0.0697083305567503,
+              "transform_gpu_ms": 0.06891667726449668,
+              "cancel_gpu_ms": 0.013749988283962011
+            }
+          },
+          "device_memory": {
+            "max_before_preview_bytes": 46415872,
+            "max_observed_bytes": 46612480,
+            "observed_after_cancel_bytes": [
+              46415872,
+              46415872,
+              46415872
+            ]
+          },
+          "wall_cycle_median_ms": 7.646541664144024
+        },
+        "sparse": {
+          "cycle_count": 3,
+          "cpu_energy_joules": {
+            "samples": [
+              0.021155065,
+              0.021681204,
+              0.021566292
+            ],
+            "median": 0.021566292,
+            "total": 0.064402561
+          },
+          "completed_gpu_milliseconds": {
+            "samples": 12,
+            "total": 0.35633333027362823,
+            "phase_medians": {
+              "preview_gpu_ms": 0.043499996536411345,
+              "move_gpu_ms": 0.030208335374481976,
+              "transform_gpu_ms": 0.02945832966361195,
+              "cancel_gpu_ms": 0.013708326150663197
+            }
+          },
+          "device_memory": {
+            "max_before_preview_bytes": 46415872,
+            "max_observed_bytes": 46415872,
+            "observed_after_cancel_bytes": [
+              46415872,
+              46415872,
+              46415872
+            ]
+          },
+          "wall_cycle_median_ms": 3.940458336728625
+        }
+      }
+    },
+    "report": {
+      "bounds": {
+        "footprint_bytes": 4294967296,
+        "maximum_sample_gap_ms": 100,
+        "resident_bytes": 4294967296
+      },
+      "cases": [
+        {
+          "cancel_gpu_ms": 0.014041666872799397,
+          "cells": 512,
+          "device_allocated_bytes_after_cancel": 46415872,
+          "device_allocated_bytes_after_move": 46645248,
+          "device_allocated_bytes_after_transform": 46645248,
+          "device_allocated_bytes_before_preview": 46415872,
+          "device_allocated_bytes_with_preview": 46645248,
+          "extent": [
+            8,
+            8,
+            8
+          ],
+          "kind": "dense",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 1,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 612026048,
+            "rss_bytes": 860258304,
+            "virtual_bytes": 501091745792
+          },
+          "move_gpu_ms": 0.07362500764429569,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 0.0819166743895039,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 0.09352828,
+          "process_cpu_ms": 15.825000000004366,
+          "round": -1,
+          "source_cache_bytes": 913418,
+          "source_reads_since_start": 0,
+          "terrain_mesh_builds": 1,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 0.06683333776891232,
+          "wall_ms": 9.460583329200745,
+          "warmup": true
+        },
+        {
+          "cancel_gpu_ms": 0.014000004739500582,
+          "cells": 512,
+          "device_allocated_bytes_after_cancel": 46415872,
+          "device_allocated_bytes_after_move": 46694400,
+          "device_allocated_bytes_after_transform": 46694400,
+          "device_allocated_bytes_before_preview": 46415872,
+          "device_allocated_bytes_with_preview": 46694400,
+          "extent": [
+            8,
+            8,
+            8
+          ],
+          "kind": "mixed",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 1,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 612075200,
+            "rss_bytes": 860307456,
+            "virtual_bytes": 501091778560
+          },
+          "move_gpu_ms": 0.06250001024454832,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 0.08425000123679638,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 0.049889016,
+          "process_cpu_ms": 8.81199999999808,
+          "round": -1,
+          "source_cache_bytes": 913418,
+          "source_reads_since_start": 0,
+          "terrain_mesh_builds": 1,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 0.06583333015441895,
+          "wall_ms": 7.33100000070408,
+          "warmup": true
+        },
+        {
+          "cancel_gpu_ms": 0.01341666211374104,
+          "cells": 512,
+          "device_allocated_bytes_after_cancel": 46415872,
+          "device_allocated_bytes_after_move": 46612480,
+          "device_allocated_bytes_after_transform": 46612480,
+          "device_allocated_bytes_before_preview": 46415872,
+          "device_allocated_bytes_with_preview": 46612480,
+          "extent": [
+            8,
+            8,
+            8
+          ],
+          "kind": "transparent",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 1,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 612026048,
+            "rss_bytes": 860258304,
+            "virtual_bytes": 501091729408
+          },
+          "move_gpu_ms": 0.07049999840091914,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 0.08312499267049134,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 0.047646927,
+          "process_cpu_ms": 8.52100000000064,
+          "round": -1,
+          "source_cache_bytes": 913418,
+          "source_reads_since_start": 0,
+          "terrain_mesh_builds": 1,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 0.07054166053421795,
+          "wall_ms": 7.900874988990836,
+          "warmup": true
+        },
+        {
+          "cancel_gpu_ms": 0.013875003787688911,
+          "cells": 512,
+          "device_allocated_bytes_after_cancel": 46415872,
+          "device_allocated_bytes_after_move": 46415872,
+          "device_allocated_bytes_after_transform": 46415872,
+          "device_allocated_bytes_before_preview": 46415872,
+          "device_allocated_bytes_with_preview": 46415872,
+          "extent": [
+            8,
+            8,
+            8
+          ],
+          "kind": "sparse",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 1,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 612026048,
+            "rss_bytes": 860258304,
+            "virtual_bytes": 501091729408
+          },
+          "move_gpu_ms": 0.030083334422670305,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 0.042624989873729646,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 0.021504751,
+          "process_cpu_ms": 5.006000000001222,
+          "round": -1,
+          "source_cache_bytes": 913418,
+          "source_reads_since_start": 0,
+          "terrain_mesh_builds": 1,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 0.02904166467487812,
+          "wall_ms": 3.974291670601815,
+          "warmup": true
+        },
+        {
+          "cancel_gpu_ms": 0.014124991139397025,
+          "cells": 512,
+          "device_allocated_bytes_after_cancel": 46415872,
+          "device_allocated_bytes_after_move": 46645248,
+          "device_allocated_bytes_after_transform": 46645248,
+          "device_allocated_bytes_before_preview": 46415872,
+          "device_allocated_bytes_with_preview": 46645248,
+          "extent": [
+            8,
+            8,
+            8
+          ],
+          "kind": "dense",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 1,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 612042432,
+            "rss_bytes": 860274688,
+            "virtual_bytes": 501091745792
+          },
+          "move_gpu_ms": 0.0754999928176403,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 0.08245832577813417,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 0.044607072,
+          "process_cpu_ms": 8.039000000004307,
+          "round": 0,
+          "source_cache_bytes": 913418,
+          "source_reads_since_start": 0,
+          "terrain_mesh_builds": 1,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 0.06933332770131528,
+          "wall_ms": 7.649291670531966,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 0.01375000283587724,
+          "cells": 512,
+          "device_allocated_bytes_after_cancel": 46415872,
+          "device_allocated_bytes_after_move": 46694400,
+          "device_allocated_bytes_after_transform": 46694400,
+          "device_allocated_bytes_before_preview": 46415872,
+          "device_allocated_bytes_with_preview": 46694400,
+          "extent": [
+            8,
+            8,
+            8
+          ],
+          "kind": "mixed",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 1,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 612075200,
+            "rss_bytes": 860307456,
+            "virtual_bytes": 501091778560
+          },
+          "move_gpu_ms": 0.06250001024454832,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 0.08120833081193268,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 0.050680328,
+          "process_cpu_ms": 8.773999999997613,
+          "round": 0,
+          "source_cache_bytes": 913418,
+          "source_reads_since_start": 0,
+          "terrain_mesh_builds": 1,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 0.06575000588782132,
+          "wall_ms": 7.2179999988293275,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 0.013625001884065568,
+          "cells": 512,
+          "device_allocated_bytes_after_cancel": 46415872,
+          "device_allocated_bytes_after_move": 46612480,
+          "device_allocated_bytes_after_transform": 46612480,
+          "device_allocated_bytes_before_preview": 46415872,
+          "device_allocated_bytes_with_preview": 46612480,
+          "extent": [
+            8,
+            8,
+            8
+          ],
+          "kind": "transparent",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 1,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 612026048,
+            "rss_bytes": 860258304,
+            "virtual_bytes": 501091729408
+          },
+          "move_gpu_ms": 0.07012499554548413,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 0.08250000246334821,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 0.046024219,
+          "process_cpu_ms": 8.20799999999872,
+          "round": 0,
+          "source_cache_bytes": 913418,
+          "source_reads_since_start": 0,
+          "terrain_mesh_builds": 1,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 0.0693749898346141,
+          "wall_ms": 7.646541664144024,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 0.01375000283587724,
+          "cells": 512,
+          "device_allocated_bytes_after_cancel": 46415872,
+          "device_allocated_bytes_after_move": 46415872,
+          "device_allocated_bytes_after_transform": 46415872,
+          "device_allocated_bytes_before_preview": 46415872,
+          "device_allocated_bytes_with_preview": 46415872,
+          "extent": [
+            8,
+            8,
+            8
+          ],
+          "kind": "sparse",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 1,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 612026048,
+            "rss_bytes": 860258304,
+            "virtual_bytes": 501091729408
+          },
+          "move_gpu_ms": 0.030625000363215804,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 0.04345833440311253,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 0.021155065,
+          "process_cpu_ms": 4.7849999999962165,
+          "round": 0,
+          "source_cache_bytes": 913418,
+          "source_reads_since_start": 0,
+          "terrain_mesh_builds": 1,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 0.029749993700534105,
+          "wall_ms": 3.7118333275429904,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 0.014333330909721553,
+          "cells": 512,
+          "device_allocated_bytes_after_cancel": 46415872,
+          "device_allocated_bytes_after_move": 46645248,
+          "device_allocated_bytes_after_transform": 46645248,
+          "device_allocated_bytes_before_preview": 46415872,
+          "device_allocated_bytes_with_preview": 46645248,
+          "extent": [
+            8,
+            8,
+            8
+          ],
+          "kind": "dense",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 1,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 612042432,
+            "rss_bytes": 860274688,
+            "virtual_bytes": 501091745792
+          },
+          "move_gpu_ms": 0.06237500929273665,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 0.08337499457411468,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 0.045290843,
+          "process_cpu_ms": 7.959000000002561,
+          "round": 1,
+          "source_cache_bytes": 913418,
+          "source_reads_since_start": 0,
+          "terrain_mesh_builds": 1,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 0.0711250031599775,
+          "wall_ms": 7.368833321379498,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 0.013458338798955083,
+          "cells": 512,
+          "device_allocated_bytes_after_cancel": 46415872,
+          "device_allocated_bytes_after_move": 46694400,
+          "device_allocated_bytes_after_transform": 46694400,
+          "device_allocated_bytes_before_preview": 46415872,
+          "device_allocated_bytes_with_preview": 46694400,
+          "extent": [
+            8,
+            8,
+            8
+          ],
+          "kind": "mixed",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 1,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 612075200,
+            "rss_bytes": 860307456,
+            "virtual_bytes": 501091778560
+          },
+          "move_gpu_ms": 0.06370834307745099,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 0.08220832387451082,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 0.049612728,
+          "process_cpu_ms": 8.720000000001164,
+          "round": 1,
+          "source_cache_bytes": 913418,
+          "source_reads_since_start": 0,
+          "terrain_mesh_builds": 1,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 0.06962500629015267,
+          "wall_ms": 7.228666669107042,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 0.013749988283962011,
+          "cells": 512,
+          "device_allocated_bytes_after_cancel": 46415872,
+          "device_allocated_bytes_after_move": 46612480,
+          "device_allocated_bytes_after_transform": 46612480,
+          "device_allocated_bytes_before_preview": 46415872,
+          "device_allocated_bytes_with_preview": 46612480,
+          "extent": [
+            8,
+            8,
+            8
+          ],
+          "kind": "transparent",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 1,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 612026048,
+            "rss_bytes": 860258304,
+            "virtual_bytes": 501091729408
+          },
+          "move_gpu_ms": 0.0697083305567503,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 0.08250000246334821,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 0.046177329,
+          "process_cpu_ms": 8.376000000003842,
+          "round": 1,
+          "source_cache_bytes": 913418,
+          "source_reads_since_start": 0,
+          "terrain_mesh_builds": 1,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 0.06891667726449668,
+          "wall_ms": 7.970958322403021,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 0.013625001884065568,
+          "cells": 512,
+          "device_allocated_bytes_after_cancel": 46415872,
+          "device_allocated_bytes_after_move": 46415872,
+          "device_allocated_bytes_after_transform": 46415872,
+          "device_allocated_bytes_before_preview": 46415872,
+          "device_allocated_bytes_with_preview": 46415872,
+          "extent": [
+            8,
+            8,
+            8
+          ],
+          "kind": "sparse",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 1,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 612026048,
+            "rss_bytes": 860258304,
+            "virtual_bytes": 501091729408
+          },
+          "move_gpu_ms": 0.030208335374481976,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 0.04962499951943755,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 0.021681204,
+          "process_cpu_ms": 5.1229999999995925,
+          "round": 1,
+          "source_cache_bytes": 913418,
+          "source_reads_since_start": 0,
+          "terrain_mesh_builds": 1,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 0.028875001589767635,
+          "wall_ms": 4.0119166660588235,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 0.013749988283962011,
+          "cells": 512,
+          "device_allocated_bytes_after_cancel": 46415872,
+          "device_allocated_bytes_after_move": 46645248,
+          "device_allocated_bytes_after_transform": 46645248,
+          "device_allocated_bytes_before_preview": 46415872,
+          "device_allocated_bytes_with_preview": 46645248,
+          "extent": [
+            8,
+            8,
+            8
+          ],
+          "kind": "dense",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 1,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 612042432,
+            "rss_bytes": 860274688,
+            "virtual_bytes": 501091745792
+          },
+          "move_gpu_ms": 0.06466665945481509,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 0.08491666812915355,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 0.04440459,
+          "process_cpu_ms": 7.8840000000054715,
+          "round": 2,
+          "source_cache_bytes": 913418,
+          "source_reads_since_start": 0,
+          "terrain_mesh_builds": 1,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 0.06975000724196434,
+          "wall_ms": 7.469874995877035,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 0.01375000283587724,
+          "cells": 512,
+          "device_allocated_bytes_after_cancel": 46415872,
+          "device_allocated_bytes_after_move": 46694400,
+          "device_allocated_bytes_after_transform": 46694400,
+          "device_allocated_bytes_before_preview": 46415872,
+          "device_allocated_bytes_with_preview": 46694400,
+          "extent": [
+            8,
+            8,
+            8
+          ],
+          "kind": "mixed",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 1,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 612075200,
+            "rss_bytes": 860307456,
+            "virtual_bytes": 501091778560
+          },
+          "move_gpu_ms": 0.062416671426035464,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 0.08125000749714673,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 0.050043976,
+          "process_cpu_ms": 8.728000000002794,
+          "round": 2,
+          "source_cache_bytes": 913418,
+          "source_reads_since_start": 0,
+          "terrain_mesh_builds": 1,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 0.06758334347978234,
+          "wall_ms": 7.1092083235271275,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 0.014166667824611068,
+          "cells": 512,
+          "device_allocated_bytes_after_cancel": 46415872,
+          "device_allocated_bytes_after_move": 46612480,
+          "device_allocated_bytes_after_transform": 46612480,
+          "device_allocated_bytes_before_preview": 46415872,
+          "device_allocated_bytes_with_preview": 46612480,
+          "extent": [
+            8,
+            8,
+            8
+          ],
+          "kind": "transparent",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 1,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 612026048,
+            "rss_bytes": 860258304,
+            "virtual_bytes": 501091729408
+          },
+          "move_gpu_ms": 0.06729166489094496,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 0.08275000436697155,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 0.047202099,
+          "process_cpu_ms": 8.242000000005646,
+          "round": 2,
+          "source_cache_bytes": 913418,
+          "source_reads_since_start": 0,
+          "terrain_mesh_builds": 1,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 0.06495833804365247,
+          "wall_ms": 7.335250003961846,
+          "warmup": false
+        },
+        {
+          "cancel_gpu_ms": 0.013708326150663197,
+          "cells": 512,
+          "device_allocated_bytes_after_cancel": 46415872,
+          "device_allocated_bytes_after_move": 46415872,
+          "device_allocated_bytes_after_transform": 46415872,
+          "device_allocated_bytes_before_preview": 46415872,
+          "device_allocated_bytes_with_preview": 46415872,
+          "extent": [
+            8,
+            8,
+            8
+          ],
+          "kind": "sparse",
+          "live_observed_preview_buffers_after_cancel": 0,
+          "live_preview_handles_after_cancel": 0,
+          "loaded_columns": 1,
+          "memory_after_cancel": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1371963392,
+            "physical_footprint_bytes": 612026048,
+            "rss_bytes": 860258304,
+            "virtual_bytes": 501091729408
+          },
+          "move_gpu_ms": 0.029750008252449334,
+          "movement_blocks": 1,
+          "preview_gpu_ms": 0.043499996536411345,
+          "preview_mode": "geometry",
+          "process_cpu_energy_joules": 0.021566292,
+          "process_cpu_ms": 4.951999999997497,
+          "round": 2,
+          "source_cache_bytes": 913418,
+          "source_reads_since_start": 0,
+          "terrain_mesh_builds": 1,
+          "terrain_mesh_builds_since_start": 0,
+          "transform_gpu_ms": 0.02945832966361195,
+          "wall_ms": 3.940458336728625,
+          "warmup": false
+        }
+      ],
+      "energy_scope": "Kernel-accounted process CPU energy in joules from RUSAGE_INFO_V6, including fixture and observation work within each cycle.",
+      "frames": 67,
+      "gpu_scope": "Completed Metal frame durations and device allocation samples at preview stage boundaries.",
+      "last_terrain_observation": {
+        "camera_after": [
+          8,
+          88,
+          8
+        ],
+        "camera_before": [
+          8,
+          88,
+          8
+        ],
+        "kind": "sparse",
+        "loaded_after": 1,
+        "loaded_before": 1,
+        "mesh_builds_after": 1,
+        "mesh_builds_before": 1,
+        "round": 2,
+        "source_cache_bytes_after": 913418,
+        "source_cache_bytes_before": 913418
+      },
+      "limits": [
+        "Sampled process memory is a lower bound on the peak; allocator retention is not a live-resource count.",
+        "One warmup and three measured rounds; descriptive samples, no causal speed or unbounded-retention claim.",
+        "Weak buffer observations cover opaque/overlay/BLEND vertices and masks, not internal animation/order buffers.",
+        "No artificial memory pressure, visible window, input-to-present, GPU energy or whole-system energy measurement.",
+        "No Apply, Save or source-world write is submitted."
+      ],
+      "live_observed_preview_buffers": 0,
+      "live_preview_handles": 0,
+      "loaded_columns": 1,
+      "memory": {
+        "after": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1371963392,
+          "physical_footprint_bytes": 609257152,
+          "rss_bytes": 860078080,
+          "virtual_bytes": 501091041280
+        },
+        "attempted_samples": 41,
+        "before": {
+          "compressed_bytes": 0,
+          "peak_rss_bytes": 1371963392,
+          "physical_footprint_bytes": 342165232,
+          "rss_bytes": 800079872,
+          "virtual_bytes": 501016100864
+        },
+        "elapsed_ms": 502.4685000098543,
+        "interval_ms": 10,
+        "max_gap_ms": 15.083791658980772,
+        "max_observed_compressed_bytes": 0,
+        "max_observed_footprint_bytes": 612255424,
+        "max_observed_rss_bytes": 862519296,
+        "peak_kind": "Maximum sampled value; lower bound, not the exact operation peak",
+        "sampling_cancelled": false,
+        "unavailable_samples": 0,
+        "unobserved_intervals_lower_bound": 0
+      },
+      "memory_after_owner_release": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 1371963392,
+        "physical_footprint_bytes": 533628608,
+        "rss_bytes": 858963968,
+        "virtual_bytes": 501088010240
+      },
+      "native_map": {
+        "lastUploadBytes": 2360320,
+        "outputTextureBytes": 344064,
+        "textureAllocations": 3,
+        "uploadedBytes": 2360320,
+        "uploads": 1
+      },
+      "native_map_gpu_ms": 0.2149166539311409,
+      "owners_released": true,
+      "pid": 22731,
+      "scope": "Synthetic one-column world using the same preview-cycle lifecycle",
+      "source_cache_bytes": 913418,
+      "source_sha256": null,
+      "status": "complete",
+      "terrain_mesh_builds": 1,
+      "world": "<LOCAL>/structura-native-local-id-75c105b8b5a8"
+    }
+  },
+  "system_power": {
+    "command": [
+      "/usr/bin/powermetrics",
+      "-n",
+      "1",
+      "-i",
+      "500",
+      "--samplers",
+      "cpu_power,gpu_power"
+    ],
+    "exit_code": 1,
+    "diagnostic": "powermetrics must be invoked as the superuser",
+    "gpu_energy_joules": null,
+    "whole_system_energy_joules": null
+  }
+}

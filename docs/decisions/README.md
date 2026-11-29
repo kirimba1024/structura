@@ -646,7 +646,7 @@
 | 0650 | [Форма выделения сохраняется при очистке исходника](0650-selection-shape-survives-source-removal.md) | принято; 52 уникальных Debug/ASan-сценария проверены на неизменном production-коде. |
 | 0651 | [Подписи углов следуют опубликованной копии](0651-corner-labels-follow-the-published-placement.md) | принято для A/B блокового Preview; 29 уникальных Debug/ASan-сценариев без пропусков. |
 | 0652 | [Отменяемый поворот и отражение копий](0652-cancellable-placement-transforms.md) | принято; 30 целевых Debug/ASan-проверок без пропусков. Общий R7/S4 открыт. |
-| 0653 | [Рабочий набор Preview в загруженном мире R512](0653-preview-working-set-in-a-loaded-r512-world.md) | принято для headless R512 с Java 1.21.1; восемь Debug/ASan-проверок и один Release-замер. Давление памяти, live и полная энергия открыты. |
+| 0653 | [Рабочий набор Preview в загруженном мире R512](0653-preview-working-set-in-a-loaded-r512-world.md) | принято для headless R512 с Java 1.21.1. Прошли восемь Debug/ASan-проверок и Release-замеры 21 и 29 ноября. Открыты работа под давлением памяти, живой ввод и энергия GPU и системы. |
 | 0654 | [Повтор чтения после повреждённого чанка](0654-retry-malformed-chunk-reads.md) | принято; 35 уникальных Debug/ASan-проверок без пропусков. Причины исторических 4943 отказов остаются открытыми. |
 | 0655 | [Восстановление Surface после повреждённого источника](0655-recover-surface-after-malformed-input.md) | принято; 43 Debug/ASan-проверки без окон и пропусков. |
 | 0656 | [Непрерывный показ Extend layer](0656-extrusion-preview-continuity.md) | проверено; 26 Debug/ASan-сценариев без окон и пропусков. Production не менялся. |
