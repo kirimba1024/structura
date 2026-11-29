@@ -25,6 +25,7 @@ import server_fluid_timing
 
 
 ROOT = Path(__file__).resolve().parents[1]
+VERSIONED_PROFILES = (server_plants, server_fluid_interactions, server_fluid_timing)
 SCENARIO = {"columns": [[0, 0], [1, 0], [32, 0], [33, 0]], "block": [4, 64, 4],
             "parentTag": "structura-parent", "offset": [512, 0, 0]}
 LOAD = ["forceload add 0 0 31 15", "forceload add 512 0 543 15"]
@@ -353,8 +354,8 @@ def compare_reference(profile, args, directory, work, world, command):
                    directory / "reference-server.json", ticks=200, preparation=before)
     result = profile.compare(server_semantics.dimension_storage(edited, args.dimension), server_semantics.dimension_storage(world, args.dimension))
     result["reference_unclassified_warnings"] = review["unclassified_warnings"]
-    if args.plants:
-        result["reference_version"] = server_plants.verify_version(world, args.version)
+    if profile in VERSIONED_PROFILES:
+        result["reference_version"] = server_sequence.verify_version(world, args.version, profile.SCENARIO["columns"])
     shutil.rmtree(edited)
     return result
 
@@ -362,7 +363,7 @@ def compare_reference(profile, args, directory, work, world, command):
 def parser():
     value = argparse.ArgumentParser(description="T1/T8 local vanilla server harness; no downloads or EULA acceptance")
     value.add_argument("action", choices=["create", "check"])
-    value.add_argument("--version", required=True, choices=["1.20.1", *server_plants.WORLD_VERSIONS])
+    value.add_argument("--version", required=True, choices=["1.20.1", *server_sequence.WORLD_VERSIONS])
     runtime = value.add_mutually_exclusive_group(required=True)
     runtime.add_argument("--server-jar", type=Path)
     runtime.add_argument("--installed-client", type=Path, help="Existing vanilla version directory; runs its server Main with installed libraries, without downloads or GUI")
@@ -376,8 +377,8 @@ def parser():
     value.add_argument("--sequence", action="store_true", help="Twenty edits, Undo/Redo, Save/reopen and 100 game ticks on a four-chunk 1.21.1 corpus")
     value.add_argument("--semantics", action="store_true", help="Compare lighting, Paint connections, plants, water and lava flow with vanilla 1.21.1")
     value.add_argument("--plants", action="store_true", help="Compare saved Paint plants with native Java 1.20.4, 1.20.5 or 1.21.1")
-    value.add_argument("--fluid-interactions", action="store_true", help="Compare five bounded water/lava and basalt interactions with vanilla 1.21.1")
-    value.add_argument("--fluid-timing", action="store_true", help="Check the first saved water/lava updates at exact frozen 1.21.1 game ticks")
+    value.add_argument("--fluid-interactions", action="store_true", help="Compare five bounded water/lava and basalt interactions with the native game")
+    value.add_argument("--fluid-timing", action="store_true", help="Check the first saved water/lava updates at exact frozen native game ticks")
     value.add_argument("--ultrawarm", action="store_true", help="Use a custom hot dimension type for --fluid-timing, keeping the Overworld name")
     value.add_argument("--dimension", choices=list(server_semantics.DIMENSIONS), default="overworld", help="Dimension for the 1.21.1 semantics corpus")
     value.add_argument("--run-directory", type=Path, help=argparse.SUPPRESS)
@@ -403,6 +404,7 @@ def semantics_profile(args):
 
 def execute(args):
     semantics = semantics_profile(args)
+    versioned = semantics in VERSIONED_PROFILES
     directory = args.run_directory.resolve()
     storage = require_storage_budget(ROOT)
     work = directory / "server"
@@ -432,8 +434,8 @@ def execute(args):
         write_json(scenario, definition)
         expected = directory / "expected.json"
         if args.action == "check":
-            if args.plants:
-                report["input_version"] = server_plants.verify_version(source, args.version)
+            if versioned:
+                report["input_version"] = server_sequence.verify_version(source, args.version, definition["columns"])
             shutil.copytree(source, world, ignore=shutil.ignore_patterns("session.lock", ".structura-oracle-copy"))
             if args.fluid_timing:
                 report["dimension_type"] = server_fluid_timing.configure(world, args.installed_client / (args.version + ".jar"), args.ultrawarm)
@@ -441,6 +443,8 @@ def execute(args):
             (edit_world / ".structura-oracle-copy").write_text("Managed temporary copy of " + str(source) + "\n")
             operation = "edit-blocks" if semantics else "edit-sequence" if args.sequence else "edit"
             subprocess.run([str(args.oracle.resolve()), operation, str(edit_world), str(scenario), str(expected)], check=True)
+            if versioned:
+                report["saved_version"] = server_sequence.verify_version(edit_world, args.version, definition["columns"])
             if args.sequence:
                 report["before_ticks"] = server_sequence.verify(source, world)
             if semantics:
@@ -468,8 +472,8 @@ def execute(args):
         if latest_review["errors"]:
             raise ValueError("Minecraft latest.log contains load/save/UUID errors")
         warnings = review["unclassified_warnings"] + latest_review["unclassified_warnings"]
-        if args.plants:
-            report["native_world_version"] = server_plants.verify_version(world, args.version)
+        if versioned:
+            report["native_world_version"] = server_sequence.verify_version(world, args.version, definition["columns"])
         if args.action == "check":
             if args.fluid_timing:
                 report["after_ticks"] = server_fluid_timing.verify_after_ticks(world)
@@ -483,8 +487,8 @@ def execute(args):
         else:
             output = args.output.resolve() if args.output else directory / "corpus"
             files = slim_world(world, output, definition["columns"], dimension=args.dimension)
-            if args.plants:
-                report["corpus_version"] = server_plants.verify_version(output, args.version)
+            if versioned:
+                report["corpus_version"] = server_sequence.verify_version(output, args.version, definition["columns"])
             subprocess.run([str(args.oracle.resolve()), "inspect", str(server_semantics.dimension_storage(output, args.dimension)), str(scenario), str(expected)], check=True)
             write_json(output / "provenance.json", {"creator": "vanilla headless server", "version": args.version,
                        **runtime_digest, "command": command, "columns": definition["columns"], "files": files,
@@ -509,15 +513,16 @@ def execute(args):
 
 def main():
     args = parser().parse_args()
-    if args.fluid_timing and (args.action != "check" or args.version != "1.21.1" or not args.installed_client or args.sequence or args.semantics or args.plants or args.fluid_interactions or args.dimension != "overworld"):
-        raise SystemExit("Fluid timing requires check, installed client 1.21.1 and the Overworld name, without other profiles")
+    if args.fluid_timing and (args.action != "check" or args.version not in server_sequence.WORLD_VERSIONS or not args.installed_client
+                              or args.sequence or args.semantics or args.plants or args.fluid_interactions or args.dimension != "overworld"):
+        raise SystemExit("Fluid timing requires check, an installed client for 1.20.4, 1.20.5 or 1.21.1 and the Overworld name, without other profiles")
     if args.ultrawarm and not args.fluid_timing:
         raise SystemExit("--ultrawarm belongs to --fluid-timing")
-    if args.installed_client and args.version not in server_plants.WORLD_VERSIONS:
+    if args.installed_client and args.version not in server_sequence.WORLD_VERSIONS:
         raise SystemExit("The installed-client server entry point is verified for 1.20.4, 1.20.5 and 1.21.1")
-    if args.fluid_interactions and (args.version != "1.21.1" or args.sequence or args.semantics or args.plants or args.dimension != "overworld"):
-        raise SystemExit("The mixed-fluid comparison requires Overworld 1.21.1 and cannot be combined with other profiles")
-    if args.plants and (args.version not in server_plants.WORLD_VERSIONS or args.sequence or args.semantics or args.dimension != "overworld"):
+    if args.fluid_interactions and (args.version not in server_sequence.WORLD_VERSIONS or args.sequence or args.semantics or args.plants or args.dimension != "overworld"):
+        raise SystemExit("The mixed-fluid comparison requires Overworld 1.20.4, 1.20.5 or 1.21.1 without other profiles")
+    if args.plants and (args.version not in server_sequence.WORLD_VERSIONS or args.sequence or args.semantics or args.dimension != "overworld"):
         raise SystemExit("The plant/support comparison requires Overworld 1.20.4, 1.20.5 or 1.21.1 without other profiles")
     if args.sequence and args.version != "1.21.1":
         raise SystemExit("The twenty-edit sequence requires version 1.21.1")

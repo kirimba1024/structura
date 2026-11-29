@@ -1,0 +1,988 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "Mixed fluids and exact first normal and ultrawarm Overworld ticks in native Java 1.20.4 and 1.20.5",
+  "verification": {
+    "run": "build/dev/runs/20261129T020614.265072Z-528b45/run.json",
+    "head": "a5f240275824b8ef2d432aa8381971a2181ec46c",
+    "source_sha256": "da1c3e1e57752e85f94b38b269d3346f68a8ca65f3a50e0757b448a79cc94562",
+    "sources_unchanged": true,
+    "files_sha256": {
+      "tools/server_sequence.py": "bc903e1048f18264661f5084c049f018ba5b047955eb0c4a2dcd86e7a89b4c24",
+      "tools/server_plants.py": "6af8b00819ddb05b4b93d210740c6233e0a3616dec4f2ee76e9b935794e13ac9",
+      "tools/server_oracle.py": "b211a9e716fe6fe36b0a63175c24ce7f4786cffb07e4237cc005d9dd9a985efc",
+      "tools/probe_plant_soils.py": "730c30a32674691576c8eda564fc864594379f664253fbcbbc72f10b4eef30da",
+      "tools/server_fluid_timing.py": "967fccbfec2738fa3df529aba046009c46d10c41430b3ceaced686f0bbbadac4",
+      "tools/test_server_oracle.py": "d528db53f4b8637bdc58b650c9392d6af28137177a0c41135bd25c71dddb9531",
+      "tools/README.md": "075ea9d06872d091ca4b1696e0e30da1cf2b1de0669510bec651badca7cb680d"
+    }
+  },
+  "summary": {
+    "mixed_fluid_cases": 10,
+    "blocks_compared": 1440,
+    "first_tick_worlds": 4,
+    "water_delay": 5,
+    "normal_lava_delay": 30,
+    "ultrawarm_lava_delay": 10
+  },
+  "runtime": {
+    "oracle_sha256": "95664cdffcbd4c9bfbdbe79e0595de3c3d99000e043fd27353d666cbd8c46ced",
+    "existing_eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+    "network_sandbox": "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+    "entry_point": "net.minecraft.server.Main --nogui",
+    "loopback_launcher": "build/dev/runs/20261129T020614.265072Z-528b45/loopback_launcher.py",
+    "launcher_sha256": "d40a092ad0930860b5c4b48c2c5777fe4e209c21e0fb51399b1f13a8515d3715"
+  },
+  "versions": {
+    "1.20.4": {
+      "data_version": 3700,
+      "client_sha256": "9221ab461a491bf9661cd8e773a5e662aaa43d600fa7970b8c12bbfb0431b838",
+      "corpus_unchanged": true,
+      "source_inventory": {
+        "provenance.json": "11263289f81423120d429a727670c063d159a7818ce3612cd465a5577d9069a2",
+        "level.dat": "2ed866cfb47ed65d1c7bf06ff5aaee90c7a39d7537a2a309ebe77fe5ccf40896",
+        "region/r.0.0.mca": "b88f48f16e06e0d949fb5cce8c49563a0e0e2a5798a3fd2e4f37cc6f6965aab7",
+        "region/r.1.0.mca": "d3a314ce669ccaea89b156a4e2f2067570867323b673e672b6f6e29eeb2df23a"
+      },
+      "results": {
+        "create": {
+          "native": {
+            "pid": 1955,
+            "record": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.4-create/server.json",
+            "log": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.4-create/server.log",
+            "platform_warnings": [
+              "[05:06:16] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+            ],
+            "tick_delta": 202
+          },
+          "runner": {
+            "pid": 1952,
+            "seconds": 6.535,
+            "log": "<PROJECT>/build/dev/runs/20261129T020614.265072Z-528b45/1.20.4-create.log"
+          }
+        },
+        "reactions": {
+          "native": {
+            "pid": 1979,
+            "record": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.4-reactions/server.json",
+            "log": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.4-reactions/server.log",
+            "platform_warnings": [
+              "[05:06:24] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+            ],
+            "tick_delta": 202
+          },
+          "runner": {
+            "pid": 1975,
+            "seconds": 13.57,
+            "log": "<PROJECT>/build/dev/runs/20261129T020614.265072Z-528b45/1.20.4-reactions.log"
+          },
+          "accepted_edits": 28,
+          "before_ticks": {
+            "input_states_checked": 12,
+            "cases": 5,
+            "reader": "independent Python Anvil/NBT"
+          },
+          "comparison": {
+            "blocks_checked": 720,
+            "states_sha256": "17b2ef0d182838ad1efd725e73515571418bc3827a0704a809813b0fe312a551",
+            "cases": [
+              {
+                "name": "source-water-lava",
+                "point": [
+                  524,
+                  41,
+                  26
+                ],
+                "result": [
+                  "minecraft:obsidian",
+                  []
+                ]
+              },
+              {
+                "name": "source-water-flowing-lava",
+                "point": [
+                  524,
+                  53,
+                  26
+                ],
+                "result": [
+                  "minecraft:cobblestone",
+                  []
+                ]
+              },
+              {
+                "name": "lava-above-water",
+                "point": [
+                  522,
+                  65,
+                  26
+                ],
+                "result": [
+                  "minecraft:stone",
+                  []
+                ]
+              },
+              {
+                "name": "waterlogged-wall-and-lava",
+                "point": [
+                  524,
+                  77,
+                  26
+                ],
+                "result": [
+                  "minecraft:obsidian",
+                  []
+                ]
+              },
+              {
+                "name": "basalt-generator",
+                "point": [
+                  523,
+                  89,
+                  26
+                ],
+                "result": [
+                  "minecraft:basalt",
+                  [
+                    [
+                      "axis",
+                      "y"
+                    ]
+                  ]
+                ]
+              }
+            ],
+            "reader": "independent Python Anvil/NBT",
+            "reference": "closed gates opened in both worlds after load; at least 200 ticks; random ticks disabled",
+            "reference_unclassified_warnings": [],
+            "reference_version": {
+              "data_version": 3700,
+              "columns": 4
+            }
+          },
+          "reference": {
+            "pid": 1988,
+            "record": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.4-reactions/reference-server.json",
+            "log": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.4-reactions/reference-server.log",
+            "platform_warnings": [
+              "[05:06:29] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+            ],
+            "tick_delta": 202
+          }
+        },
+        "ticks": {
+          "native": {
+            "pid": 2004,
+            "record": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.4-ticks/server.json",
+            "log": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.4-ticks/server.log",
+            "platform_warnings": [
+              "[05:06:37] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+            ]
+          },
+          "runner": {
+            "pid": 2001,
+            "seconds": 10.041,
+            "log": "<PROJECT>/build/dev/runs/20261129T020614.265072Z-528b45/1.20.4-ticks.log"
+          },
+          "accepted_edits": 6,
+          "dimension": {
+            "dimension": "minecraft:overworld",
+            "type": "structura:fluid_timing",
+            "ultrawarm": false,
+            "definition": {
+              "ambient_light": 0.0,
+              "bed_works": true,
+              "coordinate_scale": 1.0,
+              "effects": "minecraft:overworld",
+              "has_ceiling": false,
+              "has_raids": true,
+              "has_skylight": true,
+              "height": 384,
+              "infiniburn": "#minecraft:infiniburn_overworld",
+              "logical_height": 384,
+              "min_y": -64,
+              "monster_spawn_block_light_limit": 0,
+              "monster_spawn_light_level": {
+                "type": "minecraft:uniform",
+                "value": {
+                  "max_inclusive": 7,
+                  "min_inclusive": 0
+                }
+              },
+              "natural": true,
+              "piglin_safe": false,
+              "respawn_anchor_works": false,
+              "ultrawarm": false
+            },
+            "pack_format": 26,
+            "spawn_chunk": [
+              0,
+              0
+            ]
+          },
+          "before_ticks": {
+            "reader": "independent Python Anvil/NBT",
+            "cases": [
+              {
+                "kind": "water",
+                "center": [
+                  502,
+                  141,
+                  6
+                ],
+                "witness": [
+                  501,
+                  141,
+                  6
+                ],
+                "delay": 5
+              },
+              {
+                "kind": "lava",
+                "center": [
+                  512,
+                  141,
+                  6
+                ],
+                "witness": [
+                  511,
+                  141,
+                  6
+                ],
+                "delay": 30
+              }
+            ]
+          },
+          "checkpoints": [
+            {
+              "offset": 0,
+              "game_time": 215,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:air",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:air",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            },
+            {
+              "offset": 4,
+              "game_time": 219,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:air",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:air",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            },
+            {
+              "offset": 5,
+              "game_time": 220,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:water",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:air",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            },
+            {
+              "offset": 29,
+              "game_time": 244,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:water",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:air",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            },
+            {
+              "offset": 30,
+              "game_time": 245,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:water",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:lava",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            }
+          ],
+          "after_ticks": [
+            {
+              "witness": [
+                501,
+                141,
+                6
+              ],
+              "state": [
+                "minecraft:water",
+                [
+                  [
+                    "level",
+                    "1"
+                  ]
+                ]
+              ]
+            },
+            {
+              "witness": [
+                511,
+                141,
+                6
+              ],
+              "state": [
+                "minecraft:lava",
+                [
+                  [
+                    "level",
+                    "2"
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "hot-ticks": {
+          "native": {
+            "pid": 2023,
+            "record": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.4-hot-ticks/server.json",
+            "log": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.4-hot-ticks/server.log",
+            "platform_warnings": [
+              "[05:06:48] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+            ]
+          },
+          "runner": {
+            "pid": 2018,
+            "seconds": 9.55,
+            "log": "<PROJECT>/build/dev/runs/20261129T020614.265072Z-528b45/1.20.4-hot-ticks.log"
+          },
+          "accepted_edits": 6,
+          "dimension": {
+            "dimension": "minecraft:overworld",
+            "type": "structura:fluid_timing",
+            "ultrawarm": true,
+            "definition": {
+              "ambient_light": 0.0,
+              "bed_works": true,
+              "coordinate_scale": 1.0,
+              "effects": "minecraft:overworld",
+              "has_ceiling": false,
+              "has_raids": true,
+              "has_skylight": true,
+              "height": 384,
+              "infiniburn": "#minecraft:infiniburn_overworld",
+              "logical_height": 384,
+              "min_y": -64,
+              "monster_spawn_block_light_limit": 0,
+              "monster_spawn_light_level": {
+                "type": "minecraft:uniform",
+                "value": {
+                  "max_inclusive": 7,
+                  "min_inclusive": 0
+                }
+              },
+              "natural": true,
+              "piglin_safe": false,
+              "respawn_anchor_works": false,
+              "ultrawarm": true
+            },
+            "pack_format": 26,
+            "spawn_chunk": [
+              0,
+              0
+            ]
+          },
+          "before_ticks": {
+            "reader": "independent Python Anvil/NBT",
+            "cases": [
+              {
+                "kind": "water",
+                "center": [
+                  502,
+                  141,
+                  6
+                ],
+                "witness": [
+                  501,
+                  141,
+                  6
+                ],
+                "delay": 5
+              },
+              {
+                "kind": "lava",
+                "center": [
+                  512,
+                  141,
+                  6
+                ],
+                "witness": [
+                  511,
+                  141,
+                  6
+                ],
+                "delay": 10
+              }
+            ]
+          },
+          "checkpoints": [
+            {
+              "offset": 0,
+              "game_time": 215,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:air",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:air",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            },
+            {
+              "offset": 4,
+              "game_time": 219,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:air",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:air",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            },
+            {
+              "offset": 5,
+              "game_time": 220,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:water",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:air",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            },
+            {
+              "offset": 9,
+              "game_time": 224,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:water",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:air",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            },
+            {
+              "offset": 10,
+              "game_time": 225,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:water",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:lava",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            }
+          ],
+          "after_ticks": [
+            {
+              "witness": [
+                501,
+                141,
+                6
+              ],
+              "state": [
+                "minecraft:water",
+                [
+                  [
+                    "level",
+                    "1"
+                  ]
+                ]
+              ]
+            },
+            {
+              "witness": [
+                511,
+                141,
+                6
+              ],
+              "state": [
+                "minecraft:lava",
+                [
+                  [
+                    "level",
+                    "1"
+                  ]
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    },
+    "1.20.5": {
+      "data_version": 3837,
+      "client_sha256": "49d5949adbb1021a7eb00c1b949f9e39934b10249cbf86d25004774d1b3ff510",
+      "corpus_unchanged": true,
+      "source_inventory": {
+        "provenance.json": "6d12ea9bce61051716dc452c67fe45bc6608bfb951c18e03add81febdf6c0fb8",
+        "level.dat": "51fe0c45fac53030512fa7318ef6af03540522c6bf33504c74dd3cd94bfa43d4",
+        "region/r.0.0.mca": "fa1d52635b6d9b6a39c34019458fbcdc45cf3113a8f7bb0de5643a051f419fca",
+        "region/r.1.0.mca": "3a4cd51f6c3040041802ce37b431081da8cdb494904376c6aab7d930da785069"
+      },
+      "results": {
+        "create": {
+          "native": {
+            "pid": 2038,
+            "record": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.5-create/server.json",
+            "log": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.5-create/server.log",
+            "platform_warnings": [],
+            "tick_delta": 202
+          },
+          "runner": {
+            "pid": 2032,
+            "seconds": 6.149,
+            "log": "<PROJECT>/build/dev/runs/20261129T020614.265072Z-528b45/1.20.5-create.log"
+          }
+        },
+        "reactions": {
+          "native": {
+            "pid": 2051,
+            "record": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.5-reactions/server.json",
+            "log": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.5-reactions/server.log",
+            "platform_warnings": [],
+            "tick_delta": 202
+          },
+          "runner": {
+            "pid": 2047,
+            "seconds": 12.012,
+            "log": "<PROJECT>/build/dev/runs/20261129T020614.265072Z-528b45/1.20.5-reactions.log"
+          },
+          "accepted_edits": 28,
+          "before_ticks": {
+            "input_states_checked": 12,
+            "cases": 5,
+            "reader": "independent Python Anvil/NBT"
+          },
+          "comparison": {
+            "blocks_checked": 720,
+            "states_sha256": "17b2ef0d182838ad1efd725e73515571418bc3827a0704a809813b0fe312a551",
+            "cases": [
+              {
+                "name": "source-water-lava",
+                "point": [
+                  524,
+                  41,
+                  26
+                ],
+                "result": [
+                  "minecraft:obsidian",
+                  []
+                ]
+              },
+              {
+                "name": "source-water-flowing-lava",
+                "point": [
+                  524,
+                  53,
+                  26
+                ],
+                "result": [
+                  "minecraft:cobblestone",
+                  []
+                ]
+              },
+              {
+                "name": "lava-above-water",
+                "point": [
+                  522,
+                  65,
+                  26
+                ],
+                "result": [
+                  "minecraft:stone",
+                  []
+                ]
+              },
+              {
+                "name": "waterlogged-wall-and-lava",
+                "point": [
+                  524,
+                  77,
+                  26
+                ],
+                "result": [
+                  "minecraft:obsidian",
+                  []
+                ]
+              },
+              {
+                "name": "basalt-generator",
+                "point": [
+                  523,
+                  89,
+                  26
+                ],
+                "result": [
+                  "minecraft:basalt",
+                  [
+                    [
+                      "axis",
+                      "y"
+                    ]
+                  ]
+                ]
+              }
+            ],
+            "reader": "independent Python Anvil/NBT",
+            "reference": "closed gates opened in both worlds after load; at least 200 ticks; random ticks disabled",
+            "reference_unclassified_warnings": [],
+            "reference_version": {
+              "data_version": 3837,
+              "columns": 4
+            }
+          },
+          "reference": {
+            "pid": 2058,
+            "record": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.5-reactions/reference-server.json",
+            "log": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.5-reactions/reference-server.log",
+            "platform_warnings": [],
+            "tick_delta": 202
+          }
+        },
+        "ticks": {
+          "native": {
+            "pid": 2070,
+            "record": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.5-ticks/server.json",
+            "log": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.5-ticks/server.log",
+            "platform_warnings": []
+          },
+          "runner": {
+            "pid": 2066,
+            "seconds": 9.12,
+            "log": "<PROJECT>/build/dev/runs/20261129T020614.265072Z-528b45/1.20.5-ticks.log"
+          },
+          "accepted_edits": 6,
+          "dimension": {
+            "dimension": "minecraft:overworld",
+            "type": "structura:fluid_timing",
+            "ultrawarm": false,
+            "definition": {
+              "ambient_light": 0.0,
+              "bed_works": true,
+              "coordinate_scale": 1.0,
+              "effects": "minecraft:overworld",
+              "has_ceiling": false,
+              "has_raids": true,
+              "has_skylight": true,
+              "height": 384,
+              "infiniburn": "#minecraft:infiniburn_overworld",
+              "logical_height": 384,
+              "min_y": -64,
+              "monster_spawn_block_light_limit": 0,
+              "monster_spawn_light_level": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 7,
+                "min_inclusive": 0
+              },
+              "natural": true,
+              "piglin_safe": false,
+              "respawn_anchor_works": false,
+              "ultrawarm": false
+            },
+            "pack_format": 41,
+            "spawn_chunk": [
+              0,
+              0
+            ]
+          },
+          "before_ticks": {
+            "reader": "independent Python Anvil/NBT",
+            "cases": [
+              {
+                "kind": "water",
+                "center": [
+                  502,
+                  141,
+                  6
+                ],
+                "witness": [
+                  501,
+                  141,
+                  6
+                ],
+                "delay": 5
+              },
+              {
+                "kind": "lava",
+                "center": [
+                  512,
+                  141,
+                  6
+                ],
+                "witness": [
+                  511,
+                  141,
+                  6
+                ],
+                "delay": 30
+              }
+            ]
+          },
+          "checkpoints": [
+            {
+              "offset": 0,
+              "game_time": 214,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:air",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:air",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            },
+            {
+              "offset": 4,
+              "game_time": 218,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:air",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:air",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            },
+            {
+              "offset": 5,
+              "game_time": 219,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:water",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:air",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            },
+            {
+              "offset": 29,
+              "game_time": 243,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:water",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:air",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            },
+            {
+              "offset": 30,
+              "game_time": 244,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:water",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:lava",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            }
+          ],
+          "after_ticks": [
+            {
+              "witness": [
+                501,
+                141,
+                6
+              ],
+              "state": [
+                "minecraft:water",
+                [
+                  [
+                    "level",
+                    "1"
+                  ]
+                ]
+              ]
+            },
+            {
+              "witness": [
+                511,
+                141,
+                6
+              ],
+              "state": [
+                "minecraft:lava",
+                [
+                  [
+                    "level",
+                    "2"
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "hot-ticks": {
+          "native": {
+            "pid": 2084,
+            "record": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.5-hot-ticks/server.json",
+            "log": "build/dev/runs/20261129T020614.265072Z-528b45/1.20.5-hot-ticks/server.log",
+            "platform_warnings": []
+          },
+          "runner": {
+            "pid": 2080,
+            "seconds": 8.058,
+            "log": "<PROJECT>/build/dev/runs/20261129T020614.265072Z-528b45/1.20.5-hot-ticks.log"
+          },
+          "accepted_edits": 6,
+          "dimension": {
+            "dimension": "minecraft:overworld",
+            "type": "structura:fluid_timing",
+            "ultrawarm": true,
+            "definition": {
+              "ambient_light": 0.0,
+              "bed_works": true,
+              "coordinate_scale": 1.0,
+              "effects": "minecraft:overworld",
+              "has_ceiling": false,
+              "has_raids": true,
+              "has_skylight": true,
+              "height": 384,
+              "infiniburn": "#minecraft:infiniburn_overworld",
+              "logical_height": 384,
+              "min_y": -64,
+              "monster_spawn_block_light_limit": 0,
+              "monster_spawn_light_level": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 7,
+                "min_inclusive": 0
+              },
+              "natural": true,
+              "piglin_safe": false,
+              "respawn_anchor_works": false,
+              "ultrawarm": true
+            },
+            "pack_format": 41,
+            "spawn_chunk": [
+              0,
+              0
+            ]
+          },
+          "before_ticks": {
+            "reader": "independent Python Anvil/NBT",
+            "cases": [
+              {
+                "kind": "water",
+                "center": [
+                  502,
+                  141,
+                  6
+                ],
+                "witness": [
+                  501,
+                  141,
+                  6
+                ],
+                "delay": 5
+              },
+              {
+                "kind": "lava",
+                "center": [
+                  512,
+                  141,
+                  6
+                ],
+                "witness": [
+                  511,
+                  141,
+                  6
+                ],
+                "delay": 10
+              }
+            ]
+          },
+          "checkpoints": [
+            {
+              "offset": 0,
+              "game_time": 214,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:air",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:air",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            },
+            {
+              "offset": 4,
+              "game_time": 218,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:air",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:air",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            },
+            {
+              "offset": 5,
+              "game_time": 219,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:water",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:air",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            },
+            {
+              "offset": 9,
+              "game_time": 223,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:water",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:air",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            },
+            {
+              "offset": 10,
+              "game_time": 224,
+              "conditions": [
+                "execute if block 501 141 6 minecraft:water",
+                "execute if block 502 141 6 minecraft:water[level=0]",
+                "execute if block 511 141 6 minecraft:lava",
+                "execute if block 512 141 6 minecraft:lava[level=0]"
+              ]
+            }
+          ],
+          "after_ticks": [
+            {
+              "witness": [
+                501,
+                141,
+                6
+              ],
+              "state": [
+                "minecraft:water",
+                [
+                  [
+                    "level",
+                    "1"
+                  ]
+                ]
+              ]
+            },
+            {
+              "witness": [
+                511,
+                141,
+                6
+              ],
+              "state": [
+                "minecraft:lava",
+                [
+                  [
+                    "level",
+                    "1"
+                  ]
+                ]
+              ]
+            }
+          ]
+        }
+      }
+    }
+  },
+  "unit_tests": {
+    "test_server_oracle.py": 35,
+    "test_server_bone_meal.py": 27
+  },
+  "limits": [
+    "Vanilla Overworld and a native dimension type with ultrawarm changed",
+    "Five reaction setups and two first-tick trays per version"
+  ]
+}

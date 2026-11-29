@@ -1,13 +1,15 @@
 import copy
+import gzip
 import hashlib
 import struct
 import uuid
 
-from world_contracts import chunk, encode, section_states
+from world_contracts import chunk, decode, encode, section_states
 
 
 SCENARIO = {"columns": [[31, 0], [32, 0], [31, 1], [32, 1]], "block": [510, 64, 4],
             "parentTag": "structura-parent", "offset": [16, 0, 0]}
+WORLD_VERSIONS = {"1.20.4": 3700, "1.20.5": 3837, "1.21.1": 3955}
 TYPED = '{byte:1b,short:2s,int:3,long:9007199254740993L,float:1.25f,double:2.5d,bytes:[B;1b,-2b],ints:[I;3,-4],longs:[L;5L,-6L],text:"kept",list:[{value:1s}],empty:{}}'
 FILLS = [
     ((510, 14, 8), (513, 17, 11), "minecraft:stone"),
@@ -63,6 +65,22 @@ def roots(world, folder, columns=None):
         if data[index:index + 4] != bytes(4):
             result[address] = chunk(world, folder, address)[0]
     return result
+
+
+def verify_version(world, version, columns):
+    expected = (3, WORLD_VERSIONS[version])
+    with gzip.open(world / "level.dat", "rb") as file:
+        data = file.read((16 << 20) + 1)
+    if len(data) > 16 << 20:
+        raise ValueError("Corpus level.dat exceeds the decoded metadata limit")
+    metadata = decode(data).get("Data")
+    if metadata is None or metadata[0] != 10 or metadata[1].get("DataVersion") != expected:
+        raise ValueError(f"Corpus level.dat must use DataVersion {expected[1]} for Java {version}")
+    terrain = roots(world, "region", columns)
+    addresses = {tuple(column) for column in columns}
+    if set(terrain) != addresses or any(root.get("DataVersion") != expected for root in terrain.values()):
+        raise ValueError(f"Every corpus column must use DataVersion {expected[1]} for Java {version}")
+    return {"data_version": expected[1], "columns": len(addresses)}
 
 
 def state(terrain, point, cache):

@@ -16,9 +16,10 @@ import zipfile
 import server_oracle as oracle
 import server_semantics
 import server_plants
+import server_sequence
 import server_fluid_interactions
 import server_fluid_timing
-from world_contracts import encode
+from world_contracts import decode, encode
 
 
 FAKE = '''import sys
@@ -66,23 +67,23 @@ class ServerOracleTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "Plant/support state differs before ticking"):
                 server_plants.verify_before_ticks(self.root)
 
-    def test_plant_corpus_requires_its_native_world_and_all_four_chunk_versions(self):
+    def test_corpus_requires_its_native_world_and_all_four_chunk_versions(self):
         columns = [tuple(column) for column in server_plants.SCENARIO["columns"]]
         metadata = self.root / "level.dat"
         for version, number in (("1.20.4", 3700), ("1.20.5", 3837), ("1.21.1", 3955)):
             metadata.write_bytes(gzip.compress(encode({"Data": (10, {"DataVersion": (3, number)})})))
             terrain = {column: {"DataVersion": (3, number)} for column in columns}
-            with mock.patch.object(server_plants, "roots", return_value=terrain):
-                self.assertEqual(server_plants.verify_version(self.root, version), {"data_version": number, "columns": 4})
+            with mock.patch.object(server_sequence, "roots", return_value=terrain):
+                self.assertEqual(server_sequence.verify_version(self.root, version, columns), {"data_version": number, "columns": 4})
                 terrain[columns[-1]]["DataVersion"] = (3, number + 1)
-                with self.assertRaisesRegex(ValueError, "Every plant corpus column"):
-                    server_plants.verify_version(self.root, version)
+                with self.assertRaisesRegex(ValueError, "Every corpus column"):
+                    server_sequence.verify_version(self.root, version, columns)
                 del terrain[columns[-1]]
-                with self.assertRaisesRegex(ValueError, "Every plant corpus column"):
-                    server_plants.verify_version(self.root, version)
-        with mock.patch.object(server_plants, "roots") as read_regions:
+                with self.assertRaisesRegex(ValueError, "Every corpus column"):
+                    server_sequence.verify_version(self.root, version, columns)
+        with mock.patch.object(server_sequence, "roots") as read_regions:
             with self.assertRaisesRegex(ValueError, "level.dat must use DataVersion 3700"):
-                server_plants.verify_version(self.root, "1.20.4")
+                server_sequence.verify_version(self.root, "1.20.4", columns)
             read_regions.assert_not_called()
 
     def test_reference_server_warning_cannot_be_a_passed_oracle(self):
@@ -234,7 +235,7 @@ if warning:
         for flags in [["--plants"], ["--semantics"], ["--sequence"], ["--dimension", "nether"], ["--version", "1.20.1"]]:
             result = subprocess.run(command + flags, capture_output=True, text=True)
             self.assertNotEqual(result.returncode, 0)
-            self.assertIn("mixed-fluid comparison requires Overworld 1.21.1", result.stderr)
+            self.assertIn("mixed-fluid comparison requires Overworld", result.stderr)
         self.assertEqual(list(self.root.iterdir()), [])
 
     def test_mixed_fluid_reference_rejects_two_identical_unedited_worlds(self):
@@ -434,6 +435,36 @@ if warning:
              mock.patch.object(server_fluid_timing, "block_state", side_effect=[("minecraft:water", (("level", "0"),)), ("minecraft:air", ())]):
             with self.assertRaisesRegex(ValueError, "Saved first-tick delay differs"):
                 server_fluid_timing.verify_before_ticks(self.root, False)
+
+    def test_fluid_timing_uses_the_local_dimension_schema_and_checks_both_spawn_columns(self):
+        for version, number, pack, rules in (("1.20.4", 3700, 26, {}), ("1.20.5", 3837, 41, {"spawnChunkRadius": (8, "2")})):
+            world = self.root / version
+            world.mkdir()
+            level = world / "level.dat"
+            fields = {"DataVersion": (3, number), "SpawnX": (3, 43 * 16), "SpawnZ": (3, 0), "GameRules": (10, rules),
+                      "DataPacks": (10, {"Enabled": (9, (8, ["vanilla"]))}),
+                      "WorldGenSettings": (10, {"dimensions": (10, {"minecraft:overworld": (10, {"type": (8, "minecraft:overworld")})})})}
+            level.write_bytes(gzip.compress(encode({"Data": (10, fields)})))
+            client = self.root / (version + ".jar")
+            light = {"min_inclusive": 0, "max_inclusive": 7}
+            definition = {"ultrawarm": False, "monster_spawn_light_level": {"type": "minecraft:uniform",
+                          **({"value": light} if version == "1.20.4" else light)}}
+            with zipfile.ZipFile(client, "w") as jar:
+                jar.writestr("data/minecraft/dimension_type/overworld.json", json.dumps(definition))
+                jar.writestr("version.json", json.dumps({"pack_version": {"data": pack}}))
+            before = level.read_bytes()
+            with self.assertRaisesRegex(ValueError, "outside the startup spawn area"):
+                server_fluid_timing.configure(world, client, True)
+            self.assertEqual(level.read_bytes(), before)
+            self.assertFalse((world / "datapacks").exists())
+            fields["SpawnX"] = (3, 0)
+            level.write_bytes(gzip.compress(encode({"Data": (10, fields)})))
+            configured = server_fluid_timing.configure(world, client, True)
+            saved = decode(gzip.decompress(level.read_bytes()))["Data"][1]
+            self.assertEqual(saved["DataVersion"], (3, number))
+            self.assertEqual(saved["GameRules"][1], {key: (8, "0") for key in rules})
+            self.assertEqual(configured["pack_format"], pack)
+            self.assertEqual(configured["definition"], {**definition, "ultrawarm": True})
 
     def test_exact_tick_gate_waits_for_observed_step_completion_after_the_console_acknowledgement(self):
         program = FAKE.replace("clock = 100", "clock = 100\npending = 0")

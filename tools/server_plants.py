@@ -1,12 +1,7 @@
-import gzip
 import hashlib
 
 from server_sequence import roots
 from server_semantics import block_state, edit
-from world_contracts import decode
-
-
-WORLD_VERSIONS = {"1.20.4": 3700, "1.20.5": 3837, "1.21.1": 3955}
 
 
 def plant(block, soil="dirt", paired=False, water=False, attachment=None):
@@ -93,22 +88,6 @@ def reference_commands(dimension="overworld"):
     commands = ["setblock 526 64 30 minecraft:glass"]
     commands += ["setblock " + " ".join(map(str, point)) + " minecraft:" + block for point, block in placed_states()]
     return commands + pulse()
-
-
-def verify_version(world, version):
-    expected = (3, WORLD_VERSIONS[version])
-    with gzip.open(world / "level.dat", "rb") as file:
-        data = file.read((16 << 20) + 1)
-    if len(data) > 16 << 20:
-        raise ValueError("Plant corpus level.dat exceeds the decoded metadata limit")
-    metadata = decode(data).get("Data")
-    if metadata is None or metadata[0] != 10 or metadata[1].get("DataVersion") != expected:
-        raise ValueError(f"Plant corpus level.dat must use DataVersion {expected[1]} for Java {version}")
-    terrain = roots(world, "region", SCENARIO["columns"])
-    columns = {tuple(column) for column in SCENARIO["columns"]}
-    if set(terrain) != columns or any(root.get("DataVersion") != expected for root in terrain.values()):
-        raise ValueError(f"Every plant corpus column must use DataVersion {expected[1]} for Java {version}")
-    return {"data_version": expected[1], "columns": len(columns)}
 
 
 def verify_before_ticks(world):

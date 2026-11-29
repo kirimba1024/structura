@@ -10,9 +10,9 @@ import zipfile
 
 from dev_runs import require_storage_budget, write_json
 from server_oracle import ROOT, accepted_eula, digest, inventory, review_log, serve, server_command, server_properties, validate_server
-from server_plants import CASES, EDITS, WORLD_VERSIONS, plant, verify_before_ticks, verify_version
+from server_plants import CASES, EDITS, SCENARIO as PLANT_SCENARIO, plant, verify_before_ticks
 from server_semantics import block_state
-from server_sequence import roots
+from server_sequence import WORLD_VERSIONS, roots, verify_version
 from server_growth_client import GrowthClient
 from server_growth_cases import growth_cases, growth_edits, inspect_growth
 from server_ecosystem_growth import ecosystem_cases, ecosystem_edits, inspect_ecosystem
@@ -116,7 +116,7 @@ def paint(args):
     source = args.paint_world.resolve()
     original = inventory(source, 2 << 20)
     older = args.version != "1.21.1"
-    world_versions = {"source": verify_version(source, args.version)} if older else {}
+    world_versions = {"source": verify_version(source, args.version, PLANT_SCENARIO["columns"])} if older else {}
     work = directory / "server"
     work.mkdir()
     shutil.copy2(args.eula_file, work / "eula.txt")
@@ -192,7 +192,7 @@ def paint(args):
 
     defaults = block_catalog(args.version) if dependent or extended or ecosystem or bone_meal else None
     if older:
-        world_versions["edited"] = verify_version(world, args.version)
+        world_versions["edited"] = verify_version(world, args.version, PLANT_SCENARIO["columns"])
         prepare_seed_light(world, args.version)
 
     def inspect(removed=False, grown=False):
@@ -284,7 +284,7 @@ def paint(args):
     retained_after = verify_before_ticks(world) if not growth else None
     review = review_log(directory / "server.log", args.version)
     if older:
-        world_versions["game"] = verify_version(world, args.version)
+        world_versions["game"] = verify_version(world, args.version, PLANT_SCENARIO["columns"])
     if (not growth and ((not bone_meal and before != after) or retained_before != retained_after)
             or review["errors"] or review["unclassified_warnings"] or inventory(source, 2 << 20) != original):
         raise ValueError("Plant Paint regression changed data, the source fixture, or produced unclassified server diagnostics")

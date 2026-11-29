@@ -20,6 +20,12 @@ SCENARIO = {"columns": [[31, 0], [32, 0], [31, 1], [32, 1]], "block": [502, 141,
 def configure(world, client, ultrawarm):
     if any((world / "data" / name).exists() for name in ("chunks.dat", "forcedchunks.dat")):
         raise ValueError("Fluid timing requires a corpus without previously forced chunks")
+    level = world / "level.dat"
+    root = decode(gzip.decompress(level.read_bytes()))
+    data = root["Data"][1]
+    spawn_x, spawn_z = (data["Spawn" + axis][1] // 16 for axis in ("X", "Z"))
+    if any(max(abs(spawn_x - x // 16), abs(spawn_z - z // 16)) <= 11 for _, (x, _, z), _ in CASES):
+        raise ValueError("Fluid timing cases must be outside the startup spawn area")
     with zipfile.ZipFile(client) as archive:
         definition = json.loads(archive.read("data/minecraft/dimension_type/overworld.json"))
         pack_format = json.loads(archive.read("version.json"))["pack_version"]["data"]
@@ -29,16 +35,14 @@ def configure(world, client, ultrawarm):
     target.parent.mkdir(parents=True)
     target.write_text(json.dumps(definition) + "\n")
     (pack / "pack.mcmeta").write_text(json.dumps({"pack": {"pack_format": pack_format, "description": "Structura first fluid tick fixture"}}) + "\n")
-    level = world / "level.dat"
-    root = decode(gzip.decompress(level.read_bytes()))
-    data = root["Data"][1]
     data["WorldGenSettings"][1]["dimensions"][1]["minecraft:overworld"][1]["type"] = (8, "structura:fluid_timing")
     data["DataPacks"][1]["Enabled"][1][1].append("file/structura-fluid-timing")
-    data["GameRules"][1]["spawnChunkRadius"] = (8, "0")
-    if abs(data["SpawnX"][1] - 502) <= 128 and abs(data["SpawnZ"][1] - 6) <= 128:
-        raise ValueError("Fluid timing cases must be outside the startup spawn area")
+    rules = data["GameRules"][1]
+    if "spawnChunkRadius" in rules:
+        rules["spawnChunkRadius"] = (8, "0")
     level.write_bytes(gzip.compress(encode(root), mtime=0))
-    return {"dimension": "minecraft:overworld", "type": "structura:fluid_timing", "ultrawarm": ultrawarm, "definition": definition}
+    return {"dimension": "minecraft:overworld", "type": "structura:fluid_timing", "ultrawarm": ultrawarm,
+            "definition": definition, "pack_format": pack_format, "spawn_chunk": [spawn_x, spawn_z]}
 
 
 def verify_before_ticks(world, ultrawarm):
