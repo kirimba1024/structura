@@ -1,0 +1,1995 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "World effects palette template and raw NBT Save/Reopen, vanilla /summon controls, native activation and expiration",
+  "verification": {
+    "run_report": "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/run.json",
+    "runner_pid": 17699,
+    "seconds": 46.578,
+    "head": "651f8e42b0fa372c40820cec08c9db78bdb405e7",
+    "source_sha256": "482def12b7608dee033b9131d2249fdc73f0152b9c80deb98fd6e76233d557ee",
+    "source_files_sha256": {
+      "Modules/Engine/Document/Sources/DocumentEditing.swift": "628c9dbc9eb8fac7a03bf89055848e11b014b553e2dc12e19005bb5ebe33ee2d",
+      "Modules/Engine/Document/Sources/EntityCreation.swift": "6a88d8bda194d5a72eb918bf73a34f6767d9450d9245dbd0c2a19aa40e222702",
+      "Modules/Engine/Document/Sources/IndividualTemplate.swift": "f86f68a2bebdc11d0b5e3e7734f094c8ba21684b7f4e08a3917e6bf4ff6276d8",
+      "Modules/Engine/Document/Sources/WorldDocument.swift": "8fcf9940873ad9c75abd73ef5561b6f7f39b64c3ad131f95221fd116137302d7",
+      "Modules/Engine/Formats/Sources/EntityTree.swift": "91ec2336f7ee68b3b27cb395ff79a96e0a452dbe860465711724a68c344e24c6",
+      "Modules/Engine/Minecraft/Sources/EntityCatalogGroup.swift": "7f6c33d844f06c61b246cfc6c5fae9a6f316b13b5bc208dc5da15c77ede6f835",
+      "Modules/Engine/Voxel/Sources/RegionEdit.swift": "90f512d57d399c77a5c4622d6d2b828617806f7bf9918dc46203eef883bd79d9",
+      "Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift": "cf2c54e85ffc8c603bc13c773dc121325947de7e628fa7a57c5502a2701d452b",
+      "tools/server_oracle.py": "7fa42524db1d424fbefe0f9c1faa38dcbfbe418d2cbbd5c32c508b8787dbe144",
+      "tools/server_sequence.py": "6c4a80c54d48b01c6f4252544af257f7404e3e8e333b447168248d196787e586",
+      "tools/world_contracts.py": "ae4ed82dad6bf81d003264bfa121299e7dfd2160932ea6528363483e7ab49e7b"
+    }
+  },
+  "case_count": {
+    "per_version_editor_placements": 5,
+    "per_version_summon_controls": 3,
+    "versions": 3
+  },
+  "environment": {
+    "network": "outbound loopback only",
+    "accepted_eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+    "fixture_dimension": "minecraft:overworld",
+    "game_mode": "normal difficulty with frozen exact tick checkpoints",
+    "undo_count_per_version": 5,
+    "redo_count_per_version": 5
+  },
+  "probe": {
+    "pid": 17706,
+    "log": "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/compile-effect-placement.log",
+    "seconds": 0.532,
+    "status": "passed",
+    "exit_code": 0,
+    "command_before_cached_objects": [
+      "/usr/bin/xcrun",
+      "swiftc",
+      "-parse-as-library",
+      "-target",
+      "arm64-apple-macosx15.0",
+      "-sdk",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+      "-package-name",
+      "modules",
+      "-I",
+      "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/Modules",
+      "-module-cache-path",
+      "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/ModuleCache",
+      "-Xcc",
+      "-fmodule-map-file=<PROJECT>/Modules/Engine/RenderStyle/include/module.modulemap",
+      "-Xcc",
+      "-I",
+      "-Xcc",
+      "<PROJECT>/Modules/Engine/RenderStyle/include",
+      "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/PlaceWorldEffectsFixture.swift"
+    ],
+    "command_after_cached_objects": [
+      "-o",
+      "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/place-world-effects"
+    ],
+    "cached_object_count": 310,
+    "cached_object_files_sha256": "f7697254090009e732fb6b11fd63d3eab138da9fada9422de2db023749119a81",
+    "placement_executable_sha256": "b7491c7c6b07f6ff5ac6679f4af1a5c905cb03470813c5846afcba017117398f",
+    "placement": {
+      "sha256": "5c76c4648278a0ff51a859204bc6dbefb457be64ec88ae4e563706d5edb83439",
+      "lines": [
+        "import Document",
+        "import Formats",
+        "import Foundation",
+        "import Voxel",
+        "import WorldFiles",
+        "import WorldModel",
+        "",
+        "private struct Fixture: Decodable {",
+        "    let dataVersion: Int",
+        "    let cases: [Placement]",
+        "}",
+        "",
+        "private struct Placement: Decodable {",
+        "    let name: String",
+        "    let entity: String",
+        "    let point: [Int]",
+        "    let extraNBT: String?",
+        "}",
+        "",
+        "@main struct PlaceWorldEffectsFixture {",
+        "    private static func point(_ value: [Int]) throws -> BlockPosition {",
+        "        guard value.count == 3, (496...527).contains(value[0]), value[1] == 80, (0...31).contains(value[2]) else {",
+        "            throw WorldError.invalid(\"Effect fixture coordinate is outside the four managed columns\")",
+        "        }",
+        "        return BlockPosition(x: value[0], y: value[1], z: value[2])",
+        "    }",
+        "",
+        "    static func main() async throws {",
+        "        let args = CommandLine.arguments",
+        "        guard args.count == 4 else { throw WorldError.invalid(\"Expected world, fixture JSON and output NBT\") }",
+        "        let world = URL(fileURLWithPath: args[1]).resolvingSymlinksInPath()",
+        "        let output = URL(fileURLWithPath: args[3]).resolvingSymlinksInPath()",
+        "        guard world.path.contains(\"/build/dev/runs/\"), !output.path.hasPrefix(world.path + \"/\"),",
+        "            FileManager.default.fileExists(atPath: world.appendingPathComponent(\".structura-oracle-copy\").path)",
+        "        else { throw WorldError.invalid(\"Only a marked runner-owned world can be edited\") }",
+        "        let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: URL(fileURLWithPath: args[2])))",
+        "        guard (1...8).contains(fixture.cases.count), [3700, 3837, 3955].contains(fixture.dataVersion) else {",
+        "            throw WorldError.invalid(\"Invalid World effects fixture\")",
+        "        }",
+        "        let backing = DocumentPersistence.world(world)",
+        "        let document = WorldDocument(world: world, persistence: backing) { try backing.source($0) }",
+        "        let initial = await document.snapshot()",
+        "        var expected: [(ColumnAddress, NBT)] = []",
+        "        for placement in fixture.cases {",
+        "            let destination = try point(placement.point)",
+        "            let selection = BlockSelection(destination, destination)",
+        "            var template = try IndividualTemplate.create(kind: .entity, identifier: placement.entity, dataVersion: fixture.dataVersion)",
+        "            var expectedFields = NBTCompound()",
+        "            if let extra = placement.extraNBT {",
+        "                guard case .compound(var fields) = try SNBT.decode(template.text), case .compound(let configured) = try SNBT.decode(extra) else {",
+        "                    throw WorldError.invalid(\"The configured effect must contain raw compound fields\")",
+        "                }",
+        "                for (name, value) in configured { fields[name] = value }",
+        "                template.text = try SNBT.encode(.compound(fields))",
+        "                expectedFields = configured",
+        "            }",
+        "            let clipboard = try template.clipboard()",
+        "            let edit = RegionEdit(selection: selection, pasting: clipboard, blocks: false)",
+        "            let preview = try await document.prepareEdit([edit], label: placement.name, context: [destination.column])",
+        "            guard let node = preview.after[destination.column]?.entities.first(where: {",
+        "                $0.id == placement.entity && $0.position.rounded(.down) == SIMD3(Double(destination.x), Double(destination.y), Double(destination.z))",
+        "            }), let identifier = EntityIdentity(node.data), expectedFields.allSatisfy({ node.data[$0.0] == $0.1 })",
+        "            else { throw WorldError.invalid(\"Preview did not preserve the effect identity, position and configured data\") }",
+        "            guard await document.history().entries.count == expected.count,",
+        "                let applied = try await document.apply(preview.edit, id: UUID()), applied.placedEntityID == identifier",
+        "            else { throw WorldError.invalid(\"Apply failed or Preview changed history\") }",
+        "            expected.append((destination.column, node.data))",
+        "        }",
+        "        let accepted = await document.snapshot()",
+        "        let history = await document.history()",
+        "        guard history.entries.count == expected.count, history.cursor == expected.count else {",
+        "            throw WorldError.invalid(\"The placements did not create the expected history entries\")",
+        "        }",
+        "        for _ in expected { _ = try await document.undo(id: UUID()) }",
+        "        guard await document.snapshot().stateDigest == initial.stateDigest else {",
+        "            throw WorldError.invalid(\"Undo did not restore the initial document\")",
+        "        }",
+        "        for _ in expected { _ = try await document.redo(id: UUID()) }",
+        "        guard await document.snapshot().stateDigest == accepted.stateDigest else {",
+        "            throw WorldError.invalid(\"Redo changed the placed effects\")",
+        "        }",
+        "        _ = try await document.save()",
+        "        let reopenedBacking = DocumentPersistence.world(world)",
+        "        let reopened = WorldDocument(world: world, persistence: reopenedBacking) { try reopenedBacking.source($0) }",
+        "        for (address, node) in expected {",
+        "            guard let column = try await reopened.column(address), column.entities.contains(where: { $0.data == node }) else {",
+        "                throw WorldError.invalid(\"Fresh document reopened different typed effect NBT\")",
+        "            }",
+        "        }",
+        "        try NBTWriter.encode(.compound([\"Entities\": .list(type: 10, expected.map { $0.1 })])).write(to: output, options: .atomic)",
+        "        print(\"Preview/Apply, \\(expected.count) Undo/Redo operations, Save and exact reopen passed for \\(fixture.dataVersion)\")",
+        "    }",
+        "}"
+      ]
+    },
+    "native": {
+      "sha256": "0f53f193e5b19e06288ee3bb2e0ff3d163ce662b60a5ea316749edacc90fe8b5",
+      "lines": [
+        "import argparse",
+        "import http.server",
+        "import json",
+        "from pathlib import Path",
+        "import shutil",
+        "import struct",
+        "import subprocess",
+        "import threading",
+        "import uuid",
+        "",
+        "import server_oracle as oracle",
+        "from server_sequence import SCENARIO, WORLD_VERSIONS, entity_records, inventory_count_field, roots, state, verify_version",
+        "from world_contracts import decode",
+        "",
+        "KEYS = b'{\"profilePropertyKeys\":[],\"playerCertificateKeys\":[]}'",
+        "",
+        "",
+        "class LocalKeys(http.server.BaseHTTPRequestHandler):",
+        "    def do_GET(self):",
+        "        self.server.requests.append(self.path)",
+        "        if self.path != \"/publickeys\":",
+        "            self.send_error(404)",
+        "            return",
+        "        self.send_response(200)",
+        "        self.send_header(\"Content-Type\", \"application/json\")",
+        "        self.send_header(\"Content-Length\", str(len(KEYS)))",
+        "        self.end_headers()",
+        "        self.wfile.write(KEYS)",
+        "",
+        "    def log_message(self, *_):",
+        "        pass",
+        "",
+        "",
+        "def identity(node):",
+        "    tag, values = node[\"UUID\"]",
+        "    if tag != 11 or len(values) != 4:",
+        "        raise ValueError(\"Expected a four-int entity UUID\")",
+        "    return str(uuid.UUID(bytes=struct.pack(\">4i\", *values)))",
+        "",
+        "",
+        "def position(node):",
+        "    tag, (value_tag, values) = node[\"Pos\"]",
+        "    if tag != 9 or value_tag != 6 or len(values) != 3:",
+        "        raise ValueError(\"Expected an entity position as three doubles\")",
+        "    return [struct.unpack(\">d\", value)[0] for value in values]",
+        "",
+        "",
+        "def root_entities(world):",
+        "    result = {}",
+        "    for root in roots(world, \"entities\").values():",
+        "        for node in root[\"Entities\"][1][1]:",
+        "            key = identity(node)",
+        "            if key in result:",
+        "                raise ValueError(\"Duplicate top-level entity UUID\")",
+        "            result[key] = node",
+        "    return result",
+        "",
+        "",
+        "def blocks(world):",
+        "    return {path.name: oracle.digest(path) for path in sorted((world / \"region\").glob(\"*.mca\"))}",
+        "",
+        "",
+        "def fixture(version):",
+        "    potion = 'Potion:\"minecraft:swiftness\"' if version == \"1.20.4\" else 'potion_contents:{potion:\"minecraft:swiftness\"}'",
+        "    cloud = \"{Age:0,WaitTime:0,Duration:20,Radius:3.0f,RadiusOnUse:0.0f,RadiusPerTick:0.0f,\" + potion + \",Foreign:9007199254740993L}\"",
+        "    if version == \"1.20.4\":",
+        "        rocket_item = 'Count:1b,tag:{Fireworks:{Flight:1b,Explosions:[{Type:0b,Colors:[I;16711680],FadeColors:[I;16753920]}]}}'",
+        "    else:",
+        "        rocket_item = 'count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"small_ball\",colors:[I;16711680],fade_colors:[I;16753920]}]}}'",
+        "    rocket = '{Life:0,LifeTime:8,Motion:[0.0d,0.0d,0.0d],FireworksItem:{id:\"minecraft:firework_rocket\",' + rocket_item + '},Foreign:9007199254740995L}'",
+        "    return [",
+        "        {\"name\": \"lightning\", \"entity\": \"minecraft:lightning_bolt\", \"point\": [500, 80, 4]},",
+        "        {\"name\": \"default_cloud\", \"entity\": \"minecraft:area_effect_cloud\", \"point\": [500, 80, 12]},",
+        "        {\"name\": \"default_rocket\", \"entity\": \"minecraft:firework_rocket\", \"point\": [500, 80, 24]},",
+        "        {\"name\": \"configured_cloud\", \"entity\": \"minecraft:area_effect_cloud\", \"point\": [512, 80, 12], \"extraNBT\": cloud},",
+        "        {\"name\": \"configured_rocket\", \"entity\": \"minecraft:firework_rocket\", \"point\": [512, 80, 24], \"extraNBT\": rocket},",
+        "    ]",
+        "",
+        "",
+        "CONTROLS = {",
+        "    \"lightning_control\": (\"minecraft:lightning_bolt\", [524, 80, 4]),",
+        "    \"cloud_control\": (\"minecraft:area_effect_cloud\", [524, 80, 12]),",
+        "    \"rocket_control\": (\"minecraft:firework_rocket\", [524, 80, 24]),",
+        "}",
+        "WITNESSES = {",
+        "    \"cloud_witness\": [513.0, 80, 12.0],",
+        "    \"default_rocket_witness\": [501.0, 80, 24.0],",
+        "    \"configured_rocket_witness\": [513.0, 80, 24.0],",
+        "    \"rocket_control_witness\": [525.0, 80, 24.0],",
+        "}",
+        "RODS = [(500, 79, 4), (524, 79, 4)]",
+        "",
+        "",
+        "def verify_saved_payload(node, name, version):",
+        "    if \"PersistenceRequired\" in node:",
+        "        raise ValueError(\"An effect received a creature persistence flag\")",
+        "    if name in (\"lightning\", \"default_cloud\", \"default_rocket\"):",
+        "        fields = (\"Duration\", \"Radius\", \"FireworksItem\", \"LifeTime\")",
+        "        if any(key in node for key in fields):",
+        "            raise ValueError(\"A default effect acquired additional configured fields\")",
+        "        return {}",
+        "    if name == \"configured_cloud\":",
+        "        assert node[\"Age\"] == (3, 0) and node[\"Duration\"] == (3, 20) and node[\"WaitTime\"] == (3, 0)",
+        "        assert node[\"Radius\"] == (5, struct.pack(\">f\", 3)) and node[\"Foreign\"] == (4, 9007199254740993)",
+        "        key = \"Potion\" if version == \"1.20.4\" else \"potion_contents\"",
+        "        expected = (8, \"minecraft:swiftness\") if version == \"1.20.4\" else (10, {\"potion\": (8, \"minecraft:swiftness\")})",
+        "        assert node[key] == expected",
+        "        return {\"duration\": 20, \"radius\": 3, \"potion\": \"minecraft:swiftness\", \"potion_key\": key, \"foreign_long\": node[\"Foreign\"][1]}",
+        "    assert node[\"Life\"] == (3, 0) and node[\"LifeTime\"] == (3, 8) and node[\"Foreign\"] == (4, 9007199254740995)",
+        "    item = node[\"FireworksItem\"]",
+        "    assert item[0] == 10 and item[1][\"id\"] == (8, \"minecraft:firework_rocket\")",
+        "    key, tag = inventory_count_field(version)",
+        "    assert item[1][key] == (tag, 1)",
+        "    if version == \"1.20.4\":",
+        "        data = item[1][\"tag\"][1][\"Fireworks\"][1]",
+        "        assert data[\"Flight\"] == (1, 1)",
+        "        result = data[\"Explosions\"][1][1][0]",
+        "        assert result == {\"Type\": (1, 0), \"Colors\": (11, [16711680]), \"FadeColors\": (11, [16753920])}",
+        "    else:",
+        "        data = item[1][\"components\"][1][\"minecraft:fireworks\"][1]",
+        "        assert data[\"flight_duration\"] == (3, 1)",
+        "        result = data[\"explosions\"][1][1][0]",
+        "        assert result == {\"shape\": (8, \"small_ball\"), \"colors\": (11, [16711680]), \"fade_colors\": (11, [16753920])}",
+        "    return {\"lifetime\": 8, \"item_count_key\": key, \"item_count_nbt_tag\": tag, \"flight\": 1,",
+        "            \"primary_colors\": [16711680], \"fade_colors\": [16753920], \"foreign_long\": node[\"Foreign\"][1]}",
+        "",
+        "",
+        "def prepare(args, directory, source):",
+        "    original = oracle.inventory(source, 2 << 20)",
+        "    version = verify_version(source, args.version, SCENARIO[\"columns\"])",
+        "    world = directory / \"server\" / \"world\"",
+        "    world.parent.mkdir()",
+        "    shutil.copy2(args.eula_file, world.parent / \"eula.txt\")",
+        "    shutil.copytree(source, world, ignore=shutil.ignore_patterns(\"session.lock\", \".structura-oracle-copy\"))",
+        "    (world / \".structura-oracle-copy\").write_text(\"Bounded native World effects verification\\n\")",
+        "    cases = fixture(args.version)",
+        "    scenario = directory / \"effect-fixture.json\"",
+        "    oracle.write_json(scenario, {\"dataVersion\": WORLD_VERSIONS[args.version], \"cases\": cases})",
+        "    proof = directory / \"effect-entities.nbt\"",
+        "    command = [str(args.placer.resolve()), str(world), str(scenario), str(proof)]",
+        "    process = subprocess.Popen(command)",
+        "    if process.wait() != 0:",
+        "        raise ValueError(\"Application placement failed\")",
+        "    assert verify_version(world, args.version, SCENARIO[\"columns\"]) == version",
+        "    assert blocks(world) == blocks(source)",
+        "    source_nodes = root_entities(source)",
+        "    added = decode(proof.read_bytes())[\"Entities\"][1][1]",
+        "    assert len(added) == len(cases)",
+        "    additions = {identity(node): node for node in added}",
+        "    assert len(additions) == len(cases) and not set(additions) & set(source_nodes)",
+        "    assert root_entities(world) == {**source_nodes, **additions}",
+        "    records = []",
+        "    for row, node in zip(cases, added):",
+        "        assert node[\"id\"] == (8, row[\"entity\"])",
+        "        assert [int(i) for i in position(node)] == row[\"point\"]",
+        "        records.append({**row, \"uuid\": identity(node), \"uuid_words\": node[\"UUID\"][1], \"position\": position(node),",
+        "                        \"saved_payload\": verify_saved_payload(node, row[\"name\"], args.version)})",
+        "    assert oracle.inventory(source, 2 << 20) == original",
+        "    result = {\"source\": str(source), \"source_inventory\": original, \"source_entities\": entity_records(source, args.version),",
+        "              \"world_version\": version, \"terrain_sha256\": blocks(world), \"editor_placements\": records,",
+        "              \"editor_command\": command, \"editor_pid\": process.pid, \"editor_exit_code\": process.returncode,",
+        "              \"expected_typed_nbt_sha256\": oracle.digest(proof)}",
+        "    oracle.write_json(directory / \"placement.json\", result)",
+        "    return world, result",
+        "",
+        "",
+        "def check_entity(selector, present=True):",
+        "    return (\"execute if entity \" if present else \"execute unless entity \") + selector",
+        "",
+        "",
+        "def selector(name, single=False):",
+        "    return \"@e[tag=\" + name + (\",limit=1]\" if single else \"]\")",
+        "",
+        "",
+        "def checkpoints(editors):",
+        "    effects = {r[\"name\"]: \"@e[nbt={UUID:[I;\" + \",\".join(map(str, r[\"uuid_words\"])) + \"]}]\" for r in editors}",
+        "    effects.update({name: selector(name) for name in CONTROLS})",
+        "    full = list(effects.values())",
+        "    default_short = [\"default_cloud\", \"default_rocket\", \"cloud_control\", \"rocket_control\"]",
+        "    initial = [check_entity(value) for value in full]",
+        "",
+        "    def rod(powered):",
+        "        return [\"execute if block \" + \" \".join(map(str, point)) + \" minecraft:lightning_rod[facing=up,powered=\" + str(powered).lower() + \"]\"",
+        "                for point in RODS]",
+        "",
+        "    def full_health(name, positive=True):",
+        "        return (\"execute if data entity \" if positive else \"execute unless data entity \") + selector(name, single=True) + \" {Health:10.0f}\"",
+        "",
+        "    speed = 'execute if data entity ' + selector(\"cloud_witness\", single=True) + ' active_effects[{id:\"minecraft:speed\"}]'",
+        "    before = initial + rod(False) + [full_health(name) for name in WITNESSES]",
+        "    first = rod(True) + [check_entity(effects[name], False) for name in default_short]",
+        "    first += [check_entity(effects[name]) for name in (\"configured_cloud\", \"configured_rocket\")]",
+        "    charged = [speed, check_entity(effects[\"configured_cloud\"]), check_entity(effects[\"configured_rocket\"]),",
+        "               full_health(\"configured_rocket_witness\")]",
+        "    detonated = rod(False) + [check_entity(effects[\"configured_rocket\"], False), check_entity(effects[\"configured_cloud\"]),",
+        "                              check_entity(selector(\"configured_rocket_witness\")), full_health(\"configured_rocket_witness\", False),",
+        "                              full_health(\"default_rocket_witness\"), full_health(\"rocket_control_witness\")]",
+        "    elapsed = [check_entity(value, False) for value in full] + [speed]",
+        "    return [(0, before), (1, first), (5, charged), (12, detonated), (64, elapsed)]",
+        "",
+        "",
+        "def verify_effects(args, directory, source):",
+        "    world, placement = prepare(args, directory, source)",
+        "    work = world.parent",
+        "    rows = placement[\"editor_placements\"]",
+        "    props = oracle.server_properties(\"overworld\")",
+        "    props[\"difficulty\"] = \"normal\"",
+        "    (work / \"server.properties\").write_text(\"\\n\".join(f\"{key}={value}\" for key, value in props.items()) + \"\\n\")",
+        "    setup = [\"tick freeze\", \"forceload add 496 0 527 31\"]",
+        "    ready = [f\"execute if loaded {x * 16} 80 {z * 16}\" for x, z in SCENARIO[\"columns\"]]",
+        "    commands = [\"gamerule doMobSpawning false\", \"gamerule doDaylightCycle false\", \"gamerule doWeatherCycle false\",",
+        "                \"gamerule doFireTick false\", \"gamerule randomTickSpeed 0\", \"time set midnight\", \"weather clear\"]",
+        "    for x, y, z in RODS:",
+        "        commands += [f\"setblock {x} {y - 1} {z} minecraft:stone\",",
+        "                     f\"setblock {x} {y} {z} minecraft:lightning_rod[facing=up,powered=false,waterlogged=false]\"]",
+        "    for name, point in WITNESSES.items():",
+        "        commands.append('summon minecraft:cow ' + ' '.join(map(str, point)) +",
+        "                        f' {{NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Health:10.0f,Tags:[\"{name}\"]}}')",
+        "    for name, (entity, point) in CONTROLS.items():",
+        "        commands.append(\"summon \" + entity + \" \" + \" \".join(map(str, point)) + f' {{Tags:[\"{name}\"]}}')",
+        "    planned = checkpoints(rows)",
+        "    record = directory / \"world-effects-server.json\"",
+        "    native_log = oracle.serve(oracle.server_command(args), work, commands, [], args.version, 90, record,",
+        "                              preparation=(setup, ready), checkpoints=planned)",
+        "    latest = oracle.review_latest(work, directory / \"latest-log-review.json\", args.version)",
+        "    if native_log[\"unclassified_warnings\"] or latest[\"unclassified_warnings\"]:",
+        "        raise ValueError(\"Unclassified native server warnings\")",
+        "",
+        "    final = root_entities(world)",
+        "    assert not {row[\"uuid\"] for row in rows} & set(final)",
+        "    game_entities = entity_records(world, args.version)",
+        "    for key, baseline in placement[\"source_entities\"].items():",
+        "        assert all(game_entities[key][field] == baseline[field] for field in (\"id\", \"column\", \"parent\", \"tags\"))",
+        "    assert not {name for entity in game_entities.values() for name in entity[\"tags\"]} & set(CONTROLS)",
+        "    witnesses = {}",
+        "    for name, point in WITNESSES.items():",
+        "        nodes = [node for node in final.values() if name in node.get(\"Tags\", (9, (8, [])))[1][1]]",
+        "        assert len(nodes) == 1",
+        "        node = nodes[0]",
+        "        health_tag, value = node[\"Health\"]",
+        "        assert health_tag == 5",
+        "        health = struct.unpack(\">f\", value)[0]",
+        "        effects = node.get(\"active_effects\", (9, (10, [])))[1][1]",
+        "        effect_ids = [n[\"id\"][1] for n in effects]",
+        "        assert health > 0 and (health < 10 if name == \"configured_rocket_witness\" else health == 10)",
+        "        assert (\"minecraft:speed\" in effect_ids) == (name == \"cloud_witness\")",
+        "        witnesses[name] = {\"uuid\": identity(node), \"health\": health, \"health_nbt_tag\": health_tag,",
+        "                           \"effect_ids\": effect_ids, \"position\": position(node)}",
+        "    terrain = roots(world, \"region\")",
+        "    rods = []",
+        "    for point in RODS:",
+        "        block, properties = state(terrain, point, {})",
+        "        assert block == \"minecraft:lightning_rod\" and dict(properties)[\"powered\"] == \"false\"",
+        "        rods.append({\"position\": point, \"block\": block, \"properties\": dict(properties)})",
+        "    assert verify_version(world, args.version, SCENARIO[\"columns\"]) == placement[\"world_version\"]",
+        "    assert oracle.inventory(source, 2 << 20) == placement[\"source_inventory\"]",
+        "    oracle.write_json(directory / \"world-effects-result.json\",",
+        "                      {\"status\": \"passed\", \"source_unchanged\": True, \"witnesses\": witnesses, \"final_rods\": rods,",
+        "                       \"world_version\": placement[\"world_version\"], \"saved_effects_expired\": len(rows),",
+        "                       \"summon_controls_expired\": len(CONTROLS), \"native_log\": native_log, \"latest_log\": latest})",
+        "    print(f\"{args.version}: {len(rows)} saved effects, {len(CONTROLS)} vanilla controls and native tick checkpoints passed\")",
+        "",
+        "",
+        "def main():",
+        "    parser = argparse.ArgumentParser()",
+        "    parser.add_argument(\"phase\", choices=(\"seed\", \"check\"))",
+        "    parser.add_argument(\"version\", choices=list(WORLD_VERSIONS))",
+        "    parser.add_argument(\"directory\", type=Path)",
+        "    parser.add_argument(\"source\", type=Path)",
+        "    parser.add_argument(\"oracle\", type=Path)",
+        "    parser.add_argument(\"placer\", type=Path)",
+        "    parser.add_argument(\"installed_client\", type=Path)",
+        "    parser.add_argument(\"java\")",
+        "    parser.add_argument(\"eula_file\", type=Path)",
+        "    args = parser.parse_args()",
+        "    directory = args.directory.resolve()",
+        "    if not directory.is_relative_to(oracle.ROOT / \"build/dev/runs\"):",
+        "        raise ValueError(\"World effects outputs require the managed runner\")",
+        "    oracle.accepted_eula(args.eula_file)",
+        "    server_command = oracle.server_command",
+        "    with http.server.ThreadingHTTPServer((\"127.0.0.1\", 0), LocalKeys) as keys:",
+        "        keys.requests = []",
+        "        thread = threading.Thread(target=keys.serve_forever, kwargs={\"poll_interval\": 0.05}, daemon=True)",
+        "        thread.start()",
+        "        endpoint = \"http://127.0.0.1:\" + str(keys.server_port)",
+        "",
+        "        def local_command(opts):",
+        "            command = server_command(opts)",
+        "            hosts = [f\"-Dminecraft.api.{host}.host={endpoint}\" for host in (\"session\", \"services\")]",
+        "            return command[:1] + hosts + command[1:]",
+        "",
+        "        oracle.server_command = local_command",
+        "        try:",
+        "            if args.phase == \"seed\":",
+        "                seed = oracle.parser().parse_args(",
+        "                    [\"create\", \"--sequence\", \"--version\", args.version, \"--installed-client\", str(args.installed_client),",
+        "                     \"--java\", args.java, \"--eula-file\", str(args.eula_file), \"--oracle\", str(args.oracle),",
+        "                     \"--run-directory\", str(directory), \"--output\", str(args.source)])",
+        "                if oracle.execute(seed):",
+        "                    raise ValueError(\"The native seed creation did not pass\")",
+        "            else:",
+        "                verify_effects(args, directory, args.source)",
+        "            if any(value != \"/publickeys\" for value in keys.requests):",
+        "                raise ValueError(f\"Unexpected loopback key service use: {keys.requests}\")",
+        "        finally:",
+        "            keys.shutdown()",
+        "",
+        "",
+        "if __name__ == \"__main__\":",
+        "    main()"
+      ]
+    }
+  },
+  "versions": {
+    "1.20.4": {
+      "source": "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.4-seed/corpus",
+      "source_inventory": {
+        "provenance.json": "d4558f20e745ce1f551f222b8cccdb31639d72c6fd6bc84446f9f642850fb623",
+        "level.dat": "c78ccf647d2e370ce1334f58c41e1f9069e1148b2c0be3472ea871c49f03093d",
+        "region/r.0.0.mca": "0e457c1ca4a675cfef4f7fa64006d240a3aef440cf26792a7481ea28276e477d",
+        "region/r.1.0.mca": "cd90b96b388be10844a6b13c6fd4de65b3bf004e5fa27c4145523cf373814d12",
+        "entities/r.0.0.mca": "02bd98d2ff7c8dba472864b80c955a8a60704cf23b9e2fd7f4b328fa70116815",
+        "entities/r.1.0.mca": "325209e51e83773a5d627a8d3f214d17f1cdce654e9130d495f9320648003a28"
+      },
+      "source_entities": {
+        "local-id-2008ac1dad5b": {
+          "id": "minecraft:pig",
+          "column": [
+            31,
+            0
+          ],
+          "parent": null,
+          "position": [
+            503.5,
+            65.0,
+            3.5
+          ],
+          "tags": [
+            "structura-parent"
+          ]
+        },
+        "local-id-a2a56827c2b5": {
+          "id": "minecraft:chicken",
+          "column": [
+            31,
+            0
+          ],
+          "parent": "local-id-2008ac1dad5b",
+          "position": [
+            503.5,
+            65.86874997615814,
+            3.5
+          ],
+          "tags": [
+            "structura-passenger"
+          ]
+        },
+        "local-id-3b08e6dd63b6": {
+          "id": "minecraft:cow",
+          "column": [
+            32,
+            1
+          ],
+          "parent": null,
+          "position": [
+            519.5,
+            65.0,
+            19.5
+          ],
+          "tags": [
+            "structura-neighbor"
+          ]
+        }
+      },
+      "world_version": {
+        "data_version": 3700,
+        "columns": 4
+      },
+      "terrain_sha256": {
+        "r.0.0.mca": "0e457c1ca4a675cfef4f7fa64006d240a3aef440cf26792a7481ea28276e477d",
+        "r.1.0.mca": "cd90b96b388be10844a6b13c6fd4de65b3bf004e5fa27c4145523cf373814d12"
+      },
+      "editor_placements": [
+        {
+          "name": "lightning",
+          "entity": "minecraft:lightning_bolt",
+          "point": [
+            500,
+            80,
+            4
+          ],
+          "uuid": "local-id-0cb41998ac18",
+          "uuid_words": [
+            -156860216,
+            172508234,
+            -2079188621,
+            2109259052
+          ],
+          "position": [
+            500.0,
+            80.0,
+            4.0
+          ],
+          "saved_payload": {}
+        },
+        {
+          "name": "default_cloud",
+          "entity": "minecraft:area_effect_cloud",
+          "point": [
+            500,
+            80,
+            12
+          ],
+          "uuid": "local-id-390f9284065b",
+          "uuid_words": [
+            -688115807,
+            -950844469,
+            -1684130164,
+            -783312927
+          ],
+          "position": [
+            500.0,
+            80.0,
+            12.0
+          ],
+          "saved_payload": {}
+        },
+        {
+          "name": "default_rocket",
+          "entity": "minecraft:firework_rocket",
+          "point": [
+            500,
+            80,
+            24
+          ],
+          "uuid": "local-id-a4f7ce971c35",
+          "uuid_words": [
+            -1376974247,
+            -356629825,
+            -2077605536,
+            -1754368672
+          ],
+          "position": [
+            500.0,
+            80.0,
+            24.0
+          ],
+          "saved_payload": {}
+        },
+        {
+          "name": "configured_cloud",
+          "entity": "minecraft:area_effect_cloud",
+          "point": [
+            512,
+            80,
+            12
+          ],
+          "extraNBT": "{Age:0,WaitTime:0,Duration:20,Radius:3.0f,RadiusOnUse:0.0f,RadiusPerTick:0.0f,Potion:\"minecraft:swiftness\",Foreign:9007199254740993L}",
+          "uuid": "local-id-b7696132c9c9",
+          "uuid_words": [
+            538077020,
+            604983127,
+            -1784493751,
+            -777041150
+          ],
+          "position": [
+            512.0,
+            80.0,
+            12.0
+          ],
+          "saved_payload": {
+            "duration": 20,
+            "radius": 3,
+            "potion": "minecraft:swiftness",
+            "potion_key": "Potion",
+            "foreign_long": 9007199254740993
+          }
+        },
+        {
+          "name": "configured_rocket",
+          "entity": "minecraft:firework_rocket",
+          "point": [
+            512,
+            80,
+            24
+          ],
+          "extraNBT": "{Life:0,LifeTime:8,Motion:[0.0d,0.0d,0.0d],FireworksItem:{id:\"minecraft:firework_rocket\",Count:1b,tag:{Fireworks:{Flight:1b,Explosions:[{Type:0b,Colors:[I;16711680],FadeColors:[I;16753920]}]}}},Foreign:9007199254740995L}",
+          "uuid": "local-id-082abda51bfb",
+          "uuid_words": [
+            326243872,
+            912605511,
+            -1797194784,
+            632126305
+          ],
+          "position": [
+            512.0,
+            80.0,
+            24.0
+          ],
+          "saved_payload": {
+            "lifetime": 8,
+            "item_count_key": "Count",
+            "item_count_nbt_tag": 1,
+            "flight": 1,
+            "primary_colors": [
+              16711680
+            ],
+            "fade_colors": [
+              16753920
+            ],
+            "foreign_long": 9007199254740995
+          }
+        }
+      ],
+      "editor_command": [
+        "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/place-world-effects",
+        "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.4/server/world",
+        "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.4/effect-fixture.json",
+        "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.4/effect-entities.nbt"
+      ],
+      "editor_pid": 17732,
+      "editor_exit_code": 0,
+      "expected_typed_nbt_sha256": "213580bbd501385def7d9056ce948b08e9d9ed8aabb2b01b37ebdded80e307f6",
+      "source_provenance_sha256": "d4558f20e745ce1f551f222b8cccdb31639d72c6fd6bc84446f9f642850fb623",
+      "data_version": 3700,
+      "native_run": {
+        "pid": 17731,
+        "log": "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.4-effects.log",
+        "seconds": 12.032,
+        "status": "passed",
+        "exit_code": 0,
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/world-effects.py",
+          "check",
+          "1.20.4",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.4",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.4-seed/corpus",
+          "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/place-world-effects",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ]
+      },
+      "server_pid": 17735,
+      "server_command": [
+        "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+        "-Dminecraft.api.session.host=http://127.0.0.1:52307",
+        "-Dminecraft.api.services.host=http://127.0.0.1:52307",
+        "-Xms256M",
+        "-Xmx1G",
+        "-XX:ActiveProcessorCount=2",
+        "-Djava.awt.headless=true",
+        "-cp",
+        "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4/1.20.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.5/oshi-core-6.4.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.52/authlib-6.0.52.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/6.0.8/datafixerupper-6.0.8.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.1.1/logging-1.1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.13.0/commons-io-2.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.13.0/jna-platform-5.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.22/commons-compress-1.22.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.13.0/commons-lang3-3.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.19.0/log4j-api-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.19.0/log4j-core-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.19.0/log4j-slf4j2-impl-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.7/slf4j-api-2.0.7.jar",
+        "net.minecraft.server.Main",
+        "--nogui"
+      ],
+      "native_log_path": "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.4/world-effects-server.log",
+      "native_log_sha256": "bc06655bc0993e2cd0331cea9983b50c942ca79ab079a5d7aaf6ba07b9971b2d",
+      "console_actions": [
+        "tick freeze",
+        "forceload add 496 0 527 31",
+        "gamerule doMobSpawning false",
+        "gamerule doDaylightCycle false",
+        "gamerule doWeatherCycle false",
+        "gamerule doFireTick false",
+        "gamerule randomTickSpeed 0",
+        "time set midnight",
+        "weather clear",
+        "setblock 500 78 4 minecraft:stone",
+        "setblock 500 79 4 minecraft:lightning_rod[facing=up,powered=false,waterlogged=false]",
+        "setblock 524 78 4 minecraft:stone",
+        "setblock 524 79 4 minecraft:lightning_rod[facing=up,powered=false,waterlogged=false]",
+        "summon minecraft:cow 513.0 80 12.0 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Health:10.0f,Tags:[\"cloud_witness\"]}",
+        "summon minecraft:cow 501.0 80 24.0 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Health:10.0f,Tags:[\"default_rocket_witness\"]}",
+        "summon minecraft:cow 513.0 80 24.0 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Health:10.0f,Tags:[\"configured_rocket_witness\"]}",
+        "summon minecraft:cow 525.0 80 24.0 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Health:10.0f,Tags:[\"rocket_control_witness\"]}",
+        "summon minecraft:lightning_bolt 524 80 4 {Tags:[\"lightning_control\"]}",
+        "summon minecraft:area_effect_cloud 524 80 12 {Tags:[\"cloud_control\"]}",
+        "summon minecraft:firework_rocket 524 80 24 {Tags:[\"rocket_control\"]}",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "tick step 1t",
+        "time query gametime",
+        "time query gametime",
+        "tick step 4t",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "tick step 7t",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "tick step 52t",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "save-all flush",
+        "stop"
+      ],
+      "checkpoints": [
+        {
+          "offset": 0,
+          "game_time": 17,
+          "conditions": [
+            "execute if entity @e[nbt={UUID:[I;-156860216,172508234,-2079188621,2109259052]}]",
+            "execute if entity @e[nbt={UUID:[I;-688115807,-950844469,-1684130164,-783312927]}]",
+            "execute if entity @e[nbt={UUID:[I;-1376974247,-356629825,-2077605536,-1754368672]}]",
+            "execute if entity @e[nbt={UUID:[I;538077020,604983127,-1784493751,-777041150]}]",
+            "execute if entity @e[nbt={UUID:[I;326243872,912605511,-1797194784,632126305]}]",
+            "execute if entity @e[tag=lightning_control]",
+            "execute if entity @e[tag=cloud_control]",
+            "execute if entity @e[tag=rocket_control]",
+            "execute if block 500 79 4 minecraft:lightning_rod[facing=up,powered=false]",
+            "execute if block 524 79 4 minecraft:lightning_rod[facing=up,powered=false]",
+            "execute if data entity @e[tag=cloud_witness,limit=1] {Health:10.0f}",
+            "execute if data entity @e[tag=default_rocket_witness,limit=1] {Health:10.0f}",
+            "execute if data entity @e[tag=configured_rocket_witness,limit=1] {Health:10.0f}",
+            "execute if data entity @e[tag=rocket_control_witness,limit=1] {Health:10.0f}"
+          ]
+        },
+        {
+          "offset": 1,
+          "game_time": 18,
+          "conditions": [
+            "execute if block 500 79 4 minecraft:lightning_rod[facing=up,powered=true]",
+            "execute if block 524 79 4 minecraft:lightning_rod[facing=up,powered=true]",
+            "execute unless entity @e[nbt={UUID:[I;-688115807,-950844469,-1684130164,-783312927]}]",
+            "execute unless entity @e[nbt={UUID:[I;-1376974247,-356629825,-2077605536,-1754368672]}]",
+            "execute unless entity @e[tag=cloud_control]",
+            "execute unless entity @e[tag=rocket_control]",
+            "execute if entity @e[nbt={UUID:[I;538077020,604983127,-1784493751,-777041150]}]",
+            "execute if entity @e[nbt={UUID:[I;326243872,912605511,-1797194784,632126305]}]"
+          ]
+        },
+        {
+          "offset": 5,
+          "game_time": 22,
+          "conditions": [
+            "execute if data entity @e[tag=cloud_witness,limit=1] active_effects[{id:\"minecraft:speed\"}]",
+            "execute if entity @e[nbt={UUID:[I;538077020,604983127,-1784493751,-777041150]}]",
+            "execute if entity @e[nbt={UUID:[I;326243872,912605511,-1797194784,632126305]}]",
+            "execute if data entity @e[tag=configured_rocket_witness,limit=1] {Health:10.0f}"
+          ]
+        },
+        {
+          "offset": 12,
+          "game_time": 29,
+          "conditions": [
+            "execute if block 500 79 4 minecraft:lightning_rod[facing=up,powered=false]",
+            "execute if block 524 79 4 minecraft:lightning_rod[facing=up,powered=false]",
+            "execute unless entity @e[nbt={UUID:[I;326243872,912605511,-1797194784,632126305]}]",
+            "execute if entity @e[nbt={UUID:[I;538077020,604983127,-1784493751,-777041150]}]",
+            "execute if entity @e[tag=configured_rocket_witness]",
+            "execute unless data entity @e[tag=configured_rocket_witness,limit=1] {Health:10.0f}",
+            "execute if data entity @e[tag=default_rocket_witness,limit=1] {Health:10.0f}",
+            "execute if data entity @e[tag=rocket_control_witness,limit=1] {Health:10.0f}"
+          ]
+        },
+        {
+          "offset": 64,
+          "game_time": 81,
+          "conditions": [
+            "execute unless entity @e[nbt={UUID:[I;-156860216,172508234,-2079188621,2109259052]}]",
+            "execute unless entity @e[nbt={UUID:[I;-688115807,-950844469,-1684130164,-783312927]}]",
+            "execute unless entity @e[nbt={UUID:[I;-1376974247,-356629825,-2077605536,-1754368672]}]",
+            "execute unless entity @e[nbt={UUID:[I;538077020,604983127,-1784493751,-777041150]}]",
+            "execute unless entity @e[nbt={UUID:[I;326243872,912605511,-1797194784,632126305]}]",
+            "execute unless entity @e[tag=lightning_control]",
+            "execute unless entity @e[tag=cloud_control]",
+            "execute unless entity @e[tag=rocket_control]",
+            "execute if data entity @e[tag=cloud_witness,limit=1] active_effects[{id:\"minecraft:speed\"}]"
+          ]
+        }
+      ],
+      "checked_console_conditions": 43,
+      "after": {
+        "status": "passed",
+        "source_unchanged": true,
+        "witnesses": {
+          "cloud_witness": {
+            "uuid": "local-id-802f40cf55d7",
+            "health": 10.0,
+            "health_nbt_tag": 5,
+            "effect_ids": [
+              "minecraft:speed"
+            ],
+            "position": [
+              513.0,
+              80.0,
+              12.0
+            ]
+          },
+          "default_rocket_witness": {
+            "uuid": "local-id-33c9c529fb1f",
+            "health": 10.0,
+            "health_nbt_tag": 5,
+            "effect_ids": [],
+            "position": [
+              501.0,
+              80.0,
+              24.0
+            ]
+          },
+          "configured_rocket_witness": {
+            "uuid": "local-id-b1aa9421d040",
+            "health": 4.631521224975586,
+            "health_nbt_tag": 5,
+            "effect_ids": [],
+            "position": [
+              513.0,
+              80.0,
+              24.0
+            ]
+          },
+          "rocket_control_witness": {
+            "uuid": "local-id-53cf19a41e20",
+            "health": 10.0,
+            "health_nbt_tag": 5,
+            "effect_ids": [],
+            "position": [
+              525.0,
+              80.0,
+              24.0
+            ]
+          }
+        },
+        "final_rods": [
+          {
+            "position": [
+              500,
+              79,
+              4
+            ],
+            "block": "minecraft:lightning_rod",
+            "properties": {
+              "facing": "up",
+              "powered": "false",
+              "waterlogged": "false"
+            }
+          },
+          {
+            "position": [
+              524,
+              79,
+              4
+            ],
+            "block": "minecraft:lightning_rod",
+            "properties": {
+              "facing": "up",
+              "powered": "false",
+              "waterlogged": "false"
+            }
+          }
+        ],
+        "world_version": {
+          "data_version": 3700,
+          "columns": 4
+        },
+        "saved_effects_expired": 5,
+        "summon_controls_expired": 3,
+        "native_log": {
+          "errors": [],
+          "unclassified_warnings": [],
+          "platform_warnings": [
+            "[06:49:44] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ]
+        },
+        "latest_log": {
+          "errors": [],
+          "unclassified_warnings": [],
+          "platform_warnings": [
+            "[06:49:44] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ]
+        }
+      },
+      "corpus_creation": {
+        "pid": 17714,
+        "log": "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.4-seed.log",
+        "seconds": 6.502,
+        "status": "passed",
+        "exit_code": 0,
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/world-effects.py",
+          "seed",
+          "1.20.4",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.4-seed",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.4-seed/corpus",
+          "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/place-world-effects",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ]
+      }
+    },
+    "1.20.5": {
+      "source": "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.5-seed/corpus",
+      "source_inventory": {
+        "provenance.json": "0f18372d179c54cc23dd1fef407cfbdb6681ea9d460e009d9906b50c2db526e6",
+        "level.dat": "4785a4eecebc9387fc37efcf58513d315c9a35964ed058db0ba825bd13e21bd4",
+        "region/r.0.0.mca": "2fa081ae0b0934f3f4c82d1af1c4e4207366859e21e57de109a1803f87eed8ec",
+        "region/r.1.0.mca": "e1a69eaeec563b7853d6282f305483e96c4dfe1351ebacc28ce737d9e3f42513",
+        "entities/r.0.0.mca": "5725f1ca7800bc7fc6200906b1d4490c42c4ac5880694a2967023336c209d64d",
+        "entities/r.1.0.mca": "680c272030688cf373a30b3e668f4a3e3f0b54c352c9d5a624268d05c2e69222"
+      },
+      "source_entities": {
+        "local-id-6b60c00c9209": {
+          "id": "minecraft:pig",
+          "column": [
+            31,
+            0
+          ],
+          "parent": null,
+          "position": [
+            503.5,
+            65.0,
+            3.5
+          ],
+          "tags": [
+            "structura-parent"
+          ]
+        },
+        "local-id-430bda6df88b": {
+          "id": "minecraft:chicken",
+          "column": [
+            31,
+            0
+          ],
+          "parent": "local-id-6b60c00c9209",
+          "position": [
+            503.5,
+            65.86874997615814,
+            3.5
+          ],
+          "tags": [
+            "structura-passenger"
+          ]
+        },
+        "local-id-d2c0ab210b62": {
+          "id": "minecraft:cow",
+          "column": [
+            32,
+            1
+          ],
+          "parent": null,
+          "position": [
+            519.5,
+            65.0,
+            19.5
+          ],
+          "tags": [
+            "structura-neighbor"
+          ]
+        }
+      },
+      "world_version": {
+        "data_version": 3837,
+        "columns": 4
+      },
+      "terrain_sha256": {
+        "r.0.0.mca": "2fa081ae0b0934f3f4c82d1af1c4e4207366859e21e57de109a1803f87eed8ec",
+        "r.1.0.mca": "e1a69eaeec563b7853d6282f305483e96c4dfe1351ebacc28ce737d9e3f42513"
+      },
+      "editor_placements": [
+        {
+          "name": "lightning",
+          "entity": "minecraft:lightning_bolt",
+          "point": [
+            500,
+            80,
+            4
+          ],
+          "uuid": "local-id-477b61a3f773",
+          "uuid_words": [
+            819311241,
+            -1179104827,
+            -1284627977,
+            1485725148
+          ],
+          "position": [
+            500.0,
+            80.0,
+            4.0
+          ],
+          "saved_payload": {}
+        },
+        {
+          "name": "default_cloud",
+          "entity": "minecraft:area_effect_cloud",
+          "point": [
+            500,
+            80,
+            12
+          ],
+          "uuid": "local-id-715d16e7b0e0",
+          "uuid_words": [
+            1255692263,
+            708396046,
+            -1750536863,
+            31125499
+          ],
+          "position": [
+            500.0,
+            80.0,
+            12.0
+          ],
+          "saved_payload": {}
+        },
+        {
+          "name": "default_rocket",
+          "entity": "minecraft:firework_rocket",
+          "point": [
+            500,
+            80,
+            24
+          ],
+          "uuid": "local-id-7fec95f5bbac",
+          "uuid_words": [
+            -512373299,
+            -404599465,
+            -1169167260,
+            1425833145
+          ],
+          "position": [
+            500.0,
+            80.0,
+            24.0
+          ],
+          "saved_payload": {}
+        },
+        {
+          "name": "configured_cloud",
+          "entity": "minecraft:area_effect_cloud",
+          "point": [
+            512,
+            80,
+            12
+          ],
+          "extraNBT": "{Age:0,WaitTime:0,Duration:20,Radius:3.0f,RadiusOnUse:0.0f,RadiusPerTick:0.0f,potion_contents:{potion:\"minecraft:swiftness\"},Foreign:9007199254740993L}",
+          "uuid": "local-id-d308332571b8",
+          "uuid_words": [
+            -947438271,
+            -744471839,
+            -1433215409,
+            2114494071
+          ],
+          "position": [
+            512.0,
+            80.0,
+            12.0
+          ],
+          "saved_payload": {
+            "duration": 20,
+            "radius": 3,
+            "potion": "minecraft:swiftness",
+            "potion_key": "potion_contents",
+            "foreign_long": 9007199254740993
+          }
+        },
+        {
+          "name": "configured_rocket",
+          "entity": "minecraft:firework_rocket",
+          "point": [
+            512,
+            80,
+            24
+          ],
+          "extraNBT": "{Life:0,LifeTime:8,Motion:[0.0d,0.0d,0.0d],FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"small_ball\",colors:[I;16711680],fade_colors:[I;16753920]}]}}},Foreign:9007199254740995L}",
+          "uuid": "local-id-e7d5049794d0",
+          "uuid_words": [
+            949781317,
+            52709131,
+            -1522439044,
+            1200467536
+          ],
+          "position": [
+            512.0,
+            80.0,
+            24.0
+          ],
+          "saved_payload": {
+            "lifetime": 8,
+            "item_count_key": "count",
+            "item_count_nbt_tag": 3,
+            "flight": 1,
+            "primary_colors": [
+              16711680
+            ],
+            "fade_colors": [
+              16753920
+            ],
+            "foreign_long": 9007199254740995
+          }
+        }
+      ],
+      "editor_command": [
+        "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/place-world-effects",
+        "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.5/server/world",
+        "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.5/effect-fixture.json",
+        "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.5/effect-entities.nbt"
+      ],
+      "editor_pid": 17761,
+      "editor_exit_code": 0,
+      "expected_typed_nbt_sha256": "e841ee27b8188ef53fcb3edbc17bd58bfa0f9d12131b41c076e387db3405667a",
+      "source_provenance_sha256": "0f18372d179c54cc23dd1fef407cfbdb6681ea9d460e009d9906b50c2db526e6",
+      "data_version": 3837,
+      "native_run": {
+        "pid": 17760,
+        "log": "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.5-effects.log",
+        "seconds": 11.05,
+        "status": "passed",
+        "exit_code": 0,
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/world-effects.py",
+          "check",
+          "1.20.5",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.5",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.5-seed/corpus",
+          "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/place-world-effects",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ]
+      },
+      "server_pid": 17762,
+      "server_command": [
+        "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+        "-Dminecraft.api.session.host=http://127.0.0.1:52317",
+        "-Dminecraft.api.services.host=http://127.0.0.1:52317",
+        "-Xms256M",
+        "-Xmx1G",
+        "-XX:ActiveProcessorCount=2",
+        "-Djava.awt.headless=true",
+        "-cp",
+        "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5/1.20.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/7.0.14/datafixerupper-7.0.14.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+        "net.minecraft.server.Main",
+        "--nogui"
+      ],
+      "native_log_path": "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.5/world-effects-server.log",
+      "native_log_sha256": "4d060b67395059aa95bdce10c143d33d76bfbf0f7899cb62a2ace150af9f4a60",
+      "console_actions": [
+        "tick freeze",
+        "forceload add 496 0 527 31",
+        "gamerule doMobSpawning false",
+        "gamerule doDaylightCycle false",
+        "gamerule doWeatherCycle false",
+        "gamerule doFireTick false",
+        "gamerule randomTickSpeed 0",
+        "time set midnight",
+        "weather clear",
+        "setblock 500 78 4 minecraft:stone",
+        "setblock 500 79 4 minecraft:lightning_rod[facing=up,powered=false,waterlogged=false]",
+        "setblock 524 78 4 minecraft:stone",
+        "setblock 524 79 4 minecraft:lightning_rod[facing=up,powered=false,waterlogged=false]",
+        "summon minecraft:cow 513.0 80 12.0 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Health:10.0f,Tags:[\"cloud_witness\"]}",
+        "summon minecraft:cow 501.0 80 24.0 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Health:10.0f,Tags:[\"default_rocket_witness\"]}",
+        "summon minecraft:cow 513.0 80 24.0 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Health:10.0f,Tags:[\"configured_rocket_witness\"]}",
+        "summon minecraft:cow 525.0 80 24.0 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Health:10.0f,Tags:[\"rocket_control_witness\"]}",
+        "summon minecraft:lightning_bolt 524 80 4 {Tags:[\"lightning_control\"]}",
+        "summon minecraft:area_effect_cloud 524 80 12 {Tags:[\"cloud_control\"]}",
+        "summon minecraft:firework_rocket 524 80 24 {Tags:[\"rocket_control\"]}",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "tick step 1t",
+        "time query gametime",
+        "time query gametime",
+        "tick step 4t",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "tick step 7t",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "tick step 52t",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "save-all flush",
+        "stop"
+      ],
+      "checkpoints": [
+        {
+          "offset": 0,
+          "game_time": 18,
+          "conditions": [
+            "execute if entity @e[nbt={UUID:[I;819311241,-1179104827,-1284627977,1485725148]}]",
+            "execute if entity @e[nbt={UUID:[I;1255692263,708396046,-1750536863,31125499]}]",
+            "execute if entity @e[nbt={UUID:[I;-512373299,-404599465,-1169167260,1425833145]}]",
+            "execute if entity @e[nbt={UUID:[I;-947438271,-744471839,-1433215409,2114494071]}]",
+            "execute if entity @e[nbt={UUID:[I;949781317,52709131,-1522439044,1200467536]}]",
+            "execute if entity @e[tag=lightning_control]",
+            "execute if entity @e[tag=cloud_control]",
+            "execute if entity @e[tag=rocket_control]",
+            "execute if block 500 79 4 minecraft:lightning_rod[facing=up,powered=false]",
+            "execute if block 524 79 4 minecraft:lightning_rod[facing=up,powered=false]",
+            "execute if data entity @e[tag=cloud_witness,limit=1] {Health:10.0f}",
+            "execute if data entity @e[tag=default_rocket_witness,limit=1] {Health:10.0f}",
+            "execute if data entity @e[tag=configured_rocket_witness,limit=1] {Health:10.0f}",
+            "execute if data entity @e[tag=rocket_control_witness,limit=1] {Health:10.0f}"
+          ]
+        },
+        {
+          "offset": 1,
+          "game_time": 19,
+          "conditions": [
+            "execute if block 500 79 4 minecraft:lightning_rod[facing=up,powered=true]",
+            "execute if block 524 79 4 minecraft:lightning_rod[facing=up,powered=true]",
+            "execute unless entity @e[nbt={UUID:[I;1255692263,708396046,-1750536863,31125499]}]",
+            "execute unless entity @e[nbt={UUID:[I;-512373299,-404599465,-1169167260,1425833145]}]",
+            "execute unless entity @e[tag=cloud_control]",
+            "execute unless entity @e[tag=rocket_control]",
+            "execute if entity @e[nbt={UUID:[I;-947438271,-744471839,-1433215409,2114494071]}]",
+            "execute if entity @e[nbt={UUID:[I;949781317,52709131,-1522439044,1200467536]}]"
+          ]
+        },
+        {
+          "offset": 5,
+          "game_time": 23,
+          "conditions": [
+            "execute if data entity @e[tag=cloud_witness,limit=1] active_effects[{id:\"minecraft:speed\"}]",
+            "execute if entity @e[nbt={UUID:[I;-947438271,-744471839,-1433215409,2114494071]}]",
+            "execute if entity @e[nbt={UUID:[I;949781317,52709131,-1522439044,1200467536]}]",
+            "execute if data entity @e[tag=configured_rocket_witness,limit=1] {Health:10.0f}"
+          ]
+        },
+        {
+          "offset": 12,
+          "game_time": 30,
+          "conditions": [
+            "execute if block 500 79 4 minecraft:lightning_rod[facing=up,powered=false]",
+            "execute if block 524 79 4 minecraft:lightning_rod[facing=up,powered=false]",
+            "execute unless entity @e[nbt={UUID:[I;949781317,52709131,-1522439044,1200467536]}]",
+            "execute if entity @e[nbt={UUID:[I;-947438271,-744471839,-1433215409,2114494071]}]",
+            "execute if entity @e[tag=configured_rocket_witness]",
+            "execute unless data entity @e[tag=configured_rocket_witness,limit=1] {Health:10.0f}",
+            "execute if data entity @e[tag=default_rocket_witness,limit=1] {Health:10.0f}",
+            "execute if data entity @e[tag=rocket_control_witness,limit=1] {Health:10.0f}"
+          ]
+        },
+        {
+          "offset": 64,
+          "game_time": 82,
+          "conditions": [
+            "execute unless entity @e[nbt={UUID:[I;819311241,-1179104827,-1284627977,1485725148]}]",
+            "execute unless entity @e[nbt={UUID:[I;1255692263,708396046,-1750536863,31125499]}]",
+            "execute unless entity @e[nbt={UUID:[I;-512373299,-404599465,-1169167260,1425833145]}]",
+            "execute unless entity @e[nbt={UUID:[I;-947438271,-744471839,-1433215409,2114494071]}]",
+            "execute unless entity @e[nbt={UUID:[I;949781317,52709131,-1522439044,1200467536]}]",
+            "execute unless entity @e[tag=lightning_control]",
+            "execute unless entity @e[tag=cloud_control]",
+            "execute unless entity @e[tag=rocket_control]",
+            "execute if data entity @e[tag=cloud_witness,limit=1] active_effects[{id:\"minecraft:speed\"}]"
+          ]
+        }
+      ],
+      "checked_console_conditions": 43,
+      "after": {
+        "status": "passed",
+        "source_unchanged": true,
+        "witnesses": {
+          "cloud_witness": {
+            "uuid": "local-id-d7c89d33e15d",
+            "health": 10.0,
+            "health_nbt_tag": 5,
+            "effect_ids": [
+              "minecraft:speed"
+            ],
+            "position": [
+              513.0,
+              80.0,
+              12.0
+            ]
+          },
+          "default_rocket_witness": {
+            "uuid": "local-id-8132256d8493",
+            "health": 10.0,
+            "health_nbt_tag": 5,
+            "effect_ids": [],
+            "position": [
+              501.0,
+              80.0,
+              24.0
+            ]
+          },
+          "configured_rocket_witness": {
+            "uuid": "local-id-ee8c0c31d14b",
+            "health": 4.631521224975586,
+            "health_nbt_tag": 5,
+            "effect_ids": [],
+            "position": [
+              513.0,
+              80.0,
+              24.0
+            ]
+          },
+          "rocket_control_witness": {
+            "uuid": "local-id-fa58eadcea75",
+            "health": 10.0,
+            "health_nbt_tag": 5,
+            "effect_ids": [],
+            "position": [
+              525.0,
+              80.0,
+              24.0
+            ]
+          }
+        },
+        "final_rods": [
+          {
+            "position": [
+              500,
+              79,
+              4
+            ],
+            "block": "minecraft:lightning_rod",
+            "properties": {
+              "facing": "up",
+              "powered": "false",
+              "waterlogged": "false"
+            }
+          },
+          {
+            "position": [
+              524,
+              79,
+              4
+            ],
+            "block": "minecraft:lightning_rod",
+            "properties": {
+              "facing": "up",
+              "powered": "false",
+              "waterlogged": "false"
+            }
+          }
+        ],
+        "world_version": {
+          "data_version": 3837,
+          "columns": 4
+        },
+        "saved_effects_expired": 5,
+        "summon_controls_expired": 3,
+        "native_log": {
+          "errors": [],
+          "unclassified_warnings": []
+        },
+        "latest_log": {
+          "errors": [],
+          "unclassified_warnings": []
+        }
+      },
+      "corpus_creation": {
+        "pid": 17746,
+        "log": "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.5-seed.log",
+        "seconds": 5.761,
+        "status": "passed",
+        "exit_code": 0,
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/world-effects.py",
+          "seed",
+          "1.20.5",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.5-seed",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.20.5-seed/corpus",
+          "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/place-world-effects",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ]
+      }
+    },
+    "1.21.1": {
+      "source": "<PROJECT>/fixtures/vanilla-server/1.21.1-r3",
+      "source_inventory": {
+        "provenance.json": "046e7738e89bb0e5436a1b7a5c45d8aa18d2c9788bcaf47074bd9273be9f60cc",
+        "level.dat": "398ea930b7407935f3243ecb6483254bcb421e673bbca63efd2da4b46f91f102",
+        "region/r.0.0.mca": "c1f47bdc6fa1b831751e0bfbc62aa570b4d2f79491f59f1f856abbe01a8c5c58",
+        "region/r.1.0.mca": "b55e39a9f31d7fe629db42a329e8ed369e225a7ff2c318fa9a44b51398d0e8ef",
+        "entities/r.0.0.mca": "cd335b36ecceb7f85ca0bcb1b4beda654bc646d8e4a41b8ec5d7a7db880baa8c",
+        "entities/r.1.0.mca": "2c4b9a8f22f8e5a5ba5e243cbcb952cea37eaaf54639bffa8582ff7c7907d5f0"
+      },
+      "source_entities": {
+        "local-id-5cf41e9b641b": {
+          "id": "minecraft:pig",
+          "column": [
+            31,
+            0
+          ],
+          "parent": null,
+          "position": [
+            503.5,
+            65.0,
+            3.5
+          ],
+          "tags": [
+            "structura-parent"
+          ]
+        },
+        "local-id-46945b2ca4bb": {
+          "id": "minecraft:chicken",
+          "column": [
+            31,
+            0
+          ],
+          "parent": "local-id-5cf41e9b641b",
+          "position": [
+            503.5,
+            65.86874997615814,
+            3.5
+          ],
+          "tags": [
+            "structura-passenger"
+          ]
+        },
+        "local-id-ead19d4b8cb2": {
+          "id": "minecraft:cow",
+          "column": [
+            32,
+            1
+          ],
+          "parent": null,
+          "position": [
+            519.5,
+            65.0,
+            19.5
+          ],
+          "tags": [
+            "structura-neighbor"
+          ]
+        }
+      },
+      "world_version": {
+        "data_version": 3955,
+        "columns": 4
+      },
+      "terrain_sha256": {
+        "r.0.0.mca": "c1f47bdc6fa1b831751e0bfbc62aa570b4d2f79491f59f1f856abbe01a8c5c58",
+        "r.1.0.mca": "b55e39a9f31d7fe629db42a329e8ed369e225a7ff2c318fa9a44b51398d0e8ef"
+      },
+      "editor_placements": [
+        {
+          "name": "lightning",
+          "entity": "minecraft:lightning_bolt",
+          "point": [
+            500,
+            80,
+            4
+          ],
+          "uuid": "local-id-3f981d311ce1",
+          "uuid_words": [
+            2023305879,
+            21317806,
+            -2004762120,
+            -1821166854
+          ],
+          "position": [
+            500.0,
+            80.0,
+            4.0
+          ],
+          "saved_payload": {}
+        },
+        {
+          "name": "default_cloud",
+          "entity": "minecraft:area_effect_cloud",
+          "point": [
+            500,
+            80,
+            12
+          ],
+          "uuid": "local-id-14a5dce8d41e",
+          "uuid_words": [
+            -1404066018,
+            2134853842,
+            -1700483393,
+            -2009668645
+          ],
+          "position": [
+            500.0,
+            80.0,
+            12.0
+          ],
+          "saved_payload": {}
+        },
+        {
+          "name": "default_rocket",
+          "entity": "minecraft:firework_rocket",
+          "point": [
+            500,
+            80,
+            24
+          ],
+          "uuid": "local-id-74b1d11f6863",
+          "uuid_words": [
+            -840671949,
+            -1477030806,
+            -2104451704,
+            -81914281
+          ],
+          "position": [
+            500.0,
+            80.0,
+            24.0
+          ],
+          "saved_payload": {}
+        },
+        {
+          "name": "configured_cloud",
+          "entity": "minecraft:area_effect_cloud",
+          "point": [
+            512,
+            80,
+            12
+          ],
+          "extraNBT": "{Age:0,WaitTime:0,Duration:20,Radius:3.0f,RadiusOnUse:0.0f,RadiusPerTick:0.0f,potion_contents:{potion:\"minecraft:swiftness\"},Foreign:9007199254740993L}",
+          "uuid": "local-id-18edf058b0ae",
+          "uuid_words": [
+            276194284,
+            -1345699839,
+            -1359427657,
+            700017290
+          ],
+          "position": [
+            512.0,
+            80.0,
+            12.0
+          ],
+          "saved_payload": {
+            "duration": 20,
+            "radius": 3,
+            "potion": "minecraft:swiftness",
+            "potion_key": "potion_contents",
+            "foreign_long": 9007199254740993
+          }
+        },
+        {
+          "name": "configured_rocket",
+          "entity": "minecraft:firework_rocket",
+          "point": [
+            512,
+            80,
+            24
+          ],
+          "extraNBT": "{Life:0,LifeTime:8,Motion:[0.0d,0.0d,0.0d],FireworksItem:{id:\"minecraft:firework_rocket\",count:1,components:{\"minecraft:fireworks\":{flight_duration:1,explosions:[{shape:\"small_ball\",colors:[I;16711680],fade_colors:[I;16753920]}]}}},Foreign:9007199254740995L}",
+          "uuid": "local-id-897d7b777946",
+          "uuid_words": [
+            -1040467446,
+            1819102409,
+            -1202987183,
+            650812321
+          ],
+          "position": [
+            512.0,
+            80.0,
+            24.0
+          ],
+          "saved_payload": {
+            "lifetime": 8,
+            "item_count_key": "count",
+            "item_count_nbt_tag": 3,
+            "flight": 1,
+            "primary_colors": [
+              16711680
+            ],
+            "fade_colors": [
+              16753920
+            ],
+            "foreign_long": 9007199254740995
+          }
+        }
+      ],
+      "editor_command": [
+        "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/place-world-effects",
+        "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.21.1/server/world",
+        "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.21.1/effect-fixture.json",
+        "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.21.1/effect-entities.nbt"
+      ],
+      "editor_pid": 17773,
+      "editor_exit_code": 0,
+      "expected_typed_nbt_sha256": "02225a09737eebedfc0177c42213a51eaef1152808a5089bd98fe6c29a5480ff",
+      "source_provenance_sha256": "046e7738e89bb0e5436a1b7a5c45d8aa18d2c9788bcaf47074bd9273be9f60cc",
+      "data_version": 3955,
+      "native_run": {
+        "pid": 17772,
+        "log": "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.21.1-effects.log",
+        "seconds": 10.457,
+        "status": "passed",
+        "exit_code": 0,
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/world-effects.py",
+          "check",
+          "1.21.1",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.21.1",
+          "<PROJECT>/fixtures/vanilla-server/1.21.1-r3",
+          "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+          "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/place-world-effects",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ]
+      },
+      "server_pid": 17775,
+      "server_command": [
+        "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+        "-Dminecraft.api.session.host=http://127.0.0.1:52320",
+        "-Dminecraft.api.services.host=http://127.0.0.1:52320",
+        "-Xms256M",
+        "-Xmx1G",
+        "-XX:ActiveProcessorCount=2",
+        "-Djava.awt.headless=true",
+        "-cp",
+        "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+        "net.minecraft.server.Main",
+        "--nogui"
+      ],
+      "native_log_path": "<PROJECT>/build/dev/runs/20261129T034936.302833Z-ec54f8/1.21.1/world-effects-server.log",
+      "native_log_sha256": "cfd775161b68c1c3f57ccc75cc6d448bd767c298de45500b79f11d391642743d",
+      "console_actions": [
+        "tick freeze",
+        "forceload add 496 0 527 31",
+        "gamerule doMobSpawning false",
+        "gamerule doDaylightCycle false",
+        "gamerule doWeatherCycle false",
+        "gamerule doFireTick false",
+        "gamerule randomTickSpeed 0",
+        "time set midnight",
+        "weather clear",
+        "setblock 500 78 4 minecraft:stone",
+        "setblock 500 79 4 minecraft:lightning_rod[facing=up,powered=false,waterlogged=false]",
+        "setblock 524 78 4 minecraft:stone",
+        "setblock 524 79 4 minecraft:lightning_rod[facing=up,powered=false,waterlogged=false]",
+        "summon minecraft:cow 513.0 80 12.0 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Health:10.0f,Tags:[\"cloud_witness\"]}",
+        "summon minecraft:cow 501.0 80 24.0 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Health:10.0f,Tags:[\"default_rocket_witness\"]}",
+        "summon minecraft:cow 513.0 80 24.0 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Health:10.0f,Tags:[\"configured_rocket_witness\"]}",
+        "summon minecraft:cow 525.0 80 24.0 {NoAI:1b,NoGravity:1b,Silent:1b,PersistenceRequired:1b,Health:10.0f,Tags:[\"rocket_control_witness\"]}",
+        "summon minecraft:lightning_bolt 524 80 4 {Tags:[\"lightning_control\"]}",
+        "summon minecraft:area_effect_cloud 524 80 12 {Tags:[\"cloud_control\"]}",
+        "summon minecraft:firework_rocket 524 80 24 {Tags:[\"rocket_control\"]}",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "tick step 1t",
+        "time query gametime",
+        "time query gametime",
+        "tick step 4t",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "tick step 7t",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "tick step 52t",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "save-all flush",
+        "stop"
+      ],
+      "checkpoints": [
+        {
+          "offset": 0,
+          "game_time": 11,
+          "conditions": [
+            "execute if entity @e[nbt={UUID:[I;2023305879,21317806,-2004762120,-1821166854]}]",
+            "execute if entity @e[nbt={UUID:[I;-1404066018,2134853842,-1700483393,-2009668645]}]",
+            "execute if entity @e[nbt={UUID:[I;-840671949,-1477030806,-2104451704,-81914281]}]",
+            "execute if entity @e[nbt={UUID:[I;276194284,-1345699839,-1359427657,700017290]}]",
+            "execute if entity @e[nbt={UUID:[I;-1040467446,1819102409,-1202987183,650812321]}]",
+            "execute if entity @e[tag=lightning_control]",
+            "execute if entity @e[tag=cloud_control]",
+            "execute if entity @e[tag=rocket_control]",
+            "execute if block 500 79 4 minecraft:lightning_rod[facing=up,powered=false]",
+            "execute if block 524 79 4 minecraft:lightning_rod[facing=up,powered=false]",
+            "execute if data entity @e[tag=cloud_witness,limit=1] {Health:10.0f}",
+            "execute if data entity @e[tag=default_rocket_witness,limit=1] {Health:10.0f}",
+            "execute if data entity @e[tag=configured_rocket_witness,limit=1] {Health:10.0f}",
+            "execute if data entity @e[tag=rocket_control_witness,limit=1] {Health:10.0f}"
+          ]
+        },
+        {
+          "offset": 1,
+          "game_time": 12,
+          "conditions": [
+            "execute if block 500 79 4 minecraft:lightning_rod[facing=up,powered=true]",
+            "execute if block 524 79 4 minecraft:lightning_rod[facing=up,powered=true]",
+            "execute unless entity @e[nbt={UUID:[I;-1404066018,2134853842,-1700483393,-2009668645]}]",
+            "execute unless entity @e[nbt={UUID:[I;-840671949,-1477030806,-2104451704,-81914281]}]",
+            "execute unless entity @e[tag=cloud_control]",
+            "execute unless entity @e[tag=rocket_control]",
+            "execute if entity @e[nbt={UUID:[I;276194284,-1345699839,-1359427657,700017290]}]",
+            "execute if entity @e[nbt={UUID:[I;-1040467446,1819102409,-1202987183,650812321]}]"
+          ]
+        },
+        {
+          "offset": 5,
+          "game_time": 16,
+          "conditions": [
+            "execute if data entity @e[tag=cloud_witness,limit=1] active_effects[{id:\"minecraft:speed\"}]",
+            "execute if entity @e[nbt={UUID:[I;276194284,-1345699839,-1359427657,700017290]}]",
+            "execute if entity @e[nbt={UUID:[I;-1040467446,1819102409,-1202987183,650812321]}]",
+            "execute if data entity @e[tag=configured_rocket_witness,limit=1] {Health:10.0f}"
+          ]
+        },
+        {
+          "offset": 12,
+          "game_time": 23,
+          "conditions": [
+            "execute if block 500 79 4 minecraft:lightning_rod[facing=up,powered=false]",
+            "execute if block 524 79 4 minecraft:lightning_rod[facing=up,powered=false]",
+            "execute unless entity @e[nbt={UUID:[I;-1040467446,1819102409,-1202987183,650812321]}]",
+            "execute if entity @e[nbt={UUID:[I;276194284,-1345699839,-1359427657,700017290]}]",
+            "execute if entity @e[tag=configured_rocket_witness]",
+            "execute unless data entity @e[tag=configured_rocket_witness,limit=1] {Health:10.0f}",
+            "execute if data entity @e[tag=default_rocket_witness,limit=1] {Health:10.0f}",
+            "execute if data entity @e[tag=rocket_control_witness,limit=1] {Health:10.0f}"
+          ]
+        },
+        {
+          "offset": 64,
+          "game_time": 75,
+          "conditions": [
+            "execute unless entity @e[nbt={UUID:[I;2023305879,21317806,-2004762120,-1821166854]}]",
+            "execute unless entity @e[nbt={UUID:[I;-1404066018,2134853842,-1700483393,-2009668645]}]",
+            "execute unless entity @e[nbt={UUID:[I;-840671949,-1477030806,-2104451704,-81914281]}]",
+            "execute unless entity @e[nbt={UUID:[I;276194284,-1345699839,-1359427657,700017290]}]",
+            "execute unless entity @e[nbt={UUID:[I;-1040467446,1819102409,-1202987183,650812321]}]",
+            "execute unless entity @e[tag=lightning_control]",
+            "execute unless entity @e[tag=cloud_control]",
+            "execute unless entity @e[tag=rocket_control]",
+            "execute if data entity @e[tag=cloud_witness,limit=1] active_effects[{id:\"minecraft:speed\"}]"
+          ]
+        }
+      ],
+      "checked_console_conditions": 43,
+      "after": {
+        "status": "passed",
+        "source_unchanged": true,
+        "witnesses": {
+          "cloud_witness": {
+            "uuid": "local-id-fee1ac63b709",
+            "health": 10.0,
+            "health_nbt_tag": 5,
+            "effect_ids": [
+              "minecraft:speed"
+            ],
+            "position": [
+              513.0,
+              80.0,
+              12.0
+            ]
+          },
+          "default_rocket_witness": {
+            "uuid": "local-id-def6785c1776",
+            "health": 10.0,
+            "health_nbt_tag": 5,
+            "effect_ids": [],
+            "position": [
+              501.0,
+              80.0,
+              24.0
+            ]
+          },
+          "configured_rocket_witness": {
+            "uuid": "local-id-93282de8b4b4",
+            "health": 4.631521224975586,
+            "health_nbt_tag": 5,
+            "effect_ids": [],
+            "position": [
+              513.0,
+              80.0,
+              24.0
+            ]
+          },
+          "rocket_control_witness": {
+            "uuid": "local-id-4acdc9d338eb",
+            "health": 10.0,
+            "health_nbt_tag": 5,
+            "effect_ids": [],
+            "position": [
+              525.0,
+              80.0,
+              24.0
+            ]
+          }
+        },
+        "final_rods": [
+          {
+            "position": [
+              500,
+              79,
+              4
+            ],
+            "block": "minecraft:lightning_rod",
+            "properties": {
+              "facing": "up",
+              "powered": "false",
+              "waterlogged": "false"
+            }
+          },
+          {
+            "position": [
+              524,
+              79,
+              4
+            ],
+            "block": "minecraft:lightning_rod",
+            "properties": {
+              "facing": "up",
+              "powered": "false",
+              "waterlogged": "false"
+            }
+          }
+        ],
+        "world_version": {
+          "data_version": 3955,
+          "columns": 4
+        },
+        "saved_effects_expired": 5,
+        "summon_controls_expired": 3,
+        "native_log": {
+          "errors": [],
+          "unclassified_warnings": []
+        },
+        "latest_log": {
+          "errors": [],
+          "unclassified_warnings": []
+        }
+      }
+    }
+  },
+  "cleanup": {
+    "temporary_world_directories": 7,
+    "temporary_files": 4,
+    "bytes_removed": 58058166
+  }
+}
