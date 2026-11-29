@@ -246,6 +246,45 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
+    func testEditingPotionEffectsKeepsTypedDataThroughWorldSaveAndConflict() async throws {
+        for version in [3700, 3837, 3955] {
+            let legacy = version == 3700
+            func effect(_ id: String, history: NBT, marker: Int64) -> NBT {
+                .compound(["id": .string(id), "duration": .int(200), "test:history": history, "test:long": .long(marker)])
+            }
+            func potion(_ effects: [NBT]) -> NBT {
+                let list = NBT.list(type: 10, effects)
+                var item = NBTCompound(["Slot": .byte(0), "id": .string("minecraft:splash_potion")])
+                if legacy {
+                    item["Count"] = .byte(1)
+                    item["tag"] = .compound(["Potion": .string("minecraft:water"), "custom_potion_effects": list, "test:foreign": SaveWorldFixture.typed])
+                } else {
+                    item["count"] = .int(1)
+                    item["components"] = .compound([
+                        "minecraft:potion_contents": .compound(["potion": .string("minecraft:water"), "custom_effects": list]),
+                        "minecraft:custom_data": SaveWorldFixture.typed,
+                    ])
+                }
+                return .compound(item)
+            }
+
+            let firstHistory = NBT.list(type: 4, [.long(9_007_199_254_740_993)])
+            let first = effect("minecraft:speed", history: firstHistory, marker: 9_007_199_254_740_995)
+            let second = effect("minecraft:poison", history: .list(type: 8, [.string("kept with the effect")]), marker: 9_007_199_254_740_997)
+            let external = try NBTPath("test:long").replacing(in: second, with: .long(9_007_199_254_740_999))
+            let cleared = try NBTPath("test:history").replacing(in: second, with: .list(type: 8, []))
+            let edited = try NBTPath("duration").replacing(in: cleared, with: .int(80))
+            try await checkInventorySave(
+                originalStack: potion([first, second]), editedStack: potion([edited]), externalStack: potion([first, external]), version: version)
+
+            let conflicting = effect("minecraft:poison", history: firstHistory, marker: 9_007_199_254_740_995)
+            let field = legacy ? "tag.custom_potion_effects" : "minecraft:potion_contents.custom_effects"
+            try await checkInventorySave(
+                originalStack: potion([conflicting, second]), editedStack: potion([edited]), version: version,
+                expectedRefusal: "ambiguous changes to \(field)")
+        }
+    }
+
     func testAmbiguousBlockInventoryRefusesBeforeApplyAndUnchangedItemsSurviveUndoRedoSave() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

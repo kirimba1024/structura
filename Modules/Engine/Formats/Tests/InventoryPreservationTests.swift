@@ -299,6 +299,48 @@ final class InventoryPreservationTests: XCTestCase {
         XCTAssertEqual(result, item([moved, damage], custom: [movedCustom, movedDamage]))
     }
 
+    func testPotionEffectMatchingPreservesOrderAndLeavesForeignItemFieldsOrdered() throws {
+        func effect(_ id: String, type: UInt8) -> NBT {
+            .compound(["id": .string(id), "duration": .int(200), "test:history": .list(type: type, [])])
+        }
+        func contents(_ effects: [NBT]) -> NBT {
+            .compound(["custom_effects": .list(type: 10, effects)])
+        }
+        func potion(_ effects: [NBT], custom: [NBT], component: String) -> NBT {
+            .compound([
+                "id": .string("minecraft:potion"), "count": .int(1),
+                "components": .compound([
+                    component: contents(effects),
+                    "minecraft:custom_data": .compound(["minecraft:potion_contents": contents(custom)]),
+                ]),
+            ])
+        }
+        func legacyStack(_ id: String, effects: [NBT]) -> NBT {
+            .compound([
+                "id": .string(id), "Count": .byte(1),
+                "tag": .compound(["custom_potion_effects": .list(type: 10, effects)]),
+            ])
+        }
+
+        let speed = effect("minecraft:speed", type: 4)
+        let poison = effect("minecraft:poison", type: 8)
+        let regeneration = effect("minecraft:regeneration", type: 0)
+        let reordered = [effect("poison", type: 8), speed, regeneration]
+        let positional = [effect("poison", type: 4), effect("minecraft:speed", type: 8), regeneration]
+        for component in ["minecraft:potion_contents", "potion_contents"] {
+            let original = potion([speed, poison], custom: [speed, poison], component: component)
+            let parsed = try SNBT.decode(SNBT.encode(potion(reordered, custom: reordered, component: component)))
+            XCTAssertEqual(try parsed.preservingEmptyListTypes(from: original), potion(reordered, custom: positional, component: component))
+        }
+
+        for id in ["minecraft:potion", "splash_potion", "minecraft:lingering_potion", "minecraft:tipped_arrow", "minecraft:stone", "mod:potion"] {
+            let original = legacyStack(id, effects: [speed, poison])
+            let parsed = try SNBT.decode(SNBT.encode(legacyStack(id, effects: reordered)))
+            let expected = legacyStack(id, effects: id == "minecraft:stone" || id == "mod:potion" ? positional : reordered)
+            XCTAssertEqual(try parsed.preservingEmptyListTypes(from: original), expected, id)
+        }
+    }
+
     private func bundle(_ items: [NBT]) -> NBT {
         .compound([
             "id": .string("minecraft:bundle"),

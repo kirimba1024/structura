@@ -1,3 +1,4 @@
+import Minecraft
 import WorldModel
 
 package enum NBTTypePreservation {
@@ -37,11 +38,12 @@ private enum NBTTypeContext: Equatable {
     case ordered, customData
     case inventory(slotKey: String)
     case listEntries(field: String, identity: NBTListIdentity?)
-    case entities, itemComponents, attributeModifiers, legacyCrossbowTag, legacyHiveItemTag, legacyHiveBlockEntityTag
+    case entities, itemComponents, attributeModifiers, potionContents
+    case legacyCrossbowTag, legacyHiveItemTag, legacyHiveBlockEntityTag, legacyPotionTag
 }
 
 private enum NBTListIdentity: Equatable {
-    case item, attributeModifier
+    case item, potionEffect, attributeModifier
 
     struct Key: Hashable {
         let id: NBT
@@ -50,8 +52,10 @@ private enum NBTListIdentity: Equatable {
 
     func key(for value: NBT) -> Key? {
         switch self {
-        case .item:
-            return value["id"]?.text.map { Key(id: .string($0), attribute: nil) }
+        case .item, .potionEffect:
+            guard let id = value["id"]?.text else { return nil }
+            let identifier = self == .potionEffect ? ResourceIdentifier(id).identifier : id
+            return Key(id: .string(identifier), attribute: nil)
         case .attributeModifier:
             guard let attribute = value["type"]?.text else { return nil }
             let id: NBT
@@ -147,14 +151,22 @@ private final class NBTTypeFrame {
                 childContext = value.tag == 10 ? .attributeModifiers : .listEntries(field: name, identity: .attributeModifier)
             case "modifiers" where context == .attributeModifiers:
                 childContext = .listEntries(field: "minecraft:attribute_modifiers.modifiers", identity: .attributeModifier)
+            case "minecraft:potion_contents", "potion_contents":
+                childContext = context == .itemComponents ? .potionContents : .ordered
+            case "custom_effects" where context == .potionContents:
+                childContext = .listEntries(field: "minecraft:potion_contents.custom_effects", identity: .potionEffect)
             case "tag" where previousFields["Count"]?.integer != nil && previousFields["count"] == nil:
                 switch previousFields["id"]?.text {
                 case "minecraft:crossbow": childContext = .legacyCrossbowTag
                 case "minecraft:beehive", "minecraft:bee_nest": childContext = .legacyHiveItemTag
+                case let id? where ["potion", "splash_potion", "lingering_potion", "tipped_arrow"].contains(id.minecraftPath):
+                    childContext = .legacyPotionTag
                 default: childContext = .ordered
                 }
             case "ChargedProjectiles" where context == .legacyCrossbowTag:
                 childContext = .listEntries(field: "tag.ChargedProjectiles", identity: .item)
+            case "custom_potion_effects" where context == .legacyPotionTag:
+                childContext = .listEntries(field: "tag.custom_potion_effects", identity: .potionEffect)
             case "BlockEntityTag" where context == .legacyHiveItemTag && previousFields[name]?["id"] == nil:
                 childContext = .legacyHiveBlockEntityTag
             default: childContext = .ordered
