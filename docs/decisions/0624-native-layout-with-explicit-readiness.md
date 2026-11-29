@@ -263,3 +263,18 @@ PID `29905`, прогон `20261129T050855.132742Z-8bfdfb`, SHA-256
 `a481846548cf39a81936bc19aee9e28300981dc4266f2c3309dcded4dd1687dd`.
 Обратная замена трёх повторённых методов и поиска меню воспроизвела обе версии
 изменившихся файлов. Всего подтверждены 16 разных внеэкранных сценариев.
+
+## Готовность подсказок статуса сущностей
+
+Четыре внеэкранных сценария статуса сущностей ждут нужные нативные
+подсказки через `waitForLayout`. Сцена и карта проверяют один текст
+сохранённого здоровья. Карточки hover и выделения ждут здоровья, эффектов
+и деталей. Карточка игрока ждёт детали перед проверкой отсутствия здоровья.
+В узкой карточке ждём эффекты из раскладки и обе подсказки деталей, когда
+появляется счётчик скрытых значков. Убраны пять фиксированных пауз.
+
+`./dev test EntityStatusUITests/testTheSamePreparedEntityUsesTheSameHealthInSceneAndMapWithoutChangingHistoryOrFile EntityStatusUITests/testSharedCardShowsOneSavedHealthRowAndTheSameNamedEffectsForHoverAndSelection EntityStatusUITests/testMissingPlayerHealthDoesNotBecomeTwentyAndModMaximumDoesNotBecomeNative EntityStatusUITests/testLongUnknownModNameAndEffectDetailsStayInsideTheCompactCard --configuration Debug`
+дал 4/4 без пропусков. PID `45900`, `build/dev/runs/20261129T065049.852154Z-a1c313/tests.log`.
+SHA-256 неизменного снимка `a9f35e508365845668c873a3248c94d6b3153876df21085c117e2b97bff7952b`.
+SHA-256 проверенного `EntityStatusUITests.swift`
+`19c072b574cb3ad1325ff2a85fdb9c8722bc755c161b29e167bafd72b3ef2fe2`.

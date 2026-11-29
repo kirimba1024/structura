@@ -93,13 +93,11 @@ import XCTest
         let revision = await editing.document.revision
         let scene = NSHostingView(rootView: SceneTargetLabels(session: session, editing: editing).frame(width: 1400, height: 900).hoverHints())
         scene.frame = CGRect(x: 0, y: 0, width: 1400, height: 900)
-        scene.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(150))
-        scene.layoutSubtreeIfNeeded()
+        await waitForHints(in: scene, ["Health\n20 hearts · 40 HP"])
         let sceneHealth = targets(scene).filter { $0.accessibilityHelp()?.hasPrefix("Health\n") == true }
         XCTAssertEqual(sceneHealth.count, 1)
-        let sceneValue = sceneHealth.first?.accessibilityHelp()
-        XCTAssertTrue(sceneValue?.contains("20 hearts · 40 HP") == true)
+        let sceneValue = try XCTUnwrap(sceneHealth.first?.accessibilityHelp())
+        XCTAssertTrue(sceneValue.contains("20 hearts · 40 HP"))
         try snapshot(scene, name: "entity-status-scene")
         let coordinator = try XCTUnwrap(session.coordinator)
         for _ in 0..<100 {
@@ -127,9 +125,7 @@ import XCTest
             rootView: MapCanvas(session: session, frame: frame, image: nil, projection: .top, usesMetal: false)
                 .frame(width: 700, height: 700).hoverHints())
         map.frame = CGRect(x: 0, y: 0, width: 700, height: 700)
-        map.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(150))
-        map.layoutSubtreeIfNeeded()
+        await waitForHints(in: map, [sceneValue])
         let mapHealth = targets(map).filter { $0.accessibilityHelp()?.hasPrefix("Health\n") == true }
         XCTAssertEqual(mapHealth.count, 1)
         XCTAssertEqual(sceneValue, mapHealth.first?.accessibilityHelp())
@@ -209,9 +205,7 @@ import XCTest
         for selected in [false, true] {
             let host = NSHostingView(rootView: EntityStatusCard(status: status, materials: nil, selected: selected).hoverHints())
             host.frame = CGRect(x: 0, y: 0, width: 480, height: EntityStatusCard.height(status))
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(120))
-            host.layoutSubtreeIfNeeded()
+            await waitForHints(in: host, ["Health\n20 hearts · 40 HP", "Speed 2\n", "Poison\n", "Glowing\n", "Saved entity details\n"])
             let hints = targets(host)
             let health = hints.filter { $0.accessibilityHelp()?.hasPrefix("Health\n") == true }
             XCTAssertEqual(health.count, 1)
@@ -239,9 +233,7 @@ import XCTest
             XCTAssertNil(status.maximumHealth)
             let host = NSHostingView(rootView: EntityStatusCard(status: status, materials: nil, selected: true, availableWidth: 208).hoverHints())
             host.frame = CGRect(x: 0, y: 0, width: 208, height: 100)
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(100))
-            host.layoutSubtreeIfNeeded()
+            await waitForHints(in: host, ["Saved entity details\n"])
             XCTAssertFalse(targets(host).contains { $0.accessibilityHelp()?.hasPrefix("Health\n") == true })
             XCTAssertEqual(EntityStatusLayout(status, width: 208).omitted, 0)
             XCTAssertEqual(targets(host).filter { $0.accessibilityHelp()?.hasPrefix("Saved entity details\n") == true }.count, 1)
@@ -258,10 +250,11 @@ import XCTest
         let status = EntityStatus(entity: entity, name: "A very long custom creature name with a preserved unknown namespace")
         XCTAssertTrue(status.name.contains("workshop:cloud_sheep"))
         let host = NSHostingView(rootView: EntityStatusCard(status: status, materials: nil, selected: true, availableWidth: 208).hoverHints())
-        host.frame = CGRect(x: 0, y: 0, width: 208, height: EntityStatusCard.height(status, width: 208))
-        host.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(120))
-        host.layoutSubtreeIfNeeded()
+        let layout = EntityStatusLayout(status, width: 208)
+        host.frame = CGRect(x: 0, y: 0, width: 208, height: layout.height)
+        let details = Array(repeating: "Saved entity details\n", count: layout.omitted > 0 ? 2 : 1)
+        let effects = status.effects.prefix(layout.effects).map { $0.title + "\n" }
+        await waitForHints(in: host, ["Health\n"] + details + effects)
         XCTAssertTrue(targets(host).contains { $0.accessibilityHelp()?.hasPrefix("Saved entity details\n") == true })
         for hint in targets(host) where !hint.visibleRect.isEmpty {
             let rect = hint.convert(hint.bounds, to: host)
@@ -304,6 +297,16 @@ import XCTest
 
     private func targets(_ view: NSView) -> [HoverHintTarget] {
         (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(targets)
+    }
+
+    private func waitForHints(in view: NSView, _ prefixes: [String]) async {
+        let expected = Dictionary(grouping: prefixes, by: { $0 }).mapValues(\.count)
+        await waitForLayout(
+            view,
+            when: {
+                let hints = self.targets(view).compactMap { $0.accessibilityHelp() }
+                return expected.allSatisfy { prefix, count in hints.filter { $0.hasPrefix(prefix) }.count >= count }
+            })
     }
 
     private func snapshot(_ host: NSView, name: String) throws {
