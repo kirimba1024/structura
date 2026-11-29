@@ -1,0 +1,2678 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "Fill and diagonal parent/passenger move at the historical signed four-region seam; five successive Save and reopen cycles and a native rewrite",
+  "scenario": {
+    "seam_xz": [
+      -512,
+      0
+    ],
+    "fill_lower": [
+      -514,
+      80,
+      -2
+    ],
+    "fill_upper": [
+      -510,
+      80,
+      2
+    ],
+    "move_offset": [
+      6,
+      0,
+      7
+    ],
+    "edited_columns": 4,
+    "immediate_light_neighbors": 4,
+    "unchanged_payload_neighbors": 4
+  },
+  "verification": {
+    "runner_pid": 20720,
+    "report": "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/run.json",
+    "seconds": 63.759,
+    "head": "ca1d0307faaec4d812bf57c80fd9928315572c4b",
+    "source_sha256": "c7e5e653d5a071fca27c2d3befdcfb00801790d66571fa85b37a6a3dc04b6268",
+    "source_files_sha256": {
+      "Modules/Engine/Document/Sources/DocumentEditing.swift": "628c9dbc9eb8fac7a03bf89055848e11b014b553e2dc12e19005bb5ebe33ee2d",
+      "Modules/Engine/Document/Sources/DocumentSave.swift": "10995d38ee711002fa7de63b2fd69ac068e6c53eba6d6a5ca52989cdd5165102",
+      "Modules/Engine/Document/Sources/EntityTransformPlan.swift": "2004ede643ec004107eb980ce9a8c365beb3e1ee9c0b2fe9c85a8ef2d5ddd1b1",
+      "Modules/Engine/Document/Sources/WorldDocument.swift": "8fcf9940873ad9c75abd73ef5561b6f7f39b64c3ad131f95221fd116137302d7",
+      "Modules/Engine/Formats/Sources/EntityTree.swift": "91ec2336f7ee68b3b27cb395ff79a96e0a452dbe860465711724a68c344e24c6",
+      "Modules/Engine/WorldFiles/Sources/AnvilWriter.swift": "c352d3904dee620bb3a99db30955d932b46bb4117cea9591597dc9bfbcbf48ee",
+      "Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift": "cf2c54e85ffc8c603bc13c773dc121325947de7e628fa7a57c5502a2701d452b",
+      "tools/server_oracle.py": "7fa42524db1d424fbefe0f9c1faa38dcbfbe418d2cbbd5c32c508b8787dbe144",
+      "tools/server_saved_light.py": "3e0a29bc20f3e9b09059a7bd3a0db1dd368189313734f13607819bd1ed95963b",
+      "tools/world_contracts.py": "ae4ed82dad6bf81d003264bfa121299e7dfd2160932ea6528363483e7ab49e7b"
+    }
+  },
+  "runtime": {
+    "network": "outbound loopback only",
+    "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+    "native_checkpoints": [
+      0,
+      20
+    ]
+  },
+  "probe": {
+    "compile_status": "passed",
+    "pid": 20679,
+    "log": "<PROJECT>/build/dev/runs/20261129T041007.653146Z-7982e8/compile-four-region-edit.log",
+    "command_before_objects": [
+      "/usr/bin/xcrun",
+      "swiftc",
+      "-parse-as-library",
+      "-target",
+      "arm64-apple-macosx15.0",
+      "-sdk",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+      "-package-name",
+      "modules",
+      "-I",
+      "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/Modules",
+      "-module-cache-path",
+      "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/ModuleCache",
+      "-Xcc",
+      "-fmodule-map-file=<PROJECT>/Modules/Engine/RenderStyle/include/module.modulemap",
+      "-Xcc",
+      "-I",
+      "-Xcc",
+      "<PROJECT>/Modules/Engine/RenderStyle/include",
+      "<PROJECT>/build/dev/runs/20261129T041007.653146Z-7982e8/SaveFourRegions.swift"
+    ],
+    "command_after_objects": [
+      "-o",
+      "<PROJECT>/build/dev/runs/20261129T041007.653146Z-7982e8/save-four-regions"
+    ],
+    "object_list_sha256": "f7697254090009e732fb6b11fd63d3eab138da9fada9422de2db023749119a81",
+    "swift_lines": [
+      "import Document",
+      "import Formats",
+      "import Foundation",
+      "import Voxel",
+      "import WorldFiles",
+      "import WorldModel",
+      "",
+      "@main struct SaveFourRegions {",
+      "    static func main() async throws {",
+      "        let args = CommandLine.arguments",
+      "        guard args.count == 7 else { throw WorldError.invalid(\"Expected world, source world, Python, probe, version and report directory\") }",
+      "        let world = URL(fileURLWithPath: args[1]).resolvingSymlinksInPath()",
+      "        let source = URL(fileURLWithPath: args[2]).resolvingSymlinksInPath()",
+      "        guard world.path.contains(\"/build/dev/runs/\"), source != world,",
+      "            FileManager.default.fileExists(atPath: world.appendingPathComponent(\".structura-oracle-copy\").path)",
+      "        else { throw WorldError.invalid(\"Only a marked runner-owned copy can be edited\") }",
+      "        let fill = BlockSelection(.init(x: -514, y: 80, z: -2), .init(x: -510, y: 80, z: 2))",
+      "        let west = ColumnAddress(x: -33, z: -1)",
+      "        let east = ColumnAddress(x: -32, z: 0)",
+      "        let backing = DocumentPersistence.world(world)",
+      "        let document = WorldDocument(world: world, persistence: backing) { try backing.source($0) }",
+      "",
+      "        func independent(_ phase: String) throws {",
+      "            let process = Process()",
+      "            process.executableURL = URL(fileURLWithPath: args[3])",
+      "            process.arguments = [\"-B\", args[4], \"inspect\", args[5], world.path, source.path, args[6], phase]",
+      "            try process.run()",
+      "            process.waitUntilExit()",
+      "            guard process.terminationStatus == 0 else { throw WorldError.invalid(\"Independent Anvil/NBT phase failed: \\(phase)\") }",
+      "        }",
+      "        func save(_ phase: String, filled: Bool, moved: Bool, cursor: Int) async throws {",
+      "            guard await document.history().cursor == cursor, await document.status().isDirty else {",
+      "                throw WorldError.invalid(\"Unexpected history or dirty state at \\(phase)\")",
+      "            }",
+      "            _ = try await document.save()",
+      "            guard !(await document.status().isDirty) else { throw WorldError.invalid(\"Save left pending changes\") }",
+      "            let reopenedBacking = DocumentPersistence.world(world)",
+      "            let reopened = WorldDocument(world: world, persistence: reopenedBacking) { try reopenedBacking.source($0) }",
+      "            let value = try await reopened.readSelection(fill)",
+      "            let expectedBlock = filled ? \"minecraft:glass\" : \"minecraft:air\"",
+      "            for x in 0..<5 {",
+      "                for z in 0..<5 {",
+      "                    guard value.state(.init(x: x, y: 0, z: z))?.name == expectedBlock else {",
+      "                        throw WorldError.invalid(\"The fresh document reopened different filled cells\")",
+      "                    }",
+      "                }",
+      "            }",
+      "            let owner = moved ? east : west",
+      "            let opposite = moved ? west : east",
+      "            let tag = NBT.string(\"seam-parent\")",
+      "            let target = try await reopened.column(owner)?.entities.filter { $0.data[\"Tags\"]?.items.contains(tag) == true }",
+      "            let other = try await reopened.column(opposite)?.entities.filter { $0.data[\"Tags\"]?.items.contains(tag) == true }",
+      "            guard target?.count == 1, other?.isEmpty == true, target?.first?.data[\"Passengers\"]?.items.count == 1 else {",
+      "                throw WorldError.invalid(\"Fresh document did not keep the single parent and passenger at their destination\")",
+      "            }",
+      "            try independent(phase)",
+      "        }",
+      "",
+      "        guard let parent = try backing.source(west)?.column.entities.first(where: {",
+      "            $0.vehicle == nil && $0.data[\"Tags\"]?.items.contains(.string(\"seam-parent\")) == true",
+      "        }), let parentID = EntityIdentity(parent.data) else { throw WorldError.invalid(\"Missing native parent\") }",
+      "        let movedRoot = try EntityTree.translated([parent.data], by: SIMD3(6, 0, 7), dataVersion: parent.dataVersion)",
+      "        guard let moved = try WorldEntity.read(.list(type: 10, movedRoot), dataVersion: parent.dataVersion).first,",
+      "            moved.position == parent.position + SIMD3(6, 0, 7),",
+      "            EntityIdentity(moved.data) == parentID",
+      "        else { throw WorldError.invalid(\"The diagonal move did not preserve the native entity identity\") }",
+      "",
+      "        let prepared = try await document.prepareEdit([RegionEdit(selection: fill, state: BlockState(identifier: \"minecraft:glass\"))], label: \"Fill four regions\")",
+      "        guard prepared.edit.blockChangeCount == 25, await document.history().entries.isEmpty,",
+      "            let change = try await document.apply(prepared.edit, id: UUID()), change.changedBlocks == 25",
+      "        else { throw WorldError.invalid(\"Expected one prepared Fill with 25 cells\") }",
+      "        let transfer = EntityTransformPlan(before: parent, after: moved.withVersion(parent.version), label: \"Move parent across both region axes\")",
+      "        _ = try await document.edit(transfer.edits(), label: transfer.label, id: UUID())",
+      "        guard await document.history().entries.count == 2 else { throw WorldError.invalid(\"Expected two accepted history entries\") }",
+      "        try independent(\"before-save\")",
+      "        try await save(\"apply\", filled: true, moved: true, cursor: 2)",
+      "        _ = try await document.undo(id: UUID())",
+      "        try await save(\"undo-move\", filled: true, moved: false, cursor: 1)",
+      "        _ = try await document.undo(id: UUID())",
+      "        try await save(\"undo-fill\", filled: false, moved: false, cursor: 0)",
+      "        _ = try await document.redo(id: UUID())",
+      "        try await save(\"redo-fill\", filled: true, moved: false, cursor: 1)",
+      "        _ = try await document.redo(id: UUID())",
+      "        try await save(\"redo-move\", filled: true, moved: true, cursor: 2)",
+      "        print(\"25 cells, diagonal parent/passenger move, five Saves and five fresh document reads passed\")",
+      "    }",
+      "}"
+    ],
+    "swift_sha256": "4902dae89a324b7592b5e29e760acade2991c960a5f16a5d0527742dce56f791",
+    "python_lines": [
+      "import argparse",
+      "import copy",
+      "import hashlib",
+      "import http.server",
+      "import json",
+      "from pathlib import Path",
+      "import shutil",
+      "import struct",
+      "import subprocess",
+      "import sys",
+      "import threading",
+      "import uuid",
+      "",
+      "import server_oracle as oracle",
+      "from server_sequence import WORLD_VERSIONS, TYPED_FIELDS, inventory_count_field, item_custom_data, item_custom_data_suffix, roots, verify_version",
+      "from server_saved_light import strip_light",
+      "from world_contracts import chunk, section_states",
+      "",
+      "KEYS = b'{\"profilePropertyKeys\":[],\"playerCertificateKeys\":[]}'",
+      "",
+      "",
+      "class LocalKeys(http.server.BaseHTTPRequestHandler):",
+      "    def do_GET(self):",
+      "        self.server.requests.append(self.path)",
+      "        if self.path != \"/publickeys\":",
+      "            self.send_error(404)",
+      "            return",
+      "        self.send_response(200)",
+      "        self.send_header(\"Content-Type\", \"application/json\")",
+      "        self.send_header(\"Content-Length\", str(len(KEYS)))",
+      "        self.end_headers()",
+      "        self.wfile.write(KEYS)",
+      "",
+      "    def log_message(self, *_):",
+      "        pass",
+      "",
+      "",
+      "def identity(node):",
+      "    tag, values = node[\"UUID\"]",
+      "    if tag != 11 or len(values) != 4:",
+      "        raise ValueError(\"Expected a four-int entity UUID\")",
+      "    return str(uuid.UUID(bytes=struct.pack(\">4i\", *values)))",
+      "",
+      "",
+      "def position(node):",
+      "    tag, (value_tag, values) = node[\"Pos\"]",
+      "    if tag != 9 or value_tag != 6 or len(values) != 3:",
+      "        raise ValueError(\"Expected an entity position as three doubles\")",
+      "    return [struct.unpack(\">d\", value)[0] for value in values]",
+      "",
+      "",
+      "EDIT_COLUMNS = [(-33, -1), (-32, -1), (-33, 0), (-32, 0)]",
+      "LIGHT_COLUMNS = [(-34, -1), (-31, -1), (-34, 0), (-31, 0)]",
+      "CONTROL_COLUMNS = [(-35, -1), (-30, -1), (-35, 0), (-30, 0)]",
+      "COLUMNS = [*EDIT_COLUMNS, *LIGHT_COLUMNS, *CONTROL_COLUMNS]",
+      "TARGET = [(x, 80, z) for x in range(-514, -509) for z in range(-2, 3)]",
+      "CHESTS = [(-516, 64, -5), (-508, 64, -5), (-516, 64, 5), (-508, 64, 5)]",
+      "SHIFT = [6, 0, 7]",
+      "STAGES = {",
+      "    \"before-save\": (False, False), \"apply\": (True, True), \"undo-move\": (True, False),",
+      "    \"undo-fill\": (False, False), \"redo-fill\": (True, False), \"redo-move\": (True, True),",
+      "    \"native\": (True, True),",
+      "}",
+      "",
+      "",
+      "def coordinates(point):",
+      "    return \" \".join(map(str, point))",
+      "",
+      "",
+      "def files(world):",
+      "    return {str(path.relative_to(world)): oracle.digest(path) for folder in (\"region\", \"entities\", \"poi\")",
+      "            for path in sorted((world / folder).glob(\"*\")) if path.is_file()}",
+      "",
+      "",
+      "def target_column(point):",
+      "    return point[0] // 16, point[2] // 16",
+      "",
+      "",
+      "def protect_controls(source, world):",
+      "    report = {}",
+      "    for address in CONTROL_COLUMNS:",
+      "        key = f\"{address[0]},{address[1]}\"",
+      "        report[key] = {}",
+      "        for folder in (\"region\", \"entities\"):",
+      "            original = chunk(source, folder, address)[1]",
+      "            current = chunk(world, folder, address)[1]",
+      "            assert current == original, (folder, address)",
+      "            report[key][folder] = hashlib.sha256(current).hexdigest()",
+      "    return report",
+      "",
+      "",
+      "def chest_items(terrain, version):",
+      "    data = {}",
+      "    key, tag = inventory_count_field(version)",
+      "    for x, y, z in CHESTS:",
+      "        root = terrain[(x // 16, z // 16)]",
+      "        found = [be for be in root[\"block_entities\"][1][1] if [be[axis][1] for axis in \"xyz\"] == [x,y,z]]",
+      "        assert len(found) == 1 and found[0][\"id\"] == (8, \"minecraft:chest\")",
+      "        typed = found[0][\"Items\"]",
+      "        assert typed[0] == 9 and typed[1][0] == 10 and len(typed[1][1]) == 1",
+      "        item = typed[1][1][0]",
+      "        assert item[\"id\"] == (8, \"minecraft:stone\") and item[key] == (tag, 3) and item[\"Slot\"] == (1, 0)",
+      "        assert item_custom_data(item, version) == (10, TYPED_FIELDS)",
+      "        data[(x, y, z)] = found[0]",
+      "    return data",
+      "",
+      "",
+      "def entities(world, version):",
+      "    output = {}",
+      "    def add(node, address, parent_id=None):",
+      "        key = identity(node)",
+      "        assert key not in output",
+      "        details = {name: value for name, value in node.items() if name != \"Passengers\"}",
+      "        output[key] = {\"owner\": list(address), \"id\": node[\"id\"][1], \"position\": position(node), \"parent\": parent_id,",
+      "                       \"tags\": node.get(\"Tags\", (9, (8, [])))[1][1], \"details\": details}",
+      "        for child in node.get(\"Passengers\", (9, (10, [])))[1][1]:",
+      "            add(child, address, key)",
+      "    for address, root in roots(world, \"entities\", COLUMNS).items():",
+      "        assert root[\"DataVersion\"] == (3, WORLD_VERSIONS[version]) and root[\"Position\"] == (11, list(address))",
+      "        for node in root[\"Entities\"][1][1]:",
+      "            add(node, address)",
+      "    return output",
+      "",
+      "",
+      "def terrain_without_derived_data(root, edited_section):",
+      "    stripped = {name: value for name, value in root.items() if name not in (\"sections\", \"Heightmaps\", \"isLightOn\", \"block_entities\")}",
+      "    sections = {}",
+      "    for section in root[\"sections\"][1][1]:",
+      "        index = section[\"Y\"][1]",
+      "        fields = {name: value for name, value in section.items() if name not in (\"SkyLight\", \"BlockLight\")}",
+      "        if edited_section == index:",
+      "            fields.pop(\"block_states\", None)",
+      "        if set(fields) != {\"Y\"}:",
+      "            sections[index] = fields",
+      "    return stripped, sections",
+      "",
+      "",
+      "def inspect(world, source, report_dir, phase, version):",
+      "    filled, moved = STAGES[phase]",
+      "    native = phase == \"native\"",
+      "    old_terrain = roots(source, \"region\", COLUMNS)",
+      "    current_terrain = roots(world, \"region\", COLUMNS)",
+      "    assert set(old_terrain) == set(current_terrain) == set(COLUMNS)",
+      "    assert chest_items(current_terrain, version) == chest_items(old_terrain, version)",
+      "    assert verify_version(world, version, COLUMNS) == verify_version(source, version, COLUMNS)",
+      "",
+      "    sections_compared = 0",
+      "    for address in EDIT_COLUMNS:",
+      "        original, actual = old_terrain[address], current_terrain[address]",
+      "        old_section = next(s for s in original[\"sections\"][1][1] if s[\"Y\"][1] == 5)",
+      "        new_section = next(s for s in actual[\"sections\"][1][1] if s[\"Y\"][1] == 5)",
+      "        original_cells = section_states(old_section)",
+      "        expected = list(original_cells)",
+      "        for point in TARGET:",
+      "            if target_column(point) != address:",
+      "                continue",
+      "            x, y, z = point",
+      "            index = (x & 15) + (z & 15) * 16 + (y & 15) * 256",
+      "            assert original_cells[index] == (\"minecraft:air\", ())",
+      "            if filled:",
+      "                expected[index] = (\"minecraft:glass\", ())",
+      "        assert section_states(new_section) == expected, address",
+      "        if not native:",
+      "            assert original.get(\"block_entities\") == actual.get(\"block_entities\")",
+      "            assert terrain_without_derived_data(original, 5) == terrain_without_derived_data(actual, 5), address",
+      "        sections_compared += len(expected)",
+      "",
+      "    prior = entities(source, version)",
+      "    now = entities(world, version)",
+      "    assert set(prior) == set(now) and len(prior) == 10",
+      "    parent = next(k for k, row in prior.items() if row[\"tags\"] == [\"seam-parent\"])",
+      "    child = next(k for k, row in prior.items() if row[\"tags\"] == [\"seam-passenger\"])",
+      "    assert prior[child][\"parent\"] == parent and prior[parent][\"owner\"] == [-33, -1]",
+      "    assert now[child][\"parent\"] == parent and now[child][\"owner\"] == now[parent][\"owner\"]",
+      "    expected = copy.deepcopy(prior)",
+      "    for key, value in expected.items():",
+      "        if moved and key in (parent, child):",
+      "            value[\"owner\"] = [-32, 0]",
+      "            value[\"position\"] = [coord + shift for coord, shift in zip(value[\"position\"], SHIFT)]",
+      "            value[\"details\"][\"Pos\"] = (9, (6, [struct.pack(\">d\", n) for n in value[\"position\"]]))",
+      "        current = now[key]",
+      "        if not native:",
+      "            assert current == value, (phase, key)",
+      "        else:",
+      "            checked = (\"owner\", \"id\", \"parent\", \"tags\")",
+      "            assert all(current[f] == value[f] for f in checked)",
+      "            assert [current[\"position\"][i] for i in (0, 2)] == [value[\"position\"][i] for i in (0, 2)]",
+      "    light_columns = {}",
+      "    if not native:",
+      "        for address in LIGHT_COLUMNS:",
+      "            old, current = old_terrain[address], current_terrain[address]",
+      "            assert strip_light(old) == strip_light(current), address",
+      "            assert chunk(source, \"entities\", address)[1] == chunk(world, \"entities\", address)[1], address",
+      "            if old != current:",
+      "                assert old[\"isLightOn\"] == (1, 1) and current[\"isLightOn\"] == (1, 0)",
+      "                assert all(not {\"SkyLight\", \"BlockLight\"} & set(section) for section in current[\"sections\"][1][1])",
+      "            light_columns[f\"{address[0]},{address[1]}\"] = {\"non_light_nbt_equal\": True, \"entity_payload_equal\": True,",
+      "                                                          \"light_invalidated\": old != current}",
+      "    controls = {} if native else protect_controls(source, world)",
+      "    if phase == \"before-save\":",
+      "        assert files(world) == files(source)",
+      "    report = {\"phase\": phase, \"status\": \"passed\", \"filled_cells\": 25 if filled else 0, \"section_cells_compared\": sections_compared,",
+      "              \"chests\": len(CHESTS), \"typed_item_tags_per_chest\": len(TYPED_FIELDS),",
+      "              \"unchanged_neighbor_payload_sha256\": controls, \"immediate_light_neighbors\": light_columns, \"entity_count\": len(now),",
+      "              \"parent\": {\"uuid\": parent, \"owner\": now[parent][\"owner\"], \"position\": now[parent][\"position\"]},",
+      "              \"passenger\": {\"uuid\": child, \"parent\": parent, \"owner\": now[child][\"owner\"], \"position\": now[child][\"position\"]},",
+      "              \"data_version\": WORLD_VERSIONS[version]}",
+      "    oracle.write_json(report_dir / (phase + \".json\"), report)",
+      "    print(f\"{phase}: {report['filled_cells']} cells, {sections_compared} section cells checked, {len(controls)} unchanged neighboring columns\", flush=True)",
+      "",
+      "",
+      "def server_work(args, directory, source=None):",
+      "    work = directory / \"server\"",
+      "    work.mkdir()",
+      "    shutil.copy2(args.eula_file, work / \"eula.txt\")",
+      "    props = oracle.server_properties(\"overworld\")",
+      "    (work / \"server.properties\").write_text(\"\\n\".join(f\"{key}={value}\" for key, value in props.items()) + \"\\n\")",
+      "    world = work / \"world\"",
+      "    if source:",
+      "        shutil.copytree(source, world, ignore=shutil.ignore_patterns(\"session.lock\", \".structura-oracle-copy\"))",
+      "        (world / \".structura-oracle-copy\").write_text(\"Bounded four-region Save verification\\n\")",
+      "    return work, world",
+      "",
+      "",
+      "def rules():",
+      "    return [\"gamerule doMobSpawning false\", \"gamerule doDaylightCycle false\", \"gamerule doWeatherCycle false\",",
+      "            \"gamerule randomTickSpeed 0\", \"time set day\", \"weather clear\"]",
+      "",
+      "",
+      "def ready(frozen=True):",
+      "    return ([\"tick freeze\"] if frozen else []) + [\"forceload add -560 -16 -465 15\"], [",
+      "        f\"execute if loaded {x * 16} 80 {z * 16}\" for x, z in COLUMNS]",
+      "",
+      "",
+      "def control_checks():",
+      "    return [f\"execute if entity @e[tag=seam-neighbor-{i}]\" for i in range(8)]",
+      "",
+      "",
+      "def checks(placed):",
+      "    fill = \"glass\" if placed else \"air\"",
+      "    result = [f\"execute if block {coordinates(p)} minecraft:{fill}\" for p in TARGET]",
+      "    result += [f\"execute if block {coordinates(p)} minecraft:chest\" for p in CHESTS]",
+      "    result += [\"execute if entity @e[tag=seam-parent]\", \"execute if entity @e[tag=seam-passenger]\"]",
+      "    return result + control_checks()",
+      "",
+      "",
+      "def review(work, record, directory, version, standard):",
+      "    latest = oracle.review_latest(work, directory / \"latest-log-review.json\", version)",
+      "    if standard[\"unclassified_warnings\"] or latest[\"unclassified_warnings\"]:",
+      "        raise ValueError(\"Unclassified native server warnings in \" + str(record))",
+      "",
+      "",
+      "def seed(args, directory, corpus):",
+      "    work, world = server_work(args, directory)",
+      "    commands = rules() + [\"kill @e\"]",
+      "    for x, z in COLUMNS:",
+      "        commands.append(f\"setblock {16 * x+4} 85 {16 * z+4} minecraft:stone\")",
+      "    item = \"minecraft:stone\" + item_custom_data_suffix(args.version)",
+      "    for x, y, z in CHESTS:",
+      "        commands += [f\"setblock {x} {y - 1} {z} minecraft:stone\", f\"setblock {x} {y} {z} minecraft:chest\",",
+      "                     f\"item replace block {x} {y} {z} container.0 with {item} 3\"]",
+      "    mob = 'NoAI:1b,NoGravity:1b,PersistenceRequired:1b'",
+      "    commands.append('summon minecraft:pig -514.5 82 -3.5 {'+mob+',Tags:[\"seam-parent\"],Passengers:[{id:\"minecraft:chicken\",'+mob+',Tags:[\"seam-passenger\"]}]}')",
+      "    for i, (x, z) in enumerate([*LIGHT_COLUMNS, *CONTROL_COLUMNS]):",
+      "        commands.append(f'summon minecraft:cow {16*x+8.5} 71 {16*z+8.5} {{{mob},Tags:[\"seam-neighbor-{i}\"]}}')",
+      "    command = oracle.server_command(args)",
+      "    record = directory / \"server.json\"",
+      "    standard = oracle.serve(command, work, commands, checks(False), args.version, 90, record, ticks=20, preparation=ready(False))",
+      "    review(work, record, directory, args.version, standard)",
+      "    files = oracle.slim_world(world, corpus, COLUMNS)",
+      "    version = verify_version(corpus, args.version, COLUMNS)",
+      "    oracle.write_json(corpus / \"provenance.json\", {\"version\": args.version, \"data_version\": version, \"files\": files,",
+      "        \"columns\": COLUMNS, \"runtime_sha256\": oracle.digest(args.installed_client / (args.version + \".jar\")),",
+      "        \"seed\": str(record), \"creation_log\": str(record.with_suffix(\".log\"))})",
+      "    assert len(entities(corpus, args.version)) == 10",
+      "",
+      "",
+      "def verify(args, directory, source):",
+      "    original = oracle.inventory(source, 2 << 20)",
+      "    assert verify_version(source, args.version, COLUMNS)[\"columns\"] == 12",
+      "    work, world = server_work(args, directory, source)",
+      "    placement = [str(args.placer), str(world), str(source), sys.executable, __file__, args.version, str(directory)]",
+      "    process = subprocess.Popen(placement)",
+      "    if process.wait():",
+      "        raise ValueError(\"The editor boundary route failed\")",
+      "    record = directory / \"server.json\"",
+      "    console = oracle.serve(oracle.server_command(args), work, rules(), [], args.version, 90, record,",
+      "                           preparation=ready(), checkpoints=[(0, checks(True)), (20, checks(True))])",
+      "    review(work, record, directory, args.version, console)",
+      "    inspect(world, source, directory, \"native\", args.version)",
+      "    assert oracle.inventory(source, 2 << 20) == original",
+      "    oracle.write_json(directory / \"result.json\", {\"status\": \"passed\", \"source_unchanged\": True,",
+      "        \"source\": str(source), \"source_inventory\": original, \"command\": placement, \"editor_pid\": process.pid,",
+      "        \"editor_exit_code\": process.returncode,",
+      "        \"phases\": [json.loads((directory / (phase + \".json\")).read_text()) for phase in STAGES]})",
+      "",
+      "",
+      "def main():",
+      "    if len(sys.argv) > 1 and sys.argv[1] == \"inspect\":",
+      "        _, _, version, world, source, directory, phase = sys.argv",
+      "        world = Path(world).resolve()",
+      "        directory = Path(directory).resolve()",
+      "        if not world.is_relative_to(oracle.ROOT / \"build/dev/runs\") or not directory.is_relative_to(oracle.ROOT / \"build/dev/runs\"):",
+      "            raise ValueError(\"Inspection must belong to the managed runner\")",
+      "        inspect(world, Path(source), directory, phase, version)",
+      "        return",
+      "    parser = argparse.ArgumentParser()",
+      "    parser.add_argument(\"phase\", choices=(\"seed\", \"check\"))",
+      "    parser.add_argument(\"version\", choices=list(WORLD_VERSIONS))",
+      "    parser.add_argument(\"directory\", type=Path)",
+      "    parser.add_argument(\"source\", type=Path)",
+      "    parser.add_argument(\"placer\", type=Path)",
+      "    parser.add_argument(\"installed_client\", type=Path)",
+      "    parser.add_argument(\"java\")",
+      "    parser.add_argument(\"eula_file\", type=Path)",
+      "    args = parser.parse_args()",
+      "    directory = args.directory.resolve()",
+      "    if not directory.is_relative_to(oracle.ROOT / \"build/dev/runs\"):",
+      "        raise ValueError(\"Four-region outputs must belong to the managed runner\")",
+      "    oracle.accepted_eula(args.eula_file)",
+      "    server_command = oracle.server_command",
+      "    with http.server.ThreadingHTTPServer((\"127.0.0.1\", 0), LocalKeys) as keys:",
+      "        keys.requests = []",
+      "        thread = threading.Thread(target=keys.serve_forever, kwargs={\"poll_interval\": 0.05}, daemon=True)",
+      "        thread.start()",
+      "        url = \"http://127.0.0.1:\" + str(keys.server_port)",
+      "",
+      "        def local_command(opts):",
+      "            command = server_command(opts)",
+      "            hosts = [f\"-Dminecraft.api.{host}.host={url}\" for host in (\"session\", \"services\")]",
+      "            return command[:1] + hosts + command[1:]",
+      "",
+      "        oracle.server_command = local_command",
+      "        try:",
+      "            if args.phase == \"seed\":",
+      "                seed(args, directory, args.source)",
+      "            else:",
+      "                verify(args, directory, args.source)",
+      "            if any(path != \"/publickeys\" for path in keys.requests):",
+      "                raise ValueError(f\"Unexpected loopback key request: {keys.requests}\")",
+      "        finally:",
+      "            keys.shutdown()",
+      "",
+      "",
+      "if __name__ == \"__main__\":",
+      "    main()"
+    ],
+    "python_sha256": "eb807e7188c1aa4e527109be3edbcd0126fa9efdf7589134d854a765378970bd",
+    "executable_sha256": "c6bee74ec9a42c95e12ff3057a0145aef42e50617cf220ef096c56df547a153f"
+  },
+  "neighbor_calibration": {
+    "original_report": "<PROJECT>/build/dev/runs/20261129T041007.653146Z-7982e8/run.json",
+    "columns": [
+      {
+        "column": [
+          -34,
+          -1
+        ],
+        "light_flag_before": 1,
+        "light_flag_after": 0,
+        "other_terrain_nbt_equal": true,
+        "entity_payload_equal": true
+      },
+      {
+        "column": [
+          -31,
+          -1
+        ],
+        "light_flag_before": 1,
+        "light_flag_after": 0,
+        "other_terrain_nbt_equal": true,
+        "entity_payload_equal": true
+      },
+      {
+        "column": [
+          -34,
+          0
+        ],
+        "light_flag_before": 1,
+        "light_flag_after": 0,
+        "other_terrain_nbt_equal": true,
+        "entity_payload_equal": true
+      },
+      {
+        "column": [
+          -31,
+          0
+        ],
+        "light_flag_before": 1,
+        "light_flag_after": 0,
+        "other_terrain_nbt_equal": true,
+        "entity_payload_equal": true
+      }
+    ],
+    "revised_fixture": "Four additional columns outside the light halo are checked byte for byte. The first ring is checked for exact non-light NBT and unchanged entity payloads."
+  },
+  "versions": {
+    "1.20.4": {
+      "status": "passed",
+      "source_unchanged": true,
+      "source": "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.4-seed/corpus",
+      "source_inventory": {
+        "provenance.json": "4791d4c2ef941ba1230cb4d37452588b6ed40d3419d65673dfe3aa6bfa89229e",
+        "level.dat": "d55df5983d532f0cef5b621aeeacd985eb0415e4e8433f0ea80277c79b7a03da",
+        "region/r.-2.0.mca": "c7b7e1e56f6a33d40fc5fdd0606efee8ca794be46dce9096d0d62aaaf22ab808",
+        "region/r.-1.0.mca": "18c8072075294047373e154cc19ab949c3da96157bfd766efbe1dd1c18b56863",
+        "region/r.-2.-1.mca": "b50811340115a7369290a3d60d61e4a5175c56d7b50845dad538dc0040c0af76",
+        "region/r.-1.-1.mca": "ad13daa9136c360c586f001e34eed3b830a7e7e0a4f5f97f291b15294cb1c971",
+        "entities/r.-2.0.mca": "c7586d595a0408aa5847aad1f8c6cb7a198dbdf5dd3e6fee99c753e102f5057f",
+        "entities/r.-1.0.mca": "76703141daec21fbf7f0d0b78b06f56f0c1ba918217013334bd95ff22cc663a8",
+        "entities/r.-2.-1.mca": "db900595c8ba1857471ed1ee40b9d2194cb12dc00c990f1b9f8149a579eb74d0",
+        "entities/r.-1.-1.mca": "ef20e6c93dbd683d0659a5f81a9bb4af625955c98d2126f1e7d963463f60b946"
+      },
+      "command": [
+        "<PROJECT>/build/dev/runs/20261129T041007.653146Z-7982e8/save-four-regions",
+        "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.4/server/world",
+        "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.4-seed/corpus",
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/four-region.py",
+        "1.20.4",
+        "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.4"
+      ],
+      "editor_pid": 20747,
+      "editor_exit_code": 0,
+      "phases": [
+        {
+          "phase": "before-save",
+          "status": "passed",
+          "filled_cells": 0,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {
+            "-35,-1": {
+              "region": "fe4149b2ed943e6bc6dc0de1453fc75b17a66841b2bccf14fa7280c6b9982ce3",
+              "entities": "f535634db6049934af446f6d418f55a8e7d277482676ed0fd2204d3c5089cfd3"
+            },
+            "-30,-1": {
+              "region": "184cd33425cd5aa6b5c57c1aa1c2409a9054d08bc832ad5316614511df0c5d36",
+              "entities": "c8d177749b27a0337ca1d6bcd10b2abd259c123c852326cc2633c79286882e20"
+            },
+            "-35,0": {
+              "region": "2ffba4d4573d8b36cf8a027ce27c229922989377cc85b82da605f539222374db",
+              "entities": "b4bb1f084845b84bf89a203d7b608028f49728c8dc43cd0718e27ed78745fb20"
+            },
+            "-30,0": {
+              "region": "ae01fad7ced646b5593d7e08e33aec08fd2a578daefea4d585a1dc762cae76c8",
+              "entities": "b6bfecde73ef52aae41bbc66432d187727d6774f43e2d428048cd5006de79e30"
+            }
+          },
+          "immediate_light_neighbors": {
+            "-34,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": false
+            },
+            "-31,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": false
+            },
+            "-34,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": false
+            },
+            "-31,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": false
+            }
+          },
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-5d1ff1a08118",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.0,
+              -3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-19d8806ecf92",
+            "parent": "local-id-5d1ff1a08118",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.86874997615814,
+              -3.5
+            ]
+          },
+          "data_version": 3700
+        },
+        {
+          "phase": "apply",
+          "status": "passed",
+          "filled_cells": 25,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {
+            "-35,-1": {
+              "region": "fe4149b2ed943e6bc6dc0de1453fc75b17a66841b2bccf14fa7280c6b9982ce3",
+              "entities": "f535634db6049934af446f6d418f55a8e7d277482676ed0fd2204d3c5089cfd3"
+            },
+            "-30,-1": {
+              "region": "184cd33425cd5aa6b5c57c1aa1c2409a9054d08bc832ad5316614511df0c5d36",
+              "entities": "c8d177749b27a0337ca1d6bcd10b2abd259c123c852326cc2633c79286882e20"
+            },
+            "-35,0": {
+              "region": "2ffba4d4573d8b36cf8a027ce27c229922989377cc85b82da605f539222374db",
+              "entities": "b4bb1f084845b84bf89a203d7b608028f49728c8dc43cd0718e27ed78745fb20"
+            },
+            "-30,0": {
+              "region": "ae01fad7ced646b5593d7e08e33aec08fd2a578daefea4d585a1dc762cae76c8",
+              "entities": "b6bfecde73ef52aae41bbc66432d187727d6774f43e2d428048cd5006de79e30"
+            }
+          },
+          "immediate_light_neighbors": {
+            "-34,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-34,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            }
+          },
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-5d1ff1a08118",
+            "owner": [
+              -32,
+              0
+            ],
+            "position": [
+              -508.5,
+              82.0,
+              3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-19d8806ecf92",
+            "parent": "local-id-5d1ff1a08118",
+            "owner": [
+              -32,
+              0
+            ],
+            "position": [
+              -508.5,
+              82.86874997615814,
+              3.5
+            ]
+          },
+          "data_version": 3700
+        },
+        {
+          "phase": "undo-move",
+          "status": "passed",
+          "filled_cells": 25,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {
+            "-35,-1": {
+              "region": "fe4149b2ed943e6bc6dc0de1453fc75b17a66841b2bccf14fa7280c6b9982ce3",
+              "entities": "f535634db6049934af446f6d418f55a8e7d277482676ed0fd2204d3c5089cfd3"
+            },
+            "-30,-1": {
+              "region": "184cd33425cd5aa6b5c57c1aa1c2409a9054d08bc832ad5316614511df0c5d36",
+              "entities": "c8d177749b27a0337ca1d6bcd10b2abd259c123c852326cc2633c79286882e20"
+            },
+            "-35,0": {
+              "region": "2ffba4d4573d8b36cf8a027ce27c229922989377cc85b82da605f539222374db",
+              "entities": "b4bb1f084845b84bf89a203d7b608028f49728c8dc43cd0718e27ed78745fb20"
+            },
+            "-30,0": {
+              "region": "ae01fad7ced646b5593d7e08e33aec08fd2a578daefea4d585a1dc762cae76c8",
+              "entities": "b6bfecde73ef52aae41bbc66432d187727d6774f43e2d428048cd5006de79e30"
+            }
+          },
+          "immediate_light_neighbors": {
+            "-34,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-34,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            }
+          },
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-5d1ff1a08118",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.0,
+              -3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-19d8806ecf92",
+            "parent": "local-id-5d1ff1a08118",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.86874997615814,
+              -3.5
+            ]
+          },
+          "data_version": 3700
+        },
+        {
+          "phase": "undo-fill",
+          "status": "passed",
+          "filled_cells": 0,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {
+            "-35,-1": {
+              "region": "fe4149b2ed943e6bc6dc0de1453fc75b17a66841b2bccf14fa7280c6b9982ce3",
+              "entities": "f535634db6049934af446f6d418f55a8e7d277482676ed0fd2204d3c5089cfd3"
+            },
+            "-30,-1": {
+              "region": "184cd33425cd5aa6b5c57c1aa1c2409a9054d08bc832ad5316614511df0c5d36",
+              "entities": "c8d177749b27a0337ca1d6bcd10b2abd259c123c852326cc2633c79286882e20"
+            },
+            "-35,0": {
+              "region": "2ffba4d4573d8b36cf8a027ce27c229922989377cc85b82da605f539222374db",
+              "entities": "b4bb1f084845b84bf89a203d7b608028f49728c8dc43cd0718e27ed78745fb20"
+            },
+            "-30,0": {
+              "region": "ae01fad7ced646b5593d7e08e33aec08fd2a578daefea4d585a1dc762cae76c8",
+              "entities": "b6bfecde73ef52aae41bbc66432d187727d6774f43e2d428048cd5006de79e30"
+            }
+          },
+          "immediate_light_neighbors": {
+            "-34,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-34,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            }
+          },
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-5d1ff1a08118",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.0,
+              -3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-19d8806ecf92",
+            "parent": "local-id-5d1ff1a08118",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.86874997615814,
+              -3.5
+            ]
+          },
+          "data_version": 3700
+        },
+        {
+          "phase": "redo-fill",
+          "status": "passed",
+          "filled_cells": 25,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {
+            "-35,-1": {
+              "region": "fe4149b2ed943e6bc6dc0de1453fc75b17a66841b2bccf14fa7280c6b9982ce3",
+              "entities": "f535634db6049934af446f6d418f55a8e7d277482676ed0fd2204d3c5089cfd3"
+            },
+            "-30,-1": {
+              "region": "184cd33425cd5aa6b5c57c1aa1c2409a9054d08bc832ad5316614511df0c5d36",
+              "entities": "c8d177749b27a0337ca1d6bcd10b2abd259c123c852326cc2633c79286882e20"
+            },
+            "-35,0": {
+              "region": "2ffba4d4573d8b36cf8a027ce27c229922989377cc85b82da605f539222374db",
+              "entities": "b4bb1f084845b84bf89a203d7b608028f49728c8dc43cd0718e27ed78745fb20"
+            },
+            "-30,0": {
+              "region": "ae01fad7ced646b5593d7e08e33aec08fd2a578daefea4d585a1dc762cae76c8",
+              "entities": "b6bfecde73ef52aae41bbc66432d187727d6774f43e2d428048cd5006de79e30"
+            }
+          },
+          "immediate_light_neighbors": {
+            "-34,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-34,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            }
+          },
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-5d1ff1a08118",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.0,
+              -3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-19d8806ecf92",
+            "parent": "local-id-5d1ff1a08118",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.86874997615814,
+              -3.5
+            ]
+          },
+          "data_version": 3700
+        },
+        {
+          "phase": "redo-move",
+          "status": "passed",
+          "filled_cells": 25,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {
+            "-35,-1": {
+              "region": "fe4149b2ed943e6bc6dc0de1453fc75b17a66841b2bccf14fa7280c6b9982ce3",
+              "entities": "f535634db6049934af446f6d418f55a8e7d277482676ed0fd2204d3c5089cfd3"
+            },
+            "-30,-1": {
+              "region": "184cd33425cd5aa6b5c57c1aa1c2409a9054d08bc832ad5316614511df0c5d36",
+              "entities": "c8d177749b27a0337ca1d6bcd10b2abd259c123c852326cc2633c79286882e20"
+            },
+            "-35,0": {
+              "region": "2ffba4d4573d8b36cf8a027ce27c229922989377cc85b82da605f539222374db",
+              "entities": "b4bb1f084845b84bf89a203d7b608028f49728c8dc43cd0718e27ed78745fb20"
+            },
+            "-30,0": {
+              "region": "ae01fad7ced646b5593d7e08e33aec08fd2a578daefea4d585a1dc762cae76c8",
+              "entities": "b6bfecde73ef52aae41bbc66432d187727d6774f43e2d428048cd5006de79e30"
+            }
+          },
+          "immediate_light_neighbors": {
+            "-34,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-34,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            }
+          },
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-5d1ff1a08118",
+            "owner": [
+              -32,
+              0
+            ],
+            "position": [
+              -508.5,
+              82.0,
+              3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-19d8806ecf92",
+            "parent": "local-id-5d1ff1a08118",
+            "owner": [
+              -32,
+              0
+            ],
+            "position": [
+              -508.5,
+              82.86874997615814,
+              3.5
+            ]
+          },
+          "data_version": 3700
+        },
+        {
+          "phase": "native",
+          "status": "passed",
+          "filled_cells": 25,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {},
+          "immediate_light_neighbors": {},
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-5d1ff1a08118",
+            "owner": [
+              -32,
+              0
+            ],
+            "position": [
+              -508.5,
+              82.0,
+              3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-19d8806ecf92",
+            "parent": "local-id-5d1ff1a08118",
+            "owner": [
+              -32,
+              0
+            ],
+            "position": [
+              -508.5,
+              82.86874997615814,
+              3.5
+            ]
+          },
+          "data_version": 3700
+        }
+      ],
+      "data_version": 3700,
+      "seed": {
+        "pid": 20726,
+        "seconds": 8.106,
+        "log": "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.4-seed.log",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/four-region.py",
+          "seed",
+          "1.20.4",
+          "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.4-seed",
+          "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.4-seed/corpus",
+          "<PROJECT>/build/dev/runs/20261129T041007.653146Z-7982e8/save-four-regions",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ],
+        "status": "passed",
+        "exit_code": 0
+      },
+      "seed_provenance_sha256": "4791d4c2ef941ba1230cb4d37452588b6ed40d3419d65673dfe3aa6bfa89229e",
+      "native_run": {
+        "pid": 20746,
+        "seconds": 14.254,
+        "log": "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.4-seam.log",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/four-region.py",
+          "check",
+          "1.20.4",
+          "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.4",
+          "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.4-seed/corpus",
+          "<PROJECT>/build/dev/runs/20261129T041007.653146Z-7982e8/save-four-regions",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ],
+        "status": "passed",
+        "exit_code": 0
+      },
+      "server_pid": 20756,
+      "server_command": [
+        "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+        "-Dminecraft.api.session.host=http://127.0.0.1:52500",
+        "-Dminecraft.api.services.host=http://127.0.0.1:52500",
+        "-Xms256M",
+        "-Xmx1G",
+        "-XX:ActiveProcessorCount=2",
+        "-Djava.awt.headless=true",
+        "-cp",
+        "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4/1.20.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.5/oshi-core-6.4.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.52/authlib-6.0.52.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/6.0.8/datafixerupper-6.0.8.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.1.1/logging-1.1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.13.0/commons-io-2.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.13.0/jna-platform-5.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.22/commons-compress-1.22.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.13.0/commons-lang3-3.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.19.0/log4j-api-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.19.0/log4j-core-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.19.0/log4j-slf4j2-impl-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.7/slf4j-api-2.0.7.jar",
+        "net.minecraft.server.Main",
+        "--nogui"
+      ],
+      "server_log": "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.4/server.log",
+      "server_log_sha256": "4494b9189ad077e71113486f83ac026709cb5787ca88b246a525ce6a98a3b2d0",
+      "console_actions": [
+        "tick freeze",
+        "forceload add -560 -16 -465 15",
+        "gamerule doMobSpawning false",
+        "gamerule doDaylightCycle false",
+        "gamerule doWeatherCycle false",
+        "gamerule randomTickSpeed 0",
+        "time set day",
+        "weather clear",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "tick step 20t",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "save-all flush",
+        "stop"
+      ],
+      "checkpoints": [
+        {
+          "offset": 0,
+          "game_time": 80,
+          "conditions": [
+            "execute if block -514 80 -2 minecraft:glass",
+            "execute if block -514 80 -1 minecraft:glass",
+            "execute if block -514 80 0 minecraft:glass",
+            "execute if block -514 80 1 minecraft:glass",
+            "execute if block -514 80 2 minecraft:glass",
+            "execute if block -513 80 -2 minecraft:glass",
+            "execute if block -513 80 -1 minecraft:glass",
+            "execute if block -513 80 0 minecraft:glass",
+            "execute if block -513 80 1 minecraft:glass",
+            "execute if block -513 80 2 minecraft:glass",
+            "execute if block -512 80 -2 minecraft:glass",
+            "execute if block -512 80 -1 minecraft:glass",
+            "execute if block -512 80 0 minecraft:glass",
+            "execute if block -512 80 1 minecraft:glass",
+            "execute if block -512 80 2 minecraft:glass",
+            "execute if block -511 80 -2 minecraft:glass",
+            "execute if block -511 80 -1 minecraft:glass",
+            "execute if block -511 80 0 minecraft:glass",
+            "execute if block -511 80 1 minecraft:glass",
+            "execute if block -511 80 2 minecraft:glass",
+            "execute if block -510 80 -2 minecraft:glass",
+            "execute if block -510 80 -1 minecraft:glass",
+            "execute if block -510 80 0 minecraft:glass",
+            "execute if block -510 80 1 minecraft:glass",
+            "execute if block -510 80 2 minecraft:glass",
+            "execute if block -516 64 -5 minecraft:chest",
+            "execute if block -508 64 -5 minecraft:chest",
+            "execute if block -516 64 5 minecraft:chest",
+            "execute if block -508 64 5 minecraft:chest",
+            "execute if entity @e[tag=seam-parent]",
+            "execute if entity @e[tag=seam-passenger]",
+            "execute if entity @e[tag=seam-neighbor-0]",
+            "execute if entity @e[tag=seam-neighbor-1]",
+            "execute if entity @e[tag=seam-neighbor-2]",
+            "execute if entity @e[tag=seam-neighbor-3]",
+            "execute if entity @e[tag=seam-neighbor-4]",
+            "execute if entity @e[tag=seam-neighbor-5]",
+            "execute if entity @e[tag=seam-neighbor-6]",
+            "execute if entity @e[tag=seam-neighbor-7]"
+          ]
+        },
+        {
+          "offset": 20,
+          "game_time": 100,
+          "conditions": [
+            "execute if block -514 80 -2 minecraft:glass",
+            "execute if block -514 80 -1 minecraft:glass",
+            "execute if block -514 80 0 minecraft:glass",
+            "execute if block -514 80 1 minecraft:glass",
+            "execute if block -514 80 2 minecraft:glass",
+            "execute if block -513 80 -2 minecraft:glass",
+            "execute if block -513 80 -1 minecraft:glass",
+            "execute if block -513 80 0 minecraft:glass",
+            "execute if block -513 80 1 minecraft:glass",
+            "execute if block -513 80 2 minecraft:glass",
+            "execute if block -512 80 -2 minecraft:glass",
+            "execute if block -512 80 -1 minecraft:glass",
+            "execute if block -512 80 0 minecraft:glass",
+            "execute if block -512 80 1 minecraft:glass",
+            "execute if block -512 80 2 minecraft:glass",
+            "execute if block -511 80 -2 minecraft:glass",
+            "execute if block -511 80 -1 minecraft:glass",
+            "execute if block -511 80 0 minecraft:glass",
+            "execute if block -511 80 1 minecraft:glass",
+            "execute if block -511 80 2 minecraft:glass",
+            "execute if block -510 80 -2 minecraft:glass",
+            "execute if block -510 80 -1 minecraft:glass",
+            "execute if block -510 80 0 minecraft:glass",
+            "execute if block -510 80 1 minecraft:glass",
+            "execute if block -510 80 2 minecraft:glass",
+            "execute if block -516 64 -5 minecraft:chest",
+            "execute if block -508 64 -5 minecraft:chest",
+            "execute if block -516 64 5 minecraft:chest",
+            "execute if block -508 64 5 minecraft:chest",
+            "execute if entity @e[tag=seam-parent]",
+            "execute if entity @e[tag=seam-passenger]",
+            "execute if entity @e[tag=seam-neighbor-0]",
+            "execute if entity @e[tag=seam-neighbor-1]",
+            "execute if entity @e[tag=seam-neighbor-2]",
+            "execute if entity @e[tag=seam-neighbor-3]",
+            "execute if entity @e[tag=seam-neighbor-4]",
+            "execute if entity @e[tag=seam-neighbor-5]",
+            "execute if entity @e[tag=seam-neighbor-6]",
+            "execute if entity @e[tag=seam-neighbor-7]"
+          ]
+        }
+      ],
+      "native_conditions": 78
+    },
+    "1.20.5": {
+      "status": "passed",
+      "source_unchanged": true,
+      "source": "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.5-seed/corpus",
+      "source_inventory": {
+        "provenance.json": "29e763c90c6ccc86ea150fba5b7a59276e474bea2ac0c5df14c6a766dca6e888",
+        "level.dat": "063214aba06a6fc72c48f20b9a7e6e996be38f0a1711d4bd41705efacea6087d",
+        "region/r.-2.0.mca": "99505b15c09b27822b5523b4e36f23d2b85857926984784ce9687ab8b97242d8",
+        "region/r.-1.0.mca": "066a3a331d3f618209104c02293bca414ce7fff21ec983fc531c2b16f8fa7386",
+        "region/r.-2.-1.mca": "b4f1ebd3b17e52ed82a67510128b4d8527cd8c7d51d4694a4bcb0f60115c20d2",
+        "region/r.-1.-1.mca": "580616320742423359ff9b785c8355db96fa976b06464edf2051d7ed3f4aa064",
+        "entities/r.-2.0.mca": "60c7e33dd6fd3d17af0c44b6c834a3964402c29b07ee8e30d93bef0c78fa67e0",
+        "entities/r.-1.0.mca": "0623cafdecba62dfad8a6e45957591cd69b0ec7eae58bcc60e440a4c091d06a1",
+        "entities/r.-2.-1.mca": "8a0b0293f7e09ac3398573420f4ca950147280de5017adc9bf5f2050effde305",
+        "entities/r.-1.-1.mca": "954b0dac21d67c26b1326308b5fa5c8a6b57883c599ab5802d36fbf19ab51d4f"
+      },
+      "command": [
+        "<PROJECT>/build/dev/runs/20261129T041007.653146Z-7982e8/save-four-regions",
+        "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.5/server/world",
+        "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.5-seed/corpus",
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/four-region.py",
+        "1.20.5",
+        "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.5"
+      ],
+      "editor_pid": 20780,
+      "editor_exit_code": 0,
+      "phases": [
+        {
+          "phase": "before-save",
+          "status": "passed",
+          "filled_cells": 0,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {
+            "-35,-1": {
+              "region": "33c3cb6c3f6d91cbf5c8cc7cc2adcea79b92e117b8b33180ec24941cb858ea96",
+              "entities": "40f11d416a7214a540e378aece079a621f42bdaaa3f0bdf57dd6fcf50dec51f6"
+            },
+            "-30,-1": {
+              "region": "b64fbcf9c566a2b11a5b19ac139e237c08aca59c99070a760d94c28263e71049",
+              "entities": "87f0e25a0eca20b6ee0e7a829753a3b3c0ebd945d28f0e045f0aea76f8d7dfb1"
+            },
+            "-35,0": {
+              "region": "ce148af02621c35a79cade62c8c9430b8b9da4ca5be871c233e37e16eccad40e",
+              "entities": "d1792b085af859de024507e4df403b9926e26beb1f9e5f574abd1bc9b6d31a93"
+            },
+            "-30,0": {
+              "region": "3bc1c127d82357ac103f4be5a2fb01c6ac295ef78544d87128cb8a2fe2c21035",
+              "entities": "f33c7d9fd549bb269e4844cb1972ccd489af26f75ecaa847b5bdabde2254d7fd"
+            }
+          },
+          "immediate_light_neighbors": {
+            "-34,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": false
+            },
+            "-31,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": false
+            },
+            "-34,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": false
+            },
+            "-31,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": false
+            }
+          },
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-dd40e82dab8d",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.0,
+              -3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-d668fad418e9",
+            "parent": "local-id-dd40e82dab8d",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.86874997615814,
+              -3.5
+            ]
+          },
+          "data_version": 3837
+        },
+        {
+          "phase": "apply",
+          "status": "passed",
+          "filled_cells": 25,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {
+            "-35,-1": {
+              "region": "33c3cb6c3f6d91cbf5c8cc7cc2adcea79b92e117b8b33180ec24941cb858ea96",
+              "entities": "40f11d416a7214a540e378aece079a621f42bdaaa3f0bdf57dd6fcf50dec51f6"
+            },
+            "-30,-1": {
+              "region": "b64fbcf9c566a2b11a5b19ac139e237c08aca59c99070a760d94c28263e71049",
+              "entities": "87f0e25a0eca20b6ee0e7a829753a3b3c0ebd945d28f0e045f0aea76f8d7dfb1"
+            },
+            "-35,0": {
+              "region": "ce148af02621c35a79cade62c8c9430b8b9da4ca5be871c233e37e16eccad40e",
+              "entities": "d1792b085af859de024507e4df403b9926e26beb1f9e5f574abd1bc9b6d31a93"
+            },
+            "-30,0": {
+              "region": "3bc1c127d82357ac103f4be5a2fb01c6ac295ef78544d87128cb8a2fe2c21035",
+              "entities": "f33c7d9fd549bb269e4844cb1972ccd489af26f75ecaa847b5bdabde2254d7fd"
+            }
+          },
+          "immediate_light_neighbors": {
+            "-34,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-34,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            }
+          },
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-dd40e82dab8d",
+            "owner": [
+              -32,
+              0
+            ],
+            "position": [
+              -508.5,
+              82.0,
+              3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-d668fad418e9",
+            "parent": "local-id-dd40e82dab8d",
+            "owner": [
+              -32,
+              0
+            ],
+            "position": [
+              -508.5,
+              82.86874997615814,
+              3.5
+            ]
+          },
+          "data_version": 3837
+        },
+        {
+          "phase": "undo-move",
+          "status": "passed",
+          "filled_cells": 25,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {
+            "-35,-1": {
+              "region": "33c3cb6c3f6d91cbf5c8cc7cc2adcea79b92e117b8b33180ec24941cb858ea96",
+              "entities": "40f11d416a7214a540e378aece079a621f42bdaaa3f0bdf57dd6fcf50dec51f6"
+            },
+            "-30,-1": {
+              "region": "b64fbcf9c566a2b11a5b19ac139e237c08aca59c99070a760d94c28263e71049",
+              "entities": "87f0e25a0eca20b6ee0e7a829753a3b3c0ebd945d28f0e045f0aea76f8d7dfb1"
+            },
+            "-35,0": {
+              "region": "ce148af02621c35a79cade62c8c9430b8b9da4ca5be871c233e37e16eccad40e",
+              "entities": "d1792b085af859de024507e4df403b9926e26beb1f9e5f574abd1bc9b6d31a93"
+            },
+            "-30,0": {
+              "region": "3bc1c127d82357ac103f4be5a2fb01c6ac295ef78544d87128cb8a2fe2c21035",
+              "entities": "f33c7d9fd549bb269e4844cb1972ccd489af26f75ecaa847b5bdabde2254d7fd"
+            }
+          },
+          "immediate_light_neighbors": {
+            "-34,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-34,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            }
+          },
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-dd40e82dab8d",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.0,
+              -3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-d668fad418e9",
+            "parent": "local-id-dd40e82dab8d",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.86874997615814,
+              -3.5
+            ]
+          },
+          "data_version": 3837
+        },
+        {
+          "phase": "undo-fill",
+          "status": "passed",
+          "filled_cells": 0,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {
+            "-35,-1": {
+              "region": "33c3cb6c3f6d91cbf5c8cc7cc2adcea79b92e117b8b33180ec24941cb858ea96",
+              "entities": "40f11d416a7214a540e378aece079a621f42bdaaa3f0bdf57dd6fcf50dec51f6"
+            },
+            "-30,-1": {
+              "region": "b64fbcf9c566a2b11a5b19ac139e237c08aca59c99070a760d94c28263e71049",
+              "entities": "87f0e25a0eca20b6ee0e7a829753a3b3c0ebd945d28f0e045f0aea76f8d7dfb1"
+            },
+            "-35,0": {
+              "region": "ce148af02621c35a79cade62c8c9430b8b9da4ca5be871c233e37e16eccad40e",
+              "entities": "d1792b085af859de024507e4df403b9926e26beb1f9e5f574abd1bc9b6d31a93"
+            },
+            "-30,0": {
+              "region": "3bc1c127d82357ac103f4be5a2fb01c6ac295ef78544d87128cb8a2fe2c21035",
+              "entities": "f33c7d9fd549bb269e4844cb1972ccd489af26f75ecaa847b5bdabde2254d7fd"
+            }
+          },
+          "immediate_light_neighbors": {
+            "-34,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-34,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            }
+          },
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-dd40e82dab8d",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.0,
+              -3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-d668fad418e9",
+            "parent": "local-id-dd40e82dab8d",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.86874997615814,
+              -3.5
+            ]
+          },
+          "data_version": 3837
+        },
+        {
+          "phase": "redo-fill",
+          "status": "passed",
+          "filled_cells": 25,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {
+            "-35,-1": {
+              "region": "33c3cb6c3f6d91cbf5c8cc7cc2adcea79b92e117b8b33180ec24941cb858ea96",
+              "entities": "40f11d416a7214a540e378aece079a621f42bdaaa3f0bdf57dd6fcf50dec51f6"
+            },
+            "-30,-1": {
+              "region": "b64fbcf9c566a2b11a5b19ac139e237c08aca59c99070a760d94c28263e71049",
+              "entities": "87f0e25a0eca20b6ee0e7a829753a3b3c0ebd945d28f0e045f0aea76f8d7dfb1"
+            },
+            "-35,0": {
+              "region": "ce148af02621c35a79cade62c8c9430b8b9da4ca5be871c233e37e16eccad40e",
+              "entities": "d1792b085af859de024507e4df403b9926e26beb1f9e5f574abd1bc9b6d31a93"
+            },
+            "-30,0": {
+              "region": "3bc1c127d82357ac103f4be5a2fb01c6ac295ef78544d87128cb8a2fe2c21035",
+              "entities": "f33c7d9fd549bb269e4844cb1972ccd489af26f75ecaa847b5bdabde2254d7fd"
+            }
+          },
+          "immediate_light_neighbors": {
+            "-34,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-34,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            }
+          },
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-dd40e82dab8d",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.0,
+              -3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-d668fad418e9",
+            "parent": "local-id-dd40e82dab8d",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.86874997615814,
+              -3.5
+            ]
+          },
+          "data_version": 3837
+        },
+        {
+          "phase": "redo-move",
+          "status": "passed",
+          "filled_cells": 25,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {
+            "-35,-1": {
+              "region": "33c3cb6c3f6d91cbf5c8cc7cc2adcea79b92e117b8b33180ec24941cb858ea96",
+              "entities": "40f11d416a7214a540e378aece079a621f42bdaaa3f0bdf57dd6fcf50dec51f6"
+            },
+            "-30,-1": {
+              "region": "b64fbcf9c566a2b11a5b19ac139e237c08aca59c99070a760d94c28263e71049",
+              "entities": "87f0e25a0eca20b6ee0e7a829753a3b3c0ebd945d28f0e045f0aea76f8d7dfb1"
+            },
+            "-35,0": {
+              "region": "ce148af02621c35a79cade62c8c9430b8b9da4ca5be871c233e37e16eccad40e",
+              "entities": "d1792b085af859de024507e4df403b9926e26beb1f9e5f574abd1bc9b6d31a93"
+            },
+            "-30,0": {
+              "region": "3bc1c127d82357ac103f4be5a2fb01c6ac295ef78544d87128cb8a2fe2c21035",
+              "entities": "f33c7d9fd549bb269e4844cb1972ccd489af26f75ecaa847b5bdabde2254d7fd"
+            }
+          },
+          "immediate_light_neighbors": {
+            "-34,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-34,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            }
+          },
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-dd40e82dab8d",
+            "owner": [
+              -32,
+              0
+            ],
+            "position": [
+              -508.5,
+              82.0,
+              3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-d668fad418e9",
+            "parent": "local-id-dd40e82dab8d",
+            "owner": [
+              -32,
+              0
+            ],
+            "position": [
+              -508.5,
+              82.86874997615814,
+              3.5
+            ]
+          },
+          "data_version": 3837
+        },
+        {
+          "phase": "native",
+          "status": "passed",
+          "filled_cells": 25,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {},
+          "immediate_light_neighbors": {},
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-dd40e82dab8d",
+            "owner": [
+              -32,
+              0
+            ],
+            "position": [
+              -508.5,
+              82.0,
+              3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-d668fad418e9",
+            "parent": "local-id-dd40e82dab8d",
+            "owner": [
+              -32,
+              0
+            ],
+            "position": [
+              -508.5,
+              82.86874997615814,
+              3.5
+            ]
+          },
+          "data_version": 3837
+        }
+      ],
+      "data_version": 3837,
+      "seed": {
+        "pid": 20766,
+        "seconds": 7.198,
+        "log": "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.5-seed.log",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/four-region.py",
+          "seed",
+          "1.20.5",
+          "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.5-seed",
+          "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.5-seed/corpus",
+          "<PROJECT>/build/dev/runs/20261129T041007.653146Z-7982e8/save-four-regions",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ],
+        "status": "passed",
+        "exit_code": 0
+      },
+      "seed_provenance_sha256": "29e763c90c6ccc86ea150fba5b7a59276e474bea2ac0c5df14c6a766dca6e888",
+      "native_run": {
+        "pid": 20779,
+        "seconds": 13.404,
+        "log": "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.5-seam.log",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/four-region.py",
+          "check",
+          "1.20.5",
+          "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.5",
+          "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.5-seed/corpus",
+          "<PROJECT>/build/dev/runs/20261129T041007.653146Z-7982e8/save-four-regions",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ],
+        "status": "passed",
+        "exit_code": 0
+      },
+      "server_pid": 20791,
+      "server_command": [
+        "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+        "-Dminecraft.api.session.host=http://127.0.0.1:52510",
+        "-Dminecraft.api.services.host=http://127.0.0.1:52510",
+        "-Xms256M",
+        "-Xmx1G",
+        "-XX:ActiveProcessorCount=2",
+        "-Djava.awt.headless=true",
+        "-cp",
+        "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5/1.20.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/7.0.14/datafixerupper-7.0.14.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+        "net.minecraft.server.Main",
+        "--nogui"
+      ],
+      "server_log": "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.20.5/server.log",
+      "server_log_sha256": "c4b54c0a0256a7033597876b8286e6d30946a763df4314a072d475c21878af65",
+      "console_actions": [
+        "tick freeze",
+        "forceload add -560 -16 -465 15",
+        "gamerule doMobSpawning false",
+        "gamerule doDaylightCycle false",
+        "gamerule doWeatherCycle false",
+        "gamerule randomTickSpeed 0",
+        "time set day",
+        "weather clear",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "tick step 20t",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "save-all flush",
+        "stop"
+      ],
+      "checkpoints": [
+        {
+          "offset": 0,
+          "game_time": 77,
+          "conditions": [
+            "execute if block -514 80 -2 minecraft:glass",
+            "execute if block -514 80 -1 minecraft:glass",
+            "execute if block -514 80 0 minecraft:glass",
+            "execute if block -514 80 1 minecraft:glass",
+            "execute if block -514 80 2 minecraft:glass",
+            "execute if block -513 80 -2 minecraft:glass",
+            "execute if block -513 80 -1 minecraft:glass",
+            "execute if block -513 80 0 minecraft:glass",
+            "execute if block -513 80 1 minecraft:glass",
+            "execute if block -513 80 2 minecraft:glass",
+            "execute if block -512 80 -2 minecraft:glass",
+            "execute if block -512 80 -1 minecraft:glass",
+            "execute if block -512 80 0 minecraft:glass",
+            "execute if block -512 80 1 minecraft:glass",
+            "execute if block -512 80 2 minecraft:glass",
+            "execute if block -511 80 -2 minecraft:glass",
+            "execute if block -511 80 -1 minecraft:glass",
+            "execute if block -511 80 0 minecraft:glass",
+            "execute if block -511 80 1 minecraft:glass",
+            "execute if block -511 80 2 minecraft:glass",
+            "execute if block -510 80 -2 minecraft:glass",
+            "execute if block -510 80 -1 minecraft:glass",
+            "execute if block -510 80 0 minecraft:glass",
+            "execute if block -510 80 1 minecraft:glass",
+            "execute if block -510 80 2 minecraft:glass",
+            "execute if block -516 64 -5 minecraft:chest",
+            "execute if block -508 64 -5 minecraft:chest",
+            "execute if block -516 64 5 minecraft:chest",
+            "execute if block -508 64 5 minecraft:chest",
+            "execute if entity @e[tag=seam-parent]",
+            "execute if entity @e[tag=seam-passenger]",
+            "execute if entity @e[tag=seam-neighbor-0]",
+            "execute if entity @e[tag=seam-neighbor-1]",
+            "execute if entity @e[tag=seam-neighbor-2]",
+            "execute if entity @e[tag=seam-neighbor-3]",
+            "execute if entity @e[tag=seam-neighbor-4]",
+            "execute if entity @e[tag=seam-neighbor-5]",
+            "execute if entity @e[tag=seam-neighbor-6]",
+            "execute if entity @e[tag=seam-neighbor-7]"
+          ]
+        },
+        {
+          "offset": 20,
+          "game_time": 97,
+          "conditions": [
+            "execute if block -514 80 -2 minecraft:glass",
+            "execute if block -514 80 -1 minecraft:glass",
+            "execute if block -514 80 0 minecraft:glass",
+            "execute if block -514 80 1 minecraft:glass",
+            "execute if block -514 80 2 minecraft:glass",
+            "execute if block -513 80 -2 minecraft:glass",
+            "execute if block -513 80 -1 minecraft:glass",
+            "execute if block -513 80 0 minecraft:glass",
+            "execute if block -513 80 1 minecraft:glass",
+            "execute if block -513 80 2 minecraft:glass",
+            "execute if block -512 80 -2 minecraft:glass",
+            "execute if block -512 80 -1 minecraft:glass",
+            "execute if block -512 80 0 minecraft:glass",
+            "execute if block -512 80 1 minecraft:glass",
+            "execute if block -512 80 2 minecraft:glass",
+            "execute if block -511 80 -2 minecraft:glass",
+            "execute if block -511 80 -1 minecraft:glass",
+            "execute if block -511 80 0 minecraft:glass",
+            "execute if block -511 80 1 minecraft:glass",
+            "execute if block -511 80 2 minecraft:glass",
+            "execute if block -510 80 -2 minecraft:glass",
+            "execute if block -510 80 -1 minecraft:glass",
+            "execute if block -510 80 0 minecraft:glass",
+            "execute if block -510 80 1 minecraft:glass",
+            "execute if block -510 80 2 minecraft:glass",
+            "execute if block -516 64 -5 minecraft:chest",
+            "execute if block -508 64 -5 minecraft:chest",
+            "execute if block -516 64 5 minecraft:chest",
+            "execute if block -508 64 5 minecraft:chest",
+            "execute if entity @e[tag=seam-parent]",
+            "execute if entity @e[tag=seam-passenger]",
+            "execute if entity @e[tag=seam-neighbor-0]",
+            "execute if entity @e[tag=seam-neighbor-1]",
+            "execute if entity @e[tag=seam-neighbor-2]",
+            "execute if entity @e[tag=seam-neighbor-3]",
+            "execute if entity @e[tag=seam-neighbor-4]",
+            "execute if entity @e[tag=seam-neighbor-5]",
+            "execute if entity @e[tag=seam-neighbor-6]",
+            "execute if entity @e[tag=seam-neighbor-7]"
+          ]
+        }
+      ],
+      "native_conditions": 78
+    },
+    "1.21.1": {
+      "status": "passed",
+      "source_unchanged": true,
+      "source": "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.21.1-seed/corpus",
+      "source_inventory": {
+        "provenance.json": "c86d0c1af1b122d0df7b03a28b26c12197e55f2e8145951d0a6b3bde01f7f739",
+        "level.dat": "1c88d5f4075584b286ad914b1d08c026bd391fa5b2ee4431b0259b0b9d7493e6",
+        "region/r.-2.0.mca": "f0d85f8edb64f4f8db98134aff3c95a1e687d79b06e790675b123d07b9885399",
+        "region/r.-1.0.mca": "7d293a2064eb1854886853ee2d80cf1a5c25d1fb48628170221f8bc09283b6ea",
+        "region/r.-2.-1.mca": "09f1ff159706a7e190a12f9e9b93213afe9521cc63ffb5c44600d04ed827e383",
+        "region/r.-1.-1.mca": "babc8fe140bec5cef172b2f054bf1fa5ef80cea6146b454d25c66d641db3f3db",
+        "entities/r.-2.0.mca": "c33e16ee5d399c97a24b396d1d0e7ed236b9cb752687648a9926b19f0e68b86b",
+        "entities/r.-1.0.mca": "cc4c6a635d09803ed7d54185e3f3827c1c5e3b74832b1478db7513c37e6e675f",
+        "entities/r.-2.-1.mca": "7075aa17f0aa7783275e51871000f9a3d8b0fe654edfd83bf2213ceb406269cf",
+        "entities/r.-1.-1.mca": "26702797bb9954a7104dd8679a6b5827f0aaa9ad2f0f5bd0eaf929f4d8058742"
+      },
+      "command": [
+        "<PROJECT>/build/dev/runs/20261129T041007.653146Z-7982e8/save-four-regions",
+        "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.21.1/server/world",
+        "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.21.1-seed/corpus",
+        "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+        "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/four-region.py",
+        "1.21.1",
+        "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.21.1"
+      ],
+      "editor_pid": 20812,
+      "editor_exit_code": 0,
+      "phases": [
+        {
+          "phase": "before-save",
+          "status": "passed",
+          "filled_cells": 0,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {
+            "-35,-1": {
+              "region": "26277663eda0c25d2c2dcf27bbfcfe06b36e8e661cb1e853793a57430d397c8a",
+              "entities": "1e358884dfdc1bc9edfd3ad63ba878ee1ae3393aeb6ecbcb7e52227bd8a348fc"
+            },
+            "-30,-1": {
+              "region": "73befd67bd2341d6c834400086cbd5c1667f63ee4006ce019d60318a30b9f64d",
+              "entities": "e594b37dbf0553f41c33957aed65d0756cae3971c84698193edd964cd3871e8a"
+            },
+            "-35,0": {
+              "region": "0d04a17cdfe95132ccebc6968fe5b6b048c560fa67ca3465a1cce91a039740b7",
+              "entities": "ed5b80ad3be516739c33894479291db0f071aff81c31f7d2c84184ef6506f36f"
+            },
+            "-30,0": {
+              "region": "4241c53f0c7fed614bf5685f381cfe5e4ae22cda158c926cfe3b78f65425456f",
+              "entities": "9f850c9df2a74d9ee1d2ca149678e3d1799e495a3fd0298146ed0d263245de04"
+            }
+          },
+          "immediate_light_neighbors": {
+            "-34,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": false
+            },
+            "-31,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": false
+            },
+            "-34,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": false
+            },
+            "-31,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": false
+            }
+          },
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-02f76c8d26ab",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.0,
+              -3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-c09a644b7fb3",
+            "parent": "local-id-02f76c8d26ab",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.86874997615814,
+              -3.5
+            ]
+          },
+          "data_version": 3955
+        },
+        {
+          "phase": "apply",
+          "status": "passed",
+          "filled_cells": 25,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {
+            "-35,-1": {
+              "region": "26277663eda0c25d2c2dcf27bbfcfe06b36e8e661cb1e853793a57430d397c8a",
+              "entities": "1e358884dfdc1bc9edfd3ad63ba878ee1ae3393aeb6ecbcb7e52227bd8a348fc"
+            },
+            "-30,-1": {
+              "region": "73befd67bd2341d6c834400086cbd5c1667f63ee4006ce019d60318a30b9f64d",
+              "entities": "e594b37dbf0553f41c33957aed65d0756cae3971c84698193edd964cd3871e8a"
+            },
+            "-35,0": {
+              "region": "0d04a17cdfe95132ccebc6968fe5b6b048c560fa67ca3465a1cce91a039740b7",
+              "entities": "ed5b80ad3be516739c33894479291db0f071aff81c31f7d2c84184ef6506f36f"
+            },
+            "-30,0": {
+              "region": "4241c53f0c7fed614bf5685f381cfe5e4ae22cda158c926cfe3b78f65425456f",
+              "entities": "9f850c9df2a74d9ee1d2ca149678e3d1799e495a3fd0298146ed0d263245de04"
+            }
+          },
+          "immediate_light_neighbors": {
+            "-34,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-34,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            }
+          },
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-02f76c8d26ab",
+            "owner": [
+              -32,
+              0
+            ],
+            "position": [
+              -508.5,
+              82.0,
+              3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-c09a644b7fb3",
+            "parent": "local-id-02f76c8d26ab",
+            "owner": [
+              -32,
+              0
+            ],
+            "position": [
+              -508.5,
+              82.86874997615814,
+              3.5
+            ]
+          },
+          "data_version": 3955
+        },
+        {
+          "phase": "undo-move",
+          "status": "passed",
+          "filled_cells": 25,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {
+            "-35,-1": {
+              "region": "26277663eda0c25d2c2dcf27bbfcfe06b36e8e661cb1e853793a57430d397c8a",
+              "entities": "1e358884dfdc1bc9edfd3ad63ba878ee1ae3393aeb6ecbcb7e52227bd8a348fc"
+            },
+            "-30,-1": {
+              "region": "73befd67bd2341d6c834400086cbd5c1667f63ee4006ce019d60318a30b9f64d",
+              "entities": "e594b37dbf0553f41c33957aed65d0756cae3971c84698193edd964cd3871e8a"
+            },
+            "-35,0": {
+              "region": "0d04a17cdfe95132ccebc6968fe5b6b048c560fa67ca3465a1cce91a039740b7",
+              "entities": "ed5b80ad3be516739c33894479291db0f071aff81c31f7d2c84184ef6506f36f"
+            },
+            "-30,0": {
+              "region": "4241c53f0c7fed614bf5685f381cfe5e4ae22cda158c926cfe3b78f65425456f",
+              "entities": "9f850c9df2a74d9ee1d2ca149678e3d1799e495a3fd0298146ed0d263245de04"
+            }
+          },
+          "immediate_light_neighbors": {
+            "-34,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-34,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            }
+          },
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-02f76c8d26ab",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.0,
+              -3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-c09a644b7fb3",
+            "parent": "local-id-02f76c8d26ab",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.86874997615814,
+              -3.5
+            ]
+          },
+          "data_version": 3955
+        },
+        {
+          "phase": "undo-fill",
+          "status": "passed",
+          "filled_cells": 0,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {
+            "-35,-1": {
+              "region": "26277663eda0c25d2c2dcf27bbfcfe06b36e8e661cb1e853793a57430d397c8a",
+              "entities": "1e358884dfdc1bc9edfd3ad63ba878ee1ae3393aeb6ecbcb7e52227bd8a348fc"
+            },
+            "-30,-1": {
+              "region": "73befd67bd2341d6c834400086cbd5c1667f63ee4006ce019d60318a30b9f64d",
+              "entities": "e594b37dbf0553f41c33957aed65d0756cae3971c84698193edd964cd3871e8a"
+            },
+            "-35,0": {
+              "region": "0d04a17cdfe95132ccebc6968fe5b6b048c560fa67ca3465a1cce91a039740b7",
+              "entities": "ed5b80ad3be516739c33894479291db0f071aff81c31f7d2c84184ef6506f36f"
+            },
+            "-30,0": {
+              "region": "4241c53f0c7fed614bf5685f381cfe5e4ae22cda158c926cfe3b78f65425456f",
+              "entities": "9f850c9df2a74d9ee1d2ca149678e3d1799e495a3fd0298146ed0d263245de04"
+            }
+          },
+          "immediate_light_neighbors": {
+            "-34,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-34,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            }
+          },
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-02f76c8d26ab",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.0,
+              -3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-c09a644b7fb3",
+            "parent": "local-id-02f76c8d26ab",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.86874997615814,
+              -3.5
+            ]
+          },
+          "data_version": 3955
+        },
+        {
+          "phase": "redo-fill",
+          "status": "passed",
+          "filled_cells": 25,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {
+            "-35,-1": {
+              "region": "26277663eda0c25d2c2dcf27bbfcfe06b36e8e661cb1e853793a57430d397c8a",
+              "entities": "1e358884dfdc1bc9edfd3ad63ba878ee1ae3393aeb6ecbcb7e52227bd8a348fc"
+            },
+            "-30,-1": {
+              "region": "73befd67bd2341d6c834400086cbd5c1667f63ee4006ce019d60318a30b9f64d",
+              "entities": "e594b37dbf0553f41c33957aed65d0756cae3971c84698193edd964cd3871e8a"
+            },
+            "-35,0": {
+              "region": "0d04a17cdfe95132ccebc6968fe5b6b048c560fa67ca3465a1cce91a039740b7",
+              "entities": "ed5b80ad3be516739c33894479291db0f071aff81c31f7d2c84184ef6506f36f"
+            },
+            "-30,0": {
+              "region": "4241c53f0c7fed614bf5685f381cfe5e4ae22cda158c926cfe3b78f65425456f",
+              "entities": "9f850c9df2a74d9ee1d2ca149678e3d1799e495a3fd0298146ed0d263245de04"
+            }
+          },
+          "immediate_light_neighbors": {
+            "-34,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-34,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            }
+          },
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-02f76c8d26ab",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.0,
+              -3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-c09a644b7fb3",
+            "parent": "local-id-02f76c8d26ab",
+            "owner": [
+              -33,
+              -1
+            ],
+            "position": [
+              -514.5,
+              82.86874997615814,
+              -3.5
+            ]
+          },
+          "data_version": 3955
+        },
+        {
+          "phase": "redo-move",
+          "status": "passed",
+          "filled_cells": 25,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {
+            "-35,-1": {
+              "region": "26277663eda0c25d2c2dcf27bbfcfe06b36e8e661cb1e853793a57430d397c8a",
+              "entities": "1e358884dfdc1bc9edfd3ad63ba878ee1ae3393aeb6ecbcb7e52227bd8a348fc"
+            },
+            "-30,-1": {
+              "region": "73befd67bd2341d6c834400086cbd5c1667f63ee4006ce019d60318a30b9f64d",
+              "entities": "e594b37dbf0553f41c33957aed65d0756cae3971c84698193edd964cd3871e8a"
+            },
+            "-35,0": {
+              "region": "0d04a17cdfe95132ccebc6968fe5b6b048c560fa67ca3465a1cce91a039740b7",
+              "entities": "ed5b80ad3be516739c33894479291db0f071aff81c31f7d2c84184ef6506f36f"
+            },
+            "-30,0": {
+              "region": "4241c53f0c7fed614bf5685f381cfe5e4ae22cda158c926cfe3b78f65425456f",
+              "entities": "9f850c9df2a74d9ee1d2ca149678e3d1799e495a3fd0298146ed0d263245de04"
+            }
+          },
+          "immediate_light_neighbors": {
+            "-34,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,-1": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-34,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            },
+            "-31,0": {
+              "non_light_nbt_equal": true,
+              "entity_payload_equal": true,
+              "light_invalidated": true
+            }
+          },
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-02f76c8d26ab",
+            "owner": [
+              -32,
+              0
+            ],
+            "position": [
+              -508.5,
+              82.0,
+              3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-c09a644b7fb3",
+            "parent": "local-id-02f76c8d26ab",
+            "owner": [
+              -32,
+              0
+            ],
+            "position": [
+              -508.5,
+              82.86874997615814,
+              3.5
+            ]
+          },
+          "data_version": 3955
+        },
+        {
+          "phase": "native",
+          "status": "passed",
+          "filled_cells": 25,
+          "section_cells_compared": 16384,
+          "chests": 4,
+          "typed_item_tags_per_chest": 12,
+          "unchanged_neighbor_payload_sha256": {},
+          "immediate_light_neighbors": {},
+          "entity_count": 10,
+          "parent": {
+            "uuid": "local-id-02f76c8d26ab",
+            "owner": [
+              -32,
+              0
+            ],
+            "position": [
+              -508.5,
+              82.0,
+              3.5
+            ]
+          },
+          "passenger": {
+            "uuid": "local-id-c09a644b7fb3",
+            "parent": "local-id-02f76c8d26ab",
+            "owner": [
+              -32,
+              0
+            ],
+            "position": [
+              -508.5,
+              82.86874997615814,
+              3.5
+            ]
+          },
+          "data_version": 3955
+        }
+      ],
+      "data_version": 3955,
+      "seed": {
+        "pid": 20800,
+        "seconds": 7.197,
+        "log": "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.21.1-seed.log",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/four-region.py",
+          "seed",
+          "1.21.1",
+          "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.21.1-seed",
+          "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.21.1-seed/corpus",
+          "<PROJECT>/build/dev/runs/20261129T041007.653146Z-7982e8/save-four-regions",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ],
+        "status": "passed",
+        "exit_code": 0
+      },
+      "seed_provenance_sha256": "c86d0c1af1b122d0df7b03a28b26c12197e55f2e8145951d0a6b3bde01f7f739",
+      "native_run": {
+        "pid": 20811,
+        "seconds": 13.367,
+        "log": "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.21.1-seam.log",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/four-region.py",
+          "check",
+          "1.21.1",
+          "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.21.1",
+          "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.21.1-seed/corpus",
+          "<PROJECT>/build/dev/runs/20261129T041007.653146Z-7982e8/save-four-regions",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ],
+        "status": "passed",
+        "exit_code": 0
+      },
+      "server_pid": 20824,
+      "server_command": [
+        "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+        "-Dminecraft.api.session.host=http://127.0.0.1:52518",
+        "-Dminecraft.api.services.host=http://127.0.0.1:52518",
+        "-Xms256M",
+        "-Xmx1G",
+        "-XX:ActiveProcessorCount=2",
+        "-Djava.awt.headless=true",
+        "-cp",
+        "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+        "net.minecraft.server.Main",
+        "--nogui"
+      ],
+      "server_log": "<PROJECT>/build/dev/runs/20261129T041139.410337Z-11492a/1.21.1/server.log",
+      "server_log_sha256": "f6fff25ee3c0bc1a6ed46e099ee39c74b83c69ec26662bf4b852f37ee5bd6f67",
+      "console_actions": [
+        "tick freeze",
+        "forceload add -560 -16 -465 15",
+        "gamerule doMobSpawning false",
+        "gamerule doDaylightCycle false",
+        "gamerule doWeatherCycle false",
+        "gamerule randomTickSpeed 0",
+        "time set day",
+        "weather clear",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "tick step 20t",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "save-all flush",
+        "stop"
+      ],
+      "checkpoints": [
+        {
+          "offset": 0,
+          "game_time": 80,
+          "conditions": [
+            "execute if block -514 80 -2 minecraft:glass",
+            "execute if block -514 80 -1 minecraft:glass",
+            "execute if block -514 80 0 minecraft:glass",
+            "execute if block -514 80 1 minecraft:glass",
+            "execute if block -514 80 2 minecraft:glass",
+            "execute if block -513 80 -2 minecraft:glass",
+            "execute if block -513 80 -1 minecraft:glass",
+            "execute if block -513 80 0 minecraft:glass",
+            "execute if block -513 80 1 minecraft:glass",
+            "execute if block -513 80 2 minecraft:glass",
+            "execute if block -512 80 -2 minecraft:glass",
+            "execute if block -512 80 -1 minecraft:glass",
+            "execute if block -512 80 0 minecraft:glass",
+            "execute if block -512 80 1 minecraft:glass",
+            "execute if block -512 80 2 minecraft:glass",
+            "execute if block -511 80 -2 minecraft:glass",
+            "execute if block -511 80 -1 minecraft:glass",
+            "execute if block -511 80 0 minecraft:glass",
+            "execute if block -511 80 1 minecraft:glass",
+            "execute if block -511 80 2 minecraft:glass",
+            "execute if block -510 80 -2 minecraft:glass",
+            "execute if block -510 80 -1 minecraft:glass",
+            "execute if block -510 80 0 minecraft:glass",
+            "execute if block -510 80 1 minecraft:glass",
+            "execute if block -510 80 2 minecraft:glass",
+            "execute if block -516 64 -5 minecraft:chest",
+            "execute if block -508 64 -5 minecraft:chest",
+            "execute if block -516 64 5 minecraft:chest",
+            "execute if block -508 64 5 minecraft:chest",
+            "execute if entity @e[tag=seam-parent]",
+            "execute if entity @e[tag=seam-passenger]",
+            "execute if entity @e[tag=seam-neighbor-0]",
+            "execute if entity @e[tag=seam-neighbor-1]",
+            "execute if entity @e[tag=seam-neighbor-2]",
+            "execute if entity @e[tag=seam-neighbor-3]",
+            "execute if entity @e[tag=seam-neighbor-4]",
+            "execute if entity @e[tag=seam-neighbor-5]",
+            "execute if entity @e[tag=seam-neighbor-6]",
+            "execute if entity @e[tag=seam-neighbor-7]"
+          ]
+        },
+        {
+          "offset": 20,
+          "game_time": 100,
+          "conditions": [
+            "execute if block -514 80 -2 minecraft:glass",
+            "execute if block -514 80 -1 minecraft:glass",
+            "execute if block -514 80 0 minecraft:glass",
+            "execute if block -514 80 1 minecraft:glass",
+            "execute if block -514 80 2 minecraft:glass",
+            "execute if block -513 80 -2 minecraft:glass",
+            "execute if block -513 80 -1 minecraft:glass",
+            "execute if block -513 80 0 minecraft:glass",
+            "execute if block -513 80 1 minecraft:glass",
+            "execute if block -513 80 2 minecraft:glass",
+            "execute if block -512 80 -2 minecraft:glass",
+            "execute if block -512 80 -1 minecraft:glass",
+            "execute if block -512 80 0 minecraft:glass",
+            "execute if block -512 80 1 minecraft:glass",
+            "execute if block -512 80 2 minecraft:glass",
+            "execute if block -511 80 -2 minecraft:glass",
+            "execute if block -511 80 -1 minecraft:glass",
+            "execute if block -511 80 0 minecraft:glass",
+            "execute if block -511 80 1 minecraft:glass",
+            "execute if block -511 80 2 minecraft:glass",
+            "execute if block -510 80 -2 minecraft:glass",
+            "execute if block -510 80 -1 minecraft:glass",
+            "execute if block -510 80 0 minecraft:glass",
+            "execute if block -510 80 1 minecraft:glass",
+            "execute if block -510 80 2 minecraft:glass",
+            "execute if block -516 64 -5 minecraft:chest",
+            "execute if block -508 64 -5 minecraft:chest",
+            "execute if block -516 64 5 minecraft:chest",
+            "execute if block -508 64 5 minecraft:chest",
+            "execute if entity @e[tag=seam-parent]",
+            "execute if entity @e[tag=seam-passenger]",
+            "execute if entity @e[tag=seam-neighbor-0]",
+            "execute if entity @e[tag=seam-neighbor-1]",
+            "execute if entity @e[tag=seam-neighbor-2]",
+            "execute if entity @e[tag=seam-neighbor-3]",
+            "execute if entity @e[tag=seam-neighbor-4]",
+            "execute if entity @e[tag=seam-neighbor-5]",
+            "execute if entity @e[tag=seam-neighbor-6]",
+            "execute if entity @e[tag=seam-neighbor-7]"
+          ]
+        }
+      ],
+      "native_conditions": 78
+    }
+  },
+  "cleanup": {
+    "directories": 12,
+    "binary_removed": true,
+    "bytes_removed": 79414206
+  }
+}
