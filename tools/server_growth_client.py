@@ -1,3 +1,4 @@
+from dataclasses import dataclass
 import io
 import re
 import socket
@@ -9,6 +10,29 @@ import zlib
 
 
 FACE_OFFSETS = ((0, -1, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1), (-1, 0, 0), (1, 0, 0))
+
+
+@dataclass(frozen=True)
+class GrowthProtocol:
+    number: int
+    configuration_finish: int = 0x03
+    configuration_keep_alive: int = 0x04
+    configuration_disconnect: int = 0x02
+    known_packs: bool = True
+    player_position: int = 0x40
+    clientbound_keep_alive: int = 0x26
+    serverbound_keep_alive: int = 0x18
+    play_disconnect: int = 0x1D
+    use_item_on: int = 0x38
+
+
+PROTOCOLS = {
+    "1.20.4": GrowthProtocol(765, configuration_finish=0x02, configuration_keep_alive=0x03,
+                             configuration_disconnect=0x01, known_packs=False, player_position=0x3E,
+                             clientbound_keep_alive=0x24, serverbound_keep_alive=0x15, play_disconnect=0x1B, use_item_on=0x35),
+    "1.20.5": GrowthProtocol(766),
+    "1.21.1": GrowthProtocol(767),
+}
 
 
 def varint(value):
@@ -32,8 +56,9 @@ def read_varint(read):
 class GrowthClient:
     name = "StructuraGrowth"
 
-    def __init__(self, log):
+    def __init__(self, log, version="1.21.1"):
         self.log = log
+        self.protocol = PROTOCOLS[version]
         self.connection = None
         self.stopped = threading.Event()
         self.error = None
@@ -85,19 +110,19 @@ class GrowthClient:
         first = self.sequence + 1
         self.sequence += count
         for sequence in range(first, self.sequence + 1):
-            self.send(0x38, hit + varint(sequence))
+            self.send(self.protocol.use_item_on, hit + varint(sequence))
         self.wait_for(lambda: self.acknowledged >= self.sequence)
         return {"sent": count, "sequence": self.sequence, "acknowledged": self.acknowledged}
 
     def handle_play(self, kind, payload):
-        if kind == 0x40:
+        if kind == self.protocol.player_position:
             teleport = read_varint(io.BytesIO(payload[33:]).read)
             self.send(0, varint(teleport))
             with self.changed:
                 self.teleports += 1
                 self.changed.notify_all()
-        elif kind == 0x26:
-            self.send(0x18, payload)
+        elif kind == self.protocol.clientbound_keep_alive:
+            self.send(self.protocol.serverbound_keep_alive, payload)
         elif kind == 0x05:
             sequence = read_varint(io.BytesIO(payload).read)
             if not self.acknowledged <= sequence <= self.sequence:
@@ -105,7 +130,7 @@ class GrowthClient:
             with self.changed:
                 self.acknowledged = sequence
                 self.changed.notify_all()
-        elif kind == 0x1d and self.sequence and not self.stopped.is_set():
+        elif kind == self.protocol.play_disconnect and self.sequence and not self.stopped.is_set():
             raise ValueError("The local player was disconnected during play")
 
     def run(self):
@@ -123,7 +148,7 @@ class GrowthClient:
                 return
             self.connection = socket.create_connection(("127.0.0.1", int(port[1])), timeout=30)
             host = b"localhost"
-            self.send(0, varint(767) + varint(len(host)) + host + struct.pack(">H", int(port[1])) + varint(2))
+            self.send(0, varint(self.protocol.number) + varint(len(host)) + host + struct.pack(">H", int(port[1])) + varint(2))
             name = self.name.encode()
             self.send(0, varint(len(name)) + name + uuid.UUID(int=0).bytes)
             state = "login"
@@ -156,15 +181,15 @@ class GrowthClient:
                     elif kind == 0:
                         raise ValueError("The local growth client was disconnected during login")
                 elif state == "configuration":
-                    if kind == 14:
+                    if self.protocol.known_packs and kind == 0x0E:
                         self.send(7, varint(0))
-                    elif kind == 4:
-                        self.send(4, payload)
-                    elif kind == 3:
-                        self.send(3)
+                    elif kind == self.protocol.configuration_keep_alive:
+                        self.send(kind, payload)
+                    elif kind == self.protocol.configuration_finish:
+                        self.send(kind)
                         state = "play"
                         self.play = True
-                    elif kind == 2:
+                    elif kind == self.protocol.configuration_disconnect:
                         raise ValueError("The local growth client was disconnected during configuration")
                 elif state == "play":
                     self.handle_play(kind, payload)

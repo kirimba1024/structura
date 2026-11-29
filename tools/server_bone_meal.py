@@ -7,6 +7,7 @@ import struct
 
 from dev_runs import write_json
 from server_growth_client import FACE_OFFSETS
+from server_sequence import inventory_count_field
 from world_contracts import decode, encode
 
 
@@ -229,13 +230,9 @@ def prepare_seed_light(world, version):
     level.write_bytes(gzip.compress(encode(root), mtime=0))
 
 
-def stack_count_field(version):
-    return ("Count", 1) if version == "1.20.4" else ("count", 3)
-
-
 def bone_meal_commands(cases, dispenser=True, version="1.21.1"):
     setup, ready, pulse = [], [], []
-    count_key, count_tag = stack_count_field(version)
+    count_key, count_tag = inventory_count_field(version)
     full_count = f"{count_key}:64" + ("b" if count_tag == 1 else "")
     light = ('{condition:"minecraft:location_check",predicate:{light:{light:{min:%d}}}}' % SEED_LIGHT_MINIMUM
              if version not in OLDER_LIGHT_PACK_FORMATS else "structura:bone_meal_light")
@@ -254,8 +251,10 @@ def bone_meal_commands(cases, dispenser=True, version="1.21.1"):
     return setup, ready, pulse
 
 
-def apply_player_bone_meal(client, cases, send, confirm, record):
-    result = {"status": "running", "player": client.name, "uses_per_case": 33, "cases": []}
+def apply_player_bone_meal(client, cases, send, confirm, record, version="1.21.1"):
+    count_key, count_tag = inventory_count_field(version)
+    full_count = f"{count_key}:64" + ("b" if count_tag == 1 else "")
+    result = {"status": "running", "player": client.name, "version": version, "uses_per_case": 33, "cases": []}
     write_json(record, result)
     try:
         client.wait_teleport(0)
@@ -278,7 +277,7 @@ def apply_player_bone_meal(client, cases, send, confirm, record):
                     send(f"tp {client.name} {x + 0.5} {y + 2.0} {z + 0.5} 0 90")
                 if index == 0:
                     send("data modify storage structura:player_bone_meal " + path + ".before set from entity " + client.name + " SelectedItem")
-                    confirm(['execute if data entity ' + client.name + ' {SelectedItem:{id:"minecraft:bone_meal",count:64}}'])
+                    confirm(['execute if data entity ' + client.name + ' {SelectedItem:{id:"minecraft:bone_meal",' + full_count + '}}'])
                 client.wait_teleport(previous)
                 actions.extend(client.use_on(point, count=11, face=face) for _ in range(1 if "targets" in case else 3))
             send("data modify storage structura:player_bone_meal " + path + ".after set from entity " + client.name + " SelectedItem")
@@ -300,7 +299,7 @@ def read_player_bone_meal(world):
     return root["data"][1]["contents"][1]["player_bone_meal"][1]["cases"][1]
 
 
-def player_bone_meal_remaining(case, player_items):
+def player_bone_meal_remaining(case, player_items, version="1.21.1"):
     entry = player_items.get(case["id"])
     if entry is None or entry[0] != 10 or entry[1].get("complete") != (1, 1):
         raise ValueError("Player bone meal has no completed hand record: " + case["id"])
@@ -309,10 +308,11 @@ def player_bone_meal_remaining(case, player_items):
         hand = hands.get(label)
         if hand is None or hand[0] != 10 or hand[1].get("id") != (8, "minecraft:bone_meal"):
             raise ValueError("Player bone meal has an invalid typed hand: " + case["id"])
-    if hands["before"][1].get("count") != (3, 64):
+    count_key, count_tag = inventory_count_field(version)
+    if hands["before"][1].get(count_key) != (count_tag, 64):
         raise ValueError("Player bone meal did not start with the supplied full stack: " + case["id"])
-    count = hands["after"][1].get("count")
-    if count is None or count[0] != 3 or not 31 <= count[1] <= 64:
+    count = hands["after"][1].get(count_key)
+    if count is None or count[0] != count_tag or not 31 <= count[1] <= 64:
         raise ValueError("Player bone meal has an invalid typed remaining count: " + case["id"])
     if not case["stopped"] and count[1] == 64:
         raise ValueError("Growth did not consume the supplied bone meal: " + case["id"])
@@ -326,7 +326,7 @@ def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None,
                for root in terrain.values() for node in root.get("block_entities", (9, (10, [])))[1][1]}
     ticks = [node for root in terrain.values() for node in root.get("block_ticks", (9, (10, [])))[1][1]]
     reports, validated = [], set()
-    count_key, count_tag = stack_count_field(version)
+    count_key, count_tag = inventory_count_field(version)
 
     def state(point):
         value = read(tuple(point))
@@ -432,14 +432,25 @@ def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None,
                 if not retained:
                     raise ValueError("Bone meal spread lost its source: " + case["id"])
         elif "fruit" in case:
-            fruit = inspect((x + 1, y, z))
-            root = seeds[0]
+            sides = [("east", 1)]
+            if player_items is not None:
+                sides.append(("west", -1))
+            adjacent = [inspect((x + offset, y, z)) for _, offset in sides]
+            air = expected("air")
+            empty = [air] * len(sides)
             mature = expected(case["fruit"] + "_stem[age=7]")
-            attached = expected("attached_" + case["fruit"] + "_stem[facing=east]")
             if grown:
-                if (root, fruit) not in ((mature, expected("air")), (attached, expected(case["fruit"]))):
+                accepted = {(mature, tuple(empty)): None}
+                for index, (facing, _) in enumerate(sides):
+                    attached = expected(f"attached_{case['fruit']}_stem[facing={facing}]")
+                    with_fruit = list(empty)
+                    with_fruit[index] = expected(case["fruit"])
+                    accepted[attached, tuple(with_fruit)] = facing
+                actual = seeds[0], tuple(adjacent)
+                if actual not in accepted:
                     raise ValueError("Bone meal stem/fruit relation differs: " + case["id"])
-            elif fruit != expected("air"):
+                structure["fruit_side"] = accepted[actual]
+            elif adjacent != empty:
                 raise ValueError("Bone meal input already has a fruit: " + case["id"])
         else:
             for dy, block in enumerate(case["result"]):
@@ -471,7 +482,7 @@ def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None,
                     raise ValueError("Bone meal inventory changed its slot or item: " + case["id"])
                 count = items[0].get(count_key) if items else (count_tag, 0)
         elif grown:
-            remaining = player_bone_meal_remaining(case, player_items)
+            remaining = player_bone_meal_remaining(case, player_items, version)
         if grown and player_items is None:
             if count is None or count[0] != count_tag or not 0 <= count[1] <= 64:
                 raise ValueError("Bone meal inventory has an invalid typed count: " + case["id"])

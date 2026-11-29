@@ -1,0 +1,1965 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "54 Survival player bone-meal scenarios on each of Java 1.20.4 and 1.20.5; 19-scenario Java 1.21.1 regression control",
+  "verification": {
+    "runner": "build/dev/runs/20261129T025832.750305Z-e1478f/run.json",
+    "pid": 9740,
+    "head": "69f0bd06522599850f4d7ddb8a45c0db4788f541",
+    "source_sha256": "eec78f232f2f4bfef54ff5dff2e99cf56ee5317de9adfebb54643f1ccde9f99d",
+    "sources_unchanged": true,
+    "files_sha256": {
+      "tools/probe_plant_soils.py": "2a7995f70930013dbba07bfcde55cc92cba0207a6a8872e25348b584e41880db",
+      "tools/server_bone_meal.py": "8b95ed4a17114630f16ef305146e8557291fef468b959f644377fa8555b9a5dc",
+      "tools/server_growth_client.py": "4aaba9e1805859da163c8dc860901820d8b79ed788afbd18160356e66da79cc9",
+      "tools/test_server_bone_meal.py": "5bb1a1981c11fb4ca49cc987e1f68152a0c23a9ec0fb7d27c8e067ef528e4c67",
+      "tools/test_server_growth_client.py": "98c4c6a85daad780769b78196af6df2408598731cb105bd0cf7750b04b6e8298"
+    },
+    "processes": [
+      {
+        "name": "server_growth_client",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_server_growth_client.py"
+        ],
+        "pid": 9746,
+        "seconds": 0.048,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/server_growth_client.log"
+      },
+      {
+        "name": "server_bone_meal",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_server_bone_meal.py"
+        ],
+        "pid": 9747,
+        "seconds": 1.896,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/server_bone_meal.log"
+      },
+      {
+        "name": "server_coral_growth",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_server_coral_growth.py"
+        ],
+        "pid": 9751,
+        "seconds": 0.125,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/server_coral_growth.log"
+      },
+      {
+        "name": "1.20.4-create",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/loopback_player.py",
+          "create",
+          "--plants",
+          "--version",
+          "1.20.4",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/1.20.4-create"
+        ],
+        "pid": 9585,
+        "seconds": 8.387,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/1.20.4-create.log"
+      },
+      {
+        "name": "1.20.4-bone-meal",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/loopback_player.py",
+          "--player",
+          "--profile",
+          "bone-meal",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/1.20.4-create/corpus",
+          "--version",
+          "1.20.4",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/1.20.4-bone-meal"
+        ],
+        "pid": 9607,
+        "seconds": 20.075,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/1.20.4-bone-meal.log"
+      },
+      {
+        "name": "1.20.4-bone-meal-plants",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/loopback_player.py",
+          "--player",
+          "--profile",
+          "bone-meal-plants",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/1.20.4-create/corpus",
+          "--version",
+          "1.20.4",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/1.20.4-bone-meal-plants"
+        ],
+        "pid": 9752,
+        "seconds": 24.496,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/1.20.4-bone-meal-plants.log"
+      },
+      {
+        "name": "1.20.4-bone-meal-trees",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/loopback_player.py",
+          "--player",
+          "--profile",
+          "bone-meal-trees",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/1.20.4-create/corpus",
+          "--version",
+          "1.20.4",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/1.20.4-bone-meal-trees"
+        ],
+        "pid": 9653,
+        "seconds": 14.999,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/1.20.4-bone-meal-trees.log"
+      },
+      {
+        "name": "1.20.5-create",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/loopback_player.py",
+          "create",
+          "--plants",
+          "--version",
+          "1.20.5",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/1.20.5-create"
+        ],
+        "pid": 9667,
+        "seconds": 7.396,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/1.20.5-create.log"
+      },
+      {
+        "name": "1.20.5-bone-meal",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/loopback_player.py",
+          "--player",
+          "--profile",
+          "bone-meal",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/1.20.5-create/corpus",
+          "--version",
+          "1.20.5",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/1.20.5-bone-meal"
+        ],
+        "pid": 9678,
+        "seconds": 18.874,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/1.20.5-bone-meal.log"
+      },
+      {
+        "name": "1.20.5-bone-meal-plants",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/loopback_player.py",
+          "--player",
+          "--profile",
+          "bone-meal-plants",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/1.20.5-create/corpus",
+          "--version",
+          "1.20.5",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/1.20.5-bone-meal-plants"
+        ],
+        "pid": 9779,
+        "seconds": 23.073,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/1.20.5-bone-meal-plants.log"
+      },
+      {
+        "name": "1.20.5-bone-meal-trees",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/loopback_player.py",
+          "--player",
+          "--profile",
+          "bone-meal-trees",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T025429.962694Z-02a009/1.20.5-create/corpus",
+          "--version",
+          "1.20.5",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/1.20.5-bone-meal-trees"
+        ],
+        "pid": 9796,
+        "seconds": 13.536,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/1.20.5-bone-meal-trees.log"
+      },
+      {
+        "name": "1.21.1-create",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/loopback_player.py",
+          "create",
+          "--plants",
+          "--version",
+          "1.21.1",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/1.21.1-create"
+        ],
+        "pid": 9811,
+        "seconds": 7.59,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/1.21.1-create.log"
+      },
+      {
+        "name": "1.21.1-bone-meal",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/loopback_player.py",
+          "--player",
+          "--profile",
+          "bone-meal",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/1.21.1-create/corpus",
+          "--version",
+          "1.21.1",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/1.21.1-bone-meal"
+        ],
+        "pid": 9823,
+        "seconds": 18.951,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T025832.750305Z-e1478f/1.21.1-bone-meal.log"
+      }
+    ]
+  },
+  "earlier_run": {
+    "report": "build/dev/runs/20261129T025429.962694Z-02a009/run.json",
+    "source_sha256": "5930ffbbef75294b7a863a370c7124ea62366ddcd67fc4ca691854e8b093b59e",
+    "sources_unchanged": true,
+    "same_game_routes_and_fixtures": true,
+    "retained_native_profiles": [
+      "1.20.4-bone-meal",
+      "1.20.4-bone-meal-trees",
+      "1.20.5-bone-meal"
+    ],
+    "fruit_reader_failure": {
+      "case": "melon_stem",
+      "native_fruit_side": "west",
+      "native_remaining": 61,
+      "correction": "Validate both available sides of the player plot and require exact attachment."
+    }
+  },
+  "tests": {
+    "server_growth_client": {
+      "passed": 8,
+      "log": "build/dev/runs/20261129T025832.750305Z-e1478f/server_growth_client.log",
+      "sha256": "c6352adff70a6982c739a1cd77bbb43d2425eefd2dc2112b92b0ceebf2a6ca31"
+    },
+    "server_bone_meal": {
+      "passed": 29,
+      "log": "build/dev/runs/20261129T025832.750305Z-e1478f/server_bone_meal.log",
+      "sha256": "c333dda9a92b1ddbcbb4e03054ecf118000cd76b90895bc300a482645fc7f300"
+    },
+    "server_coral_growth": {
+      "passed": 7,
+      "log": "build/dev/runs/20261129T025832.750305Z-e1478f/server_coral_growth.log",
+      "sha256": "bc409cd51f031d7d923f20f4285145cd47162e121fd247778f2725953c8934e3"
+    }
+  },
+  "runtime": {
+    "oracle_sha256": "e46407ba990070e48eb0c55e57b375a33d314c9c9a782aed5e093963ebe3dfee",
+    "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+    "network_sandbox": "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+    "loopback_launcher_sha256": "85c3dcd491d6c75ac60de209ab21f8fc6b4459ff077e5337274efa5977f28b77",
+    "protocol_registration_source": "Local javap of installed vanilla classes, then acknowledged gameplay packets",
+    "older_registrations": {
+      "1.20.4": {
+        "registry_classes": [
+          "uh",
+          "abg",
+          "afe",
+          "afu",
+          "zf",
+          "ui"
+        ],
+        "configuration": {
+          "finish": 2,
+          "keep_alive": 3,
+          "disconnect": 1,
+          "known_packs": false
+        },
+        "play": {
+          "player_position": 62,
+          "accept_player_position": 0,
+          "server_keep_alive": 36,
+          "client_keep_alive": 21,
+          "disconnect": 27,
+          "use_item_on": 53,
+          "block_changed_ack": 5
+        },
+        "protocol_number": 765,
+        "class_sha256": {
+          "uh": "3b29da2f902147edf18d3390612bf75797df1088369988868e10575b7f2db19f",
+          "abg": "26c280812614ba14d2509033b6202c2b517a792759adba1f847866e60fd1f228",
+          "afe": "0efd09c4493c315012234415d9bd4fb418aca644a62223236a791b1abfa07a83",
+          "afu": "551e7f0a187faa9526030f377277f5ab1051b21efb24ac370c85dd8bbda99c76",
+          "zf": "b39e982227a2a4e39e800575dd9720a1d720a70a9243563fef2ef9b43f7b827d",
+          "ui": "d99fc33d112072cc1e04b87e6427676ea60da60d1d02163f589f402366c4e7ae"
+        }
+      },
+      "1.20.5": {
+        "registry_classes": [
+          "agv",
+          "agu",
+          "abx",
+          "abw",
+          "aam",
+          "aeq",
+          "ais",
+          "wm"
+        ],
+        "configuration": {
+          "finish": 3,
+          "keep_alive": 4,
+          "disconnect": 2,
+          "known_packs": [
+            14,
+            7
+          ]
+        },
+        "play": {
+          "player_position": 64,
+          "accept_player_position": 0,
+          "server_keep_alive": 38,
+          "client_keep_alive": 24,
+          "disconnect": 29,
+          "use_item_on": 56,
+          "block_changed_ack": 5
+        },
+        "protocol_number": 766,
+        "class_sha256": {
+          "agv": "5a5b03ff35c7849c82643382ac853271337d9dbb96c97935925b65a809675983",
+          "agu": "7037a816fdc331a59057ddbabcf7992e4ae69e8866d2ab407939d70d31caf8d5",
+          "abx": "312522747f7c8431bc3b7a24a974a6251a00b28c311c669270cab71f1a25d943",
+          "abw": "038a0917c52cfa88daac3fdd833cbb8303a6519a66e0fb9f40748429c60731b1",
+          "aam": "f577bbf3b0cf4c120b06fdf6b6955fc8334ac9815fb6cab1e96486780db556ba",
+          "aeq": "3928ebcfd22beb10a56290002891e7292336f1e6316ba565e79361954abe5483",
+          "ais": "94042e707a60c53692ae245f96947c1e08b34946e1461ff9c4a938624c369ecf",
+          "wm": "34a91b30ded9aa6f22f6e7858f0367abb74575ea7a6bece9cdf5ac11c07412d5"
+        }
+      }
+    }
+  },
+  "versions": {
+    "1.20.4": {
+      "data_version": 3700,
+      "protocol": 765,
+      "count_field": "Count",
+      "count_nbt_tag": 1,
+      "installed_client_sha256": "9221ab461a491bf9661cd8e773a5e662aaa43d600fa7970b8c12bbfb0431b838",
+      "corpus_files_sha256": {
+        "provenance.json": "c5867f720061dbf0501196a2ec07675d1f01555bad0582bde290f8bc2bab3d6c",
+        "level.dat": "922649c636c1697f863cc93750a02286fbbd8602faf6d1e25b7a00bc7fcc88f7",
+        "region/r.0.0.mca": "b9c6f7d765aa6107a6d86da1496c71564a5931e2466778940200a19600bb7f1a",
+        "region/r.1.0.mca": "cb58a2cbb28d62662a3a332d16a766768756eb6f6d44b44e81c3502254360f87"
+      },
+      "native_create_record": "build/dev/runs/20261129T025429.962694Z-02a009/1.20.4-create/server.json",
+      "native_create_pid": 9589,
+      "profiles": {
+        "bone-meal": {
+          "cases": 19,
+          "positive": 16,
+          "stopped": 3,
+          "packets_acknowledged": 627,
+          "requested_edits": 114,
+          "accepted_edits": 114,
+          "requested_edit_batches": [
+            114
+          ],
+          "accepted_edit_batches": [
+            114
+          ],
+          "before_cells": 46097,
+          "after_cells": 46097,
+          "retained_plant_states": 42,
+          "native_pid": 9612,
+          "native_record": "build/dev/runs/20261129T025429.962694Z-02a009/1.20.4-bone-meal/server.json",
+          "native_log": "build/dev/runs/20261129T025429.962694Z-02a009/1.20.4-bone-meal/server.log",
+          "ticks": {
+            "before": 247,
+            "after": 448,
+            "minimum": 200,
+            "elapsed": 201
+          },
+          "no_unclassified_warnings": true,
+          "no_errors": true,
+          "platform_warnings": [
+            "[05:54:47] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ],
+          "results": [
+            {
+              "id": "wheat",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 33,
+              "before_states_sha256": "db136ef899a1bae8ea5d5bf41eb1e88aeefe4b5f57d06860c90ec23e01bf8329",
+              "after_states_sha256": "f99d88144ca801a90960d8174e566167ce8e5101fab061daf201df68ac2f76a3"
+            },
+            {
+              "id": "carrots",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 66,
+              "before_states_sha256": "883a9bbe2bd6aa74cc363cf2fc440bd2a128d0f3e4a0409668fe9353412f3604",
+              "after_states_sha256": "8b0e02e1b60cdfd975024e75b0cf5e287b366d1e052f72ada5cc51631d20c18a"
+            },
+            {
+              "id": "potatoes",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 99,
+              "before_states_sha256": "97deb2a20d9c0be05a5635e344fdbdd391ecc64a39b95d29090686f4555f1529",
+              "after_states_sha256": "408fbace2e39f5a455c18a41c2648783b0a7cce0ec4fc2de634e7375e0c8d148"
+            },
+            {
+              "id": "beetroots",
+              "stopped": false,
+              "remaining": 61,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 132,
+              "before_states_sha256": "113eb0b69fc22b52a212db5c6cc338deb8f2457abb3d721a162267b7e08c1b69",
+              "after_states_sha256": "e91d502b2d2f8b4f4bf814b2c96441c67a49f075d00e07dd84db0038d7246207"
+            },
+            {
+              "id": "sweet_berry_bush",
+              "stopped": false,
+              "remaining": 41,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 165,
+              "before_states_sha256": "1bc105e62c4f2f8480ff8f57c5643dcc3ff996f45d914612435dbb2be69499c1",
+              "after_states_sha256": "908c7f422e4261b4a85e5bd24750ebff65eb8860c24857b5bc2d5421bdb0f3a8"
+            },
+            {
+              "id": "torchflower",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 198,
+              "before_states_sha256": "383a302f39ce65bb8f090363663defcd88a4be58c47d6ed552766c6dc7b32d73",
+              "after_states_sha256": "114d4cc631315fc10ad844817a11d734be14e9bf6c13dece1c134a932170c85d"
+            },
+            {
+              "id": "pitcher",
+              "stopped": false,
+              "remaining": 60,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 231,
+              "before_states_sha256": "1634b946b0711d8f5b4c60ed4896ab6524a70f9fc1fa9653103a8e9a2f86a8f6",
+              "after_states_sha256": "324f310c52a5a3b2c453aee1843fc62e4cd510c457dafa53c3f09626933599a8"
+            },
+            {
+              "id": "cocoa",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 264,
+              "before_states_sha256": "fcf7f365efcfa784a40dfdb2dd0423b1b72ede77b76c87c05fced367c25a7843",
+              "after_states_sha256": "76954c82ca4e1a8a817256ac62c8e140b8726f045081ecd7d04f28a68ecc990f"
+            },
+            {
+              "id": "grass",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 297,
+              "before_states_sha256": "b44aede16452f8caf4fb5a6c1e60307417a6d59ebade72bb8bf8465f49deac2c",
+              "after_states_sha256": "938c2f0b51a378a0379f6e775053baedb073d772b3babbdc85cd29e1886c0555"
+            },
+            {
+              "id": "fern",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 330,
+              "before_states_sha256": "8e47acc9f05dd34bd7ddb94cb514694d275e7c8a1a94f72251d08501570215ad",
+              "after_states_sha256": "26621525e32daf25ccdf3b8a04ab5e4be3e54c26620475bf4fe13114c43893e3"
+            },
+            {
+              "id": "cave_vines",
+              "stopped": false,
+              "remaining": 47,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 363,
+              "before_states_sha256": "20d37a6822dd67e8e89219f2247d65c554e96aafad900324ed8483f270614d5b",
+              "after_states_sha256": "2665c444cb838e2a57d2b9da19add9a089fe94a7c8ae2f808fb6bb1a0ec188aa"
+            },
+            {
+              "id": "nether_wart",
+              "stopped": true,
+              "remaining": 64,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 396,
+              "before_states_sha256": "1ca55604535c1b171753d313ec6b319b018b992f951a2fa78ca7bd9759ccd808",
+              "after_states_sha256": "1ca55604535c1b171753d313ec6b319b018b992f951a2fa78ca7bd9759ccd808"
+            },
+            {
+              "id": "sugar_cane",
+              "stopped": true,
+              "remaining": 64,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 429,
+              "before_states_sha256": "8bc6ff282d9a1fe24e24281a207c885995fe492836dc367178e25af501fa8071",
+              "after_states_sha256": "8bc6ff282d9a1fe24e24281a207c885995fe492836dc367178e25af501fa8071"
+            },
+            {
+              "id": "mature_wheat",
+              "stopped": true,
+              "remaining": 64,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 462,
+              "before_states_sha256": "5129049d5fa4681a9f3dc867d59346761c1ddbbb7a64abe1dfb72d01c7b4a3e8",
+              "after_states_sha256": "5129049d5fa4681a9f3dc867d59346761c1ddbbb7a64abe1dfb72d01c7b4a3e8"
+            },
+            {
+              "id": "oak",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 495,
+              "before_states_sha256": "8a255c4dce7ff0cd02e6bba718e0bfd79f33a9ee99a1deb560e1537d36d32e50",
+              "after_states_sha256": "1477896a6de4e4cd125146563194dce9a47525ed79ac1b27278e8224d8c52355"
+            },
+            {
+              "id": "dark_oak",
+              "stopped": false,
+              "remaining": 61,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 528,
+              "before_states_sha256": "562f2fec7523b8d29a1f6f3aaa1680317c04bf7a9e8f0ba102694b162089a535",
+              "after_states_sha256": "c45515ba2d2aa53f551c2bb89214304547bb149b8dcb1c8a9427faf1a6c615dd"
+            },
+            {
+              "id": "red_mushroom",
+              "stopped": false,
+              "remaining": 60,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 561,
+              "before_states_sha256": "26beeb5d1ede35279a8bfcddb93bf851ba079c82c7994e521d5bc9fad52eb632",
+              "after_states_sha256": "1d0bbf2b1469f9bf3948c3843c43472661c01e076571327e163fe54125a07ff8"
+            },
+            {
+              "id": "crimson_fungus",
+              "stopped": false,
+              "remaining": 61,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 594,
+              "before_states_sha256": "2066c15117d318d2c20f4afc899d8342f3fc5d0dde9919d3dc388ec4ce4d1643",
+              "after_states_sha256": "abeccd0a27921a18600b83e1d92a1031759db61edb4536fc8576b6cdc920a135"
+            },
+            {
+              "id": "warped_fungus",
+              "stopped": false,
+              "remaining": 59,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 627,
+              "before_states_sha256": "0cd16d36151f85a22dd97b6a50986f8210793c4e563d588c859fbcaabab127d4",
+              "after_states_sha256": "cecceddb05706861f930cf2ecf1a789cc2142b36ca6569aa8b84d801f44defd4"
+            }
+          ]
+        },
+        "bone-meal-plants": {
+          "cases": 26,
+          "positive": 24,
+          "stopped": 2,
+          "packets_acknowledged": 858,
+          "requested_edits": 170,
+          "accepted_edits": 167,
+          "requested_edit_batches": [
+            128,
+            42
+          ],
+          "accepted_edit_batches": [
+            125,
+            42
+          ],
+          "before_cells": 965,
+          "after_cells": 965,
+          "retained_plant_states": 42,
+          "native_pid": 9765,
+          "native_record": "build/dev/runs/20261129T025832.750305Z-e1478f/1.20.4-bone-meal-plants/server.json",
+          "native_log": "build/dev/runs/20261129T025832.750305Z-e1478f/1.20.4-bone-meal-plants/server.log",
+          "ticks": {
+            "before": 247,
+            "after": 448,
+            "minimum": 200,
+            "elapsed": 201
+          },
+          "no_unclassified_warnings": true,
+          "no_errors": true,
+          "platform_warnings": [
+            "[05:58:45] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ],
+          "results": [
+            {
+              "id": "rooted_dirt",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 33,
+              "before_states_sha256": "1f7b7276e8f5bfc5f39c03f249f40de63e9b897411f685fbef1a3a4f4377620b",
+              "after_states_sha256": "1c677628fafdd1e844f5beabeaa5239c3132cef13398272e64ad5170b877ab0d"
+            },
+            {
+              "id": "weeping_vines",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 66,
+              "before_states_sha256": "be5454d777cb8d1dbc26c59d1de4033a7d1b971f1e8796ca2b5c4fbfb8c154fd",
+              "after_states_sha256": "9caddedfb4f14b4c2d6d39f6f0c962c58f65f5dfd2da8681ae962df271aa2aab"
+            },
+            {
+              "id": "glow_lichen",
+              "stopped": false,
+              "remaining": 60,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 99,
+              "before_states_sha256": "90d79ea29262c22b19b0eea04b6c5aaa6ec7b1566720e6df75792b83952cf8ff",
+              "after_states_sha256": "49346b7b9c463de4af1c23f753b513d53ff082fd3837f6d14ffa254e121adbcf"
+            },
+            {
+              "id": "moss",
+              "stopped": false,
+              "remaining": 61,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 132,
+              "before_states_sha256": "b8997cfd1390a7cc0d5b2da997e2261667d4010b17d5ecee6c6ae0b52b063e84",
+              "after_states_sha256": "a4a844ac3d3956c77647b18ff73838e73210bc043571a7ddf29c398e8bfb0f86"
+            },
+            {
+              "id": "grass_block",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 165,
+              "before_states_sha256": "79f47b7489df773602fd8919849827be55107191841e7ecaeb3b24cf69a68457",
+              "after_states_sha256": "a903bc4cb0fa965df5ae444d0fc184accf9b0282f5bdfdb15f6ec139ac8627ec"
+            },
+            {
+              "id": "crimson_nylium",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 198,
+              "before_states_sha256": "224c5ea8d8561630d7fb63fb9265e94ff05ebf311bdf1f5171eb4559cbc5bcba",
+              "after_states_sha256": "d696f4c1e4979bcd1b0315c96a458f38c6d09c003f6a407ebfb19c7755bfc192"
+            },
+            {
+              "id": "warped_nylium",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 231,
+              "before_states_sha256": "4ed65a341d2aab87f8bb6f83cf2490dbc9e072383aefbee6175ce153045bfcce",
+              "after_states_sha256": "9b6277307264a23c9c8e2a1553e3b71a11da01a6fe1e95fc5c4e481c7ae39e5c"
+            },
+            {
+              "id": "netherrack_crimson",
+              "stopped": false,
+              "remaining": 61,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 264,
+              "before_states_sha256": "78a40e5ce4c268af2ba4a79fcdf6440ec9e1706db5d92143755d96e3efebe5d8",
+              "after_states_sha256": "a9022640674ac27162d5d936dba9f91c79fcf6cc4a8b188dff08262235e77ef9"
+            },
+            {
+              "id": "netherrack_warped",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 297,
+              "before_states_sha256": "7ed73916dcb2d26a559e4c100f421ccdae558070659b4267d89c7ca88b756dc6",
+              "after_states_sha256": "28a7bdfb52ec56e5f58b43bee7b8e4485db70bbcda9846455cb691fccef0f192"
+            },
+            {
+              "id": "seagrass",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 330,
+              "before_states_sha256": "4bf116bf4c2d592b9740407d13ae61857a88781267b907c7211519f43af45467",
+              "after_states_sha256": "212d66551702c3caae21cb3acc5973ea647ce062ca8c2c9e50daa3d3019bfc96"
+            },
+            {
+              "id": "sea_pickle",
+              "stopped": false,
+              "remaining": 31,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 363,
+              "before_states_sha256": "52e5fa658cf440f57b79285925107cd7a3add4690238c88238efbce9b35888f1",
+              "after_states_sha256": "b2b662e71df8ba70b6d771330b2aa90b09f3e224071c7f4c5bd601420a643a86"
+            },
+            {
+              "id": "kelp",
+              "stopped": false,
+              "remaining": 60,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 396,
+              "before_states_sha256": "f61fcaf997338565f76cc1df5005a02ad690953d00c540d80befab6848bcff07",
+              "after_states_sha256": "86901cdbfebf52c8f00c9e67152b6fc6e868417950095b6a7086bd02a341edd4"
+            },
+            {
+              "id": "bamboo",
+              "stopped": false,
+              "remaining": 31,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 429,
+              "before_states_sha256": "140133213d0107595b6e676925d46d4a3db3b6d57419b091933e310d9df06963",
+              "after_states_sha256": "0e47925fb9cf8194fb4554ff5b8c86c448c8be3bc95daab0746f5c6bbe55f144"
+            },
+            {
+              "id": "bamboo_sapling",
+              "stopped": false,
+              "remaining": 31,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 462,
+              "before_states_sha256": "3b9063fc1cb6f87b6d7c50dc59ed86d050169a40126eaa0069b8629e73c22850",
+              "after_states_sha256": "b45778cc78a36897b83e3c6d1e84def437c86064cce189d1bae52415693899e7"
+            },
+            {
+              "id": "twisting_vines",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 495,
+              "before_states_sha256": "5f474bc365348e450ad3363454333e1969ff239c55a81c432c4653b00a4943ed",
+              "after_states_sha256": "0bb40e95c1682d44d049d8d393c48aa7edef28182b0ef04f64f2615773d150e5"
+            },
+            {
+              "id": "big_dripleaf",
+              "stopped": false,
+              "remaining": 60,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 528,
+              "before_states_sha256": "4422fefac8632430a7720dd697ea860da13fd6033bc745fbe46564a6877b47f7",
+              "after_states_sha256": "d3ccd29768e4f027fc24b1cae38fbd3760a0f63769d07cfaea1497293ad34bca"
+            },
+            {
+              "id": "small_dripleaf",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 561,
+              "before_states_sha256": "8a281e424653122bfe4da65eac1c0d1031f059d7ae2a9ad89c99521607344e84",
+              "after_states_sha256": "1f5d5897390d0cd8b3416c66dbd2f83521e97336d4663b048259e1d5aa9157c0"
+            },
+            {
+              "id": "hanging_propagule",
+              "stopped": false,
+              "remaining": 60,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 594,
+              "before_states_sha256": "428f6a7e8718cf97cc8a8a1b25af92781a0cc07a5c53b335b26f5bcb7ebd606e",
+              "after_states_sha256": "0e439a45dfdeeb38d5292b62f3ba147dd667bfba4ca36d9abbf0c7654e26a2ef"
+            },
+            {
+              "id": "melon_stem",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 627,
+              "before_states_sha256": "8a7bea41ed8ed7ba0932fa756d4a10e3470c13940a37fc067710cf0f4f59d860",
+              "after_states_sha256": "c0ae13bcb70e67eb81c79de003291db6eef70c65b49947c6a8ca130f93e5a15d",
+              "fruit_side": null
+            },
+            {
+              "id": "pumpkin_stem",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 660,
+              "before_states_sha256": "d0c4198ded9e9dc56204574b5c0f4d90f5a870724da198a0fb496f23363b6b59",
+              "after_states_sha256": "20986af7c958c565945c7e55ae1ffd88f2809ad689596982e9ff8a7d7d579167",
+              "fruit_side": null
+            },
+            {
+              "id": "mycelium",
+              "stopped": true,
+              "remaining": 64,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 693,
+              "before_states_sha256": "1a79640dd84df706b567c72eba6af4752b874257cc51caea494184575d7f3d94",
+              "after_states_sha256": "1a79640dd84df706b567c72eba6af4752b874257cc51caea494184575d7f3d94"
+            },
+            {
+              "id": "dead_bush",
+              "stopped": true,
+              "remaining": 64,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 726,
+              "before_states_sha256": "63030e4813ed577a6332f1ad285a08932d4a903f00fa772f5c836bac7c8ac7d7",
+              "after_states_sha256": "63030e4813ed577a6332f1ad285a08932d4a903f00fa772f5c836bac7c8ac7d7"
+            },
+            {
+              "id": "sunflower",
+              "stopped": false,
+              "remaining": 31,
+              "flower_drops": 33,
+              "last_acknowledged_sequence": 759,
+              "before_states_sha256": "e96cd8d7941eeda026586578ed97c283bf3b3fba106e0f6ab0a5ec4dff9490ad",
+              "after_states_sha256": "e96cd8d7941eeda026586578ed97c283bf3b3fba106e0f6ab0a5ec4dff9490ad"
+            },
+            {
+              "id": "lilac",
+              "stopped": false,
+              "remaining": 31,
+              "flower_drops": 33,
+              "last_acknowledged_sequence": 792,
+              "before_states_sha256": "2c19b8a0e140109b4be2913d4e2e11c9cf92851ce17ab0c1db8787e14b38d730",
+              "after_states_sha256": "2c19b8a0e140109b4be2913d4e2e11c9cf92851ce17ab0c1db8787e14b38d730"
+            },
+            {
+              "id": "rose_bush",
+              "stopped": false,
+              "remaining": 31,
+              "flower_drops": 33,
+              "last_acknowledged_sequence": 825,
+              "before_states_sha256": "1491e208b141cf3358cfff321336c3707826ee817917632f2ea9685c79600c46",
+              "after_states_sha256": "1491e208b141cf3358cfff321336c3707826ee817917632f2ea9685c79600c46"
+            },
+            {
+              "id": "peony",
+              "stopped": false,
+              "remaining": 31,
+              "flower_drops": 33,
+              "last_acknowledged_sequence": 858,
+              "before_states_sha256": "040c36a7fc9517d045b0b7a8498a23e5253b0b3a917dc106edc914c150539395",
+              "after_states_sha256": "040c36a7fc9517d045b0b7a8498a23e5253b0b3a917dc106edc914c150539395"
+            }
+          ]
+        },
+        "bone-meal-trees": {
+          "cases": 9,
+          "positive": 9,
+          "stopped": 0,
+          "packets_acknowledged": 297,
+          "requested_edits": 67,
+          "accepted_edits": 67,
+          "requested_edit_batches": [
+            67
+          ],
+          "accepted_edit_batches": [
+            67
+          ],
+          "before_cells": 67328,
+          "after_cells": 67328,
+          "retained_plant_states": 42,
+          "native_pid": 9658,
+          "native_record": "build/dev/runs/20261129T025429.962694Z-02a009/1.20.4-bone-meal-trees/server.json",
+          "native_log": "build/dev/runs/20261129T025429.962694Z-02a009/1.20.4-bone-meal-trees/server.log",
+          "ticks": {
+            "before": 247,
+            "after": 448,
+            "minimum": 200,
+            "elapsed": 201
+          },
+          "no_unclassified_warnings": true,
+          "no_errors": true,
+          "platform_warnings": [
+            "[05:55:30] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ],
+          "results": [
+            {
+              "id": "spruce",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 33,
+              "before_states_sha256": "0cfee612d399d74bf449810aedd84330cc0ccc0911e1fc8196440f134b64c913",
+              "after_states_sha256": "1572a799ff552731a269a508a0090be1553adce1f83d0fdb5be2f5e7f4a9bb5a"
+            },
+            {
+              "id": "birch",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 66,
+              "before_states_sha256": "9331e6abcac0da659f5d4396465ae2112c6bd8e8b3793c27e0b690a842fc27cf",
+              "after_states_sha256": "844dccd3bd7950112a14150196415a7813c4a9ccebe447bbb5819a1fc006565d"
+            },
+            {
+              "id": "jungle",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 99,
+              "before_states_sha256": "501d6773340d6fa6e95714799e59d32aa4d414d8ac6e8b2ad638b82d34565c82",
+              "after_states_sha256": "525ec27e83925ed696c3e7fb707372e0997d16bb509862a37cb772c7963e5476"
+            },
+            {
+              "id": "acacia",
+              "stopped": false,
+              "remaining": 61,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 132,
+              "before_states_sha256": "52ea8ebc5348ccea770e66468c4047c841726062a8575b4d4352746b893277d3",
+              "after_states_sha256": "154fd7c776ee119753aa519dcbac916d12c9a097ac2d4074f35e880a88299b0a"
+            },
+            {
+              "id": "cherry",
+              "stopped": false,
+              "remaining": 60,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 165,
+              "before_states_sha256": "ea76a615ccfc3e8623f31d5948ee362c445225ab6e3219ded180e1737f4573a6",
+              "after_states_sha256": "a40a6cbf435aed05198f658fc77dac3d756589dd913d867693b172006fbd2571"
+            },
+            {
+              "id": "mangrove",
+              "stopped": false,
+              "remaining": 58,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 198,
+              "before_states_sha256": "3d95ca113723c8194922b9fee495af6f6ebd263fa74d34d6b0275ca2f8ef4baf",
+              "after_states_sha256": "bb634883b427a64d95ca7be156dae0acbc4ab69695a4a8f768fa492bdb470f3d"
+            },
+            {
+              "id": "brown_mushroom",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 231,
+              "before_states_sha256": "53270e3aec03b4518ea65508cf3154709e040d7ed79596daf24a875569a830ca",
+              "after_states_sha256": "b5394f33668c3426f9493f8272a0d46065d21b305f31447028a0433d0eca79b3"
+            },
+            {
+              "id": "azalea",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 264,
+              "before_states_sha256": "cb1398c4ebe45046d20f9ab8f8d831341e117a3ce512ac747f7a1b17cdd525c4",
+              "after_states_sha256": "f0a749bafbec09c7a563a4892eccaba6bc3e570281dc9aa2b8f3ca25becda338"
+            },
+            {
+              "id": "flowering_azalea",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 297,
+              "before_states_sha256": "13e194971093c2f9ed7ca225008f0853ae7e91ae9d498d688440531a78871ad7",
+              "after_states_sha256": "3dbc9a587db73c4a48ad1b619cad38a645be6158c5e8bca7485fbbf678a1122e"
+            }
+          ]
+        }
+      },
+      "total": {
+        "cases": 54,
+        "positive": 49,
+        "stopped": 5,
+        "packets_acknowledged": 1782,
+        "requested_edits": 351,
+        "accepted_edits": 348,
+        "before_cells": 114390,
+        "after_cells": 114390
+      }
+    },
+    "1.20.5": {
+      "data_version": 3837,
+      "protocol": 766,
+      "count_field": "count",
+      "count_nbt_tag": 3,
+      "installed_client_sha256": "49d5949adbb1021a7eb00c1b949f9e39934b10249cbf86d25004774d1b3ff510",
+      "corpus_files_sha256": {
+        "provenance.json": "3edcde5268b40268277b4add760493afac077bf6975caacd1b57a03dbeff7c10",
+        "level.dat": "2d87243786f23899e9ac2f2575f0b948ec889a291c5e61f79fce105386306230",
+        "region/r.0.0.mca": "cc407adda68dde7687d1fa081c24b4942441bc6bb8ef9481ebd701bd68c2da54",
+        "region/r.1.0.mca": "d941ce66a22456c3177f31c70da321be565a85bbf010feb435a254beccb36e3d"
+      },
+      "native_create_record": "build/dev/runs/20261129T025429.962694Z-02a009/1.20.5-create/server.json",
+      "native_create_pid": 9669,
+      "profiles": {
+        "bone-meal": {
+          "cases": 19,
+          "positive": 16,
+          "stopped": 3,
+          "packets_acknowledged": 627,
+          "requested_edits": 114,
+          "accepted_edits": 114,
+          "requested_edit_batches": [
+            114
+          ],
+          "accepted_edit_batches": [
+            114
+          ],
+          "before_cells": 46097,
+          "after_cells": 46097,
+          "retained_plant_states": 42,
+          "native_pid": 9683,
+          "native_record": "build/dev/runs/20261129T025429.962694Z-02a009/1.20.5-bone-meal/server.json",
+          "native_log": "build/dev/runs/20261129T025429.962694Z-02a009/1.20.5-bone-meal/server.log",
+          "ticks": {
+            "before": 246,
+            "after": 447,
+            "minimum": 200,
+            "elapsed": 201
+          },
+          "no_unclassified_warnings": true,
+          "no_errors": true,
+          "platform_warnings": [],
+          "results": [
+            {
+              "id": "wheat",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 33,
+              "before_states_sha256": "db136ef899a1bae8ea5d5bf41eb1e88aeefe4b5f57d06860c90ec23e01bf8329",
+              "after_states_sha256": "f99d88144ca801a90960d8174e566167ce8e5101fab061daf201df68ac2f76a3"
+            },
+            {
+              "id": "carrots",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 66,
+              "before_states_sha256": "883a9bbe2bd6aa74cc363cf2fc440bd2a128d0f3e4a0409668fe9353412f3604",
+              "after_states_sha256": "8b0e02e1b60cdfd975024e75b0cf5e287b366d1e052f72ada5cc51631d20c18a"
+            },
+            {
+              "id": "potatoes",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 99,
+              "before_states_sha256": "97deb2a20d9c0be05a5635e344fdbdd391ecc64a39b95d29090686f4555f1529",
+              "after_states_sha256": "408fbace2e39f5a455c18a41c2648783b0a7cce0ec4fc2de634e7375e0c8d148"
+            },
+            {
+              "id": "beetroots",
+              "stopped": false,
+              "remaining": 59,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 132,
+              "before_states_sha256": "113eb0b69fc22b52a212db5c6cc338deb8f2457abb3d721a162267b7e08c1b69",
+              "after_states_sha256": "e91d502b2d2f8b4f4bf814b2c96441c67a49f075d00e07dd84db0038d7246207"
+            },
+            {
+              "id": "sweet_berry_bush",
+              "stopped": false,
+              "remaining": 41,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 165,
+              "before_states_sha256": "1bc105e62c4f2f8480ff8f57c5643dcc3ff996f45d914612435dbb2be69499c1",
+              "after_states_sha256": "908c7f422e4261b4a85e5bd24750ebff65eb8860c24857b5bc2d5421bdb0f3a8"
+            },
+            {
+              "id": "torchflower",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 198,
+              "before_states_sha256": "383a302f39ce65bb8f090363663defcd88a4be58c47d6ed552766c6dc7b32d73",
+              "after_states_sha256": "114d4cc631315fc10ad844817a11d734be14e9bf6c13dece1c134a932170c85d"
+            },
+            {
+              "id": "pitcher",
+              "stopped": false,
+              "remaining": 60,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 231,
+              "before_states_sha256": "1634b946b0711d8f5b4c60ed4896ab6524a70f9fc1fa9653103a8e9a2f86a8f6",
+              "after_states_sha256": "324f310c52a5a3b2c453aee1843fc62e4cd510c457dafa53c3f09626933599a8"
+            },
+            {
+              "id": "cocoa",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 264,
+              "before_states_sha256": "fcf7f365efcfa784a40dfdb2dd0423b1b72ede77b76c87c05fced367c25a7843",
+              "after_states_sha256": "76954c82ca4e1a8a817256ac62c8e140b8726f045081ecd7d04f28a68ecc990f"
+            },
+            {
+              "id": "grass",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 297,
+              "before_states_sha256": "b44aede16452f8caf4fb5a6c1e60307417a6d59ebade72bb8bf8465f49deac2c",
+              "after_states_sha256": "938c2f0b51a378a0379f6e775053baedb073d772b3babbdc85cd29e1886c0555"
+            },
+            {
+              "id": "fern",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 330,
+              "before_states_sha256": "8e47acc9f05dd34bd7ddb94cb514694d275e7c8a1a94f72251d08501570215ad",
+              "after_states_sha256": "26621525e32daf25ccdf3b8a04ab5e4be3e54c26620475bf4fe13114c43893e3"
+            },
+            {
+              "id": "cave_vines",
+              "stopped": false,
+              "remaining": 47,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 363,
+              "before_states_sha256": "20d37a6822dd67e8e89219f2247d65c554e96aafad900324ed8483f270614d5b",
+              "after_states_sha256": "2665c444cb838e2a57d2b9da19add9a089fe94a7c8ae2f808fb6bb1a0ec188aa"
+            },
+            {
+              "id": "nether_wart",
+              "stopped": true,
+              "remaining": 64,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 396,
+              "before_states_sha256": "1ca55604535c1b171753d313ec6b319b018b992f951a2fa78ca7bd9759ccd808",
+              "after_states_sha256": "1ca55604535c1b171753d313ec6b319b018b992f951a2fa78ca7bd9759ccd808"
+            },
+            {
+              "id": "sugar_cane",
+              "stopped": true,
+              "remaining": 64,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 429,
+              "before_states_sha256": "8bc6ff282d9a1fe24e24281a207c885995fe492836dc367178e25af501fa8071",
+              "after_states_sha256": "8bc6ff282d9a1fe24e24281a207c885995fe492836dc367178e25af501fa8071"
+            },
+            {
+              "id": "mature_wheat",
+              "stopped": true,
+              "remaining": 64,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 462,
+              "before_states_sha256": "5129049d5fa4681a9f3dc867d59346761c1ddbbb7a64abe1dfb72d01c7b4a3e8",
+              "after_states_sha256": "5129049d5fa4681a9f3dc867d59346761c1ddbbb7a64abe1dfb72d01c7b4a3e8"
+            },
+            {
+              "id": "oak",
+              "stopped": false,
+              "remaining": 59,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 495,
+              "before_states_sha256": "8a255c4dce7ff0cd02e6bba718e0bfd79f33a9ee99a1deb560e1537d36d32e50",
+              "after_states_sha256": "ceefcc545a1a450814c94658fb82a799dd5bfb46fdf304c7ba692c99f083457a"
+            },
+            {
+              "id": "dark_oak",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 528,
+              "before_states_sha256": "562f2fec7523b8d29a1f6f3aaa1680317c04bf7a9e8f0ba102694b162089a535",
+              "after_states_sha256": "87b17f76307dd30d5404992770eccdf5aa652b7a4d8e786d03c8b6c30941f32c"
+            },
+            {
+              "id": "red_mushroom",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 561,
+              "before_states_sha256": "26beeb5d1ede35279a8bfcddb93bf851ba079c82c7994e521d5bc9fad52eb632",
+              "after_states_sha256": "be4d7fb442cc84faa56c26db5e492ec54deee8d87c682039d9a8dcf6cf86fad4"
+            },
+            {
+              "id": "crimson_fungus",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 594,
+              "before_states_sha256": "2066c15117d318d2c20f4afc899d8342f3fc5d0dde9919d3dc388ec4ce4d1643",
+              "after_states_sha256": "decf1ba22ab8852e365762fc6a4e931cbfaf11e6c0b9ddd3f9d8d5158680f377"
+            },
+            {
+              "id": "warped_fungus",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 627,
+              "before_states_sha256": "0cd16d36151f85a22dd97b6a50986f8210793c4e563d588c859fbcaabab127d4",
+              "after_states_sha256": "130a16f8213ab7526bda70a5b62ea8a2898e3f2e031714531b98d83c851d1b94"
+            }
+          ]
+        },
+        "bone-meal-plants": {
+          "cases": 26,
+          "positive": 24,
+          "stopped": 2,
+          "packets_acknowledged": 858,
+          "requested_edits": 170,
+          "accepted_edits": 167,
+          "requested_edit_batches": [
+            128,
+            42
+          ],
+          "accepted_edit_batches": [
+            125,
+            42
+          ],
+          "before_cells": 965,
+          "after_cells": 965,
+          "retained_plant_states": 42,
+          "native_pid": 9786,
+          "native_record": "build/dev/runs/20261129T025832.750305Z-e1478f/1.20.5-bone-meal-plants/server.json",
+          "native_log": "build/dev/runs/20261129T025832.750305Z-e1478f/1.20.5-bone-meal-plants/server.log",
+          "ticks": {
+            "before": 246,
+            "after": 447,
+            "minimum": 200,
+            "elapsed": 201
+          },
+          "no_unclassified_warnings": true,
+          "no_errors": true,
+          "platform_warnings": [],
+          "results": [
+            {
+              "id": "rooted_dirt",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 33,
+              "before_states_sha256": "1f7b7276e8f5bfc5f39c03f249f40de63e9b897411f685fbef1a3a4f4377620b",
+              "after_states_sha256": "1c677628fafdd1e844f5beabeaa5239c3132cef13398272e64ad5170b877ab0d"
+            },
+            {
+              "id": "weeping_vines",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 66,
+              "before_states_sha256": "be5454d777cb8d1dbc26c59d1de4033a7d1b971f1e8796ca2b5c4fbfb8c154fd",
+              "after_states_sha256": "9caddedfb4f14b4c2d6d39f6f0c962c58f65f5dfd2da8681ae962df271aa2aab"
+            },
+            {
+              "id": "glow_lichen",
+              "stopped": false,
+              "remaining": 60,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 99,
+              "before_states_sha256": "90d79ea29262c22b19b0eea04b6c5aaa6ec7b1566720e6df75792b83952cf8ff",
+              "after_states_sha256": "49346b7b9c463de4af1c23f753b513d53ff082fd3837f6d14ffa254e121adbcf"
+            },
+            {
+              "id": "moss",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 132,
+              "before_states_sha256": "b8997cfd1390a7cc0d5b2da997e2261667d4010b17d5ecee6c6ae0b52b063e84",
+              "after_states_sha256": "2d2abd702bba1040006644d730516ea372cdd2600947cfb0cbacfb07923ee801"
+            },
+            {
+              "id": "grass_block",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 165,
+              "before_states_sha256": "79f47b7489df773602fd8919849827be55107191841e7ecaeb3b24cf69a68457",
+              "after_states_sha256": "62eab52bcfd09dc3ab1b72efde651af0071c23ae6ecfee45dd2975fefa732914"
+            },
+            {
+              "id": "crimson_nylium",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 198,
+              "before_states_sha256": "224c5ea8d8561630d7fb63fb9265e94ff05ebf311bdf1f5171eb4559cbc5bcba",
+              "after_states_sha256": "8c972e32523a39a6fb093a2d6222c9dbca1c20a327c39751c6f030f53db87473"
+            },
+            {
+              "id": "warped_nylium",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 231,
+              "before_states_sha256": "4ed65a341d2aab87f8bb6f83cf2490dbc9e072383aefbee6175ce153045bfcce",
+              "after_states_sha256": "26ed2265e8b965220b20ec80d7ddb826f3dd3ea277da69829317dd943d79f6ff"
+            },
+            {
+              "id": "netherrack_crimson",
+              "stopped": false,
+              "remaining": 60,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 264,
+              "before_states_sha256": "78a40e5ce4c268af2ba4a79fcdf6440ec9e1706db5d92143755d96e3efebe5d8",
+              "after_states_sha256": "a9022640674ac27162d5d936dba9f91c79fcf6cc4a8b188dff08262235e77ef9"
+            },
+            {
+              "id": "netherrack_warped",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 297,
+              "before_states_sha256": "7ed73916dcb2d26a559e4c100f421ccdae558070659b4267d89c7ca88b756dc6",
+              "after_states_sha256": "28a7bdfb52ec56e5f58b43bee7b8e4485db70bbcda9846455cb691fccef0f192"
+            },
+            {
+              "id": "seagrass",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 330,
+              "before_states_sha256": "4bf116bf4c2d592b9740407d13ae61857a88781267b907c7211519f43af45467",
+              "after_states_sha256": "212d66551702c3caae21cb3acc5973ea647ce062ca8c2c9e50daa3d3019bfc96"
+            },
+            {
+              "id": "sea_pickle",
+              "stopped": false,
+              "remaining": 31,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 363,
+              "before_states_sha256": "52e5fa658cf440f57b79285925107cd7a3add4690238c88238efbce9b35888f1",
+              "after_states_sha256": "cbc05850358439ba316d554094d7dba1545af8774696168c03ba0278d5a85cd4"
+            },
+            {
+              "id": "kelp",
+              "stopped": false,
+              "remaining": 60,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 396,
+              "before_states_sha256": "f61fcaf997338565f76cc1df5005a02ad690953d00c540d80befab6848bcff07",
+              "after_states_sha256": "86901cdbfebf52c8f00c9e67152b6fc6e868417950095b6a7086bd02a341edd4"
+            },
+            {
+              "id": "bamboo",
+              "stopped": false,
+              "remaining": 31,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 429,
+              "before_states_sha256": "140133213d0107595b6e676925d46d4a3db3b6d57419b091933e310d9df06963",
+              "after_states_sha256": "0e47925fb9cf8194fb4554ff5b8c86c448c8be3bc95daab0746f5c6bbe55f144"
+            },
+            {
+              "id": "bamboo_sapling",
+              "stopped": false,
+              "remaining": 31,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 462,
+              "before_states_sha256": "3b9063fc1cb6f87b6d7c50dc59ed86d050169a40126eaa0069b8629e73c22850",
+              "after_states_sha256": "b45778cc78a36897b83e3c6d1e84def437c86064cce189d1bae52415693899e7"
+            },
+            {
+              "id": "twisting_vines",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 495,
+              "before_states_sha256": "5f474bc365348e450ad3363454333e1969ff239c55a81c432c4653b00a4943ed",
+              "after_states_sha256": "0bb40e95c1682d44d049d8d393c48aa7edef28182b0ef04f64f2615773d150e5"
+            },
+            {
+              "id": "big_dripleaf",
+              "stopped": false,
+              "remaining": 60,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 528,
+              "before_states_sha256": "4422fefac8632430a7720dd697ea860da13fd6033bc745fbe46564a6877b47f7",
+              "after_states_sha256": "d3ccd29768e4f027fc24b1cae38fbd3760a0f63769d07cfaea1497293ad34bca"
+            },
+            {
+              "id": "small_dripleaf",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 561,
+              "before_states_sha256": "8a281e424653122bfe4da65eac1c0d1031f059d7ae2a9ad89c99521607344e84",
+              "after_states_sha256": "1f5d5897390d0cd8b3416c66dbd2f83521e97336d4663b048259e1d5aa9157c0"
+            },
+            {
+              "id": "hanging_propagule",
+              "stopped": false,
+              "remaining": 60,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 594,
+              "before_states_sha256": "428f6a7e8718cf97cc8a8a1b25af92781a0cc07a5c53b335b26f5bcb7ebd606e",
+              "after_states_sha256": "0e439a45dfdeeb38d5292b62f3ba147dd667bfba4ca36d9abbf0c7654e26a2ef"
+            },
+            {
+              "id": "melon_stem",
+              "stopped": false,
+              "remaining": 61,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 627,
+              "before_states_sha256": "8a7bea41ed8ed7ba0932fa756d4a10e3470c13940a37fc067710cf0f4f59d860",
+              "after_states_sha256": "c0ae13bcb70e67eb81c79de003291db6eef70c65b49947c6a8ca130f93e5a15d",
+              "fruit_side": null
+            },
+            {
+              "id": "pumpkin_stem",
+              "stopped": false,
+              "remaining": 61,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 660,
+              "before_states_sha256": "d0c4198ded9e9dc56204574b5c0f4d90f5a870724da198a0fb496f23363b6b59",
+              "after_states_sha256": "20986af7c958c565945c7e55ae1ffd88f2809ad689596982e9ff8a7d7d579167",
+              "fruit_side": null
+            },
+            {
+              "id": "mycelium",
+              "stopped": true,
+              "remaining": 64,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 693,
+              "before_states_sha256": "1a79640dd84df706b567c72eba6af4752b874257cc51caea494184575d7f3d94",
+              "after_states_sha256": "1a79640dd84df706b567c72eba6af4752b874257cc51caea494184575d7f3d94"
+            },
+            {
+              "id": "dead_bush",
+              "stopped": true,
+              "remaining": 64,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 726,
+              "before_states_sha256": "63030e4813ed577a6332f1ad285a08932d4a903f00fa772f5c836bac7c8ac7d7",
+              "after_states_sha256": "63030e4813ed577a6332f1ad285a08932d4a903f00fa772f5c836bac7c8ac7d7"
+            },
+            {
+              "id": "sunflower",
+              "stopped": false,
+              "remaining": 31,
+              "flower_drops": 33,
+              "last_acknowledged_sequence": 759,
+              "before_states_sha256": "e96cd8d7941eeda026586578ed97c283bf3b3fba106e0f6ab0a5ec4dff9490ad",
+              "after_states_sha256": "e96cd8d7941eeda026586578ed97c283bf3b3fba106e0f6ab0a5ec4dff9490ad"
+            },
+            {
+              "id": "lilac",
+              "stopped": false,
+              "remaining": 31,
+              "flower_drops": 33,
+              "last_acknowledged_sequence": 792,
+              "before_states_sha256": "2c19b8a0e140109b4be2913d4e2e11c9cf92851ce17ab0c1db8787e14b38d730",
+              "after_states_sha256": "2c19b8a0e140109b4be2913d4e2e11c9cf92851ce17ab0c1db8787e14b38d730"
+            },
+            {
+              "id": "rose_bush",
+              "stopped": false,
+              "remaining": 31,
+              "flower_drops": 33,
+              "last_acknowledged_sequence": 825,
+              "before_states_sha256": "1491e208b141cf3358cfff321336c3707826ee817917632f2ea9685c79600c46",
+              "after_states_sha256": "1491e208b141cf3358cfff321336c3707826ee817917632f2ea9685c79600c46"
+            },
+            {
+              "id": "peony",
+              "stopped": false,
+              "remaining": 31,
+              "flower_drops": 33,
+              "last_acknowledged_sequence": 858,
+              "before_states_sha256": "040c36a7fc9517d045b0b7a8498a23e5253b0b3a917dc106edc914c150539395",
+              "after_states_sha256": "040c36a7fc9517d045b0b7a8498a23e5253b0b3a917dc106edc914c150539395"
+            }
+          ]
+        },
+        "bone-meal-trees": {
+          "cases": 9,
+          "positive": 9,
+          "stopped": 0,
+          "packets_acknowledged": 297,
+          "requested_edits": 67,
+          "accepted_edits": 67,
+          "requested_edit_batches": [
+            67
+          ],
+          "accepted_edit_batches": [
+            67
+          ],
+          "before_cells": 67328,
+          "after_cells": 67328,
+          "retained_plant_states": 42,
+          "native_pid": 9801,
+          "native_record": "build/dev/runs/20261129T025832.750305Z-e1478f/1.20.5-bone-meal-trees/server.json",
+          "native_log": "build/dev/runs/20261129T025832.750305Z-e1478f/1.20.5-bone-meal-trees/server.log",
+          "ticks": {
+            "before": 246,
+            "after": 447,
+            "minimum": 200,
+            "elapsed": 201
+          },
+          "no_unclassified_warnings": true,
+          "no_errors": true,
+          "platform_warnings": [],
+          "results": [
+            {
+              "id": "spruce",
+              "stopped": false,
+              "remaining": 60,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 33,
+              "before_states_sha256": "0cfee612d399d74bf449810aedd84330cc0ccc0911e1fc8196440f134b64c913",
+              "after_states_sha256": "43f268e3184334c74994062190bbdbf810b25c614d0ba22e661681aadf91bbd6"
+            },
+            {
+              "id": "birch",
+              "stopped": false,
+              "remaining": 58,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 66,
+              "before_states_sha256": "9331e6abcac0da659f5d4396465ae2112c6bd8e8b3793c27e0b690a842fc27cf",
+              "after_states_sha256": "11120c6107be4e579aabd6f21a69fd288ee99b1dad5a67607123e77903d8e8b9"
+            },
+            {
+              "id": "jungle",
+              "stopped": false,
+              "remaining": 61,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 99,
+              "before_states_sha256": "501d6773340d6fa6e95714799e59d32aa4d414d8ac6e8b2ad638b82d34565c82",
+              "after_states_sha256": "fde83b01a587f96cedfc3a6e73b8da6a293ac77128b52433aa5960e065bb0c7e"
+            },
+            {
+              "id": "acacia",
+              "stopped": false,
+              "remaining": 59,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 132,
+              "before_states_sha256": "52ea8ebc5348ccea770e66468c4047c841726062a8575b4d4352746b893277d3",
+              "after_states_sha256": "e14523106d46b6dd7caf6e10992f6aeb9d364335c011b66519cc4354e682bd70"
+            },
+            {
+              "id": "cherry",
+              "stopped": false,
+              "remaining": 58,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 165,
+              "before_states_sha256": "ea76a615ccfc3e8623f31d5948ee362c445225ab6e3219ded180e1737f4573a6",
+              "after_states_sha256": "bb761f5e2fca8461859bbce090fc1c657c21c6c07ec98137646f9bcfc13be553"
+            },
+            {
+              "id": "mangrove",
+              "stopped": false,
+              "remaining": 59,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 198,
+              "before_states_sha256": "3d95ca113723c8194922b9fee495af6f6ebd263fa74d34d6b0275ca2f8ef4baf",
+              "after_states_sha256": "e815127ef8934db6994a94bd9f2fc36e37f69c8a73539902787c650b53f2c73d"
+            },
+            {
+              "id": "brown_mushroom",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 231,
+              "before_states_sha256": "53270e3aec03b4518ea65508cf3154709e040d7ed79596daf24a875569a830ca",
+              "after_states_sha256": "c79381ed349bf9d424faabe6973e2779bec3ca31c9662c29beda19c78ddc0bc3"
+            },
+            {
+              "id": "azalea",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 264,
+              "before_states_sha256": "cb1398c4ebe45046d20f9ab8f8d831341e117a3ce512ac747f7a1b17cdd525c4",
+              "after_states_sha256": "aad8ce973c9c7e6eb9ba1996ad3d186df7d5ae2ea05d91a4fb1c63fce7d1e31c"
+            },
+            {
+              "id": "flowering_azalea",
+              "stopped": false,
+              "remaining": 61,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 297,
+              "before_states_sha256": "13e194971093c2f9ed7ca225008f0853ae7e91ae9d498d688440531a78871ad7",
+              "after_states_sha256": "6ea4fb52991ded8fdd0ebd2c2162078009c9284d5b1bcd427f4cac6749ed1abf"
+            }
+          ]
+        }
+      },
+      "total": {
+        "cases": 54,
+        "positive": 49,
+        "stopped": 5,
+        "packets_acknowledged": 1782,
+        "requested_edits": 351,
+        "accepted_edits": 348,
+        "before_cells": 114390,
+        "after_cells": 114390
+      }
+    },
+    "1.21.1": {
+      "data_version": 3955,
+      "protocol": 767,
+      "count_field": "count",
+      "count_nbt_tag": 3,
+      "installed_client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "corpus_files_sha256": {
+        "provenance.json": "c432426647a8f1a96511bffc6e73b2f273e7894967ed0ea2466171fe86ab6763",
+        "level.dat": "145384d1659e2cb58436b68f016a946d6bd198d0daeef21a8559ec1519b34ead",
+        "region/r.0.0.mca": "0e5292c61c00f21b90dbbaf2a9931a7d3d93d7e37da00a24f0ad9ba91f33c3c0",
+        "region/r.1.0.mca": "ffb7325b21e5ef459d42ccc1ab4b6f163581b8a2afcdb74c2a1ec25467630f69"
+      },
+      "native_create_record": "build/dev/runs/20261129T025832.750305Z-e1478f/1.21.1-create/server.json",
+      "native_create_pid": 9814,
+      "profiles": {
+        "bone-meal": {
+          "cases": 19,
+          "positive": 16,
+          "stopped": 3,
+          "packets_acknowledged": 627,
+          "requested_edits": 114,
+          "accepted_edits": 114,
+          "requested_edit_batches": [
+            114
+          ],
+          "accepted_edit_batches": [
+            114
+          ],
+          "before_cells": 46097,
+          "after_cells": 46097,
+          "retained_plant_states": 42,
+          "native_pid": 9829,
+          "native_record": "build/dev/runs/20261129T025832.750305Z-e1478f/1.21.1-bone-meal/server.json",
+          "native_log": "build/dev/runs/20261129T025832.750305Z-e1478f/1.21.1-bone-meal/server.log",
+          "ticks": {
+            "before": 246,
+            "after": 447,
+            "minimum": 200,
+            "elapsed": 201
+          },
+          "no_unclassified_warnings": true,
+          "no_errors": true,
+          "platform_warnings": [],
+          "results": [
+            {
+              "id": "wheat",
+              "stopped": false,
+              "remaining": 61,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 33,
+              "before_states_sha256": "db136ef899a1bae8ea5d5bf41eb1e88aeefe4b5f57d06860c90ec23e01bf8329",
+              "after_states_sha256": "f99d88144ca801a90960d8174e566167ce8e5101fab061daf201df68ac2f76a3"
+            },
+            {
+              "id": "carrots",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 66,
+              "before_states_sha256": "883a9bbe2bd6aa74cc363cf2fc440bd2a128d0f3e4a0409668fe9353412f3604",
+              "after_states_sha256": "8b0e02e1b60cdfd975024e75b0cf5e287b366d1e052f72ada5cc51631d20c18a"
+            },
+            {
+              "id": "potatoes",
+              "stopped": false,
+              "remaining": 61,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 99,
+              "before_states_sha256": "97deb2a20d9c0be05a5635e344fdbdd391ecc64a39b95d29090686f4555f1529",
+              "after_states_sha256": "408fbace2e39f5a455c18a41c2648783b0a7cce0ec4fc2de634e7375e0c8d148"
+            },
+            {
+              "id": "beetroots",
+              "stopped": false,
+              "remaining": 58,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 132,
+              "before_states_sha256": "113eb0b69fc22b52a212db5c6cc338deb8f2457abb3d721a162267b7e08c1b69",
+              "after_states_sha256": "e91d502b2d2f8b4f4bf814b2c96441c67a49f075d00e07dd84db0038d7246207"
+            },
+            {
+              "id": "sweet_berry_bush",
+              "stopped": false,
+              "remaining": 41,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 165,
+              "before_states_sha256": "1bc105e62c4f2f8480ff8f57c5643dcc3ff996f45d914612435dbb2be69499c1",
+              "after_states_sha256": "908c7f422e4261b4a85e5bd24750ebff65eb8860c24857b5bc2d5421bdb0f3a8"
+            },
+            {
+              "id": "torchflower",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 198,
+              "before_states_sha256": "383a302f39ce65bb8f090363663defcd88a4be58c47d6ed552766c6dc7b32d73",
+              "after_states_sha256": "114d4cc631315fc10ad844817a11d734be14e9bf6c13dece1c134a932170c85d"
+            },
+            {
+              "id": "pitcher",
+              "stopped": false,
+              "remaining": 60,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 231,
+              "before_states_sha256": "1634b946b0711d8f5b4c60ed4896ab6524a70f9fc1fa9653103a8e9a2f86a8f6",
+              "after_states_sha256": "324f310c52a5a3b2c453aee1843fc62e4cd510c457dafa53c3f09626933599a8"
+            },
+            {
+              "id": "cocoa",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 264,
+              "before_states_sha256": "fcf7f365efcfa784a40dfdb2dd0423b1b72ede77b76c87c05fced367c25a7843",
+              "after_states_sha256": "76954c82ca4e1a8a817256ac62c8e140b8726f045081ecd7d04f28a68ecc990f"
+            },
+            {
+              "id": "grass",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 297,
+              "before_states_sha256": "b44aede16452f8caf4fb5a6c1e60307417a6d59ebade72bb8bf8465f49deac2c",
+              "after_states_sha256": "938c2f0b51a378a0379f6e775053baedb073d772b3babbdc85cd29e1886c0555"
+            },
+            {
+              "id": "fern",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 330,
+              "before_states_sha256": "8e47acc9f05dd34bd7ddb94cb514694d275e7c8a1a94f72251d08501570215ad",
+              "after_states_sha256": "26621525e32daf25ccdf3b8a04ab5e4be3e54c26620475bf4fe13114c43893e3"
+            },
+            {
+              "id": "cave_vines",
+              "stopped": false,
+              "remaining": 47,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 363,
+              "before_states_sha256": "20d37a6822dd67e8e89219f2247d65c554e96aafad900324ed8483f270614d5b",
+              "after_states_sha256": "2665c444cb838e2a57d2b9da19add9a089fe94a7c8ae2f808fb6bb1a0ec188aa"
+            },
+            {
+              "id": "nether_wart",
+              "stopped": true,
+              "remaining": 64,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 396,
+              "before_states_sha256": "1ca55604535c1b171753d313ec6b319b018b992f951a2fa78ca7bd9759ccd808",
+              "after_states_sha256": "1ca55604535c1b171753d313ec6b319b018b992f951a2fa78ca7bd9759ccd808"
+            },
+            {
+              "id": "sugar_cane",
+              "stopped": true,
+              "remaining": 64,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 429,
+              "before_states_sha256": "8bc6ff282d9a1fe24e24281a207c885995fe492836dc367178e25af501fa8071",
+              "after_states_sha256": "8bc6ff282d9a1fe24e24281a207c885995fe492836dc367178e25af501fa8071"
+            },
+            {
+              "id": "mature_wheat",
+              "stopped": true,
+              "remaining": 64,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 462,
+              "before_states_sha256": "5129049d5fa4681a9f3dc867d59346761c1ddbbb7a64abe1dfb72d01c7b4a3e8",
+              "after_states_sha256": "5129049d5fa4681a9f3dc867d59346761c1ddbbb7a64abe1dfb72d01c7b4a3e8"
+            },
+            {
+              "id": "oak",
+              "stopped": false,
+              "remaining": 61,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 495,
+              "before_states_sha256": "8a255c4dce7ff0cd02e6bba718e0bfd79f33a9ee99a1deb560e1537d36d32e50",
+              "after_states_sha256": "b51fdf7ad0b25de491443d2fa0e182a21ac83d782be3f039e96680e0431fef36"
+            },
+            {
+              "id": "dark_oak",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 528,
+              "before_states_sha256": "562f2fec7523b8d29a1f6f3aaa1680317c04bf7a9e8f0ba102694b162089a535",
+              "after_states_sha256": "92f33e94273497efa7472a379f9b613fffd25750248d483cc9d8cee428abd1d2"
+            },
+            {
+              "id": "red_mushroom",
+              "stopped": false,
+              "remaining": 63,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 561,
+              "before_states_sha256": "26beeb5d1ede35279a8bfcddb93bf851ba079c82c7994e521d5bc9fad52eb632",
+              "after_states_sha256": "1d0bbf2b1469f9bf3948c3843c43472661c01e076571327e163fe54125a07ff8"
+            },
+            {
+              "id": "crimson_fungus",
+              "stopped": false,
+              "remaining": 61,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 594,
+              "before_states_sha256": "2066c15117d318d2c20f4afc899d8342f3fc5d0dde9919d3dc388ec4ce4d1643",
+              "after_states_sha256": "697784c0f0463d7bf6eddef168cda2df16f15da97107d8468a69a3340e2cef45"
+            },
+            {
+              "id": "warped_fungus",
+              "stopped": false,
+              "remaining": 62,
+              "flower_drops": null,
+              "last_acknowledged_sequence": 627,
+              "before_states_sha256": "0cd16d36151f85a22dd97b6a50986f8210793c4e563d588c859fbcaabab127d4",
+              "after_states_sha256": "823ec0e32fc9716fc3700e22b52a1621f119e07eac54612745df2d69480f54a3"
+            }
+          ]
+        }
+      },
+      "total": {
+        "cases": 19,
+        "positive": 16,
+        "stopped": 3,
+        "packets_acknowledged": 627,
+        "requested_edits": 114,
+        "accepted_edits": 114,
+        "before_cells": 46097,
+        "after_cells": 46097
+      }
+    }
+  },
+  "cleanup": {
+    "worlds_and_corpora_removed": 15,
+    "file_bytes_removed": 118643886
+  }
+}

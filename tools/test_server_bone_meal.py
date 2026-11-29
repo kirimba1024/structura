@@ -100,13 +100,13 @@ class ServerBoneMealTests(unittest.TestCase):
                 "before": (10, {"id": (8, "minecraft:bone_meal"), "count": (3, 64)}),
                 "after": (10, {"id": (8, "minecraft:bone_meal"), "count": (3, remaining)})})}
 
-    def inspect_player(self, case, hand):
+    def inspect_player(self, case, hand, version="1.21.1"):
         board = self.board(case)
         x, y, z = case["point"]
         for dx in (-3, -2, -1):
             board.pop((x + dx, y, z), None)
         return inspect_bone_meal([case], lambda point: board.get(point, self.state("air")), self.catalog,
-                                 {}, grown=True, player_items=hand)
+                                 {}, grown=True, player_items=hand, version=version)
 
     def test_player_growth_requires_the_native_typed_hand_and_actual_item_consumption(self):
         case = self.case("wheat")
@@ -128,6 +128,40 @@ class ServerBoneMealTests(unittest.TestCase):
         self.assertEqual(self.inspect_player(case, self.player_hand(case, 64))[0]["bone_meal_remaining"], 64)
         with self.assertRaisesRegex(ValueError, "Unsupported bone meal input consumed"):
             self.inspect_player(case, self.player_hand(case, 63))
+
+    def test_legacy_player_stack_requires_native_byte_count_for_both_hands(self):
+        case = self.case("wheat")
+        hand = self.player_hand(case, 60)
+        for label in ("before", "after"):
+            stack = hand[case["id"]][1][label][1]
+            stack["Count"] = (1, stack.pop("count")[1])
+        self.assertEqual(self.inspect_player(case, hand, "1.20.4")[0]["bone_meal_remaining"], 60)
+        hand[case["id"]][1]["after"][1]["Count"] = (3, 60)
+        with self.assertRaisesRegex(ValueError, "invalid typed remaining count"):
+            self.inspect_player(case, hand, "1.20.4")
+
+    def test_player_stem_must_face_its_one_fruit_on_either_free_side(self):
+        for name in ("melon", "pumpkin"):
+            case = next(case for case in bone_meal_cases("bone-meal-plants") if case["id"] == name + "_stem")
+            center = x, y, z = tuple(case["point"])
+            hand = self.player_hand(case, 60)
+            for facing, offset, opposite in (("east", 1, "west"), ("west", -1, "east")):
+                board = self.board(case)
+                west, east = (x - 1, y, z), (x + 1, y, z)
+                board.pop(west)
+                board[center] = self.state(f"attached_{name}_stem[facing={facing}]")
+                board[x + offset, y, z] = self.state(name)
+                def inspect():
+                    return inspect_bone_meal([case], lambda point: board.get(point, self.state("air")), self.catalog,
+                                             {}, grown=True, player_items=hand)[0]
+                self.assertEqual(inspect()["fruit_side"], facing)
+                board[center] = self.state(f"attached_{name}_stem[facing={opposite}]")
+                with self.assertRaisesRegex(ValueError, "stem/fruit relation"):
+                    inspect()
+                board[center] = self.state(f"attached_{name}_stem[facing={facing}]")
+                board[west] = board[east] = self.state(name)
+                with self.assertRaisesRegex(ValueError, "stem/fruit relation"):
+                    inspect()
 
     def test_player_cases_have_no_dispenser_or_clock_that_could_cause_the_observed_growth(self):
         cases = [case for profile in ("bone-meal", "bone-meal-plants", "bone-meal-trees") for case in bone_meal_cases(profile)]

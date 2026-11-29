@@ -259,7 +259,7 @@ def paint(args):
     for case in [] if extended or ecosystem or bone_meal else cases:
         x, y, z = case["point"]
         pulse += [f"setblock {x - 1} {y} {z} minecraft:structure_void", f"setblock {x - 1} {y} {z} minecraft:air"]
-    client = GrowthClient(work / "logs/latest.log") if growth or args.player else None
+    client = GrowthClient(work / "logs/latest.log", args.version) if growth or args.player else None
     ready = [f"execute if loaded {x * 16} 112 {z * 16}" for x, z in columns]
     ready += bone_ready
     if ecosystem:
@@ -274,7 +274,8 @@ def paint(args):
         client.start()
         ready.append("execute if entity @a[name=" + client.name + "]")
     try:
-        interaction = (lambda send, confirm: apply_player_bone_meal(client, cases, send, confirm, directory / "player-bone-meal.json")) if args.player else None
+        interaction = (lambda send, confirm: apply_player_bone_meal(
+            client, cases, send, confirm, directory / "player-bone-meal.json", version=args.version)) if args.player else None
         serve(server_command(args), work, pulse, [], args.version, 120, directory / "server.json", ticks=1000 if growth else 200,
               preparation=(load, ready), interaction=interaction)
     finally:
@@ -317,10 +318,10 @@ def main():
     parser.add_argument("--paint-world", type=Path)
     parser.add_argument("--oracle", type=Path)
     parser.add_argument("--inspect-existing", action="store_true")
-    parser.add_argument("--player", action="store_true", help="Apply bone meal through the bounded 1.21.1 loopback player instead of dispensers")
+    parser.add_argument("--player", action="store_true", help="Apply bone meal through a bounded vanilla loopback player")
     args = parser.parse_args()
-    if args.version != "1.21.1" and (args.profile not in DISPENSER_PROFILES or args.player or not args.paint_world):
-        raise ValueError("Java 1.20.4 and 1.20.5 require a saved dispenser bone meal profile")
+    if args.version != "1.21.1" and (args.profile not in DISPENSER_PROFILES or not args.paint_world):
+        raise ValueError("Java 1.20.4 and 1.20.5 require one of the three saved bone meal profiles")
     storage = require_storage_budget(ROOT)
     accepted_eula(args.eula_file)
     if args.server_jar:
