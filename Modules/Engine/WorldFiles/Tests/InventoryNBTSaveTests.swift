@@ -537,6 +537,52 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
+    func testRemovingABookPagePreservesTypesThroughWorldSaveAndConflict() async throws {
+        for version in [3837, 3955] {
+            for written in [false, true] {
+                let id = written ? "minecraft:written_book" : "minecraft:writable_book"
+                let component = id + "_content"
+                func page(_ text: String, tag: UInt8, marker: Int64) -> NBT {
+                    let raw = written ? #"{"text":"\#(text)","bold":true}"# : text
+                    let filtered = written ? #""Filtered \#(text)""# : "Filtered \(text)"
+                    return .compound([
+                        "raw": .string(raw), "filtered": .string(filtered),
+                        "test:history": .list(type: tag, []), "test:long": .long(marker),
+                    ])
+                }
+                func stack(_ pages: [NBT]) -> NBT {
+                    var content = NBTCompound(["pages": .list(type: 10, pages)])
+                    if written {
+                        content["title"] = .compound(["raw": .string("Fixture")])
+                        content["author"] = .string("Tester")
+                        content["generation"] = .int(1)
+                        content["resolved"] = .byte(1)
+                    }
+                    return .compound([
+                        "Slot": .byte(0), "id": .string(id), "count": .int(1),
+                        "components": .compound([
+                            component: .compound(content), "minecraft:custom_data": SaveWorldFixture.typed,
+                            "minecraft:custom_name": .string(#"{"text":"Notebook","italic":false}"#),
+                            "minecraft:item_name": .string(#""Notebook""#),
+                            "minecraft:lore": .list(type: 8, [.string(#"{"text":"Inventory fixture","color":"red"}"#)]),
+                        ]),
+                    ])
+                }
+
+                let first = page("First", tag: 4, marker: 9_007_199_254_740_993)
+                let second = page("Second", tag: 8, marker: 9_007_199_254_740_995)
+                let external = page("Second", tag: 8, marker: 9_007_199_254_740_997)
+                try await checkInventorySave(
+                    originalStack: stack([first, second]), editedStack: stack([second]), externalStack: stack([first, external]), version: version)
+
+                let duplicate = page("First", tag: 8, marker: 9_007_199_254_740_993)
+                try await checkInventorySave(
+                    originalStack: stack([first, duplicate]), editedStack: stack([first]), version: version,
+                    expectedRefusal: "ambiguous changes to \(component).pages")
+            }
+        }
+    }
+
     func testAmbiguousBlockInventoryRefusesBeforeApplyAndUnchangedItemsSurviveUndoRedoSave() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

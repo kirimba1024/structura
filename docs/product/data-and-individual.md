@@ -257,6 +257,13 @@ Dirty, свежесть и повторное использование NBT с�
 Также сохраняются типы записей в `minecraft:can_break.predicates`,
 `minecraft:can_place_on.predicates` и `minecraft:tool.rules`. У `can_break`
 и `can_place_on` это действует и для компонента в виде прямого списка условий.
+То же правило действует для `minecraft:writable_book_content.pages` и
+`minecraft:written_book_content.pages`. В `minecraft:custom_name`,
+`minecraft:item_name`, `minecraft:lore` и структурном тексте подписанных
+страниц оно применяется к массивам текста, `extra` и аргументам `with`
+переводимого текста. Так же обрабатывается текст в `raw` и `filtered`,
+в `separator` селекторов и NBT-компонентов, а также в подсказках `show_text`.
+В схемах с JSON-текстом содержимое сохраняется в строках NBT.
 [0623](../decisions/0623-explicit-nbt-palette-and-visibility-mapping.md).
 Это относится и к шаблону предмета/сущности: канонически равная Unicode-строка
 с другими байтами считается новым вводом, запрещает старый Preview и защищает

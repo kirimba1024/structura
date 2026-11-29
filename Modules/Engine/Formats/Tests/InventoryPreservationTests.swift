@@ -568,6 +568,70 @@ final class InventoryPreservationTests: XCTestCase {
         }
     }
 
+    func testStructuredItemTextKeepsTypesWithEditedAndReorderedFragments() throws {
+        func fragment(_ text: String, _ history: NBT) -> NBT {
+            .compound(["text": .string(text), "test:history": history])
+        }
+        func text(_ parts: NBT) -> NBT {
+            .compound(["text": .string("Label"), "extra": parts])
+        }
+        func writtenBook(_ page: NBT) -> NBT {
+            .compound(["pages": .list(type: 10, [page, .compound(["raw": .string("Other")])])])
+        }
+        let forms: [(component: String, field: String, render: (NBT) -> NBT)] = [
+            ("minecraft:lore", "lines", { $0 }),
+            ("lore", "wrapped list", { .list(type: 10, [.compound(["": $0]), .compound(["text": .string("Next")])]) }),
+            ("lore", "nested list", { .list(type: 9, [$0]) }),
+            ("minecraft:custom_name", "extra", text),
+            ("item_name", "with", { .compound(["translate": .string("test.label"), "with": $0]) }),
+            ("minecraft:item_name", "separator", { .compound(["selector": .string("@a"), "separator": text($0)]) }),
+            (
+                "minecraft:custom_name", "hoverEvent",
+                { .compound(["text": .string("Label"), "hoverEvent": .compound(["action": .string("show_text"), "contents": text($0)])]) }
+            ),
+            (
+                "minecraft:custom_name", "hover_event",
+                { .compound(["text": .string("Label"), "hover_event": .compound(["action": .string("show_text"), "value": text($0)])]) }
+            ),
+            ("minecraft:written_book_content", "raw and filtered page", { writtenBook(.compound(["raw": text($0), "filtered": text($0)])) }),
+            ("written_book_content", "direct page", { writtenBook(text($0)) }),
+        ]
+        let first = fragment("First", .list(type: 4, []))
+        let second = fragment("Second", .list(type: 8, [.string("Previous")]))
+        let changed = fragment("Edited", .list(type: 8, []))
+        let literal = NBT.compound(["": .string("Literal")])
+        let original = NBT.list(type: 10, [first, second, literal])
+        let edited = NBT.list(type: 10, [changed, first, literal])
+        let positional = NBT.list(type: 10, [fragment("Edited", .list(type: 4, [])), fragment("First", .list(type: 8, [])), literal])
+        for (component, field, render) in forms {
+            func item(_ value: NBT, custom: NBT) -> NBT {
+                .compound([
+                    "id": .string("minecraft:written_book"), "count": .int(1),
+                    "components": .compound([component: render(value), "minecraft:custom_data": .compound([component: render(custom)])]),
+                ])
+            }
+            let raw = try SNBT.decode(SNBT.encode(item(edited, custom: edited)))
+            XCTAssertEqual(try raw.preservingEmptyListTypes(from: item(original, custom: original)), item(edited, custom: positional), field)
+        }
+    }
+
+    func testAmbiguousItemTextFragmentRemovalReportsTheOwnedTextPath() throws {
+        let first = NBT.compound(["text": .string("Same"), "test:history": .list(type: 4, [])])
+        let second = NBT.compound(["text": .string("Same"), "test:history": .list(type: 8, [])])
+        func item(_ parts: [NBT]) -> NBT {
+            .compound([
+                "id": .string("minecraft:paper"), "count": .int(1),
+                "components": .compound([
+                    "minecraft:custom_name": .compound(["text": .string("Label"), "extra": .list(type: 10, parts)])
+                ]),
+            ])
+        }
+        let raw = try SNBT.decode(SNBT.encode(item([first])))
+        XCTAssertThrowsError(try raw.preservingEmptyListTypes(from: item([first, second]))) {
+            XCTAssertTrue($0.localizedDescription.contains("ambiguous changes to minecraft:custom_name.extra"))
+        }
+    }
+
     private func bundle(_ items: [NBT]) -> NBT {
         .compound([
             "id": .string("minecraft:bundle"),

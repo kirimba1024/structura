@@ -40,6 +40,10 @@ private enum NBTTypeContext: Equatable {
     case listEntries(field: String, identity: NBTListIdentity?)
     case listField(key: String, path: String, identity: NBTListIdentity?)
     case entities, itemComponents
+    case writtenBook(String)
+    case writtenPages(String)
+    case text(String, filterable: Bool = false)
+    case textHover(String)
     case legacyItemTag(String)
     case legacyHiveBlockEntityTag, legacyBannerBlockEntityTag
 
@@ -129,11 +133,18 @@ private final class NBTTypeFrame {
             } else {
                 slots = nil
             }
-            switch kind {
-            case .entities where type == 10 && oldType == 10: matchedEntries = try Self.matchEntities(values, old: old)
-            case .listEntries(let field, let identity) where type == 10 && oldType == 10:
-                matchedEntries = try Self.matchListEntries(values, old: old, field: field, identity: identity)
-            default: matchedEntries = nil
+            if type == oldType && (type == 9 || type == 10) {
+                switch kind {
+                case .entities where type == 10:
+                    matchedEntries = try Self.matchEntities(values, old: old)
+                case .listEntries(let field, let identity) where type == 10:
+                    matchedEntries = try Self.matchListEntries(values, old: old, field: field, identity: identity)
+                case .text(let path, _), .writtenPages(let path):
+                    matchedEntries = try Self.matchListEntries(values, old: old, field: path, identity: nil)
+                default: matchedEntries = nil
+                }
+            } else {
+                matchedEntries = nil
             }
             items.reserveCapacity(values.count)
         default: return nil
@@ -147,6 +158,9 @@ private final class NBTTypeFrame {
         if let name {
             if case .listField(let key, let path, let identity) = context, name == key {
                 return (value, previousFields[name], .listEntries(field: path, identity: identity))
+            }
+            if let textContext = textChildContext(for: name) {
+                return (value, previousFields[name], textContext)
             }
             let childContext: NBTTypeContext
             switch name {
@@ -197,6 +211,14 @@ private final class NBTTypeFrame {
                 }
             case "minecraft:tool", "tool":
                 childContext = context == .itemComponents ? .listField(key: "rules", path: "minecraft:tool.rules", identity: nil) : .ordered
+            case "minecraft:writable_book_content", "writable_book_content":
+                childContext =
+                    context == .itemComponents
+                    ? .listField(key: "pages", path: "minecraft:writable_book_content.pages", identity: nil) : .ordered
+            case "minecraft:written_book_content", "written_book_content":
+                childContext = context == .itemComponents ? .writtenBook("minecraft:written_book_content") : .ordered
+            case "minecraft:custom_name", "custom_name", "minecraft:item_name", "item_name", "minecraft:lore", "lore":
+                childContext = context == .itemComponents ? .text(ResourceIdentifier(name).identifier) : .ordered
             case "tag" where previousFields["Count"]?.integer != nil && previousFields["count"] == nil:
                 childContext = (previousFields["id"]?.text).map(NBTTypeContext.legacyItemTag) ?? .ordered
             case "AttributeModifiers" where context.legacyItemID != nil:
@@ -224,8 +246,39 @@ private final class NBTTypeFrame {
             return (value, previousFields[name], childContext)
         }
         if let slots { return (value, value[slots.key]?.integer.flatMap { slots.entries[$0] }, .ordered) }
-        if let matchedEntries { return (value, matchedEntries[index], .ordered) }
-        return (value, index < previousItems.count ? previousItems[index] : nil, context == .customData ? .customData : .ordered)
+        let childContext: NBTTypeContext
+        switch context {
+        case .text(let path, _): childContext = .text("\(path)[\(index)]")
+        case .writtenPages(let path): childContext = .text("\(path)[\(index)]", filterable: true)
+        case .customData: childContext = .customData
+        default: childContext = .ordered
+        }
+        if let matchedEntries { return (value, matchedEntries[index], childContext) }
+        return (value, index < previousItems.count ? previousItems[index] : nil, childContext)
+    }
+
+    private func textChildContext(for name: String) -> NBTTypeContext? {
+        switch context {
+        case .writtenBook(let path) where name == "pages":
+            return .writtenPages(path + ".pages")
+        case .text(let path, let filterable):
+            if name.isEmpty && previousFields.count == 1 { return context }
+            if filterable && previousFields["raw"] != nil {
+                return name == "raw" || name == "filtered" ? .text(path + "." + name) : nil
+            }
+            switch name {
+            case "extra": return .text(path + ".extra")
+            case "with" where previousFields["translate"]?.text != nil: return .text(path + ".with")
+            case "separator" where previousFields["selector"]?.text != nil || previousFields["nbt"]?.text != nil:
+                return .text(path + ".separator")
+            case "hoverEvent", "hover_event": return .textHover(path + "." + name)
+            default: return nil
+            }
+        case .textHover(let path):
+            guard name == "contents" || name == "value", previousFields["action"]?.text?.minecraftPath == "show_text" else { return nil }
+            return .text(path + "." + name)
+        default: return nil
+        }
     }
 
     func accept(_ value: NBT) {
