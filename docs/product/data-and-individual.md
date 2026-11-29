@@ -246,6 +246,11 @@ Dirty, свежесть и повторное использование NBT с�
 То же сопоставление действует для `minecraft:suspicious_stew_effects`,
 `tag.effects` старого `suspicious_stew` и `minecraft:food.effects`.
 В `minecraft:food.effects` идентификатор берётся из вложенного `effect.id`.
+Те же правила действуют для `minecraft:consumable.on_consume_effects`
+и `minecraft:death_protection.death_effects`. После точного текста
+сопоставляется тип действия `type`. Внутри `effects` действия
+`minecraft:apply_effects` после точного текста сопоставляется ID эффекта.
+Оба идентификатора учитывают пространство имён Minecraft по умолчанию.
 В `minecraft:fireworks.explosions` и `tag.Fireworks.Explosions` ракет записи
 сопоставляются по точному тексту. Для изменившейся записи тип вложенного списка
 восстанавливается по однозначному исходнику или общему известному тегу на том же

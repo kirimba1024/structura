@@ -480,6 +480,67 @@ final class InventoryPreservationTests: XCTestCase {
         }
     }
 
+    func testConsumeActionsAndAppliedEffectsKeepTypesWithTheirOwnRecords() throws {
+        func status(_ id: String, duration: Int32, history: NBT) -> NBT {
+            .compound(["id": .string(id), "duration": .int(duration), "test:history": history])
+        }
+        func apply(_ type: String, chance: Float, effects: [NBT]) -> NBT {
+            .compound(["type": .string(type), "probability": .float(chance), "effects": .list(type: 10, effects)])
+        }
+        func sound(_ type: String, _ sound: String, history: NBT) -> NBT {
+            .compound(["type": .string(type), "sound": .string(sound), "test:history": history])
+        }
+        let speed = status("minecraft:speed", duration: 160, history: .list(type: 4, []))
+        let regeneration = status("minecraft:regeneration", duration: 100, history: .list(type: 8, [.string("Previous")]))
+        let changed = status("regeneration", duration: 180, history: .list(type: 8, []))
+        let originalApply = apply("minecraft:apply_effects", chance: 0.75, effects: [speed, regeneration])
+        let editedApply = apply("apply_effects", chance: 0.5, effects: [changed, speed])
+        let originalSound = sound("minecraft:play_sound", "minecraft:entity.generic.eat", history: .list(type: 2, [.short(12)]))
+        let editedSound = sound("play_sound", "minecraft:entity.generic.drink", history: .list(type: 2, []))
+        let originalMod = apply("mod:apply_effects", chance: 0.75, effects: [speed, regeneration])
+        let editedMod = apply("mod:apply_effects", chance: 0.5, effects: [changed, speed])
+        let positional = [
+            status("regeneration", duration: 180, history: .list(type: 4, [])),
+            status("minecraft:speed", duration: 160, history: .list(type: 8, [])),
+        ]
+        for (component, key) in [("minecraft:consumable", "on_consume_effects"), ("death_protection", "death_effects")] {
+            func item(_ actions: [NBT], foreign: NBT) -> NBT {
+                let record = NBT.compound([
+                    "id": .string("mod:record"), "components": .compound([component: .compound([key: .list(type: 10, [foreign])])]),
+                ])
+                return .compound([
+                    "id": .string("minecraft:apple"), "count": .int(1),
+                    "components": .compound([
+                        component: .compound([key: .list(type: 10, actions)]), "minecraft:custom_data": .compound(["mod:record": record]),
+                    ]),
+                ])
+            }
+            let original = item([originalApply, originalSound, originalMod], foreign: originalApply)
+            let edited = item([editedSound, editedApply, editedMod], foreign: editedApply)
+            let expected = item(
+                [editedSound, editedApply, apply("mod:apply_effects", chance: 0.5, effects: positional)],
+                foreign: apply("apply_effects", chance: 0.5, effects: positional))
+            let raw = try SNBT.decode(SNBT.encode(edited))
+            XCTAssertEqual(try raw.preservingEmptyListTypes(from: original), expected, component)
+        }
+    }
+
+    func testAmbiguousAppliedEffectRemovalReportsTheNestedEffectPath() throws {
+        let first = NBT.compound(["id": .string("minecraft:speed"), "duration": .int(80), "test:history": .list(type: 4, [])])
+        let second = NBT.compound(["id": .string("minecraft:speed"), "duration": .int(80), "test:history": .list(type: 8, [])])
+        func item(_ effects: [NBT]) -> NBT {
+            let action = NBT.compound(["type": .string("minecraft:apply_effects"), "effects": .list(type: 10, effects)])
+            return .compound([
+                "id": .string("minecraft:totem_of_undying"), "count": .int(1),
+                "components": .compound(["minecraft:death_protection": .compound(["death_effects": .list(type: 10, [action])])]),
+            ])
+        }
+        let raw = try SNBT.decode(SNBT.encode(item([first])))
+        XCTAssertThrowsError(try raw.preservingEmptyListTypes(from: item([first, second]))) {
+            XCTAssertTrue($0.localizedDescription.contains("ambiguous changes to minecraft:death_protection.death_effects[0].effects"))
+        }
+    }
+
     func testBannerPatternsKeepTypesWithTheirLayersAndLeaveForeignListsOrdered() throws {
         func layer(color: String, history: NBT) -> NBT {
             .compound(["pattern": .string("minecraft:stripe_bottom"), "color": .string(color), "test:history": history])

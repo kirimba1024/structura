@@ -40,6 +40,7 @@ private enum NBTTypeContext: Equatable {
     case listEntries(field: String, identity: NBTListIdentity?)
     case listField(key: String, path: String, identity: NBTListIdentity?)
     case entities, itemComponents
+    case consumeEffect(String)
     case writtenBook(String)
     case writtenPages(String)
     case text(String, filterable: Bool = false)
@@ -56,7 +57,7 @@ private enum NBTTypeContext: Equatable {
 }
 
 private enum NBTListIdentity: Equatable {
-    case item, resourceID, foodEffect, attributeModifier, legacyAttributeModifier, profileProperty
+    case item, resourceID, foodEffect, consumeEffect, attributeModifier, legacyAttributeModifier, profileProperty
 
     struct Key: Hashable {
         let id: NBT
@@ -72,6 +73,9 @@ private enum NBTListIdentity: Equatable {
             let entry = self == .foodEffect ? value["effect"] : value
             guard let id = entry?["id"]?.text else { return nil }
             return Key(id: .string(ResourceIdentifier(id).identifier), attribute: nil)
+        case .consumeEffect:
+            guard let type = value["type"]?.text else { return nil }
+            return Key(id: .string(ResourceIdentifier(type).identifier), attribute: nil)
         case .attributeModifier:
             guard let attribute = value["type"]?.text else { return nil }
             let id: NBT
@@ -213,6 +217,7 @@ private final class NBTTypeFrame {
         if let slots { return (value, value[slots.key]?.integer.flatMap { slots.entries[$0] }, .ordered) }
         let childContext: NBTTypeContext
         switch context {
+        case .listEntries(let path, .consumeEffect?): childContext = .consumeEffect("\(path)[\(index)]")
         case .text(let path, _): childContext = .text("\(path)[\(index)]")
         case .writtenPages(let path): childContext = .text("\(path)[\(index)]", filterable: true)
         case .customData: childContext = .customData
@@ -228,6 +233,8 @@ private final class NBTTypeFrame {
             return .listEntries(field: path, identity: identity)
         case .itemComponents:
             return Self.itemComponentContext(for: name, tag: tag)
+        case .consumeEffect(let path) where name == "effects" && previousFields["type"]?.text?.minecraftPath == "apply_effects":
+            return .listEntries(field: path + ".effects", identity: .resourceID)
         case .legacyProfile(let path) where name == "Properties":
             return .legacyProfileProperties(path + [.key(name)])
         case .legacyProfileProperties(let path):
@@ -269,6 +276,8 @@ private final class NBTTypeFrame {
         case "potion_contents": return .listField(key: "custom_effects", path: path + ".custom_effects", identity: .resourceID)
         case "suspicious_stew_effects": return .listEntries(field: path, identity: .resourceID)
         case "food": return .listField(key: "effects", path: path + ".effects", identity: .foodEffect)
+        case "consumable": return .listField(key: "on_consume_effects", path: path + ".on_consume_effects", identity: .consumeEffect)
+        case "death_protection": return .listField(key: "death_effects", path: path + ".death_effects", identity: .consumeEffect)
         case "fireworks": return .listField(key: "explosions", path: path + ".explosions", identity: nil)
         case "can_break", "can_place_on":
             return tag == 10 ? .listField(key: "predicates", path: path + ".predicates", identity: nil) : .listEntries(field: path, identity: nil)

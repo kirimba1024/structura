@@ -650,6 +650,88 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
+    func testConsumeEffectsKeepTypedDataThroughStructureSaveAndConflict() async throws {
+        let components = [
+            (item: "minecraft:apple", name: "minecraft:consumable", key: "on_consume_effects"),
+            (item: "minecraft:totem_of_undying", name: "minecraft:death_protection", key: "death_effects"),
+        ]
+        func chest(_ actions: [NBT]) -> NBT {
+            let items = components.enumerated().map { slot, component in
+                NBT.compound([
+                    "Slot": .byte(Int8(slot)), "id": .string(component.item), "count": .int(1),
+                    "components": .compound([
+                        component.name: .compound([component.key: .list(type: 10, actions)]), "minecraft:custom_data": SaveWorldFixture.typed,
+                    ]),
+                ])
+            }
+            return .compound([
+                "id": .string("minecraft:chest"), "x": .int(0), "y": .int(0), "z": .int(0),
+                "Items": .list(type: 10, items), "test:foreign": SaveWorldFixture.typed,
+            ])
+        }
+        func effect(_ id: String, duration: Int32, tag: UInt8, marker: Int64) -> NBT {
+            .compound(["id": .string(id), "duration": .int(duration), "test:history": .list(type: tag, []), "test:long": .long(marker)])
+        }
+        func apply(_ effects: [NBT], chance: Float) -> NBT {
+            .compound(["type": .string("minecraft:apply_effects"), "probability": .float(chance), "effects": .list(type: 10, effects)])
+        }
+        let sound = NBT.compound(["type": .string("minecraft:play_sound"), "sound": .string("minecraft:entity.generic.eat")])
+        let first = effect("minecraft:speed", duration: 160, tag: 4, marker: 9_007_199_254_740_993)
+        let second = effect("minecraft:regeneration", duration: 100, tag: 8, marker: 9_007_199_254_740_995)
+        let changed = effect("minecraft:regeneration", duration: 180, tag: 8, marker: 9_007_199_254_740_995)
+        let external = effect("minecraft:regeneration", duration: 100, tag: 8, marker: 9_007_199_254_740_997)
+        let original = chest([apply([first, second], chance: 0.75), sound])
+        let edited = chest([sound, apply([changed], chance: 0.5)])
+        let outside = chest([apply([first, external], chance: 0.75), sound])
+        for version in [4080, 5023] {
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let file = folder.appendingPathComponent("effects.nbt")
+            func write(_ data: NBT) throws {
+                let value = BlockClipboard(
+                    dataVersion: version, size: SIMD3(repeating: 1), palette: [.init(name: "minecraft:chest", properties: [:])], indices: [0],
+                    objects: [BlockEntity(position: .zero, data: data)])
+                try StructureFormat.write(value, to: file)
+            }
+            try write(original)
+            let originalBytes = try Data(contentsOf: file)
+            let source = try StructureSource(file: file)
+            let backing = DocumentPersistence.structure(source)
+            let document = WorldDocument(world: file, bounds: source.bounds, persistence: backing) { try backing.source($0) }
+            let shown = try await document.readSelection(source.bounds)
+            XCTAssertEqual(shown.objects.first?.data, original)
+            let command = try BlockNBTEdit(
+                original: shown, point: .zero, text: SNBT.encode(edited), baseline: SNBT.encode(original), remove: false
+            ).proposal
+            _ = try await document.edit(command.validatedEdits(), label: command.label, id: UUID())
+            XCTAssertEqual(try Data(contentsOf: file), originalBytes)
+
+            try write(outside)
+            let outsideBytes = try Data(contentsOf: file)
+            do {
+                _ = try await document.save()
+                XCTFail("The external structure edit was overwritten")
+            } catch {
+                XCTAssertTrue(error.localizedDescription.contains("changed"), error.localizedDescription)
+            }
+            XCTAssertEqual(try Data(contentsOf: file), outsideBytes)
+            let pending = await document.status()
+            XCTAssertTrue(pending.isDirty)
+            XCTAssertTrue(pending.canUndo)
+            try originalBytes.write(to: file, options: .atomic)
+
+            for phase in 0..<3 {
+                if phase == 1 { _ = try await document.undo(id: UUID()) }
+                if phase == 2 { _ = try await document.redo(id: UUID()) }
+                _ = try await document.save()
+                let saved = try StructureSource(file: file).clipboard
+                XCTAssertEqual(saved.dataVersion, version)
+                XCTAssertEqual(saved.objects.first?.data, phase == 1 ? original : edited)
+            }
+        }
+    }
+
     func testAmbiguousBlockInventoryRefusesBeforeApplyAndUnchangedItemsSurviveUndoRedoSave() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
