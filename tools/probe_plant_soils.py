@@ -1,4 +1,5 @@
 import argparse
+import gzip
 import hashlib
 import json
 from pathlib import Path
@@ -9,13 +10,14 @@ import zipfile
 
 from dev_runs import require_storage_budget, write_json
 from server_oracle import ROOT, accepted_eula, digest, inventory, review_log, serve, server_command, server_properties, validate_server
-from server_plants import CASES, EDITS, plant, verify_before_ticks
+from server_plants import CASES, EDITS, WORLD_VERSIONS, plant, verify_before_ticks, verify_version
 from server_semantics import block_state
 from server_sequence import roots
 from server_growth_client import GrowthClient
 from server_growth_cases import growth_cases, growth_edits, inspect_growth
 from server_ecosystem_growth import ecosystem_cases, ecosystem_edits, inspect_ecosystem
-from server_bone_meal import GIANT_PROFILES, bone_meal_cases, bone_meal_edits, bone_meal_commands, inspect_bone_meal, apply_player_bone_meal, read_player_bone_meal
+from server_bone_meal import (DISPENSER_PROFILES, GIANT_PROFILES, bone_meal_cases, bone_meal_edits, bone_meal_commands, inspect_bone_meal,
+                              apply_player_bone_meal, prepare_seed_light, read_player_bone_meal)
 from server_coral_growth import coral_cases, coral_edits, coral_conditions, prepare_coral_biomes, inspect_corals
 
 
@@ -101,10 +103,20 @@ def paint_batches(scenario):
             for offset in range(0, len(scenario["edits"]), 128)]
 
 
+def block_catalog(version):
+    sources = ROOT / "Modules/Engine/Formats/Sources"
+    if version == "1.21.1":
+        return json.loads((sources / "BlockStates.json").read_text())["blocks"]
+    with gzip.open(sources / "JavaBlockSchemas.json.gz", "rt") as file:
+        return json.load(file)[str(WORLD_VERSIONS[version])]["blocks"]
+
+
 def paint(args):
     directory = args.run_directory.resolve()
     source = args.paint_world.resolve()
     original = inventory(source, 2 << 20)
+    older = args.version != "1.21.1"
+    world_versions = {"source": verify_version(source, args.version)} if older else {}
     work = directory / "server"
     work.mkdir()
     shutil.copy2(args.eula_file, work / "eula.txt")
@@ -178,7 +190,10 @@ def paint(args):
         subprocess.run([str(args.oracle.resolve()), "edit-blocks", str(world), str(batch_path),
                         str(directory / ("paint-snapshot" + suffix + ".json"))], check=True)
 
-    defaults = json.loads((ROOT / "Modules/Engine/Formats/Sources/BlockStates.json").read_text())["blocks"] if dependent or extended or ecosystem or bone_meal else None
+    defaults = block_catalog(args.version) if dependent or extended or ecosystem or bone_meal else None
+    if older:
+        world_versions["edited"] = verify_version(world, args.version)
+        prepare_seed_light(world, args.version)
 
     def inspect(removed=False, grown=False):
         terrain, cache, states = roots(world, "region", columns), {}, []
@@ -188,7 +203,7 @@ def paint(args):
             if coral:
                 return inspect_corals(cases, terrain, lambda point: block_state(terrain, point, cache), defaults, grown, player_items)
             return inspect_bone_meal(cases, lambda point: block_state(terrain, point, cache), defaults, terrain,
-                                     grown=grown, entities=entities, player_items=player_items)
+                                     grown=grown, entities=entities, player_items=player_items, version=args.version)
         if ecosystem:
             return inspect_ecosystem(cases, lambda point: block_state(terrain, point, cache), defaults, grown=grown)
         if extended:
@@ -237,7 +252,7 @@ def paint(args):
     pulse = ["gamerule randomTickSpeed 4096"] if growth else []
     bone_ready = []
     if bone_meal:
-        setup, bone_ready, pulse = bone_meal_commands(cases, dispenser=not args.player)
+        setup, bone_ready, pulse = bone_meal_commands(cases, dispenser=not args.player, version=args.version)
         if coral:
             bone_ready += coral_conditions(cases)
         load = ["tick freeze", *load, *setup]
@@ -267,7 +282,9 @@ def paint(args):
             client.finish()
     after = inspect(removed=args.profile.endswith("supports"), grown=growth or bool(bone_meal))
     retained_after = verify_before_ticks(world) if not growth else None
-    review = review_log(directory / "server.log")
+    review = review_log(directory / "server.log", args.version)
+    if older:
+        world_versions["game"] = verify_version(world, args.version)
     if (not growth and ((not bone_meal and before != after) or retained_before != retained_after)
             or review["errors"] or review["unclassified_warnings"] or inventory(source, 2 << 20) != original):
         raise ValueError("Plant Paint regression changed data, the source fixture, or produced unclassified server diagnostics")
@@ -279,7 +296,8 @@ def paint(args):
                "support_removals": len(cases) if args.profile.endswith("supports") else 0,
                "growth_checked": growth or bool(bone_meal), "bone_meal_checked": bool(bone_meal), "darkness_checked": dark, "initial_states": before,
                "stopped_growth_cases": sum(bool(case.get("stopped")) for case in cases),
-               "source_unchanged": True, "review": review, "oracle_sha256": digest(args.oracle), "player_bone_meal": args.player, **runtime_hash})
+               "source_unchanged": True, "review": review, "oracle_sha256": digest(args.oracle), "player_bone_meal": args.player,
+               "world_versions": world_versions, **runtime_hash})
     print(f"Plant Paint passed: {len(cases)} cases, {len(after)} states, Undo/Redo, Save/reopen and " +
           ("1000 growth ticks" if growth else "200 ticks"))
 
@@ -292,15 +310,17 @@ def main():
     runtime.add_argument("--installed-client", type=Path)
     parser.add_argument("--eula-file", type=Path, required=True)
     parser.add_argument("--java", required=True)
-    parser.add_argument("--version", choices=["1.21.1"], default="1.21.1")
+    parser.add_argument("--version", choices=list(WORLD_VERSIONS), default="1.21.1")
     parser.add_argument("--profile", choices=["berry", "ground", "special", "supports", "paired-supports", "dependent-supports",
-                                               "growth", "dark-growth", "other-growth", "ecosystem-growth", "bone-meal", "bone-meal-plants",
-                                               "bone-meal-trees", "bone-meal-corals", *GIANT_PROFILES], default="berry")
+                                               "growth", "dark-growth", "other-growth", "ecosystem-growth", *DISPENSER_PROFILES,
+                                               "bone-meal-corals", *GIANT_PROFILES], default="berry")
     parser.add_argument("--paint-world", type=Path)
     parser.add_argument("--oracle", type=Path)
     parser.add_argument("--inspect-existing", action="store_true")
     parser.add_argument("--player", action="store_true", help="Apply bone meal through the bounded 1.21.1 loopback player instead of dispensers")
     args = parser.parse_args()
+    if args.version != "1.21.1" and (args.profile not in DISPENSER_PROFILES or args.player or not args.paint_world):
+        raise ValueError("Java 1.20.4 and 1.20.5 require a saved dispenser bone meal profile")
     storage = require_storage_budget(ROOT)
     accepted_eula(args.eula_file)
     if args.server_jar:

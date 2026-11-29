@@ -7,7 +7,7 @@ import struct
 
 from dev_runs import write_json
 from server_growth_client import FACE_OFFSETS
-from world_contracts import decode
+from world_contracts import decode, encode
 
 
 GIANT_PROFILES = {
@@ -15,6 +15,9 @@ GIANT_PROFILES = {
     "bone-meal-giant-jungle": ("jungle", 9),
     "bone-meal-giant-dark-oak": ("dark_oak", 3),
 }
+DISPENSER_PROFILES = ("bone-meal", "bone-meal-plants", "bone-meal-trees")
+OLDER_LIGHT_PACK_FORMATS = {"1.20.4": 26, "1.20.5": 41}
+SEED_LIGHT_MINIMUM = 9
 
 
 def bone_meal_cases(profile="bone-meal"):
@@ -212,19 +215,40 @@ def bone_meal_edits(case, dispenser=True):
     return edits
 
 
-def bone_meal_commands(cases, dispenser=True):
+def prepare_seed_light(world, version):
+    name = "structura-bone-meal-light"
+    pack = world / "datapacks" / name
+    predicate = pack / "data/structura/predicates/bone_meal_light.json"
+    predicate.parent.mkdir(parents=True)
+    write_json(predicate, {"condition": "minecraft:location_check", "predicate": {"light": {"light": {"min": SEED_LIGHT_MINIMUM}}}})
+    pack_format = OLDER_LIGHT_PACK_FORMATS[version]
+    write_json(pack / "pack.mcmeta", {"pack": {"pack_format": pack_format, "description": "Structura bone meal seed light"}})
+    level = world / "level.dat"
+    root = decode(gzip.decompress(level.read_bytes()))
+    root["Data"][1]["DataPacks"][1]["Enabled"][1][1].append("file/" + name)
+    level.write_bytes(gzip.compress(encode(root), mtime=0))
+
+
+def stack_count_field(version):
+    return ("Count", 1) if version == "1.20.4" else ("count", 3)
+
+
+def bone_meal_commands(cases, dispenser=True, version="1.21.1"):
     setup, ready, pulse = [], [], []
+    count_key, count_tag = stack_count_field(version)
+    full_count = f"{count_key}:64" + ("b" if count_tag == 1 else "")
+    light = ('{condition:"minecraft:location_check",predicate:{light:{light:{min:%d}}}}' % SEED_LIGHT_MINIMUM
+             if version not in OLDER_LIGHT_PACK_FORMATS else "structura:bone_meal_light")
     for case in cases:
         x, y, z = case["point"]
         if dispenser:
             setup += [f"setblock {x - 3} {y} {z} minecraft:air",
                       f"item replace block {x - 1} {y} {z} container.0 with minecraft:bone_meal 64"]
-            ready += [f'execute if data block {x - 1} {y} {z} {{Items:[{{Slot:0b,id:"minecraft:bone_meal",count:64}}]}}']
+            ready += [f'execute if data block {x - 1} {y} {z} {{Items:[{{Slot:0b,id:"minecraft:bone_meal",{full_count}}}]}}']
         ready += [f"execute if block {px} {py} {pz} minecraft:{case['block']}" for px, py, pz in case["seeds"]]
         tree = "stem" in case and not case["id"].endswith(("mushroom", "fungus"))
         if tree or case["id"] in {"wheat", "carrots", "potatoes", "beetroots", "torchflower", "pitcher", "mature_wheat", "melon_stem", "pumpkin_stem"}:
-            ready += [f"execute positioned {px} {py} {pz} if predicate " +
-                      '{condition:"minecraft:location_check",predicate:{light:{light:{min:9}}}}' for px, py, pz in case["seeds"]]
+            ready += [f"execute positioned {px} {py} {pz} if predicate {light}" for px, py, pz in case["seeds"]]
         if dispenser:
             pulse.append(f"setblock {x - 3} {y} {z} minecraft:observer[facing=east,powered=false]")
     return setup, ready, pulse
@@ -297,11 +321,12 @@ def player_bone_meal_remaining(case, player_items):
     return count[1]
 
 
-def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None, player_items=None):
+def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None, player_items=None, version="1.21.1"):
     objects = {tuple(node[axis][1] for axis in ("x", "y", "z")): node
                for root in terrain.values() for node in root.get("block_entities", (9, (10, [])))[1][1]}
     ticks = [node for root in terrain.values() for node in root.get("block_ticks", (9, (10, [])))[1][1]]
     reports, validated = [], set()
+    count_key, count_tag = stack_count_field(version)
 
     def state(point):
         value = read(tuple(point))
@@ -444,11 +469,11 @@ def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None,
                 items = container.get("Items", (9, (10, [])))[1][1]
                 if len(items) > 1 or items and (items[0].get("Slot") != (1, 0) or items[0].get("id") != (8, "minecraft:bone_meal")):
                     raise ValueError("Bone meal inventory changed its slot or item: " + case["id"])
-                count = items[0].get("count") if items else (3, 0)
+                count = items[0].get(count_key) if items else (count_tag, 0)
         elif grown:
             remaining = player_bone_meal_remaining(case, player_items)
         if grown and player_items is None:
-            if count is None or count[0] != 3 or not 0 <= count[1] <= 64:
+            if count is None or count[0] != count_tag or not 0 <= count[1] <= 64:
                 raise ValueError("Bone meal inventory has an invalid typed count: " + case["id"])
             remaining = count[1]
             if not case["stopped"] and remaining == 64:
@@ -474,8 +499,8 @@ def inspect_bone_meal(cases, read, catalog, terrain, grown=False, entities=None,
                     item = item_tag[1]
                     if abs(px - x) > 7 or abs(pz - z) > 7 or not y - 1 <= py <= y + 3 or item.get("id") != (8, case["drops"]):
                         continue
-                    count = item.get("count")
-                    if count is None or count[0] != 3 or not 1 <= count[1] <= 64:
+                    count = item.get(count_key)
+                    if count is None or count[0] != count_tag or not 1 <= count[1] <= 64:
                         raise ValueError("Bone meal flower drop has an invalid typed count: " + case["id"])
                     dropped += count[1]
             valid_drops = dropped >= 1 if grown else dropped == 0

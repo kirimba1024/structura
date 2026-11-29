@@ -1,4 +1,5 @@
 import copy
+import gzip
 import json
 from itertools import product
 from pathlib import Path
@@ -7,8 +8,9 @@ import tempfile
 import unittest
 from unittest import mock
 
-from server_bone_meal import bone_meal_cases, bone_meal_edits, bone_meal_commands, inspect_bone_meal, apply_player_bone_meal
+from server_bone_meal import bone_meal_cases, bone_meal_edits, bone_meal_commands, inspect_bone_meal, apply_player_bone_meal, prepare_seed_light
 from probe_plant_soils import paint_batches
+from world_contracts import decode, encode
 
 
 class ServerBoneMealTests(unittest.TestCase):
@@ -316,6 +318,42 @@ class ServerBoneMealTests(unittest.TestCase):
             with self.subTest(key=key, value=value), self.assertRaises(ValueError): self.inspect(case, terrain=terrain)
         case = self.case("nether_wart")
         with self.assertRaises(ValueError): self.inspect(case, terrain=self.terrain(case, count=63))
+
+    def test_dispenser_and_flower_drop_use_the_versioned_count_field_and_tag(self):
+        case = next(case for case in bone_meal_cases("bone-meal-plants") if case["id"] == "sunflower")
+        board = self.board(case)
+        read = lambda point: board.get(point, self.state("air"))
+        for version, key, tag, full in (("1.20.4", "Count", 1, "Count:64b"), ("1.20.5", "count", 3, "count:64")):
+            terrain = self.terrain(case)
+            entities = self.flower_entities(case)
+            stack = terrain[(31, 1)]["block_entities"][1][1][0]["Items"][1][1][0]
+            drop = entities[(31, 1)]["Entities"][1][1][0]["Item"][1]
+            stack.pop("count")
+            drop.pop("count")
+            stack[key], drop[key] = (tag, 60), (tag, 12)
+            result = inspect_bone_meal([case], read, self.catalog, terrain, grown=True, entities=entities, version=version)[0]
+            self.assertEqual((result["bone_meal_remaining"], result["flower_drops"]), (60, 12))
+            self.assertTrue(any(full in call for call in bone_meal_commands([case], version=version)[1]))
+            drop[key] = (3 if tag == 1 else 1, 12)
+            with self.assertRaisesRegex(ValueError, "flower drop has an invalid typed count"):
+                inspect_bone_meal([case], read, self.catalog, terrain, grown=True, entities=entities, version=version)
+
+    def test_older_seed_light_is_enabled_without_changing_the_world_version(self):
+        case = self.case("wheat")
+        for version, number, pack_format in (("1.20.4", 3700, 26), ("1.20.5", 3837, 41)):
+            with tempfile.TemporaryDirectory() as folder:
+                world = Path(folder)
+                level = world / "level.dat"
+                root = {"Data": (10, {"DataVersion": (3, number), "DataPacks": (10, {"Enabled": (9, (8, ["vanilla"]))})})}
+                level.write_bytes(gzip.compress(encode(root)))
+                prepare_seed_light(world, version)
+                data = decode(gzip.decompress(level.read_bytes()))["Data"][1]
+                self.assertEqual(data["DataVersion"], (3, number))
+                self.assertEqual(data["DataPacks"][1]["Enabled"][1][1], ["vanilla", "file/structura-bone-meal-light"])
+                pack = world / "datapacks/structura-bone-meal-light"
+                self.assertEqual(json.loads((pack / "pack.mcmeta").read_text())["pack"]["pack_format"], pack_format)
+                self.assertTrue(any(call.endswith("if predicate structura:bone_meal_light")
+                                    for call in bone_meal_commands([case], version=version)[1]))
 
     def testAdditionalFamiliesHaveValidInputsAndBoundedEdits(self):
         for profile, count in (("bone-meal-plants", 26), ("bone-meal-trees", 9)):
