@@ -18,6 +18,18 @@
       "passed": 17,
       "failed": 0,
       "skipped": 0
+    },
+    {
+      "command": "./dev test NativeWorkspacePaneTests NativeEditorHistoryTests/testInventoryInlineQuantityFocusChangeKeepsTheInputUntilReturnOrEscape StartupWorkflowTests/testFileFindCommandsUseTypedSearchAndKeepTheDirectScanInsideItsFolder StartupWorkflowTests/testStartupEntersIsolateAndFirstSaveKeepsUndoRedoAndReopening InterfaceTests/testHistoryPagesKeepTheCursorVisibleAfterUndoRedoAndAppending InterfaceTests/testHistoryStaysOnTheSelectedPageUntilThatActionIsReplaced JigsawWorkflowTests EntityCollisionMoveTests GUIBatchNBTParityTests",
+      "run": "20261129T134413.417941Z-234272",
+      "head": "d7cd7d5d18c3308d04371ce79cc78059a5f4fb36",
+      "pid": 93246,
+      "source_sha256": "e10a7732fb163a32f104615c3dcce11c099153defbb8e757ede2474da32285ad",
+      "sources_unchanged": true,
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0,
+      "scope": "Current working tree with dependencies from the previous UI and data blocks. The preceding run found a test still expecting a permanent Isolate sidebar. The replacement checks full-width Isolate and preservation of the World sidebar width when returning."
     }
   ],
   "atlas": {
