@@ -185,15 +185,7 @@ final class InventoryNBTSaveTests: XCTestCase {
             let duplicate = beeOccupant(listType: 8, marker: 9_007_199_254_740_993, legacy: legacy)
             let external = beeOccupant(listType: 8, marker: 9_007_199_254_740_999, legacy: legacy)
 
-            var chunk = try SaveWorldFixture.fields(fixture.root())
-            var sections = try XCTUnwrap(chunk["sections"]?.items)
-            var lower = try SaveWorldFixture.fields(XCTUnwrap(sections.first))
-            var indices = [UInt16](repeating: 0, count: 4096)
-            indices[point.index] = 1
-            let palette = [BlockState(name: "minecraft:stone", properties: [:]), block]
-            lower["block_states"] = AnvilWriter.blockStates(.init(y: 0, palette: palette, indices: indices))
-            sections[0] = .compound(lower)
-            chunk["sections"] = .list(type: 10, sections)
+            let chunk = try chunkWithBlock(fixture, state: block)
 
             let initial = try occupants.replacing(in: hive, with: .list(type: 10, [first, second]))
             let edited = try occupants.replacing(in: hive, with: .list(type: 10, [second]))
@@ -386,6 +378,69 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
+    func testRemovingABannerPatternPreservesTypesInItemsAndBlocksThroughWorldSave() async throws {
+        for version in [3700, 3837, 3955] {
+            let legacy = version == 3700
+            func layer(color: String, legacyColor: Int32, tag: UInt8, marker: Int64) -> NBT {
+                .compound([
+                    legacy ? "Pattern" : "pattern": .string(legacy ? "bs" : "minecraft:stripe_bottom"),
+                    legacy ? "Color" : "color": legacy ? .int(legacyColor) : .string(color),
+                    "test:history": .list(type: tag, []), "test:long": .long(marker),
+                ])
+            }
+            let red = layer(color: "red", legacyColor: 14, tag: 4, marker: 9_007_199_254_740_993)
+            let blue = layer(color: "blue", legacyColor: 11, tag: 8, marker: 9_007_199_254_740_995)
+            let external = try NBTPath("test:long").replacing(in: blue, with: .long(9_007_199_254_740_997))
+            let duplicate = try NBTPath("test:history").replacing(in: red, with: .list(type: 8, []))
+
+            for id in ["minecraft:red_banner", "minecraft:shield"] {
+                let shield = id == "minecraft:shield"
+                func item(_ layers: [NBT]) -> NBT {
+                    let list = NBT.list(type: 10, layers)
+                    var fields = NBTCompound(["Slot": .byte(0), "id": .string(id)])
+                    if legacy {
+                        var blockEntity = NBTCompound(["Patterns": list])
+                        if shield { blockEntity["Base"] = .int(14) }
+                        fields["Count"] = .byte(1)
+                        fields["tag"] = .compound(["BlockEntityTag": .compound(blockEntity), "test:foreign": SaveWorldFixture.typed])
+                    } else {
+                        var components = NBTCompound(["minecraft:banner_patterns": list, "minecraft:custom_data": SaveWorldFixture.typed])
+                        if shield { components["minecraft:base_color"] = .string("red") }
+                        fields["count"] = .int(1)
+                        fields["components"] = .compound(components)
+                    }
+                    return .compound(fields)
+                }
+                try await checkInventorySave(
+                    originalStack: item([red, blue]), editedStack: item([blue]), externalStack: item([red, external]), version: version)
+                let field = legacy ? "tag.BlockEntityTag.Patterns" : "minecraft:banner_patterns"
+                try await checkInventorySave(
+                    originalStack: item([red, duplicate]), editedStack: item([red]), version: version,
+                    expectedRefusal: "ambiguous changes to \(field)")
+            }
+
+            for name in ["minecraft:red_banner[rotation=5]", "minecraft:blue_wall_banner[facing=north]"] {
+                let fixture = try SaveWorldFixture(version: version)
+                defer { fixture.remove() }
+                let block = try BlockState(identifier: name)
+                let defaults = try XCTUnwrap(JavaBlockEntityDefaults.data(for: block, dataVersion: version))
+                XCTAssertEqual(defaults["id"], .string("minecraft:banner"))
+                let initial = try SaveWorldFixture.fields(BlockEntity(position: .zero, data: defaults).moved(to: point).data)
+                let field = legacy ? "Patterns" : "patterns"
+                func banner(_ layers: [NBT]) -> NBT {
+                    var fields = initial
+                    fields[field] = .list(type: 10, layers)
+                    fields["test:foreign"] = SaveWorldFixture.typed
+                    return .compound(fields)
+                }
+                let chunk = try chunkWithBlock(fixture, state: block)
+                try await checkBlockNBTSave(fixture, chunk: chunk, initial: banner([red, blue]), edited: banner([blue]), external: banner([red, external]))
+                try await checkBlockNBTSave(
+                    fixture, chunk: chunk, initial: banner([red, duplicate]), edited: banner([red]), expectedRefusal: "ambiguous changes to \(field)")
+            }
+        }
+    }
+
     func testAmbiguousBlockInventoryRefusesBeforeApplyAndUnchangedItemsSurviveUndoRedoSave() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -445,6 +500,19 @@ final class InventoryNBTSaveTests: XCTestCase {
         try await checkBlockNBTSave(fixture, chunk: chunk, initial: initial, edited: edited, external: external, expectedRefusal: expectedRefusal)
     }
 
+    private func chunkWithBlock(_ fixture: SaveWorldFixture, state: BlockState) throws -> NBTCompound {
+        var chunk = try SaveWorldFixture.fields(fixture.root())
+        var sections = try XCTUnwrap(chunk["sections"]?.items)
+        var lower = try SaveWorldFixture.fields(XCTUnwrap(sections.first))
+        var indices = [UInt16](repeating: 0, count: 4096)
+        indices[point.index] = 1
+        let palette = [BlockState(name: "minecraft:stone", properties: [:]), state]
+        lower["block_states"] = AnvilWriter.blockStates(.init(y: 0, palette: palette, indices: indices))
+        sections[0] = .compound(lower)
+        chunk["sections"] = .list(type: 10, sections)
+        return chunk
+    }
+
     private func checkBlockNBTSave(
         _ fixture: SaveWorldFixture, chunk: NBTCompound, initial: NBT, edited: NBT, external: NBT? = nil, expectedRefusal: String? = nil
     ) async throws {
@@ -485,7 +553,7 @@ final class InventoryNBTSaveTests: XCTestCase {
             let externalBytes = try Data(contentsOf: file)
             do {
                 _ = try await document.save()
-                XCTFail("The external inventory change was overwritten")
+                XCTFail("The external block NBT change was overwritten")
             } catch {
                 XCTAssertTrue(error.localizedDescription.contains("changed"), error.localizedDescription)
             }

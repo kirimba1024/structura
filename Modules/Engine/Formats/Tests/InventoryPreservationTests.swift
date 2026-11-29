@@ -431,6 +431,51 @@ final class InventoryPreservationTests: XCTestCase {
         }
     }
 
+    func testBannerPatternsKeepTypesWithTheirLayersAndLeaveForeignListsOrdered() throws {
+        func layer(color: String, history: NBT) -> NBT {
+            .compound(["pattern": .string("minecraft:stripe_bottom"), "color": .string(color), "test:history": history])
+        }
+        let first = layer(color: "red", history: .list(type: 4, []))
+        let second = layer(color: "blue", history: .list(type: 8, [.string("Original value")]))
+        let changed = layer(color: "white", history: .list(type: 8, []))
+        let edited = [changed, first]
+        let positional = [layer(color: "white", history: .list(type: 4, [])), layer(color: "red", history: .list(type: 8, []))]
+
+        for name in ["minecraft:banner_patterns", "banner_patterns"] {
+            func item(_ patterns: [NBT], custom: [NBT]) -> NBT {
+                .compound([
+                    "id": .string("minecraft:shield"), "count": .int(1),
+                    "components": .compound([
+                        name: .list(type: 10, patterns),
+                        "minecraft:custom_data": .compound([name: .list(type: 10, custom)]),
+                    ]),
+                ])
+            }
+            let original = item([first, second], custom: [first, second])
+            let raw = try SNBT.decode(SNBT.encode(item(edited, custom: edited)))
+            XCTAssertEqual(try raw.preservingEmptyListTypes(from: original), item(edited, custom: positional), name)
+        }
+
+        let legacyItems: [(id: String, blockID: String?, expected: [NBT])] = [
+            ("minecraft:light_blue_banner", nil, edited), ("shield", "minecraft:banner", edited),
+            ("minecraft:shield", "mod:banner", positional), ("mod:red_banner", nil, positional),
+            ("minecraft:blue_wall_banner", nil, positional),
+        ]
+        for (id, blockID, expected) in legacyItems {
+            func item(_ patterns: [NBT]) -> NBT {
+                var data = NBTCompound(["Patterns": .list(type: 10, patterns)])
+                data["id"] = blockID.map(NBT.string)
+                return .compound(["id": .string(id), "Count": .byte(1), "tag": .compound(["BlockEntityTag": .compound(data)])])
+            }
+            let raw = try SNBT.decode(SNBT.encode(item(edited)))
+            XCTAssertEqual(try raw.preservingEmptyListTypes(from: item([first, second])), item(expected), id)
+        }
+
+        let unrelated = { (patterns: [NBT]) in NBT.compound(["id": .string("mod:banner"), "patterns": .list(type: 10, patterns)]) }
+        let raw = try SNBT.decode(SNBT.encode(unrelated(edited)))
+        XCTAssertEqual(try raw.preservingEmptyListTypes(from: unrelated([first, second])), unrelated(positional))
+    }
+
     private func bundle(_ items: [NBT]) -> NBT {
         .compound([
             "id": .string("minecraft:bundle"),

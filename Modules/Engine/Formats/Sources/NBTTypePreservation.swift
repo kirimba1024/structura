@@ -40,6 +40,7 @@ private enum NBTTypeContext: Equatable {
     case listEntries(field: String, identity: NBTListIdentity?)
     case entities, itemComponents, attributeModifiers, potionContents, fireworks, food
     case legacyCrossbowTag, legacyHiveItemTag, legacyHiveBlockEntityTag, legacyPotionTag, legacyFireworkTag, legacyFireworks, legacyStewTag
+    case legacyBannerItemTag, legacyBannerBlockEntityTag
 }
 
 private enum NBTListIdentity: Equatable {
@@ -150,6 +151,13 @@ private final class NBTTypeFrame {
             case "Bees", "bees":
                 let hive = previousFields["id"]?.text == "minecraft:beehive" || (name == "Bees" && context == .legacyHiveBlockEntityTag)
                 childContext = hive ? .listEntries(field: name, identity: nil) : .ordered
+            case "minecraft:banner_patterns", "banner_patterns":
+                childContext = context == .itemComponents ? .listEntries(field: "minecraft:banner_patterns", identity: nil) : .ordered
+            case "Patterns" where context == .legacyBannerBlockEntityTag:
+                childContext = .listEntries(field: "tag.BlockEntityTag.Patterns", identity: nil)
+            case "Patterns", "patterns":
+                let banner = previousFields["id"]?.text?.minecraftPath == "banner"
+                childContext = banner ? .listEntries(field: name, identity: nil) : .ordered
             case "minecraft:attribute_modifiers" where context == .itemComponents:
                 childContext = value.tag == 10 ? .attributeModifiers : .listEntries(field: name, identity: .attributeModifier)
             case "modifiers" where context == .attributeModifiers:
@@ -174,6 +182,7 @@ private final class NBTTypeFrame {
                 case "minecraft:beehive", "minecraft:bee_nest": childContext = .legacyHiveItemTag
                 case "minecraft:firework_rocket", "firework_rocket": childContext = .legacyFireworkTag
                 case "minecraft:suspicious_stew", "suspicious_stew": childContext = .legacyStewTag
+                case let id? where Self.isLegacyBannerItem(id): childContext = .legacyBannerItemTag
                 case let id? where ["potion", "splash_potion", "lingering_potion", "tipped_arrow"].contains(id.minecraftPath):
                     childContext = .legacyPotionTag
                 default: childContext = .ordered
@@ -190,6 +199,9 @@ private final class NBTTypeFrame {
                 childContext = .listEntries(field: "tag.Fireworks.Explosions", identity: nil)
             case "BlockEntityTag" where context == .legacyHiveItemTag && previousFields[name]?["id"] == nil:
                 childContext = .legacyHiveBlockEntityTag
+            case "BlockEntityTag" where context == .legacyBannerItemTag:
+                let id = previousFields[name]?["id"]
+                childContext = id == nil || id?.text?.minecraftPath == "banner" ? .legacyBannerBlockEntityTag : .ordered
             default: childContext = .ordered
             }
             return (value, previousFields[name], childContext)
@@ -204,6 +216,12 @@ private final class NBTTypeFrame {
     }
 
     func result() -> NBT { compound ? .compound(fields) : .list(type: tag, items) }
+
+    private static func isLegacyBannerItem(_ id: String) -> Bool {
+        if id == "minecraft:shield" || id == "shield" { return true }
+        guard id.hasSuffix("_banner"), !id.hasSuffix("_wall_banner") else { return false }
+        return ResourceIdentifier(id).namespace == "minecraft"
+    }
 
     private static func hasInventoryTypeRisk(_ values: [NBT], old: [NBT]) -> Bool {
         if old.contains(where: hasTypedEmptyLists) { return true }
