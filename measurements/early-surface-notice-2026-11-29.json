@@ -1,0 +1,304 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "R6. Publish the first newly available Surface tile in the current visible request and retain notification coalescing.",
+  "baseline": "measurements/first-surface-tile-2026-11-29.json",
+  "conditions": {
+    "notice": "A visible request can publish at most one early tile in a 200 ms notification window. A trailing notification publishes subsequent revisions. A single tile publishes once.",
+    "cases": "One Release process per version. Eight camera shifts with one genuinely unread source column per shift, exact height and new known coverage verified through the native map and a 160 by 160 offscreen Metal readback.",
+    "setup": "cameraToUnknownMapMS includes the test's MapSession.waitUntilIdle barrier, which can wait out the preceding notification window. The before/after comparison starts at the subsequent native read.",
+    "interpretation": "Timings are descriptive for this fixture and runner. Display cadence and live input-to-present are separate acceptance."
+  },
+  "comparison": {
+    "sourceReadMS": {
+      "baseline": {
+        "min_ms": 0.4446250095497817,
+        "median_ms": 0.48549999337410554,
+        "max_ms": 0.5171250086277723
+      },
+      "early_notice": {
+        "min_ms": 0.5102083378005773,
+        "median_ms": 0.9073333276319318,
+        "max_ms": 1.1099166586063802
+      }
+    },
+    "readToPreparedTileMS": {
+      "baseline": {
+        "min_ms": 2.5340833381051198,
+        "median_ms": 2.5773333400138654,
+        "max_ms": 2.612166659673676
+      },
+      "early_notice": {
+        "min_ms": 2.603833330795169,
+        "median_ms": 3.056583329453133,
+        "max_ms": 3.5037083289353177
+      }
+    },
+    "preparedTileToMapMS": {
+      "baseline": {
+        "min_ms": 216.82662499370053,
+        "median_ms": 219.3852291602525,
+        "max_ms": 223.44741667620838
+      },
+      "early_notice": {
+        "min_ms": 8.26408332795836,
+        "median_ms": 14.231374996597879,
+        "max_ms": 16.00029166729655
+      }
+    },
+    "mapToMetalReadbackMS": {
+      "baseline": {
+        "min_ms": 6.758541654562578,
+        "median_ms": 7.264833337103482,
+        "max_ms": 7.707750002737157
+      },
+      "early_notice": {
+        "min_ms": 4.74366667913273,
+        "median_ms": 5.410687510448042,
+        "max_ms": 6.06274999154266
+      }
+    },
+    "readToMetalReadbackMS": {
+      "baseline": {
+        "min_ms": 227.39608332631178,
+        "median_ms": 229.68912500073202,
+        "max_ms": 233.50995832879562
+      },
+      "early_notice": {
+        "min_ms": 16.121791675686836,
+        "median_ms": 23.615791666088626,
+        "max_ms": 26.450249992194586
+      }
+    }
+  },
+  "measurement": {
+    "frameSide": 1024,
+    "outputSide": 160,
+    "processID": 85122,
+    "samples": [
+      {
+        "blockY": 31,
+        "cameraToUnknownMapMS": 20.049791666679084,
+        "chunkX": 4,
+        "decodes": 1,
+        "mapToMetalReadbackMS": 4.74366667913273,
+        "newKnownCells": 256,
+        "preparedTileToMapMS": 8.26408332795836,
+        "preparedTiles": 1,
+        "readToMetalReadbackMS": 16.121791675686836,
+        "readToPreparedTileMS": 2.603833330795169,
+        "reads": 1,
+        "sourceReadMS": 0.5102083378005773,
+        "uploadedBytes": 1536,
+        "uploads": 1
+      },
+      {
+        "blockY": 47,
+        "cameraToUnknownMapMS": 198.21454166958574,
+        "chunkX": 8,
+        "decodes": 1,
+        "mapToMetalReadbackMS": 4.902458342257887,
+        "newKnownCells": 256,
+        "preparedTileToMapMS": 11.549374990863726,
+        "preparedTiles": 1,
+        "readToMetalReadbackMS": 20.13637500931509,
+        "readToPreparedTileMS": 2.886833346565254,
+        "reads": 1,
+        "sourceReadMS": 0.7977083296282217,
+        "uploadedBytes": 1536,
+        "uploads": 1
+      },
+      {
+        "blockY": 15,
+        "cameraToUnknownMapMS": 194.70683332474437,
+        "chunkX": 12,
+        "decodes": 1,
+        "mapToMetalReadbackMS": 6.06274999154266,
+        "newKnownCells": 256,
+        "preparedTileToMapMS": 16.00029166729655,
+        "preparedTiles": 1,
+        "readToMetalReadbackMS": 26.450249992194586,
+        "readToPreparedTileMS": 3.2772916747489944,
+        "reads": 1,
+        "sourceReadMS": 1.1099166586063802,
+        "uploadedBytes": 1536,
+        "uploads": 1
+      },
+      {
+        "blockY": 31,
+        "cameraToUnknownMapMS": 188.6462499969639,
+        "chunkX": 16,
+        "decodes": 1,
+        "mapToMetalReadbackMS": 5.581208344665356,
+        "newKnownCells": 256,
+        "preparedTileToMapMS": 13.897625001845881,
+        "preparedTiles": 1,
+        "readToMetalReadbackMS": 23.461291668354534,
+        "readToPreparedTileMS": 3.017333321622573,
+        "reads": 1,
+        "sourceReadMS": 0.9651250002207235,
+        "uploadedBytes": 1536,
+        "uploads": 1
+      },
+      {
+        "blockY": 47,
+        "cameraToUnknownMapMS": 191.48833333747461,
+        "chunkX": 20,
+        "decodes": 1,
+        "mapToMetalReadbackMS": 5.240166676230729,
+        "newKnownCells": 256,
+        "preparedTileToMapMS": 14.584749995265156,
+        "preparedTiles": 1,
+        "readToMetalReadbackMS": 23.770291663822718,
+        "readToPreparedTileMS": 3.0958333372836933,
+        "reads": 1,
+        "sourceReadMS": 0.84954165504314,
+        "uploadedBytes": 1536,
+        "uploads": 1
+      },
+      {
+        "blockY": 15,
+        "cameraToUnknownMapMS": 181.62808332999703,
+        "chunkX": 24,
+        "decodes": 1,
+        "mapToMetalReadbackMS": 5.19020832143724,
+        "newKnownCells": 256,
+        "preparedTileToMapMS": 12.45391667180229,
+        "preparedTiles": 1,
+        "readToMetalReadbackMS": 21.214916661847383,
+        "readToPreparedTileMS": 2.752916669123806,
+        "reads": 1,
+        "sourceReadMS": 0.8178749994840473,
+        "uploadedBytes": 1536,
+        "uploads": 1
+      },
+      {
+        "blockY": 31,
+        "cameraToUnknownMapMS": 193.54150000435766,
+        "chunkX": 28,
+        "decodes": 1,
+        "mapToMetalReadbackMS": 5.8632083382690325,
+        "newKnownCells": 256,
+        "preparedTileToMapMS": 14.625875002820976,
+        "preparedTiles": 1,
+        "readToMetalReadbackMS": 24.965875010821037,
+        "readToPreparedTileMS": 3.5037083289353177,
+        "reads": 1,
+        "sourceReadMS": 0.9730833407957107,
+        "uploadedBytes": 1536,
+        "uploads": 1
+      },
+      {
+        "blockY": 47,
+        "cameraToUnknownMapMS": 189.98412499786355,
+        "chunkX": 32,
+        "decodes": 1,
+        "mapToMetalReadbackMS": 5.76312500925269,
+        "newKnownCells": 256,
+        "preparedTileToMapMS": 14.565124991349876,
+        "preparedTiles": 1,
+        "readToMetalReadbackMS": 24.62216667481698,
+        "readToPreparedTileMS": 3.299541669548489,
+        "reads": 1,
+        "sourceReadMS": 0.9943750046659261,
+        "uploadedBytes": 1536,
+        "uploads": 1
+      }
+    ],
+    "warmReturnDecodes": 0,
+    "warmReturnMS": 11.611499998252839,
+    "warmReturnReads": 0
+  },
+  "verification": {
+    "runner": "Release first Surface tile after earlier notice and Debug notice lifecycle",
+    "runner_pid": 84997,
+    "seconds": 192.812,
+    "steps": [
+      {
+        "name": "first-surface-tile",
+        "configuration": "Release",
+        "pid": 85004,
+        "seconds": 97.142,
+        "results": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": [],
+          "slowestTests": [
+            {
+              "test": "FirstSurfaceTileMeasurementsTests/testEachNewlyReadSurfaceTileReachesTheMovedMapAndMetal()",
+              "seconds": 1.9296989440917969,
+              "result": "Passed"
+            }
+          ]
+        },
+        "log": "build/dev/runs/20261129T005133.573286Z-228639/first-surface-tile.log",
+        "log_sha256": "1fa5bd1fac07d321754ac34b94ccdfd95ef06832a8b58a64dbd1411a9c5b4f01"
+      },
+      {
+        "name": "surface-notices",
+        "configuration": "Debug",
+        "pid": 85126,
+        "seconds": 95.275,
+        "results": {
+          "result": "Passed",
+          "totalTestCount": 4,
+          "passedTests": 4,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "assertionFailures": 0,
+          "slowestTests": [
+            {
+              "test": "-[StreamingTests.MapNoticeTests testFirstNewTileInTheCurrentSurfacePublishesWithinAPendingBurst]",
+              "seconds": 0.016,
+              "result": "passed"
+            },
+            {
+              "test": "-[StreamingTests.MapNoticeTests testReadySurfaceCanBeProjectedBeforeTheCoalescedNoticeAndABurstUsesOneNotice]",
+              "seconds": 0.002,
+              "result": "passed"
+            },
+            {
+              "test": "-[StreamingTests.MapNoticeTests testOneVisibleTileDoesNotNotifyAgainAtTheEndOfItsWindow]",
+              "seconds": 0.0,
+              "result": "passed"
+            },
+            {
+              "test": "-[StreamingTests.MapNoticeTests testStopCancelsTheWaitingNoticeAndPreventsLaterTilesFromPublishing]",
+              "seconds": 0.0,
+              "result": "passed"
+            }
+          ],
+          "testFailures": []
+        },
+        "log": "build/dev/runs/20261129T005133.573286Z-228639/surface-notices.log",
+        "log_sha256": "69cef6c3fbd36a2ac09a15bb54c920d2efda2ce82b3beecbc14048174aa873be"
+      }
+    ],
+    "head": "9fde4af939249c082797252ad8af9a1068350b9f",
+    "source_sha256": "bb38958d2bec540ef1791b286b7770247d2dfd72b0268abe88e40e433486e7a3",
+    "sources_unchanged": true,
+    "changed_sources_since_baseline": [
+      "Modules/Engine/Streaming/Sources/Delivery/MapCachedSurface.swift",
+      "Modules/Engine/Streaming/Sources/Delivery/MapOverview.swift",
+      "Modules/Engine/Streaming/Sources/Delivery/MapSurfaceHistory.swift",
+      "Modules/Engine/Streaming/Tests/MapNoticeTests.swift",
+      "Modules/Features/Maps/Sources/LocalMapSession.swift",
+      "Modules/Features/Maps/Sources/MapSession.swift",
+      "Modules/Shell/Tests/FirstSurfaceTileMeasurementsTests.swift"
+    ],
+    "run_report": "build/dev/runs/20261129T005133.573286Z-228639/run.json",
+    "source_manifest": "build/dev/runs/20261129T005133.573286Z-228639/sources.json"
+  },
+  "files_sha256": {
+    "Modules/Engine/Streaming/Sources/Delivery/MapCachedSurface.swift": "127f7177a05877071ef4041991fde2efc5da8d23fab77fc04ab3d04c4f6d95fc",
+    "Modules/Engine/Streaming/Sources/Delivery/MapOverview.swift": "fcfa0418742d925c8ae8800bd68fa7cb740de03b2beed56c3232e20f5f02337e",
+    "Modules/Engine/Streaming/Sources/Delivery/MapSurfaceHistory.swift": "26e10ae5b9beb127ad109d9e838d4b6f6b93a37c8737ae57d129d7fff6d37984",
+    "Modules/Engine/Streaming/Tests/MapNoticeTests.swift": "580f9951aab6d82fa568710faa07d402be3245695e6ade12cf3ac97d18eeedd6",
+    "Modules/Features/Maps/Sources/LocalMapSession.swift": "399ea28e611c6833783de147ab72e0ce62b58f7b059161ec9e4f76d63064da8f",
+    "Modules/Features/Maps/Sources/MapSession.swift": "696db8a28061eeca0b660678e7bcfc61d62fcf34fa0379a4fef426fdb52ff2bc",
+    "Modules/Shell/Tests/FirstSurfaceTileMeasurementsTests.swift": "fae47a6a7fd499474e7d4336490ae78e385ea981f161ed93deb35e47e8de2e4d"
+  }
+}

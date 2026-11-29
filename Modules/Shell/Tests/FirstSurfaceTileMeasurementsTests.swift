@@ -150,6 +150,7 @@ import XCTest
         XCTAssertEqual(after.decodes - before.decodes, 1)
         XCTAssertGreaterThan(renderer.uploads - uploads, 0)
         XCTAssertGreaterThan(renderer.uploadedBytes - bytes, 0)
+        XCTAssertLessThan(milliseconds(tile, published), 100)
         let pixel = (outputSide / 2 + outputSide / 2 * outputSide) * 4
         XCTAssertNotEqual(rendered.pixels[pixel..<(pixel + 4)], unknown.pixels[pixel..<(pixel + 4)])
         return Sample(

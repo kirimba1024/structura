@@ -7,9 +7,9 @@ import WorldModel
 import XCTest
 
 @MainActor final class MapNoticeTests: XCTestCase {
-    private func tile(_ color: UInt32) -> MapOverviewColumn {
+    private func tile(_ color: UInt32, at address: ColumnAddress = .init(x: 0, z: 0)) -> MapOverviewColumn {
         MapOverviewColumn(
-            address: .init(x: 0, z: 0), sections: [:], surface: [UInt32](repeating: color, count: 256), heights: [Int32](repeating: 0, count: 256))
+            address: address, sections: [:], surface: [UInt32](repeating: color, count: 256), heights: [Int32](repeating: 0, count: 256))
     }
     private var geometry: MapGeometry {
         MapGeometry(bounds: BlockSelection(.zero, .init(x: 15, y: 15, z: 15)), projection: .top, mode: .surface, plane: 0)
@@ -66,6 +66,52 @@ import XCTest
         XCTAssertEqual(metrics.columns, 0)
         XCTAssertEqual(notices.value, 0)
         XCTAssertEqual(calls, 1)
+    }
+
+    func testFirstNewTileInTheCurrentSurfacePublishesWithinAPendingBurst() async throws {
+        let began = expectation(description: "Coalesced Surface notice waiting")
+        let gate = MapNoticeGate(began: began)
+        let notices = MapNoticeCounter()
+        let store = WorldStore(world: URL(fileURLWithPath: "/in-memory/map-notice-visible"))
+        let overview = MapOverview(store: store, materials: MaterialLibrary(textures: [], layers: [:]), waitForNotice: { await gate.wait() }) {
+            notices.value += 1
+        }
+        await overview.setVisibleSurface(geometry.bounds)
+        await overview.record(tile(0xff00_0001, at: .init(x: 9, z: 0)))
+        await fulfillment(of: [began], timeout: 3)
+        await overview.setVisibleSurface(BlockSelection(.init(x: 64, y: 0, z: 0), .init(x: 95, y: 15, z: 15)))
+        await overview.record(tile(0xff00_0001))
+        XCTAssertEqual(notices.value, 0)
+        let first = ColumnAddress(x: 4, z: 0)
+        await overview.record(tile(0xff00_0002, at: first))
+        XCTAssertEqual(notices.value, 1)
+        await overview.record(tile(0xff00_0003, at: .init(x: 5, z: 0)))
+        for color in 4...64 { await overview.record(tile(0xff00_0000 + UInt32(color), at: first)) }
+        XCTAssertEqual(notices.value, 1)
+        await gate.release()
+        await overview.waitForHistoryNotice()
+        XCTAssertEqual(notices.value, 2)
+        let calls = await gate.calls
+        XCTAssertEqual(calls, 1)
+        await overview.stop()
+    }
+
+    func testOneVisibleTileDoesNotNotifyAgainAtTheEndOfItsWindow() async throws {
+        let began = expectation(description: "Surface notice window waiting")
+        let gate = MapNoticeGate(began: began)
+        let notices = MapNoticeCounter()
+        let store = WorldStore(world: URL(fileURLWithPath: "/in-memory/map-notice-single"))
+        let overview = MapOverview(store: store, materials: MaterialLibrary(textures: [], layers: [:]), waitForNotice: { await gate.wait() }) {
+            notices.value += 1
+        }
+        await overview.setVisibleSurface(geometry.bounds)
+        await overview.record(tile(0xff00_0001))
+        await fulfillment(of: [began], timeout: 3)
+        XCTAssertEqual(notices.value, 1)
+        await gate.release()
+        await overview.waitForHistoryNotice()
+        XCTAssertEqual(notices.value, 1)
+        await overview.stop()
     }
 }
 

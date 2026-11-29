@@ -104,7 +104,8 @@ extension MapOverview {
                 if surfaceSourceSignatures[address] == signature { surfaceSourceSignatures[address] = nil }
                 return
             }
-            if surfaceTiles.restore(retained) { surfaceDidChange() }
+            let added = surfaceTiles.contains(address) ? nil : address
+            if surfaceTiles.restore(retained) { await surfaceDidChange(added: added) }
             return
         }
         if surfaceSources[address] == nil { surfaceSourceOrder.append(address) }
@@ -259,7 +260,7 @@ extension MapOverview {
                 version: result.entityVersion)
             await store.acceptCartographyVolume(result.volume, terrain: signature.digest)
             guard !Task.isCancelled, surfaceRequestsAllowed, surfaceSourceSignatures[request.address] == signature else { return }
-            record(result.tile, source: (signature, result.volume.fingerprint), entities: result.entities, entityVersion: result.entityVersion)
+            await record(result.tile, source: (signature, result.volume.fingerprint), entities: result.entities, entityVersion: result.entityVersion)
         } catch is CancellationError { return } catch {
             guard !Task.isCancelled, surfaceRequestsAllowed, surfaceSourceSignatures[request.address] == signature else { return }
             if let phase = decodeFailure.withLock({ $0 }), error is WorldError {

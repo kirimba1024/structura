@@ -22,6 +22,8 @@ package actor MapOverview {
     package var historyTiles: [ColumnAddress: MapSurfaceSnapshot] { surfaceTiles.snapshots }
     package var historyRevision: UInt64 = 0
     package var noticeTask: Task<Void, Never>?
+    var visibleSurface: BlockSelection?
+    var earlyNoticeRevision: UInt64?
     package var surfaceSources: [ColumnAddress: MapSurfaceSource] = [:]
     package var surfaceQueuedAt: [ColumnAddress: Double] = [:]
     package var surfaceSourceOrder: [ColumnAddress] = []
@@ -79,6 +81,11 @@ package actor MapOverview {
     }
 
     package func distanceFromCenter(_ address: ColumnAddress) -> Int { abs(address.x - localCenter.x) + abs(address.z - localCenter.z) }
+
+    package func setVisibleSurface(_ bounds: BlockSelection?) {
+        guard surfaceRequestsAllowed, !Task.isCancelled else { return }
+        visibleSurface = bounds
+    }
 
     package func waitUntilIdle() async { while let task = surfaceSourceTask { await task.value } }
 

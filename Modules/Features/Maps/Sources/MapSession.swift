@@ -37,7 +37,11 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
     }
     package var radius = 8.0
     package var projection: OrthographicProjection = .top
-    package var mode: MapMode = .surface
+    package var mode: MapMode = .surface {
+        didSet {
+            if mode != oldValue, shown { updateLocalMap() }
+        }
+    }
     package var pinnedCenter: SIMD3<Double>?
     package var slice: Int?
     package var miniCenters: [OrthographicProjection: SIMD3<Double>] = [:]
@@ -92,6 +96,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
     package var shown = false {
         didSet {
             if shown, !oldValue { focused = projection }
+            if shown != oldValue { updateLocalMap() }
         }
     }
     package var creatures: CreatureMarkers { didSet { storeSettings() } }
@@ -315,8 +320,14 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         if position != cameraPosition, !miniCenters.isEmpty { miniCenters = [:] }
         cameraPosition = position
         self.sideVisible = sideVisible
-        local.update(position: position, height: mapHeightRange, bounds: structureBounds, visible: sideVisible, force: force)
+        updateLocalMap(force: force)
         request(force: force)
+    }
+
+    private func updateLocalMap(force: Bool = false) {
+        let surfaceVisible = shown ? mode == .surface || mode == .isometric : sideVisible
+        local.update(
+            position: cameraPosition, height: mapHeightRange, bounds: structureBounds, visible: sideVisible, surfaceVisible: surfaceVisible, force: force)
     }
 
     private func request(force: Bool = false) {

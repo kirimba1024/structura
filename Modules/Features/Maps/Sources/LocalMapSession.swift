@@ -22,6 +22,7 @@ import WorldModel
     private var height = WorldHeight.overworld
     private var bounds: BlockSelection?
     private var visible = false
+    private var surfaceVisible = false
     private var desired: MapGeometry?
     private var ticket: UInt64 = 0
     private var epoch: UInt64 = 0
@@ -49,7 +50,8 @@ import WorldModel
         for plane in planes { plane.connect(store: store, materials: materials, height: height, document: document, projections: projections) }
         let overview = MapOverview(store: store, materials: materials) { [weak self] in
             guard let self, self.epoch == epoch else { return }
-            self.update(position: self.position, height: self.height, bounds: self.bounds, visible: self.visible, force: true)
+            self.update(
+                position: self.position, height: self.height, bounds: self.bounds, visible: self.visible, surfaceVisible: self.surfaceVisible, force: true)
             changed()
         }
         self.overview = overview
@@ -58,11 +60,13 @@ import WorldModel
         return overview
     }
 
-    package func update(position: SIMD3<Double>, height: WorldHeight, bounds: BlockSelection?, visible: Bool, force: Bool) {
+    package func update(position: SIMD3<Double>, height: WorldHeight, bounds: BlockSelection?, visible: Bool, surfaceVisible: Bool, force: Bool) {
+        let visibilityChanged = self.surfaceVisible != surfaceVisible
         self.position = position
         self.height = height
         self.bounds = bounds
         self.visible = visible
+        self.surfaceVisible = surfaceVisible
         for plane in planes {
             if visible {
                 plane.update(LocalMapGeometry.plane(at: position, height: height, projection: plane.projection, projects: plane.projects), force: force)
@@ -72,13 +76,14 @@ import WorldModel
         }
         let center = bounds.map { ($0.lower.vector + $0.upper.vector) / 2 } ?? position
         let geometry = LocalMapGeometry.surface(at: center, height: height, bounds: bounds)
-        guard let document, let store, overview != nil, let surface, force || desired != geometry else { return }
+        guard let document, let store, let overview, let surface, force || desired != geometry || visibilityChanged else { return }
         desired = geometry
         ticket &+= 1
         let ticket = ticket
         let epoch = epoch
         requests.start { [weak self] request in
             let address = ColumnAddress(x: Int(floor(position.x / 16)), z: Int(floor(position.z / 16)))
+            await overview.setVisibleSurface(surfaceVisible ? geometry.bounds : nil)
             await store.setCartographyCenter(address)
             let view = await document.snapshot()
             guard let self, self.epoch == epoch, requests.accepts(request) else { return }
