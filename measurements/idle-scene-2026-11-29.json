@@ -1,0 +1,211 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "O6 offscreen baseline. Two separate Release processes, Normal diagnostics, fixed camera and synthetic Java water column.",
+  "conditions": {
+    "static": "The viewport reports On demand after initial render. The offscreen harness issues zero requests during the measured interval.",
+    "animated": "The viewport reports Idle. The harness schedules 1800 offscreen requests at its 30 Hz policy and waits for Metal completion. Native water animation changes pixels.",
+    "resource_observation": "Per-mode CPU time covers the full XCTest process in the interval. GPU time is the sum of completed animation command buffers. Footprint is sampled before and after. The scheduler reports accepted work and queue sizes at both boundaries.",
+    "next_frame": "A fresh offscreen draw with the original static options returns exactly the initial pixels. The source and level.dat retain their initial bytes.",
+    "remaining_o6": "Measure a real background and hidden window, return to visible presentation, and verify status-bar wakeups and elapsed updates in an authorized window run."
+  },
+  "modes": {
+    "static": {
+      "accepted_jobs": {},
+      "activity": "On demand",
+      "animated_pixels_sha256": null,
+      "animated_textures": false,
+      "duration_seconds": 60.08878170832759,
+      "fixture_sha256": "8fee07f4bd2f559e00006f0db60e6913e8a2e0db12d7dc6671eb42fb5b1e17fd",
+      "footprint_delta_bytes": -118276096,
+      "gpu_ms_per_second": 0,
+      "gpu_submissions_completed": 0,
+      "gpu_total_ms": 0,
+      "memory_after": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 313507840,
+        "physical_footprint_bytes": 236897360,
+        "rss_bytes": 312754176,
+        "virtual_bytes": 500907737088
+      },
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 313475072,
+        "physical_footprint_bytes": 355173456,
+        "rss_bytes": 313475072,
+        "virtual_bytes": 500912209920
+      },
+      "next_offscreen_frame_ms": 12.042833332088776,
+      "offscreen_size": [
+        320,
+        180
+      ],
+      "process_cpu_ms": 81.11400000000003,
+      "process_cpu_ms_per_second": 1.3499025557504123,
+      "process_id": 79049,
+      "queue_after": {
+        "running": 0,
+        "waiting": 0
+      },
+      "queue_before": {
+        "running": 0,
+        "waiting": 0
+      },
+      "renderer_retained_frame_samples": 0,
+      "scheduled_fps": 0,
+      "still_pixels_sha256": "8c95121986100649e490b481b3eccd032739f89136c041ccdbb171942381ecec",
+      "terrain_columns": 1,
+      "thermal_after": 0,
+      "thermal_before": 0,
+      "work": {
+        "graphics_preparations": 0,
+        "map_preparations": 0,
+        "map_surface_publications": 0,
+        "map_texture_changes": 0,
+        "map_volume_decodes": 0,
+        "terrain_decodes": 0,
+        "terrain_meshes": 0,
+        "terrain_reads": 0,
+        "terrain_source_bytes": 0
+      }
+    },
+    "animated": {
+      "accepted_jobs": {
+        "Frame diagnostics": 2,
+        "Session diagnostics": 2
+      },
+      "activity": "Idle",
+      "animated_pixels_sha256": "d45a6633250ceab791c17eb81564932fbbb443313e5c3e89fdbb4d2d9ef836d3",
+      "animated_textures": true,
+      "duration_seconds": 60.0100953749934,
+      "fixture_sha256": "8fee07f4bd2f559e00006f0db60e6913e8a2e0db12d7dc6671eb42fb5b1e17fd",
+      "footprint_delta_bytes": 3227648,
+      "gpu_ms_per_second": 3.0490869807304386,
+      "gpu_submissions_completed": 1800,
+      "gpu_total_ms": 182.9760005202843,
+      "memory_after": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 318865408,
+        "physical_footprint_bytes": 360531024,
+        "rss_bytes": 318865408,
+        "virtual_bytes": 500904476672
+      },
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 315670528,
+        "physical_footprint_bytes": 357303376,
+        "rss_bytes": 315670528,
+        "virtual_bytes": 500907900928
+      },
+      "next_offscreen_frame_ms": 0.9876666736090556,
+      "offscreen_size": [
+        320,
+        180
+      ],
+      "process_cpu_ms": 1733.2079999999999,
+      "process_cpu_ms_per_second": 28.881940433013195,
+      "process_id": 79072,
+      "queue_after": {
+        "running": 0,
+        "waiting": 0
+      },
+      "queue_before": {
+        "running": 0,
+        "waiting": 0
+      },
+      "renderer_retained_frame_samples": 1200,
+      "scheduled_fps": 30,
+      "still_pixels_sha256": "8c95121986100649e490b481b3eccd032739f89136c041ccdbb171942381ecec",
+      "terrain_columns": 1,
+      "thermal_after": 0,
+      "thermal_before": 0,
+      "work": {
+        "graphics_preparations": 0,
+        "map_preparations": 0,
+        "map_surface_publications": 0,
+        "map_texture_changes": 0,
+        "map_volume_decodes": 0,
+        "terrain_decodes": 0,
+        "terrain_meshes": 0,
+        "terrain_reads": 0,
+        "terrain_source_bytes": 0
+      }
+    }
+  },
+  "verification": {
+    "configuration": "Release",
+    "target": "macOS arm64",
+    "os_build": "26B131",
+    "runner": "Release offscreen idle scene for 60 seconds per animation mode",
+    "runner_pid": 79006,
+    "seconds": 134.322,
+    "steps": [
+      {
+        "name": "build",
+        "pid": 79013,
+        "seconds": 7.108,
+        "log": "build/dev/runs/20261129T001522.393385Z-95a8df/build.log",
+        "log_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      {
+        "name": "static",
+        "pid": 79045,
+        "seconds": 63.518,
+        "log": "build/dev/runs/20261129T001522.393385Z-95a8df/static.log",
+        "log_sha256": "79d83d6b494619037a4dc17231fb9bd72ad2bbfd1d1f5da0401c7d10f4a257d5",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": [],
+          "slowestTests": [
+            {
+              "test": "IdleSceneMeasurementsTests/testMeasureReadySceneWithoutAnimation()",
+              "seconds": 61.6136360168457,
+              "result": "Passed"
+            }
+          ]
+        },
+        "selector": "StructuraTests/IdleSceneMeasurementsTests/testMeasureReadySceneWithoutAnimation"
+      },
+      {
+        "name": "animated",
+        "pid": 79068,
+        "seconds": 63.165,
+        "log": "build/dev/runs/20261129T001522.393385Z-95a8df/animated.log",
+        "log_sha256": "0c167099399c3c3bf38884a9bb719f5ef67bc4d297df097c7cdac46a15ab094f",
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 1,
+          "passedTests": 1,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": [],
+          "slowestTests": [
+            {
+              "test": "IdleSceneMeasurementsTests/testMeasureReadySceneWithAnimation()",
+              "seconds": 61.54732704162598,
+              "result": "Passed"
+            }
+          ]
+        },
+        "selector": "StructuraTests/IdleSceneMeasurementsTests/testMeasureReadySceneWithAnimation"
+      }
+    ],
+    "included_test_sources": [
+      "IdleSceneMeasurementsTests.swift",
+      "ScenarioBenchmark.swift",
+      "SceneCapture.swift"
+    ],
+    "head": "c5aa87c00e351d5faeeba43b70b6331879c5d54a",
+    "source_sha256": "15a3e710796394ba9d68e27cd424e59cb8ae19b38b1e6f4080ff148a0fc2112e",
+    "sources_unchanged": true,
+    "run_report": "build/dev/runs/20261129T001522.393385Z-95a8df/run.json",
+    "source_manifest": "build/dev/runs/20261129T001522.393385Z-95a8df/sources.json"
+  },
+  "files_sha256": {
+    "Modules/Shell/Tests/IdleSceneMeasurementsTests.swift": "c24be526ed751c8eee30c6af656fb779e02657ef8f0a72eb835e13ce981f408c"
+  }
+}
