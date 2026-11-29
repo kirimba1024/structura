@@ -61,12 +61,9 @@ extension WorldOracle {
         let selection = BlockSelection(.init(x: 510, y: 14, z: 2), .init(x: 513, y: 64, z: 15))
         let saved = try await document.readSelection(selection)
         let loaded = try await reopened.readSelection(selection)
-        guard saved.dataVersion == loaded.dataVersion, saved.size == loaded.size, saved.objects == loaded.objects,
-            (0..<saved.size.y).allSatisfy({ y in
-                (0..<saved.size.z).allSatisfy { z in
-                    (0..<saved.size.x).allSatisfy { x in saved.state(.init(x: x, y: y, z: z)) == loaded.state(.init(x: x, y: y, z: z)) }
-                }
-            })
+        let savedObjects = Dictionary(grouping: saved.objects, by: \.position)
+        let loadedObjects = Dictionary(grouping: loaded.objects, by: \.position)
+        guard saved.dataVersion == loaded.dataVersion, saved.hasSameBlocks(as: loaded), savedObjects == loadedObjects
         else { throw WorldError.invalid("The reopened document differs from its accepted Save") }
         print("Oracle sequence passed: 20 accepted edits, 20 Undo, 20 Redo, Save and independent reopen")
         return result

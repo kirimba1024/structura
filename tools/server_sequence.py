@@ -1,6 +1,7 @@
 import copy
 import gzip
 import hashlib
+import json
 import struct
 import uuid
 
@@ -11,6 +12,10 @@ SCENARIO = {"columns": [[31, 0], [32, 0], [31, 1], [32, 1]], "block": [510, 64, 
             "parentTag": "structura-parent", "offset": [16, 0, 0]}
 WORLD_VERSIONS = {"1.20.4": 3700, "1.20.5": 3837, "1.21.1": 3955}
 TYPED = '{byte:1b,short:2s,int:3,long:9007199254740993L,float:1.25f,double:2.5d,bytes:[B;1b,-2b],ints:[I;3,-4],longs:[L;5L,-6L],text:"kept",list:[{value:1s}],empty:{}}'
+TYPED_FIELDS = {"byte": (1, 1), "short": (2, 2), "int": (3, 3), "long": (4, 9007199254740993),
+                "float": (5, struct.pack(">f", 1.25)), "double": (6, struct.pack(">d", 2.5)),
+                "bytes": (7, [1, -2]), "text": (8, "kept"), "list": (9, (10, [{"value": (2, 1)}])),
+                "empty": (10, {}), "ints": (11, [3, -4]), "longs": (12, [5, -6])}
 FILLS = [
     ((510, 14, 8), (513, 17, 11), "minecraft:stone"),
     ((511, 15, 9), (512, 16, 10), "minecraft:water[level=0]"),
@@ -24,12 +29,23 @@ FILLS = [
 ]
 
 
-def console(action):
+def inventory_count_field(version):
+    return ("Count", 1) if version == "1.20.4" else ("count", 3)
+
+
+def preparation(load):
+    return load, [f"execute if loaded {x * 16} 64 {z * 16}" for x, z in SCENARIO["columns"]]
+
+
+def console(action, version):
     load = ["forceload add 496 0 527 31"]
+    count_field, count_tag = inventory_count_field(version)
+    item_data = TYPED if count_tag == 1 else "[minecraft:custom_data=" + TYPED + "]"
+    count = ("3" if action == "create" else "9") + ("b" if count_tag == 1 else "")
     seed = [
         "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "weather clear", "time set day", "kill @e",
         "setblock 510 64 2 minecraft:chest",
-        "item replace block 510 64 2 container.0 with minecraft:stone[minecraft:custom_data=" + TYPED + "] 3",
+        f"item replace block 510 64 2 container.0 with minecraft:stone{item_data} 3",
         "setblock 511 63 2 minecraft:stone",
         'setblock 511 64 2 minecraft:oak_sign{front_text:{messages:[\'{"text":"Structura"}\',\'{"text":"R3"}\',\'{"text":""}\',\'{"text":""}\']}}',
         "setblock 510 64 4 minecraft:stone",
@@ -38,7 +54,7 @@ def console(action):
     ]
     conditions = [
         "execute if block 510 64 2 minecraft:chest", "execute if block 511 64 2 minecraft:oak_sign",
-        'execute if data block 510 64 2 Items[{id:"minecraft:stone",count:' + ("3" if action == "create" else "9") + "}]",
+        'execute if data block 510 64 2 Items[{id:"minecraft:stone",' + f"{count_field}:{count}" + "}]",
         "execute if entity @e[tag=structura-parent]", "execute if entity @e[tag=structura-passenger]",
         "execute if entity @e[tag=structura-neighbor]",
         "execute if block 510 64 4 minecraft:" + ("stone" if action == "create" else "glass"),
@@ -93,10 +109,13 @@ def state(terrain, point, cache):
     return cache[key][(x % 16) + (z % 16) * 16 + (y % 16) * 256]
 
 
-def entity_records(world):
+def entity_records(world, version):
     result = {}
     def visit(node, column, parent=None):
-        identity = str(uuid.UUID(bytes=struct.pack(">4i", *node["UUID"][1])))
+        uuid_tag, words = node["UUID"]
+        if uuid_tag != 11 or len(words) != 4:
+            raise ValueError("Independent reader expected a four-int UUID")
+        identity = str(uuid.UUID(bytes=struct.pack(">4i", *words)))
         if identity in result:
             raise ValueError("Independent reader found a duplicate entity UUID")
         result[identity] = {"id": node["id"][1], "column": list(column), "parent": parent,
@@ -105,12 +124,39 @@ def entity_records(world):
         for child in node.get("Passengers", (9, (10, [])))[1][1]:
             visit(child, column, identity)
     for column, root in roots(world, "entities").items():
+        if root.get("DataVersion") != (3, WORLD_VERSIONS[version]) or root.get("Position") != (11, list(column)):
+            raise ValueError(f"Entity column {column} has the wrong version or stored address")
         for node in root["Entities"][1][1]:
             visit(node, column)
     return result
 
 
-def verify(source, edited):
+def verify_chest(original, saved, version):
+    expected = copy.deepcopy(original)
+    tag, (item_tag, items) = expected["Items"]
+    count_field, count_tag = inventory_count_field(version)
+    if tag != 9 or item_tag != 10 or len(items) != 1:
+        raise ValueError("The source chest does not contain exactly one compound item")
+    item = items[0]
+    if item.get("id") != (8, "minecraft:stone") or item.get("Slot") != (1, 0) or item.get(count_field) != (count_tag, 3):
+        raise ValueError("The source chest does not contain the seeded item with its native count type")
+    if count_tag == 1:
+        custom = item.get("tag")
+    else:
+        components = item.get("components")
+        custom = components[1].get("minecraft:custom_data") if components and components[0] == 10 else None
+    if custom != (10, TYPED_FIELDS):
+        raise ValueError("The source custom data differs from the seeded NBT types or values")
+    item[count_field] = (count_tag, 9)
+    if saved != expected:
+        raise ValueError("The saved chest differs from the source beyond the native count change")
+    stable_custom = (10, dict(sorted(custom[1].items())))
+    return {"inventory_count": 9, "inventory_count_field": count_field, "inventory_count_tag": count_tag,
+            "typed_custom_data_sha256": hashlib.sha256(encode({"data": stable_custom})).hexdigest(),
+            "typed_custom_data_tags": sorted({node[0] for node in custom[1].values()})}
+
+
+def verify(source, edited, version):
     terrain = roots(edited, "region")
     expected = {}
     for lower, upper, identifier in FILLS:
@@ -132,17 +178,14 @@ def verify(source, edited):
         return {tuple(node[axis][1] for axis in ("x", "y", "z")): node
                 for root in terrain.values() for node in root["block_entities"][1][1]}
     original_objects, saved_objects = objects(roots(source, "region")), objects(terrain)
-    chest = copy.deepcopy(original_objects[(510, 64, 2)])
-    items = chest["Items"][1][1]
-    if len(items) != 1 or items[0]["count"] != (3, 3):
-        raise ValueError("The source chest does not contain the seeded item")
-    items[0]["count"] = (3, 9)
-    if saved_objects[(510, 64, 2)] != chest or saved_objects[(511, 64, 2)] != original_objects[(511, 64, 2)]:
-        raise ValueError("The container, typed item data or unedited sign changed")
-    custom = items[0]["components"][1]["minecraft:custom_data"]
-    if custom[0] != 10 or len(custom[1]) != 12:
-        raise ValueError("The source custom data did not retain its typed fields")
-    expected_entities, actual_entities = entity_records(source), entity_records(edited)
+    inventory = verify_chest(original_objects[(510, 64, 2)], saved_objects[(510, 64, 2)], version)
+    original_sign = original_objects[(511, 64, 2)]
+    tag, (line_tag, messages) = original_sign["front_text"][1]["messages"]
+    lines = [json.loads(message) for message in messages] if tag == 9 and line_tag == 8 else []
+    text = [line.get("text") if isinstance(line, dict) else line for line in lines]
+    if text != ["Structura", "R3", "", ""] or saved_objects[(511, 64, 2)] != original_sign:
+        raise ValueError("The sign differs from the seeded text or its complete source NBT")
+    expected_entities, actual_entities = entity_records(source, version), entity_records(edited, version)
     parent = next(key for key, value in expected_entities.items() if "structura-parent" in value["tags"])
     children = [key for key, value in expected_entities.items() if value["parent"] == parent]
     if len(children) != 1:
@@ -153,6 +196,5 @@ def verify(source, edited):
     if expected_entities != actual_entities:
         raise ValueError("Independent UUID, position or passenger ownership differs")
     return {"blocks_checked": len(expected), "entities_checked": len(actual_entities), "passengers": len(children),
-            "inventory_count": 9, "typed_custom_data_sha256": hashlib.sha256(encode({"data": custom})).hexdigest(),
-            "typed_custom_data_tags": sorted({node[0] for node in custom[1].values()}),
+            **inventory, "sign_unchanged": True,
             "region_and_section_seams": True, "reader": "independent Python Anvil/NBT"}

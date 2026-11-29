@@ -1,3 +1,4 @@
+import copy
 import gzip
 import hashlib
 import json
@@ -85,6 +86,57 @@ class ServerOracleTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "level.dat must use DataVersion 3700"):
                 server_sequence.verify_version(self.root, "1.20.4", columns)
             read_regions.assert_not_called()
+
+    def test_sequence_dry_run_uses_versioned_chest_commands_and_waits_for_all_columns(self):
+        command = [sys.executable, str(oracle.ROOT / "tools/server-check.py"), "create", "--sequence",
+                   "--server-jar", str(self.root / "missing.jar"), "--eula-file", str(self.root / "missing-eula.txt"),
+                   "--oracle", str(self.root / "missing-oracle"), "--dry-run", "--version"]
+        for version, item, count in [("1.20.4", "minecraft:stone{", "Count:3b"),
+                                     ("1.20.5", "minecraft:stone[minecraft:custom_data={", "count:3"),
+                                     ("1.21.1", "minecraft:stone[minecraft:custom_data={", "count:3")]:
+            result = subprocess.run(command + [version], capture_output=True, text=True, check=True)
+            plan = json.loads(result.stdout)
+            self.assertEqual(plan["preparation_conditions"], [
+                "execute if loaded 496 64 0", "execute if loaded 512 64 0",
+                "execute if loaded 496 64 16", "execute if loaded 512 64 16"])
+            self.assertTrue(any(value.startswith("item replace block 510 64 2 container.0 with " + item)
+                                for value in plan["console"]))
+            self.assertIn('execute if data block 510 64 2 Items[{id:"minecraft:stone",' + count + "}]", plan["console"])
+        result = subprocess.run(command + ["1.20.1"], capture_output=True, text=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("The twenty-edit sequence requires Java", result.stderr)
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_sequence_chest_reader_rejects_widened_count_and_preexisting_typed_payload_loss(self):
+        world = oracle.ROOT / "fixtures/vanilla-server/1.21.1-r3"
+        terrain = server_sequence.roots(world, "region")
+        original = next(node for node in terrain[(31, 0)]["block_entities"][1][1] if node["id"] == (8, "minecraft:chest"))
+        modern_item = original["Items"][1][1][0]
+        legacy = copy.deepcopy(original)
+        legacy_item = legacy["Items"][1][1][0]
+        del legacy_item["count"]
+        legacy_item["Count"] = (1, 3)
+        legacy_item["tag"] = legacy_item.pop("components")[1]["minecraft:custom_data"]
+        for version, source, original_item, count, tag, custom in [
+            ("1.20.4", legacy, legacy_item, "Count", 1, legacy_item["tag"]),
+            ("1.20.5", original, modern_item, "count", 3, modern_item["components"][1]["minecraft:custom_data"]),
+        ]:
+            with self.subTest(version=version):
+                saved = copy.deepcopy(source)
+                saved_item = saved["Items"][1][1][0]
+                saved_item[count] = (tag, 9)
+                proof = server_sequence.verify_chest(source, saved, version)
+                self.assertEqual(proof["inventory_count_tag"], tag)
+                self.assertEqual(proof["typed_custom_data_tags"], list(range(1, 13)))
+                self.assertEqual(original_item[count], (tag, 3))
+                saved_item[count] = (4, 9)
+                with self.assertRaisesRegex(ValueError, "beyond the native count change"):
+                    server_sequence.verify_chest(source, saved, version)
+                custom[1]["list"][1][1][0]["value"] = (3, 1)
+                saved = copy.deepcopy(source)
+                saved["Items"][1][1][0][count] = (tag, 9)
+                with self.assertRaisesRegex(ValueError, "seeded NBT types or values"):
+                    server_sequence.verify_chest(source, saved, version)
 
     def test_reference_server_warning_cannot_be_a_passed_oracle(self):
         source = self.root / "source"

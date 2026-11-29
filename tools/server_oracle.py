@@ -374,7 +374,7 @@ def parser():
     value.add_argument("--output", type=Path)
     value.add_argument("--timeout", type=float, default=180)
     value.add_argument("--dry-run", action="store_true")
-    value.add_argument("--sequence", action="store_true", help="Twenty edits, Undo/Redo, Save/reopen and 100 game ticks on a four-chunk 1.21.1 corpus")
+    value.add_argument("--sequence", action="store_true", help="Twenty edits, Undo/Redo, Save/reopen and 100 game ticks on a native 1.20.4, 1.20.5 or 1.21.1 corpus")
     value.add_argument("--semantics", action="store_true", help="Compare lighting, Paint connections, plants, water and lava flow with vanilla 1.21.1")
     value.add_argument("--plants", action="store_true", help="Compare saved Paint plants with native Java 1.20.4, 1.20.5 or 1.21.1")
     value.add_argument("--fluid-interactions", action="store_true", help="Compare five bounded water/lava and basalt interactions with the native game")
@@ -404,7 +404,7 @@ def semantics_profile(args):
 
 def execute(args):
     semantics = semantics_profile(args)
-    versioned = semantics in VERSIONED_PROFILES
+    versioned = args.sequence or semantics in VERSIONED_PROFILES
     directory = args.run_directory.resolve()
     storage = require_storage_budget(ROOT)
     work = directory / "server"
@@ -446,7 +446,7 @@ def execute(args):
             if versioned:
                 report["saved_version"] = server_sequence.verify_version(edit_world, args.version, definition["columns"])
             if args.sequence:
-                report["before_ticks"] = server_sequence.verify(source, world)
+                report["before_ticks"] = server_sequence.verify(source, world, args.version)
             if semantics:
                 report["before_ticks"] = semantics.verify_before_ticks(edit_world, args.ultrawarm) if args.fluid_timing else semantics.verify_before_ticks(edit_world)
         conditions = ["execute if block 1 64 1 minecraft:chest", "execute if block 2 64 1 minecraft:oak_sign",
@@ -456,10 +456,10 @@ def execute(args):
                       "execute if block 4 64 4 minecraft:" + ("stone" if args.action == "create" else "glass")]
         load, seed = LOAD, SEED
         if args.sequence:
-            load, seed, conditions = server_sequence.console(args.action)
+            load, seed, conditions = server_sequence.console(args.action, args.version)
         if semantics:
             load, seed, conditions = semantics.console(args.action, args.dimension)
-        before = semantics.preparation(load, args.dimension) if semantics else None
+        before = semantics.preparation(load, args.dimension) if semantics else server_sequence.preparation(load) if args.sequence else None
         commands = ([] if before else load) + (seed if args.action == "create" or args.plants or args.fluid_interactions else [])
         review = serve(command, work, commands, conditions, args.version, args.timeout,
                        directory / "server.json", ticks=200 if semantics and not args.fluid_timing else 100 if args.sequence and args.action == "check" else 0,
@@ -481,7 +481,7 @@ def execute(args):
                 report["comparison"] = compare_reference(semantics, args, directory, work, world, command)
                 warnings += report["comparison"]["reference_unclassified_warnings"]
             elif args.sequence:
-                report["after_ticks"] = server_sequence.verify(source, world)
+                report["after_ticks"] = server_sequence.verify(source, world, args.version)
             else:
                 subprocess.run([str(args.oracle.resolve()), "verify", str(world), str(scenario), str(expected)], check=True)
         else:
@@ -524,8 +524,8 @@ def main():
         raise SystemExit("The mixed-fluid comparison requires Overworld 1.20.4, 1.20.5 or 1.21.1 without other profiles")
     if args.plants and (args.version not in server_sequence.WORLD_VERSIONS or args.sequence or args.semantics or args.dimension != "overworld"):
         raise SystemExit("The plant/support comparison requires Overworld 1.20.4, 1.20.5 or 1.21.1 without other profiles")
-    if args.sequence and args.version != "1.21.1":
-        raise SystemExit("The twenty-edit sequence requires version 1.21.1")
+    if args.sequence and args.version not in server_sequence.WORLD_VERSIONS:
+        raise SystemExit("The twenty-edit sequence requires Java 1.20.4, 1.20.5 or 1.21.1")
     if args.semantics and (args.version != "1.21.1" or args.sequence):
         raise SystemExit("The game semantics comparison requires 1.21.1 and cannot be combined with --sequence")
     if args.dimension != "overworld" and not args.semantics:
@@ -540,8 +540,9 @@ def main():
         raise SystemExit("timeout must be between 1 and 600 seconds")
     if args.dry_run:
         semantics = semantics_profile(args)
-        load, seed, conditions = semantics.console(args.action, args.dimension) if semantics else server_sequence.console(args.action) if args.sequence else (LOAD, SEED, [])
-        before = semantics.preparation(load, args.dimension) if semantics else None
+        load, seed, conditions = (semantics.console(args.action, args.dimension) if semantics else
+                                  server_sequence.console(args.action, args.version) if args.sequence else (LOAD, SEED, []))
+        before = semantics.preparation(load, args.dimension) if semantics else server_sequence.preparation(load) if args.sequence else None
         print(json.dumps({"status": "planned", "action": args.action, "java_command": server_command(args),
                           "eula_file": str(args.eula_file), "oracle": str(args.oracle), "world": str(args.world) if args.world else None, "dimension": args.dimension,
                           "scenario": semantics.SCENARIO if semantics else server_sequence.SCENARIO if args.sequence else SCENARIO,

@@ -1,0 +1,695 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "Twenty accepted changes, Undo/Redo, explicit Save and fresh document reopen, then native Java reads and rewrites the bounded cross-region world",
+  "verification": {
+    "runner_report": "build/dev/runs/20261129T021833.136053Z-77f63a/run.json",
+    "runner_pid": 3803,
+    "head_at_snapshot": "6f232706e573c65ded13a0c2def6ced319d67fda",
+    "source_sha256": "c962a1ce4b770c7177400d0f8eeccd00d009f3b345131e98f189c822eec96eaa",
+    "sources_unchanged": true,
+    "files_sha256": {
+      "Modules/Tools/WorldOracle/Sources/OracleEditSequence.swift": "a2866cfb404bead0ca9aaea8e4943bd81d69be9a0ddce504a4efde86dc6e248f",
+      "tools/server_oracle.py": "2767cca30aa67aa21c6865a1ed82aca0b245968bf1eb0d04a7dc64415d2b6065",
+      "tools/server_sequence.py": "fb1329389ec65d75c577d20a6be897167232ccb01a65005429b6b9fe75f823b0",
+      "tools/test_server_oracle.py": "5bd504b5f1cf471351923a1b56e2155488cb703758eef5076061737a05af45f1"
+    },
+    "processes": [
+      {
+        "name": "oracle-build",
+        "command": [
+          "swift",
+          "build",
+          "--package-path",
+          "Modules",
+          "--scratch-path",
+          "build/dev/derived/swift-debug",
+          "--product",
+          "structura-world-oracle",
+          "--configuration",
+          "debug",
+          "--jobs",
+          "2"
+        ],
+        "pid": 3810,
+        "seconds": 24.216,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/oracle-build.log"
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_server_oracle.py"
+        ],
+        "pid": 4114,
+        "seconds": 2.038,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/tool-tests.log"
+      },
+      {
+        "name": "1.20.4-create",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/loopback_launcher.py",
+          "create",
+          "--sequence",
+          "--version",
+          "1.20.4",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--timeout",
+          "120",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/1.20.4-create"
+        ],
+        "pid": 4147,
+        "seconds": 6.841,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/1.20.4-create.log"
+      },
+      {
+        "name": "1.20.4-check",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/loopback_launcher.py",
+          "check",
+          "--sequence",
+          "--version",
+          "1.20.4",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--timeout",
+          "120",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/1.20.4-check",
+          "--world",
+          "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/1.20.4-create/corpus"
+        ],
+        "pid": 4157,
+        "seconds": 8.564,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/1.20.4-check.log"
+      },
+      {
+        "name": "1.20.5-create",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/loopback_launcher.py",
+          "create",
+          "--sequence",
+          "--version",
+          "1.20.5",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--timeout",
+          "120",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/1.20.5-create"
+        ],
+        "pid": 4169,
+        "seconds": 5.975,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/1.20.5-create.log"
+      },
+      {
+        "name": "1.20.5-check",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/loopback_launcher.py",
+          "check",
+          "--sequence",
+          "--version",
+          "1.20.5",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--timeout",
+          "120",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/1.20.5-check",
+          "--world",
+          "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/1.20.5-create/corpus"
+        ],
+        "pid": 4180,
+        "seconds": 7.711,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/1.20.5-check.log"
+      },
+      {
+        "name": "1.21.1-check",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/loopback_launcher.py",
+          "check",
+          "--sequence",
+          "--version",
+          "1.21.1",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--timeout",
+          "120",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/1.21.1-check",
+          "--world",
+          "<PROJECT>/fixtures/vanilla-server/1.21.1-r3"
+        ],
+        "pid": 4191,
+        "seconds": 7.576,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T021833.136053Z-77f63a/1.21.1-check.log"
+      }
+    ]
+  },
+  "build": {
+    "executable_sha256": "3981c113313806b36dc21ca7b667a846172c76a4e8de96d7c2c1f3a8d3b5f02a",
+    "oracle_sources_compiled": true,
+    "shared_debug_cache": "build/dev/derived/swift-debug"
+  },
+  "python_tests": {
+    "passed": 37,
+    "suite": "test_server_oracle.py"
+  },
+  "baseline_control": {
+    "runner_report": "build/dev/runs/20261129T021625.882991Z-ec2e86/run.json",
+    "version": "1.21.1",
+    "reopened_comparison": "failed comparing array order",
+    "independent_pre_tick_save": {
+      "blocks_checked": 97,
+      "entities_checked": 3,
+      "passengers": 1,
+      "inventory_count": 9,
+      "inventory_count_field": "count",
+      "inventory_count_tag": 3,
+      "typed_custom_data_sha256": "32c014911b82350fc5794ba3330111ed8c2ea8ded5df374000db3c25aa605822",
+      "typed_custom_data_tags": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "sign_unchanged": true,
+      "region_and_section_seams": true,
+      "reader": "independent Python Anvil/NBT"
+    },
+    "correction": "Compare complete block entity NBT by position, compare block states with BlockClipboard.hasSameBlocks"
+  },
+  "runtime": {
+    "sandbox_profile": "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+    "loopback_launcher_sha256": "d40a092ad0930860b5c4b48c2c5777fe4e209c21e0fb51399b1f13a8515d3715",
+    "entry_point": "net.minecraft.server.Main",
+    "headless": true,
+    "existing_eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6"
+  },
+  "versions": {
+    "1.20.4": {
+      "installed_client_sha256": "9221ab461a491bf9661cd8e773a5e662aaa43d600fa7970b8c12bbfb0431b838",
+      "native_data_version": 3700,
+      "initial_corpus_bytes": 67785,
+      "initial_corpus_sha256": {
+        "provenance.json": "00e3107f5f39439b1eae057f0cad9bf12da70134bc340569a95e0f6ff8a8db16",
+        "level.dat": "5288dcf6ba9146571f1a2f90c9041e4fd478f437b1caf0095cc66a70a437df1b",
+        "region/r.0.0.mca": "9345fd10ffe1820b81acd4533c03acf88af909cf91e1cd8b4a99250cf1c0bf9d",
+        "region/r.1.0.mca": "6c1b1e144d6b0b1c42f8e87dcd703e6c72d36b5c834e148407608da4a6945056",
+        "entities/r.0.0.mca": "86668367dfddd5531ac079b7a08e26ea72893df059c0aae852d4515bb577579d",
+        "entities/r.1.0.mca": "bb9fc5d094d4c52921cc5ccecd5333b82e8ce2b667c757be3d9878724e1d1cee"
+      },
+      "source_unchanged": true,
+      "fixture_creation": {
+        "native_pid": 4149,
+        "native_process_record": "build/dev/runs/20261129T021833.136053Z-77f63a/1.20.4-create/server.json",
+        "native_log": "build/dev/runs/20261129T021833.136053Z-77f63a/1.20.4-create/server.log",
+        "conditions_passed": 7,
+        "columns_loaded": 4,
+        "local_service_requests": [
+          "/publickeys"
+        ],
+        "native_errors": [],
+        "unclassified_warnings": [],
+        "platform_warning": [
+          "[05:19:00] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+        ]
+      },
+      "original_version": {
+        "data_version": 3700,
+        "columns": 4
+      },
+      "structura_save_version": {
+        "data_version": 3700,
+        "columns": 4
+      },
+      "native_resave_version": {
+        "data_version": 3700,
+        "columns": 4
+      },
+      "accepted_edits": 20,
+      "undo": 20,
+      "redo": 20,
+      "save_reopened": true,
+      "container_payload_path": "tag",
+      "before_ticks": {
+        "blocks_checked": 97,
+        "entities_checked": 3,
+        "passengers": 1,
+        "inventory_count": 9,
+        "inventory_count_field": "Count",
+        "inventory_count_tag": 1,
+        "typed_custom_data_sha256": "32c014911b82350fc5794ba3330111ed8c2ea8ded5df374000db3c25aa605822",
+        "typed_custom_data_tags": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "sign_unchanged": true,
+        "region_and_section_seams": true,
+        "reader": "independent Python Anvil/NBT"
+      },
+      "after_ticks": {
+        "blocks_checked": 97,
+        "entities_checked": 3,
+        "passengers": 1,
+        "inventory_count": 9,
+        "inventory_count_field": "Count",
+        "inventory_count_tag": 1,
+        "typed_custom_data_sha256": "32c014911b82350fc5794ba3330111ed8c2ea8ded5df374000db3c25aa605822",
+        "typed_custom_data_tags": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "sign_unchanged": true,
+        "region_and_section_seams": true,
+        "reader": "independent Python Anvil/NBT"
+      },
+      "native_clock": {
+        "before": 38,
+        "after": 140,
+        "minimum": 100,
+        "elapsed": 102
+      },
+      "moved_entities": [
+        {
+          "column": [
+            32,
+            0
+          ],
+          "type": "minecraft:pig",
+          "uuid": "local-id-e92cafdba909"
+        },
+        {
+          "column": [
+            32,
+            0
+          ],
+          "parent": "local-id-e92cafdba909",
+          "type": "minecraft:chicken",
+          "uuid": "local-id-47d2e4c7721c"
+        }
+      ],
+      "control_entity": {
+        "column": [
+          32,
+          1
+        ],
+        "type": "minecraft:cow",
+        "uuid": "local-id-fa1254ae5c43"
+      },
+      "check": {
+        "native_pid": 4161,
+        "native_process_record": "build/dev/runs/20261129T021833.136053Z-77f63a/1.20.4-check/server.json",
+        "native_log": "build/dev/runs/20261129T021833.136053Z-77f63a/1.20.4-check/server.log",
+        "conditions_passed": 12,
+        "columns_loaded": 4,
+        "local_service_requests": [
+          "/publickeys"
+        ],
+        "native_errors": [],
+        "unclassified_warnings": [],
+        "platform_warning": [
+          "[05:19:08] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+        ]
+      }
+    },
+    "1.20.5": {
+      "installed_client_sha256": "49d5949adbb1021a7eb00c1b949f9e39934b10249cbf86d25004774d1b3ff510",
+      "native_data_version": 3837,
+      "initial_corpus_bytes": 68415,
+      "initial_corpus_sha256": {
+        "provenance.json": "dff75a533ebfbae83e076de3644e09a7f9c466c8b77614c50fcf04e28dbae9d1",
+        "level.dat": "ef3319c5f779949961b71f8e3da85488aa771bafd629b70fe2e8909e0bb3415d",
+        "region/r.0.0.mca": "467d01a658bab02ac547a9f85d8bdaa984cd462657b68598bc94d3194347e8db",
+        "region/r.1.0.mca": "083ea41ec820bd2acd09d3042b38b8019b76edf81e7cad60037394ce6459a7b3",
+        "entities/r.0.0.mca": "2878814d799bae5cf95e23f0d87c079784761584b9bce530c5afe5559e55c02c",
+        "entities/r.1.0.mca": "2eed7f39a1c26a07ccf8d8b2a85538026a2633f199333881083dea72629fafe2"
+      },
+      "source_unchanged": true,
+      "fixture_creation": {
+        "native_pid": 4171,
+        "native_process_record": "build/dev/runs/20261129T021833.136053Z-77f63a/1.20.5-create/server.json",
+        "native_log": "build/dev/runs/20261129T021833.136053Z-77f63a/1.20.5-create/server.log",
+        "conditions_passed": 7,
+        "columns_loaded": 4,
+        "local_service_requests": [
+          "/publickeys"
+        ],
+        "native_errors": [],
+        "unclassified_warnings": [],
+        "platform_warning": []
+      },
+      "original_version": {
+        "data_version": 3837,
+        "columns": 4
+      },
+      "structura_save_version": {
+        "data_version": 3837,
+        "columns": 4
+      },
+      "native_resave_version": {
+        "data_version": 3837,
+        "columns": 4
+      },
+      "accepted_edits": 20,
+      "undo": 20,
+      "redo": 20,
+      "save_reopened": true,
+      "container_payload_path": "components.minecraft:custom_data",
+      "before_ticks": {
+        "blocks_checked": 97,
+        "entities_checked": 3,
+        "passengers": 1,
+        "inventory_count": 9,
+        "inventory_count_field": "count",
+        "inventory_count_tag": 3,
+        "typed_custom_data_sha256": "32c014911b82350fc5794ba3330111ed8c2ea8ded5df374000db3c25aa605822",
+        "typed_custom_data_tags": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "sign_unchanged": true,
+        "region_and_section_seams": true,
+        "reader": "independent Python Anvil/NBT"
+      },
+      "after_ticks": {
+        "blocks_checked": 97,
+        "entities_checked": 3,
+        "passengers": 1,
+        "inventory_count": 9,
+        "inventory_count_field": "count",
+        "inventory_count_tag": 3,
+        "typed_custom_data_sha256": "32c014911b82350fc5794ba3330111ed8c2ea8ded5df374000db3c25aa605822",
+        "typed_custom_data_tags": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "sign_unchanged": true,
+        "region_and_section_seams": true,
+        "reader": "independent Python Anvil/NBT"
+      },
+      "native_clock": {
+        "before": 37,
+        "after": 139,
+        "minimum": 100,
+        "elapsed": 102
+      },
+      "moved_entities": [
+        {
+          "column": [
+            32,
+            0
+          ],
+          "type": "minecraft:pig",
+          "uuid": "local-id-4568f49a1470"
+        },
+        {
+          "column": [
+            32,
+            0
+          ],
+          "parent": "local-id-4568f49a1470",
+          "type": "minecraft:chicken",
+          "uuid": "local-id-57618accbbc1"
+        }
+      ],
+      "control_entity": {
+        "column": [
+          32,
+          1
+        ],
+        "type": "minecraft:cow",
+        "uuid": "local-id-fbfcb96a7885"
+      },
+      "check": {
+        "native_pid": 4183,
+        "native_process_record": "build/dev/runs/20261129T021833.136053Z-77f63a/1.20.5-check/server.json",
+        "native_log": "build/dev/runs/20261129T021833.136053Z-77f63a/1.20.5-check/server.log",
+        "conditions_passed": 12,
+        "columns_loaded": 4,
+        "local_service_requests": [
+          "/publickeys"
+        ],
+        "native_errors": [],
+        "unclassified_warnings": [],
+        "platform_warning": []
+      }
+    },
+    "1.21.1": {
+      "installed_client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "native_data_version": 3955,
+      "initial_corpus_bytes": 60589,
+      "initial_corpus_sha256": {
+        "provenance.json": "046e7738e89bb0e5436a1b7a5c45d8aa18d2c9788bcaf47074bd9273be9f60cc",
+        "level.dat": "398ea930b7407935f3243ecb6483254bcb421e673bbca63efd2da4b46f91f102",
+        "region/r.0.0.mca": "c1f47bdc6fa1b831751e0bfbc62aa570b4d2f79491f59f1f856abbe01a8c5c58",
+        "region/r.1.0.mca": "b55e39a9f31d7fe629db42a329e8ed369e225a7ff2c318fa9a44b51398d0e8ef",
+        "entities/r.0.0.mca": "cd335b36ecceb7f85ca0bcb1b4beda654bc646d8e4a41b8ec5d7a7db880baa8c",
+        "entities/r.1.0.mca": "2c4b9a8f22f8e5a5ba5e243cbcb952cea37eaaf54639bffa8582ff7c7907d5f0"
+      },
+      "source_unchanged": true,
+      "fixture_creation": {
+        "existing_fixture": "fixtures/vanilla-server/1.21.1-r3"
+      },
+      "original_version": {
+        "data_version": 3955,
+        "columns": 4
+      },
+      "structura_save_version": {
+        "data_version": 3955,
+        "columns": 4
+      },
+      "native_resave_version": {
+        "data_version": 3955,
+        "columns": 4
+      },
+      "accepted_edits": 20,
+      "undo": 20,
+      "redo": 20,
+      "save_reopened": true,
+      "container_payload_path": "components.minecraft:custom_data",
+      "before_ticks": {
+        "blocks_checked": 97,
+        "entities_checked": 3,
+        "passengers": 1,
+        "inventory_count": 9,
+        "inventory_count_field": "count",
+        "inventory_count_tag": 3,
+        "typed_custom_data_sha256": "32c014911b82350fc5794ba3330111ed8c2ea8ded5df374000db3c25aa605822",
+        "typed_custom_data_tags": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "sign_unchanged": true,
+        "region_and_section_seams": true,
+        "reader": "independent Python Anvil/NBT"
+      },
+      "after_ticks": {
+        "blocks_checked": 97,
+        "entities_checked": 3,
+        "passengers": 1,
+        "inventory_count": 9,
+        "inventory_count_field": "count",
+        "inventory_count_tag": 3,
+        "typed_custom_data_sha256": "32c014911b82350fc5794ba3330111ed8c2ea8ded5df374000db3c25aa605822",
+        "typed_custom_data_tags": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12
+        ],
+        "sign_unchanged": true,
+        "region_and_section_seams": true,
+        "reader": "independent Python Anvil/NBT"
+      },
+      "native_clock": {
+        "before": 28,
+        "after": 130,
+        "minimum": 100,
+        "elapsed": 102
+      },
+      "moved_entities": [
+        {
+          "column": [
+            32,
+            0
+          ],
+          "type": "minecraft:pig",
+          "uuid": "local-id-5cf41e9b641b"
+        },
+        {
+          "column": [
+            32,
+            0
+          ],
+          "parent": "local-id-5cf41e9b641b",
+          "type": "minecraft:chicken",
+          "uuid": "local-id-46945b2ca4bb"
+        }
+      ],
+      "control_entity": {
+        "column": [
+          32,
+          1
+        ],
+        "type": "minecraft:cow",
+        "uuid": "local-id-ead19d4b8cb2"
+      },
+      "check": {
+        "native_pid": 4195,
+        "native_process_record": "build/dev/runs/20261129T021833.136053Z-77f63a/1.21.1-check/server.json",
+        "native_log": "build/dev/runs/20261129T021833.136053Z-77f63a/1.21.1-check/server.log",
+        "conditions_passed": 12,
+        "columns_loaded": 4,
+        "local_service_requests": [
+          "/publickeys"
+        ],
+        "native_errors": [],
+        "unclassified_warnings": [],
+        "platform_warning": []
+      }
+    }
+  },
+  "cleanup": {
+    "temporary_worlds_and_corpora_removed": 14,
+    "temporary_file_bytes_removed": 78215105,
+    "tracked_fixture_unchanged": true
+  }
+}
