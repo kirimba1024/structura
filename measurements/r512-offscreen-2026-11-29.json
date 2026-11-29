@@ -1,0 +1,604 @@
+{
+  "date": "2026-11-29",
+  "input_integrity": {
+    "after_sha256": "23b95a41b0b11f18d9626c515b715fc03f068e4cdc51f7288b4c574d7607f7f2",
+    "before_sha256": "23b95a41b0b11f18d9626c515b715fc03f068e4cdc51f7288b4c574d7607f7f2",
+    "bytes": 2042792939,
+    "copy_count": 0,
+    "files": 799,
+    "matched": true,
+    "method": "SHA-256 of sorted relative path and size headers and all file bytes before and after the run",
+    "world": "A"
+  },
+  "method": {
+    "cold_warm": "Fresh sessions with a shared temporary terrain cache. The OS file cache is uncontrolled and the input is read before the run for SHA-256.",
+    "exact": "Completed frame after the requested center has settled all 3,357 columns. Fixed lighting, weather and texture animation settings.",
+    "first_terrain": "First completed offscreen frame carrying scene geometry.",
+    "memory": "Maximum sampled process RSS and physical footprint. The figures are lower bounds for the operation peaks.",
+    "seams": "Separate signed chunk and section geometry, center/face/corner remeshing at two heights, and cancellation of stale reads and installs."
+  },
+  "r512": {
+    "cold": {
+      "document_and_offscreen_setup_ms": 314.95008333877195,
+      "sampled_memory": {
+        "attempted_samples": 427,
+        "interval_ms": 10,
+        "max_gap_ms": 15.112583336303942,
+        "max_observed_footprint_bytes": 1923024840,
+        "max_observed_rss_bytes": 1447723008
+      },
+      "stages": [
+        {
+          "cache_misses": 3357,
+          "camera": [
+            16,
+            114,
+            16
+          ],
+          "center": [
+            1,
+            1
+          ],
+          "column_mesh_builds_total": 3357,
+          "decodes_total": 3621,
+          "disk_hits": 0,
+          "encode_cpu_ms": {
+            "maximum": 3.404083,
+            "p50": 1.484167,
+            "p95": 2.80525
+          },
+          "exact": {
+            "drawCalls": 3596,
+            "elapsedMilliseconds": 5285.261916666059,
+            "encodeMilliseconds": 2.80225,
+            "gpuMilliseconds": 7.124916664906777,
+            "quads": 6600179,
+            "requestMilliseconds": 10.815833331434987,
+            "visibleColumns": 1216
+          },
+          "exact_pixel_sha256": "43c98c86d71774560186e6894c201c4c7113b074ea072ffdb4fe34b5ccab8522",
+          "failed": 0,
+          "first": {
+            "drawCalls": 321,
+            "elapsedMilliseconds": 330.20124999166,
+            "encodeMilliseconds": 1.499292,
+            "gpuMilliseconds": 8.130916656227782,
+            "quads": 586936,
+            "requestMilliseconds": 15.205333329504356,
+            "visibleColumns": 117
+          },
+          "first_terrain": {
+            "drawCalls": 321,
+            "elapsedMilliseconds": 330.20124999166,
+            "encodeMilliseconds": 1.499292,
+            "gpuMilliseconds": 8.130916656227782,
+            "quads": 586936,
+            "requestMilliseconds": 15.205333329504356,
+            "visibleColumns": 117
+          },
+          "frames": 289,
+          "gpu_geometry_bytes": 391267284,
+          "gpu_ms": {
+            "maximum": 9.966208337573335,
+            "p50": 6.693583345622756,
+            "p95": 8.67737500811927
+          },
+          "loaded": 3357,
+          "memory_at_exact_frame": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1439563776,
+            "physical_footprint_bytes": 1919256520,
+            "rss_bytes": 1439563776
+          },
+          "missing": 0,
+          "name": "open",
+          "process_cpu_ms": 36899.895000000004,
+          "request_to_completion_ms": {
+            "maximum": 15.205333329504356,
+            "p50": 9.295958327129483,
+            "p95": 11.466500000096858
+          },
+          "requested": 3357,
+          "source_reads_total": 6974,
+          "terrain_section_builds_total": 36405
+        }
+      ],
+      "superseded_teleport_active_jobs": 0
+    },
+    "cold_warm_return_exact_pixel_sha256": "43c98c86d71774560186e6894c201c4c7113b074ea072ffdb4fe34b5ccab8522",
+    "device": "Apple M4 Pro",
+    "radius_blocks": 512,
+    "resolution": [
+      1280,
+      720
+    ],
+    "resources_cpu_ms": 855.868,
+    "resources_wall_ms": 873.3743749908172,
+    "thermal_after": 0,
+    "thermal_before": 0,
+    "warm": {
+      "document_and_offscreen_setup_ms": 30.399000010220334,
+      "sampled_memory": {
+        "attempted_samples": 1038,
+        "interval_ms": 10,
+        "max_gap_ms": 15.125666657695547,
+        "max_observed_footprint_bytes": 1865140408,
+        "max_observed_rss_bytes": 1738571776
+      },
+      "stages": [
+        {
+          "cache_misses": 901,
+          "camera": [
+            16,
+            114,
+            16
+          ],
+          "center": [
+            1,
+            1
+          ],
+          "column_mesh_builds_total": 901,
+          "decodes_total": 3153,
+          "disk_hits": 2456,
+          "encode_cpu_ms": {
+            "maximum": 3.347375,
+            "p50": 1.386625,
+            "p95": 2.746625
+          },
+          "exact": {
+            "drawCalls": 3596,
+            "elapsedMilliseconds": 3448.6565833358327,
+            "encodeMilliseconds": 2.797416,
+            "gpuMilliseconds": 7.374083332251757,
+            "quads": 6600179,
+            "requestMilliseconds": 11.133416657685302,
+            "visibleColumns": 1216
+          },
+          "exact_pixel_sha256": "43c98c86d71774560186e6894c201c4c7113b074ea072ffdb4fe34b5ccab8522",
+          "failed": 0,
+          "first": {
+            "drawCalls": 0,
+            "elapsedMilliseconds": 33.6855000059586,
+            "encodeMilliseconds": 0.381791,
+            "gpuMilliseconds": 0.09437500557396561,
+            "quads": 0,
+            "requestMilliseconds": 3.2820416672620922,
+            "visibleColumns": 0
+          },
+          "first_terrain": {
+            "drawCalls": 6,
+            "elapsedMilliseconds": 35.17508333607111,
+            "encodeMilliseconds": 0.065375,
+            "gpuMilliseconds": 0.6516249995911494,
+            "quads": 13805,
+            "requestMilliseconds": 1.3101249933242798,
+            "visibleColumns": 2
+          },
+          "frames": 202,
+          "gpu_geometry_bytes": 391267284,
+          "gpu_ms": {
+            "maximum": 9.584041661582887,
+            "p50": 6.753749999916181,
+            "p95": 8.036666666157544
+          },
+          "loaded": 3357,
+          "memory_at_exact_frame": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1512308736,
+            "physical_footprint_bytes": 1632798712,
+            "rss_bytes": 1512308736
+          },
+          "missing": 0,
+          "name": "open",
+          "process_cpu_ms": 22915.394,
+          "request_to_completion_ms": {
+            "maximum": 12.06475000071805,
+            "p50": 9.19854166568257,
+            "p95": 11.133416657685302
+          },
+          "requested": 3357,
+          "source_reads_total": 6974,
+          "terrain_section_builds_total": 9741
+        },
+        {
+          "cache_misses": 1356,
+          "camera": [
+            143.9999999999998,
+            114,
+            16
+          ],
+          "center": [
+            8,
+            1
+          ],
+          "column_mesh_builds_total": 1356,
+          "decodes_total": 3722,
+          "disk_hits": 2456,
+          "encode_cpu_ms": {
+            "maximum": 4.318,
+            "p50": 3.188833,
+            "p95": 3.69575
+          },
+          "exact": {
+            "drawCalls": 3723,
+            "elapsedMilliseconds": 2114.958000005572,
+            "encodeMilliseconds": 2.729375,
+            "gpuMilliseconds": 6.809625003370456,
+            "quads": 6803299,
+            "requestMilliseconds": 10.589625002467074,
+            "visibleColumns": 1259
+          },
+          "exact_pixel_sha256": "b9084c1e927fc015aa9b97e20995425f829b6a1800e777ed6848260ab62becb2",
+          "failed": 0,
+          "first": {
+            "drawCalls": 3603,
+            "elapsedMilliseconds": 11.066500010201707,
+            "encodeMilliseconds": 2.796416,
+            "gpuMilliseconds": 7.252333336509764,
+            "quads": 6617117,
+            "requestMilliseconds": 11.012958333594725,
+            "visibleColumns": 1218
+          },
+          "first_terrain": {
+            "drawCalls": 3603,
+            "elapsedMilliseconds": 11.066500010201707,
+            "encodeMilliseconds": 2.796416,
+            "gpuMilliseconds": 7.252333336509764,
+            "quads": 6617117,
+            "requestMilliseconds": 11.012958333594725,
+            "visibleColumns": 1218
+          },
+          "frames": 121,
+          "gpu_geometry_bytes": 405918796,
+          "gpu_ms": {
+            "maximum": 8.53287499921862,
+            "p50": 7.23137499880977,
+            "p95": 8.15662500099279
+          },
+          "loaded": 3357,
+          "memory_at_exact_frame": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1637515264,
+            "physical_footprint_bytes": 1756727360,
+            "rss_bytes": 1637515264
+          },
+          "missing": 0,
+          "name": "flight",
+          "process_cpu_ms": 11011.457000000002,
+          "request_to_completion_ms": {
+            "maximum": 13.492708327248693,
+            "p50": 11.335500006680377,
+            "p95": 12.186416672193445
+          },
+          "requested": 3357,
+          "source_reads_total": 7905,
+          "terrain_section_builds_total": 14310
+        },
+        {
+          "cache_misses": 4713,
+          "camera": [
+            1552,
+            114,
+            16
+          ],
+          "center": [
+            97,
+            1
+          ],
+          "column_mesh_builds_total": 4713,
+          "decodes_total": 7343,
+          "disk_hits": 2456,
+          "encode_cpu_ms": {
+            "maximum": 3.139167,
+            "p50": 1.42275,
+            "p95": 2.723458
+          },
+          "exact": {
+            "drawCalls": 3467,
+            "elapsedMilliseconds": 5099.783333324012,
+            "encodeMilliseconds": 2.740375,
+            "gpuMilliseconds": 7.305708335479721,
+            "quads": 5450809,
+            "requestMilliseconds": 10.853958330699243,
+            "visibleColumns": 1227
+          },
+          "exact_pixel_sha256": "3916b07528ce388111ef47f819fb8d0b0765010f44e5ec4d7cfb4b5ce23e72ea",
+          "failed": 0,
+          "first": {
+            "drawCalls": 0,
+            "elapsedMilliseconds": 1.7004999972414225,
+            "encodeMilliseconds": 0.069708,
+            "gpuMilliseconds": 0.0356250093318522,
+            "quads": 0,
+            "requestMilliseconds": 0.9089999948628247,
+            "visibleColumns": 0
+          },
+          "first_terrain": {
+            "drawCalls": 3,
+            "elapsedMilliseconds": 19.41104166326113,
+            "encodeMilliseconds": 0.029125,
+            "gpuMilliseconds": 0.030083334422670305,
+            "quads": 6611,
+            "requestMilliseconds": 0.6662916712230071,
+            "visibleColumns": 1
+          },
+          "frames": 303,
+          "gpu_geometry_bytes": 366303360,
+          "gpu_ms": {
+            "maximum": 10.257375004584901,
+            "p50": 6.710291665513068,
+            "p95": 8.561624999856576
+          },
+          "loaded": 3357,
+          "memory_at_exact_frame": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1667203072,
+            "physical_footprint_bytes": 1786448008,
+            "rss_bytes": 1667203072
+          },
+          "missing": 0,
+          "name": "teleport",
+          "process_cpu_ms": 35747.003,
+          "request_to_completion_ms": {
+            "maximum": 13.279291655635461,
+            "p50": 9.271624992834404,
+            "p95": 11.171666657901369
+          },
+          "requested": 3357,
+          "source_reads_total": 14884,
+          "terrain_section_builds_total": 49839
+        },
+        {
+          "cache_misses": 4715,
+          "camera": [
+            16,
+            114,
+            16
+          ],
+          "center": [
+            1,
+            1
+          ],
+          "column_mesh_builds_total": 4715,
+          "decodes_total": 7365,
+          "disk_hits": 5811,
+          "encode_cpu_ms": {
+            "maximum": 3.361042,
+            "p50": 1.422875,
+            "p95": 2.72775
+          },
+          "exact": {
+            "drawCalls": 3596,
+            "elapsedMilliseconds": 2053.0434166721534,
+            "encodeMilliseconds": 2.72775,
+            "gpuMilliseconds": 7.394625004963018,
+            "quads": 6600179,
+            "requestMilliseconds": 11.164625000674278,
+            "visibleColumns": 1216
+          },
+          "exact_pixel_sha256": "43c98c86d71774560186e6894c201c4c7113b074ea072ffdb4fe34b5ccab8522",
+          "failed": 0,
+          "first": {
+            "drawCalls": 0,
+            "elapsedMilliseconds": 40.65225001249928,
+            "encodeMilliseconds": 1.153167,
+            "gpuMilliseconds": 0.03004167228937149,
+            "quads": 0,
+            "requestMilliseconds": 40.23929167306051,
+            "visibleColumns": 0
+          },
+          "first_terrain": {
+            "drawCalls": 37,
+            "elapsedMilliseconds": 50.99687501206063,
+            "encodeMilliseconds": 0.125208,
+            "gpuMilliseconds": 1.0425833315821365,
+            "quads": 87057,
+            "requestMilliseconds": 1.75275000219699,
+            "visibleColumns": 12
+          },
+          "frames": 118,
+          "gpu_geometry_bytes": 391267284,
+          "gpu_ms": {
+            "maximum": 11.07445833622478,
+            "p50": 6.891291675856337,
+            "p95": 8.490958338370547
+          },
+          "loaded": 3357,
+          "memory_at_exact_frame": {
+            "compressed_bytes": 0,
+            "peak_rss_bytes": 1738506240,
+            "physical_footprint_bytes": 1858128056,
+            "rss_bytes": 1738506240
+          },
+          "missing": 0,
+          "name": "return",
+          "process_cpu_ms": 8718.778999999995,
+          "request_to_completion_ms": {
+            "maximum": 40.23929167306051,
+            "p50": 9.47850001102779,
+            "p95": 11.312916671158746
+          },
+          "requested": 3357,
+          "source_reads_total": 21859,
+          "terrain_section_builds_total": 49859
+        }
+      ],
+      "superseded_teleport_active_jobs": 4
+    }
+  },
+  "remeshing": {
+    "cases": [
+      {
+        "accepted_ms": 4.506583325564861,
+        "decodes": 0,
+        "edit_location": "center",
+        "meshed_sections": 216,
+        "process_cpu_ms": 78.40199999999999,
+        "reads": 0,
+        "ready_ms": 24.18312500230968,
+        "rebuilt_columns": 9,
+        "sections_per_column": 24,
+        "undo_meshed_sections": 216
+      },
+      {
+        "accepted_ms": 0.17312500858679414,
+        "decodes": 0,
+        "edit_location": "face",
+        "meshed_sections": 216,
+        "process_cpu_ms": 73.517,
+        "reads": 0,
+        "ready_ms": 19.608000002335757,
+        "rebuilt_columns": 9,
+        "sections_per_column": 24,
+        "undo_meshed_sections": 216
+      },
+      {
+        "accepted_ms": 0.15587499365210533,
+        "decodes": 0,
+        "edit_location": "corner",
+        "meshed_sections": 216,
+        "process_cpu_ms": 74.053,
+        "reads": 0,
+        "ready_ms": 19.776166664087214,
+        "rebuilt_columns": 9,
+        "sections_per_column": 24,
+        "undo_meshed_sections": 216
+      },
+      {
+        "accepted_ms": 0.1723750028759241,
+        "decodes": 0,
+        "edit_location": "center",
+        "meshed_sections": 576,
+        "process_cpu_ms": 191.27800000000002,
+        "reads": 0,
+        "ready_ms": 51.133666667738,
+        "rebuilt_columns": 9,
+        "sections_per_column": 64,
+        "undo_meshed_sections": 576
+      },
+      {
+        "accepted_ms": 0.17349999689031392,
+        "decodes": 0,
+        "edit_location": "face",
+        "meshed_sections": 576,
+        "process_cpu_ms": 191.61799999999994,
+        "reads": 0,
+        "ready_ms": 51.15333333378658,
+        "rebuilt_columns": 9,
+        "sections_per_column": 64,
+        "undo_meshed_sections": 576
+      },
+      {
+        "accepted_ms": 0.16616667562630028,
+        "decodes": 0,
+        "edit_location": "corner",
+        "meshed_sections": 576,
+        "process_cpu_ms": 189.0820000000001,
+        "reads": 0,
+        "ready_ms": 50.48558334237896,
+        "rebuilt_columns": 9,
+        "sections_per_column": 64,
+        "undo_meshed_sections": 576
+      }
+    ],
+    "counter": "Non-air sections evaluated by the terrain mesher, including sections rejected after the halo occlusion check",
+    "pid": 44508,
+    "scope": "Release; temporary Anvil fixture with nine solid columns; CPU terrain meshing with a recording destination"
+  },
+  "scope": "M1/M2, Release, R512 cold/warm terrain product cache, flight, superseded teleport and return on read-only world A, offscreen Metal 1280×720",
+  "status": "passed",
+  "verification": {
+    "configuration": "Release",
+    "files_sha256": {
+      "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "924dec6b89c381d6d678c1ec6e28a37512f400c4163576b43066a470d97f580b",
+      "Modules/Engine/Streaming/Sources/Delivery/TerrainCoordinator.swift": "ac3c1e75224c247e93d4343aaec55a9fc1127682c498a91fd03515e8b9f74f2c",
+      "Modules/Shell/Tests/FullRouteMeasurementDriver.swift": "364a1c3e682583d65ae398c50a08709bd8aed71fc6326aa1ad41eae70338da31",
+      "Modules/Shell/Tests/LocalRemeshingAuditTests.swift": "43d2e7ab847178fa7b1cd528b149cf9af435e57a5c4cc427a066ba04c379698e",
+      "Modules/Shell/Tests/MetalResourceRegressionTests.swift": "7ec5af6c9c1283bb753732312956cba78ea281eb5ca405268828cfc4402ef0cd",
+      "Modules/Shell/Tests/R512StreamingMeasurementsTests.swift": "fd409d188911ac1312544baae24dcfce1c1ec9ff6a91ee06338183863238b577",
+      "Modules/Shell/Tests/StreamingTests.swift": "4a3c6df0bd45242d5f9311da1c8ebb3f2f79571723cc68f29ddacbca029e4605",
+      "Modules/Shell/Tests/WorldEditGeometryTests.swift": "0b3bcf9382cce86b65c4ca5c7b0e6133b6f4cef61dcbd99d5fbd449df5a568f6"
+    },
+    "head": "730f9de06dfb70573e1def278b34cad484d3d7db",
+    "passed_cases": [
+      {
+        "result": "Passed",
+        "seconds": 0.5906070470809937,
+        "test": "LocalRemeshingAuditTests/testSingleEditCountsSectionsAtTwoWorldHeights()"
+      },
+      {
+        "result": "Passed",
+        "seconds": 0.028187036514282227,
+        "test": "MetalResourceRegressionTests/testTextureAnimationCanPauseAndResumeAcrossReusableModelSlots()"
+      },
+      {
+        "result": "Passed",
+        "seconds": 0.026980996131896973,
+        "test": "WorldEditGeometryTests/testEraseCancelApplyUndoRedoKeepExactFacesAcrossChunkAndSectionBoundaries()"
+      },
+      {
+        "result": "Passed",
+        "seconds": 0.009952068328857422,
+        "test": "StreamingTests/testFailureFromOldAreaIsDiscarded()"
+      },
+      {
+        "result": "Passed",
+        "seconds": 0.009672999382019043,
+        "test": "StreamingTests/testStopDiscardsDelayedInstallation()"
+      },
+      {
+        "result": "Passed",
+        "seconds": 19.203070998191833,
+        "test": "R512StreamingMeasurementsTests/testColdWarmFlightAndTeleportCompleteExactFrames()"
+      }
+    ],
+    "runs": [
+      {
+        "command": [
+          "./dev",
+          "test",
+          "R512StreamingMeasurementsTests/testColdWarmFlightAndTeleportCompleteExactFrames",
+          "LocalRemeshingAuditTests/testSingleEditCountsSectionsAtTwoWorldHeights",
+          "StreamingTests/testFailureFromOldAreaIsDiscarded",
+          "StreamingTests/testStopDiscardsDelayedInstallation",
+          "WorldEditGeometryTests/testEraseCancelApplyUndoRedoKeepExactFacesAcrossChunkAndSectionBoundaries",
+          "MetalResourceRegressionTests/testTextureAnimationCanPauseAndResumeAcrossReusableModelSlots",
+          "--configuration",
+          "Release"
+        ],
+        "failed": 0,
+        "passed": 5,
+        "run": "build/dev/runs/20261129T063441.509247Z-ca4e79",
+        "runner_pid": 44245,
+        "skipped": [
+          "R512StreamingMeasurementsTests/testColdWarmFlightAndTeleportCompleteExactFrames"
+        ],
+        "step_pid": 44254,
+        "test_pid": 44508
+      },
+      {
+        "command": [
+          "./dev",
+          "test",
+          "R512StreamingMeasurementsTests/testColdWarmFlightAndTeleportCompleteExactFrames",
+          "--configuration",
+          "Release"
+        ],
+        "environment": {
+          "STRUCTURA_PERFORMANCE": "1",
+          "STRUCTURA_PERFORMANCE_OUTPUT": "Writable report directory",
+          "TEST_RUNNER_STRUCTURA_OPENING_WORLD": "Absolute path to read-only world A"
+        },
+        "failed": 0,
+        "passed": 1,
+        "run": "build/dev/runs/20261129T064257.266559Z-804efd",
+        "runner_pid": 44530,
+        "skipped": [],
+        "step_pid": 44539,
+        "test_pid": 44567
+      }
+    ],
+    "source_sha256": "4db47cc2733c59b0bde65ea368cb1cb1d12ed4b28722366aa4e4253aa6312fa6",
+    "sources_unchanged": true
+  }
+}
