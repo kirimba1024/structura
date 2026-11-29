@@ -36,8 +36,35 @@ package enum NBTTypePreservation {
 private enum NBTTypeContext: Equatable {
     case ordered, customData
     case inventory(slotKey: String)
-    case listEntries(field: String, identityKey: String?)
-    case entities, itemComponents, legacyCrossbowTag
+    case listEntries(field: String, identity: NBTListIdentity?)
+    case entities, itemComponents, attributeModifiers, legacyCrossbowTag
+}
+
+private enum NBTListIdentity: Equatable {
+    case item, attributeModifier
+
+    struct Key: Hashable {
+        let id: NBT
+        let attribute: NBTString?
+    }
+
+    func key(for value: NBT) -> Key? {
+        switch self {
+        case .item:
+            return value["id"]?.text.map { Key(id: .string($0), attribute: nil) }
+        case .attributeModifier:
+            guard let attribute = value["type"]?.text else { return nil }
+            let id: NBT
+            if let identifier = value["id"]?.text {
+                id = .string(identifier)
+            } else if case .ints(let uuid)? = value["uuid"], uuid.count == 4 {
+                id = .ints(uuid)
+            } else {
+                return nil
+            }
+            return Key(id: id, attribute: NBTString(attribute))
+        }
+    }
 }
 
 private final class NBTTypeFrame {
@@ -87,8 +114,8 @@ private final class NBTTypeFrame {
             }
             switch kind {
             case .entities where type == 10 && oldType == 10: matchedEntries = try Self.matchEntities(values, old: old)
-            case .listEntries(let field, let identityKey) where type == 10 && oldType == 10:
-                matchedEntries = try Self.matchListEntries(values, old: old, field: field, identityKey: identityKey)
+            case .listEntries(let field, let identity) where type == 10 && oldType == 10:
+                matchedEntries = try Self.matchListEntries(values, old: old, field: field, identity: identity)
             default: matchedEntries = nil
             }
             items.reserveCapacity(values.count)
@@ -110,13 +137,17 @@ private final class NBTTypeFrame {
             case "minecraft:custom_data" where context == .itemComponents: childContext = .customData
             case "minecraft:container" where context == .itemComponents: childContext = .inventory(slotKey: "slot")
             case "minecraft:charged_projectiles", "minecraft:bundle_contents":
-                childContext = context == .itemComponents ? .listEntries(field: name, identityKey: "id") : .ordered
+                childContext = context == .itemComponents ? .listEntries(field: name, identity: .item) : .ordered
             case "minecraft:bees" where context == .itemComponents:
-                childContext = .listEntries(field: name, identityKey: nil)
+                childContext = .listEntries(field: name, identity: nil)
+            case "minecraft:attribute_modifiers" where context == .itemComponents:
+                childContext = value.tag == 10 ? .attributeModifiers : .listEntries(field: name, identity: .attributeModifier)
+            case "modifiers" where context == .attributeModifiers:
+                childContext = .listEntries(field: "minecraft:attribute_modifiers.modifiers", identity: .attributeModifier)
             case "tag" where previousFields["id"]?.text == "minecraft:crossbow" && previousFields["Count"]?.integer != nil && previousFields["count"] == nil:
                 childContext = .legacyCrossbowTag
             case "ChargedProjectiles" where context == .legacyCrossbowTag:
-                childContext = .listEntries(field: "tag.ChargedProjectiles", identityKey: "id")
+                childContext = .listEntries(field: "tag.ChargedProjectiles", identity: .item)
             default: childContext = .ordered
             }
             return (value, previousFields[name], childContext)
@@ -138,12 +169,8 @@ private final class NBTTypeFrame {
             && listTypeAgreement(for: values, from: old) == .ambiguous
     }
 
-    private static func matchListEntries(_ values: [NBT], old: [NBT], field: String, identityKey: String?) throws -> [NBT?]? {
+    private static func matchListEntries(_ values: [NBT], old: [NBT], field: String, identity: NBTListIdentity?) throws -> [NBT?]? {
         guard values.contains(where: hasEmptyList), old.contains(where: hasListType) else { return nil }
-        func identity(_ value: NBT) -> NBTString? {
-            guard let identityKey else { return nil }
-            return value[identityKey]?.text.map(NBTString.init)
-        }
         var matches = [NBT?](repeating: nil, count: values.count)
         var used = Set<Int>()
         var withoutBaseline = Set<Int>()
@@ -176,9 +203,9 @@ private final class NBTTypeFrame {
         for (text, indices) in currentText {
             try pair(indices, from: oldText[text] ?? [], identicalText: true)
         }
-        let remainingOld = Dictionary(grouping: old.indices.filter { !used.contains($0) }) { identity(old[$0]) }
+        let remainingOld = Dictionary(grouping: old.indices.filter { !used.contains($0) }) { identity?.key(for: old[$0]) }
         let remainingCurrent = Dictionary(grouping: values.indices.filter { matches[$0] == nil && !withoutBaseline.contains($0) }) {
-            identity(values[$0])
+            identity?.key(for: values[$0])
         }
         for (id, indices) in remainingCurrent {
             try pair(indices, from: remainingOld[id] ?? [], identicalText: false)

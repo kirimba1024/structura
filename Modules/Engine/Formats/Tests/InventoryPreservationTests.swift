@@ -245,6 +245,34 @@ final class InventoryPreservationTests: XCTestCase {
         XCTAssertEqual(try rawCustom.preservingEmptyListTypes(from: nest([first, duplicate], customData: true)), custom)
     }
 
+    func testFlatAttributeModifiersKeepTheInputOrderWithoutInterpretingCustomData() throws {
+        func modifier(_ type: String, tag: UInt8) -> NBT {
+            .compound([
+                "type": .string(type), "id": .string("test:shared_modifier"), "amount": .double(2),
+                "operation": .string("add_value"), "test:empty": .list(type: tag, []),
+            ])
+        }
+        func item(_ modifiers: [NBT], custom: [NBT]) -> NBT {
+            .compound([
+                "id": .string("minecraft:iron_sword"), "count": .int(1),
+                "components": .compound([
+                    "minecraft:attribute_modifiers": .list(type: 10, modifiers),
+                    "minecraft:custom_data": .compound(["minecraft:attribute_modifiers": .list(type: 10, custom)]),
+                ]),
+            ])
+        }
+
+        let damage = modifier("minecraft:attack_damage", tag: 4)
+        let armor = modifier("minecraft:armor", tag: 8)
+        let moved = try NBTPath("amount").replacing(in: armor, with: .double(3))
+        let movedCustom = try NBTPath("test:empty").replacing(in: moved, with: .list(type: 4, []))
+        let movedDamage = try NBTPath("test:empty").replacing(in: damage, with: .list(type: 8, []))
+        let original = item([damage, armor], custom: [damage, armor])
+        let edited = item([moved, damage], custom: [moved, damage])
+        let result = try SNBT.decode(SNBT.encode(edited)).preservingEmptyListTypes(from: original)
+        XCTAssertEqual(result, item([moved, damage], custom: [movedCustom, movedDamage]))
+    }
+
     private func bundle(_ items: [NBT]) -> NBT {
         .compound([
             "id": .string("minecraft:bundle"),

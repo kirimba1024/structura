@@ -156,6 +156,46 @@ final class InventoryNBTSaveTests: XCTestCase {
             originalStack: hive([first, indistinguishable]), editedStack: hive([first]), expectedRefusal: "ambiguous changes to minecraft:bees")
     }
 
+    func testEditingAttributeModifierKeepsTypedDataThroughWorldSaveAndConflict() async throws {
+        for version in [3837, 3955] {
+            func modifier(_ attribute: String, identity: Int32, type: UInt8, marker: Int64) -> NBT {
+                var fields = NBTCompound([
+                    "type": .string(attribute), "amount": .double(2), "operation": .string("add_value"), "slot": .string("mainhand"),
+                    "test:empty": .list(type: type, []), "test:long": .long(marker),
+                ])
+                if version == 3837 {
+                    fields["uuid"] = .ints([1, 2, 3, identity])
+                    fields["name"] = .string("Fixture modifier")
+                } else {
+                    fields["id"] = .string("test:modifier_\(identity)")
+                }
+                return .compound(fields)
+            }
+            func item(_ modifiers: [NBT]) -> NBT {
+                .compound([
+                    "Slot": .byte(0), "id": .string("minecraft:iron_sword"), "count": .int(1),
+                    "components": .compound([
+                        "minecraft:attribute_modifiers": .compound(["modifiers": .list(type: 10, modifiers), "show_in_tooltip": .byte(0)]),
+                        "minecraft:custom_data": SaveWorldFixture.typed,
+                    ]),
+                ])
+            }
+            let damage = modifier("minecraft:generic.attack_damage", identity: 4, type: 4, marker: 9_007_199_254_740_993)
+            let otherArmor = modifier("minecraft:generic.armor", identity: 5, type: 6, marker: 9_007_199_254_740_995)
+            let armor = modifier("minecraft:generic.armor", identity: 4, type: 8, marker: 9_007_199_254_740_997)
+            let original = item([damage, otherArmor, armor])
+            let changed = try NBTPath("amount").replacing(in: armor, with: .double(4.5))
+            let external = try NBTPath("test:long").replacing(in: armor, with: .long(9_007_199_254_740_999))
+            try await checkInventorySave(
+                originalStack: original, editedStack: item([changed]), externalStack: item([damage, otherArmor, external]), version: version)
+
+            let ambiguous = try NBTPath("test:empty").replacing(in: armor, with: .list(type: 4, []))
+            try await checkInventorySave(
+                originalStack: item([ambiguous, armor]), editedStack: item([changed]), version: version,
+                expectedRefusal: "ambiguous changes to minecraft:attribute_modifiers.modifiers")
+        }
+    }
+
     func testAmbiguousBlockInventoryRefusesBeforeApplyAndUnchangedItemsSurviveUndoRedoSave() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
