@@ -48,8 +48,9 @@
   },
   "limits": [
     "One macOS arm64 machine",
-    "World offscreen rendering",
-    "TSan, drawable presentation and macOS 15 were not run"
+    "Offscreen Metal rendering and the specified CPU-side ownership paths",
+    "TSan coverage is limited to the four exercised cases",
+    "Drawable presentation in a window and macOS 15 remain open"
   ],
   "files_sha256": {
     "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "924dec6b89c381d6d678c1ec6e28a37512f400c4163576b43066a470d97f580b",
@@ -79,6 +80,77 @@
         "module-map": "passed",
         "tool-tests": "passed"
       }
+    }
+  },
+  "thread_sanitizer": {
+    "status": "passed",
+    "command": "xcodebuild test -configuration Debug -destination platform=macOS,arch=arm64 -enableThreadSanitizer YES -parallel-testing-enabled NO COMPILER_INDEX_STORE_ENABLE=NO",
+    "included_xcode_test_sources": [
+      "Modules/Shell/Tests/AsyncTestCheckpoint.swift",
+      "Modules/Shell/Tests/DocumentShutdownTests.swift",
+      "Modules/Shell/Tests/EditorFeedbackTests.swift",
+      "Modules/Shell/Tests/ExecutionTests.swift",
+      "Modules/Shell/Tests/MetalRendererLifetimeTests.swift",
+      "Modules/Shell/Tests/MetalResourceRegressionTests.swift",
+      "Modules/Shell/Tests/OpeningLifecycleTests.swift",
+      "Modules/Shell/Tests/SceneCapture.swift"
+    ],
+    "selectors": [
+      "DocumentShutdownTests/testConcurrentFastAndFullShutdownWaitForOneAcceptedDocumentWrite",
+      "MetalRendererLifetimeTests/testRetiringRendererDrainsItsGPUWorkWhileReplacementRenders",
+      "MetalResourceRegressionTests/testTextureAnimationCanPauseAndResumeAcrossReusableModelSlots",
+      "OpeningLifecycleTests/testTwentyOpenAndCancelCyclesKeepTheCurrentDocumentAndReleasePreviousOwners"
+    ],
+    "derived": "build/dev/derived/tsan",
+    "run": "build/dev/runs/20261129T011126.294563Z-f630e4/run.json",
+    "log": "build/dev/runs/20261129T011126.294563Z-f630e4/metal-thread-sanitizer.log",
+    "pid": 90758,
+    "seconds": 127.292,
+    "head": "c3c0401a51fc615fb726f351c91ae61d266c643c",
+    "source_sha256": "46c4d92506763b19301a06bd3224365332156bd635305e1fed7b6cf97e3eed78",
+    "sources_unchanged": true,
+    "runtime_library": "@rpath/libclang_rt.tsan_osx_dynamic.dylib",
+    "instrumented_test_bundle": true,
+    "runtime_probe": {
+      "synchronized_exit": 0,
+      "intentional_race_diagnosed": true
+    },
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "sanitizer_reports": 0,
+    "cases": [
+      {
+        "test": "DocumentShutdownTests/testConcurrentFastAndFullShutdownWaitForOneAcceptedDocumentWrite()",
+        "seconds": 19.25285005569458,
+        "result": "Passed"
+      },
+      {
+        "test": "MetalRendererLifetimeTests/testRetiringRendererDrainsItsGPUWorkWhileReplacementRenders()",
+        "seconds": 0.04530692100524902,
+        "result": "Passed"
+      },
+      {
+        "test": "MetalResourceRegressionTests/testTextureAnimationCanPauseAndResumeAcrossReusableModelSlots()",
+        "seconds": 0.020817995071411133,
+        "result": "Passed"
+      },
+      {
+        "test": "OpeningLifecycleTests/testTwentyOpenAndCancelCyclesKeepTheCurrentDocumentAndReleasePreviousOwners()",
+        "seconds": 5.478313088417053,
+        "result": "Passed"
+      }
+    ],
+    "files_sha256": {
+      "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "924dec6b89c381d6d678c1ec6e28a37512f400c4163576b43066a470d97f580b",
+      "Modules/Shell/Tests/AsyncTestCheckpoint.swift": "c3eafefed1d537c5be6fb7e30efe3e2b2f027b64e52e5fbf8df15acbe9ef963b",
+      "Modules/Shell/Tests/DocumentShutdownTests.swift": "2a2a22f07bead880339c43ecc392b961f08efd5795117b202a6b52266328faa6",
+      "Modules/Shell/Tests/EditorFeedbackTests.swift": "8c3199b5591d5e9dcd8e9f10346d81a36549fa23bda56d45292684bffe4e1677",
+      "Modules/Shell/Tests/ExecutionTests.swift": "f55efdef63a9532d1d9d788fefa432f72dae3e457a6fa6095f20238dc084561d",
+      "Modules/Shell/Tests/MetalRendererLifetimeTests.swift": "83dedd3d0101dc26117d79eb007410071a112dec039021fe3f408042e42af5f8",
+      "Modules/Shell/Tests/MetalResourceRegressionTests.swift": "7ec5af6c9c1283bb753732312956cba78ea281eb5ca405268828cfc4402ef0cd",
+      "Modules/Shell/Tests/OpeningLifecycleTests.swift": "85c85b7d09913164b125fc72c7d3797c8578217178aad7b4b9a5f6fc86a2760c",
+      "Modules/Shell/Tests/SceneCapture.swift": "a9a06cc390dbc2b3c12c5f54e87f279548419e93f4b8256d9b778e41601d502f"
     }
   }
 }
