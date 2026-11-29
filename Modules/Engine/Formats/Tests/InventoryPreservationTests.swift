@@ -632,6 +632,56 @@ final class InventoryPreservationTests: XCTestCase {
         }
     }
 
+    func testProfilePropertiesUseExactNamesAfterReorderAndLeaveForeignListsOrdered() throws {
+        func property(_ name: String, value: String, history: NBT) -> NBT {
+            .compound(["name": .string(name), "value": .string(value), "test:history": history])
+        }
+        let first = property("textures", value: "First", history: .list(type: 4, [.long(42)]))
+        let second = property("Textures", value: "Second", history: .list(type: 8, [.string("Before")]))
+        let retained = property("textures", value: "Retained", history: .list(type: 3, []))
+        let editedFirst = property("textures", value: "Changed first", history: .list(type: 4, []))
+        let editedSecond = property("Textures", value: "Changed second", history: .list(type: 8, []))
+        let original = [first, second, retained]
+        let edited = [editedSecond, retained, editedFirst]
+        let positional = [
+            property("Textures", value: "Changed second", history: .list(type: 4, [])),
+            property("textures", value: "Retained", history: .list(type: 8, [])),
+            property("textures", value: "Changed first", history: .list(type: 3, [])),
+        ]
+
+        for name in ["minecraft:profile", "profile"] {
+            func item(_ records: [NBT], foreign: [NBT]) -> NBT {
+                let foreignProfile = NBT.compound(["properties": .list(type: 10, foreign)])
+                let data = NBT.compound(["id": .string("test:record"), "components": .compound([name: foreignProfile])])
+                return .compound([
+                    "id": .string("minecraft:player_head"), "count": .int(1),
+                    "components": .compound([
+                        name: .compound(["properties": .list(type: 10, records)]), "mod:profile": foreignProfile,
+                        "custom_data": .compound(["test:record": data]),
+                    ]),
+                ])
+            }
+            let parsed = try SNBT.decode(SNBT.encode(item(edited, foreign: edited)))
+            XCTAssertEqual(try parsed.preservingEmptyListTypes(from: item(original, foreign: original)), item(edited, foreign: positional), name)
+        }
+    }
+
+    func testAmbiguousLegacyProfilePropertyNamesTheQuotedPathOnlyOnPlayerHeads() throws {
+        let first = NBT.compound(["Value": .string("Fixture"), "test:history": .list(type: 4, [])])
+        let second = NBT.compound(["Value": .string("Fixture"), "test:history": .list(type: 8, [])])
+        func item(_ id: String, _ entries: [NBT]) -> NBT {
+            let profile = NBT.compound(["Properties": .compound(["test:texture.layer": .list(type: 10, entries)])])
+            return .compound(["id": .string(id), "Count": .byte(1), "tag": .compound(["SkullOwner": profile])])
+        }
+        let parsed = try SNBT.decode(SNBT.encode(item("minecraft:player_head", [first])))
+        XCTAssertThrowsError(try parsed.preservingEmptyListTypes(from: item("minecraft:player_head", [first, second]))) {
+            XCTAssertTrue($0.localizedDescription.contains(#"ambiguous changes to tag.SkullOwner.Properties["test:texture.layer"]"#))
+        }
+        let foreign = item("minecraft:paper", [first])
+        let foreignRaw = try SNBT.decode(SNBT.encode(foreign))
+        XCTAssertEqual(try foreignRaw.preservingEmptyListTypes(from: item("minecraft:paper", [first, second])), foreign)
+    }
+
     private func bundle(_ items: [NBT]) -> NBT {
         .compound([
             "id": .string("minecraft:bundle"),

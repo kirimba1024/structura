@@ -13,15 +13,17 @@ final class InventoryNBTSaveTests: XCTestCase {
     func testReorderedContainerComponentKeepsTypedItemsThroughWorldSaveAndConflict() async throws {
         let first = containerItem("minecraft:iron_pickaxe", slot: 2, type: 4)
         let second = containerItem("minecraft:stone", slot: 7, type: 8)
-        let original: NBT = .compound([
-            "Slot": .byte(0), "id": .string("minecraft:shulker_box"), "count": .int(1),
-            "components": .compound(["minecraft:container": .list(type: 10, [first, second]), "minecraft:custom_data": SaveWorldFixture.typed]),
-        ])
         let changedItem = try NBTPath("item.count").replacing(in: second, with: .int(3))
-        let edited = try NBTPath("components.minecraft:container").replacing(in: original, with: .list(type: 10, [changedItem, first]))
-        let externalPath = try NBTPath("components.minecraft:container[0].item.components.minecraft:custom_data.test:long")
-        let external = try externalPath.replacing(in: original, with: .long(9_007_199_254_740_997))
-        try await checkInventorySave(originalStack: original, editedStack: edited, externalStack: external)
+        for component in ["minecraft:container", "container"] {
+            let original: NBT = .compound([
+                "Slot": .byte(0), "id": .string("minecraft:shulker_box"), "count": .int(1),
+                "components": .compound([component: .list(type: 10, [first, second]), "minecraft:custom_data": SaveWorldFixture.typed]),
+            ])
+            let edited = try NBTPath("components.\(component)").replacing(in: original, with: .list(type: 10, [changedItem, first]))
+            let externalPath = try NBTPath("components.\(component)[0].item.components.minecraft:custom_data.test:long")
+            let external = try externalPath.replacing(in: original, with: .long(9_007_199_254_740_997))
+            try await checkInventorySave(originalStack: original, editedStack: edited, externalStack: external)
+        }
     }
 
     func testClearingContainerListsWithDuplicateSlotsChecksTheOriginalType() async throws {
@@ -49,15 +51,17 @@ final class InventoryNBTSaveTests: XCTestCase {
             "components": .compound(["minecraft:container": .list(type: 10, [first, second])]),
             "test:long": .long(9_007_199_254_740_995),
         ])
-        let original: NBT = .compound([
-            "Slot": .byte(0), "id": .string("minecraft:stone"), "count": .int(1),
-            "components": .compound([
-                "minecraft:custom_data": .compound(["test:records": .list(type: 10, [record])])
-            ]),
-        ])
-        let count = try NBTPath("components.minecraft:custom_data.test:records[0].components.minecraft:container[1].item.count")
-        let edited = try count.replacing(in: original, with: .int(3))
-        try await checkInventorySave(originalStack: original, editedStack: edited)
+        for component in ["minecraft:custom_data", "custom_data"] {
+            let original: NBT = .compound([
+                "Slot": .byte(0), "id": .string("minecraft:stone"), "count": .int(1),
+                "components": .compound([component: .compound(["test:records": .list(type: 10, [record])])]),
+            ])
+            let count = try NBTPath("components.\(component).test:records[0].components.minecraft:container[1].item.count")
+            let edited = try count.replacing(in: original, with: .int(3))
+            let externalPath = try NBTPath("components.\(component).test:records[0].test:long")
+            let external = try externalPath.replacing(in: original, with: .long(9_007_199_254_740_997))
+            try await checkInventorySave(originalStack: original, editedStack: edited, externalStack: external)
+        }
     }
 
     func testRemovedChargedProjectileKeepsTheRemainingForeignNBTThroughWorldSave() async throws {
@@ -579,6 +583,69 @@ final class InventoryNBTSaveTests: XCTestCase {
                 try await checkInventorySave(
                     originalStack: stack([first, duplicate]), editedStack: stack([first]), version: version,
                     expectedRefusal: "ambiguous changes to \(component).pages")
+            }
+        }
+    }
+
+    func testRemovingAHeadProfilePropertyPreservesTypesThroughWorldSaveAndConflict() async throws {
+        for version in [3700, 3837, 3955] {
+            let legacy = version == 3700
+            func property(_ value: String, tag: UInt8, marker: Int64) -> NBT {
+                var fields = NBTCompound([
+                    legacy ? "Value" : "value": .string(value), legacy ? "Signature" : "signature": .string("c2ln"),
+                    "test:history": .list(type: tag, []), "test:long": .long(marker),
+                ])
+                if !legacy { fields["name"] = .string("textures") }
+                return .compound(fields)
+            }
+            func profile(_ properties: [NBT]) -> NBT {
+                let list = NBT.list(type: 10, properties)
+                return .compound([
+                    legacy ? "Name" : "name": .string("Fixture"), legacy ? "Id" : "id": .ints([1, 2, 3, 4]),
+                    legacy ? "Properties" : "properties": legacy ? .compound(["textures": list]) : list,
+                ])
+            }
+            func stack(_ properties: [NBT]) -> NBT {
+                var fields = NBTCompound(["Slot": .byte(0), "id": .string("minecraft:player_head")])
+                if legacy {
+                    fields["Count"] = .byte(1)
+                    fields["tag"] = .compound(["SkullOwner": profile(properties), "test:foreign": SaveWorldFixture.typed])
+                } else {
+                    fields["count"] = .int(1)
+                    fields["components"] = .compound(["minecraft:profile": profile(properties), "minecraft:custom_data": SaveWorldFixture.typed])
+                }
+                return .compound(fields)
+            }
+
+            let first = property("Zmlyc3Q=", tag: 4, marker: 9_007_199_254_740_993)
+            let second = property("c2Vjb25k", tag: 8, marker: 9_007_199_254_740_995)
+            let external = property("c2Vjb25k", tag: 8, marker: 9_007_199_254_740_997)
+            let duplicate = property("Zmlyc3Q=", tag: 8, marker: 9_007_199_254_740_993)
+            let itemPath = legacy ? "tag.SkullOwner.Properties.textures" : "minecraft:profile.properties"
+            try await checkInventorySave(
+                originalStack: stack([first, second]), editedStack: stack([second]), externalStack: stack([first, external]), version: version)
+            try await checkInventorySave(
+                originalStack: stack([first, duplicate]), editedStack: stack([first]), version: version,
+                expectedRefusal: "ambiguous changes to \(itemPath)")
+
+            for name in ["minecraft:player_head[rotation=5]", "minecraft:player_wall_head[facing=north]"] {
+                let fixture = try SaveWorldFixture(version: version)
+                defer { fixture.remove() }
+                let block = try BlockState(identifier: name)
+                let defaults = try XCTUnwrap(JavaBlockEntityDefaults.data(for: block, dataVersion: version))
+                XCTAssertEqual(defaults["id"], .string("minecraft:skull"))
+                let initial = try SaveWorldFixture.fields(BlockEntity(position: .zero, data: defaults).moved(to: point).data)
+                func head(_ properties: [NBT]) -> NBT {
+                    var fields = initial
+                    fields[legacy ? "SkullOwner" : "profile"] = profile(properties)
+                    fields["test:foreign"] = SaveWorldFixture.typed
+                    return .compound(fields)
+                }
+                let chunk = try chunkWithBlock(fixture, state: block)
+                let blockPath = legacy ? "SkullOwner.Properties.textures" : "profile.properties"
+                try await checkBlockNBTSave(fixture, chunk: chunk, initial: head([first, second]), edited: head([second]), external: head([first, external]))
+                try await checkBlockNBTSave(
+                    fixture, chunk: chunk, initial: head([first, duplicate]), edited: head([first]), expectedRefusal: "ambiguous changes to \(blockPath)")
             }
         }
     }

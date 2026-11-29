@@ -46,6 +46,8 @@ private enum NBTTypeContext: Equatable {
     case textHover(String)
     case legacyItemTag(String)
     case legacyHiveBlockEntityTag, legacyBannerBlockEntityTag
+    case legacyProfile([NBTPath.Component])
+    case legacyProfileProperties([NBTPath.Component])
 
     var legacyItemID: String? {
         guard case .legacyItemTag(let id) = self else { return nil }
@@ -54,7 +56,7 @@ private enum NBTTypeContext: Equatable {
 }
 
 private enum NBTListIdentity: Equatable {
-    case item, resourceID, foodEffect, attributeModifier, legacyAttributeModifier
+    case item, resourceID, foodEffect, attributeModifier, legacyAttributeModifier, profileProperty
 
     struct Key: Hashable {
         let id: NBT
@@ -84,6 +86,9 @@ private enum NBTListIdentity: Equatable {
         case .legacyAttributeModifier:
             guard let attribute = value["AttributeName"]?.text, case .ints(let uuid)? = value["UUID"], uuid.count == 4 else { return nil }
             return Key(id: .ints(uuid), attribute: NBTString(ResourceIdentifier(attribute).identifier))
+        case .profileProperty:
+            guard let name = value["name"]?.text else { return nil }
+            return Key(id: .string(name), attribute: nil)
         }
     }
 }
@@ -156,11 +161,8 @@ private final class NBTTypeFrame {
         guard let (name, value) = cursor.next() else { return nil }
         self.name = name
         if let name {
-            if case .listField(let key, let path, let identity) = context, name == key {
-                return (value, previousFields[name], .listEntries(field: path, identity: identity))
-            }
-            if let textContext = textChildContext(for: name) {
-                return (value, previousFields[name], textContext)
+            if let ownedContext = ownedChildContext(for: name, tag: value.tag) {
+                return (value, previousFields[name], ownedContext)
             }
             let childContext: NBTTypeContext
             switch name {
@@ -168,57 +170,20 @@ private final class NBTTypeFrame {
             case "Items", "Inventory", "EnderItems": childContext = .inventory(slotKey: "Slot")
             case "Entities", "Passengers": childContext = .entities
             case "components" where previousFields["id"]?.text != nil: childContext = .itemComponents
-            case "minecraft:custom_data" where context == .itemComponents: childContext = .customData
-            case "minecraft:container" where context == .itemComponents: childContext = .inventory(slotKey: "slot")
-            case "minecraft:charged_projectiles", "minecraft:bundle_contents":
-                childContext = context == .itemComponents ? .listEntries(field: name, identity: .item) : .ordered
-            case "minecraft:bees" where context == .itemComponents:
-                childContext = .listEntries(field: name, identity: nil)
             case "Bees", "bees":
                 let hive = previousFields["id"]?.text == "minecraft:beehive" || (name == "Bees" && context == .legacyHiveBlockEntityTag)
                 childContext = hive ? .listEntries(field: name, identity: nil) : .ordered
-            case "minecraft:banner_patterns", "banner_patterns":
-                childContext = context == .itemComponents ? .listEntries(field: "minecraft:banner_patterns", identity: nil) : .ordered
             case "Patterns" where context == .legacyBannerBlockEntityTag:
                 childContext = .listEntries(field: "tag.BlockEntityTag.Patterns", identity: nil)
             case "Patterns", "patterns":
                 let banner = previousFields["id"]?.text?.minecraftPath == "banner"
                 childContext = banner ? .listEntries(field: name, identity: nil) : .ordered
-            case "minecraft:attribute_modifiers" where context == .itemComponents:
-                childContext =
-                    value.tag == 10
-                    ? .listField(key: "modifiers", path: "minecraft:attribute_modifiers.modifiers", identity: .attributeModifier)
-                    : .listEntries(field: name, identity: .attributeModifier)
-            case "minecraft:potion_contents", "potion_contents":
-                childContext =
-                    context == .itemComponents
-                    ? .listField(key: "custom_effects", path: "minecraft:potion_contents.custom_effects", identity: .resourceID) : .ordered
-            case "minecraft:suspicious_stew_effects", "suspicious_stew_effects":
-                childContext = context == .itemComponents ? .listEntries(field: "minecraft:suspicious_stew_effects", identity: .resourceID) : .ordered
-            case "minecraft:food", "food":
-                childContext = context == .itemComponents ? .listField(key: "effects", path: "minecraft:food.effects", identity: .foodEffect) : .ordered
-            case "minecraft:fireworks", "fireworks":
-                childContext = context == .itemComponents ? .listField(key: "explosions", path: "minecraft:fireworks.explosions", identity: nil) : .ordered
-            case "minecraft:can_break", "can_break", "minecraft:can_place_on", "can_place_on":
-                if context == .itemComponents {
-                    let component = ResourceIdentifier(name).identifier
-                    childContext =
-                        value.tag == 10
-                        ? .listField(key: "predicates", path: component + ".predicates", identity: nil)
-                        : .listEntries(field: component, identity: nil)
-                } else {
-                    childContext = .ordered
-                }
-            case "minecraft:tool", "tool":
-                childContext = context == .itemComponents ? .listField(key: "rules", path: "minecraft:tool.rules", identity: nil) : .ordered
-            case "minecraft:writable_book_content", "writable_book_content":
-                childContext =
-                    context == .itemComponents
-                    ? .listField(key: "pages", path: "minecraft:writable_book_content.pages", identity: nil) : .ordered
-            case "minecraft:written_book_content", "written_book_content":
-                childContext = context == .itemComponents ? .writtenBook("minecraft:written_book_content") : .ordered
-            case "minecraft:custom_name", "custom_name", "minecraft:item_name", "item_name", "minecraft:lore", "lore":
-                childContext = context == .itemComponents ? .text(ResourceIdentifier(name).identifier) : .ordered
+            case "profile" where previousFields["id"]?.text?.minecraftPath == "skull":
+                childContext = .listField(key: "properties", path: "profile.properties", identity: .profileProperty)
+            case "SkullOwner" where context.legacyItemID?.minecraftPath == "player_head":
+                childContext = .legacyProfile([.key("tag"), .key(name)])
+            case "SkullOwner" where previousFields["id"]?.text?.minecraftPath == "skull":
+                childContext = .legacyProfile([.key(name)])
             case "tag" where previousFields["Count"]?.integer != nil && previousFields["count"] == nil:
                 childContext = (previousFields["id"]?.text).map(NBTTypeContext.legacyItemTag) ?? .ordered
             case "AttributeModifiers" where context.legacyItemID != nil:
@@ -257,8 +222,16 @@ private final class NBTTypeFrame {
         return (value, index < previousItems.count ? previousItems[index] : nil, childContext)
     }
 
-    private func textChildContext(for name: String) -> NBTTypeContext? {
+    private func ownedChildContext(for name: String, tag: UInt8) -> NBTTypeContext? {
         switch context {
+        case .listField(let key, let path, let identity) where name == key:
+            return .listEntries(field: path, identity: identity)
+        case .itemComponents:
+            return Self.itemComponentContext(for: name, tag: tag)
+        case .legacyProfile(let path) where name == "Properties":
+            return .legacyProfileProperties(path + [.key(name)])
+        case .legacyProfileProperties(let path):
+            return .listEntries(field: NBTPath(components: path + [.key(name)]).text, identity: nil)
         case .writtenBook(let path) where name == "pages":
             return .writtenPages(path + ".pages")
         case .text(let path, let filterable):
@@ -277,6 +250,33 @@ private final class NBTTypeFrame {
         case .textHover(let path):
             guard name == "contents" || name == "value", previousFields["action"]?.text?.minecraftPath == "show_text" else { return nil }
             return .text(path + "." + name)
+        default: return nil
+        }
+    }
+
+    private static func itemComponentContext(for name: String, tag: UInt8) -> NBTTypeContext? {
+        let component = name.minecraftPath
+        let path = "minecraft:" + component
+        switch component {
+        case "custom_data": return .customData
+        case "container": return .inventory(slotKey: "slot")
+        case "charged_projectiles", "bundle_contents": return .listEntries(field: path, identity: .item)
+        case "bees", "banner_patterns": return .listEntries(field: path, identity: nil)
+        case "attribute_modifiers":
+            return tag == 10
+                ? .listField(key: "modifiers", path: path + ".modifiers", identity: .attributeModifier)
+                : .listEntries(field: path, identity: .attributeModifier)
+        case "potion_contents": return .listField(key: "custom_effects", path: path + ".custom_effects", identity: .resourceID)
+        case "suspicious_stew_effects": return .listEntries(field: path, identity: .resourceID)
+        case "food": return .listField(key: "effects", path: path + ".effects", identity: .foodEffect)
+        case "fireworks": return .listField(key: "explosions", path: path + ".explosions", identity: nil)
+        case "can_break", "can_place_on":
+            return tag == 10 ? .listField(key: "predicates", path: path + ".predicates", identity: nil) : .listEntries(field: path, identity: nil)
+        case "tool": return .listField(key: "rules", path: path + ".rules", identity: nil)
+        case "writable_book_content": return .listField(key: "pages", path: path + ".pages", identity: nil)
+        case "written_book_content": return .writtenBook(path)
+        case "custom_name", "item_name", "lore": return .text(path)
+        case "profile": return .listField(key: "properties", path: path + ".properties", identity: .profileProperty)
         default: return nil
         }
     }
