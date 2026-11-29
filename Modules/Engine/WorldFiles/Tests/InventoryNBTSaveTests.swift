@@ -202,6 +202,46 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
+    func testStoredBeeEffectsKeepTheirTypesThroughWorldSave() async throws {
+        let effects = reorderedEntityEffects()
+        for (version, name) in [(3700, "bee_nest"), (3837, "beehive"), (3955, "bee_nest")] {
+            let fixture = try SaveWorldFixture(version: version)
+            defer { fixture.remove() }
+            let legacy = version == 3700
+            let field = legacy ? "Bees" : "bees"
+            let block = try BlockState(identifier: "minecraft:\(name)[facing=north,honey_level=0]")
+            let defaults = try XCTUnwrap(JavaBlockEntityDefaults.data(for: block, dataVersion: version))
+            let hive = BlockEntity(position: .zero, data: defaults).moved(to: point).data
+            let path = try NBTPath(field)
+            let chunk = try chunkWithBlock(fixture, state: block)
+            func occupants(_ effects: NBT) -> NBT {
+                .list(type: 10, [beeOccupant(listType: 4, marker: 9_007_199_254_740_993, legacy: legacy, effects: effects)])
+            }
+            try await checkBlockNBTSave(
+                fixture, chunk: chunk, initial: path.replacing(in: hive, with: occupants(effects.before)),
+                edited: path.replacing(in: hive, with: occupants(effects.after)), external: path.replacing(in: hive, with: occupants(effects.external)))
+
+            let component = version == 3837 ? "bees" : "minecraft:bees"
+            func item(_ effects: NBT) -> NBT {
+                var fields = NBTCompound(["Slot": .byte(0), "id": .string(legacy ? name : "minecraft:" + name)])
+                if legacy {
+                    fields["Count"] = .byte(1)
+                    fields["tag"] = .compound(["BlockEntityTag": .compound([field: occupants(effects)])])
+                } else {
+                    fields["count"] = .int(1)
+                    fields["components"] = .compound([component: occupants(effects)])
+                }
+                return .compound(fields)
+            }
+            try await checkInventorySave(
+                originalStack: item(effects.before), editedStack: item(effects.after), externalStack: item(effects.external), version: version)
+            let effectPath = legacy ? "Bees[0].EntityData.active_effects" : "minecraft:bees[0].entity_data.active_effects"
+            try await checkInventorySave(
+                originalStack: item(effects.ambiguous), editedStack: item(effects.remaining), version: version,
+                expectedRefusal: "ambiguous changes to \(effectPath)")
+        }
+    }
+
     func testEditingAttributeModifierKeepsTypedDataThroughWorldSaveAndConflict() async throws {
         for version in [3837, 3955] {
             func modifier(_ attribute: String, identity: Int32, type: UInt8, marker: Int64) -> NBT {
@@ -733,18 +773,12 @@ final class InventoryNBTSaveTests: XCTestCase {
     }
 
     func testSpawnEggEffectsKeepTheirTypesThroughWorldSave() async throws {
-        func effect(_ id: String, duration: Int32, tag: UInt8) -> NBT {
-            .compound(["id": .string(id), "duration": .int(duration), "test:history": .list(type: tag, [])])
-        }
-        let speed = effect("minecraft:speed", duration: 100, tag: 4)
-        let resistance = effect("minecraft:resistance", duration: 80, tag: 8)
-        let revised = [effect("resistance", duration: 90, tag: 8), effect("speed", duration: 110, tag: 4)]
-        let duplicate = effect("minecraft:speed", duration: 100, tag: 8)
+        let effects = reorderedEntityEffects()
         let configurations: [(version: Int, component: String?)] = [(3700, nil), (3837, "minecraft:entity_data"), (3955, "entity_data")]
         for (version, component) in configurations {
-            func egg(_ effects: [NBT]) -> NBT {
+            func egg(_ effects: NBT) -> NBT {
                 let payload: NBT = .compound([
-                    "id": .string("minecraft:zombie"), "active_effects": .list(type: 10, effects), "test:foreign": SaveWorldFixture.typed,
+                    "id": .string("minecraft:zombie"), "active_effects": effects, "test:foreign": SaveWorldFixture.typed,
                 ])
                 var item = NBTCompound(["Slot": .byte(0), "id": .string("minecraft:zombie_spawn_egg")])
                 if let component {
@@ -756,12 +790,10 @@ final class InventoryNBTSaveTests: XCTestCase {
                 }
                 return .compound(item)
             }
-            let payloadPath = component.map { "components.\($0)" } ?? "tag.EntityTag"
-            let original = egg([speed, resistance])
-            let external = try NBTPath(payloadPath + ".active_effects[0].duration").replacing(in: original, with: .int(150))
-            try await checkInventorySave(originalStack: original, editedStack: egg(revised), externalStack: external, version: version)
             try await checkInventorySave(
-                originalStack: egg([speed, duplicate]), editedStack: egg([revised[1]]), version: version,
+                originalStack: egg(effects.before), editedStack: egg(effects.after), externalStack: egg(effects.external), version: version)
+            try await checkInventorySave(
+                originalStack: egg(effects.ambiguous), editedStack: egg(effects.remaining), version: version,
                 expectedRefusal: "ambiguous changes to active_effects")
         }
     }
@@ -815,6 +847,53 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
+    func testSpawnerEntityEffectsKeepTheirTypesThroughWorldSave() async throws {
+        let effects = reorderedEntityEffects()
+        let block = try BlockCatalog.resolve("spawner")
+        for version in [3700, 3837, 3955] {
+            let fixture = try SaveWorldFixture(version: version)
+            defer { fixture.remove() }
+            let defaults = try XCTUnwrap(JavaBlockEntityDefaults.data(for: block, dataVersion: version))
+            let initial = try SaveWorldFixture.fields(BlockEntity(position: .zero, data: defaults).moved(to: point).data)
+            let chunk = try chunkWithBlock(fixture, state: block)
+            let legacy = version == 3700
+            func spawner(_ baseline: NBTCompound, current: NBT, potential: NBT) -> NBT {
+                var fields = baseline
+                fields["SpawnData"] = spawnData("minecraft:zombie", effects: current)
+                fields["SpawnPotentials"] = .list(type: 10, [weightedSpawn("minecraft:skeleton", effects: potential)])
+                return .compound(fields)
+            }
+            try await checkBlockNBTSave(
+                fixture, chunk: chunk, initial: spawner(initial, current: effects.before, potential: effects.before),
+                edited: spawner(initial, current: effects.after, potential: effects.after),
+                external: spawner(initial, current: effects.external, potential: effects.before))
+
+            func item(current: NBT, potential: NBT) -> NBT {
+                var blockData = NBTCompound()
+                if !legacy { blockData["id"] = .string("minecraft:mob_spawner") }
+                let payload = spawner(blockData, current: current, potential: potential)
+                var fields = NBTCompound(["Slot": .byte(0), "id": .string("minecraft:spawner")])
+                if legacy {
+                    fields["Count"] = .byte(1)
+                    fields["tag"] = .compound(["BlockEntityTag": payload])
+                } else {
+                    fields["count"] = .int(1)
+                    fields["components"] = .compound(["minecraft:block_entity_data": payload])
+                }
+                return .compound(fields)
+            }
+            try await checkInventorySave(
+                originalStack: item(current: effects.before, potential: effects.before),
+                editedStack: item(current: effects.after, potential: effects.after),
+                externalStack: item(current: effects.before, potential: effects.external), version: version)
+            let prefix = legacy ? "tag.BlockEntityTag." : ""
+            try await checkInventorySave(
+                originalStack: item(current: effects.before, potential: effects.ambiguous),
+                editedStack: item(current: effects.before, potential: effects.remaining), version: version,
+                expectedRefusal: "ambiguous changes to \(prefix)SpawnPotentials[0].data.entity.active_effects")
+        }
+    }
+
     func testTrialSpawnerConfigurationsKeepSpawnAndLootTypesThroughWorldSave() async throws {
         let first = spawnPotential("minecraft:breeze", health: 30, weight: 2, tag: 4, marker: 9_007_199_254_740_993)
         let second = spawnPotential("minecraft:husk", health: 18, weight: 1, tag: 8, marker: 9_007_199_254_740_995)
@@ -862,6 +941,35 @@ final class InventoryNBTSaveTests: XCTestCase {
                 fixture, chunk: chunk, initial: spawner([first], [key, ambiguousLoot]), edited: spawner([first], [key]),
                 expectedRefusal: "ambiguous changes to \(name).loot_tables_to_eject")
         }
+    }
+
+    func testTrialSpawnerEntityEffectsKeepTheirTypesThroughWorldSave() async throws {
+        let effects = reorderedEntityEffects()
+        let version = 3955
+        let fixture = try SaveWorldFixture(version: version)
+        defer { fixture.remove() }
+        let block = try BlockState(identifier: "minecraft:trial_spawner[ominous=false,trial_spawner_state=inactive]")
+        let defaults = try XCTUnwrap(JavaBlockEntityDefaults.data(for: block, dataVersion: version))
+        let initial = try SaveWorldFixture.fields(BlockEntity(position: .zero, data: defaults).moved(to: point).data)
+        let chunk = try chunkWithBlock(fixture, state: block)
+        func configuration(_ id: String, effects: NBT) -> NBT {
+            .compound(["spawn_potentials": .list(type: 10, [weightedSpawn(id, effects: effects)])])
+        }
+        func spawner(current: NBT, normal: NBT, ominous: NBT) -> NBT {
+            var fields = initial
+            fields["spawn_data"] = spawnData("minecraft:breeze", effects: current)
+            fields["normal_config"] = configuration("minecraft:zombie", effects: normal)
+            fields["ominous_config"] = configuration("minecraft:husk", effects: ominous)
+            return .compound(fields)
+        }
+        try await checkBlockNBTSave(
+            fixture, chunk: chunk, initial: spawner(current: effects.before, normal: effects.before, ominous: effects.before),
+            edited: spawner(current: effects.after, normal: effects.after, ominous: effects.after),
+            external: spawner(current: effects.before, normal: effects.external, ominous: effects.before))
+        try await checkBlockNBTSave(
+            fixture, chunk: chunk, initial: spawner(current: effects.before, normal: effects.before, ominous: effects.ambiguous),
+            edited: spawner(current: effects.before, normal: effects.before, ominous: effects.remaining),
+            expectedRefusal: "ambiguous changes to ominous_config.spawn_potentials[0].data.entity.active_effects")
     }
 
     func testMerchantOffersPreserveTypedTradeItemsThroughEntityRegionSave() async throws {
@@ -1199,6 +1307,31 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
+    private func reorderedEntityEffects() -> (before: NBT, after: NBT, external: NBT, ambiguous: NBT, remaining: NBT) {
+        func effect(_ id: String, duration: Int32, tag: UInt8) -> NBT {
+            .compound(["id": .string(id), "duration": .int(duration), "test:history": .list(type: tag, [])])
+        }
+        let speed = effect("minecraft:speed", duration: 100, tag: 4)
+        let resistance = effect("minecraft:resistance", duration: 80, tag: 8)
+        let changedSpeed = effect("speed", duration: 110, tag: 4)
+        let changedResistance = effect("resistance", duration: 90, tag: 8)
+        let externalSpeed = effect("minecraft:speed", duration: 150, tag: 4)
+        let duplicate = effect("minecraft:speed", duration: 100, tag: 8)
+        return (
+            before: .list(type: 10, [speed, resistance]), after: .list(type: 10, [changedResistance, changedSpeed]),
+            external: .list(type: 10, [externalSpeed, resistance]), ambiguous: .list(type: 10, [speed, duplicate]),
+            remaining: .list(type: 10, [changedSpeed])
+        )
+    }
+
+    private func spawnData(_ id: String, effects: NBT) -> NBT {
+        .compound(["entity": .compound(["id": .string(id), "active_effects": effects, "test:foreign": SaveWorldFixture.typed])])
+    }
+
+    private func weightedSpawn(_ id: String, effects: NBT) -> NBT {
+        .compound(["data": spawnData(id, effects: effects), "weight": .int(1)])
+    }
+
     private func spawnPotential(_ id: String, health: Float, weight: Int32, tag: UInt8, marker: Int64) -> NBT {
         .compound([
             "data": .compound([
@@ -1209,15 +1342,14 @@ final class InventoryNBTSaveTests: XCTestCase {
         ])
     }
 
-    private func beeOccupant(listType: UInt8, marker: Int64, legacy: Bool = false) -> NBT {
+    private func beeOccupant(listType: UInt8, marker: Int64, legacy: Bool = false, effects: NBT? = nil) -> NBT {
         let fields =
             legacy
             ? (entity: "EntityData", ticks: "TicksInHive", minimum: "MinOccupationTicks")
             : (entity: "entity_data", ticks: "ticks_in_hive", minimum: "min_ticks_in_hive")
-        return .compound([
-            fields.entity: .compound(["id": .string("minecraft:bee"), "test:empty": .list(type: listType, []), "test:long": .long(marker)]),
-            fields.ticks: .int(20), fields.minimum: .int(600),
-        ])
+        var entity = NBTCompound(["id": .string("minecraft:bee"), "test:empty": .list(type: listType, []), "test:long": .long(marker)])
+        entity["active_effects"] = effects
+        return .compound([fields.entity: .compound(entity), fields.ticks: .int(20), fields.minimum: .int(600)])
     }
 
     private func containerItem(_ id: String, slot: Int32, type: UInt8, list: [NBT] = []) -> NBT {

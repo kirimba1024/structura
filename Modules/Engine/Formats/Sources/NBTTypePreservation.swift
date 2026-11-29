@@ -3,7 +3,7 @@ import WorldModel
 
 package enum NBTTypePreservation {
     package static func restore(_ input: NBT, from original: NBT, entityRoot: Bool = false) throws -> NBT {
-        var current: (NBT, NBT?, NBTTypeContext)? = (input, original, entityRoot ? .entity : .ordered)
+        var current: (NBT, NBT?, NBTTypeContext)? = (input, original, entityRoot ? .entity() : .ordered)
         var value: NBT?
         var stack: [NBTTypeFrame] = []
         while true {
@@ -39,7 +39,11 @@ private enum NBTTypeContext: Equatable {
     case inventory(slotKey: String)
     case listEntries(field: String, identity: NBTListIdentity?)
     case listField(key: String, path: String, identity: NBTListIdentity?)
-    case entities, entity, itemComponents
+    case entities, itemComponents
+    case entity(path: String = "")
+    case entityContainer(path: String, key: String)
+    case beeOccupants(field: String, entityKey: String)
+    case spawnPotential(path: String)
     case entityAttribute(String, legacy: Bool)
     case consumeEffect(String)
     case writtenBook(String)
@@ -47,7 +51,7 @@ private enum NBTTypeContext: Equatable {
     case text(String, filterable: Bool = false)
     case textHover(String)
     case legacyItemTag(String)
-    case legacyHiveBlockEntityTag, legacyBannerBlockEntityTag
+    case legacyHiveBlockEntityTag, legacyBannerBlockEntityTag, legacySpawnerBlockEntityTag
     case legacyProfile([NBTPath.Component])
     case legacyProfileProperties([NBTPath.Component])
     case trialSpawnerConfig(String)
@@ -172,6 +176,8 @@ private final class NBTTypeFrame {
                     matchedEntries = try Self.matchEntities(values, old: old)
                 case .listEntries(let field, let identity) where type == 10:
                     matchedEntries = try Self.matchListEntries(values, old: old, field: field, identity: identity)
+                case .beeOccupants(let field, _) where type == 10:
+                    matchedEntries = try Self.matchListEntries(values, old: old, field: field, identity: nil)
                 case .text(let path, _), .writtenPages(let path):
                     matchedEntries = try Self.matchListEntries(values, old: old, field: path, identity: nil)
                 default: matchedEntries = nil
@@ -199,8 +205,8 @@ private final class NBTTypeFrame {
             case "Entities", "Passengers": childContext = .entities
             case "components" where previousFields["id"]?.text != nil: childContext = .itemComponents
             case "Bees", "bees":
-                let hive = previousFields["id"]?.text == "minecraft:beehive" || (name == "Bees" && context == .legacyHiveBlockEntityTag)
-                childContext = hive ? .listEntries(field: name, identity: nil) : .ordered
+                let hive = previousFields["id"]?.text?.minecraftPath == "beehive" || (name == "Bees" && context == .legacyHiveBlockEntityTag)
+                childContext = hive ? .beeOccupants(field: name, entityKey: name == "Bees" ? "EntityData" : "entity_data") : .ordered
             case "Patterns" where context == .legacyBannerBlockEntityTag:
                 childContext = .listEntries(field: "tag.BlockEntityTag.Patterns", identity: nil)
             case "Patterns", "patterns":
@@ -214,6 +220,9 @@ private final class NBTTypeFrame {
                 childContext = .legacyProfile([.key(name)])
             case "Offers" where ["villager", "wandering_trader", "zombie_villager"].contains(previousFields["id"]?.text?.minecraftPath ?? ""):
                 childContext = .listField(key: "Recipes", path: "Offers.Recipes", identity: .merchantOffer)
+            case "SpawnData" where previousFields["id"]?.text?.minecraftPath == "mob_spawner",
+                "spawn_data" where previousFields["id"]?.text?.minecraftPath == "trial_spawner":
+                childContext = .entityContainer(path: name, key: "entity")
             case "SpawnPotentials" where previousFields["id"]?.text?.minecraftPath == "mob_spawner":
                 childContext = .listEntries(field: name, identity: .spawnPotential)
             case "normal_config", "ominous_config":
@@ -240,13 +249,13 @@ private final class NBTTypeFrame {
                 childContext = .listEntries(field: "tag.effects", identity: .resourceID)
             case "Fireworks" where context.legacyItemID?.minecraftPath == "firework_rocket":
                 childContext = .listField(key: "Explosions", path: "tag.Fireworks.Explosions", identity: nil)
-            case "BlockEntityTag" where context == .legacyItemTag("minecraft:beehive") || context == .legacyItemTag("minecraft:bee_nest"):
+            case "BlockEntityTag" where ["beehive", "bee_nest"].contains(context.legacyItemID?.minecraftPath ?? ""):
                 childContext = previousFields[name]?["id"] == nil ? .legacyHiveBlockEntityTag : .ordered
             case "BlockEntityTag" where context.legacyItemID.map(Self.isLegacyBannerItem) == true:
                 let id = previousFields[name]?["id"]
                 childContext = id == nil || id?.text?.minecraftPath == "banner" ? .legacyBannerBlockEntityTag : .ordered
             case "BlockEntityTag" where context.legacyItemID?.minecraftPath == "spawner" && previousFields[name]?["id"] == nil:
-                childContext = .listField(key: "SpawnPotentials", path: "tag.BlockEntityTag.SpawnPotentials", identity: .spawnPotential)
+                childContext = .legacySpawnerBlockEntityTag
             default: childContext = .ordered
             }
             return (value, previousFields[name], childContext)
@@ -254,7 +263,9 @@ private final class NBTTypeFrame {
         if let slots { return (value, value[slots.key]?.integer.flatMap { slots.entries[$0] }, .ordered) }
         let childContext: NBTTypeContext
         switch context {
-        case .entities: childContext = .entity
+        case .entities: childContext = .entity()
+        case .beeOccupants(let field, let key): childContext = .entityContainer(path: "\(field)[\(index)]", key: key)
+        case .listEntries(let path, .spawnPotential?): childContext = .spawnPotential(path: "\(path)[\(index)]")
         case .listEntries(let path, .entityAttribute?): childContext = .entityAttribute("\(path)[\(index)]", legacy: false)
         case .listEntries(let path, .legacyEntityAttribute?): childContext = .entityAttribute("\(path)[\(index)]", legacy: true)
         case .listEntries(let path, .consumeEffect?): childContext = .consumeEffect("\(path)[\(index)]")
@@ -275,14 +286,26 @@ private final class NBTTypeFrame {
             return Self.itemComponentContext(for: name, tag: tag)
         case .legacyItemTag(let id) where name == "EntityTag":
             let item = ResourceIdentifier(id)
-            return item.namespace == "minecraft" && item.path.hasSuffix("_spawn_egg") ? .entity : nil
-        case .entity:
+            return item.namespace == "minecraft" && item.path.hasSuffix("_spawn_egg") ? .entity() : nil
+        case .legacySpawnerBlockEntityTag:
             switch name {
-            case "active_effects": return .listEntries(field: name, identity: .resourceID)
-            case "attributes": return .listEntries(field: name, identity: .entityAttribute)
-            case "Attributes": return .listEntries(field: name, identity: .legacyEntityAttribute)
+            case "SpawnData": return .entityContainer(path: "tag.BlockEntityTag.SpawnData", key: "entity")
+            case "SpawnPotentials": return .listEntries(field: "tag.BlockEntityTag.SpawnPotentials", identity: .spawnPotential)
             default: return nil
             }
+        case .spawnPotential(let path) where name == "data":
+            return .entityContainer(path: path + ".data", key: "entity")
+        case .entityContainer(let path, let key) where name == key:
+            return .entity(path: path + "." + name)
+        case .entity(let path):
+            let identity: NBTListIdentity
+            switch name {
+            case "active_effects": identity = .resourceID
+            case "attributes": identity = .entityAttribute
+            case "Attributes": identity = .legacyEntityAttribute
+            default: return nil
+            }
+            return .listEntries(field: path.isEmpty ? name : path + "." + name, identity: identity)
         case .entityAttribute(let path, let legacy) where name == (legacy ? "Modifiers" : "modifiers"):
             return .listEntries(field: path + "." + name, identity: legacy ? .legacyEntityModifier : .resourceID)
         case .consumeEffect(let path) where name == "effects" && previousFields["type"]?.text?.minecraftPath == "apply_effects":
@@ -328,10 +351,11 @@ private final class NBTTypeFrame {
         let path = "minecraft:" + component
         switch component {
         case "custom_data": return .customData
-        case "entity_data": return .entity
+        case "entity_data": return .entity()
         case "container": return .inventory(slotKey: "slot")
         case "charged_projectiles", "bundle_contents": return .listEntries(field: path, identity: .item)
-        case "bees", "banner_patterns": return .listEntries(field: path, identity: nil)
+        case "bees": return .beeOccupants(field: path, entityKey: "entity_data")
+        case "banner_patterns": return .listEntries(field: path, identity: nil)
         case "attribute_modifiers":
             return tag == 10
                 ? .listField(key: "modifiers", path: path + ".modifiers", identity: .attributeModifier)

@@ -769,6 +769,34 @@ final class InventoryPreservationTests: XCTestCase {
         }
     }
 
+    func testLegacyTrialSpawnerEntityFieldsGiveEffectsTheirOwnIdentity() throws {
+        func effect(_ id: String, duration: Int32, tag: UInt8) -> NBT {
+            .compound(["id": .string(id), "duration": .int(duration), "test:history": .list(type: tag, [])])
+        }
+        let before = [effect("minecraft:speed", duration: 100, tag: 4), effect("minecraft:resistance", duration: 80, tag: 8)]
+        let after = [effect("resistance", duration: 90, tag: 8), effect("speed", duration: 110, tag: 4)]
+        let byPosition = [effect("resistance", duration: 90, tag: 4), effect("speed", duration: 110, tag: 8)]
+        func spawner(_ id: String, _ effects: [NBT]) -> NBT {
+            let spawn: NBT = .compound([
+                "entity": .compound(["id": .string("minecraft:zombie"), "active_effects": .list(type: 10, effects)])
+            ])
+            return .compound([
+                "id": .string(id), "spawn_data": spawn,
+                "spawn_potentials": .list(type: 10, [.compound(["data": spawn, "weight": .int(1)])]),
+            ])
+        }
+        func root(_ effects: [NBT], foreign: [NBT]) -> NBT {
+            .compound([
+                "native": spawner("minecraft:trial_spawner", effects), "test:foreign": spawner("test:trial_spawner", foreign),
+                "item": .compound([
+                    "id": .string("minecraft:paper"), "components": .compound(["minecraft:custom_data": spawner("minecraft:trial_spawner", foreign)]),
+                ]),
+            ])
+        }
+        let input = try SNBT.decode(SNBT.encode(root(after, foreign: after)))
+        XCTAssertEqual(try input.preservingEmptyListTypes(from: root(before, foreign: before)), root(after, foreign: byPosition))
+    }
+
     func testMerchantOffersMatchTheSecondCostAcrossPriceEditsAndLeaveForeignListsOrdered() throws {
         func offer(_ buy: String, price: Int32, second: NBT?, tag: UInt8) -> NBT {
             var fields = NBTCompound([
