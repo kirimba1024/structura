@@ -285,6 +285,52 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
+    func testRemovingAFireworkExplosionPreservesTypedDataThroughWorldSaveAndConflict() async throws {
+        for version in [3700, 3837, 3955] {
+            let legacy = version == 3700
+            func explosion(color: Int32, tag: UInt8, marker: Int64) -> NBT {
+                var fields = NBTCompound(["test:history": .list(type: tag, []), "test:long": .long(marker)])
+                if legacy {
+                    fields["Type"] = .byte(0)
+                    fields["Colors"] = .ints([color])
+                } else {
+                    fields["shape"] = .string("small_ball")
+                    fields["colors"] = .ints([color])
+                }
+                return .compound(fields)
+            }
+            func rocket(_ explosions: [NBT]) -> NBT {
+                let entries = NBT.list(type: 10, explosions)
+                var item = NBTCompound(["Slot": .byte(0), "id": .string("minecraft:firework_rocket")])
+                if legacy {
+                    item["Count"] = .byte(1)
+                    item["tag"] = .compound([
+                        "Fireworks": .compound(["Flight": .byte(2), "Explosions": entries]), "test:foreign": SaveWorldFixture.typed,
+                    ])
+                } else {
+                    item["count"] = .int(1)
+                    item["components"] = .compound([
+                        "minecraft:fireworks": .compound(["flight_duration": .int(2), "explosions": entries]),
+                        "minecraft:custom_data": SaveWorldFixture.typed,
+                    ])
+                }
+                return .compound(item)
+            }
+
+            let first = explosion(color: 0xff_0000, tag: 4, marker: 9_007_199_254_740_993)
+            let second = explosion(color: 0x00_00ff, tag: 8, marker: 9_007_199_254_740_995)
+            let external = try NBTPath("test:long").replacing(in: second, with: .long(9_007_199_254_740_997))
+            try await checkInventorySave(
+                originalStack: rocket([first, second]), editedStack: rocket([second]), externalStack: rocket([first, external]), version: version)
+
+            let duplicate = try NBTPath("test:history").replacing(in: first, with: .list(type: 8, []))
+            let field = legacy ? "tag.Fireworks.Explosions" : "minecraft:fireworks.explosions"
+            try await checkInventorySave(
+                originalStack: rocket([first, duplicate]), editedStack: rocket([first]), version: version,
+                expectedRefusal: "ambiguous changes to \(field)")
+        }
+    }
+
     func testAmbiguousBlockInventoryRefusesBeforeApplyAndUnchangedItemsSurviveUndoRedoSave() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

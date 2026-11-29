@@ -341,6 +341,54 @@ final class InventoryPreservationTests: XCTestCase {
         }
     }
 
+    func testFireworkExplosionEditsPreserveTypesInBothItemSchemas() throws {
+        func explosion(color: Int32, history: NBT) -> NBT {
+            .compound(["shape": .string("small_ball"), "colors": .ints([color]), "test:history": history])
+        }
+        func modern(_ component: String, explosions: [NBT], custom: [NBT]) -> NBT {
+            .compound([
+                "id": .string("minecraft:firework_rocket"), "count": .int(1),
+                "components": .compound([
+                    component: .compound(["explosions": .list(type: 10, explosions)]),
+                    "minecraft:custom_data": .compound(["minecraft:fireworks": .compound(["explosions": .list(type: 10, custom)])]),
+                ]),
+            ])
+        }
+        func legacy(_ id: String, explosions: [NBT]) -> NBT {
+            .compound([
+                "id": .string(id), "Count": .byte(1),
+                "tag": .compound(["Fireworks": .compound(["Explosions": .list(type: 10, explosions)])]),
+            ])
+        }
+
+        let first = explosion(color: 0xff_0000, history: .list(type: 4, []))
+        let second = explosion(color: 0x00_00ff, history: .list(type: 8, [.string("Original value")]))
+        let changed = explosion(color: 0x00_ff00, history: .list(type: 8, []))
+        let new = explosion(color: 0xff_ff00, history: .list(type: 0, []))
+        let editedOrder = [changed, first]
+        let reorderedWithNew = [second, first, new]
+        let positional = [
+            explosion(color: 0x00_ff00, history: .list(type: 4, [])), explosion(color: 0xff_0000, history: .list(type: 8, [])),
+        ]
+        for component in ["minecraft:fireworks", "fireworks"] {
+            let original = modern(component, explosions: [first, second], custom: [first, second])
+            let edited = modern(component, explosions: editedOrder, custom: editedOrder)
+            let raw = try SNBT.decode(SNBT.encode(edited))
+            XCTAssertEqual(try raw.preservingEmptyListTypes(from: original), modern(component, explosions: editedOrder, custom: positional))
+
+            let inserted = modern(component, explosions: reorderedWithNew, custom: [first, second])
+            let insertedRaw = try SNBT.decode(SNBT.encode(inserted))
+            XCTAssertEqual(try insertedRaw.preservingEmptyListTypes(from: original), inserted)
+        }
+        for (id, explosions) in [
+            ("minecraft:firework_rocket", editedOrder), ("firework_rocket", editedOrder), ("minecraft:stone", positional), ("mod:firework_rocket", positional),
+        ] {
+            let original = legacy(id, explosions: [first, second])
+            let raw = try SNBT.decode(SNBT.encode(legacy(id, explosions: editedOrder)))
+            XCTAssertEqual(try raw.preservingEmptyListTypes(from: original), legacy(id, explosions: explosions), id)
+        }
+    }
+
     private func bundle(_ items: [NBT]) -> NBT {
         .compound([
             "id": .string("minecraft:bundle"),
