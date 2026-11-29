@@ -1,0 +1,220 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "R6 baseline for the first newly read tile in regular Surface after moving the camera.",
+  "conditions": {
+    "path": "MapSession camera update, native WorldStore read and decode, cartography Surface preparation, normal map publication, and MapMetalRenderer snapshot.",
+    "fixture": "Eight distinct native Anvil columns start unread. Each move first publishes a map where its exact target is unknown. The test then reads that column and waits for its tile and exact displayed-map position.",
+    "timing": "The ready tile is observed from the preparation counter and the new frame from the ordinary map state, polled at 1 ms. GPU time here is a measured span through texture preparation, completion and readback at 160 by 160. All observations are in one Release process.",
+    "notice": "MapOverview uses its production 200 ms coalescing interval. The measured stage from the observed prepared tile to the map includes the notification and the ensuing request, raster preparation and publication.",
+    "result": "Each frame gains 256 known cells at the correct height with one read, decode, prepared tile, and a 1536-byte GPU patch. The warm return reuses the saved Surface. The original synthetic files match byte for byte.",
+    "remaining": "Reduce the first-delivery delay while preserving the bounded notification burst, and verify live input-to-present separately."
+  },
+  "summary": {
+    "cameraToUnknownMapMS": {
+      "min_ms": 13.563500004238449,
+      "median_ms": 14.33002083649626,
+      "max_ms": 14.83262499095872
+    },
+    "sourceReadMS": {
+      "min_ms": 0.4446250095497817,
+      "median_ms": 0.48549999337410554,
+      "max_ms": 0.5171250086277723
+    },
+    "readToPreparedTileMS": {
+      "min_ms": 2.5340833381051198,
+      "median_ms": 2.5773333400138654,
+      "max_ms": 2.612166659673676
+    },
+    "preparedTileToMapMS": {
+      "min_ms": 216.82662499370053,
+      "median_ms": 219.3852291602525,
+      "max_ms": 223.44741667620838
+    },
+    "mapToMetalReadbackMS": {
+      "min_ms": 6.758541654562578,
+      "median_ms": 7.264833337103482,
+      "max_ms": 7.707750002737157
+    },
+    "readToMetalReadbackMS": {
+      "min_ms": 227.39608332631178,
+      "median_ms": 229.68912500073202,
+      "max_ms": 233.50995832879562
+    }
+  },
+  "measurement": {
+    "frameSide": 1024,
+    "outputSide": 160,
+    "processID": 83652,
+    "samples": [
+      {
+        "blockY": 31,
+        "cameraToUnknownMapMS": 14.241083335946314,
+        "chunkX": 4,
+        "decodes": 1,
+        "mapToMetalReadbackMS": 6.758541654562578,
+        "newKnownCells": 256,
+        "preparedTileToMapMS": 223.44741667620838,
+        "preparedTiles": 1,
+        "readToMetalReadbackMS": 233.24237499036826,
+        "readToPreparedTileMS": 2.549291661125608,
+        "reads": 1,
+        "sourceReadMS": 0.48712499847169966,
+        "uploadedBytes": 1536,
+        "uploads": 1
+      },
+      {
+        "blockY": 47,
+        "cameraToUnknownMapMS": 13.563500004238449,
+        "chunkX": 8,
+        "decodes": 1,
+        "mapToMetalReadbackMS": 7.707750002737157,
+        "newKnownCells": 256,
+        "preparedTileToMapMS": 221.27125000406522,
+        "preparedTiles": 1,
+        "readToMetalReadbackMS": 232.04745833936613,
+        "readToPreparedTileMS": 2.551333323935978,
+        "reads": 1,
+        "sourceReadMS": 0.5171250086277723,
+        "uploadedBytes": 1536,
+        "uploads": 1
+      },
+      {
+        "blockY": 15,
+        "cameraToUnknownMapMS": 14.82666666561272,
+        "chunkX": 12,
+        "decodes": 1,
+        "mapToMetalReadbackMS": 7.452416670275852,
+        "newKnownCells": 256,
+        "preparedTileToMapMS": 216.82662499370053,
+        "preparedTiles": 1,
+        "readToMetalReadbackMS": 227.39608332631178,
+        "readToPreparedTileMS": 2.612166659673676,
+        "reads": 1,
+        "sourceReadMS": 0.5048750026617199,
+        "uploadedBytes": 1536,
+        "uploads": 1
+      },
+      {
+        "blockY": 31,
+        "cameraToUnknownMapMS": 14.63658333523199,
+        "chunkX": 16,
+        "decodes": 1,
+        "mapToMetalReadbackMS": 7.12500000372529,
+        "newKnownCells": 256,
+        "preparedTileToMapMS": 223.29062499920838,
+        "preparedTiles": 1,
+        "readToMetalReadbackMS": 233.50995832879562,
+        "readToPreparedTileMS": 2.6068750012200326,
+        "reads": 1,
+        "sourceReadMS": 0.4874583246419206,
+        "uploadedBytes": 1536,
+        "uploads": 1
+      },
+      {
+        "blockY": 47,
+        "cameraToUnknownMapMS": 14.418958337046206,
+        "chunkX": 20,
+        "decodes": 1,
+        "mapToMetalReadbackMS": 7.290583336725831,
+        "newKnownCells": 256,
+        "preparedTileToMapMS": 218.3120416593738,
+        "preparedTiles": 1,
+        "readToMetalReadbackMS": 228.59737499675248,
+        "readToPreparedTileMS": 2.5340833381051198,
+        "reads": 1,
+        "sourceReadMS": 0.46066666254773736,
+        "uploadedBytes": 1536,
+        "uploads": 1
+      },
+      {
+        "blockY": 15,
+        "cameraToUnknownMapMS": 14.83262499095872,
+        "chunkX": 24,
+        "decodes": 1,
+        "mapToMetalReadbackMS": 7.239083337481134,
+        "newKnownCells": 256,
+        "preparedTileToMapMS": 218.35708332946524,
+        "preparedTiles": 1,
+        "readToMetalReadbackMS": 228.60525001306087,
+        "readToPreparedTileMS": 2.5644583365647122,
+        "reads": 1,
+        "sourceReadMS": 0.4446250095497817,
+        "uploadedBytes": 1536,
+        "uploads": 1
+      },
+      {
+        "blockY": 31,
+        "cameraToUnknownMapMS": 13.828083334374242,
+        "chunkX": 28,
+        "decodes": 1,
+        "mapToMetalReadbackMS": 7.32462499581743,
+        "newKnownCells": 256,
+        "preparedTileToMapMS": 218.3684583287686,
+        "preparedTiles": 1,
+        "readToMetalReadbackMS": 228.76716665632557,
+        "readToPreparedTileMS": 2.5902083434630185,
+        "reads": 1,
+        "sourceReadMS": 0.48387498827651143,
+        "uploadedBytes": 1536,
+        "uploads": 1
+      },
+      {
+        "blockY": 47,
+        "cameraToUnknownMapMS": 14.168749999953434,
+        "chunkX": 32,
+        "decodes": 1,
+        "mapToMetalReadbackMS": 7.164125010604039,
+        "newKnownCells": 256,
+        "preparedTileToMapMS": 220.40199999173637,
+        "preparedTiles": 1,
+        "readToMetalReadbackMS": 230.61108334513847,
+        "readToPreparedTileMS": 2.5927916722139344,
+        "reads": 1,
+        "sourceReadMS": 0.45216667058411986,
+        "uploadedBytes": 1536,
+        "uploads": 1
+      }
+    ],
+    "warmReturnDecodes": 0,
+    "warmReturnMS": 14.365124996402301,
+    "warmReturnReads": 0
+  },
+  "verification": {
+    "configuration": "Release",
+    "runner": "Release first native Surface tile after camera movement and offscreen Metal readback",
+    "runner_pid": 83611,
+    "xcodebuild_pid": 83618,
+    "included_test_sources": [
+      "FirstSurfaceTileMeasurementsTests.swift",
+      "ScenarioBenchmark.swift"
+    ],
+    "selector": "StructuraTests/FirstSurfaceTileMeasurementsTests",
+    "seconds": 10.241,
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 1,
+      "passedTests": 1,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": [],
+      "slowestTests": [
+        {
+          "test": "FirstSurfaceTileMeasurementsTests/testEachNewlyReadSurfaceTileReachesTheMovedMapAndMetal()",
+          "seconds": 2.318411946296692,
+          "result": "Passed"
+        }
+      ]
+    },
+    "head": "692b47f5f56d6b18a8a9f4f70f22692884d6a661",
+    "source_sha256": "56b6333312e63b50a2d2ff1ea5e7c565868739ccd851bfcd7f3d4bdc9a35e31c",
+    "sources_unchanged": true,
+    "run_report": "build/dev/runs/20261129T004258.776926Z-bf6b4c/run.json",
+    "source_manifest": "build/dev/runs/20261129T004258.776926Z-bf6b4c/sources.json",
+    "log": "build/dev/runs/20261129T004258.776926Z-bf6b4c/first-surface-tile.log",
+    "log_sha256": "71944be7a2eeaa065726ff7a925e811c4b67ed5b7434b69368653d96b37b6d15"
+  },
+  "files_sha256": {
+    "Modules/Shell/Tests/FirstSurfaceTileMeasurementsTests.swift": "1ae5534fb90686cd22f34695a282251eacb6ba9e677230bc013b8a75c57284ac"
+  }
+}
