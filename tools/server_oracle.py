@@ -23,10 +23,11 @@ import server_plants
 import server_fluid_interactions
 import server_fluid_timing
 import server_material_replace
+import server_saved_light
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSIONED_PROFILES = (server_plants, server_fluid_interactions, server_fluid_timing, server_material_replace)
+VERSIONED_PROFILES = (server_plants, server_fluid_interactions, server_fluid_timing, server_material_replace, server_saved_light)
 SCENARIO = {"columns": [[0, 0], [1, 0], [32, 0], [33, 0]], "block": [4, 64, 4],
             "parentTag": "structura-parent", "offset": [512, 0, 0]}
 LOAD = ["forceload add 0 0 31 15", "forceload add 512 0 543 15"]
@@ -361,6 +362,42 @@ def compare_reference(profile, args, directory, work, world, command):
     return result
 
 
+def review_latest(work, record, version):
+    latest = work / "logs/latest.log"
+    if not latest.is_file():
+        raise ValueError("Minecraft latest.log is missing")
+    review = review_log(latest, version)
+    write_json(record, review)
+    if review["errors"]:
+        raise ValueError("Minecraft latest.log contains load/save/UUID errors")
+    return review
+
+
+def play_saved_light(command, work, args, record, action, east_first=False):
+    return serve(command, work, [], [], args.version, args.timeout, record, ticks=200,
+                 interaction=server_saved_light.interaction(action, east_first))
+
+
+def compare_saved_light(args, directory, work, world, command, source, pending):
+    columns = server_saved_light.SCENARIO["columns"]
+    edited, reference = (directory / name for name in ("relit-west-first", "relit-native"))
+    slim_world(world, edited, columns)
+    versions, warnings = {}, []
+    for role, origin, record in (("reference", source, "reference-server"), ("check", pending, "reverse-server")):
+        shutil.rmtree(world)
+        shutil.copytree(origin, world)
+        review = play_saved_light(command, work, args, directory / (record + ".json"), role, east_first=True)
+        latest = review_latest(work, directory / (record + "-latest-log-review.json"), args.version)
+        warnings += review["unclassified_warnings"] + latest["unclassified_warnings"]
+        versions[record] = server_sequence.verify_version(world, args.version, columns)
+        if role == "reference":
+            slim_world(world, reference, columns)
+    result = server_saved_light.compare(source, edited, reference, world)
+    for copy in (edited, reference, pending):
+        shutil.rmtree(copy)
+    return {**result, "control_versions": versions, "control_unclassified_warnings": warnings}
+
+
 def parser():
     value = argparse.ArgumentParser(description="T1/T8 local vanilla server harness; no downloads or EULA acceptance")
     value.add_argument("action", choices=["create", "check"])
@@ -381,6 +418,7 @@ def parser():
     value.add_argument("--fluid-interactions", action="store_true", help="Compare five bounded water/lava and basalt interactions with the native game")
     value.add_argument("--fluid-timing", action="store_true", help="Check the first saved water/lava updates at exact frozen native game ticks")
     value.add_argument("--material-replace", action="store_true", help="Check Material Replace and typed block data across native 1.20.4, 1.20.5 or 1.21.1")
+    value.add_argument("--saved-light", action="store_true", help="Compare saved light across a region seam and two native cold-load orders")
     value.add_argument("--ultrawarm", action="store_true", help="Use a custom hot dimension type for --fluid-timing, keeping the Overworld name")
     value.add_argument("--dimension", choices=list(server_semantics.DIMENSIONS), default="overworld", help="Dimension for the 1.21.1 semantics corpus")
     value.add_argument("--run-directory", type=Path, help=argparse.SUPPRESS)
@@ -397,6 +435,8 @@ def server_properties(dimension):
 
 
 def semantics_profile(args):
+    if args.saved_light:
+        return server_saved_light
     if args.material_replace:
         return server_material_replace
     if args.fluid_timing:
@@ -443,6 +483,7 @@ def execute(args):
         definition = semantics.SCENARIO if semantics else server_sequence.SCENARIO if args.sequence else SCENARIO
         write_json(scenario, definition)
         expected = directory / "expected.json"
+        pending_light = directory / "saved-before-native"
         if args.action == "check":
             if versioned:
                 report["input_version"] = server_sequence.verify_version(source, args.version, definition["columns"])
@@ -457,7 +498,10 @@ def execute(args):
                 report["saved_version"] = server_sequence.verify_version(edit_world, args.version, definition["columns"])
             if args.sequence:
                 report["before_ticks"] = server_sequence.verify(source, world, args.version)
-            if args.material_replace:
+            if args.saved_light:
+                report["before_ticks"] = server_saved_light.verify_before_ticks(source, edit_world)
+                slim_world(edit_world, pending_light, definition["columns"])
+            elif args.material_replace:
                 report["before_ticks"] = server_material_replace.verify(source, edit_world, args.version)
             elif semantics:
                 report["before_ticks"] = semantics.verify_before_ticks(edit_world, args.ultrawarm) if args.fluid_timing else semantics.verify_before_ticks(edit_world)
@@ -469,26 +513,26 @@ def execute(args):
         load, seed = LOAD, SEED
         if args.sequence:
             load, seed, conditions = server_sequence.console(args.action, args.version)
-        if semantics:
+        if semantics and not args.saved_light:
             load, seed, conditions = profile_console(semantics, args)
-        before = semantics.preparation(load, args.dimension) if semantics else server_sequence.preparation(load) if args.sequence else None
-        commands = ([] if before else load) + (seed if args.action == "create" or args.plants or args.fluid_interactions else [])
-        review = serve(command, work, commands, conditions, args.version, args.timeout,
-                       directory / "server.json", ticks=200 if semantics and not args.fluid_timing else 100 if args.sequence and args.action == "check" else 0,
-                       preparation=before, checkpoints=server_fluid_timing.checkpoints(args.ultrawarm) if args.fluid_timing else None)
-        latest = work / "logs/latest.log"
-        if not latest.is_file():
-            raise ValueError("Minecraft latest.log is missing")
-        latest_review = review_log(latest, args.version)
-        write_json(directory / "latest-log-review.json", latest_review)
-        if latest_review["errors"]:
-            raise ValueError("Minecraft latest.log contains load/save/UUID errors")
+        if args.saved_light:
+            review = play_saved_light(command, work, args, directory / "server.json", args.action)
+        else:
+            before = semantics.preparation(load, args.dimension) if semantics else server_sequence.preparation(load) if args.sequence else None
+            commands = ([] if before else load) + (seed if args.action == "create" or args.plants or args.fluid_interactions else [])
+            review = serve(command, work, commands, conditions, args.version, args.timeout,
+                           directory / "server.json", ticks=200 if semantics and not args.fluid_timing else 100 if args.sequence and args.action == "check" else 0,
+                           preparation=before, checkpoints=server_fluid_timing.checkpoints(args.ultrawarm) if args.fluid_timing else None)
+        latest_review = review_latest(work, directory / "latest-log-review.json", args.version)
         warnings = review["unclassified_warnings"] + latest_review["unclassified_warnings"]
         if versioned:
             report["native_world_version"] = server_sequence.verify_version(world, args.version, definition["columns"])
         if args.action == "check":
             if args.fluid_timing:
                 report["after_ticks"] = server_fluid_timing.verify_after_ticks(world)
+            elif args.saved_light:
+                report["comparison"] = compare_saved_light(args, directory, work, world, command, source, pending_light)
+                warnings += report["comparison"]["control_unclassified_warnings"]
             elif args.material_replace:
                 report["after_ticks"] = server_material_replace.verify(source, world, args.version)
             elif semantics:
@@ -534,6 +578,9 @@ def main():
         raise SystemExit("--ultrawarm belongs to --fluid-timing")
     if args.installed_client and args.version not in server_sequence.WORLD_VERSIONS:
         raise SystemExit("The installed-client server entry point is verified for 1.20.4, 1.20.5 and 1.21.1")
+    if args.saved_light and (args.version not in server_sequence.WORLD_VERSIONS or args.dimension != "overworld"
+                             or any((args.sequence, args.semantics, args.plants, args.fluid_interactions, args.fluid_timing, args.material_replace))):
+        raise SystemExit("Saved light requires Overworld 1.20.4, 1.20.5 or 1.21.1 without other profiles")
     if args.material_replace and (args.version not in server_sequence.WORLD_VERSIONS or args.dimension != "overworld"
                                   or any((args.sequence, args.semantics, args.plants, args.fluid_interactions, args.fluid_timing))):
         raise SystemExit("Material Replace requires Overworld 1.20.4, 1.20.5 or 1.21.1 without other profiles")
@@ -557,6 +604,15 @@ def main():
         raise SystemExit("timeout must be between 1 and 600 seconds")
     if args.dry_run:
         semantics = semantics_profile(args)
+        if args.saved_light:
+            sides = {"west_first": server_saved_light.loading(False)}
+            if args.action == "check":
+                sides["east_first"] = server_saved_light.loading(True)
+            print(json.dumps({"status": "planned", "action": args.action, "java_command": server_command(args),
+                              "scenario": semantics.SCENARIO, "loading_stages": sides, "game_ticks": 200,
+                              "commands_and_conditions": server_saved_light.operations(args.action),
+                              "reference_commands": server_saved_light.operations("reference")[0] if args.action == "check" else []}, indent=2))
+            return 0
         load, seed, conditions = (profile_console(semantics, args) if semantics else
                                   server_sequence.console(args.action, args.version) if args.sequence else (LOAD, SEED, []))
         before = semantics.preparation(load, args.dimension) if semantics else server_sequence.preparation(load) if args.sequence else None

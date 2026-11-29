@@ -1,0 +1,1188 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "Cross-region saved block light and skylight after adding and removing torches, roofing, and repainting a full opaque block",
+  "verification": {
+    "report": "build/dev/runs/20261129T024437.480319Z-38a338/run.json",
+    "pid": 7882,
+    "head": "fb2b9598031cbccdda47cb04a7049287c118264b",
+    "source_sha256": "4ee6ee6c76dad77440a334fb77b52616eefc086a6b47cc02548954ab30c69429",
+    "sources_unchanged": true,
+    "files_sha256": {
+      "tools/server_oracle.py": "7fa42524db1d424fbefe0f9c1faa38dcbfbe418d2cbbd5c32c508b8787dbe144",
+      "tools/server_saved_light.py": "3e0a29bc20f3e9b09059a7bd3a0db1dd368189313734f13607819bd1ed95963b",
+      "tools/test_server_oracle.py": "578b90ba090c120cb9dae4cabcf4f55a79cc22da3986a7d43320a8616087c9de"
+    },
+    "stages": [
+      {
+        "name": "oracle-build",
+        "command": [
+          "swift",
+          "build",
+          "--package-path",
+          "Modules",
+          "--scratch-path",
+          "build/dev/derived/swift-debug",
+          "--product",
+          "structura-world-oracle",
+          "--configuration",
+          "debug",
+          "--jobs",
+          "2"
+        ],
+        "pid": 7889,
+        "seconds": 2.016,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/oracle-build.log"
+      },
+      {
+        "name": "tool-tests",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_server_oracle.py"
+        ],
+        "pid": 7946,
+        "seconds": 2.461,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/tool-tests.log"
+      },
+      {
+        "name": "1.20.4-create",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/loopback_launcher.py",
+          "create",
+          "--saved-light",
+          "--version",
+          "1.20.4",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--timeout",
+          "120",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/1.20.4-create"
+        ],
+        "pid": 7982,
+        "seconds": 7.022,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/1.20.4-create.log"
+      },
+      {
+        "name": "1.20.4-check",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/loopback_launcher.py",
+          "check",
+          "--saved-light",
+          "--version",
+          "1.20.4",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--timeout",
+          "120",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/1.20.4-check",
+          "--world",
+          "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/1.20.4-create/corpus"
+        ],
+        "pid": 8001,
+        "seconds": 19.939,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/1.20.4-check.log"
+      },
+      {
+        "name": "1.20.5-create",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/loopback_launcher.py",
+          "create",
+          "--saved-light",
+          "--version",
+          "1.20.5",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--timeout",
+          "120",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/1.20.5-create"
+        ],
+        "pid": 8032,
+        "seconds": 5.973,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/1.20.5-create.log"
+      },
+      {
+        "name": "1.20.5-check",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/loopback_launcher.py",
+          "check",
+          "--saved-light",
+          "--version",
+          "1.20.5",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--timeout",
+          "120",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/1.20.5-check",
+          "--world",
+          "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/1.20.5-create/corpus"
+        ],
+        "pid": 8046,
+        "seconds": 17.436,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/1.20.5-check.log"
+      },
+      {
+        "name": "1.21.1-create",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/loopback_launcher.py",
+          "create",
+          "--saved-light",
+          "--version",
+          "1.21.1",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--timeout",
+          "120",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/1.21.1-create"
+        ],
+        "pid": 8075,
+        "seconds": 5.971,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/1.21.1-create.log"
+      },
+      {
+        "name": "1.21.1-check",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/loopback_launcher.py",
+          "check",
+          "--saved-light",
+          "--version",
+          "1.21.1",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--timeout",
+          "120",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/1.21.1-check",
+          "--world",
+          "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/1.21.1-create/corpus"
+        ],
+        "pid": 8087,
+        "seconds": 17.406,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T024437.480319Z-38a338/1.21.1-check.log"
+      }
+    ]
+  },
+  "initial_loading_attempt": {
+    "status": "failed",
+    "report": "build/dev/runs/20261129T023930.265001Z-0c8f90/run.json",
+    "reason": "The first ticket targeted two columns away from the expected ready witness."
+  },
+  "native_loading_calibration": {
+    "report": "build/dev/runs/20261129T024050.824196Z-b1aadb/run.json",
+    "ready_chunk_scan": {
+      "1.20.4": {
+        "forced_column": 29,
+        "accessible": [
+          29
+        ],
+        "absent": [
+          26,
+          27,
+          28,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "log": "build/dev/runs/20261129T024050.824196Z-b1aadb/1.20.4-scan/server.log"
+      },
+      "1.20.5": {
+        "forced_column": 29,
+        "accessible": [
+          29
+        ],
+        "absent": [
+          26,
+          27,
+          28,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "log": "build/dev/runs/20261129T024050.824196Z-b1aadb/1.20.5-scan/server.log"
+      },
+      "1.21.1": {
+        "forced_column": 29,
+        "accessible": [
+          29
+        ],
+        "absent": [
+          26,
+          27,
+          28,
+          30,
+          31,
+          32,
+          33,
+          34,
+          35
+        ],
+        "log": "build/dev/runs/20261129T024050.824196Z-b1aadb/1.21.1-scan/server.log"
+      }
+    }
+  },
+  "storage_encoding_check": {
+    "first_attempt": "build/dev/runs/20261129T024131.763650Z-a2d148/run.json",
+    "initial_error": "Saved light differs in column (31, 0), section -5, channel SkyLight",
+    "difference": "Zero BlockLight arrays and the zero sky sentinel below the playable dimension may be omitted in native saves.",
+    "native_reference_encoding_variants": 6,
+    "reverse_load_encoding_variants": 1
+  },
+  "runtime": {
+    "oracle_sha256": "e46407ba990070e48eb0c55e57b375a33d314c9c9a782aed5e093963ebe3dfee",
+    "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+    "loopback_launcher_sha256": "48c9fe9efd60829830a70bb6e5e5a631c42aec3d7f270b3ca03476e09a6bbcee",
+    "sandbox": "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))"
+  },
+  "tests": {
+    "suite": "test_server_oracle.py",
+    "passed": 41
+  },
+  "versions": {
+    "1.20.4": {
+      "data_version": 3700,
+      "installed_client_sha256": "9221ab461a491bf9661cd8e773a5e662aaa43d600fa7970b8c12bbfb0431b838",
+      "corpus_bytes": 43916,
+      "source_inventory": {
+        "provenance.json": "0690ecea5cd3038f57e6972d6a0482977879f0da0a8b1bfb67e971d02e2aa53d",
+        "level.dat": "d4911c9cb31f52949dcfb243fe0589ccb29998adc53b8e61e30a1e41346714e4",
+        "region/r.0.0.mca": "0180bd52672334ec3637cf5b87a0a2bc61be4cd287916314740ec235867c9673",
+        "region/r.1.0.mca": "fb08279d2829233538ddfe0df486e54e7e3b5e1deb57f0416c3f2ee3ffb7088b"
+      },
+      "source_unchanged": true,
+      "before_ticks": {
+        "changed_blocks": 75,
+        "invalidated_columns": [
+          [
+            31,
+            0
+          ],
+          [
+            32,
+            0
+          ],
+          [
+            32,
+            1
+          ]
+        ],
+        "unaltered_nonlight_columns": [
+          [
+            32,
+            0
+          ],
+          [
+            32,
+            1
+          ]
+        ],
+        "outside_payload_identical": true,
+        "stored_columns_unchanged": true
+      },
+      "after_ticks": {
+        "native_reference": {
+          "channels_compared": 208,
+          "arrays_compared": 39,
+          "packed_bytes_compared": 79872,
+          "equivalent_zero_encodings": 6,
+          "light_sha256": "4d798f53a081c4bca8b753416743778057e49ca78f77e02bf7993240621a9eb8"
+        },
+        "reverse_cold_load": {
+          "channels_compared": 208,
+          "arrays_compared": 39,
+          "packed_bytes_compared": 79872,
+          "equivalent_zero_encodings": 1,
+          "light_sha256": "4d798f53a081c4bca8b753416743778057e49ca78f77e02bf7993240621a9eb8"
+        },
+        "witnesses": {
+          "torch_add": {
+            "points": [
+              [
+                509,
+                65,
+                5
+              ],
+              [
+                510,
+                65,
+                5
+              ],
+              [
+                511,
+                65,
+                5
+              ],
+              [
+                512,
+                65,
+                5
+              ],
+              [
+                513,
+                65,
+                5
+              ]
+            ],
+            "channel": "BlockLight",
+            "before": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "after": [
+              14,
+              13,
+              12,
+              11,
+              10
+            ]
+          },
+          "torch_remove": {
+            "points": [
+              [
+                509,
+                97,
+                5
+              ],
+              [
+                510,
+                97,
+                5
+              ],
+              [
+                511,
+                97,
+                5
+              ],
+              [
+                512,
+                97,
+                5
+              ],
+              [
+                513,
+                97,
+                5
+              ]
+            ],
+            "channel": "BlockLight",
+            "before": [
+              14,
+              13,
+              12,
+              11,
+              10
+            ],
+            "after": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "roof": {
+            "points": [
+              [
+                510,
+                115,
+                8
+              ],
+              [
+                512,
+                115,
+                8
+              ],
+              [
+                512,
+                117,
+                8
+              ]
+            ],
+            "channel": "SkyLight",
+            "before": [
+              15,
+              14,
+              15
+            ],
+            "after": [
+              10,
+              10,
+              15
+            ]
+          },
+          "recolor": {
+            "points": [
+              [
+                509,
+                143,
+                5
+              ],
+              [
+                509,
+                145,
+                5
+              ]
+            ],
+            "channel": "SkyLight",
+            "before": [
+              14,
+              15
+            ],
+            "after": [
+              14,
+              15
+            ]
+          }
+        },
+        "changed_blocks_reloaded": 75,
+        "heightmap_columns_compared": 4,
+        "roof_first_air_y": {
+          "OCEAN_FLOOR": 117,
+          "MOTION_BLOCKING_NO_LEAVES": 117,
+          "MOTION_BLOCKING": 117,
+          "WORLD_SURFACE": 117
+        },
+        "control_versions": {
+          "reference-server": {
+            "data_version": 3700,
+            "columns": 4
+          },
+          "reverse-server": {
+            "data_version": 3700,
+            "columns": 4
+          }
+        },
+        "control_unclassified_warnings": []
+      },
+      "native_phases": {
+        "create": {
+          "record": "build/dev/runs/20261129T024437.480319Z-38a338/1.20.4-create/server.json",
+          "log": "build/dev/runs/20261129T024437.480319Z-38a338/1.20.4-create/server.log",
+          "pid": 7984,
+          "first_side_gate": "execute if loaded 496 65 0 unless loaded 512 65 0",
+          "ticks": {
+            "before": 16,
+            "after": 218,
+            "minimum": 200,
+            "elapsed": 202
+          },
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "platform_warnings": [
+            "[05:44:43] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ]
+        },
+        "west_first": {
+          "record": "build/dev/runs/20261129T024437.480319Z-38a338/1.20.4-check/server.json",
+          "log": "build/dev/runs/20261129T024437.480319Z-38a338/1.20.4-check/server.log",
+          "pid": 8007,
+          "first_side_gate": "execute if loaded 496 65 0 unless loaded 512 65 0",
+          "ticks": {
+            "before": 237,
+            "after": 439,
+            "minimum": 200,
+            "elapsed": 202
+          },
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "platform_warnings": [
+            "[05:44:51] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ]
+        },
+        "direct_vanilla_east_first": {
+          "record": "build/dev/runs/20261129T024437.480319Z-38a338/1.20.4-check/reference-server.json",
+          "log": "build/dev/runs/20261129T024437.480319Z-38a338/1.20.4-check/reference-server.log",
+          "pid": 8017,
+          "first_side_gate": "execute if loaded 512 65 0 unless loaded 496 65 0",
+          "ticks": {
+            "before": 240,
+            "after": 442,
+            "minimum": 200,
+            "elapsed": 202
+          },
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "platform_warnings": [
+            "[05:44:56] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ]
+        },
+        "east_first": {
+          "record": "build/dev/runs/20261129T024437.480319Z-38a338/1.20.4-check/reverse-server.json",
+          "log": "build/dev/runs/20261129T024437.480319Z-38a338/1.20.4-check/reverse-server.log",
+          "pid": 8024,
+          "first_side_gate": "execute if loaded 512 65 0 unless loaded 496 65 0",
+          "ticks": {
+            "before": 240,
+            "after": 442,
+            "minimum": 200,
+            "elapsed": 202
+          },
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "platform_warnings": [
+            "[05:45:02] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ]
+        }
+      }
+    },
+    "1.20.5": {
+      "data_version": 3837,
+      "installed_client_sha256": "49d5949adbb1021a7eb00c1b949f9e39934b10249cbf86d25004774d1b3ff510",
+      "corpus_bytes": 44543,
+      "source_inventory": {
+        "provenance.json": "20ce6b6d9eb141e9a6e8134ecabc395cc42d692b255c5749a2f0be404ea32675",
+        "level.dat": "8797d2afd7f9f158c51c60f937ba7fc122d0e41efe7f3d7c24dcb23e079864bf",
+        "region/r.0.0.mca": "98df0344473861206a63c67547da14f72f4e7685f89aaed0d668029c99919aa8",
+        "region/r.1.0.mca": "d7ee85af6633ea5e07d9e017cb08c7e4daba51b023b58b8c1067c78f3832c73c"
+      },
+      "source_unchanged": true,
+      "before_ticks": {
+        "changed_blocks": 75,
+        "invalidated_columns": [
+          [
+            31,
+            0
+          ],
+          [
+            32,
+            0
+          ],
+          [
+            32,
+            1
+          ]
+        ],
+        "unaltered_nonlight_columns": [
+          [
+            32,
+            0
+          ],
+          [
+            32,
+            1
+          ]
+        ],
+        "outside_payload_identical": true,
+        "stored_columns_unchanged": true
+      },
+      "after_ticks": {
+        "native_reference": {
+          "channels_compared": 208,
+          "arrays_compared": 39,
+          "packed_bytes_compared": 79872,
+          "equivalent_zero_encodings": 6,
+          "light_sha256": "4d798f53a081c4bca8b753416743778057e49ca78f77e02bf7993240621a9eb8"
+        },
+        "reverse_cold_load": {
+          "channels_compared": 208,
+          "arrays_compared": 39,
+          "packed_bytes_compared": 79872,
+          "equivalent_zero_encodings": 1,
+          "light_sha256": "4d798f53a081c4bca8b753416743778057e49ca78f77e02bf7993240621a9eb8"
+        },
+        "witnesses": {
+          "torch_add": {
+            "points": [
+              [
+                509,
+                65,
+                5
+              ],
+              [
+                510,
+                65,
+                5
+              ],
+              [
+                511,
+                65,
+                5
+              ],
+              [
+                512,
+                65,
+                5
+              ],
+              [
+                513,
+                65,
+                5
+              ]
+            ],
+            "channel": "BlockLight",
+            "before": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "after": [
+              14,
+              13,
+              12,
+              11,
+              10
+            ]
+          },
+          "torch_remove": {
+            "points": [
+              [
+                509,
+                97,
+                5
+              ],
+              [
+                510,
+                97,
+                5
+              ],
+              [
+                511,
+                97,
+                5
+              ],
+              [
+                512,
+                97,
+                5
+              ],
+              [
+                513,
+                97,
+                5
+              ]
+            ],
+            "channel": "BlockLight",
+            "before": [
+              14,
+              13,
+              12,
+              11,
+              10
+            ],
+            "after": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "roof": {
+            "points": [
+              [
+                510,
+                115,
+                8
+              ],
+              [
+                512,
+                115,
+                8
+              ],
+              [
+                512,
+                117,
+                8
+              ]
+            ],
+            "channel": "SkyLight",
+            "before": [
+              15,
+              14,
+              15
+            ],
+            "after": [
+              10,
+              10,
+              15
+            ]
+          },
+          "recolor": {
+            "points": [
+              [
+                509,
+                143,
+                5
+              ],
+              [
+                509,
+                145,
+                5
+              ]
+            ],
+            "channel": "SkyLight",
+            "before": [
+              14,
+              15
+            ],
+            "after": [
+              14,
+              15
+            ]
+          }
+        },
+        "changed_blocks_reloaded": 75,
+        "heightmap_columns_compared": 4,
+        "roof_first_air_y": {
+          "OCEAN_FLOOR": 117,
+          "MOTION_BLOCKING_NO_LEAVES": 117,
+          "MOTION_BLOCKING": 117,
+          "WORLD_SURFACE": 117
+        },
+        "control_versions": {
+          "reference-server": {
+            "data_version": 3837,
+            "columns": 4
+          },
+          "reverse-server": {
+            "data_version": 3837,
+            "columns": 4
+          }
+        },
+        "control_unclassified_warnings": []
+      },
+      "native_phases": {
+        "create": {
+          "record": "build/dev/runs/20261129T024437.480319Z-38a338/1.20.5-create/server.json",
+          "log": "build/dev/runs/20261129T024437.480319Z-38a338/1.20.5-create/server.log",
+          "pid": 8034,
+          "first_side_gate": "execute if loaded 496 65 0 unless loaded 512 65 0",
+          "ticks": {
+            "before": 15,
+            "after": 217,
+            "minimum": 200,
+            "elapsed": 202
+          },
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "platform_warnings": []
+        },
+        "west_first": {
+          "record": "build/dev/runs/20261129T024437.480319Z-38a338/1.20.5-check/server.json",
+          "log": "build/dev/runs/20261129T024437.480319Z-38a338/1.20.5-check/server.log",
+          "pid": 8052,
+          "first_side_gate": "execute if loaded 496 65 0 unless loaded 512 65 0",
+          "ticks": {
+            "before": 233,
+            "after": 435,
+            "minimum": 200,
+            "elapsed": 202
+          },
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "platform_warnings": []
+        },
+        "direct_vanilla_east_first": {
+          "record": "build/dev/runs/20261129T024437.480319Z-38a338/1.20.5-check/reference-server.json",
+          "log": "build/dev/runs/20261129T024437.480319Z-38a338/1.20.5-check/reference-server.log",
+          "pid": 8059,
+          "first_side_gate": "execute if loaded 512 65 0 unless loaded 496 65 0",
+          "ticks": {
+            "before": 236,
+            "after": 438,
+            "minimum": 200,
+            "elapsed": 202
+          },
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "platform_warnings": []
+        },
+        "east_first": {
+          "record": "build/dev/runs/20261129T024437.480319Z-38a338/1.20.5-check/reverse-server.json",
+          "log": "build/dev/runs/20261129T024437.480319Z-38a338/1.20.5-check/reverse-server.log",
+          "pid": 8067,
+          "first_side_gate": "execute if loaded 512 65 0 unless loaded 496 65 0",
+          "ticks": {
+            "before": 238,
+            "after": 440,
+            "minimum": 200,
+            "elapsed": 202
+          },
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "platform_warnings": []
+        }
+      }
+    },
+    "1.21.1": {
+      "data_version": 3955,
+      "installed_client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "corpus_bytes": 44536,
+      "source_inventory": {
+        "provenance.json": "2fb5b5b7e95f3eca3a5668df60d1b31ffacd32e45e7b4755ccdd27dc64524902",
+        "level.dat": "18492cb32ac96e73b1f5f29245833a9380b8cecef495f4c4d6f012ba2e939215",
+        "region/r.0.0.mca": "8d8d111d20e0bd6ec317293e055506d053c1d8fe74d4446c814b6619fae242e8",
+        "region/r.1.0.mca": "86b9d3ea384c3e9369672e8dc08015c07144ee0e71fd69cc92ebddf7e6a5584c"
+      },
+      "source_unchanged": true,
+      "before_ticks": {
+        "changed_blocks": 75,
+        "invalidated_columns": [
+          [
+            31,
+            0
+          ],
+          [
+            32,
+            0
+          ],
+          [
+            32,
+            1
+          ]
+        ],
+        "unaltered_nonlight_columns": [
+          [
+            32,
+            0
+          ],
+          [
+            32,
+            1
+          ]
+        ],
+        "outside_payload_identical": true,
+        "stored_columns_unchanged": true
+      },
+      "after_ticks": {
+        "native_reference": {
+          "channels_compared": 208,
+          "arrays_compared": 39,
+          "packed_bytes_compared": 79872,
+          "equivalent_zero_encodings": 6,
+          "light_sha256": "4d798f53a081c4bca8b753416743778057e49ca78f77e02bf7993240621a9eb8"
+        },
+        "reverse_cold_load": {
+          "channels_compared": 208,
+          "arrays_compared": 39,
+          "packed_bytes_compared": 79872,
+          "equivalent_zero_encodings": 1,
+          "light_sha256": "4d798f53a081c4bca8b753416743778057e49ca78f77e02bf7993240621a9eb8"
+        },
+        "witnesses": {
+          "torch_add": {
+            "points": [
+              [
+                509,
+                65,
+                5
+              ],
+              [
+                510,
+                65,
+                5
+              ],
+              [
+                511,
+                65,
+                5
+              ],
+              [
+                512,
+                65,
+                5
+              ],
+              [
+                513,
+                65,
+                5
+              ]
+            ],
+            "channel": "BlockLight",
+            "before": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            "after": [
+              14,
+              13,
+              12,
+              11,
+              10
+            ]
+          },
+          "torch_remove": {
+            "points": [
+              [
+                509,
+                97,
+                5
+              ],
+              [
+                510,
+                97,
+                5
+              ],
+              [
+                511,
+                97,
+                5
+              ],
+              [
+                512,
+                97,
+                5
+              ],
+              [
+                513,
+                97,
+                5
+              ]
+            ],
+            "channel": "BlockLight",
+            "before": [
+              14,
+              13,
+              12,
+              11,
+              10
+            ],
+            "after": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "roof": {
+            "points": [
+              [
+                510,
+                115,
+                8
+              ],
+              [
+                512,
+                115,
+                8
+              ],
+              [
+                512,
+                117,
+                8
+              ]
+            ],
+            "channel": "SkyLight",
+            "before": [
+              15,
+              14,
+              15
+            ],
+            "after": [
+              10,
+              10,
+              15
+            ]
+          },
+          "recolor": {
+            "points": [
+              [
+                509,
+                143,
+                5
+              ],
+              [
+                509,
+                145,
+                5
+              ]
+            ],
+            "channel": "SkyLight",
+            "before": [
+              14,
+              15
+            ],
+            "after": [
+              14,
+              15
+            ]
+          }
+        },
+        "changed_blocks_reloaded": 75,
+        "heightmap_columns_compared": 4,
+        "roof_first_air_y": {
+          "OCEAN_FLOOR": 117,
+          "MOTION_BLOCKING_NO_LEAVES": 117,
+          "MOTION_BLOCKING": 117,
+          "WORLD_SURFACE": 117
+        },
+        "control_versions": {
+          "reference-server": {
+            "data_version": 3955,
+            "columns": 4
+          },
+          "reverse-server": {
+            "data_version": 3955,
+            "columns": 4
+          }
+        },
+        "control_unclassified_warnings": []
+      },
+      "native_phases": {
+        "create": {
+          "record": "build/dev/runs/20261129T024437.480319Z-38a338/1.21.1-create/server.json",
+          "log": "build/dev/runs/20261129T024437.480319Z-38a338/1.21.1-create/server.log",
+          "pid": 8077,
+          "first_side_gate": "execute if loaded 496 65 0 unless loaded 512 65 0",
+          "ticks": {
+            "before": 14,
+            "after": 216,
+            "minimum": 200,
+            "elapsed": 202
+          },
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "platform_warnings": []
+        },
+        "west_first": {
+          "record": "build/dev/runs/20261129T024437.480319Z-38a338/1.21.1-check/server.json",
+          "log": "build/dev/runs/20261129T024437.480319Z-38a338/1.21.1-check/server.log",
+          "pid": 8096,
+          "first_side_gate": "execute if loaded 496 65 0 unless loaded 512 65 0",
+          "ticks": {
+            "before": 233,
+            "after": 435,
+            "minimum": 200,
+            "elapsed": 202
+          },
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "platform_warnings": []
+        },
+        "direct_vanilla_east_first": {
+          "record": "build/dev/runs/20261129T024437.480319Z-38a338/1.21.1-check/reference-server.json",
+          "log": "build/dev/runs/20261129T024437.480319Z-38a338/1.21.1-check/reference-server.log",
+          "pid": 8108,
+          "first_side_gate": "execute if loaded 512 65 0 unless loaded 496 65 0",
+          "ticks": {
+            "before": 236,
+            "after": 438,
+            "minimum": 200,
+            "elapsed": 202
+          },
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "platform_warnings": []
+        },
+        "east_first": {
+          "record": "build/dev/runs/20261129T024437.480319Z-38a338/1.21.1-check/reverse-server.json",
+          "log": "build/dev/runs/20261129T024437.480319Z-38a338/1.21.1-check/reverse-server.log",
+          "pid": 8115,
+          "first_side_gate": "execute if loaded 512 65 0 unless loaded 496 65 0",
+          "ticks": {
+            "before": 237,
+            "after": 439,
+            "minimum": 200,
+            "elapsed": 202
+          },
+          "native_errors": [],
+          "unclassified_warnings": [],
+          "platform_warnings": []
+        }
+      }
+    }
+  },
+  "cleanup": {
+    "worlds_and_compact_corpora_removed": 22,
+    "file_bytes_removed": 109113185
+  }
+}

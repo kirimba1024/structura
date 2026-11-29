@@ -21,6 +21,7 @@ import server_sequence
 import server_fluid_interactions
 import server_fluid_timing
 import server_material_replace
+import server_saved_light
 from world_contracts import decode, encode
 
 
@@ -303,6 +304,41 @@ if warning:
         self.assertNotEqual(rejected.returncode, 0)
         self.assertIn("Material Replace requires Overworld", rejected.stderr)
         self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_saved_light_waits_for_the_first_side_before_requesting_the_pair(self):
+        for east_first, primary, secondary in ((False, 496, 512), (True, 512, 496)):
+            events = []
+            server_saved_light.interaction("check", east_first)(
+                lambda command: events.append(("send", command)),
+                lambda conditions, *args: events.append(("confirm", conditions)))
+            isolated = ("confirm", [f"execute if loaded {primary} 65 0 unless loaded {secondary} 65 0"])
+            both = ("send", "forceload add 496 0 559 31")
+            self.assertIn(isolated, events)
+            self.assertLess(events.index(("send", f"forceload add {primary} 0")), events.index(isolated))
+            self.assertLess(events.index(isolated), events.index(both))
+            self.assertTrue(all(not command.startswith(("setblock", "fill")) for kind, command in events if kind == "send"))
+
+    def test_saved_light_reader_checks_array_presence_type_and_both_nibbles(self):
+        layer = bytearray(2048)
+        layer[0] = 0x7e
+        zero = (7, [0] * 2048)
+        chunks = {address: {"isLightOn": (1, 1), "sections": (9, (10, [{"Y": (1, 4), "SkyLight": zero}]))}
+                  for address in server_saved_light.COLUMNS}
+        column = chunks[server_saved_light.WEST]
+        column["sections"][1][1][0]["BlockLight"] = (7, layer)
+        self.assertEqual([server_saved_light.sample(chunks, (x, 64, 0), "BlockLight") for x in (496, 497)], [14, 7])
+        self.assertEqual(server_saved_light.compare_arrays(chunks, chunks)["arrays_compared"], 5)
+        other = copy.deepcopy(chunks)
+        other[server_saved_light.EAST]["sections"][1][1][0]["BlockLight"] = zero
+        equivalent = server_saved_light.compare_arrays(chunks, other)
+        self.assertEqual(equivalent["equivalent_zero_encodings"], 1)
+        self.assertEqual(equivalent["light_sha256"], server_saved_light.compare_arrays(chunks, chunks)["light_sha256"])
+        del other[server_saved_light.EAST]["sections"][1][1][0]["SkyLight"]
+        with self.assertRaisesRegex(ValueError, "Saved light differs.*SkyLight"):
+            server_saved_light.compare_arrays(chunks, other)
+        column["sections"][1][1][0]["BlockLight"] = (11, [0] * 2048)
+        with self.assertRaisesRegex(ValueError, "2048-byte"):
+            server_saved_light.compare_arrays(chunks, chunks)
 
     def test_mixed_fluid_dry_run_is_bounded_and_rejects_other_profiles_without_writing(self):
         command = [sys.executable, str(oracle.ROOT / "tools/server-check.py"), "create", "--version", "1.21.1",
