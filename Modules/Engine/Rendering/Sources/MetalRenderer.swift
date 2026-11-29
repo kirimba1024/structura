@@ -859,7 +859,8 @@ package actor MetalRenderer: TerrainDestination {
                 guard
                     let sorted = model.blendOrder?.ordered(
                         slot: slot, origin: SIMD3(origin.x, origin.y, origin.z), camera: camera,
-                        transforms: animationFlags != 0 ? model.motions?.transforms(slot: slot) : nil)
+                        transforms: animationFlags != 0 ? model.motions?.transforms(slot: slot) : nil,
+                        columns: BlendColumnOrder(eye: SIMD3<Double>(frame.eye), forward: forward, parallel: false))
                 else { continue }
                 encoder.setVertexBuffer(sorted.buffer, offset: 0, index: 6)
                 encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: sorted.count * 6)

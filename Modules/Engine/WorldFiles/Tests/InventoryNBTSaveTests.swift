@@ -10,6 +10,48 @@ import XCTest
 final class InventoryNBTSaveTests: XCTestCase {
     private let point = BlockPosition(x: 2, y: 1, z: 2)
 
+    func testDecoratedPotItemKeepsTheTypedDecorationsListInOlderStructures() async throws {
+        for version in [3700, 3837, 3955] {
+            let legacy = version == 3700
+            let tags =
+                NBT.list(type: 8, ["brick", "arms_up_pottery_sherd", "brewer_pottery_sherd", "skull_pottery_sherd"].map { .string("minecraft:" + $0) })
+            let stack: NBT = .compound([
+                "Slot": .byte(0), "id": .string("minecraft:decorated_pot"), legacy ? "Count" : "count": legacy ? .byte(1) : .int(1),
+                legacy ? "tag" : "components": legacy
+                    ? .compound(["BlockEntityTag": .compound(["sherds": tags, "test:foreign": SaveWorldFixture.typed])])
+                    : .compound(["minecraft:pot_decorations": tags, "minecraft:custom_data": SaveWorldFixture.typed]),
+            ])
+            let original: NBT = .compound([
+                "id": .string("minecraft:chest"), "x": .int(0), "y": .int(0), "z": .int(0), "Items": .list(type: 10, [stack]),
+                "test:foreign": SaveWorldFixture.typed,
+            ])
+            let path = try NBTPath(legacy ? "Items[0].tag.BlockEntityTag.sherds" : "Items[0].components.minecraft:pot_decorations")
+            let edited = try path.replacing(in: original, with: .list(type: 8, []))
+            let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            defer { try? FileManager.default.removeItem(at: folder) }
+            let file = folder.appendingPathComponent("pot-in-chest.nbt")
+            let value = BlockClipboard(
+                dataVersion: version, size: SIMD3(repeating: 1), palette: [.init(name: "minecraft:chest", properties: [:])], indices: [0],
+                objects: [BlockEntity(position: .zero, data: original)])
+            try StructureFormat.write(value, to: file)
+            let source = try StructureSource(file: file)
+            let backing = DocumentPersistence.structure(source)
+            let document = WorldDocument(world: file, bounds: source.bounds, persistence: backing) { try backing.source($0) }
+            let shown = try await document.readSelection(source.bounds)
+            let proposal = try BlockNBTEdit(original: shown, point: .zero, text: SNBT.encode(edited), baseline: SNBT.encode(original), remove: false).proposal
+            _ = try await document.edit(proposal.validatedEdits(), label: proposal.label, id: UUID())
+            for phase in 0..<3 {
+                if phase == 1 { _ = try await document.undo(id: UUID()) }
+                if phase == 2 { _ = try await document.redo(id: UUID()) }
+                _ = try await document.save()
+                let reopened = try StructureFormat.read(file)
+                XCTAssertEqual(reopened.dataVersion, version)
+                XCTAssertEqual(reopened.objects.first?.data, phase == 1 ? original : edited)
+            }
+        }
+    }
+
     func testReorderedContainerComponentKeepsTypedItemsThroughWorldSaveAndConflict() async throws {
         let first = containerItem("minecraft:iron_pickaxe", slot: 2, type: 4)
         let second = containerItem("minecraft:stone", slot: 7, type: 8)

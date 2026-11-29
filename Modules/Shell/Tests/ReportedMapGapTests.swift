@@ -1,15 +1,99 @@
 import AppKit
 import Assets
+import Combine
 import Document
+import Formats
 import Maps
 import MapsCore
 import Meshing
 import PixelUI
 import Streaming
+import TestSupport
+import WorldFiles
 import WorldModel
 import XCTest
 
 @MainActor final class ReportedMapGapTests: XCTestCase {
+    func testPasteAndSaveKeepBothStationarySlicesReadyBeforeTerrainReloads() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let metadata = NBT.compound(["Data": .compound(["DataVersion": .int(3955)])])
+        try Deflater.encode(NBTWriter.encode(metadata), gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let store = WorldStore(world: world)
+        let backing = DocumentPersistence.world(world)
+        let document = WorldDocument(world: world, persistence: backing, sourcesChanged: { await store.refresh($0, affected: $1) }) {
+            try await store.documentSource($0)
+        }
+        let materials = MaterialLibrary(textures: [], layers: [:])
+        let maps = MapSession()
+        let position = SIMD3<Double>(8.5, 20.5, 8.5)
+        let target = BlockPosition(x: 8, y: 20, z: 8)
+        let empty = target + SIMD3(0, 1, 0)
+        await maps.connect(store: store, materials: materials, height: .init(minimum: 0, height: 32), document: document, bounds: nil)
+        for plane in maps.crossSections { plane.projects = false }
+        _ = try await store.read(target.column)
+        maps.update(position: position, sideVisible: true, force: true)
+        await maps.waitUntilIdle()
+
+        let gold = BlockState(name: "minecraft:gold_block", properties: [:])
+        let clipboard = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [gold], indices: [0], objects: [])
+        let paste = PlacementPlan(clipboard: clipboard, origin: target)
+        let edit = try await document.edit(paste.edits(), label: "Paste", id: UUID())
+        await maps.documentChanged(edit)
+        maps.update(position: position, sideVisible: true, force: true)
+        await maps.waitUntilIdle()
+        let before = try maps.crossSections.map { try XCTUnwrap($0.frame) }
+        let saved = try await document.save()
+        let stillCached = await store.cachedColumns([target.column])
+        XCTAssertNil(stillCached[target.column])
+        let disk = try XCTUnwrap(try AnvilReader(world: world).read(target.column))
+        XCTAssertEqual(disk.sections[target.section]?.state(target.x, target.y & 15, target.z), gold)
+        let beforeReads = await store.statistics().reads
+
+        var published: [MapFrame] = []
+        let observations = maps.crossSections.map { plane in
+            plane.$content.dropFirst().sink { content in
+                if let frame = content?.frame { published.append(frame) }
+            }
+        }
+        defer { for observation in observations { observation.cancel() } }
+        await maps.documentChanged(saved)
+        XCTAssertEqual(maps.crossSections.map { $0.frame?.renderID }, before.map { Optional($0.renderID) })
+        maps.update(position: position, sideVisible: true, force: true)
+        await maps.waitUntilIdle()
+
+        for (plane, previous) in zip(maps.crossSections, before) {
+            let after = try XCTUnwrap(plane.frame)
+            let geometry = try XCTUnwrap(after.geometry)
+            let candidates = published.filter { $0.geometry?.projection == plane.projection }
+            XCTAssertFalse(candidates.isEmpty)
+            for frame in candidates {
+                XCTAssertEqual(frame.documentRevision, saved.revision)
+                XCTAssertEqual(frame.pixels, previous.pixels)
+                XCTAssertEqual(frame.depths, previous.depths)
+                XCTAssertEqual(frame.known, previous.known)
+                XCTAssertEqual(frame.coverage, previous.coverage)
+            }
+            let point = geometry.coordinate(target)
+            let index = point.x + point.y * geometry.width
+            XCTAssertEqual(after.depths?[index], 0)
+            XCTAssertEqual(after.known?[index], 255)
+            let x = (Double(point.x) + 0.5) / Double(geometry.width)
+            let y = (Double(point.y) + 0.5) / Double(geometry.height)
+            XCTAssertEqual(maps.exactPosition(in: after, x: x, z: y), target)
+            let air = geometry.coordinate(empty)
+            XCTAssertEqual(after.known?[air.x + air.y * geometry.width], 255)
+            XCTAssertEqual(after.depths?[air.x + air.y * geometry.width], -1)
+            let unknown = geometry.coordinate(target + (plane.projection == .north ? SIMD3(16, 0, 0) : SIMD3(0, 0, 16)))
+            XCTAssertEqual(after.known?[unknown.x + unknown.y * geometry.width], 0)
+            let unknownX = (Double(unknown.x) + 0.5) / Double(geometry.width)
+            XCTAssertNil(maps.exactPosition(in: after, x: unknownX, z: y))
+        }
+        let reads = await store.statistics().reads
+        XCTAssertEqual(reads - beforeReads, 1)
+        await maps.stop()
+    }
+
     func testMountainAtNegativeXMatchesFreshProjectionAfterSliceAndCacheReuse() async throws {
         let environment = ProcessInfo.processInfo.environment
         guard let path = environment["STRUCTURA_MAP_GAP_WORLD"], let output = environment["STRUCTURA_MAP_GAP_OUTPUT"] else {

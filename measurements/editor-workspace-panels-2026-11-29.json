@@ -1,0 +1,122 @@
+{
+  "date": "2026-11-29",
+  "status": "Targeted Debug and offscreen tests passed after correcting the Paste scenario and the pager row height.",
+  "scope": "Editor startup, workspace and File controls, placement, Isolate grid and projections, original History actions and shared pagination.",
+  "limits": "Native window input and live Jigsaw generation were not exercised. The brief missing cross-section after saving was not reproduced. Grid occlusion was checked by pixels; FPS was not measured.",
+  "runs": [
+    {
+      "command": "./dev test RenderingTests/testIsolateFloorGridIsOccludedByOpaqueBlocks WorkspaceEditorModeTests/testCopyPasteChoosesPaintAndMoveChoosesSelect WorkspaceToolDockTests/testToolButtonsDismissTheirPanelsWithoutReopeningTerrain WorkspaceToolDockTests/testFloatingPanelsMoveByTheirTitlesAndRecallTheirPositions IsolatedWorkspaceChromeTests/testNativeMenusKeepLocalEditingAndRejectPreviousWorldActions IsolatedWorkspaceChromeTests/testIsolatedRegionsAndEntitiesKeepLocalActionsWithoutWorldMapsOrCameraReadouts StartupWorkflowTests/testStartupEntersIsolateAndFirstSaveKeepsUndoRedoAndReopening JigsawStartTests/testStartOpensAWholeExampleWithoutNamingOrAddingParts JigsawStartTests/testViewerCommandsKeepNamedVariationAndCompactViewControlsAtSmallAndLargeSizes HistoryInspectionTests/testSelectiveActionKeepsTheOriginalRowAndShowsTheConflictInHistory InterfaceTests/testHistoryPagesKeepTheCursorVisibleAfterUndoRedoAndAppending InterfaceTests/testHistoryStaysOnTheSelectedPageUntilThatActionIsReplaced SaveRetryTests/testChangedFilesKeepsAPartialSaveFailureThroughModelExportUntilRetry MainMenuTests/testMainMenuClosesTheDocumentWithoutQuittingAndAnotherDocumentCanOpen MapSessionTests/testSameCameraPositionRefreshesTheCrossSectionAfterAnEdit",
+      "pid": 60203,
+      "step_pid": 60221,
+      "log": "build/dev/runs/20261129T083433.507169Z-bccf80/tests.log",
+      "source_sha256": "32d01b239dd93fef1ce739522e7cd5191052da7d222df94de3b7c3728bea21cd",
+      "sources_unchanged": true,
+      "seconds": 45.888,
+      "status": "failed",
+      "passed": 14,
+      "failed": 1,
+      "finding": "Startup, tool panels, Isolate floor and projections, History and a same-camera map edit passed. The Paste test retained the previous entity clipboard through Move, contrary to its outdated expectation. The next run exercises the preserved entity clipboard and explicitly copies a block before block Paste."
+    },
+    {
+      "command": "./dev test WorkspaceEditorModeTests/testCopyPasteChoosesPaintAndMoveChoosesSelect IsolatedWorkspaceChromeTests/testIsolatedRegionsAndEntitiesKeepLocalActionsWithoutWorldMapsOrCameraReadouts InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting JigsawAssemblyWorkflowTests/testOpenAndVariationCopyTheAcceptedDetailsAcrossRefusalAndStop",
+      "pid": 60479,
+      "step_pid": 60488,
+      "log": "build/dev/runs/20261129T083638.370489Z-b6521d/tests.log",
+      "source_sha256": "c8f9e0f387c1cd1eda9476fa33d057a73ec8b3eca5af2d07285d5255a4226bf7",
+      "sources_unchanged": true,
+      "seconds": 21.997,
+      "status": "passed",
+      "passed": 4,
+      "failed": 0,
+      "finding": "Paste remains active with the catalogue closed. The Projections panel opens at the top left with a drag handle and Close. Context-sensitive File recents and Jigsaw accepted result details passed; the generator uses the test provider."
+    },
+    {
+      "command": "./dev test InterfaceTests/testHistoryPagesKeepTheCursorVisibleAfterUndoRedoAndAppending InterfaceTests/testReplaceStaysInItsOwnCompactFormWithDirectMaterialsAndOptionalExpressions StructureCollectionWorkflowTests/testCollectionPageStartsAtTopAndRefreshingThePagePreservesItsScroll SearchWorkspaceTests/testChangingSearchRowOrPageRejectsThePendingPlayerAction WikiEditorialTests/testBackRestoresTheNativeScrollAfterDelayedLootOrFinalMissingTable",
+      "pid": 60694,
+      "step_pid": 60707,
+      "log": "build/dev/runs/20261129T083913.520751Z-f93108/tests.log",
+      "source_sha256": "a6c4f72ba6f972b4ff4893c76b8ccbf549fc69b6c8ae9e015a5ff9419ad94de0",
+      "sources_unchanged": true,
+      "seconds": 40.182,
+      "status": "failed",
+      "passed": 4,
+      "failed": 1,
+      "finding": "Only the Structures scroll check failed. Switching to one page changed the available scroll height by 8 pt. The shared controls now use a single compact row with the same height as the collection footer."
+    },
+    {
+      "command": "./dev test InterfaceTests/testHistoryPagesKeepTheCursorVisibleAfterUndoRedoAndAppending InterfaceTests/testReplaceStaysInItsOwnCompactFormWithDirectMaterialsAndOptionalExpressions StructureCollectionWorkflowTests/testCollectionPageStartsAtTopAndRefreshingThePagePreservesItsScroll StructureCollectionWorkflowTests/testCollectionLayoutRendersOffscreenWithReadyPreviewsAtCompactAndWideSizes SearchWorkspaceTests/testChangingSearchRowOrPageRejectsThePendingPlayerAction WikiEditorialTests/testBackRestoresTheNativeScrollAfterDelayedLootOrFinalMissingTable",
+      "pid": 61310,
+      "step_pid": 61319,
+      "log": "build/dev/runs/20261129T084555.710479Z-1b2c11/tests.log",
+      "source_sha256": "87766ce1672fb2872786ca8b031dc363a1d3e4ce5fb71392b823f3200a2761fc",
+      "sources_unchanged": true,
+      "seconds": 20.644,
+      "status": "passed",
+      "passed": 6,
+      "failed": 0,
+      "finding": "Structures keeps the scroll position on refresh, opens a new page at the top and keeps the same viewport height after filtering to one page. Compact and wide collection layouts, History, Replace, Search and Wiki passed."
+    }
+  ],
+  "workspace_followup": {
+    "scope": "Empty Jigsaw workspace, local file discovery, stable History and selection controls, projection framing and entity drag reuse.",
+    "limits": "Tests were offscreen. Live Spotlight results, focus and gesture timing in the visible window were not exercised. No FPS delta was measured.",
+    "runs": [
+      {
+        "command": "./dev test JigsawStartTests MinecraftJigsawUITests StartupWorkflowTests/testFileFindCommandsUseTypedSearchAndKeepTheDirectScanInsideItsFolder IsolateProjectionTests/testLayerChangesKeepCoordinatesAndZoomInAllSixViews IsolateCameraTests/testNativeProjectionDragPansAnEnlargedImageAndWheelAndFitStillWork WorkspaceToolDockTests/testFloatingPanelsMoveByTheirTitlesAndRecallTheirPositions InterfaceTests/testHistoryPagesKeepTheCursorVisibleAfterUndoRedoAndAppending InteractionRegressionTests/testViewportDragUsesFractionalSurfacePointAndKeepsPreviewUntilApply EditorFeedbackRegressionTests/testEntityMovementKeepsPreviewRevisionOrbitAndStatusButAppearanceRefreshes EditorFeedbackTests/testEntityDragPreservesNBTAndIdentityAcrossColumnsWithPreviewImmediateAndUndo RenderingTests/testIsolateFloorGridIsOccludedByOpaqueBlocks",
+        "pid": 71440,
+        "step_pid": 71449,
+        "log": "build/dev/runs/20261129T092135.226644Z-4ed9fc/tests.log",
+        "source_sha256": "ff3ea39d4ab3f81d5f0253b70338905b342b92d526bed5889c35a1eb1b34f8a9",
+        "sources_unchanged": true,
+        "seconds": 128.639,
+        "status": "failed",
+        "passed": 13,
+        "failed": 2,
+        "skipped": 0,
+        "finding": "Verified typed Find menu and bounded directory scan, all six projection transforms, layout of Jigsaw example cards and Info actions, History paging, and reuse of the entity preview handle across three drag samples. Tested exact preparation after release, Undo and Immediate. The empty Jigsaw view did not update after readiness in two tests."
+      },
+      {
+        "command": "./dev test JigsawStartTests MinecraftJigsawUITests IsolateProjectionTests/testLayerChangesKeepCoordinatesAndZoomInAllSixViews SixSidesZoomMeasurementsTests IsolateCameraTests/testNativeProjectionDragPansAnEnlargedImageAndWheelAndFitStillWork",
+        "pid": 71943,
+        "step_pid": 71952,
+        "log": "build/dev/runs/20261129T092514.184295Z-8fc4f1/tests.log",
+        "source_sha256": "466afdb325dfec79701231f29d3a2d5fcc05dad9844c2c5107afcc508ba1c57d",
+        "sources_unchanged": true,
+        "seconds": 46.023,
+        "status": "failed",
+        "passed": 6,
+        "failed": 2,
+        "skipped": 1,
+        "finding": "Verified stable framing after preserving the original no-layer sampling density. The measurement-only Six sides scenario was skipped. Empty Jigsaw still required explicit ownership and readiness."
+      },
+      {
+        "command": "./dev test JigsawStartTests MinecraftJigsawUITests JigsawAssemblyWorkflowTests/testOpenAndVariationCopyTheAcceptedDetailsAcrossRefusalAndStop IsolateProjectionTests/testLayerChangesKeepCoordinatesAndZoomInAllSixViews IsolateCameraTests/testNativeProjectionDragPansAnEnlargedImageAndWheelAndFitStillWork",
+        "pid": 72781,
+        "step_pid": 72790,
+        "log": "build/dev/runs/20261129T092815.856241Z-35b353/tests.log",
+        "source_sha256": "7df9e00d79407aec4c8295755c86feadb153fbfbe32ac78dad4ee609101ec377",
+        "sources_unchanged": true,
+        "seconds": 90.205,
+        "status": "failed",
+        "passed": 8,
+        "failed": 1,
+        "skipped": 0,
+        "finding": "Verified the workshop-owned empty scene at both sizes, Jigsaw example layout, loader cancellation, accepted variation and projection interactions. An already mounted view did not observe completion when closing the pack."
+      },
+      {
+        "command": "./dev test JigsawStartTests",
+        "pid": 73040,
+        "step_pid": 73049,
+        "log": "build/dev/runs/20261129T093101.533436Z-2c5319/tests.log",
+        "source_sha256": "196f5f68a9ea1f1ff18e6166b1f02ab785cb07243bdac1ea7c314eabb63eccc0",
+        "sources_unchanged": true,
+        "seconds": 21.306,
+        "status": "passed",
+        "passed": 4,
+        "failed": 0,
+        "skipped": 0,
+        "finding": "All four Jigsaw cases passed. The mounted viewport observes opening completion and rebinds native view identity to the ready session, including close-pack and startup without a previously opened document."
+      }
+    ]
+  }
+}

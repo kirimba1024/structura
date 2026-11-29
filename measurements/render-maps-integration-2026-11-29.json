@@ -1,0 +1,842 @@
+{
+  "atlas_30_second_prefix": {
+    "child_peak_rss_bytes": 206225408,
+    "current": {
+      "case": "cold",
+      "completed": 2240,
+      "images": 1,
+      "seconds": 29.456762041678303,
+      "status": "Preparing world atlas · 2,240/194,319",
+      "total": 194319
+    },
+    "first_image_seconds": 7.4378425416653045,
+    "first_offscreen_frame_seconds": 7.4894090416783,
+    "frames_sha256": {
+      "cold-first-1x.png": "2e9c03093c25440e273b0e7b203ec8fc84a0585625cb74f73c760a8e37f347be"
+    },
+    "last_coarse_coverage": {
+      "blocks_per_pixel": 512,
+      "colored_pixels": 9,
+      "colored_quadrants": 1,
+      "grid": [
+        15,
+        14
+      ],
+      "known_source_cells": 565248,
+      "seconds": 29.974926875001984
+    },
+    "pid": 81389,
+    "quota_bytes": 536870912,
+    "scope": "Read-only early overview, sampled for up to 30 s or until 70% colored coarse pixels in four quadrants.",
+    "source_files": 255,
+    "source_metadata_sha256": "ca0ec3769b6e65550bf2625777d9817023fa6b9c458f0058cf3a593d69bfcdcb",
+    "source_metadata_unchanged": true,
+    "status": "coarse-prefix-below-target",
+    "temporary_cache_removed": true,
+    "worker": {
+      "pid": 81393
+    },
+    "worker_cpu_seconds": 29.031038,
+    "world": "A"
+  },
+  "blend": {
+    "handoff": "Кадры принятого BLEND совпали с установленным мешем с допуском одного уровня.",
+    "native": "Breeze, Slime и Frog совпали в мире и карточке после согласования порядка прозрачных граней.",
+    "proposed": "Полупрозрачный предложенный пиксель сохранил вклад тела при учёте измеренного изменения фона.",
+    "result": "passed"
+  },
+  "date": "2026-11-29",
+  "handoffs": {
+    "existing_dependencies": [
+      "FileDiscovery и команды в Shell",
+      "ListPage в History/Wiki",
+      "рабочий путь Jigsaw",
+      "представление drag/Preview и recordedActions для 0819 и GUI/batch"
+    ],
+    "interface": [
+      "File → Find и поздний Open",
+      "фокус Quantity",
+      "Esc выбора в Jigsaw",
+      "ветка History и Now",
+      "страницы Wiki"
+    ],
+    "operations": [
+      "0819 и нативные профили 3700/3837/3955",
+      "I4 typed root",
+      "GUI/batch set-nbt",
+      "M4 decorated pot",
+      "Save/ошибка записи, History, Inventory и очереди",
+      "rooted-dirt-obstruction-2026-11-29.json"
+    ]
+  },
+  "index_review": {
+    "base": "d3ed5822fc156baa942ea3918ba91c0d536ef4c2",
+    "dependent_routes_left_in_working_tree": [
+      "File → Find (Shell routes), Jigsaw chooser (workspace state), History and Wiki (ListPage and view state)",
+      "0819 entity drag (existing Preview and entity sessions), GUI/batch test (recordedActions)"
+    ],
+    "source_blobs_sha256": {
+      "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "2b7ee289a9c0e9a2c3c79f3c99e58b9d4dd5691489096db8e0cd0c0e14dc62ae",
+      "Modules/Engine/Rendering/Sources/RenderModel.swift": "0aab3ebb4d442eb7e24f3e707258a6be6b75654a242fdba9220e014d05d91c71",
+      "Modules/Engine/Rendering/Sources/Terrain.metal": "89ea5a081e4850b49d6d6749b4f7e361f42e8ccebe610b3884dfe77cd3db3632",
+      "Modules/Engine/Streaming/Sources/Delivery/WorldMapProjection.swift": "aa363d3d8b7b17bdf43c83199cd4a6454bb990807d47b3b6ac6463b7191affd6",
+      "Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift": "1b9b760420c991853403837f48fc69fb859cea56297f6981d605e0dfbe53c3d4",
+      "Modules/Engine/Streaming/Sources/Delivery/WorldStoreCartography.swift": "636211df1902f3f4f60013289939841d651f1c7ab4b1b678dc5a5ebaaad26dd4",
+      "Modules/Engine/WorldFiles/Tests/InventoryNBTSaveTests.swift": "58d166036c8e2a1b83a0eba3a001a3ef6cb977120342c842365f1507ccc1b75d",
+      "Modules/Features/Atlas/Sources/WorldAtlasCache.swift": "c3b9d5f6842ca79b763b6cc3b060bde390652b5251ef5779efa475464a487b98",
+      "Modules/Features/Atlas/Tests/WorldAtlasCacheTests.swift": "09f894c22ab9d71a20b4beb7914c5f49e75e28a398aaf6269e75d86cf5c142f7",
+      "Modules/Features/DataEditing/Sources/InventorySlotSession.swift": "dbbf1ee836eeb7595f821b126476e50edcd1fd4f953feccbdbfe4d44b2b9ec77",
+      "Modules/Features/DataEditing/Sources/NBTFieldSession.swift": "4f6e9fe20cc9cadab56324f2a9e73c82de99713cb3ec017b08825d340c9b31d3",
+      "Modules/Features/DataEditing/Sources/NBTInputPreparation.swift": "6d53c30a6dca96901bf1bcd7fb51d7130d8c7e2e84347eca90192c43cf8c9ce7",
+      "Modules/Features/DataEditing/Sources/NBTPropertiesInputSession.swift": "015b73a0a3ddb8184e0f456800135859723ef9faa1ac91ecb1851df3703b6ed6",
+      "Modules/Shell/Tests/FogTessellationRenderingTests.swift": "df4536b66e4678731866be7edcda5c989fabd22e932b1bcaddba8ffb2fc7cb75",
+      "Modules/Shell/Tests/NativeEditorHistoryTests.swift": "44a6c3eed068089fc2bc4e534d55c9dce3ffdbc7707626f4a6b8c29346e1acb4",
+      "Modules/Shell/Tests/ReportedMapGapTests.swift": "eefde968512415d720f7da55a07caca02aeaddf3f16ef2527bcf7cf5e545ffcd",
+      "Modules/Shell/Tests/SearchCancellationTests.swift": "537ae3ba2e73be75f4d59b7a6e3192dfdc3c50f08ecb7b4bbf11960323d5bd83",
+      "Modules/Shell/Tests/WorldAtlasLargeWorldTests.swift": "98d69c3aba504d3dea984e6c98b537549da110822b2cac69969ca86fed069cdf",
+      "Modules/UI/DataUI/Sources/InventoryGridPanel.swift": "6e2513c6a8bbb611ba86e5f8b50f7a1c2a08a14be7d45fe0aabddd461b244734"
+    },
+    "source_diff_scope": "git diff --cached --binary -- Modules App",
+    "source_diff_sha256": "24cfad3a0fa539e3051d656cb489b4dd89f94a51511b921aaa9430ef8af6e54c",
+    "verification_scope": "Runtime tests used coordinated snapshots of the working tree. The reviewed index uses the existing base APIs and excludes dependent working-tree changes. The inventory adapter required whitespace-only formatting after runtime testing."
+  },
+  "limits": [
+    "Снимки тестов включали существующий WIP. Конкретные повторные запуски изменялись только по зафиксированной причине.",
+    "Для Search измерено первое опубликованное покрытие, и в проверенных областях не было совпадений iron_ingot.",
+    "Цель Atlas — цвет в четырёх квадрантах и ≥70% грубой сетки. Измерение остановлено на 30 с.",
+    "При повторе льда использованы ограниченный terrain, неподвижное время и известный ракурс. Исходный временный симптом остаётся открытым.",
+    "Физический input-to-present, давление памяти, энергия GPU и системы, видимый FPS04-2 и macOS 15 с Developer ID остаются отдельными сценариями."
+  ],
+  "log04": {
+    "missing": "Calling stack for NSCGSTransactionCreatedDuringCommitError and the active WorkspaceToolFramesKey consumer during a panel or popover transition.",
+    "observations": [
+      "Historical console includes WorkspaceToolFramesKey, Core Animation commit and _NSGlassEffectWindow.",
+      "GizmoAccessibilityAction.accessibilityPerformPress has a main-actor boundary via MainActor.assumeIsolated.",
+      "The earlier Chunk is not fully generated refusal has action and location context in 0421.",
+      "Latest local diagnostics snapshot at 09:04 UTC contains zero World reading, Object search and Local surface failures."
+    ],
+    "previous_investigation": "docs/research/2026-11-04-claude-digest.md#log04"
+  },
+  "m5_environment": "macOS 27.2.1 on Apple M4 Pro. No Developer ID Application identity was installed. The macOS 15 signing and notarization pass requires its own environment.",
+  "platform": "Apple M4 Pro, macOS 27.2.1, Xcode/Metal, Debug headless/offscreen",
+  "previous_evidence": [
+    "r512-offscreen-2026-11-29.json",
+    "metal-renderer-lifetime-2026-11-29.json",
+    "flight-map-save-load-2026-11-29.json",
+    "brush-clipboard-2026-11-29.json",
+    "surface-visible-columns-2026-11-29.json"
+  ],
+  "reported_ice": {
+    "block_counts": {
+      "minecraft:blue_ice": 516,
+      "minecraft:ice": 7575,
+      "minecraft:packed_ice": 43355,
+      "minecraft:snow_block": 33,
+      "minecraft:water": 260953
+    },
+    "brightness": 0,
+    "comparison": "Count a pixel when any RGB byte differs by more than 8; ignore alpha.",
+    "data_versions": [
+      3955
+    ],
+    "day_time": 6000,
+    "eye": [
+      3038.2,
+      72.7,
+      -645.6
+    ],
+    "frames": [
+      {
+        "draw_and_readback_ms": 40.26812499796506,
+        "gpu_ms": 2.720625008805655,
+        "image": "ice-editor-0.png",
+        "image_pixels_with_rgb_max_under_10": 0,
+        "image_sha256": "b8ba2e7f247e7468670d9efa5ea1025fe54aa6ab7fe4680c9651119226c8f4fb",
+        "reference_terrain": false,
+        "repeat": false,
+        "saved_lighting": false,
+        "sort_cpu_ms": 31.799874999999993,
+        "yaw": 20.4
+      },
+      {
+        "different_pixels_between_terrain_paths": 0,
+        "draw_and_readback_ms": 6.692333321552724,
+        "gpu_ms": 2.85950000397861,
+        "image_pixels_with_rgb_max_under_10": 0,
+        "reference_terrain": true,
+        "repeat": false,
+        "saved_lighting": false,
+        "sort_cpu_ms": 0.11237600000000002,
+        "yaw": 20.4
+      },
+      {
+        "draw_and_readback_ms": 6.624666668358259,
+        "gpu_ms": 1.2892083323094994,
+        "image": "ice-editor-1.png",
+        "image_pixels_with_rgb_max_under_10": 0,
+        "image_sha256": "6187a48c07ce1232248a74da21bffefa3ff5674d625565047e0cb16a38e19157",
+        "reference_terrain": false,
+        "repeat": false,
+        "saved_lighting": false,
+        "sort_cpu_ms": 1.5689139999999995,
+        "yaw": 10.4
+      },
+      {
+        "different_pixels_between_terrain_paths": 0,
+        "draw_and_readback_ms": 5.805333334137686,
+        "gpu_ms": 2.760958333965391,
+        "ice_surface_correspondence": {
+          "common_samples": 2354,
+          "maximum_rgb_delta_maximum": 30.693695068359375,
+          "maximum_rgb_delta_p50": 1.5579681396484375,
+          "maximum_rgb_delta_p95": 8.883987426757812,
+          "strong_darkening_points": [],
+          "strong_darkening_samples": 0
+        },
+        "image_pixels_with_rgb_max_under_10": 0,
+        "reference_terrain": true,
+        "repeat": false,
+        "saved_lighting": false,
+        "sort_cpu_ms": 0.113625,
+        "yaw": 10.4
+      },
+      {
+        "draw_and_readback_ms": 5.301999990479089,
+        "gpu_ms": 1.3223749992903322,
+        "image": "ice-editor-2.png",
+        "image_pixels_with_rgb_max_under_10": 0,
+        "image_sha256": "7486736218bf19a889447c9d023a0a329f9ba65c05f13d473a40f88951af4bb8",
+        "reference_terrain": false,
+        "repeat": false,
+        "saved_lighting": false,
+        "sort_cpu_ms": 0.7629589999999995,
+        "yaw": 30.4
+      },
+      {
+        "different_pixels_between_terrain_paths": 0,
+        "draw_and_readback_ms": 5.902291668462567,
+        "gpu_ms": 2.900291670812294,
+        "ice_surface_correspondence": {
+          "common_samples": 2480,
+          "maximum_rgb_delta_maximum": 78.11575317382812,
+          "maximum_rgb_delta_p50": 1.394927978515625,
+          "maximum_rgb_delta_p95": 7.890785217285156,
+          "strong_darkening_points": [],
+          "strong_darkening_samples": 0
+        },
+        "image_pixels_with_rgb_max_under_10": 0,
+        "reference_terrain": true,
+        "repeat": false,
+        "saved_lighting": false,
+        "sort_cpu_ms": 0.112627,
+        "yaw": 30.4
+      },
+      {
+        "different_pixels_after_return": 0,
+        "draw_and_readback_ms": 4.604375004419126,
+        "gpu_ms": 1.2875000102212653,
+        "image_pixels_with_rgb_max_under_10": 0,
+        "reference_terrain": false,
+        "repeat": true,
+        "saved_lighting": false,
+        "sort_cpu_ms": 0.11591699999999999,
+        "yaw": 20.4
+      },
+      {
+        "different_pixels_after_return": 0,
+        "different_pixels_between_terrain_paths": 0,
+        "draw_and_readback_ms": 6.164291669847444,
+        "gpu_ms": 2.88212500163354,
+        "image_pixels_with_rgb_max_under_10": 0,
+        "reference_terrain": true,
+        "repeat": true,
+        "saved_lighting": false,
+        "sort_cpu_ms": 0.114834,
+        "yaw": 20.4
+      },
+      {
+        "draw_and_readback_ms": 4.654416668927297,
+        "gpu_ms": 1.2860416754847392,
+        "image": "ice-world-0.png",
+        "image_pixels_with_rgb_max_under_10": 0,
+        "image_sha256": "5b1e1e4559740e74bca56847eee5a3176d8d2d1446757ff194df79294348d0b7",
+        "reference_terrain": false,
+        "repeat": false,
+        "saved_lighting": true,
+        "sort_cpu_ms": 0.11257700000000001,
+        "yaw": 20.4
+      },
+      {
+        "different_pixels_between_terrain_paths": 0,
+        "draw_and_readback_ms": 5.876166673260741,
+        "gpu_ms": 2.864499998395331,
+        "image_pixels_with_rgb_max_under_10": 0,
+        "reference_terrain": true,
+        "repeat": false,
+        "saved_lighting": true,
+        "sort_cpu_ms": 0.112129,
+        "yaw": 20.4
+      },
+      {
+        "draw_and_readback_ms": 4.642999992938712,
+        "gpu_ms": 1.2841249990742654,
+        "image": "ice-world-1.png",
+        "image_pixels_with_rgb_max_under_10": 0,
+        "image_sha256": "6c569591acbd96e8ac568058a27a7378a9aa163667f89a0bddcf729f7354c1f4",
+        "reference_terrain": false,
+        "repeat": false,
+        "saved_lighting": true,
+        "sort_cpu_ms": 0.126002,
+        "yaw": 10.4
+      },
+      {
+        "different_pixels_between_terrain_paths": 0,
+        "draw_and_readback_ms": 5.816166667500511,
+        "gpu_ms": 2.747125006862916,
+        "ice_surface_correspondence": {
+          "common_samples": 2354,
+          "maximum_rgb_delta_maximum": 29.742584228515625,
+          "maximum_rgb_delta_p50": 1.5163726806640625,
+          "maximum_rgb_delta_p95": 8.549026489257812,
+          "strong_darkening_points": [],
+          "strong_darkening_samples": 0
+        },
+        "image_pixels_with_rgb_max_under_10": 0,
+        "reference_terrain": true,
+        "repeat": false,
+        "saved_lighting": true,
+        "sort_cpu_ms": 0.111005,
+        "yaw": 10.4
+      },
+      {
+        "draw_and_readback_ms": 4.663583327783272,
+        "gpu_ms": 1.3261249987408519,
+        "image": "ice-world-2.png",
+        "image_pixels_with_rgb_max_under_10": 0,
+        "image_sha256": "984a6e339871181beacc1dffd60e2d04913cff416f52770e09d33366a303fa6a",
+        "reference_terrain": false,
+        "repeat": false,
+        "saved_lighting": true,
+        "sort_cpu_ms": 0.128838,
+        "yaw": 30.4
+      },
+      {
+        "different_pixels_between_terrain_paths": 0,
+        "draw_and_readback_ms": 5.898624993278645,
+        "gpu_ms": 2.904499997384846,
+        "ice_surface_correspondence": {
+          "common_samples": 2480,
+          "maximum_rgb_delta_maximum": 76.68563842773438,
+          "maximum_rgb_delta_p50": 1.360260009765625,
+          "maximum_rgb_delta_p95": 7.879150390625,
+          "strong_darkening_points": [],
+          "strong_darkening_samples": 0
+        },
+        "image_pixels_with_rgb_max_under_10": 0,
+        "reference_terrain": true,
+        "repeat": false,
+        "saved_lighting": true,
+        "sort_cpu_ms": 0.123002,
+        "yaw": 30.4
+      },
+      {
+        "different_pixels_after_return": 0,
+        "draw_and_readback_ms": 4.655124997952953,
+        "gpu_ms": 1.3147083227522671,
+        "image_pixels_with_rgb_max_under_10": 0,
+        "reference_terrain": false,
+        "repeat": true,
+        "saved_lighting": true,
+        "sort_cpu_ms": 0.125496,
+        "yaw": 20.4
+      },
+      {
+        "different_pixels_after_return": 0,
+        "different_pixels_between_terrain_paths": 0,
+        "draw_and_readback_ms": 6.171333327074535,
+        "gpu_ms": 2.8652500041062012,
+        "image_pixels_with_rgb_max_under_10": 0,
+        "reference_terrain": true,
+        "repeat": true,
+        "saved_lighting": true,
+        "sort_cpu_ms": 0.133127,
+        "yaw": 20.4
+      }
+    ],
+    "gpu": "Apple M4 Pro",
+    "ice_surface_probes": 5462,
+    "loaded_columns_with_neighbor_halo": 121,
+    "opaque_quads": 312106,
+    "packet_bytes": 7732876,
+    "pid": 80919,
+    "pitch": 33.4,
+    "rendered_columns": 81,
+    "resident_renderer_bytes": 10479460,
+    "scope": "Read-only bounded terrain replay of the reported world A ice coordinates; no entities, world edits, windows, live FPS or original screenshot comparison.",
+    "translucent_quads": 57330,
+    "viewport": [
+      800,
+      600
+    ],
+    "world": "A"
+  },
+  "saved_slices": {
+    "click": "Gold block at 8,20,8. Значение depth 0. Воздух известен с depth −1. Непрочитанный сосед недоступен для клика.",
+    "equal": [
+      "pixels",
+      "depths",
+      "known",
+      "coverage"
+    ],
+    "following_save_source_reads": 1,
+    "planes": [
+      "XY",
+      "ZY"
+    ],
+    "result": "passed",
+    "terrain_reload": "Не запускался в стенде"
+  },
+  "scope": "Согласованный Debug-прогон трёх чатов в общем дереве и точечные повторы после ошибок компиляции, стендов и трёх исправлений показа.",
+  "search": {
+    "center": [
+      -944.6,
+      156.5,
+      444.9
+    ],
+    "nearby": {
+      "columns": 289,
+      "cpu_ms": 3431.691000000006,
+      "decodes": 289,
+      "elapsed_ms": 3459.2202916683163,
+      "first_columns": 1,
+      "first_coverage_ms": 12.492124995333143,
+      "matches": 0,
+      "memory_after": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 902561792,
+        "physical_footprint_bytes": 350471800,
+        "rss_bytes": 653639680,
+        "virtual_bytes": 501352153088
+      },
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 902561792,
+        "physical_footprint_bytes": 344966776,
+        "rss_bytes": 645791744,
+        "virtual_bytes": 501352153088
+      },
+      "source_reads": 289,
+      "unfinished": 0,
+      "unreadable": 0
+    },
+    "nearby_repeat": {
+      "columns": 289,
+      "cpu_ms": 30.69100000000617,
+      "decodes": 0,
+      "elapsed_ms": 23.799166665412486,
+      "first_columns": 1,
+      "first_coverage_ms": 0.26070832973346114,
+      "matches": 0,
+      "memory_after": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 902561792,
+        "physical_footprint_bytes": 350471800,
+        "rss_bytes": 653639680,
+        "virtual_bytes": 501352153088
+      },
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 902561792,
+        "physical_footprint_bytes": 350471800,
+        "rss_bytes": 653639680,
+        "virtual_bytes": 501352153088
+      },
+      "source_reads": 0,
+      "unfinished": 0,
+      "unreadable": 0
+    },
+    "pid": 80919,
+    "query": "iron_ingot",
+    "whole_world_first_and_stop": {
+      "columns": 1,
+      "cpu_ms": 109.75999999999476,
+      "decodes": 126,
+      "elapsed_ms": 105.88899999856949,
+      "first_columns": 1,
+      "first_coverage_ms": 104.90049999498297,
+      "matches": 0,
+      "memory_after": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 902561792,
+        "physical_footprint_bytes": 344966776,
+        "rss_bytes": 645775360,
+        "virtual_bytes": 501352153088
+      },
+      "memory_before": {
+        "compressed_bytes": 0,
+        "peak_rss_bytes": 902561792,
+        "physical_footprint_bytes": 458196600,
+        "rss_bytes": 645758976,
+        "virtual_bytes": 501352153088
+      },
+      "source_reads": 126,
+      "stop_to_worker_end_ms": 0.8365000103367493,
+      "unfinished": 124,
+      "unreadable": 0
+    },
+    "world": "A"
+  },
+  "search_method": "Новый WorldStore в общем процессе XCTest. Whole world остановлен по первому опубликованному покрытию, Nearby выполнен дважды. Кэш ОС не сбрасывался. RSS относится к процессу XCTest. Измерение времени Stop включает доставку завершения рабочего действия.",
+  "source_files_sha256": {
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "64e2d40877dd13b8df826bc45783ebe93dc0783f1c076538cd3bb8855d788440",
+    "Modules/Engine/Rendering/Sources/RenderModel.swift": "3ae64ba7c198a771e5fbfb259bb249a70f3163e0175c71dedfa6732cdecc6c37",
+    "Modules/Engine/Rendering/Sources/Terrain.metal": "c3b3ef7e68a96a0526910084d74bab00513c27de4d1aa924c73da5414a4b579d",
+    "Modules/Engine/Streaming/Sources/Delivery/WorldMapProjection.swift": "aa363d3d8b7b17bdf43c83199cd4a6454bb990807d47b3b6ac6463b7191affd6",
+    "Modules/Engine/Streaming/Sources/Delivery/WorldStore.swift": "94c27cc47b8943421a44340026282f6f201a6ce407d9dae57d3fa6dcb7a746b5",
+    "Modules/Engine/Streaming/Sources/Delivery/WorldStoreCartography.swift": "636211df1902f3f4f60013289939841d651f1c7ab4b1b678dc5a5ebaaad26dd4",
+    "Modules/Features/Atlas/Sources/WorldAtlasCache.swift": "c3b9d5f6842ca79b763b6cc3b060bde390652b5251ef5779efa475464a487b98",
+    "Modules/Features/DataEditing/Sources/NBTInputPreparation.swift": "256d2073748d1b9fb22beb82a258ca61aa470b9dbdacddf03b5aa95b9ae72596",
+    "Modules/Shell/Tests/EntityCollisionMoveTests.swift": "585224c69a10d16cbdbca779dbf62d3b8de72dd116536b9a16ce45861955b1f1",
+    "Modules/Shell/Tests/FogTessellationRenderingTests.swift": "df4536b66e4678731866be7edcda5c989fabd22e932b1bcaddba8ffb2fc7cb75",
+    "Modules/Shell/Tests/ReportedMapGapTests.swift": "eefde968512415d720f7da55a07caca02aeaddf3f16ef2527bcf7cf5e545ffcd",
+    "Modules/Shell/Tests/SearchCancellationTests.swift": "a71a48051320bbf6f23266607adc13010d748897ebb0c3dde41a12d2e8cc4390",
+    "Modules/Shell/Tests/WorldAtlasLargeWorldTests.swift": "98d69c3aba504d3dea984e6c98b537549da110822b2cac69969ca86fed069cdf",
+    "Modules/UI/DataUI/Sources/InventoryGridPanel.swift": "1fc1c07eea22fde193ccb002f7c1bfad61e940e00f50fa8e37b6708b0838e40d"
+  },
+  "storage_at_first_run": {
+    "available_kib": 193609096,
+    "build_kib": 19130260
+  },
+  "verification": [
+    {
+      "command": "test WorldStoreInvalidationTests/testLocalRefreshKeepsUnrelatedQueuedCartography WorldStoreInvalidationTests/testMapDecodeFailureKeepsItsIssueAndRecoversWithFreshBytesWithoutAReadStorm CartographyEvictionTests MapNoticeTests ReportedMapGapTests/testPasteAndSaveKeepBothStationarySlicesReadyBeforeTerrainReloads MapTileDependencyTests MapEditContractTests MapPlaneDeliveryTests MapContinuityTests/testMovingMinimapKeepsTheEntireCachedOverlapInItsFirstFrame MapTextureUpdateTests/testCoverageOnlyChangesReachTheGPUWithoutAnotherTextureOrColorUpload MapTextureUpdateTests/testCameraOverlayUpdatesDoNotRedrawAnUnchangedMapBackground MapCaptionAnchorTests/testSelectedAndHoveredCaptionsKeepTheirOwnUUIDAndFollowTheSamePanZoomMarkersInDensity MapLocalTests/testOverlappingMarkersDoNotAlternateAtZoomBucketBoundaries SurfaceOrderRenderingTests SurfacePolicyRenderingTests/testNativeBreezeSlimeAndFrogWorldFramesMatchTheirCards SurfacePolicyRenderingTests/testNativeNeighborFramesKeepTheirResultWhenBlendInputOrderChanges SurfacePolicyRenderingTests/testNativePotHasStableSolidSidesInWorldAndCard FogTessellationRenderingTests/testAcceptedBlendPreviewKeepsWorldFogUntilTheMeshArrives FogTessellationRenderingTests/testMergedTerrainAndObjectsKeepTheSamePerPixelFogInBothProjections EndCrystalRenderingTests NamedEntityPoseRenderingTests SavedAnimalPoseRenderingTests EraseIceLightingTests/testAnOpenedPitIsRelitInPreviewAcceptedAndInstalledFrames ReportedIceReplayTests MetalRendererLifetimeTests FrameDeliveryContinuityTests PreviewResumeContinuityTests/testReadyPreviewSurvivesPauseAndRepeatedResumeWithoutPreparingAgain VirtualModelCanvasContinuityTests EntityGroupPresentationTests/testViewportFramesAndGizmoStayAtTheRenderedGroupUntilEachMoveIsPublished PasteRepetitionPreviewTests/testRepeatedPasteKeepsItsPreviewUntilAllReplacementColumnsAreInstalled SearchCancellationTests/testMeasureWorldAInventoryFirstCoverageStopAndNearbyCompletion SaveResponsivenessTests/testSaveCompletionDoesNotWaitForSceneRefresh WorldAtlasDemandTests/testInteractiveOverviewRefinesNewViewportsAndKeepsTheirTilesInTheWarmCache WorldAtlasSessionTests/testRefiningOverviewKeepsIntermediateCoverageUntilRetirement WorldAtlasLargeWorldTests SheetDismissalTests/testFileSearchHandsOffToWorldLocateAfterTheSheetDetaches SheetDismissalTests/testReopenedFileSearchRejectsThePreviousPendingOpen StartupWorkflowTests/testFileFindCommandsUseTypedSearchAndKeepTheDirectScanInsideItsFolder InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting NativeEditorHistoryTests/testInventoryInlineQuantityFocusChangeKeepsTheInputUntilReturnOrEscape NativeWorkspaceToolbarTests/testRetainedSaveCannotWriteAfterItsOwnerOrDocumentChanges SceneEditingRegressionTests/testEscapeCancelsPendingMoveBeforeLeavingIsolateAndRejectsItsLateGhost InterfaceTests/testHistoryStaysOnTheSelectedPageUntilThatActionIsReplaced HistoryInspectionTests/testSelectiveActionKeepsTheOriginalRowAndShowsTheConflictInHistory WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorkspaceToolDockTests/testFloatingPanelsMoveByTheirTitlesAndRecallTheirPositions SearchWorkspaceTests/testEarlierSearchActionsCannotReplaceTheNewSection SearchWorkspaceTests/testSearchTabAndMenuUseTheExistingSearchAndKeepItsSettingsAndResults GoToFramingTests/testFrameSelectionContinuesWhileSearchChanges JigsawStartTests JigsawAssemblyWorkflowTests/testOpenAndVariationCopyTheAcceptedDetailsAcrossRefusalAndStop JigsawOperationTests/testSeedsUseOneImmutableRecipeAndPublishOnlyAcceptedResultMetadata IsolateProjectionTests/testLayerChangesKeepCoordinatesAndZoomInAllSixViews WikiEditorialTests/testAmbiguousBookUsesSharedPagingAndBackRestoresTheChosenPage WikiEditorialTests/testBackRestoresTheNativeScrollAfterDelayedLootOrFinalMissingTable PixelActionGlyphTests/testAuthorCommandsUseDistinctTintedVectorsAtBothSizesAndScales JavaBlockCollisionTests EntityCollisionMoveTests EditorFeedbackTests/testEntityDragPreservesNBTAndIdentityAcrossColumnsWithPreviewImmediateAndUndo EditorFeedbackTests/testFocusLossCancelsQueuedEntityDragWithoutChangingDocument GestureCompletionTests/testImmediateEntityReleaseMissOrReadFailureKeepsTheLastPreparedMove NBTInputPreparationTests InventoryNBTSaveTests/testDecoratedPotItemKeepsTheTypedDecorationsListInOlderStructures GUIBatchNBTParityTests SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument QueuedSaveTests/testAcceptedQueuedSaveStaysWithItsDocumentAfterRetirement PendingInventorySaveTests/testSwitchingToEnderChestKeepsARequestedRemovalForSavePlayer --package-build-system native",
+      "head": "d3ed5822fc156baa942ea3918ba91c0d536ef4c2",
+      "pid": 79168,
+      "report": "build/dev/runs/20261129T110108.490720Z-ad9c73/run.json",
+      "result_note": "Компиляция: явный UInt64 для версии карты.",
+      "seconds": 18.454,
+      "source_sha256": "46f472dd4ef193ad663cd0dbad7be7c53a5410fa1f93a1e9130c0e1e006a2a08",
+      "sources_unchanged": true,
+      "status": "failed",
+      "steps": [
+        {
+          "exit_code": 1,
+          "log": "build/dev/runs/20261129T110108.490720Z-ad9c73/package-tests.log",
+          "name": "package-tests",
+          "pid": 79184,
+          "seconds": 18.079,
+          "status": "failed"
+        }
+      ],
+      "tracked_diff_sha256": "0346e377a352056ff8258305b18a4ae48a7d9a934c89fadc44015617792f7fb7"
+    },
+    {
+      "command": "test WorldStoreInvalidationTests/testLocalRefreshKeepsUnrelatedQueuedCartography WorldStoreInvalidationTests/testMapDecodeFailureKeepsItsIssueAndRecoversWithFreshBytesWithoutAReadStorm CartographyEvictionTests MapNoticeTests ReportedMapGapTests/testPasteAndSaveKeepBothStationarySlicesReadyBeforeTerrainReloads MapTileDependencyTests MapEditContractTests MapPlaneDeliveryTests MapContinuityTests/testMovingMinimapKeepsTheEntireCachedOverlapInItsFirstFrame MapTextureUpdateTests/testCoverageOnlyChangesReachTheGPUWithoutAnotherTextureOrColorUpload MapTextureUpdateTests/testCameraOverlayUpdatesDoNotRedrawAnUnchangedMapBackground MapCaptionAnchorTests/testSelectedAndHoveredCaptionsKeepTheirOwnUUIDAndFollowTheSamePanZoomMarkersInDensity MapLocalTests/testOverlappingMarkersDoNotAlternateAtZoomBucketBoundaries SurfaceOrderRenderingTests SurfacePolicyRenderingTests/testNativeBreezeSlimeAndFrogWorldFramesMatchTheirCards SurfacePolicyRenderingTests/testNativeNeighborFramesKeepTheirResultWhenBlendInputOrderChanges SurfacePolicyRenderingTests/testNativePotHasStableSolidSidesInWorldAndCard FogTessellationRenderingTests/testAcceptedBlendPreviewKeepsWorldFogUntilTheMeshArrives FogTessellationRenderingTests/testMergedTerrainAndObjectsKeepTheSamePerPixelFogInBothProjections EndCrystalRenderingTests NamedEntityPoseRenderingTests SavedAnimalPoseRenderingTests EraseIceLightingTests/testAnOpenedPitIsRelitInPreviewAcceptedAndInstalledFrames ReportedIceReplayTests MetalRendererLifetimeTests FrameDeliveryContinuityTests PreviewResumeContinuityTests/testReadyPreviewSurvivesPauseAndRepeatedResumeWithoutPreparingAgain VirtualModelCanvasContinuityTests EntityGroupPresentationTests/testViewportFramesAndGizmoStayAtTheRenderedGroupUntilEachMoveIsPublished PasteRepetitionPreviewTests/testRepeatedPasteKeepsItsPreviewUntilAllReplacementColumnsAreInstalled SearchCancellationTests/testMeasureWorldAInventoryFirstCoverageStopAndNearbyCompletion SaveResponsivenessTests/testSaveCompletionDoesNotWaitForSceneRefresh WorldAtlasDemandTests/testInteractiveOverviewRefinesNewViewportsAndKeepsTheirTilesInTheWarmCache WorldAtlasSessionTests/testRefiningOverviewKeepsIntermediateCoverageUntilRetirement WorldAtlasLargeWorldTests SheetDismissalTests/testFileSearchHandsOffToWorldLocateAfterTheSheetDetaches SheetDismissalTests/testReopenedFileSearchRejectsThePreviousPendingOpen StartupWorkflowTests/testFileFindCommandsUseTypedSearchAndKeepTheDirectScanInsideItsFolder InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting NativeEditorHistoryTests/testInventoryInlineQuantityFocusChangeKeepsTheInputUntilReturnOrEscape NativeWorkspaceToolbarTests/testRetainedSaveCannotWriteAfterItsOwnerOrDocumentChanges SceneEditingRegressionTests/testEscapeCancelsPendingMoveBeforeLeavingIsolateAndRejectsItsLateGhost InterfaceTests/testHistoryStaysOnTheSelectedPageUntilThatActionIsReplaced HistoryInspectionTests/testSelectiveActionKeepsTheOriginalRowAndShowsTheConflictInHistory WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorkspaceToolDockTests/testFloatingPanelsMoveByTheirTitlesAndRecallTheirPositions SearchWorkspaceTests/testEarlierSearchActionsCannotReplaceTheNewSection SearchWorkspaceTests/testSearchTabAndMenuUseTheExistingSearchAndKeepItsSettingsAndResults GoToFramingTests/testFrameSelectionContinuesWhileSearchChanges JigsawStartTests JigsawAssemblyWorkflowTests/testOpenAndVariationCopyTheAcceptedDetailsAcrossRefusalAndStop JigsawOperationTests/testSeedsUseOneImmutableRecipeAndPublishOnlyAcceptedResultMetadata IsolateProjectionTests/testLayerChangesKeepCoordinatesAndZoomInAllSixViews WikiEditorialTests/testAmbiguousBookUsesSharedPagingAndBackRestoresTheChosenPage WikiEditorialTests/testBackRestoresTheNativeScrollAfterDelayedLootOrFinalMissingTable PixelActionGlyphTests/testAuthorCommandsUseDistinctTintedVectorsAtBothSizesAndScales JavaBlockCollisionTests EntityCollisionMoveTests EditorFeedbackTests/testEntityDragPreservesNBTAndIdentityAcrossColumnsWithPreviewImmediateAndUndo EditorFeedbackTests/testFocusLossCancelsQueuedEntityDragWithoutChangingDocument GestureCompletionTests/testImmediateEntityReleaseMissOrReadFailureKeepsTheLastPreparedMove NBTInputPreparationTests InventoryNBTSaveTests/testDecoratedPotItemKeepsTheTypedDecorationsListInOlderStructures GUIBatchNBTParityTests SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument QueuedSaveTests/testAcceptedQueuedSaveStaysWithItsDocumentAfterRetirement PendingInventorySaveTests/testSwitchingToEnderChestKeepsARequestedRemovalForSavePlayer --package-build-system native",
+      "head": "d3ed5822fc156baa942ea3918ba91c0d536ef4c2",
+      "pid": 79392,
+      "report": "build/dev/runs/20261129T110208.389362Z-01894c/run.json",
+      "result_note": "Декодированная колонка должна получить fingerprint даже при обоих нулевых кэшах.",
+      "seconds": 58.283,
+      "source_sha256": "448e80f4b0bf61fbd77d485daf25bd4c45ea56d06a0ef96a983de76803aa20c0",
+      "sources_unchanged": true,
+      "status": "failed",
+      "steps": [
+        {
+          "exit_code": 1,
+          "failures": [
+            {
+              "failureText": "Test case failed; see full log",
+              "testIdentifierString": "-[StreamingTests.CartographyEvictionTests testKnownSideMapColumnsRecoverAfterBothDecodedAndSourceCachesEvictThem]"
+            }
+          ],
+          "log": "build/dev/runs/20261129T110208.389362Z-01894c/package-tests.log",
+          "name": "package-tests",
+          "pid": 79409,
+          "seconds": 57.705,
+          "status": "failed",
+          "tests": {
+            "failedTests": 1,
+            "passedTests": 23,
+            "skippedTests": 0,
+            "totalTestCount": 24
+          }
+        }
+      ],
+      "tracked_diff_sha256": "871d29811c7022eeb62196a782791546f2792e813ced8b731e3409d77d03896f"
+    },
+    {
+      "command": "test WorldStoreInvalidationTests/testLocalRefreshKeepsUnrelatedQueuedCartography WorldStoreInvalidationTests/testMapDecodeFailureKeepsItsIssueAndRecoversWithFreshBytesWithoutAReadStorm CartographyEvictionTests MapNoticeTests ReportedMapGapTests/testPasteAndSaveKeepBothStationarySlicesReadyBeforeTerrainReloads MapTileDependencyTests MapEditContractTests MapPlaneDeliveryTests MapContinuityTests/testMovingMinimapKeepsTheEntireCachedOverlapInItsFirstFrame MapTextureUpdateTests/testCoverageOnlyChangesReachTheGPUWithoutAnotherTextureOrColorUpload MapTextureUpdateTests/testCameraOverlayUpdatesDoNotRedrawAnUnchangedMapBackground MapCaptionAnchorTests/testSelectedAndHoveredCaptionsKeepTheirOwnUUIDAndFollowTheSamePanZoomMarkersInDensity MapLocalTests/testOverlappingMarkersDoNotAlternateAtZoomBucketBoundaries SurfaceOrderRenderingTests SurfacePolicyRenderingTests/testNativeBreezeSlimeAndFrogWorldFramesMatchTheirCards SurfacePolicyRenderingTests/testNativeNeighborFramesKeepTheirResultWhenBlendInputOrderChanges SurfacePolicyRenderingTests/testNativePotHasStableSolidSidesInWorldAndCard FogTessellationRenderingTests/testAcceptedBlendPreviewKeepsWorldFogUntilTheMeshArrives FogTessellationRenderingTests/testMergedTerrainAndObjectsKeepTheSamePerPixelFogInBothProjections EndCrystalRenderingTests NamedEntityPoseRenderingTests SavedAnimalPoseRenderingTests EraseIceLightingTests/testAnOpenedPitIsRelitInPreviewAcceptedAndInstalledFrames ReportedIceReplayTests MetalRendererLifetimeTests FrameDeliveryContinuityTests PreviewResumeContinuityTests/testReadyPreviewSurvivesPauseAndRepeatedResumeWithoutPreparingAgain VirtualModelCanvasContinuityTests EntityGroupPresentationTests/testViewportFramesAndGizmoStayAtTheRenderedGroupUntilEachMoveIsPublished PasteRepetitionPreviewTests/testRepeatedPasteKeepsItsPreviewUntilAllReplacementColumnsAreInstalled SearchCancellationTests/testMeasureWorldAInventoryFirstCoverageStopAndNearbyCompletion SaveResponsivenessTests/testSaveCompletionDoesNotWaitForSceneRefresh WorldAtlasDemandTests/testInteractiveOverviewRefinesNewViewportsAndKeepsTheirTilesInTheWarmCache WorldAtlasSessionTests/testRefiningOverviewKeepsIntermediateCoverageUntilRetirement WorldAtlasLargeWorldTests SheetDismissalTests/testFileSearchHandsOffToWorldLocateAfterTheSheetDetaches SheetDismissalTests/testReopenedFileSearchRejectsThePreviousPendingOpen StartupWorkflowTests/testFileFindCommandsUseTypedSearchAndKeepTheDirectScanInsideItsFolder InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting NativeEditorHistoryTests/testInventoryInlineQuantityFocusChangeKeepsTheInputUntilReturnOrEscape NativeWorkspaceToolbarTests/testRetainedSaveCannotWriteAfterItsOwnerOrDocumentChanges SceneEditingRegressionTests/testEscapeCancelsPendingMoveBeforeLeavingIsolateAndRejectsItsLateGhost InterfaceTests/testHistoryStaysOnTheSelectedPageUntilThatActionIsReplaced HistoryInspectionTests/testSelectiveActionKeepsTheOriginalRowAndShowsTheConflictInHistory WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorkspaceToolDockTests/testFloatingPanelsMoveByTheirTitlesAndRecallTheirPositions SearchWorkspaceTests/testEarlierSearchActionsCannotReplaceTheNewSection SearchWorkspaceTests/testSearchTabAndMenuUseTheExistingSearchAndKeepItsSettingsAndResults GoToFramingTests/testFrameSelectionContinuesWhileSearchChanges JigsawStartTests JigsawAssemblyWorkflowTests/testOpenAndVariationCopyTheAcceptedDetailsAcrossRefusalAndStop JigsawOperationTests/testSeedsUseOneImmutableRecipeAndPublishOnlyAcceptedResultMetadata IsolateProjectionTests/testLayerChangesKeepCoordinatesAndZoomInAllSixViews WikiEditorialTests/testAmbiguousBookUsesSharedPagingAndBackRestoresTheChosenPage WikiEditorialTests/testBackRestoresTheNativeScrollAfterDelayedLootOrFinalMissingTable PixelActionGlyphTests/testAuthorCommandsUseDistinctTintedVectorsAtBothSizesAndScales JavaBlockCollisionTests EntityCollisionMoveTests EditorFeedbackTests/testEntityDragPreservesNBTAndIdentityAcrossColumnsWithPreviewImmediateAndUndo EditorFeedbackTests/testFocusLossCancelsQueuedEntityDragWithoutChangingDocument GestureCompletionTests/testImmediateEntityReleaseMissOrReadFailureKeepsTheLastPreparedMove NBTInputPreparationTests InventoryNBTSaveTests/testDecoratedPotItemKeepsTheTypedDecorationsListInOlderStructures GUIBatchNBTParityTests SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument QueuedSaveTests/testAcceptedQueuedSaveStaysWithItsDocumentAfterRetirement PendingInventorySaveTests/testSwitchingToEnderChestKeepsARequestedRemovalForSavePlayer --package-build-system native",
+      "head": "d3ed5822fc156baa942ea3918ba91c0d536ef4c2",
+      "pid": 79833,
+      "report": "build/dev/runs/20261129T110408.072927Z-547a83/run.json",
+      "result_note": "Параллельное вычисление fingerprint не отменяет чтение тех же байтов.",
+      "seconds": 10.519,
+      "source_sha256": "b51b3b4083dd080b835e40556ce8e5f7605789187414be9a0c210b0bb989a935",
+      "sources_unchanged": true,
+      "status": "failed",
+      "steps": [
+        {
+          "exit_code": 1,
+          "failures": [
+            {
+              "failureText": "Test case failed; see full log",
+              "testIdentifierString": "-[StreamingTests.CartographyEvictionTests testRevisitedRawSourceRestoresSliceAfterItsDecodedCachesWereEvicted]"
+            }
+          ],
+          "log": "build/dev/runs/20261129T110408.072927Z-547a83/package-tests.log",
+          "name": "package-tests",
+          "pid": 79850,
+          "seconds": 10.142,
+          "status": "failed",
+          "tests": {
+            "failedTests": 1,
+            "passedTests": 23,
+            "skippedTests": 0,
+            "totalTestCount": 24
+          }
+        }
+      ],
+      "tracked_diff_sha256": "8390900323a355e84d6559151a0b173b1ee0a1f5e46c9741967c37379546158c"
+    },
+    {
+      "command": "test WorldStoreInvalidationTests/testLocalRefreshKeepsUnrelatedQueuedCartography WorldStoreInvalidationTests/testMapDecodeFailureKeepsItsIssueAndRecoversWithFreshBytesWithoutAReadStorm CartographyEvictionTests MapNoticeTests ReportedMapGapTests/testPasteAndSaveKeepBothStationarySlicesReadyBeforeTerrainReloads MapTileDependencyTests MapEditContractTests MapPlaneDeliveryTests MapContinuityTests/testMovingMinimapKeepsTheEntireCachedOverlapInItsFirstFrame MapTextureUpdateTests/testCoverageOnlyChangesReachTheGPUWithoutAnotherTextureOrColorUpload MapTextureUpdateTests/testCameraOverlayUpdatesDoNotRedrawAnUnchangedMapBackground MapCaptionAnchorTests/testSelectedAndHoveredCaptionsKeepTheirOwnUUIDAndFollowTheSamePanZoomMarkersInDensity MapLocalTests/testOverlappingMarkersDoNotAlternateAtZoomBucketBoundaries SurfaceOrderRenderingTests SurfacePolicyRenderingTests/testNativeBreezeSlimeAndFrogWorldFramesMatchTheirCards SurfacePolicyRenderingTests/testNativeNeighborFramesKeepTheirResultWhenBlendInputOrderChanges SurfacePolicyRenderingTests/testNativePotHasStableSolidSidesInWorldAndCard FogTessellationRenderingTests/testAcceptedBlendPreviewKeepsWorldFogUntilTheMeshArrives FogTessellationRenderingTests/testMergedTerrainAndObjectsKeepTheSamePerPixelFogInBothProjections EndCrystalRenderingTests NamedEntityPoseRenderingTests SavedAnimalPoseRenderingTests EraseIceLightingTests/testAnOpenedPitIsRelitInPreviewAcceptedAndInstalledFrames ReportedIceReplayTests MetalRendererLifetimeTests FrameDeliveryContinuityTests PreviewResumeContinuityTests/testReadyPreviewSurvivesPauseAndRepeatedResumeWithoutPreparingAgain VirtualModelCanvasContinuityTests EntityGroupPresentationTests/testViewportFramesAndGizmoStayAtTheRenderedGroupUntilEachMoveIsPublished PasteRepetitionPreviewTests/testRepeatedPasteKeepsItsPreviewUntilAllReplacementColumnsAreInstalled SearchCancellationTests/testMeasureWorldAInventoryFirstCoverageStopAndNearbyCompletion SaveResponsivenessTests/testSaveCompletionDoesNotWaitForSceneRefresh WorldAtlasDemandTests/testInteractiveOverviewRefinesNewViewportsAndKeepsTheirTilesInTheWarmCache WorldAtlasSessionTests/testRefiningOverviewKeepsIntermediateCoverageUntilRetirement WorldAtlasLargeWorldTests SheetDismissalTests/testFileSearchHandsOffToWorldLocateAfterTheSheetDetaches SheetDismissalTests/testReopenedFileSearchRejectsThePreviousPendingOpen StartupWorkflowTests/testFileFindCommandsUseTypedSearchAndKeepTheDirectScanInsideItsFolder InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting NativeEditorHistoryTests/testInventoryInlineQuantityFocusChangeKeepsTheInputUntilReturnOrEscape NativeWorkspaceToolbarTests/testRetainedSaveCannotWriteAfterItsOwnerOrDocumentChanges SceneEditingRegressionTests/testEscapeCancelsPendingMoveBeforeLeavingIsolateAndRejectsItsLateGhost InterfaceTests/testHistoryStaysOnTheSelectedPageUntilThatActionIsReplaced HistoryInspectionTests/testSelectiveActionKeepsTheOriginalRowAndShowsTheConflictInHistory WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorkspaceToolDockTests/testFloatingPanelsMoveByTheirTitlesAndRecallTheirPositions SearchWorkspaceTests/testEarlierSearchActionsCannotReplaceTheNewSection SearchWorkspaceTests/testSearchTabAndMenuUseTheExistingSearchAndKeepItsSettingsAndResults GoToFramingTests/testFrameSelectionContinuesWhileSearchChanges JigsawStartTests JigsawAssemblyWorkflowTests/testOpenAndVariationCopyTheAcceptedDetailsAcrossRefusalAndStop JigsawOperationTests/testSeedsUseOneImmutableRecipeAndPublishOnlyAcceptedResultMetadata IsolateProjectionTests/testLayerChangesKeepCoordinatesAndZoomInAllSixViews WikiEditorialTests/testAmbiguousBookUsesSharedPagingAndBackRestoresTheChosenPage WikiEditorialTests/testBackRestoresTheNativeScrollAfterDelayedLootOrFinalMissingTable PixelActionGlyphTests/testAuthorCommandsUseDistinctTintedVectorsAtBothSizesAndScales JavaBlockCollisionTests EntityCollisionMoveTests EditorFeedbackTests/testEntityDragPreservesNBTAndIdentityAcrossColumnsWithPreviewImmediateAndUndo EditorFeedbackTests/testFocusLossCancelsQueuedEntityDragWithoutChangingDocument GestureCompletionTests/testImmediateEntityReleaseMissOrReadFailureKeepsTheLastPreparedMove NBTInputPreparationTests InventoryNBTSaveTests/testDecoratedPotItemKeepsTheTypedDecorationsListInOlderStructures GUIBatchNBTParityTests SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument QueuedSaveTests/testAcceptedQueuedSaveStaysWithItsDocumentAfterRetirement PendingInventorySaveTests/testSwitchingToEnderChestKeepsARequestedRemovalForSavePlayer --package-build-system native",
+      "head": "d3ed5822fc156baa942ea3918ba91c0d536ef4c2",
+      "pid": 80021,
+      "report": "build/dev/runs/20261129T110529.064840Z-cf3a8f/run.json",
+      "result_note": "24 пакетных прошли. Xcode требовал явный тип байтов текстуры.",
+      "seconds": 82.421,
+      "source_sha256": "ac474a72859d76a73c87fe615f0f12a14b456a8b463a047ca6b42ce01283208d",
+      "sources_unchanged": true,
+      "status": "failed",
+      "steps": [
+        {
+          "exit_code": 0,
+          "log": "build/dev/runs/20261129T110529.064840Z-cf3a8f/package-tests.log",
+          "name": "package-tests",
+          "pid": 80038,
+          "seconds": 7.909,
+          "status": "passed",
+          "tests": {
+            "failedTests": 0,
+            "passedTests": 24,
+            "skippedTests": 0,
+            "totalTestCount": 24
+          }
+        },
+        {
+          "exit_code": 65,
+          "log": "build/dev/runs/20261129T110529.064840Z-cf3a8f/tests.log",
+          "name": "tests",
+          "pid": 80119,
+          "seconds": 73.959,
+          "status": "failed",
+          "tests": {
+            "failedTests": 0,
+            "passedTests": 0,
+            "skippedTests": 0,
+            "totalTestCount": 0
+          }
+        }
+      ],
+      "tracked_diff_sha256": "c6047033976040f3e8d8300170ba52c4f866e48cf438743f94c84a4ae1a71e7d"
+    },
+    {
+      "command": "test MultiFileSaveFailureTests/testLateRegionConflictReceiptsIncludeOnlyThePublishedRegion PlayerSaveRecoveryTests/testSaveAllReadsTheCatalogOnceAndKeepsCompletedWritesIfTheNextSaveFails EditorFeedbackTests/testEntityDragPreservesNBTAndIdentityAcrossColumnsWithPreviewImmediateAndUndo EditorFeedbackTests/testFocusLossCancelsQueuedEntityDragWithoutChangingDocument EndCrystalRenderingTests EntityCollisionMoveTests EntityGroupPresentationTests/testViewportFramesAndGizmoStayAtTheRenderedGroupUntilEachMoveIsPublished EraseIceLightingTests/testAnOpenedPitIsRelitInPreviewAcceptedAndInstalledFrames FogTessellationRenderingTests/testAcceptedBlendPreviewKeepsWorldFogUntilTheMeshArrives FogTessellationRenderingTests/testMergedTerrainAndObjectsKeepTheSamePerPixelFogInBothProjections FrameDeliveryContinuityTests GUIBatchNBTParityTests GestureCompletionTests/testImmediateEntityReleaseMissOrReadFailureKeepsTheLastPreparedMove GoToFramingTests/testFrameSelectionContinuesWhileSearchChanges HistoryInspectionTests/testSelectiveActionKeepsTheOriginalRowAndShowsTheConflictInHistory InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting InterfaceTests/testHistoryStaysOnTheSelectedPageUntilThatActionIsReplaced IsolateProjectionTests/testLayerChangesKeepCoordinatesAndZoomInAllSixViews JigsawAssemblyWorkflowTests/testOpenAndVariationCopyTheAcceptedDetailsAcrossRefusalAndStop JigsawStartTests MapCaptionAnchorTests/testSelectedAndHoveredCaptionsKeepTheirOwnUUIDAndFollowTheSamePanZoomMarkersInDensity MapContinuityTests/testMovingMinimapKeepsTheEntireCachedOverlapInItsFirstFrame MapEditContractTests MapLocalTests/testOverlappingMarkersDoNotAlternateAtZoomBucketBoundaries MapPlaneDeliveryTests MapTextureUpdateTests/testCameraOverlayUpdatesDoNotRedrawAnUnchangedMapBackground MapTextureUpdateTests/testCoverageOnlyChangesReachTheGPUWithoutAnotherTextureOrColorUpload MapTileDependencyTests MetalRendererLifetimeTests NamedEntityPoseRenderingTests NativeEditorHistoryTests/testInventoryInlineQuantityFocusChangeKeepsTheInputUntilReturnOrEscape NativeWorkspaceToolbarTests/testRetainedSaveCannotWriteAfterItsOwnerOrDocumentChanges PasteRepetitionPreviewTests/testRepeatedPasteKeepsItsPreviewUntilAllReplacementColumnsAreInstalled PendingInventorySaveTests/testSwitchingToEnderChestKeepsARequestedRemovalForSavePlayer PixelActionGlyphTests/testAuthorCommandsUseDistinctTintedVectorsAtBothSizesAndScales PreviewResumeContinuityTests/testReadyPreviewSurvivesPauseAndRepeatedResumeWithoutPreparingAgain QueuedSaveTests/testAcceptedQueuedSaveStaysWithItsDocumentAfterRetirement ReportedIceReplayTests ReportedMapGapTests/testPasteAndSaveKeepBothStationarySlicesReadyBeforeTerrainReloads SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument SaveResponsivenessTests/testSaveCompletionDoesNotWaitForSceneRefresh SavedAnimalPoseRenderingTests SceneEditingRegressionTests/testEscapeCancelsPendingMoveBeforeLeavingIsolateAndRejectsItsLateGhost SearchCancellationTests/testMeasureWorldAInventoryFirstCoverageStopAndNearbyCompletion SearchWorkspaceTests/testEarlierSearchActionsCannotReplaceTheNewSection SearchWorkspaceTests/testSearchTabAndMenuUseTheExistingSearchAndKeepItsSettingsAndResults SheetDismissalTests/testFileSearchHandsOffToWorldLocateAfterTheSheetDetaches SheetDismissalTests/testReopenedFileSearchRejectsThePreviousPendingOpen StartupWorkflowTests/testFileFindCommandsUseTypedSearchAndKeepTheDirectScanInsideItsFolder SurfaceOrderRenderingTests SurfacePolicyRenderingTests/testNativeBreezeSlimeAndFrogWorldFramesMatchTheirCards SurfacePolicyRenderingTests/testNativeNeighborFramesKeepTheirResultWhenBlendInputOrderChanges SurfacePolicyRenderingTests/testNativePotHasStableSolidSidesInWorldAndCard VirtualModelCanvasContinuityTests WikiEditorialTests/testAmbiguousBookUsesSharedPagingAndBackRestoresTheChosenPage WikiEditorialTests/testBackRestoresTheNativeScrollAfterDelayedLootOrFinalMissingTable WorkspaceToolDockTests/testFloatingPanelsMoveByTheirTitlesAndRecallTheirPositions WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorldAtlasLargeWorldTests --package-build-system native",
+      "head": "d3ed5822fc156baa942ea3918ba91c0d536ef4c2",
+      "pid": 80614,
+      "report": "build/dev/runs/20261129T110731.154215Z-991973/run.json",
+      "result_note": "Две проверки частичной записи прошли. В hosted-тесте исправлен тип идентификатора готового тела.",
+      "seconds": 38.699,
+      "source_sha256": "e77482e3640269f2ab6a23fc92d4ae494218b12b677f30a8cba3dc0d4b1a3747",
+      "sources_unchanged": true,
+      "status": "failed",
+      "steps": [
+        {
+          "exit_code": 0,
+          "log": "build/dev/runs/20261129T110731.154215Z-991973/package-tests.log",
+          "name": "package-tests",
+          "pid": 80631,
+          "seconds": 2.596,
+          "status": "passed",
+          "tests": {
+            "failedTests": 0,
+            "passedTests": 2,
+            "skippedTests": 0,
+            "totalTestCount": 2
+          }
+        },
+        {
+          "exit_code": 65,
+          "log": "build/dev/runs/20261129T110731.154215Z-991973/tests.log",
+          "name": "tests",
+          "pid": 80684,
+          "seconds": 35.658,
+          "status": "failed",
+          "tests": {
+            "failedTests": 0,
+            "passedTests": 0,
+            "skippedTests": 0,
+            "totalTestCount": 0
+          }
+        }
+      ],
+      "tracked_diff_sha256": "e419ca88d02fa63c53783b92bca10a7b7334922df21c2eaf83669dd82ca0d091"
+    },
+    {
+      "command": "test EditorFeedbackTests/testEntityDragPreservesNBTAndIdentityAcrossColumnsWithPreviewImmediateAndUndo EditorFeedbackTests/testFocusLossCancelsQueuedEntityDragWithoutChangingDocument EndCrystalRenderingTests EntityCollisionMoveTests EntityGroupPresentationTests/testViewportFramesAndGizmoStayAtTheRenderedGroupUntilEachMoveIsPublished EraseIceLightingTests/testAnOpenedPitIsRelitInPreviewAcceptedAndInstalledFrames FogTessellationRenderingTests/testAcceptedBlendPreviewKeepsWorldFogUntilTheMeshArrives FogTessellationRenderingTests/testMergedTerrainAndObjectsKeepTheSamePerPixelFogInBothProjections FrameDeliveryContinuityTests GUIBatchNBTParityTests GestureCompletionTests/testImmediateEntityReleaseMissOrReadFailureKeepsTheLastPreparedMove GoToFramingTests/testFrameSelectionContinuesWhileSearchChanges HistoryInspectionTests/testSelectiveActionKeepsTheOriginalRowAndShowsTheConflictInHistory InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting InterfaceTests/testHistoryStaysOnTheSelectedPageUntilThatActionIsReplaced IsolateProjectionTests/testLayerChangesKeepCoordinatesAndZoomInAllSixViews JigsawAssemblyWorkflowTests/testOpenAndVariationCopyTheAcceptedDetailsAcrossRefusalAndStop JigsawStartTests MapCaptionAnchorTests/testSelectedAndHoveredCaptionsKeepTheirOwnUUIDAndFollowTheSamePanZoomMarkersInDensity MapContinuityTests/testMovingMinimapKeepsTheEntireCachedOverlapInItsFirstFrame MapEditContractTests MapLocalTests/testOverlappingMarkersDoNotAlternateAtZoomBucketBoundaries MapPlaneDeliveryTests MapTextureUpdateTests/testCameraOverlayUpdatesDoNotRedrawAnUnchangedMapBackground MapTextureUpdateTests/testCoverageOnlyChangesReachTheGPUWithoutAnotherTextureOrColorUpload MapTileDependencyTests MetalRendererLifetimeTests NamedEntityPoseRenderingTests NativeEditorHistoryTests/testInventoryInlineQuantityFocusChangeKeepsTheInputUntilReturnOrEscape NativeWorkspaceToolbarTests/testRetainedSaveCannotWriteAfterItsOwnerOrDocumentChanges PasteRepetitionPreviewTests/testRepeatedPasteKeepsItsPreviewUntilAllReplacementColumnsAreInstalled PendingInventorySaveTests/testSwitchingToEnderChestKeepsARequestedRemovalForSavePlayer PixelActionGlyphTests/testAuthorCommandsUseDistinctTintedVectorsAtBothSizesAndScales PreviewResumeContinuityTests/testReadyPreviewSurvivesPauseAndRepeatedResumeWithoutPreparingAgain QueuedSaveTests/testAcceptedQueuedSaveStaysWithItsDocumentAfterRetirement ReportedIceReplayTests ReportedMapGapTests/testPasteAndSaveKeepBothStationarySlicesReadyBeforeTerrainReloads SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument SaveResponsivenessTests/testSaveCompletionDoesNotWaitForSceneRefresh SavedAnimalPoseRenderingTests SceneEditingRegressionTests/testEscapeCancelsPendingMoveBeforeLeavingIsolateAndRejectsItsLateGhost SearchCancellationTests/testMeasureWorldAInventoryFirstCoverageStopAndNearbyCompletion SearchWorkspaceTests/testEarlierSearchActionsCannotReplaceTheNewSection SearchWorkspaceTests/testSearchTabAndMenuUseTheExistingSearchAndKeepItsSettingsAndResults SheetDismissalTests/testFileSearchHandsOffToWorldLocateAfterTheSheetDetaches SheetDismissalTests/testReopenedFileSearchRejectsThePreviousPendingOpen StartupWorkflowTests/testFileFindCommandsUseTypedSearchAndKeepTheDirectScanInsideItsFolder SurfaceOrderRenderingTests SurfacePolicyRenderingTests/testNativeBreezeSlimeAndFrogWorldFramesMatchTheirCards SurfacePolicyRenderingTests/testNativeNeighborFramesKeepTheirResultWhenBlendInputOrderChanges SurfacePolicyRenderingTests/testNativePotHasStableSolidSidesInWorldAndCard VirtualModelCanvasContinuityTests WikiEditorialTests/testAmbiguousBookUsesSharedPagingAndBackRestoresTheChosenPage WikiEditorialTests/testBackRestoresTheNativeScrollAfterDelayedLootOrFinalMissingTable WorkspaceToolDockTests/testFloatingPanelsMoveByTheirTitlesAndRecallTheirPositions WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorldAtlasLargeWorldTests",
+      "head": "d3ed5822fc156baa942ea3918ba91c0d536ef4c2",
+      "pid": 80786,
+      "report": "build/dev/runs/20261129T110834.279309Z-d03fbf/run.json",
+      "result_note": "74 из 82 hosted. Воспроизведены сортировка Breeze и путь нового кэша Atlas. Уточнены шесть стендов и регрессий.",
+      "seconds": 164.968,
+      "source_sha256": "353aa741263b93e814349ecae4002c570d3ded24896b0e32f1544bdf5dde4423",
+      "sources_unchanged": true,
+      "status": "failed",
+      "steps": [
+        {
+          "exit_code": 65,
+          "failures": [
+            {
+              "failureText": "XCTAssertEqual failed: (\"0\") is not equal to (\"6\")",
+              "testIdentifierString": "FogTessellationRenderingTests/testAcceptedBlendPreviewKeepsWorldFogUntilTheMeshArrives()"
+            },
+            {
+              "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(WorldModel.NBT.list(type: 6, [WorldModel.NBT.double(16.25), WorldModel.NBT.double(1.0625), WorldModel.NBT.double(2.5)]))\")",
+              "testIdentifierString": "EntityCollisionMoveTests/testDragKeepsReadyGeometryAndExactSupportThroughCancelApplyHistoryAndReopen()"
+            },
+            {
+              "failureText": "XCTAssertNil failed: \"Shell.DocumentSession\"",
+              "testIdentifierString": "SceneEditingRegressionTests/testEscapeCancelsPendingMoveBeforeLeavingIsolateAndRejectsItsLateGhost()"
+            },
+            {
+              "failureText": "XCTAssertNil failed: \"The atlas cache entry is outside its derived cache folder\"",
+              "testIdentifierString": "WorldAtlasLargeWorldTests/testFullSavedWorldAndFreshSessionReuseWithinTheDefaultQuota()"
+            },
+            {
+              "failureText": "XCTUnwrap failed: expected non-nil value of type \"NSTextField\"",
+              "testIdentifierString": "NativeEditorHistoryTests/testInventoryInlineQuantityFocusChangeKeepsTheInputUntilReturnOrEscape()"
+            },
+            {
+              "failureText": "XCTAssertEqual failed: (\"355\") is not equal to (\"0\") - breeze 164,100:[126, 87, 57, 255]/[192, 174, 166, 255];165,100:[126, 87, 57, 255]/[192, 174, 166, 255];166,100:[126, 87, 57, 255]/[192, 174, 166, 255]",
+              "testIdentifierString": "SurfacePolicyRenderingTests/testNativeBreezeSlimeAndFrogWorldFramesMatchTheirCards()"
+            },
+            {
+              "failureText": "failed: caught error: \"The world has no level.dat\"",
+              "testIdentifierString": "ReportedMapGapTests/testPasteAndSaveKeepBothStationarySlicesReadyBeforeTerrainReloads()"
+            },
+            {
+              "failureText": "Failed due to unwaited expectation 'Locate world uses the window after Find is dismissed'.",
+              "testIdentifierString": "SheetDismissalTests/testReopenedFileSearchRejectsThePreviousPendingOpen()"
+            }
+          ],
+          "log": "build/dev/runs/20261129T110834.279309Z-d03fbf/tests.log",
+          "name": "tests",
+          "pid": 80805,
+          "seconds": 164.324,
+          "status": "failed",
+          "tests": {
+            "failedTests": 8,
+            "passedTests": 74,
+            "skippedTests": 0,
+            "totalTestCount": 82
+          }
+        }
+      ],
+      "tracked_diff_sha256": "e419ca88d02fa63c53783b92bca10a7b7334922df21c2eaf83669dd82ca0d091"
+    },
+    {
+      "command": "test WorldAtlasCacheTests/testNewCacheBelowAnAliasedParentUsesTheSameRootAsItsEntries WorldAtlasCacheTests/testClearRefusesSymlinksBeforeRemovingAnyGeneration WorldAtlasLargeWorldTests ReportedMapGapTests/testPasteAndSaveKeepBothStationarySlicesReadyBeforeTerrainReloads FogTessellationRenderingTests/testAcceptedBlendPreviewKeepsWorldFogUntilTheMeshArrives SurfacePolicyRenderingTests/testNativeBreezeSlimeAndFrogWorldFramesMatchTheirCards SurfaceOrderRenderingTests/testObjectsCardsAndPreviewsSortDepthAndKeepCoincidentLayersWithoutRebuildingGeometry PreparedRenderModelTests/testIndependentHandlesKeepTheirModelAlphaAndDepthAcrossAlternatingDraws MetalResourceRegressionTests/testTextureAnimationCanPauseAndResumeAcrossReusableModelSlots EntityCollisionMoveTests/testDragKeepsReadyGeometryAndExactSupportThroughCancelApplyHistoryAndReopen SceneEditingRegressionTests/testEscapeCancelsPendingMoveBeforeLeavingIsolateAndRejectsItsLateGhost SheetDismissalTests/testReopenedFileSearchRejectsThePreviousPendingOpen NativeEditorHistoryTests/testInventoryInlineQuantityFocusChangeKeepsTheInputUntilReturnOrEscape --package-build-system native",
+      "head": "d3ed5822fc156baa942ea3918ba91c0d536ef4c2",
+      "pid": 81242,
+      "report": "build/dev/runs/20261129T111535.238858Z-bae6bf/run.json",
+      "result_note": "Обе пакетные проверки кэша и 10 из 11 hosted. Осталось учесть изменение цвета фона в пиксельном тесте тумана.",
+      "seconds": 65.356,
+      "source_sha256": "10106761cba29112cf5202d229183be7ae0194b4f4fd771eff415b5041c72016",
+      "sources_unchanged": true,
+      "status": "failed",
+      "steps": [
+        {
+          "exit_code": 0,
+          "log": "build/dev/runs/20261129T111535.238858Z-bae6bf/package-tests.log",
+          "name": "package-tests",
+          "pid": 81259,
+          "seconds": 6.263,
+          "status": "passed",
+          "tests": {
+            "failedTests": 0,
+            "passedTests": 2,
+            "skippedTests": 0,
+            "totalTestCount": 2
+          }
+        },
+        {
+          "exit_code": 65,
+          "failures": [
+            {
+              "failureText": "XCTAssertEqual failed: (\"[204, 192, 190, 255]\") is not equal to (\"[247, 242, 229, 255]\")",
+              "testIdentifierString": "FogTessellationRenderingTests/testAcceptedBlendPreviewKeepsWorldFogUntilTheMeshArrives()"
+            }
+          ],
+          "log": "build/dev/runs/20261129T111535.238858Z-bae6bf/tests.log",
+          "name": "tests",
+          "pid": 81332,
+          "seconds": 58.5,
+          "status": "failed",
+          "tests": {
+            "failedTests": 1,
+            "passedTests": 10,
+            "skippedTests": 0,
+            "totalTestCount": 11
+          }
+        }
+      ],
+      "tracked_diff_sha256": "745717fb3311d181b4f22ec49309ff71fb10dc665c60fea90b63e77555359e4d"
+    },
+    {
+      "command": "test FogTessellationRenderingTests/testAcceptedBlendPreviewKeepsWorldFogUntilTheMeshArrives",
+      "head": "d3ed5822fc156baa942ea3918ba91c0d536ef4c2",
+      "pid": 81462,
+      "report": "build/dev/runs/20261129T111730.534116Z-8151c2/run.json",
+      "result_note": "Один повтор тумана прошёл на прежнем шейдере.",
+      "seconds": 10.724,
+      "source_sha256": "a3e2caa6e68b5559b9357073d607b4dc860267b48b8f2c95f25352843b83c28d",
+      "sources_unchanged": true,
+      "status": "passed",
+      "steps": [
+        {
+          "exit_code": 0,
+          "log": "build/dev/runs/20261129T111730.534116Z-8151c2/tests.log",
+          "name": "tests",
+          "pid": 81478,
+          "seconds": 10.279,
+          "status": "passed",
+          "tests": {
+            "failedTests": 0,
+            "passedTests": 1,
+            "skippedTests": 0,
+            "totalTestCount": 1
+          }
+        }
+      ],
+      "tracked_diff_sha256": "6559f202439ccb14663f00777bdecf263d05a1d4b1a1b6bc694c56d58bc18320"
+    }
+  ],
+  "verified_unique_cases": {
+    "hosted": 85,
+    "package": 28,
+    "remaining_failing": 0
+  },
+  "world_A_integrity": {
+    "files": 799,
+    "ice_regions_sha256_after": {
+      "r.5.-2.mca": "dc6c76827f048d2db2bb6d8f16ef16df26106ba7f2f37335760db977ccc47f73",
+      "r.6.-2.mca": "8458c93d5acf7841cce6e41ee1c3788f3350adea65469c9b5fa0f93bd1609365"
+    },
+    "ice_regions_sha256_before": {
+      "r.5.-2.mca": "dc6c76827f048d2db2bb6d8f16ef16df26106ba7f2f37335760db977ccc47f73",
+      "r.6.-2.mca": "8458c93d5acf7841cce6e41ee1c3788f3350adea65469c9b5fa0f93bd1609365"
+    },
+    "metadata_sha256_after": "a038f3e55797e36abb51d5079fbff3a9d6e0f3a2aca88651506a65006b83923d",
+    "metadata_sha256_before": "a038f3e55797e36abb51d5079fbff3a9d6e0f3a2aca88651506a65006b83923d"
+  }
+}

@@ -17,10 +17,10 @@ package final class WorldAtlasCache: @unchecked Sendable {
     package init(root: URL, world: URL, limit: Int, sourceKey: String? = nil, clearing: Bool = false) throws {
         try AtlasPaths.requireOutside(root, world: world)
         guard limit >= 0, sourceKey.map(Self.isSourceKey) ?? true else { throw WorldError.invalid("Invalid atlas cache generation or limit") }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         self.root = URL(fileURLWithPath: root.standardizedFileURL.resolvingSymlinksInPath().path, isDirectory: true)
         self.limit = limit
         activeSource = sourceKey
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         if !(try Self.hasOwner(root)) {
             let files = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.fileSizeKey, .isRegularFileKey])
             guard

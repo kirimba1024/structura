@@ -32,6 +32,13 @@ float fragmentFog(float4 position, constant CameraFrame &camera) {
     float distance = sqrt(dot(point * point, 1 / squaredAxes));
     return saturate(max(0.0, distance - camera.fogStart) * camera.fog.w);
 }
+float3 foggedSurfaceColor(float3 color, float4 position, constant CameraFrame &camera, uint flags) {
+    if (camera.fog.w > 0) {
+        float fog = fragmentFog(position, camera);
+        return (flags & RenderSurfaceFadeFog) != 0 ? color * (1 - fog) : mix(color, camera.fog.rgb, fog);
+    }
+    return color;
+}
 float3 sampledFaceLight(uint light, float2 uv, constant float4 *lightmap) {
     return mix(mix(lightmap[RenderCornerLight(light, 0)].rgb, lightmap[RenderCornerLight(light, 1)].rgb, uv.x),
                mix(lightmap[RenderCornerLight(light, 3)].rgb, lightmap[RenderCornerLight(light, 2)].rgb, uv.x), uv.y);
@@ -251,9 +258,7 @@ fragment float4 terrainFragment(RasterFragment in [[stage_in]], bool frontFacing
         float2 edge = select(float2(1.0), min(cell, 16.0 - cell) / max(width, float2(0.0001)), width > float2(0.0001));
         color.rgb *= 1.0 - 0.3 * (1.0 - smoothstep(0.0, 1.0, min(edge.x, edge.y)));
     }
-    if (camera.fog.w > 0) {
-        color.rgb = mix(color.rgb, camera.fog.rgb, fragmentFog(in.position, camera));
-    }
+    color.rgb = foggedSurfaceColor(color.rgb, in.position, camera, surface);
     color.a = RenderSurfaceOpacity(color.a, surface);
     return color;
 }
@@ -385,10 +390,7 @@ fragment float4 objectFragment(ObjectFragment in [[stage_in]], bool frontFacing 
         color.rgb = hurtOverlay(color.rgb, camera.modelReaction.y);
     }
     color.rgb *= in.light;
-    if (camera.fog.w > 0) {
-        float fog = fragmentFog(in.position, camera);
-        color.rgb = (in.material & RenderSurfaceFadeFog) != 0 ? color.rgb * (1 - fog) : mix(color.rgb, camera.fog.rgb, fog);
-    }
+    color.rgb = foggedSurfaceColor(color.rgb, in.position, camera, in.material);
     return float4(color.rgb, RenderSurfaceOpacity(color.a, in.material));
 }
 
@@ -839,6 +841,8 @@ fragment float4 previewFragment(PreviewFragment in [[stage_in]], bool frontFacin
     if (in.erase == RenderPreviewRemoved) {
         color.rgb = mix(color.rgb, float3(1, 0.05, 0.02), 0.7);
         color.a = 1;
+    } else if (in.erase == RenderPreviewCommitted) {
+        color.rgb = foggedSurfaceColor(color.rgb, in.position, camera, in.surfaceFlags);
     }
     return color;
 }

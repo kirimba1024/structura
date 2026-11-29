@@ -23,10 +23,9 @@ extension WorldMap {
             if metrics.published == published { metrics.discarded += 1 }
         }
         let points = geometry.columns
-        let prefetched: [ColumnAddress: ChunkColumn]
+        let projectionSources: (signature: UInt64, fingerprints: [ColumnAddress: UInt32], recovered: [ColumnAddress: ChunkColumn])?
         do {
-            let pending = localPresentation && geometry.mode != .surface ? await store.pendingCartographyColumns(points) : []
-            prefetched = pending.isEmpty ? [:] : try await store.cartographyColumns(pending)
+            projectionSources = localPresentation && geometry.mode != .surface ? try await store.projectionCartography(points) : nil
         } catch {
             if !Task.isCancelled, ticket == self.ticket { await store.reportMapIssue(MapIssue(error)) }
             return
@@ -34,10 +33,10 @@ extension WorldMap {
         guard !Task.isCancelled, ticket == self.ticket else { return }
         let records = await store.recordsCartography
         let visitedOnly = localPresentation || records
-        let storeRevision =
-            visitedOnly
-            ? geometry.mode == .surface ? 0 : await store.cartographySignature(points)
-            : await store.cachedRevision
+        let storeRevision: UInt64 =
+            if let projectionSources { projectionSources.signature } else if !visitedOnly {
+                await store.cachedRevision
+            } else if geometry.mode == .surface { 0 } else { await store.cartographySignature(points) }
         let dependencies = request.dependencies
         let span = max(geometry.bounds.dimensions[geometry.projection.horizontalAxis], geometry.bounds.dimensions[geometry.projection.verticalAxis])
         let needsMarkers = includeMarkers && (localPresentation || span <= 528)
@@ -92,7 +91,12 @@ extension WorldMap {
         }
         let addresses = Set(points)
         let created = view.created.filter { addresses.contains($0.key) }
-        let fingerprints = localPresentation ? await store.cartographyFingerprints(points).merging(created.mapValues(\.fingerprint)) { _, new in new } : nil
+        let sourceFingerprints: [ColumnAddress: UInt32]? =
+            if let projectionSources { projectionSources.fingerprints } else if localPresentation {
+                await store.cartographyFingerprints(points)
+            } else { nil }
+        let fingerprints = sourceFingerprints?.merging(created.mapValues(\.fingerprint)) { _, new in new }
+        let recovered = projectionSources?.recovered ?? [:]
         var plan: MapRasterCache.Plan?
         let prepared: [ColumnAddress: ChunkColumn]
         let sourceStarted = ProcessInfo.processInfo.systemUptime
@@ -109,10 +113,12 @@ extension WorldMap {
                 needed = points
             }
             let ready = fingerprints.map { fingerprints in needed.filter { fingerprints[$0] != nil } } ?? needed
-            let remaining = ready.filter { prefetched[$0] == nil }
-            prepared = try await store.cartographyColumns(remaining)
-                .merging(prefetched.filter { needed.contains($0.key) }) { _, new in new }
-                .merging(created.filter { needed.contains($0.key) }) { _, new in new }
+            let remaining = ready.filter { recovered[$0] == nil }
+            var columns = try await store.cartographyColumns(remaining)
+            for address in needed {
+                if let column = created[address] ?? recovered[address] { columns[address] = column }
+            }
+            prepared = columns
         } catch {
             if !Task.isCancelled, ticket == self.ticket { await store.reportMapIssue(MapIssue(error)) }
             return

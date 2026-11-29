@@ -8,6 +8,76 @@ import WorldModel
 import XCTest
 
 final class FogTessellationRenderingTests: XCTestCase {
+    func testAcceptedBlendPreviewKeepsWorldFogUntilTheMeshArrives() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let texture = try target(device, width: 96, height: 96)
+        let texel: [UInt8] = [255, 255, 255, 128]
+        let texels = Array(repeating: texel, count: 256).flatMap { $0 }
+        let materials = MaterialLibrary(textures: [.init(name: "translucent", rgba: texels)], layers: ["glass": 0])
+        let address = ColumnAddress(x: 0, z: 0)
+        let center = (48 * 96 + 48) * 4
+        for fadesToBlack in [false, true] {
+            let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
+            _ = await renderer.retain([address], revision: 1)
+            let wall = try XCTUnwrap(packet(divided: false, mode: "terrain").opaque.first)
+            let surface = wall.surface | BlockSurface.translucent.rawValue << RenderTerrainKindShift
+            let quad = TerrainQuad(position: wall.position, surface: surface, tint: wall.tint, shape: wall.shape)
+            var mesh = TerrainPacket(
+                address: address, opaque: [], translucent: fadesToBlack ? [] : [quad], minimumY: 0, maximumY: 16,
+                sourceFingerprint: 0, approximateStates: [])
+            var face = try SurfaceMesh.unpack(quad, offset: .zero, models: [])
+            if fadesToBlack {
+                let object = ObjectQuad(
+                    points: Array(face.points), uv: Array(face.uv), surface: .init(flags: face.material.flags | RenderSurfaceFadeFog)
+                ).textured(0)
+                mesh.objects = [object]
+                face = SurfaceMesh.unpack(object, offset: .zero)
+            }
+            let model = try SelectionModel.build(SurfaceMesh(faces: [face], limitations: []), materials: materials)
+            XCTAssertEqual(model.translucent.count, 6)
+            let prepared = try await renderer.preparePreview(.init(vertices: model.translucent, origin: .zero, changedCells: 1))
+            let preview = try XCTUnwrap(prepared)
+            let frames = [false, true].map { parallel in
+                frame(
+                    texture,
+                    camera: CameraSnapshot(position: .init(8, 8, -4), forward: .init(0, 0, 1), aspect: 1, inputAt: nil, orthographicSpan: parallel ? 16 : nil))
+            }
+            let fog = SIMD4<Float>(0.02, 0.05, 0.20, 0.16)
+            var proposed: [UInt8] = []
+            for var frame in frames {
+                let dryBackground = try await pixels(frame, renderer: renderer)
+                frame.preview = preview
+                let dry = try await pixels(frame, renderer: renderer)
+                frame.fog = fog
+                let wet = try await pixels(frame, renderer: renderer)
+                frame.preview = nil
+                let wetBackground = try await pixels(frame, renderer: renderer)
+                for offset in center..<center + 3 {
+                    let backgroundDelta = linear(Double(wetBackground[offset]) / 255) - linear(Double(dryBackground[offset]) / 255)
+                    let expected = linear(Double(dry[offset]) / 255) + backgroundDelta * (127.0 / 255)
+                    XCTAssertEqual(Double(wet[offset]), encoded(expected) * 255, accuracy: 2)
+                }
+                proposed.append(wet[center + 2])
+            }
+            await renderer.invalidate([address], documentRevision: 1)
+            await renderer.commitPreview(preview, revision: 1, addresses: [address])
+            var accepted: [[UInt8]] = []
+            for var frame in frames {
+                frame.fog = fog
+                accepted.append(try await self.pixels(frame, renderer: renderer))
+            }
+            _ = try await renderer.install([mesh], documentRevision: 1)
+            for (index, var frame) in frames.enumerated() {
+                frame.fog = fog
+                let installed = try await self.pixels(frame, renderer: renderer)
+                let largest = zip(accepted[index], installed).map { abs(Int($0) - Int($1)) }.max() ?? 0
+                XCTAssertLessThanOrEqual(largest, 1, "FadeFog \(fadesToBlack), projection \(index)")
+                XCTAssertGreaterThan(Int(proposed[index]), Int(installed[center + 2]) + 20)
+            }
+            await renderer.finish()
+        }
+    }
+
     func testMergedTerrainAndObjectsKeepTheSamePerPixelFogInBothProjections() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let renderer = try MetalRenderer(device: device, materials: materials(), openedAt: 0)

@@ -1,0 +1,294 @@
+{
+  "date": "2026-11-29",
+  "head": "d3ed5822fc156baa942ea3918ba91c0d536ef4c2",
+  "status": "selected operations and data checks passed",
+  "scope": "Debug package tests and offscreen application tests. Writes and fault injection use temporary worlds, player files, and structures.",
+  "files": {
+    "0819": [
+      "Modules/Package.swift",
+      "Modules/Engine/Formats/Sources/JavaBlockCollision.swift",
+      "Modules/Engine/Formats/Sources/JavaBlockCollision.json.gz",
+      "Modules/Engine/Formats/Tests/JavaBlockCollisionTests.swift",
+      "Modules/Engine/Meshing/Sources/BlockRay.swift",
+      "Modules/Engine/Meshing/Sources/BlockRayCollision.swift",
+      "Modules/Features/Editing/Composition/EntityDragSession.swift",
+      "Modules/Features/Editing/Sources/PlacementSession.swift",
+      "Modules/Features/Editing/Sources/EditingPlacement.swift",
+      "Modules/Shell/Tests/EntityCollisionMoveTests.swift",
+      "tools/minecraft/ExtractBlockCollision.java",
+      "tools/minecraft/extract-block-collision.py",
+      "docs/product/editing.md"
+    ],
+    "I4": [
+      "Modules/Features/DataEditing/Sources/NBTInputPreparation.swift",
+      "Modules/Features/DataEditing/Sources/NBTFieldSession.swift",
+      "Modules/Features/DataEditing/Sources/NBTPropertiesInputSession.swift",
+      "Modules/Features/DataEditing/Sources/InventorySlotSession.swift",
+      "docs/product/data-and-individual.md"
+    ],
+    "M4": [
+      "Modules/Engine/WorldFiles/Tests/InventoryNBTSaveTests.swift"
+    ],
+    "GUI_batch": [
+      "Modules/Shell/Tests/GUIBatchNBTParityTests.swift"
+    ],
+    "vanilla_growth": [
+      "measurements/rooted-dirt-obstruction-2026-11-29.json"
+    ]
+  },
+  "shared_hunks": {
+    "Modules/Package.swift": "Register JavaBlockCollision.json.gz in Formats",
+    "Modules/Engine/Meshing/Sources/BlockRay.swift": "Factor the existing box intersection and expose its entry normal",
+    "Modules/Features/Editing/Sources/EditingPlacement.swift": "Pass worldDataVersion to track and confirm",
+    "docs/product/editing.md": "Опора сущности",
+    "docs/product/data-and-individual.md": "Combined Properties, Fields and Inventory preparation"
+  },
+  "files_sha256": {
+    "Modules/Package.swift": "32ecba21d0652a4628145e52435cffecca65226020de0332648d18b8a9620b42",
+    "Modules/Engine/Formats/Sources/JavaBlockCollision.swift": "dd097bc87b94fb0f6d81b6fe6efc716c99c6f6902c31a21d8e12852455187576",
+    "Modules/Engine/Formats/Sources/JavaBlockCollision.json.gz": "99d9f36e57560eedb4213a13f7ed79e9d4a161b40fce2ee2c4ac256615d678c6",
+    "Modules/Engine/Formats/Tests/JavaBlockCollisionTests.swift": "e2b981ff22a26d474ad5659fa50c57c22baa84651a404aa54d3dcb2a022e16fb",
+    "Modules/Engine/Meshing/Sources/BlockRay.swift": "501388691147967b644bfbe924da0019c829556f0c03e00827d399cafcabc861",
+    "Modules/Engine/Meshing/Sources/BlockRayCollision.swift": "6fdfddb2391eba9d6956bd4147b3265e6a1652f433f8683b18038afa888be2a8",
+    "Modules/Features/Editing/Composition/EntityDragSession.swift": "03d67ee93a655bfbcf8c1ed3f0a69da0b22a4f3ad335d2ea1b34d5f2585b528f",
+    "Modules/Features/Editing/Sources/PlacementSession.swift": "b1c0430b6b1ed72b93f8127a6324620fc60e25370d07f97551a1338093242eb8",
+    "Modules/Features/Editing/Sources/EditingPlacement.swift": "cc97b61af1b08dfb07f467cba3509d006fa06a50f56be8220453b8c8c0eb0cde",
+    "Modules/Shell/Tests/EntityCollisionMoveTests.swift": "585224c69a10d16cbdbca779dbf62d3b8de72dd116536b9a16ce45861955b1f1",
+    "tools/minecraft/ExtractBlockCollision.java": "95893eaf33dbd2c75fe9dde7c7addef1542e0e14339e96b2e114e5df13a50e51",
+    "tools/minecraft/extract-block-collision.py": "921b90de721ac73bda38d031957e7edeb6e101c80dbc7962a7746a03a004a63a",
+    "docs/product/editing.md": "973ed7ec1dc63ef01ba28c846bdc2982aab186fddbf0d3a164f35d7d6abfe54d",
+    "Modules/Features/DataEditing/Sources/NBTInputPreparation.swift": "256d2073748d1b9fb22beb82a258ca61aa470b9dbdacddf03b5aa95b9ae72596",
+    "Modules/Features/DataEditing/Sources/NBTFieldSession.swift": "4f6e9fe20cc9cadab56324f2a9e73c82de99713cb3ec017b08825d340c9b31d3",
+    "Modules/Features/DataEditing/Sources/NBTPropertiesInputSession.swift": "561b039c26b6999c9e664c228a45d8e76afab4f7527699971883d6e18b3ba74b",
+    "Modules/Features/DataEditing/Sources/InventorySlotSession.swift": "b80751edcd9791696e491933905a0a37914d741001f2bb69bff9d60513b85ada",
+    "docs/product/data-and-individual.md": "0e73cef434c434cdb6900cebb8080d7a1e3b341e1dae25a88dfa2582a567578b",
+    "Modules/Engine/WorldFiles/Tests/InventoryNBTSaveTests.swift": "58d166036c8e2a1b83a0eba3a001a3ef6cb977120342c842365f1507ccc1b75d",
+    "Modules/Shell/Tests/GUIBatchNBTParityTests.swift": "38741ad579893f4820b2b6b5e5606de4634f7a57b3bd666f2c85f196b26b9d3d",
+    "measurements/rooted-dirt-obstruction-2026-11-29.json": "efc3919ce384a4bfb6f6e22ed0658fa2f4295625c24ecf90270dd73f2d7d5edc"
+  },
+  "package": {
+    "run": {
+      "record": "build/dev/runs/20261129T110529.064840Z-cf3a8f/run.json",
+      "log": "build/dev/runs/20261129T110529.064840Z-cf3a8f/package-tests.log",
+      "command": "test WorldStoreInvalidationTests/testLocalRefreshKeepsUnrelatedQueuedCartography WorldStoreInvalidationTests/testMapDecodeFailureKeepsItsIssueAndRecoversWithFreshBytesWithoutAReadStorm CartographyEvictionTests MapNoticeTests ReportedMapGapTests/testPasteAndSaveKeepBothStationarySlicesReadyBeforeTerrainReloads MapTileDependencyTests MapEditContractTests MapPlaneDeliveryTests MapContinuityTests/testMovingMinimapKeepsTheEntireCachedOverlapInItsFirstFrame MapTextureUpdateTests/testCoverageOnlyChangesReachTheGPUWithoutAnotherTextureOrColorUpload MapTextureUpdateTests/testCameraOverlayUpdatesDoNotRedrawAnUnchangedMapBackground MapCaptionAnchorTests/testSelectedAndHoveredCaptionsKeepTheirOwnUUIDAndFollowTheSamePanZoomMarkersInDensity MapLocalTests/testOverlappingMarkersDoNotAlternateAtZoomBucketBoundaries SurfaceOrderRenderingTests SurfacePolicyRenderingTests/testNativeBreezeSlimeAndFrogWorldFramesMatchTheirCards SurfacePolicyRenderingTests/testNativeNeighborFramesKeepTheirResultWhenBlendInputOrderChanges SurfacePolicyRenderingTests/testNativePotHasStableSolidSidesInWorldAndCard FogTessellationRenderingTests/testAcceptedBlendPreviewKeepsWorldFogUntilTheMeshArrives FogTessellationRenderingTests/testMergedTerrainAndObjectsKeepTheSamePerPixelFogInBothProjections EndCrystalRenderingTests NamedEntityPoseRenderingTests SavedAnimalPoseRenderingTests EraseIceLightingTests/testAnOpenedPitIsRelitInPreviewAcceptedAndInstalledFrames ReportedIceReplayTests MetalRendererLifetimeTests FrameDeliveryContinuityTests PreviewResumeContinuityTests/testReadyPreviewSurvivesPauseAndRepeatedResumeWithoutPreparingAgain VirtualModelCanvasContinuityTests EntityGroupPresentationTests/testViewportFramesAndGizmoStayAtTheRenderedGroupUntilEachMoveIsPublished PasteRepetitionPreviewTests/testRepeatedPasteKeepsItsPreviewUntilAllReplacementColumnsAreInstalled SearchCancellationTests/testMeasureWorldAInventoryFirstCoverageStopAndNearbyCompletion SaveResponsivenessTests/testSaveCompletionDoesNotWaitForSceneRefresh WorldAtlasDemandTests/testInteractiveOverviewRefinesNewViewportsAndKeepsTheirTilesInTheWarmCache WorldAtlasSessionTests/testRefiningOverviewKeepsIntermediateCoverageUntilRetirement WorldAtlasLargeWorldTests SheetDismissalTests/testFileSearchHandsOffToWorldLocateAfterTheSheetDetaches SheetDismissalTests/testReopenedFileSearchRejectsThePreviousPendingOpen StartupWorkflowTests/testFileFindCommandsUseTypedSearchAndKeepTheDirectScanInsideItsFolder InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting NativeEditorHistoryTests/testInventoryInlineQuantityFocusChangeKeepsTheInputUntilReturnOrEscape NativeWorkspaceToolbarTests/testRetainedSaveCannotWriteAfterItsOwnerOrDocumentChanges SceneEditingRegressionTests/testEscapeCancelsPendingMoveBeforeLeavingIsolateAndRejectsItsLateGhost InterfaceTests/testHistoryStaysOnTheSelectedPageUntilThatActionIsReplaced HistoryInspectionTests/testSelectiveActionKeepsTheOriginalRowAndShowsTheConflictInHistory WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorkspaceToolDockTests/testFloatingPanelsMoveByTheirTitlesAndRecallTheirPositions SearchWorkspaceTests/testEarlierSearchActionsCannotReplaceTheNewSection SearchWorkspaceTests/testSearchTabAndMenuUseTheExistingSearchAndKeepItsSettingsAndResults GoToFramingTests/testFrameSelectionContinuesWhileSearchChanges JigsawStartTests JigsawAssemblyWorkflowTests/testOpenAndVariationCopyTheAcceptedDetailsAcrossRefusalAndStop JigsawOperationTests/testSeedsUseOneImmutableRecipeAndPublishOnlyAcceptedResultMetadata IsolateProjectionTests/testLayerChangesKeepCoordinatesAndZoomInAllSixViews WikiEditorialTests/testAmbiguousBookUsesSharedPagingAndBackRestoresTheChosenPage WikiEditorialTests/testBackRestoresTheNativeScrollAfterDelayedLootOrFinalMissingTable PixelActionGlyphTests/testAuthorCommandsUseDistinctTintedVectorsAtBothSizesAndScales JavaBlockCollisionTests EntityCollisionMoveTests EditorFeedbackTests/testEntityDragPreservesNBTAndIdentityAcrossColumnsWithPreviewImmediateAndUndo EditorFeedbackTests/testFocusLossCancelsQueuedEntityDragWithoutChangingDocument GestureCompletionTests/testImmediateEntityReleaseMissOrReadFailureKeepsTheLastPreparedMove NBTInputPreparationTests InventoryNBTSaveTests/testDecoratedPotItemKeepsTheTypedDecorationsListInOlderStructures GUIBatchNBTParityTests SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument QueuedSaveTests/testAcceptedQueuedSaveStaysWithItsDocumentAfterRetirement PendingInventorySaveTests/testSwitchingToEnderChestKeepsARequestedRemovalForSavePlayer --package-build-system native",
+      "pid": 80038,
+      "exit_code": 0,
+      "status": "passed",
+      "source_sha256": "ac474a72859d76a73c87fe615f0f12a14b456a8b463a047ca6b42ce01283208d",
+      "sources_unchanged": true,
+      "passed": 24,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cases": [
+      {
+        "filter": "JavaBlockCollisionTests",
+        "passed": 3
+      },
+      {
+        "filter": "NBTInputPreparationTests",
+        "passed": 8
+      },
+      {
+        "filter": "InventoryNBTSaveTests/testDecoratedPotItemKeepsTheTypedDecorationsListInOlderStructures",
+        "passed": 1
+      },
+      {
+        "filter": "WorldStoreInvalidationTests/testMapDecodeFailureKeepsItsIssueAndRecoversWithFreshBytesWithoutAReadStorm",
+        "passed": 1
+      }
+    ]
+  },
+  "partial_save": {
+    "run": {
+      "record": "build/dev/runs/20261129T110731.154215Z-991973/run.json",
+      "log": "build/dev/runs/20261129T110731.154215Z-991973/package-tests.log",
+      "command": "test MultiFileSaveFailureTests/testLateRegionConflictReceiptsIncludeOnlyThePublishedRegion PlayerSaveRecoveryTests/testSaveAllReadsTheCatalogOnceAndKeepsCompletedWritesIfTheNextSaveFails EditorFeedbackTests/testEntityDragPreservesNBTAndIdentityAcrossColumnsWithPreviewImmediateAndUndo EditorFeedbackTests/testFocusLossCancelsQueuedEntityDragWithoutChangingDocument EndCrystalRenderingTests EntityCollisionMoveTests EntityGroupPresentationTests/testViewportFramesAndGizmoStayAtTheRenderedGroupUntilEachMoveIsPublished EraseIceLightingTests/testAnOpenedPitIsRelitInPreviewAcceptedAndInstalledFrames FogTessellationRenderingTests/testAcceptedBlendPreviewKeepsWorldFogUntilTheMeshArrives FogTessellationRenderingTests/testMergedTerrainAndObjectsKeepTheSamePerPixelFogInBothProjections FrameDeliveryContinuityTests GUIBatchNBTParityTests GestureCompletionTests/testImmediateEntityReleaseMissOrReadFailureKeepsTheLastPreparedMove GoToFramingTests/testFrameSelectionContinuesWhileSearchChanges HistoryInspectionTests/testSelectiveActionKeepsTheOriginalRowAndShowsTheConflictInHistory InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting InterfaceTests/testHistoryStaysOnTheSelectedPageUntilThatActionIsReplaced IsolateProjectionTests/testLayerChangesKeepCoordinatesAndZoomInAllSixViews JigsawAssemblyWorkflowTests/testOpenAndVariationCopyTheAcceptedDetailsAcrossRefusalAndStop JigsawStartTests MapCaptionAnchorTests/testSelectedAndHoveredCaptionsKeepTheirOwnUUIDAndFollowTheSamePanZoomMarkersInDensity MapContinuityTests/testMovingMinimapKeepsTheEntireCachedOverlapInItsFirstFrame MapEditContractTests MapLocalTests/testOverlappingMarkersDoNotAlternateAtZoomBucketBoundaries MapPlaneDeliveryTests MapTextureUpdateTests/testCameraOverlayUpdatesDoNotRedrawAnUnchangedMapBackground MapTextureUpdateTests/testCoverageOnlyChangesReachTheGPUWithoutAnotherTextureOrColorUpload MapTileDependencyTests MetalRendererLifetimeTests NamedEntityPoseRenderingTests NativeEditorHistoryTests/testInventoryInlineQuantityFocusChangeKeepsTheInputUntilReturnOrEscape NativeWorkspaceToolbarTests/testRetainedSaveCannotWriteAfterItsOwnerOrDocumentChanges PasteRepetitionPreviewTests/testRepeatedPasteKeepsItsPreviewUntilAllReplacementColumnsAreInstalled PendingInventorySaveTests/testSwitchingToEnderChestKeepsARequestedRemovalForSavePlayer PixelActionGlyphTests/testAuthorCommandsUseDistinctTintedVectorsAtBothSizesAndScales PreviewResumeContinuityTests/testReadyPreviewSurvivesPauseAndRepeatedResumeWithoutPreparingAgain QueuedSaveTests/testAcceptedQueuedSaveStaysWithItsDocumentAfterRetirement ReportedIceReplayTests ReportedMapGapTests/testPasteAndSaveKeepBothStationarySlicesReadyBeforeTerrainReloads SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument SaveResponsivenessTests/testSaveCompletionDoesNotWaitForSceneRefresh SavedAnimalPoseRenderingTests SceneEditingRegressionTests/testEscapeCancelsPendingMoveBeforeLeavingIsolateAndRejectsItsLateGhost SearchCancellationTests/testMeasureWorldAInventoryFirstCoverageStopAndNearbyCompletion SearchWorkspaceTests/testEarlierSearchActionsCannotReplaceTheNewSection SearchWorkspaceTests/testSearchTabAndMenuUseTheExistingSearchAndKeepItsSettingsAndResults SheetDismissalTests/testFileSearchHandsOffToWorldLocateAfterTheSheetDetaches SheetDismissalTests/testReopenedFileSearchRejectsThePreviousPendingOpen StartupWorkflowTests/testFileFindCommandsUseTypedSearchAndKeepTheDirectScanInsideItsFolder SurfaceOrderRenderingTests SurfacePolicyRenderingTests/testNativeBreezeSlimeAndFrogWorldFramesMatchTheirCards SurfacePolicyRenderingTests/testNativeNeighborFramesKeepTheirResultWhenBlendInputOrderChanges SurfacePolicyRenderingTests/testNativePotHasStableSolidSidesInWorldAndCard VirtualModelCanvasContinuityTests WikiEditorialTests/testAmbiguousBookUsesSharedPagingAndBackRestoresTheChosenPage WikiEditorialTests/testBackRestoresTheNativeScrollAfterDelayedLootOrFinalMissingTable WorkspaceToolDockTests/testFloatingPanelsMoveByTheirTitlesAndRecallTheirPositions WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorldAtlasLargeWorldTests --package-build-system native",
+      "pid": 80631,
+      "exit_code": 0,
+      "status": "passed",
+      "source_sha256": "e77482e3640269f2ab6a23fc92d4ae494218b12b677f30a8cba3dc0d4b1a3747",
+      "sources_unchanged": true,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0
+    },
+    "cases": [
+      {
+        "filter": "MultiFileSaveFailureTests/testLateRegionConflictReceiptsIncludeOnlyThePublishedRegion",
+        "passed": 1
+      },
+      {
+        "filter": "PlayerSaveRecoveryTests/testSaveAllReadsTheCatalogOnceAndKeepsCompletedWritesIfTheNextSaveFails",
+        "passed": 1
+      }
+    ]
+  },
+  "application": {
+    "run": {
+      "record": "build/dev/runs/20261129T110834.279309Z-d03fbf/run.json",
+      "log": "build/dev/runs/20261129T110834.279309Z-d03fbf/tests.log",
+      "command": "test EditorFeedbackTests/testEntityDragPreservesNBTAndIdentityAcrossColumnsWithPreviewImmediateAndUndo EditorFeedbackTests/testFocusLossCancelsQueuedEntityDragWithoutChangingDocument EndCrystalRenderingTests EntityCollisionMoveTests EntityGroupPresentationTests/testViewportFramesAndGizmoStayAtTheRenderedGroupUntilEachMoveIsPublished EraseIceLightingTests/testAnOpenedPitIsRelitInPreviewAcceptedAndInstalledFrames FogTessellationRenderingTests/testAcceptedBlendPreviewKeepsWorldFogUntilTheMeshArrives FogTessellationRenderingTests/testMergedTerrainAndObjectsKeepTheSamePerPixelFogInBothProjections FrameDeliveryContinuityTests GUIBatchNBTParityTests GestureCompletionTests/testImmediateEntityReleaseMissOrReadFailureKeepsTheLastPreparedMove GoToFramingTests/testFrameSelectionContinuesWhileSearchChanges HistoryInspectionTests/testSelectiveActionKeepsTheOriginalRowAndShowsTheConflictInHistory InterfaceTests/testDocumentContextDistinguishesOriginalDraftAndUnsupportedWorldWithoutWriting InterfaceTests/testHistoryStaysOnTheSelectedPageUntilThatActionIsReplaced IsolateProjectionTests/testLayerChangesKeepCoordinatesAndZoomInAllSixViews JigsawAssemblyWorkflowTests/testOpenAndVariationCopyTheAcceptedDetailsAcrossRefusalAndStop JigsawStartTests MapCaptionAnchorTests/testSelectedAndHoveredCaptionsKeepTheirOwnUUIDAndFollowTheSamePanZoomMarkersInDensity MapContinuityTests/testMovingMinimapKeepsTheEntireCachedOverlapInItsFirstFrame MapEditContractTests MapLocalTests/testOverlappingMarkersDoNotAlternateAtZoomBucketBoundaries MapPlaneDeliveryTests MapTextureUpdateTests/testCameraOverlayUpdatesDoNotRedrawAnUnchangedMapBackground MapTextureUpdateTests/testCoverageOnlyChangesReachTheGPUWithoutAnotherTextureOrColorUpload MapTileDependencyTests MetalRendererLifetimeTests NamedEntityPoseRenderingTests NativeEditorHistoryTests/testInventoryInlineQuantityFocusChangeKeepsTheInputUntilReturnOrEscape NativeWorkspaceToolbarTests/testRetainedSaveCannotWriteAfterItsOwnerOrDocumentChanges PasteRepetitionPreviewTests/testRepeatedPasteKeepsItsPreviewUntilAllReplacementColumnsAreInstalled PendingInventorySaveTests/testSwitchingToEnderChestKeepsARequestedRemovalForSavePlayer PixelActionGlyphTests/testAuthorCommandsUseDistinctTintedVectorsAtBothSizesAndScales PreviewResumeContinuityTests/testReadyPreviewSurvivesPauseAndRepeatedResumeWithoutPreparingAgain QueuedSaveTests/testAcceptedQueuedSaveStaysWithItsDocumentAfterRetirement ReportedIceReplayTests ReportedMapGapTests/testPasteAndSaveKeepBothStationarySlicesReadyBeforeTerrainReloads SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument SaveResponsivenessTests/testSaveCompletionDoesNotWaitForSceneRefresh SavedAnimalPoseRenderingTests SceneEditingRegressionTests/testEscapeCancelsPendingMoveBeforeLeavingIsolateAndRejectsItsLateGhost SearchCancellationTests/testMeasureWorldAInventoryFirstCoverageStopAndNearbyCompletion SearchWorkspaceTests/testEarlierSearchActionsCannotReplaceTheNewSection SearchWorkspaceTests/testSearchTabAndMenuUseTheExistingSearchAndKeepItsSettingsAndResults SheetDismissalTests/testFileSearchHandsOffToWorldLocateAfterTheSheetDetaches SheetDismissalTests/testReopenedFileSearchRejectsThePreviousPendingOpen StartupWorkflowTests/testFileFindCommandsUseTypedSearchAndKeepTheDirectScanInsideItsFolder SurfaceOrderRenderingTests SurfacePolicyRenderingTests/testNativeBreezeSlimeAndFrogWorldFramesMatchTheirCards SurfacePolicyRenderingTests/testNativeNeighborFramesKeepTheirResultWhenBlendInputOrderChanges SurfacePolicyRenderingTests/testNativePotHasStableSolidSidesInWorldAndCard VirtualModelCanvasContinuityTests WikiEditorialTests/testAmbiguousBookUsesSharedPagingAndBackRestoresTheChosenPage WikiEditorialTests/testBackRestoresTheNativeScrollAfterDelayedLootOrFinalMissingTable WorkspaceToolDockTests/testFloatingPanelsMoveByTheirTitlesAndRecallTheirPositions WorkspaceToolDockTests/testRealToolbarKeepsItsControlsVisibleDuringLoadingBesideTheSelectedModel WorldAtlasLargeWorldTests",
+      "pid": 80805,
+      "exit_code": 65,
+      "status": "failed",
+      "source_sha256": "353aa741263b93e814349ecae4002c570d3ded24896b0e32f1544bdf5dde4423",
+      "sources_unchanged": true,
+      "passed": 74,
+      "failed": 8,
+      "skipped": 0
+    },
+    "cases": [
+      {
+        "test": "EditorFeedbackTests/testEntityDragPreservesNBTAndIdentityAcrossColumnsWithPreviewImmediateAndUndo",
+        "result": "Passed",
+        "duration": "5s"
+      },
+      {
+        "test": "EditorFeedbackTests/testFocusLossCancelsQueuedEntityDragWithoutChangingDocument",
+        "result": "Passed",
+        "duration": "0.38s"
+      },
+      {
+        "test": "EntityCollisionMoveTests/testEntityOnlyPreviewTracksNativeSupportAndImmediateClickUsesItsOwnRay",
+        "result": "Passed",
+        "duration": "0.4s"
+      },
+      {
+        "test": "GUIBatchNBTParityTests/testSameOldStructureInputKeepsTypedPayloadAndReturnsTheSameRefusals",
+        "result": "Passed",
+        "duration": "0.028s"
+      },
+      {
+        "test": "GestureCompletionTests/testImmediateEntityReleaseMissOrReadFailureKeepsTheLastPreparedMove",
+        "result": "Passed",
+        "duration": "0.39s"
+      },
+      {
+        "test": "HistoryInspectionTests/testSelectiveActionKeepsTheOriginalRowAndShowsTheConflictInHistory",
+        "result": "Passed",
+        "duration": "0.092s"
+      },
+      {
+        "test": "PendingInventorySaveTests/testSwitchingToEnderChestKeepsARequestedRemovalForSavePlayer",
+        "result": "Passed",
+        "duration": "0.62s"
+      },
+      {
+        "test": "QueuedSaveTests/testAcceptedQueuedSaveStaysWithItsDocumentAfterRetirement",
+        "result": "Passed",
+        "duration": "0.084s"
+      },
+      {
+        "test": "SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument",
+        "result": "Passed",
+        "duration": "12s"
+      }
+    ]
+  },
+  "application_retest": {
+    "run": {
+      "record": "build/dev/runs/20261129T111535.238858Z-bae6bf/run.json",
+      "log": "build/dev/runs/20261129T111535.238858Z-bae6bf/tests.log",
+      "command": "test WorldAtlasCacheTests/testNewCacheBelowAnAliasedParentUsesTheSameRootAsItsEntries WorldAtlasCacheTests/testClearRefusesSymlinksBeforeRemovingAnyGeneration WorldAtlasLargeWorldTests ReportedMapGapTests/testPasteAndSaveKeepBothStationarySlicesReadyBeforeTerrainReloads FogTessellationRenderingTests/testAcceptedBlendPreviewKeepsWorldFogUntilTheMeshArrives SurfacePolicyRenderingTests/testNativeBreezeSlimeAndFrogWorldFramesMatchTheirCards SurfaceOrderRenderingTests/testObjectsCardsAndPreviewsSortDepthAndKeepCoincidentLayersWithoutRebuildingGeometry PreparedRenderModelTests/testIndependentHandlesKeepTheirModelAlphaAndDepthAcrossAlternatingDraws MetalResourceRegressionTests/testTextureAnimationCanPauseAndResumeAcrossReusableModelSlots EntityCollisionMoveTests/testDragKeepsReadyGeometryAndExactSupportThroughCancelApplyHistoryAndReopen SceneEditingRegressionTests/testEscapeCancelsPendingMoveBeforeLeavingIsolateAndRejectsItsLateGhost SheetDismissalTests/testReopenedFileSearchRejectsThePreviousPendingOpen NativeEditorHistoryTests/testInventoryInlineQuantityFocusChangeKeepsTheInputUntilReturnOrEscape --package-build-system native",
+      "pid": 81332,
+      "exit_code": 65,
+      "status": "failed",
+      "source_sha256": "10106761cba29112cf5202d229183be7ae0194b4f4fd771eff415b5041c72016",
+      "sources_unchanged": true,
+      "passed": 10,
+      "failed": 1,
+      "skipped": 0
+    },
+    "cases": [
+      {
+        "test": "EntityCollisionMoveTests/testDragKeepsReadyGeometryAndExactSupportThroughCancelApplyHistoryAndReopen",
+        "result": "Passed",
+        "duration": "5s"
+      },
+      {
+        "test": "NativeEditorHistoryTests/testInventoryInlineQuantityFocusChangeKeepsTheInputUntilReturnOrEscape",
+        "result": "Passed",
+        "duration": "0.52s"
+      },
+      {
+        "test": "SceneEditingRegressionTests/testEscapeCancelsPendingMoveBeforeLeavingIsolateAndRejectsItsLateGhost",
+        "result": "Passed",
+        "duration": "0.56s"
+      }
+    ],
+    "reason": "The independent control now decodes entities/r.0.0.mca explicitly. AnvilReader.read returns terrain."
+  },
+  "observations": {
+    "0819": {
+      "native_client_versions": [
+        3700,
+        3837,
+        3955
+      ],
+      "shapes_across_profiles": 312,
+      "profile_bytes": 137300,
+      "extract": "python3 -B tools/minecraft/extract-block-collision.py --java-bin \"$(/usr/libexec/java_home -v 21)/bin\" --output Modules/Engine/Formats/Sources/JavaBlockCollision.json.gz",
+      "fixture": "EntityMoveWorldFixture with sheep at (3.5, 1, 2.5), dirt at Y=0 and block samples in the two chunks with x=0 and x=1",
+      "feet_y": {
+        "short_grass": 1,
+        "tall_grass": 1,
+        "dandelion": 1,
+        "glass": 2,
+        "bottom_slab": 1.5,
+        "carpet": 1.0625,
+        "top_slab": 2
+      },
+      "read_again": "Fresh WorldStore and direct NBTReader of entities/r.0.0.mca, chunk (1,0), Entities[0].Pos of type List[Double] = [16.25, 1.0625, 2.5]. UUID and foreign typed payload preserved. Terrain region independently retains the carpet.",
+      "rejection": "Powder snow at release leaves the last carpet position and an applicable Preview even in Immediate mode. Renderer preview identity persists during the continuous drag. Visual selection still sees the plants."
+    },
+    "P1": {
+      "fixtures": [
+        "SaveWorldFixture",
+        "PlayerSaveScenario",
+        "EditorFeedbackFixture"
+      ],
+      "target": "Structure Save writes the chosen temporary structure and refuses a retained menu item after document replacement. Queued Save writes its original temporary world after retirement.",
+      "focus_and_late_input": "Focus loss cancels queued Move. Pending removal still reaches Inventory when the editor shows EnderItems. Reread PlayerStorage.list for the same profile.",
+      "external_conflict": "After the first region is written, r.1.0.mca is replaced externally. The external bytes are preserved, receipts contain only r.0.0.mca, and the document stays dirty and undoable. Reread both through AnvilReader.",
+      "mid_operation_failure": "When profile 2 fails, profile 1 remains written, profile 3 retains newer input, and the last two disk files remain byte-for-byte original.",
+      "history": "Undo and Redo move the cursor without replacing the original actions. Selective Undo preserves an independent later edit and the original row. A conflicting selective Redo reports the reason."
+    },
+    "M4": "Temporary pot-in-chest.nbt at DataVersion 3700, 3837 and 3955. After Raw NBT Apply and each Save, StructureFormat.read verifies the empty STRING list (tag 8), exact Count/count, and foreign compounds through Undo/Redo.",
+    "I4": "The operation applies Fields, Properties, and Inventory to one typed root and serializes at the accepting boundary. One invalid or conflicting edit leaves all current input intact. Unedited Raw is preserved verbatim.",
+    "GUI_batch": "GUI and batch call Document.NBTEditing for the same old .nbt. StructureFormat.read returns equivalent blocks and full typed NBT including the 9007199254740993L value and an empty LONG list. Missing path and extra literal field have equivalent causes. Batch published no file on either refusal.",
+    "vanilla_growth": "measurements/rooted-dirt-obstruction-2026-11-29.json",
+    "UX04": "Current malformed read retains the error and recovers when fresh valid bytes arrive. The historical 4,943 value is an aggregate from the old report. Available actions logs cover only 29 November. A dated event record with failure reason and chunk address is required to recover the exact historical breakdown."
+  },
+  "remaining": {
+    "BUG23-29": {
+      "registered": [
+        "1.20.4",
+        "1.20.5",
+        "1.21.1",
+        "26.3"
+      ],
+      "missing_world_releases": [
+        "1.18",
+        "1.18.1",
+        "1.18.2",
+        "1.19",
+        "1.19.1",
+        "1.19.2",
+        "1.19.3",
+        "1.19.4",
+        "1.20",
+        "1.20.1",
+        "1.20.2",
+        "1.20.3",
+        "1.20.6",
+        "1.21"
+      ],
+      "requires": "Official client JAR, matching manifest and local libraries for each exact game version. Downloads require the user’s permission."
+    },
+    "historical_block_schemas": "1.20.1 DataVersion 3465 needs the native block report from its official client. Experimental variants need the original flag set and its matching native report.",
+    "BUG23-04": "Choice of Step rotation behavior for repeated copies.",
+    "SEM37": "Paused by the user.",
+    "K4": "Requires a separate measured issue. G6/G7/G9 and Claude-1 remain candidate observations."
+  }
+}

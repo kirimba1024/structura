@@ -239,6 +239,18 @@ final class WorldAtlasCacheTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: note), contents)
     }
 
+    func testNewCacheBelowAnAliasedParentUsesTheSameRootAsItsEntries() throws {
+        let (base, root, world) = try fixture()
+        defer { try? FileManager.default.removeItem(at: base) }
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let alias = base.appendingPathComponent("cache-parent-link")
+        try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: root)
+        let requested = alias.appendingPathComponent("new-derived-cache")
+        let cache = try WorldAtlasCache(root: requested, world: world, limit: 512 << 20, sourceKey: a)
+        XCTAssertEqual(cache.root.path, requested.standardizedFileURL.resolvingSymlinksInPath().path)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: root.appendingPathComponent("new-derived-cache/\(a)/atlas.owner").path))
+    }
+
     func testClearRefusesSymlinksBeforeRemovingAnyGeneration() throws {
         let (base, root, world) = try fixture()
         defer { try? FileManager.default.removeItem(at: base) }

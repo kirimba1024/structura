@@ -756,3 +756,7 @@
 | 0788 | [Пространственные подсказки поверх сцены](0788-depth-independent-scene-guides.md) | — |
 | 0789 | [Устойчивые строки и ввод в рабочих формах](0789-stable-history-and-inline-editing.md) | — |
 | 0794 | [Границы открытого измерения при отсутствии level.dat](0794-opened-dimension-edit-height.md) | — |
+| 0825 | [Боковые срезы восстанавливают известные колонки после Save](0825-saved-columns-recover-before-slice-publication.md) | — |
+| 0826 | [Туман непрерывен при установке меша](0826-fog-through-preview-handoff.md) | — |
+| 0827 | [Atlas разрешает путь после создания каталога кэша](0827-atlas-cache-resolves-existing-root.md) | — |
+| 0828 | [Общий Apply готовит данные над одним типизированным корнем](0828-apply-data-on-one-typed-root.md) | — |

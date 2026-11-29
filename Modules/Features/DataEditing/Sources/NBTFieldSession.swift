@@ -47,16 +47,20 @@ import WorldModel
     package func replacing(_ text: String, at path: [NBTPath.Component], with draft: String, player: Bool) async throws -> String {
         let root = try await roots.read(text, worker: worker)
         let result = try await worker.runCancellable { check in
-            if player, let rule = NBTFieldRule.player(path), let value = NBTPath(components: path).value(in: root) {
-                try rule.validate(NBTOutline.value(draft, like: value))
-            }
-            let updated = try NBTOutline.replacing(root, at: path, text: draft)
+            let updated = try Self.replacing(root, at: path, with: draft, player: player)
             try check()
             return (try SNBT.encode(updated), updated)
         }
         try Task.checkCancellation()
         roots.prepare(result.1, text: result.0, replacing: text)
         return result.0
+    }
+
+    nonisolated static func replacing(_ root: NBT, at path: [NBTPath.Component], with draft: String, player: Bool) throws -> NBT {
+        if player, let rule = NBTFieldRule.player(path), let value = NBTPath(components: path).value(in: root) {
+            try rule.validate(NBTOutline.value(draft, like: value))
+        }
+        return try NBTOutline.replacing(root, at: path, text: draft)
     }
 }
 

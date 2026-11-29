@@ -7,6 +7,16 @@ import WorldFiles
 import WorldModel
 
 extension WorldStore {
+    enum CartographyKnowledge: Equatable {
+        case known(UInt32)
+        case needsReload
+
+        var fingerprint: UInt32? {
+            if case .known(let fingerprint) = self { return fingerprint }
+            return nil
+        }
+    }
+
     package func cachedCartographyColumn(_ address: ColumnAddress) -> ChunkColumn? {
         guard let source = cartographySources[address] else {
             return mapMaterials == nil || cartographySources.contains(address) ? entries[address]?.column : nil
@@ -29,9 +39,15 @@ extension WorldStore {
         let source: WorldCartographySources.Source
         let cached: Entry
         let volume: MapColumnVolume?
+
+        func matches(_ current: WorldCartographySources.Source?) -> Bool {
+            guard let current, !current.unavailable else { return false }
+            return current.terrain.digest == source.terrain.digest && current.entities?.digest == source.entities?.digest
+                && current.entitiesLoaded == source.entitiesLoaded
+        }
     }
     package func cartographySignature(_ addresses: [ColumnAddress]) -> UInt64 {
-        addresses.reduce(cartographySources.signature(addresses)) { ($0 ^ UInt64(cartographyKnowledge[$1] ?? 0)) &* 1_099_511_628_211 }
+        addresses.reduce(cartographySources.signature(addresses)) { ($0 ^ UInt64(cartographyKnowledge[$1]?.fingerprint ?? 0)) &* 1_099_511_628_211 }
     }
 
     package func cartographyFingerprints(_ addresses: [ColumnAddress]) -> [ColumnAddress: UInt32] {
@@ -42,29 +58,42 @@ extension WorldStore {
                 let cached = entries[address].flatMap { $0.source?.digest == source.terrain.digest ? $0.terrain?.fingerprint : nil }
                 result[address] = source.terrainFingerprint ?? cached ?? mapVolumes.volume(at: address, digest: source.terrain.digest)?.fingerprint
             } else if mapMaterials == nil || cartographySources.contains(address) {
-                result[address] = entries[address]?.column?.fingerprint ?? cartographyKnowledge[address]
+                result[address] = entries[address]?.column?.fingerprint ?? cartographyKnowledge[address]?.fingerprint
             }
         }
         return result
     }
 
-    package func pendingCartographyColumns(_ addresses: [ColumnAddress]) -> [ColumnAddress] {
-        let fingerprints = cartographyFingerprints(addresses)
-        return addresses.filter { address in
-            cartographyKnowledge[address] != nil && fingerprints[address] == nil && cartographySources[address].map { !$0.unavailable } == true
+    func projectionCartography(_ addresses: [ColumnAddress]) async throws
+        -> (signature: UInt64, fingerprints: [ColumnAddress: UInt32], recovered: [ColumnAddress: ChunkColumn])
+    {
+        var fingerprints = cartographyFingerprints(addresses)
+        let pending = addresses.filter { address in
+            guard fingerprints[address] == nil, let knowledge = cartographyKnowledge[address] else { return false }
+            if let source = cartographySources[address] { return !source.unavailable }
+            return knowledge == .needsReload
         }
+        let generation = sourceGeneration
+        let recovered = pending.isEmpty ? [:] : try await cartographyColumns(pending)
+        guard generation == sourceGeneration else { throw CancellationError() }
+        if !pending.isEmpty { fingerprints = cartographyFingerprints(addresses) }
+        return (cartographySignature(addresses), fingerprints, recovered)
     }
 
     package func cartographyColumns(_ addresses: [ColumnAddress]) async throws -> [ColumnAddress: ChunkColumn] {
         var result: [ColumnAddress: ChunkColumn] = [:]
         var missing: [CartographyRequest] = []
-        var evicted: [ColumnAddress] = []
+        var recovering: [ColumnAddress] = []
         for address in addresses {
+            if cartographyKnowledge[address] == .needsReload, cartographySources[address]?.unavailable != true {
+                recovering.append(address)
+                continue
+            }
             guard let source = cartographySources[address] else {
                 guard mapMaterials == nil || cartographySources.contains(address),
                     var entry = entries[address], let column = entry.column
                 else {
-                    if cartographyKnowledge[address] != nil, cartographySources.contains(address) { evicted.append(address) }
+                    if cartographyKnowledge[address] != nil, cartographySources.contains(address) { recovering.append(address) }
                     continue
                 }
                 clock &+= 1
@@ -89,14 +118,23 @@ extension WorldStore {
             }
         }
         let epoch = epoch
-        for address in evicted {
+        for address in recovering {
             try Task.checkCancellation()
-            do { if let column = try await read(address) { result[address] = column } } catch is CancellationError { throw CancellationError() } catch {
+            guard self.epoch == epoch else { throw CancellationError() }
+            let scope = beginRead(at: address)
+            defer { endRead(scope, at: address) }
+            let column: ChunkColumn?
+            do { column = try await read(address) } catch is CancellationError { throw CancellationError() } catch {
+                guard scope.valid, cartographySources.contains(address) else { throw CancellationError() }
                 cartographyKnowledge[address] = nil
                 await reportMapIssue(MapIssue(error, at: address))
+                continue
             }
-            guard self.epoch == epoch, cartographySources.contains(address) else { throw CancellationError() }
+            guard scope.valid, cartographySources.contains(address) else { throw CancellationError() }
+            cartographyKnowledge[address] = column.map { .known($0.fingerprint) }
+            result[address] = column
         }
+        guard self.epoch == epoch else { throw CancellationError() }
         guard !missing.isEmpty else { return result }
         let scopes = missing.map { beginRead(at: $0.address) }
         defer { for (request, scope) in zip(missing, scopes) { endRead(scope, at: request.address) } }
@@ -142,7 +180,7 @@ extension WorldStore {
         guard generation == epoch else { throw CancellationError() }
         guard
             zip(missing, scopes).allSatisfy({ request, scope in
-                scope.valid && cartographySources.contains(request.address) && cartographySources[request.address]?.revision == request.source.revision
+                scope.valid && cartographySources.contains(request.address) && request.matches(cartographySources[request.address])
             })
         else { throw CancellationError() }
         var retained: [ColumnAddress: Entry] = [:]
@@ -160,7 +198,7 @@ extension WorldStore {
             clock &+= 1
             entry.touched = clock
             result[request.address] = column
-            if cartographySources[request.address]?.revision == request.source.revision {
+            if request.matches(cartographySources[request.address]) {
                 if let volume = decoded.volumes[request.address] { acceptCartographyVolume(volume, terrain: request.source.terrain.digest) }
                 retained[request.address] = entry
             }
@@ -203,15 +241,22 @@ extension WorldStore {
         cartographySources.markUnavailable(at: address, revision: source.revision)
     }
 
-    package func acceptCartographyFingerprint(_ fingerprint: UInt32, at address: ColumnAddress, terrain: Data) {
-        guard let source = cartographySources[address], source.terrain.digest == terrain else { return }
-        if mapMaterials != nil, cartographySources.contains(address) { cartographyKnowledge[address] = fingerprint }
+    package func acceptCartographyFingerprint(_ fingerprint: UInt32, at address: ColumnAddress, terrain: Data, validatedRead: Bool = false) {
+        let source = cartographySources[address]
+        guard source?.terrain.digest == terrain || (source == nil && validatedRead) else { return }
+        if mapMaterials != nil, cartographySources.contains(address) { cartographyKnowledge[address] = .known(fingerprint) }
         cartographySources.acceptFingerprint(fingerprint, at: address, terrain: terrain)
     }
 
     package func acceptCartographyVolume(_ volume: MapColumnVolume, terrain: Data) {
-        if mapMaterials != nil, cartographySources.contains(volume.address) { cartographyKnowledge[volume.address] = volume.fingerprint }
-        guard cartographySources.contains(volume.address), let source = cartographySources[volume.address], source.terrain.digest == terrain else { return }
+        let address = volume.address
+        guard cartographySources.contains(address) else { return }
+        guard let source = cartographySources[address] else {
+            if mapMaterials != nil, cartographyKnowledge[address] != .needsReload { cartographyKnowledge[address] = .known(volume.fingerprint) }
+            return
+        }
+        guard source.terrain.digest == terrain else { return }
+        if mapMaterials != nil { cartographyKnowledge[address] = .known(volume.fingerprint) }
         cartographySources.acceptFingerprint(volume.fingerprint, at: volume.address, terrain: terrain)
         mapVolumes.remember(volume, digest: terrain)
         clock &+= 1

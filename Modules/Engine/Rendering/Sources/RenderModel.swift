@@ -50,7 +50,8 @@ package struct RenderModel: @unchecked Sendable {
         let order =
             try translucent.map {
                 try BlendOrder.preview(
-                    value.translucent, buffer: $0.buffer, slots: RenderingResources.modelFrameSlots, device: device, motions: value.motions, check: check)
+                    value.translucent, buffer: $0.buffer, slots: RenderingResources.modelFrameSlots, device: device, motions: value.motions,
+                    partitioned: true, check: check)
             } ?? nil
         try check()
         return Self(

@@ -1,7 +1,9 @@
+import Combine
 import Concurrency
 import Diagnostics
 import Document
 import Inspection
+import Streaming
 import TestSupport
 import Voxel
 import WorldFiles
@@ -9,6 +11,87 @@ import WorldModel
 import XCTest
 
 @MainActor final class SearchCancellationTests: XCTestCase {
+    func testMeasureWorldAInventoryFirstCoverageStopAndNearbyCompletion() async throws {
+        guard let output = ProcessInfo.processInfo.environment["STRUCTURA_SEARCH_WORLD_A_OUTPUT"] else {
+            throw XCTSkip("Explicit read-only Search measurement in world A")
+        }
+        let world = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/minecraft/saves/A")
+        guard FileManager.default.fileExists(atPath: world.path) else { throw XCTSkip("World A is unavailable") }
+        let store = WorldStore(world: world)
+        let document = WorldDocument(world: world, context: DocumentPersistence.world(world)) { try await store.documentSource($0) }
+        let search = ObjectSearchSession(document: document)
+        let probe = SearchIssueProbe()
+        search.issues = probe
+        search.text = "iron_ingot"
+        search.kind = .inventory
+        let center = SIMD3<Double>(-944.6, 156.5, 444.9)
+
+        func measure(_ scope: ObjectSearchScope, stop: Bool) async throws -> [String: Any] {
+            search.scope = scope
+            let before = await store.statistics()
+            let memory = ProcessMemory.read()
+            let cpu = ScenarioBenchmark.cpuTime()
+            let first = XCTestExpectation(description: "Search published its first checked column")
+            var firstAt: Double?
+            var firstColumns = 0
+            let subscription = search.$result.dropFirst().sink { result in
+                guard let result, result.searchedColumns > 0, firstAt == nil else { return }
+                firstAt = ProcessInfo.processInfo.systemUptime
+                firstColumns = result.searchedColumns
+                first.fulfill()
+            }
+            defer { subscription.cancel() }
+            let start = ProcessInfo.processInfo.systemUptime
+            search.find(selection: nil, cells: nil, center: center)
+            let ended = probe.completion(of: try XCTUnwrap(probe.started.last))
+            var stoppedAt: Double?
+            if stop {
+                do { try await reached(first) } catch {
+                    search.cancel()
+                    try await reached(ended)
+                    throw error
+                }
+                XCTAssertTrue(search.running)
+                stoppedAt = ProcessInfo.processInfo.systemUptime
+                search.cancel()
+            }
+            try await reached(ended, timeout: stop ? 5 : 30)
+            await search.waitUntilIdle()
+            let end = ProcessInfo.processInfo.systemUptime
+            let elapsedCPU = ScenarioBenchmark.cpuTime() - cpu
+            let finalMemory = ProcessMemory.read()
+            let counters = await store.statistics()
+            let result = try XCTUnwrap(search.result)
+            let firstResult = try XCTUnwrap(firstAt)
+            var sample: [String: Any] = [
+                "first_coverage_ms": (firstResult - start) * 1000, "first_columns": firstColumns, "elapsed_ms": (end - start) * 1000,
+                "cpu_ms": elapsedCPU, "columns": result.searchedColumns, "matches": result.total, "unfinished": result.unfinishedColumns,
+                "unreadable": result.unavailableColumns, "source_reads": counters.reads - before.reads, "decodes": counters.decodes - before.decodes,
+                "memory_before": memory?.fields ?? [:], "memory_after": finalMemory?.fields ?? [:],
+            ]
+            if let stoppedAt {
+                sample["stop_to_worker_end_ms"] = (end - stoppedAt) * 1000
+                XCTAssertTrue(search.status.hasPrefix("Stopped · partial"))
+            }
+            return sample
+        }
+
+        let worldPrefix = try await measure(.wholeWorld, stop: true)
+        let nearby = try await measure(.nearby, stop: false)
+        let repeated = try await measure(.nearby, stop: false)
+        XCTAssertEqual(nearby["columns"] as? Int, repeated["columns"] as? Int)
+        XCTAssertEqual(nearby["matches"] as? Int, repeated["matches"] as? Int)
+        XCTAssertFalse(search.running)
+        let status = await document.status()
+        XCTAssertFalse(status.isDirty)
+        let report: [String: Any] = [
+            "pid": ProcessInfo.processInfo.processIdentifier, "world": "A", "query": search.text, "center": [center.x, center.y, center.z],
+            "whole_world_first_and_stop": worldPrefix, "nearby": nearby, "nearby_repeat": repeated,
+        ]
+        try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
+            .write(to: URL(fileURLWithPath: output), options: .atomic)
+    }
+
     func testLateSuccessKeepsTheNewQueryAndTheReturnedQuerySelection() async throws {
         for returningToA in [false, true] {
             let began = expectation(description: "Old search A reached its read gate")
@@ -207,8 +290,8 @@ import XCTest
         XCTAssertEqual(search.result?.searchedColumns, 3)
     }
 
-    private func reached(_ event: XCTestExpectation) async throws {
-        guard await XCTWaiter.fulfillment(of: [event], timeout: 5) == .completed else {
+    private func reached(_ event: XCTestExpectation, timeout: TimeInterval = 5) async throws {
+        guard await XCTWaiter.fulfillment(of: [event], timeout: timeout) == .completed else {
             throw WorldError.invalid("A search contract did not reach its gate")
         }
     }

@@ -295,7 +295,7 @@ package struct InventoryGridPanel: View {
                 ).padding(1)
                     .hoverHint(
                         "Change quantity · " + slotName(slot)
-                            + "\n0…\(ItemStackSchema(dataVersion: dataVersion).maximumCount). Enter or click outside to accept; Esc cancels."
+                            + "\n0…\(ItemStackSchema(dataVersion: dataVersion).maximumCount). Return accepts the quantity; Esc restores it."
                     )
                     .accessibilityLabel("Change quantity · " + slotName(slot))
             }
@@ -513,7 +513,7 @@ package struct InventoryStackCount: View {
             if editing {
                 TextField("", text: $value).textFieldStyle(.plain).lineLimit(1).fixedSize(horizontal: false, vertical: true)
                     .frame(width: 28, height: 16).focused($focused).onSubmit(accept)
-                    .onAppear { focused = true }.onChange(of: focused) { _, value in if !value && editing { accept() } }
+                    .onAppear { focused = true }
                     .onExitCommand(perform: cancel)
             } else {
                 Button(action: begin) { Text(Int(value).map(String.init) ?? "?").frame(minWidth: 16, minHeight: 16).contentShape(Rectangle()) }.buttonStyle(

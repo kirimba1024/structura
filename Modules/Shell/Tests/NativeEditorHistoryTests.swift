@@ -1,4 +1,5 @@
 import AppKit
+import DataUI
 import Document
 import Editing
 import Meshing
@@ -553,6 +554,51 @@ import simd
             XCTAssertEqual(editing.editHistory.cursor, count)
         }
         XCTAssertFalse(editing.statusModel.isDirty)
+        await fixture.session.shutdown()
+    }
+
+    func testInventoryInlineQuantityFocusChangeKeepsTheInputUntilReturnOrEscape() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let input = HeadlessHistoryInput(session: fixture.session)
+        defer { input.close() }
+        var quantity = "4"
+        var accepted: [String] = []
+        var cancellations = 0
+        let host = NSHostingView(
+            rootView: InventoryStackCount(
+                value: Binding(get: { quantity }, set: { quantity = $0 }), editing: true, begin: {},
+                accept: { accepted.append(quantity) }, cancel: { cancellations += 1 }))
+        host.frame = .init(x: 20, y: 20, width: 120, height: 32)
+        let next = NSTextField(string: "Next field")
+        next.frame = .init(x: 144, y: 20, width: 120, height: 32)
+        input.root.addSubview(host)
+        input.root.addSubview(next)
+        func fields() -> [NSTextField] { input.descendants(host).compactMap { $0 as? NSTextField }.filter(\.isEditable) }
+        await input.settle(until: { !fields().isEmpty })
+        let field = try XCTUnwrap(fields().first)
+
+        XCTAssertTrue(input.window.makeFirstResponder(field))
+        let editor = try XCTUnwrap(field.currentEditor() as? NSTextView)
+        editor.selectAll(nil)
+        try input.key("6", code: 22)
+        await input.settle(until: { quantity == "6" })
+        XCTAssertTrue(input.window.makeFirstResponder(next))
+        await input.settle(until: { field.currentEditor() == nil && next.currentEditor() != nil })
+        XCTAssertEqual(quantity, "6")
+        XCTAssertTrue(accepted.isEmpty)
+        XCTAssertEqual(cancellations, 0)
+
+        XCTAssertTrue(input.window.makeFirstResponder(field))
+        try input.key("\r", code: ViewportKey.enter)
+        await input.settle(until: { !accepted.isEmpty })
+        XCTAssertEqual(accepted, ["6"])
+        XCTAssertTrue(input.window.makeFirstResponder(field))
+        try input.key("\u{1b}", code: ViewportKey.escape)
+        await input.settle(until: { cancellations == 1 })
+        XCTAssertEqual(accepted, ["6"])
+        XCTAssertEqual(cancellations, 1)
         await fixture.session.shutdown()
     }
 

@@ -19,6 +19,15 @@ import WorldModel
         package static func == (lhs: Self, rhs: Self) -> Bool {
             lhs.baseline.map(NBTString.init) == rhs.baseline.map(NBTString.init) && lhs.edits == rhs.edits
         }
+
+        func applying(to original: NBT, check: () throws -> Void) throws -> NBT {
+            var root = original
+            for (_, edit) in edits.sorted(by: { $0.key < $1.key }) {
+                try check()
+                root = try NBTProperties.replacing(root, property: edit.property, text: edit.text)
+            }
+            return root
+        }
     }
     package private(set) var fields: [NBTProperty] = []
     package private(set) var message = ""
@@ -109,12 +118,7 @@ import WorldModel
         do {
             let original = try await roots.read(text, worker: worker)
             let updated = try await worker.runCancellable { check in
-                var root = original
-                for id in captured.edits.keys.sorted() {
-                    try check()
-                    let edit = captured.edits[id]!
-                    root = try NBTProperties.replacing(root, property: edit.property, text: edit.text)
-                }
+                let root = try captured.applying(to: original, check: check)
                 return (try SNBT.encode(root), root)
             }
             try Task.checkCancellation()

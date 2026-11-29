@@ -95,7 +95,7 @@ import WorldModel
     package var hasInputChanges: Bool { item != loadedItem || countText != String(loadedCount) }
     package var hasChanges: Bool { hasInputChanges || pendingUpdate != nil }
     package var snapshot: Snapshot { Snapshot(input: input, update: pendingUpdate?.id) }
-    package struct HistoryState: Equatable {
+    package struct HistoryState: Equatable, Sendable {
         let selected: Int
         let item: String
         let count: String
@@ -173,9 +173,9 @@ import WorldModel
         selectingCustomSlot: Bool = false,
         current: @escaping @MainActor () -> String, accept: @escaping @MainActor (String) -> Void
     ) {
-        let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount
-        guard let amount = Int(countText.trimmingCharacters(in: .whitespacesAndNewlines)), (0...maximum).contains(amount) else {
-            message = "Enter a whole number for Quantity (0…\(maximum)). Your input is kept."
+        let amount: Int
+        do { amount = try Self.quantity(countText, version: dataVersion) } catch {
+            message = error.localizedDescription
             return
         }
         update(
@@ -217,13 +217,9 @@ import WorldModel
             return
         }
         let slot = selected
-        let item = item
+        let target = InventoryInputSession.Target(key: key, path: path, dataVersion: dataVersion, equipment: equipment, gameVersion: gameVersion)
+        let state = historyState
         let input = input
-        let path = NBTPath(components: path)
-        let loadedItem = loadedItem
-        let loadedCount = loadedCount
-        let equipment = equipment
-        let owner = loadedOwner
         let update = Update()
         pendingUpdate = update
         busy = true
@@ -240,25 +236,8 @@ import WorldModel
             do {
                 let root = try await roots.read(source, worker: worker)
                 let updated = try await worker.runCancellable { check in
-                    try InventoryOwner.check(owner, root: root, path: path)
-                    guard let container = path.value(in: root) else { throw WorldError.invalid("This inventory no longer exists") }
-                    try Self.checkInput(
-                        container, slot: slot, key: key, item: item, count: amount, loadedItem: loadedItem, loadedCount: loadedCount, equipment: equipment)
-                    let updated =
-                        try equipment
-                        ? EntityEquipmentEditing.update(
-                            container, slot: slot, item: item, count: amount, dataVersion: dataVersion, gameVersion: gameVersion, fromCatalog: input.fromCatalog
-                        )
-                        : InventoryEditing.update(
-                            container, slot: slot, item: item, count: amount, dataVersion: dataVersion, key: key, gameVersion: gameVersion,
-                            fromCatalog: input.fromCatalog, allowCustomSlot: input.allowCustomSlot)
-                    try check()
-                    let entries = try equipment ? EntityEquipmentEditing.items(updated, dataVersion: dataVersion) : InventoryEditing.items(updated, key: key)
-                    let replacement = try path.replacing(in: root, with: updated)
-                    return (
-                        try SNBT.encode(replacement), Dictionary(uniqueKeysWithValues: entries.map { ($0["Slot"]!.integer!, $0) }),
-                        try InventoryOwner(root: replacement, path: path.components), replacement
-                    )
+                    let result = try Self.replacing(root, input: state, target: target, amount: amount, check: check)
+                    return (try SNBT.encode(result.root), result.entries, result.owner, result.root)
                 }
                 guard work.accepts(ticket) else { return }
                 guard current().utf8.elementsEqual(source.utf8) else {
@@ -309,6 +288,60 @@ import WorldModel
 
     nonisolated private static func value(_ stack: NBT?) -> (item: String, count: Int) {
         (stack?["id"]?.text ?? "", ItemStackSchema.countTag(in: stack)?.integer ?? 1)
+    }
+
+    nonisolated private static func quantity(_ text: String, version: Int) throws -> Int {
+        let maximum = ItemStackSchema(dataVersion: version).maximumCount
+        guard let amount = Int(text.trimmingCharacters(in: .whitespacesAndNewlines)), (0...maximum).contains(amount) else {
+            throw WorldError.invalid("Enter a whole number for Quantity (0…\(maximum)). Your input is kept.")
+        }
+        return amount
+    }
+
+    nonisolated static func prepare(
+        _ root: NBT, input: HistoryState, target: InventoryInputSession.Target, check: () throws -> Void
+    ) throws -> (root: NBT, state: HistoryState) {
+        let amount = try quantity(input.count, version: target.dataVersion)
+        let result = try replacing(root, input: input, target: target, amount: amount, check: check)
+        let accepted = value(result.entries[input.selected])
+        return (
+            result.root,
+            HistoryState(
+                selected: input.selected, item: accepted.item, count: String(accepted.count), loadedItem: accepted.item, loadedCount: accepted.count,
+                owner: result.owner, fromCatalog: false, allowCustomSlot: input.allowCustomSlot)
+        )
+    }
+
+    nonisolated private static func replacing(
+        _ root: NBT, input: HistoryState, target: InventoryInputSession.Target, amount: Int, check: () throws -> Void
+    ) throws -> (root: NBT, entries: [Int: NBT], owner: InventoryOwner) {
+        guard amount == 0 || !input.item.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw WorldError.invalid("Choose an item for this slot. Your quantity is kept.")
+        }
+        let path = NBTPath(components: target.path)
+        try InventoryOwner.check(input.owner, root: root, path: path)
+        guard let container = path.value(in: root) else { throw WorldError.invalid("This inventory no longer exists") }
+        try checkInput(
+            container, slot: input.selected, key: target.key, item: input.item, count: amount,
+            loadedItem: input.loadedItem, loadedCount: input.loadedCount, equipment: target.equipment)
+        let updated =
+            try target.equipment
+            ? EntityEquipmentEditing.update(
+                container, slot: input.selected, item: input.item, count: amount, dataVersion: target.dataVersion, gameVersion: target.gameVersion,
+                fromCatalog: input.fromCatalog)
+            : InventoryEditing.update(
+                container, slot: input.selected, item: input.item, count: amount, dataVersion: target.dataVersion, key: target.key,
+                gameVersion: target.gameVersion, fromCatalog: input.fromCatalog, allowCustomSlot: input.allowCustomSlot)
+        try check()
+        let stacks =
+            try target.equipment ? EntityEquipmentEditing.items(updated, dataVersion: target.dataVersion) : InventoryEditing.items(updated, key: target.key)
+        var entries: [Int: NBT] = [:]
+        for stack in stacks {
+            guard let slot = stack["Slot"]?.integer else { throw WorldError.invalid("Inventory item is missing its Slot") }
+            entries[slot] = stack
+        }
+        let replacement = try path.replacing(in: root, with: updated)
+        return (replacement, entries, try InventoryOwner(root: replacement, path: path.components))
     }
 
     nonisolated private static func checkInput(

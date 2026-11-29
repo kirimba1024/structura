@@ -14,6 +14,8 @@ import XCTest
 @MainActor final class WorldAtlasLargeWorldTests: XCTestCase {
     func testFullSavedWorldAndFreshSessionReuseWithinTheDefaultQuota() async throws {
         let environment = ProcessInfo.processInfo.environment
+        let samplePrefix = environment["STRUCTURA_ATLAS_PREFIX_ONLY"] == "sample"
+        let prefix = samplePrefix || environment["STRUCTURA_ATLAS_PREFIX_ONLY"] == "1"
         guard let source = environment["STRUCTURA_ATLAS_WORLD"], let client = environment["STRUCTURA_ATLAS_CLIENT"],
             let executable = environment["STRUCTURA_ATLAS_BINARY"], let output = environment["STRUCTURA_ATLAS_OUTPUT"]
         else {
@@ -68,11 +70,14 @@ import XCTest
             var lastReport = 0.0
             var checkpoints: [String: Double] = [:]
             var coherent: [String: Any]?
+            var coarseCoverage: [String: Any]?
             session.atlas.open(request, executable: wrapper)
             do {
                 while session.atlas.running {
                     let elapsed = ProcessInfo.processInfo.systemUptime - start
-                    guard elapsed < (name == "cold" && environment["STRUCTURA_ATLAS_PREFIX_ONLY"] != "1" ? 240 : 30) else {
+                    let deadline: Double = name == "cold" && !prefix ? 240 : 30
+                    if elapsed >= deadline, samplePrefix { break }
+                    guard elapsed < deadline else {
                         throw WorldError.invalid("The large atlas exceeded its measurement deadline")
                     }
                     host.layoutSubtreeIfNeeded()
@@ -100,33 +105,16 @@ import XCTest
                         let colored = (0..<overview.width * overview.height).filter { overview.rgba[$0 * 4 + 3] > 0 }
                         let quadrants = Set(
                             colored.map { ($0 % overview.width >= overview.width / 2 ? 1 : 0) + ($0 / overview.width >= overview.height / 2 ? 2 : 0) })
+                        coarseCoverage = [
+                            "seconds": elapsed, "grid": [overview.width, overview.height], "blocks_per_pixel": overview.step,
+                            "colored_pixels": colored.count, "known_source_cells": overview.knownSourceCells, "colored_quadrants": quadrants.count,
+                        ]
                         if quadrants.count == 4, colored.count * 100 >= overview.width * overview.height * 70 {
-                            coherent = [
-                                "seconds": elapsed, "grid": [overview.width, overview.height], "blocks_per_pixel": overview.step,
-                                "colored_pixels": colored.count, "known_source_cells": overview.knownSourceCells,
-                            ]
+                            coherent = coarseCoverage
                             try await Task.sleep(for: .milliseconds(30))
                             host.layoutSubtreeIfNeeded()
                             try capture(host, scale: 1, to: root.appendingPathComponent("cold-coarse-overview.png"))
-                            if environment["STRUCTURA_ATLAS_PREFIX_ONLY"] == "1" {
-                                session.atlas.cancel()
-                                await session.shutdown()
-                                await WorldAtlasProcess.waitUntilIdle()
-                                let unchanged = try stamps(world.appendingPathComponent("region")) == before
-                                XCTAssertTrue(unchanged)
-                                report["status"] = "coarse-prefix-passed"
-                                report["coherent_coarse_overview"] = coherent
-                                report["scope"] =
-                                    "Read-only early coarse overview; stopped at 70% colored coarse pixels in four quadrants. Full cold/warm measured separately."
-                                report["source_metadata_unchanged"] = unchanged
-                                report["worker"] = try JSONSerialization.jsonObject(with: Data(contentsOf: workerFile))
-                                report["worker_cpu_seconds"] = usage().cpu - cpu
-                                report["child_peak_rss_bytes"] = usage().rss
-                                try FileManager.default.removeItem(at: cache)
-                                report["temporary_cache_removed"] = true
-                                try save(report, to: root)
-                                return
-                            }
+                            if prefix { break }
                         }
                     }
                     if elapsed - lastReport >= 1 {
@@ -138,6 +126,29 @@ import XCTest
                         lastReport = elapsed
                     }
                     try await Task.sleep(for: .milliseconds(25))
+                }
+                if samplePrefix || (prefix && coherent != nil) {
+                    let failure = session.atlas.failure
+                    session.atlas.cancel()
+                    await session.shutdown()
+                    await WorldAtlasProcess.waitUntilIdle()
+                    let unchanged = try stamps(world.appendingPathComponent("region")) == before
+                    XCTAssertTrue(unchanged)
+                    XCTAssertNil(failure)
+                    report["status"] = coherent == nil ? "coarse-prefix-below-target" : "coarse-prefix-passed"
+                    report["coherent_coarse_overview"] = coherent
+                    report["last_coarse_coverage"] = coarseCoverage
+                    report["first_image_seconds"] = firstImage
+                    report["first_offscreen_frame_seconds"] = firstFrame
+                    report["scope"] = "Read-only early overview, sampled for up to 30 s or until 70% colored coarse pixels in four quadrants."
+                    report["source_metadata_unchanged"] = unchanged
+                    report["worker"] = try JSONSerialization.jsonObject(with: Data(contentsOf: workerFile))
+                    report["worker_cpu_seconds"] = usage().cpu - cpu
+                    report["child_peak_rss_bytes"] = usage().rss
+                    if FileManager.default.fileExists(atPath: cache.path) { try FileManager.default.removeItem(at: cache) }
+                    report["temporary_cache_removed"] = true
+                    try save(report, to: root)
+                    return
                 }
                 await session.atlas.wait()
                 let ready = ProcessInfo.processInfo.systemUptime - start

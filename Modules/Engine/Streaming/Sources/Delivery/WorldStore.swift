@@ -43,7 +43,7 @@ package actor WorldStore {
     package var mapMaterials: MaterialLibrary?
     private var mapView = DocumentView()
     package var cartographySources = WorldCartographySources()
-    package var cartographyKnowledge: [ColumnAddress: UInt32] = [:]
+    var cartographyKnowledge: [ColumnAddress: CartographyKnowledge] = [:]
     package let mapVolumes = MapVolumeCache()
     package var volumeDecodes = 0
     private var mapIssueHandler: @MainActor @Sendable (MapIssue) -> Void = { _ in }
@@ -53,7 +53,7 @@ package actor WorldStore {
         let entities: EntityChunkRecords?
     }
     private var catalogTask: Task<[ColumnAddress: Data], Error>?
-    private var catalogGeneration: UInt64 = 0
+    private(set) var sourceGeneration: UInt64 = 0
 
     package init(
         world: URL, byteLimit: Int = 256 << 20, structure: StructureSource? = nil, cartographyByteLimit: Int = 64 << 20,
@@ -245,7 +245,7 @@ package actor WorldStore {
             throw error
         }
         guard scope.valid else { throw CancellationError() }
-        acceptCartographyFingerprint(column.fingerprint, at: address, terrain: source.digest)
+        acceptCartographyFingerprint(column.fingerprint, at: address, terrain: source.digest, validatedRead: true)
         if var entry = entries[address], entry.source?.digest == source.digest {
             entry.terrain = column
             retain(entry, at: address)
@@ -338,17 +338,21 @@ package actor WorldStore {
             task.cancel()
             terrainDecoded[version] = nil
         }
-        catalogGeneration &+= 1
+        sourceGeneration &+= 1
         catalogTask?.cancel()
         catalogTask = nil
         catalog = nil
         if let affected {
             for address in affected {
+                if cartographySources.contains(address),
+                    cartographyKnowledge[address] != nil || mapMaterials != nil && entries[address]?.terrain != nil
+                {
+                    cartographyKnowledge[address] = .needsReload
+                }
                 bytes -= entries.removeValue(forKey: address)?.bytes ?? 0
                 order.remove(address)
             }
             cartographySources.invalidate(affected)
-            for address in affected { cartographyKnowledge[address] = nil }
             mapVolumes.invalidate(affected)
         } else {
             entries.removeAll()
@@ -531,7 +535,7 @@ extension WorldStore {
     package func mapCatalog() async throws -> [ColumnAddress: Data] {
         if let structure { return structure.columns.mapValues { Data("\($0.fingerprint)".utf8) } }
         if let catalog { return catalog }
-        let generation = catalogGeneration
+        let generation = sourceGeneration
         let task: Task<[ColumnAddress: Data], Error>
         if let pending = catalogTask {
             task = pending
@@ -541,9 +545,9 @@ extension WorldStore {
             task = Task { try await io.runCancellable { check in try reader.mapCatalog(check: check) } }
             catalogTask = task
         }
-        defer { if generation == catalogGeneration { catalogTask = nil } }
+        defer { if generation == sourceGeneration { catalogTask = nil } }
         let result = try await task.value
-        guard generation == catalogGeneration else { throw CancellationError() }
+        guard generation == sourceGeneration else { throw CancellationError() }
         catalog = result
         return result
     }

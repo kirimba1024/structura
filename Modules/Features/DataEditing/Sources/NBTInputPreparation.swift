@@ -47,47 +47,46 @@ import WorldModel
         try Task.checkCancellation()
         let source = current()
         let field = tree.field
+        let editsField = tree.hasChanges
         let propertySnapshot = properties.snapshot
         let inventorySnapshot = inventory.snapshot
-        let inventoryState = inventory.historyState.filter { inventorySnapshot[$0.key] != nil }
+        let inventoryState = inventory.preparationState.filter { inventorySnapshot[$0.key] != nil }.sorted { $0.key.name < $1.key.name }
         if properties.hasChanges, propertySnapshot.baseline?.utf8.elementsEqual(source.utf8) != true {
             throw WorldError.invalid("The data changed while properties were being edited. Reset those fields to review the current values.")
         }
-        let initialRoot: NBT?
-        let roots: NBTRootSession
-        if !source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            let loaded = try await tree.roots.read(source, worker: worker)
-            initialRoot = loaded
-            roots = NBTRootSession(root: loaded, text: source)
-        } else {
-            initialRoot = nil
-            roots = NBTRootSession()
+        if editsField, field?.source.utf8.elementsEqual(source.utf8) != true {
+            throw WorldError.invalid("The NBT changed while this field was being edited. Your input is kept; cancel it to review the current value.")
         }
-        let preparedTree = NBTTreeInput(roots: roots)
-        preparedTree.field = field
-        let preparedProperties = NBTPropertiesInputSession(worker: worker, roots: roots)
-        let preparedInventory = InventoryInputSession(roots: roots)
-        preparedInventory.restoreHistory(inventoryState)
-        var text = source
-        try await preparedTree.acceptAll(worker: worker, player: player, current: { text }, accept: { text = $0 })
-        preparedProperties.restoreHistory(.init(baseline: text, edits: propertySnapshot.edits))
-        try await preparedProperties.acceptAll(current: { text }, accept: { text = $0 })
-        try await preparedInventory.acceptAll(current: { text }, accept: { text = $0 })
-        let parsed: NBT
-        if !player, text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            parsed = .compound([:])
-        } else {
-            parsed = try await roots.read(text, worker: worker)
-        }
-        let (root, rootChanged) = try await worker.run {
-            let root = try typeBaseline.map { try parsed.preservingEmptyListTypes(from: $0, entityRoot: player) } ?? parsed
-            return (root, root != initialRoot)
+        let hasEdits = editsField || !propertySnapshot.edits.isEmpty || !inventoryState.isEmpty
+        let empty = source.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let initialRoot: NBT? = if empty && !player && !hasEdits { nil } else { try await tree.roots.read(source, worker: worker) }
+        let (text, root, preparedInventory) = try await worker.runCancellable { check in
+            var root = initialRoot ?? .compound([:])
+            if editsField, let field {
+                guard field.row.editable else { throw WorldError.invalid("This NBT field is no longer editable") }
+                root = try NBTFieldSession.replacing(root, at: field.row.path, with: field.draft, player: player)
+            }
+            root = try propertySnapshot.applying(to: root, check: check)
+            var slots: [InventoryInputSession.Target: InventorySlotSession.HistoryState] = [:]
+            for (target, input) in inventoryState {
+                try check()
+                do {
+                    let prepared = try InventorySlotSession.prepare(root, input: input, target: target, check: check)
+                    root = prepared.root
+                    slots[target] = prepared.state
+                } catch is CancellationError { throw CancellationError() } catch {
+                    throw WorldError.invalid(target.name + " · " + error.localizedDescription)
+                }
+            }
+            if let typeBaseline { root = try root.preservingEmptyListTypes(from: typeBaseline, entityRoot: player) }
+            try check()
+            return (hasEdits ? try SNBT.encode(root) : source, root, slots)
         }
         try Task.checkCancellation()
         let prepared = Self(
-            source: source, text: text, root: root, rootChanged: rootChanged, tree: tree, properties: properties, inventory: inventory,
+            source: source, text: text, root: root, rootChanged: root != initialRoot, tree: tree, properties: properties, inventory: inventory,
             field: field, propertySnapshot: propertySnapshot, inventorySnapshot: inventorySnapshot,
-            preparedInventory: preparedInventory.preparationState)
+            preparedInventory: preparedInventory)
         guard prepared.matches(current()) else { throw WorldError.invalid("New input arrived. Review it and try again; your values are kept.") }
         return prepared
     }

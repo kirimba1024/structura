@@ -1,0 +1,586 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "head": "d3ed5822fc156baa942ea3918ba91c0d536ef4c2",
+  "scope": "Saved rooted dirt responds to native dispenser bone meal with free space below. A saved stone obstruction preserves the block and full stack.",
+  "source_files": {
+    "tools/probe_plant_soils.py": "162d3ce3cc9e598ec68e5b279d5e9634a1f9b304a0c472eb9a67d5e28223f016",
+    "tools/server_bone_meal.py": "59fc91107b17a3bff5559992e74868a7ddaeba665657bf9068a7c03b3c91df8b",
+    "tools/server_oracle.py": "7fa42524db1d424fbefe0f9c1faa38dcbfbe418d2cbbd5c32c508b8787dbe144",
+    "tools/server_plants.py": "6af8b00819ddb05b4b93d210740c6233e0a3616dec4f2ee76e9b935794e13ac9"
+  },
+  "procedure": [
+    "Use the pinned plant terrain for 1.21.1 and create four-chunk versions of the same fixture through the existing profile for 1.20.4 and 1.20.5.",
+    "Apply the same 46 fixture edits in WorldOracle and use Undo, Redo, Save and reopen before native ticks.",
+    "Pulse the real dispensers with randomTickSpeed zero and compare cells and typed inventory before and after native Java writes.",
+    "For a fresh run, save launcher.source as probe.py in an empty temporary directory and run command from the project root."
+  ],
+  "launcher": {
+    "sha256": "867d16ec4aa1769faee769fe7256d6e9eba6c92ce47305b775d163d822b4e7f8",
+    "source": [
+      "import argparse",
+      "import copy",
+      "from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer",
+      "import json",
+      "from pathlib import Path",
+      "import shutil",
+      "import sys",
+      "import threading",
+      "",
+      "root = Path.cwd()",
+      "sys.path.insert(0, str(root / \"tools\"))",
+      "import probe_plant_soils as plants",
+      "import server_oracle as oracle",
+      "",
+      "arguments = argparse.ArgumentParser()",
+      "arguments.add_argument(\"versions\", nargs=\"+\")",
+      "arguments.add_argument(\"--java\", required=True)",
+      "options = arguments.parse_args()",
+      "output = Path(__file__).resolve().parent",
+      "clients = Path.home() / \"Library/Application Support/minecraft/versions\"",
+      "eula = root / \"build/minecraft-runtime/1.21.1/eula.txt\"",
+      "executable = root / \"build/dev/derived/swift-debug/out/Products/Debug/structura-world-oracle\"",
+      "",
+      "class PublicKeys(BaseHTTPRequestHandler):",
+      "    def do_GET(self):",
+      "        self.server.requests.append(self.path)",
+      "        if self.path != \"/publickeys\":",
+      "            self.send_error(404)",
+      "            return",
+      "        body = b'{\"profilePropertyKeys\":[],\"playerCertificateKeys\":[]}'",
+      "        self.send_response(200)",
+      "        self.send_header(\"Content-Type\", \"application/json\")",
+      "        self.send_header(\"Content-Length\", str(len(body)))",
+      "        self.end_headers()",
+      "        self.wfile.write(body)",
+      "",
+      "    def log_message(self, *_):",
+      "        pass",
+      "",
+      "native_cases = plants.bone_meal_cases",
+      "native_edits = plants.bone_meal_edits",
+      "native_command = oracle.server_command",
+      "",
+      "def cases(profile):",
+      "    control = copy.deepcopy(next(case for case in native_cases(profile) if case[\"id\"] == \"rooted_dirt\"))",
+      "    blocked_point = [511, 126, 16]",
+      "    blocked = {**control, \"id\": \"rooted_dirt_blocked\", \"point\": blocked_point, \"seeds\": [blocked_point],",
+      "               \"initial\": [\"rooted_dirt\", \"stone\"], \"result\": [\"rooted_dirt\", \"stone\"], \"stopped\": True}",
+      "    return [control, blocked]",
+      "",
+      "def edits(case, dispenser=True):",
+      "    result = native_edits(case, dispenser=dispenser)",
+      "    if case[\"stopped\"]:",
+      "        x, y, z = case[\"point\"]",
+      "        point = [x, y - 1, z]",
+      "        result.insert(0, {\"lower\": point, \"upper\": point, \"block\": \"minecraft:stone\", \"paint\": False})",
+      "    return result",
+      "",
+      "plants.bone_meal_cases = cases",
+      "plants.bone_meal_edits = edits",
+      "oracle.accepted_eula(eula)",
+      "",
+      "with ThreadingHTTPServer((\"127.0.0.1\", 0), PublicKeys) as service:",
+      "    service.requests = []",
+      "    thread = threading.Thread(target=service.serve_forever, daemon=True)",
+      "    thread.start()",
+      "    address = f\"http://127.0.0.1:{service.server_port}\"",
+      "",
+      "    def local_command(args):",
+      "        command = native_command(args)",
+      "        hosts = [f\"-Dminecraft.api.{label}.host={address}\" for label in (\"session\", \"services\")]",
+      "        return command[:1] + hosts + command[1:]",
+      "",
+      "    plants.server_command = oracle.server_command = local_command",
+      "    try:",
+      "        for version in options.versions:",
+      "            run = output / version",
+      "            run.mkdir()",
+      "            client = clients / version",
+      "            source = root / \"fixtures/vanilla-server/1.21.1-plants\"",
+      "            if version != \"1.21.1\":",
+      "                seed = run / \"seed\"",
+      "                seed.mkdir()",
+      "                source = seed / \"corpus\"",
+      "                arguments = oracle.parser().parse_args([",
+      "                    \"create\", \"--plants\", \"--version\", version, \"--installed-client\", str(client), \"--java\", options.java,",
+      "                    \"--eula-file\", str(eula), \"--oracle\", str(executable), \"--run-directory\", str(seed), \"--output\", str(source)])",
+      "                if oracle.execute(arguments):",
+      "                    raise ValueError(\"Native seed had unclassified diagnostics\")",
+      "                shutil.rmtree(seed / \"server\")",
+      "            verification = run / \"verification\"",
+      "            verification.mkdir()",
+      "            saved = argparse.Namespace(",
+      "                run_directory=verification, paint_world=source, java=options.java, eula_file=eula, installed_client=client,",
+      "                server_jar=None, oracle=executable, profile=\"bone-meal-plants\", version=version, player=False)",
+      "            plants.paint(saved)",
+      "            result = json.loads((verification / \"plant-paint.json\").read_text())",
+      "            history = json.loads((verification / \"paint-snapshot.json\").read_text())",
+      "            report = json.loads((verification / \"server.json\").read_text())",
+      "            print(json.dumps({\"version\": version, \"result\": result[\"status\"], \"client\": result[\"installed_client_sha256\"],",
+      "                              \"oracle\": result[\"oracle_sha256\"], \"source_unchanged\": result[\"source_unchanged\"],",
+      "                              \"before\": result[\"initial_states\"], \"after\": result[\"states\"], \"pid\": report[\"pid\"],",
+      "                              \"commands\": result[\"initial_edits\"], \"history_keys\": list(history), \"requests\": service.requests}, ensure_ascii=False))",
+      "            shutil.rmtree(verification / \"server\")",
+      "            if version != \"1.21.1\":",
+      "                shutil.rmtree(source)",
+      "    finally:",
+      "        service.shutdown()",
+      "        thread.join()"
+    ]
+  },
+  "command": [
+    "/usr/bin/sandbox-exec",
+    "-p",
+    "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+    "/usr/bin/python3",
+    "-B",
+    "<temporary-directory>/probe.py",
+    "--java",
+    "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+    "1.21.1",
+    "1.20.4",
+    "1.20.5"
+  ],
+  "existing_eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+  "versions": {
+    "1.21.1": {
+      "data_version": 3955,
+      "fixture": "<PROJECT>/fixtures/vanilla-server/1.21.1-plants",
+      "fixture_sha256": {
+        "provenance.json": "78cb93a7f8aa9685373ef62505ea7ca539da744d7f8e1c28f9ed8930ca6b1073",
+        "level.dat": "e0e68973328c630b03287ecfcc6015b35b4664352ebd06a2a96418d2f7a7dd75",
+        "region/r.0.0.mca": "3aa21ea0fb9be8da62077faeaebaaf413e140a58fce02685582146abeca31662",
+        "region/r.1.0.mca": "891b025d96ab528bf9c97a01d7252709a67bbc413f5431ae8fcc584232b6ef34"
+      },
+      "fixture_unchanged": true,
+      "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "oracle_sha256": "566cd4147780b6897028ee7283cfca73100126aaedf6f1aefab1881146c7885f",
+      "game_pid": 79358,
+      "game_exit_code": 0,
+      "game_ticks": {
+        "before": 246,
+        "after": 447,
+        "minimum": 200
+      },
+      "region_versions": {
+        "source": {
+          "data_version": 3955,
+          "columns": 4
+        }
+      },
+      "edits": 46,
+      "edit_batches": [
+        46
+      ],
+      "cells_per_read": 10,
+      "verification_scenario_sha256": "06bc992be81cdaee3342f9923fd540d90765e141880c26d5184607054c9638bd",
+      "world_oracle_snapshot_sha256": "69f92f0c074a569037d73a9750a896a46b7c578956a99240f9489e3e6247645b",
+      "log_sha256": "f5daec6736e62d539b3de6d24cb38ac2c2e68f98994a896ca2d984c5d438c51a",
+      "native_review": {
+        "errors": [],
+        "unclassified_warnings": []
+      },
+      "typed_count": {
+        "field": "count",
+        "tag": 3
+      },
+      "before": [
+        {
+          "id": "rooted_dirt",
+          "point": [
+            511,
+            112,
+            16
+          ],
+          "stopped": false,
+          "route": "dispenser",
+          "cells_checked": 5,
+          "counts": {
+            "minecraft:air": 1,
+            "minecraft:dispenser": 1,
+            "minecraft:observer": 2,
+            "minecraft:rooted_dirt": 1
+          },
+          "states_sha256": "c9917e7fcda65e8ca16d44962b75ac9ba9edded051006910943d19e4f095dc6c",
+          "bone_meal_remaining": null,
+          "clock_ticks": [],
+          "flower_drops": null
+        },
+        {
+          "id": "rooted_dirt_blocked",
+          "point": [
+            511,
+            126,
+            16
+          ],
+          "stopped": true,
+          "route": "dispenser",
+          "cells_checked": 5,
+          "counts": {
+            "minecraft:dispenser": 1,
+            "minecraft:observer": 2,
+            "minecraft:rooted_dirt": 1,
+            "minecraft:stone": 1
+          },
+          "states_sha256": "0ad194a7cbe65c80bc233aa6cde2400ef8e19aa3f499cf29e108b3989c2c00be",
+          "bone_meal_remaining": null,
+          "clock_ticks": [],
+          "flower_drops": null
+        }
+      ],
+      "after": [
+        {
+          "id": "rooted_dirt",
+          "point": [
+            511,
+            112,
+            16
+          ],
+          "stopped": false,
+          "route": "dispenser",
+          "cells_checked": 5,
+          "counts": {
+            "minecraft:dispenser": 1,
+            "minecraft:hanging_roots": 1,
+            "minecraft:observer": 2,
+            "minecraft:rooted_dirt": 1
+          },
+          "states_sha256": "a08cbb49ea26d3c81981fe80fff78dac534b7d7ce26045240afbb7139fdae9a1",
+          "bone_meal_remaining": 63,
+          "clock_ticks": [
+            1
+          ],
+          "flower_drops": null
+        },
+        {
+          "id": "rooted_dirt_blocked",
+          "point": [
+            511,
+            126,
+            16
+          ],
+          "stopped": true,
+          "route": "dispenser",
+          "cells_checked": 5,
+          "counts": {
+            "minecraft:dispenser": 1,
+            "minecraft:observer": 2,
+            "minecraft:rooted_dirt": 1,
+            "minecraft:stone": 1
+          },
+          "states_sha256": "e307b0363d4c73eeb4a3ae8c0c87d3026357530b0eebbf2d7e6c93eb2331fe7c",
+          "bone_meal_remaining": 64,
+          "clock_ticks": [
+            1
+          ],
+          "flower_drops": null
+        }
+      ]
+    },
+    "1.20.4": {
+      "data_version": 3700,
+      "fixture": "tools/server-check.py create --plants",
+      "fixture_sha256": {
+        "provenance.json": "91f0cf26ca78db6cc13e0fedf1ee616156d77ded655742d83e07c4d0093365d9",
+        "level.dat": "f0295bcb9e6cf9604d16cad1bed69e9ef55cdc9649f6f1e3615cdd157fbc8873",
+        "region/r.0.0.mca": "90a2e0b3522186a9063882819d63feb95b7db6e51a0b63dc964492a6f901bce0",
+        "region/r.1.0.mca": "48b49e4a8b3ad99f320fadd99372db8ef91b4b27ad9b6131d407fa6eb836c387"
+      },
+      "fixture_unchanged": true,
+      "client_sha256": "9221ab461a491bf9661cd8e773a5e662aaa43d600fa7970b8c12bbfb0431b838",
+      "oracle_sha256": "566cd4147780b6897028ee7283cfca73100126aaedf6f1aefab1881146c7885f",
+      "game_pid": 79420,
+      "game_exit_code": 0,
+      "game_ticks": {
+        "before": 245,
+        "after": 446,
+        "minimum": 200
+      },
+      "region_versions": {
+        "source": {
+          "data_version": 3700,
+          "columns": 4
+        },
+        "edited": {
+          "data_version": 3700,
+          "columns": 4
+        },
+        "game": {
+          "data_version": 3700,
+          "columns": 4
+        }
+      },
+      "edits": 46,
+      "edit_batches": [
+        46
+      ],
+      "cells_per_read": 10,
+      "verification_scenario_sha256": "06bc992be81cdaee3342f9923fd540d90765e141880c26d5184607054c9638bd",
+      "world_oracle_snapshot_sha256": "69f92f0c074a569037d73a9750a896a46b7c578956a99240f9489e3e6247645b",
+      "log_sha256": "6276fedae47d2d7ba5fa080ea364ff6527e342b6dc80f562abfa1f0cda2ed1ba",
+      "native_review": {
+        "errors": [],
+        "unclassified_warnings": [],
+        "platform_warnings": [
+          "[14:02:10] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+        ]
+      },
+      "typed_count": {
+        "field": "Count",
+        "tag": 1
+      },
+      "before": [
+        {
+          "id": "rooted_dirt",
+          "point": [
+            511,
+            112,
+            16
+          ],
+          "stopped": false,
+          "route": "dispenser",
+          "cells_checked": 5,
+          "counts": {
+            "minecraft:air": 1,
+            "minecraft:dispenser": 1,
+            "minecraft:observer": 2,
+            "minecraft:rooted_dirt": 1
+          },
+          "states_sha256": "c9917e7fcda65e8ca16d44962b75ac9ba9edded051006910943d19e4f095dc6c",
+          "bone_meal_remaining": null,
+          "clock_ticks": [],
+          "flower_drops": null
+        },
+        {
+          "id": "rooted_dirt_blocked",
+          "point": [
+            511,
+            126,
+            16
+          ],
+          "stopped": true,
+          "route": "dispenser",
+          "cells_checked": 5,
+          "counts": {
+            "minecraft:dispenser": 1,
+            "minecraft:observer": 2,
+            "minecraft:rooted_dirt": 1,
+            "minecraft:stone": 1
+          },
+          "states_sha256": "0ad194a7cbe65c80bc233aa6cde2400ef8e19aa3f499cf29e108b3989c2c00be",
+          "bone_meal_remaining": null,
+          "clock_ticks": [],
+          "flower_drops": null
+        }
+      ],
+      "after": [
+        {
+          "id": "rooted_dirt",
+          "point": [
+            511,
+            112,
+            16
+          ],
+          "stopped": false,
+          "route": "dispenser",
+          "cells_checked": 5,
+          "counts": {
+            "minecraft:dispenser": 1,
+            "minecraft:hanging_roots": 1,
+            "minecraft:observer": 2,
+            "minecraft:rooted_dirt": 1
+          },
+          "states_sha256": "a08cbb49ea26d3c81981fe80fff78dac534b7d7ce26045240afbb7139fdae9a1",
+          "bone_meal_remaining": 63,
+          "clock_ticks": [
+            1
+          ],
+          "flower_drops": null
+        },
+        {
+          "id": "rooted_dirt_blocked",
+          "point": [
+            511,
+            126,
+            16
+          ],
+          "stopped": true,
+          "route": "dispenser",
+          "cells_checked": 5,
+          "counts": {
+            "minecraft:dispenser": 1,
+            "minecraft:observer": 2,
+            "minecraft:rooted_dirt": 1,
+            "minecraft:stone": 1
+          },
+          "states_sha256": "e307b0363d4c73eeb4a3ae8c0c87d3026357530b0eebbf2d7e6c93eb2331fe7c",
+          "bone_meal_remaining": 64,
+          "clock_ticks": [
+            1
+          ],
+          "flower_drops": null
+        }
+      ],
+      "seed": {
+        "status": "passed",
+        "seed_pid": 79364,
+        "native_world_version": {
+          "data_version": 3700,
+          "columns": 4
+        }
+      }
+    },
+    "1.20.5": {
+      "data_version": 3837,
+      "fixture": "tools/server-check.py create --plants",
+      "fixture_sha256": {
+        "provenance.json": "69ac649cd394195c8c800a25ec03dab4d39fb4eefdcdc7b1c35b6fb0303def77",
+        "level.dat": "1bfb36f34767ddd2b14b6bd997b4cdccfc7dc938972b1ca31abcbe4a48f8d037",
+        "region/r.0.0.mca": "8ce6e52a5896b2c7d5afd3dd177a1d754dd2777c6739a5b149d793c0f1287580",
+        "region/r.1.0.mca": "638f1f4e798e4d265d6a596431588df284f363366374ba2cb7993b9d76802fb6"
+      },
+      "fixture_unchanged": true,
+      "client_sha256": "49d5949adbb1021a7eb00c1b949f9e39934b10249cbf86d25004774d1b3ff510",
+      "oracle_sha256": "566cd4147780b6897028ee7283cfca73100126aaedf6f1aefab1881146c7885f",
+      "game_pid": 79560,
+      "game_exit_code": 0,
+      "game_ticks": {
+        "before": 243,
+        "after": 444,
+        "minimum": 200
+      },
+      "region_versions": {
+        "source": {
+          "data_version": 3837,
+          "columns": 4
+        },
+        "edited": {
+          "data_version": 3837,
+          "columns": 4
+        },
+        "game": {
+          "data_version": 3837,
+          "columns": 4
+        }
+      },
+      "edits": 46,
+      "edit_batches": [
+        46
+      ],
+      "cells_per_read": 10,
+      "verification_scenario_sha256": "06bc992be81cdaee3342f9923fd540d90765e141880c26d5184607054c9638bd",
+      "world_oracle_snapshot_sha256": "69f92f0c074a569037d73a9750a896a46b7c578956a99240f9489e3e6247645b",
+      "log_sha256": "05fd68df77e7668929180c7b9d98328f0628470bd2be7d45953b5c8ea3180fd5",
+      "native_review": {
+        "errors": [],
+        "unclassified_warnings": []
+      },
+      "typed_count": {
+        "field": "count",
+        "tag": 3
+      },
+      "before": [
+        {
+          "id": "rooted_dirt",
+          "point": [
+            511,
+            112,
+            16
+          ],
+          "stopped": false,
+          "route": "dispenser",
+          "cells_checked": 5,
+          "counts": {
+            "minecraft:air": 1,
+            "minecraft:dispenser": 1,
+            "minecraft:observer": 2,
+            "minecraft:rooted_dirt": 1
+          },
+          "states_sha256": "c9917e7fcda65e8ca16d44962b75ac9ba9edded051006910943d19e4f095dc6c",
+          "bone_meal_remaining": null,
+          "clock_ticks": [],
+          "flower_drops": null
+        },
+        {
+          "id": "rooted_dirt_blocked",
+          "point": [
+            511,
+            126,
+            16
+          ],
+          "stopped": true,
+          "route": "dispenser",
+          "cells_checked": 5,
+          "counts": {
+            "minecraft:dispenser": 1,
+            "minecraft:observer": 2,
+            "minecraft:rooted_dirt": 1,
+            "minecraft:stone": 1
+          },
+          "states_sha256": "0ad194a7cbe65c80bc233aa6cde2400ef8e19aa3f499cf29e108b3989c2c00be",
+          "bone_meal_remaining": null,
+          "clock_ticks": [],
+          "flower_drops": null
+        }
+      ],
+      "after": [
+        {
+          "id": "rooted_dirt",
+          "point": [
+            511,
+            112,
+            16
+          ],
+          "stopped": false,
+          "route": "dispenser",
+          "cells_checked": 5,
+          "counts": {
+            "minecraft:dispenser": 1,
+            "minecraft:hanging_roots": 1,
+            "minecraft:observer": 2,
+            "minecraft:rooted_dirt": 1
+          },
+          "states_sha256": "a08cbb49ea26d3c81981fe80fff78dac534b7d7ce26045240afbb7139fdae9a1",
+          "bone_meal_remaining": 63,
+          "clock_ticks": [
+            1
+          ],
+          "flower_drops": null
+        },
+        {
+          "id": "rooted_dirt_blocked",
+          "point": [
+            511,
+            126,
+            16
+          ],
+          "stopped": true,
+          "route": "dispenser",
+          "cells_checked": 5,
+          "counts": {
+            "minecraft:dispenser": 1,
+            "minecraft:observer": 2,
+            "minecraft:rooted_dirt": 1,
+            "minecraft:stone": 1
+          },
+          "states_sha256": "e307b0363d4c73eeb4a3ae8c0c87d3026357530b0eebbf2d7e6c93eb2331fe7c",
+          "bone_meal_remaining": 64,
+          "clock_ticks": [
+            1
+          ],
+          "flower_drops": null
+        }
+      ],
+      "seed": {
+        "status": "passed",
+        "seed_pid": 79493,
+        "native_world_version": {
+          "data_version": 3837,
+          "columns": 4
+        }
+      }
+    }
+  },
+  "temporary_worlds_removed": true
+}
