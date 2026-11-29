@@ -37,7 +37,7 @@ private enum NBTTypeContext: Equatable {
     case ordered, customData
     case inventory(slotKey: String)
     case listEntries(field: String, identity: NBTListIdentity?)
-    case entities, itemComponents, attributeModifiers, legacyCrossbowTag
+    case entities, itemComponents, attributeModifiers, legacyCrossbowTag, legacyHiveItemTag, legacyHiveBlockEntityTag
 }
 
 private enum NBTListIdentity: Equatable {
@@ -140,14 +140,23 @@ private final class NBTTypeFrame {
                 childContext = context == .itemComponents ? .listEntries(field: name, identity: .item) : .ordered
             case "minecraft:bees" where context == .itemComponents:
                 childContext = .listEntries(field: name, identity: nil)
+            case "Bees", "bees":
+                let hive = previousFields["id"]?.text == "minecraft:beehive" || (name == "Bees" && context == .legacyHiveBlockEntityTag)
+                childContext = hive ? .listEntries(field: name, identity: nil) : .ordered
             case "minecraft:attribute_modifiers" where context == .itemComponents:
                 childContext = value.tag == 10 ? .attributeModifiers : .listEntries(field: name, identity: .attributeModifier)
             case "modifiers" where context == .attributeModifiers:
                 childContext = .listEntries(field: "minecraft:attribute_modifiers.modifiers", identity: .attributeModifier)
-            case "tag" where previousFields["id"]?.text == "minecraft:crossbow" && previousFields["Count"]?.integer != nil && previousFields["count"] == nil:
-                childContext = .legacyCrossbowTag
+            case "tag" where previousFields["Count"]?.integer != nil && previousFields["count"] == nil:
+                switch previousFields["id"]?.text {
+                case "minecraft:crossbow": childContext = .legacyCrossbowTag
+                case "minecraft:beehive", "minecraft:bee_nest": childContext = .legacyHiveItemTag
+                default: childContext = .ordered
+                }
             case "ChargedProjectiles" where context == .legacyCrossbowTag:
                 childContext = .listEntries(field: "tag.ChargedProjectiles", identity: .item)
+            case "BlockEntityTag" where context == .legacyHiveItemTag && previousFields[name]?["id"] == nil:
+                childContext = .legacyHiveBlockEntityTag
             default: childContext = .ordered
             }
             return (value, previousFields[name], childContext)

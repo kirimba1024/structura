@@ -8,6 +8,8 @@ import WorldModel
 import XCTest
 
 final class InventoryNBTSaveTests: XCTestCase {
+    private let point = BlockPosition(x: 2, y: 1, z: 2)
+
     func testReorderedContainerComponentKeepsTypedItemsThroughWorldSaveAndConflict() async throws {
         let first = containerItem("minecraft:iron_pickaxe", slot: 2, type: 4)
         let second = containerItem("minecraft:stone", slot: 7, type: 8)
@@ -135,25 +137,73 @@ final class InventoryNBTSaveTests: XCTestCase {
     }
 
     func testRemovingABeeFromAHiveKeepsTypedEntityDataThroughWorldSaveAndConflict() async throws {
-        func occupant(listType: UInt8, marker: Int64) -> NBT {
-            .compound([
-                "entity_data": .compound(["id": .string("minecraft:bee"), "test:empty": .list(type: listType, []), "test:long": .long(marker)]),
-                "ticks_in_hive": .int(20), "min_ticks_in_hive": .int(600),
-            ])
-        }
         func hive(_ occupants: [NBT]) -> NBT {
             .compound([
                 "Slot": .byte(0), "id": .string("minecraft:beehive"), "count": .int(1),
                 "components": .compound(["minecraft:bees": .list(type: 10, occupants)]),
             ])
         }
-        let first = occupant(listType: 4, marker: 9_007_199_254_740_993)
-        let second = occupant(listType: 8, marker: 9_007_199_254_740_995)
-        let external = occupant(listType: 8, marker: 9_007_199_254_740_999)
+        let first = beeOccupant(listType: 4, marker: 9_007_199_254_740_993)
+        let second = beeOccupant(listType: 8, marker: 9_007_199_254_740_995)
+        let external = beeOccupant(listType: 8, marker: 9_007_199_254_740_999)
         try await checkInventorySave(originalStack: hive([first, second]), editedStack: hive([second]), externalStack: hive([first, external]))
-        let indistinguishable = occupant(listType: 8, marker: 9_007_199_254_740_993)
+        let indistinguishable = beeOccupant(listType: 8, marker: 9_007_199_254_740_993)
         try await checkInventorySave(
             originalStack: hive([first, indistinguishable]), editedStack: hive([first]), expectedRefusal: "ambiguous changes to minecraft:bees")
+    }
+
+    func testRemovingABeeFromALegacyHiveItemKeepsTypedDataThroughWorldSaveAndConflict() async throws {
+        for id in ["minecraft:beehive", "minecraft:bee_nest"] {
+            func item(_ occupants: [NBT]) -> NBT {
+                .compound([
+                    "Slot": .byte(0), "id": .string(id), "Count": .byte(1),
+                    "tag": .compound(["BlockEntityTag": .compound(["Bees": .list(type: 10, occupants)]), "test:item": SaveWorldFixture.typed]),
+                ])
+            }
+            let first = beeOccupant(listType: 4, marker: 9_007_199_254_740_993, legacy: true)
+            let second = beeOccupant(listType: 8, marker: 9_007_199_254_740_995, legacy: true)
+            let external = beeOccupant(listType: 8, marker: 9_007_199_254_740_999, legacy: true)
+            try await checkInventorySave(
+                originalStack: item([first, second]), editedStack: item([second]), externalStack: item([first, external]), version: 3700)
+        }
+    }
+
+    func testRemovingABeeFromAHiveBlockKeepsTypedDataThroughWorldSaveAndConflict() async throws {
+        for (version, name) in [(3700, "bee_nest"), (3837, "beehive"), (3955, "bee_nest")] {
+            let fixture = try SaveWorldFixture(version: version)
+            defer { fixture.remove() }
+            let block = try BlockState(identifier: "minecraft:\(name)[facing=north,honey_level=0]")
+            let defaults = try XCTUnwrap(JavaBlockEntityDefaults.data(for: block, dataVersion: version))
+            let hive = BlockEntity(position: .zero, data: defaults).moved(to: point).data
+            let legacy = version == 3700
+            let field = legacy ? "Bees" : "bees"
+            XCTAssertEqual(hive["id"], .string("minecraft:beehive"))
+            XCTAssertEqual(hive[field], .list(type: 0, []))
+            let occupants = try NBTPath(field)
+            let first = beeOccupant(listType: 4, marker: 9_007_199_254_740_993, legacy: legacy)
+            let second = beeOccupant(listType: 8, marker: 9_007_199_254_740_995, legacy: legacy)
+            let duplicate = beeOccupant(listType: 8, marker: 9_007_199_254_740_993, legacy: legacy)
+            let external = beeOccupant(listType: 8, marker: 9_007_199_254_740_999, legacy: legacy)
+
+            var chunk = try SaveWorldFixture.fields(fixture.root())
+            var sections = try XCTUnwrap(chunk["sections"]?.items)
+            var lower = try SaveWorldFixture.fields(XCTUnwrap(sections.first))
+            var indices = [UInt16](repeating: 0, count: 4096)
+            indices[point.index] = 1
+            let palette = [BlockState(name: "minecraft:stone", properties: [:]), block]
+            lower["block_states"] = AnvilWriter.blockStates(.init(y: 0, palette: palette, indices: indices))
+            sections[0] = .compound(lower)
+            chunk["sections"] = .list(type: 10, sections)
+
+            let initial = try occupants.replacing(in: hive, with: .list(type: 10, [first, second]))
+            let edited = try occupants.replacing(in: hive, with: .list(type: 10, [second]))
+            let outside = try occupants.replacing(in: hive, with: .list(type: 10, [first, external]))
+            try await checkBlockNBTSave(fixture, chunk: chunk, initial: initial, edited: edited, external: outside)
+
+            let ambiguous = try occupants.replacing(in: hive, with: .list(type: 10, [first, duplicate]))
+            let removed = try occupants.replacing(in: hive, with: .list(type: 10, [first]))
+            try await checkBlockNBTSave(fixture, chunk: chunk, initial: ambiguous, edited: removed, expectedRefusal: "ambiguous changes to \(field)")
+        }
     }
 
     func testEditingAttributeModifierKeepsTypedDataThroughWorldSaveAndConflict() async throws {
@@ -246,15 +296,22 @@ final class InventoryNBTSaveTests: XCTestCase {
     ) async throws {
         let fixture = try SaveWorldFixture(version: version)
         defer { fixture.remove() }
-        let point = BlockPosition(x: 2, y: 1, z: 2)
-        let selection = BlockSelection(point, point)
-        let region = fixture.world.appendingPathComponent("region")
-        let file = region.appendingPathComponent("r.0.0.mca")
         let itemsPath = try NBTPath("Items")
-        var chunk = try SaveWorldFixture.fields(fixture.root())
+        let chunk = try SaveWorldFixture.fields(fixture.root())
         let chest = try XCTUnwrap(chunk["block_entities"]?.items.first)
         let initial = try itemsPath.replacing(in: chest, with: .list(type: 10, [originalStack]))
         let edited = try itemsPath.replacing(in: chest, with: .list(type: 10, [editedStack]))
+        let external = try externalStack.map { try itemsPath.replacing(in: chest, with: .list(type: 10, [$0])) }
+        try await checkBlockNBTSave(fixture, chunk: chunk, initial: initial, edited: edited, external: external, expectedRefusal: expectedRefusal)
+    }
+
+    private func checkBlockNBTSave(
+        _ fixture: SaveWorldFixture, chunk: NBTCompound, initial: NBT, edited: NBT, external: NBT? = nil, expectedRefusal: String? = nil
+    ) async throws {
+        let selection = BlockSelection(point, point)
+        let region = fixture.world.appendingPathComponent("region")
+        let file = region.appendingPathComponent("r.0.0.mca")
+        var chunk = chunk
         chunk["block_entities"] = .list(type: 10, [initial])
         try AnvilWriter.write([point.column: NBTWriter.encode(.compound(chunk))], to: region)
         let originalBytes = try Data(contentsOf: file)
@@ -264,7 +321,7 @@ final class InventoryNBTSaveTests: XCTestCase {
         XCTAssertEqual(original.objects.first.map { $0.moved(to: point).data }, initial)
         let prepare = {
             try BlockNBTEdit(
-                original: original, point: point, text: SNBT.encode(edited), baseline: SNBT.encode(initial), remove: false
+                original: original, point: self.point, text: SNBT.encode(edited), baseline: SNBT.encode(initial), remove: false
             ).proposal
         }
         if let expectedRefusal {
@@ -282,9 +339,8 @@ final class InventoryNBTSaveTests: XCTestCase {
         _ = try await document.edit(command.validatedEdits(), label: command.label, id: UUID())
         XCTAssertEqual(try Data(contentsOf: file), originalBytes)
 
-        if let externalStack {
-            let externalChest = try itemsPath.replacing(in: chest, with: .list(type: 10, [externalStack]))
-            chunk["block_entities"] = .list(type: 10, [externalChest])
+        if let external {
+            chunk["block_entities"] = .list(type: 10, [external])
             try AnvilWriter.write([point.column: NBTWriter.encode(.compound(chunk))], to: region)
             let externalBytes = try Data(contentsOf: file)
             do {
@@ -310,6 +366,17 @@ final class InventoryNBTSaveTests: XCTestCase {
         _ = try await document.redo(id: UUID())
         _ = try await document.save()
         XCTAssertEqual(try fixture.root()["block_entities"]?.items.first, edited)
+    }
+
+    private func beeOccupant(listType: UInt8, marker: Int64, legacy: Bool = false) -> NBT {
+        let fields =
+            legacy
+            ? (entity: "EntityData", ticks: "TicksInHive", minimum: "MinOccupationTicks")
+            : (entity: "entity_data", ticks: "ticks_in_hive", minimum: "min_ticks_in_hive")
+        return .compound([
+            fields.entity: .compound(["id": .string("minecraft:bee"), "test:empty": .list(type: listType, []), "test:long": .long(marker)]),
+            fields.ticks: .int(20), fields.minimum: .int(600),
+        ])
     }
 
     private func containerItem(_ id: String, slot: Int32, type: UInt8, list: [NBT] = []) -> NBT {

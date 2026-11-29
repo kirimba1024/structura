@@ -245,6 +245,32 @@ final class InventoryPreservationTests: XCTestCase {
         XCTAssertEqual(try rawCustom.preservingEmptyListTypes(from: nest([first, duplicate], customData: true)), custom)
     }
 
+    func testBeeFieldsInForeignBlockTagsAndCustomDataKeepTheirOrdinaryPositions() throws {
+        func occupant(tag: UInt8, marker: Int32) -> NBT {
+            .compound(["test:empty": .list(type: tag, []), "test:marker": .int(marker)])
+        }
+        func legacyItem(id: String, blockID: String?, occupants: [NBT]) -> NBT {
+            var payload = NBTCompound(["Bees": .list(type: 10, occupants)])
+            payload["id"] = blockID.map(NBT.string)
+            return .compound(["id": .string(id), "Count": .byte(1), "tag": .compound(["BlockEntityTag": .compound(payload)])])
+        }
+        func customItem(_ occupants: [NBT]) -> NBT {
+            let custom = NBT.compound(["id": .string("minecraft:beehive"), "bees": .list(type: 10, occupants)])
+            return .compound(["id": .string("minecraft:beehive"), "components": .compound(["minecraft:custom_data": custom])])
+        }
+        let first = occupant(tag: 4, marker: 1)
+        let second = occupant(tag: 8, marker: 2)
+        let positional = occupant(tag: 4, marker: 2)
+        let foreignTags: [(String, String?)] = [("minecraft:stone", nil), ("minecraft:beehive", "test:other_block")]
+        for (id, blockID) in foreignTags {
+            let original = legacyItem(id: id, blockID: blockID, occupants: [first, second])
+            let input = try SNBT.decode(SNBT.encode(legacyItem(id: id, blockID: blockID, occupants: [second])))
+            XCTAssertEqual(try input.preservingEmptyListTypes(from: original), legacyItem(id: id, blockID: blockID, occupants: [positional]))
+        }
+        let input = try SNBT.decode(SNBT.encode(customItem([second])))
+        XCTAssertEqual(try input.preservingEmptyListTypes(from: customItem([first, second])), customItem([positional]))
+    }
+
     func testFlatAttributeModifiersKeepTheInputOrderWithoutInterpretingCustomData() throws {
         func modifier(_ type: String, tag: UInt8) -> NBT {
             .compound([
