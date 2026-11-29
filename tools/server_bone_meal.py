@@ -216,14 +216,26 @@ def bone_meal_edits(case, dispenser=True):
     return edits
 
 
-def prepare_seed_light(world, version):
-    name = "structura-bone-meal-light"
+def light_requirement(dark):
+    return ("dark_growth_light", "max", 0) if dark else ("bone_meal_light", "min", SEED_LIGHT_MINIMUM)
+
+
+def light_predicate(version, dark=False):
+    name, bound, value = light_requirement(dark)
+    if version in OLDER_LIGHT_PACK_FORMATS:
+        return "structura:" + name
+    return '{condition:"minecraft:location_check",predicate:{light:{light:{%s:%d}}}}' % (bound, value)
+
+
+def prepare_seed_light(world, version, dark=False):
+    predicate_name, bound, value = light_requirement(dark)
+    name = "structura-" + predicate_name.replace("_", "-")
     pack = world / "datapacks" / name
-    predicate = pack / "data/structura/predicates/bone_meal_light.json"
+    predicate = pack / "data/structura/predicates" / (predicate_name + ".json")
     predicate.parent.mkdir(parents=True)
-    write_json(predicate, {"condition": "minecraft:location_check", "predicate": {"light": {"light": {"min": SEED_LIGHT_MINIMUM}}}})
+    write_json(predicate, {"condition": "minecraft:location_check", "predicate": {"light": {"light": {bound: value}}}})
     pack_format = OLDER_LIGHT_PACK_FORMATS[version]
-    write_json(pack / "pack.mcmeta", {"pack": {"pack_format": pack_format, "description": "Structura bone meal seed light"}})
+    write_json(pack / "pack.mcmeta", {"pack": {"pack_format": pack_format, "description": "Structura growth light condition"}})
     level = world / "level.dat"
     root = decode(gzip.decompress(level.read_bytes()))
     root["Data"][1]["DataPacks"][1]["Enabled"][1][1].append("file/" + name)
@@ -234,8 +246,7 @@ def bone_meal_commands(cases, dispenser=True, version="1.21.1"):
     setup, ready, pulse = [], [], []
     count_key, count_tag = inventory_count_field(version)
     full_count = f"{count_key}:64" + ("b" if count_tag == 1 else "")
-    light = ('{condition:"minecraft:location_check",predicate:{light:{light:{min:%d}}}}' % SEED_LIGHT_MINIMUM
-             if version not in OLDER_LIGHT_PACK_FORMATS else "structura:bone_meal_light")
+    light = light_predicate(version)
     for case in cases:
         x, y, z = case["point"]
         if dispenser:

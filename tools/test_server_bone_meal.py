@@ -8,7 +8,8 @@ import tempfile
 import unittest
 from unittest import mock
 
-from server_bone_meal import bone_meal_cases, bone_meal_edits, bone_meal_commands, inspect_bone_meal, apply_player_bone_meal, prepare_seed_light
+from server_bone_meal import (bone_meal_cases, bone_meal_edits, bone_meal_commands, inspect_bone_meal,
+                              apply_player_bone_meal, light_predicate, prepare_seed_light)
 from probe_plant_soils import paint_batches
 from world_contracts import decode, encode
 
@@ -388,6 +389,25 @@ class ServerBoneMealTests(unittest.TestCase):
                 self.assertEqual(json.loads((pack / "pack.mcmeta").read_text())["pack"]["pack_format"], pack_format)
                 self.assertTrue(any(call.endswith("if predicate structura:bone_meal_light")
                                     for call in bone_meal_commands([case], version=version)[1]))
+
+    def test_dark_growth_uses_zero_light_in_each_native_predicate_format(self):
+        for version, number, pack_format in (("1.20.4", 3700, 26), ("1.20.5", 3837, 41)):
+            with tempfile.TemporaryDirectory() as folder:
+                world = Path(folder)
+                level = world / "level.dat"
+                root = {"Data": (10, {"DataVersion": (3, number), "DataPacks": (10, {"Enabled": (9, (8, ["vanilla"]))})})}
+                level.write_bytes(gzip.compress(encode(root)))
+                prepare_seed_light(world, version, dark=True)
+                data = decode(gzip.decompress(level.read_bytes()))["Data"][1]
+                self.assertEqual(data["DataVersion"], (3, number))
+                self.assertEqual(data["DataPacks"][1]["Enabled"][1][1], ["vanilla", "file/structura-dark-growth-light"])
+                pack = world / "datapacks/structura-dark-growth-light"
+                self.assertEqual(json.loads((pack / "pack.mcmeta").read_text())["pack"]["pack_format"], pack_format)
+                predicate = json.loads((pack / "data/structura/predicates/dark_growth_light.json").read_text())
+                self.assertEqual(predicate["predicate"]["light"]["light"], {"max": 0})
+                self.assertEqual(light_predicate(version, dark=True), "structura:dark_growth_light")
+        self.assertTrue(light_predicate("1.21.1", dark=True).endswith("{max:0}}}}"))
+        self.assertTrue(light_predicate("1.21.1").endswith("{min:9}}}}"))
 
     def testAdditionalFamiliesHaveValidInputsAndBoundedEdits(self):
         for profile, count in (("bone-meal-plants", 26), ("bone-meal-trees", 9)):

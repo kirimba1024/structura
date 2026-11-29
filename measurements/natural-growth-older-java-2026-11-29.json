@@ -1,0 +1,6350 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "Fifty-one saved random-tick growth scenarios on each older installed Java version and eight darkness controls on Java 1.21.1",
+  "verification": {
+    "report": "build/dev/runs/20261129T031147.508477Z-9f7acd/run.json",
+    "pid": 12632,
+    "head": "e90cb79971cfee68d66bf483a417cbca09b9ee32",
+    "source_sha256": "0fe7b78997bc7f2bc82208e9adb1627165a20613b7a0420048c1a82ce3d48a7d",
+    "sources_unchanged": true,
+    "files_sha256": {
+      "tools/probe_plant_soils.py": "162d3ce3cc9e598ec68e5b279d5e9634a1f9b304a0c472eb9a67d5e28223f016",
+      "tools/server_bone_meal.py": "59fc91107b17a3bff5559992e74868a7ddaeba665657bf9068a7c03b3c91df8b",
+      "tools/test_server_bone_meal.py": "493ee42027536d2f029dfece7c9cb1963703aba209d10328929ecb31bfb473bd"
+    },
+    "steps": [
+      {
+        "name": "server_growth_client",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_server_growth_client.py"
+        ],
+        "pid": 12638,
+        "seconds": 0.045,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/server_growth_client.log"
+      },
+      {
+        "name": "server_bone_meal",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_server_bone_meal.py"
+        ],
+        "pid": 12639,
+        "seconds": 1.892,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/server_bone_meal.log"
+      },
+      {
+        "name": "server_growth_cases",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_server_growth_cases.py"
+        ],
+        "pid": 12641,
+        "seconds": 0.03,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/server_growth_cases.log"
+      },
+      {
+        "name": "server_ecosystem_growth",
+        "command": [
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_server_ecosystem_growth.py"
+        ],
+        "pid": 12642,
+        "seconds": 0.03,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/server_ecosystem_growth.log"
+      },
+      {
+        "name": "1.20.4-create",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/loopback_player.py",
+          "create",
+          "--plants",
+          "--version",
+          "1.20.4",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-create"
+        ],
+        "pid": 12643,
+        "seconds": 8.02,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-create.log"
+      },
+      {
+        "name": "1.20.4-growth",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/loopback_player.py",
+          "--profile",
+          "growth",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-create/corpus",
+          "--version",
+          "1.20.4",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-growth"
+        ],
+        "pid": 12663,
+        "seconds": 33.403,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-growth.log"
+      },
+      {
+        "name": "1.20.4-dark-growth",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/loopback_player.py",
+          "--profile",
+          "dark-growth",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-create/corpus",
+          "--version",
+          "1.20.4",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-dark-growth"
+        ],
+        "pid": 12684,
+        "seconds": 32.898,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-dark-growth.log"
+      },
+      {
+        "name": "1.20.4-other-growth",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/loopback_player.py",
+          "--profile",
+          "other-growth",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-create/corpus",
+          "--version",
+          "1.20.4",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-other-growth"
+        ],
+        "pid": 12700,
+        "seconds": 35.034,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-other-growth.log"
+      },
+      {
+        "name": "1.20.4-ecosystem-growth",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/loopback_player.py",
+          "--profile",
+          "ecosystem-growth",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-create/corpus",
+          "--version",
+          "1.20.4",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-ecosystem-growth"
+        ],
+        "pid": 12722,
+        "seconds": 41.868,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-ecosystem-growth.log"
+      },
+      {
+        "name": "1.20.5-create",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/loopback_player.py",
+          "create",
+          "--plants",
+          "--version",
+          "1.20.5",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-create"
+        ],
+        "pid": 12737,
+        "seconds": 7.625,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-create.log"
+      },
+      {
+        "name": "1.20.5-growth",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/loopback_player.py",
+          "--profile",
+          "growth",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-create/corpus",
+          "--version",
+          "1.20.5",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-growth"
+        ],
+        "pid": 12749,
+        "seconds": 12.606,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-growth.log"
+      },
+      {
+        "name": "1.20.5-dark-growth",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/loopback_player.py",
+          "--profile",
+          "dark-growth",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-create/corpus",
+          "--version",
+          "1.20.5",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-dark-growth"
+        ],
+        "pid": 12763,
+        "seconds": 12.695,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-dark-growth.log"
+      },
+      {
+        "name": "1.20.5-other-growth",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/loopback_player.py",
+          "--profile",
+          "other-growth",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-create/corpus",
+          "--version",
+          "1.20.5",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-other-growth"
+        ],
+        "pid": 12776,
+        "seconds": 14.677,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-other-growth.log"
+      },
+      {
+        "name": "1.20.5-ecosystem-growth",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/loopback_player.py",
+          "--profile",
+          "ecosystem-growth",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-create/corpus",
+          "--version",
+          "1.20.5",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-ecosystem-growth"
+        ],
+        "pid": 12794,
+        "seconds": 19.542,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-ecosystem-growth.log"
+      },
+      {
+        "name": "1.21.1-create",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/loopback_player.py",
+          "create",
+          "--plants",
+          "--version",
+          "1.21.1",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.21.1-create"
+        ],
+        "pid": 12812,
+        "seconds": 7.596,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.21.1-create.log"
+      },
+      {
+        "name": "1.21.1-dark-growth",
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/loopback_player.py",
+          "--profile",
+          "dark-growth",
+          "--paint-world",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.21.1-create/corpus",
+          "--version",
+          "1.21.1",
+          "--installed-client",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "--java",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "--eula-file",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt",
+          "--oracle",
+          "<PROJECT>/build/dev/derived/swift-debug/debug/structura-world-oracle",
+          "--run-directory",
+          "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.21.1-dark-growth"
+        ],
+        "pid": 12828,
+        "seconds": 13.264,
+        "exit_code": 0,
+        "log": "<PROJECT>/build/dev/runs/20261129T031147.508477Z-9f7acd/1.21.1-dark-growth.log"
+      }
+    ]
+  },
+  "tests": {
+    "server_growth_client": {
+      "passed": 8,
+      "log": "build/dev/runs/20261129T031147.508477Z-9f7acd/server_growth_client.log",
+      "sha256": "c6352adff70a6982c739a1cd77bbb43d2425eefd2dc2112b92b0ceebf2a6ca31"
+    },
+    "server_bone_meal": {
+      "passed": 30,
+      "log": "build/dev/runs/20261129T031147.508477Z-9f7acd/server_bone_meal.log",
+      "sha256": "81ce1d3a04935560552fc7fdb6f02482375fbf8402681cb5d78ba50d66421523"
+    },
+    "server_growth_cases": {
+      "passed": 5,
+      "log": "build/dev/runs/20261129T031147.508477Z-9f7acd/server_growth_cases.log",
+      "sha256": "6273232de4d3ef7acd4ecafa5c86beeeb974f56586b21089a2990b3f72facbe6"
+    },
+    "server_ecosystem_growth": {
+      "passed": 7,
+      "log": "build/dev/runs/20261129T031147.508477Z-9f7acd/server_ecosystem_growth.log",
+      "sha256": "74c03fc16fde9a2dfeff03db0ec8f472a5a8dfed04e9e982a912b4b7f64faee3"
+    }
+  },
+  "versions": {
+    "1.20.4": {
+      "data_version": 3700,
+      "runtime_sha256": "9221ab461a491bf9661cd8e773a5e662aaa43d600fa7970b8c12bbfb0431b838",
+      "source_unchanged": true,
+      "source_sha256": {
+        "provenance.json": "eac30233d1087d2c6f45699a0f1d16a559a053548701ae78eb2b7fd38ae26ba2",
+        "level.dat": "a4505878e1135348fd049f09afbc44af9454833420df385e23ca99441867d31e",
+        "region/r.0.0.mca": "b6e0fa7acecb042d898613a699d009aac5135366757c5095df1090b5de6ed577",
+        "region/r.1.0.mca": "a8535bc969beac5206c3883f8ceac294cd11f4d973956923d137910f00be3d58"
+      },
+      "creation_record": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-create/server.json",
+      "profiles": {
+        "growth": {
+          "cases": 8,
+          "requested_edits": 49,
+          "accepted_edits": 49,
+          "state_checks_before": 8,
+          "state_checks_after": 9,
+          "native_pid": 12667,
+          "native_record": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-growth/server.json",
+          "native_log": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-growth/server.log",
+          "light_conditions": [
+            "execute positioned 499 112 3 if predicate structura:bone_meal_light",
+            "execute positioned 504 112 3 if predicate structura:bone_meal_light",
+            "execute positioned 509 112 3 if predicate structura:bone_meal_light",
+            "execute positioned 514 112 3 if predicate structura:bone_meal_light",
+            "execute positioned 519 112 3 if predicate structura:bone_meal_light",
+            "execute positioned 524 112 3 if predicate structura:bone_meal_light",
+            "execute positioned 499 112 7 if predicate structura:bone_meal_light",
+            "execute positioned 504 112 7 if predicate structura:bone_meal_light"
+          ],
+          "ticks": {
+            "before": 280,
+            "after": 1282,
+            "minimum": 1000,
+            "elapsed": 1002
+          },
+          "platform_warnings": [
+            "[06:12:01] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ],
+          "errors": [],
+          "unclassified_warnings": [],
+          "before": [
+            {
+              "point": [
+                499,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:wheat",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:carrots",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                509,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:potatoes",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                514,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:beetroots",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                519,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:nether_wart",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                524,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:sweet_berry_bush",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:torchflower_crop",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:pitcher_crop",
+                [
+                  [
+                    "age",
+                    "0"
+                  ],
+                  [
+                    "half",
+                    "lower"
+                  ]
+                ]
+              ]
+            }
+          ],
+          "after": [
+            {
+              "point": [
+                499,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:wheat",
+                [
+                  [
+                    "age",
+                    "7"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:carrots",
+                [
+                  [
+                    "age",
+                    "7"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                509,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:potatoes",
+                [
+                  [
+                    "age",
+                    "7"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                514,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:beetroots",
+                [
+                  [
+                    "age",
+                    "3"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                519,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:nether_wart",
+                [
+                  [
+                    "age",
+                    "3"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                524,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:sweet_berry_bush",
+                [
+                  [
+                    "age",
+                    "3"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:torchflower",
+                []
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:pitcher_crop",
+                [
+                  [
+                    "age",
+                    "4"
+                  ],
+                  [
+                    "half",
+                    "lower"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                504,
+                113,
+                7
+              ],
+              "actual": [
+                "minecraft:pitcher_crop",
+                [
+                  [
+                    "age",
+                    "4"
+                  ],
+                  [
+                    "half",
+                    "upper"
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "dark-growth": {
+          "cases": 8,
+          "requested_edits": 55,
+          "accepted_edits": 55,
+          "state_checks_before": 8,
+          "state_checks_after": 9,
+          "native_pid": 12690,
+          "native_record": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-dark-growth/server.json",
+          "native_log": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-dark-growth/server.log",
+          "light_conditions": [
+            "execute positioned 499 112 3 if predicate structura:dark_growth_light",
+            "execute positioned 504 112 3 if predicate structura:dark_growth_light",
+            "execute positioned 509 112 3 if predicate structura:dark_growth_light",
+            "execute positioned 514 112 3 if predicate structura:dark_growth_light",
+            "execute positioned 519 112 3 if predicate structura:dark_growth_light",
+            "execute positioned 524 112 3 if predicate structura:dark_growth_light",
+            "execute positioned 499 112 7 if predicate structura:dark_growth_light",
+            "execute positioned 504 112 7 if predicate structura:dark_growth_light"
+          ],
+          "ticks": {
+            "before": 278,
+            "after": 1280,
+            "minimum": 1000,
+            "elapsed": 1002
+          },
+          "platform_warnings": [
+            "[06:12:35] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ],
+          "errors": [],
+          "unclassified_warnings": [],
+          "before": [
+            {
+              "point": [
+                499,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:wheat",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:carrots",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                509,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:potatoes",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                514,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:beetroots",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                519,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:nether_wart",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                524,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:sweet_berry_bush",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:torchflower_crop",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:pitcher_crop",
+                [
+                  [
+                    "age",
+                    "0"
+                  ],
+                  [
+                    "half",
+                    "lower"
+                  ]
+                ]
+              ]
+            }
+          ],
+          "after": [
+            {
+              "point": [
+                499,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                509,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                514,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                519,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:nether_wart",
+                [
+                  [
+                    "age",
+                    "3"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                524,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:sweet_berry_bush",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                504,
+                113,
+                7
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            }
+          ]
+        },
+        "other-growth": {
+          "cases": 15,
+          "requested_edits": 95,
+          "accepted_edits": 92,
+          "state_checks_before": 47,
+          "state_checks_after": 54,
+          "native_pid": 12705,
+          "native_record": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-other-growth/server.json",
+          "native_log": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-other-growth/server.log",
+          "light_conditions": [],
+          "ticks": {
+            "before": 272,
+            "after": 1274,
+            "minimum": 1000,
+            "elapsed": 1002
+          },
+          "platform_warnings": [
+            "[06:13:09] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ],
+          "errors": [],
+          "unclassified_warnings": [],
+          "before": [
+            {
+              "point": [
+                499,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:sugar_cane",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                113,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                499,
+                114,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:cactus",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                505,
+                113,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                114,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:bamboo",
+                [
+                  [
+                    "age",
+                    "0"
+                  ],
+                  [
+                    "leaves",
+                    "none"
+                  ],
+                  [
+                    "stage",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                113,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                114,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:kelp",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                517,
+                113,
+                3
+              ],
+              "actual": [
+                "minecraft:water",
+                [
+                  [
+                    "level",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                517,
+                114,
+                3
+              ],
+              "actual": [
+                "minecraft:water",
+                [
+                  [
+                    "level",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                523,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:cocoa",
+                [
+                  [
+                    "age",
+                    "0"
+                  ],
+                  [
+                    "facing",
+                    "east"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:melon_stem",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                500,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                498,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                10
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                8
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:pumpkin_stem",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                506,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                10
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                8
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:twisting_vines",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                113,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                114,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:weeping_vines",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                517,
+                111,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                110,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                523,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:cave_vines",
+                [
+                  [
+                    "age",
+                    "0"
+                  ],
+                  [
+                    "berries",
+                    "false"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                523,
+                111,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                523,
+                110,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:bamboo",
+                [
+                  [
+                    "age",
+                    "1"
+                  ],
+                  [
+                    "leaves",
+                    "large"
+                  ],
+                  [
+                    "stage",
+                    "1"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                113,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                499,
+                114,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:kelp",
+                [
+                  [
+                    "age",
+                    "25"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                505,
+                113,
+                15
+              ],
+              "actual": [
+                "minecraft:water",
+                [
+                  [
+                    "level",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                505,
+                114,
+                15
+              ],
+              "actual": [
+                "minecraft:water",
+                [
+                  [
+                    "level",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:twisting_vines",
+                [
+                  [
+                    "age",
+                    "25"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                113,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                114,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:weeping_vines",
+                [
+                  [
+                    "age",
+                    "25"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                517,
+                111,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                110,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                523,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:cave_vines",
+                [
+                  [
+                    "age",
+                    "25"
+                  ],
+                  [
+                    "berries",
+                    "false"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                523,
+                111,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                523,
+                110,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            }
+          ],
+          "after": [
+            {
+              "point": [
+                499,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:sugar_cane",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                113,
+                3
+              ],
+              "actual": [
+                "minecraft:sugar_cane",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                114,
+                3
+              ],
+              "actual": [
+                "minecraft:sugar_cane",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                115,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:cactus",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                505,
+                113,
+                3
+              ],
+              "actual": [
+                "minecraft:cactus",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                505,
+                114,
+                3
+              ],
+              "actual": [
+                "minecraft:cactus",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                505,
+                115,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:bamboo",
+                [
+                  [
+                    "age",
+                    "0"
+                  ],
+                  [
+                    "leaves",
+                    "none"
+                  ],
+                  [
+                    "stage",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                113,
+                3
+              ],
+              "actual": [
+                "minecraft:bamboo",
+                [
+                  [
+                    "age",
+                    "0"
+                  ],
+                  [
+                    "leaves",
+                    "small"
+                  ],
+                  [
+                    "stage",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                114,
+                3
+              ],
+              "actual": [
+                "minecraft:bamboo",
+                [
+                  [
+                    "age",
+                    "0"
+                  ],
+                  [
+                    "leaves",
+                    "small"
+                  ],
+                  [
+                    "stage",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                115,
+                3
+              ],
+              "actual": [
+                "minecraft:stone",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:kelp_plant",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                113,
+                3
+              ],
+              "actual": [
+                "minecraft:kelp_plant",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                114,
+                3
+              ],
+              "actual": [
+                "minecraft:kelp",
+                [
+                  [
+                    "age",
+                    "2"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                517,
+                115,
+                3
+              ],
+              "actual": [
+                "minecraft:stone",
+                []
+              ]
+            },
+            {
+              "point": [
+                523,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:cocoa",
+                [
+                  [
+                    "age",
+                    "2"
+                  ],
+                  [
+                    "facing",
+                    "east"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:attached_melon_stem",
+                [
+                  [
+                    "facing",
+                    "south"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                500,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                498,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                10
+              ],
+              "actual": [
+                "minecraft:melon",
+                []
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                8
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:attached_pumpkin_stem",
+                [
+                  [
+                    "facing",
+                    "north"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                506,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                10
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                8
+              ],
+              "actual": [
+                "minecraft:pumpkin",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:twisting_vines_plant",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                113,
+                9
+              ],
+              "actual": [
+                "minecraft:twisting_vines_plant",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                114,
+                9
+              ],
+              "actual": [
+                "minecraft:twisting_vines",
+                [
+                  [
+                    "age",
+                    "2"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                115,
+                9
+              ],
+              "actual": [
+                "minecraft:stone",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:weeping_vines_plant",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                111,
+                9
+              ],
+              "actual": [
+                "minecraft:weeping_vines_plant",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                110,
+                9
+              ],
+              "actual": [
+                "minecraft:weeping_vines",
+                [
+                  [
+                    "age",
+                    "2"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                517,
+                109,
+                9
+              ],
+              "actual": [
+                "minecraft:stone",
+                []
+              ]
+            },
+            {
+              "point": [
+                523,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:cave_vines_plant",
+                [
+                  [
+                    "berries",
+                    "false"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                523,
+                111,
+                9
+              ],
+              "actual": [
+                "minecraft:cave_vines_plant",
+                [
+                  [
+                    "berries",
+                    "false"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                523,
+                110,
+                9
+              ],
+              "actual": [
+                "minecraft:cave_vines",
+                [
+                  [
+                    "age",
+                    "2"
+                  ],
+                  [
+                    "berries",
+                    "false"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                523,
+                109,
+                9
+              ],
+              "actual": [
+                "minecraft:stone",
+                []
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:bamboo",
+                [
+                  [
+                    "age",
+                    "1"
+                  ],
+                  [
+                    "leaves",
+                    "large"
+                  ],
+                  [
+                    "stage",
+                    "1"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                113,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                499,
+                114,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:kelp",
+                [
+                  [
+                    "age",
+                    "25"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                505,
+                113,
+                15
+              ],
+              "actual": [
+                "minecraft:water",
+                [
+                  [
+                    "level",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                505,
+                114,
+                15
+              ],
+              "actual": [
+                "minecraft:water",
+                [
+                  [
+                    "level",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:twisting_vines",
+                [
+                  [
+                    "age",
+                    "25"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                113,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                114,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:weeping_vines",
+                [
+                  [
+                    "age",
+                    "25"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                517,
+                111,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                110,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                523,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:cave_vines",
+                [
+                  [
+                    "age",
+                    "25"
+                  ],
+                  [
+                    "berries",
+                    "false"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                523,
+                111,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                523,
+                110,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            }
+          ]
+        },
+        "ecosystem-growth": {
+          "cases": 20,
+          "requested_edits": 114,
+          "accepted_edits": 114,
+          "state_checks_before": 362659,
+          "state_checks_after": 362659,
+          "native_pid": 12728,
+          "native_record": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-ecosystem-growth/server.json",
+          "native_log": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.4-ecosystem-growth/server.log",
+          "light_conditions": [
+            "execute positioned 510 -47 16 if predicate structura:bone_meal_light",
+            "execute positioned 510 -23 16 if predicate structura:bone_meal_light",
+            "execute positioned 510 1 16 if predicate structura:bone_meal_light",
+            "execute positioned 510 25 16 if predicate structura:bone_meal_light",
+            "execute positioned 510 49 16 if predicate structura:bone_meal_light",
+            "execute positioned 510 73 16 if predicate structura:bone_meal_light",
+            "execute positioned 510 73 17 if predicate structura:bone_meal_light",
+            "execute positioned 511 73 16 if predicate structura:bone_meal_light",
+            "execute positioned 511 73 17 if predicate structura:bone_meal_light",
+            "execute positioned 510 97 16 if predicate structura:bone_meal_light",
+            "execute positioned 510 145 16 if predicate structura:bone_meal_light",
+            "execute positioned 510 145 17 if predicate structura:bone_meal_light",
+            "execute positioned 511 145 16 if predicate structura:bone_meal_light",
+            "execute positioned 511 145 17 if predicate structura:bone_meal_light",
+            "execute positioned 510 193 16 if predicate structura:bone_meal_light",
+            "execute positioned 510 193 17 if predicate structura:bone_meal_light",
+            "execute positioned 511 193 16 if predicate structura:bone_meal_light",
+            "execute positioned 511 193 17 if predicate structura:bone_meal_light",
+            "execute positioned 510 241 16 if predicate structura:bone_meal_light"
+          ],
+          "ticks": {
+            "before": 293,
+            "after": 1295,
+            "minimum": 1000,
+            "elapsed": 1002
+          },
+          "platform_warnings": [
+            "[06:13:47] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ],
+          "errors": [],
+          "unclassified_warnings": [],
+          "before": [
+            {
+              "id": "chorus",
+              "point": [
+                510,
+                286,
+                16
+              ],
+              "cells_checked": 13312,
+              "counts": {
+                "minecraft:air": 13281,
+                "minecraft:chorus_flower": 1,
+                "minecraft:dripstone_block": 1,
+                "minecraft:pointed_dripstone": 1,
+                "minecraft:stone": 27,
+                "minecraft:water": 1
+              },
+              "states_sha256": "32a85c28cb3aff904d4ec81133d6b64c1c1d88fb94766e8e79ab3a22b1166ab0"
+            },
+            {
+              "id": "oak",
+              "point": [
+                510,
+                -48,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24548,
+                "minecraft:dirt": 25,
+                "minecraft:oak_sapling": 1,
+                "minecraft:sea_lantern": 2
+              },
+              "states_sha256": "170d29c0be48757294156eb872153af69bc2b3dba14da5d3e54ca0b1a96166ab"
+            },
+            {
+              "id": "spruce",
+              "point": [
+                510,
+                -24,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24548,
+                "minecraft:dirt": 25,
+                "minecraft:sea_lantern": 2,
+                "minecraft:spruce_sapling": 1
+              },
+              "states_sha256": "b110f260d57ec8eedd3d590a25de9c81d0e8959c0e20428155f1cca662f617dd"
+            },
+            {
+              "id": "birch",
+              "point": [
+                510,
+                0,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24548,
+                "minecraft:birch_sapling": 1,
+                "minecraft:dirt": 25,
+                "minecraft:sea_lantern": 2
+              },
+              "states_sha256": "4f306dcb2f265f4d62265835fe1243b1d9d6bb96f45fad9b89bc06050f665253"
+            },
+            {
+              "id": "jungle",
+              "point": [
+                510,
+                24,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24524,
+                "minecraft:dirt": 25,
+                "minecraft:jungle_sapling": 1,
+                "minecraft:sea_lantern": 2,
+                "minecraft:water": 24
+              },
+              "states_sha256": "11be59273786614f17f779d79713827b8c39d5a9fc7a026eb174b7c3d50d59a1"
+            },
+            {
+              "id": "acacia",
+              "point": [
+                510,
+                48,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:acacia_sapling": 1,
+                "minecraft:air": 23476,
+                "minecraft:clay": 1,
+                "minecraft:crimson_nylium": 1,
+                "minecraft:dirt": 36,
+                "minecraft:farmland": 7,
+                "minecraft:mycelium": 1,
+                "minecraft:sand": 2,
+                "minecraft:sea_lantern": 2,
+                "minecraft:soul_sand": 1,
+                "minecraft:stone": 1023,
+                "minecraft:water": 25
+              },
+              "states_sha256": "8f0564c315b0a7e22f40cf08d06d0ef5b687842e94e97417fa92ac3eae85cd34"
+            },
+            {
+              "id": "dark_oak",
+              "point": [
+                510,
+                72,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24431,
+                "minecraft:bamboo": 1,
+                "minecraft:beetroots": 1,
+                "minecraft:cactus": 1,
+                "minecraft:carrots": 1,
+                "minecraft:crimson_fungus": 1,
+                "minecraft:dark_oak_sapling": 4,
+                "minecraft:dirt": 29,
+                "minecraft:glass": 1,
+                "minecraft:glow_lichen": 1,
+                "minecraft:hanging_roots": 1,
+                "minecraft:kelp": 1,
+                "minecraft:lantern": 1,
+                "minecraft:large_fern": 2,
+                "minecraft:lilac": 2,
+                "minecraft:lily_pad": 1,
+                "minecraft:nether_wart": 1,
+                "minecraft:peony": 2,
+                "minecraft:pitcher_crop": 5,
+                "minecraft:pitcher_plant": 2,
+                "minecraft:potatoes": 1,
+                "minecraft:red_mushroom": 1,
+                "minecraft:rose_bush": 2,
+                "minecraft:sea_lantern": 2,
+                "minecraft:seagrass": 1,
+                "minecraft:small_dripleaf": 2,
+                "minecraft:stone": 62,
+                "minecraft:sugar_cane": 1,
+                "minecraft:sunflower": 2,
+                "minecraft:sweet_berry_bush": 1,
+                "minecraft:tall_grass": 2,
+                "minecraft:torch": 1,
+                "minecraft:vine": 1,
+                "minecraft:wall_torch": 1,
+                "minecraft:warped_fungus": 1,
+                "minecraft:warped_nylium": 1,
+                "minecraft:water": 4,
+                "minecraft:wheat": 1
+              },
+              "states_sha256": "48e38cc5dfe635cac3e4ff1201fb8d060f34c6958896a191d7430c1f8fe69655"
+            },
+            {
+              "id": "cherry",
+              "point": [
+                510,
+                96,
+                16
+              ],
+              "cells_checked": 49152,
+              "counts": {
+                "minecraft:air": 49124,
+                "minecraft:cherry_sapling": 1,
+                "minecraft:dirt": 25,
+                "minecraft:sea_lantern": 2
+              },
+              "states_sha256": "23d307674fc3fc7495c3ae240e094b374d65d33f05a4fb7304a25f18b6a8c3ad"
+            },
+            {
+              "id": "spruce-giant",
+              "point": [
+                510,
+                144,
+                16
+              ],
+              "cells_checked": 49152,
+              "counts": {
+                "minecraft:air": 49121,
+                "minecraft:dirt": 25,
+                "minecraft:sea_lantern": 2,
+                "minecraft:spruce_sapling": 4
+              },
+              "states_sha256": "d844aa106c0fff7c42af76883bfee6449e877f41640b64e01a85800fe6797eb6"
+            },
+            {
+              "id": "jungle-giant",
+              "point": [
+                510,
+                192,
+                16
+              ],
+              "cells_checked": 49152,
+              "counts": {
+                "minecraft:air": 49121,
+                "minecraft:dirt": 25,
+                "minecraft:jungle_sapling": 4,
+                "minecraft:sea_lantern": 2
+              },
+              "states_sha256": "5424f15eeabe2b81145a6d49933dd5f436c4c11cfbe64fda5db56d5f276c16b5"
+            },
+            {
+              "id": "mangrove",
+              "point": [
+                510,
+                240,
+                16
+              ],
+              "cells_checked": 54272,
+              "counts": {
+                "minecraft:air": 54244,
+                "minecraft:dirt": 25,
+                "minecraft:mangrove_propagule": 1,
+                "minecraft:sea_lantern": 2
+              },
+              "states_sha256": "f4fdca68e5b6fd0087a7e16607edcd301b0452f80678de6297dd6f08c8a0f266"
+            },
+            {
+              "id": "red_mushroom",
+              "point": [
+                499,
+                300,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:air": 21,
+                "minecraft:red_mushroom": 4
+              },
+              "states_sha256": "1bfc9027f04705ef4e89c43b92c488367d3ce225a0aa85c9291d3154f5b05c6a"
+            },
+            {
+              "id": "brown_mushroom",
+              "point": [
+                505,
+                300,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:air": 21,
+                "minecraft:brown_mushroom": 4
+              },
+              "states_sha256": "80250cc6f7bbabcb8bbe8fd28663693e1b42f3430dca9db82b945346b52793b9"
+            },
+            {
+              "id": "grass_block",
+              "point": [
+                511,
+                299,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:dirt": 24,
+                "minecraft:grass_block": 1
+              },
+              "states_sha256": "cc93730beb18848d625b1aaed7c6062f33d79993b17c62d4ede2498d8b574e62"
+            },
+            {
+              "id": "mycelium",
+              "point": [
+                517,
+                299,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:dirt": 24,
+                "minecraft:mycelium": 1
+              },
+              "states_sha256": "1a50f6e5287a8c05053469d7ce9a923280d1096e31a6661d73f5d74bb2ae6c62"
+            },
+            {
+              "id": "vine",
+              "point": [
+                523,
+                300,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:air": 19,
+                "minecraft:stone": 5,
+                "minecraft:vine": 1
+              },
+              "states_sha256": "bdc17073732771ddec84d4b1cef298e9c19385a3cff1e532e094466278624b33"
+            },
+            {
+              "id": "bamboo_sapling",
+              "point": [
+                499,
+                300,
+                9
+              ],
+              "cells_checked": 3,
+              "counts": {
+                "minecraft:air": 2,
+                "minecraft:bamboo_sapling": 1
+              },
+              "states_sha256": "2f7dfd98418ce87288fbc6a3e7e416ff9b1d697eeef9cbe0e9cee9629609a227"
+            },
+            {
+              "id": "hanging_propagule",
+              "point": [
+                505,
+                300,
+                9
+              ],
+              "cells_checked": 1,
+              "counts": {
+                "minecraft:mangrove_propagule": 1
+              },
+              "states_sha256": "e925340086679566ec72af20a4cf1c4a76dfc340a2ae34890f62986634af07db"
+            },
+            {
+              "id": "dripstone",
+              "point": [
+                511,
+                296,
+                9
+              ],
+              "cells_checked": 7,
+              "counts": {
+                "minecraft:air": 6,
+                "minecraft:pointed_dripstone": 1
+              },
+              "states_sha256": "8988ad64243c5ba714296e4ff109d16d08aaec6e310b2ed6c6f2f18fd7809617"
+            },
+            {
+              "id": "amethyst",
+              "point": [
+                523,
+                302,
+                15
+              ],
+              "cells_checked": 27,
+              "counts": {
+                "minecraft:air": 26,
+                "minecraft:budding_amethyst": 1
+              },
+              "states_sha256": "8658c434292c1fcf027f0abc62d037655518092fcd007404c175ec540e293679"
+            }
+          ],
+          "after": [
+            {
+              "id": "chorus",
+              "point": [
+                510,
+                286,
+                16
+              ],
+              "cells_checked": 13312,
+              "counts": {
+                "minecraft:air": 13259,
+                "minecraft:chorus_flower": 3,
+                "minecraft:chorus_plant": 14,
+                "minecraft:dripstone_block": 1,
+                "minecraft:pointed_dripstone": 7,
+                "minecraft:stone": 27,
+                "minecraft:water": 1
+              },
+              "states_sha256": "03935e35144526eb52173437939c1454406646ea23f81f4dcc915832682cc9aa"
+            },
+            {
+              "id": "oak",
+              "point": [
+                510,
+                -48,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24465,
+                "minecraft:dirt": 25,
+                "minecraft:oak_leaves": 56,
+                "minecraft:oak_log": 4,
+                "minecraft:sea_lantern": 2,
+                "minecraft:water": 24
+              },
+              "states_sha256": "8632ea1cd19faeaf5274a23aea16845fa6d18b2e3ca44afdd8b0714d2f9825eb"
+            },
+            {
+              "id": "spruce",
+              "point": [
+                510,
+                -24,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24415,
+                "minecraft:dirt": 25,
+                "minecraft:sea_lantern": 2,
+                "minecraft:spruce_leaves": 103,
+                "minecraft:spruce_log": 7,
+                "minecraft:water": 24
+              },
+              "states_sha256": "77c09a82ec111283480c863b4476935b25ed58430c1180678efab6e1fc531c07"
+            },
+            {
+              "id": "birch",
+              "point": [
+                510,
+                0,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24462,
+                "minecraft:birch_leaves": 56,
+                "minecraft:birch_log": 7,
+                "minecraft:dirt": 25,
+                "minecraft:sea_lantern": 2,
+                "minecraft:water": 24
+              },
+              "states_sha256": "0884f62512c9ba23e474e2937f35c7780804bb53bad06cd4a413d59f287bdc34"
+            },
+            {
+              "id": "jungle",
+              "point": [
+                510,
+                24,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24466,
+                "minecraft:dirt": 25,
+                "minecraft:jungle_leaves": 52,
+                "minecraft:jungle_log": 7,
+                "minecraft:sea_lantern": 2,
+                "minecraft:water": 24
+              },
+              "states_sha256": "492b59385b7d16e1b0c13ee1b805f92b82ded5beda751e37c35d5ff241640d31"
+            },
+            {
+              "id": "acacia",
+              "point": [
+                510,
+                48,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:acacia_leaves": 57,
+                "minecraft:acacia_log": 7,
+                "minecraft:air": 23413,
+                "minecraft:clay": 1,
+                "minecraft:crimson_nylium": 1,
+                "minecraft:dirt": 40,
+                "minecraft:farmland": 3,
+                "minecraft:mycelium": 1,
+                "minecraft:sand": 2,
+                "minecraft:sea_lantern": 2,
+                "minecraft:soul_sand": 1,
+                "minecraft:stone": 1023,
+                "minecraft:water": 25
+              },
+              "states_sha256": "9f36cfdd270dde276624e459795c0bdd8175c47d7cd76e7fb4cc378435fbd916"
+            },
+            {
+              "id": "dark_oak",
+              "point": [
+                510,
+                72,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24195,
+                "minecraft:bamboo": 16,
+                "minecraft:beetroots": 1,
+                "minecraft:cactus": 3,
+                "minecraft:crimson_fungus": 1,
+                "minecraft:dark_oak_leaves": 118,
+                "minecraft:dark_oak_log": 38,
+                "minecraft:dirt": 29,
+                "minecraft:glass": 1,
+                "minecraft:glow_lichen": 1,
+                "minecraft:hanging_roots": 1,
+                "minecraft:kelp": 1,
+                "minecraft:lantern": 1,
+                "minecraft:large_fern": 2,
+                "minecraft:lilac": 2,
+                "minecraft:lily_pad": 1,
+                "minecraft:nether_wart": 1,
+                "minecraft:peony": 2,
+                "minecraft:pitcher_crop": 4,
+                "minecraft:pitcher_plant": 2,
+                "minecraft:red_mushroom": 5,
+                "minecraft:rose_bush": 2,
+                "minecraft:sea_lantern": 2,
+                "minecraft:seagrass": 1,
+                "minecraft:small_dripleaf": 2,
+                "minecraft:stone": 62,
+                "minecraft:sugar_cane": 3,
+                "minecraft:sunflower": 2,
+                "minecraft:sweet_berry_bush": 1,
+                "minecraft:tall_grass": 2,
+                "minecraft:torch": 1,
+                "minecraft:vine": 66,
+                "minecraft:wall_torch": 1,
+                "minecraft:warped_fungus": 1,
+                "minecraft:warped_nylium": 1,
+                "minecraft:water": 4
+              },
+              "states_sha256": "27f56e3342a11dae4a6846b0b2862907e298d66a3a5575642ba43f869780d72b"
+            },
+            {
+              "id": "cherry",
+              "point": [
+                510,
+                96,
+                16
+              ],
+              "cells_checked": 49152,
+              "counts": {
+                "minecraft:air": 48784,
+                "minecraft:cherry_leaves": 268,
+                "minecraft:cherry_log": 14,
+                "minecraft:dirt": 25,
+                "minecraft:sea_lantern": 2,
+                "minecraft:vine": 59
+              },
+              "states_sha256": "e9b656ba497a9eb375607d742628401cd21652e60c2a51720365b52f36656844"
+            },
+            {
+              "id": "spruce-giant",
+              "point": [
+                510,
+                144,
+                16
+              ],
+              "cells_checked": 49152,
+              "counts": {
+                "minecraft:air": 48230,
+                "minecraft:podzol": 25,
+                "minecraft:sea_lantern": 2,
+                "minecraft:spruce_leaves": 115,
+                "minecraft:spruce_log": 89,
+                "minecraft:vine": 691
+              },
+              "states_sha256": "d7d5e70e865a569db6ac8912bc7b6df3e0a01de521c52e05dfd5e563bed7de77"
+            },
+            {
+              "id": "jungle-giant",
+              "point": [
+                510,
+                192,
+                16
+              ],
+              "cells_checked": 49152,
+              "counts": {
+                "minecraft:air": 48084,
+                "minecraft:dirt": 25,
+                "minecraft:jungle_leaves": 257,
+                "minecraft:jungle_log": 77,
+                "minecraft:sea_lantern": 2,
+                "minecraft:vine": 707
+              },
+              "states_sha256": "169904848b55aaaffcd2ea1e1da01119397783ba5279a3fbf2364345b6a3bf00"
+            },
+            {
+              "id": "mangrove",
+              "point": [
+                510,
+                240,
+                16
+              ],
+              "cells_checked": 54272,
+              "counts": {
+                "minecraft:air": 53981,
+                "minecraft:dirt": 25,
+                "minecraft:mangrove_leaves": 110,
+                "minecraft:mangrove_log": 5,
+                "minecraft:mangrove_roots": 17,
+                "minecraft:moss_carpet": 2,
+                "minecraft:sea_lantern": 2,
+                "minecraft:vine": 130
+              },
+              "states_sha256": "0787162503e0c4c29b2ddca1812fd603cbf78f055f01312e0ee75951ba6710b7"
+            },
+            {
+              "id": "red_mushroom",
+              "point": [
+                499,
+                300,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:air": 20,
+                "minecraft:red_mushroom": 5
+              },
+              "states_sha256": "765e63bed63b20d845bd82bf04d2977a399e9a62339aa8dae5ea9d4f584346a8"
+            },
+            {
+              "id": "brown_mushroom",
+              "point": [
+                505,
+                300,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:air": 20,
+                "minecraft:brown_mushroom": 5
+              },
+              "states_sha256": "ba6cbdbe0d6829a8b4e39f3969fec6d882a128763fed2f13ad131ca5c81c078f"
+            },
+            {
+              "id": "grass_block",
+              "point": [
+                511,
+                299,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:grass_block": 25
+              },
+              "states_sha256": "e2e3e591274090b7e3f5a38a3ddb6101dc3c2420c613420c157b33dfbdd0684d"
+            },
+            {
+              "id": "mycelium",
+              "point": [
+                517,
+                299,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:mycelium": 25
+              },
+              "states_sha256": "b921bd1d4e5eafbc4e09154c2e67e2993e98c4f3e97dd4d554b0174222c17c1f"
+            },
+            {
+              "id": "vine",
+              "point": [
+                523,
+                300,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:air": 16,
+                "minecraft:stone": 5,
+                "minecraft:vine": 4
+              },
+              "states_sha256": "0215db8eb472fd973389180ee4198e8e8744a75b2baf49a3ad30003e07c61d1a"
+            },
+            {
+              "id": "bamboo_sapling",
+              "point": [
+                499,
+                300,
+                9
+              ],
+              "cells_checked": 3,
+              "counts": {
+                "minecraft:bamboo": 3
+              },
+              "states_sha256": "49843f2319e68678d9ecce473045ece0268784e915d707bd9172610baafa5e18"
+            },
+            {
+              "id": "hanging_propagule",
+              "point": [
+                505,
+                300,
+                9
+              ],
+              "cells_checked": 1,
+              "counts": {
+                "minecraft:mangrove_propagule": 1
+              },
+              "states_sha256": "7b03331259b64b9c149deef56a3bc6c33a51bced802d26feb3174ebe6306074a"
+            },
+            {
+              "id": "dripstone",
+              "point": [
+                511,
+                296,
+                9
+              ],
+              "cells_checked": 7,
+              "counts": {
+                "minecraft:pointed_dripstone": 7
+              },
+              "states_sha256": "f030e098bf1a06b03222f70ea8307e9256dcce5353ff60e5a600ab5ee12dd572"
+            },
+            {
+              "id": "amethyst",
+              "point": [
+                523,
+                302,
+                15
+              ],
+              "cells_checked": 27,
+              "counts": {
+                "minecraft:air": 20,
+                "minecraft:amethyst_cluster": 6,
+                "minecraft:budding_amethyst": 1
+              },
+              "states_sha256": "1eceff49b7d6d1fe3bdc48e9fa4ac2ef42843a1d2e1cf0da48e90a8d0b87e96b"
+            }
+          ]
+        }
+      },
+      "case_total": 51
+    },
+    "1.20.5": {
+      "data_version": 3837,
+      "runtime_sha256": "49d5949adbb1021a7eb00c1b949f9e39934b10249cbf86d25004774d1b3ff510",
+      "source_unchanged": true,
+      "source_sha256": {
+        "provenance.json": "f783220b66dff981e0cc2a2c66ca8919de9b4a77ef4ff471e4bd1b755edceaf8",
+        "level.dat": "cbc3ea9009afa74136b344e6d74013246cb629794dfad6e268864961ce67b255",
+        "region/r.0.0.mca": "1e22fe7fbdc669e2a08a9b2bc113ef8a61e83383ca601b3315a49caa44bd547f",
+        "region/r.1.0.mca": "aaf436fe2565b95bb5a5082267f3c3d8a1e1283c5d853192344ae9f1b670ef26"
+      },
+      "creation_record": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-create/server.json",
+      "profiles": {
+        "growth": {
+          "cases": 8,
+          "requested_edits": 49,
+          "accepted_edits": 49,
+          "state_checks_before": 8,
+          "state_checks_after": 9,
+          "native_pid": 12753,
+          "native_record": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-growth/server.json",
+          "native_log": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-growth/server.log",
+          "light_conditions": [
+            "execute positioned 499 112 3 if predicate structura:bone_meal_light",
+            "execute positioned 504 112 3 if predicate structura:bone_meal_light",
+            "execute positioned 509 112 3 if predicate structura:bone_meal_light",
+            "execute positioned 514 112 3 if predicate structura:bone_meal_light",
+            "execute positioned 519 112 3 if predicate structura:bone_meal_light",
+            "execute positioned 524 112 3 if predicate structura:bone_meal_light",
+            "execute positioned 499 112 7 if predicate structura:bone_meal_light",
+            "execute positioned 504 112 7 if predicate structura:bone_meal_light"
+          ],
+          "ticks": {
+            "before": 268,
+            "after": 1270,
+            "minimum": 1000,
+            "elapsed": 1002
+          },
+          "platform_warnings": [],
+          "errors": [],
+          "unclassified_warnings": [],
+          "before": [
+            {
+              "point": [
+                499,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:wheat",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:carrots",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                509,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:potatoes",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                514,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:beetroots",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                519,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:nether_wart",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                524,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:sweet_berry_bush",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:torchflower_crop",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:pitcher_crop",
+                [
+                  [
+                    "age",
+                    "0"
+                  ],
+                  [
+                    "half",
+                    "lower"
+                  ]
+                ]
+              ]
+            }
+          ],
+          "after": [
+            {
+              "point": [
+                499,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:wheat",
+                [
+                  [
+                    "age",
+                    "7"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:carrots",
+                [
+                  [
+                    "age",
+                    "7"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                509,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:potatoes",
+                [
+                  [
+                    "age",
+                    "7"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                514,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:beetroots",
+                [
+                  [
+                    "age",
+                    "3"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                519,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:nether_wart",
+                [
+                  [
+                    "age",
+                    "3"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                524,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:sweet_berry_bush",
+                [
+                  [
+                    "age",
+                    "3"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:torchflower",
+                []
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:pitcher_crop",
+                [
+                  [
+                    "age",
+                    "4"
+                  ],
+                  [
+                    "half",
+                    "lower"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                504,
+                113,
+                7
+              ],
+              "actual": [
+                "minecraft:pitcher_crop",
+                [
+                  [
+                    "age",
+                    "4"
+                  ],
+                  [
+                    "half",
+                    "upper"
+                  ]
+                ]
+              ]
+            }
+          ]
+        },
+        "dark-growth": {
+          "cases": 8,
+          "requested_edits": 55,
+          "accepted_edits": 55,
+          "state_checks_before": 8,
+          "state_checks_after": 9,
+          "native_pid": 12767,
+          "native_record": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-dark-growth/server.json",
+          "native_log": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-dark-growth/server.log",
+          "light_conditions": [
+            "execute positioned 499 112 3 if predicate structura:dark_growth_light",
+            "execute positioned 504 112 3 if predicate structura:dark_growth_light",
+            "execute positioned 509 112 3 if predicate structura:dark_growth_light",
+            "execute positioned 514 112 3 if predicate structura:dark_growth_light",
+            "execute positioned 519 112 3 if predicate structura:dark_growth_light",
+            "execute positioned 524 112 3 if predicate structura:dark_growth_light",
+            "execute positioned 499 112 7 if predicate structura:dark_growth_light",
+            "execute positioned 504 112 7 if predicate structura:dark_growth_light"
+          ],
+          "ticks": {
+            "before": 269,
+            "after": 1271,
+            "minimum": 1000,
+            "elapsed": 1002
+          },
+          "platform_warnings": [],
+          "errors": [],
+          "unclassified_warnings": [],
+          "before": [
+            {
+              "point": [
+                499,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:wheat",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:carrots",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                509,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:potatoes",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                514,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:beetroots",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                519,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:nether_wart",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                524,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:sweet_berry_bush",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:torchflower_crop",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:pitcher_crop",
+                [
+                  [
+                    "age",
+                    "0"
+                  ],
+                  [
+                    "half",
+                    "lower"
+                  ]
+                ]
+              ]
+            }
+          ],
+          "after": [
+            {
+              "point": [
+                499,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                509,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                514,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                519,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:nether_wart",
+                [
+                  [
+                    "age",
+                    "3"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                524,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:sweet_berry_bush",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                504,
+                113,
+                7
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            }
+          ]
+        },
+        "other-growth": {
+          "cases": 15,
+          "requested_edits": 95,
+          "accepted_edits": 92,
+          "state_checks_before": 47,
+          "state_checks_after": 54,
+          "native_pid": 12782,
+          "native_record": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-other-growth/server.json",
+          "native_log": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-other-growth/server.log",
+          "light_conditions": [],
+          "ticks": {
+            "before": 263,
+            "after": 1265,
+            "minimum": 1000,
+            "elapsed": 1002
+          },
+          "platform_warnings": [],
+          "errors": [],
+          "unclassified_warnings": [],
+          "before": [
+            {
+              "point": [
+                499,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:sugar_cane",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                113,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                499,
+                114,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:cactus",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                505,
+                113,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                114,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:bamboo",
+                [
+                  [
+                    "age",
+                    "0"
+                  ],
+                  [
+                    "leaves",
+                    "none"
+                  ],
+                  [
+                    "stage",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                113,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                114,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:kelp",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                517,
+                113,
+                3
+              ],
+              "actual": [
+                "minecraft:water",
+                [
+                  [
+                    "level",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                517,
+                114,
+                3
+              ],
+              "actual": [
+                "minecraft:water",
+                [
+                  [
+                    "level",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                523,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:cocoa",
+                [
+                  [
+                    "age",
+                    "0"
+                  ],
+                  [
+                    "facing",
+                    "east"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:melon_stem",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                500,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                498,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                10
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                8
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:pumpkin_stem",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                506,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                10
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                8
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:twisting_vines",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                113,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                114,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:weeping_vines",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                517,
+                111,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                110,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                523,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:cave_vines",
+                [
+                  [
+                    "age",
+                    "0"
+                  ],
+                  [
+                    "berries",
+                    "false"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                523,
+                111,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                523,
+                110,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:bamboo",
+                [
+                  [
+                    "age",
+                    "1"
+                  ],
+                  [
+                    "leaves",
+                    "large"
+                  ],
+                  [
+                    "stage",
+                    "1"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                113,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                499,
+                114,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:kelp",
+                [
+                  [
+                    "age",
+                    "25"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                505,
+                113,
+                15
+              ],
+              "actual": [
+                "minecraft:water",
+                [
+                  [
+                    "level",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                505,
+                114,
+                15
+              ],
+              "actual": [
+                "minecraft:water",
+                [
+                  [
+                    "level",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:twisting_vines",
+                [
+                  [
+                    "age",
+                    "25"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                113,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                114,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:weeping_vines",
+                [
+                  [
+                    "age",
+                    "25"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                517,
+                111,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                110,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                523,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:cave_vines",
+                [
+                  [
+                    "age",
+                    "25"
+                  ],
+                  [
+                    "berries",
+                    "false"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                523,
+                111,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                523,
+                110,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            }
+          ],
+          "after": [
+            {
+              "point": [
+                499,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:sugar_cane",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                113,
+                3
+              ],
+              "actual": [
+                "minecraft:sugar_cane",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                114,
+                3
+              ],
+              "actual": [
+                "minecraft:sugar_cane",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                115,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:cactus",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                505,
+                113,
+                3
+              ],
+              "actual": [
+                "minecraft:cactus",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                505,
+                114,
+                3
+              ],
+              "actual": [
+                "minecraft:cactus",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                505,
+                115,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:bamboo",
+                [
+                  [
+                    "age",
+                    "0"
+                  ],
+                  [
+                    "leaves",
+                    "none"
+                  ],
+                  [
+                    "stage",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                113,
+                3
+              ],
+              "actual": [
+                "minecraft:bamboo",
+                [
+                  [
+                    "age",
+                    "0"
+                  ],
+                  [
+                    "leaves",
+                    "small"
+                  ],
+                  [
+                    "stage",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                114,
+                3
+              ],
+              "actual": [
+                "minecraft:bamboo",
+                [
+                  [
+                    "age",
+                    "0"
+                  ],
+                  [
+                    "leaves",
+                    "small"
+                  ],
+                  [
+                    "stage",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                115,
+                3
+              ],
+              "actual": [
+                "minecraft:stone",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:kelp_plant",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                113,
+                3
+              ],
+              "actual": [
+                "minecraft:kelp_plant",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                114,
+                3
+              ],
+              "actual": [
+                "minecraft:kelp",
+                [
+                  [
+                    "age",
+                    "2"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                517,
+                115,
+                3
+              ],
+              "actual": [
+                "minecraft:stone",
+                []
+              ]
+            },
+            {
+              "point": [
+                523,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:cocoa",
+                [
+                  [
+                    "age",
+                    "2"
+                  ],
+                  [
+                    "facing",
+                    "east"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:attached_melon_stem",
+                [
+                  [
+                    "facing",
+                    "north"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                500,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                498,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                10
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                8
+              ],
+              "actual": [
+                "minecraft:melon",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:attached_pumpkin_stem",
+                [
+                  [
+                    "facing",
+                    "east"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                506,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:pumpkin",
+                []
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                10
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                8
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:twisting_vines_plant",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                113,
+                9
+              ],
+              "actual": [
+                "minecraft:twisting_vines_plant",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                114,
+                9
+              ],
+              "actual": [
+                "minecraft:twisting_vines",
+                [
+                  [
+                    "age",
+                    "2"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                115,
+                9
+              ],
+              "actual": [
+                "minecraft:stone",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:weeping_vines_plant",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                111,
+                9
+              ],
+              "actual": [
+                "minecraft:weeping_vines_plant",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                110,
+                9
+              ],
+              "actual": [
+                "minecraft:weeping_vines",
+                [
+                  [
+                    "age",
+                    "2"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                517,
+                109,
+                9
+              ],
+              "actual": [
+                "minecraft:stone",
+                []
+              ]
+            },
+            {
+              "point": [
+                523,
+                112,
+                9
+              ],
+              "actual": [
+                "minecraft:cave_vines_plant",
+                [
+                  [
+                    "berries",
+                    "false"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                523,
+                111,
+                9
+              ],
+              "actual": [
+                "minecraft:cave_vines_plant",
+                [
+                  [
+                    "berries",
+                    "false"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                523,
+                110,
+                9
+              ],
+              "actual": [
+                "minecraft:cave_vines",
+                [
+                  [
+                    "age",
+                    "2"
+                  ],
+                  [
+                    "berries",
+                    "true"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                523,
+                109,
+                9
+              ],
+              "actual": [
+                "minecraft:stone",
+                []
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:bamboo",
+                [
+                  [
+                    "age",
+                    "1"
+                  ],
+                  [
+                    "leaves",
+                    "large"
+                  ],
+                  [
+                    "stage",
+                    "1"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                113,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                499,
+                114,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                505,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:kelp",
+                [
+                  [
+                    "age",
+                    "25"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                505,
+                113,
+                15
+              ],
+              "actual": [
+                "minecraft:water",
+                [
+                  [
+                    "level",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                505,
+                114,
+                15
+              ],
+              "actual": [
+                "minecraft:water",
+                [
+                  [
+                    "level",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:twisting_vines",
+                [
+                  [
+                    "age",
+                    "25"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                511,
+                113,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                511,
+                114,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:weeping_vines",
+                [
+                  [
+                    "age",
+                    "25"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                517,
+                111,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                517,
+                110,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                523,
+                112,
+                15
+              ],
+              "actual": [
+                "minecraft:cave_vines",
+                [
+                  [
+                    "age",
+                    "25"
+                  ],
+                  [
+                    "berries",
+                    "false"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                523,
+                111,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                523,
+                110,
+                15
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            }
+          ]
+        },
+        "ecosystem-growth": {
+          "cases": 20,
+          "requested_edits": 114,
+          "accepted_edits": 114,
+          "state_checks_before": 362659,
+          "state_checks_after": 362659,
+          "native_pid": 12799,
+          "native_record": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-ecosystem-growth/server.json",
+          "native_log": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.20.5-ecosystem-growth/server.log",
+          "light_conditions": [
+            "execute positioned 510 -47 16 if predicate structura:bone_meal_light",
+            "execute positioned 510 -23 16 if predicate structura:bone_meal_light",
+            "execute positioned 510 1 16 if predicate structura:bone_meal_light",
+            "execute positioned 510 25 16 if predicate structura:bone_meal_light",
+            "execute positioned 510 49 16 if predicate structura:bone_meal_light",
+            "execute positioned 510 73 16 if predicate structura:bone_meal_light",
+            "execute positioned 510 73 17 if predicate structura:bone_meal_light",
+            "execute positioned 511 73 16 if predicate structura:bone_meal_light",
+            "execute positioned 511 73 17 if predicate structura:bone_meal_light",
+            "execute positioned 510 97 16 if predicate structura:bone_meal_light",
+            "execute positioned 510 145 16 if predicate structura:bone_meal_light",
+            "execute positioned 510 145 17 if predicate structura:bone_meal_light",
+            "execute positioned 511 145 16 if predicate structura:bone_meal_light",
+            "execute positioned 511 145 17 if predicate structura:bone_meal_light",
+            "execute positioned 510 193 16 if predicate structura:bone_meal_light",
+            "execute positioned 510 193 17 if predicate structura:bone_meal_light",
+            "execute positioned 511 193 16 if predicate structura:bone_meal_light",
+            "execute positioned 511 193 17 if predicate structura:bone_meal_light",
+            "execute positioned 510 241 16 if predicate structura:bone_meal_light"
+          ],
+          "ticks": {
+            "before": 278,
+            "after": 1280,
+            "minimum": 1000,
+            "elapsed": 1002
+          },
+          "platform_warnings": [],
+          "errors": [],
+          "unclassified_warnings": [],
+          "before": [
+            {
+              "id": "chorus",
+              "point": [
+                510,
+                286,
+                16
+              ],
+              "cells_checked": 13312,
+              "counts": {
+                "minecraft:air": 13281,
+                "minecraft:chorus_flower": 1,
+                "minecraft:dripstone_block": 1,
+                "minecraft:pointed_dripstone": 1,
+                "minecraft:stone": 27,
+                "minecraft:water": 1
+              },
+              "states_sha256": "32a85c28cb3aff904d4ec81133d6b64c1c1d88fb94766e8e79ab3a22b1166ab0"
+            },
+            {
+              "id": "oak",
+              "point": [
+                510,
+                -48,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24548,
+                "minecraft:dirt": 25,
+                "minecraft:oak_sapling": 1,
+                "minecraft:sea_lantern": 2
+              },
+              "states_sha256": "170d29c0be48757294156eb872153af69bc2b3dba14da5d3e54ca0b1a96166ab"
+            },
+            {
+              "id": "spruce",
+              "point": [
+                510,
+                -24,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24548,
+                "minecraft:dirt": 25,
+                "minecraft:sea_lantern": 2,
+                "minecraft:spruce_sapling": 1
+              },
+              "states_sha256": "b110f260d57ec8eedd3d590a25de9c81d0e8959c0e20428155f1cca662f617dd"
+            },
+            {
+              "id": "birch",
+              "point": [
+                510,
+                0,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24548,
+                "minecraft:birch_sapling": 1,
+                "minecraft:dirt": 25,
+                "minecraft:sea_lantern": 2
+              },
+              "states_sha256": "4f306dcb2f265f4d62265835fe1243b1d9d6bb96f45fad9b89bc06050f665253"
+            },
+            {
+              "id": "jungle",
+              "point": [
+                510,
+                24,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24524,
+                "minecraft:dirt": 25,
+                "minecraft:jungle_sapling": 1,
+                "minecraft:sea_lantern": 2,
+                "minecraft:water": 24
+              },
+              "states_sha256": "11be59273786614f17f779d79713827b8c39d5a9fc7a026eb174b7c3d50d59a1"
+            },
+            {
+              "id": "acacia",
+              "point": [
+                510,
+                48,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:acacia_sapling": 1,
+                "minecraft:air": 23476,
+                "minecraft:clay": 1,
+                "minecraft:crimson_nylium": 1,
+                "minecraft:dirt": 36,
+                "minecraft:farmland": 7,
+                "minecraft:mycelium": 1,
+                "minecraft:sand": 2,
+                "minecraft:sea_lantern": 2,
+                "minecraft:soul_sand": 1,
+                "minecraft:stone": 1023,
+                "minecraft:water": 25
+              },
+              "states_sha256": "8f0564c315b0a7e22f40cf08d06d0ef5b687842e94e97417fa92ac3eae85cd34"
+            },
+            {
+              "id": "dark_oak",
+              "point": [
+                510,
+                72,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24431,
+                "minecraft:bamboo": 1,
+                "minecraft:beetroots": 1,
+                "minecraft:cactus": 1,
+                "minecraft:carrots": 1,
+                "minecraft:crimson_fungus": 1,
+                "minecraft:dark_oak_sapling": 4,
+                "minecraft:dirt": 29,
+                "minecraft:glass": 1,
+                "minecraft:glow_lichen": 1,
+                "minecraft:hanging_roots": 1,
+                "minecraft:kelp": 1,
+                "minecraft:lantern": 1,
+                "minecraft:large_fern": 2,
+                "minecraft:lilac": 2,
+                "minecraft:lily_pad": 1,
+                "minecraft:nether_wart": 1,
+                "minecraft:peony": 2,
+                "minecraft:pitcher_crop": 5,
+                "minecraft:pitcher_plant": 2,
+                "minecraft:potatoes": 1,
+                "minecraft:red_mushroom": 1,
+                "minecraft:rose_bush": 2,
+                "minecraft:sea_lantern": 2,
+                "minecraft:seagrass": 1,
+                "minecraft:small_dripleaf": 2,
+                "minecraft:stone": 62,
+                "minecraft:sugar_cane": 1,
+                "minecraft:sunflower": 2,
+                "minecraft:sweet_berry_bush": 1,
+                "minecraft:tall_grass": 2,
+                "minecraft:torch": 1,
+                "minecraft:vine": 1,
+                "minecraft:wall_torch": 1,
+                "minecraft:warped_fungus": 1,
+                "minecraft:warped_nylium": 1,
+                "minecraft:water": 4,
+                "minecraft:wheat": 1
+              },
+              "states_sha256": "48e38cc5dfe635cac3e4ff1201fb8d060f34c6958896a191d7430c1f8fe69655"
+            },
+            {
+              "id": "cherry",
+              "point": [
+                510,
+                96,
+                16
+              ],
+              "cells_checked": 49152,
+              "counts": {
+                "minecraft:air": 49124,
+                "minecraft:cherry_sapling": 1,
+                "minecraft:dirt": 25,
+                "minecraft:sea_lantern": 2
+              },
+              "states_sha256": "23d307674fc3fc7495c3ae240e094b374d65d33f05a4fb7304a25f18b6a8c3ad"
+            },
+            {
+              "id": "spruce-giant",
+              "point": [
+                510,
+                144,
+                16
+              ],
+              "cells_checked": 49152,
+              "counts": {
+                "minecraft:air": 49121,
+                "minecraft:dirt": 25,
+                "minecraft:sea_lantern": 2,
+                "minecraft:spruce_sapling": 4
+              },
+              "states_sha256": "d844aa106c0fff7c42af76883bfee6449e877f41640b64e01a85800fe6797eb6"
+            },
+            {
+              "id": "jungle-giant",
+              "point": [
+                510,
+                192,
+                16
+              ],
+              "cells_checked": 49152,
+              "counts": {
+                "minecraft:air": 49121,
+                "minecraft:dirt": 25,
+                "minecraft:jungle_sapling": 4,
+                "minecraft:sea_lantern": 2
+              },
+              "states_sha256": "5424f15eeabe2b81145a6d49933dd5f436c4c11cfbe64fda5db56d5f276c16b5"
+            },
+            {
+              "id": "mangrove",
+              "point": [
+                510,
+                240,
+                16
+              ],
+              "cells_checked": 54272,
+              "counts": {
+                "minecraft:air": 54244,
+                "minecraft:dirt": 25,
+                "minecraft:mangrove_propagule": 1,
+                "minecraft:sea_lantern": 2
+              },
+              "states_sha256": "f4fdca68e5b6fd0087a7e16607edcd301b0452f80678de6297dd6f08c8a0f266"
+            },
+            {
+              "id": "red_mushroom",
+              "point": [
+                499,
+                300,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:air": 21,
+                "minecraft:red_mushroom": 4
+              },
+              "states_sha256": "1bfc9027f04705ef4e89c43b92c488367d3ce225a0aa85c9291d3154f5b05c6a"
+            },
+            {
+              "id": "brown_mushroom",
+              "point": [
+                505,
+                300,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:air": 21,
+                "minecraft:brown_mushroom": 4
+              },
+              "states_sha256": "80250cc6f7bbabcb8bbe8fd28663693e1b42f3430dca9db82b945346b52793b9"
+            },
+            {
+              "id": "grass_block",
+              "point": [
+                511,
+                299,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:dirt": 24,
+                "minecraft:grass_block": 1
+              },
+              "states_sha256": "cc93730beb18848d625b1aaed7c6062f33d79993b17c62d4ede2498d8b574e62"
+            },
+            {
+              "id": "mycelium",
+              "point": [
+                517,
+                299,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:dirt": 24,
+                "minecraft:mycelium": 1
+              },
+              "states_sha256": "1a50f6e5287a8c05053469d7ce9a923280d1096e31a6661d73f5d74bb2ae6c62"
+            },
+            {
+              "id": "vine",
+              "point": [
+                523,
+                300,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:air": 19,
+                "minecraft:stone": 5,
+                "minecraft:vine": 1
+              },
+              "states_sha256": "bdc17073732771ddec84d4b1cef298e9c19385a3cff1e532e094466278624b33"
+            },
+            {
+              "id": "bamboo_sapling",
+              "point": [
+                499,
+                300,
+                9
+              ],
+              "cells_checked": 3,
+              "counts": {
+                "minecraft:air": 2,
+                "minecraft:bamboo_sapling": 1
+              },
+              "states_sha256": "2f7dfd98418ce87288fbc6a3e7e416ff9b1d697eeef9cbe0e9cee9629609a227"
+            },
+            {
+              "id": "hanging_propagule",
+              "point": [
+                505,
+                300,
+                9
+              ],
+              "cells_checked": 1,
+              "counts": {
+                "minecraft:mangrove_propagule": 1
+              },
+              "states_sha256": "e925340086679566ec72af20a4cf1c4a76dfc340a2ae34890f62986634af07db"
+            },
+            {
+              "id": "dripstone",
+              "point": [
+                511,
+                296,
+                9
+              ],
+              "cells_checked": 7,
+              "counts": {
+                "minecraft:air": 6,
+                "minecraft:pointed_dripstone": 1
+              },
+              "states_sha256": "8988ad64243c5ba714296e4ff109d16d08aaec6e310b2ed6c6f2f18fd7809617"
+            },
+            {
+              "id": "amethyst",
+              "point": [
+                523,
+                302,
+                15
+              ],
+              "cells_checked": 27,
+              "counts": {
+                "minecraft:air": 26,
+                "minecraft:budding_amethyst": 1
+              },
+              "states_sha256": "8658c434292c1fcf027f0abc62d037655518092fcd007404c175ec540e293679"
+            }
+          ],
+          "after": [
+            {
+              "id": "chorus",
+              "point": [
+                510,
+                286,
+                16
+              ],
+              "cells_checked": 13312,
+              "counts": {
+                "minecraft:air": 13258,
+                "minecraft:chorus_flower": 3,
+                "minecraft:chorus_plant": 16,
+                "minecraft:dripstone_block": 1,
+                "minecraft:pointed_dripstone": 6,
+                "minecraft:stone": 27,
+                "minecraft:water": 1
+              },
+              "states_sha256": "354bc39a24ddfe7314616cf180e822de8a70d67d5c1c99c0b04e0be980e0b771"
+            },
+            {
+              "id": "oak",
+              "point": [
+                510,
+                -48,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24462,
+                "minecraft:dirt": 25,
+                "minecraft:oak_leaves": 58,
+                "minecraft:oak_log": 5,
+                "minecraft:sea_lantern": 2,
+                "minecraft:water": 24
+              },
+              "states_sha256": "2e197b8aca2491db2b962a9c7b71446dcb9118c43f4d3809997ea5fa920c331c"
+            },
+            {
+              "id": "spruce",
+              "point": [
+                510,
+                -24,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24460,
+                "minecraft:dirt": 25,
+                "minecraft:sea_lantern": 2,
+                "minecraft:spruce_leaves": 58,
+                "minecraft:spruce_log": 7,
+                "minecraft:water": 24
+              },
+              "states_sha256": "e0761e363a39223f714adcf04980cc5c299b7aad4d1e9aedca8570a6e587b800"
+            },
+            {
+              "id": "birch",
+              "point": [
+                510,
+                0,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24465,
+                "minecraft:birch_leaves": 54,
+                "minecraft:birch_log": 6,
+                "minecraft:dirt": 25,
+                "minecraft:sea_lantern": 2,
+                "minecraft:water": 24
+              },
+              "states_sha256": "0ebff0e41066aa5fce26fc599808be379533c0fbd1097c10da31377015050ace"
+            },
+            {
+              "id": "jungle",
+              "point": [
+                510,
+                24,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24466,
+                "minecraft:dirt": 25,
+                "minecraft:jungle_leaves": 53,
+                "minecraft:jungle_log": 6,
+                "minecraft:sea_lantern": 2,
+                "minecraft:water": 24
+              },
+              "states_sha256": "fdd3f6b4bdfaf4312e6a9c9688dd4c4259ba2b500b2b38dc5edbb4dc26ef0cea"
+            },
+            {
+              "id": "acacia",
+              "point": [
+                510,
+                48,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:acacia_leaves": 85,
+                "minecraft:acacia_log": 7,
+                "minecraft:air": 23385,
+                "minecraft:clay": 1,
+                "minecraft:crimson_nylium": 1,
+                "minecraft:dirt": 40,
+                "minecraft:farmland": 3,
+                "minecraft:mycelium": 1,
+                "minecraft:sand": 2,
+                "minecraft:sea_lantern": 2,
+                "minecraft:soul_sand": 1,
+                "minecraft:stone": 1023,
+                "minecraft:water": 25
+              },
+              "states_sha256": "03b7eebc0b986070c46e3557f98d00dddaaabc0485343be10a45282e154d0339"
+            },
+            {
+              "id": "dark_oak",
+              "point": [
+                510,
+                72,
+                16
+              ],
+              "cells_checked": 24576,
+              "counts": {
+                "minecraft:air": 24204,
+                "minecraft:bamboo": 13,
+                "minecraft:beetroots": 1,
+                "minecraft:cactus": 3,
+                "minecraft:crimson_fungus": 1,
+                "minecraft:dark_oak_leaves": 122,
+                "minecraft:dark_oak_log": 42,
+                "minecraft:dirt": 29,
+                "minecraft:glass": 1,
+                "minecraft:glow_lichen": 1,
+                "minecraft:hanging_roots": 1,
+                "minecraft:kelp": 1,
+                "minecraft:lantern": 1,
+                "minecraft:large_fern": 2,
+                "minecraft:lilac": 2,
+                "minecraft:lily_pad": 1,
+                "minecraft:nether_wart": 1,
+                "minecraft:peony": 2,
+                "minecraft:pitcher_crop": 4,
+                "minecraft:pitcher_plant": 2,
+                "minecraft:red_mushroom": 5,
+                "minecraft:rose_bush": 2,
+                "minecraft:sea_lantern": 2,
+                "minecraft:seagrass": 1,
+                "minecraft:small_dripleaf": 2,
+                "minecraft:stone": 62,
+                "minecraft:sugar_cane": 3,
+                "minecraft:sunflower": 2,
+                "minecraft:sweet_berry_bush": 1,
+                "minecraft:tall_grass": 2,
+                "minecraft:torch": 1,
+                "minecraft:vine": 52,
+                "minecraft:wall_torch": 1,
+                "minecraft:warped_fungus": 1,
+                "minecraft:warped_nylium": 1,
+                "minecraft:water": 4
+              },
+              "states_sha256": "94c806ba722b22990abd8eca6662b762ceea9784eeaa2d277c29a1e981063a99"
+            },
+            {
+              "id": "cherry",
+              "point": [
+                510,
+                96,
+                16
+              ],
+              "cells_checked": 49152,
+              "counts": {
+                "minecraft:air": 48676,
+                "minecraft:cherry_leaves": 405,
+                "minecraft:cherry_log": 23,
+                "minecraft:dirt": 25,
+                "minecraft:sea_lantern": 2,
+                "minecraft:vine": 21
+              },
+              "states_sha256": "143fe631664930719bb9ffd64c1433831846fbc7d8736cfd5a5b3bdce3c0ed99"
+            },
+            {
+              "id": "spruce-giant",
+              "point": [
+                510,
+                144,
+                16
+              ],
+              "cells_checked": 49152,
+              "counts": {
+                "minecraft:air": 48083,
+                "minecraft:podzol": 25,
+                "minecraft:sea_lantern": 2,
+                "minecraft:spruce_leaves": 303,
+                "minecraft:spruce_log": 85,
+                "minecraft:vine": 654
+              },
+              "states_sha256": "c6c284d2a94c0f878ace3ae35e146de11455523110e369ce6b6ea5932edb1de7"
+            },
+            {
+              "id": "jungle-giant",
+              "point": [
+                510,
+                192,
+                16
+              ],
+              "cells_checked": 49152,
+              "counts": {
+                "minecraft:air": 48042,
+                "minecraft:dirt": 25,
+                "minecraft:jungle_leaves": 228,
+                "minecraft:jungle_log": 54,
+                "minecraft:sea_lantern": 2,
+                "minecraft:vine": 801
+              },
+              "states_sha256": "4d12caceac3fcf4655a20f1158939cbd43fc78559de14da20d88a0ac9af9e44e"
+            },
+            {
+              "id": "mangrove",
+              "point": [
+                510,
+                240,
+                16
+              ],
+              "cells_checked": 54272,
+              "counts": {
+                "minecraft:air": 53478,
+                "minecraft:dirt": 25,
+                "minecraft:mangrove_leaves": 324,
+                "minecraft:mangrove_log": 18,
+                "minecraft:mangrove_propagule": 10,
+                "minecraft:mangrove_roots": 18,
+                "minecraft:moss_carpet": 1,
+                "minecraft:sea_lantern": 2,
+                "minecraft:vine": 396
+              },
+              "states_sha256": "c6a6f6a04ccad0020407bf734ad416fab71684019f668c34a4225e5fb98e8833"
+            },
+            {
+              "id": "red_mushroom",
+              "point": [
+                499,
+                300,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:air": 20,
+                "minecraft:red_mushroom": 5
+              },
+              "states_sha256": "ce57a27ef9dcf7bea417436c16093fb3f8b5879f12d4908dbfeb09a3a1fb3ca2"
+            },
+            {
+              "id": "brown_mushroom",
+              "point": [
+                505,
+                300,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:air": 20,
+                "minecraft:brown_mushroom": 5
+              },
+              "states_sha256": "6767d8ee9c0885ad6bb723a557d6935f1de18ab096fd95eaff0a42650e46db54"
+            },
+            {
+              "id": "grass_block",
+              "point": [
+                511,
+                299,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:grass_block": 25
+              },
+              "states_sha256": "e2e3e591274090b7e3f5a38a3ddb6101dc3c2420c613420c157b33dfbdd0684d"
+            },
+            {
+              "id": "mycelium",
+              "point": [
+                517,
+                299,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:mycelium": 25
+              },
+              "states_sha256": "b921bd1d4e5eafbc4e09154c2e67e2993e98c4f3e97dd4d554b0174222c17c1f"
+            },
+            {
+              "id": "vine",
+              "point": [
+                523,
+                300,
+                3
+              ],
+              "cells_checked": 25,
+              "counts": {
+                "minecraft:air": 15,
+                "minecraft:stone": 5,
+                "minecraft:vine": 5
+              },
+              "states_sha256": "274c3be37e4870f829b3bf0425a94474027b0a816c49ad2602073717e74738ba"
+            },
+            {
+              "id": "bamboo_sapling",
+              "point": [
+                499,
+                300,
+                9
+              ],
+              "cells_checked": 3,
+              "counts": {
+                "minecraft:bamboo": 3
+              },
+              "states_sha256": "49843f2319e68678d9ecce473045ece0268784e915d707bd9172610baafa5e18"
+            },
+            {
+              "id": "hanging_propagule",
+              "point": [
+                505,
+                300,
+                9
+              ],
+              "cells_checked": 1,
+              "counts": {
+                "minecraft:mangrove_propagule": 1
+              },
+              "states_sha256": "7b03331259b64b9c149deef56a3bc6c33a51bced802d26feb3174ebe6306074a"
+            },
+            {
+              "id": "dripstone",
+              "point": [
+                511,
+                296,
+                9
+              ],
+              "cells_checked": 7,
+              "counts": {
+                "minecraft:air": 1,
+                "minecraft:pointed_dripstone": 6
+              },
+              "states_sha256": "3a2885424ff9ff756a1b13468610b544d3948538367c59a09e7dddd7f8f4b4c8"
+            },
+            {
+              "id": "amethyst",
+              "point": [
+                523,
+                302,
+                15
+              ],
+              "cells_checked": 27,
+              "counts": {
+                "minecraft:air": 20,
+                "minecraft:amethyst_cluster": 6,
+                "minecraft:budding_amethyst": 1
+              },
+              "states_sha256": "1eceff49b7d6d1fe3bdc48e9fa4ac2ef42843a1d2e1cf0da48e90a8d0b87e96b"
+            }
+          ]
+        }
+      },
+      "case_total": 51
+    },
+    "1.21.1": {
+      "data_version": 3955,
+      "runtime_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+      "source_unchanged": true,
+      "source_sha256": {
+        "provenance.json": "9147d7a421cf46a76de75fbce71d3abbdd17c638180c6420a3bbf6bf3ca50635",
+        "level.dat": "8bed6e79c51479fd1345653430e2f21f2c2f7b37b279c0df1d47eef210acdd72",
+        "region/r.0.0.mca": "93b92610505f518262d9fd1232b5688a997f92d2e0820383afb11be4cf5effab",
+        "region/r.1.0.mca": "b2d7decec6aba8e1ab4d50ed93198b825ab5aea0bc14305b174a83ae61a1e262"
+      },
+      "creation_record": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.21.1-create/server.json",
+      "profiles": {
+        "dark-growth": {
+          "cases": 8,
+          "requested_edits": 55,
+          "accepted_edits": 55,
+          "state_checks_before": 8,
+          "state_checks_after": 9,
+          "native_pid": 12832,
+          "native_record": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.21.1-dark-growth/server.json",
+          "native_log": "build/dev/runs/20261129T031147.508477Z-9f7acd/1.21.1-dark-growth/server.log",
+          "light_conditions": [
+            "execute positioned 499 112 3 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{max:0}}}}",
+            "execute positioned 504 112 3 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{max:0}}}}",
+            "execute positioned 509 112 3 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{max:0}}}}",
+            "execute positioned 514 112 3 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{max:0}}}}",
+            "execute positioned 519 112 3 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{max:0}}}}",
+            "execute positioned 524 112 3 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{max:0}}}}",
+            "execute positioned 499 112 7 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{max:0}}}}",
+            "execute positioned 504 112 7 if predicate {condition:\"minecraft:location_check\",predicate:{light:{light:{max:0}}}}"
+          ],
+          "ticks": {
+            "before": 267,
+            "after": 1269,
+            "minimum": 1000,
+            "elapsed": 1002
+          },
+          "platform_warnings": [],
+          "errors": [],
+          "unclassified_warnings": [],
+          "before": [
+            {
+              "point": [
+                499,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:wheat",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:carrots",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                509,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:potatoes",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                514,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:beetroots",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                519,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:nether_wart",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                524,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:sweet_berry_bush",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:torchflower_crop",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:pitcher_crop",
+                [
+                  [
+                    "age",
+                    "0"
+                  ],
+                  [
+                    "half",
+                    "lower"
+                  ]
+                ]
+              ]
+            }
+          ],
+          "after": [
+            {
+              "point": [
+                499,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                509,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                514,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                519,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:nether_wart",
+                [
+                  [
+                    "age",
+                    "3"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                524,
+                112,
+                3
+              ],
+              "actual": [
+                "minecraft:sweet_berry_bush",
+                [
+                  [
+                    "age",
+                    "0"
+                  ]
+                ]
+              ]
+            },
+            {
+              "point": [
+                499,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                504,
+                112,
+                7
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            },
+            {
+              "point": [
+                504,
+                113,
+                7
+              ],
+              "actual": [
+                "minecraft:air",
+                []
+              ]
+            }
+          ]
+        }
+      },
+      "case_total": 8
+    }
+  },
+  "runtime": {
+    "oracle_sha256": "e46407ba990070e48eb0c55e57b375a33d314c9c9a782aed5e093963ebe3dfee",
+    "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+    "network_sandbox": "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+    "loopback_launcher_sha256": "4959cc9a6c21421be95100935f2d215cd30429ddd5a5077cf1d3fc4fa0a814d8"
+  },
+  "cleanup": {
+    "worlds_and_compact_corpora_removed": 15,
+    "file_bytes_removed": 118604957
+  }
+}

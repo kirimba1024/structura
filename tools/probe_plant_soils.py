@@ -17,8 +17,11 @@ from server_growth_client import GrowthClient
 from server_growth_cases import growth_cases, growth_edits, inspect_growth
 from server_ecosystem_growth import ecosystem_cases, ecosystem_edits, inspect_ecosystem
 from server_bone_meal import (DISPENSER_PROFILES, GIANT_PROFILES, bone_meal_cases, bone_meal_edits, bone_meal_commands, inspect_bone_meal,
-                              apply_player_bone_meal, prepare_seed_light, read_player_bone_meal)
+                              apply_player_bone_meal, light_predicate, prepare_seed_light, read_player_bone_meal)
 from server_coral_growth import coral_cases, coral_edits, coral_conditions, prepare_coral_biomes, inspect_corals
+
+
+NATURAL_GROWTH_PROFILES = ("growth", "dark-growth", "other-growth", "ecosystem-growth")
 
 
 def plants(profile):
@@ -121,7 +124,7 @@ def paint(args):
     work.mkdir()
     shutil.copy2(args.eula_file, work / "eula.txt")
     properties = server_properties("overworld")
-    growth = args.profile in ["growth", "dark-growth", "other-growth", "ecosystem-growth"]
+    growth = args.profile in NATURAL_GROWTH_PROFILES
     dark = args.profile == "dark-growth"
     if growth or args.player:
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:
@@ -190,11 +193,11 @@ def paint(args):
         subprocess.run([str(args.oracle.resolve()), "edit-blocks", str(world), str(batch_path),
                         str(directory / ("paint-snapshot" + suffix + ".json"))], check=True)
 
-    defaults = block_catalog(args.version) if dependent or extended or ecosystem or bone_meal else None
+    defaults = block_catalog(args.version) if dependent or growth or bone_meal else None
     if older:
         world_versions["edited"] = verify_version(world, args.version, PLANT_SCENARIO["columns"])
-        if not coral:
-            prepare_seed_light(world, args.version)
+        if (bone_meal and not coral) or ecosystem or args.profile in ("growth", "dark-growth"):
+            prepare_seed_light(world, args.version, dark=dark)
 
     def inspect(removed=False, grown=False):
         terrain, cache, states = roots(world, "region", columns), {}, []
@@ -265,13 +268,12 @@ def paint(args):
     ready = [f"execute if loaded {x * 16} 112 {z * 16}" for x, z in columns]
     ready += bone_ready
     if ecosystem:
-        ready += [f"execute positioned {x} {y + 1} {z} if predicate " +
-                  '{condition:"minecraft:location_check",predicate:{light:{light:{min:9}}}}'
+        light = light_predicate(args.version)
+        ready += [f"execute positioned {x} {y + 1} {z} if predicate {light}"
                   for case in cases if case["kind"] == "tree" for x, y, z in case["seeds"]]
-    if dark:
-        ready += [f"execute positioned {x} {y} {z} if predicate " +
-                  '{condition:"minecraft:location_check",predicate:{light:{light:{max:0}}}}'
-                  for x, y, z in [case["point"] for case in cases]]
+    if args.profile in ("growth", "dark-growth"):
+        light = light_predicate(args.version, dark=dark)
+        ready += [f"execute positioned {x} {y} {z} if predicate {light}" for x, y, z in (case["point"] for case in cases)]
     if client:
         client.start()
         ready.append("execute if entity @a[name=" + client.name + "]")
@@ -317,14 +319,14 @@ def main():
     parser.add_argument("--java", required=True)
     parser.add_argument("--version", choices=list(WORLD_VERSIONS), default="1.21.1")
     parser.add_argument("--profile", choices=["berry", "ground", "special", "supports", "paired-supports", "dependent-supports",
-                                               "growth", "dark-growth", "other-growth", "ecosystem-growth", *bone_meal_profiles], default="berry")
+                                               *NATURAL_GROWTH_PROFILES, *bone_meal_profiles], default="berry")
     parser.add_argument("--paint-world", type=Path)
     parser.add_argument("--oracle", type=Path)
     parser.add_argument("--inspect-existing", action="store_true")
     parser.add_argument("--player", action="store_true", help="Apply bone meal through a bounded vanilla loopback player")
     args = parser.parse_args()
-    if args.version != "1.21.1" and (args.profile not in bone_meal_profiles or not args.paint_world):
-        raise ValueError("Java 1.20.4 and 1.20.5 require a saved bone meal profile")
+    if args.version != "1.21.1" and (args.profile not in NATURAL_GROWTH_PROFILES + bone_meal_profiles or not args.paint_world):
+        raise ValueError("Java 1.20.4 and 1.20.5 require a saved plant growth profile")
     if args.profile in player_only_profiles and not args.player:
         raise ValueError("Coral and giant-tree growth require the saved --player route")
     storage = require_storage_budget(ROOT)
@@ -339,7 +341,7 @@ def main():
         raise ValueError("Player item use requires a saved bone-meal profile")
     if bool(args.paint_world) != bool(args.oracle) or args.paint_world and args.inspect_existing:
         raise ValueError("Paint verification requires both --paint-world and --oracle, without --inspect-existing")
-    if (args.profile in ["growth", "dark-growth", "other-growth", "ecosystem-growth"] or args.profile in bone_meal_profiles) and not args.paint_world:
+    if args.profile in NATURAL_GROWTH_PROFILES + bone_meal_profiles and not args.paint_world:
         raise ValueError("Growth verification requires the saved application result")
     if args.profile == "dependent-supports" and not args.paint_world:
         raise ValueError("Dependent support verification requires the saved application result")
