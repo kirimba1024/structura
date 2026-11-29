@@ -1,0 +1,4210 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "N3 creature native loading, initial equipment and variants, explicit configuration and vanilla initialization",
+  "native_verification": {
+    "runner_pid": 19106,
+    "report": "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/run.json",
+    "seconds": 47.651,
+    "head": "067636aa2749ef9a68846eef5452558a3328abea",
+    "source_sha256": "482def12b7608dee033b9131d2249fdc73f0152b9c80deb98fd6e76233d557ee",
+    "source_files_sha256": {
+      "Modules/Engine/Document/Sources/DocumentEditing.swift": "628c9dbc9eb8fac7a03bf89055848e11b014b553e2dc12e19005bb5ebe33ee2d",
+      "Modules/Engine/Document/Sources/EntityCreation.swift": "6a88d8bda194d5a72eb918bf73a34f6767d9450d9245dbd0c2a19aa40e222702",
+      "Modules/Engine/Document/Sources/IndividualTemplate.swift": "f86f68a2bebdc11d0b5e3e7734f094c8ba21684b7f4e08a3917e6bf4ff6276d8",
+      "Modules/Engine/Document/Sources/WorldDocument.swift": "8fcf9940873ad9c75abd73ef5561b6f7f39b64c3ad131f95221fd116137302d7",
+      "Modules/Engine/Formats/Sources/EntityTree.swift": "91ec2336f7ee68b3b27cb395ff79a96e0a452dbe860465711724a68c344e24c6",
+      "Modules/Engine/Meshing/Sources/EntityAppearance.swift": "f2651af79189d16786a3f05742daf994ffa44d4e9f8d1996e6ce8c07c7145d33",
+      "Modules/Engine/Meshing/Sources/VillagerClothing.swift": "6b6a801c3fd1a2e85930364a5244cdb91d4e789c85ffd26a7ae294bac4cd8c56",
+      "Modules/Engine/Minecraft/Sources/EntityDefaults.swift": "94108d8f8ef5f848011893c3cb705e843085083a0b94418dce623fd9eb8f4888",
+      "Modules/Engine/Voxel/Sources/RegionEdit.swift": "90f512d57d399c77a5c4622d6d2b828617806f7bf9918dc46203eef883bd79d9",
+      "Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift": "7a77cc1ce6808382b42c71f38eb04c1cbe15f342635e9c5606013feaee61e4e9",
+      "Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift": "cf2c54e85ffc8c603bc13c773dc121325947de7e628fa7a57c5502a2701d452b",
+      "tools/server_oracle.py": "7fa42524db1d424fbefe0f9c1faa38dcbfbe418d2cbbd5c32c508b8787dbe144",
+      "tools/server_sequence.py": "6c4a80c54d48b01c6f4252544af257f7404e3e8e333b447168248d196787e586",
+      "tools/world_contracts.py": "ae4ed82dad6bf81d003264bfa121299e7dfd2160932ea6528363483e7ab49e7b"
+    }
+  },
+  "validation_counts": {
+    "versions": 3,
+    "saved_placements_per_version": 12,
+    "vanilla_controls_per_version": 7,
+    "biome_checks_including_native_controls_per_checkpoint": 19,
+    "native_ticks": 5
+  },
+  "environment": {
+    "network": "outbound loopback only",
+    "eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+    "dimension": "minecraft:overworld",
+    "difficulty": "normal"
+  },
+  "probe": {
+    "compile_pid": 19056,
+    "compile_log": "<PROJECT>/build/dev/runs/20261129T035659.734925Z-807748/compile-creature-placement.log",
+    "compile_report": "<PROJECT>/build/dev/runs/20261129T035659.734925Z-807748/run.json",
+    "compile_command_before_objects": [
+      "/usr/bin/xcrun",
+      "swiftc",
+      "-parse-as-library",
+      "-target",
+      "arm64-apple-macosx15.0",
+      "-sdk",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+      "-package-name",
+      "modules",
+      "-I",
+      "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/Modules",
+      "-module-cache-path",
+      "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/ModuleCache",
+      "-Xcc",
+      "-fmodule-map-file=<PROJECT>/Modules/Engine/RenderStyle/include/module.modulemap",
+      "-Xcc",
+      "-I",
+      "-Xcc",
+      "<PROJECT>/Modules/Engine/RenderStyle/include",
+      "<PROJECT>/build/dev/runs/20261129T035659.734925Z-807748/PlaceCreatureDefaultsFixture.swift"
+    ],
+    "compile_command_after_objects": [
+      "-o",
+      "<PROJECT>/build/dev/runs/20261129T035659.734925Z-807748/place-creature-defaults"
+    ],
+    "cached_object_list_sha256": "f7697254090009e732fb6b11fd63d3eab138da9fada9422de2db023749119a81",
+    "placement_executable_sha256": "141475cfc9d91ce2b8ea6781980d667b5a41508c59a27a94e88b973865ca32b5",
+    "swift_probe_sha256": "08f880be5ab3c93b32a063cdf09628eb7e9b65e82fae5d82d63fb77efd0dfd42",
+    "swift_probe_lines": [
+      "import Document",
+      "import Formats",
+      "import Foundation",
+      "import Voxel",
+      "import WorldFiles",
+      "import WorldModel",
+      "",
+      "private struct Fixture: Decodable {",
+      "    let dataVersion: Int",
+      "    let cases: [Placement]",
+      "}",
+      "",
+      "private struct Placement: Decodable {",
+      "    let name: String",
+      "    let entity: String",
+      "    let point: [Int]",
+      "    let extraNBT: String?",
+      "}",
+      "",
+      "@main struct PlaceCreatureDefaultsFixture {",
+      "    private static func point(_ value: [Int]) throws -> BlockPosition {",
+      "        guard value.count == 3, (496...527).contains(value[0]), value[1] == 80, (0...31).contains(value[2]) else {",
+      "            throw WorldError.invalid(\"Creature fixture coordinate is outside the four managed columns\")",
+      "        }",
+      "        return BlockPosition(x: value[0], y: value[1], z: value[2])",
+      "    }",
+      "",
+      "    static func main() async throws {",
+      "        let args = CommandLine.arguments",
+      "        guard args.count == 4 else { throw WorldError.invalid(\"Expected world, fixture JSON and output NBT\") }",
+      "        let world = URL(fileURLWithPath: args[1]).resolvingSymlinksInPath()",
+      "        let output = URL(fileURLWithPath: args[3]).resolvingSymlinksInPath()",
+      "        guard world.path.contains(\"/build/dev/runs/\"), !output.path.hasPrefix(world.path + \"/\"),",
+      "            FileManager.default.fileExists(atPath: world.appendingPathComponent(\".structura-oracle-copy\").path)",
+      "        else { throw WorldError.invalid(\"Only a marked runner-owned world can be edited\") }",
+      "        let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: URL(fileURLWithPath: args[2])))",
+      "        guard (1...16).contains(fixture.cases.count), [3700, 3837, 3955].contains(fixture.dataVersion) else {",
+      "            throw WorldError.invalid(\"Invalid creature defaults fixture\")",
+      "        }",
+      "        let backing = DocumentPersistence.world(world)",
+      "        let document = WorldDocument(world: world, persistence: backing) { try backing.source($0) }",
+      "        let initial = await document.snapshot()",
+      "        var expected: [(ColumnAddress, NBT)] = []",
+      "        for placement in fixture.cases {",
+      "            let destination = try point(placement.point)",
+      "            let selection = BlockSelection(destination, destination)",
+      "            var template = try IndividualTemplate.create(kind: .entity, identifier: placement.entity, dataVersion: fixture.dataVersion)",
+      "            var expectedFields = NBTCompound()",
+      "            if let extra = placement.extraNBT {",
+      "                guard case .compound(var fields) = try SNBT.decode(template.text), case .compound(let configured) = try SNBT.decode(extra) else {",
+      "                    throw WorldError.invalid(\"The configured creature must contain raw compound fields\")",
+      "                }",
+      "                for (name, value) in configured { fields[name] = value }",
+      "                template.text = try SNBT.encode(.compound(fields))",
+      "                expectedFields = configured",
+      "            }",
+      "            let clipboard = try template.clipboard()",
+      "            let edit = RegionEdit(selection: selection, pasting: clipboard, blocks: false)",
+      "            let preview = try await document.prepareEdit([edit], label: placement.name, context: [destination.column])",
+      "            guard let node = preview.after[destination.column]?.entities.first(where: {",
+      "                $0.id == placement.entity && $0.position.rounded(.down) == SIMD3(Double(destination.x), Double(destination.y), Double(destination.z))",
+      "            }), let identifier = EntityIdentity(node.data), expectedFields.allSatisfy({ node.data[$0.0] == $0.1 })",
+      "            else { throw WorldError.invalid(\"Preview did not preserve the creature identity, position and configured data\") }",
+      "            guard await document.history().entries.count == expected.count,",
+      "                let applied = try await document.apply(preview.edit, id: UUID()), applied.placedEntityID == identifier",
+      "            else { throw WorldError.invalid(\"Apply failed or Preview changed history\") }",
+      "            expected.append((destination.column, node.data))",
+      "        }",
+      "        let accepted = await document.snapshot()",
+      "        let history = await document.history()",
+      "        guard history.entries.count == expected.count, history.cursor == expected.count else {",
+      "            throw WorldError.invalid(\"The placements did not create the expected history entries\")",
+      "        }",
+      "        for _ in expected { _ = try await document.undo(id: UUID()) }",
+      "        guard await document.snapshot().stateDigest == initial.stateDigest else {",
+      "            throw WorldError.invalid(\"Undo did not restore the initial document\")",
+      "        }",
+      "        for _ in expected { _ = try await document.redo(id: UUID()) }",
+      "        guard await document.snapshot().stateDigest == accepted.stateDigest else {",
+      "            throw WorldError.invalid(\"Redo changed the placed creatures\")",
+      "        }",
+      "        _ = try await document.save()",
+      "        let reopenedBacking = DocumentPersistence.world(world)",
+      "        let reopened = WorldDocument(world: world, persistence: reopenedBacking) { try reopenedBacking.source($0) }",
+      "        for (address, node) in expected {",
+      "            guard let column = try await reopened.column(address), column.entities.contains(where: { $0.data == node }) else {",
+      "                throw WorldError.invalid(\"Fresh document reopened different typed creature NBT\")",
+      "            }",
+      "        }",
+      "        try NBTWriter.encode(.compound([\"Entities\": .list(type: 10, expected.map { $0.1 })])).write(to: output, options: .atomic)",
+      "        print(\"Preview/Apply, \\(expected.count) Undo/Redo operations, Save and exact reopen passed for \\(fixture.dataVersion)\")",
+      "    }",
+      "}"
+    ],
+    "native_probe_sha256": "942848c5e63c8c32ea2af59bac32a75ad92ed5c1df48a1b6b4aac8292314fc18",
+    "native_probe_lines": [
+      "import argparse",
+      "import http.server",
+      "import json",
+      "from pathlib import Path",
+      "import shutil",
+      "import struct",
+      "import subprocess",
+      "import threading",
+      "import uuid",
+      "",
+      "import server_oracle as oracle",
+      "import server_sequence as sequence",
+      "from server_sequence import SCENARIO, WORLD_VERSIONS, entity_records, inventory_count_field, roots, verify_version",
+      "from world_contracts import decode",
+      "",
+      "KEYS = b'{\"profilePropertyKeys\":[],\"playerCertificateKeys\":[]}'",
+      "",
+      "",
+      "class LocalKeys(http.server.BaseHTTPRequestHandler):",
+      "    def do_GET(self):",
+      "        self.server.requests.append(self.path)",
+      "        if self.path != \"/publickeys\":",
+      "            self.send_error(404)",
+      "            return",
+      "        self.send_response(200)",
+      "        self.send_header(\"Content-Type\", \"application/json\")",
+      "        self.send_header(\"Content-Length\", str(len(KEYS)))",
+      "        self.end_headers()",
+      "        self.wfile.write(KEYS)",
+      "",
+      "    def log_message(self, *_):",
+      "        pass",
+      "",
+      "",
+      "def identity(node):",
+      "    tag, values = node[\"UUID\"]",
+      "    if tag != 11 or len(values) != 4:",
+      "        raise ValueError(\"Expected a four-int entity UUID\")",
+      "    return str(uuid.UUID(bytes=struct.pack(\">4i\", *values)))",
+      "",
+      "",
+      "def position(node):",
+      "    tag, (value_tag, values) = node[\"Pos\"]",
+      "    if tag != 9 or value_tag != 6 or len(values) != 3:",
+      "        raise ValueError(\"Expected an entity position as three doubles\")",
+      "    return [struct.unpack(\">d\", value)[0] for value in values]",
+      "",
+      "",
+      "def root_entities(world):",
+      "    result = {}",
+      "    for root in roots(world, \"entities\").values():",
+      "        for node in root[\"Entities\"][1][1]:",
+      "            key = identity(node)",
+      "            if key in result:",
+      "                raise ValueError(\"Duplicate top-level entity UUID\")",
+      "            result[key] = node",
+      "    return result",
+      "",
+      "",
+      "def blocks(world):",
+      "    return {path.name: oracle.digest(path) for path in sorted((world / \"region\").glob(\"*.mca\"))}",
+      "",
+      "",
+      "BIOMES = [(496, 0, \"plains\"), (512, 0, \"taiga\"), (496, 16, \"savanna\"), (512, 16, \"forest\")]",
+      "DEFAULTS = [",
+      "    (\"skeleton\", [500, 80, 4]), (\"pillager\", [503, 80, 4]), (\"cat\", [507, 80, 4]), (\"wolf\", [516, 80, 4]),",
+      "    (\"villager_plains\", [500, 80, 8]), (\"villager_taiga\", [516, 80, 8]), (\"villager_savanna\", [500, 80, 20]),",
+      "]",
+      "CONTROLS = [",
+      "    (\"skeleton\", [507, 80, 11]), (\"pillager\", [520, 80, 11]), (\"cat\", [507, 80, 8]), (\"wolf\", [520, 80, 4]),",
+      "    (\"villager_plains\", [503, 80, 8]), (\"villager_taiga\", [520, 80, 8]), (\"villager_savanna\", [504, 80, 20]),",
+      "]",
+      "MOBS = {\"villager_plains\": \"villager\", \"villager_taiga\": \"villager\", \"villager_savanna\": \"villager\"}",
+      "",
+      "",
+      "def fixture(version):",
+      "    legacy = version == \"1.20.4\"",
+      "",
+      "    def equipped(item, marker):",
+      "        fields = f'Count:1b,tag:{{keep:{marker}L}}' if legacy else f'count:1,components:{{\"minecraft:custom_data\":{{keep:{marker}L}}}}'",
+      "        return '{NoAI:1b,NoGravity:1b,HandItems:[{id:\"minecraft:' + item + '\",' + fields + '},{}]}'",
+      "",
+      "    def row(name, mob, point, extra=None):",
+      "        case = {\"name\": name, \"entity\": \"minecraft:\" + mob, \"point\": point}",
+      "        if extra is not None:",
+      "            case[\"extraNBT\"] = extra",
+      "        return case",
+      "",
+      "    cases = [row(\"default_\" + key, MOBS.get(key, key), point) for key, point in DEFAULTS]",
+      "    cases += [",
+      "        row(\"configured_skeleton\", \"skeleton\", [503, 80, 11], equipped(\"bow\", 9007199254740993)),",
+      "        row(\"configured_pillager\", \"pillager\", [516, 80, 11], equipped(\"crossbow\", 9007199254740995)),",
+      "        row(\"configured_cat\", \"cat\", [503, 80, 24], '{NoAI:1b,NoGravity:1b,variant:\"minecraft:jellie\",Foreign:9007199254740997L}'),",
+      "        row(\"configured_wolf\", \"wolf\", [518, 80, 24],",
+      "            \"{NoAI:1b,NoGravity:1b,Health:7.5f,CollarColor:14b\" + (\"\" if legacy else ',variant:\"minecraft:snowy\"') + \"}\"),",
+      "        row(\"configured_villager\", \"villager\", [507, 80, 24],",
+      "            '{NoAI:1b,NoGravity:1b,Xp:5,VillagerData:{type:\"minecraft:taiga\",profession:\"minecraft:librarian\",level:2}}'),",
+      "    ]",
+      "    return cases",
+      "",
+      "",
+      "def biome_at(point):",
+      "    x, _, z = point",
+      "    matches = [name for left, front, name in BIOMES if left <= x < left + 16 and front <= z < front + 16]",
+      "    assert len(matches) == 1",
+      "    return \"minecraft:\" + matches[0]",
+      "",
+      "",
+      "def fields(node, version):",
+      "    result = {}",
+      "    for key in (\"variant\", \"CollarColor\", \"Foreign\", \"PersistenceRequired\"):",
+      "        if key in node:",
+      "            result[key] = list(node[key])",
+      "    if \"Health\" in node:",
+      "        assert node[\"Health\"][0] == 5",
+      "        result[\"Health\"] = [5, struct.unpack(\">f\", node[\"Health\"][1])[0]]",
+      "    if \"VillagerData\" in node:",
+      "        assert node[\"VillagerData\"][0] == 10",
+      "        result[\"VillagerData\"] = {key: list(value) for key, value in node[\"VillagerData\"][1].items()}",
+      "    if \"HandItems\" in node:",
+      "        assert node[\"HandItems\"][0] == 9 and node[\"HandItems\"][1][0] == 10",
+      "        count_key, count_tag = inventory_count_field(version)",
+      "        def item(nbt):",
+      "            if not nbt:",
+      "                return None",
+      "            assert nbt[count_key][0] == count_tag",
+      "            custom = sequence.item_custom_data(nbt, version)",
+      "            data = {\"id\": list(nbt[\"id\"]), count_key: list(nbt[count_key])}",
+      "            if custom and custom[1].get(\"keep\"):",
+      "                data[\"keep\"] = list(custom[1][\"keep\"])",
+      "            return data",
+      "        result[\"HandItems\"] = [item(data) for data in node[\"HandItems\"][1][1]]",
+      "    return result",
+      "",
+      "",
+      "def prepare(args, directory, source):",
+      "    source_inventory = oracle.inventory(source, 2 << 20)",
+      "    source_version = verify_version(source, args.version, SCENARIO[\"columns\"])",
+      "    world = directory / \"server\" / \"world\"",
+      "    world.parent.mkdir()",
+      "    shutil.copy2(args.eula_file, world.parent / \"eula.txt\")",
+      "    shutil.copytree(source, world, ignore=shutil.ignore_patterns(\"session.lock\", \".structura-oracle-copy\"))",
+      "    (world / \".structura-oracle-copy\").write_text(\"Bounded native creature defaults verification\\n\")",
+      "    rows = fixture(args.version)",
+      "    layout = directory / \"creature-fixture.json\"",
+      "    oracle.write_json(layout, {\"dataVersion\": WORLD_VERSIONS[args.version], \"cases\": rows})",
+      "    reference = directory / \"placed-creatures.nbt\"",
+      "    command = [str(args.placer.resolve()), str(world), str(layout), str(reference)]",
+      "    process = subprocess.Popen(command)",
+      "    if process.wait() != 0:",
+      "        raise ValueError(\"Application placement failed\")",
+      "    assert verify_version(world, args.version, SCENARIO[\"columns\"]) == source_version and blocks(world) == blocks(source)",
+      "    typed = decode(reference.read_bytes())[\"Entities\"][1][1]",
+      "    assert len(typed) == len(rows)",
+      "    original = root_entities(source)",
+      "    added = {identity(n): n for n in typed}",
+      "    assert len(added) == len(rows) and not set(original) & set(added)",
+      "    assert root_entities(world) == {**original, **added}",
+      "    placements = []",
+      "    for case, node in zip(rows, typed):",
+      "        assert node[\"id\"] == (8, case[\"entity\"]) and [int(i) for i in position(node)] == case[\"point\"]",
+      "        placements.append({**case, \"uuid\": identity(node), \"uuid_words\": node[\"UUID\"][1], \"position\": position(node),",
+      "                           \"placed_biome\": biome_at(case[\"point\"]), \"saved\": fields(node, args.version)})",
+      "    outcome = {\"placements\": placements, \"source\": str(source), \"world_version\": source_version, \"source_inventory\": source_inventory,",
+      "               \"source_entities\": entity_records(source, args.version), \"terrain_sha256\": blocks(world),",
+      "               \"editor_command\": command, \"editor_pid\": process.pid, \"editor_exit_code\": process.returncode,",
+      "               \"placed_nbt_sha256\": oracle.digest(reference)}",
+      "    oracle.write_json(directory / \"placement.json\", outcome)",
+      "    return world, outcome",
+      "",
+      "",
+      "def verify_creatures(args, directory, source):",
+      "    world, placement = prepare(args, directory, source)",
+      "    work = world.parent",
+      "    properties = oracle.server_properties(\"overworld\")",
+      "    properties[\"difficulty\"] = \"normal\"",
+      "    (work / \"server.properties\").write_text(\"\\n\".join(f\"{key}={value}\" for key, value in properties.items()) + \"\\n\")",
+      "    commands = [\"gamerule doMobSpawning false\", \"gamerule doDaylightCycle false\", \"gamerule doWeatherCycle false\",",
+      "                \"gamerule randomTickSpeed 0\", \"time set midnight\", \"weather clear\"]",
+      "    controls = []",
+      "    for name, point in CONTROLS:",
+      "        species = \"minecraft:\" + MOBS.get(name, name)",
+      "        coords = \" \".join(map(str, point))",
+      "        tag = \"native_\" + name",
+      "        commands += [\"summon \" + species + \" \" + coords,",
+      "                     f\"execute positioned {coords} run tag @e[type={species},distance=..0.8,limit=1,sort=nearest] add {tag}\"]",
+      "        controls.append({\"name\": tag, \"point\": point, \"placed_biome\": biome_at(point), \"species\": species})",
+      "    ready = [f\"execute if loaded {x * 16} 80 {z * 16}\" for x, z in SCENARIO[\"columns\"]]",
+      "    placed = placement[\"placements\"]",
+      "    conditions = []",
+      "    for row in placed + controls:",
+      "        coords = \" \".join(map(str, row[\"point\"]))",
+      "        conditions.append(\"execute if biome \" + coords + \" \" + row[\"placed_biome\"])",
+      "        target = \"@e[tag=\" + row[\"name\"] + \"]\" if \"uuid_words\" not in row else (",
+      "            \"@e[nbt={UUID:[I;\" + \",\".join(map(str, row[\"uuid_words\"])) + \"]}]\")",
+      "        conditions.append(\"execute if entity \" + target)",
+      "    record = directory / \"creatures-server.json\"",
+      "    log = oracle.serve(oracle.server_command(args), work, commands, [], args.version, 90, record,",
+      "                       preparation=([\"tick freeze\", \"forceload add 496 0 527 31\"], ready),",
+      "                       checkpoints=[(0, conditions), (5, conditions)])",
+      "    current_log = oracle.review_latest(work, directory / \"latest-log-review.json\", args.version)",
+      "    if log[\"unclassified_warnings\"] or current_log[\"unclassified_warnings\"]:",
+      "        raise ValueError(\"Unclassified native server warnings\")",
+      "    native = root_entities(world)",
+      "    output = {}",
+      "    controls_after = {}",
+      "    for saved in placed:",
+      "        row = native[saved[\"uuid\"]]",
+      "        assert row[\"id\"] == (8, saved[\"entity\"])",
+      "        output[saved[\"name\"]] = fields(row, args.version)",
+      "    for control in controls:",
+      "        candidates = [node for node in native.values() if control[\"name\"] in node.get(\"Tags\", (9, (8, [])))[1][1]]",
+      "        assert len(candidates) == 1 and candidates[0][\"id\"] == (8, control[\"species\"])",
+      "        controls_after[control[\"name\"]] = {**control, \"uuid\": identity(candidates[0]), \"fields\": fields(candidates[0], args.version)}",
+      "    found = entity_records(world, args.version)",
+      "    for key, baseline in placement[\"source_entities\"].items():",
+      "        assert all(found[key][field] == baseline[field] for field in (\"id\", \"column\", \"parent\", \"tags\"))",
+      "    assert verify_version(world, args.version, SCENARIO[\"columns\"]) == placement[\"world_version\"]",
+      "    assert oracle.inventory(source, 2 << 20) == placement[\"source_inventory\"]",
+      "    oracle.write_json(directory / \"creatures-result.json\", {\"status\": \"passed\", \"world_version\": placement[\"world_version\"],",
+      "        \"source_unchanged\": True, \"saved_creatures_after\": output, \"summon_controls_after\": controls_after,",
+      "        \"native_log\": log, \"latest_log\": current_log})",
+      "    print(f\"{args.version}: {len(output)} saved mobs and {len(controls_after)} native controls; exact NBT reader passed\")",
+      "",
+      "",
+      "def main():",
+      "    parser = argparse.ArgumentParser()",
+      "    parser.add_argument(\"phase\", choices=(\"seed\", \"check\"))",
+      "    parser.add_argument(\"version\", choices=list(WORLD_VERSIONS))",
+      "    parser.add_argument(\"directory\", type=Path)",
+      "    parser.add_argument(\"source\", type=Path)",
+      "    parser.add_argument(\"oracle\", type=Path)",
+      "    parser.add_argument(\"placer\", type=Path)",
+      "    parser.add_argument(\"installed_client\", type=Path)",
+      "    parser.add_argument(\"java\")",
+      "    parser.add_argument(\"eula_file\", type=Path)",
+      "    args = parser.parse_args()",
+      "    directory = args.directory.resolve()",
+      "    if not directory.is_relative_to(oracle.ROOT / \"build/dev/runs\"):",
+      "        raise ValueError(\"Creature defaults outputs require the managed runner\")",
+      "    oracle.accepted_eula(args.eula_file)",
+      "    server_command = oracle.server_command",
+      "    with http.server.ThreadingHTTPServer((\"127.0.0.1\", 0), LocalKeys) as keys:",
+      "        keys.requests = []",
+      "        thread = threading.Thread(target=keys.serve_forever, kwargs={\"poll_interval\": 0.05}, daemon=True)",
+      "        thread.start()",
+      "        endpoint = \"http://127.0.0.1:\" + str(keys.server_port)",
+      "",
+      "        def local_command(opts):",
+      "            command = server_command(opts)",
+      "            hosts = [f\"-Dminecraft.api.{host}.host={endpoint}\" for host in (\"session\", \"services\")]",
+      "            return command[:1] + hosts + command[1:]",
+      "",
+      "        oracle.server_command = local_command",
+      "        try:",
+      "            if args.phase == \"seed\":",
+      "                seed = oracle.parser().parse_args(",
+      "                    [\"create\", \"--sequence\", \"--version\", args.version, \"--installed-client\", str(args.installed_client),",
+      "                     \"--java\", args.java, \"--eula-file\", str(args.eula_file), \"--oracle\", str(args.oracle),",
+      "                     \"--run-directory\", str(directory), \"--output\", str(args.source)])",
+      "                base_console = sequence.console",
+      "",
+      "                def seed_console(action, version):",
+      "                    load, commands, checks = base_console(action, version)",
+      "                    extra = []",
+      "                    for x, z, biome in BIOMES:",
+      "                        extra.append(f\"fillbiome {x} 64 {z} {x + 15} 95 {z + 15} minecraft:{biome}\")",
+      "                        checks.append(f\"execute if biome {x + 8} 80 {z + 8} minecraft:{biome}\")",
+      "                    return load, commands + extra, checks",
+      "",
+      "                sequence.console = seed_console",
+      "                if oracle.execute(seed):",
+      "                    raise ValueError(\"The native seed creation did not pass\")",
+      "            else:",
+      "                verify_creatures(args, directory, args.source)",
+      "            if any(value != \"/publickeys\" for value in keys.requests):",
+      "                raise ValueError(f\"Unexpected loopback key service use: {keys.requests}\")",
+      "        finally:",
+      "            keys.shutdown()",
+      "",
+      "",
+      "if __name__ == \"__main__\":",
+      "    main()"
+    ]
+  },
+  "retry": {
+    "report": "<PROJECT>/build/dev/runs/20261129T035659.734925Z-807748/run.json",
+    "reason": "The first biome query was on a chunk boundary. Placement and control points were moved to the section interiors and the built placement program was reused."
+  },
+  "versions": {
+    "1.20.4": {
+      "placements": [
+        {
+          "name": "default_skeleton",
+          "entity": "minecraft:skeleton",
+          "point": [
+            500,
+            80,
+            4
+          ],
+          "uuid": "local-id-23d4163f283c",
+          "uuid_words": [
+            -379727416,
+            -1982839541,
+            -1343279600,
+            -1668187858
+          ],
+          "position": [
+            500.0,
+            80.0,
+            4.0
+          ],
+          "placed_biome": "minecraft:plains",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "name": "default_pillager",
+          "entity": "minecraft:pillager",
+          "point": [
+            503,
+            80,
+            4
+          ],
+          "uuid": "local-id-f992337b1bb2",
+          "uuid_words": [
+            -1336138679,
+            -723301083,
+            -1217386184,
+            -1961182552
+          ],
+          "position": [
+            503.0,
+            80.0,
+            4.0
+          ],
+          "placed_biome": "minecraft:plains",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "name": "default_cat",
+          "entity": "minecraft:cat",
+          "point": [
+            507,
+            80,
+            4
+          ],
+          "uuid": "local-id-5c2510fcc9ed",
+          "uuid_words": [
+            -1765726002,
+            -1690350662,
+            -1922794115,
+            -785070561
+          ],
+          "position": [
+            507.0,
+            80.0,
+            4.0
+          ],
+          "placed_biome": "minecraft:plains",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "name": "default_wolf",
+          "entity": "minecraft:wolf",
+          "point": [
+            516,
+            80,
+            4
+          ],
+          "uuid": "local-id-48eff20438b7",
+          "uuid_words": [
+            403583649,
+            -1853996375,
+            -1460745625,
+            -924557025
+          ],
+          "position": [
+            516.0,
+            80.0,
+            4.0
+          ],
+          "placed_biome": "minecraft:taiga",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "name": "default_villager_plains",
+          "entity": "minecraft:villager",
+          "point": [
+            500,
+            80,
+            8
+          ],
+          "uuid": "local-id-aa2a296dd5ff",
+          "uuid_words": [
+            -1849844836,
+            -1767358103,
+            -1095646003,
+            1527461477
+          ],
+          "position": [
+            500.0,
+            80.0,
+            8.0
+          ],
+          "placed_biome": "minecraft:plains",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "name": "default_villager_taiga",
+          "entity": "minecraft:villager",
+          "point": [
+            516,
+            80,
+            8
+          ],
+          "uuid": "local-id-4eee62f28da2",
+          "uuid_words": [
+            -1176675794,
+            637226307,
+            -1901650881,
+            1274652443
+          ],
+          "position": [
+            516.0,
+            80.0,
+            8.0
+          ],
+          "placed_biome": "minecraft:taiga",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "name": "default_villager_savanna",
+          "entity": "minecraft:villager",
+          "point": [
+            500,
+            80,
+            20
+          ],
+          "uuid": "local-id-6ca1b9474492",
+          "uuid_words": [
+            -1800267282,
+            -1763688331,
+            -1723041875,
+            9108511
+          ],
+          "position": [
+            500.0,
+            80.0,
+            20.0
+          ],
+          "placed_biome": "minecraft:savanna",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "name": "configured_skeleton",
+          "entity": "minecraft:skeleton",
+          "point": [
+            503,
+            80,
+            11
+          ],
+          "extraNBT": "{NoAI:1b,NoGravity:1b,HandItems:[{id:\"minecraft:bow\",Count:1b,tag:{keep:9007199254740993L}},{}]}",
+          "uuid": "local-id-a91b0e77c73d",
+          "uuid_words": [
+            864365743,
+            1429687635,
+            -1532798981,
+            362245593
+          ],
+          "position": [
+            503.0,
+            80.0,
+            11.0
+          ],
+          "placed_biome": "minecraft:plains",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "HandItems": [
+              {
+                "id": [
+                  8,
+                  "minecraft:bow"
+                ],
+                "Count": [
+                  1,
+                  1
+                ],
+                "keep": [
+                  4,
+                  9007199254740993
+                ]
+              },
+              null
+            ]
+          }
+        },
+        {
+          "name": "configured_pillager",
+          "entity": "minecraft:pillager",
+          "point": [
+            516,
+            80,
+            11
+          ],
+          "extraNBT": "{NoAI:1b,NoGravity:1b,HandItems:[{id:\"minecraft:crossbow\",Count:1b,tag:{keep:9007199254740995L}},{}]}",
+          "uuid": "local-id-6bcf8b6f01f3",
+          "uuid_words": [
+            1570530308,
+            398086037,
+            -2069305254,
+            73336536
+          ],
+          "position": [
+            516.0,
+            80.0,
+            11.0
+          ],
+          "placed_biome": "minecraft:taiga",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "HandItems": [
+              {
+                "id": [
+                  8,
+                  "minecraft:crossbow"
+                ],
+                "Count": [
+                  1,
+                  1
+                ],
+                "keep": [
+                  4,
+                  9007199254740995
+                ]
+              },
+              null
+            ]
+          }
+        },
+        {
+          "name": "configured_cat",
+          "entity": "minecraft:cat",
+          "point": [
+            503,
+            80,
+            24
+          ],
+          "extraNBT": "{NoAI:1b,NoGravity:1b,variant:\"minecraft:jellie\",Foreign:9007199254740997L}",
+          "uuid": "local-id-d6b0769f6019",
+          "uuid_words": [
+            592203998,
+            1566591624,
+            -1141320445,
+            -946810372
+          ],
+          "position": [
+            503.0,
+            80.0,
+            24.0
+          ],
+          "placed_biome": "minecraft:savanna",
+          "saved": {
+            "variant": [
+              8,
+              "minecraft:jellie"
+            ],
+            "Foreign": [
+              4,
+              9007199254740997
+            ],
+            "PersistenceRequired": [
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "name": "configured_wolf",
+          "entity": "minecraft:wolf",
+          "point": [
+            518,
+            80,
+            24
+          ],
+          "extraNBT": "{NoAI:1b,NoGravity:1b,Health:7.5f,CollarColor:14b}",
+          "uuid": "local-id-b92b18773943",
+          "uuid_words": [
+            -1787566886,
+            1167150015,
+            -1894462123,
+            1515945760
+          ],
+          "position": [
+            518.0,
+            80.0,
+            24.0
+          ],
+          "placed_biome": "minecraft:forest",
+          "saved": {
+            "CollarColor": [
+              1,
+              14
+            ],
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "Health": [
+              5,
+              7.5
+            ]
+          }
+        },
+        {
+          "name": "configured_villager",
+          "entity": "minecraft:villager",
+          "point": [
+            507,
+            80,
+            24
+          ],
+          "extraNBT": "{NoAI:1b,NoGravity:1b,Xp:5,VillagerData:{type:\"minecraft:taiga\",profession:\"minecraft:librarian\",level:2}}",
+          "uuid": "local-id-6421ed74a0a0",
+          "uuid_words": [
+            1135390344,
+            1944011656,
+            -1164493408,
+            190604584
+          ],
+          "position": [
+            507.0,
+            80.0,
+            24.0
+          ],
+          "placed_biome": "minecraft:savanna",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "VillagerData": {
+              "level": [
+                3,
+                2
+              ],
+              "profession": [
+                8,
+                "minecraft:librarian"
+              ],
+              "type": [
+                8,
+                "minecraft:taiga"
+              ]
+            }
+          }
+        }
+      ],
+      "source": "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.4-seed/corpus",
+      "world_version": {
+        "data_version": 3700,
+        "columns": 4
+      },
+      "source_inventory": {
+        "provenance.json": "a237cb9838956fa1500137f4bcad83e55e80d9590f970223cd2c181222504d25",
+        "level.dat": "9424f3b5d0da17b8e90389c799246cb46a75cf722e361de5a9fd7e391aaa2484",
+        "region/r.0.0.mca": "16834bc3e09541b6522f5c443dd8c9b9f9ea3921b0a84f798b6d32be082894b4",
+        "region/r.1.0.mca": "43fcdbb6b8e92b03a800b258e10ac4d72328e1c61bb2d7d310b381a7c160c6ec",
+        "entities/r.0.0.mca": "1a0edcf0bf9d158c388c0dabc191f253424a43fc6920566ddcacf05998203304",
+        "entities/r.1.0.mca": "376a7b174446e1f0f8796a5c686f5ccce12ca5fd06351148c329dde78a8a0e72"
+      },
+      "source_entities": {
+        "local-id-0c52273273f2": {
+          "id": "minecraft:pig",
+          "column": [
+            31,
+            0
+          ],
+          "parent": null,
+          "position": [
+            503.5,
+            65.0,
+            3.5
+          ],
+          "tags": [
+            "structura-parent"
+          ]
+        },
+        "local-id-e53dd46a46ee": {
+          "id": "minecraft:chicken",
+          "column": [
+            31,
+            0
+          ],
+          "parent": "local-id-0c52273273f2",
+          "position": [
+            503.5,
+            65.86874997615814,
+            3.5
+          ],
+          "tags": [
+            "structura-passenger"
+          ]
+        },
+        "local-id-b34464cc2f4b": {
+          "id": "minecraft:cow",
+          "column": [
+            32,
+            1
+          ],
+          "parent": null,
+          "position": [
+            519.5,
+            65.0,
+            19.5
+          ],
+          "tags": [
+            "structura-neighbor"
+          ]
+        }
+      },
+      "terrain_sha256": {
+        "r.0.0.mca": "16834bc3e09541b6522f5c443dd8c9b9f9ea3921b0a84f798b6d32be082894b4",
+        "r.1.0.mca": "43fcdbb6b8e92b03a800b258e10ac4d72328e1c61bb2d7d310b381a7c160c6ec"
+      },
+      "editor_command": [
+        "<PROJECT>/build/dev/runs/20261129T035659.734925Z-807748/place-creature-defaults",
+        "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.4/server/world",
+        "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.4/creature-fixture.json",
+        "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.4/placed-creatures.nbt"
+      ],
+      "editor_pid": 19134,
+      "editor_exit_code": 0,
+      "placed_nbt_sha256": "36a2f0b233193d458269fece0b7d82924212037e00c01ab2981024f4d32c29bc",
+      "status": "passed",
+      "source_unchanged": true,
+      "saved_creatures_after": {
+        "default_skeleton": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            20.0
+          ],
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "default_pillager": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            24.0
+          ],
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "default_cat": {
+          "variant": [
+            8,
+            "minecraft:black"
+          ],
+          "CollarColor": [
+            1,
+            14
+          ],
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            10.0
+          ],
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "default_wolf": {
+          "CollarColor": [
+            1,
+            14
+          ],
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            8.0
+          ],
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "default_villager_plains": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            20.0
+          ],
+          "VillagerData": {
+            "profession": [
+              8,
+              "minecraft:none"
+            ],
+            "level": [
+              3,
+              1
+            ],
+            "type": [
+              8,
+              "minecraft:plains"
+            ]
+          },
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "default_villager_taiga": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            20.0
+          ],
+          "VillagerData": {
+            "profession": [
+              8,
+              "minecraft:none"
+            ],
+            "level": [
+              3,
+              1
+            ],
+            "type": [
+              8,
+              "minecraft:plains"
+            ]
+          },
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "default_villager_savanna": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            20.0
+          ],
+          "VillagerData": {
+            "profession": [
+              8,
+              "minecraft:none"
+            ],
+            "level": [
+              3,
+              1
+            ],
+            "type": [
+              8,
+              "minecraft:plains"
+            ]
+          },
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "configured_skeleton": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            20.0
+          ],
+          "HandItems": [
+            {
+              "id": [
+                8,
+                "minecraft:bow"
+              ],
+              "Count": [
+                1,
+                1
+              ],
+              "keep": [
+                4,
+                9007199254740993
+              ]
+            },
+            null
+          ]
+        },
+        "configured_pillager": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            24.0
+          ],
+          "HandItems": [
+            {
+              "id": [
+                8,
+                "minecraft:crossbow"
+              ],
+              "Count": [
+                1,
+                1
+              ],
+              "keep": [
+                4,
+                9007199254740995
+              ]
+            },
+            null
+          ]
+        },
+        "configured_cat": {
+          "variant": [
+            8,
+            "minecraft:jellie"
+          ],
+          "CollarColor": [
+            1,
+            14
+          ],
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            10.0
+          ],
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "configured_wolf": {
+          "CollarColor": [
+            1,
+            14
+          ],
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            7.5
+          ],
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "configured_villager": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            20.0
+          ],
+          "VillagerData": {
+            "profession": [
+              8,
+              "minecraft:librarian"
+            ],
+            "level": [
+              3,
+              2
+            ],
+            "type": [
+              8,
+              "minecraft:taiga"
+            ]
+          },
+          "HandItems": [
+            null,
+            null
+          ]
+        }
+      },
+      "summon_controls_after": {
+        "native_skeleton": {
+          "name": "native_skeleton",
+          "point": [
+            507,
+            80,
+            11
+          ],
+          "placed_biome": "minecraft:plains",
+          "species": "minecraft:skeleton",
+          "uuid": "local-id-6f7817e7be1e",
+          "fields": {
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              20.0
+            ],
+            "HandItems": [
+              {
+                "id": [
+                  8,
+                  "minecraft:bow"
+                ],
+                "Count": [
+                  1,
+                  1
+                ]
+              },
+              null
+            ]
+          }
+        },
+        "native_pillager": {
+          "name": "native_pillager",
+          "point": [
+            520,
+            80,
+            11
+          ],
+          "placed_biome": "minecraft:taiga",
+          "species": "minecraft:pillager",
+          "uuid": "local-id-14835244a47b",
+          "fields": {
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              24.0
+            ],
+            "HandItems": [
+              {
+                "id": [
+                  8,
+                  "minecraft:crossbow"
+                ],
+                "Count": [
+                  1,
+                  1
+                ]
+              },
+              null
+            ]
+          }
+        },
+        "native_cat": {
+          "name": "native_cat",
+          "point": [
+            507,
+            80,
+            8
+          ],
+          "placed_biome": "minecraft:plains",
+          "species": "minecraft:cat",
+          "uuid": "local-id-d772cf18cf21",
+          "fields": {
+            "variant": [
+              8,
+              "minecraft:black"
+            ],
+            "CollarColor": [
+              1,
+              14
+            ],
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              10.0
+            ],
+            "HandItems": [
+              null,
+              null
+            ]
+          }
+        },
+        "native_wolf": {
+          "name": "native_wolf",
+          "point": [
+            520,
+            80,
+            4
+          ],
+          "placed_biome": "minecraft:taiga",
+          "species": "minecraft:wolf",
+          "uuid": "local-id-26cfe7c610e3",
+          "fields": {
+            "CollarColor": [
+              1,
+              14
+            ],
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              8.0
+            ],
+            "HandItems": [
+              null,
+              null
+            ]
+          }
+        },
+        "native_villager_plains": {
+          "name": "native_villager_plains",
+          "point": [
+            503,
+            80,
+            8
+          ],
+          "placed_biome": "minecraft:plains",
+          "species": "minecraft:villager",
+          "uuid": "local-id-b45d8c712e31",
+          "fields": {
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              20.0
+            ],
+            "VillagerData": {
+              "profession": [
+                8,
+                "minecraft:none"
+              ],
+              "level": [
+                3,
+                1
+              ],
+              "type": [
+                8,
+                "minecraft:plains"
+              ]
+            },
+            "HandItems": [
+              null,
+              null
+            ]
+          }
+        },
+        "native_villager_taiga": {
+          "name": "native_villager_taiga",
+          "point": [
+            520,
+            80,
+            8
+          ],
+          "placed_biome": "minecraft:taiga",
+          "species": "minecraft:villager",
+          "uuid": "local-id-8fc6a57d33d3",
+          "fields": {
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              20.0
+            ],
+            "VillagerData": {
+              "profession": [
+                8,
+                "minecraft:none"
+              ],
+              "level": [
+                3,
+                1
+              ],
+              "type": [
+                8,
+                "minecraft:taiga"
+              ]
+            },
+            "HandItems": [
+              null,
+              null
+            ]
+          }
+        },
+        "native_villager_savanna": {
+          "name": "native_villager_savanna",
+          "point": [
+            504,
+            80,
+            20
+          ],
+          "placed_biome": "minecraft:savanna",
+          "species": "minecraft:villager",
+          "uuid": "local-id-51a0ea47a3c8",
+          "fields": {
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              20.0
+            ],
+            "VillagerData": {
+              "profession": [
+                8,
+                "minecraft:none"
+              ],
+              "level": [
+                3,
+                1
+              ],
+              "type": [
+                8,
+                "minecraft:savanna"
+              ]
+            },
+            "HandItems": [
+              null,
+              null
+            ]
+          }
+        }
+      },
+      "native_log": {
+        "errors": [],
+        "unclassified_warnings": [],
+        "platform_warnings": [
+          "[06:58:38] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+        ]
+      },
+      "latest_log": {
+        "errors": [],
+        "unclassified_warnings": [],
+        "platform_warnings": [
+          "[06:58:38] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+        ]
+      },
+      "corpus_sha256": "a237cb9838956fa1500137f4bcad83e55e80d9590f970223cd2c181222504d25",
+      "corpus_creation": {
+        "pid": 19112,
+        "log": "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.4-seed.log",
+        "seconds": 6.547,
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/creature-defaults.py",
+          "seed",
+          "1.20.4",
+          "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.4-seed",
+          "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.4-seed/corpus",
+          "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+          "<PROJECT>/build/dev/runs/20261129T035659.734925Z-807748/place-creature-defaults",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ],
+        "status": "passed",
+        "exit_code": 0
+      },
+      "corpus_creation_biomes": [
+        "execute if biome 504 80 8 minecraft:plains",
+        "execute if biome 520 80 8 minecraft:taiga",
+        "execute if biome 504 80 24 minecraft:savanna",
+        "execute if biome 520 80 24 minecraft:forest"
+      ],
+      "native_run": {
+        "pid": 19133,
+        "log": "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.4-creatures.log",
+        "seconds": 10.557,
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/creature-defaults.py",
+          "check",
+          "1.20.4",
+          "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.4",
+          "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.4-seed/corpus",
+          "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+          "<PROJECT>/build/dev/runs/20261129T035659.734925Z-807748/place-creature-defaults",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ],
+        "status": "passed",
+        "exit_code": 0
+      },
+      "native_server_pid": 19136,
+      "server_command": [
+        "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+        "-Dminecraft.api.session.host=http://127.0.0.1:52390",
+        "-Dminecraft.api.services.host=http://127.0.0.1:52390",
+        "-Xms256M",
+        "-Xmx1G",
+        "-XX:ActiveProcessorCount=2",
+        "-Djava.awt.headless=true",
+        "-cp",
+        "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4/1.20.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.5/oshi-core-6.4.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.52/authlib-6.0.52.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/6.0.8/datafixerupper-6.0.8.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.1.1/logging-1.1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.13.0/commons-io-2.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.13.0/jna-platform-5.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.22/commons-compress-1.22.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.13.0/commons-lang3-3.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.19.0/log4j-api-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.19.0/log4j-core-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.19.0/log4j-slf4j2-impl-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.7/slf4j-api-2.0.7.jar",
+        "net.minecraft.server.Main",
+        "--nogui"
+      ],
+      "native_log_path": "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.4/creatures-server.log",
+      "native_log_sha256": "244d24d428b1449631f09212174c8a7245131a4777d86b86415dd26f8a13d130",
+      "console_actions": [
+        "tick freeze",
+        "forceload add 496 0 527 31",
+        "gamerule doMobSpawning false",
+        "gamerule doDaylightCycle false",
+        "gamerule doWeatherCycle false",
+        "gamerule randomTickSpeed 0",
+        "time set midnight",
+        "weather clear",
+        "summon minecraft:skeleton 507 80 11",
+        "summon minecraft:pillager 520 80 11",
+        "summon minecraft:cat 507 80 8",
+        "summon minecraft:wolf 520 80 4",
+        "summon minecraft:villager 503 80 8",
+        "summon minecraft:villager 520 80 8",
+        "summon minecraft:villager 504 80 20",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "tick step 5t",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "save-all flush",
+        "stop"
+      ],
+      "checkpoints": [
+        {
+          "offset": 0,
+          "game_time": 22,
+          "conditions": [
+            "execute if biome 500 80 4 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;-379727416,-1982839541,-1343279600,-1668187858]}]",
+            "execute if biome 503 80 4 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;-1336138679,-723301083,-1217386184,-1961182552]}]",
+            "execute if biome 507 80 4 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;-1765726002,-1690350662,-1922794115,-785070561]}]",
+            "execute if biome 516 80 4 minecraft:taiga",
+            "execute if entity @e[nbt={UUID:[I;403583649,-1853996375,-1460745625,-924557025]}]",
+            "execute if biome 500 80 8 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;-1849844836,-1767358103,-1095646003,1527461477]}]",
+            "execute if biome 516 80 8 minecraft:taiga",
+            "execute if entity @e[nbt={UUID:[I;-1176675794,637226307,-1901650881,1274652443]}]",
+            "execute if biome 500 80 20 minecraft:savanna",
+            "execute if entity @e[nbt={UUID:[I;-1800267282,-1763688331,-1723041875,9108511]}]",
+            "execute if biome 503 80 11 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;864365743,1429687635,-1532798981,362245593]}]",
+            "execute if biome 516 80 11 minecraft:taiga",
+            "execute if entity @e[nbt={UUID:[I;1570530308,398086037,-2069305254,73336536]}]",
+            "execute if biome 503 80 24 minecraft:savanna",
+            "execute if entity @e[nbt={UUID:[I;592203998,1566591624,-1141320445,-946810372]}]",
+            "execute if biome 518 80 24 minecraft:forest",
+            "execute if entity @e[nbt={UUID:[I;-1787566886,1167150015,-1894462123,1515945760]}]",
+            "execute if biome 507 80 24 minecraft:savanna",
+            "execute if entity @e[nbt={UUID:[I;1135390344,1944011656,-1164493408,190604584]}]",
+            "execute if biome 507 80 11 minecraft:plains",
+            "execute if entity @e[tag=native_skeleton]",
+            "execute if biome 520 80 11 minecraft:taiga",
+            "execute if entity @e[tag=native_pillager]",
+            "execute if biome 507 80 8 minecraft:plains",
+            "execute if entity @e[tag=native_cat]",
+            "execute if biome 520 80 4 minecraft:taiga",
+            "execute if entity @e[tag=native_wolf]",
+            "execute if biome 503 80 8 minecraft:plains",
+            "execute if entity @e[tag=native_villager_plains]",
+            "execute if biome 520 80 8 minecraft:taiga",
+            "execute if entity @e[tag=native_villager_taiga]",
+            "execute if biome 504 80 20 minecraft:savanna",
+            "execute if entity @e[tag=native_villager_savanna]"
+          ]
+        },
+        {
+          "offset": 5,
+          "game_time": 27,
+          "conditions": [
+            "execute if biome 500 80 4 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;-379727416,-1982839541,-1343279600,-1668187858]}]",
+            "execute if biome 503 80 4 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;-1336138679,-723301083,-1217386184,-1961182552]}]",
+            "execute if biome 507 80 4 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;-1765726002,-1690350662,-1922794115,-785070561]}]",
+            "execute if biome 516 80 4 minecraft:taiga",
+            "execute if entity @e[nbt={UUID:[I;403583649,-1853996375,-1460745625,-924557025]}]",
+            "execute if biome 500 80 8 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;-1849844836,-1767358103,-1095646003,1527461477]}]",
+            "execute if biome 516 80 8 minecraft:taiga",
+            "execute if entity @e[nbt={UUID:[I;-1176675794,637226307,-1901650881,1274652443]}]",
+            "execute if biome 500 80 20 minecraft:savanna",
+            "execute if entity @e[nbt={UUID:[I;-1800267282,-1763688331,-1723041875,9108511]}]",
+            "execute if biome 503 80 11 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;864365743,1429687635,-1532798981,362245593]}]",
+            "execute if biome 516 80 11 minecraft:taiga",
+            "execute if entity @e[nbt={UUID:[I;1570530308,398086037,-2069305254,73336536]}]",
+            "execute if biome 503 80 24 minecraft:savanna",
+            "execute if entity @e[nbt={UUID:[I;592203998,1566591624,-1141320445,-946810372]}]",
+            "execute if biome 518 80 24 minecraft:forest",
+            "execute if entity @e[nbt={UUID:[I;-1787566886,1167150015,-1894462123,1515945760]}]",
+            "execute if biome 507 80 24 minecraft:savanna",
+            "execute if entity @e[nbt={UUID:[I;1135390344,1944011656,-1164493408,190604584]}]",
+            "execute if biome 507 80 11 minecraft:plains",
+            "execute if entity @e[tag=native_skeleton]",
+            "execute if biome 520 80 11 minecraft:taiga",
+            "execute if entity @e[tag=native_pillager]",
+            "execute if biome 507 80 8 minecraft:plains",
+            "execute if entity @e[tag=native_cat]",
+            "execute if biome 520 80 4 minecraft:taiga",
+            "execute if entity @e[tag=native_wolf]",
+            "execute if biome 503 80 8 minecraft:plains",
+            "execute if entity @e[tag=native_villager_plains]",
+            "execute if biome 520 80 8 minecraft:taiga",
+            "execute if entity @e[tag=native_villager_taiga]",
+            "execute if biome 504 80 20 minecraft:savanna",
+            "execute if entity @e[tag=native_villager_savanna]"
+          ]
+        }
+      ],
+      "native_conditions": 76
+    },
+    "1.20.5": {
+      "placements": [
+        {
+          "name": "default_skeleton",
+          "entity": "minecraft:skeleton",
+          "point": [
+            500,
+            80,
+            4
+          ],
+          "uuid": "local-id-de312a30a2b4",
+          "uuid_words": [
+            991100772,
+            -186168203,
+            -1767400488,
+            -819358978
+          ],
+          "position": [
+            500.0,
+            80.0,
+            4.0
+          ],
+          "placed_biome": "minecraft:plains",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "name": "default_pillager",
+          "entity": "minecraft:pillager",
+          "point": [
+            503,
+            80,
+            4
+          ],
+          "uuid": "local-id-3beb1a5911d3",
+          "uuid_words": [
+            2034898123,
+            -878883152,
+            -1903302712,
+            -72117192
+          ],
+          "position": [
+            503.0,
+            80.0,
+            4.0
+          ],
+          "placed_biome": "minecraft:plains",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "name": "default_cat",
+          "entity": "minecraft:cat",
+          "point": [
+            507,
+            80,
+            4
+          ],
+          "uuid": "local-id-00f91a6cde56",
+          "uuid_words": [
+            1591596922,
+            382618163,
+            -2001936744,
+            -866151400
+          ],
+          "position": [
+            507.0,
+            80.0,
+            4.0
+          ],
+          "placed_biome": "minecraft:plains",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "name": "default_wolf",
+          "entity": "minecraft:wolf",
+          "point": [
+            516,
+            80,
+            4
+          ],
+          "uuid": "local-id-a06380280f7e",
+          "uuid_words": [
+            1615319002,
+            -910801762,
+            -1612559550,
+            -1649384687
+          ],
+          "position": [
+            516.0,
+            80.0,
+            4.0
+          ],
+          "placed_biome": "minecraft:taiga",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "name": "default_villager_plains",
+          "entity": "minecraft:villager",
+          "point": [
+            500,
+            80,
+            8
+          ],
+          "uuid": "local-id-3dd6ef8c2527",
+          "uuid_words": [
+            -872661604,
+            20399093,
+            -1239924553,
+            -1639100174
+          ],
+          "position": [
+            500.0,
+            80.0,
+            8.0
+          ],
+          "placed_biome": "minecraft:plains",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "name": "default_villager_taiga",
+          "entity": "minecraft:villager",
+          "point": [
+            516,
+            80,
+            8
+          ],
+          "uuid": "local-id-ff5b3b07daf2",
+          "uuid_words": [
+            -1246499065,
+            -1543155952,
+            -1326684915,
+            -628059723
+          ],
+          "position": [
+            516.0,
+            80.0,
+            8.0
+          ],
+          "placed_biome": "minecraft:taiga",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "name": "default_villager_savanna",
+          "entity": "minecraft:villager",
+          "point": [
+            500,
+            80,
+            20
+          ],
+          "uuid": "local-id-262a86a9f8bc",
+          "uuid_words": [
+            -1549484928,
+            602820318,
+            -2005944891,
+            -281645634
+          ],
+          "position": [
+            500.0,
+            80.0,
+            20.0
+          ],
+          "placed_biome": "minecraft:savanna",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "name": "configured_skeleton",
+          "entity": "minecraft:skeleton",
+          "point": [
+            503,
+            80,
+            11
+          ],
+          "extraNBT": "{NoAI:1b,NoGravity:1b,HandItems:[{id:\"minecraft:bow\",count:1,components:{\"minecraft:custom_data\":{keep:9007199254740993L}}},{}]}",
+          "uuid": "local-id-c15be6e378f3",
+          "uuid_words": [
+            902717405,
+            -1999354399,
+            -2039147912,
+            -428295977
+          ],
+          "position": [
+            503.0,
+            80.0,
+            11.0
+          ],
+          "placed_biome": "minecraft:plains",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "HandItems": [
+              {
+                "id": [
+                  8,
+                  "minecraft:bow"
+                ],
+                "count": [
+                  3,
+                  1
+                ],
+                "keep": [
+                  4,
+                  9007199254740993
+                ]
+              },
+              null
+            ]
+          }
+        },
+        {
+          "name": "configured_pillager",
+          "entity": "minecraft:pillager",
+          "point": [
+            516,
+            80,
+            11
+          ],
+          "extraNBT": "{NoAI:1b,NoGravity:1b,HandItems:[{id:\"minecraft:crossbow\",count:1,components:{\"minecraft:custom_data\":{keep:9007199254740995L}}},{}]}",
+          "uuid": "local-id-5f1773e738c0",
+          "uuid_words": [
+            -1500979545,
+            882330584,
+            -2044753629,
+            1269832904
+          ],
+          "position": [
+            516.0,
+            80.0,
+            11.0
+          ],
+          "placed_biome": "minecraft:taiga",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "HandItems": [
+              {
+                "id": [
+                  8,
+                  "minecraft:crossbow"
+                ],
+                "count": [
+                  3,
+                  1
+                ],
+                "keep": [
+                  4,
+                  9007199254740995
+                ]
+              },
+              null
+            ]
+          }
+        },
+        {
+          "name": "configured_cat",
+          "entity": "minecraft:cat",
+          "point": [
+            503,
+            80,
+            24
+          ],
+          "extraNBT": "{NoAI:1b,NoGravity:1b,variant:\"minecraft:jellie\",Foreign:9007199254740997L}",
+          "uuid": "local-id-95a152469c0e",
+          "uuid_words": [
+            91304295,
+            -991541115,
+            -2112463513,
+            1748260587
+          ],
+          "position": [
+            503.0,
+            80.0,
+            24.0
+          ],
+          "placed_biome": "minecraft:savanna",
+          "saved": {
+            "variant": [
+              8,
+              "minecraft:jellie"
+            ],
+            "Foreign": [
+              4,
+              9007199254740997
+            ],
+            "PersistenceRequired": [
+              1,
+              1
+            ]
+          }
+        },
+        {
+          "name": "configured_wolf",
+          "entity": "minecraft:wolf",
+          "point": [
+            518,
+            80,
+            24
+          ],
+          "extraNBT": "{NoAI:1b,NoGravity:1b,Health:7.5f,CollarColor:14b,variant:\"minecraft:snowy\"}",
+          "uuid": "local-id-0cea3787d15a",
+          "uuid_words": [
+            -139366629,
+            -402831636,
+            -1622239284,
+            -264046174
+          ],
+          "position": [
+            518.0,
+            80.0,
+            24.0
+          ],
+          "placed_biome": "minecraft:forest",
+          "saved": {
+            "variant": [
+              8,
+              "minecraft:snowy"
+            ],
+            "CollarColor": [
+              1,
+              14
+            ],
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "Health": [
+              5,
+              7.5
+            ]
+          }
+        },
+        {
+          "name": "configured_villager",
+          "entity": "minecraft:villager",
+          "point": [
+            507,
+            80,
+            24
+          ],
+          "extraNBT": "{NoAI:1b,NoGravity:1b,Xp:5,VillagerData:{type:\"minecraft:taiga\",profession:\"minecraft:librarian\",level:2}}",
+          "uuid": "local-id-1d2a412c71ee",
+          "uuid_words": [
+            469268538,
+            773278356,
+            -1117235622,
+            -1560363390
+          ],
+          "position": [
+            507.0,
+            80.0,
+            24.0
+          ],
+          "placed_biome": "minecraft:savanna",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "VillagerData": {
+              "level": [
+                3,
+                2
+              ],
+              "profession": [
+                8,
+                "minecraft:librarian"
+              ],
+              "type": [
+                8,
+                "minecraft:taiga"
+              ]
+            }
+          }
+        }
+      ],
+      "source": "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.5-seed/corpus",
+      "world_version": {
+        "data_version": 3837,
+        "columns": 4
+      },
+      "source_inventory": {
+        "provenance.json": "e5257c64c1e53f6752350781d9c4b47240c39a5a760553896b188554894b222b",
+        "level.dat": "6874f4edba3495e1dafd933e2d619a3c9112e2e426968f460299dfb8d0f44d5f",
+        "region/r.0.0.mca": "a5c98aabb7ab6df766dd8cb23cf31de0d6e79f4f01696c25fef678f249e73858",
+        "region/r.1.0.mca": "bc07ecc14ad6c80758636fe758336dd88a8abf0eec54a648e3632a6d01525b67",
+        "entities/r.0.0.mca": "ea4cd9a68086c16db7006068f93f2e12bce8a6b5e178d4139e50196ad35e1c99",
+        "entities/r.1.0.mca": "a19c9c55458dbfe31ac6555379f7abc743ce58c48fc99e3ebf450295ff92f786"
+      },
+      "source_entities": {
+        "local-id-b7b4323bcd01": {
+          "id": "minecraft:pig",
+          "column": [
+            31,
+            0
+          ],
+          "parent": null,
+          "position": [
+            503.5,
+            65.0,
+            3.5
+          ],
+          "tags": [
+            "structura-parent"
+          ]
+        },
+        "local-id-35bd6fd4d6f8": {
+          "id": "minecraft:chicken",
+          "column": [
+            31,
+            0
+          ],
+          "parent": "local-id-b7b4323bcd01",
+          "position": [
+            503.5,
+            65.86874997615814,
+            3.5
+          ],
+          "tags": [
+            "structura-passenger"
+          ]
+        },
+        "local-id-5458d6ad70a6": {
+          "id": "minecraft:cow",
+          "column": [
+            32,
+            1
+          ],
+          "parent": null,
+          "position": [
+            519.5,
+            65.0,
+            19.5
+          ],
+          "tags": [
+            "structura-neighbor"
+          ]
+        }
+      },
+      "terrain_sha256": {
+        "r.0.0.mca": "a5c98aabb7ab6df766dd8cb23cf31de0d6e79f4f01696c25fef678f249e73858",
+        "r.1.0.mca": "bc07ecc14ad6c80758636fe758336dd88a8abf0eec54a648e3632a6d01525b67"
+      },
+      "editor_command": [
+        "<PROJECT>/build/dev/runs/20261129T035659.734925Z-807748/place-creature-defaults",
+        "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.5/server/world",
+        "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.5/creature-fixture.json",
+        "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.5/placed-creatures.nbt"
+      ],
+      "editor_pid": 19170,
+      "editor_exit_code": 0,
+      "placed_nbt_sha256": "5a3231bd7a733ee351ca1a9f79b53cca7e437f9aa1518fded3c826c083403128",
+      "status": "passed",
+      "source_unchanged": true,
+      "saved_creatures_after": {
+        "default_skeleton": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            20.0
+          ],
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "default_pillager": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            24.0
+          ],
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "default_cat": {
+          "variant": [
+            8,
+            "minecraft:black"
+          ],
+          "CollarColor": [
+            1,
+            14
+          ],
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            10.0
+          ],
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "default_wolf": {
+          "variant": [
+            8,
+            "minecraft:pale"
+          ],
+          "CollarColor": [
+            1,
+            14
+          ],
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            8.0
+          ],
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "default_villager_plains": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            20.0
+          ],
+          "VillagerData": {
+            "profession": [
+              8,
+              "minecraft:none"
+            ],
+            "level": [
+              3,
+              1
+            ],
+            "type": [
+              8,
+              "minecraft:plains"
+            ]
+          },
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "default_villager_taiga": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            20.0
+          ],
+          "VillagerData": {
+            "profession": [
+              8,
+              "minecraft:none"
+            ],
+            "level": [
+              3,
+              1
+            ],
+            "type": [
+              8,
+              "minecraft:plains"
+            ]
+          },
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "default_villager_savanna": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            20.0
+          ],
+          "VillagerData": {
+            "profession": [
+              8,
+              "minecraft:none"
+            ],
+            "level": [
+              3,
+              1
+            ],
+            "type": [
+              8,
+              "minecraft:plains"
+            ]
+          },
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "configured_skeleton": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            20.0
+          ],
+          "HandItems": [
+            {
+              "id": [
+                8,
+                "minecraft:bow"
+              ],
+              "count": [
+                3,
+                1
+              ],
+              "keep": [
+                4,
+                9007199254740993
+              ]
+            },
+            null
+          ]
+        },
+        "configured_pillager": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            24.0
+          ],
+          "HandItems": [
+            {
+              "id": [
+                8,
+                "minecraft:crossbow"
+              ],
+              "count": [
+                3,
+                1
+              ],
+              "keep": [
+                4,
+                9007199254740995
+              ]
+            },
+            null
+          ]
+        },
+        "configured_cat": {
+          "variant": [
+            8,
+            "minecraft:jellie"
+          ],
+          "CollarColor": [
+            1,
+            14
+          ],
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            10.0
+          ],
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "configured_wolf": {
+          "variant": [
+            8,
+            "minecraft:snowy"
+          ],
+          "CollarColor": [
+            1,
+            14
+          ],
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            7.5
+          ],
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "configured_villager": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            20.0
+          ],
+          "VillagerData": {
+            "profession": [
+              8,
+              "minecraft:librarian"
+            ],
+            "level": [
+              3,
+              2
+            ],
+            "type": [
+              8,
+              "minecraft:taiga"
+            ]
+          },
+          "HandItems": [
+            null,
+            null
+          ]
+        }
+      },
+      "summon_controls_after": {
+        "native_skeleton": {
+          "name": "native_skeleton",
+          "point": [
+            507,
+            80,
+            11
+          ],
+          "placed_biome": "minecraft:plains",
+          "species": "minecraft:skeleton",
+          "uuid": "local-id-ed1886895793",
+          "fields": {
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              20.0
+            ],
+            "HandItems": [
+              {
+                "id": [
+                  8,
+                  "minecraft:bow"
+                ],
+                "count": [
+                  3,
+                  1
+                ]
+              },
+              null
+            ]
+          }
+        },
+        "native_pillager": {
+          "name": "native_pillager",
+          "point": [
+            520,
+            80,
+            11
+          ],
+          "placed_biome": "minecraft:taiga",
+          "species": "minecraft:pillager",
+          "uuid": "local-id-f974502e9950",
+          "fields": {
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              24.0
+            ],
+            "HandItems": [
+              {
+                "id": [
+                  8,
+                  "minecraft:crossbow"
+                ],
+                "count": [
+                  3,
+                  1
+                ]
+              },
+              null
+            ]
+          }
+        },
+        "native_cat": {
+          "name": "native_cat",
+          "point": [
+            507,
+            80,
+            8
+          ],
+          "placed_biome": "minecraft:plains",
+          "species": "minecraft:cat",
+          "uuid": "local-id-e1f2811326c9",
+          "fields": {
+            "variant": [
+              8,
+              "minecraft:ragdoll"
+            ],
+            "CollarColor": [
+              1,
+              14
+            ],
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              10.0
+            ],
+            "HandItems": [
+              null,
+              null
+            ]
+          }
+        },
+        "native_wolf": {
+          "name": "native_wolf",
+          "point": [
+            520,
+            80,
+            4
+          ],
+          "placed_biome": "minecraft:taiga",
+          "species": "minecraft:wolf",
+          "uuid": "local-id-f9ac361b8f23",
+          "fields": {
+            "variant": [
+              8,
+              "minecraft:pale"
+            ],
+            "CollarColor": [
+              1,
+              14
+            ],
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              8.0
+            ],
+            "HandItems": [
+              null,
+              null
+            ]
+          }
+        },
+        "native_villager_plains": {
+          "name": "native_villager_plains",
+          "point": [
+            503,
+            80,
+            8
+          ],
+          "placed_biome": "minecraft:plains",
+          "species": "minecraft:villager",
+          "uuid": "local-id-e381061ae85b",
+          "fields": {
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              20.0
+            ],
+            "VillagerData": {
+              "profession": [
+                8,
+                "minecraft:none"
+              ],
+              "level": [
+                3,
+                1
+              ],
+              "type": [
+                8,
+                "minecraft:plains"
+              ]
+            },
+            "HandItems": [
+              null,
+              null
+            ]
+          }
+        },
+        "native_villager_taiga": {
+          "name": "native_villager_taiga",
+          "point": [
+            520,
+            80,
+            8
+          ],
+          "placed_biome": "minecraft:taiga",
+          "species": "minecraft:villager",
+          "uuid": "local-id-ab9c4ac9a27d",
+          "fields": {
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              20.0
+            ],
+            "VillagerData": {
+              "profession": [
+                8,
+                "minecraft:none"
+              ],
+              "level": [
+                3,
+                1
+              ],
+              "type": [
+                8,
+                "minecraft:taiga"
+              ]
+            },
+            "HandItems": [
+              null,
+              null
+            ]
+          }
+        },
+        "native_villager_savanna": {
+          "name": "native_villager_savanna",
+          "point": [
+            504,
+            80,
+            20
+          ],
+          "placed_biome": "minecraft:savanna",
+          "species": "minecraft:villager",
+          "uuid": "local-id-f605e540a757",
+          "fields": {
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              20.0
+            ],
+            "VillagerData": {
+              "profession": [
+                8,
+                "minecraft:none"
+              ],
+              "level": [
+                3,
+                1
+              ],
+              "type": [
+                8,
+                "minecraft:savanna"
+              ]
+            },
+            "HandItems": [
+              null,
+              null
+            ]
+          }
+        }
+      },
+      "native_log": {
+        "errors": [],
+        "unclassified_warnings": []
+      },
+      "latest_log": {
+        "errors": [],
+        "unclassified_warnings": []
+      },
+      "corpus_sha256": "e5257c64c1e53f6752350781d9c4b47240c39a5a760553896b188554894b222b",
+      "corpus_creation": {
+        "pid": 19158,
+        "log": "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.5-seed.log",
+        "seconds": 5.794,
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/creature-defaults.py",
+          "seed",
+          "1.20.5",
+          "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.5-seed",
+          "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.5-seed/corpus",
+          "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+          "<PROJECT>/build/dev/runs/20261129T035659.734925Z-807748/place-creature-defaults",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ],
+        "status": "passed",
+        "exit_code": 0
+      },
+      "corpus_creation_biomes": [
+        "execute if biome 504 80 8 minecraft:plains",
+        "execute if biome 520 80 8 minecraft:taiga",
+        "execute if biome 504 80 24 minecraft:savanna",
+        "execute if biome 520 80 24 minecraft:forest"
+      ],
+      "native_run": {
+        "pid": 19169,
+        "log": "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.5-creatures.log",
+        "seconds": 9.575,
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/creature-defaults.py",
+          "check",
+          "1.20.5",
+          "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.5",
+          "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.5-seed/corpus",
+          "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+          "<PROJECT>/build/dev/runs/20261129T035659.734925Z-807748/place-creature-defaults",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ],
+        "status": "passed",
+        "exit_code": 0
+      },
+      "native_server_pid": 19173,
+      "server_command": [
+        "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+        "-Dminecraft.api.session.host=http://127.0.0.1:52398",
+        "-Dminecraft.api.services.host=http://127.0.0.1:52398",
+        "-Xms256M",
+        "-Xmx1G",
+        "-XX:ActiveProcessorCount=2",
+        "-Djava.awt.headless=true",
+        "-cp",
+        "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5/1.20.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/7.0.14/datafixerupper-7.0.14.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+        "net.minecraft.server.Main",
+        "--nogui"
+      ],
+      "native_log_path": "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.20.5/creatures-server.log",
+      "native_log_sha256": "8a82d92268daddb923fed5f2ab9e4ef1377dad8ee2d318f07053b502287ec27d",
+      "console_actions": [
+        "tick freeze",
+        "forceload add 496 0 527 31",
+        "gamerule doMobSpawning false",
+        "gamerule doDaylightCycle false",
+        "gamerule doWeatherCycle false",
+        "gamerule randomTickSpeed 0",
+        "time set midnight",
+        "weather clear",
+        "summon minecraft:skeleton 507 80 11",
+        "summon minecraft:pillager 520 80 11",
+        "summon minecraft:cat 507 80 8",
+        "summon minecraft:wolf 520 80 4",
+        "summon minecraft:villager 503 80 8",
+        "summon minecraft:villager 520 80 8",
+        "summon minecraft:villager 504 80 20",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "tick step 5t",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "save-all flush",
+        "stop"
+      ],
+      "checkpoints": [
+        {
+          "offset": 0,
+          "game_time": 19,
+          "conditions": [
+            "execute if biome 500 80 4 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;991100772,-186168203,-1767400488,-819358978]}]",
+            "execute if biome 503 80 4 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;2034898123,-878883152,-1903302712,-72117192]}]",
+            "execute if biome 507 80 4 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;1591596922,382618163,-2001936744,-866151400]}]",
+            "execute if biome 516 80 4 minecraft:taiga",
+            "execute if entity @e[nbt={UUID:[I;1615319002,-910801762,-1612559550,-1649384687]}]",
+            "execute if biome 500 80 8 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;-872661604,20399093,-1239924553,-1639100174]}]",
+            "execute if biome 516 80 8 minecraft:taiga",
+            "execute if entity @e[nbt={UUID:[I;-1246499065,-1543155952,-1326684915,-628059723]}]",
+            "execute if biome 500 80 20 minecraft:savanna",
+            "execute if entity @e[nbt={UUID:[I;-1549484928,602820318,-2005944891,-281645634]}]",
+            "execute if biome 503 80 11 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;902717405,-1999354399,-2039147912,-428295977]}]",
+            "execute if biome 516 80 11 minecraft:taiga",
+            "execute if entity @e[nbt={UUID:[I;-1500979545,882330584,-2044753629,1269832904]}]",
+            "execute if biome 503 80 24 minecraft:savanna",
+            "execute if entity @e[nbt={UUID:[I;91304295,-991541115,-2112463513,1748260587]}]",
+            "execute if biome 518 80 24 minecraft:forest",
+            "execute if entity @e[nbt={UUID:[I;-139366629,-402831636,-1622239284,-264046174]}]",
+            "execute if biome 507 80 24 minecraft:savanna",
+            "execute if entity @e[nbt={UUID:[I;469268538,773278356,-1117235622,-1560363390]}]",
+            "execute if biome 507 80 11 minecraft:plains",
+            "execute if entity @e[tag=native_skeleton]",
+            "execute if biome 520 80 11 minecraft:taiga",
+            "execute if entity @e[tag=native_pillager]",
+            "execute if biome 507 80 8 minecraft:plains",
+            "execute if entity @e[tag=native_cat]",
+            "execute if biome 520 80 4 minecraft:taiga",
+            "execute if entity @e[tag=native_wolf]",
+            "execute if biome 503 80 8 minecraft:plains",
+            "execute if entity @e[tag=native_villager_plains]",
+            "execute if biome 520 80 8 minecraft:taiga",
+            "execute if entity @e[tag=native_villager_taiga]",
+            "execute if biome 504 80 20 minecraft:savanna",
+            "execute if entity @e[tag=native_villager_savanna]"
+          ]
+        },
+        {
+          "offset": 5,
+          "game_time": 24,
+          "conditions": [
+            "execute if biome 500 80 4 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;991100772,-186168203,-1767400488,-819358978]}]",
+            "execute if biome 503 80 4 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;2034898123,-878883152,-1903302712,-72117192]}]",
+            "execute if biome 507 80 4 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;1591596922,382618163,-2001936744,-866151400]}]",
+            "execute if biome 516 80 4 minecraft:taiga",
+            "execute if entity @e[nbt={UUID:[I;1615319002,-910801762,-1612559550,-1649384687]}]",
+            "execute if biome 500 80 8 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;-872661604,20399093,-1239924553,-1639100174]}]",
+            "execute if biome 516 80 8 minecraft:taiga",
+            "execute if entity @e[nbt={UUID:[I;-1246499065,-1543155952,-1326684915,-628059723]}]",
+            "execute if biome 500 80 20 minecraft:savanna",
+            "execute if entity @e[nbt={UUID:[I;-1549484928,602820318,-2005944891,-281645634]}]",
+            "execute if biome 503 80 11 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;902717405,-1999354399,-2039147912,-428295977]}]",
+            "execute if biome 516 80 11 minecraft:taiga",
+            "execute if entity @e[nbt={UUID:[I;-1500979545,882330584,-2044753629,1269832904]}]",
+            "execute if biome 503 80 24 minecraft:savanna",
+            "execute if entity @e[nbt={UUID:[I;91304295,-991541115,-2112463513,1748260587]}]",
+            "execute if biome 518 80 24 minecraft:forest",
+            "execute if entity @e[nbt={UUID:[I;-139366629,-402831636,-1622239284,-264046174]}]",
+            "execute if biome 507 80 24 minecraft:savanna",
+            "execute if entity @e[nbt={UUID:[I;469268538,773278356,-1117235622,-1560363390]}]",
+            "execute if biome 507 80 11 minecraft:plains",
+            "execute if entity @e[tag=native_skeleton]",
+            "execute if biome 520 80 11 minecraft:taiga",
+            "execute if entity @e[tag=native_pillager]",
+            "execute if biome 507 80 8 minecraft:plains",
+            "execute if entity @e[tag=native_cat]",
+            "execute if biome 520 80 4 minecraft:taiga",
+            "execute if entity @e[tag=native_wolf]",
+            "execute if biome 503 80 8 minecraft:plains",
+            "execute if entity @e[tag=native_villager_plains]",
+            "execute if biome 520 80 8 minecraft:taiga",
+            "execute if entity @e[tag=native_villager_taiga]",
+            "execute if biome 504 80 20 minecraft:savanna",
+            "execute if entity @e[tag=native_villager_savanna]"
+          ]
+        }
+      ],
+      "native_conditions": 76
+    },
+    "1.21.1": {
+      "placements": [
+        {
+          "name": "default_skeleton",
+          "entity": "minecraft:skeleton",
+          "point": [
+            500,
+            80,
+            4
+          ],
+          "uuid": "local-id-25a1488162fd",
+          "uuid_words": [
+            1383927267,
+            200101268,
+            -1767009304,
+            1620781491
+          ],
+          "position": [
+            500.0,
+            80.0,
+            4.0
+          ],
+          "placed_biome": "minecraft:plains",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "Health": [
+              5,
+              20.0
+            ]
+          }
+        },
+        {
+          "name": "default_pillager",
+          "entity": "minecraft:pillager",
+          "point": [
+            503,
+            80,
+            4
+          ],
+          "uuid": "local-id-bcd7fdadeb2c",
+          "uuid_words": [
+            -297657341,
+            565792667,
+            -2025784229,
+            1193744360
+          ],
+          "position": [
+            503.0,
+            80.0,
+            4.0
+          ],
+          "placed_biome": "minecraft:plains",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "Health": [
+              5,
+              24.0
+            ]
+          }
+        },
+        {
+          "name": "default_cat",
+          "entity": "minecraft:cat",
+          "point": [
+            507,
+            80,
+            4
+          ],
+          "uuid": "local-id-18943ea7751b",
+          "uuid_words": [
+            1890354675,
+            401163890,
+            -1739026871,
+            1231498403
+          ],
+          "position": [
+            507.0,
+            80.0,
+            4.0
+          ],
+          "placed_biome": "minecraft:plains",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "Health": [
+              5,
+              10.0
+            ]
+          }
+        },
+        {
+          "name": "default_wolf",
+          "entity": "minecraft:wolf",
+          "point": [
+            516,
+            80,
+            4
+          ],
+          "uuid": "local-id-e3d48a902a84",
+          "uuid_words": [
+            -1197965386,
+            -376746444,
+            -1320744969,
+            -340765206
+          ],
+          "position": [
+            516.0,
+            80.0,
+            4.0
+          ],
+          "placed_biome": "minecraft:taiga",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "Health": [
+              5,
+              8.0
+            ]
+          }
+        },
+        {
+          "name": "default_villager_plains",
+          "entity": "minecraft:villager",
+          "point": [
+            500,
+            80,
+            8
+          ],
+          "uuid": "local-id-23f24ceeaff3",
+          "uuid_words": [
+            570345195,
+            -2026091133,
+            -2111959062,
+            -512611181
+          ],
+          "position": [
+            500.0,
+            80.0,
+            8.0
+          ],
+          "placed_biome": "minecraft:plains",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "Health": [
+              5,
+              20.0
+            ]
+          }
+        },
+        {
+          "name": "default_villager_taiga",
+          "entity": "minecraft:villager",
+          "point": [
+            516,
+            80,
+            8
+          ],
+          "uuid": "local-id-e97912dd4f5f",
+          "uuid_words": [
+            -2068859322,
+            390874847,
+            -1222800568,
+            1236537092
+          ],
+          "position": [
+            516.0,
+            80.0,
+            8.0
+          ],
+          "placed_biome": "minecraft:taiga",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "Health": [
+              5,
+              20.0
+            ]
+          }
+        },
+        {
+          "name": "default_villager_savanna",
+          "entity": "minecraft:villager",
+          "point": [
+            500,
+            80,
+            20
+          ],
+          "uuid": "local-id-8098f5ce0b9a",
+          "uuid_words": [
+            1913214990,
+            562055814,
+            -2113535683,
+            -89873977
+          ],
+          "position": [
+            500.0,
+            80.0,
+            20.0
+          ],
+          "placed_biome": "minecraft:savanna",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "Health": [
+              5,
+              20.0
+            ]
+          }
+        },
+        {
+          "name": "configured_skeleton",
+          "entity": "minecraft:skeleton",
+          "point": [
+            503,
+            80,
+            11
+          ],
+          "extraNBT": "{NoAI:1b,NoGravity:1b,HandItems:[{id:\"minecraft:bow\",count:1,components:{\"minecraft:custom_data\":{keep:9007199254740993L}}},{}]}",
+          "uuid": "local-id-39caa30c3bb3",
+          "uuid_words": [
+            1969787572,
+            -1662172851,
+            -1630850935,
+            -1714290588
+          ],
+          "position": [
+            503.0,
+            80.0,
+            11.0
+          ],
+          "placed_biome": "minecraft:plains",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "Health": [
+              5,
+              20.0
+            ],
+            "HandItems": [
+              {
+                "id": [
+                  8,
+                  "minecraft:bow"
+                ],
+                "count": [
+                  3,
+                  1
+                ],
+                "keep": [
+                  4,
+                  9007199254740993
+                ]
+              },
+              null
+            ]
+          }
+        },
+        {
+          "name": "configured_pillager",
+          "entity": "minecraft:pillager",
+          "point": [
+            516,
+            80,
+            11
+          ],
+          "extraNBT": "{NoAI:1b,NoGravity:1b,HandItems:[{id:\"minecraft:crossbow\",count:1,components:{\"minecraft:custom_data\":{keep:9007199254740995L}}},{}]}",
+          "uuid": "local-id-6e266297682c",
+          "uuid_words": [
+            -1006361098,
+            824066949,
+            -1735152547,
+            -1250310501
+          ],
+          "position": [
+            516.0,
+            80.0,
+            11.0
+          ],
+          "placed_biome": "minecraft:taiga",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "Health": [
+              5,
+              24.0
+            ],
+            "HandItems": [
+              {
+                "id": [
+                  8,
+                  "minecraft:crossbow"
+                ],
+                "count": [
+                  3,
+                  1
+                ],
+                "keep": [
+                  4,
+                  9007199254740995
+                ]
+              },
+              null
+            ]
+          }
+        },
+        {
+          "name": "configured_cat",
+          "entity": "minecraft:cat",
+          "point": [
+            503,
+            80,
+            24
+          ],
+          "extraNBT": "{NoAI:1b,NoGravity:1b,variant:\"minecraft:jellie\",Foreign:9007199254740997L}",
+          "uuid": "local-id-723f6baaba3c",
+          "uuid_words": [
+            -1405294871,
+            -757054922,
+            -1404750474,
+            1275955800
+          ],
+          "position": [
+            503.0,
+            80.0,
+            24.0
+          ],
+          "placed_biome": "minecraft:savanna",
+          "saved": {
+            "variant": [
+              8,
+              "minecraft:jellie"
+            ],
+            "Foreign": [
+              4,
+              9007199254740997
+            ],
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "Health": [
+              5,
+              10.0
+            ]
+          }
+        },
+        {
+          "name": "configured_wolf",
+          "entity": "minecraft:wolf",
+          "point": [
+            518,
+            80,
+            24
+          ],
+          "extraNBT": "{NoAI:1b,NoGravity:1b,Health:7.5f,CollarColor:14b,variant:\"minecraft:snowy\"}",
+          "uuid": "local-id-a524fa1ad894",
+          "uuid_words": [
+            171598174,
+            -1300215000,
+            -1970501729,
+            1972959166
+          ],
+          "position": [
+            518.0,
+            80.0,
+            24.0
+          ],
+          "placed_biome": "minecraft:forest",
+          "saved": {
+            "variant": [
+              8,
+              "minecraft:snowy"
+            ],
+            "CollarColor": [
+              1,
+              14
+            ],
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "Health": [
+              5,
+              7.5
+            ]
+          }
+        },
+        {
+          "name": "configured_villager",
+          "entity": "minecraft:villager",
+          "point": [
+            507,
+            80,
+            24
+          ],
+          "extraNBT": "{NoAI:1b,NoGravity:1b,Xp:5,VillagerData:{type:\"minecraft:taiga\",profession:\"minecraft:librarian\",level:2}}",
+          "uuid": "local-id-43f2f1da97de",
+          "uuid_words": [
+            -1047527058,
+            1055802050,
+            -1376474669,
+            -219304409
+          ],
+          "position": [
+            507.0,
+            80.0,
+            24.0
+          ],
+          "placed_biome": "minecraft:savanna",
+          "saved": {
+            "PersistenceRequired": [
+              1,
+              1
+            ],
+            "Health": [
+              5,
+              20.0
+            ],
+            "VillagerData": {
+              "level": [
+                3,
+                2
+              ],
+              "profession": [
+                8,
+                "minecraft:librarian"
+              ],
+              "type": [
+                8,
+                "minecraft:taiga"
+              ]
+            }
+          }
+        }
+      ],
+      "source": "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.21.1-seed/corpus",
+      "world_version": {
+        "data_version": 3955,
+        "columns": 4
+      },
+      "source_inventory": {
+        "provenance.json": "c6ec514f1538b122b9dd489e90f89e0510937ffa23b8ccdaeee62ebc51b325ad",
+        "level.dat": "df87c4accb88cd3daac64abf48961087979d1295d7867fe8c80f5c6825c515ed",
+        "region/r.0.0.mca": "8e86a437b9ce1297ec5454c599fb2e2a6d5105440d956c5a18b2f278990fbf71",
+        "region/r.1.0.mca": "7160efcc5336607b142fa1655c708403e30ed6196f5455c2d73183e043bccb9a",
+        "entities/r.0.0.mca": "6c476206a0a147bb24d4a3f560cb1416e6eec07e44027a81498589188c8fc06c",
+        "entities/r.1.0.mca": "9cb9d7bdfd2df319cbd97a4e7b53a38ca12236bfe4d3330f2a938842e3dd0e14"
+      },
+      "source_entities": {
+        "local-id-8ce389351286": {
+          "id": "minecraft:pig",
+          "column": [
+            31,
+            0
+          ],
+          "parent": null,
+          "position": [
+            503.5,
+            65.0,
+            3.5
+          ],
+          "tags": [
+            "structura-parent"
+          ]
+        },
+        "local-id-fc65834b248b": {
+          "id": "minecraft:chicken",
+          "column": [
+            31,
+            0
+          ],
+          "parent": "local-id-8ce389351286",
+          "position": [
+            503.5,
+            65.86874997615814,
+            3.5
+          ],
+          "tags": [
+            "structura-passenger"
+          ]
+        },
+        "local-id-f052c8063e34": {
+          "id": "minecraft:cow",
+          "column": [
+            32,
+            1
+          ],
+          "parent": null,
+          "position": [
+            519.5,
+            65.0,
+            19.5
+          ],
+          "tags": [
+            "structura-neighbor"
+          ]
+        }
+      },
+      "terrain_sha256": {
+        "r.0.0.mca": "8e86a437b9ce1297ec5454c599fb2e2a6d5105440d956c5a18b2f278990fbf71",
+        "r.1.0.mca": "7160efcc5336607b142fa1655c708403e30ed6196f5455c2d73183e043bccb9a"
+      },
+      "editor_command": [
+        "<PROJECT>/build/dev/runs/20261129T035659.734925Z-807748/place-creature-defaults",
+        "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.21.1/server/world",
+        "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.21.1/creature-fixture.json",
+        "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.21.1/placed-creatures.nbt"
+      ],
+      "editor_pid": 19194,
+      "editor_exit_code": 0,
+      "placed_nbt_sha256": "dfb136ec92969b18ff785cc5b95f1cd42a8763ee6cac331419295f1b4dc49f43",
+      "status": "passed",
+      "source_unchanged": true,
+      "saved_creatures_after": {
+        "default_skeleton": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            20.0
+          ],
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "default_pillager": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            24.0
+          ],
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "default_cat": {
+          "variant": [
+            8,
+            "minecraft:black"
+          ],
+          "CollarColor": [
+            1,
+            14
+          ],
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            10.0
+          ],
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "default_wolf": {
+          "variant": [
+            8,
+            "minecraft:pale"
+          ],
+          "CollarColor": [
+            1,
+            14
+          ],
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            8.0
+          ],
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "default_villager_plains": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            20.0
+          ],
+          "VillagerData": {
+            "profession": [
+              8,
+              "minecraft:none"
+            ],
+            "level": [
+              3,
+              1
+            ],
+            "type": [
+              8,
+              "minecraft:plains"
+            ]
+          },
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "default_villager_taiga": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            20.0
+          ],
+          "VillagerData": {
+            "profession": [
+              8,
+              "minecraft:none"
+            ],
+            "level": [
+              3,
+              1
+            ],
+            "type": [
+              8,
+              "minecraft:plains"
+            ]
+          },
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "default_villager_savanna": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            20.0
+          ],
+          "VillagerData": {
+            "profession": [
+              8,
+              "minecraft:none"
+            ],
+            "level": [
+              3,
+              1
+            ],
+            "type": [
+              8,
+              "minecraft:plains"
+            ]
+          },
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "configured_skeleton": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            20.0
+          ],
+          "HandItems": [
+            {
+              "id": [
+                8,
+                "minecraft:bow"
+              ],
+              "count": [
+                3,
+                1
+              ],
+              "keep": [
+                4,
+                9007199254740993
+              ]
+            },
+            null
+          ]
+        },
+        "configured_pillager": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            24.0
+          ],
+          "HandItems": [
+            {
+              "id": [
+                8,
+                "minecraft:crossbow"
+              ],
+              "count": [
+                3,
+                1
+              ],
+              "keep": [
+                4,
+                9007199254740995
+              ]
+            },
+            null
+          ]
+        },
+        "configured_cat": {
+          "variant": [
+            8,
+            "minecraft:jellie"
+          ],
+          "CollarColor": [
+            1,
+            14
+          ],
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            10.0
+          ],
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "configured_wolf": {
+          "variant": [
+            8,
+            "minecraft:snowy"
+          ],
+          "CollarColor": [
+            1,
+            14
+          ],
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            7.5
+          ],
+          "HandItems": [
+            null,
+            null
+          ]
+        },
+        "configured_villager": {
+          "PersistenceRequired": [
+            1,
+            1
+          ],
+          "Health": [
+            5,
+            20.0
+          ],
+          "VillagerData": {
+            "profession": [
+              8,
+              "minecraft:librarian"
+            ],
+            "level": [
+              3,
+              2
+            ],
+            "type": [
+              8,
+              "minecraft:taiga"
+            ]
+          },
+          "HandItems": [
+            null,
+            null
+          ]
+        }
+      },
+      "summon_controls_after": {
+        "native_skeleton": {
+          "name": "native_skeleton",
+          "point": [
+            507,
+            80,
+            11
+          ],
+          "placed_biome": "minecraft:plains",
+          "species": "minecraft:skeleton",
+          "uuid": "local-id-979432aecdb7",
+          "fields": {
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              20.0
+            ],
+            "HandItems": [
+              {
+                "id": [
+                  8,
+                  "minecraft:bow"
+                ],
+                "count": [
+                  3,
+                  1
+                ]
+              },
+              null
+            ]
+          }
+        },
+        "native_pillager": {
+          "name": "native_pillager",
+          "point": [
+            520,
+            80,
+            11
+          ],
+          "placed_biome": "minecraft:taiga",
+          "species": "minecraft:pillager",
+          "uuid": "local-id-d19f29840522",
+          "fields": {
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              24.0
+            ],
+            "HandItems": [
+              {
+                "id": [
+                  8,
+                  "minecraft:crossbow"
+                ],
+                "count": [
+                  3,
+                  1
+                ]
+              },
+              null
+            ]
+          }
+        },
+        "native_cat": {
+          "name": "native_cat",
+          "point": [
+            507,
+            80,
+            8
+          ],
+          "placed_biome": "minecraft:plains",
+          "species": "minecraft:cat",
+          "uuid": "local-id-8087c41e95d1",
+          "fields": {
+            "variant": [
+              8,
+              "minecraft:tabby"
+            ],
+            "CollarColor": [
+              1,
+              14
+            ],
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              10.0
+            ],
+            "HandItems": [
+              null,
+              null
+            ]
+          }
+        },
+        "native_wolf": {
+          "name": "native_wolf",
+          "point": [
+            520,
+            80,
+            4
+          ],
+          "placed_biome": "minecraft:taiga",
+          "species": "minecraft:wolf",
+          "uuid": "local-id-6bfc8984ceb8",
+          "fields": {
+            "variant": [
+              8,
+              "minecraft:pale"
+            ],
+            "CollarColor": [
+              1,
+              14
+            ],
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              8.0
+            ],
+            "HandItems": [
+              null,
+              null
+            ]
+          }
+        },
+        "native_villager_plains": {
+          "name": "native_villager_plains",
+          "point": [
+            503,
+            80,
+            8
+          ],
+          "placed_biome": "minecraft:plains",
+          "species": "minecraft:villager",
+          "uuid": "local-id-4331ea1476b8",
+          "fields": {
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              20.0
+            ],
+            "VillagerData": {
+              "profession": [
+                8,
+                "minecraft:none"
+              ],
+              "level": [
+                3,
+                1
+              ],
+              "type": [
+                8,
+                "minecraft:plains"
+              ]
+            },
+            "HandItems": [
+              null,
+              null
+            ]
+          }
+        },
+        "native_villager_taiga": {
+          "name": "native_villager_taiga",
+          "point": [
+            520,
+            80,
+            8
+          ],
+          "placed_biome": "minecraft:taiga",
+          "species": "minecraft:villager",
+          "uuid": "local-id-ea23302f66ea",
+          "fields": {
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              20.0
+            ],
+            "VillagerData": {
+              "profession": [
+                8,
+                "minecraft:none"
+              ],
+              "level": [
+                3,
+                1
+              ],
+              "type": [
+                8,
+                "minecraft:taiga"
+              ]
+            },
+            "HandItems": [
+              null,
+              null
+            ]
+          }
+        },
+        "native_villager_savanna": {
+          "name": "native_villager_savanna",
+          "point": [
+            504,
+            80,
+            20
+          ],
+          "placed_biome": "minecraft:savanna",
+          "species": "minecraft:villager",
+          "uuid": "local-id-e7d4cc7ddc0b",
+          "fields": {
+            "PersistenceRequired": [
+              1,
+              0
+            ],
+            "Health": [
+              5,
+              20.0
+            ],
+            "VillagerData": {
+              "profession": [
+                8,
+                "minecraft:none"
+              ],
+              "level": [
+                3,
+                1
+              ],
+              "type": [
+                8,
+                "minecraft:savanna"
+              ]
+            },
+            "HandItems": [
+              null,
+              null
+            ]
+          }
+        }
+      },
+      "native_log": {
+        "errors": [],
+        "unclassified_warnings": []
+      },
+      "latest_log": {
+        "errors": [],
+        "unclassified_warnings": []
+      },
+      "corpus_sha256": "c6ec514f1538b122b9dd489e90f89e0510937ffa23b8ccdaeee62ebc51b325ad",
+      "corpus_creation": {
+        "pid": 19181,
+        "log": "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.21.1-seed.log",
+        "seconds": 5.755,
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/creature-defaults.py",
+          "seed",
+          "1.21.1",
+          "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.21.1-seed",
+          "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.21.1-seed/corpus",
+          "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+          "<PROJECT>/build/dev/runs/20261129T035659.734925Z-807748/place-creature-defaults",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ],
+        "status": "passed",
+        "exit_code": 0
+      },
+      "corpus_creation_biomes": [
+        "execute if biome 504 80 8 minecraft:plains",
+        "execute if biome 520 80 8 minecraft:taiga",
+        "execute if biome 504 80 24 minecraft:savanna",
+        "execute if biome 520 80 24 minecraft:forest"
+      ],
+      "native_run": {
+        "pid": 19193,
+        "log": "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.21.1-creatures.log",
+        "seconds": 9.174,
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/creature-defaults.py",
+          "check",
+          "1.21.1",
+          "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.21.1",
+          "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.21.1-seed/corpus",
+          "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+          "<PROJECT>/build/dev/runs/20261129T035659.734925Z-807748/place-creature-defaults",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ],
+        "status": "passed",
+        "exit_code": 0
+      },
+      "native_server_pid": 19196,
+      "server_command": [
+        "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+        "-Dminecraft.api.session.host=http://127.0.0.1:52405",
+        "-Dminecraft.api.services.host=http://127.0.0.1:52405",
+        "-Xms256M",
+        "-Xmx1G",
+        "-XX:ActiveProcessorCount=2",
+        "-Djava.awt.headless=true",
+        "-cp",
+        "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+        "net.minecraft.server.Main",
+        "--nogui"
+      ],
+      "native_log_path": "<PROJECT>/build/dev/runs/20261129T035830.019116Z-eb1518/1.21.1/creatures-server.log",
+      "native_log_sha256": "cf2510e3a1c890704e1a3168c5e2afdf260ca787ba15ab974d8edd797cfa6ab5",
+      "console_actions": [
+        "tick freeze",
+        "forceload add 496 0 527 31",
+        "gamerule doMobSpawning false",
+        "gamerule doDaylightCycle false",
+        "gamerule doWeatherCycle false",
+        "gamerule randomTickSpeed 0",
+        "time set midnight",
+        "weather clear",
+        "summon minecraft:skeleton 507 80 11",
+        "summon minecraft:pillager 520 80 11",
+        "summon minecraft:cat 507 80 8",
+        "summon minecraft:wolf 520 80 4",
+        "summon minecraft:villager 503 80 8",
+        "summon minecraft:villager 520 80 8",
+        "summon minecraft:villager 504 80 20",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "tick step 5t",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "time query gametime",
+        "save-all flush",
+        "stop"
+      ],
+      "checkpoints": [
+        {
+          "offset": 0,
+          "game_time": 20,
+          "conditions": [
+            "execute if biome 500 80 4 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;1383927267,200101268,-1767009304,1620781491]}]",
+            "execute if biome 503 80 4 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;-297657341,565792667,-2025784229,1193744360]}]",
+            "execute if biome 507 80 4 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;1890354675,401163890,-1739026871,1231498403]}]",
+            "execute if biome 516 80 4 minecraft:taiga",
+            "execute if entity @e[nbt={UUID:[I;-1197965386,-376746444,-1320744969,-340765206]}]",
+            "execute if biome 500 80 8 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;570345195,-2026091133,-2111959062,-512611181]}]",
+            "execute if biome 516 80 8 minecraft:taiga",
+            "execute if entity @e[nbt={UUID:[I;-2068859322,390874847,-1222800568,1236537092]}]",
+            "execute if biome 500 80 20 minecraft:savanna",
+            "execute if entity @e[nbt={UUID:[I;1913214990,562055814,-2113535683,-89873977]}]",
+            "execute if biome 503 80 11 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;1969787572,-1662172851,-1630850935,-1714290588]}]",
+            "execute if biome 516 80 11 minecraft:taiga",
+            "execute if entity @e[nbt={UUID:[I;-1006361098,824066949,-1735152547,-1250310501]}]",
+            "execute if biome 503 80 24 minecraft:savanna",
+            "execute if entity @e[nbt={UUID:[I;-1405294871,-757054922,-1404750474,1275955800]}]",
+            "execute if biome 518 80 24 minecraft:forest",
+            "execute if entity @e[nbt={UUID:[I;171598174,-1300215000,-1970501729,1972959166]}]",
+            "execute if biome 507 80 24 minecraft:savanna",
+            "execute if entity @e[nbt={UUID:[I;-1047527058,1055802050,-1376474669,-219304409]}]",
+            "execute if biome 507 80 11 minecraft:plains",
+            "execute if entity @e[tag=native_skeleton]",
+            "execute if biome 520 80 11 minecraft:taiga",
+            "execute if entity @e[tag=native_pillager]",
+            "execute if biome 507 80 8 minecraft:plains",
+            "execute if entity @e[tag=native_cat]",
+            "execute if biome 520 80 4 minecraft:taiga",
+            "execute if entity @e[tag=native_wolf]",
+            "execute if biome 503 80 8 minecraft:plains",
+            "execute if entity @e[tag=native_villager_plains]",
+            "execute if biome 520 80 8 minecraft:taiga",
+            "execute if entity @e[tag=native_villager_taiga]",
+            "execute if biome 504 80 20 minecraft:savanna",
+            "execute if entity @e[tag=native_villager_savanna]"
+          ]
+        },
+        {
+          "offset": 5,
+          "game_time": 25,
+          "conditions": [
+            "execute if biome 500 80 4 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;1383927267,200101268,-1767009304,1620781491]}]",
+            "execute if biome 503 80 4 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;-297657341,565792667,-2025784229,1193744360]}]",
+            "execute if biome 507 80 4 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;1890354675,401163890,-1739026871,1231498403]}]",
+            "execute if biome 516 80 4 minecraft:taiga",
+            "execute if entity @e[nbt={UUID:[I;-1197965386,-376746444,-1320744969,-340765206]}]",
+            "execute if biome 500 80 8 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;570345195,-2026091133,-2111959062,-512611181]}]",
+            "execute if biome 516 80 8 minecraft:taiga",
+            "execute if entity @e[nbt={UUID:[I;-2068859322,390874847,-1222800568,1236537092]}]",
+            "execute if biome 500 80 20 minecraft:savanna",
+            "execute if entity @e[nbt={UUID:[I;1913214990,562055814,-2113535683,-89873977]}]",
+            "execute if biome 503 80 11 minecraft:plains",
+            "execute if entity @e[nbt={UUID:[I;1969787572,-1662172851,-1630850935,-1714290588]}]",
+            "execute if biome 516 80 11 minecraft:taiga",
+            "execute if entity @e[nbt={UUID:[I;-1006361098,824066949,-1735152547,-1250310501]}]",
+            "execute if biome 503 80 24 minecraft:savanna",
+            "execute if entity @e[nbt={UUID:[I;-1405294871,-757054922,-1404750474,1275955800]}]",
+            "execute if biome 518 80 24 minecraft:forest",
+            "execute if entity @e[nbt={UUID:[I;171598174,-1300215000,-1970501729,1972959166]}]",
+            "execute if biome 507 80 24 minecraft:savanna",
+            "execute if entity @e[nbt={UUID:[I;-1047527058,1055802050,-1376474669,-219304409]}]",
+            "execute if biome 507 80 11 minecraft:plains",
+            "execute if entity @e[tag=native_skeleton]",
+            "execute if biome 520 80 11 minecraft:taiga",
+            "execute if entity @e[tag=native_pillager]",
+            "execute if biome 507 80 8 minecraft:plains",
+            "execute if entity @e[tag=native_cat]",
+            "execute if biome 520 80 4 minecraft:taiga",
+            "execute if entity @e[tag=native_wolf]",
+            "execute if biome 503 80 8 minecraft:plains",
+            "execute if entity @e[tag=native_villager_plains]",
+            "execute if biome 520 80 8 minecraft:taiga",
+            "execute if entity @e[tag=native_villager_taiga]",
+            "execute if biome 504 80 20 minecraft:savanna",
+            "execute if entity @e[tag=native_villager_savanna]"
+          ]
+        }
+      ],
+      "native_conditions": 76
+    }
+  },
+  "cleanup": {
+    "temporary_world_directories": 10,
+    "temporary_files": 4,
+    "bytes_removed": 75835297
+  },
+  "renderer_verification": {
+    "status": "passed",
+    "runner_pid": 19278,
+    "swiftpm_pid": 19286,
+    "command": [
+      "swift",
+      "test",
+      "--jobs",
+      "2",
+      "--package-path",
+      "<PROJECT>/Modules",
+      "--scratch-path",
+      "<PROJECT>/build/dev/derived/swift-debug",
+      "--configuration",
+      "debug",
+      "--filter",
+      "DocumentTests\\.EntityCreationTests|MeshingTests\\.CatAppearanceTests|MeshingTests\\.FoxAppearanceTests|MeshingTests\\.NativeEntityIdentityTests",
+      "--build-system",
+      "native"
+    ],
+    "run_report": "build/dev/runs/20261129T040142.498630Z-ceed0b/run.json",
+    "log": "build/dev/runs/20261129T040142.498630Z-ceed0b/package-tests.log",
+    "seconds": 16.308,
+    "source_sha256": "c7e5e653d5a071fca27c2d3befdcfb00801790d66571fa85b37a6a3dc04b6268",
+    "files_sha256": {
+      "Modules/Engine/Meshing/Sources/EntityAppearance.swift": "df550836319ee6dee296004da482e192938f60195d88b094aa4981499a84c966",
+      "Modules/Engine/Meshing/Tests/CatAppearanceTests.swift": "ac0f0f3ea054725e585808ae27d632e92e0644802d7d7cfa1daa719b1f67d13c"
+    },
+    "verified_cat_branch_sha256": "ef52cd356af59b5edd461cfefc2671cfaa87f07466b2ad95c0042c42d50971e5",
+    "tests": 17,
+    "test_detail": "Test Case '-[MeshingTests.CatAppearanceTests testMissingVariantUsesNativeBlackTextureAndStoredVariantsKeepPriority]' passed (5.073 seconds).",
+    "before_texture": "entity/cat/tabby",
+    "after_texture": "entity/cat/black"
+  }
+}

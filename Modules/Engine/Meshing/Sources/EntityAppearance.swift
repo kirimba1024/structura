@@ -156,12 +156,16 @@ package struct EntityAppearance {
         switch kind {
         case "axolotl": texture = "entity/axolotl/axolotl_" + variant("Variant", ["lucy", "wild", "gold", "cyan", "blue"])
         case "cat":
-            texture =
-                "entity/cat/"
-                + (named.isEmpty
-                    ? variant(
+            let coat =
+                if !named.isEmpty {
+                    named
+                } else if data["CatType"] != nil {
+                    variant(
                         "CatType", ["tabby", "black", "red", "siamese", "british_shorthair", "calico", "persian", "ragdoll", "white", "jellie", "all_black"])
-                    : named)
+                } else {
+                    "black"
+                }
+            texture = "entity/cat/" + coat
             scale = 0.8
         case "fox":
             texture = (data["Type"]?.text == "snow" ? "entity/fox/snow_fox" : "entity/fox/fox") + (data["Sleeping"]?.integer == 1 ? "_sleep" : "")
