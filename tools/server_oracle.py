@@ -22,10 +22,11 @@ import server_semantics
 import server_plants
 import server_fluid_interactions
 import server_fluid_timing
+import server_material_replace
 
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSIONED_PROFILES = (server_plants, server_fluid_interactions, server_fluid_timing)
+VERSIONED_PROFILES = (server_plants, server_fluid_interactions, server_fluid_timing, server_material_replace)
 SCENARIO = {"columns": [[0, 0], [1, 0], [32, 0], [33, 0]], "block": [4, 64, 4],
             "parentTag": "structura-parent", "offset": [512, 0, 0]}
 LOAD = ["forceload add 0 0 31 15", "forceload add 512 0 543 15"]
@@ -379,6 +380,7 @@ def parser():
     value.add_argument("--plants", action="store_true", help="Compare saved Paint plants with native Java 1.20.4, 1.20.5 or 1.21.1")
     value.add_argument("--fluid-interactions", action="store_true", help="Compare five bounded water/lava and basalt interactions with the native game")
     value.add_argument("--fluid-timing", action="store_true", help="Check the first saved water/lava updates at exact frozen native game ticks")
+    value.add_argument("--material-replace", action="store_true", help="Check Material Replace and typed block data across native 1.20.4, 1.20.5 or 1.21.1")
     value.add_argument("--ultrawarm", action="store_true", help="Use a custom hot dimension type for --fluid-timing, keeping the Overworld name")
     value.add_argument("--dimension", choices=list(server_semantics.DIMENSIONS), default="overworld", help="Dimension for the 1.21.1 semantics corpus")
     value.add_argument("--run-directory", type=Path, help=argparse.SUPPRESS)
@@ -395,11 +397,19 @@ def server_properties(dimension):
 
 
 def semantics_profile(args):
+    if args.material_replace:
+        return server_material_replace
     if args.fluid_timing:
         return server_fluid_timing
     if args.fluid_interactions:
         return server_fluid_interactions
     return server_plants if args.plants else server_semantics if args.semantics else None
+
+
+def profile_console(profile, args):
+    if profile is server_material_replace:
+        return profile.console(args.action, args.version)
+    return profile.console(args.action, args.dimension)
 
 
 def execute(args):
@@ -447,7 +457,9 @@ def execute(args):
                 report["saved_version"] = server_sequence.verify_version(edit_world, args.version, definition["columns"])
             if args.sequence:
                 report["before_ticks"] = server_sequence.verify(source, world, args.version)
-            if semantics:
+            if args.material_replace:
+                report["before_ticks"] = server_material_replace.verify(source, edit_world, args.version)
+            elif semantics:
                 report["before_ticks"] = semantics.verify_before_ticks(edit_world, args.ultrawarm) if args.fluid_timing else semantics.verify_before_ticks(edit_world)
         conditions = ["execute if block 1 64 1 minecraft:chest", "execute if block 2 64 1 minecraft:oak_sign",
                       'execute if data block 1 64 1 Items[{id:"minecraft:stone"}]',
@@ -458,7 +470,7 @@ def execute(args):
         if args.sequence:
             load, seed, conditions = server_sequence.console(args.action, args.version)
         if semantics:
-            load, seed, conditions = semantics.console(args.action, args.dimension)
+            load, seed, conditions = profile_console(semantics, args)
         before = semantics.preparation(load, args.dimension) if semantics else server_sequence.preparation(load) if args.sequence else None
         commands = ([] if before else load) + (seed if args.action == "create" or args.plants or args.fluid_interactions else [])
         review = serve(command, work, commands, conditions, args.version, args.timeout,
@@ -477,6 +489,8 @@ def execute(args):
         if args.action == "check":
             if args.fluid_timing:
                 report["after_ticks"] = server_fluid_timing.verify_after_ticks(world)
+            elif args.material_replace:
+                report["after_ticks"] = server_material_replace.verify(source, world, args.version)
             elif semantics:
                 report["comparison"] = compare_reference(semantics, args, directory, work, world, command)
                 warnings += report["comparison"]["reference_unclassified_warnings"]
@@ -520,6 +534,9 @@ def main():
         raise SystemExit("--ultrawarm belongs to --fluid-timing")
     if args.installed_client and args.version not in server_sequence.WORLD_VERSIONS:
         raise SystemExit("The installed-client server entry point is verified for 1.20.4, 1.20.5 and 1.21.1")
+    if args.material_replace and (args.version not in server_sequence.WORLD_VERSIONS or args.dimension != "overworld"
+                                  or any((args.sequence, args.semantics, args.plants, args.fluid_interactions, args.fluid_timing))):
+        raise SystemExit("Material Replace requires Overworld 1.20.4, 1.20.5 or 1.21.1 without other profiles")
     if args.fluid_interactions and (args.version not in server_sequence.WORLD_VERSIONS or args.sequence or args.semantics or args.plants or args.dimension != "overworld"):
         raise SystemExit("The mixed-fluid comparison requires Overworld 1.20.4, 1.20.5 or 1.21.1 without other profiles")
     if args.plants and (args.version not in server_sequence.WORLD_VERSIONS or args.sequence or args.semantics or args.dimension != "overworld"):
@@ -540,15 +557,17 @@ def main():
         raise SystemExit("timeout must be between 1 and 600 seconds")
     if args.dry_run:
         semantics = semantics_profile(args)
-        load, seed, conditions = (semantics.console(args.action, args.dimension) if semantics else
+        load, seed, conditions = (profile_console(semantics, args) if semantics else
                                   server_sequence.console(args.action, args.version) if args.sequence else (LOAD, SEED, []))
         before = semantics.preparation(load, args.dimension) if semantics else server_sequence.preparation(load) if args.sequence else None
+        ticks = 200 if args.material_replace else 100 if args.sequence else 0
         print(json.dumps({"status": "planned", "action": args.action, "java_command": server_command(args),
                           "eula_file": str(args.eula_file), "oracle": str(args.oracle), "world": str(args.world) if args.world else None, "dimension": args.dimension,
                           "scenario": semantics.SCENARIO if semantics else server_sequence.SCENARIO if args.sequence else SCENARIO,
                           "preparation_conditions": before[1] if before else [],
                           "exact_checkpoints": server_fluid_timing.checkpoints(args.ultrawarm) if args.fluid_timing else [],
-                          "console": load + (seed if args.action == "create" or args.plants else []) + conditions + (["tick sprint 100t"] if args.sequence and args.action == "check" else []) + ["save-all flush", "stop"],
+                          "console": load + (seed if args.action == "create" or args.plants else []) + conditions
+                          + ([f"tick sprint {ticks}t"] if ticks and args.action == "check" else []) + ["save-all flush", "stop"],
                           "limits": "Vanilla only; real startup, conditional markers and log patterns require calibration; no execution or files written"}, indent=2))
         return 0
     runtime_file = args.server_jar or args.installed_client / (args.version + ".jar")

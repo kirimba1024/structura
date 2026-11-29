@@ -33,6 +33,17 @@ def inventory_count_field(version):
     return ("Count", 1) if version == "1.20.4" else ("count", 3)
 
 
+def item_custom_data_suffix(version):
+    return TYPED if inventory_count_field(version)[1] == 1 else "[minecraft:custom_data=" + TYPED + "]"
+
+
+def item_custom_data(item, version):
+    if inventory_count_field(version)[1] == 1:
+        return item.get("tag")
+    components = item.get("components")
+    return components[1].get("minecraft:custom_data") if components and components[0] == 10 else None
+
+
 def preparation(load):
     return load, [f"execute if loaded {x * 16} 64 {z * 16}" for x, z in SCENARIO["columns"]]
 
@@ -40,7 +51,7 @@ def preparation(load):
 def console(action, version):
     load = ["forceload add 496 0 527 31"]
     count_field, count_tag = inventory_count_field(version)
-    item_data = TYPED if count_tag == 1 else "[minecraft:custom_data=" + TYPED + "]"
+    item_data = item_custom_data_suffix(version)
     count = ("3" if action == "create" else "9") + ("b" if count_tag == 1 else "")
     seed = [
         "gamerule doMobSpawning false", "gamerule doWeatherCycle false", "weather clear", "time set day", "kill @e",
@@ -140,11 +151,7 @@ def verify_chest(original, saved, version):
     item = items[0]
     if item.get("id") != (8, "minecraft:stone") or item.get("Slot") != (1, 0) or item.get(count_field) != (count_tag, 3):
         raise ValueError("The source chest does not contain the seeded item with its native count type")
-    if count_tag == 1:
-        custom = item.get("tag")
-    else:
-        components = item.get("components")
-        custom = components[1].get("minecraft:custom_data") if components and components[0] == 10 else None
+    custom = item_custom_data(item, version)
     if custom != (10, TYPED_FIELDS):
         raise ValueError("The source custom data differs from the seeded NBT types or values")
     item[count_field] = (count_tag, 9)

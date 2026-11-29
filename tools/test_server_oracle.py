@@ -20,6 +20,7 @@ import server_plants
 import server_sequence
 import server_fluid_interactions
 import server_fluid_timing
+import server_material_replace
 from world_contracts import decode, encode
 
 
@@ -273,6 +274,35 @@ if warning:
         world = Path(__file__).resolve().parents[1] / "fixtures/vanilla-server/1.21.1-semantics"
         with self.assertRaisesRegex(ValueError, "Saved fluid differs before ticking"):
             server_semantics.verify_before_ticks(world)
+
+    def test_material_replace_has_full_sections_and_a_distinct_bounded_cell_mask(self):
+        plan = server_material_replace.SCENARIO
+        expected = {case.point for case in server_material_replace.CASES if case.point[2] >= 16}
+        whole = [edit for edit in plan["edits"] if "cells" not in edit]
+        masked = [edit for edit in plan["edits"] if "cells" in edit]
+        self.assertEqual(len(whole), 8)
+        self.assertEqual(len(masked), len(whole))
+        self.assertTrue(all(edit["lower"] == [496, 64, 0] and edit["upper"] == [527, 79, 15] for edit in whole))
+        self.assertEqual({tuple(point) for edit in masked for point in edit["cells"]}, expected)
+        self.assertEqual(sum(len(edit["cells"]) for edit in masked), len(expected))
+        self.assertFalse(expected & set(server_material_replace.CONTROLS))
+
+    def test_material_replace_dry_run_uses_native_banner_and_shulker_formats(self):
+        command = [sys.executable, str(oracle.ROOT / "tools/server-check.py"), "create", "--material-replace",
+                   "--server-jar", str(self.root / "missing.jar"), "--eula-file", str(self.root / "missing-eula.txt"),
+                   "--oracle", str(self.root / "missing-oracle"), "--dry-run", "--version"]
+        for version, pattern, item in (("1.20.4", "{Patterns:", "minecraft:diamond{"),
+                                       ("1.20.5", "{patterns:", "minecraft:diamond[minecraft:custom_data={"),
+                                       ("1.21.1", "{patterns:", "minecraft:diamond[minecraft:custom_data={")):
+            result = subprocess.run(command + [version], text=True, capture_output=True, check=True)
+            plan = json.loads(result.stdout)
+            self.assertEqual(len(plan["preparation_conditions"]), 4)
+            self.assertTrue(any("minecraft:white_banner[rotation=11]" + pattern in line for line in plan["console"]))
+            self.assertTrue(any("container.5 with " + item in line for line in plan["console"]))
+        rejected = subprocess.run(command + ["1.21.1", "--sequence"], text=True, capture_output=True)
+        self.assertNotEqual(rejected.returncode, 0)
+        self.assertIn("Material Replace requires Overworld", rejected.stderr)
+        self.assertEqual(list(self.root.iterdir()), [])
 
     def test_mixed_fluid_dry_run_is_bounded_and_rejects_other_profiles_without_writing(self):
         command = [sys.executable, str(oracle.ROOT / "tools/server-check.py"), "create", "--version", "1.21.1",
