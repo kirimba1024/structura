@@ -732,6 +732,104 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
+    func testSpawnerPotentialsKeepTheirTypesInBlocksAndItemsThroughWorldSave() async throws {
+        let first = spawnPotential("minecraft:zombie", health: 8, weight: 3, tag: 4, marker: 9_007_199_254_740_993)
+        let second = spawnPotential("minecraft:zombie", health: 12, weight: 1, tag: 8, marker: 9_007_199_254_740_995)
+        let skeleton = spawnPotential("minecraft:skeleton", health: 20, weight: 2, tag: 2, marker: 41)
+        let changed = try NBTPath("weight").replacing(in: skeleton, with: .int(5))
+        let external = try NBTPath("data.entity.test:long").replacing(in: second, with: .long(9_007_199_254_740_997))
+        let duplicate = try NBTPath("data.entity.test:history").replacing(in: first, with: .list(type: 8, []))
+        let before = [first, second, skeleton]
+        let after = [changed, second]
+        let outside = [first, external, skeleton]
+        let block = try BlockCatalog.resolve("spawner")
+        for version in [3700, 3837, 3955] {
+            let fixture = try SaveWorldFixture(version: version)
+            defer { fixture.remove() }
+            let defaults = try XCTUnwrap(JavaBlockEntityDefaults.data(for: block, dataVersion: version))
+            XCTAssertEqual(defaults["id"], .string("minecraft:mob_spawner"))
+            let initial = try SaveWorldFixture.fields(BlockEntity(position: .zero, data: defaults).moved(to: point).data)
+            let chunk = try chunkWithBlock(fixture, state: block)
+            func spawner(_ entries: [NBT]) -> NBT {
+                var fields = initial
+                fields["SpawnPotentials"] = .list(type: 10, entries)
+                fields["test:foreign"] = SaveWorldFixture.typed
+                return .compound(fields)
+            }
+            try await checkBlockNBTSave(fixture, chunk: chunk, initial: spawner(before), edited: spawner(after), external: spawner(outside))
+            try await checkBlockNBTSave(
+                fixture, chunk: chunk, initial: spawner([first, duplicate]), edited: spawner([first]), expectedRefusal: "ambiguous changes to SpawnPotentials")
+
+            let legacy = version == 3700
+            func item(_ entries: [NBT]) -> NBT {
+                var data = NBTCompound(["SpawnPotentials": .list(type: 10, entries), "test:foreign": SaveWorldFixture.typed])
+                var fields = NBTCompound(["Slot": .byte(0), "id": .string("minecraft:spawner")])
+                if legacy {
+                    fields["Count"] = .byte(1)
+                    fields["tag"] = .compound(["BlockEntityTag": .compound(data)])
+                } else {
+                    data["id"] = .string("minecraft:mob_spawner")
+                    fields["count"] = .int(1)
+                    fields["components"] = .compound(["minecraft:block_entity_data": .compound(data)])
+                }
+                return .compound(fields)
+            }
+            try await checkInventorySave(originalStack: item(before), editedStack: item(after), externalStack: item(outside), version: version)
+            let itemPath = legacy ? "tag.BlockEntityTag.SpawnPotentials" : "SpawnPotentials"
+            try await checkInventorySave(
+                originalStack: item([first, duplicate]), editedStack: item([first]), version: version, expectedRefusal: "ambiguous changes to \(itemPath)")
+        }
+    }
+
+    func testTrialSpawnerConfigurationsKeepSpawnAndLootTypesThroughWorldSave() async throws {
+        let first = spawnPotential("minecraft:breeze", health: 30, weight: 2, tag: 4, marker: 9_007_199_254_740_993)
+        let second = spawnPotential("minecraft:husk", health: 18, weight: 1, tag: 8, marker: 9_007_199_254_740_995)
+        func table(_ name: String, weight: Int32, tag: UInt8, marker: Int64) -> NBT {
+            .compound([
+                "data": .string("minecraft:spawners/trial_chamber/" + name), "weight": .int(weight),
+                "test:history": .list(type: tag, []), "test:long": .long(marker),
+            ])
+        }
+        let key = table("key", weight: 2, tag: 4, marker: 9_007_199_254_740_993)
+        let supplies = table("consumables", weight: 1, tag: 8, marker: 9_007_199_254_740_995)
+        let revised = try NBTPath("weight").replacing(in: supplies, with: .int(4))
+        let external = try NBTPath("test:long").replacing(in: supplies, with: .long(9_007_199_254_740_997))
+        let ambiguousSpawn = try NBTPath("data.entity.test:history").replacing(in: first, with: .list(type: 8, []))
+        let ambiguousLoot = try NBTPath("test:history").replacing(in: key, with: .list(type: 8, []))
+        func configuration(_ spawns: [NBT], _ loot: [NBT]) -> NBT {
+            .compound([
+                "spawn_potentials": .list(type: 10, spawns), "loot_tables_to_eject": .list(type: 10, loot), "total_mobs": .float(6),
+                "test:foreign": SaveWorldFixture.typed,
+            ])
+        }
+        let version = 3955
+        let fixture = try SaveWorldFixture(version: version)
+        defer { fixture.remove() }
+        let block = try BlockState(identifier: "minecraft:trial_spawner[ominous=false,trial_spawner_state=inactive]")
+        let defaults = try XCTUnwrap(JavaBlockEntityDefaults.data(for: block, dataVersion: version))
+        XCTAssertEqual(defaults["id"], .string("minecraft:trial_spawner"))
+        let initial = try SaveWorldFixture.fields(BlockEntity(position: .zero, data: defaults).moved(to: point).data)
+        let chunk = try chunkWithBlock(fixture, state: block)
+        for name in ["normal_config", "ominous_config"] {
+            func spawner(_ spawns: [NBT], _ loot: [NBT]) -> NBT {
+                var fields = initial
+                fields[name] = configuration(spawns, loot)
+                let sibling = name == "normal_config" ? "ominous_config" : "normal_config"
+                fields[sibling] = configuration([first, second], [key, supplies])
+                return .compound(fields)
+            }
+            try await checkBlockNBTSave(
+                fixture, chunk: chunk, initial: spawner([first, second], [key, supplies]), edited: spawner([second], [revised]),
+                external: spawner([first, second], [key, external]))
+            try await checkBlockNBTSave(
+                fixture, chunk: chunk, initial: spawner([first, ambiguousSpawn], [key]), edited: spawner([first], [key]),
+                expectedRefusal: "ambiguous changes to \(name).spawn_potentials")
+            try await checkBlockNBTSave(
+                fixture, chunk: chunk, initial: spawner([first], [key, ambiguousLoot]), edited: spawner([first], [key]),
+                expectedRefusal: "ambiguous changes to \(name).loot_tables_to_eject")
+        }
+    }
+
     func testAmbiguousBlockInventoryRefusesBeforeApplyAndUnchangedItemsSurviveUndoRedoSave() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -865,6 +963,16 @@ final class InventoryNBTSaveTests: XCTestCase {
         _ = try await document.redo(id: UUID())
         _ = try await document.save()
         XCTAssertEqual(try fixture.root()["block_entities"]?.items.first, edited)
+    }
+
+    private func spawnPotential(_ id: String, health: Float, weight: Int32, tag: UInt8, marker: Int64) -> NBT {
+        .compound([
+            "data": .compound([
+                "entity": .compound([
+                    "id": .string(id), "Health": .float(health), "test:history": .list(type: tag, []), "test:long": .long(marker),
+                ])
+            ]), "weight": .int(weight),
+        ])
     }
 
     private func beeOccupant(listType: UInt8, marker: Int64, legacy: Bool = false) -> NBT {

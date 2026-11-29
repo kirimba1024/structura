@@ -743,6 +743,32 @@ final class InventoryPreservationTests: XCTestCase {
         XCTAssertEqual(try foreignRaw.preservingEmptyListTypes(from: item("minecraft:paper", [first, second])), foreign)
     }
 
+    func testLegacyTrialSpawnerListsFollowRecordKeysAndStayScopedToTheirOwner() throws {
+        let layouts: [(key: String, first: String, second: String, data: (String) -> NBT)] = [
+            ("spawn_potentials", "zombie", "skeleton", { .compound(["entity": .compound(["id": .string($0)])]) }),
+            ("loot_tables_to_eject", "spawners/trial_chamber/key", "spawners/trial_chamber/consumables", { .string($0) }),
+        ]
+        for (key, first, second, data) in layouts {
+            func weighted(_ id: String, weight: Int32, tag: UInt8) -> NBT {
+                .compound(["data": data(id), "weight": .int(weight), "test:history": .list(type: tag, [])])
+            }
+            let original = [weighted("minecraft:" + first, weight: 1, tag: 4), weighted("minecraft:" + second, weight: 2, tag: 8)]
+            let revised = [weighted(second, weight: 3, tag: 8), weighted(first, weight: 4, tag: 4)]
+            let positional = [weighted(second, weight: 3, tag: 4), weighted(first, weight: 4, tag: 8)]
+            for (id, config, expected) in [
+                ("minecraft:trial_spawner", false, revised), ("mod:trial_spawner", false, positional), ("minecraft:trial_spawner", true, positional),
+            ] {
+                func block(_ entries: [NBT]) -> NBT {
+                    var fields = NBTCompound(["id": .string(id), key: .list(type: 10, entries)])
+                    if config { fields["normal_config"] = .string("minecraft:trial_chamber/breeze") }
+                    return .compound(fields)
+                }
+                let parsed = try SNBT.decode(SNBT.encode(block(revised)))
+                XCTAssertEqual(try parsed.preservingEmptyListTypes(from: block(original)), block(expected), "\(id).\(key)")
+            }
+        }
+    }
+
     private func bundle(_ items: [NBT]) -> NBT {
         .compound([
             "id": .string("minecraft:bundle"),

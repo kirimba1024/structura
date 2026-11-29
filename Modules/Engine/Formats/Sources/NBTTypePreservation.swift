@@ -49,6 +49,7 @@ private enum NBTTypeContext: Equatable {
     case legacyHiveBlockEntityTag, legacyBannerBlockEntityTag
     case legacyProfile([NBTPath.Component])
     case legacyProfileProperties([NBTPath.Component])
+    case trialSpawnerConfig(String)
 
     var legacyItemID: String? {
         guard case .legacyItemTag(let id) = self else { return nil }
@@ -58,6 +59,7 @@ private enum NBTTypeContext: Equatable {
 
 private enum NBTListIdentity: Equatable {
     case item, resourceID, foodEffect, consumeEffect, attributeModifier, legacyAttributeModifier, profileProperty
+    case spawnPotential, spawnLootTable
 
     struct Key: Hashable {
         let id: NBT
@@ -76,6 +78,11 @@ private enum NBTListIdentity: Equatable {
         case .consumeEffect:
             guard let type = value["type"]?.text else { return nil }
             return Key(id: .string(ResourceIdentifier(type).identifier), attribute: nil)
+        case .spawnPotential, .spawnLootTable:
+            let data = value["data"]
+            let name = self == .spawnPotential ? data?["entity"]?["id"] : data
+            guard let id = name?.text else { return nil }
+            return Key(id: .string(ResourceIdentifier(id).identifier), attribute: nil)
         case .attributeModifier:
             guard let attribute = value["type"]?.text else { return nil }
             let id: NBT
@@ -188,6 +195,15 @@ private final class NBTTypeFrame {
                 childContext = .legacyProfile([.key("tag"), .key(name)])
             case "SkullOwner" where previousFields["id"]?.text?.minecraftPath == "skull":
                 childContext = .legacyProfile([.key(name)])
+            case "SpawnPotentials" where previousFields["id"]?.text?.minecraftPath == "mob_spawner":
+                childContext = .listEntries(field: name, identity: .spawnPotential)
+            case "normal_config", "ominous_config":
+                childContext = previousFields["id"]?.text?.minecraftPath == "trial_spawner" ? .trialSpawnerConfig(name) : .ordered
+            case "spawn_potentials", "loot_tables_to_eject":
+                let hasConfig = previousFields["normal_config"] != nil || previousFields["ominous_config"] != nil
+                childContext =
+                    !hasConfig && previousFields["id"]?.text?.minecraftPath == "trial_spawner"
+                    ? Self.trialSpawnerListContext(for: name, prefix: "") ?? .ordered : .ordered
             case "tag" where previousFields["Count"]?.integer != nil && previousFields["count"] == nil:
                 childContext = (previousFields["id"]?.text).map(NBTTypeContext.legacyItemTag) ?? .ordered
             case "AttributeModifiers" where context.legacyItemID != nil:
@@ -210,6 +226,8 @@ private final class NBTTypeFrame {
             case "BlockEntityTag" where context.legacyItemID.map(Self.isLegacyBannerItem) == true:
                 let id = previousFields[name]?["id"]
                 childContext = id == nil || id?.text?.minecraftPath == "banner" ? .legacyBannerBlockEntityTag : .ordered
+            case "BlockEntityTag" where context.legacyItemID?.minecraftPath == "spawner" && previousFields[name]?["id"] == nil:
+                childContext = .listField(key: "SpawnPotentials", path: "tag.BlockEntityTag.SpawnPotentials", identity: .spawnPotential)
             default: childContext = .ordered
             }
             return (value, previousFields[name], childContext)
@@ -239,6 +257,8 @@ private final class NBTTypeFrame {
             return .legacyProfileProperties(path + [.key(name)])
         case .legacyProfileProperties(let path):
             return .listEntries(field: NBTPath(components: path + [.key(name)]).text, identity: nil)
+        case .trialSpawnerConfig(let path):
+            return Self.trialSpawnerListContext(for: name, prefix: path + ".")
         case .writtenBook(let path) where name == "pages":
             return .writtenPages(path + ".pages")
         case .text(let path, let filterable):
@@ -257,6 +277,14 @@ private final class NBTTypeFrame {
         case .textHover(let path):
             guard name == "contents" || name == "value", previousFields["action"]?.text?.minecraftPath == "show_text" else { return nil }
             return .text(path + "." + name)
+        default: return nil
+        }
+    }
+
+    private static func trialSpawnerListContext(for name: String, prefix: String) -> NBTTypeContext? {
+        switch name {
+        case "spawn_potentials": return .listEntries(field: prefix + name, identity: .spawnPotential)
+        case "loot_tables_to_eject": return .listEntries(field: prefix + name, identity: .spawnLootTable)
         default: return nil
         }
     }
