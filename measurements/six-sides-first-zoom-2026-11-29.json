@@ -1,0 +1,487 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "R6 first Six sides zoom on a fully prepared panel.",
+  "conditions": {
+    "fixture": "Existing PreviewWorkflowScenario with exact colored corners and known depth in 4096, 8192 and 16384 cells.",
+    "panel": "Actual IsolateProjectionPanel and its wired AppKit canvases in an unwindowed NSHostingView. Each pane starts fitted. Heights 480 and 900 pt exercise both panel layouts.",
+    "timer": "Direct wheel handler, accessibility zoom value after the SwiftUI binding update, and the completed bitmap capture of the whole panel. Results describe offscreen AppKit rendering on this process.",
+    "verification": "Every first zoom preserves the source point under the off-center anchor and the fit of the other five panes. The zoom changes the bitmap and key 0 restores the original pixels. The ready sheet ID and all six CGImages are reused, with no new projection jobs. Input files retain their bytes.",
+    "remaining": "Physical input-to-present, live idle and first delivery of new map tiles retain their own R6 acceptance."
+  },
+  "summary": {
+    "wheel_handler": {
+      "samples": 36,
+      "median_ms": 0.006291666068136692,
+      "p95_nearest_rank_ms": 0.02012500772252679,
+      "max_ms": 0.023375003365799785
+    },
+    "wheel_to_bound_native_view": {
+      "samples": 36,
+      "median_ms": 0.8983541702036746,
+      "p95_nearest_rank_ms": 1.402916677761823,
+      "max_ms": 1.623583331820555
+    },
+    "wheel_to_offscreen_panel_bitmap": {
+      "samples": 36,
+      "median_ms": 2.709812506509479,
+      "p95_nearest_rank_ms": 3.372666658833623,
+      "max_ms": 3.450958334724419
+    }
+  },
+  "layouts": [
+    {
+      "cells": 4096,
+      "firstZooms": [
+        {
+          "bindingMilliseconds": 1.623583331820555,
+          "bitmapMilliseconds": 3.253749993746169,
+          "eventMilliseconds": 0.023375003365799785,
+          "paneHeight": 144,
+          "paneWidth": 99,
+          "pixelsSHA256": "65544da2382237f5e2e530c1f6f61841c868c2b754a1f39a5069bdb8bac96def",
+          "scale": 2.4759631762948113,
+          "side": "Top"
+        },
+        {
+          "bindingMilliseconds": 1.1197499989066273,
+          "bitmapMilliseconds": 2.7079999999841675,
+          "eventMilliseconds": 0.008708331733942032,
+          "paneHeight": 144,
+          "paneWidth": 98,
+          "pixelsSHA256": "a3b484f83cd3eec71ff68254de37ac73ccdca7a8843c5ab874e8de29024fd340",
+          "scale": 2.4759631762948113,
+          "side": "North"
+        },
+        {
+          "bindingMilliseconds": 1.069291669409722,
+          "bitmapMilliseconds": 2.6021666708402336,
+          "eventMilliseconds": 0.008541668648831546,
+          "paneHeight": 144,
+          "paneWidth": 99,
+          "pixelsSHA256": "cc1749d1a38cd45a9f5f5aa0859d67204c1cf326c3937292ce998740a8aa0850",
+          "scale": 2.4759631762948113,
+          "side": "East"
+        },
+        {
+          "bindingMilliseconds": 0.8804999961284921,
+          "bitmapMilliseconds": 2.438583323964849,
+          "eventMilliseconds": 0.005875001079402864,
+          "paneHeight": 144,
+          "paneWidth": 99,
+          "pixelsSHA256": "ee86672b7dc211fa9718f3f77fe3f1b934e7deb3a0a6b23bd1c26e772b64b201",
+          "scale": 2.4759631762948113,
+          "side": "Bottom"
+        },
+        {
+          "bindingMilliseconds": 1.1284583306405693,
+          "bitmapMilliseconds": 2.748500002780929,
+          "eventMilliseconds": 0.007624999852851033,
+          "paneHeight": 144,
+          "paneWidth": 98,
+          "pixelsSHA256": "2365aa3427883e47557f7cedaa51bb72a4fb6ccf8df71a947c8ddbed95936b06",
+          "scale": 2.4759631762948113,
+          "side": "South"
+        },
+        {
+          "bindingMilliseconds": 1.027458332828246,
+          "bitmapMilliseconds": 2.4623749923193827,
+          "eventMilliseconds": 0.00866665504872799,
+          "paneHeight": 144,
+          "paneWidth": 99,
+          "pixelsSHA256": "969055ff06df1069c2d8b53554f69f70722b53704b164ab649c3deffb3da82dd",
+          "scale": 2.4759631762948113,
+          "side": "West"
+        }
+      ],
+      "fitPixelsSHA256": "d36a80f7de89e7dd68044de51b2d7db5a6f8ac42f50401ab504b78545051309c",
+      "panelHeight": 480,
+      "panelWidth": 320,
+      "projectionJobs": 0
+    },
+    {
+      "cells": 4096,
+      "firstZooms": [
+        {
+          "bindingMilliseconds": 1.122791669331491,
+          "bitmapMilliseconds": 3.372666658833623,
+          "eventMilliseconds": 0.010791656677611172,
+          "paneHeight": 225,
+          "paneWidth": 150,
+          "pixelsSHA256": "7249d2aaa3dfb385e0ed5cc8d64d3f3d88b68ea35942f1d1e87fd22608953f35",
+          "scale": 2.4759631762948113,
+          "side": "Top"
+        },
+        {
+          "bindingMilliseconds": 0.8298333268612623,
+          "bitmapMilliseconds": 3.0261249921750277,
+          "eventMilliseconds": 0.006333328201435506,
+          "paneHeight": 225,
+          "paneWidth": 150,
+          "pixelsSHA256": "9cbd3b1b6bd1a9c490b99b154e94ca7c720d70b37b7e0f6300b89c41abd8a845",
+          "scale": 2.4759631762948113,
+          "side": "North"
+        },
+        {
+          "bindingMilliseconds": 0.9010833309730515,
+          "bitmapMilliseconds": 3.1254999921657145,
+          "eventMilliseconds": 0.006291666068136692,
+          "paneHeight": 226,
+          "paneWidth": 150,
+          "pixelsSHA256": "4724a2b0f1a7c6d1d64379fd381af727e9da4420877000b046fff72c6bfb3910",
+          "scale": 2.4759631762948113,
+          "side": "East"
+        },
+        {
+          "bindingMilliseconds": 0.8981249993667006,
+          "bitmapMilliseconds": 2.905375004047528,
+          "eventMilliseconds": 0.006291666068136692,
+          "paneHeight": 226,
+          "paneWidth": 150,
+          "pixelsSHA256": "dcd46b2d4fd4c6827efff9da0677fa22945c1ce11efc4bb4fc800e72d3369d81",
+          "scale": 2.4759631762948113,
+          "side": "Bottom"
+        },
+        {
+          "bindingMilliseconds": 0.8271666592918336,
+          "bitmapMilliseconds": 2.9719583253609017,
+          "eventMilliseconds": 0.005833324394188821,
+          "paneHeight": 225,
+          "paneWidth": 150,
+          "pixelsSHA256": "4be9b85f20087434c0fcb308f444912b5448f8ff7bc3eef96e28adc7afca8000",
+          "scale": 2.4759631762948113,
+          "side": "South"
+        },
+        {
+          "bindingMilliseconds": 1.402916677761823,
+          "bitmapMilliseconds": 3.450958334724419,
+          "eventMilliseconds": 0.02012500772252679,
+          "paneHeight": 225,
+          "paneWidth": 150,
+          "pixelsSHA256": "9a5686a10e8656e0c521502d69e88d083581073ad3180a34825f752c9ac8ed6a",
+          "scale": 2.4759631762948113,
+          "side": "West"
+        }
+      ],
+      "fitPixelsSHA256": "41be184d45156d8a76f4c7b292a32c5d8d0fc6a2b09355cc62c3ab07ae8d695f",
+      "panelHeight": 900,
+      "panelWidth": 320,
+      "projectionJobs": 0
+    },
+    {
+      "cells": 8192,
+      "firstZooms": [
+        {
+          "bindingMilliseconds": 1.0375833371654153,
+          "bitmapMilliseconds": 2.730041669565253,
+          "eventMilliseconds": 0.006666668923571706,
+          "paneHeight": 144,
+          "paneWidth": 99,
+          "pixelsSHA256": "2d4cc54efc9dc4cf2d4687562fd882844b190ad8125aba4aeade401223c08904",
+          "scale": 2.4759631762948113,
+          "side": "Top"
+        },
+        {
+          "bindingMilliseconds": 0.9221666550729424,
+          "bitmapMilliseconds": 2.436833325191401,
+          "eventMilliseconds": 0.006749993190169334,
+          "paneHeight": 144,
+          "paneWidth": 98,
+          "pixelsSHA256": "8f4bfc4ddb61840abd8e9514afa1ba4007b4d166527cd1fc3b375194e23d1919",
+          "scale": 2.4759631762948113,
+          "side": "North"
+        },
+        {
+          "bindingMilliseconds": 0.898750004125759,
+          "bitmapMilliseconds": 2.4897083349060267,
+          "eventMilliseconds": 0.005041671101935208,
+          "paneHeight": 144,
+          "paneWidth": 99,
+          "pixelsSHA256": "5bcd6284ae2b4f2166ac3dbdea5d8241e63662bbc93f04c66db6adcfbfb1f569",
+          "scale": 2.4759631762948113,
+          "side": "East"
+        },
+        {
+          "bindingMilliseconds": 0.8042083354666829,
+          "bitmapMilliseconds": 2.212874998804182,
+          "eventMilliseconds": 0.005041671101935208,
+          "paneHeight": 144,
+          "paneWidth": 99,
+          "pixelsSHA256": "896fdf5d2fa98032101d8f98e3839ece9eae6b402d4a22b2665d62d12e1ecc5b",
+          "scale": 2.4759631762948113,
+          "side": "Bottom"
+        },
+        {
+          "bindingMilliseconds": 0.8051666663959622,
+          "bitmapMilliseconds": 2.2123333328636363,
+          "eventMilliseconds": 0.004541667294688523,
+          "paneHeight": 144,
+          "paneWidth": 98,
+          "pixelsSHA256": "f5855b6f9bcfeba0b939349d5ba99efb0e36b563c85f6b4f57c371b5f9088cb5",
+          "scale": 2.4759631762948113,
+          "side": "South"
+        },
+        {
+          "bindingMilliseconds": 0.7984999974723905,
+          "bitmapMilliseconds": 2.211750004789792,
+          "eventMilliseconds": 0.004958332283422351,
+          "paneHeight": 144,
+          "paneWidth": 99,
+          "pixelsSHA256": "e1724752e385fa969b7f2f48021040268fd4a553d80981b864eebc5bae78aef7",
+          "scale": 2.4759631762948113,
+          "side": "West"
+        }
+      ],
+      "fitPixelsSHA256": "9296a0dfd715bc0862b24c6fe86e17fe23f5a77c8c5293f1284a7c957b07cc7d",
+      "panelHeight": 480,
+      "panelWidth": 320,
+      "projectionJobs": 0
+    },
+    {
+      "cells": 8192,
+      "firstZooms": [
+        {
+          "bindingMilliseconds": 0.990833344985731,
+          "bitmapMilliseconds": 3.1314166699303314,
+          "eventMilliseconds": 0.009791678166948259,
+          "paneHeight": 225,
+          "paneWidth": 150,
+          "pixelsSHA256": "347a0dbe531224963b7c87e257ba516efa6215cec93b705363cfec03216fb5e2",
+          "scale": 2.4759631762948113,
+          "side": "Top"
+        },
+        {
+          "bindingMilliseconds": 0.8985833410406485,
+          "bitmapMilliseconds": 3.3575833367649466,
+          "eventMilliseconds": 0.005875001079402864,
+          "paneHeight": 225,
+          "paneWidth": 150,
+          "pixelsSHA256": "b1352219b3acd7f11fa84584db24f9b25529d2815eb9d49d1ab62183787bf717",
+          "scale": 2.4759631762948113,
+          "side": "North"
+        },
+        {
+          "bindingMilliseconds": 0.8119166595861316,
+          "bitmapMilliseconds": 2.879874999052845,
+          "eventMilliseconds": 0.006083326297812164,
+          "paneHeight": 226,
+          "paneWidth": 150,
+          "pixelsSHA256": "ce8efe6632e33f4f33c681d4ab6b45dbbb890df774f4a1cbcd49c9c5321ef62c",
+          "scale": 2.4759631762948113,
+          "side": "East"
+        },
+        {
+          "bindingMilliseconds": 0.8349583367817104,
+          "bitmapMilliseconds": 2.9161249985918403,
+          "eventMilliseconds": 0.006416667019948363,
+          "paneHeight": 226,
+          "paneWidth": 150,
+          "pixelsSHA256": "528654a8472523cf0b745639c7b54d9d88c5bcff763aab333fbbc7ad2574ca9d",
+          "scale": 2.4759631762948113,
+          "side": "Bottom"
+        },
+        {
+          "bindingMilliseconds": 0.9848750050878152,
+          "bitmapMilliseconds": 3.147625000565313,
+          "eventMilliseconds": 0.01033332955557853,
+          "paneHeight": 225,
+          "paneWidth": 150,
+          "pixelsSHA256": "a63e2e5a7d65ef8046d4f26fac6ab0b8929175c09aef2216322f4e28a52d9036",
+          "scale": 2.4759631762948113,
+          "side": "South"
+        },
+        {
+          "bindingMilliseconds": 0.8135000098263845,
+          "bitmapMilliseconds": 2.9367500101216137,
+          "eventMilliseconds": 0.005958339897915721,
+          "paneHeight": 225,
+          "paneWidth": 150,
+          "pixelsSHA256": "1483a23d887e6f691fee35c481ea94c17bf390904dec0931f5787c43019074a0",
+          "scale": 2.4759631762948113,
+          "side": "West"
+        }
+      ],
+      "fitPixelsSHA256": "85c6c416b50296303749c85b3c523c0e0f70922e9807452a3f4734573273ba12",
+      "panelHeight": 900,
+      "panelWidth": 320,
+      "projectionJobs": 0
+    },
+    {
+      "cells": 16384,
+      "firstZooms": [
+        {
+          "bindingMilliseconds": 0.9408333280589432,
+          "bitmapMilliseconds": 2.2577916679438204,
+          "eventMilliseconds": 0.007291659130714834,
+          "paneHeight": 144,
+          "paneWidth": 99,
+          "pixelsSHA256": "6bcd43e6834b61f1944f071bb8ca555ee1b200b01b6cbf9eb0b1a05b34897891",
+          "scale": 2.4759631762948113,
+          "side": "Top"
+        },
+        {
+          "bindingMilliseconds": 0.8269166573882103,
+          "bitmapMilliseconds": 2.1987083309795707,
+          "eventMilliseconds": 0.004708330379799008,
+          "paneHeight": 144,
+          "paneWidth": 98,
+          "pixelsSHA256": "a4e5b40a7d4c0809c64a64b8cf37f8723280fcef12375347b46230745813eb74",
+          "scale": 2.4759631762948113,
+          "side": "North"
+        },
+        {
+          "bindingMilliseconds": 0.8206666680052876,
+          "bitmapMilliseconds": 2.1017083345213905,
+          "eventMilliseconds": 0.004708344931714237,
+          "paneHeight": 144,
+          "paneWidth": 99,
+          "pixelsSHA256": "5fee137440b8d758bf9e9b00a87d7480596be63fb8957fca42791bacdc08de11",
+          "scale": 2.4759631762948113,
+          "side": "East"
+        },
+        {
+          "bindingMilliseconds": 0.963166676228866,
+          "bitmapMilliseconds": 2.241583337308839,
+          "eventMilliseconds": 0.0062083418015390635,
+          "paneHeight": 144,
+          "paneWidth": 99,
+          "pixelsSHA256": "60c52cb45538d204d68dc97dc6b8411ac85dcb0cece7d35bb61e48d1b9e54d82",
+          "scale": 2.4759631762948113,
+          "side": "Bottom"
+        },
+        {
+          "bindingMilliseconds": 0.7952499872772023,
+          "bitmapMilliseconds": 2.238208326161839,
+          "eventMilliseconds": 0.004624991561286151,
+          "paneHeight": 144,
+          "paneWidth": 98,
+          "pixelsSHA256": "51ea82942ab80856c2bb1dd14847a59ff9b7d670c535f807fcdb68564cd12bd0",
+          "scale": 2.4759631762948113,
+          "side": "South"
+        },
+        {
+          "bindingMilliseconds": 0.7968333375174552,
+          "bitmapMilliseconds": 2.0959166722605005,
+          "eventMilliseconds": 0.004624991561286151,
+          "paneHeight": 144,
+          "paneWidth": 99,
+          "pixelsSHA256": "c1fe304444e8e0762453f05803e15c20a2371c784892a37d2aa5d142f6ae471d",
+          "scale": 2.4759631762948113,
+          "side": "West"
+        }
+      ],
+      "fitPixelsSHA256": "061fc66b858c744c658fca9c1439c981eeb09850fc4ddb50f509526255daf4b0",
+      "panelHeight": 480,
+      "panelWidth": 320,
+      "projectionJobs": 0
+    },
+    {
+      "cells": 16384,
+      "firstZooms": [
+        {
+          "bindingMilliseconds": 1.0612500045681372,
+          "bitmapMilliseconds": 2.81183332845103,
+          "eventMilliseconds": 0.009708324796520174,
+          "paneHeight": 225,
+          "paneWidth": 150,
+          "pixelsSHA256": "bb151a1b23745d699101a8771c0919682f19f5f4a52890651096550a29bee64d",
+          "scale": 2.4759631762948113,
+          "side": "Top"
+        },
+        {
+          "bindingMilliseconds": 0.7965416734805331,
+          "bitmapMilliseconds": 2.619416671223007,
+          "eventMilliseconds": 0.005250010872259736,
+          "paneHeight": 225,
+          "paneWidth": 150,
+          "pixelsSHA256": "22102850e008bf2fd1fa6f44aa00c82b4967c85c52ee726607eaeeafb66cae34",
+          "scale": 2.4759631762948113,
+          "side": "North"
+        },
+        {
+          "bindingMilliseconds": 0.8282916678581387,
+          "bitmapMilliseconds": 2.7116250130347908,
+          "eventMilliseconds": 0.006083340849727392,
+          "paneHeight": 226,
+          "paneWidth": 150,
+          "pixelsSHA256": "f495c5d2728b4301ddd6e073546bfbac8cd4b896e6e1f2fd3a6fda28578c2404",
+          "scale": 2.4759631762948113,
+          "side": "East"
+        },
+        {
+          "bindingMilliseconds": 0.8287499949801713,
+          "bitmapMilliseconds": 2.567749994341284,
+          "eventMilliseconds": 0.006375004886649549,
+          "paneHeight": 226,
+          "paneWidth": 150,
+          "pixelsSHA256": "d8087142815567c7338e3cdaf87d34f2449e00f4621c104f71cf4cc968590fd3",
+          "scale": 2.4759631762948113,
+          "side": "Bottom"
+        },
+        {
+          "bindingMilliseconds": 0.8208333456423134,
+          "bitmapMilliseconds": 2.63370833999943,
+          "eventMilliseconds": 0.006333342753350735,
+          "paneHeight": 225,
+          "paneWidth": 150,
+          "pixelsSHA256": "3c6680d208d48dc120fec00bd88a4e55c7aab0b85400e1f68850f05a9ff0688b",
+          "scale": 2.4759631762948113,
+          "side": "South"
+        },
+        {
+          "bindingMilliseconds": 0.9061250020749867,
+          "bitmapMilliseconds": 3.0371666653081775,
+          "eventMilliseconds": 0.005291658453643322,
+          "paneHeight": 225,
+          "paneWidth": 150,
+          "pixelsSHA256": "d545bbad0d4e26e32d1ab5c6a21b3d79ed12762112160c1404aeb3ffc0310914",
+          "scale": 2.4759631762948113,
+          "side": "West"
+        }
+      ],
+      "fitPixelsSHA256": "4419bf3ba2baeac4be1c5e51feed6e24faa091a9efbbe993475d8d88df3b75da",
+      "panelHeight": 900,
+      "panelWidth": 320,
+      "projectionJobs": 0
+    }
+  ],
+  "verification": {
+    "configuration": "Release",
+    "runner": "Release first wheel zoom and offscreen bitmap for all six Isolate directions",
+    "runner_pid": 82188,
+    "xcodebuild_pid": 82195,
+    "included_test_sources": [
+      "SixSidesZoomMeasurementsTests.swift",
+      "PreviewWorkflowScenario.swift",
+      "ScenarioBenchmark.swift",
+      "UILayoutWait.swift"
+    ],
+    "selector": "StructuraTests/SixSidesZoomMeasurementsTests",
+    "seconds": 9.038,
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 1,
+      "passedTests": 1,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": [],
+      "slowestTests": [
+        {
+          "test": "SixSidesZoomMeasurementsTests/testFirstWheelZoomRendersAllSixReadyProjections()",
+          "seconds": 0.744223952293396,
+          "result": "Passed"
+        }
+      ]
+    },
+    "head": "bf6d04f07bb76053677fc768fab65dce86413451",
+    "source_sha256": "a42e13b393b1bac88bf97030f0b98868f3e4d3674d03b2de9a6f49130b80cf7b",
+    "sources_unchanged": true,
+    "run_report": "build/dev/runs/20261129T003615.671897Z-54b412/run.json",
+    "source_manifest": "build/dev/runs/20261129T003615.671897Z-54b412/sources.json",
+    "log": "build/dev/runs/20261129T003615.671897Z-54b412/six-sides-zoom.log",
+    "log_sha256": "88f69c9731bd1fcd9d1c831e65b699637b8468c071ebcf7bda6def9dae772913"
+  },
+  "files_sha256": {
+    "Modules/Shell/Tests/SixSidesZoomMeasurementsTests.swift": "c1799195847ca8147df1d5367ab3ec1075954efb3d5ee23d4d23caae3f2755f2"
+  }
+}
