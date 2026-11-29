@@ -769,6 +769,37 @@ final class InventoryPreservationTests: XCTestCase {
         }
     }
 
+    func testMerchantOffersMatchTheSecondCostAcrossPriceEditsAndLeaveForeignListsOrdered() throws {
+        func offer(_ buy: String, price: Int32, second: NBT?, tag: UInt8) -> NBT {
+            var fields = NBTCompound([
+                "buy": .compound(["id": .string(buy), "count": .int(price)]),
+                "sell": stack("minecraft:apple", type: tag, marker: 9_007_199_254_740_993),
+            ])
+            fields["buyB"] = second
+            return .compound(fields)
+        }
+        let air = NBT.compound(["id": .string("minecraft:air"), "Count": .byte(0)])
+        let book = NBT.compound(["id": .string("minecraft:book"), "count": .int(1)])
+        let shortBook = NBT.compound(["id": .string("book"), "count": .int(1)])
+        let original = [offer("minecraft:emerald", price: 2, second: air, tag: 4), offer("minecraft:emerald", price: 5, second: book, tag: 8)]
+        let revised = [offer("emerald", price: 6, second: shortBook, tag: 8), offer("emerald", price: 3, second: nil, tag: 4)]
+        let positional = [offer("emerald", price: 6, second: shortBook, tag: 4), offer("emerald", price: 3, second: nil, tag: 8)]
+        func merchant(_ id: String, _ recipes: [NBT]) -> NBT {
+            .compound(["id": .string(id), "Offers": .compound(["Recipes": .list(type: 10, recipes)])])
+        }
+        func root(_ recipes: [NBT], foreign: [NBT]) -> NBT {
+            .compound([
+                "trader": merchant("minecraft:wandering_trader", recipes), "foreign": merchant("mod:villager", foreign),
+                "item": .compound([
+                    "id": .string("minecraft:paper"),
+                    "components": .compound(["minecraft:custom_data": merchant("minecraft:villager", foreign)]),
+                ]),
+            ])
+        }
+        let raw = try SNBT.decode(SNBT.encode(root(revised, foreign: revised)))
+        XCTAssertEqual(try raw.preservingEmptyListTypes(from: root(original, foreign: original)), root(revised, foreign: positional))
+    }
+
     private func bundle(_ items: [NBT]) -> NBT {
         .compound([
             "id": .string("minecraft:bundle"),

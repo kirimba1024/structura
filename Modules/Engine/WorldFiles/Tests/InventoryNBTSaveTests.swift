@@ -830,6 +830,66 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
+    func testMerchantOffersPreserveTypedTradeItemsThroughEntityRegionSave() async throws {
+        for version in [3700, 3837, 3955] {
+            let fixture = try SaveWorldFixture(version: version)
+            defer { fixture.remove() }
+            let legacy = version == 3700
+            func item(_ id: String, count: Int32, typed: NBT? = nil) -> NBT {
+                var fields = NBTCompound(["id": .string("minecraft:" + id)])
+                if legacy {
+                    fields["Count"] = .byte(Int8(count))
+                    fields["tag"] = typed
+                } else {
+                    fields["count"] = .int(count)
+                    fields["components"] = typed.map { .compound(["minecraft:custom_data": $0]) }
+                }
+                return .compound(fields)
+            }
+            func offer(price: Int32, book: Bool = false, tag: UInt8, marker: Int64) -> NBT {
+                let metadata = NBT.compound(["test:history": .list(type: tag, []), "test:long": .long(marker)])
+                var fields = NBTCompound([
+                    "buy": item("emerald", count: price, typed: metadata),
+                    "sell": item(book ? "enchanted_book" : "apple", count: 1, typed: metadata),
+                    "uses": .int(1), "maxUses": .int(12), "priceMultiplier": .float(0.25),
+                ])
+                if book {
+                    fields["buyB"] = item("book", count: 1, typed: metadata)
+                } else if legacy {
+                    fields["buyB"] = item("air", count: 0)
+                }
+                return .compound(fields)
+            }
+            let first = offer(price: 2, tag: 4, marker: 9_007_199_254_740_993)
+            let second = offer(price: 4, tag: 8, marker: 9_007_199_254_740_995)
+            let book = offer(price: 3, book: true, tag: 2, marker: 41)
+            let revised = offer(price: 7, book: true, tag: 2, marker: 41)
+            let outside = offer(price: 4, tag: 8, marker: 9_007_199_254_740_997)
+            let duplicate = offer(price: 2, tag: 8, marker: 9_007_199_254_740_993)
+
+            for id in ["minecraft:villager", "minecraft:wandering_trader", "minecraft:zombie_villager"] {
+                func merchant(_ recipes: [NBT]) -> NBT {
+                    var fields = NBTCompound([
+                        "id": .string(id), "UUID": .ints([1, 2, 3, 4]), "Pos": .list(type: 6, [.double(3.5), .double(2), .double(3.5)]),
+                        "Offers": .compound(["Recipes": .list(type: 10, recipes), "test:offers": SaveWorldFixture.typed]),
+                        "test:entity": SaveWorldFixture.typed,
+                    ])
+                    if id != "minecraft:wandering_trader" {
+                        fields["VillagerData"] = .compound([
+                            "type": .string("minecraft:plains"), "profession": .string("minecraft:librarian"), "level": .int(2),
+                        ])
+                    }
+                    if id == "minecraft:zombie_villager" { fields["ConversionTime"] = .int(-1) }
+                    return .compound(fields)
+                }
+                try await checkEntityNBTSave(
+                    fixture, original: merchant([first, second, book]), edited: merchant([revised, second]), external: merchant([first, outside, book]))
+                try await checkEntityNBTSave(
+                    fixture, original: merchant([first, duplicate]), edited: merchant([first]), expectedRefusal: "ambiguous changes to Offers.Recipes")
+            }
+        }
+    }
+
     func testAmbiguousBlockInventoryRefusesBeforeApplyAndUnchangedItemsSurviveUndoRedoSave() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -963,6 +1023,77 @@ final class InventoryNBTSaveTests: XCTestCase {
         _ = try await document.redo(id: UUID())
         _ = try await document.save()
         XCTAssertEqual(try fixture.root()["block_entities"]?.items.first, edited)
+    }
+
+    private func checkEntityNBTSave(
+        _ fixture: SaveWorldFixture, original: NBT, edited: NBT, external: NBT? = nil, expectedRefusal: String? = nil
+    ) async throws {
+        let region = fixture.world.appendingPathComponent("entities")
+        let file = region.appendingPathComponent("r.0.0.mca")
+        let terrain = fixture.world.appendingPathComponent("region/r.0.0.mca")
+        let terrainBefore = try Data(contentsOf: terrain)
+        let root = try SaveWorldFixture.fields(fixture.root(folder: "entities"))
+        func envelope(_ entity: NBT) -> NBT {
+            var fields = root
+            fields["Entities"] = .list(type: 10, [entity])
+            return .compound(fields)
+        }
+        func write(_ entity: NBT) throws {
+            try AnvilWriter.write([SaveWorldFixture.first: NBTWriter.encode(envelope(entity))], to: region)
+        }
+        try write(original)
+        let before = try Data(contentsOf: file)
+        let request = SelectionRequest(selection: BlockSelection(.zero, .init(x: 15, y: 15, z: 15)))
+        let document = fixture.document()
+        let captured = try await document.readEntities(request)
+        XCTAssertEqual(captured.entities, [original])
+        let prepare = {
+            try EntityNBTEdit(
+                original: captured, request: request, text: SNBT.encode(.compound(["Entities": .list(type: 10, [edited])])),
+                baseline: SNBT.encode(.compound(["Entities": .list(type: 10, [original])])), remove: false
+            ).proposal
+        }
+        if let expectedRefusal {
+            XCTAssertThrowsError(try prepare()) { XCTAssertTrue($0.localizedDescription.contains(expectedRefusal)) }
+            let unchanged = try await document.readEntities(request)
+            XCTAssertEqual(unchanged.entities, [original])
+            let history = await document.history()
+            XCTAssertTrue(history.entries.isEmpty)
+            XCTAssertEqual(try Data(contentsOf: file), before)
+            XCTAssertEqual(try Data(contentsOf: terrain), terrainBefore)
+            return
+        }
+
+        let command = try prepare()
+        _ = try await document.edit(command.validatedEdits(), label: command.label, id: UUID())
+        XCTAssertEqual(try Data(contentsOf: file), before)
+        if let external {
+            try write(external)
+            let outside = try Data(contentsOf: file)
+            do {
+                _ = try await document.save()
+                XCTFail("The external entity edit was overwritten")
+            } catch {
+                XCTAssertTrue(error.localizedDescription.contains("changed"), error.localizedDescription)
+            }
+            XCTAssertEqual(try Data(contentsOf: file), outside)
+            XCTAssertEqual(try Data(contentsOf: terrain), terrainBefore)
+            let pending = await document.status()
+            XCTAssertTrue(pending.isDirty)
+            XCTAssertTrue(pending.canUndo)
+            try before.write(to: file, options: .atomic)
+        }
+
+        for phase in 0..<3 {
+            if phase == 1 { _ = try await document.undo(id: UUID()) }
+            if phase == 2 { _ = try await document.redo(id: UUID()) }
+            _ = try await document.save()
+            let expected = phase == 1 ? original : edited
+            XCTAssertEqual(try fixture.root(folder: "entities"), envelope(expected))
+            let reopened = try await fixture.document().readEntities(request)
+            XCTAssertEqual(reopened.entities, [expected])
+            XCTAssertEqual(try Data(contentsOf: terrain), terrainBefore)
+        }
     }
 
     private func spawnPotential(_ id: String, health: Float, weight: Int32, tag: UInt8, marker: Int64) -> NBT {

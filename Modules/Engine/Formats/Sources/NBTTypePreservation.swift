@@ -59,7 +59,7 @@ private enum NBTTypeContext: Equatable {
 
 private enum NBTListIdentity: Equatable {
     case item, resourceID, foodEffect, consumeEffect, attributeModifier, legacyAttributeModifier, profileProperty
-    case spawnPotential, spawnLootTable
+    case spawnPotential, spawnLootTable, merchantOffer
 
     struct Key: Hashable {
         let id: NBT
@@ -83,6 +83,15 @@ private enum NBTListIdentity: Equatable {
             let name = self == .spawnPotential ? data?["entity"]?["id"] : data
             guard let id = name?.text else { return nil }
             return Key(id: .string(ResourceIdentifier(id).identifier), attribute: nil)
+        case .merchantOffer:
+            guard let buy = value["buy"]?["id"]?.text, let sell = value["sell"]?["id"]?.text else { return nil }
+            var ids: [NBT] = [.string(ResourceIdentifier(buy).identifier), .string(ResourceIdentifier(sell).identifier)]
+            if let second = value["buyB"] {
+                guard let id = second["id"]?.text else { return nil }
+                let identifier = ResourceIdentifier(id).identifier
+                if identifier != "minecraft:air" { ids.append(.string(identifier)) }
+            }
+            return Key(id: .list(type: 8, ids), attribute: nil)
         case .attributeModifier:
             guard let attribute = value["type"]?.text else { return nil }
             let id: NBT
@@ -195,6 +204,8 @@ private final class NBTTypeFrame {
                 childContext = .legacyProfile([.key("tag"), .key(name)])
             case "SkullOwner" where previousFields["id"]?.text?.minecraftPath == "skull":
                 childContext = .legacyProfile([.key(name)])
+            case "Offers" where ["villager", "wandering_trader", "zombie_villager"].contains(previousFields["id"]?.text?.minecraftPath ?? ""):
+                childContext = .listField(key: "Recipes", path: "Offers.Recipes", identity: .merchantOffer)
             case "SpawnPotentials" where previousFields["id"]?.text?.minecraftPath == "mob_spawner":
                 childContext = .listEntries(field: name, identity: .spawnPotential)
             case "normal_config", "ominous_config":
