@@ -732,6 +732,40 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
+    func testSpawnEggEffectsKeepTheirTypesThroughWorldSave() async throws {
+        func effect(_ id: String, duration: Int32, tag: UInt8) -> NBT {
+            .compound(["id": .string(id), "duration": .int(duration), "test:history": .list(type: tag, [])])
+        }
+        let speed = effect("minecraft:speed", duration: 100, tag: 4)
+        let resistance = effect("minecraft:resistance", duration: 80, tag: 8)
+        let revised = [effect("resistance", duration: 90, tag: 8), effect("speed", duration: 110, tag: 4)]
+        let duplicate = effect("minecraft:speed", duration: 100, tag: 8)
+        let configurations: [(version: Int, component: String?)] = [(3700, nil), (3837, "minecraft:entity_data"), (3955, "entity_data")]
+        for (version, component) in configurations {
+            func egg(_ effects: [NBT]) -> NBT {
+                let payload: NBT = .compound([
+                    "id": .string("minecraft:zombie"), "active_effects": .list(type: 10, effects), "test:foreign": SaveWorldFixture.typed,
+                ])
+                var item = NBTCompound(["Slot": .byte(0), "id": .string("minecraft:zombie_spawn_egg")])
+                if let component {
+                    item["count"] = .int(1)
+                    item["components"] = .compound([component: payload])
+                } else {
+                    item["Count"] = .byte(1)
+                    item["tag"] = .compound(["EntityTag": payload])
+                }
+                return .compound(item)
+            }
+            let payloadPath = component.map { "components.\($0)" } ?? "tag.EntityTag"
+            let original = egg([speed, resistance])
+            let external = try NBTPath(payloadPath + ".active_effects[0].duration").replacing(in: original, with: .int(150))
+            try await checkInventorySave(originalStack: original, editedStack: egg(revised), externalStack: external, version: version)
+            try await checkInventorySave(
+                originalStack: egg([speed, duplicate]), editedStack: egg([revised[1]]), version: version,
+                expectedRefusal: "ambiguous changes to active_effects")
+        }
+    }
+
     func testSpawnerPotentialsKeepTheirTypesInBlocksAndItemsThroughWorldSave() async throws {
         let first = spawnPotential("minecraft:zombie", health: 8, weight: 3, tag: 4, marker: 9_007_199_254_740_993)
         let second = spawnPotential("minecraft:zombie", health: 12, weight: 1, tag: 8, marker: 9_007_199_254_740_995)

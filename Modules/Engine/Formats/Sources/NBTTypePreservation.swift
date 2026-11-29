@@ -273,6 +273,9 @@ private final class NBTTypeFrame {
             return .listEntries(field: path, identity: identity)
         case .itemComponents:
             return Self.itemComponentContext(for: name, tag: tag)
+        case .legacyItemTag(let id) where name == "EntityTag":
+            let item = ResourceIdentifier(id)
+            return item.namespace == "minecraft" && item.path.hasSuffix("_spawn_egg") ? .entity : nil
         case .entity:
             switch name {
             case "active_effects": return .listEntries(field: name, identity: .resourceID)
@@ -325,6 +328,7 @@ private final class NBTTypeFrame {
         let path = "minecraft:" + component
         switch component {
         case "custom_data": return .customData
+        case "entity_data": return .entity
         case "container": return .inventory(slotKey: "slot")
         case "charged_projectiles", "bundle_contents": return .listEntries(field: path, identity: .item)
         case "bees", "banner_patterns": return .listEntries(field: path, identity: nil)
