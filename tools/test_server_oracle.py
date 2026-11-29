@@ -18,6 +18,7 @@ import server_semantics
 import server_plants
 import server_fluid_interactions
 import server_fluid_timing
+from world_contracts import encode
 
 
 FAKE = '''import sys
@@ -64,6 +65,25 @@ class ServerOracleTests(unittest.TestCase):
              mock.patch.object(server_plants, "block_state", return_value=("minecraft:air", ())):
             with self.assertRaisesRegex(ValueError, "Plant/support state differs before ticking"):
                 server_plants.verify_before_ticks(self.root)
+
+    def test_plant_corpus_requires_its_native_world_and_all_four_chunk_versions(self):
+        columns = [tuple(column) for column in server_plants.SCENARIO["columns"]]
+        metadata = self.root / "level.dat"
+        for version, number in (("1.20.4", 3700), ("1.20.5", 3837), ("1.21.1", 3955)):
+            metadata.write_bytes(gzip.compress(encode({"Data": (10, {"DataVersion": (3, number)})})))
+            terrain = {column: {"DataVersion": (3, number)} for column in columns}
+            with mock.patch.object(server_plants, "roots", return_value=terrain):
+                self.assertEqual(server_plants.verify_version(self.root, version), {"data_version": number, "columns": 4})
+                terrain[columns[-1]]["DataVersion"] = (3, number + 1)
+                with self.assertRaisesRegex(ValueError, "Every plant corpus column"):
+                    server_plants.verify_version(self.root, version)
+                del terrain[columns[-1]]
+                with self.assertRaisesRegex(ValueError, "Every plant corpus column"):
+                    server_plants.verify_version(self.root, version)
+        with mock.patch.object(server_plants, "roots") as read_regions:
+            with self.assertRaisesRegex(ValueError, "level.dat must use DataVersion 3700"):
+                server_plants.verify_version(self.root, "1.20.4")
+            read_regions.assert_not_called()
 
     def test_reference_server_warning_cannot_be_a_passed_oracle(self):
         source = self.root / "source"
@@ -521,6 +541,21 @@ if warning:
         result = oracle.review_log(file)
         self.assertEqual(len(result["errors"]), 2)
         self.assertEqual(len(result["unclassified_warnings"]), 2)
+
+    def test_old_macos_cpu_frequency_warning_is_recorded_without_removing_other_warnings(self):
+        file = self.root / "latest.log"
+        hardware = "[12:00:00] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+        unrecognized = "[12:00:00] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 13"
+        world = "[12:00:01] [Server thread/ERROR]: Failed to save chunk"
+        file.write_text("\n".join([hardware, unrecognized, world]))
+        with mock.patch.object(oracle.sys, "platform", "darwin"), \
+             mock.patch.object(oracle.os, "uname", return_value=SimpleNamespace(machine="arm64")):
+            for version in ("1.20.4", "1.20.5"):
+                result = oracle.review_log(file, version)
+                self.assertEqual(result["platform_warnings"], [hardware])
+                self.assertEqual(result["unclassified_warnings"], [unrecognized])
+                self.assertEqual(result["errors"], [world])
+            self.assertEqual(oracle.review_log(file, "1.21.1")["unclassified_warnings"], [hardware, unrecognized])
 
     def test_dry_run_launches_nothing_and_creates_no_files(self):
         command = [sys.executable, str(oracle.ROOT / "tools/server-check.py"), "create", "--version", "1.21.1",

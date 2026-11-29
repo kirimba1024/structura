@@ -94,10 +94,12 @@ python3 tools/atlas-measure.py --binary build/dev/derived/swift-release/release/
 а не успешный замер. Проверка целостности прогревает OS cache: cold обозначает
 новый кэш тайлов, а не холодный физический диск. [Результаты A и границы](../docs/research/2026-10-27-world-atlas/prototype.md).
 
-`server-check.py` готовит T1/T8 с локальным vanilla server JAR 1.20.1/1.21.1,
+`server-check.py` готовит T1/T8 с локальным vanilla server JAR 1.20.1,
+1.20.4, 1.20.5 или 1.21.1,
 Java 21 и уже принятой пользователем `eula.txt`. Файлы не скачивает, EULA не принимает;
-`--server-jar` отклоняет клиентские/installer JAR. Для установленной vanilla 1.21.1
-вместо него разрешён `--installed-client /path/versions/1.21.1`: запускается только
+`--server-jar` отклоняет клиентские/installer JAR. Для установленных vanilla 1.20.4,
+1.20.5 и 1.21.1 вместо него разрешён `--installed-client /path/versions/VERSION`.
+Запускается только
 `net.minecraft.server.Main --nogui`, с headless Java и проверенными по локальному
 manifest библиотеками. Отсутствующий обычный JAR — отказ; отсутствующие платформенные
 classifiers не скачиваются. Запуск headless — [официальная инструкция](https://www.minecraft.net/en-us/download/server).
@@ -124,6 +126,13 @@ Check копирует корпус, меняет один блок и пере�
 `--semantics`, — 2, inconclusive; timeout останавливает процесс.
 Startup/команды/логи 1.21.1 откалиброваны в ограниченном R3:
 [102 тика и независимая проверка](../measurements/r3-game-rewrite-2026-11-08.json).
+
+Для `--plants` сначала выполнить `create` с нужной версией, затем `check --world`
+с получившимся корпусом. Сравнение сохраняет исходную версию в `level.dat` и
+четырёх колонках и проверяет результат Paint после игровых тиков через
+независимый Anvil/NBT. Версии тестового мира и запуска должны совпадать.
+На macOS arm64 предупреждение OSHI `hw.cpufrequency` с кодом 2 у Java 1.20.4
+и 1.20.5 записывается отдельной строкой в отчёте о журнале.
 
 Первое обновление жидкости проверяет `check --fluid-timing --version 1.21.1
 --installed-client /path/versions/1.21.1 --world fixtures/vanilla-server/1.21.1-semantics`

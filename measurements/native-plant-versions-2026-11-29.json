@@ -1,0 +1,188 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "Saved Paint plants and supports versus independent native setblock in Java 1.20.4 and 1.20.5",
+  "verification": {
+    "run": "build/dev/runs/20261129T014821.206663Z-c2c923/run.json",
+    "head": "fe9f01f8d85d6eccb6af526601dcefa89d75a843",
+    "source_sha256": "5ea1a9be535f26537268001051db1b6cc65b136233b2b54c96e73b3cc4c5414d",
+    "sources_unchanged": true,
+    "files_sha256": {
+      "tools/server_oracle.py": "10bb96399383c5955300b086c02d15333e27ff166ceed929bc7cf88f927a404b",
+      "tools/server_plants.py": "81316c1c5f7f359dc7031f7f14b99990ac4ccd47921fc9287368172441870254",
+      "tools/test_server_oracle.py": "855ca140b0c5ee35d2817b36b66ff879cbda9c0be264bee2f259a0b7c5542079",
+      "tools/README.md": "04f305fb711db38ac6049759370030e2d128239b9a942e3bdb0baf1f4df38915"
+    }
+  },
+  "command": "tools/server-check.py create and check --plants --version VERSION --installed-client LOCAL_VERSION_DIRECTORY",
+  "runtime": {
+    "oracle_sha256": "95664cdffcbd4c9bfbdbe79e0595de3c3d99000e043fd27353d666cbd8c46ced",
+    "existing_eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6",
+    "sandbox_profile": "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+    "launcher": "build/dev/runs/20261129T014821.206663Z-c2c923/loopback_launcher.py",
+    "launcher_sha256": "3bd7bdc1d1c34e2e3feb677984fc0c1452014294f9c32637cbe84e2f61d36094",
+    "services": "Loopback-only /publickeys returned empty arrays for the offline harness"
+  },
+  "first_attempt": {
+    "status": "inconclusive",
+    "run": "build/dev/runs/20261129T014610.949722Z-d7b6a2/run.json",
+    "reason": "OSHI requested optional hw.cpufrequency, absent on this Apple Silicon host"
+  },
+  "unit_tests": {
+    "command": "python3 -B -m unittest discover -s tools -p test_server_oracle.py",
+    "passed": 34
+  },
+  "versions": {
+    "1.20.4": {
+      "data_version": 3700,
+      "native_corpus_bytes": 50666,
+      "client_sha256": "9221ab461a491bf9661cd8e773a5e662aaa43d600fa7970b8c12bbfb0431b838",
+      "cases": 32,
+      "accepted_edits": 33,
+      "source_inventory": {
+        "provenance.json": "e1dfc18c1113d1b511471b3297b215fe3d69aecc9e21b75a48b0af828a6e3725",
+        "level.dat": "b57735bf9f068a6bd85fc7733e4a25d6195a0205b58affe2062713c84149433e",
+        "region/r.0.0.mca": "de5bb9687f57dbd137caf39d3e88cf4af693040c7ee5d6822e8b877f32486e58",
+        "region/r.1.0.mca": "37918fcf0fb2c21b4a744531fcee56f588b5e24204f075da5569ab9c69ae954e"
+      },
+      "source_unchanged": true,
+      "before_ticks": {
+        "plant_states_checked": 42,
+        "cases": 32,
+        "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+        "reader": "independent Python Anvil/NBT"
+      },
+      "comparison": {
+        "blocks_checked": 23552,
+        "retained_plants": {
+          "plant_states_checked": 42,
+          "cases": 32,
+          "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+          "reader": "independent Python Anvil/NBT"
+        },
+        "reader": "independent Python Anvil/NBT",
+        "reference": "vanilla setblock, neutral west-neighbor pulse, at least 200 game ticks; random ticks disabled",
+        "reference_unclassified_warnings": [],
+        "reference_version": {
+          "data_version": 3700,
+          "columns": 4
+        }
+      },
+      "native_stages": {
+        "seed": {
+          "pid": 97717,
+          "ticks": 202,
+          "record": "build/dev/runs/20261129T014821.206663Z-c2c923/1.20.4-create/server.json",
+          "platform_warnings": [
+            "[04:48:23] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ]
+        },
+        "edited": {
+          "pid": 97741,
+          "ticks": 202,
+          "record": "build/dev/runs/20261129T014821.206663Z-c2c923/1.20.4-check/server.json",
+          "platform_warnings": [
+            "[04:48:33] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ]
+        },
+        "reference": {
+          "pid": 97750,
+          "ticks": 202,
+          "record": "build/dev/runs/20261129T014821.206663Z-c2c923/1.20.4-check/reference-server.json",
+          "platform_warnings": [
+            "[04:48:41] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+          ]
+        }
+      },
+      "runner_steps": [
+        {
+          "name": "1.20.4-create",
+          "pid": 97715,
+          "seconds": 8.527,
+          "log": "<PROJECT>/build/dev/runs/20261129T014821.206663Z-c2c923/1.20.4-create.log"
+        },
+        {
+          "name": "1.20.4-check",
+          "pid": 97737,
+          "seconds": 18.303,
+          "log": "<PROJECT>/build/dev/runs/20261129T014821.206663Z-c2c923/1.20.4-check.log"
+        }
+      ]
+    },
+    "1.20.5": {
+      "data_version": 3837,
+      "native_corpus_bytes": 51294,
+      "client_sha256": "49d5949adbb1021a7eb00c1b949f9e39934b10249cbf86d25004774d1b3ff510",
+      "cases": 32,
+      "accepted_edits": 33,
+      "source_inventory": {
+        "provenance.json": "826bedb2f3b9a2df2049c7088377eea88126476e55a0d8c1b53de26554a85037",
+        "level.dat": "4223788897bc2b33cf5abd61ca8fc27a95f683a40cc91c4000bc1b3a085bb6f7",
+        "region/r.0.0.mca": "a29fe37ab742988def8936d3b57071a95f2c976bc769e0e2565c84f7dfc71a2d",
+        "region/r.1.0.mca": "e3b29af10e201078875185b2db801ae598fefd0bdb443cc54eaf86d5d6aee2f7"
+      },
+      "source_unchanged": true,
+      "before_ticks": {
+        "plant_states_checked": 42,
+        "cases": 32,
+        "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+        "reader": "independent Python Anvil/NBT"
+      },
+      "comparison": {
+        "blocks_checked": 23552,
+        "retained_plants": {
+          "plant_states_checked": 42,
+          "cases": 32,
+          "states_sha256": "a7ee582054afff0ff04c55a83179e18c8cd8f56020473ad3da58bb3de186fdcd",
+          "reader": "independent Python Anvil/NBT"
+        },
+        "reader": "independent Python Anvil/NBT",
+        "reference": "vanilla setblock, neutral west-neighbor pulse, at least 200 game ticks; random ticks disabled",
+        "reference_unclassified_warnings": [],
+        "reference_version": {
+          "data_version": 3837,
+          "columns": 4
+        }
+      },
+      "native_stages": {
+        "seed": {
+          "pid": 97766,
+          "ticks": 202,
+          "record": "build/dev/runs/20261129T014821.206663Z-c2c923/1.20.5-create/server.json",
+          "platform_warnings": []
+        },
+        "edited": {
+          "pid": 97780,
+          "ticks": 202,
+          "record": "build/dev/runs/20261129T014821.206663Z-c2c923/1.20.5-check/server.json",
+          "platform_warnings": []
+        },
+        "reference": {
+          "pid": 97788,
+          "ticks": 202,
+          "record": "build/dev/runs/20261129T014821.206663Z-c2c923/1.20.5-check/reference-server.json",
+          "platform_warnings": []
+        }
+      },
+      "runner_steps": [
+        {
+          "name": "1.20.5-create",
+          "pid": 97763,
+          "seconds": 7.519,
+          "log": "<PROJECT>/build/dev/runs/20261129T014821.206663Z-c2c923/1.20.5-create.log"
+        },
+        {
+          "name": "1.20.5-check",
+          "pid": 97776,
+          "seconds": 16.704,
+          "log": "<PROJECT>/build/dev/runs/20261129T014821.206663Z-c2c923/1.20.5-check.log"
+        }
+      ]
+    }
+  },
+  "limits": [
+    "Vanilla Overworld only",
+    "Support updates and fixed plant inputs with random ticks disabled",
+    "Comparison covers the 32 specified cases, not growth or every input accepted by Minecraft"
+  ]
+}

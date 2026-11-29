@@ -149,13 +149,20 @@ def slim_world(source, destination, columns, limit=2 << 20, dimension="overworld
     return inventory(destination, limit)
 
 
-def review_log(file):
+def review_log(file, version=None):
     if file.stat().st_size > 64 << 20:
         raise ValueError("Server log exceeds the review limit")
     lines = file.read_text(errors="replace").splitlines()
     errors = [line for line in lines if re.search(r"/(?:ERROR|FATAL)\]|\b(?:duplicate (?:entity|uuid)|failed to (?:load|read|save) (?:chunk|entity|block entity)|skipping (?:entity|block entity))\b", line, re.I)]
     warnings = [line for line in lines if "/WARN]" in line and not any(value in line for value in OFFLINE_WARNINGS)]
-    return {"errors": errors, "unclassified_warnings": warnings}
+    result = {"errors": errors, "unclassified_warnings": warnings}
+    if version in {"1.20.4", "1.20.5"} and sys.platform == "darwin" and os.uname().machine == "arm64":
+        platform_warnings = [line for line in warnings if re.fullmatch(
+            r"\[\d{2}:\d{2}:\d{2}\] \[main/WARN\]: Failed sysctl call: hw\.cpufrequency, Error code: 2", line)]
+        if platform_warnings:
+            result["platform_warnings"] = platform_warnings
+            result["unclassified_warnings"] = [line for line in warnings if line not in platform_warnings]
+    return result
 
 
 def server_command(args):
@@ -325,7 +332,7 @@ def serve(command, work, commands, conditions, version, timeout, record, ticks=0
         process.stdout.close()
         metadata["exit_code"] = process.returncode
         write_json(record, metadata)
-    result = review_log(log)
+    result = review_log(log, version)
     write_json(record.with_name(record.stem + "-review.json"), result)
     metadata["status"] = "failed" if result["errors"] else "inconclusive" if result["unclassified_warnings"] else "passed"
     write_json(record, metadata)
@@ -346,6 +353,8 @@ def compare_reference(profile, args, directory, work, world, command):
                    directory / "reference-server.json", ticks=200, preparation=before)
     result = profile.compare(server_semantics.dimension_storage(edited, args.dimension), server_semantics.dimension_storage(world, args.dimension))
     result["reference_unclassified_warnings"] = review["unclassified_warnings"]
+    if args.plants:
+        result["reference_version"] = server_plants.verify_version(world, args.version)
     shutil.rmtree(edited)
     return result
 
@@ -353,7 +362,7 @@ def compare_reference(profile, args, directory, work, world, command):
 def parser():
     value = argparse.ArgumentParser(description="T1/T8 local vanilla server harness; no downloads or EULA acceptance")
     value.add_argument("action", choices=["create", "check"])
-    value.add_argument("--version", required=True, choices=["1.20.1", "1.21.1"])
+    value.add_argument("--version", required=True, choices=["1.20.1", *server_plants.WORLD_VERSIONS])
     runtime = value.add_mutually_exclusive_group(required=True)
     runtime.add_argument("--server-jar", type=Path)
     runtime.add_argument("--installed-client", type=Path, help="Existing vanilla version directory; runs its server Main with installed libraries, without downloads or GUI")
@@ -366,7 +375,7 @@ def parser():
     value.add_argument("--dry-run", action="store_true")
     value.add_argument("--sequence", action="store_true", help="Twenty edits, Undo/Redo, Save/reopen and 100 game ticks on a four-chunk 1.21.1 corpus")
     value.add_argument("--semantics", action="store_true", help="Compare lighting, Paint connections, plants, water and lava flow with vanilla 1.21.1")
-    value.add_argument("--plants", action="store_true", help="Compare supported Paint plants and attachments with vanilla 1.21.1")
+    value.add_argument("--plants", action="store_true", help="Compare saved Paint plants with native Java 1.20.4, 1.20.5 or 1.21.1")
     value.add_argument("--fluid-interactions", action="store_true", help="Compare five bounded water/lava and basalt interactions with vanilla 1.21.1")
     value.add_argument("--fluid-timing", action="store_true", help="Check the first saved water/lava updates at exact frozen 1.21.1 game ticks")
     value.add_argument("--ultrawarm", action="store_true", help="Use a custom hot dimension type for --fluid-timing, keeping the Overworld name")
@@ -407,15 +416,14 @@ def execute(args):
     world = work / "world"
     source = args.world.resolve() if args.world else None
     original = inventory(source) if source else None
-    runtime = ROOT / "build/minecraft-runtime" / args.version
-    runtime.mkdir(parents=True, exist_ok=True)
+    if args.server_jar:
+        (ROOT / "build/minecraft-runtime" / args.version).mkdir(parents=True, exist_ok=True)
     command = server_command(args)
     report = {"status": "running", "action": args.action, "source_world": str(source) if source else None,
               "source_inventory": original, "eula_sha256": digest(args.eula_file), "version": args.version, "dimension": args.dimension}
-    if args.server_jar:
-        report["server_sha256"] = digest(args.server_jar)
-    else:
-        report["installed_client_sha256"] = digest(args.installed_client / (args.version + ".jar"))
+    runtime_digest = {"server_sha256": digest(args.server_jar)} if args.server_jar else {
+        "installed_client_sha256": digest(args.installed_client / (args.version + ".jar"))}
+    report.update(runtime_digest)
     write_json(directory / "oracle.json", report)
     report["storage"] = storage
     try:
@@ -424,6 +432,8 @@ def execute(args):
         write_json(scenario, definition)
         expected = directory / "expected.json"
         if args.action == "check":
+            if args.plants:
+                report["input_version"] = server_plants.verify_version(source, args.version)
             shutil.copytree(source, world, ignore=shutil.ignore_patterns("session.lock", ".structura-oracle-copy"))
             if args.fluid_timing:
                 report["dimension_type"] = server_fluid_timing.configure(world, args.installed_client / (args.version + ".jar"), args.ultrawarm)
@@ -453,11 +463,13 @@ def execute(args):
         latest = work / "logs/latest.log"
         if not latest.is_file():
             raise ValueError("Minecraft latest.log is missing")
-        latest_review = review_log(latest)
+        latest_review = review_log(latest, args.version)
         write_json(directory / "latest-log-review.json", latest_review)
         if latest_review["errors"]:
             raise ValueError("Minecraft latest.log contains load/save/UUID errors")
         warnings = review["unclassified_warnings"] + latest_review["unclassified_warnings"]
+        if args.plants:
+            report["native_world_version"] = server_plants.verify_version(world, args.version)
         if args.action == "check":
             if args.fluid_timing:
                 report["after_ticks"] = server_fluid_timing.verify_after_ticks(world)
@@ -471,9 +483,11 @@ def execute(args):
         else:
             output = args.output.resolve() if args.output else directory / "corpus"
             files = slim_world(world, output, definition["columns"], dimension=args.dimension)
+            if args.plants:
+                report["corpus_version"] = server_plants.verify_version(output, args.version)
             subprocess.run([str(args.oracle.resolve()), "inspect", str(server_semantics.dimension_storage(output, args.dimension)), str(scenario), str(expected)], check=True)
             write_json(output / "provenance.json", {"creator": "vanilla headless server", "version": args.version,
-                       "server_sha256": report["server_sha256"], "command": command, "columns": definition["columns"], "files": files,
+                       **runtime_digest, "command": command, "columns": definition["columns"], "files": files,
                        "generation_run": str(directory), "scenario": definition, "dimension": args.dimension, "unclassified_warnings": warnings})
             inventory(output, 2 << 20)
             report["corpus"] = str(output)
@@ -499,12 +513,12 @@ def main():
         raise SystemExit("Fluid timing requires check, installed client 1.21.1 and the Overworld name, without other profiles")
     if args.ultrawarm and not args.fluid_timing:
         raise SystemExit("--ultrawarm belongs to --fluid-timing")
-    if args.installed_client and args.version != "1.21.1":
-        raise SystemExit("The installed-client server entry point is verified only for 1.21.1")
+    if args.installed_client and args.version not in server_plants.WORLD_VERSIONS:
+        raise SystemExit("The installed-client server entry point is verified for 1.20.4, 1.20.5 and 1.21.1")
     if args.fluid_interactions and (args.version != "1.21.1" or args.sequence or args.semantics or args.plants or args.dimension != "overworld"):
         raise SystemExit("The mixed-fluid comparison requires Overworld 1.21.1 and cannot be combined with other profiles")
-    if args.plants and (args.version != "1.21.1" or args.sequence or args.semantics or args.dimension != "overworld"):
-        raise SystemExit("The plant/support comparison requires Overworld 1.21.1 and cannot be combined with other profiles")
+    if args.plants and (args.version not in server_plants.WORLD_VERSIONS or args.sequence or args.semantics or args.dimension != "overworld"):
+        raise SystemExit("The plant/support comparison requires Overworld 1.20.4, 1.20.5 or 1.21.1 without other profiles")
     if args.sequence and args.version != "1.21.1":
         raise SystemExit("The twenty-edit sequence requires version 1.21.1")
     if args.semantics and (args.version != "1.21.1" or args.sequence):
