@@ -39,12 +39,17 @@ private enum NBTTypeContext: Equatable {
     case inventory(slotKey: String)
     case listEntries(field: String, identity: NBTListIdentity?)
     case entities, itemComponents, attributeModifiers, potionContents, fireworks, food
-    case legacyCrossbowTag, legacyHiveItemTag, legacyHiveBlockEntityTag, legacyPotionTag, legacyFireworkTag, legacyFireworks, legacyStewTag
-    case legacyBannerItemTag, legacyBannerBlockEntityTag
+    case legacyItemTag(String)
+    case legacyHiveBlockEntityTag, legacyFireworks, legacyBannerBlockEntityTag
+
+    var legacyItemID: String? {
+        guard case .legacyItemTag(let id) = self else { return nil }
+        return id
+    }
 }
 
 private enum NBTListIdentity: Equatable {
-    case item, statusEffect, foodEffect, attributeModifier
+    case item, resourceID, foodEffect, attributeModifier, legacyAttributeModifier
 
     struct Key: Hashable {
         let id: NBT
@@ -56,9 +61,9 @@ private enum NBTListIdentity: Equatable {
         case .item:
             guard let id = value["id"]?.text else { return nil }
             return Key(id: .string(id), attribute: nil)
-        case .statusEffect, .foodEffect:
-            let effect = self == .foodEffect ? value["effect"] : value
-            guard let id = effect?["id"]?.text else { return nil }
+        case .resourceID, .foodEffect:
+            let entry = self == .foodEffect ? value["effect"] : value
+            guard let id = entry?["id"]?.text else { return nil }
             return Key(id: .string(ResourceIdentifier(id).identifier), attribute: nil)
         case .attributeModifier:
             guard let attribute = value["type"]?.text else { return nil }
@@ -71,6 +76,9 @@ private enum NBTListIdentity: Equatable {
                 return nil
             }
             return Key(id: id, attribute: NBTString(attribute))
+        case .legacyAttributeModifier:
+            guard let attribute = value["AttributeName"]?.text, case .ints(let uuid)? = value["UUID"], uuid.count == 4 else { return nil }
+            return Key(id: .ints(uuid), attribute: NBTString(ResourceIdentifier(attribute).identifier))
         }
     }
 }
@@ -165,9 +173,9 @@ private final class NBTTypeFrame {
             case "minecraft:potion_contents", "potion_contents":
                 childContext = context == .itemComponents ? .potionContents : .ordered
             case "custom_effects" where context == .potionContents:
-                childContext = .listEntries(field: "minecraft:potion_contents.custom_effects", identity: .statusEffect)
+                childContext = .listEntries(field: "minecraft:potion_contents.custom_effects", identity: .resourceID)
             case "minecraft:suspicious_stew_effects", "suspicious_stew_effects":
-                childContext = context == .itemComponents ? .listEntries(field: "minecraft:suspicious_stew_effects", identity: .statusEffect) : .ordered
+                childContext = context == .itemComponents ? .listEntries(field: "minecraft:suspicious_stew_effects", identity: .resourceID) : .ordered
             case "minecraft:food", "food":
                 childContext = context == .itemComponents ? .food : .ordered
             case "effects" where context == .food:
@@ -177,29 +185,27 @@ private final class NBTTypeFrame {
             case "explosions" where context == .fireworks:
                 childContext = .listEntries(field: "minecraft:fireworks.explosions", identity: nil)
             case "tag" where previousFields["Count"]?.integer != nil && previousFields["count"] == nil:
-                switch previousFields["id"]?.text {
-                case "minecraft:crossbow": childContext = .legacyCrossbowTag
-                case "minecraft:beehive", "minecraft:bee_nest": childContext = .legacyHiveItemTag
-                case "minecraft:firework_rocket", "firework_rocket": childContext = .legacyFireworkTag
-                case "minecraft:suspicious_stew", "suspicious_stew": childContext = .legacyStewTag
-                case let id? where Self.isLegacyBannerItem(id): childContext = .legacyBannerItemTag
-                case let id? where ["potion", "splash_potion", "lingering_potion", "tipped_arrow"].contains(id.minecraftPath):
-                    childContext = .legacyPotionTag
-                default: childContext = .ordered
-                }
-            case "ChargedProjectiles" where context == .legacyCrossbowTag:
+                childContext = (previousFields["id"]?.text).map(NBTTypeContext.legacyItemTag) ?? .ordered
+            case "AttributeModifiers" where context.legacyItemID != nil:
+                childContext = .listEntries(field: "tag.AttributeModifiers", identity: .legacyAttributeModifier)
+            case "Enchantments" where context.legacyItemID != nil:
+                childContext = .listEntries(field: "tag.Enchantments", identity: .resourceID)
+            case "StoredEnchantments" where context.legacyItemID?.minecraftPath == "enchanted_book":
+                childContext = .listEntries(field: "tag.StoredEnchantments", identity: .resourceID)
+            case "ChargedProjectiles" where context == .legacyItemTag("minecraft:crossbow"):
                 childContext = .listEntries(field: "tag.ChargedProjectiles", identity: .item)
-            case "custom_potion_effects" where context == .legacyPotionTag:
-                childContext = .listEntries(field: "tag.custom_potion_effects", identity: .statusEffect)
-            case "effects" where context == .legacyStewTag:
-                childContext = .listEntries(field: "tag.effects", identity: .statusEffect)
-            case "Fireworks" where context == .legacyFireworkTag:
+            case "custom_potion_effects"
+            where ["potion", "splash_potion", "lingering_potion", "tipped_arrow"].contains(context.legacyItemID?.minecraftPath ?? ""):
+                childContext = .listEntries(field: "tag.custom_potion_effects", identity: .resourceID)
+            case "effects" where context.legacyItemID?.minecraftPath == "suspicious_stew":
+                childContext = .listEntries(field: "tag.effects", identity: .resourceID)
+            case "Fireworks" where context.legacyItemID?.minecraftPath == "firework_rocket":
                 childContext = .legacyFireworks
             case "Explosions" where context == .legacyFireworks:
                 childContext = .listEntries(field: "tag.Fireworks.Explosions", identity: nil)
-            case "BlockEntityTag" where context == .legacyHiveItemTag && previousFields[name]?["id"] == nil:
-                childContext = .legacyHiveBlockEntityTag
-            case "BlockEntityTag" where context == .legacyBannerItemTag:
+            case "BlockEntityTag" where context == .legacyItemTag("minecraft:beehive") || context == .legacyItemTag("minecraft:bee_nest"):
+                childContext = previousFields[name]?["id"] == nil ? .legacyHiveBlockEntityTag : .ordered
+            case "BlockEntityTag" where context.legacyItemID.map(Self.isLegacyBannerItem) == true:
                 let id = previousFields[name]?["id"]
                 childContext = id == nil || id?.text?.minecraftPath == "banner" ? .legacyBannerBlockEntityTag : .ordered
             default: childContext = .ordered

@@ -238,6 +238,51 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
+    func testLegacyAttributeModifierKeepsItsTypedDataThroughWorldSaveAndConflict() async throws {
+        func modifier(_ attribute: String, identity: Int32, amount: Double = 2, history: NBT, marker: Int64) -> NBT {
+            .compound([
+                "AttributeName": .string(attribute), "UUID": .ints([1, 2, 3, identity]),
+                "Name": .string("Fixture modifier"), "Amount": .double(amount), "Operation": .int(0), "Slot": .string("mainhand"),
+                "test:history": history, "test:long": .long(marker),
+            ])
+        }
+        let field = "AttributeModifiers"
+        let longHistory = NBT.list(type: 4, [.long(9_007_199_254_740_993)])
+        let damage = modifier("minecraft:generic.attack_damage", identity: 4, history: longHistory, marker: 9_007_199_254_740_995)
+        let otherArmor = modifier("minecraft:generic.armor", identity: 5, history: .list(type: 6, []), marker: 9_007_199_254_740_996)
+        let armor = modifier("minecraft:generic.armor", identity: 4, history: .list(type: 8, [.string("Original")]), marker: 9_007_199_254_740_997)
+        let changed = modifier("generic.armor", identity: 4, amount: 4.5, history: .list(type: 8, []), marker: 9_007_199_254_740_997)
+        let external = try NBTPath("test:long").replacing(in: armor, with: .long(9_007_199_254_740_999))
+        func sword(_ modifiers: [NBT]) -> NBT { legacyItem("minecraft:iron_sword", field: field, values: modifiers) }
+        try await checkInventorySave(
+            originalStack: sword([damage, otherArmor, armor]), editedStack: sword([changed]), externalStack: sword([damage, otherArmor, external]),
+            version: 3700)
+
+        let ambiguous = modifier("generic.armor", identity: 4, history: longHistory, marker: 9_007_199_254_740_995)
+        try await checkInventorySave(
+            originalStack: sword([ambiguous, armor]), editedStack: sword([changed]), version: 3700, expectedRefusal: "ambiguous changes to tag.\(field)")
+    }
+
+    func testLegacyEnchantmentsKeepTypedDataThroughWorldSaveAndConflict() async throws {
+        func enchantment(_ id: String, level: Int16, history: NBT, marker: Int64) -> NBT {
+            .compound(["id": .string(id), "lvl": .short(level), "test:history": history, "test:long": .long(marker)])
+        }
+        let longHistory = NBT.list(type: 4, [.long(9_007_199_254_740_993)])
+        let sharpness = enchantment("minecraft:sharpness", level: 2, history: longHistory, marker: 9_007_199_254_740_995)
+        let unbreaking = enchantment("minecraft:unbreaking", level: 2, history: .list(type: 8, [.string("Original")]), marker: 9_007_199_254_740_997)
+        let changed = enchantment("unbreaking", level: 3, history: .list(type: 8, []), marker: 9_007_199_254_740_997)
+        let external = try NBTPath("test:long").replacing(in: unbreaking, with: .long(9_007_199_254_740_999))
+        let ambiguous = enchantment("unbreaking", level: 1, history: longHistory, marker: 9_007_199_254_740_995)
+        for (id, field) in [("minecraft:iron_sword", "Enchantments"), ("minecraft:enchanted_book", "StoredEnchantments")] {
+            func item(_ enchantments: [NBT]) -> NBT { legacyItem(id, field: field, values: enchantments) }
+            try await checkInventorySave(
+                originalStack: item([sharpness, unbreaking]), editedStack: item([changed]), externalStack: item([sharpness, external]), version: 3700)
+            try await checkInventorySave(
+                originalStack: item([ambiguous, unbreaking]), editedStack: item([changed]), version: 3700,
+                expectedRefusal: "ambiguous changes to tag.\(field)")
+        }
+    }
+
     func testEditingPotionEffectsKeepsTypedDataThroughWorldSaveAndConflict() async throws {
         for version in [3700, 3837, 3955] {
             let legacy = version == 3700
@@ -589,6 +634,13 @@ final class InventoryNBTSaveTests: XCTestCase {
 
     private func containerItem(_ id: String, slot: Int32, type: UInt8, list: [NBT] = []) -> NBT {
         .compound(["slot": .int(slot), "item": stack(id, type: type, marker: 9_007_199_254_740_993, list: list)])
+    }
+
+    private func legacyItem(_ id: String, field: String, values: [NBT]) -> NBT {
+        .compound([
+            "Slot": .byte(0), "id": .string(id), "Count": .byte(1),
+            "tag": .compound([field: .list(type: 10, values), "test:foreign": SaveWorldFixture.typed]),
+        ])
     }
 
     private func stack(_ id: String, type: UInt8, marker: Int64, list: [NBT] = []) -> NBT {

@@ -299,6 +299,55 @@ final class InventoryPreservationTests: XCTestCase {
         XCTAssertEqual(result, item([moved, damage], custom: [movedCustom, movedDamage]))
     }
 
+    func testLegacyModifierAndEnchantmentListsKeepReorderedTypesAtTheirItemPaths() throws {
+        struct Example {
+            let id: String?
+            let field: String
+            var countKey = "Count"
+            var owned = true
+        }
+        let cases = [
+            Example(id: "minecraft:crossbow", field: "AttributeModifiers"),
+            Example(id: "minecraft:iron_sword", field: "Enchantments"),
+            Example(id: "enchanted_book", field: "StoredEnchantments"),
+            Example(id: "mod:enchanted_book", field: "StoredEnchantments", owned: false),
+            Example(id: "minecraft:iron_sword", field: "Enchantments", countKey: "count", owned: false),
+            Example(id: nil, field: "AttributeModifiers", owned: false),
+        ]
+        for example in cases {
+            func entry(first: Bool, tag: UInt8) -> NBT {
+                var fields = NBTCompound(["test:history": .list(type: tag, [])])
+                if example.field == "AttributeModifiers" {
+                    fields["AttributeName"] = .string(first ? "minecraft:generic.attack_damage" : "minecraft:generic.armor")
+                    fields["UUID"] = .ints([1, 2, 3, 4])
+                    fields["Amount"] = .double(2)
+                } else {
+                    fields["id"] = .string(first ? "minecraft:sharpness" : "minecraft:unbreaking")
+                    fields["lvl"] = .short(2)
+                }
+                return .compound(fields)
+            }
+            func item(_ entries: [NBT], custom: [NBT]) -> NBT {
+                var fields = NBTCompound([
+                    example.countKey: example.countKey == "Count" ? .byte(1) : .int(1),
+                    "tag": .compound([
+                        example.field: .list(type: 10, entries),
+                        "test:foreign": .compound([example.field: .list(type: 10, custom)]),
+                    ]),
+                ])
+                fields["id"] = example.id.map(NBT.string)
+                return .compound(fields)
+            }
+            let first = entry(first: true, tag: 4)
+            let second = entry(first: false, tag: 8)
+            let reordered = [second, first]
+            let positional = [entry(first: false, tag: 4), entry(first: true, tag: 8)]
+            let raw = try SNBT.decode(SNBT.encode(item(reordered, custom: reordered)))
+            let expected = item(example.owned ? reordered : positional, custom: positional)
+            XCTAssertEqual(try raw.preservingEmptyListTypes(from: item([first, second], custom: [first, second])), expected, example.field)
+        }
+    }
+
     func testPotionEffectMatchingPreservesOrderAndLeavesForeignItemFieldsOrdered() throws {
         func effect(_ id: String, type: UInt8) -> NBT {
             .compound(["id": .string(id), "duration": .int(200), "test:history": .list(type: type, [])])
