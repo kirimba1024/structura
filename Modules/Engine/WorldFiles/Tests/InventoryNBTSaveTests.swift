@@ -890,6 +890,75 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
+    func testEntityEffectsAndAttributeModifiersKeepTypesThroughSaveAndInTemplates() async throws {
+        func effect(_ id: String, duration: Int32, tag: UInt8, marker: Int64) -> NBT {
+            .compound(["id": .string(id), "duration": .int(duration), "test:history": .list(type: tag, []), "test:long": .long(marker)])
+        }
+        let first = effect("minecraft:slowness", duration: 80, tag: 4, marker: 9_007_199_254_740_993)
+        let second = effect("minecraft:speed", duration: 100, tag: 8, marker: 9_007_199_254_740_995)
+        let changed = effect("minecraft:speed", duration: 180, tag: 8, marker: 9_007_199_254_740_995)
+        let outside = effect("minecraft:speed", duration: 100, tag: 8, marker: 9_007_199_254_740_997)
+        let duplicateEffect = effect("minecraft:slowness", duration: 80, tag: 8, marker: 9_007_199_254_740_993)
+        for version in [3700, 3837, 3955] {
+            let fixture = try SaveWorldFixture(version: version)
+            defer { fixture.remove() }
+            let legacy = version < 3955
+            let attributeKey = legacy ? "Attributes" : "attributes"
+            let modifierKey = legacy ? "Modifiers" : "modifiers"
+            func modifier(_ number: Int32, amount: Double, tag: UInt8) -> NBT {
+                var fields = NBTCompound([
+                    legacy ? "Amount" : "amount": .double(amount), "test:history": .list(type: tag, []),
+                    "test:long": .long(9_007_199_254_740_993),
+                ])
+                if legacy {
+                    fields["UUID"] = .ints([41, 42, 43, number])
+                    fields["Name"] = .string("Fixture modifier \(number)")
+                    fields["Operation"] = .int(0)
+                } else {
+                    fields["id"] = .string("test:modifier_\(number)")
+                    fields["operation"] = .string("add_value")
+                }
+                return .compound(fields)
+            }
+            func attribute(_ name: String, base: Double, tag: UInt8, modifiers: [NBT]) -> NBT {
+                .compound([
+                    legacy ? "Name" : "id": .string(name), legacy ? "Base" : "base": .double(base),
+                    modifierKey: .list(type: 10, modifiers), "test:history": .list(type: tag, []),
+                ])
+            }
+            func mob(_ effects: [NBT], _ attributes: [NBT]) -> NBT {
+                .compound([
+                    "id": .string("minecraft:zombie"), "UUID": .ints([1, 2, 3, 4]), "Health": .float(18),
+                    "Pos": .list(type: 6, [.double(3.5), .double(2), .double(3.5)]),
+                    "active_effects": .list(type: 10, effects), attributeKey: .list(type: 10, attributes), "test:foreign": SaveWorldFixture.typed,
+                ])
+            }
+            let firstModifier = modifier(1, amount: 1, tag: 4)
+            let secondModifier = modifier(2, amount: 2, tag: 8)
+            let moved = modifier(2, amount: 4, tag: 8)
+            let duplicateModifier = modifier(1, amount: 1, tag: 8)
+            let movement = attribute("minecraft:generic.movement_speed", base: 0.25, tag: 2, modifiers: [])
+            let health = attribute("minecraft:generic.max_health", base: 20, tag: 4, modifiers: [firstModifier, secondModifier])
+            let revised = attribute("minecraft:generic.max_health", base: 22, tag: 4, modifiers: [moved])
+            let original = mob([first, second], [movement, health])
+            let edited = mob([changed], [revised, movement])
+            try await checkEntityNBTSave(fixture, original: original, edited: edited, external: mob([first, outside], [movement, health]))
+            try await checkEntityNBTSave(
+                fixture, original: mob([first, duplicateEffect], [movement]), edited: mob([first], [movement]),
+                expectedRefusal: "ambiguous changes to active_effects")
+            let ambiguous = attribute("minecraft:generic.max_health", base: 20, tag: 4, modifiers: [firstModifier, duplicateModifier])
+            let unambiguous = attribute("minecraft:generic.max_health", base: 20, tag: 4, modifiers: [firstModifier])
+            try await checkEntityNBTSave(
+                fixture, original: mob([first], [ambiguous]), edited: mob([first], [unambiguous]),
+                expectedRefusal: "ambiguous changes to \(attributeKey)[0].\(modifierKey)")
+
+            let template = IndividualTemplate(kind: .entity, state: .air, text: try SNBT.encode(edited), dataVersion: version, baseline: original)
+            let preview = try XCTUnwrap(template.clipboard().entities?.first)
+            XCTAssertEqual(preview[attributeKey], edited[attributeKey])
+            XCTAssertEqual(preview["active_effects"], edited["active_effects"])
+        }
+    }
+
     func testAmbiguousBlockInventoryRefusesBeforeApplyAndUnchangedItemsSurviveUndoRedoSave() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

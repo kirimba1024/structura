@@ -800,6 +800,26 @@ final class InventoryPreservationTests: XCTestCase {
         XCTAssertEqual(try raw.preservingEmptyListTypes(from: root(original, foreign: original)), root(revised, foreign: positional))
     }
 
+    func testEntityEffectIdentityAppliesToPassengersAndLeavesOtherRootsOrdered() throws {
+        func effect(_ id: String, duration: Int32, tag: UInt8) -> NBT {
+            .compound(["id": .string(id), "duration": .int(duration), "test:history": .list(type: tag, [])])
+        }
+        let original = [effect("minecraft:speed", duration: 100, tag: 4), effect("minecraft:slowness", duration: 60, tag: 8)]
+        let edited = [effect("slowness", duration: 80, tag: 8), effect("speed", duration: 120, tag: 4)]
+        let byPosition = [effect("slowness", duration: 80, tag: 4), effect("speed", duration: 120, tag: 8)]
+        func entity(_ effects: [NBT]) -> NBT {
+            .compound(["id": .string("minecraft:zombie"), "UUID": .ints([1, 2, 3, 4]), "active_effects": .list(type: 10, effects)])
+        }
+        func root(_ effects: [NBT], foreign: [NBT]) -> NBT {
+            let vehicle = NBT.compound([
+                "id": .string("minecraft:boat"), "UUID": .ints([5, 6, 7, 8]), "Passengers": .list(type: 10, [entity(effects)]),
+            ])
+            return .compound(["Entities": .list(type: 10, [vehicle]), "test:foreign": entity(foreign)])
+        }
+        let parsed = try SNBT.decode(SNBT.encode(root(edited, foreign: edited)))
+        XCTAssertEqual(try parsed.preservingEmptyListTypes(from: root(original, foreign: original)), root(edited, foreign: byPosition))
+    }
+
     private func bundle(_ items: [NBT]) -> NBT {
         .compound([
             "id": .string("minecraft:bundle"),

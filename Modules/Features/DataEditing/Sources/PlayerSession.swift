@@ -93,7 +93,7 @@ import WorldModel
         self.write =
             write ?? { player, text in
                 return try await worker.run {
-                    let updated = try SNBT.decode(text).preservingEmptyListTypes(from: player.player)
+                    let updated = try SNBT.decode(text).preservingEmptyListTypes(from: player.player, entityRoot: true)
                     return try PlayerStorage.save(player, updated)
                 }
             }

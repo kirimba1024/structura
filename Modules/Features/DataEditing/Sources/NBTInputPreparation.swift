@@ -80,7 +80,7 @@ import WorldModel
             parsed = try await roots.read(text, worker: worker)
         }
         let (root, rootChanged) = try await worker.run {
-            let root = try typeBaseline.map { try parsed.preservingEmptyListTypes(from: $0) } ?? parsed
+            let root = try typeBaseline.map { try parsed.preservingEmptyListTypes(from: $0, entityRoot: player) } ?? parsed
             return (root, root != initialRoot)
         }
         try Task.checkCancellation()

@@ -82,7 +82,8 @@ package struct IndividualTemplate: Sendable {
             value = BlockClipboard(dataVersion: dataVersion, size: SIMD3(1, 1, 1), palette: [state], indices: [0], objects: objects)
         } else {
             guard let decoded else { throw WorldError.invalid("Individual data is unavailable") }
-            let root = try baseline.map { try decoded.preservingEmptyListTypes(from: $0) } ?? decoded
+            let entityRoot = kind == .entity || kind == .player
+            let root = try baseline.map { try decoded.preservingEmptyListTypes(from: $0, entityRoot: entityRoot) } ?? decoded
             if kind == .item {
                 let stack = root["Item"] ?? root["item"]
                 let maximum = ItemStackSchema(dataVersion: dataVersion).maximumCount

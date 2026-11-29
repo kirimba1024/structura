@@ -61,6 +61,63 @@ import XCTest
         }
     }
 
+    func testPlayerEffectsAndAttributeModifiersKeepTypedDataThroughRawSave() async throws {
+        let first = NBT.compound(["id": .string("minecraft:slowness"), "duration": .int(80), "test:history": .list(type: 4, [])])
+        let duplicate = NBT.compound(["id": .string("minecraft:slowness"), "duration": .int(80), "test:history": .list(type: 8, [])])
+        let speed = NBT.compound([
+            "id": .string("minecraft:speed"), "duration": .int(100), "test:history": .list(type: 8, []), "test:long": .long(9_007_199_254_740_993),
+        ])
+        let changed = try NBTPath("duration").replacing(in: speed, with: .int(140))
+        func modifier(_ id: String, amount: Double, tag: UInt8) -> NBT {
+            .compound(["id": .string(id), "amount": .double(amount), "operation": .string("add_value"), "test:history": .list(type: tag, [])])
+        }
+        let low = modifier("test:low", amount: 0.5, tag: 4)
+        let high = modifier("test:high", amount: 1, tag: 8)
+        let revised = modifier("test:high", amount: 2, tag: 8)
+        for nested in [false, true] {
+            let scenario = try PlayerSaveScenario(nested: nested, rich: true)
+            defer { scenario.remove() }
+            let fields = try SaveWorldFixture.fields(scenario.player.player)
+            func profile(_ effects: [NBT], modifiers: [NBT]) -> NBT {
+                var value = fields
+                value["active_effects"] = .list(type: 10, effects)
+                value["attributes"] = .list(
+                    type: 10,
+                    [.compound(["id": .string("minecraft:generic.max_health"), "base": .double(20), "modifiers": .list(type: 10, modifiers)])])
+                return .compound(value)
+            }
+            func root(_ value: NBT) throws -> NBT {
+                try nested ? NBTPath("Data.Player").replacing(in: scenario.player.root, with: value) : value
+            }
+            let initial = profile([first, duplicate, speed], modifiers: [low, high])
+            let original = try Deflater.encode(NBTWriter.encode(root(initial)), gzip: true)
+            try original.write(to: scenario.file)
+            let issues = PlayerIssueProbe()
+            let players = PlayerSession(issues: issues)
+            players.world = scenario.world
+            await players.reload()
+            await players.choose(scenario.player.id)
+
+            let ambiguous = try SNBT.encode(profile([first, speed], modifiers: [low, high]))
+            players.text = ambiguous
+            let refused = await players.save()
+            XCTAssertFalse(refused)
+            XCTAssertEqual(players.text, ambiguous)
+            XCTAssertTrue(issues.issues.contains { $0.text.contains("ambiguous changes to active_effects") })
+            XCTAssertEqual(try Data(contentsOf: scenario.file), original)
+
+            let expected = profile([changed], modifiers: [revised])
+            players.text = try SNBT.encode(expected)
+            let prepared = try await players.prepareInput(for: scenario.player.id)
+            XCTAssertEqual(prepared.root, expected)
+            let accepted = await players.save()
+            XCTAssertTrue(accepted, players.status)
+            let reopened = try XCTUnwrap(PlayerStorage.list(scenario.world).first { $0.id == scenario.player.id })
+            XCTAssertEqual(reopened.player, expected)
+            XCTAssertEqual(reopened.root, try root(expected))
+        }
+    }
+
     func testSaveAllKeepsASuccessfulWriteWhenCatalogReloadFails() async throws {
         let scenario = try PlayerSaveScenario(nested: false)
         defer { scenario.remove() }

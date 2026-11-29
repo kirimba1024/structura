@@ -2,8 +2,8 @@ import Minecraft
 import WorldModel
 
 package enum NBTTypePreservation {
-    package static func restore(_ input: NBT, from original: NBT) throws -> NBT {
-        var current: (NBT, NBT?, NBTTypeContext)? = (input, original, .ordered)
+    package static func restore(_ input: NBT, from original: NBT, entityRoot: Bool = false) throws -> NBT {
+        var current: (NBT, NBT?, NBTTypeContext)? = (input, original, entityRoot ? .entity : .ordered)
         var value: NBT?
         var stack: [NBTTypeFrame] = []
         while true {
@@ -39,7 +39,8 @@ private enum NBTTypeContext: Equatable {
     case inventory(slotKey: String)
     case listEntries(field: String, identity: NBTListIdentity?)
     case listField(key: String, path: String, identity: NBTListIdentity?)
-    case entities, itemComponents
+    case entities, entity, itemComponents
+    case entityAttribute(String, legacy: Bool)
     case consumeEffect(String)
     case writtenBook(String)
     case writtenPages(String)
@@ -60,6 +61,7 @@ private enum NBTTypeContext: Equatable {
 private enum NBTListIdentity: Equatable {
     case item, resourceID, foodEffect, consumeEffect, attributeModifier, legacyAttributeModifier, profileProperty
     case spawnPotential, spawnLootTable, merchantOffer
+    case entityAttribute, legacyEntityAttribute, legacyEntityModifier
 
     struct Key: Hashable {
         let id: NBT
@@ -71,10 +73,16 @@ private enum NBTListIdentity: Equatable {
         case .item:
             guard let id = value["id"]?.text else { return nil }
             return Key(id: .string(id), attribute: nil)
-        case .resourceID, .foodEffect:
+        case .resourceID, .foodEffect, .entityAttribute:
             let entry = self == .foodEffect ? value["effect"] : value
             guard let id = entry?["id"]?.text else { return nil }
             return Key(id: .string(ResourceIdentifier(id).identifier), attribute: nil)
+        case .legacyEntityAttribute:
+            guard let name = value["Name"]?.text else { return nil }
+            return Key(id: .string(ResourceIdentifier(name).identifier), attribute: nil)
+        case .legacyEntityModifier:
+            guard case .ints(let uuid)? = value["UUID"], uuid.count == 4 else { return nil }
+            return Key(id: .ints(uuid), attribute: nil)
         case .consumeEffect:
             guard let type = value["type"]?.text else { return nil }
             return Key(id: .string(ResourceIdentifier(type).identifier), attribute: nil)
@@ -246,6 +254,9 @@ private final class NBTTypeFrame {
         if let slots { return (value, value[slots.key]?.integer.flatMap { slots.entries[$0] }, .ordered) }
         let childContext: NBTTypeContext
         switch context {
+        case .entities: childContext = .entity
+        case .listEntries(let path, .entityAttribute?): childContext = .entityAttribute("\(path)[\(index)]", legacy: false)
+        case .listEntries(let path, .legacyEntityAttribute?): childContext = .entityAttribute("\(path)[\(index)]", legacy: true)
         case .listEntries(let path, .consumeEffect?): childContext = .consumeEffect("\(path)[\(index)]")
         case .text(let path, _): childContext = .text("\(path)[\(index)]")
         case .writtenPages(let path): childContext = .text("\(path)[\(index)]", filterable: true)
@@ -262,6 +273,15 @@ private final class NBTTypeFrame {
             return .listEntries(field: path, identity: identity)
         case .itemComponents:
             return Self.itemComponentContext(for: name, tag: tag)
+        case .entity:
+            switch name {
+            case "active_effects": return .listEntries(field: name, identity: .resourceID)
+            case "attributes": return .listEntries(field: name, identity: .entityAttribute)
+            case "Attributes": return .listEntries(field: name, identity: .legacyEntityAttribute)
+            default: return nil
+            }
+        case .entityAttribute(let path, let legacy) where name == (legacy ? "Modifiers" : "modifiers"):
+            return .listEntries(field: path + "." + name, identity: legacy ? .legacyEntityModifier : .resourceID)
         case .consumeEffect(let path) where name == "effects" && previousFields["type"]?.text?.minecraftPath == "apply_effects":
             return .listEntries(field: path + ".effects", identity: .resourceID)
         case .legacyProfile(let path) where name == "Properties":
