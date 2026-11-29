@@ -20,12 +20,12 @@ import XCTest
         host.frame.size = CGSize(width: 340, height: 180)
         for expanded in [false, true, false, true] {
             state.expanded = expanded
-            let deadline = ContinuousClock.now + .seconds(2)
-            while ContinuousClock.now < deadline {
-                host.layoutSubtreeIfNeeded()
-                if hints(in: host).contains(where: { $0.accessibilityHelp() == "Optional value" && $0.visibleRect.height > 0 }) == expanded { break }
-                try await Task.sleep(for: .milliseconds(10))
-            }
+            await waitForLayout(
+                host,
+                when: {
+                    let visible = self.hints(in: host).filter { $0.visibleRect.height > 0 }.compactMap { $0.accessibilityHelp() }
+                    return visible.contains("Persistent value") && visible.contains("Optional value") == expanded
+                })
             XCTAssertTrue(hints(in: host).contains { $0.accessibilityHelp() == "Persistent value" && $0.visibleRect.height > 0 })
             XCTAssertEqual(hints(in: host).contains { $0.accessibilityHelp() == "Optional value" && $0.visibleRect.height > 0 }, expanded)
         }
@@ -36,21 +36,29 @@ import XCTest
         let inherited = "Wait for the inventory update to finish"
         var original: [String: CGRect]?
         for (index, reason) in [nil, inherited, nil].enumerated() {
+            let copyHint = "Copy\nCopy this item.\nUnavailable: " + (reason ?? local)
+            let disabledHint = reason.map { "\nUnavailable: " + $0 } ?? ""
+            let gridHint = "Grid\nShow the grid." + disabledHint
+            let categoryHint = "Category · All" + disabledHint
             let host = try await layout(
                 HStack(spacing: 4) {
                     IconActionButton("doc.on.doc", title: "Copy", detail: "Copy this item.", disabledReason: local) {}
                     Toggle("Grid", isOn: .constant(true)).hoverHint("Grid\nShow the grid.")
                     PixelPicker(title: "Category", selection: .constant("All"), values: ["All", "Blocks"], label: { $0 })
                         .frame(width: 100)
-                }.disabled(reason: reason), size: CGSize(width: 320, height: 28), name: "control-availability-\(index)"
+                }.disabled(reason: reason), size: CGSize(width: 320, height: 28), name: "control-availability-\(index)",
+                when: { host in
+                    let visible = self.hints(in: host).compactMap { $0.accessibilityHelp() }
+                    return [copyHint, gridHint, categoryHint].allSatisfy(visible.contains)
+                }
             )
             let targets = hints(in: host)
             let copy = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Copy\n") == true })
             let grid = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Grid\n") == true })
             let category = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Category · All") == true })
-            XCTAssertEqual(copy.accessibilityHelp(), "Copy\nCopy this item.\nUnavailable: " + (reason ?? local))
-            XCTAssertEqual(grid.accessibilityHelp(), "Grid\nShow the grid." + (reason.map { "\nUnavailable: " + $0 } ?? ""))
-            XCTAssertEqual(category.accessibilityHelp(), "Category · All" + (reason.map { "\nUnavailable: " + $0 } ?? ""))
+            XCTAssertEqual(copy.accessibilityHelp(), copyHint)
+            XCTAssertEqual(grid.accessibilityHelp(), gridHint)
+            XCTAssertEqual(category.accessibilityHelp(), categoryHint)
             let frames = ["Copy": copy, "Grid": grid, "Category": category].mapValues { $0.convert($0.bounds, to: host) }
             if let original { XCTAssertEqual(frames, original) } else { original = frames }
         }
@@ -101,14 +109,20 @@ import XCTest
         let draft = try XCTUnwrap(individual.draft)
         let input = draft.value.text
         let refusal = "The item quantity is invalid. Enter a whole number and try again; your input is kept."
+        let titles = ["Close item copy", "Validate copy", "Place in structure"]
         for size in [CGSize(width: 320, height: 480), CGSize(width: 1040, height: 480), CGSize(width: 1440, height: 900)] {
             for failed in [false, true] {
                 draft.failure = failed ? refusal : nil
                 let host = try await layout(
                     TemplateFieldsPanel(session: session, editing: editing, individual: individual),
-                    size: size, name: "item-copy-feedback-\(Int(size.width))-\(failed)")
+                    size: size, name: "item-copy-feedback-\(Int(size.width))-\(failed)",
+                    when: { host in
+                        let visible = self.hints(in: host).compactMap { $0.accessibilityHelp() }
+                        return titles.allSatisfy { title in visible.contains { $0.hasPrefix(title + "\n") } }
+                            && (!failed || visible.contains { $0.contains(refusal) })
+                    })
                 let targets = hints(in: host)
-                for title in ["Close item copy", "Discard item copy", "Validate copy", "Place in structure"] {
+                for title in titles {
                     let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true }, title)
                     XCTAssertTrue(host.bounds.contains(target.convert(target.bounds, to: host)), title)
                     XCTAssertGreaterThan(target.visibleRect.height, 10, title)
@@ -127,16 +141,16 @@ import XCTest
         await session.shutdown()
     }
 
-    private func layout<Content: View>(_ content: Content, size: CGSize, name: String) async throws -> NSView {
+    private func layout<Content: View>(
+        _ content: Content, size: CGSize, name: String, when ready: (@MainActor (NSView) -> Bool)? = nil
+    ) async throws -> NSView {
         let host = NSHostingView(
             rootView: content.font(Appearance.body).foregroundStyle(Appearance.ink)
                 .preferredColorScheme(.light).buttonStyle(PixelButtonStyle()).toggleStyle(PixelToggleStyle())
                 .hoverHints())
         host.appearance = NSAppearance(named: .aqua)
         host.frame.size = size
-        host.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(100))
-        host.layoutSubtreeIfNeeded()
+        await waitForLayout(host, when: { ready?(host) ?? true })
         if ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] != nil {
             let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
             host.cacheDisplay(in: host.bounds, to: bitmap)

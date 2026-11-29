@@ -47,12 +47,13 @@ import XCTest
                     }
                 }.padding(8).background(Appearance.paper).foregroundStyle(Appearance.ink).hoverHints())
             host.frame = CGRect(x: 0, y: 0, width: width, height: height)
-            host.layoutSubtreeIfNeeded()
-            try await Task.sleep(for: .milliseconds(120))
-            host.layoutSubtreeIfNeeded()
-            let buttons = targets(host).filter {
-                PixelActionSymbols.names.contains($0.accessibilityHelp()?.split(separator: "\n").first.map(String.init) ?? "")
+            func renderedButtons() -> [HoverHintTarget] {
+                targets(host).filter {
+                    PixelActionSymbols.names.contains($0.accessibilityHelp()?.split(separator: "\n").first.map(String.init) ?? "")
+                }
             }
+            await waitForLayout(host, when: { renderedButtons().count == names.count * 3 })
+            let buttons = renderedButtons()
             XCTAssertEqual(buttons.count, names.count * 3)
             for name in names {
                 let matches = buttons.filter { $0.accessibilityHelp()?.hasPrefix(name + "\n") == true }

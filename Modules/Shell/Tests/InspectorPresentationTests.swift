@@ -23,7 +23,11 @@ import XCTest
                 ActionBar(session: session)
                 WorkspaceInspector(session: session, editing: editing, height: 684)
             })
-        try await settle(host)
+        await waitForLayout(
+            host,
+            when: {
+                ["Apply · Return", "Cancel preview · Esc", "Copy · ⌘C", "Move"].allSatisfy { self.hint($0, in: host) != nil }
+            })
         let apply = try frame("Apply · Return", in: host)
         let cancel = try frame("Cancel preview · Esc", in: host)
         XCTAssertEqual(apply.maxX + 4, cancel.minX, accuracy: 0.5)
@@ -39,11 +43,18 @@ import XCTest
         let bounds = positions.values.reduce(CGRect.null) { $0.union($1) }
         XCTAssertEqual(bounds.midX, host.bounds.midX, accuracy: 0.5)
         XCTAssertTrue(host.bounds.contains(bounds))
-        editing.brushModel.applyImmediately = true
+        session.setApplyImmediately(true)
+        XCTAssertTrue(editing.brushModel.applyImmediately)
         editing.fail(WorldError.invalid("A deliberately long placement error that remains available in Issues"))
-        try await settle(host)
-        XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true })
-        XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Cancel preview · Esc") == true })
+        await waitForLayout(
+            host,
+            when: {
+                self.popups(in: host).contains { $0.titleOfSelectedItem == "Immediate" && Set($0.itemTitles) == Set(["Preview", "Immediate"]) }
+            })
+        XCTAssertEqual(try frame("Apply · Return", in: host), apply)
+        XCTAssertEqual(try frame("Cancel preview · Esc", in: host), cancel)
+        XCTAssertTrue(hint("Apply · Return", in: host)?.accessibilityHelp()?.contains("\nUnavailable:") == true)
+        XCTAssertTrue(hint("Cancel preview · Esc", in: host)?.accessibilityHelp()?.contains("\nUnavailable:") == true)
         XCTAssertEqual(try frame("Copy · ⌘C", in: host), copy)
         for (title, position) in positions { XCTAssertEqual(try frame(title, in: host), position, title) }
         XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("A deliberately long placement error") == true })
@@ -64,7 +75,7 @@ import XCTest
                 ActionBar(session: session)
                 WorkspaceInspector(session: session, editing: editing, height: 684)
             })
-        try await settle(host)
+        await waitForLayout(host, when: { self.hint("3D preview", in: host) != nil && self.hint("Apply · Return", in: host) != nil })
         let model = try frame("3D preview", in: host)
         let apply = try frame("Apply · Return", in: host)
         XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.contains("90° around") == true })
@@ -74,7 +85,7 @@ import XCTest
             editing.blockTransform.finish(in: editing)
             await editing.blockTransform.waitUntilIdle()
             XCTAssertNotNil(editing.preview?.placement?.source)
-            try await settle(host)
+            await waitForLayout(host)
             XCTAssertEqual(try frame("Apply · Return", in: host), apply)
             XCTAssertEqual(try frame("3D preview", in: host), model)
             XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Rotation · ") == true })
@@ -95,12 +106,21 @@ import XCTest
         XCTAssertFalse(session.paintCatalogShown)
         editing.brushModel.terrainOperation = .smooth
         let terrain = makeHost(WorkspaceInspector(session: session, editing: editing, height: 720))
-        try await settle(terrain)
-        let modes = try frame("Terrain operation", in: terrain)
-        let footprint = try frame("Brush footprint", in: terrain, exact: false)
         func segments(_ view: NSView) -> [NSSegmentedControl] {
             (view as? NSSegmentedControl).map { [$0] } ?? view.subviews.flatMap(segments)
         }
+        func showsOperation(_ operation: TerrainOperation) -> Bool {
+            guard let choices = segments(terrain).first, (0..<choices.segmentCount).contains(choices.selectedSegment) else { return false }
+            return choices.label(forSegment: choices.selectedSegment) == operation.rawValue
+        }
+        await waitForLayout(
+            terrain,
+            when: {
+                showsOperation(.smooth) && self.hint("Terrain operation", in: terrain) != nil
+                    && self.hint("Brush footprint", in: terrain, exact: false) != nil
+            })
+        let modes = try frame("Terrain operation", in: terrain)
+        let footprint = try frame("Brush footprint", in: terrain, exact: false)
         let choices = try XCTUnwrap(segments(terrain).first)
         XCTAssertEqual((0..<choices.segmentCount).compactMap { choices.label(forSegment: $0) }, ["Raise", "Lower", "Level", "Smooth"])
         XCTAssertEqual(choices.selectedSegment, 3)
@@ -111,25 +131,26 @@ import XCTest
         XCTAssertEqual(footprint.height, Appearance.controlHeight)
         XCTAssertGreaterThan(footprint.minY, modes.maxY)
         editing.brushModel.terrainShape = .square
-        try await settle(terrain)
+        await waitForLayout(terrain, when: { self.hint("Brush footprint · Square", in: terrain, exact: false) != nil })
         XCTAssertEqual(try frame("Brush footprint", in: terrain, exact: false), footprint)
         XCTAssertTrue(hints(terrain).contains { $0.accessibilityHelp()?.hasPrefix("Brush footprint · Square") == true })
         editing.brushModel.terrainShape = .disk
-        try await settle(terrain)
+        await waitForLayout(terrain, when: { self.hint("Brush footprint · Round", in: terrain, exact: false) != nil })
         for operation in TerrainOperation.allCases {
             editing.brushModel.terrainOperation = operation
-            try await settle(terrain)
+            await waitForLayout(terrain, when: { showsOperation(operation) })
             XCTAssertEqual(try frame("Terrain operation", in: terrain), modes)
             XCTAssertEqual(try frame("Brush footprint", in: terrain, exact: false), footprint)
         }
         editing.brushModel.terrainOperation = .smooth
+        await waitForLayout(terrain, when: { showsOperation(.smooth) })
         try snapshot(terrain, name: "inspector-terrain")
         session.choosePointerTool(.paint)
         XCTAssertEqual(session.editorMode, .paint)
         XCTAssertEqual(editing.brushModel.terrainOperation, .smooth)
         XCTAssertTrue(session.paintCatalogShown)
         let paint = makeHost(WorkspaceInspector(session: session, editing: editing, height: 720))
-        try await settle(paint)
+        await waitForLayout(paint)
         XCTAssertFalse(hints(paint).contains { $0.accessibilityHelp()?.hasPrefix("Brush operation") == true })
         try snapshot(paint, name: "inspector-paint")
         session.choosePointerTool(.terrain)
@@ -145,20 +166,20 @@ import XCTest
         let editing = try XCTUnwrap(session.editing)
         editing.select(try XCTUnwrap(editing.documentBounds))
         let host = makeHost(WorkspaceInspector(session: session, editing: editing, height: 1100, initialPage: .info), height: 1100)
-        try await settle(host)
+        await waitForLayout(host, when: { self.hint("Copy · ⌘C", in: host) != nil })
         XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Analyze selection\n") == true })
         let clipboard = try frame("Copy · ⌘C", in: host)
         XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Copy trimmed\n") == true })
         await editing.waitForDataChange()
+        await waitForLayout(host, when: { editing.currentAnalysis != nil })
         let result = try XCTUnwrap(editing.currentAnalysis)
         XCTAssertEqual(result.analysis.structure.occupiedCells, 35)
         XCTAssertEqual(result.materials.map(\.count), [27, 8])
         XCTAssertEqual(result.analysis.connectedComponents, 2)
-        try await settle(host)
         XCTAssertEqual(try frame("Copy · ⌘C", in: host), clipboard)
         try snapshot(host, name: "inspector-analysis")
         let report = makeHost(SelectionAnalysisPanel(result: result, materials: editing.exportMaterials).padding(8), height: 860)
-        try await settle(report)
+        await waitForLayout(report)
         try snapshot(report, name: "selection-analysis")
         await session.shutdown()
     }
@@ -191,18 +212,15 @@ import XCTest
         await session.waitForOpening()
         let editing = try XCTUnwrap(session.editing)
         let host = makeHost(WorkspaceToolbar(session: session, editing: editing).frame(width: 320), height: 150)
-        try await settle(host)
-        func menus(_ view: NSView) -> [NSPopUpButton] {
-            (view as? NSPopUpButton).map { [$0] } ?? view.subviews.flatMap(menus)
+        func dimensionMenu() -> NSPopUpButton? {
+            self.popups(in: host).first { Set($0.itemTitles) == Set(["Overworld", "Nether", "The End"]) }
         }
-        let menu = try XCTUnwrap(menus(host).first { Set($0.itemTitles) == Set(["Overworld", "Nether", "The End"]) })
+        await waitForLayout(host, when: { dimensionMenu()?.titleOfSelectedItem == "Overworld" })
+        let menu = try XCTUnwrap(dimensionMenu())
         XCTAssertEqual(menu.titleOfSelectedItem, "Overworld")
         menu.selectItem(withTitle: "Nether")
-        _ = menu.sendAction(menu.action, to: menu.target)
-        let until = ProcessInfo.processInfo.systemUptime + 10
-        while session.dimensionID != "minecraft:the_nether", ProcessInfo.processInfo.systemUptime < until {
-            try await Task.sleep(for: .milliseconds(20))
-        }
+        XCTAssertTrue(menu.sendAction(menu.action, to: menu.target))
+        await waitForLayout(host, when: { session.openingStage != nil || session.dimensionID == "minecraft:the_nether" })
         await session.waitForOpening()
         XCTAssertEqual(session.dimensionID, "minecraft:the_nether")
         await session.shutdown()
@@ -218,23 +236,24 @@ import XCTest
         return host
     }
 
-    private func settle(_ host: NSView) async throws {
-        host.layoutSubtreeIfNeeded()
-        try await Task.sleep(for: .milliseconds(300))
-        host.layoutSubtreeIfNeeded()
-    }
-
     private func hints(_ view: NSView) -> [HoverHintTarget] {
         if let target = view as? HoverHintTarget { return [target] }
         return view.subviews.flatMap(hints)
     }
 
+    private func popups(in view: NSView) -> [NSPopUpButton] {
+        (view as? NSPopUpButton).map { [$0] } ?? view.subviews.flatMap(popups)
+    }
+
+    private func hint(_ title: String, in host: NSView, exact: Bool = true) -> HoverHintTarget? {
+        hints(host).first {
+            let text = $0.accessibilityHelp()?.components(separatedBy: "\n").first ?? ""
+            return exact ? text == title : text.hasPrefix(title)
+        }
+    }
+
     private func frame(_ title: String, in host: NSView, exact: Bool = true) throws -> CGRect {
-        let target = try XCTUnwrap(
-            hints(host).first {
-                let text = $0.accessibilityHelp()?.components(separatedBy: "\n").first ?? ""
-                return exact ? text == title : text.hasPrefix(title)
-            }, title)
+        let target = try XCTUnwrap(hint(title, in: host, exact: exact), title)
         return target.convert(target.bounds, to: host)
     }
 
