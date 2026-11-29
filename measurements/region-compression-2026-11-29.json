@@ -1,0 +1,816 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "B16. Compare zlib levels 1 and 6 through the native Anvil region writer on five existing terrain regions.",
+  "conditions": {
+    "inputs": "Two tracked native Java 1.21.1-r3 regions and three selected World A regions: sparse, origin, largest by source byte size. Inputs are unchanged raw NBT. The source files matched their SHA-256 before and after.",
+    "compact": "Prepare each full region in an empty destination.",
+    "replace-64": "Re-encode 64 evenly spaced addresses per World A region in its existing allocation. Prepare only. The verified prepared bytes are opened in a temporary directory.",
+    "timing": "Four alternating 1/6 and 6/1 pairs per case in one Release process. CPU and elapsed describe AnvilWriter.prepare. Input decoding, installation and verification are outside the timing window.",
+    "verification": "For both levels, reread each prepared file, check physical byte count and external references, compare every decoded NBT payload, and check original compressed digests for untouched chunks.",
+    "inline_zlib_payload_max_bytes": 1044475
+  },
+  "decision": "Keep level 1 as the default for interactive Save. Level 6 has a modest measured region size benefit for partial saves and a higher preparation CPU cost in this corpus.",
+  "summary": {
+    "compact": {
+      "1": {
+        "regions": 5,
+        "encoded_chunks": 2244,
+        "total_region_bytes": 30461952,
+        "total_external_files": 0,
+        "total_external_bytes": 0,
+        "largest_encoded_chunk_bytes": 29266,
+        "median_summed_prepare_cpu_ms": 546.2875000000001,
+        "median_summed_prepare_wall_ms": 546.3527708343463
+      },
+      "6": {
+        "regions": 5,
+        "encoded_chunks": 2244,
+        "total_region_bytes": 26001408,
+        "total_external_files": 0,
+        "total_external_bytes": 0,
+        "largest_encoded_chunk_bytes": 25185,
+        "median_summed_prepare_cpu_ms": 1813.4900000000002,
+        "median_summed_prepare_wall_ms": 1813.5993333344231
+      },
+      "level_6_region_reduction_percent": 14.643001210165385,
+      "level_6_cpu_ratio": 3.3196622657483466
+    },
+    "replace-64": {
+      "1": {
+        "regions": 3,
+        "encoded_chunks": 192,
+        "total_region_bytes": 27430912,
+        "total_external_files": 0,
+        "total_external_bytes": 0,
+        "largest_encoded_chunk_bytes": 24891,
+        "median_summed_prepare_cpu_ms": 46.4025000000003,
+        "median_summed_prepare_wall_ms": 46.40052082686452
+      },
+      "6": {
+        "regions": 3,
+        "encoded_chunks": 192,
+        "total_region_bytes": 27025408,
+        "total_external_files": 0,
+        "total_external_bytes": 0,
+        "largest_encoded_chunk_bytes": 20955,
+        "median_summed_prepare_cpu_ms": 128.90699999999856,
+        "median_summed_prepare_wall_ms": 128.9204583299579
+      },
+      "level_6_region_reduction_percent": 1.4782738539644624,
+      "level_6_cpu_ratio": 2.778018425731323
+    }
+  },
+  "process_id": 80771,
+  "regions": [
+    {
+      "corpus": "vanilla-1.21.1-r3",
+      "name": "r.0.0.mca",
+      "operations": [
+        {
+          "inputBytes": 42322,
+          "inputChunks": 2,
+          "layout": "compact",
+          "maxCompressedChunkBytes": {
+            "1": 1301,
+            "6": 1099
+          },
+          "samples": [
+            [
+              {
+                "cpuMilliseconds": 0.7059999999999889,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 16384,
+                "wallMilliseconds": 0.7041249918984249
+              },
+              {
+                "cpuMilliseconds": 0.32900000000000773,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 16384,
+                "wallMilliseconds": 0.3272083413321525
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 0.28699999999999193,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 16384,
+                "wallMilliseconds": 0.2869166637538001
+              },
+              {
+                "cpuMilliseconds": 0.17499999999999716,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 16384,
+                "wallMilliseconds": 0.17470834427513182
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 0.14499999999999602,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 16384,
+                "wallMilliseconds": 0.14370832650456578
+              },
+              {
+                "cpuMilliseconds": 0.24800000000000466,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 16384,
+                "wallMilliseconds": 0.24737499188631773
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 0.2219999999999942,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 16384,
+                "wallMilliseconds": 0.22145833645481616
+              },
+              {
+                "cpuMilliseconds": 0.13599999999999568,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 16384,
+                "wallMilliseconds": 0.1345416676485911
+              }
+            ]
+          ]
+        }
+      ],
+      "sourceBytes": 16384,
+      "sourceChunks": 2,
+      "sourceSHA256": "c1f47bdc6fa1b831751e0bfbc62aa570b4d2f79491f59f1f856abbe01a8c5c58"
+    },
+    {
+      "corpus": "vanilla-1.21.1-r3",
+      "name": "r.1.0.mca",
+      "operations": [
+        {
+          "inputBytes": 37408,
+          "inputChunks": 2,
+          "layout": "compact",
+          "maxCompressedChunkBytes": {
+            "6": 624,
+            "1": 714
+          },
+          "samples": [
+            [
+              {
+                "cpuMilliseconds": 0.1530000000000058,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 16384,
+                "wallMilliseconds": 0.15287499991245568
+              },
+              {
+                "cpuMilliseconds": 0.21800000000000352,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 16384,
+                "wallMilliseconds": 0.2161250013159588
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 0.20699999999999363,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 16384,
+                "wallMilliseconds": 0.20637499983422458
+              },
+              {
+                "cpuMilliseconds": 0.12199999999999989,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 16384,
+                "wallMilliseconds": 0.1210416667163372
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 0.11200000000000898,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 16384,
+                "wallMilliseconds": 0.11149999045301229
+              },
+              {
+                "cpuMilliseconds": 0.17799999999999727,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 16384,
+                "wallMilliseconds": 0.17741667397785932
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 0.17799999999999727,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 16384,
+                "wallMilliseconds": 0.17708333325572312
+              },
+              {
+                "cpuMilliseconds": 0.10900000000000887,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 16384,
+                "wallMilliseconds": 0.10879166075028479
+              }
+            ]
+          ]
+        }
+      ],
+      "sourceBytes": 16384,
+      "sourceChunks": 2,
+      "sourceSHA256": "b55e39a9f31d7fe629db42a329e8ed369e225a7ff2c318fa9a44b51398d0e8ef"
+    },
+    {
+      "corpus": "world-a",
+      "name": "r.8.5.mca",
+      "operations": [
+        {
+          "inputBytes": 600888,
+          "inputChunks": 192,
+          "layout": "compact",
+          "maxCompressedChunkBytes": {
+            "1": 430,
+            "6": 411
+          },
+          "samples": [
+            [
+              {
+                "cpuMilliseconds": 6.541999999999987,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 794624,
+                "wallMilliseconds": 6.541041671880521
+              },
+              {
+                "cpuMilliseconds": 6.6270000000000095,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 794624,
+                "wallMilliseconds": 6.626125003094785
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 5.969999999999999,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 794624,
+                "wallMilliseconds": 5.969125006231479
+              },
+              {
+                "cpuMilliseconds": 4.911000000000001,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 794624,
+                "wallMilliseconds": 4.911708325380459
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 4.7099999999999795,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 794624,
+                "wallMilliseconds": 4.709249988081865
+              },
+              {
+                "cpuMilliseconds": 5.770999999999987,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 794624,
+                "wallMilliseconds": 5.771124997409061
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 5.498999999999995,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 794624,
+                "wallMilliseconds": 5.499999999301508
+              },
+              {
+                "cpuMilliseconds": 4.622000000000014,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 794624,
+                "wallMilliseconds": 4.621208339813165
+              }
+            ]
+          ]
+        },
+        {
+          "inputBytes": 200296,
+          "inputChunks": 64,
+          "layout": "replace-64",
+          "maxCompressedChunkBytes": {
+            "6": 411,
+            "1": 430
+          },
+          "samples": [
+            [
+              {
+                "cpuMilliseconds": 1.6800000000000068,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 798720,
+                "wallMilliseconds": 1.6798750002635643
+              },
+              {
+                "cpuMilliseconds": 1.9610000000000127,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 798720,
+                "wallMilliseconds": 1.9611666648415849
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 1.9190000000000111,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 798720,
+                "wallMilliseconds": 1.9184166594641283
+              },
+              {
+                "cpuMilliseconds": 1.5060000000000002,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 798720,
+                "wallMilliseconds": 1.5053333336254582
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 1.5339999999999918,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 798720,
+                "wallMilliseconds": 1.5347916778409854
+              },
+              {
+                "cpuMilliseconds": 1.8880000000000052,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 798720,
+                "wallMilliseconds": 1.8884583259932697
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 1.8909999999999911,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 798720,
+                "wallMilliseconds": 1.890625004307367
+              },
+              {
+                "cpuMilliseconds": 1.570999999999998,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 798720,
+                "wallMilliseconds": 1.5712916647316888
+              }
+            ]
+          ]
+        }
+      ],
+      "sourceBytes": 795040,
+      "sourceChunks": 192,
+      "sourceSHA256": "32cab476c4a90fe4b8c2c965197a49b7e46e40257b0c5575c11271f64ee78353"
+    },
+    {
+      "corpus": "world-a",
+      "name": "r.0.0.mca",
+      "operations": [
+        {
+          "inputBytes": 53625179,
+          "inputChunks": 1024,
+          "layout": "compact",
+          "maxCompressedChunkBytes": {
+            "1": 26383,
+            "6": 19997
+          },
+          "samples": [
+            [
+              {
+                "cpuMilliseconds": 213.998,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 11825152,
+                "wallMilliseconds": 214.01620833785273
+              },
+              {
+                "cpuMilliseconds": 721.122,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 10117120,
+                "wallMilliseconds": 721.1730833369074
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 722.8880000000001,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 10117120,
+                "wallMilliseconds": 722.9235416743904
+              },
+              {
+                "cpuMilliseconds": 213.14600000000019,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 11825152,
+                "wallMilliseconds": 213.16437500354368
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 212.44100000000026,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 11825152,
+                "wallMilliseconds": 212.4525416729739
+              },
+              {
+                "cpuMilliseconds": 721.6349999999998,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 10117120,
+                "wallMilliseconds": 721.687249999377
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 722.5790000000002,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 10117120,
+                "wallMilliseconds": 722.6306666561868
+              },
+              {
+                "cpuMilliseconds": 211.8719999999994,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 11825152,
+                "wallMilliseconds": 211.89029166998807
+              }
+            ]
+          ]
+        },
+        {
+          "inputBytes": 3442526,
+          "inputChunks": 64,
+          "layout": "replace-64",
+          "maxCompressedChunkBytes": {
+            "1": 13549,
+            "6": 11560
+          },
+          "samples": [
+            [
+              {
+                "cpuMilliseconds": 18.083999999999833,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 10940416,
+                "wallMilliseconds": 18.08333332883194
+              },
+              {
+                "cpuMilliseconds": 51.259000000000015,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 10825728,
+                "wallMilliseconds": 51.25608333037235
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 50.314000000000306,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 10825728,
+                "wallMilliseconds": 50.320708338404074
+              },
+              {
+                "cpuMilliseconds": 17.78099999999995,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 10940416,
+                "wallMilliseconds": 17.780166657757945
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 17.59600000000046,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 10940416,
+                "wallMilliseconds": 17.59583334205672
+              },
+              {
+                "cpuMilliseconds": 50.154999999999745,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 10825728,
+                "wallMilliseconds": 50.15383333375212
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 51.284999999999854,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 10825728,
+                "wallMilliseconds": 51.300874998560175
+              },
+              {
+                "cpuMilliseconds": 18.115999999999985,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 10940416,
+                "wallMilliseconds": 18.12745833012741
+              }
+            ]
+          ]
+        }
+      ],
+      "sourceBytes": 10825728,
+      "sourceChunks": 1024,
+      "sourceSHA256": "38a47535f236982f3d0d5ed1cd08b99482dd63b879f982e9f79c317b1489a5cd"
+    },
+    {
+      "corpus": "world-a",
+      "name": "r.-1.-3.mca",
+      "operations": [
+        {
+          "inputBytes": 92750738,
+          "inputChunks": 1024,
+          "layout": "compact",
+          "maxCompressedChunkBytes": {
+            "6": 25185,
+            "1": 29266
+          },
+          "samples": [
+            [
+              {
+                "cpuMilliseconds": 325.4880000000003,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 17809408,
+                "wallMilliseconds": 325.5056666675955
+              },
+              {
+                "cpuMilliseconds": 1082.67,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 15056896,
+                "wallMilliseconds": 1082.7391666680342
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 1082.0250000000005,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 15056896,
+                "wallMilliseconds": 1082.1060833404772
+              },
+              {
+                "cpuMilliseconds": 327.33399999999983,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 17809408,
+                "wallMilliseconds": 327.41379165963735
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 331.0609999999997,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 17809408,
+                "wallMilliseconds": 331.1435416690074
+              },
+              {
+                "cpuMilliseconds": 1111.3690000000006,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 15056896,
+                "wallMilliseconds": 1111.5214166638907
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 1087.125,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 15056896,
+                "wallMilliseconds": 1087.1774166589603
+              },
+              {
+                "cpuMilliseconds": 324.0529999999999,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 17809408,
+                "wallMilliseconds": 324.0790833369829
+              }
+            ]
+          ]
+        },
+        {
+          "inputBytes": 5991646,
+          "inputChunks": 64,
+          "layout": "replace-64",
+          "maxCompressedChunkBytes": {
+            "1": 24891,
+            "6": 20955
+          },
+          "samples": [
+            [
+              {
+                "cpuMilliseconds": 26.773000000001048,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 15691776,
+                "wallMilliseconds": 26.77199999743607
+              },
+              {
+                "cpuMilliseconds": 76.16400000000067,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 15400960,
+                "wallMilliseconds": 76.17208332521841
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 76.05400000000009,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 15400960,
+                "wallMilliseconds": 76.06354166637175
+              },
+              {
+                "cpuMilliseconds": 26.980999999999767,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 15691776,
+                "wallMilliseconds": 26.980333335814066
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 27.108000000000175,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 15691776,
+                "wallMilliseconds": 27.106833338621072
+              },
+              {
+                "cpuMilliseconds": 76.46699999999873,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 15400960,
+                "wallMilliseconds": 76.4786666695727
+              }
+            ],
+            [
+              {
+                "cpuMilliseconds": 76.12799999999879,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 6,
+                "regionBytes": 15400960,
+                "wallMilliseconds": 76.12845832773019
+              },
+              {
+                "cpuMilliseconds": 27.575000000000728,
+                "externalBytes": 0,
+                "externalFiles": 0,
+                "level": 1,
+                "regionBytes": 15691776,
+                "wallMilliseconds": 27.574208346777596
+              }
+            ]
+          ]
+        }
+      ],
+      "sourceBytes": 15400960,
+      "sourceChunks": 1024,
+      "sourceSHA256": "9f5a66bc79e3b06ece15d9af9f543aedfdfac3ee5f67df3e1036a5121f1d0532"
+    }
+  ],
+  "verification": {
+    "configuration": "Release",
+    "runner": "Release Anvil region preparation at zlib levels 1 and 6",
+    "runner_pid": 80518,
+    "xcodebuild_pid": 80525,
+    "included_test_sources": [
+      "RegionCompressionMeasurementsTests.swift",
+      "ScenarioBenchmark.swift"
+    ],
+    "selector": "StructuraTests/RegionCompressionMeasurementsTests",
+    "test_seconds": 11.129773020744324,
+    "total_seconds_including_build": 264.675,
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 1,
+      "passedTests": 1,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": [],
+      "slowestTests": [
+        {
+          "test": "RegionCompressionMeasurementsTests/testCompareNativeRegionPreparationAtZlibLevelsOneAndSix()",
+          "seconds": 11.129773020744324,
+          "result": "Passed"
+        }
+      ]
+    },
+    "head": "ed11465e6ecbb7815260d4c36b01dbf5accab33a",
+    "source_sha256": "99009693ebb4657e0f57dfd075da3c19ca810faaa3e31dbfc67cbbeaa6b7c8c4",
+    "sources_unchanged": true,
+    "run_report": "build/dev/runs/20261129T002430.061573Z-2e4853/run.json",
+    "source_manifest": "build/dev/runs/20261129T002430.061573Z-2e4853/sources.json",
+    "log": "build/dev/runs/20261129T002430.061573Z-2e4853/region-compression.log",
+    "log_sha256": "0aaea8c33a6e9799f848ca526e5abdb5e1c06235f9d1b50634505b7ed42a4c90"
+  },
+  "files_sha256": {
+    "Modules/Engine/Formats/Sources/NBTWriter.swift": "b50444db7452f668da5de18592485d110aa6626ce7371713195ff61f76678c0e",
+    "Modules/Engine/WorldFiles/Sources/AnvilWriter.swift": "c352d3904dee620bb3a99db30955d932b46bb4117cea9591597dc9bfbcbf48ee",
+    "Modules/Shell/Tests/RegionCompressionMeasurementsTests.swift": "d821ff001042c3bc7bcaaf6a3107940be106b418bf089e31260a08f913733541"
+  }
+}

@@ -195,9 +195,9 @@ package struct NBTWriter {
 }
 
 package enum Deflater {
-    package static func encode(_ input: Data, gzip: Bool = false) throws -> Data {
+    package static func encode(_ input: Data, gzip: Bool = false, level: Int32 = 1) throws -> Data {
         var stream = z_stream()
-        guard deflateInit2_(&stream, 1, Z_DEFLATED, gzip ? 31 : 15, 8, Z_DEFAULT_STRATEGY, ZLIB_VERSION, Int32(MemoryLayout<z_stream>.size)) == Z_OK else {
+        guard deflateInit2_(&stream, level, Z_DEFLATED, gzip ? 31 : 15, 8, Z_DEFAULT_STRATEGY, ZLIB_VERSION, Int32(MemoryLayout<z_stream>.size)) == Z_OK else {
             throw WorldError.invalid("Unable to initialize compression")
         }
         defer { deflateEnd(&stream) }

@@ -103,9 +103,9 @@ package enum AnvilWriter {
         for write in writes { try write.install() }
     }
 
-    package static func prepare(_ changes: [ColumnAddress: Data], to regions: URL, removing: Set<ColumnAddress> = [], regionOrder: [ColumnAddress] = []) throws
-        -> [FileWrite]
-    {
+    package static func prepare(
+        _ changes: [ColumnAddress: Data], to regions: URL, removing: Set<ColumnAddress> = [], regionOrder: [ColumnAddress] = [], compressionLevel: Int32 = 1
+    ) throws -> [FileWrite] {
         var writes: [FileWrite] = []
         let groups = Dictionary(grouping: Set(changes.keys).union(removing)) { ColumnAddress(x: floorDiv($0.x, 32), z: floorDiv($0.z, 32)) }
         let ordered = regionOrder.filter { groups[$0] != nil } + groups.keys.filter { !regionOrder.contains($0) }.sorted()
@@ -153,13 +153,13 @@ package enum AnvilWriter {
                     data.replaceSubrange(4096 + index * 4..<(4100 + index * 4), with: [UInt8](repeating: 0, count: 4))
                     continue
                 }
-                var compressed = try Deflater.encode(changes[address]!)
+                var compressed = try Deflater.encode(changes[address]!, level: compressionLevel)
                 var compression: UInt8 = 2
                 let external = compressed.count + 5 > 255 * 4096
                 if external, let previous = externalCompressions[address], previous != 2 {
                     compression = previous
                     switch previous {
-                    case 1: compressed = try Deflater.encode(changes[address]!, gzip: true)
+                    case 1: compressed = try Deflater.encode(changes[address]!, gzip: true, level: compressionLevel)
                     case 3: compressed = changes[address]!
                     case 4: compressed = try LZ4Chunk.encode(changes[address]!)
                     default: throw WorldError.invalid("Cannot safely replace external chunk compression \(previous)")
