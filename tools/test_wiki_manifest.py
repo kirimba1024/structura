@@ -55,6 +55,23 @@ class WikiInventoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'native resource inventory differs'):
             wiki.verify(self.files, self.root)
 
+    def test_disambiguated_variants_must_keep_the_native_book_title(self):
+        records = json.loads(self.files['blocks.json'])
+        records.append(dict(records[0], resourceID='minecraft:smooth_stone', variantID='minecraft:smooth_stone',
+                            articleID='minecraft:block/smooth_stone'))
+        self.rewrite(records)
+        self.files['blocks.json'] = (self.root / 'blocks.json').read_bytes()
+        self.files['manifest.json'] = (self.root / 'manifest.json').read_bytes()
+
+        records[1].update(name='Smooth Stone', bookTitles=['Stone', 'Smooth Stone'])
+        self.rewrite(records)
+        self.assertEqual(wiki.verify(self.files, self.root), {'unassigned': 2})
+
+        records[1]['bookTitles'] = ['Smooth Stone']
+        self.rewrite(records)
+        with self.assertRaisesRegex(ValueError, 'native resource inventory differs'):
+            wiki.verify(self.files, self.root)
+
     def test_changed_bytes_cannot_hide_behind_editorial_flexibility(self):
         (self.root / 'blocks.json').write_bytes(b'[]')
         with self.assertRaisesRegex(ValueError, 'checksum differs'):

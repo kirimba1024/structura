@@ -4,7 +4,7 @@
   "clientVersion": "1.21.1",
   "clientSHA256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
   "registrySHA256": "ed5ec89c3c2148ec21f4e02088948e36638d4caf9c0d6517849441959aaa5f58",
-  "entityAliasesSHA256": "bf0ab708c6d31ae6d91097b63fafb3b19c0a40ad56903deea6ae6cb2ffe3c777",
+  "entityAliasesSHA256": "5410daaa09ca72702381c5195ad388384a8b280155e7b1eb6eb463f600e90d17",
   "resourceFiles": [
     "blocks-01.json",
     "blocks-02.json",

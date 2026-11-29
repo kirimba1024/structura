@@ -156,7 +156,9 @@ final class WikiLibraryTests: XCTestCase {
     func testVariantMethodsTypedRelatedTargetsAndTechnicalLimitsStaySpecific() throws {
         let library = try XCTUnwrap(WikiLibrary.bundled(clientVersion: "1.21.1"))
         let sign = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:oak_wall_sign", kind: .block)))
-        XCTAssertTrue(sign.obtaining.first?.summary.contains("against a wall") == true)
+        let mounting = try XCTUnwrap(sign.facts.first { $0.id == "attachment" }?.value.text)
+        XCTAssertTrue(mounting.contains("side"))
+        XCTAssertTrue(sign.obtaining.contains { $0.method == "Placement" })
         XCTAssertEqual(sign.recipes.first?.recipeRef, "minecraft:oak_sign")
         let egg = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:chicken_spawn_egg", kind: .item)))
         XCTAssertEqual(egg.related.first?.resource, .init(resourceID: "minecraft:chicken", kind: .entity))

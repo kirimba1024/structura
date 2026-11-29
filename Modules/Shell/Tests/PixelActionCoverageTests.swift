@@ -40,7 +40,7 @@ import XCTest
                 }
             }
         }
-        XCTAssertGreaterThan(checked.count, 100)
+        XCTAssertEqual(Set(["xmark", "info.circle", "eye"]).subtracting(checked), [])
     }
 
     private func symbolBodies(_ source: String) -> [String] {

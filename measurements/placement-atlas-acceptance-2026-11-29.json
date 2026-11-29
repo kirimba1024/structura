@@ -35,7 +35,10 @@
   "atlas": {
     "mode": "read-only world A, cold derived cache, local Minecraft 1.21.1 client, child worker stopped after the coarse coverage target",
     "previous_30_second_colored_cells": 9,
-    "grid": [15, 14],
+    "grid": [
+      15,
+      14
+    ],
     "colored_cells": 171,
     "colored_quadrants": 4,
     "coarse_overview_seconds": 10.3096,
@@ -52,5 +55,61 @@
     "native_input": "Offscreen AppKit events covered both supported Isolate gestures, existing trackpad rotation and the new repeated placement case. Physical trackpad motion, Spotlight results in a visible window, JIG08-05 and display timing were not certified.",
     "unavailable_inputs": "Historical UX04/LOG04 records, old-game registries for BUG23-29, local Jigsaw server runtime and macOS 15 with a Developer ID identity were unavailable.",
     "deferred": "SEM37 remained stopped by the user. 0572, JIG27 and clouds behind glass retained their prior deferrals."
+  },
+  "plan_closeout": {
+    "verification": [
+      {
+        "command": "./dev test SearchWorkspaceTests GoToFramingTests PinnedPlacementWorkflowTests WikiLibraryTests WikiManifestTests WikiSchemaTests WikiResourceIdentityTests NativeCreativeCatalogTests WikiEditorialTests WikiSearchCoverageTests WikiPreviewTests WikiCatalogIconTests PixelActionCoverageTests PixelActionGlyphTests SurfaceOrderRenderingTests SurfacePolicyRenderingTests BlendMipmapRenderingTests FogTessellationRenderingTests --package-build-system native",
+        "run": "20261129T194757.805748Z-e0f8eb",
+        "head": "3c7c7ddd2801143079216d14d4cbe819ad59a84b",
+        "pid": 963,
+        "source_sha256": "1d2ce4a74cde95c4f659641af0ef89ea3527eb6b0e5ad252a558d13b2b0063e3",
+        "sources_unchanged": true,
+        "steps": {
+          "package-tests": {
+            "passedTests": 29,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "tests": {
+            "passedTests": 82,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              "PixelActionCoverageTests/testCommandsAndInlineSymbolChoicesHaveSpecificSystemSymbols()"
+            ]
+          }
+        }
+      },
+      {
+        "command": "./dev test PixelActionCoverageTests/testCommandsAndInlineSymbolChoicesHaveSpecificSystemSymbols",
+        "run": "20261129T201818.014220Z-c03b55",
+        "head": "3c7c7ddd2801143079216d14d4cbe819ad59a84b",
+        "pid": 1400,
+        "source_sha256": "62840c066be7ebfb486be945892774e6d4de371779e496f7eeb4b7e8454c87c5",
+        "sources_unchanged": true,
+        "steps": {
+          "tests": {
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      }
+    ],
+    "scope": "The two shared working tree snapshots differ only in the icon test that replaced a minimum count of raw symbol strings with checks for named fallback call sites. The second run reran that one failed test. These snapshots include the existing uncommitted SEM39 navigation and placement changes.",
+    "stale_checks_repaired": [
+      "Wall sign placement asserts the typed Mounting fact and placement method.",
+      "Wiki alias source hash matches the formatted source. Native Wiki inventory accepts display titles for ambiguous item names while preserving the original book titles.",
+      "The fallback icon scan checks known remaining string call sites after migration to typed commands."
+    ],
+    "wiki_inventory": {
+      "client": "Java 1.21.1",
+      "registry_memberships": 2562,
+      "recipes": 1290,
+      "articles": 598,
+      "editorially_accepted_resources": 0,
+      "python_tests_passed": 4
+    }
   }
 }

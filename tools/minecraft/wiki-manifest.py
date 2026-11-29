@@ -155,9 +155,18 @@ def verify(files, output):
 
     records = [record for name in current['resourceFiles'] for record in json.loads((output / name).read_text())]
     original = [record for name in expected['resourceFiles'] for record in json.loads(files[name])]
+    counts = collections.Counter((record['name'], tuple(record['kinds'])) for record in original)
     actual, wanted = native(records), native(original)
+
+    def matches(record, baseline):
+        if counts[baseline['name'], tuple(baseline['kinds'])] > 1:
+            titles = set(record['bookTitles'])
+            if record['name'] in titles and set(baseline['bookTitles']) <= titles:
+                record = dict(record, name=baseline['name'], bookTitles=baseline['bookTitles'])
+        return record == baseline
+
     changed = {'added': sorted(set(wanted) - set(actual)), 'removed': sorted(set(actual) - set(wanted)),
-               'changed': sorted(key for key in set(actual) & set(wanted) if actual[key] != wanted[key])}
+               'changed': sorted(key for key in set(actual) & set(wanted) if not matches(actual[key], wanted[key]))}
     if any(changed.values()) or len(actual) != len(records):
         raise ValueError('The native resource inventory differs: ' + json.dumps(changed))
     if json.loads((output / current['recipeFile']).read_text()) != json.loads(files[expected['recipeFile']]):
