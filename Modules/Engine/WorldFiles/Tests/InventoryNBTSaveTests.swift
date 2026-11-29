@@ -486,6 +486,57 @@ final class InventoryNBTSaveTests: XCTestCase {
         }
     }
 
+    func testRemovingAnItemBlockRulePreservesTypesThroughWorldSaveAndConflict() async throws {
+        let components = [
+            ("minecraft:can_break", "predicates", "minecraft:iron_pickaxe"),
+            ("minecraft:can_place_on", "predicates", "minecraft:dirt"),
+            ("minecraft:tool", "rules", "minecraft:iron_pickaxe"),
+        ]
+        for version in [3837, 3955] {
+            for (component, key, id) in components {
+                let tool = component == "minecraft:tool"
+                let payload = tool ? "test:metadata" : "nbt"
+                func rule(first: Bool, tag: UInt8, marker: Int64) -> NBT {
+                    let typed = NBT.compound(["test:history": .list(type: tag, []), "test:long": .long(marker)])
+                    if tool {
+                        return .compound([
+                            "blocks": .string("minecraft:stone"), "speed": .float(first ? 2 : 5),
+                            "correct_for_drops": .byte(first ? 0 : 1), payload: typed,
+                        ])
+                    }
+                    return .compound([
+                        "blocks": .string("minecraft:chest"), "state": .compound(["facing": .string(first ? "north" : "east")]),
+                        payload: typed,
+                    ])
+                }
+                func item(_ rules: [NBT]) -> NBT {
+                    var fields = NBTCompound([key: .list(type: 10, rules)])
+                    if tool {
+                        fields["default_mining_speed"] = .float(0.75)
+                        fields["damage_per_block"] = .int(2)
+                    } else {
+                        fields["show_in_tooltip"] = .byte(0)
+                    }
+                    return .compound([
+                        "Slot": .byte(0), "id": .string(id), "count": .int(1),
+                        "components": .compound([component: .compound(fields), "minecraft:custom_data": SaveWorldFixture.typed]),
+                    ])
+                }
+
+                let first = rule(first: true, tag: 4, marker: 9_007_199_254_740_993)
+                let second = rule(first: false, tag: 8, marker: 9_007_199_254_740_995)
+                let external = try NBTPath(payload + ".test:long").replacing(in: second, with: .long(9_007_199_254_740_997))
+                try await checkInventorySave(
+                    originalStack: item([first, second]), editedStack: item([second]), externalStack: item([first, external]), version: version)
+
+                let duplicate = try NBTPath(payload + ".test:history").replacing(in: first, with: .list(type: 8, []))
+                try await checkInventorySave(
+                    originalStack: item([first, duplicate]), editedStack: item([first]), version: version,
+                    expectedRefusal: "ambiguous changes to \(component).\(key)")
+            }
+        }
+    }
+
     func testAmbiguousBlockInventoryRefusesBeforeApplyAndUnchangedItemsSurviveUndoRedoSave() async throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

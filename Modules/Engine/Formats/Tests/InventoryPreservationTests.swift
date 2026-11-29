@@ -525,6 +525,49 @@ final class InventoryPreservationTests: XCTestCase {
         XCTAssertEqual(try raw.preservingEmptyListTypes(from: unrelated([first, second])), unrelated(positional))
     }
 
+    func testItemBlockRuleListsKeepInputOrderInWrappedAndDirectComponents() throws {
+        let forms: [(String, String?)] = [
+            ("minecraft:can_break", "predicates"), ("can_break", nil),
+            ("minecraft:can_place_on", "predicates"), ("can_place_on", nil),
+            ("minecraft:tool", "rules"), ("tool", "rules"),
+        ]
+        for (component, key) in forms {
+            func rule(variant: Int, history: NBT) -> NBT {
+                let typed = NBT.compound(["test:history": history])
+                if key == "rules" {
+                    return .compound(["blocks": .string("minecraft:stone"), "speed": .float(Float(variant + 2)), "test:metadata": typed])
+                }
+                return .compound([
+                    "blocks": .string("minecraft:chest"), "state": .compound(["facing": .string(["north", "east", "south"][variant])]), "nbt": typed,
+                ])
+            }
+            func list(_ rules: [NBT]) -> NBT {
+                let entries = NBT.list(type: 10, rules)
+                return key.map { .compound([$0: entries]) } ?? entries
+            }
+            func item(_ value: NBT, custom: NBT) -> NBT {
+                .compound([
+                    "id": .string("minecraft:iron_pickaxe"), "count": .int(1),
+                    "components": .compound([component: value, "minecraft:custom_data": .compound([component: custom])]),
+                ])
+            }
+            let first = rule(variant: 0, history: .list(type: 4, []))
+            let second = rule(variant: 1, history: .list(type: 8, [.string("Original value")]))
+            let changed = rule(variant: 2, history: .list(type: 8, []))
+            let original = list([first, second])
+            let edited = list([changed, first])
+            let positional = list([rule(variant: 2, history: .list(type: 4, [])), rule(variant: 0, history: .list(type: 8, []))])
+            let raw = try SNBT.decode(SNBT.encode(item(edited, custom: edited)))
+            XCTAssertEqual(try raw.preservingEmptyListTypes(from: item(original, custom: original)), item(edited, custom: positional), component)
+
+            if key == nil {
+                let single = item(changed, custom: changed)
+                let parsed = try SNBT.decode(SNBT.encode(single))
+                XCTAssertEqual(try parsed.preservingEmptyListTypes(from: item(second, custom: second)), single, component)
+            }
+        }
+    }
+
     private func bundle(_ items: [NBT]) -> NBT {
         .compound([
             "id": .string("minecraft:bundle"),

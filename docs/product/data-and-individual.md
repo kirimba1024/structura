@@ -254,6 +254,9 @@ Dirty, свежесть и повторное использование NBT с�
 То же правило действует для слоёв `minecraft:banner_patterns`,
 `tag.BlockEntityTag.Patterns` прежних баннеров и щитов, а также `Patterns`
 и `patterns` блока `minecraft:banner`.
+Также сохраняются типы записей в `minecraft:can_break.predicates`,
+`minecraft:can_place_on.predicates` и `minecraft:tool.rules`. У `can_break`
+и `can_place_on` это действует и для компонента в виде прямого списка условий.
 [0623](../decisions/0623-explicit-nbt-palette-and-visibility-mapping.md).
 Это относится и к шаблону предмета/сущности: канонически равная Unicode-строка
 с другими байтами считается новым вводом, запрещает старый Preview и защищает
