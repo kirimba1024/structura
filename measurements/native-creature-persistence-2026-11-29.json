@@ -1,0 +1,3560 @@
+{
+  "date": "2026-11-29",
+  "status": "passed",
+  "scope": "Eight creature placements on each of Java 1.20.4, 1.20.5 and 1.21.1, including a copied mob with the saved flag off. Editor Preview, Apply, Undo, Redo, Save and exact reopen followed by native normal-near, normal-far and peaceful-near checkpoints.",
+  "verification": {
+    "report": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/run.json",
+    "pid": 16277,
+    "seconds": 79.908,
+    "source_sha256": "482def12b7608dee033b9131d2249fdc73f0152b9c80deb98fd6e76233d557ee",
+    "head": "b89604e74b3c6610bc8adcd018d6b5b313d4a006"
+  },
+  "reused_setup": {
+    "report": "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/run.json",
+    "pid": 16241,
+    "seconds": 8.297,
+    "source_sha256": "482def12b7608dee033b9131d2249fdc73f0152b9c80deb98fd6e76233d557ee",
+    "head": "b89604e74b3c6610bc8adcd018d6b5b313d4a006"
+  },
+  "source_files_sha256": {
+    "Modules/Engine/Document/Sources/DocumentEditing.swift": "628c9dbc9eb8fac7a03bf89055848e11b014b553e2dc12e19005bb5ebe33ee2d",
+    "Modules/Engine/Document/Sources/EntityCreation.swift": "6a88d8bda194d5a72eb918bf73a34f6767d9450d9245dbd0c2a19aa40e222702",
+    "Modules/Engine/Document/Sources/WorldDocument.swift": "8fcf9940873ad9c75abd73ef5561b6f7f39b64c3ad131f95221fd116137302d7",
+    "Modules/Engine/Formats/Sources/EntityTree.swift": "91ec2336f7ee68b3b27cb395ff79a96e0a452dbe860465711724a68c344e24c6",
+    "Modules/Engine/Voxel/Sources/RegionEdit.swift": "90f512d57d399c77a5c4622d6d2b828617806f7bf9918dc46203eef883bd79d9",
+    "Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift": "7a77cc1ce6808382b42c71f38eb04c1cbe15f342635e9c5606013feaee61e4e9",
+    "Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift": "cf2c54e85ffc8c603bc13c773dc121325947de7e628fa7a57c5502a2701d452b",
+    "tools/server_growth_client.py": "4aaba9e1805859da163c8dc860901820d8b79ed788afbd18160356e66da79cc9",
+    "tools/server_oracle.py": "7fa42524db1d424fbefe0f9c1faa38dcbfbe418d2cbbd5c32c508b8787dbe144",
+    "tools/server_sequence.py": "6c4a80c54d48b01c6f4252544af257f7404e3e8e333b447168248d196787e586",
+    "tools/world_contracts.py": "ae4ed82dad6bf81d003264bfa121299e7dfd2160932ea6528363483e7ab49e7b"
+  },
+  "versions": {
+    "1.20.4": {
+      "source_world": "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/1.20.4-seed/corpus",
+      "source_inventory": {
+        "provenance.json": "22c687bc2c9ee3a03c8dde5a1bc9bb9bb741933e8a211e913dea9761235bf831",
+        "level.dat": "2c3a3518768ddc3525a787b70b43edab41d733f7a010b79137f0290b93285276",
+        "region/r.0.0.mca": "37e529e3ebe07967c605ab8aa6c8dea83433a82034418e2fb3d2f86dd9bbd652",
+        "region/r.1.0.mca": "a9c69ef244aba72743ae02ee10c850dfece57e421a262098c5267d759aa73d4b",
+        "entities/r.0.0.mca": "a3eb3c04daf8198fbe85f56884faa1cfa9aab421b29478279141dedccad96575",
+        "entities/r.1.0.mca": "87fd612e1efd1f601622d937ab4d40498c5165df200f32ea5ae8cefb4d6762ec"
+      },
+      "source_version": {
+        "data_version": 3700,
+        "columns": 4
+      },
+      "saved_version": {
+        "data_version": 3700,
+        "columns": 4
+      },
+      "source_entity_records": {
+        "local-id-387bf44a1741": {
+          "id": "minecraft:pig",
+          "column": [
+            31,
+            0
+          ],
+          "parent": null,
+          "position": [
+            503.5,
+            65.0,
+            3.5
+          ],
+          "tags": [
+            "structura-parent"
+          ]
+        },
+        "local-id-ddfc5ec89e2b": {
+          "id": "minecraft:chicken",
+          "column": [
+            31,
+            0
+          ],
+          "parent": "local-id-387bf44a1741",
+          "position": [
+            503.5,
+            65.86874997615814,
+            3.5
+          ],
+          "tags": [
+            "structura-passenger"
+          ]
+        },
+        "local-id-3f987677a2b7": {
+          "id": "minecraft:cow",
+          "column": [
+            32,
+            1
+          ],
+          "parent": null,
+          "position": [
+            519.5,
+            65.0,
+            19.5
+          ],
+          "tags": [
+            "structura-neighbor"
+          ]
+        }
+      },
+      "saved_terrain_sha256": {
+        "r.0.0.mca": "37e529e3ebe07967c605ab8aa6c8dea83433a82034418e2fb3d2f86dd9bbd652",
+        "r.1.0.mca": "a9c69ef244aba72743ae02ee10c850dfece57e421a262098c5267d759aa73d4b"
+      },
+      "placements": [
+        {
+          "name": "zombie_default",
+          "entity": "minecraft:zombie",
+          "point": [
+            498,
+            80,
+            4
+          ],
+          "persisted": 1,
+          "uuid": "local-id-545f44a6f318",
+          "uuid_words": [
+            919994344,
+            -556119710,
+            -1740309970,
+            1819548942
+          ],
+          "position": [
+            498.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "zombie_false",
+          "entity": "minecraft:zombie",
+          "point": [
+            502,
+            80,
+            4
+          ],
+          "requested": 0,
+          "persisted": 0,
+          "uuid": "local-id-0dd4e34a7801",
+          "uuid_words": [
+            1350195484,
+            957106874,
+            -1629898174,
+            486092785
+          ],
+          "position": [
+            502.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "zombie_true",
+          "entity": "minecraft:zombie",
+          "point": [
+            506,
+            80,
+            4
+          ],
+          "requested": 1,
+          "persisted": 1,
+          "uuid": "local-id-fe9d835531fc",
+          "uuid_words": [
+            -256724214,
+            -1924448058,
+            -1996337382,
+            -66719969
+          ],
+          "position": [
+            506.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "skeleton_default",
+          "entity": "minecraft:skeleton",
+          "point": [
+            510,
+            80,
+            4
+          ],
+          "persisted": 1,
+          "uuid": "local-id-7fbebf0dc18d",
+          "uuid_words": [
+            1564343413,
+            -1716633171,
+            -1361825359,
+            -810392914
+          ],
+          "position": [
+            510.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "skeleton_false",
+          "entity": "minecraft:skeleton",
+          "point": [
+            514,
+            80,
+            4
+          ],
+          "requested": 0,
+          "persisted": 0,
+          "uuid": "local-id-05c9ce3615b5",
+          "uuid_words": [
+            62722234,
+            -1043774565,
+            -1081877064,
+            1947442667
+          ],
+          "position": [
+            514.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "cow_default",
+          "entity": "minecraft:cow",
+          "point": [
+            518,
+            80,
+            4
+          ],
+          "persisted": 1,
+          "uuid": "local-id-82644d840e52",
+          "uuid_words": [
+            -202528226,
+            1960726527,
+            -1435797646,
+            646477204
+          ],
+          "position": [
+            518.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "cow_false",
+          "entity": "minecraft:cow",
+          "point": [
+            522,
+            80,
+            4
+          ],
+          "requested": 0,
+          "persisted": 0,
+          "uuid": "local-id-e4084b39561a",
+          "uuid_words": [
+            718649912,
+            1694387606,
+            -1830936254,
+            -1141507297
+          ],
+          "position": [
+            522.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "zombie_copy_false",
+          "entity": "minecraft:zombie",
+          "point": [
+            526,
+            80,
+            4
+          ],
+          "copyFrom": [
+            502,
+            80,
+            4
+          ],
+          "persisted": 0,
+          "uuid": "local-id-9c8756442180",
+          "uuid_words": [
+            891512249,
+            785597897,
+            -1747495254,
+            -1742566368
+          ],
+          "position": [
+            526.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        }
+      ],
+      "editor_command": [
+        "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/place-mob-persistence",
+        "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.4/server/world",
+        "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.4/placement-fixture.json",
+        "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.4/expected-entities.nbt"
+      ],
+      "editor_pid": 16284,
+      "editor_exit_code": 0,
+      "placement_step": {
+        "name": "1.20.4-place",
+        "status": "passed",
+        "pid": 16283,
+        "seconds": 0.355,
+        "log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.4-place.log",
+        "exit_code": 0,
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/mob-persistence.py",
+          "place",
+          "1.20.4",
+          "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.4",
+          "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/1.20.4-seed/corpus",
+          "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+          "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/place-mob-persistence",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ]
+      },
+      "source_provenance_sha256": "22c687bc2c9ee3a03c8dde5a1bc9bb9bb741933e8a211e913dea9761235bf831",
+      "data_version": 3700,
+      "phases": {
+        "normal-near": {
+          "status": "passed",
+          "phase": "normal-near",
+          "teleports": [
+            {
+              "position": [
+                512.5,
+                80,
+                12.5
+              ],
+              "threshold": "32 or closer",
+              "acknowledgements": 2
+            }
+          ],
+          "world_version": {
+            "data_version": 3700,
+            "columns": 4
+          },
+          "present": [
+            "zombie_default",
+            "zombie_false",
+            "zombie_true",
+            "skeleton_default",
+            "skeleton_false",
+            "cow_default",
+            "cow_false",
+            "zombie_copy_false"
+          ],
+          "gone": [],
+          "source_unchanged": true,
+          "source_entities_checked": 3,
+          "log_review": {
+            "errors": [],
+            "unclassified_warnings": [],
+            "platform_warnings": [
+              "[06:39:48] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+            ]
+          },
+          "latest_log_review": {
+            "errors": [],
+            "unclassified_warnings": [],
+            "platform_warnings": [
+              "[06:39:48] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+            ]
+          },
+          "runner_step": {
+            "name": "1.20.4-normal-near",
+            "status": "passed",
+            "pid": 16287,
+            "seconds": 8.453,
+            "log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.4-normal-near.log",
+            "exit_code": 0,
+            "command": [
+              "/usr/bin/sandbox-exec",
+              "-p",
+              "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-B",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/mob-persistence.py",
+              "normal-near",
+              "1.20.4",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.4",
+              "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/1.20.4-seed/corpus",
+              "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+              "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/place-mob-persistence",
+              "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+              "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+              "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+            ]
+          },
+          "server_pid": 16291,
+          "server_log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.4/normal-near-server.log",
+          "server_log_sha256": "9205b5e7960691aefa0be430f943c127624b9061c25ec1f80c85a8dbf6deefdc",
+          "server_exit_code": 0,
+          "service_endpoint_args": [
+            "-Dminecraft.api.session.host=http://127.0.0.1:52205",
+            "-Dminecraft.api.services.host=http://127.0.0.1:52205"
+          ],
+          "console_actions": [
+            "tick freeze",
+            "forceload add 496 0 527 31",
+            "difficulty normal",
+            "gamerule doMobSpawning false",
+            "gamerule doDaylightCycle false",
+            "gamerule doWeatherCycle false",
+            "gamerule randomTickSpeed 0",
+            "time set midnight",
+            "weather clear",
+            "setblock 512 79 12 minecraft:stone",
+            "tp StructuraGrowth 512.5 80 12.5",
+            "time query gametime",
+            "tick step 20t",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "save-all flush",
+            "stop"
+          ],
+          "before_conditions": [
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;919994344,-556119710,-1740309970,1819548942],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.052227
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;1350195484,957106874,-1629898174,486092785],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.044576
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-256724214,-1924448058,-1996337382,-66719969],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.048875
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;1564343413,-1716633171,-1361825359,-810392914],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.049972
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;62722234,-1043774565,-1081877064,1947442667],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.053267
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-202528226,1960726527,-1435797646,646477204],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.04613
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;718649912,1694387606,-1830936254,-1141507297],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.049349
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;891512249,785597897,-1747495254,-1742566368],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.049981
+            }
+          ],
+          "player_position_conditions": [
+            {
+              "condition": "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.000605
+            },
+            {
+              "condition": "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.000269
+            },
+            {
+              "condition": "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.048811
+            },
+            {
+              "condition": "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049671
+            },
+            {
+              "condition": "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.052605
+            },
+            {
+              "condition": "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.04657
+            },
+            {
+              "condition": "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049992
+            },
+            {
+              "condition": "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049484
+            }
+          ],
+          "checkpoints": [
+            {
+              "offset": 20,
+              "game_time": 38,
+              "conditions": [
+                "execute if entity @e[nbt={UUID:[I;919994344,-556119710,-1740309970,1819548942],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;1350195484,957106874,-1629898174,486092785],PersistenceRequired:0b}]",
+                "execute if entity @e[nbt={UUID:[I;-256724214,-1924448058,-1996337382,-66719969],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;1564343413,-1716633171,-1361825359,-810392914],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;62722234,-1043774565,-1081877064,1947442667],PersistenceRequired:0b}]",
+                "execute if entity @e[nbt={UUID:[I;-202528226,1960726527,-1435797646,646477204],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;718649912,1694387606,-1830936254,-1141507297],PersistenceRequired:0b}]",
+                "execute if entity @e[nbt={UUID:[I;891512249,785597897,-1747495254,-1742566368],PersistenceRequired:0b}]",
+                "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]"
+              ]
+            }
+          ],
+          "game_time_from": 18,
+          "game_time_to": 38
+        },
+        "normal-far": {
+          "status": "passed",
+          "phase": "normal-far",
+          "teleports": [
+            {
+              "position": [
+                512.5,
+                80,
+                12.5
+              ],
+              "threshold": "32 or closer",
+              "acknowledgements": 2
+            },
+            {
+              "position": [
+                672.5,
+                80,
+                12.5
+              ],
+              "threshold": "129 or farther",
+              "acknowledgements": 3
+            }
+          ],
+          "world_version": {
+            "data_version": 3700,
+            "columns": 4
+          },
+          "present": [
+            "zombie_default",
+            "zombie_true",
+            "skeleton_default",
+            "cow_default",
+            "cow_false"
+          ],
+          "gone": [
+            "skeleton_false",
+            "zombie_copy_false",
+            "zombie_false"
+          ],
+          "source_unchanged": true,
+          "source_entities_checked": 3,
+          "log_review": {
+            "errors": [],
+            "unclassified_warnings": [],
+            "platform_warnings": [
+              "[06:39:56] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+            ]
+          },
+          "latest_log_review": {
+            "errors": [],
+            "unclassified_warnings": [],
+            "platform_warnings": [
+              "[06:39:56] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+            ]
+          },
+          "runner_step": {
+            "name": "1.20.4-normal-far",
+            "status": "passed",
+            "pid": 16306,
+            "seconds": 9.255,
+            "log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.4-normal-far.log",
+            "exit_code": 0,
+            "command": [
+              "/usr/bin/sandbox-exec",
+              "-p",
+              "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-B",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/mob-persistence.py",
+              "normal-far",
+              "1.20.4",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.4",
+              "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/1.20.4-seed/corpus",
+              "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+              "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/place-mob-persistence",
+              "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+              "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+              "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+            ]
+          },
+          "server_pid": 16308,
+          "server_log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.4/normal-far-server.log",
+          "server_log_sha256": "43dba7867f70aec23466f58d6dd4166a1b87dd8d78f84fb47d6e34f4b3b23ab8",
+          "server_exit_code": 0,
+          "service_endpoint_args": [
+            "-Dminecraft.api.session.host=http://127.0.0.1:52209",
+            "-Dminecraft.api.services.host=http://127.0.0.1:52209"
+          ],
+          "console_actions": [
+            "tick freeze",
+            "forceload add 496 0 527 31",
+            "forceload add 672 12",
+            "difficulty normal",
+            "gamerule doMobSpawning false",
+            "gamerule doDaylightCycle false",
+            "gamerule doWeatherCycle false",
+            "gamerule randomTickSpeed 0",
+            "time set midnight",
+            "weather clear",
+            "setblock 512 79 12 minecraft:stone",
+            "setblock 672 79 12 minecraft:stone",
+            "tp StructuraGrowth 512.5 80 12.5",
+            "tp StructuraGrowth 672.5 80 12.5",
+            "time query gametime",
+            "tick step 20t",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "save-all flush",
+            "stop"
+          ],
+          "before_conditions": [
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;919994344,-556119710,-1740309970,1819548942],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.053409
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;1350195484,957106874,-1629898174,486092785],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.04451
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-256724214,-1924448058,-1996337382,-66719969],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.049369
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;1564343413,-1716633171,-1361825359,-810392914],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.049739
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;62722234,-1043774565,-1081877064,1947442667],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.048746
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-202528226,1960726527,-1435797646,646477204],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.04962
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;718649912,1694387606,-1830936254,-1141507297],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.053989
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;891512249,785597897,-1747495254,-1742566368],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.045536
+            }
+          ],
+          "player_position_conditions": [
+            {
+              "condition": "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.000581
+            },
+            {
+              "condition": "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.048818
+            },
+            {
+              "condition": "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049246
+            },
+            {
+              "condition": "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049669
+            },
+            {
+              "condition": "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.050225
+            },
+            {
+              "condition": "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049593
+            },
+            {
+              "condition": "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049808
+            },
+            {
+              "condition": "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.000449
+            },
+            {
+              "condition": "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.050864
+            },
+            {
+              "condition": "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.053525
+            },
+            {
+              "condition": "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.045444
+            },
+            {
+              "condition": "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.049928
+            },
+            {
+              "condition": "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.049931
+            },
+            {
+              "condition": "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.048345
+            },
+            {
+              "condition": "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.04932
+            },
+            {
+              "condition": "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.04963
+            }
+          ],
+          "checkpoints": [
+            {
+              "offset": 20,
+              "game_time": 59,
+              "conditions": [
+                "execute if entity @e[nbt={UUID:[I;919994344,-556119710,-1740309970,1819548942],PersistenceRequired:1b}]",
+                "execute unless entity @e[nbt={UUID:[I;1350195484,957106874,-1629898174,486092785]}]",
+                "execute if entity @e[nbt={UUID:[I;-256724214,-1924448058,-1996337382,-66719969],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;1564343413,-1716633171,-1361825359,-810392914],PersistenceRequired:1b}]",
+                "execute unless entity @e[nbt={UUID:[I;62722234,-1043774565,-1081877064,1947442667]}]",
+                "execute if entity @e[nbt={UUID:[I;-202528226,1960726527,-1435797646,646477204],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;718649912,1694387606,-1830936254,-1141507297],PersistenceRequired:0b}]",
+                "execute unless entity @e[nbt={UUID:[I;891512249,785597897,-1747495254,-1742566368]}]",
+                "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]"
+              ]
+            }
+          ],
+          "game_time_from": 39,
+          "game_time_to": 59
+        },
+        "peaceful-near": {
+          "status": "passed",
+          "phase": "peaceful-near",
+          "teleports": [
+            {
+              "position": [
+                512.5,
+                80,
+                12.5
+              ],
+              "threshold": "32 or closer",
+              "acknowledgements": 2
+            }
+          ],
+          "world_version": {
+            "data_version": 3700,
+            "columns": 4
+          },
+          "present": [
+            "cow_default",
+            "cow_false"
+          ],
+          "gone": [
+            "skeleton_default",
+            "skeleton_false",
+            "zombie_copy_false",
+            "zombie_default",
+            "zombie_false",
+            "zombie_true"
+          ],
+          "source_unchanged": true,
+          "source_entities_checked": 3,
+          "log_review": {
+            "errors": [],
+            "unclassified_warnings": [],
+            "platform_warnings": [
+              "[06:40:05] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+            ]
+          },
+          "latest_log_review": {
+            "errors": [],
+            "unclassified_warnings": [],
+            "platform_warnings": [
+              "[06:40:05] [main/WARN]: Failed sysctl call: hw.cpufrequency, Error code: 2"
+            ]
+          },
+          "runner_step": {
+            "name": "1.20.4-peaceful-near",
+            "status": "passed",
+            "pid": 16317,
+            "seconds": 8.844,
+            "log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.4-peaceful-near.log",
+            "exit_code": 0,
+            "command": [
+              "/usr/bin/sandbox-exec",
+              "-p",
+              "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-B",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/mob-persistence.py",
+              "peaceful-near",
+              "1.20.4",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.4",
+              "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/1.20.4-seed/corpus",
+              "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+              "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/place-mob-persistence",
+              "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+              "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+              "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+            ]
+          },
+          "server_pid": 16318,
+          "server_log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.4/peaceful-near-server.log",
+          "server_log_sha256": "40be8e256d7109efdf66f66235b466c3d2e1f6a542a90efa342525478d461f33",
+          "server_exit_code": 0,
+          "service_endpoint_args": [
+            "-Dminecraft.api.session.host=http://127.0.0.1:52213",
+            "-Dminecraft.api.services.host=http://127.0.0.1:52213"
+          ],
+          "console_actions": [
+            "tick freeze",
+            "forceload add 496 0 527 31",
+            "difficulty normal",
+            "gamerule doMobSpawning false",
+            "gamerule doDaylightCycle false",
+            "gamerule doWeatherCycle false",
+            "gamerule randomTickSpeed 0",
+            "time set midnight",
+            "weather clear",
+            "setblock 512 79 12 minecraft:stone",
+            "tp StructuraGrowth 512.5 80 12.5",
+            "difficulty peaceful",
+            "time query gametime",
+            "tick step 20t",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "save-all flush",
+            "stop"
+          ],
+          "before_conditions": [
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;919994344,-556119710,-1740309970,1819548942],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.05193
+            },
+            {
+              "condition": "execute unless entity @e[nbt={UUID:[I;1350195484,957106874,-1629898174,486092785]}]",
+              "attempts": 1,
+              "seconds": 0.045567
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-256724214,-1924448058,-1996337382,-66719969],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.050643
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;1564343413,-1716633171,-1361825359,-810392914],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.049843
+            },
+            {
+              "condition": "execute unless entity @e[nbt={UUID:[I;62722234,-1043774565,-1081877064,1947442667]}]",
+              "attempts": 1,
+              "seconds": 0.050175
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-202528226,1960726527,-1435797646,646477204],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.049462
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;718649912,1694387606,-1830936254,-1141507297],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.049114
+            },
+            {
+              "condition": "execute unless entity @e[nbt={UUID:[I;891512249,785597897,-1747495254,-1742566368]}]",
+              "attempts": 1,
+              "seconds": 0.049383
+            }
+          ],
+          "player_position_conditions": [
+            {
+              "condition": "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.000583
+            },
+            {
+              "condition": "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.000247
+            },
+            {
+              "condition": "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.047774
+            },
+            {
+              "condition": "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.048858
+            },
+            {
+              "condition": "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049715
+            },
+            {
+              "condition": "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.050344
+            },
+            {
+              "condition": "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.050019
+            },
+            {
+              "condition": "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049759
+            }
+          ],
+          "checkpoints": [
+            {
+              "offset": 20,
+              "game_time": 80,
+              "conditions": [
+                "execute unless entity @e[nbt={UUID:[I;919994344,-556119710,-1740309970,1819548942]}]",
+                "execute unless entity @e[nbt={UUID:[I;1350195484,957106874,-1629898174,486092785]}]",
+                "execute unless entity @e[nbt={UUID:[I;-256724214,-1924448058,-1996337382,-66719969]}]",
+                "execute unless entity @e[nbt={UUID:[I;1564343413,-1716633171,-1361825359,-810392914]}]",
+                "execute unless entity @e[nbt={UUID:[I;62722234,-1043774565,-1081877064,1947442667]}]",
+                "execute if entity @e[nbt={UUID:[I;-202528226,1960726527,-1435797646,646477204],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;718649912,1694387606,-1830936254,-1141507297],PersistenceRequired:0b}]",
+                "execute unless entity @e[nbt={UUID:[I;891512249,785597897,-1747495254,-1742566368]}]",
+                "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]"
+              ]
+            }
+          ],
+          "game_time_from": 60,
+          "game_time_to": 80
+        }
+      },
+      "corpus_creation": {
+        "name": "1.20.4-seed",
+        "status": "passed",
+        "pid": 16252,
+        "seconds": 6.958,
+        "log": "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/1.20.4-seed.log",
+        "exit_code": 0,
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/mob-persistence.py",
+          "seed",
+          "1.20.4",
+          "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/1.20.4-seed",
+          "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/1.20.4-seed/corpus",
+          "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+          "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/place-mob-persistence",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ]
+      },
+      "native_server_command_example": [
+        "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+        "-Dminecraft.api.session.host=http://127.0.0.1:52205",
+        "-Dminecraft.api.services.host=http://127.0.0.1:52205",
+        "-Xms256M",
+        "-Xmx1G",
+        "-XX:ActiveProcessorCount=2",
+        "-Djava.awt.headless=true",
+        "-cp",
+        "<LOCAL>/Library/Application Support/minecraft/versions/1.20.4/1.20.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.5/oshi-core-6.4.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.52/authlib-6.0.52.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/6.0.8/datafixerupper-6.0.8.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.1.1/logging-1.1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.13.0/commons-io-2.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.13.0/jna-platform-5.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.13.0/jna-5.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.22/commons-compress-1.22.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.13.0/commons-lang3-3.13.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.19.0/log4j-api-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.19.0/log4j-core-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.19.0/log4j-slf4j2-impl-2.19.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.2/lwjgl-glfw-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.2/lwjgl-jemalloc-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.2/lwjgl-openal-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.2/lwjgl-opengl-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.2/lwjgl-stb-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.2/lwjgl-tinyfd-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.2/lwjgl-3.3.2-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.7/slf4j-api-2.0.7.jar",
+        "net.minecraft.server.Main",
+        "--nogui"
+      ]
+    },
+    "1.20.5": {
+      "source_world": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5-seed/corpus",
+      "source_inventory": {
+        "provenance.json": "f8d590b7639bd90a261a68e181701b756abb07c964361c28571602681ca80e6b",
+        "level.dat": "45f9282a35a187d448a0db9bde74257095d291fc5ebaf59a5f916ca5d97fad44",
+        "region/r.0.0.mca": "38618322e7925c235daa966ee3305c9aa0653a91b5bd536d2e102ae50e892b43",
+        "region/r.1.0.mca": "f2446978415db72ce73730ef4be26d15c99290baae61725180da63443c76a9de",
+        "entities/r.0.0.mca": "ba8bffd933ad2d7616c027ae3372218b1bb15e018cb5474cdcad542146834c42",
+        "entities/r.1.0.mca": "33ed8ac062e4d8d9cc5d1d11796a6bb76fa339d09899834882b2cc4a5a64e892"
+      },
+      "source_version": {
+        "data_version": 3837,
+        "columns": 4
+      },
+      "saved_version": {
+        "data_version": 3837,
+        "columns": 4
+      },
+      "source_entity_records": {
+        "local-id-f78d407e21fa": {
+          "id": "minecraft:pig",
+          "column": [
+            31,
+            0
+          ],
+          "parent": null,
+          "position": [
+            503.5,
+            65.0,
+            3.5
+          ],
+          "tags": [
+            "structura-parent"
+          ]
+        },
+        "local-id-f173d18b654c": {
+          "id": "minecraft:chicken",
+          "column": [
+            31,
+            0
+          ],
+          "parent": "local-id-f78d407e21fa",
+          "position": [
+            503.5,
+            65.86874997615814,
+            3.5
+          ],
+          "tags": [
+            "structura-passenger"
+          ]
+        },
+        "local-id-8a80a28d5792": {
+          "id": "minecraft:cow",
+          "column": [
+            32,
+            1
+          ],
+          "parent": null,
+          "position": [
+            519.5,
+            65.0,
+            19.5
+          ],
+          "tags": [
+            "structura-neighbor"
+          ]
+        }
+      },
+      "saved_terrain_sha256": {
+        "r.0.0.mca": "38618322e7925c235daa966ee3305c9aa0653a91b5bd536d2e102ae50e892b43",
+        "r.1.0.mca": "f2446978415db72ce73730ef4be26d15c99290baae61725180da63443c76a9de"
+      },
+      "placements": [
+        {
+          "name": "zombie_default",
+          "entity": "minecraft:zombie",
+          "point": [
+            498,
+            80,
+            4
+          ],
+          "persisted": 1,
+          "uuid": "local-id-e214a989e9c2",
+          "uuid_words": [
+            1863452334,
+            -1626452936,
+            -1728421550,
+            -1679826784
+          ],
+          "position": [
+            498.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "zombie_false",
+          "entity": "minecraft:zombie",
+          "point": [
+            502,
+            80,
+            4
+          ],
+          "requested": 0,
+          "persisted": 0,
+          "uuid": "local-id-de130ea49277",
+          "uuid_words": [
+            898269949,
+            -390446642,
+            -1230410632,
+            470784562
+          ],
+          "position": [
+            502.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "zombie_true",
+          "entity": "minecraft:zombie",
+          "point": [
+            506,
+            80,
+            4
+          ],
+          "requested": 1,
+          "persisted": 1,
+          "uuid": "local-id-ec272e72f034",
+          "uuid_words": [
+            -2076349217,
+            1423393511,
+            -1371878546,
+            175549788
+          ],
+          "position": [
+            506.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "skeleton_default",
+          "entity": "minecraft:skeleton",
+          "point": [
+            510,
+            80,
+            4
+          ],
+          "persisted": 1,
+          "uuid": "local-id-c1f491b9ec73",
+          "uuid_words": [
+            -1909570332,
+            -1191491459,
+            -1689284244,
+            -77805686
+          ],
+          "position": [
+            510.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "skeleton_false",
+          "entity": "minecraft:skeleton",
+          "point": [
+            514,
+            80,
+            4
+          ],
+          "requested": 0,
+          "persisted": 0,
+          "uuid": "local-id-695804defb5b",
+          "uuid_words": [
+            -1282286720,
+            1414545858,
+            -1568457525,
+            491533089
+          ],
+          "position": [
+            514.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "cow_default",
+          "entity": "minecraft:cow",
+          "point": [
+            518,
+            80,
+            4
+          ],
+          "persisted": 1,
+          "uuid": "local-id-14274756b3b9",
+          "uuid_words": [
+            2053808697,
+            1150438142,
+            -1321962476,
+            2095661317
+          ],
+          "position": [
+            518.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "cow_false",
+          "entity": "minecraft:cow",
+          "point": [
+            522,
+            80,
+            4
+          ],
+          "requested": 0,
+          "persisted": 0,
+          "uuid": "local-id-dd9eae54f711",
+          "uuid_words": [
+            -1890464941,
+            2022984884,
+            -2071675661,
+            1153967783
+          ],
+          "position": [
+            522.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "zombie_copy_false",
+          "entity": "minecraft:zombie",
+          "point": [
+            526,
+            80,
+            4
+          ],
+          "copyFrom": [
+            502,
+            80,
+            4
+          ],
+          "persisted": 0,
+          "uuid": "local-id-7bbb2e068ade",
+          "uuid_words": [
+            -592859308,
+            -1102821553,
+            -1460212344,
+            -1237815564
+          ],
+          "position": [
+            526.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        }
+      ],
+      "editor_command": [
+        "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/place-mob-persistence",
+        "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5/server/world",
+        "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5/placement-fixture.json",
+        "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5/expected-entities.nbt"
+      ],
+      "editor_pid": 16346,
+      "editor_exit_code": 0,
+      "placement_step": {
+        "name": "1.20.5-place",
+        "status": "passed",
+        "pid": 16345,
+        "seconds": 0.356,
+        "log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5-place.log",
+        "exit_code": 0,
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/mob-persistence.py",
+          "place",
+          "1.20.5",
+          "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5",
+          "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5-seed/corpus",
+          "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+          "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/place-mob-persistence",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ]
+      },
+      "source_provenance_sha256": "f8d590b7639bd90a261a68e181701b756abb07c964361c28571602681ca80e6b",
+      "data_version": 3837,
+      "phases": {
+        "normal-near": {
+          "status": "passed",
+          "phase": "normal-near",
+          "teleports": [
+            {
+              "position": [
+                512.5,
+                80,
+                12.5
+              ],
+              "threshold": "32 or closer",
+              "acknowledgements": 2
+            }
+          ],
+          "world_version": {
+            "data_version": 3837,
+            "columns": 4
+          },
+          "present": [
+            "zombie_default",
+            "zombie_false",
+            "zombie_true",
+            "skeleton_default",
+            "skeleton_false",
+            "cow_default",
+            "cow_false",
+            "zombie_copy_false"
+          ],
+          "gone": [],
+          "source_unchanged": true,
+          "source_entities_checked": 3,
+          "log_review": {
+            "errors": [],
+            "unclassified_warnings": []
+          },
+          "latest_log_review": {
+            "errors": [],
+            "unclassified_warnings": []
+          },
+          "runner_step": {
+            "name": "1.20.5-normal-near",
+            "status": "passed",
+            "pid": 16348,
+            "seconds": 7.623,
+            "log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5-normal-near.log",
+            "exit_code": 0,
+            "command": [
+              "/usr/bin/sandbox-exec",
+              "-p",
+              "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-B",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/mob-persistence.py",
+              "normal-near",
+              "1.20.5",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5-seed/corpus",
+              "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+              "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/place-mob-persistence",
+              "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+              "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+              "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+            ]
+          },
+          "server_pid": 16350,
+          "server_log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5/normal-near-server.log",
+          "server_log_sha256": "ebe5bde8224e552448910473c7cf98eb097b4af344e3c557e03ab2dabb22ee36",
+          "server_exit_code": 0,
+          "service_endpoint_args": [
+            "-Dminecraft.api.session.host=http://127.0.0.1:52224",
+            "-Dminecraft.api.services.host=http://127.0.0.1:52224"
+          ],
+          "console_actions": [
+            "tick freeze",
+            "forceload add 496 0 527 31",
+            "difficulty normal",
+            "gamerule doMobSpawning false",
+            "gamerule doDaylightCycle false",
+            "gamerule doWeatherCycle false",
+            "gamerule randomTickSpeed 0",
+            "time set midnight",
+            "weather clear",
+            "setblock 512 79 12 minecraft:stone",
+            "tp StructuraGrowth 512.5 80 12.5",
+            "time query gametime",
+            "tick step 20t",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "save-all flush",
+            "stop"
+          ],
+          "before_conditions": [
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;1863452334,-1626452936,-1728421550,-1679826784],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.053457
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;898269949,-390446642,-1230410632,470784562],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.045126
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-2076349217,1423393511,-1371878546,175549788],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.049944
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-1909570332,-1191491459,-1689284244,-77805686],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.049801
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-1282286720,1414545858,-1568457525,491533089],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.049902
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;2053808697,1150438142,-1321962476,2095661317],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.04989
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-1890464941,2022984884,-2071675661,1153967783],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.050094
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-592859308,-1102821553,-1460212344,-1237815564],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.000353
+            }
+          ],
+          "player_position_conditions": [
+            {
+              "condition": "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.050143
+            },
+            {
+              "condition": "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049158
+            },
+            {
+              "condition": "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049955
+            },
+            {
+              "condition": "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049808
+            },
+            {
+              "condition": "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.000266
+            },
+            {
+              "condition": "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049898
+            },
+            {
+              "condition": "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.000302
+            },
+            {
+              "condition": "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049642
+            }
+          ],
+          "checkpoints": [
+            {
+              "offset": 20,
+              "game_time": 37,
+              "conditions": [
+                "execute if entity @e[nbt={UUID:[I;1863452334,-1626452936,-1728421550,-1679826784],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;898269949,-390446642,-1230410632,470784562],PersistenceRequired:0b}]",
+                "execute if entity @e[nbt={UUID:[I;-2076349217,1423393511,-1371878546,175549788],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;-1909570332,-1191491459,-1689284244,-77805686],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;-1282286720,1414545858,-1568457525,491533089],PersistenceRequired:0b}]",
+                "execute if entity @e[nbt={UUID:[I;2053808697,1150438142,-1321962476,2095661317],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;-1890464941,2022984884,-2071675661,1153967783],PersistenceRequired:0b}]",
+                "execute if entity @e[nbt={UUID:[I;-592859308,-1102821553,-1460212344,-1237815564],PersistenceRequired:0b}]",
+                "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]"
+              ]
+            }
+          ],
+          "game_time_from": 17,
+          "game_time_to": 37
+        },
+        "normal-far": {
+          "status": "passed",
+          "phase": "normal-far",
+          "teleports": [
+            {
+              "position": [
+                512.5,
+                80,
+                12.5
+              ],
+              "threshold": "32 or closer",
+              "acknowledgements": 2
+            },
+            {
+              "position": [
+                672.5,
+                80,
+                12.5
+              ],
+              "threshold": "129 or farther",
+              "acknowledgements": 3
+            }
+          ],
+          "world_version": {
+            "data_version": 3837,
+            "columns": 4
+          },
+          "present": [
+            "zombie_default",
+            "zombie_true",
+            "skeleton_default",
+            "cow_default",
+            "cow_false"
+          ],
+          "gone": [
+            "skeleton_false",
+            "zombie_copy_false",
+            "zombie_false"
+          ],
+          "source_unchanged": true,
+          "source_entities_checked": 3,
+          "log_review": {
+            "errors": [],
+            "unclassified_warnings": []
+          },
+          "latest_log_review": {
+            "errors": [],
+            "unclassified_warnings": []
+          },
+          "runner_step": {
+            "name": "1.20.5-normal-far",
+            "status": "passed",
+            "pid": 16359,
+            "seconds": 8.364,
+            "log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5-normal-far.log",
+            "exit_code": 0,
+            "command": [
+              "/usr/bin/sandbox-exec",
+              "-p",
+              "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-B",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/mob-persistence.py",
+              "normal-far",
+              "1.20.5",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5-seed/corpus",
+              "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+              "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/place-mob-persistence",
+              "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+              "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+              "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+            ]
+          },
+          "server_pid": 16360,
+          "server_log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5/normal-far-server.log",
+          "server_log_sha256": "10f8bec8d1b9a46bfc2c9f831d4390265168046908787d7b8cec568abca1ae3c",
+          "server_exit_code": 0,
+          "service_endpoint_args": [
+            "-Dminecraft.api.session.host=http://127.0.0.1:52228",
+            "-Dminecraft.api.services.host=http://127.0.0.1:52228"
+          ],
+          "console_actions": [
+            "tick freeze",
+            "forceload add 496 0 527 31",
+            "forceload add 672 12",
+            "difficulty normal",
+            "gamerule doMobSpawning false",
+            "gamerule doDaylightCycle false",
+            "gamerule doWeatherCycle false",
+            "gamerule randomTickSpeed 0",
+            "time set midnight",
+            "weather clear",
+            "setblock 512 79 12 minecraft:stone",
+            "setblock 672 79 12 minecraft:stone",
+            "tp StructuraGrowth 512.5 80 12.5",
+            "tp StructuraGrowth 672.5 80 12.5",
+            "time query gametime",
+            "tick step 20t",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "save-all flush",
+            "stop"
+          ],
+          "before_conditions": [
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;1863452334,-1626452936,-1728421550,-1679826784],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.05034
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;898269949,-390446642,-1230410632,470784562],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.044919
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-2076349217,1423393511,-1371878546,175549788],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.049954
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-1909570332,-1191491459,-1689284244,-77805686],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.04983
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-1282286720,1414545858,-1568457525,491533089],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.000344
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;2053808697,1150438142,-1321962476,2095661317],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.049675
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-1890464941,2022984884,-2071675661,1153967783],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.049961
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-592859308,-1102821553,-1460212344,-1237815564],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.049909
+            }
+          ],
+          "player_position_conditions": [
+            {
+              "condition": "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.04879
+            },
+            {
+              "condition": "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049216
+            },
+            {
+              "condition": "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.050029
+            },
+            {
+              "condition": "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049868
+            },
+            {
+              "condition": "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.050312
+            },
+            {
+              "condition": "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049803
+            },
+            {
+              "condition": "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049745
+            },
+            {
+              "condition": "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049924
+            },
+            {
+              "condition": "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.050057
+            },
+            {
+              "condition": "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.049546
+            },
+            {
+              "condition": "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.050076
+            },
+            {
+              "condition": "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.050176
+            },
+            {
+              "condition": "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.049966
+            },
+            {
+              "condition": "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.051371
+            },
+            {
+              "condition": "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.048468
+            },
+            {
+              "condition": "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.04976
+            }
+          ],
+          "checkpoints": [
+            {
+              "offset": 20,
+              "game_time": 58,
+              "conditions": [
+                "execute if entity @e[nbt={UUID:[I;1863452334,-1626452936,-1728421550,-1679826784],PersistenceRequired:1b}]",
+                "execute unless entity @e[nbt={UUID:[I;898269949,-390446642,-1230410632,470784562]}]",
+                "execute if entity @e[nbt={UUID:[I;-2076349217,1423393511,-1371878546,175549788],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;-1909570332,-1191491459,-1689284244,-77805686],PersistenceRequired:1b}]",
+                "execute unless entity @e[nbt={UUID:[I;-1282286720,1414545858,-1568457525,491533089]}]",
+                "execute if entity @e[nbt={UUID:[I;2053808697,1150438142,-1321962476,2095661317],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;-1890464941,2022984884,-2071675661,1153967783],PersistenceRequired:0b}]",
+                "execute unless entity @e[nbt={UUID:[I;-592859308,-1102821553,-1460212344,-1237815564]}]",
+                "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]"
+              ]
+            }
+          ],
+          "game_time_from": 38,
+          "game_time_to": 58
+        },
+        "peaceful-near": {
+          "status": "passed",
+          "phase": "peaceful-near",
+          "teleports": [
+            {
+              "position": [
+                512.5,
+                80,
+                12.5
+              ],
+              "threshold": "32 or closer",
+              "acknowledgements": 2
+            }
+          ],
+          "world_version": {
+            "data_version": 3837,
+            "columns": 4
+          },
+          "present": [
+            "cow_default",
+            "cow_false"
+          ],
+          "gone": [
+            "skeleton_default",
+            "skeleton_false",
+            "zombie_copy_false",
+            "zombie_default",
+            "zombie_false",
+            "zombie_true"
+          ],
+          "source_unchanged": true,
+          "source_entities_checked": 3,
+          "log_review": {
+            "errors": [],
+            "unclassified_warnings": []
+          },
+          "latest_log_review": {
+            "errors": [],
+            "unclassified_warnings": []
+          },
+          "runner_step": {
+            "name": "1.20.5-peaceful-near",
+            "status": "passed",
+            "pid": 16370,
+            "seconds": 7.871,
+            "log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5-peaceful-near.log",
+            "exit_code": 0,
+            "command": [
+              "/usr/bin/sandbox-exec",
+              "-p",
+              "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-B",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/mob-persistence.py",
+              "peaceful-near",
+              "1.20.5",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5-seed/corpus",
+              "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+              "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/place-mob-persistence",
+              "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+              "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+              "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+            ]
+          },
+          "server_pid": 16371,
+          "server_log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5/peaceful-near-server.log",
+          "server_log_sha256": "f1040f30b381f3e2e8885d90967d2fef4ddfce66baef566095343d9bd27ffbc4",
+          "server_exit_code": 0,
+          "service_endpoint_args": [
+            "-Dminecraft.api.session.host=http://127.0.0.1:52232",
+            "-Dminecraft.api.services.host=http://127.0.0.1:52232"
+          ],
+          "console_actions": [
+            "tick freeze",
+            "forceload add 496 0 527 31",
+            "difficulty normal",
+            "gamerule doMobSpawning false",
+            "gamerule doDaylightCycle false",
+            "gamerule doWeatherCycle false",
+            "gamerule randomTickSpeed 0",
+            "time set midnight",
+            "weather clear",
+            "setblock 512 79 12 minecraft:stone",
+            "tp StructuraGrowth 512.5 80 12.5",
+            "difficulty peaceful",
+            "time query gametime",
+            "tick step 20t",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "save-all flush",
+            "stop"
+          ],
+          "before_conditions": [
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;1863452334,-1626452936,-1728421550,-1679826784],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.05102
+            },
+            {
+              "condition": "execute unless entity @e[nbt={UUID:[I;898269949,-390446642,-1230410632,470784562]}]",
+              "attempts": 1,
+              "seconds": 0.043788
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-2076349217,1423393511,-1371878546,175549788],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.049782
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-1909570332,-1191491459,-1689284244,-77805686],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.049911
+            },
+            {
+              "condition": "execute unless entity @e[nbt={UUID:[I;-1282286720,1414545858,-1568457525,491533089]}]",
+              "attempts": 1,
+              "seconds": 0.000329
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;2053808697,1150438142,-1321962476,2095661317],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.000399
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-1890464941,2022984884,-2071675661,1153967783],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.000329
+            },
+            {
+              "condition": "execute unless entity @e[nbt={UUID:[I;-592859308,-1102821553,-1460212344,-1237815564]}]",
+              "attempts": 1,
+              "seconds": 0.000304
+            }
+          ],
+          "player_position_conditions": [
+            {
+              "condition": "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.000691
+            },
+            {
+              "condition": "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.000244
+            },
+            {
+              "condition": "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.048534
+            },
+            {
+              "condition": "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.048376
+            },
+            {
+              "condition": "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.047854
+            },
+            {
+              "condition": "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049833
+            },
+            {
+              "condition": "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049933
+            },
+            {
+              "condition": "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049987
+            }
+          ],
+          "checkpoints": [
+            {
+              "offset": 20,
+              "game_time": 79,
+              "conditions": [
+                "execute unless entity @e[nbt={UUID:[I;1863452334,-1626452936,-1728421550,-1679826784]}]",
+                "execute unless entity @e[nbt={UUID:[I;898269949,-390446642,-1230410632,470784562]}]",
+                "execute unless entity @e[nbt={UUID:[I;-2076349217,1423393511,-1371878546,175549788]}]",
+                "execute unless entity @e[nbt={UUID:[I;-1909570332,-1191491459,-1689284244,-77805686]}]",
+                "execute unless entity @e[nbt={UUID:[I;-1282286720,1414545858,-1568457525,491533089]}]",
+                "execute if entity @e[nbt={UUID:[I;2053808697,1150438142,-1321962476,2095661317],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;-1890464941,2022984884,-2071675661,1153967783],PersistenceRequired:0b}]",
+                "execute unless entity @e[nbt={UUID:[I;-592859308,-1102821553,-1460212344,-1237815564]}]",
+                "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]"
+              ]
+            }
+          ],
+          "game_time_from": 59,
+          "game_time_to": 79
+        }
+      },
+      "corpus_creation": {
+        "name": "1.20.5-seed",
+        "status": "passed",
+        "pid": 16334,
+        "seconds": 5.586,
+        "log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5-seed.log",
+        "exit_code": 0,
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/mob-persistence.py",
+          "seed",
+          "1.20.5",
+          "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5-seed",
+          "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.20.5-seed/corpus",
+          "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+          "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/place-mob-persistence",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ]
+      },
+      "native_server_command_example": [
+        "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+        "-Dminecraft.api.session.host=http://127.0.0.1:52224",
+        "-Dminecraft.api.services.host=http://127.0.0.1:52224",
+        "-Xms256M",
+        "-Xmx1G",
+        "-XX:ActiveProcessorCount=2",
+        "-Djava.awt.headless=true",
+        "-cp",
+        "<LOCAL>/Library/Application Support/minecraft/versions/1.20.5/1.20.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.2.9/brigadier-1.2.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/7.0.14/datafixerupper-7.0.14.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+        "net.minecraft.server.Main",
+        "--nogui"
+      ]
+    },
+    "1.21.1": {
+      "source_world": "<PROJECT>/fixtures/vanilla-server/1.21.1-r3",
+      "source_inventory": {
+        "provenance.json": "046e7738e89bb0e5436a1b7a5c45d8aa18d2c9788bcaf47074bd9273be9f60cc",
+        "level.dat": "398ea930b7407935f3243ecb6483254bcb421e673bbca63efd2da4b46f91f102",
+        "region/r.0.0.mca": "c1f47bdc6fa1b831751e0bfbc62aa570b4d2f79491f59f1f856abbe01a8c5c58",
+        "region/r.1.0.mca": "b55e39a9f31d7fe629db42a329e8ed369e225a7ff2c318fa9a44b51398d0e8ef",
+        "entities/r.0.0.mca": "cd335b36ecceb7f85ca0bcb1b4beda654bc646d8e4a41b8ec5d7a7db880baa8c",
+        "entities/r.1.0.mca": "2c4b9a8f22f8e5a5ba5e243cbcb952cea37eaaf54639bffa8582ff7c7907d5f0"
+      },
+      "source_version": {
+        "data_version": 3955,
+        "columns": 4
+      },
+      "saved_version": {
+        "data_version": 3955,
+        "columns": 4
+      },
+      "source_entity_records": {
+        "local-id-5cf41e9b641b": {
+          "id": "minecraft:pig",
+          "column": [
+            31,
+            0
+          ],
+          "parent": null,
+          "position": [
+            503.5,
+            65.0,
+            3.5
+          ],
+          "tags": [
+            "structura-parent"
+          ]
+        },
+        "local-id-46945b2ca4bb": {
+          "id": "minecraft:chicken",
+          "column": [
+            31,
+            0
+          ],
+          "parent": "local-id-5cf41e9b641b",
+          "position": [
+            503.5,
+            65.86874997615814,
+            3.5
+          ],
+          "tags": [
+            "structura-passenger"
+          ]
+        },
+        "local-id-ead19d4b8cb2": {
+          "id": "minecraft:cow",
+          "column": [
+            32,
+            1
+          ],
+          "parent": null,
+          "position": [
+            519.5,
+            65.0,
+            19.5
+          ],
+          "tags": [
+            "structura-neighbor"
+          ]
+        }
+      },
+      "saved_terrain_sha256": {
+        "r.0.0.mca": "c1f47bdc6fa1b831751e0bfbc62aa570b4d2f79491f59f1f856abbe01a8c5c58",
+        "r.1.0.mca": "b55e39a9f31d7fe629db42a329e8ed369e225a7ff2c318fa9a44b51398d0e8ef"
+      },
+      "placements": [
+        {
+          "name": "zombie_default",
+          "entity": "minecraft:zombie",
+          "point": [
+            498,
+            80,
+            4
+          ],
+          "persisted": 1,
+          "uuid": "local-id-5309f884be8c",
+          "uuid_words": [
+            -655106984,
+            -103921216,
+            -1792132554,
+            1762937460
+          ],
+          "position": [
+            498.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "zombie_false",
+          "entity": "minecraft:zombie",
+          "point": [
+            502,
+            80,
+            4
+          ],
+          "requested": 0,
+          "persisted": 0,
+          "uuid": "local-id-54feafc23807",
+          "uuid_words": [
+            -1755918456,
+            433146535,
+            -1943355881,
+            2122648827
+          ],
+          "position": [
+            502.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "zombie_true",
+          "entity": "minecraft:zombie",
+          "point": [
+            506,
+            80,
+            4
+          ],
+          "requested": 1,
+          "persisted": 1,
+          "uuid": "local-id-e80cd547f740",
+          "uuid_words": [
+            -580217894,
+            1819035848,
+            -1262988423,
+            721337790
+          ],
+          "position": [
+            506.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "skeleton_default",
+          "entity": "minecraft:skeleton",
+          "point": [
+            510,
+            80,
+            4
+          ],
+          "persisted": 1,
+          "uuid": "local-id-49b0c2b331bf",
+          "uuid_words": [
+            1509878798,
+            932662843,
+            -1704293170,
+            -1668642577
+          ],
+          "position": [
+            510.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "skeleton_false",
+          "entity": "minecraft:skeleton",
+          "point": [
+            514,
+            80,
+            4
+          ],
+          "requested": 0,
+          "persisted": 0,
+          "uuid": "local-id-162e0580bc77",
+          "uuid_words": [
+            -1375238886,
+            154881122,
+            -1884439218,
+            -852218088
+          ],
+          "position": [
+            514.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "cow_default",
+          "entity": "minecraft:cow",
+          "point": [
+            518,
+            80,
+            4
+          ],
+          "persisted": 1,
+          "uuid": "local-id-1c344fa3e21c",
+          "uuid_words": [
+            -226171198,
+            2035896043,
+            -1232600145,
+            -474248740
+          ],
+          "position": [
+            518.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "cow_false",
+          "entity": "minecraft:cow",
+          "point": [
+            522,
+            80,
+            4
+          ],
+          "requested": 0,
+          "persisted": 0,
+          "uuid": "local-id-b61142b07076",
+          "uuid_words": [
+            -1169470018,
+            1157778403,
+            -1570385000,
+            -1521302460
+          ],
+          "position": [
+            522.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        },
+        {
+          "name": "zombie_copy_false",
+          "entity": "minecraft:zombie",
+          "point": [
+            526,
+            80,
+            4
+          ],
+          "copyFrom": [
+            502,
+            80,
+            4
+          ],
+          "persisted": 0,
+          "uuid": "local-id-0abc1d515977",
+          "uuid_words": [
+            -148762924,
+            -912700713,
+            -1648917483,
+            -445487480
+          ],
+          "position": [
+            526.5,
+            80.0,
+            4.5
+          ],
+          "persistence_nbt_tag": 1
+        }
+      ],
+      "editor_command": [
+        "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/place-mob-persistence",
+        "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.21.1/server/world",
+        "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.21.1/placement-fixture.json",
+        "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.21.1/expected-entities.nbt"
+      ],
+      "editor_pid": 16386,
+      "editor_exit_code": 0,
+      "placement_step": {
+        "name": "1.21.1-place",
+        "status": "passed",
+        "pid": 16384,
+        "seconds": 0.366,
+        "log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.21.1-place.log",
+        "exit_code": 0,
+        "command": [
+          "/usr/bin/sandbox-exec",
+          "-p",
+          "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+          "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+          "-B",
+          "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/mob-persistence.py",
+          "place",
+          "1.21.1",
+          "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.21.1",
+          "<PROJECT>/fixtures/vanilla-server/1.21.1-r3",
+          "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+          "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/place-mob-persistence",
+          "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+          "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+          "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+        ]
+      },
+      "source_provenance_sha256": "046e7738e89bb0e5436a1b7a5c45d8aa18d2c9788bcaf47074bd9273be9f60cc",
+      "data_version": 3955,
+      "phases": {
+        "normal-near": {
+          "status": "passed",
+          "phase": "normal-near",
+          "teleports": [
+            {
+              "position": [
+                512.5,
+                80,
+                12.5
+              ],
+              "threshold": "32 or closer",
+              "acknowledgements": 2
+            }
+          ],
+          "world_version": {
+            "data_version": 3955,
+            "columns": 4
+          },
+          "present": [
+            "zombie_default",
+            "zombie_false",
+            "zombie_true",
+            "skeleton_default",
+            "skeleton_false",
+            "cow_default",
+            "cow_false",
+            "zombie_copy_false"
+          ],
+          "gone": [],
+          "source_unchanged": true,
+          "source_entities_checked": 3,
+          "log_review": {
+            "errors": [],
+            "unclassified_warnings": []
+          },
+          "latest_log_review": {
+            "errors": [],
+            "unclassified_warnings": []
+          },
+          "runner_step": {
+            "name": "1.21.1-normal-near",
+            "status": "passed",
+            "pid": 16387,
+            "seconds": 7.677,
+            "log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.21.1-normal-near.log",
+            "exit_code": 0,
+            "command": [
+              "/usr/bin/sandbox-exec",
+              "-p",
+              "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-B",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/mob-persistence.py",
+              "normal-near",
+              "1.21.1",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.21.1",
+              "<PROJECT>/fixtures/vanilla-server/1.21.1-r3",
+              "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+              "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/place-mob-persistence",
+              "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+              "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+              "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+            ]
+          },
+          "server_pid": 16388,
+          "server_log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.21.1/normal-near-server.log",
+          "server_log_sha256": "989a7ca388b2fa3110e3a60746289c54c0d7128998eaa9d7bfce62ffcd97f281",
+          "server_exit_code": 0,
+          "service_endpoint_args": [
+            "-Dminecraft.api.session.host=http://127.0.0.1:52238",
+            "-Dminecraft.api.services.host=http://127.0.0.1:52238"
+          ],
+          "console_actions": [
+            "tick freeze",
+            "forceload add 496 0 527 31",
+            "difficulty normal",
+            "gamerule doMobSpawning false",
+            "gamerule doDaylightCycle false",
+            "gamerule doWeatherCycle false",
+            "gamerule randomTickSpeed 0",
+            "time set midnight",
+            "weather clear",
+            "setblock 512 79 12 minecraft:stone",
+            "tp StructuraGrowth 512.5 80 12.5",
+            "time query gametime",
+            "tick step 20t",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "save-all flush",
+            "stop"
+          ],
+          "before_conditions": [
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-655106984,-103921216,-1792132554,1762937460],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.053096
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-1755918456,433146535,-1943355881,2122648827],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.045757
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-580217894,1819035848,-1262988423,721337790],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.049926
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;1509878798,932662843,-1704293170,-1668642577],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.049804
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-1375238886,154881122,-1884439218,-852218088],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.049972
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-226171198,2035896043,-1232600145,-474248740],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.04994
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-1169470018,1157778403,-1570385000,-1521302460],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.049964
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-148762924,-912700713,-1648917483,-445487480],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.049914
+            }
+          ],
+          "player_position_conditions": [
+            {
+              "condition": "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.000652
+            },
+            {
+              "condition": "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049401
+            },
+            {
+              "condition": "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049188
+            },
+            {
+              "condition": "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049927
+            },
+            {
+              "condition": "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.050034
+            },
+            {
+              "condition": "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049917
+            },
+            {
+              "condition": "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.05005
+            },
+            {
+              "condition": "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.000259
+            }
+          ],
+          "checkpoints": [
+            {
+              "offset": 20,
+              "game_time": 31,
+              "conditions": [
+                "execute if entity @e[nbt={UUID:[I;-655106984,-103921216,-1792132554,1762937460],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;-1755918456,433146535,-1943355881,2122648827],PersistenceRequired:0b}]",
+                "execute if entity @e[nbt={UUID:[I;-580217894,1819035848,-1262988423,721337790],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;1509878798,932662843,-1704293170,-1668642577],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;-1375238886,154881122,-1884439218,-852218088],PersistenceRequired:0b}]",
+                "execute if entity @e[nbt={UUID:[I;-226171198,2035896043,-1232600145,-474248740],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;-1169470018,1157778403,-1570385000,-1521302460],PersistenceRequired:0b}]",
+                "execute if entity @e[nbt={UUID:[I;-148762924,-912700713,-1648917483,-445487480],PersistenceRequired:0b}]",
+                "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]"
+              ]
+            }
+          ],
+          "game_time_from": 11,
+          "game_time_to": 31
+        },
+        "normal-far": {
+          "status": "passed",
+          "phase": "normal-far",
+          "teleports": [
+            {
+              "position": [
+                512.5,
+                80,
+                12.5
+              ],
+              "threshold": "32 or closer",
+              "acknowledgements": 2
+            },
+            {
+              "position": [
+                672.5,
+                80,
+                12.5
+              ],
+              "threshold": "129 or farther",
+              "acknowledgements": 3
+            }
+          ],
+          "world_version": {
+            "data_version": 3955,
+            "columns": 4
+          },
+          "present": [
+            "zombie_default",
+            "zombie_true",
+            "skeleton_default",
+            "cow_default",
+            "cow_false"
+          ],
+          "gone": [
+            "skeleton_false",
+            "zombie_copy_false",
+            "zombie_false"
+          ],
+          "source_unchanged": true,
+          "source_entities_checked": 3,
+          "log_review": {
+            "errors": [],
+            "unclassified_warnings": []
+          },
+          "latest_log_review": {
+            "errors": [],
+            "unclassified_warnings": []
+          },
+          "runner_step": {
+            "name": "1.21.1-normal-far",
+            "status": "passed",
+            "pid": 16399,
+            "seconds": 7.602,
+            "log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.21.1-normal-far.log",
+            "exit_code": 0,
+            "command": [
+              "/usr/bin/sandbox-exec",
+              "-p",
+              "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-B",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/mob-persistence.py",
+              "normal-far",
+              "1.21.1",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.21.1",
+              "<PROJECT>/fixtures/vanilla-server/1.21.1-r3",
+              "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+              "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/place-mob-persistence",
+              "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+              "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+              "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+            ]
+          },
+          "server_pid": 16400,
+          "server_log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.21.1/normal-far-server.log",
+          "server_log_sha256": "cd1be4004d8bdf813a75a657371c959f846db7f3c239ad9c1e2a5493e915e88d",
+          "server_exit_code": 0,
+          "service_endpoint_args": [
+            "-Dminecraft.api.session.host=http://127.0.0.1:52242",
+            "-Dminecraft.api.services.host=http://127.0.0.1:52242"
+          ],
+          "console_actions": [
+            "tick freeze",
+            "forceload add 496 0 527 31",
+            "forceload add 672 12",
+            "difficulty normal",
+            "gamerule doMobSpawning false",
+            "gamerule doDaylightCycle false",
+            "gamerule doWeatherCycle false",
+            "gamerule randomTickSpeed 0",
+            "time set midnight",
+            "weather clear",
+            "setblock 512 79 12 minecraft:stone",
+            "setblock 672 79 12 minecraft:stone",
+            "tp StructuraGrowth 512.5 80 12.5",
+            "tp StructuraGrowth 672.5 80 12.5",
+            "time query gametime",
+            "tick step 20t",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "save-all flush",
+            "stop"
+          ],
+          "before_conditions": [
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-655106984,-103921216,-1792132554,1762937460],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.05137
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-1755918456,433146535,-1943355881,2122648827],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.045188
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-580217894,1819035848,-1262988423,721337790],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.049626
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;1509878798,932662843,-1704293170,-1668642577],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.050038
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-1375238886,154881122,-1884439218,-852218088],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.000349
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-226171198,2035896043,-1232600145,-474248740],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.049591
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-1169470018,1157778403,-1570385000,-1521302460],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.050062
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-148762924,-912700713,-1648917483,-445487480],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.049981
+            }
+          ],
+          "player_position_conditions": [
+            {
+              "condition": "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.000703
+            },
+            {
+              "condition": "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.035752
+            },
+            {
+              "condition": "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.053338
+            },
+            {
+              "condition": "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049718
+            },
+            {
+              "condition": "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.047331
+            },
+            {
+              "condition": "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.048938
+            },
+            {
+              "condition": "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049856
+            },
+            {
+              "condition": "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049874
+            },
+            {
+              "condition": "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.000475
+            },
+            {
+              "condition": "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.049625
+            },
+            {
+              "condition": "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.049517
+            },
+            {
+              "condition": "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.05017
+            },
+            {
+              "condition": "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.000316
+            },
+            {
+              "condition": "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.049409
+            },
+            {
+              "condition": "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.050133
+            },
+            {
+              "condition": "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+              "attempts": 1,
+              "seconds": 0.049971
+            }
+          ],
+          "checkpoints": [
+            {
+              "offset": 20,
+              "game_time": 52,
+              "conditions": [
+                "execute if entity @e[nbt={UUID:[I;-655106984,-103921216,-1792132554,1762937460],PersistenceRequired:1b}]",
+                "execute unless entity @e[nbt={UUID:[I;-1755918456,433146535,-1943355881,2122648827]}]",
+                "execute if entity @e[nbt={UUID:[I;-580217894,1819035848,-1262988423,721337790],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;1509878798,932662843,-1704293170,-1668642577],PersistenceRequired:1b}]",
+                "execute unless entity @e[nbt={UUID:[I;-1375238886,154881122,-1884439218,-852218088]}]",
+                "execute if entity @e[nbt={UUID:[I;-226171198,2035896043,-1232600145,-474248740],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;-1169470018,1157778403,-1570385000,-1521302460],PersistenceRequired:0b}]",
+                "execute unless entity @e[nbt={UUID:[I;-148762924,-912700713,-1648917483,-445487480]}]",
+                "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]",
+                "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=129..]"
+              ]
+            }
+          ],
+          "game_time_from": 32,
+          "game_time_to": 52
+        },
+        "peaceful-near": {
+          "status": "passed",
+          "phase": "peaceful-near",
+          "teleports": [
+            {
+              "position": [
+                512.5,
+                80,
+                12.5
+              ],
+              "threshold": "32 or closer",
+              "acknowledgements": 2
+            }
+          ],
+          "world_version": {
+            "data_version": 3955,
+            "columns": 4
+          },
+          "present": [
+            "cow_default",
+            "cow_false"
+          ],
+          "gone": [
+            "skeleton_default",
+            "skeleton_false",
+            "zombie_copy_false",
+            "zombie_default",
+            "zombie_false",
+            "zombie_true"
+          ],
+          "source_unchanged": true,
+          "source_entities_checked": 3,
+          "log_review": {
+            "errors": [],
+            "unclassified_warnings": []
+          },
+          "latest_log_review": {
+            "errors": [],
+            "unclassified_warnings": []
+          },
+          "runner_step": {
+            "name": "1.21.1-peaceful-near",
+            "status": "passed",
+            "pid": 16410,
+            "seconds": 7.305,
+            "log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.21.1-peaceful-near.log",
+            "exit_code": 0,
+            "command": [
+              "/usr/bin/sandbox-exec",
+              "-p",
+              "(version 1) (allow default) (deny network-outbound) (allow network-outbound (remote ip \"localhost:*\"))",
+              "/Applications/Xcode.app/Contents/Developer/usr/bin/python3",
+              "-B",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/mob-persistence.py",
+              "peaceful-near",
+              "1.21.1",
+              "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.21.1",
+              "<PROJECT>/fixtures/vanilla-server/1.21.1-r3",
+              "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/structura-world-oracle",
+              "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/place-mob-persistence",
+              "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1",
+              "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+              "<PROJECT>/build/minecraft-runtime/1.21.1/eula.txt"
+            ]
+          },
+          "server_pid": 16411,
+          "server_log": "<PROJECT>/build/dev/runs/20261129T033946.943788Z-5dfb08/1.21.1/peaceful-near-server.log",
+          "server_log_sha256": "9e3f9519a83163286b40f0b8601951b43afde260994721aaeb6d56c716465f46",
+          "server_exit_code": 0,
+          "service_endpoint_args": [
+            "-Dminecraft.api.session.host=http://127.0.0.1:52246",
+            "-Dminecraft.api.services.host=http://127.0.0.1:52246"
+          ],
+          "console_actions": [
+            "tick freeze",
+            "forceload add 496 0 527 31",
+            "difficulty normal",
+            "gamerule doMobSpawning false",
+            "gamerule doDaylightCycle false",
+            "gamerule doWeatherCycle false",
+            "gamerule randomTickSpeed 0",
+            "time set midnight",
+            "weather clear",
+            "setblock 512 79 12 minecraft:stone",
+            "tp StructuraGrowth 512.5 80 12.5",
+            "difficulty peaceful",
+            "time query gametime",
+            "tick step 20t",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "time query gametime",
+            "save-all flush",
+            "stop"
+          ],
+          "before_conditions": [
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-655106984,-103921216,-1792132554,1762937460],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.062732
+            },
+            {
+              "condition": "execute unless entity @e[nbt={UUID:[I;-1755918456,433146535,-1943355881,2122648827]}]",
+              "attempts": 1,
+              "seconds": 0.031418
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-580217894,1819035848,-1262988423,721337790],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.049973
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;1509878798,932662843,-1704293170,-1668642577],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.049913
+            },
+            {
+              "condition": "execute unless entity @e[nbt={UUID:[I;-1375238886,154881122,-1884439218,-852218088]}]",
+              "attempts": 1,
+              "seconds": 0.04996
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-226171198,2035896043,-1232600145,-474248740],PersistenceRequired:1b}]",
+              "attempts": 1,
+              "seconds": 0.049918
+            },
+            {
+              "condition": "execute if entity @e[nbt={UUID:[I;-1169470018,1157778403,-1570385000,-1521302460],PersistenceRequired:0b}]",
+              "attempts": 1,
+              "seconds": 0.050017
+            },
+            {
+              "condition": "execute unless entity @e[nbt={UUID:[I;-148762924,-912700713,-1648917483,-445487480]}]",
+              "attempts": 1,
+              "seconds": 0.049996
+            }
+          ],
+          "player_position_conditions": [
+            {
+              "condition": "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.000873
+            },
+            {
+              "condition": "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.051875
+            },
+            {
+              "condition": "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.031523
+            },
+            {
+              "condition": "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.035215
+            },
+            {
+              "condition": "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.049883
+            },
+            {
+              "condition": "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.05384
+            },
+            {
+              "condition": "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.04957
+            },
+            {
+              "condition": "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+              "attempts": 1,
+              "seconds": 0.066304
+            }
+          ],
+          "checkpoints": [
+            {
+              "offset": 20,
+              "game_time": 73,
+              "conditions": [
+                "execute unless entity @e[nbt={UUID:[I;-655106984,-103921216,-1792132554,1762937460]}]",
+                "execute unless entity @e[nbt={UUID:[I;-1755918456,433146535,-1943355881,2122648827]}]",
+                "execute unless entity @e[nbt={UUID:[I;-580217894,1819035848,-1262988423,721337790]}]",
+                "execute unless entity @e[nbt={UUID:[I;1509878798,932662843,-1704293170,-1668642577]}]",
+                "execute unless entity @e[nbt={UUID:[I;-1375238886,154881122,-1884439218,-852218088]}]",
+                "execute if entity @e[nbt={UUID:[I;-226171198,2035896043,-1232600145,-474248740],PersistenceRequired:1b}]",
+                "execute if entity @e[nbt={UUID:[I;-1169470018,1157778403,-1570385000,-1521302460],PersistenceRequired:0b}]",
+                "execute unless entity @e[nbt={UUID:[I;-148762924,-912700713,-1648917483,-445487480]}]",
+                "execute positioned 498.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 502.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 506.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 510.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 514.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 518.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 522.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]",
+                "execute positioned 526.5 80.0 4.5 if entity @a[name=StructuraGrowth,gamemode=survival,distance=..32]"
+              ]
+            }
+          ],
+          "game_time_from": 53,
+          "game_time_to": 73
+        }
+      },
+      "native_server_command_example": [
+        "<LOCAL>/Library/Java/JavaVirtualMachines/corretto-21.0.10/Contents/Home/bin/java",
+        "-Dminecraft.api.session.host=http://127.0.0.1:52238",
+        "-Dminecraft.api.services.host=http://127.0.0.1:52238",
+        "-Xms256M",
+        "-Xmx1G",
+        "-XX:ActiveProcessorCount=2",
+        "-Djava.awt.headless=true",
+        "-cp",
+        "<LOCAL>/Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/ca/weblite/java-objc-bridge/1.1/java-objc-bridge-1.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/github/oshi/oshi-core/6.4.10/oshi-core-6.4.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/code/gson/gson/2.10.1/gson-2.10.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/failureaccess/1.0.1/failureaccess-1.0.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/google/guava/guava/32.1.2-jre/guava-32.1.2-jre.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/ibm/icu/icu4j/73.2/icu4j-73.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/authlib/6.0.54/authlib-6.0.54.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/blocklist/1.0.10/blocklist-1.0.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/brigadier/1.3.10/brigadier-1.3.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/datafixerupper/8.0.16/datafixerupper-8.0.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/logging/1.2.7/logging-1.2.7.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/patchy/2.2.10/patchy-2.2.10.jar:<LOCAL>/Library/Application Support/minecraft/libraries/com/mojang/text2speech/1.17.9/text2speech-1.17.9.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-codec/commons-codec/1.16.0/commons-codec-1.16.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-io/commons-io/2.15.1/commons-io-2.15.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/commons-logging/commons-logging/1.2/commons-logging-1.2.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-buffer/4.1.97.Final/netty-buffer-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-codec/4.1.97.Final/netty-codec-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-common/4.1.97.Final/netty-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-handler/4.1.97.Final/netty-handler-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-resolver/4.1.97.Final/netty-resolver-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-classes-epoll/4.1.97.Final/netty-transport-classes-epoll-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport-native-unix-common/4.1.97.Final/netty-transport-native-unix-common-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/io/netty/netty-transport/4.1.97.Final/netty-transport-4.1.97.Final.jar:<LOCAL>/Library/Application Support/minecraft/libraries/it/unimi/dsi/fastutil/8.5.12/fastutil-8.5.12.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna-platform/5.14.0/jna-platform-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/java/dev/jna/jna/5.14.0/jna-5.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/net/sf/jopt-simple/jopt-simple/5.0.4/jopt-simple-5.0.4.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-compress/1.26.0/commons-compress-1.26.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/commons/commons-lang3/3.14.0/commons-lang3-3.14.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpclient/4.5.13/httpclient-4.5.13.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/httpcomponents/httpcore/4.4.16/httpcore-4.4.16.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-api/2.22.1/log4j-api-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-core/2.22.1/log4j-core-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/apache/logging/log4j/log4j-slf4j2-impl/2.22.1/log4j-slf4j2-impl-2.22.1.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/jcraft/jorbis/0.0.17/jorbis-0.0.17.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/joml/joml/1.10.5/joml-1.10.5.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-freetype/3.3.3/lwjgl-freetype-3.3.3-natives-macos-patch.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-glfw/3.3.3/lwjgl-glfw-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-jemalloc/3.3.3/lwjgl-jemalloc-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-openal/3.3.3/lwjgl-openal-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-opengl/3.3.3/lwjgl-opengl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-stb/3.3.3/lwjgl-stb-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl-tinyfd/3.3.3/lwjgl-tinyfd-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lwjgl/lwjgl/3.3.3/lwjgl-3.3.3-natives-macos-arm64.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/lz4/lz4-java/1.8.0/lz4-java-1.8.0.jar:<LOCAL>/Library/Application Support/minecraft/libraries/org/slf4j/slf4j-api/2.0.9/slf4j-api-2.0.9.jar",
+        "net.minecraft.server.Main",
+        "--nogui"
+      ]
+    }
+  },
+  "placement_program": {
+    "name": "compile-entity-placement",
+    "status": "passed",
+    "pid": 16248,
+    "seconds": 0.398,
+    "log": "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/compile-entity-placement.log",
+    "exit_code": 0,
+    "command_before_cached_objects": [
+      "/usr/bin/xcrun",
+      "swiftc",
+      "-parse-as-library",
+      "-target",
+      "arm64-apple-macosx15.0",
+      "-sdk",
+      "/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk",
+      "-package-name",
+      "modules",
+      "-I",
+      "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/Modules",
+      "-module-cache-path",
+      "<PROJECT>/build/dev/derived/swift-debug/arm64-apple-macosx/debug/ModuleCache",
+      "-Xcc",
+      "-fmodule-map-file=<PROJECT>/Modules/Engine/RenderStyle/include/module.modulemap",
+      "-Xcc",
+      "-I",
+      "-Xcc",
+      "<PROJECT>/Modules/Engine/RenderStyle/include",
+      "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/PlaceMobPersistenceFixture.swift"
+    ],
+    "command_after_cached_objects": [
+      "-o",
+      "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/place-mob-persistence"
+    ],
+    "cached_objects_count": 310,
+    "cached_objects_sha256": "f7697254090009e732fb6b11fd63d3eab138da9fada9422de2db023749119a81",
+    "executable_sha256": "2141fd89a72d8a2da6345f2f323890f74e4671fcf1e625f0087116ea60c2fdae",
+    "source_sha256": "08a856c4ab643dd75601f52f2e57fb94fdc30841df2c2e6c47c31eab4570c873",
+    "source_lines": [
+      "import Document",
+      "import Formats",
+      "import Foundation",
+      "import Voxel",
+      "import WorldFiles",
+      "import WorldModel",
+      "",
+      "private struct Fixture: Decodable {",
+      "    let dataVersion: Int",
+      "    let cases: [Placement]",
+      "}",
+      "",
+      "private struct Placement: Decodable {",
+      "    let name: String",
+      "    let entity: String",
+      "    let point: [Int]",
+      "    let requested: Int8?",
+      "    let persisted: Int8",
+      "    let copyFrom: [Int]?",
+      "}",
+      "",
+      "@main struct PlaceMobPersistenceFixture {",
+      "    private static func point(_ value: [Int]) throws -> BlockPosition {",
+      "        guard value.count == 3, (496...527).contains(value[0]), value[1] == 80, (0...31).contains(value[2]) else {",
+      "            throw WorldError.invalid(\"Mob persistence fixture coordinate is outside the four managed columns\")",
+      "        }",
+      "        return BlockPosition(x: value[0], y: value[1], z: value[2])",
+      "    }",
+      "",
+      "    static func main() async throws {",
+      "        let args = CommandLine.arguments",
+      "        guard args.count == 4 else { throw WorldError.invalid(\"Expected world, fixture JSON and output NBT\") }",
+      "        let world = URL(fileURLWithPath: args[1]).resolvingSymlinksInPath()",
+      "        let output = URL(fileURLWithPath: args[3]).resolvingSymlinksInPath()",
+      "        guard world.path.contains(\"/build/dev/runs/\"), !output.path.hasPrefix(world.path + \"/\"),",
+      "            FileManager.default.fileExists(atPath: world.appendingPathComponent(\".structura-oracle-copy\").path)",
+      "        else { throw WorldError.invalid(\"Only a marked runner-owned world can be edited\") }",
+      "        let fixture = try JSONDecoder().decode(Fixture.self, from: Data(contentsOf: URL(fileURLWithPath: args[2])))",
+      "        guard (1...12).contains(fixture.cases.count), [3700, 3837, 3955].contains(fixture.dataVersion) else {",
+      "            throw WorldError.invalid(\"Invalid mob persistence fixture\")",
+      "        }",
+      "        let backing = DocumentPersistence.world(world)",
+      "        let document = WorldDocument(world: world, persistence: backing) { try backing.source($0) }",
+      "        let initial = await document.snapshot()",
+      "        var expected: [(ColumnAddress, NBT)] = []",
+      "        for placement in fixture.cases {",
+      "            let destination = try point(placement.point)",
+      "            let selection = BlockSelection(destination, destination)",
+      "            let position = SIMD3(Double(destination.x) + 0.5, Double(destination.y), Double(destination.z) + 0.5)",
+      "            let clipboard: BlockClipboard",
+      "            if let copyFrom = placement.copyFrom {",
+      "                let source = try point(copyFrom)",
+      "                clipboard = try await document.copy(BlockSelection(source, source), id: UUID())",
+      "                guard let entities = clipboard.entities, entities.count == 1,",
+      "                    entities[0][\"id\"] == .string(placement.entity), entities[0][\"PersistenceRequired\"] == .byte(placement.persisted)",
+      "                else { throw WorldError.invalid(\"Copy did not capture the original mob and its stored choice\") }",
+      "            } else {",
+      "                let explicitFlag = placement.requested.map { \",PersistenceRequired:\\($0)b\" } ?? \"\"",
+      "                let nbt = \"{NoAI:1b,NoGravity:1b,Silent:1b,Tags:[\\\"\\(placement.name)\\\"]\\(explicitFlag)}\"",
+      "                let node = try EntityCreation(identifier: placement.entity, nbt: nbt)",
+      "                    .build(at: SIMD3(0.5, 0, 0.5), dataVersion: fixture.dataVersion)",
+      "                clipboard = BlockClipboard(",
+      "                    dataVersion: fixture.dataVersion, size: SIMD3(repeating: 1), palette: [.air], indices: [BlockClipboard.omitted],",
+      "                    objects: [], entities: [node], entityScope: .entity)",
+      "            }",
+      "            let edit = RegionEdit(selection: selection, pasting: clipboard, blocks: false)",
+      "            let preview = try await document.prepareEdit([edit], label: placement.name, context: [destination.column])",
+      "            guard let mob = preview.after[destination.column]?.entities.first(where: { $0.position == position && $0.id == placement.entity }),",
+      "                mob.data[\"PersistenceRequired\"] == .byte(placement.persisted), let identifier = EntityIdentity(mob.data)",
+      "            else { throw WorldError.invalid(\"Preview has a different mob, position or persistence flag for \\(placement.name)\") }",
+      "            guard await document.history().entries.count == expected.count,",
+      "                let applied = try await document.apply(preview.edit, id: UUID()), applied.placedEntityID == identifier",
+      "            else { throw WorldError.invalid(\"Apply failed or Preview changed history\") }",
+      "            expected.append((destination.column, mob.data))",
+      "        }",
+      "        let accepted = await document.snapshot()",
+      "        let history = await document.history()",
+      "        guard history.entries.count == expected.count, history.cursor == expected.count else {",
+      "            throw WorldError.invalid(\"The placements did not create the expected history entries\")",
+      "        }",
+      "        for _ in expected { _ = try await document.undo(id: UUID()) }",
+      "        guard await document.snapshot().stateDigest == initial.stateDigest else {",
+      "            throw WorldError.invalid(\"Undo did not restore the initial document\")",
+      "        }",
+      "        for _ in expected { _ = try await document.redo(id: UUID()) }",
+      "        guard await document.snapshot().stateDigest == accepted.stateDigest else {",
+      "            throw WorldError.invalid(\"Redo changed the placed entities\")",
+      "        }",
+      "        _ = try await document.save()",
+      "        let reopenedBacking = DocumentPersistence.world(world)",
+      "        let reopened = WorldDocument(world: world, persistence: reopenedBacking) { try reopenedBacking.source($0) }",
+      "        for (address, mob) in expected {",
+      "            guard let column = try await reopened.column(address), column.entities.contains(where: { $0.data == mob }) else {",
+      "                throw WorldError.invalid(\"Fresh document reopened different typed entity NBT\")",
+      "            }",
+      "        }",
+      "        try NBTWriter.encode(.compound([\"Entities\": .list(type: 10, expected.map { $0.1 })])).write(to: output, options: .atomic)",
+      "        print(\"Preview/Apply, \\(expected.count) Undo/Redo operations, Save and exact reopen passed for \\(fixture.dataVersion)\")",
+      "    }",
+      "}"
+    ],
+    "native_probe_sha256": "f83a4974842a42ac4b3598283372b95467213e035d737d513fcca83db0dd97e2",
+    "native_probe_lines": [
+      "import argparse",
+      "import http.server",
+      "import json",
+      "from pathlib import Path",
+      "import shutil",
+      "import socket",
+      "import struct",
+      "import subprocess",
+      "import threading",
+      "import uuid",
+      "",
+      "import server_oracle as oracle",
+      "from server_growth_client import GrowthClient",
+      "from server_sequence import SCENARIO, WORLD_VERSIONS, entity_records, roots, verify_version",
+      "from world_contracts import decode",
+      "",
+      "NEAR = (512.5, 80, 12.5)",
+      "FAR = (672.5, 80, 12.5)",
+      "CASES = [",
+      "    {\"name\": \"zombie_default\", \"entity\": \"minecraft:zombie\", \"point\": [498, 80, 4], \"persisted\": 1},",
+      "    {\"name\": \"zombie_false\", \"entity\": \"minecraft:zombie\", \"point\": [502, 80, 4], \"requested\": 0, \"persisted\": 0},",
+      "    {\"name\": \"zombie_true\", \"entity\": \"minecraft:zombie\", \"point\": [506, 80, 4], \"requested\": 1, \"persisted\": 1},",
+      "    {\"name\": \"skeleton_default\", \"entity\": \"minecraft:skeleton\", \"point\": [510, 80, 4], \"persisted\": 1},",
+      "    {\"name\": \"skeleton_false\", \"entity\": \"minecraft:skeleton\", \"point\": [514, 80, 4], \"requested\": 0, \"persisted\": 0},",
+      "    {\"name\": \"cow_default\", \"entity\": \"minecraft:cow\", \"point\": [518, 80, 4], \"persisted\": 1},",
+      "    {\"name\": \"cow_false\", \"entity\": \"minecraft:cow\", \"point\": [522, 80, 4], \"requested\": 0, \"persisted\": 0},",
+      "    {\"name\": \"zombie_copy_false\", \"entity\": \"minecraft:zombie\", \"point\": [526, 80, 4], \"copyFrom\": [502, 80, 4], \"persisted\": 0},",
+      "]",
+      "KEYS = b'{\"profilePropertyKeys\":[],\"playerCertificateKeys\":[]}'",
+      "",
+      "",
+      "class LocalKeys(http.server.BaseHTTPRequestHandler):",
+      "    def do_GET(self):",
+      "        self.server.requests.append(self.path)",
+      "        if self.path != \"/publickeys\":",
+      "            self.send_error(404)",
+      "            return",
+      "        self.send_response(200)",
+      "        self.send_header(\"Content-Type\", \"application/json\")",
+      "        self.send_header(\"Content-Length\", str(len(KEYS)))",
+      "        self.end_headers()",
+      "        self.wfile.write(KEYS)",
+      "",
+      "    def log_message(self, *_):",
+      "        pass",
+      "",
+      "",
+      "def identity(node):",
+      "    tag, values = node[\"UUID\"]",
+      "    if tag != 11 or len(values) != 4:",
+      "        raise ValueError(\"Expected a four-int entity UUID\")",
+      "    return str(uuid.UUID(bytes=struct.pack(\">4i\", *values)))",
+      "",
+      "",
+      "def position(node):",
+      "    tag, (value_tag, values) = node[\"Pos\"]",
+      "    if tag != 9 or value_tag != 6 or len(values) != 3:",
+      "        raise ValueError(\"Expected an entity position as three doubles\")",
+      "    return [struct.unpack(\">d\", value)[0] for value in values]",
+      "",
+      "",
+      "def root_entities(world):",
+      "    result = {}",
+      "    for root in roots(world, \"entities\").values():",
+      "        for node in root[\"Entities\"][1][1]:",
+      "            key = identity(node)",
+      "            if key in result:",
+      "                raise ValueError(\"Duplicate top-level entity UUID\")",
+      "            result[key] = node",
+      "    return result",
+      "",
+      "",
+      "def blocks(world):",
+      "    return {path.name: oracle.digest(path) for path in sorted((world / \"region\").glob(\"*.mca\"))}",
+      "",
+      "",
+      "def prepare(args, directory, source):",
+      "    original = oracle.inventory(source, 2 << 20)",
+      "    source_version = verify_version(source, args.version, SCENARIO[\"columns\"])",
+      "    world = directory / \"server\" / \"world\"",
+      "    world.parent.mkdir()",
+      "    shutil.copy2(args.eula_file, world.parent / \"eula.txt\")",
+      "    shutil.copytree(source, world, ignore=shutil.ignore_patterns(\"session.lock\", \".structura-oracle-copy\"))",
+      "    (world / \".structura-oracle-copy\").write_text(\"Bounded native mob persistence verification\\n\")",
+      "    reference = directory / \"placement-fixture.json\"",
+      "    oracle.write_json(reference, {\"dataVersion\": WORLD_VERSIONS[args.version], \"cases\": CASES})",
+      "    exported = directory / \"expected-entities.nbt\"",
+      "    placement = [str(args.placer.resolve()), str(world), str(reference), str(exported)]",
+      "    process = subprocess.Popen(placement)",
+      "    if process.wait() != 0:",
+      "        raise ValueError(\"Application placement failed\")",
+      "    draft_version = verify_version(world, args.version, SCENARIO[\"columns\"])",
+      "    if draft_version != source_version or blocks(world) != blocks(source):",
+      "        raise ValueError(\"Entity placement changed the source terrain or version\")",
+      "    old_nodes = root_entities(source)",
+      "    saved = root_entities(world)",
+      "    encoded = decode(exported.read_bytes())[\"Entities\"]",
+      "    if encoded[:1] != (9,) or encoded[1][0] != 10 or len(encoded[1][1]) != len(CASES):",
+      "        raise ValueError(\"Editor evidence has a different number of placed entities\")",
+      "    added = dict((identity(node), node) for node in encoded[1][1])",
+      "    if set(added) & set(old_nodes) or saved != {**old_nodes, **added}:",
+      "        raise ValueError(\"Independent entity NBT differs after editor Save\")",
+      "    summary = []",
+      "    for case, node in zip(CASES, encoded[1][1]):",
+      "        x, y, z = case[\"point\"]",
+      "        wanted = [x + 0.5, float(y), z + 0.5]",
+      "        if position(node) != wanted or node[\"id\"] != (8, case[\"entity\"]) or node[\"PersistenceRequired\"] != (1, case[\"persisted\"]):",
+      "            raise ValueError(\"Independent reader found a different persistence flag or entity \" + case[\"name\"])",
+      "        tag = \"zombie_false\" if \"copyFrom\" in case else case[\"name\"]",
+      "        if node[\"Tags\"] != (9, (8, [tag])):",
+      "            raise ValueError(\"Saved placement lost the original entity tag\")",
+      "        summary.append({**case, \"uuid\": identity(node), \"uuid_words\": node[\"UUID\"][1], \"position\": wanted,",
+      "                        \"persistence_nbt_tag\": node[\"PersistenceRequired\"][0]})",
+      "    if oracle.inventory(source, 2 << 20) != original:",
+      "        raise ValueError(\"Original compact world changed\")",
+      "    report = {\"source_world\": str(source), \"source_inventory\": original, \"source_version\": source_version,",
+      "              \"saved_version\": draft_version, \"source_entity_records\": entity_records(source, args.version),",
+      "              \"saved_terrain_sha256\": blocks(world), \"placements\": summary,",
+      "              \"editor_command\": placement, \"editor_pid\": process.pid, \"editor_exit_code\": process.returncode}",
+      "    oracle.write_json(directory / \"placement.json\", report)",
+      "    return report",
+      "",
+      "",
+      "def expected_names(phase):",
+      "    if phase == \"normal-near\":",
+      "        return {row[\"name\"] for row in CASES}",
+      "    if phase == \"normal-far\":",
+      "        return {row[\"name\"] for row in CASES if row[\"persisted\"] or row[\"entity\"] == \"minecraft:cow\"}",
+      "    return {row[\"name\"] for row in CASES if row[\"entity\"] == \"minecraft:cow\"}",
+      "",
+      "",
+      "def entity_checks(rows, living):",
+      "    result = []",
+      "    for row in rows:",
+      "        words = \",\".join(map(str, row[\"uuid_words\"]))",
+      "        if row[\"name\"] in living:",
+      "            result.append(f'execute if entity @e[nbt={{UUID:[I;{words}],PersistenceRequired:{row[\"persisted\"]}b}}]')",
+      "        else:",
+      "            result.append(f\"execute unless entity @e[nbt={{UUID:[I;{words}]}}]\")",
+      "    return result",
+      "",
+      "",
+      "def player_checks(rows, far):",
+      "    limit = \"129..\" if far else \"..32\"",
+      "    target = f\"@a[name={GrowthClient.name},gamemode=survival,distance={limit}]\"",
+      "    return [f'execute positioned {\" \".join(map(str, row[\"position\"]))} if entity {target}' for row in rows]",
+      "",
+      "",
+      "def play(args, directory, source, phase):",
+      "    report = json.loads((directory / \"placement.json\").read_text())",
+      "    rows = report[\"placements\"]",
+      "    previous = {\"normal-far\": \"normal-near\", \"peaceful-near\": \"normal-far\"}.get(phase)",
+      "    living_before = expected_names(previous or \"normal-near\")",
+      "    living_after = expected_names(phase)",
+      "    if previous and json.loads((directory / (previous + \"-result.json\")).read_text())[\"status\"] != \"passed\":",
+      "        raise ValueError(\"The earlier native checkpoint is required\")",
+      "    if oracle.inventory(source, 2 << 20) != report[\"source_inventory\"]:",
+      "        raise ValueError(\"Native probe source changed\")",
+      "    work = directory / \"server\"",
+      "    world = work / \"world\"",
+      "    props = oracle.server_properties(\"overworld\")",
+      "    props.update({\"difficulty\": \"normal\", \"spawn-monsters\": \"true\", \"force-gamemode\": \"true\", \"gamemode\": \"survival\"})",
+      "    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as reservation:",
+      "        reservation.bind((\"127.0.0.1\", 0))",
+      "        props[\"server-port\"] = str(reservation.getsockname()[1])",
+      "    (work / \"server.properties\").write_text(\"\\n\".join(f\"{key}={value}\" for key, value in props.items()) + \"\\n\")",
+      "    prepare_commands = [\"tick freeze\", \"forceload add 496 0 527 31\"]",
+      "    if phase == \"normal-far\":",
+      "        prepare_commands += [\"forceload add 672 12\"]",
+      "    ready = [f\"execute if loaded {x * 16} 80 {z * 16}\" for x, z in SCENARIO[\"columns\"]]",
+      "    if phase == \"normal-far\":",
+      "        ready += [\"execute if loaded 672 80 12\"]",
+      "    commands = [\"difficulty normal\", \"gamerule doMobSpawning false\", \"gamerule doDaylightCycle false\",",
+      "                \"gamerule doWeatherCycle false\", \"gamerule randomTickSpeed 0\", \"time set midnight\", \"weather clear\",",
+      "                \"setblock 512 79 12 minecraft:stone\"]",
+      "    if phase == \"normal-far\":",
+      "        commands += [\"setblock 672 79 12 minecraft:stone\"]",
+      "    record = directory / (phase + \"-server.json\")",
+      "    client = GrowthClient(record.with_suffix(\".log\"), args.version)",
+      "    teleports = []",
+      "",
+      "    def arrange_player(send, confirm):",
+      "        send(\"say StructuraGrowthReady\")",
+      "        client.start()",
+      "        confirm([f\"execute if entity @a[name={client.name},gamemode=survival]\"], 20, \"player_login\")",
+      "",
+      "        def place(at, far):",
+      "            before = client.teleports",
+      "            send(f\"tp {client.name} \" + \" \".join(map(str, at)))",
+      "            client.wait_teleport(before)",
+      "            confirm(player_checks(rows, far), key=\"player_position_conditions\")",
+      "            teleports.append({\"position\": at, \"threshold\": \"129 or farther\" if far else \"32 or closer\",",
+      "                              \"acknowledgements\": client.teleports})",
+      "",
+      "        place(NEAR, False)",
+      "        if phase == \"normal-far\":",
+      "            place(FAR, True)",
+      "        if phase == \"peaceful-near\":",
+      "            send(\"difficulty peaceful\")",
+      "",
+      "    checkpoint = entity_checks(rows, living_after) + player_checks(rows, phase == \"normal-far\")",
+      "    try:",
+      "        log_review = oracle.serve(oracle.server_command(args), work, commands, entity_checks(rows, living_before),",
+      "                                  args.version, 90, record, preparation=(prepare_commands, ready),",
+      "                                  checkpoints=[(20, checkpoint)], interaction=arrange_player)",
+      "    finally:",
+      "        client.finish()",
+      "    latest = oracle.review_latest(work, directory / (phase + \"-latest-review.json\"), args.version)",
+      "    if log_review[\"unclassified_warnings\"] or latest[\"unclassified_warnings\"]:",
+      "        raise ValueError(\"Unclassified native server warnings\")",
+      "    all_records = entity_records(world, args.version)",
+      "    for key, value in report[\"source_entity_records\"].items():",
+      "        live = all_records.get(key)",
+      "        if live is None or any(live[field] != value[field] for field in (\"id\", \"column\", \"parent\", \"tags\")):",
+      "            raise ValueError(\"The native control UUID or passenger relationship changed\")",
+      "    actual = root_entities(world)",
+      "    present = []",
+      "    for row in rows:",
+      "        node = actual.get(row[\"uuid\"])",
+      "        if row[\"name\"] not in living_after:",
+      "            if node is not None:",
+      "                raise ValueError(\"The despawned mob is still saved\")",
+      "            continue",
+      "        if node is None or node[\"PersistenceRequired\"] != (1, row[\"persisted\"]) or node[\"id\"] != (8, row[\"entity\"]):",
+      "            raise ValueError(\"A live mob was lost or had its flag changed in the native save\")",
+      "        if position(node) != row[\"position\"]:",
+      "            raise ValueError(\"Probe movement changed a fixed mob's coordinates\")",
+      "        present.append(row[\"name\"])",
+      "    data_version = verify_version(world, args.version, SCENARIO[\"columns\"])",
+      "    if oracle.inventory(source, 2 << 20) != report[\"source_inventory\"]:",
+      "        raise ValueError(\"Native probe source changed\")",
+      "    oracle.write_json(directory / (phase + \"-result.json\"),",
+      "                      {\"status\": \"passed\", \"phase\": phase, \"teleports\": teleports, \"world_version\": data_version,",
+      "                       \"present\": present, \"gone\": sorted({row[\"name\"] for row in rows} - living_after),",
+      "                       \"source_unchanged\": True, \"source_entities_checked\": len(report[\"source_entity_records\"]),",
+      "                       \"log_review\": log_review, \"latest_log_review\": latest})",
+      "    print(f\"{args.version} {phase}: {len(present)} of {len(rows)} mobs persisted; independent NBT passed\")",
+      "",
+      "",
+      "def main():",
+      "    parser = argparse.ArgumentParser()",
+      "    parser.add_argument(\"phase\", choices=(\"seed\", \"place\", \"normal-near\", \"normal-far\", \"peaceful-near\"))",
+      "    parser.add_argument(\"version\", choices=list(WORLD_VERSIONS))",
+      "    parser.add_argument(\"directory\", type=Path)",
+      "    parser.add_argument(\"source\", type=Path)",
+      "    parser.add_argument(\"oracle\", type=Path)",
+      "    parser.add_argument(\"placer\", type=Path)",
+      "    parser.add_argument(\"installed_client\", type=Path)",
+      "    parser.add_argument(\"java\")",
+      "    parser.add_argument(\"eula_file\", type=Path)",
+      "    args = parser.parse_args()",
+      "    directory = args.directory.resolve()",
+      "    if not directory.is_relative_to(oracle.ROOT / \"build/dev/runs\"):",
+      "        raise ValueError(\"Mob persistence outputs require the managed runner\")",
+      "    oracle.accepted_eula(args.eula_file)",
+      "    if args.phase == \"place\":",
+      "        prepare(args, directory, args.source)",
+      "        return",
+      "    server_command = oracle.server_command",
+      "    with http.server.ThreadingHTTPServer((\"127.0.0.1\", 0), LocalKeys) as keys:",
+      "        keys.requests = []",
+      "        thread = threading.Thread(target=keys.serve_forever, kwargs={\"poll_interval\": 0.05}, daemon=True)",
+      "        thread.start()",
+      "        endpoint = \"http://127.0.0.1:\" + str(keys.server_port)",
+      "",
+      "        def local_command(opts):",
+      "            command = server_command(opts)",
+      "            hosts = [f\"-Dminecraft.api.{host}.host={endpoint}\" for host in (\"session\", \"services\")]",
+      "            return command[:1] + hosts + command[1:]",
+      "",
+      "        oracle.server_command = local_command",
+      "        try:",
+      "            if args.phase == \"seed\":",
+      "                seed = oracle.parser().parse_args(",
+      "                    [\"create\", \"--sequence\", \"--version\", args.version, \"--installed-client\", str(args.installed_client),",
+      "                     \"--java\", args.java, \"--eula-file\", str(args.eula_file), \"--oracle\", str(args.oracle),",
+      "                     \"--run-directory\", str(directory), \"--output\", str(args.source)])",
+      "                if oracle.execute(seed):",
+      "                    raise ValueError(\"The native seed creation did not pass\")",
+      "            else:",
+      "                play(args, directory, args.source, args.phase)",
+      "            if any(value != \"/publickeys\" for value in keys.requests):",
+      "                raise ValueError(f\"Unexpected loopback key service use: {keys.requests}\")",
+      "        finally:",
+      "            keys.shutdown()",
+      "",
+      "",
+      "if __name__ == \"__main__\":",
+      "    main()"
+    ]
+  },
+  "copy_and_runtime": {
+    "editor_reopens_typed_nbt": true,
+    "undo_count_per_version": 8,
+    "redo_count_per_version": 8,
+    "terrain_payloads_unchanged_before_game": true,
+    "exact_game_ticks_per_phase": 20,
+    "version_count": 3,
+    "native_runs": 9,
+    "network_policy": "Only outbound loopback via sandbox-exec; the test player and service key response were local.",
+    "accepted_eula_sha256": "ee27072e4a23e088522f740ddaab0c7c4145c186969e90a86254faa3a5ec5ce6"
+  },
+  "setup_retries": [
+    {
+      "report": "<PROJECT>/build/dev/runs/20261129T033806.543899Z-353a22/run.json",
+      "reason": "The temporary compiler command needed the existing RenderStyle module map."
+    },
+    {
+      "report": "<PROJECT>/build/dev/runs/20261129T033833.872487Z-51e677/run.json",
+      "reason": "The independent verifier needed the zip API supported by the installed Python; the already linked placement program and native 1.20.4 corpus were reused."
+    }
+  ],
+  "cleanup": {
+    "temporary_world_directories": 8,
+    "temporary_files": 5,
+    "bytes_removed": 64930088
+  }
+}
