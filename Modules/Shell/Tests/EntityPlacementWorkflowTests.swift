@@ -19,7 +19,7 @@ import simd
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
         editing.setApplyImmediately(false)
-        let source = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
+        let source = try XCTUnwrap(fixture.sourceEntities().first)
         editing.select(source)
         let original = editing.selectionModel.snapshot
         editing.projections.shown = true

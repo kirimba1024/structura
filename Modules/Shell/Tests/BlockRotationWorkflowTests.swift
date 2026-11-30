@@ -272,7 +272,7 @@ import simd
         let editing = try XCTUnwrap(session.editing)
         session.input.active = true
         session.input.prefersLook = false
-        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, try XCTUnwrap(fixture.value.entities))).first)
+        let entity = try XCTUnwrap(fixture.sourceEntities().first)
         session.selectMapEntity(MapEntity(name: ObjectNames.label(entity), position: try EntityTree.block(entity.data), entity: entity))
         await editing.waitForAction()
         await editing.waitForSelection()

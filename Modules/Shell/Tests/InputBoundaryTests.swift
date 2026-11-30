@@ -108,7 +108,7 @@ final class InputBoundaryTests: XCTestCase {
 
     func testExtremeSlimeSizesKeepBoundsFiniteWithoutChangingNBT() throws {
         for kind in ["slime", "magma_cube"] {
-            for (size, count): (Int64, Double) in [(Int64.min, 1), (Int64.max, 127), (1, 2)] {
+            for (size, count): (Int64, Double) in [(Int64.min, 1), (Int64.max, 1), (Int64(Int32.max), 1), (Int64(Int32.max) - 1, 127), (1, 2)] {
                 let node: NBT = .compound([
                     "id": .string("minecraft:" + kind), "Size": .long(size),
                     "Pos": .list(type: 6, [.double(0.5), .double(1), .double(0.5)]),

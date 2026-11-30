@@ -717,7 +717,11 @@ package enum CopyIntent { case copy, move }
     }
 
     package func apply() {
-        guard !busy, !brushModel.strokeActive else { return }
+        guard !busy else { return }
+        if brushModel.strokeActive {
+            guard canApplyReleasedStroke else { return }
+            finishPreparedStroke()
+        }
         if blockTransform.isUnchanged {
             replacePreview(nil, accepting: nil)
             statusModel.message = "No changes · Original selection kept"
@@ -854,7 +858,7 @@ package enum CopyIntent { case copy, move }
     }
 
     package var canApplyPreview: Bool {
-        guard entityMotion?.following != true, !brushModel.strokeActive, !waitsForMovedStructurePreview, replacementIsCurrent,
+        guard entityMotion?.following != true, !brushModel.strokeActive || canApplyReleasedStroke, !waitsForMovedStructurePreview, replacementIsCurrent,
             !previewNeedsPreparation || previewWork.running
         else { return false }
         if hasGenerationPreview {

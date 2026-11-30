@@ -168,6 +168,7 @@ import XCTest
         XCTAssertTrue(returned)
         XCTAssertFalse(session.players.inventoryInput(for: player.player.id).hasChanges)
         session.players.text = try SNBT.encode(player.updated)
+        try await session.players.acceptInventoryInput(for: player.player.id)
         XCTAssertTrue(session.players.hasUnsavedChanges)
         session.openPlayerDataEditor()
         session.closeDataEditor()

@@ -422,6 +422,7 @@ import XCTest
         editing.releaseStroke(fixture.ray(16, 8))
         await editing.waitForStroke()
         await fulfillment(of: [began], timeout: 3)
+        XCTAssertTrue(editing.canApplyPreview, editing.previewDetail)
         editing.apply()
         let accepted = expectation(description: "Apply completed without preview upload")
         let action = Task {

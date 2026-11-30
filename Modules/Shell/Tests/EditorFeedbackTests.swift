@@ -343,5 +343,8 @@ import XCTest
         } catch { XCTFail("Unable to prepare test resources: \(error)") }
     }
     func ray(_ x: Double) -> BlockRay { BlockRay(origin: SIMD3(x, 5, 2.5), direction: SIMD3(0, -1, 0)) }
+    func sourceEntities() throws -> [WorldEntity] {
+        try WorldEntity.read(.list(type: 10, value.entities ?? []), dataVersion: value.dataVersion)
+    }
     func remove() { try? FileManager.default.removeItem(at: root) }
 }

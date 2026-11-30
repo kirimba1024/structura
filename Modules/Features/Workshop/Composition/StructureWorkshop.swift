@@ -484,7 +484,7 @@ import WorldModel
                     return
                 }
                 copy.isolationTracksSelection = false
-                if value.isEntityOnly, let entity = try WorldEntity.read(.list(type: 10, value.entities ?? [])).first {
+                if value.isEntityOnly, let entity = try WorldEntity.read(.list(type: 10, value.entities ?? []), dataVersion: value.dataVersion).first {
                     copy.select(entity)
                 } else {
                     copy.select(value.selection(at: .zero))

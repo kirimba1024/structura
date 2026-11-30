@@ -125,7 +125,7 @@ import XCTest
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
-        let sheep = try WorldEntity.read(.list(type: 10, fixture.value.entities ?? []))
+        let sheep = try fixture.sourceEntities()
         editing.select(sheep[0])
         await editing.waitForSelection()
         let instance = try XCTUnwrap(InspectedInstance(in: session))

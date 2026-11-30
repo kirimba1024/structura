@@ -99,7 +99,7 @@ import simd
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         let bytes = try Data(contentsOf: fixture.file)
-        let pigs = try WorldEntity.read(.list(type: 10, fixture.value.entities ?? []))
+        let pigs = try fixture.sourceEntities()
         editing.choose(.init(x: 5, y: 1, z: 5), extending: false)
         session.startSelecting()
         for pig in [pigs[0], pigs[0], pigs[1], pigs[0], pigs[1]] {

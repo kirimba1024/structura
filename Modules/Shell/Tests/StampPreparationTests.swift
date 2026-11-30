@@ -31,11 +31,12 @@ import XCTest
     private func editing(size: Int = 1, entities: [NBT]? = nil, using document: WorldDocument? = nil) -> EditingSession {
         let editing = EditingSession(document: document ?? self.document()) { _ in }
         editing.exportMaterials = materials
+        editing.choosePointerTool(.paint)
         editing.setApplyImmediately(true)
         let clipboard = BlockClipboard(
             dataVersion: 3955, size: SIMD3(repeating: size), palette: [dirt],
             indices: Array(repeating: 0, count: size * size * size), objects: [], entities: entities)
-        editing.placement.stamp = StampPlacement(clipboard: clipboard, anchor: .zero, predicate: .any, includeAir: true)
+        editing.placement.beginStamping(StampPlacement(clipboard: clipboard, anchor: .zero, predicate: .any, includeAir: true))
         return editing
     }
     private func prepare(_ editing: EditingSession) async throws -> PreparedDocumentEdit {

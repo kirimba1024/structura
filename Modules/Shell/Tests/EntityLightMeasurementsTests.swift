@@ -36,7 +36,8 @@ import XCTest
                 }, changed: { _ in })
             editing.exportMaterials = materials
             await editing.previewWork.wait()
-            let source = try XCTUnwrap(fixture.entities.first)
+            let stored = try await document.column(fixture.owner)
+            let source = try XCTUnwrap(stored?.entities.first)
             let rotated = try XCTUnwrap(WorldEntity.read(.list(type: 10, [EntityTransform.rotation(source.data, yaw: 15, pitch: 0)])).first)
             let proposal = EditProposal.entity(EntityTransformPlan(before: source, after: rotated, label: "Rotate entities"))
             var columns: [Double] = []

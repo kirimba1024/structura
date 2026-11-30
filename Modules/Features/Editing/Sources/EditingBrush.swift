@@ -261,6 +261,11 @@ extension EditingSession {
         statusModel.message = "Stroke cancelled"
     }
 
+    var canApplyReleasedStroke: Bool {
+        strokeState.release == .preview && strokeState.terrain == nil && !strokeState.resolvingSamples
+            && !strokeState.previewDirty && !strokePreviewWork.running && preview?.brush == true
+    }
+
     package func waitForStroke() async {
         while strokeInput.running || strokePreviewWork.running {
             await strokeInput.wait()

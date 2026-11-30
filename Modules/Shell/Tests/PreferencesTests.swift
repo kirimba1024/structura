@@ -112,7 +112,7 @@ import XCTest
         defaults.set(try JSONEncoder().encode([root.path]), forKey: WorkspacePreferences.keyPrefix + "recentWorlds")
         let migrated = WorkspacePreferences(defaults: defaults)
         XCTAssertEqual(migrated.client, client)
-        XCTAssertEqual(migrated.recentWorlds, [root.path])
+        XCTAssertEqual(migrated.recentWorlds.map { URL(fileURLWithPath: $0).resolvingSymlinksInPath() }, [root.resolvingSymlinksInPath()])
         try FileManager.default.moveItem(at: root, to: moved)
         let restarted = WorkspacePreferences(defaults: defaults)
         XCTAssertEqual(restarted.client?.resolvingSymlinksInPath(), moved.appendingPathComponent("client.jar").resolvingSymlinksInPath())
@@ -331,7 +331,7 @@ import XCTest
         XCTAssertEqual(restored.client, first.client)
         XCTAssertEqual(
             defaults.dictionaryRepresentation().keys.filter { $0.hasPrefix(WorkspacePreferences.keyPrefix) }.sorted(),
-            ["client", "map", "recentWorlds", "view"].map { WorkspacePreferences.keyPrefix + $0 }.sorted())
+            ["client", "map", "recentDocuments", "view"].map { WorkspacePreferences.keyPrefix + $0 }.sorted())
         await session.shutdown()
     }
 

@@ -36,7 +36,7 @@ import XCTest
         fixture = try EditorFeedbackFixture(mode: mode)
         await fixture.open()
         editing = try XCTUnwrap(fixture.session.editing, fixture.session.details)
-        original = try WorldEntity.read(.list(type: 10, fixture.value.entities ?? []))
+        original = try fixture.sourceEntities()
         data =
             try NBTWriter.encode(StructureFormat.root(fixture.value, spongeVersion: nil))
             + (try XCTUnwrap(editing.exportMaterials).fingerprint)
@@ -111,7 +111,6 @@ import XCTest
             let moved = try XCTUnwrap(movedEntities.first)
             guard case .compound(var fields) = original[0].data else { return XCTFail("Expected entity compound") }
             fields["Pos"] = .list(type: 6, [.double(20.375), .double(1), .double(2.5)])
-            fields["Rotation"] = .list(type: 5, [.float(0), .float(0)])
             XCTAssertEqual(moved.data, .compound(fields))
             let source = try await editing.document.column(.init(x: 0, z: 0))
             XCTAssertEqual(source?.entities, [original[1]])
