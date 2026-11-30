@@ -9,6 +9,7 @@ KNOWN_INPUTS = {
     "Modules/Engine/Assets/Sources/ObjectModels.json": 8 * 1024 * 1024,
     "Modules/Engine/Formats/Sources/JavaHistorical.json.gz": 1024 * 1024,
     "Modules/Engine/Meshing/Tests/Fixtures/NativeCamelPoses.json": 2 * 1024 * 1024,
+    "Modules/UI/PixelUI/Artwork/tool-jigsaw.png": 838_812,
 }
 
 

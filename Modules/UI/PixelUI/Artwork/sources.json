@@ -1,0 +1,625 @@
+{
+  "source_project": "IMG GEN",
+  "copied_at": "2026-11-28T09:33:16.324413+03:00",
+  "selection": "56 current accepted icon images; no trials, previews or collages",
+  "image_content_modified": false,
+  "application_mapping": "Source masters delivered; existing CustomActionArtwork bindings are not changed by this transfer",
+  "images": [
+    {
+      "file": "tool-apply.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-apply.png",
+      "source_file": "tool-apply.png",
+      "sha256": "a9af643d1514382af97be56ea89b4d667902b369a5aa9f2f0dfc208249fdbd0d",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 64169
+    },
+    {
+      "file": "tool-back.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-back.png",
+      "source_file": "tool-back.png",
+      "sha256": "df791dfe05be7beab4cb44de8470f963d7c6155fde8f84bcbc93cda802925554",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 66904
+    },
+    {
+      "file": "tool-bounds.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-bounds.png",
+      "source_file": "tool-bounds.png",
+      "sha256": "d6daaf13ebf3b01bf70748c41844b0700b7ae87c3a1457f1f687010d51712216",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 78196
+    },
+    {
+      "file": "tool-cancel.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-cancel.png",
+      "source_file": "tool-cancel.png",
+      "sha256": "e22ab5a4e468cb896f8537115c6d4584065b787085c2a40454fad957dcf75b46",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 68958
+    },
+    {
+      "file": "tool-cleanup.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-cleanup.png",
+      "source_file": "tool-cleanup.png",
+      "sha256": "e16dfa3e05e4917f877a89a4e7b5a5e9e8554f7c0c01bf2bda36925514b426bf",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 68265
+    },
+    {
+      "file": "tool-clouds.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-clouds.png",
+      "source_file": "tool-clouds.png",
+      "sha256": "6b9ecec11372364d0c646a2e1a0e9c2922c53ad87783b74ecf958d3d6a4cfed5",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 59887
+    },
+    {
+      "file": "tool-copy-to-isolate.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-copy-to-isolate.png",
+      "source_file": "tool-copy-to-isolate.png",
+      "sha256": "5f2be41a078430788b88e3afdc09084f199b736d1dbc6b36aa66afdc15e7f83b",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 104546
+    },
+    {
+      "file": "tool-copy.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-copy-natural.png",
+      "source_file": "tool-copy-natural.png",
+      "sha256": "838013fc568d628d78faf4ef3392aaad311a4ba9ffb0bef447b3d41c41dea56b",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 83928
+    },
+    {
+      "file": "tool-dawn.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-dawn.png",
+      "source_file": "tool-dawn.png",
+      "sha256": "57765c282197ef5b2e939f30f787d86b1a4eeeb6a9ae62cbd899b050d39647ca",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 72143
+    },
+    {
+      "file": "tool-delete.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-delete.png",
+      "source_file": "tool-delete.png",
+      "sha256": "44938abf10cc2068d2d9102212222a1309746ce957fc4f69ab7d26fa57272f19",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 68094
+    },
+    {
+      "file": "tool-distance-fog.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-distance-fog.png",
+      "source_file": "tool-distance-fog.png",
+      "sha256": "21546a55db12446311395cfcd1c4d73099fca06a9ab244a2627108a0059fd69c",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 80788
+    },
+    {
+      "file": "tool-dusk.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-dusk.png",
+      "source_file": "tool-dusk.png",
+      "sha256": "42877e3e421ea196b5e1fcb98d66d8254985362c70d5974d6a82415eeb65f4f9",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 73692
+    },
+    {
+      "file": "tool-effect-previews.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-effect-previews.png",
+      "source_file": "tool-effect-previews.png",
+      "sha256": "e6a945f4865887f804dd46ccd601426e068559e75c17d22d7582a2021bdf257f",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 80344
+    },
+    {
+      "file": "previous-command-icons/tool-erase@2x.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-erase.png",
+      "source_file": "tool-erase.png",
+      "sha256": "5becbcdf6a817aa6ad5bbca935e28c169c352ed82d7ea405e433034a52ae0f7e",
+      "size": [
+        96,
+        96
+      ],
+      "bytes": 4210
+    },
+    {
+      "file": "tool-export-model.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-export-model.png",
+      "source_file": "tool-export-model.png",
+      "sha256": "8c12a07b565976c5a93f7144ff977c8e7f0042e2c569bee98b324c609be6423d",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 74663
+    },
+    {
+      "file": "tool-export-structure.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-export-structure.png",
+      "source_file": "tool-export-structure.png",
+      "sha256": "511f26b77e0214dd5de7324a02e080fe06973a3bbd34df48002fe8dbb6b65cfa",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 75669
+    },
+    {
+      "file": "tool-files.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-files.png",
+      "source_file": "tool-files.png",
+      "sha256": "f3fa27a3b2baee6b6c6e7defd684f8c0ac821b12a319a544835f1d85c9579af9",
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 7226
+    },
+    {
+      "file": "tool-fly.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-fly.png",
+      "source_file": "tool-fly.png",
+      "sha256": "f42e8eb83ed27996dabcc8faca0bc51d9859a312c3945e11266342f90b424298",
+      "size": [
+        96,
+        96
+      ],
+      "bytes": 3510
+    },
+    {
+      "file": "tool-frame-selection.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-frame-selection.png",
+      "source_file": "tool-frame-selection.png",
+      "sha256": "139a63206449ba6cb7ec68bb6a16cc68699a5695c85046ae67acb7268fd26256",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 85169
+    },
+    {
+      "file": "tool-ground-dome.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-ground-dome.png",
+      "source_file": "tool-ground-dome.png",
+      "sha256": "66df7398c76fe3d247799f44c9f13ee57b297e49780c169e967e039a348da664",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 91742
+    },
+    {
+      "file": "tool-history.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-history.png",
+      "source_file": "tool-history.png",
+      "sha256": "ba9267bd5fc8f762cd6cd4adb9f4a1ea2dcf84e6b5a8d2b45e4c468fa37facbf",
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 7728
+    },
+    {
+      "file": "tool-info.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-info.png",
+      "source_file": "tool-info.png",
+      "sha256": "d936684a322c33ba8f20f65241ae130ca4366db57c50c90a32b037254e667bd0",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 72538
+    },
+    {
+      "file": "tool-isolate.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-isolate.png",
+      "source_file": "tool-isolate.png",
+      "sha256": "b04eedd17fb5b616132545d7ab37904773213c774ab8c4c0300e00429ffc749b",
+      "size": [
+        128,
+        128
+      ],
+      "bytes": 11591
+    },
+    {
+      "file": "tool-issues.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-issues.png",
+      "source_file": "tool-issues.png",
+      "sha256": "f604fa9bd1ba098c66bae39dc52293578971f59cc80a1f9a69aec70359aa9f1b",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 68382
+    },
+    {
+      "file": "tool-jigsaw.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-jigsaw-source1024.png",
+      "source_file": "tool-jigsaw-source1024.png",
+      "sha256": "000b17ea8c0b5299a94df3b7d633af21143b843e6853534e726f7d93ce8bfac5",
+      "size": [
+        1024,
+        1024
+      ],
+      "bytes": 838812
+    },
+    {
+      "file": "tool-lava-fog.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-lava-fog.png",
+      "source_file": "tool-lava-fog.png",
+      "sha256": "4d291d0717532aee8168a0696bd032e2db80367f1a7cc99bab364b01a90ec64e",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 86780
+    },
+    {
+      "file": "tool-lighting.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-lighting.png",
+      "source_file": "tool-lighting.png",
+      "sha256": "f62434ee2974c4f74b222f5140db06928803650a8e316587f122ed14f2eaeaa2",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 75190
+    },
+    {
+      "file": "tool-map.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-map.png",
+      "source_file": "tool-map.png",
+      "sha256": "2011312df9a837766f336b54b4b187ae5e1372729165ccc69337c6b7688155ac",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 76793
+    },
+    {
+      "file": "tool-mirror.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-mirror.png",
+      "source_file": "tool-mirror.png",
+      "sha256": "62020aa22ddec87b7e04188e9c30f65c978485cec3bb73020695a8d73a16990c",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 81495
+    },
+    {
+      "file": "tool-move.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-move-grab.png",
+      "source_file": "tool-move-grab.png",
+      "sha256": "1b25cad430f24358551c3ce362fbf294b5e5bd6d1420c5802d1f372f6391739d",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 62724
+    },
+    {
+      "file": "tool-new-structure.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-new-structure.png",
+      "source_file": "tool-new-structure.png",
+      "sha256": "0da81864b6db15e64c996d4bc48e0b01a9bcde1dd424931523922309b32bef4c",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 66849
+    },
+    {
+      "file": "tool-night.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-night.png",
+      "source_file": "tool-night.png",
+      "sha256": "a3a8fbf0b16471271b58073e609a7d035c932413fb13d8c665972ab7dedb45e2",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 66386
+    },
+    {
+      "file": "tool-paint.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-paint.png",
+      "source_file": "tool-paint.png",
+      "sha256": "4ec32cad29ee69a3cf592889a4951576742461f26f3cc4de9e4377b25ab5f4cd",
+      "size": [
+        96,
+        96
+      ],
+      "bytes": 2345
+    },
+    {
+      "file": "tool-paste.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-paste-stamp.png",
+      "source_file": "tool-paste-stamp.png",
+      "sha256": "aee7f9ae4fd179861df516b4e5550695e4ee5a079be29caa9da2763ce7e5351d",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 63473
+    },
+    {
+      "file": "tool-pause.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-pause.png",
+      "source_file": "tool-pause.png",
+      "sha256": "54f4f8d72c698e25c898c5108930f9f0f8317fb2693c4ed54d04e9ace7b718e0",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 66597
+    },
+    {
+      "file": "tool-properties.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-properties.png",
+      "source_file": "tool-properties.png",
+      "sha256": "210dd191292552672079ea8f7e3f0a7f45dd80a47ffaed4f00b736be8943465b",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 71476
+    },
+    {
+      "file": "tool-redo.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-redo.png",
+      "source_file": "tool-redo.png",
+      "sha256": "9c643271ef8bf42c7da1c1aa683629885f58956ca93e646e794ddd4dea3c9d28",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 67784
+    },
+    {
+      "file": "tool-refresh.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-refresh.png",
+      "source_file": "tool-refresh.png",
+      "sha256": "be19711e525367ee1af06c8547ca5780cd75dec0e1be6c738d83fdcee5ccd5c8",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 65639
+    },
+    {
+      "file": "tool-replace-blocks.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-replace-blocks.png",
+      "source_file": "tool-replace-blocks.png",
+      "sha256": "a653668ca35a1c5017f4f949eaafbc68f351c54a86fe4d9cb5279b7d05ef08fb",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 82381
+    },
+    {
+      "file": "tool-resource-packs.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-resource-packs.png",
+      "source_file": "tool-resource-packs.png",
+      "sha256": "6726f5847920f4322249671461eb6b73aea75e74b5f35a093fae5e5173830b4a",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 73880
+    },
+    {
+      "file": "tool-resume.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-resume.png",
+      "source_file": "tool-resume.png",
+      "sha256": "40a5f90850ee8976e96bdcb0a4f2e1360996efc3f0fddee979ac6116d4a9ff2e",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 66569
+    },
+    {
+      "file": "tool-rotate.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-rotate.png",
+      "source_file": "tool-rotate.png",
+      "sha256": "5156ba81750ed36c53226d56cabbe48b381a5ccaaf041f87407c1c2d575af6fb",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 78723
+    },
+    {
+      "file": "tool-save.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-save.png",
+      "source_file": "tool-save.png",
+      "sha256": "e456355f0c053bf5dc9af0e6a74299e4e6621c4e103054109ed8778985d5551d",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 67697
+    },
+    {
+      "file": "tool-saved-light.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-saved-light.png",
+      "source_file": "tool-saved-light.png",
+      "sha256": "03aeaa01a0e55782970bd4e903ceccc511d34494ba5eb3232a0a86df59aadfa1",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 67629
+    },
+    {
+      "file": "tool-saved-time.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-saved-time.png",
+      "source_file": "tool-saved-time.png",
+      "sha256": "71c16586eaba9005f217cf9e91845efcce9cae36cb01ea4f023a3223f3238a44",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 78794
+    },
+    {
+      "file": "tool-search.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-search.png",
+      "source_file": "tool-search.png",
+      "sha256": "349004f72da70d06bd29ed9a9b38a2f3ee84c3d3bdf143751062a6eba116c04f",
+      "size": [
+        96,
+        96
+      ],
+      "bytes": 4085
+    },
+    {
+      "file": "previous-command-icons/tool-select.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-select.png",
+      "source_file": "tool-select.png",
+      "sha256": "ffc62021a590238a3ca995289d8b76b78f22ad9e35a446ae6478748ee81de509",
+      "size": [
+        96,
+        96
+      ],
+      "bytes": 1727
+    },
+    {
+      "file": "tool-selection-options.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-selection-options.png",
+      "source_file": "tool-selection-options.png",
+      "sha256": "02061ef8709ac9426fce38be8a851b47c07d408ac00bec6647ebf122d6274e85",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 74220
+    },
+    {
+      "file": "tool-structures.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-structures.png",
+      "source_file": "tool-structures.png",
+      "sha256": "b97975fa49ede5425e9a44521e9e377ea950ff57cdb3c34b0894f2f046ac738b",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 72400
+    },
+    {
+      "file": "tool-terrain.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-terrain.png",
+      "source_file": "tool-terrain.png",
+      "sha256": "10dbeb2e3adc63e4f80b6bf397d74bc3534ce9c0cc761e6f0afa756c5125fc23",
+      "size": [
+        96,
+        96
+      ],
+      "bytes": 2583
+    },
+    {
+      "file": "tool-underwater-fog.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-underwater-fog.png",
+      "source_file": "tool-underwater-fog.png",
+      "sha256": "412c86bc002c1a3be8748f15ce5f2c648fb6e47b22e8696e2acdaa66b90fcabe",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 80804
+    },
+    {
+      "file": "tool-undo.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-undo.png",
+      "source_file": "tool-undo.png",
+      "sha256": "c9f24bedc07181500ff064d60172e48b360bea4061da53f4c78073ff13a05cf2",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 67844
+    },
+    {
+      "file": "tool-wiki.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-wiki.png",
+      "source_file": "tool-wiki.png",
+      "sha256": "2227df34e729a0e9f3aa4948177b41fba07ee9a2062582464b834ab396b355d8",
+      "size": [
+        96,
+        96
+      ],
+      "bytes": 4769
+    },
+    {
+      "file": "tool-world-atlas.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-world-atlas.png",
+      "source_file": "tool-world-atlas.png",
+      "sha256": "8d4e989bedf062b1ee9a64827617d60db5f60f970cba800294919f1373bdc3c4",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 73675
+    },
+    {
+      "file": "tool-zoom-in.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-zoom-in.png",
+      "source_file": "tool-zoom-in.png",
+      "sha256": "da1c18a616600481d25b3d50dfbf849dc6d1ff1d854579c299660fc30f6af126",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 67768
+    },
+    {
+      "file": "tool-zoom-out.png",
+      "source": "<LOCAL>/Projects/imggen/output/structura-icons/tool-zoom-out.png",
+      "source_file": "tool-zoom-out.png",
+      "sha256": "50d38d13bedc9884a1b1b4d906cd86bfcf9db1514f11d4e5e08672f37110fd8a",
+      "size": [
+        256,
+        256
+      ],
+      "bytes": 68664
+    }
+  ]
+}
