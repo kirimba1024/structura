@@ -52,8 +52,8 @@ final class ObjectTests: XCTestCase {
         let store = WorldStore(world: world, byteLimit: 0)
         let inputs = try await store.inputs(address)
         XCTAssertNotNil(inputs?.entities)
-        let column = try await store.neighborhood(XCTUnwrap(inputs)).0
-        XCTAssertEqual(column.entities.count, 1)
+        let column = try await store.neighborhood(address).0
+        XCTAssertEqual(column?.entities.count, 1)
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: Array(repeating: 255, count: 1024))], layers: ["stone": 0])
         let cold = TerrainProducts(world: world, materials: materials, cache: TerrainCache(directory: cache))
         _ = try await cold.prepare(address)

@@ -38,7 +38,7 @@ package actor TerrainCache {
         let bytes: Int
     }
     private let disk: TerrainDiskCache
-    private let io = WorkPool(name: "Terrain cache", count: 1)
+    private let io: WorkPool
     private let writerPool = WorkPool(name: "Terrain persistence", count: 1, priority: .maintenance)
     private let memoryLimit: Int
     private let writeLimit = 16 << 20
@@ -48,9 +48,10 @@ package actor TerrainCache {
     private var stats = TerrainCacheStatistics()
     private var stopped = false
 
-    package init(directory: URL, memoryLimit: Int = 128 << 20, diskLimit: Int = 2 << 30) {
+    package init(directory: URL, memoryLimit: Int = 128 << 20, diskLimit: Int = 2 << 30, io: WorkPool = WorkPool(name: "Terrain cache", count: 1)) {
         disk = TerrainDiskCache(directory: directory, byteLimit: diskLimit)
         self.memoryLimit = max(0, memoryLimit)
+        self.io = io
     }
 
     package func read(_ key: Data, address: ColumnAddress, layerCount: Int, modelCount: Int = 0) async throws -> TerrainPacket? {

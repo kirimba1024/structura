@@ -58,7 +58,7 @@ package actor TerrainCoordinator {
     private var retained = Set<ColumnAddress>()
     private var documentView: DocumentView
     private var editRevision: UInt64
-    private var requested: [ColumnAddress] = []
+    private(set) var requested: [ColumnAddress] = []
     private var pending: [ColumnAddress] = []
     private let startedAt = CACurrentMediaTime()
     private var completeRadiusMilliseconds: Double?
@@ -95,7 +95,7 @@ package actor TerrainCoordinator {
         ColumnAddress(x: Int(floor(position.x / 16)), z: Int(floor(position.z / 16)))
     }
 
-    package static func addresses(around position: SIMD3<Double>, radius: Int) -> [ColumnAddress] {
+    private static func coveredAddresses(around position: SIMD3<Double>, radius: Int) -> [ColumnAddress] {
         let center = center(at: position)
         let cx = center.x
         let cz = center.z
@@ -108,10 +108,14 @@ package actor TerrainCoordinator {
                 if dx * dx + dz * dz <= Double(radius * radius) { result.append(ColumnAddress(x: x, z: z)) }
             }
         }
+        return result
+    }
+
+    package static func addresses(around position: SIMD3<Double>, radius: Int) -> [ColumnAddress] {
         func distance(_ a: ColumnAddress) -> Double {
             pow(Double(a.x * 16 + 8) - position.x, 2) + pow(Double(a.z * 16 + 8) - position.z, 2)
         }
-        return result.sorted {
+        return coveredAddresses(around: position, radius: radius).sorted {
             let a = distance($0)
             let b = distance($1)
             return a == b ? $0 < $1 : a < b
@@ -121,14 +125,21 @@ package actor TerrainCoordinator {
     package func update(position: SIMD3<Double>) async {
         guard !stopped, !suspended else { return }
         let newCenter = Self.center(at: position)
-        guard newCenter != center else { return }
+        let previous = center
+        guard newCenter != previous else { return }
         center = newCenter
         revision &+= 1
         let request = revision
-        requested = Self.addresses(around: SIMD3(Double(newCenter.x * 16 + 8), position.y, Double(newCenter.z * 16 + 8)), radius: radius)
+        if let previous {
+            let dx = newCenter.x - previous.x
+            let dz = newCenter.z - previous.z
+            requested = requested.map { $0.offset(dx, dz) }
+        } else {
+            requested = Self.addresses(around: SIMD3(Double(newCenter.x * 16 + 8), position.y, Double(newCenter.z * 16 + 8)), radius: radius)
+        }
         desired = Set(requested)
         pending = requested.reversed()
-        retained = Set(Self.addresses(around: position, radius: radius + 32)).union(desired)
+        retained = Set(Self.coveredAddresses(around: position, radius: radius + 32)).union(desired)
         entityIndex.retain(retained)
         complete.formIntersection(retained)
         missing.formIntersection(retained)

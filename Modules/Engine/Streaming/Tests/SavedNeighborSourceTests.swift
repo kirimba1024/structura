@@ -141,14 +141,13 @@ final class SavedNeighborSourceTests: XCTestCase {
         let store = WorldStore(world: fixture.world, io: pool)
         let document = document(fixture, store: store)
         _ = try await document.fill(BlockSelection(SaveWorldFixture.point, SaveWorldFixture.point), with: SaveWorldFixture.glass, id: UUID())
-        let inputs = try await store.inputs(SaveWorldFixture.neighbor)
-        let captured = try XCTUnwrap(inputs)
+        _ = try await store.inputs(SaveWorldFixture.neighbor)
         _ = try await store.source(SaveWorldFixture.second)
         let gate = DispatchSemaphore(value: 0)
         defer { gate.signal() }
         let busy = Task { try await pool.run { gate.wait() } }
         try await waitForWork(pool, count: 1)
-        let old = Task { try await store.neighborhood(captured) }
+        let old = Task { try await store.neighborhood(SaveWorldFixture.neighbor) }
         let unrelated = Task { try await store.readTerrain(SaveWorldFixture.second) }
         try await waitForWork(pool, count: 3)
         _ = try await document.save()

@@ -4,12 +4,13 @@ import Formats
 import Foundation
 import MapsCore
 import Meshing
-import Streaming
 import Synchronization
 import TestSupport
 import WorldFiles
 import WorldModel
 import XCTest
+
+@testable import Streaming
 
 final class MapCachedTerrainTests: XCTestCase {
     func testRepeatedTeleportRestoresExactSurfaceAndEntityMarkersWithoutPreparingOrReadingAgain() async throws {
@@ -289,9 +290,10 @@ private final class CachedTerrainMapFixture: Sendable {
         _ = try await store.read(address)
         await store.setCartographyCenter(address.offset(80, 80))
         await store.setCartographyCenter(address)
-        let read = try await store.inputs(address)
-        let inputs = try XCTUnwrap(read)
-        await store.prepareCachedCartography(inputs)
+        try await store.withTerrainRead(address) { store, read in
+            XCTAssertNotNil(read.inputs)
+            try await store.prepareCachedCartography(read)
+        }
         await overview.waitUntilIdle()
         let output = Mutex<MapFrame?>(nil)
         let map = WorldMap(store: store, materials: materials, localPresentation: true) { frame in output.withLock { $0 = frame } }

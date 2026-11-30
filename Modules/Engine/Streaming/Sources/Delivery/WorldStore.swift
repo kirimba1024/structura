@@ -32,6 +32,15 @@ package actor WorldStore {
         var valid = true
         var users = 0
     }
+    struct TerrainRead {
+        let inputs: TerrainInputs?
+        fileprivate let scopes: [ReadScope]
+
+        func check(in _: isolated WorldStore) throws {
+            try Task.checkCancellation()
+            guard scopes.allSatisfy(\.valid) else { throw CancellationError() }
+        }
+    }
     private var scopes: [ColumnAddress: ReadScope] = [:]
     package var clock: UInt64 = 0
     private var bytes = 0
@@ -257,50 +266,66 @@ package actor WorldStore {
         return column
     }
 
-    package func inputs(_ address: ColumnAddress) async throws -> TerrainInputs? {
+    func withTerrainRead<Result: Sendable>(
+        _ address: ColumnAddress, includeAbsent: Bool = false,
+        _ use: @Sendable (isolated WorldStore, TerrainRead) async throws -> Result
+    ) async throws -> Result {
         try Task.checkCancellation()
-        let (value, entities) = try await receipt(address)
-        guard let center = value else { return nil }
-        let scope = beginRead(at: address)
-        defer { endRead(scope, at: address) }
-        let addresses = address.neighbors
-        let scopes = addresses.map { beginRead(at: $0) }
-        defer { for (address, scope) in zip(addresses, scopes) { endRead(scope, at: address) } }
-        var neighbors: [ColumnAddress: ChunkSource] = [:]
-        for neighbor in addresses {
-            try Task.checkCancellation()
-            neighbors[neighbor] = try await source(neighbor)
+        let center = beginRead(at: address)
+        defer { endRead(center, at: address) }
+        let (terrain, entities) = try await receipt(address)
+        guard center.valid else { throw CancellationError() }
+        let neighbors = terrain != nil || includeAbsent ? address.neighbors : []
+        var scopes = [center]
+        for neighbor in neighbors { scopes.append(beginRead(at: neighbor)) }
+        defer { for (address, scope) in zip(neighbors, scopes.dropFirst()) { endRead(scope, at: address) } }
+        var inputs: TerrainInputs?
+        if let terrain {
+            var sources: [ColumnAddress: ChunkSource] = [:]
+            for neighbor in neighbors {
+                try Task.checkCancellation()
+                sources[neighbor] = try await source(neighbor)
+            }
+            inputs = TerrainInputs(address: address, source: terrain, neighbors: sources, entities: entities)
         }
-        guard scope.valid, scopes.allSatisfy(\.valid) else { throw CancellationError() }
-        return TerrainInputs(address: address, source: center, neighbors: neighbors, entities: entities)
+        let read = TerrainRead(inputs: inputs, scopes: scopes)
+        try read.check(in: self)
+        do {
+            let result = try await use(self, read)
+            try read.check(in: self)
+            return result
+        } catch {
+            try read.check(in: self)
+            throw error
+        }
     }
 
-    package func neighborhood(_ inputs: TerrainInputs) async throws -> (ChunkColumn, [ColumnAddress: ChunkColumn]) {
-        try Task.checkCancellation()
-        let addresses = [inputs.address] + inputs.address.neighbors
-        let scopes = addresses.map { beginRead(at: $0) }
-        defer { for (address, scope) in zip(addresses, scopes) { endRead(scope, at: address) } }
+    package func inputs(_ address: ColumnAddress) async throws -> TerrainInputs? {
+        try await withTerrainRead(address) { _, read in read.inputs }
+    }
+
+    func neighborhood(_ read: TerrainRead) async throws -> (ChunkColumn?, [ColumnAddress: ChunkColumn]) {
+        try read.check(in: self)
+        guard let inputs = read.inputs else { return (nil, [:]) }
         let column = try await decode(inputs.source, at: inputs.address, entities: inputs.entities)
         var neighbors: [ColumnAddress: ChunkColumn] = [:]
         for address in inputs.address.neighbors {
-            try Task.checkCancellation()
-            guard scopes.allSatisfy(\.valid) else { throw CancellationError() }
+            try read.check(in: self)
             if let source = inputs.neighbors[address] {
                 do { neighbors[address] = try await decode(source, at: address, entities: nil) } catch WorldError.notGenerated {}
             }
         }
-        guard scopes.allSatisfy(\.valid) else { throw CancellationError() }
+        try read.check(in: self)
         return (column, neighbors)
     }
 
     package func neighborhood(_ address: ColumnAddress) async throws -> (ChunkColumn?, [ColumnAddress: ChunkColumn]) {
-        guard let inputs = try await inputs(address) else { return (nil, [:]) }
-        let (column, neighbors) = try await neighborhood(inputs)
-        return (column, neighbors)
+        try await withTerrainRead(address) { store, read in try await store.neighborhood(read) }
     }
 
-    package func prepareCachedCartography(_ inputs: TerrainInputs) async {
-        guard let cartography else { return }
+    func prepareCachedCartography(_ read: TerrainRead) async throws {
+        try read.check(in: self)
+        guard let inputs = read.inputs, let cartography else { return }
         let entry = entries[inputs.address].flatMap { $0.source?.digest == inputs.source.digest ? $0 : nil }
         let request = MapSurfaceSource(
             address: inputs.address, source: inputs.source, entities: inputs.entities, view: mapView,

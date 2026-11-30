@@ -3,10 +3,11 @@ import Document
 import Foundation
 import MapsCore
 import Meshing
-import Streaming
 import TestSupport
 import WorldModel
 import XCTest
+
+@testable import Streaming
 
 final class CartographyEvictionTests: XCTestCase {
     @MainActor func testReusedSurfaceRestoresSideMapReadinessAfterLeavingTheLocalRadius() async throws {
@@ -17,14 +18,18 @@ final class CartographyEvictionTests: XCTestCase {
         let overview = MapOverview(store: store, materials: materials)
         await store.configureCartography(materials: materials, history: overview, view: DocumentView())
         let address = ColumnAddress(x: 0, z: 0)
-        let inputs = try await store.inputs(address)
-        await store.prepareCachedCartography(try XCTUnwrap(inputs))
+        try await store.withTerrainRead(address) { store, read in
+            XCTAssertNotNil(read.inputs)
+            try await store.prepareCachedCartography(read)
+        }
         await overview.waitUntilIdle()
         let before = await overview.statistics()
         await store.setCartographyCenter(.init(x: 1000, z: 1000))
         await store.setCartographyCenter(address)
-        let reloaded = try await store.inputs(address)
-        await store.prepareCachedCartography(try XCTUnwrap(reloaded))
+        try await store.withTerrainRead(address) { store, read in
+            XCTAssertNotNil(read.inputs)
+            try await store.prepareCachedCartography(read)
+        }
         await overview.waitUntilIdle()
         let restored = await overview.statistics()
         let reads = await store.statistics()

@@ -4,11 +4,12 @@ import Document
 import Formats
 import MapsCore
 import Meshing
-import Streaming
 import TestSupport
 import WorldFiles
 import WorldModel
 import XCTest
+
+@testable import Streaming
 
 @MainActor final class MapIssueTests: XCTestCase {
     func testLateCachedSurfaceFailureCannotUseTheNextConfigurationsIssueHandler() async throws {
@@ -405,12 +406,13 @@ import XCTest
         let compute = WorkPool(name: "Local surface", count: 1, scheduler: scheduler)
         let overview = MapOverview(store: store, materials: materials, compute: compute, waitForNotice: {})
         await store.configureCartography(materials: materials, history: overview, view: DocumentView()) { received.issues.append($0) }
-        let read = try await store.inputs(SaveWorldFixture.first)
-        let inputs = try XCTUnwrap(read)
-        for _ in 0..<3 {
-            await store.prepareCartographySurface([SaveWorldFixture.first])
-            await store.prepareCachedCartography(inputs)
-            await overview.waitUntilIdle()
+        try await store.withTerrainRead(SaveWorldFixture.first) { store, read in
+            XCTAssertNotNil(read.inputs)
+            for _ in 0..<3 {
+                await store.prepareCartographySurface([SaveWorldFixture.first])
+                try await store.prepareCachedCartography(read)
+                await overview.waitUntilIdle()
+            }
         }
         let statistics = await overview.cachedSurfaceStatistics()
         XCTAssertEqual(statistics.notGenerated, 1)

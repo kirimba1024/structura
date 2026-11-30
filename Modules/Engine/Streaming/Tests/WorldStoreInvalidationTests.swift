@@ -402,13 +402,13 @@ final class WorldStoreInvalidationTests: XCTestCase {
         let store = WorldStore(world: world, io: pool)
         let address = ColumnAddress(x: 0, z: 0)
         _ = try await store.read(address)
-        let inputs = decoding ? try await store.inputs(address) : nil
+        if decoding { _ = try await store.inputs(address) }
         let gate = DispatchSemaphore(value: 0)
         defer { gate.signal() }
         let busy = Task { try await pool.run { gate.wait() } }
         try await waitForQueuedWork(pool, 1)
         let pending = Task<ColumnAddress?, Error> {
-            if let inputs { return try await store.neighborhood(inputs).0.address }
+            if decoding { return try await store.neighborhood(address).0?.address }
             return try await store.inputs(address)?.address
         }
         try await waitForQueuedWork(pool, 2)
@@ -421,6 +421,66 @@ final class WorldStoreInvalidationTests: XCTestCase {
         } catch is CancellationError {}
         let replacement = try await store.readTerrain(address)
         XCTAssertEqual(replacement?.address, address)
+    }
+
+    func testRefreshDuringTerrainCacheLookupRejectsOnlyTheChangedNeighborhood() async throws {
+        for cacheHit in [false, true] {
+            let world = try fourColumnWorld()
+            defer { try? FileManager.default.removeItem(at: world) }
+            let lookup = WorkPool(name: "Terrain cache lookup", count: 1)
+            let cache = TerrainCache(directory: world.appendingPathComponent("terrain-cache"), memoryLimit: 0, io: lookup)
+            let store = WorldStore(world: world)
+            let texture = TexturePixels(name: "stone", rgba: Array(repeating: 255, count: 1024))
+            let materials = MaterialLibrary(textures: [texture], layers: ["stone": 0])
+            let products = TerrainProducts(world: world, materials: materials, cache: cache, store: store)
+            let center = ColumnAddress(x: 0, z: 0)
+            let neighbor = center.offset(1, 0)
+            let unrelated = center.offset(3, 0)
+            if cacheHit {
+                let prepared = try await products.prepare(center)
+                XCTAssertNotNil(prepared)
+                await cache.flush()
+            }
+
+            let before = await cache.statistics()
+            let gate = DispatchSemaphore(value: 0)
+            defer { gate.signal() }
+            let busy = Task { try await lookup.run { gate.wait() } }
+            try await waitForQueuedWork(lookup, 1)
+            let stale = Task { try await products.prepare(center) }
+            let kept = Task { try await products.prepare(unrelated) }
+            try await waitForQueuedWork(lookup, 3)
+
+            let source = try XCTUnwrap(AnvilReader(world: world).source(neighbor))
+            var reader = NBTReader(try AnvilReader.payload(source))
+            guard case .compound(var root) = try reader.read() else { throw WorldError.invalid("Expected fixture compound") }
+            root["sections"] = .list(
+                type: 10,
+                [
+                    .compound([
+                        "Y": .byte(0),
+                        "block_states": .compound(["palette": .list(type: 10, [.compound(["Name": .string("minecraft:glass")])])]),
+                    ])
+                ])
+            try AnvilWriter.write([neighbor: NBTWriter.encode(.compound(root))], to: world.appendingPathComponent("region"))
+            await store.refresh(DocumentPersistence.world(world), affected: [neighbor])
+            gate.signal()
+            try await busy.value
+            do {
+                _ = try await stale.value
+                XCTFail("A terrain packet based on the old neighbor must be rejected")
+            } catch is CancellationError {}
+            let keptPacket = try await kept.value
+            XCTAssertEqual(keptPacket?.packet.address, unrelated)
+            let after = await cache.statistics()
+            XCTAssertEqual(after.diskHits - before.diskHits, cacheHit ? 1 : 0)
+            let fresh = try await store.neighborhood(center)
+            XCTAssertEqual(fresh.1[neighbor]?.sections[0]?.state(1, 1, 1).name, "minecraft:glass")
+            let prepared = try await products.prepare(center)
+            XCTAssertEqual(prepared?.packet.address, center)
+            XCTAssertEqual(prepared?.reused, false)
+            await products.finish()
+        }
     }
 
     func testLocalRefreshKeepsUnrelatedQueuedCartography() async throws {
@@ -578,10 +638,8 @@ final class WorldStoreInvalidationTests: XCTestCase {
         let history = MapOverview(store: store, materials: materials)
         await store.configureCartography(materials: materials, history: history, view: DocumentView())
         let ready = ColumnAddress(x: 0, z: 0)
-        let prepared = try await store.inputs(ready)
-        let inputs = try XCTUnwrap(prepared)
-        let (column, neighbors) = try await store.neighborhood(inputs)
-        XCTAssertEqual(column.address, ready)
+        let (column, neighbors) = try await store.neighborhood(ready)
+        XCTAssertEqual(column?.address, ready)
         XCTAssertNil(neighbors[unfinished])
         _ = try await store.source(broken)
         let columns = try await store.cartographyColumns([ready, unfinished, broken])
