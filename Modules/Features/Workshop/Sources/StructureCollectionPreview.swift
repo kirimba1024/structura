@@ -3,6 +3,7 @@ import FileIO
 import Formats
 import Foundation
 import Meshing
+import WorldFiles
 import WorldModel
 
 package struct CollectionThumbnail: Sendable {
@@ -10,12 +11,19 @@ package struct CollectionThumbnail: Sendable {
     package let image: RasterImage?
     package let size: SIMD3<Int>?
     package let sourceDataVersion: Int?
-    package let message: String
-    package init(image: RasterImage?, size: SIMD3<Int>?, sourceDataVersion: Int? = nil, message: String = "") {
+    package let note: String
+    package let issue: String?
+    package var message: String {
+        guard let issue else { return note }
+        return note.isEmpty ? issue : note + "\n" + issue
+    }
+
+    package init(image: RasterImage?, size: SIMD3<Int>?, sourceDataVersion: Int? = nil, note: String = "", issue: String? = nil) {
         self.image = image
         self.size = size
         self.sourceDataVersion = sourceDataVersion
-        self.message = message
+        self.note = note
+        self.issue = issue
     }
 }
 
@@ -31,9 +39,18 @@ package enum StructureCollectionPreview {
     package static let side = 128
 
     package static func render(_ entry: CollectionEntry, _ materials: MaterialLibrary, _ check: @Sendable () throws -> Void) throws -> CollectionThumbnail {
+        try check()
+        if entry.savedCopy?.legacy == true {
+            return CollectionThumbnail(image: nil, size: nil, note: "Open or Paste this saved copy to inspect its legacy data.")
+        }
         let data = try BoundedFile.read(
             entry.file, limit: fileLimit, reason: "Preview is limited to 8 MiB files. Open the structure to inspect it.", check: check)
         try check()
+        if entry.savedCopy != nil {
+            let record = try FragmentLibrary.decode(data)
+            return try thumbnail(
+                record.clipboard, materials: materials, sourceVersion: record.clipboard.dataVersion > 0 ? record.clipboard.dataVersion : nil, check: check)
+        }
         let payload = entry.format != "snbt" && data.starts(with: [0x1f, 0x8b]) ? try Inflater.decode(data, limit: decodedLimit) : data
         guard payload.count <= decodedLimit else { throw WorldError.invalid("Preview exceeds 32 MiB decoded data. Open the structure to inspect it.") }
         let root: NBT
@@ -61,6 +78,26 @@ package enum StructureCollectionPreview {
         let sz = (dimensions.z + 15) / 16
         guard sx <= sectionLimit / sy / sz else { throw WorldError.invalid("Preview spans too many sections. Open the structure to inspect it.") }
         let value = try StructureFormat.read(root, blocks: blocks)
+        let declared =
+            root["format_version"] != nil
+            ? nil : (root["Regions"] != nil ? root["MinecraftDataVersion"]?.integer : (root["Schematic"] ?? root)["DataVersion"]?.integer)
+        let sourceVersion = declared.flatMap { $0 > 0 ? $0 : nil }
+        let paletteCount = root["palettes"]?.items.count ?? 0
+        let note = paletteCount > 1 ? "First of \(paletteCount) palettes" : ""
+        return try thumbnail(value, materials: materials, sourceVersion: sourceVersion, note: note, check: check)
+    }
+
+    private static func thumbnail(
+        _ value: BlockClipboard, materials: MaterialLibrary, sourceVersion: Int?, note: String = "", check: @Sendable () throws -> Void
+    ) throws -> CollectionThumbnail {
+        try value.validate()
+        guard try StructureFormat.volume(value.size) <= cellLimit else {
+            throw WorldError.invalid("Preview exceeds 1,048,576 cells. Open or Paste to inspect it.")
+        }
+        let sx = (value.size.x + 15) / 16
+        let sy = (value.size.y + 15) / 16
+        let sz = (value.size.z + 15) / 16
+        guard sx <= sectionLimit / sy / sz else { throw WorldError.invalid("Preview spans too many sections. Open or Paste to inspect it.") }
         guard value.objects.count <= blockEntityLimit else { throw WorldError.invalid("Preview exceeds 256 block entities. Open the structure to inspect it.") }
         var entities = value.entities ?? []
         var entityCount = 0
@@ -85,14 +122,10 @@ package enum StructureCollectionPreview {
         try check()
         let image = try OrthographicRaster.thumbnail(mesh, materials: materials, side: side)
         try check()
-        var messages = mesh.limitations
-        if mesh.faces.isEmpty { messages.append("No visible geometry") }
-        if let palettes = root["palettes"]?.items, palettes.count > 1 { messages.append("First of \(palettes.count) palettes") }
-        let declared =
-            root["format_version"] != nil
-            ? nil : (root["Regions"] != nil ? root["MinecraftDataVersion"]?.integer : (root["Schematic"] ?? root)["DataVersion"]?.integer)
-        let sourceVersion = declared.flatMap { $0 > 0 ? $0 : nil }
-        return CollectionThumbnail(image: image, size: value.size, sourceDataVersion: sourceVersion, message: messages.joined(separator: "; "))
+        let notes = [note, mesh.faces.isEmpty ? "No visible geometry" : ""].filter { !$0.isEmpty }
+        return CollectionThumbnail(
+            image: image, size: value.size, sourceDataVersion: sourceVersion, note: notes.joined(separator: " · "),
+            issue: mesh.limitations.isEmpty ? nil : mesh.limitations.joined(separator: "\n"))
     }
 
     private static func dimensions(_ root: NBT) throws -> SIMD3<Int> {

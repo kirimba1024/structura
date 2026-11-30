@@ -17,15 +17,41 @@ package struct EntityPreview: Sendable {
         try check()
         let origin = try EntityTree.block(after.data)
         let mesh = try SurfaceMesh.build(entity: after, materials: materials, bed: bed, columns: columns, check: check)
+        let nodes = try EntityTree.renderEntities([before.data], vehicle: before.vehicle) + EntityTree.renderEntities([after.data], vehicle: after.vehicle)
+        let keys = try Set(nodes.map(EntityTree.renderKey))
+        let geometry = try Self.geometry(
+            mesh, origin: origin, changedCells: 2, keys: keys, effects: try EntityEffect.read(after).map { [$0] } ?? [], check: check)
+        let shape =
+            mesh.limitations.contains(MeshApproximation.entity(after.id))
+            ? nil
+            : EntityShape.build(
+                mesh, origin: origin.vector, labelAnchor: EntityLabelAnchor(after, models: materials.objects, origin: origin.vector, bed: bed),
+                outlineRange: try mesh.faces(of: after))
+        return Self(geometry: geometry, shape: shape)
+    }
+
+    static func geometry(
+        _ mesh: SurfaceMesh, origin: BlockPosition, changedCells: Int, keys: Set<Data>, effects: [EntityEffect] = [], removed: Bool = false,
+        check: @Sendable () throws -> Void
+    ) throws -> PreviewGeometry {
         guard mesh.faces.count <= PreviewGeometry.faceLimit else {
             throw WorldError.invalid("Entity preview supports up to \(PreviewGeometry.faceLimit.formatted()) faces")
         }
+        let surface = try surfaceVertices(mesh.faces[...], removed: removed, check: check)
+        return PreviewGeometry(
+            vertices: surface.vertices, origin: origin, changedCells: changedCells, replacedEntities: keys, effects: effects,
+            billboards: surface.billboards)
+    }
+
+    package static func surfaceVertices(_ faces: ArraySlice<SurfaceFace>, removed: Bool = false, check: @Sendable () throws -> Void = {}) throws
+        -> (vertices: [PreviewVertex], billboards: [EntityBillboard])
+    {
         var vertices: [PreviewVertex] = []
-        var motions: [EntityPartMotion] = []
-        vertices.reserveCapacity(mesh.faces.count * 6)
-        for face in mesh.faces {
+        var billboards: [EntityBillboard] = []
+        vertices.reserveCapacity(faces.count * 6)
+        for face in faces {
             try check()
-            let motionIndex = try PreviewGeometry.displayMotion(face.motion, into: &motions)
+            let billboardIndex = try PreviewGeometry.displayBillboard(face.billboard, into: &billboards)
             let flags = Float(RenderPackPreviewFlags(UInt32(face.previewFlags), face.savedLight == nil ? 0 : 1, 0))
             for i in [0, 1, 2, 0, 2, 3] {
                 vertices.append(
@@ -33,20 +59,11 @@ package struct EntityPreview: Sendable {
                         position: SIMD4(face.points[i], flags),
                         texture: SIMD4(
                             face.uv[i].x, face.uv[i].y, Float(face.texture),
-                            Float(RenderPackPreviewReference(0, motionIndex, UInt32(face.savedLight ?? 0)))),
+                            Float(RenderPackPreviewReference(removed ? RenderPreviewRemoved : 0, billboardIndex, UInt32(face.savedLight ?? 0)))),
                         color: face.baseColor, shade: face.shade, ambient: face.previewAmbient(at: i)))
             }
         }
-        let nodes = try EntityTree.renderEntities([before.data], vehicle: before.vehicle) + EntityTree.renderEntities([after.data], vehicle: after.vehicle)
-        let keys = try Set(nodes.map(EntityTree.renderKey))
-        let geometry = PreviewGeometry(
-            vertices: vertices, origin: origin, changedCells: 2, replacedEntities: keys, effects: try EntityEffect.read(after).map { [$0] } ?? [],
-            motions: motions)
-        let shape =
-            mesh.limitations.contains(MeshApproximation.entity(after.id))
-            ? nil
-            : EntityShape.build(mesh, origin: origin.vector, labelAnchor: EntityLabelAnchor(after, models: materials.objects, origin: origin.vector, bed: bed))
-        return Self(geometry: geometry, shape: shape)
+        return (vertices, billboards)
     }
     package init(geometry: PreviewGeometry, shape: EntityShape?) {
         self.geometry = geometry
@@ -71,7 +88,8 @@ package struct EntityPreview: Sendable {
                         var texture = vertex.texture
                         texture.w = Float(UInt32(texture.w) & ~RenderPreviewModeMask | RenderPreviewRemoved)
                         return PreviewVertex(position: vertex.position, texture: texture, color: vertex.color, shade: vertex.shade, ambient: vertex.ambient)
-                    }, origin: geometry.origin, changedCells: 1, replacedEntities: geometry.replacedEntities, motions: geometry.motions)
+                    }, origin: geometry.origin, changedCells: 1, faceOrigins: geometry.faceOrigins, replacedEntities: geometry.replacedEntities,
+                    billboards: geometry.billboards)
             }
             try builder.append(geometry, check: check)
         }

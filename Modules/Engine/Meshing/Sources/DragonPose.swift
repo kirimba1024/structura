@@ -1,21 +1,24 @@
 import Foundation
 import Minecraft
-import WorldModel
 import simd
 
 struct DragonPose {
-    let angle: Float
-    let bob: Float
-    let sitting: Bool
-
-    init(flap: Float, sitting: Bool) {
-        angle = flap * 6.2831855
-        let wave = Float(sin(Double(angle - 1)) + 1)
-        bob = (wave * wave + wave * 2) * 0.05
-        self.sitting = sitting
+    enum Part {
+        case root, head, jaw
+        case neck(Int)
+        case tail(Int)
+        case wing(left: Bool)
+        case wingTip(left: Bool)
+        case leg(hind: Bool, segment: Int)
     }
 
-    func parameters(_ rest: [Float], part: EntityPartMotion.DragonPart) -> [Float] {
+    let sitting: Bool
+    private let bob: Float = {
+        let wave = Float(sin(-1.0) + 1)
+        return (wave * wave + wave * 2) * 0.05
+    }()
+
+    func parameters(_ rest: [Float], part: Part) -> [Float] {
         var result = rest
         var position: SIMD3<Float>?
         var rotation = SIMD3<Float>.zero
@@ -30,11 +33,11 @@ struct DragonPose {
             position = neckPosition(5)
             rotation.x = sitting ? .pi / 4 : 0
         case .jaw:
-            rotation.x = Float(sin(Double(angle)) + 1) * 0.2
+            rotation.x = 0.2
         case .wing(let left):
-            rotation = SIMD3(0.125 - Float(cos(Double(angle))) * 0.2, left ? -0.25 : 0.25, -Float(sin(Double(angle)) + 0.125) * 0.8 * (left ? 1 : -1))
+            rotation = SIMD3(0.125 - 0.2, left ? -0.25 : 0.25, -0.125 * 0.8 * (left ? 1 : -1))
         case .wingTip(let left):
-            rotation.z = Float(sin(Double(angle + 2)) + 0.5) * 0.75 * (left ? 1 : -1)
+            rotation.z = Float(sin(2.0) + 0.5) * 0.75 * (left ? 1 : -1)
         case .leg(let hind, let segment):
             switch segment {
             case 0: rotation.x = (hind ? 1 : 1.3) + bob * 0.1
@@ -45,7 +48,7 @@ struct DragonPose {
             var point = SIMD3<Float>(0, 10, 60)
             var pitch: Float = 0
             for segment in 0...index {
-                pitch += MinecraftMath.sine(Float(segment) * 0.45 + angle) * 0.05
+                pitch += MinecraftMath.sine(Float(segment) * 0.45) * 0.05
                 if segment == index { break }
                 point.y += MinecraftMath.sine(pitch) * 10
                 point.z += MinecraftMath.cosine(pitch) * 10
@@ -59,7 +62,7 @@ struct DragonPose {
     }
 
     private func neckPitch(_ index: Int) -> Float {
-        Float(cos(Double(Float(index) * 0.45 + angle))) * 0.15 + (sitting ? Float(index) * (.pi / 180) * 1.5 * 5 : 0)
+        Float(cos(Double(Float(index) * 0.45))) * 0.15 + (sitting ? Float(index) * (.pi / 180) * 1.5 * 5 : 0)
     }
 
     private func neckPosition(_ count: Int) -> SIMD3<Float> {
@@ -72,7 +75,7 @@ struct DragonPose {
         return point
     }
 
-    static func component(_ name: String) -> EntityPartMotion.DragonPart? {
+    static func component(_ name: String) -> Part? {
         if name.isEmpty { return .root }
         if name == "head" { return .head }
         if name == "jaw" { return .jaw }

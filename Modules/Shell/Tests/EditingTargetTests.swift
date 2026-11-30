@@ -88,9 +88,9 @@ import XCTest
         XCTAssertEqual(cleared.origin, fixture.origin)
         XCTAssertEqual(cleared.value.objects, fixture.value.objects)
         XCTAssertEqual(cleared.value.entities, fixture.value.entities)
-        editing.groundModel.layerMinimum = fixture.origin.y
-        editing.groundModel.layerMaximum = fixture.origin.y
-        editing.groundModel.layerFilter = "dirt"
+        editing.layerModel.minimum = fixture.origin.y
+        editing.layerModel.maximum = fixture.origin.y
+        editing.layerModel.filter = "dirt"
         editing.changeGroundLayer(erase: true)
         await editing.waitForAction()
         let changed = try XCTUnwrap(editing.virtualStructure)
@@ -197,7 +197,7 @@ import XCTest
         editing.setApplyImmediately(false)
         editing.select(fixture.bounds)
         editing.materialModel.blockIdentifier = "invalid["
-        editing.groundModel.shapeMaterial = "minecraft:gold_block"
+        editing.shapeModel.material = "minecraft:gold_block"
         editing.proposeMorphology(dilate: true)
         await editing.waitForAction()
         await editing.previewWork.wait()
@@ -205,13 +205,13 @@ import XCTest
         let edits = try XCTUnwrap(editing.preview).validatedEdits()
         XCTAssertTrue(edits.contains { $0.clipboard?.palette.contains { $0.name == "minecraft:gold_block" } == true })
         editing.cancel()
-        editing.groundModel.shapeMaterial = "unused["
+        editing.shapeModel.material = "unused["
         editing.proposeMorphology(dilate: false)
         await editing.waitForAction()
         await editing.previewWork.wait()
         XCTAssertNotNil(editing.preview, editing.statusModel.message)
         XCTAssertEqual(editing.materialModel.blockIdentifier, "invalid[")
-        XCTAssertEqual(editing.groundModel.shapeMaterial, "unused[")
+        XCTAssertEqual(editing.shapeModel.material, "unused[")
         let status = await editing.document.status()
         XCTAssertFalse(status.isDirty)
         await editing.finish()
@@ -357,10 +357,10 @@ import XCTest
     func configureMaterialLayer(_ editing: EditingSession) {
         editing.select(bounds)
         editing.selectedCells = Set([0, 3, 4].map { origin + BlockPosition(x: $0, y: 1, z: 0) })
-        editing.groundModel.layerMinimum = origin.y + 1
-        editing.groundModel.layerMaximum = origin.y + 1
-        editing.groundModel.layerFilter = "oak_leaves | dirt"
-        editing.groundModel.layerReplacement = "minecraft:stone"
+        editing.layerModel.minimum = origin.y + 1
+        editing.layerModel.maximum = origin.y + 1
+        editing.layerModel.filter = "oak_leaves | dirt"
+        editing.layerModel.replacement = "minecraft:stone"
     }
 
     func captureOriginal(_ document: WorldDocument) async throws {

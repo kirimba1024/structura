@@ -1,3 +1,4 @@
+import AppKit
 import Assets
 import Document
 import Editing
@@ -12,6 +13,109 @@ import XCTest
 @testable import Shell
 
 @MainActor final class EditingFileWorkflowTests: XCTestCase {
+    func testSelectionExportsRejectPreviewAndStrokesThroughMenusAndDirectCallsButKeepClipboardExport() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let area = BlockSelection(.zero, .init(x: 1, y: 1, z: 1))
+        editing.select(area)
+        await editing.waitForSelection()
+        let source = try await editing.document.readSelection(SelectionRequest(selection: area)).value
+        let bytes = try Data(contentsOf: fixture.file)
+        editing.retainClipboard(source)
+        let root = try folder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let output = root.appendingPathComponent("selection.nbt")
+        let model = root.appendingPathComponent("selection.obj")
+        let marker = Data("Existing destination".utf8)
+        try marker.write(to: output)
+        try marker.write(to: model)
+        let menus = ApplicationMenu(session: session)
+        let file = NSMenu(title: "File")
+        menus.refresh(file)
+        let items = try ["Export structure…", "Export 3D model…"].map { try XCTUnwrap(file.item(withTitle: $0)) }
+        let commands = SelectionActions(editing: editing, session: session)
+        for pending in ["preview", "stroke", "player"] {
+            XCTAssertNil(editing.selectionExportUnavailable)
+            for item in items { XCTAssertTrue(try XCTUnwrap(item.target as? NSMenuItemValidation).validateMenuItem(item)) }
+            if pending == "preview" {
+                editing.replacePreview(.edit(RegionEdit(selection: area, state: .air), label: "Pending edit"), accepting: nil)
+                await editing.previewWork.wait()
+            } else if pending == "stroke" {
+                editing.brushModel.strokeActive = true
+            } else {
+                editing.playerPreview = true
+            }
+            XCTAssertNotNil(editing.selectionExportUnavailable)
+            XCTAssertNotNil(commands.command(.exportStructure).disabledReason)
+            XCTAssertNotNil(commands.command(.exportModel).disabledReason)
+            for item in items { XCTAssertFalse(try XCTUnwrap(item.target as? NSMenuItemValidation).validateMenuItem(item)) }
+            editing.exportSelection(to: output)
+            editing.exportModel(to: model)
+            await editing.settleCurrentAction()
+            XCTAssertEqual(try Data(contentsOf: output), marker)
+            XCTAssertEqual(try Data(contentsOf: model), marker)
+            if pending == "preview" {
+                let copied = root.appendingPathComponent("clipboard.nbt")
+                editing.exportStructure(to: copied)
+                await editing.settleCurrentAction()
+                XCTAssertEqual(try StructureFormat.read(copied).indices, source.indices)
+                XCTAssertNotNil(editing.preview)
+                editing.cancel()
+            }
+            editing.brushModel.strokeActive = false
+            editing.playerPreview = false
+        }
+        XCTAssertNil(commands.command(.exportStructure).disabledReason)
+        editing.exportSelection(to: output)
+        await editing.settleCurrentAction()
+        XCTAssertEqual(try StructureFormat.read(output).indices, source.indices)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
+        XCTAssertFalse(editing.hasUnsavedChanges)
+        await session.shutdown()
+    }
+
+    func testASelectedExportDestinationCannotWriteAfterPreviewOrStrokeStarts() async throws {
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: Array(repeating: 255, count: 16 * 16 * 4))], layers: ["stone": 0])
+        for model in [false, true] {
+            for pending in ["preview", "stroke", "player"] {
+                let root = try folder()
+                defer { try? FileManager.default.removeItem(at: root) }
+                let output = root.appendingPathComponent(model ? "output.obj" : "output.nbt")
+                let marker = Data("Existing destination".utf8)
+                try marker.write(to: output)
+                let shown = expectation(description: "Export destination held")
+                let choice = EditingFileChoice(shown: shown)
+                let editing = EditingSession(document: WorldDocument(world: root) { _ in nil }, chooseFile: { _ in await choice.file() }) { _ in }
+                editing.exportMaterials = materials
+                editing.showVirtual(
+                    BlockClipboard(
+                        dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.init(name: "minecraft:stone", properties: [:])], indices: [0], objects: []),
+                    name: "Visible copy")
+                if model { editing.exportModel() } else { editing.exportSelection() }
+                await fulfillment(of: [shown], timeout: 5)
+                let task = editing.fileSelection.task
+                if pending == "preview" {
+                    editing.replacePreview(.edit(RegionEdit(selection: .init(.zero, .zero), state: .air), label: "Pending edit"), accepting: nil)
+                } else if pending == "stroke" {
+                    editing.brushModel.strokeActive = true
+                } else {
+                    editing.playerPreview = true
+                }
+                choice.finish(output)
+                await task?.value
+                await editing.settleCurrentAction()
+                XCTAssertEqual(try Data(contentsOf: output), marker)
+                XCTAssertFalse(editing.hasUnsavedChanges)
+                editing.brushModel.strokeActive = false
+                editing.playerPreview = false
+                await editing.finish()
+            }
+        }
+    }
+
     private func clipboard(_ name: String = "minecraft:chest") -> BlockClipboard {
         let fields: NBT = .compound(["id": .string("minecraft:chest"), "custom": .longs([1, UInt64.max]), "items": .list(type: 10, [])])
         return BlockClipboard(
@@ -41,7 +145,7 @@ import XCTest
                 return nil
             }
         ) { _ in }
-        editing.importStructure(from: input)
+        editing.pasteStructure(from: input)
         await editing.settleCurrentAction()
         XCTAssertEqual(editing.virtualStructure?.value.objects, expected.objects)
         editing.exportSelection(to: output)
@@ -158,7 +262,7 @@ import XCTest
                 let original = clipboard("minecraft:stone")
                 let newer = clipboard("minecraft:gold_block")
                 editing.retainClipboard(original)
-                if operation == "import" { editing.importStructure() } else { editing.exportStructure() }
+                if operation == "import" { editing.pasteStructure() } else { editing.exportStructure() }
                 await fulfillment(of: [shown], timeout: 5)
                 let pending = editing.fileSelection.task
                 XCTAssertFalse(editing.hasAcceptedWrites)
@@ -526,7 +630,7 @@ import XCTest
                 ) { _ in }
                 let value = clipboard("minecraft:stone")
                 editing.retainClipboard(value)
-                if operation == "import" { editing.importStructure() } else { editing.exportStructure() }
+                if operation == "import" { editing.pasteStructure() } else { editing.exportStructure() }
                 await fulfillment(of: [shown], timeout: 5)
                 let pending = editing.fileSelection.task
                 await editing.finish(drainRendering: drainRendering)

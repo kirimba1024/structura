@@ -1,33 +1,25 @@
+import Assets
 import Document
 import Formats
 import Meshing
+import Voxel
 import WorldModel
 import XCTest
 
 @testable import Analysis
 
 @MainActor final class ProjectionVolumeTests: XCTestCase {
-    func testProtectedAirAndBuildingBlocksShareTheMeshAtTheExactCutawayBoundary() throws {
+    func testProtectedAirAndBuildingBlocksShareTheEnvelope() throws {
         let source = courtyard()
         let sheet = try SelectionProjections.render(
-            source, origin: .zero, materials: nil, coloring: .blocks, layers: [.envelope], scope: .structure,
-            section: .init(axis: 1, position: 3))
+            source, origin: .zero, materials: nil, coloring: .blocks, layers: [.envelope], scope: .structure)
         let overlay = try XCTUnwrap(sheet.volumeOverlay)
+        XCTAssertTrue(overlay.parts.contains { !$0.points.isEmpty })
+        XCTAssertEqual(sheet.views.count, 6)
         let data = try XCTUnwrap(sheet.volumeData)
         XCTAssertTrue(try protected(SIMD3(4, 2, 4), in: data))
         XCTAssertTrue(try protected(SIMD3(1, 2, 4), in: data))
         XCTAssertEqual(source.state(.init(x: 4, y: 2, z: 4)), .air)
-        let points = try XCTUnwrap(overlay.parts.first).points
-        XCTAssertTrue(
-            stride(from: 0, to: points.count, by: 6).contains { start in
-                let face = points[start..<(start + 6)]
-                guard let x0 = face.map(\.x).min(), let x1 = face.map(\.x).max(), let z0 = face.map(\.z).min(), let z1 = face.map(\.z).max() else {
-                    return false
-                }
-                return face.allSatisfy { $0.w == 3 && $0.y + Float(overlay.origin.y) == 3 }
-                    && x0 + Float(overlay.origin.x) <= 4 && x1 + Float(overlay.origin.x) >= 5
-                    && z0 + Float(overlay.origin.z) <= 4 && z1 + Float(overlay.origin.z) >= 5
-            })
         XCTAssertTrue(try XCTUnwrap(data.envelope).aura.contains(true))
         XCTAssertTrue(try XCTUnwrap(data.envelope).cavern.contains(true))
     }
@@ -63,6 +55,71 @@ import XCTest
         XCTAssertEqual(source.indices, cells)
     }
 
+    func testOpenBeachNotchKeepsBothShoreSectionsInTheIsolateVolumes() async throws {
+        let size = SIMD3(17, 8, 8)
+        let sand = BlockState(name: "minecraft:sand", properties: [:])
+        let water = BlockState(name: "minecraft:water", properties: ["level": "0"])
+        let notch = SIMD3(3, 1, 4)
+        let nearShore = SIMD3(2, 1, 4)
+        let farShore = SIMD3(16, 0, 3)
+        let farWater = SIMD3(16, 2, 3)
+        let farCavern = SIMD3(18, 1, 3)
+        func index(_ p: SIMD3<Int>, in size: SIMD3<Int>) -> Int { p.x + p.z * size.x + p.y * size.x * size.z }
+        var cells = [UInt32](repeating: 0, count: size.x * size.y * size.z)
+        for y in 0...2 {
+            for z in 1...6 {
+                for x in 0...5 where x != 3 || z < 3 { cells[index(SIMD3(x, y, z), in: size)] = 1 }
+                for x in 13...16 { cells[index(SIMD3(x, y, z), in: size)] = y == 0 ? 1 : 2 }
+            }
+        }
+        let turtles: [NBT] = [1.5, 16.5].enumerated().map { offset, x in
+            .compound([
+                "id": .string("minecraft:turtle"), "UUID": .ints([0, 0, 0, Int32(offset + 1)]),
+                "Pos": .list(type: 6, [.double(x), .double(3), .double(3.5)]),
+            ])
+        }
+        let source = BlockClipboard(dataVersion: 3955, size: size, palette: [.air, sand, water], indices: cells, objects: [], entities: turtles)
+        let worldOrigin = BlockPosition(x: -31, y: 62, z: -19)
+        let columns = try ClipboardColumns.build(source, at: worldOrigin)
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/beach-projection")) { address in
+            columns[address].map { DocumentSource(column: $0, digest: Data([1])) }
+        }
+        let captured = try await document.readSelection(SelectionRequest(selection: source.selection(at: worldOrigin)))
+        let room = captured.value
+        XCTAssertTrue(room.hasSameBlocks(as: source))
+        XCTAssertEqual(try (room.entities ?? []).map { try EntityTree.position($0).x }.sorted(), [1.5, 16.5])
+
+        let texture = TexturePixels(name: "fixture", rgba: .init(repeating: 255, count: TexturePixels.byteCount))
+        let materials = MaterialLibrary(textures: [texture], layers: ["sand": 0, "water_still": 0, "water_flow": 0])
+        let cavernOnly = try SelectionProjections.render(room, origin: .zero, materials: materials, coloring: .blocks, layers: [.cavern], scope: .structure)
+        let sheet = try SelectionProjections.render(
+            room, origin: .zero, materials: materials, coloring: .blocks, layers: [.cavern, .envelope], scope: .structure)
+        let volume = try XCTUnwrap(sheet.volumeData)
+        let mask = try XCTUnwrap(volume.envelope)
+        XCTAssertTrue(try protected(nearShore, in: volume))
+        XCTAssertTrue(try protected(farShore, in: volume))
+        XCTAssertTrue(try protected(farWater, in: volume))
+        XCTAssertFalse(try protected(notch, in: volume))
+        XCTAssertTrue(mask.cavern[index(farCavern &+ mask.offset, in: mask.size)])
+
+        let overlay = try XCTUnwrap(sheet.volumeOverlay)
+        let envelope = try XCTUnwrap(overlay.parts.first { Int($0.kind) == ProjectionLayers.envelope.rawValue })
+        let cavern = try XCTUnwrap(overlay.parts.first { Int($0.kind) == ProjectionLayers.cavern.rawValue })
+        XCTAssertEqual(try XCTUnwrap(envelope.points.map(\.x).max()) + Float(overlay.origin.x), 17)
+        XCTAssertGreaterThan(try XCTUnwrap(cavern.points.map(\.x).max()) + Float(overlay.origin.x), Float(farCavern.x))
+        XCTAssertEqual(sheet.views.count, 6)
+        func sample(_ point: SIMD3<Int>, in view: ProjectionView) -> ArraySlice<UInt8> {
+            let pixel = view.geometry.coordinate(.zero + point) &* view.pixelsPerBlock
+            let start = (pixel.x + pixel.y * view.pixelWidth) * 4
+            return view.pixels[start..<(start + 4)]
+        }
+        for (side, plain) in zip(sheet.views, cavernOnly.views) {
+            XCTAssertEqual(side.geometry, plain.geometry)
+            XCTAssertNotEqual(sample(nearShore, in: side), sample(nearShore, in: plain))
+            XCTAssertNotEqual(sample(farWater, in: side), sample(farWater, in: plain))
+        }
+    }
+
     func testLongStructuresUseTheMeshBudgetWithoutAFogTraversalLimit() throws {
         let source = BlockClipboard(
             dataVersion: 3955, size: SIMD3(1, 1, 1100), palette: [.init(name: "minecraft:stone", properties: [:])],
@@ -75,7 +132,7 @@ import XCTest
         XCTAssertTrue(try protected(SIMD3(0, 0, 1099), in: XCTUnwrap(sheet.volumeData)))
     }
 
-    func testLayerSwitchesAndSectionReuseMasksAndPreserveTheSixWholeViews() async throws {
+    func testLayerSwitchesReuseMasksAndPreserveTheSixWholeViews() async throws {
         let source = courtyard()
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/volume-study")) { _ in nil }
         let session = ProjectionSession(document: document, scope: .structure)
@@ -99,14 +156,8 @@ import XCTest
         session.layers = [.envelope, .aura, .cavern, .ground]
         XCTAssertFalse(session.running)
         XCTAssertEqual(session.volumeOverlay?.id, combinedOverlay)
-        let before = try XCTUnwrap(session.sheet).views.map(\.pixels)
-        session.section = .init(axis: 1, position: 3)
-        await session.waitUntilIdle()
-        XCTAssertNil(session.failure, session.status)
-        XCTAssertEqual(session.sheet?.volumeData?.envelope?.envelope, mask)
-        XCTAssertEqual(session.sheet?.views.map(\.pixels), before)
-        let overlay = try XCTUnwrap(session.volumeOverlay)
-        XCTAssertTrue(overlay.parts.filter { $0.kind != 8 }.flatMap(\.points).allSatisfy { $0.y <= Float(3 - overlay.origin.y) })
+        XCTAssertEqual(session.sheet?.views.count, 6)
+        XCTAssertEqual(session.images.count, 6)
         XCTAssertLessThanOrEqual(session.cachedSheetBytes, 32 << 20)
         XCTAssertEqual(source.indices, courtyard().indices)
         session.update(nil)
@@ -156,7 +207,7 @@ import XCTest
         XCTAssertNil(session.volumeOverlay)
     }
 
-    func testContoursAndColoringKeepThePreparedVolumeIdentity() async throws {
+    func testColoringKeepsThePreparedVolumeIdentity() async throws {
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/volume-settings")) { _ in nil }
         let session = ProjectionSession(document: document, settings: PreviewSettings(coloring: .blocks), scope: .structure)
         session.mode = .sides
@@ -165,18 +216,26 @@ import XCTest
         await session.waitUntilIdle()
         let overlay = try XCTUnwrap(session.volumeOverlay)
         let sheet = try XCTUnwrap(session.sheet)
-        for contours in [true, false] {
-            session.volumeContours = contours
-            XCTAssertFalse(session.running)
-            XCTAssertEqual(session.volumeOverlay?.id, overlay.id)
-            XCTAssertEqual(session.sheet?.id, sheet.id)
-        }
         session.coloring = .families
         XCTAssertEqual(session.volumeOverlay?.id, overlay.id)
         await session.waitUntilIdle()
         XCTAssertNil(session.failure, session.status)
         XCTAssertEqual(session.volumeOverlay?.id, overlay.id)
         XCTAssertNotEqual(session.sheet?.id, sheet.id)
+    }
+
+    func testIndependentProjectionsKeepTheirOwnColoring() {
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/projection-coloring")) { _ in nil }
+        let settings = PreviewSettings(shown: false, layers: [], coloring: .blocks)
+        let first = ProjectionSession(document: document, settings: settings, scope: .structure)
+        let second = ProjectionSession(document: document, settings: settings, scope: .structure)
+        first.showVirtual(courtyard(), reveal: false)
+        second.showVirtual(courtyard(), reveal: false)
+        first.coloring = .families
+        XCTAssertEqual(second.coloring, .blocks)
+        first.update(nil)
+        XCTAssertNotNil(second.requestedBounds)
+        XCTAssertFalse(second.running)
     }
 
     func testInvalidClipboardCannotPublishAPartialVolume() async throws {

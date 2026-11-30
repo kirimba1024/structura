@@ -59,12 +59,13 @@ extension EditingSession {
         }
     }
 
-    package func copyProtectedSpace(_ space: PlacementSpace) {
+    package func prepareProtectedSpace(_ space: PlacementSpace) {
+        let projected = selectionRequest.flatMap { roomProjections?.projectedSpace(for: $0) }
         prepareSelectionCopy(
             "Preparing " + space.rawValue,
             message: space.rawValue + " copied with explicit protected air. Paste to review before Apply, or export it."
-        ) { source, check in
-            try space.prepare(source, check: check)
+        ) { source, revision, check in
+            try space.prepare(source, using: projected?.matching(source, revision: revision), check: check)
         }
     }
 
@@ -73,14 +74,14 @@ extension EditingSession {
             trimOnly
             ? "Trimmed clipboard; choose a destination and Paste, or export it"
             : "Placement-ready clipboard: bedrock replaced with cobblestone, air included at door approaches. Paste to review before Apply, or export it."
-        prepareSelectionCopy(trimOnly ? "Trimming" : "Preparing placement", message: message) { value, check in
+        prepareSelectionCopy(trimOnly ? "Trimming" : "Preparing placement", message: message) { value, _, check in
             try trimOnly ? PlacementCleanup.trim(value, check: check) : PlacementCleanup.cleanup(value, check: check)
         }
     }
 
     private func prepareSelectionCopy(
         _ label: String, message: String,
-        work: @escaping @Sendable (BlockClipboard, @Sendable () throws -> Void) throws -> TrimmedClipboard
+        work: @escaping @Sendable (BlockClipboard, UInt64?, @Sendable () throws -> Void) throws -> TrimmedClipboard
     ) {
         guard !retired, !busy, preview == nil, virtualStructure != nil || selectionRequest != nil else { return }
         if virtualStructure == nil, let reason = selectionCaptureUnavailable {
@@ -89,22 +90,17 @@ extension EditingSession {
         }
         clipboardWillCopy?()
         let ticket = beginClipboardRead()
-        prepareTarget(label) { value, _, check in
-            try work(value, check)
+        prepareTarget(label, preflight: { () }) { value, _, _, revision, check in
+            try work(value, revision, check)
         } receive: { [self] result, target in
             guard ticket == clipboardTicket else {
                 statusModel.message = "The clipboard changed; its newer contents were kept"
                 return
             }
             retainClipboard(result.value, origin: target.origin.map { $0 + result.offset })
-            clipboardCopied?(result.value)
+            clipboardCopied?(result.value, nil)
             statusModel.message = message
         }
-    }
-
-    package func growStructure() {
-        guard let selection else { return }
-        acceptProposal(.growStructure(selection))
     }
 
     package func createColumns() {
@@ -198,14 +194,39 @@ extension EditingSession {
         }
     }
 
+    package var shapeNoChangeMessage: String? {
+        guard let result = shapeModel.noChange, result.targetVersion == selectionModel.targetVersion,
+            result.revision == documentRevision, result.virtualID == virtualStructure?.id
+        else { return nil }
+        return result.message
+    }
+
     package func proposeMorphology(dilate: Bool) {
         guard selectedEntity == nil, selectedGroup == nil else { return }
-        let radius = groundModel.morphologyRadius
-        let chosen = groundModel.shapeMaterial.trimmingCharacters(in: .whitespacesAndNewlines)
-        prepareTarget("Preparing shape") { value, _, check in
-            try SpatialAnalysis.morphology(
-                value, radius: radius, dilate: dilate, material: dilate ? BlockCatalog.resolve(chosen) : .air, check: check)
+        shapeModel.noChange = nil
+        let operation = shapeModel.operation
+        let radius = shapeModel.radius
+        let chosen = shapeModel.material.trimmingCharacters(in: .whitespacesAndNewlines)
+        let files = files
+        prepareTarget(
+            "Preparing shape",
+            preflight: {
+                guard dilate else { return BlockState.air }
+                return try await files.run { try BlockMaterialRequirement.solid.resolve(chosen) }
+            }
+        ) { value, _, material, _, check -> BlockClipboard? in
+            let result = try SpatialAnalysis.morphology(value, radius: radius, dilate: dilate, material: material, check: check)
+            return result.hasSameBlocks(as: value) ? nil : result
         } receive: { value, target in
+            guard self.shapeModel.operation == operation, self.shapeModel.radius == radius,
+                !dilate || self.shapeModel.material.trimmingCharacters(in: .whitespacesAndNewlines) == chosen
+            else { throw CancellationError() }
+            guard let value else {
+                let message = dilate ? "Expand needs a known empty cell next to the shape inside the current bounds." : "Shrink would not change any blocks."
+                self.shapeModel.noChange = (self.selectionModel.targetVersion, self.documentRevision, self.virtualStructure?.id, message)
+                self.statusModel.message = message
+                return
+            }
             self.acceptTarget(value, target: target, label: dilate ? "Expand shape" : "Shrink shape")
             switch target {
             case .virtual: self.statusModel.fileMessage = "Virtual copy · Shape updated"

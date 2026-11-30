@@ -14,7 +14,7 @@ struct MapPanel: View {
         VStack(spacing: 0) {
             MapCanvas(
                 session: session, frame: session.maps.frame, image: session.maps.image, projection: .top, labelExclusions: [expandFrame],
-                navigationControls: { region in AnyView(controls(region: region)) }
+                navigationControls: { region, _ in AnyView(controls(region: region)) }
             )
             .frame(height: height)
             .coordinateSpace(name: "minimap")
@@ -46,7 +46,10 @@ struct MapPanel: View {
 }
 
 struct MapWorkspace: View {
-    static let navigationHelp = "Drag to pan. Scroll or pinch to zoom. Double-click saved terrain to move the camera there. M or Esc returns to 3D."
+    static let navigationHelp =
+        "Drag to pan. Scroll or pinch to zoom. Double-click saved terrain to move the camera and keep the map open. M or Esc returns to 3D."
+    static let atlasNavigationHelp =
+        "Drag to pan. Scroll or pinch to zoom. Double-click a saved area to move the scene camera and keep Atlas open. Visible areas get priority and gain detail as you zoom in. M or Esc returns to 3D. Returning to the globe keeps progress and position. Refresh checks for new saved terrain. A checkerboard marks unknown coverage."
     @Bindable var session: DocumentSession
     var usesMetal = true
     @State private var statusFrame = CGRect.zero
@@ -75,39 +78,53 @@ struct MapWorkspace: View {
                                 }
                                 .onDisappear { controlFrames[7] = nil }
                             }
-                            if !session.atlasShown {
-                                MapEntityFilterPanel(session: session).onGeometryChange(for: CGRect.self) {
-                                    $0.frame(in: .named("map workspace"))
-                                } action: {
-                                    controlFrames[1] = $0
-                                }
-                            }
                             navigation.onGeometryChange(for: CGRect.self) {
                                 $0.frame(in: .named("map workspace"))
                             } action: {
                                 controlFrames[2] = $0
                             }
-                        }
+                            if !session.atlasShown {
+                                entityControls.onGeometryChange(for: CGRect.self) {
+                                    $0.frame(in: .named("map workspace"))
+                                } action: {
+                                    controlFrames[1] = $0
+                                }
+                                .onDisappear { controlFrames[1] = nil }
+                            }
+                        }.frame(maxWidth: .infinity, alignment: .leading).padding(.trailing, 108)
                         if !session.atlasShown {
-                            PixelActionLayout {
+                            ZStack(alignment: .topLeading) {
                                 if session.maps.mode == .slice || session.maps.mode == .projection {
-                                    PixelActionGroup { planeControls }
+                                    PixelActionGroup { planeControls }.fixedSize()
                                         .onGeometryChange(for: CGRect.self) {
                                             $0.frame(in: .named("map workspace"))
                                         } action: {
                                             controlFrames[3] = $0
                                         }
                                         .onDisappear { controlFrames[3] = nil }
+                                        .frame(maxWidth: .infinity)
+                                } else {
+                                    PixelActionGroup { displayControls }.fixedSize()
+                                        .onGeometryChange(for: CGRect.self) {
+                                            $0.frame(in: .named("map workspace"))
+                                        } action: {
+                                            controlFrames[4] = $0
+                                        }
+                                        .onDisappear { controlFrames[4] = nil }
+                                        .frame(maxWidth: .infinity)
                                 }
-                                PixelActionGroup { displayControls }
-                                    .onGeometryChange(for: CGRect.self) {
-                                        $0.frame(in: .named("map workspace"))
-                                    } action: {
-                                        controlFrames[4] = $0
-                                    }
+                                if session.maps.mode != .isometric, !session.maps.entityFilter.isAll {
+                                    MapEntityFilterPanel.activeFilters(in: session)
+                                        .onGeometryChange(for: CGRect.self) {
+                                            $0.frame(in: .named("map workspace"))
+                                        } action: {
+                                            controlFrames[6] = $0
+                                        }
+                                        .onDisappear { controlFrames[6] = nil }
+                                }
                             }
                         }
-                    }.frame(maxWidth: .infinity).buttonStyle(PixelButtonStyle(expands: true)).environment(\.pixelOverlayControls, true).padding(.horizontal, 80)
+                    }.frame(maxWidth: .infinity).buttonStyle(PixelButtonStyle(expands: true)).environment(\.pixelOverlayControls, true).padding(.horizontal, 8)
                         .padding(.vertical, 8)
                         .onGeometryChange(for: CGRect.self) {
                             $0.frame(in: .named("map workspace"))
@@ -117,17 +134,22 @@ struct MapWorkspace: View {
                 }
                 .overlay(alignment: .topTrailing) {
                     PixelActionGroup {
+                        if !session.atlasShown {
+                            PixelIconToggle(
+                                CommandIcon.grid.symbol, title: "Grid", detail: "Show chunk boundaries across the map.",
+                                isOn: Binding(get: { session.maps.chunkGrid }, set: { session.maps.chunkGrid = $0 }))
+                        }
                         if let editing = session.editing {
                             IconActionButton(
                                 "info.circle", title: "Document information",
-                                detail: session.documentContextTitle + "\n" + (session.atlasShown ? WorldAtlasWorkspace.instructions : Self.navigationHelp)
+                                detail: session.documentContextTitle + "\n" + (session.atlasShown ? Self.atlasNavigationHelp : Self.navigationHelp)
                             ) { documentInfo.toggle() }
                             .hintPopover(isPresented: $documentInfo, arrowEdge: .bottom) {
                                 VStack(alignment: .leading, spacing: 0) {
-                                    WorkspaceDocumentContext(session: session, editing: editing, showsReturn: false).details
+                                    WorkspaceDocumentContext(session: session, editing: editing).details
                                     VStack(alignment: .leading, spacing: 4) {
                                         Text("Map navigation").font(Appearance.body)
-                                        Text(session.atlasShown ? WorldAtlasWorkspace.instructions : Self.navigationHelp).font(Appearance.note).fixedSize(
+                                        Text(session.atlasShown ? Self.atlasNavigationHelp : Self.navigationHelp).font(Appearance.note).fixedSize(
                                             horizontal: false, vertical: true)
                                     }.padding(12).frame(width: 320, alignment: .leading)
                                 }.background(Appearance.paper)
@@ -154,14 +176,15 @@ struct MapWorkspace: View {
                 title: "Plane",
                 selection: Binding(
                     get: { session.maps.mode == .slice ? session.maps.planeSelection : session.maps.projection }, set: { session.maps.selectProjection($0) }),
-                values: session.maps.planeDirections, label: { session.maps.mode == .slice ? ["X", "Y", "Z"][$0.depthAxis] : $0.viewLabel })
-            if session.maps.mode == .slice {
-                IconActionButton(
-                    CommandIcon.sliceOtherSide.symbol, title: "View other side of slice",
-                    detail: "Show the opposite faces of the same plane. The axis, coordinate, position and zoom stay unchanged.",
-                    selected: session.maps.projection != session.maps.planeSelection
-                ) { session.maps.flipSlice() }
-            }
+                values: session.maps.planeDirections, label: { session.maps.mode == .slice ? ["X", "Y", "Z"][$0.depthAxis] : $0.viewLabel }
+            )
+            .frame(width: 114)
+            IconActionButton(
+                CommandIcon.sliceOtherSide.symbol, title: "View other side of slice",
+                detail: "Show the opposite faces of the same plane. The axis, coordinate, position and zoom stay unchanged.",
+                selected: session.maps.mode == .slice && session.maps.projection != session.maps.planeSelection,
+                disabledReason: session.maps.mode == .slice ? nil : "Choose Slice to view the other side of a single plane"
+            ) { session.maps.flipSlice() }
             HStack(spacing: Appearance.grid) {
                 PixelIntegerStepper(
                     "Map plane", value: Binding(get: { session.maps.effectivePlane }, set: { session.maps.setPlane($0) }), range: session.maps.planeRange,
@@ -205,24 +228,25 @@ struct MapWorkspace: View {
                 CommandIcon.rotate.symbol, title: "Rotate map right", detail: "Turn the isometric map 90 degrees right. The camera and document stay unchanged."
             ) { session.maps.isometricTurn = (session.maps.isometricTurn + 1) % 4 }
         }
-        PixelIconToggle(
-            CommandIcon.grid.symbol, title: "Grid", detail: "Show chunk boundaries across the map.",
-            isOn: Binding(get: { session.maps.chunkGrid }, set: { session.maps.chunkGrid = $0 }))
-        if session.maps.mode != .isometric {
+    }
+
+    private var entityControls: some View {
+        PixelActionGroup {
+            MapEntityFilterPanel(session: session)
             PixelIconToggle(
                 CommandIcon.entityNames.symbol, title: "Entity names",
                 detail: "Show background entity names. Hovered and selected entities keep their names when this is off.",
                 isOn: Binding(get: { session.maps.names }, set: { session.maps.names = $0 }))
             PixelPicker(
-                title: "Creatures", selection: Binding(get: { session.maps.creatures }, set: { session.maps.creatures = $0 }), values: CreatureMarkers.allCases,
+                title: "Entities", selection: Binding(get: { session.maps.creatures }, set: { session.maps.creatures = $0 }), values: CreatureMarkers.allCases,
                 label: { $0.title })
-        }
+        }.disabled(reason: session.maps.mode == .isometric ? "Choose a flat map to show entities" : nil)
     }
 
     private var map: some View {
         Group {
             if session.atlasShown {
-                WorldAtlasWorkspace(session: session, embedded: true, controlsHeight: controlsFrame.height)
+                WorldAtlasWorkspace(session: session, controlsHeight: controlsFrame.height)
             } else if session.maps.mode == .isometric {
                 MapIsometricCanvas(session: session)
             } else {

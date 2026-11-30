@@ -49,7 +49,7 @@ import XCTest
         var pose = EntityPose(ghast)
         let distance = Double(originalBounds.upper.x - originalBounds.lower.x) + 5
         pose.position.x += distance
-        room.entityTransform.activate(.move, in: room)
+        room.entityTransform.activate(in: room)
         room.entityTransform.update(pose, in: room)
         await editing.previewWork.wait()
         XCTAssertNil(editing.previewFailure, editing.previewDetail)
@@ -73,7 +73,7 @@ import XCTest
             await editing.previewWork.wait()
             XCTAssertEqual(editing.sceneEntity?.data, ghast.data)
             XCTAssertEqual(editing.documentBounds, originalBounds)
-            room.entityTransform.activate(.move, in: room)
+            room.entityTransform.activate(in: room)
             room.entityTransform.update(pose, in: room)
             await editing.previewWork.wait()
             editing.apply()

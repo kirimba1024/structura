@@ -9,6 +9,7 @@ import Observation
     package var canUndo = false
     package var canRedo = false
     package var history = DocumentHistory()
+    package var historyFailure: String?
     package var message = "" { didSet { actionError = nil } }
     package private(set) var actionError: String?
     package var saveProgress: LoadingProgress?

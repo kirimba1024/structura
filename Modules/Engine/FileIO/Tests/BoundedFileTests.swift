@@ -79,9 +79,14 @@ final class BoundedFileTests: XCTestCase {
     func testCancellationIsPropagatedAndSourceIsUnchanged() throws {
         let file = try temporaryFile(Data([1, 2]))
         defer { try? FileManager.default.removeItem(at: file) }
-        XCTAssertThrowsError(try BoundedFile.read(file, limit: 2, reason: "Too large", check: { throw CancellationError() })) { error in
-            XCTAssertTrue(error is CancellationError)
-        }
+        var checks = 0
+        XCTAssertThrowsError(
+            try BoundedFile.read(file, limit: 2, reason: "Too large") {
+                checks += 1
+                if checks == 3 { throw CancellationError() }
+            }
+        ) { error in XCTAssertTrue(error is CancellationError) }
+        XCTAssertEqual(checks, 3)
         XCTAssertEqual(try Data(contentsOf: file), Data([1, 2]))
     }
 

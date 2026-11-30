@@ -116,7 +116,8 @@ import XCTest
                 editing.replacePreview(.edit(RegionEdit(selection: area, state: .air), label: "Pending erase"), accepting: nil)
                 await editing.previewWork.wait()
                 attach(before: emptySelection, after: selected, in: editing)
-                editing.editHistory.recordPlayer("Player", identity: "player", before: "A", after: "B", snapshot: { player }) { direction in
+                await editing.editHistory.recordPlayer("Player", document: editing.document, identity: "player", before: "A", after: "B", snapshot: { player })
+                { direction in
                     if pause {
                         pause = false
                         entered.fulfill()

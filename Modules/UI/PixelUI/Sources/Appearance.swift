@@ -44,13 +44,9 @@ package struct PanelHelp: View {
     @State private var shown = false
     package init(_ text: String) { self.text = text }
     package var body: some View {
-        Button {
+        IconActionButton(CommandIcon.help.symbol, title: "Help", detail: text, selected: shown) {
             shown.toggle()
-        } label: {
-            ActionIcon(CommandIcon.help.symbol, size: Appearance.inlineIconSize)
         }
-        .buttonStyle(.plain).frame(width: 24, height: Appearance.controlHeight)
-        .hoverHint("Help\n" + text).accessibilityLabel("Help").accessibilityHint(text)
         .hintPopover(isPresented: $shown) {
             Text(text).font(Appearance.note).foregroundStyle(Appearance.ink)
                 .fixedSize(horizontal: false, vertical: true).padding(12).frame(width: 280).background(Appearance.paper)
@@ -61,37 +57,19 @@ package struct PanelHelp: View {
 package struct PixelButtonStyle: ButtonStyle {
     package var expands = false
     package var selected = false
-    private let bordered: Bool
     private let prominent: Bool
     private let horizontalPadding: CGFloat
     private let borderColor: Color?
-    @Environment(\.isEnabled) private var enabled
-    @Environment(\.isFocused) private var focused
-    @State private var hovered = false
+    private let bordered: Bool
+    private let height: CGFloat?
 
     package func makeBody(configuration: Configuration) -> some View {
-        let color = enabled && prominent ? Color.white : enabled ? Appearance.ink : Appearance.secondaryInk
-        let shape = RoundedRectangle(cornerRadius: Appearance.cornerRadius, style: .continuous)
-        configuration.label.foregroundStyle(color).font(Appearance.body).padding(.horizontal, horizontalPadding)
-            .frame(maxWidth: expands ? .infinity : nil).frame(height: Appearance.controlHeight)
-            .background {
-                shape.fill(Appearance.paper).overlay(shape.fill(bordered ? Color(nsColor: .controlColor) : .clear))
-                    .overlay(shape.fill(enabled && prominent ? Appearance.accent : .clear))
-                    .overlay(shape.fill(selected ? Appearance.highlight : .clear))
-            }
-            .overlay(shape.fill(enabled && configuration.isPressed ? Appearance.pressed : enabled && hovered ? Appearance.hover : .clear))
-            .overlay(
-                shape.strokeBorder(
-                    borderColor ?? (focused || selected ? Appearance.accent : bordered ? Appearance.muted : .clear),
-                    lineWidth: borderColor != nil || focused ? 2 : 1)
-            )
-            .contentShape(shape)
-            .modifier(WorkspaceToolControlFrame())
-            .onHover { hovered = $0 }
+        Control(style: self, configuration: configuration)
     }
+
     package init(
         expands: Bool = false, selected: Bool = false, horizontalPadding: CGFloat = 8, borderColor: Color? = nil,
-        bordered: Bool = true, prominent: Bool = false
+        prominent: Bool = false, bordered: Bool = true, height: CGFloat? = Appearance.controlHeight
     ) {
         self.expands = expands
         self.selected = selected
@@ -99,6 +77,58 @@ package struct PixelButtonStyle: ButtonStyle {
         self.borderColor = borderColor
         self.bordered = bordered
         self.prominent = prominent
+        self.height = height
+    }
+
+    private struct Control: View {
+        let style: PixelButtonStyle
+        let configuration: Configuration
+        @Environment(\.isEnabled) private var enabled
+        @Environment(\.isFocused) private var focused
+        @Environment(\.displayScale) private var displayScale
+        @Environment(\.pixelOverlayControls) private var overlayControls
+        @State private var hovered = false
+
+        var body: some View {
+            let bordered = style.bordered
+            let color = enabled && style.prominent ? Color.white : enabled ? Appearance.ink : Appearance.secondaryInk
+            let shape = RoundedRectangle(cornerRadius: bordered ? 1 : Appearance.cornerRadius, style: .continuous)
+            let line = 1 / max(1, displayScale)
+            let background = bordered || overlayControls ? Appearance.paper : .clear
+            let fill = enabled && style.prominent ? Appearance.accent : bordered ? Color(nsColor: .controlColor) : .clear
+            let selection = style.selected ? (bordered ? Appearance.highlight : Appearance.accent.opacity(0.22)) : .clear
+            let stateOutline = focused || (bordered && style.selected) ? Appearance.accent : nil
+            let indication = bordered ? style.borderColor ?? stateOutline : stateOutline ?? style.borderColor
+            let indicationWidth: CGFloat = bordered ? line : (focused ? 2 : 1)
+            configuration.label.foregroundStyle(color).font(Appearance.body).padding(.horizontal, style.horizontalPadding)
+                .frame(maxWidth: style.expands ? .infinity : nil).frame(height: style.height)
+                .background {
+                    shape.fill(background)
+                        .overlay(shape.fill(fill))
+                        .overlay(shape.fill(selection))
+                        .overlay(shape.fill(feedback))
+                }
+                .overlay {
+                    ZStack {
+                        if bordered {
+                            shape.strokeBorder(Color(white: 0.12).opacity(enabled ? 0.9 : 0.65), lineWidth: line)
+                        }
+                        if let indication {
+                            shape.inset(by: bordered ? line : 0).strokeBorder(indication, lineWidth: indicationWidth)
+                        }
+                    }.allowsHitTesting(false)
+                }
+                .contentShape(Rectangle())
+                .modifier(WorkspaceToolControlFrame())
+                .onHover { hovered = $0 }
+        }
+
+        private var feedback: Color {
+            guard enabled else { return .clear }
+            if configuration.isPressed { return style.bordered ? Appearance.pressed : Appearance.ink.opacity(0.34) }
+            if hovered { return style.bordered ? Appearance.hover : Appearance.ink.opacity(0.24) }
+            return .clear
+        }
     }
 }
 

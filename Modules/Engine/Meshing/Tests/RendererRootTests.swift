@@ -34,8 +34,8 @@ final class RendererRootTests: XCTestCase {
                     let changed = transform * SIMD4(vertex, 1)
                     let actual = coordinates.point(SIMD3(changed.x, changed.y, changed.z))
                     let point = expected * SIMD4(vertex, 1)
-                    let normalized = SIMD3(-point.x, point.y, -point.z)
-                    if (0..<3).contains(where: { abs(actual[$0] - normalized[$0]) > 0.00005 }) { mismatched.append("\(id) \(key)") }
+                    let native = SIMD3(point.x, point.y, point.z)
+                    if (0..<3).contains(where: { abs(actual[$0] - native[$0]) > 0.00005 }) { mismatched.append("\(id) \(key)") }
                 }
                 checked += 1
             }
@@ -60,7 +60,7 @@ final class RendererRootTests: XCTestCase {
             XCTAssertFalse(worldPoints.isEmpty, kind)
             XCTAssertEqual(faces(worldPoints), faces(surfacePoints), kind)
             XCTAssertEqual(shape.faces, surfacePoints, kind)
-            XCTAssertEqual(preview.shape?.faces, shape.faces, kind)
+            XCTAssertEqual(faces(try XCTUnwrap(preview.shape).faces), faces(shape.faces), kind)
             let export = try SurfaceMesh.build(
                 BlockClipboard(dataVersion: 3955, size: SIMD3(1, 1, 1), palette: [.air], indices: [0], objects: [], entities: [saved.data]),
                 materials: materials)

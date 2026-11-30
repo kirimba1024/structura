@@ -182,13 +182,16 @@ final class ObjectSearchTests: XCTestCase {
         let none = try ObjectSearch.search([value], text: "", kinds: [])
         XCTAssertTrue(none.matches.isEmpty)
     }
-    func testCreaturesAndDroppedItemsHaveSeparateSearchKinds() throws {
+    func testEntitiesIncludeVehiclesAndDecorationsSeparatelyFromDroppedItems() throws {
         let value = try column(
             ColumnAddress(x: 0, z: 0), chests: [],
             creatures: [
                 ("minecraft:item", SIMD3(1.5, 1, 1.5)), ("minecraft:pig", SIMD3(2.5, 1, 1.5)),
+                ("minecraft:boat", SIMD3(3.5, 1, 1.5)), ("minecraft:item_frame", SIMD3(4.5, 1, 1.5)),
             ])
-        XCTAssertEqual(try ObjectSearch.search([value], text: "", kind: .creatures).matches.map(\.identity), ["minecraft:pig"])
+        XCTAssertEqual(
+            Set(try ObjectSearch.search([value], text: "", kind: .creatures).matches.map(\.identity)),
+            ["minecraft:pig", "minecraft:boat", "minecraft:item_frame"])
         XCTAssertEqual(try ObjectSearch.search([value], text: "", kind: .items).matches.map(\.identity), ["minecraft:item"])
     }
 
@@ -248,8 +251,9 @@ final class ObjectSearchTests: XCTestCase {
         XCTAssertEqual(everything.matches.map(\.id), Array(0..<everything.matches.count))
 
         let chests = try ObjectSearch.search(columns, text: "chest", kind: .blocks)
-        XCTAssertEqual(Set(chests.matches.map(\.block)), [BlockPosition(x: 3, y: 2, z: 4), BlockPosition(x: -2, y: 1, z: 1), BlockPosition(x: -3, y: 1, z: 1)])
-        XCTAssertEqual(chests.matches.first?.block.x, -3)
+        XCTAssertEqual(
+            Set(chests.matches.compactMap(\.block)), [BlockPosition(x: 3, y: 2, z: 4), BlockPosition(x: -2, y: 1, z: 1), BlockPosition(x: -3, y: 1, z: 1)])
+        XCTAssertEqual(chests.matches.first?.block?.x, -3)
         XCTAssertEqual(chests.matches.first?.name, "Chest")
 
         let data = try ObjectSearch.search(columns, text: "", kind: .blockData)
@@ -263,7 +267,7 @@ final class ObjectSearchTests: XCTestCase {
 
         let region = BlockSelection(BlockPosition(x: -3, y: 0, z: 0), BlockPosition(x: -3, y: 4, z: 4))
         let inside = try ObjectSearch.search(columns, text: "chest", kind: .all, region: region)
-        XCTAssertEqual(inside.matches.map(\.block), [BlockPosition(x: -3, y: 1, z: 1)])
+        XCTAssertEqual(inside.matches.compactMap(\.block), [BlockPosition(x: -3, y: 1, z: 1)])
         let cells = try ObjectSearch.search(columns, text: "chest", kind: .all, region: region, cells: [])
         XCTAssertEqual(cells.total, 0)
     }

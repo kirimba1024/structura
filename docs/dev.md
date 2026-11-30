@@ -14,7 +14,7 @@ Xcode 27.0, Metal Toolchain 27A266a, Swift 6.4, SDK 27.0; macOS 27.0.1, Apple M4
 | Оболочка, Isolate и цели Save | `./dev test chrome` |
 | Подбор по изменениям | `./dev test --affected --dry-run` / `./dev test --affected` |
 | Карты / запись / правка | `./dev test maps` / `./dev test save` / `./dev test editing` |
-| Профили, черновики и lifetime | `./dev test players` |
+| Профили, текущий ввод и lifetime | `./dev test players` |
 | Вкладка Search, объекты и инвентари | `./dev test search` |
 | Немедленная реакция команд и диагностика | `./dev test responsiveness` |
 | Короткий контур данных и Save | `./dev test fast` |

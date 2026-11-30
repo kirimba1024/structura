@@ -73,13 +73,16 @@ final class SearchAlgorithmTests: XCTestCase {
         XCTAssertEqual(try InventorySearch.search([], text: "diamond", region: .init(.zero, .zero), players: [fixture.player]).total, 0)
     }
 
-    func testMissingPlayerPositionIsReportedInsteadOfInventingAnOrigin() throws {
+    func testMissingPlayerPositionKeepsInventoryResultWithoutInventingAnOrigin() throws {
         let fixture = try PlayerSaveScenario(nested: false)
         defer { fixture.remove() }
         let player = fixture.player.replacing(.compound(["Inventory": fixture.player.player["Inventory"]!]))
-        XCTAssertThrowsError(try InventorySearch.search([], text: "stone", players: [player])) {
-            XCTAssertTrue($0.localizedDescription.contains("no valid saved position"))
-        }
+        let result = try InventorySearch.search([], text: "stone", players: [player])
+        XCTAssertEqual(result.total, 1)
+        let match = try XCTUnwrap(result.matches.first)
+        XCTAssertNil(match.position)
+        XCTAssertNil(match.block)
+        XCTAssertEqual(try InventorySearch.search([], text: "stone", region: .init(.zero, .zero), players: [player]).total, 0)
     }
 
     func testCountOnlyNegativeAndOversizedLimitsRemainBoundedAcrossCategories() throws {

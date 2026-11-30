@@ -29,10 +29,11 @@ import simd
         await editing.waitForDataChange()
         let context = try XCTUnwrap(session.dataEditor)
         let identity = context.identity(in: session)
-        XCTAssertEqual(context.target, .entities)
-        XCTAssertEqual(identity.title, "Entities in selection")
-        XCTAssertEqual(identity.kind, "Entity group")
-        XCTAssertTrue(context.bulkEntities)
+        XCTAssertEqual(context.target, .block)
+        XCTAssertEqual(identity.title, "Blocks in selection")
+        XCTAssertEqual(identity.kind, "Block region")
+        XCTAssertTrue(context.bulkBlocks)
+        XCTAssertNil(context.draft(in: editing))
         XCTAssertTrue(context.source(in: session).contains("source.nbt"))
         session.closeDataEditor()
         session.openDataEditor(entities: true)
@@ -42,7 +43,7 @@ import simd
         session.closeDataEditor()
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities!)).first)
         editing.select(entity)
-        XCTAssertNil(SelectionActions(editing: editing, session: session).inventoryUnavailable)
+        XCTAssertNil(SelectionActions(editing: editing, session: session).command(.properties).disabledReason)
         session.openDataEditor(tab: .inventory)
         await editing.waitForDataChange()
         XCTAssertEqual(session.dataEditor?.identity(in: session).title, ObjectNames.label(entity))
@@ -76,7 +77,7 @@ import simd
         XCTAssertTrue(editing.objectModel.inspectedState.isEmpty)
         XCTAssertFalse(editing.objectModel.inspectedObject)
         XCTAssertTrue(editing.statusModel.message.contains("unavailable"), editing.statusModel.message)
-        XCTAssertFalse(editing.objectModel.drafts.isDirty)
+        XCTAssertFalse(editing.objectModel.dataInput.isDirty)
         editing.retire()
     }
 
@@ -263,13 +264,14 @@ import simd
                     for cell in faceCells(Array(face.points), texture: Float(face.texture)) { expected[cell, default: 0] += 1 }
                 }
             }
-            let vertices = try geometry.destinationOnly().vertices
+            let destination = try geometry.destinationOnly()
+            let vertices = destination.vertices
             let future = RenderBlock(state: state, materials: materials)
             var actual: [[Int]: Int] = [:]
             var hidden = 0
             for index in stride(from: 0, to: vertices.count, by: 6) {
                 let face = Array(vertices[index..<index + 6])
-                let points = face.map { SIMD3($0.position.x, $0.position.y, $0.position.z) }
+                let points = (index..<index + 6).map { SIMD3<Float>(destination.position(at: $0) - geometry.origin.vector) }
                 let normal = simd_normalize(simd_cross(points[1] - points[0], points[2] - points[0]))
                 for cell in faceCells(points, texture: face[0].texture.z) {
                     let center = SIMD3<Float>(Float(cell[0]) / 2, Float(cell[1]) / 2, Float(cell[2]) / 2)

@@ -17,3 +17,5 @@ Terrain-copy держит один session.lock до конца проверки
 
 Контракт: [JIG08/JIG27](../../../docs/product/jigsaw-structure-packs.md).
 Проверки: `./dev test Jigsaw`; затем связанные Shell-сценарии, Debug/Release.
+
+Порт present готовит показ до приёмки пака/варианта. Shell принимает данные и готовую сцену в одной точке; Stop/ошибка до неё сохраняют прежние identity/SHA/сборку. Без презентации headless-владелец принимает готовые данные сам (SEM34).

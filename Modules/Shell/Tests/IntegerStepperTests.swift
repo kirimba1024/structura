@@ -1,8 +1,10 @@
 import AppKit
 import Editing
+import Meshing
 import PixelUI
 import SwiftUI
 import Voxel
+import WorldModel
 import XCTest
 
 @testable import Shell
@@ -95,6 +97,106 @@ import XCTest
         await session.shutdown()
     }
 
+    func testTerrainFillControlsKeepTheManualFieldWhileReplacingItsText() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        fixture.session.choosePointerTool(.terrain)
+        let input = StepperInputFixture(TerrainBrushPanel(editing: editing))
+        defer { input.close() }
+        let title = "Resource name or ID"
+        editing.brushModel.terrainAutomaticSubsoil = false
+        editing.brushModel.terrainFill = "minecraft:stone"
+        await waitForLayout(input.host, when: { (try? input.field(title).stringValue) == "minecraft:stone" })
+        try await input.enter("", title: title)
+        await waitForLayout(input.host, when: { (try? input.field(title).stringValue) == "" })
+        XCTAssertEqual(try input.field(title).stringValue, "")
+        XCTAssertFalse(editing.brushModel.terrainAutomaticSubsoil)
+        try await input.enter("minecraft:dirt", title: title)
+        await waitForLayout(input.host, when: { editing.brushModel.terrainFill == "minecraft:dirt" })
+        XCTAssertEqual(editing.brushModel.terrainFill, "minecraft:dirt")
+
+        let scenarios: [(TerrainOperation, TerrainLevelMode, Bool)] = [
+            (.lower, .both, false), (.level, .cut, false), (.level, .fill, true), (.smooth, .both, true),
+        ]
+        for (operation, mode, showsFill) in scenarios {
+            editing.brushModel.terrainOperation = operation
+            editing.brushModel.terrainLevelMode = mode
+            await waitForLayout(input.host, when: { (input.hint("Automatic subsoil") != nil) == showsFill })
+            XCTAssertEqual(input.hint("Automatic subsoil") != nil, showsFill)
+            XCTAssertEqual(input.hint(title) != nil, showsFill)
+            XCTAssertNotNil(input.hint("Move with terrain"))
+        }
+        await fixture.session.shutdown()
+    }
+
+    func testLevelTargetInIsolateFollowsBoundsAndUndo() async throws {
+        let fixture = try EditorFeedbackFixture(size: SIMD3(8, 8, 8))
+        defer { fixture.remove() }
+        await fixture.open()
+        let parent = fixture.session
+        parent.editing?.selectDocument()
+        parent.isolateSelection()
+        await parent.workshop.waitUntilReady()
+        let room = try XCTUnwrap(parent.workshop.activeEditor)
+        let editing = try XCTUnwrap(room.editing)
+        room.choosePointerTool(.terrain)
+        editing.brushModel.terrainOperation = .level
+        let input = StepperInputFixture(TerrainBrushPanel(editing: editing))
+        defer { input.close() }
+        let title = "Target height · Y"
+        await waitForLayout(input.host, when: { (try? input.field(title).stringValue) == "7" })
+        XCTAssertEqual(editing.terrainTargetRange, 0...7)
+        XCTAssertTrue(input.hint(title)?.contains("Range: 0…7.") == true)
+        try await input.enter("6", title: title)
+        await waitForLayout(input.host, when: { editing.terrainTargetY == 6 })
+        let stepper = try input.stepper(title)
+        try input.change(stepper, increasing: true)
+        await waitForLayout(input.host, when: { editing.brushModel.terrainTargetY == 7 })
+        try input.change(stepper, increasing: true)
+        XCTAssertEqual(editing.brushModel.terrainTargetY, 7)
+
+        var ray = fixture.ray(6.5)
+        ray.terrain = true
+        editing.beginStroke(ray)
+        await editing.waitForStroke()
+        editing.releaseStroke()
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        XCTAssertTrue(editing.canApplyPreview, editing.statusModel.message)
+        editing.apply()
+        await editing.waitForAction()
+        let raised = try await editing.document.column(.init(x: 0, z: 0))
+        XCTAssertEqual(raised?.sections[0]?.state(6, 7, 2).name, "minecraft:stone")
+        editing.undo()
+        await editing.waitForAction()
+
+        editing.prepareStructureBounds()
+        await editing.waitForAction()
+        let bounds = try XCTUnwrap(editing.currentStructureBounds?.bounds)
+        let reduced = BlockSelection(bounds.lower, bounds.upper.replacing(.y, with: 5))
+        editing.proposeStructureBounds(reduced, accepting: true)
+        await editing.waitForAction()
+        await waitForLayout(input.host, when: { input.hint(title)?.contains("Range: 0…5.") == true })
+        XCTAssertEqual(editing.terrainTargetRange, 0...5)
+        XCTAssertTrue(input.hint(title)?.contains("Range: 0…5.") == true)
+        XCTAssertEqual(editing.terrainTargetProblem, "Target height must be within 0…5 blocks.")
+        XCTAssertEqual(try input.field(title).stringValue, "7")
+        editing.beginStroke(ray)
+        XCTAssertFalse(editing.brushModel.strokeActive)
+        XCTAssertEqual(editing.statusModel.actionError, editing.terrainTargetProblem)
+
+        editing.undo()
+        await editing.waitForAction()
+        await waitForLayout(input.host, when: { input.hint(title)?.contains("Range: 0…7.") == true })
+        XCTAssertTrue(input.hint(title)?.contains("Range: 0…7.") == true)
+        XCTAssertEqual(editing.terrainTargetRange, 0...7)
+        XCTAssertEqual(editing.terrainTargetY, 7)
+        XCTAssertNil(editing.terrainTargetProblem)
+        await parent.shutdown()
+    }
+
     func testEraseTypedWidthIsExactAndIndependentOfCylinderHeight() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -136,6 +238,10 @@ private struct ExactIntegerHost: View {
 
     var steppers: [NSStepper] { descendants(host).compactMap { $0 as? NSStepper } }
     var fields: [NSTextField] { descendants(host).compactMap { $0 as? NSTextField }.filter(\.isEditable) }
+
+    func hint(_ title: String) -> String? {
+        descendants(host).compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() }.first { $0.hasPrefix(title + "\n") }
+    }
 
     func change(_ stepper: NSStepper, increasing: Bool) throws {
         guard stepper.isEnabled else { return }

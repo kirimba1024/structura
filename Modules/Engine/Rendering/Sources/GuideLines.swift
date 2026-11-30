@@ -14,6 +14,7 @@ package struct GuideLines: Equatable, Sendable {
     package let planeY: Int?
     package let structureBounds: BlockSelection?
     package let expansion: BlockSelection?
+    package let resize: BlockSelection?
 
     package func vertices(camera: SIMD3<Double>) -> [SIMD4<Float>] {
         guard chunks || sections || buildPlane != nil || structureBounds != nil else { return [] }
@@ -59,6 +60,7 @@ package struct GuideLines: Equatable, Sendable {
         }
         if let structureBounds {
             box(structureBounds, kind: RenderGuideStructure)
+            if let resize { box(resize, kind: RenderGuideExpansion) }
             if let expansion, structureBounds.union(expansion) != structureBounds {
                 box(structureBounds.union(expansion), kind: RenderGuideExpansion, excluding: structureBounds)
             }
@@ -90,7 +92,7 @@ package struct GuideLines: Equatable, Sendable {
     }
     package init(
         chunks: Bool, sections: Bool, height: ClosedRange<Int>, buildPlane: BlockSelection? = nil, planeY: Int? = nil,
-        structureBounds: BlockSelection? = nil, expansion: BlockSelection? = nil
+        structureBounds: BlockSelection? = nil, expansion: BlockSelection? = nil, resize: BlockSelection? = nil
     ) {
         self.chunks = chunks
         self.sections = sections
@@ -99,5 +101,6 @@ package struct GuideLines: Equatable, Sendable {
         self.planeY = planeY
         self.structureBounds = structureBounds
         self.expansion = expansion
+        self.resize = resize
     }
 }

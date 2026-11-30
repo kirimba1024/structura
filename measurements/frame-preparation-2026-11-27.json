@@ -1,0 +1,2198 @@
+{
+  "scope": "20 independent processes per variant, alternating paired order. Exact old/new BlendPlan and MapTextureUpload implementations; minimal input value declarations. Map staging uses one background job in the after variant. No windows or application frame-rate claim. Main-thread timings exclude waiting for background preparation; the application awaits it asynchronously.",
+  "head": "74cbb1ce89c77413363a98ca8d5ca8c721934a0e",
+  "compile_command": [
+    "xcrun",
+    "swiftc",
+    "-O",
+    "-swift-version",
+    "6",
+    "-module-cache-path",
+    "<PROJECT>/build/dev/derived/swift-release/ModuleCache.noindex",
+    "/private/tmp/structura-frame-bench-a5g0pef6/Compare.swift",
+    "-o",
+    "/private/tmp/structura-frame-bench-a5g0pef6/compare"
+  ],
+  "compile_pid": 33575,
+  "compiler_log": "",
+  "benchmark_sha256": "c958ba7333063d611ba7c4356e850bdd76c75999fd66721a40e098e660f1f06e",
+  "source_sha256": {
+    "Modules/Engine/Rendering/Sources/BlendPlan.swift": "c623227f237251aad6d409bc031455cecc93dc39153bfbc64d4e3102870fe076",
+    "Modules/Features/Maps/Sources/MapTextureUpload.swift": "33f146b7b0d75af985efe5d9436a35d6ee02df9a16b664dc0f5cf57fb83a606d"
+  },
+  "elapsed_seconds": 9.247,
+  "summary": {
+    "single-8192": {
+      "before": {
+        "plan_cpu_ms": 0.00025,
+        "segments": 1.0
+      },
+      "after": {
+        "plan_cpu_ms": 0.000291,
+        "segments": 1.0
+      },
+      "identical_order": true
+    },
+    "mixed-32766": {
+      "before": {
+        "plan_cpu_ms": 5.1175205,
+        "segments": 32766.0
+      },
+      "after": {
+        "plan_cpu_ms": 1.8812085,
+        "segments": 32766.0
+      },
+      "identical_order": true
+    },
+    "mixed-131070": {
+      "before": {
+        "plan_cpu_ms": 21.8854995,
+        "segments": 131070.0
+      },
+      "after": {
+        "plan_cpu_ms": 8.682896,
+        "segments": 131070.0
+      },
+      "identical_order": true
+    },
+    "map-16": {
+      "before": {
+        "gpu_ms": 0.04016666207462549,
+        "main_thread_cpu_ms": 0.024854,
+        "staging_bytes": 4096.0,
+        "total_upload_cpu_ms": 0.024854
+      },
+      "after": {
+        "gpu_ms": 0.0415625108871609,
+        "main_thread_cpu_ms": 0.0177295,
+        "staging_bytes": 4096.0,
+        "total_upload_cpu_ms": 0.0243545
+      }
+    },
+    "map-2048": {
+      "before": {
+        "gpu_ms": 0.45487500028684735,
+        "main_thread_cpu_ms": 0.991771,
+        "staging_bytes": 16777216.0,
+        "total_upload_cpu_ms": 0.991771
+      },
+      "after": {
+        "gpu_ms": 0.45452083577401936,
+        "main_thread_cpu_ms": 0.031042,
+        "staging_bytes": 16777216.0,
+        "total_upload_cpu_ms": 0.9894165
+      }
+    },
+    "map-4096": {
+      "before": {
+        "gpu_ms": 1.6825833590701222,
+        "main_thread_cpu_ms": 3.1491670000000003,
+        "staging_bytes": 67108864.0,
+        "total_upload_cpu_ms": 3.1491670000000003
+      },
+      "after": {
+        "gpu_ms": 1.661083340877667,
+        "main_thread_cpu_ms": 0.029312,
+        "staging_bytes": 67108864.0,
+        "total_upload_cpu_ms": 3.1774375
+      }
+    }
+  },
+  "runs": [
+    {
+      "pair": 0,
+      "device": "Apple M4 Pro",
+      "pid": 33579,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000625,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 7.959584,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 22.163459,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.04170835018157959,
+          "main_thread_cpu_ms": 0.024833,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.024833
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.45116664841771126,
+          "main_thread_cpu_ms": 0.993375,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.993375
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.701250032056123,
+          "main_thread_cpu_ms": 3.179958,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.179958
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 0,
+      "device": "Apple M4 Pro",
+      "pid": 33580,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000292,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.884709,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.670042,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.04154164344072342,
+          "main_thread_cpu_ms": 0.026125,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.032167
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.4536666674539447,
+          "main_thread_cpu_ms": 0.03275,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 1.006708
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.701916684396565,
+          "main_thread_cpu_ms": 0.027834,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.2068339999999997
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 1,
+      "device": "Apple M4 Pro",
+      "pid": 33581,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000291,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.89675,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.703625,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.042833329644054174,
+          "main_thread_cpu_ms": 0.017542,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.022584
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.45908335596323013,
+          "main_thread_cpu_ms": 0.031291,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 1.0094990000000001
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.7162500298582017,
+          "main_thread_cpu_ms": 0.031292,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.1756670000000002
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 1,
+      "device": "Apple M4 Pro",
+      "pid": 33582,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000292,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.037458,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 21.421875,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.04133331822231412,
+          "main_thread_cpu_ms": 0.024041,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.024041
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.44875004095956683,
+          "main_thread_cpu_ms": 1.053291,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 1.053291
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.4598333509638906,
+          "main_thread_cpu_ms": 3.194791,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.194791
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 2,
+      "device": "Apple M4 Pro",
+      "pid": 33583,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.037667,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 21.4955,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.04225003067404032,
+          "main_thread_cpu_ms": 0.023834,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.023834
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.4544999683275819,
+          "main_thread_cpu_ms": 0.971292,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.971292
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.1867500143125653,
+          "main_thread_cpu_ms": 3.105625,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.105625
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 2,
+      "device": "Apple M4 Pro",
+      "pid": 33584,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000292,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.873416,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.654,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.040499959141016006,
+          "main_thread_cpu_ms": 0.016834,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.024333999999999998
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.4545000265352428,
+          "main_thread_cpu_ms": 0.030333,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.9843339999999999
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.2768332962878048,
+          "main_thread_cpu_ms": 0.026833,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.169083
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 3,
+      "device": "Apple M4 Pro",
+      "pid": 33585,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.878375,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.68325,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.04195829387754202,
+          "main_thread_cpu_ms": 0.019041,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.026958
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.4594583297148347,
+          "main_thread_cpu_ms": 0.031875,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.986334
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.0256249806843698,
+          "main_thread_cpu_ms": 0.028584,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.179208
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 3,
+      "device": "Apple M4 Pro",
+      "pid": 33586,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.06075,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 22.504291,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.038291618693619967,
+          "main_thread_cpu_ms": 0.025625,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.025625
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.45650004176422954,
+          "main_thread_cpu_ms": 0.994208,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.994208
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.3034999719820917,
+          "main_thread_cpu_ms": 3.154667,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.154667
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 4,
+      "device": "Apple M4 Pro",
+      "pid": 33587,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000333,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.071958,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 21.63425,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.03791664494201541,
+          "main_thread_cpu_ms": 0.034625,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.034625
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.4271250218153,
+          "main_thread_cpu_ms": 0.986625,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.986625
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.6734999953769147,
+          "main_thread_cpu_ms": 3.32225,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.32225
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 4,
+      "device": "Apple M4 Pro",
+      "pid": 33592,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000291,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.870333,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.689875,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.04137499490752816,
+          "main_thread_cpu_ms": 0.015125,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.021626
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.4557499778456986,
+          "main_thread_cpu_ms": 0.031084,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.950584
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.684500020928681,
+          "main_thread_cpu_ms": 0.0285,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.1399169999999996
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 5,
+      "device": "Apple M4 Pro",
+      "pid": 33593,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.885834,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.674167,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.04254165105521679,
+          "main_thread_cpu_ms": 0.02125,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.030375
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.45612500980496407,
+          "main_thread_cpu_ms": 0.031,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.989
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.6913749859668314,
+          "main_thread_cpu_ms": 0.029667,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.151542
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 5,
+      "device": "Apple M4 Pro",
+      "pid": 33594,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.145916,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 22.092541,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.03912497777491808,
+          "main_thread_cpu_ms": 0.030459,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.030459
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.4486250109039247,
+          "main_thread_cpu_ms": 1.00325,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 1.00325
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.691750017926097,
+          "main_thread_cpu_ms": 3.146459,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.146459
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 6,
+      "device": "Apple M4 Pro",
+      "pid": 33595,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000291,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.02625,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 22.071416,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.04258332774043083,
+          "main_thread_cpu_ms": 0.024875,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.024875
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.45674998546019197,
+          "main_thread_cpu_ms": 0.970625,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.970625
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.7058750381693244,
+          "main_thread_cpu_ms": 3.100542,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.100542
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 6,
+      "device": "Apple M4 Pro",
+      "pid": 33596,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.89225,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.695,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.04212500061839819,
+          "main_thread_cpu_ms": 0.021791,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.028376000000000002
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.4552083555608988,
+          "main_thread_cpu_ms": 0.028917,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.947542
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.6182500403374434,
+          "main_thread_cpu_ms": 0.026583,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.087166
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 7,
+      "device": "Apple M4 Pro",
+      "pid": 33597,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.890292,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.697166,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.03787502646446228,
+          "main_thread_cpu_ms": 0.01825,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.024375
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.4544999683275819,
+          "main_thread_cpu_ms": 0.03,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.989166
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.6037499881349504,
+          "main_thread_cpu_ms": 0.02875,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.183
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 7,
+      "device": "Apple M4 Pro",
+      "pid": 33598,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.120083,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 21.844791,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.03870832733809948,
+          "main_thread_cpu_ms": 0.022375,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.022375
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.4547082935459912,
+          "main_thread_cpu_ms": 0.974208,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.974208
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.680250046774745,
+          "main_thread_cpu_ms": 3.146083,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.146083
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 8,
+      "device": "Apple M4 Pro",
+      "pid": 33599,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.126542,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 21.727584,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.04254165105521679,
+          "main_thread_cpu_ms": 0.022625,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.022625
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.45591668458655477,
+          "main_thread_cpu_ms": 0.982583,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.982583
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.528958324342966,
+          "main_thread_cpu_ms": 3.244541,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.244541
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 8,
+      "device": "Apple M4 Pro",
+      "pid": 33600,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.884666,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.682542,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.04237500252202153,
+          "main_thread_cpu_ms": 0.015708,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.021709
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.458249996881932,
+          "main_thread_cpu_ms": 0.031625,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 1.017166
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.5203750226646662,
+          "main_thread_cpu_ms": 0.03075,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.1741249999999996
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 9,
+      "device": "Apple M4 Pro",
+      "pid": 33601,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000292,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.881417,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.69375,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.04170835018157959,
+          "main_thread_cpu_ms": 0.016334,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.021459000000000002
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.45104167656973004,
+          "main_thread_cpu_ms": 0.029,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.992334
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.6376666608266532,
+          "main_thread_cpu_ms": 0.029041,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.184126
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 9,
+      "device": "Apple M4 Pro",
+      "pid": 33602,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000292,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.281959,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 21.7405,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.03862503217533231,
+          "main_thread_cpu_ms": 0.026417,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.026417
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.45633333502337337,
+          "main_thread_cpu_ms": 1.060625,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 1.060625
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.6777499695308506,
+          "main_thread_cpu_ms": 3.19325,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.19325
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 10,
+      "device": "Apple M4 Pro",
+      "pid": 33603,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.266334,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 22.260209,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.03825000021606684,
+          "main_thread_cpu_ms": 0.02625,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.02625
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.45495835365727544,
+          "main_thread_cpu_ms": 0.992625,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.992625
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.6940833302214742,
+          "main_thread_cpu_ms": 3.151875,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.151875
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 10,
+      "device": "Apple M4 Pro",
+      "pid": 33604,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000291,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.885459,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.669917,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.041583378333598375,
+          "main_thread_cpu_ms": 0.016,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.02
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.44074998004361987,
+          "main_thread_cpu_ms": 0.031375,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.939792
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.326916681136936,
+          "main_thread_cpu_ms": 0.032,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.4374580000000003
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 11,
+      "device": "Apple M4 Pro",
+      "pid": 33605,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000292,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.874583,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.671959,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.042249972466379404,
+          "main_thread_cpu_ms": 0.020542,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.028084
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.4558750079013407,
+          "main_thread_cpu_ms": 0.031208,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 1.034583
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.2862500152550638,
+          "main_thread_cpu_ms": 0.030166,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.206
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 11,
+      "device": "Apple M4 Pro",
+      "pid": 33606,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000292,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.117416,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 21.760583,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.042666622903198004,
+          "main_thread_cpu_ms": 0.022959,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.022959
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.45991665683686733,
+          "main_thread_cpu_ms": 1.016542,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 1.016542
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.670749974437058,
+          "main_thread_cpu_ms": 3.048458,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.048458
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 12,
+      "device": "Apple M4 Pro",
+      "pid": 33607,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000292,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.262916,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 21.926208,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.03787496825680137,
+          "main_thread_cpu_ms": 0.025084,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.025084
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.44454162707552314,
+          "main_thread_cpu_ms": 0.981292,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.981292
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.4005000120960176,
+          "main_thread_cpu_ms": 3.069125,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.069125
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 12,
+      "device": "Apple M4 Pro",
+      "pid": 33609,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000292,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.956291,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.678208,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.03808335168287158,
+          "main_thread_cpu_ms": 0.023208,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.029084000000000002
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.4458333132788539,
+          "main_thread_cpu_ms": 0.029083,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.964291
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.7039166996255517,
+          "main_thread_cpu_ms": 0.02975,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.0304159999999998
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 13,
+      "device": "Apple M4 Pro",
+      "pid": 33610,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000292,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.906667,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.721625,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.040624989196658134,
+          "main_thread_cpu_ms": 0.017917,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.025292
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.45425002463161945,
+          "main_thread_cpu_ms": 0.032083,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 1.009416
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.739625004120171,
+          "main_thread_cpu_ms": 0.029583,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.236291
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 13,
+      "device": "Apple M4 Pro",
+      "pid": 33611,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.350167,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 22.454833,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.043874955736100674,
+          "main_thread_cpu_ms": 0.027083,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.027083
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.45479164691641927,
+          "main_thread_cpu_ms": 1.054667,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 1.054667
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.6849166713654995,
+          "main_thread_cpu_ms": 3.287708,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.287708
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 14,
+      "device": "Apple M4 Pro",
+      "pid": 33612,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000292,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.255416,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 22.510333,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.037999998312443495,
+          "main_thread_cpu_ms": 0.021625,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.021625
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.44216663809493184,
+          "main_thread_cpu_ms": 0.974,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.974
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.6970832948572934,
+          "main_thread_cpu_ms": 3.023375,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.023375
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 14,
+      "device": "Apple M4 Pro",
+      "pid": 33613,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.878291,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.687625,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.04249997437000275,
+          "main_thread_cpu_ms": 0.016708,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.024333
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.45591668458655477,
+          "main_thread_cpu_ms": 0.030833,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.9896670000000001
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.609249971807003,
+          "main_thread_cpu_ms": 0.027709,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.161042
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 15,
+      "device": "Apple M4 Pro",
+      "pid": 33614,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000292,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.868625,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.65625,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.03808335168287158,
+          "main_thread_cpu_ms": 0.016375,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.023167
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.45558332931250334,
+          "main_thread_cpu_ms": 0.029833,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.9835
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.5779999666847289,
+          "main_thread_cpu_ms": 0.028959,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.091876
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 15,
+      "device": "Apple M4 Pro",
+      "pid": 33615,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000292,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.115125,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 21.420084,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.04095834447070956,
+          "main_thread_cpu_ms": 0.025,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.025
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.4528333665803075,
+          "main_thread_cpu_ms": 0.987708,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.987708
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.7197083216160536,
+          "main_thread_cpu_ms": 3.155375,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.155375
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 16,
+      "device": "Apple M4 Pro",
+      "pid": 33616,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.076,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 21.993375,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.04145834827795625,
+          "main_thread_cpu_ms": 0.023875,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.023875
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.45599997974932194,
+          "main_thread_cpu_ms": 0.990917,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.990917
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.6878750175237656,
+          "main_thread_cpu_ms": 3.264292,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.264292
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 16,
+      "device": "Apple M4 Pro",
+      "pid": 33617,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.000292,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.87275,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.651042,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.03925000783056021,
+          "main_thread_cpu_ms": 0.018916,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.024124
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.45137503184378147,
+          "main_thread_cpu_ms": 0.030791,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.9901249999999999
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.691749959718436,
+          "main_thread_cpu_ms": 0.029875,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.170833
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 17,
+      "device": "Apple M4 Pro",
+      "pid": 33618,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.870541,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.685542,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.041249964851886034,
+          "main_thread_cpu_ms": 0.020125,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.026708000000000003
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.448833336122334,
+          "main_thread_cpu_ms": 0.031417,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 1.046583
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.7099999822676182,
+          "main_thread_cpu_ms": 0.030208,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.214
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 17,
+      "device": "Apple M4 Pro",
+      "pid": 33619,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.037,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 23.261375,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.04274997627362609,
+          "main_thread_cpu_ms": 0.024125,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.024125
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.4568750155158341,
+          "main_thread_cpu_ms": 1.064166,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 1.064166
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.7227500211447477,
+          "main_thread_cpu_ms": 3.107708,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.107708
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 18,
+      "device": "Apple M4 Pro",
+      "pid": 33620,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.117625,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 21.771833,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.03875000402331352,
+          "main_thread_cpu_ms": 0.023833,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.023833
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.45508332550525665,
+          "main_thread_cpu_ms": 1.01375,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 1.01375
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.5265833353623748,
+          "main_thread_cpu_ms": 3.12675,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.12675
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 18,
+      "device": "Apple M4 Pro",
+      "pid": 33621,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.870459,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.642959,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.04154164344072342,
+          "main_thread_cpu_ms": 0.017542,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.024832999999999997
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.4545416450127959,
+          "main_thread_cpu_ms": 0.029167,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 1.035375
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.6943750088103116,
+          "main_thread_cpu_ms": 0.027333,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.214624
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 19,
+      "device": "Apple M4 Pro",
+      "pid": 33622,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 1.881,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 8.698709,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.04299997817724943,
+          "main_thread_cpu_ms": 0.016,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.021292
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.4443749785423279,
+          "main_thread_cpu_ms": 0.032417,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.980791
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.706916664261371,
+          "main_thread_cpu_ms": 0.030125,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.3930409999999998
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 19,
+      "device": "Apple M4 Pro",
+      "pid": 33623,
+      "results": [
+        {
+          "case": "single-8192",
+          "digest": "15649184176280227767",
+          "plan_cpu_ms": 0.00025,
+          "segments": 1
+        },
+        {
+          "case": "mixed-32766",
+          "digest": "13753976101766502257",
+          "plan_cpu_ms": 5.070917,
+          "segments": 32766
+        },
+        {
+          "case": "mixed-131070",
+          "digest": "4564212505992173425",
+          "plan_cpu_ms": 21.563167,
+          "segments": 131070
+        },
+        {
+          "case": "map-16",
+          "gpu_ms": 0.03937497967854142,
+          "main_thread_cpu_ms": 0.025,
+          "pixel_readback": "identical",
+          "staging_bytes": 4096,
+          "total_upload_cpu_ms": 0.025
+        },
+        {
+          "case": "map-2048",
+          "gpu_ms": 0.45620836317539215,
+          "main_thread_cpu_ms": 0.990625,
+          "pixel_readback": "identical",
+          "staging_bytes": 16777216,
+          "total_upload_cpu_ms": 0.990625
+        },
+        {
+          "case": "map-4096",
+          "gpu_ms": 1.7105000442825258,
+          "main_thread_cpu_ms": 3.138333,
+          "pixel_readback": "identical",
+          "staging_bytes": 67108864,
+          "total_upload_cpu_ms": 3.138333
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    }
+  ],
+  "implementation_sha256": {
+    "Modules/Engine/Rendering/Sources/BlendPlan.swift": "c623227f237251aad6d409bc031455cecc93dc39153bfbc64d4e3102870fe076",
+    "Modules/Features/Maps/Sources/MapTextureUpload.swift": "33f146b7b0d75af985efe5d9436a35d6ee02df9a16b664dc0f5cf57fb83a606d",
+    "Modules/Features/Maps/Sources/MapMetalRenderer.swift": "351586976b412adea334d3ccfb4f3fc14f7d53899b2c19237632269623636620",
+    "Modules/Features/Maps/Sources/MapMetalLayer.swift": "5f7f7fef6a6fb00da39621a2f30a5c423c6cd8ecf6597e19dfc77bdcbe5f4714",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "1d1b961da13d88d387ceaf222b76223cf434df1827809b26052d268b3cfe97f4",
+    "Modules/Shell/Tests/SurfaceOrderRenderingTests.swift": "cc2ebbefc7d76592a8059d4f82d31cbbbe37f5a625db26583700e6ad2b8dde93",
+    "Modules/Shell/Tests/MapTextureUpdateTests.swift": "2cf85f1fe095ca99d5386304fa8c1c181deba6892d62c143f19bd3a617f8ef9b",
+    "Modules/Shell/Tests/ViewportAuraShapeTests.swift": "122751bbb183475a62d052389ad23cb5f1afb4f3dcc17f5fc1c449f127d41b34"
+  },
+  "baseline_source_sha256": {
+    "Modules/Engine/Rendering/Sources/BlendPlan.swift": "81c3f125cbe42ad6c9245dcc68083f04f58bd332eb522cafd30bc795f3b1879e",
+    "Modules/Features/Maps/Sources/MapTextureUpload.swift": "adcd9c69f49a3bb912af1602a48ac51a9c7870aaa8d636a3dd2488c46ad858f0"
+  },
+  "verification": {
+    "tests": {
+      "command": "test SurfaceOrderRenderingTests BlendOrderRadixTests MapTextureUpdateTests ViewportAuraShapeTests DisplayRenderingTests FrameDeliveryContinuityTests",
+      "pid": 33268,
+      "status": "passed",
+      "source_sha256": "75a486274c32c99a7d5da2eb6b503c3ba8ea2ecd7beee987fa3ac232bfc648fb",
+      "summary": {
+        "result": "Passed",
+        "totalTestCount": 49,
+        "passedTests": 47,
+        "failedTests": 0,
+        "skippedTests": 2,
+        "testFailures": []
+      },
+      "log": "<PROJECT>/build/dev/runs/20261127T191404.167993Z-93cd7f/tests.log"
+    },
+    "performance": {
+      "command": "Release comparison of frame preparation after targeted checks",
+      "pid": 33567,
+      "status": "passed",
+      "source_sha256": "aea592d282b49a31eb658ba4699ebe610282c5dd48261d23b7873e0f149d80a8",
+      "log": "<PROJECT>/build/dev/runs/20261127T191626.464376Z-eca22b/release-comparison.log"
+    },
+    "changed_since_tests": [],
+    "static_checks": [
+      "swift-format applied to the eight changed Swift files",
+      "git diff --check passed",
+      "tools/agent-map.py --check passed"
+    ],
+    "not_measured": [
+      "Presented FPS and live input-to-present",
+      "Whole-application peak RSS",
+      "Mixed transparency draw-call batching, cloud GPU optimization and partial mipmap generation"
+    ]
+  },
+  "tradeoffs": {
+    "map_4096_total_cpu_delta_ms": 0.028270499999999643,
+    "assessment": "Accept approximately 0.03 ms extra total upload CPU to remove approximately 3.1 ms of synchronous main-thread work in the 64 MiB case. Identical readback, unchanged staging capacity and mipmap work. Tiny single-source plan differences are at timer-quantum scale; that code path is unchanged.",
+    "billboard": "One last pose retained for the selected billboard, reused only with identical immutable source and camera direction. Correctness and release were tested; no timing improvement is claimed for a rotating camera.",
+    "comparison_conditions": "Final comparison started after build/application process preflight, held the shared dev runner lock, and recorded nominal thermal state in all 40 processes. Earlier exploratory numbers are superseded."
+  }
+}

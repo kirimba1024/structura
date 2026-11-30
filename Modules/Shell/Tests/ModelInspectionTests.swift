@@ -1,5 +1,6 @@
 import Analysis
 import Assets
+import Document
 import Formats
 import MapsCore
 import Meshing
@@ -194,14 +195,14 @@ final class ModelInspectionTests: XCTestCase {
         XCTAssertEqual("mod:minecraft:block".minecraftPath, "mod:minecraft:block")
     }
 
-    func testEntityOutlineFollowsModelPartsAndRayHitsTheSameGeometry() throws {
+    func testEntityOutlineUsesModelFacesAndRayHitsTheSameGeometry() throws {
         let materials = try Self.resources.get()
         for name in ["pig", "salmon", "squid", "ender_dragon"] {
             let entity = try WorldEntity.read(
                 .list(type: 10, [.compound(["id": .string("minecraft:" + name), "Pos": .list(type: 6, [.double(-180.5), .double(62), .double(235.5)])])]))[0]
             let shape = try XCTUnwrap(EntityShape.build(entity, materials: materials), name)
-            XCTAssertGreaterThan(shape.lines.count, 24, name)
-            XCTAssertLessThan(shape.lines.count, 16384, name)
+            XCTAssertGreaterThan(shape.outlineFaces.count, 6, name)
+            XCTAssertEqual(shape.outlineFaces.count, shape.faces.count, name)
             let face = try XCTUnwrap(shape.faces.first)
             let center = face.map { SIMD3<Double>($0) }.reduce(.zero, +) / Double(face.count) + shape.origin
             let normal = simd_normalize(simd_cross(SIMD3<Double>(face[1] - face[0]), SIMD3<Double>(face[2] - face[0])))
@@ -218,15 +219,65 @@ final class ModelInspectionTests: XCTestCase {
         let singleMesh = try SurfaceMesh.build(single, materials: materials)
         XCTAssertEqual(singleMesh.faces.count, 6)
         XCTAssertTrue(singleMesh.faces.allSatisfy(\.material.singleSided))
+        XCTAssertEqual(try SelectionModel.build(single, materials: materials, leafBackFaces: true).faces, 12)
         let pair = BlockClipboard(dataVersion: 3955, size: SIMD3(2, 1, 1), palette: [state], indices: [0, 0], objects: [])
         let mesh = try SurfaceMesh.build(pair, materials: materials)
         let shared = mesh.faces.filter { $0.points.allSatisfy { abs($0.x - 1) < 0.0001 } }
         guard shared.count == 2 else { return XCTFail("The shared leaf plane must contain two opposite faces, got \(shared.count)") }
         let normals = shared.map { simd_cross($0.points[1] - $0.points[0], $0.points[2] - $0.points[0]).x }
         XCTAssertLessThan(normals[0] * normals[1], 0)
+        let card = try SurfaceMesh.build(pair, materials: materials, leafBackFaces: true)
+        XCTAssertEqual(card.faces.filter { $0.points.allSatisfy { $0.x == 1 } }.count, 2)
         let layer = try XCTUnwrap(materials.layers["birch_leaves"])
+        let slab = try BlockCatalog.resolve("minecraft:oak_slab[type=bottom,waterlogged=false]")
+        let halfCovered = BlockClipboard(dataVersion: 3955, size: SIMD3(2, 1, 1), palette: [state, slab], indices: [0, 1], objects: [])
+        let backs = try SurfaceMesh.build(halfCovered, materials: materials, leafBackFaces: true).faces.filter {
+            $0.texture == Int(layer) && $0.points.allSatisfy { $0.x == 1 }
+                && simd_cross($0.points[1] - $0.points[0], $0.points[2] - $0.points[0]).x < 0
+        }
+        XCTAssertEqual(backs.count, 1)
+        XCTAssertEqual(try XCTUnwrap(backs.first).points.map(\.y).min(), 0.5)
         let mipmaps = TextureMipmaps.build(materials.textures[Int(layer)].rgba, preserveCoverage: true)
         XCTAssertGreaterThanOrEqual(mipmaps.last![3], 128)
+    }
+
+    @MainActor func testBirchLeafCardShowsTheNorthBackThroughASouthHole() async throws {
+        guard let device = MTLCreateSystemDefaultDevice() else { throw XCTSkip("Metal is unavailable") }
+        let materials = try TestResources.java1211Materials()
+        let state = try BlockCatalog.resolve("minecraft:birch_leaves")
+        let value = BlockClipboard(dataVersion: 3955, size: SIMD3(1, 1, 1), palette: [state], indices: [0], objects: [])
+        let exterior = try SelectionModel.build(SurfaceMesh.build(value, materials: materials), materials: materials)
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/birch-leaf-card")) { _ in
+            throw WorldError.invalid("A virtual selection must not read the world")
+        }
+        let projection = ProjectionSession(document: document)
+        projection.materials = materials
+        projection.showVirtual(value)
+        await projection.waitUntilIdle()
+        let card = try XCTUnwrap(projection.model, projection.failure ?? projection.status)
+        let orbit = ModelOrbit(azimuth: 0, elevation: 0)
+        let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: 128, height: 128, mipmapped: false)
+        descriptor.storageMode = .shared
+        descriptor.usage = .renderTarget
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        for (model, expectedAlpha) in [(exterior, UInt8(0)), (card, 255)] {
+            let handle = try await renderer.prepareModel(model)
+            let frame = ModelFrame(
+                texture: texture,
+                eye: orbit.eye(center: model.center, halfExtent: model.halfExtent, aspect: 1, projectionTangent: CameraSnapshot.tangent),
+                center: model.center, aspect: 1, animatedTextures: false, time: 0, transparentBackground: true)
+            await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+                Task {
+                    let submitted = await renderer.drawModel(frame, model: handle, onFailure: { XCTFail($0) }) { done.resume() }
+                    XCTAssertTrue(submitted)
+                }
+            }
+            var pixel = [UInt8](repeating: 0, count: 4)
+            texture.getBytes(&pixel, bytesPerRow: 4, from: MTLRegionMake2D(46, 67, 1, 1), mipmapLevel: 0)
+            XCTAssertEqual(pixel[3], expectedAlpha)
+        }
+        await renderer.finish()
     }
 
     func testAnimatedPreviewChangesPixelsWithoutRebuildingTheMeshAndCanBeDisabled() async throws {

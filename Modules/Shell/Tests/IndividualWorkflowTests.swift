@@ -4,6 +4,7 @@ import Document
 import Formats
 import MapsCore
 import Meshing
+import Observation
 import TestSupport
 import Voxel
 import Workshop
@@ -84,26 +85,20 @@ import XCTest
         defer { try? FileManager.default.removeItem(at: world) }
         let metadata: NBT = .compound(["Data": .compound(["DataVersion": .int(3955), "LevelName": .string("Placement world")])])
         try Deflater.encode(NBTWriter.encode(metadata), gzip: true).write(to: world.appendingPathComponent("level.dat"))
-        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", world.appendingPathComponent("drafts").path]))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", world.appendingPathComponent("logs").path]))
         let materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: [UInt8](repeating: 255, count: 1024))], layers: ["stone": 0])
         session.open(world, preparedMaterials: materials)
         await session.waitForOpening()
         let parent = try XCTUnwrap(session.editing, session.details)
         let individual = session.individual
-        session.openTemplateFields()
-        individual.choose("minecraft:diamond", kind: .item, in: session)
-        await individual.waitUntilIdle()
-        try XCTUnwrap(individual.draft).count.edit(3)
-        individual.refresh(in: session)
-        await individual.waitUntilIdle()
-        let draft = try XCTUnwrap(individual.draft)
-        XCTAssertFalse(individual.canPlace(in: session, target: .structure))
         session.workshop.createEmpty()
         await session.workshop.waitUntilReady()
         let child = try XCTUnwrap(session.workshop.editor)
         let editing = try XCTUnwrap(child.editing, child.details)
         child.openTemplateFields()
+        individual.choose("minecraft:diamond", kind: .item, in: child)
         await individual.waitUntilIdle()
+        try XCTUnwrap(individual.draft).count.edit(3)
         XCTAssertTrue(individual.canPlace(in: child, target: .world))
         individual.place(in: child, target: .world)
         await individual.waitUntilIdle()
@@ -114,25 +109,23 @@ import XCTest
         XCTAssertNil(editing.preview)
         XCTAssertTrue(parent.isStamping)
         XCTAssertNil(parent.preview)
+        XCTAssertNil(individual.draft)
         XCTAssertEqual(session.paletteTab, .items)
         XCTAssertFalse(session.canBrushScene)
-        XCTAssertFalse(individual.canPlace(in: child, target: .world))
         parent.setPlacementCoordinate(.x, to: 4.25)
         XCTAssertTrue(parent.moveEntityPreview(to: SIMD3(4.25, 2, 4.5)))
         parent.apply()
         await parent.waitForAction()
-        XCTAssertEqual(session.paletteTab, .items)
-        XCTAssertFalse(session.canBrushScene)
-        let placed = AsyncTestCheckpoint(try await parent.document.column(.init(x: 0, z: 0)))
-        XCTAssertEqual(placed.value?.entities.last?.data["Item"]?["count"], .int(3))
+        let placed = try await parent.document.column(.init(x: 0, z: 0))
+        XCTAssertEqual(placed?.entities.last?.data["Item"]?["count"], .int(3))
         parent.undo()
         await parent.waitForAction()
-        let parentState = AsyncTestCheckpoint(await parent.document.status())
-        XCTAssertFalse(parentState.value.isDirty)
-        let restoredPreview = try XCTUnwrap(parent.preview?.placement)
+        let parentState = await parent.document.status()
+        XCTAssertFalse(parentState.isDirty)
         session.openTemplateFields()
+        individual.choose("minecraft:diamond", kind: .item, in: session)
         await individual.waitUntilIdle()
-        XCTAssertTrue(individual.draft === draft)
+        try XCTUnwrap(individual.draft).count.edit(3)
         individual.place(in: session, target: .structure)
         await individual.waitUntilIdle()
         XCTAssertTrue(session.workshop.active)
@@ -140,34 +133,30 @@ import XCTest
         XCTAssertTrue(session.workshop.activeEditor === child)
         XCTAssertFalse(session.workshop.isJigsawRoom)
         XCTAssertTrue(session.workshop.isolationReturnDocument === session)
-        XCTAssertEqual(parent.preview?.placement?.contentID, restoredPreview.contentID)
-        XCTAssertEqual(parent.preview?.placement?.origin, restoredPreview.origin)
-        XCTAssertEqual(parent.preview?.placement?.clipboard.entities, restoredPreview.clipboard.entities)
         XCTAssertTrue(editing.isStamping)
         XCTAssertNil(editing.preview)
+        XCTAssertNil(individual.draft)
         XCTAssertEqual(child.paletteTab, .items)
         XCTAssertFalse(child.canBrushScene)
         editing.setPlacementCoordinate(.x, to: 8.25)
         XCTAssertTrue(editing.moveEntityPreview(to: SIMD3(8.25, 1, 8.5)))
         editing.apply()
         await editing.waitForAction()
-        XCTAssertEqual(child.paletteTab, .items)
-        XCTAssertFalse(child.canBrushScene)
-        let structure = AsyncTestCheckpoint(try await editing.document.column(.init(x: 0, z: 0)))
-        XCTAssertEqual(structure.value?.entities.first?.data["Item"]?["count"], .int(3))
+        let structure = try await editing.document.column(.init(x: 0, z: 0))
+        XCTAssertEqual(structure?.entities.first?.data["Item"]?["count"], .int(3))
         let structureHistory = await editing.document.history()
         XCTAssertEqual(structureHistory.entries.count, 1)
         editing.undo()
         await editing.waitForAction()
-        let structureState = AsyncTestCheckpoint(await editing.document.status())
-        XCTAssertFalse(structureState.value.isDirty)
+        let structureState = await editing.document.status()
+        XCTAssertFalse(structureState.isDirty)
         child.showWorld()
         XCTAssertNil(session.workshop.activeEditor)
         XCTAssertFalse(session.application.jigsaw.shown)
         await session.shutdown()
     }
 
-    func testPaintCatalogReplacesTheContentDirectlyAndPreservesUnacceptedObjectData() async throws {
+    func testPaintCatalogReplacesTheContentAndCancelsUnacceptedObjectData() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -180,12 +169,11 @@ import XCTest
         session.openDataEditor()
         await editing.waitForDataChange()
         editing.objectModel.objectNBT = "{id:'minecraft:chest',CustomChest:123L,Items:[]}"
-        let source = editing.objectModel.objectNBT
         session.openPalette()
         session.choosePalette("minecraft:player", kind: .entity)
         await session.palettePlacement.wait()
         XCTAssertNil(editing.preview)
-        XCTAssertEqual(editing.objectModel.drafts.current(.block(point))?.text, source)
+        XCTAssertNil(editing.objectModel.dataInput.current(.block(point)))
         session.choosePalette("minecraft:sheep", kind: .entity)
         await session.palettePlacement.wait()
         XCTAssertTrue(editing.isStamping)
@@ -202,7 +190,7 @@ import XCTest
         XCTAssertNil(editing.preview)
         XCTAssertNil(editing.paintClipboard)
         XCTAssertEqual(editing.materialModel.blockIdentifier, "minecraft:stone")
-        XCTAssertEqual(editing.objectModel.drafts.current(.block(point))?.text, source)
+        XCTAssertNil(editing.objectModel.dataInput.current(.block(point)))
         let history = await editing.document.history()
         XCTAssertTrue(history.entries.isEmpty)
         XCTAssertNil(session.individual.draft)
@@ -282,27 +270,6 @@ import XCTest
         await session.shutdown()
     }
 
-    func testDiscardedTemplateCannotReplaceTheCurrentObjectThroughAnOldReference() async throws {
-        let fixture = try EditorFeedbackFixture()
-        defer { fixture.remove() }
-        await fixture.open()
-        let session = fixture.session
-        let individual = session.individual
-        session.openTemplateFields()
-        individual.choose("minecraft:stone", kind: .block, in: session)
-        await individual.waitUntilIdle()
-        let previous = try XCTUnwrap(individual.draft)
-        individual.discardTemplate(in: session)
-        individual.choose("minecraft:diamond", kind: .item, in: session)
-        await individual.waitUntilIdle()
-        let current = try XCTUnwrap(individual.draft)
-        individual.resume(previous, in: session)
-        await individual.waitUntilIdle()
-        XCTAssertTrue(individual.draft === current)
-        XCTAssertEqual(individual.identifier, "minecraft:diamond")
-        await session.shutdown()
-    }
-
     func testPaintCatalogWithoutSelectionPlacesOneEntityWithOneUndo() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -370,7 +337,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testIndividualMovesBetweenParentAndWorkshopWithoutLosingTheTemplate() async throws {
+    func testChangingWorkspaceClosesTheTemplateAndPlacementUsesFreshInput() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -390,7 +357,11 @@ import XCTest
         XCTAssertTrue(child.individual === individual)
         child.openTemplateFields()
         await individual.waitUntilIdle()
-        XCTAssertTrue(individual.draft === draft)
+        XCTAssertNil(individual.draft)
+        individual.choose("minecraft:diamond", kind: .item, in: child)
+        await individual.waitUntilIdle()
+        XCTAssertFalse(individual.draft === draft)
+        try XCTUnwrap(individual.draft).count.edit(7)
         let editing = try XCTUnwrap(child.editing)
         individual.place(in: child)
         await individual.waitUntilIdle()
@@ -400,9 +371,9 @@ import XCTest
         XCTAssertEqual(editing.paintClipboard?.entities?.first?["Item"]?["count"], .int(7))
         editing.cancel()
         session.workshop.returnToDocument()
-        session.openStructure()
+        WorkspaceCommand.structure.perform(in: session)
         XCTAssertTrue(session.workshop.activeEditor === child)
-        XCTAssertTrue(individual.draft === draft)
+        XCTAssertNil(individual.draft)
         XCTAssertNil(session.toolWorkspace)
         XCTAssertNil(child.toolWorkspace)
         await session.shutdown()
@@ -411,47 +382,180 @@ import XCTest
     func testWorldIndividualEntersANewStructureWithoutAFileDialogAndReturnsWithACopy() async throws {
         let world = try makeTestWorld()
         defer { try? FileManager.default.removeItem(at: world) }
-        let metadata: NBT = .compound(["Data": .compound(["DataVersion": .int(3955), "LevelName": .string("Individual world")])])
-        try Deflater.encode(NBTWriter.encode(metadata), gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let sourceRegion = world.appendingPathComponent("region/r.0.0.mca")
+        let originalRegion = try Data(contentsOf: sourceRegion)
         var dialogs = 0
-        let session = DocumentSession(
-            options: try LaunchOptions(["--no-cache", "--logs", world.appendingPathComponent("drafts").path]),
+        let session = try await openWorldWithInventoryCopy(
+            at: world,
             dialogs: WindowDialogs { _, complete in
                 dialogs += 1
                 complete(.cancel)
             })
-        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: [UInt8](repeating: 255, count: 1024))], layers: ["stone": 0])
-        session.open(world, preparedMaterials: materials)
-        await session.waitForOpening()
-        let parent = try XCTUnwrap(session.editing, session.details)
+        let parent = try XCTUnwrap(session.editing)
+        let originalRevision = parent.documentRevision
+        let clipboard = ClipboardSnapshot(
+            value: BlockClipboard(dataVersion: 3955, size: .init(x: 1, y: 1, z: 1), palette: [.air], indices: [0], objects: []), anchor: .zero)
+        session.application.clipboard = clipboard
+        session.setApplyImmediately(false)
         let individual = session.individual
-        session.openTemplateFields()
-        individual.choose("minecraft:diamond", kind: .item, in: session)
+        XCTAssertTrue(individual.canPlace(in: session, target: .newIsolate))
+        individual.place(in: session, target: .newIsolate)
         await individual.waitUntilIdle()
-        try XCTUnwrap(individual.draft).count.edit(3)
-        individual.refresh(in: session)
-        await individual.waitUntilIdle()
-        session.openStructure()
-        await session.workshop.waitUntilReady()
+
         XCTAssertEqual(dialogs, 0)
-        let child = try XCTUnwrap(session.workshop.editor)
-        let editing = try XCTUnwrap(child.editing, child.details)
-        child.openTemplateFields()
-        await individual.waitUntilIdle()
-        individual.place(in: child)
-        await individual.waitUntilIdle()
-        editing.setPlacementCoordinate(.x, to: 8.25)
-        XCTAssertTrue(editing.moveEntityPreview(to: SIMD3(8.25, 1, 8.5)))
+        let child = try XCTUnwrap(session.workshop.activeEditor)
+        let editing = try XCTUnwrap(child.editing)
+        XCTAssertFalse(session.templateFieldsShown)
+        XCTAssertNil(individual.draft)
+        XCTAssertTrue(editing.isNewStructure)
+        let file = try XCTUnwrap(editing.structure?.file)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+        XCTAssertEqual(child.selectedPointerTool, .paint)
+        XCTAssertEqual(child.paletteTab, .items)
+        XCTAssertTrue(editing.isStamping)
+        XCTAssertNil(editing.preview)
+        XCTAssertEqual(session.application.clipboard?.id, clipboard.id)
+
+        let preparedItem = try XCTUnwrap(editing.paintClipboard?.entities?.first?["Item"], "Paint must receive the validated dropped item")
+        XCTAssertEqual(preparedItem["count"], .int(3))
+        let point = BlockPosition(x: 3, y: 1, z: 3)
+        try editing.stamp(at: point)
+        await editing.previewWork.wait()
+        let beforeApply = try await editing.document.column(point.column)
+        XCTAssertTrue(try XCTUnwrap(beforeApply, "The placement column must exist").entities.isEmpty)
+        guard editing.canApplyPreview else {
+            XCTFail(editing.previewFailure ?? editing.previewDetail)
+            await session.shutdown()
+            return
+        }
+        let beforeRevision = await editing.document.revision
         editing.apply()
         await editing.waitForAction()
-        let placed = try await editing.document.column(.init(x: 0, z: 0))
-        XCTAssertEqual(placed?.entities.first?.data["Item"]?["count"], .int(3))
+        let afterRevision = await editing.document.revision
+        XCTAssertEqual(afterRevision, beforeRevision + 1, editing.statusModel.message)
+        let placed = try await editing.document.column(point.column)
+        let dropped = try XCTUnwrap(placed?.entities.first { $0.id == "minecraft:item" }, editing.statusModel.message)
+        let item = try XCTUnwrap(dropped.data["Item"], "The dropped item must still have its Item compound")
+        XCTAssertEqual(item, preparedItem)
+        let custom = item["components"]?["minecraft:custom_data"]
+        XCTAssertEqual(item["id"], .string("minecraft:diamond"))
+        XCTAssertEqual(item["count"], .int(3))
+        XCTAssertEqual(custom?["AuditTag"], .long(43))
+        XCTAssertEqual(custom?["RawTag"], .long(99))
+        XCTAssertEqual(custom?["TypedEmpty"], .list(type: 12, []))
+        editing.undo()
+        await editing.waitForAction()
+        let undone = try await editing.document.column(point.column)
+        XCTAssertTrue(undone?.entities.isEmpty ?? true)
+        XCTAssertEqual(parent.documentRevision, originalRevision)
+        XCTAssertEqual(session.application.clipboard?.id, clipboard.id)
         let parentState = await parent.document.status()
         XCTAssertFalse(parentState.isDirty)
+        XCTAssertFalse(parentState.canUndo)
+        XCTAssertEqual(try Data(contentsOf: sourceRegion), originalRegion)
         session.workshop.returnToDocument()
-        session.openStructure()
-        XCTAssertTrue(session.workshop.active)
+        XCTAssertFalse(session.templateFieldsShown)
+        XCTAssertNil(individual.draft)
+        WorkspaceCommand.structure.perform(in: session)
+        XCTAssertTrue(session.workshop.activeEditor === child)
         await session.shutdown()
+    }
+
+    func testNewIsolatePlacementKeepsTheOpenCopyOnCancelAndValidationFailure() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let session = try await openWorldWithInventoryCopy(at: world)
+        let individual = session.individual
+        let form = try XCTUnwrap(individual.draft)
+        let snapshot = form.snapshot
+        let field = try XCTUnwrap(form.tree.field)
+        func assertCopyKept() {
+            XCTAssertTrue(session.templateFieldsShown)
+            XCTAssertTrue(individual.draft === form)
+            XCTAssertTrue(form.matches(snapshot))
+            XCTAssertEqual(form.tree.field, field)
+            XCTAssertNil(form.failure)
+            XCTAssertNil(session.isolatedDocument)
+            XCTAssertNil(session.workshop.opening)
+            XCTAssertFalse(session.workshop.preparingEditor)
+        }
+
+        individual.place(in: session, target: .newIsolate)
+        XCTAssertTrue(individual.placingInNewIsolate)
+        XCTAssertFalse(session.workshop.preparingEditor)
+        XCTAssertTrue(EditorCommand.cancel.enabled(in: session))
+        EditorCommand.cancel.perform(in: session)
+        await individual.waitUntilIdle()
+        assertCopyKept()
+
+        let opening = expectation(description: "Cancel while the private room is being created")
+        withObservationTracking {
+            _ = session.workshop.opening
+        } onChange: {
+            MainActor.assumeIsolated {
+                XCTAssertTrue(EditorCommand.cancel.enabled(in: session))
+                EditorCommand.cancel.perform(in: session)
+                opening.fulfill()
+            }
+        }
+        individual.place(in: session, target: .newIsolate)
+        await individual.waitUntilIdle()
+        await fulfillment(of: [opening], timeout: 5)
+        assertCopyKept()
+
+        form.count.edit("invalid")
+        individual.place(in: session, target: .newIsolate)
+        await individual.waitUntilIdle()
+        XCTAssertTrue(form.failure?.contains("Item count") == true)
+        XCTAssertTrue(session.templateFieldsShown)
+        XCTAssertTrue(individual.draft === form)
+        XCTAssertEqual(form.value.text, snapshot.value.text)
+        XCTAssertEqual(form.count.text, "invalid")
+        XCTAssertEqual(form.tree.field, field)
+        XCTAssertNil(session.isolatedDocument)
+
+        form.count.edit(3)
+        individual.place(in: session, target: .newIsolate)
+        await individual.waitUntilIdle()
+        XCTAssertTrue(session.isolatedDocument?.editing?.isStamping == true)
+        XCTAssertNil(individual.draft)
+        await session.shutdown()
+    }
+
+    private func openWorldWithInventoryCopy(at world: URL, dialogs: WindowDialogs = WindowDialogs()) async throws -> DocumentSession {
+        let metadata: NBT = .compound(["Data": .compound(["DataVersion": .int(3955), "LevelName": .string("Individual world")])])
+        try Deflater.encode(NBTWriter.encode(metadata), gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", world.appendingPathComponent("logs").path]), dialogs: dialogs)
+        let materials = try TestResources.materials()
+        session.open(world, preparedMaterials: materials)
+        await session.waitForOpening()
+        _ = try XCTUnwrap(session.editing, session.details)
+        let root: NBT = .compound([
+            "Inventory": .list(
+                type: 10,
+                [
+                    .compound([
+                        "Slot": .byte(0), "id": .string("minecraft:diamond"), "count": .int(1),
+                        "components": .compound([
+                            "minecraft:custom_data": .compound(["AuditTag": .long(42), "RawTag": .long(98), "TypedEmpty": .list(type: 12, [])])
+                        ]),
+                    ])
+                ])
+        ])
+        let copy = try InventoryItemCopy.read(SNBT.encode(root), slot: 0, key: "Inventory", path: [], dataVersion: 3955, baseline: root)
+        let individual = session.individual
+        XCTAssertTrue(individual.editItemCopy(copy, source: "Inventory", in: session))
+        await individual.waitUntilIdle()
+        let form = try XCTUnwrap(individual.draft)
+        XCTAssertTrue(form.previewIsCurrent)
+        form.count.edit(3)
+        let customData: [NBTPath.Component] = [.key("Item"), .key("components"), .key("minecraft:custom_data")]
+        let token = NBTPath(components: customData + [.key("RawTag")])
+        form.value.text = try SNBT.encode(token.replacing(in: SNBT.decode(form.value.text), with: .long(99)))
+        form.tree.choose(NBTOutline.row(.long(42), path: customData + [.key("AuditTag")]), value: .long(42), source: form.value.text)
+        form.tree.field?.draft = "43L"
+        XCTAssertTrue(form.hasPendingFields)
+        return session
     }
 
     func testLateTemplateCannotReplaceAnotherWorkspaceOrReopenedDocument() async throws {
@@ -482,12 +586,12 @@ import XCTest
         session.cancelOpening()
         await session.waitForOpening()
         await individual.waitUntilIdle()
-        XCTAssertEqual(individual.draft?.identifier, "minecraft:diamond")
+        XCTAssertNil(individual.draft)
         individual.choose("minecraft:sheep", kind: .entity, in: session)
         session.open(fixture.file, preparedMaterials: materials)
         await session.waitForOpening()
         await individual.waitUntilIdle()
-        XCTAssertEqual(individual.draft?.identifier, "minecraft:diamond")
+        XCTAssertNil(individual.draft)
         XCTAssertNil(session.toolWorkspace)
         await session.shutdown()
     }
@@ -539,14 +643,26 @@ import XCTest
         XCTAssertEqual(context.target, .player)
         XCTAssertEqual(context.playerID, scenario.player.id)
         session.players.text = try SNBT.encode(scenario.updated)
-        XCTAssertTrue(session.players.hasUnacceptedInput)
+        XCTAssertFalse(session.players.hasUnsavedChanges)
+        XCTAssertTrue(session.players.hasUnacceptedInput(for: scenario.player.id))
         let input = session.players.text
         session.refreshPlayerDataPreview(context)
         await session.playerData.wait()
         await editing.projections.waitUntilIdle()
         XCTAssertTrue(editing.projections.isEntity)
         XCTAssertEqual(session.players.text, input)
+        XCTAssertFalse(session.players.hasUnsavedChanges)
+        XCTAssertTrue(session.players.hasUnacceptedInput(for: scenario.player.id))
         XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
+        session.closeDataEditor()
+        session.openPlayerDataEditor(tab: .inventory)
+        XCTAssertEqual(try SNBT.decode(session.players.text), scenario.player.player)
+        XCTAssertFalse(session.players.hasUnacceptedInput(for: scenario.player.id))
+        session.players.text = input
+        EditorCommand.apply.perform(in: session)
+        await session.dataWork.waitForAcceptance()
+        XCTAssertTrue(session.players.hasUnsavedChanges, session.players.status)
+        XCTAssertFalse(session.players.hasUnacceptedInput(for: scenario.player.id))
         session.closeDataEditor()
         session.openPlayerDataEditor(tab: .inventory)
         XCTAssertEqual(try SNBT.decode(session.players.text), scenario.updated)

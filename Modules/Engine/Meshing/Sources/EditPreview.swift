@@ -1,14 +1,44 @@
 import Assets
 import Formats
+import Foundation
 import Voxel
 import WorldModel
 
 package enum EditPreview {
+    package static let changedCellLimit = 131_072
     package struct Group: Sendable {
         package let bounds: BlockSelection
+        let comparesBlocks: Bool
+        let omittingUnavailableColumns: Bool
+
+        init(bounds: BlockSelection, comparesBlocks: Bool = true, omittingUnavailableColumns: Bool = false) {
+            self.bounds = bounds
+            self.comparesBlocks = comparesBlocks
+            self.omittingUnavailableColumns = omittingUnavailableColumns
+        }
     }
 
     package static func groups(_ edits: [RegionEdit], check: @Sendable () throws -> Void = {}) throws -> [Group] {
+        let selections = try selectionGroups(edits.filter { $0.affectedSelection != nil }, check: check)
+        var roots = Set<BlockPosition>()
+        for edit in edits where edit.affectedSelection == nil {
+            guard let clipboard = edit.clipboard else { continue }
+            try check()
+            let placement = try EntityTree.translated(
+                clipboard.entities ?? [], by: edit.selection.lower.vector, dataVersion: clipboard.dataVersion, scope: edit.entityScope)
+            for root in placement {
+                try check()
+                roots.insert(try EntityTree.block(root))
+            }
+        }
+        return selections
+            + roots.sorted { ($0.x, $0.y, $0.z) < ($1.x, $1.y, $1.z) }.map {
+                Group(bounds: BlockSelection($0, $0), comparesBlocks: false)
+            }
+    }
+
+    private static func selectionGroups(_ edits: [RegionEdit], check: @Sendable () throws -> Void) throws -> [Group] {
+        guard !edits.isEmpty else { return [] }
         if edits.allSatisfy({ $0.cells != nil && $0.clipboard == nil }) {
             if let bounds = try? bounds(edits) {
                 return [Group(bounds: bounds)]
@@ -52,7 +82,7 @@ package enum EditPreview {
         return try groups.map {
             try $0.bounds.validateEdit()
             guard $0.bounds.volume <= 131_072 else { throw WorldError.invalid("Large preview: bounds only above 131,072 cells") }
-            return Group(bounds: $0.bounds)
+            return Group(bounds: $0.bounds, omittingUnavailableColumns: $0.indices.allSatisfy { edits[$0].clipboardWriteColumns != nil })
         }
     }
 
@@ -65,15 +95,16 @@ package enum EditPreview {
             try group.bounds.validateEdit()
             guard group.bounds.volume <= 131_072 else { throw WorldError.invalid("Large preview: bounds only above 131,072 cells") }
         }
-        let addresses = Set(groups.flatMap { $0.bounds.columns })
         var builder = PreviewGeometry.Builder(origin: origin)
-        for group in groups {
+        for group in groups where group.comparesBlocks {
             try check()
-            let before = try ClipboardCapture.read(group.bounds, columns: columns, check: check)
-            let after = try ClipboardCapture.read(group.bounds, columns: prepared, check: check)
+            let before = try ClipboardCapture.read(
+                group.bounds, columns: columns, omittingUnavailableColumns: group.omittingUnavailableColumns, check: check)
+            let after = try ClipboardCapture.read(
+                group.bounds, columns: prepared, omittingUnavailableColumns: group.omittingUnavailableColumns, check: check)
             try builder.append(
                 PreviewGeometry.build(
-                    before: before, after: after, origin: group.bounds.lower, materials: materials,
+                    before: before.withoutEntities, after: after.withoutEntities, origin: group.bounds.lower, materials: materials,
                     context: prepared, sourceContext: columns, repairNeighbors: false, showsRemovals: showsRemovals, check: check), check: check)
         }
         var changed = Set(builder.replacedBlocks)
@@ -91,7 +122,7 @@ package enum EditPreview {
                     let height = index >> 8
                     guard (old?.state(x, height, z) ?? .air) != (new?.state(x, height, z) ?? .air) else { continue }
                     changed.insert(BlockPosition(x: address.x * 16 + x, y: y * 16 + height, z: address.z * 16 + z))
-                    guard changed.count <= 131_072 else { throw WorldError.invalid("Large preview: bounds only above 131,072 changed cells") }
+                    guard changed.count <= changedCellLimit else { throw PreviewGeometryLimit.changedCells }
                 }
             }
         }
@@ -100,15 +131,9 @@ package enum EditPreview {
             try builder.append(
                 PreviewBlocks.build(changed: Array(changed), columns: prepared, origin: origin, materials: materials, relit: relit, check: check), check: check)
         }
-        var geometry = try builder.geometry(check: check)
-        for address in addresses {
-            try check()
-            let old = columns[address]?.entities ?? []
-            let new = prepared[address]?.entities ?? []
-            let difference = try EntityTree.renderDifference(from: old, to: new)
-            geometry.replacedEntities.formUnion(try (difference.removed + difference.added).map(EntityTree.renderKey))
-        }
-        return geometry
+        try builder.append(
+            EntityPreview.prepared(before: columns, after: prepared, origin: origin, materials: materials, check: check).geometry, check: check)
+        return try builder.geometry(check: check)
     }
 
     private static func relitBlocks(
@@ -132,7 +157,7 @@ package enum EditPreview {
                                     !state.isAir, !state.isOmitted
                                 else { continue }
                                 blocks.insert(owner)
-                                guard blocks.count <= 131_072 else { throw WorldError.invalid("Large preview: bounds only above 131,072 relit cells") }
+                                guard blocks.count <= 131_072 else { throw PreviewGeometryLimit.relitCells }
                             }
                         }
                     }

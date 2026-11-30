@@ -31,7 +31,10 @@ import XCTest
         let file = fixture.root.appendingPathComponent("Rooms.structurajigsaw")
         _ = try JigsawProjectFiles.save(JigsawExample.preparedProject(id: "live:rooms"), to: file, expected: nil)
         let pack = try Data(contentsOf: file)
-        try await root.openJigsawFileNow(file)
+        root.workshop.createEmpty()
+        await root.workshop.waitUntilReady()
+        let isolate = try XCTUnwrap(root.workshop.activeEditor)
+        try await isolate.openJigsawFileNow(file)
         let scene = try XCTUnwrap(root.workshop.activeEditor)
         let workspace = root.application.jigsaw
         let runtimeFile = try TestResources.repositoryURL("build/minecraft-runtime/1.21.1/runtime.json")
@@ -144,8 +147,10 @@ import XCTest
             }
             let settings = try XCTUnwrap(settingsWindow)
             try key("\u{1b}", code: 53, in: settings)
-            try await wait { !settings.isVisible }
-            try await click("Open Jigsaw…", in: host)
+            try await wait { !root.jigsawSettingsShown }
+            let menus = ApplicationMenu(session: root)
+            let open = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu?.item(withTitle: "Open Jigsaw…"))
+            _ = open.target?.perform(try XCTUnwrap(open.action), with: open)
             try await wait { window.attachedSheet is NSOpenPanel }
             let picker = try XCTUnwrap(window.attachedSheet as? NSOpenPanel)
             picker.directoryURL = fixture.root
@@ -153,8 +158,8 @@ import XCTest
             try await wait { window.attachedSheet == nil && !root.application.jigsawCommandBusy }
             XCTAssertTrue(root.workshop.activeEditor === scene)
             XCTAssertEqual(workspace.selectedInstance, "hall")
-            try await click(root.returnDocumentTitle, in: host)
-            try await wait { !root.workshop.isJigsawRoom }
+            try await click("Isolate", in: host.superview ?? host)
+            try await wait { root.workshop.activeEditor === isolate }
             XCTAssertEqual(root.cameraPresentation, camera)
             XCTAssertEqual(try Data(contentsOf: fixture.file), original)
             XCTAssertEqual(try Data(contentsOf: file), pack)

@@ -136,14 +136,8 @@ package final class WikiLibrary: Sendable {
     }
 
     private func related(for resource: WikiSchema.Resource?, links: [WikiSchema.Related]) -> [WikiSchema.Related] {
-        var links = links.filter { $0.reason != "Explore a related resource." && (resource == nil || $0.resource != resource) }
-        if let resource, resource.kind == .entity {
-            let egg = WikiSchema.Resource(resourceID: resource.resourceID + "_spawn_egg", kind: .item)
-            if let record = manifest.record(egg), !links.contains(where: { $0.resource == egg }) {
-                links.insert(.init(articleID: record.articleID, reason: "The spawn egg for this creature.", resource: egg), at: 0)
-            }
-        }
-        return Array(links.prefix(8))
+        let placeholders = ["Explore a related resource.", "Open the related ingredient, recipe or interaction."]
+        return links.filter { !placeholders.contains($0.reason) && (resource == nil || $0.resource != resource) }
     }
 
     package func ingredients(_ slot: WikiSchema.Recipe.Slot) -> [String] {

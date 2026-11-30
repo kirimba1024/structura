@@ -26,15 +26,17 @@ package enum PlacementCleanup {
             if i & 4095 == 0 { try check() }
             if grid.solid[i] { include(PlacementAnalysis.position(i, size: value.size)) }
         }
-        for entity in value.entities ?? [] {
+        let roots = value.entities ?? []
+        for entity in roots {
             try check()
-            include(try EntityTree.block(entity))
+            let position = try EntityTree.block(entity)
+            if BlockVolumeIndex.index(position, size: value.size) != nil { include(position) }
         }
-        guard hi.x >= 0 else { throw WorldError.invalid("The selection has no occupied blocks or creatures") }
+        guard hi.x >= 0 else {
+            if !roots.isEmpty { return TrimmedClipboard(value: value, offset: .zero) }
+            throw WorldError.invalid("The selection has no occupied blocks or creatures")
+        }
         let bounds = BlockSelection(lo, hi)
-        guard lo.x >= 0, lo.y >= 0, lo.z >= 0, hi.x < value.size.x, hi.y < value.size.y, hi.z < value.size.z else {
-            throw WorldError.invalid("Entities outside the structure cannot be trimmed")
-        }
         var indices: [UInt32] = []
         for y in lo.y...hi.y {
             for z in lo.z...hi.z {

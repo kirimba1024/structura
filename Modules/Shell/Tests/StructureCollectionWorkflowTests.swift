@@ -1,13 +1,16 @@
 import AppKit
 import Assets
+import Concurrency
 import CryptoKit
 import Diagnostics
 import Document
 import Editing
 import Formats
 import Meshing
+import Observation
 import PixelUI
 import SwiftUI
+import Synchronization
 import TestSupport
 import Voxel
 import Workshop
@@ -17,28 +20,312 @@ import XCTest
 @testable import Shell
 
 @MainActor final class StructureCollectionWorkflowTests: XCTestCase {
+    func testSaveClipboardInStructuresDoesNotRequireAnEditorAndShutdownWaitsForIt() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let session = fixture.session
+        let folder = fixture.root.appendingPathComponent("SavedCopies")
+        session.workshop.collection.configureSavedCopies(directory: folder)
+        XCTAssertNil(session.editing)
+        session.workshop.saveClipboardToLibrary(.init(clipboard: fixture.value, name: "Library copy", tags: "house", anchor: .zero))
+        XCTAssertNotNil(session.workshop.librarySave)
+        await session.shutdown()
+        XCTAssertNil(session.workshop.librarySave)
+        let files = try FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)
+        XCTAssertFalse(files.isEmpty)
+        XCTAssertEqual(session.workshop.librarySaveMessage, "Copy saved to Structures")
+        XCTAssertNil(session.editing)
+    }
+
+    func testQuitFinishesAcceptedMarksAndRecordsWriteFailure() async throws {
+        for conflict in [false, true] {
+            let fixture = try EditorFeedbackFixture()
+            defer { fixture.remove() }
+            let session = fixture.session
+            let work = WorkPool(name: "Held collection marks", count: 1)
+            let store = CollectionNotesStore(directory: fixture.root.appendingPathComponent("Notes"))
+            session.application.workshop = StructureWorkshop(application: session.application, files: work, notesStore: store)
+            let workshop = session.workshop
+            workshop.collectionShown = true
+            let collection = workshop.collection
+            collection.configureSavedCopies(directory: nil)
+            collection.load(fixture.root)
+            await collection.waitUntilIdle()
+            let listing = try XCTUnwrap(collection.listing)
+            let entry = try XCTUnwrap(collection.pageEntries.first)
+            let snapshot = try store.load(listing.root)
+            let requested = CollectionNote(review: .needsFix, inPack: true)
+            let competing = CollectionNote(review: .good)
+            let worker = DispatchSemaphore(value: 0)
+            defer { worker.signal() }
+            let entered = expectation(description: "Collection worker held before saving marks")
+            let holding = Task {
+                try await work.run {
+                    entered.fulfill()
+                    worker.wait()
+                }
+            }
+            await fulfillment(of: [entered], timeout: 5)
+            collection.mark(requested, for: entry.id)
+            XCTAssertTrue(collection.saving)
+            XCTAssertNil(session.editing)
+            if conflict { _ = try store.save([entry.id: competing], root: listing.root, expected: snapshot) }
+
+            var finishes = 0
+            session.exit.terminate = {
+                XCTAssertFalse(collection.saving)
+                XCTAssertEqual(collection.notesFailure.isEmpty, !conflict)
+                XCTAssertEqual(collection.marksAvailable, !conflict)
+                finishes += 1
+            }
+            session.exit.request()
+            session.exit.quit()
+            XCTAssertTrue(session.exit.busy)
+            XCTAssertEqual(finishes, 0)
+            XCTAssertFalse(session.closing)
+            worker.signal()
+            try await holding.value
+            await session.exit.waitForSaving()
+            XCTAssertEqual(finishes, 1)
+            if conflict {
+                XCTAssertTrue(session.issues.issues.contains { $0.text.contains("Unable to save collection marks") })
+            }
+            let reopened = StructureCollection(store: store, work: work)
+            reopened.load(listing.root)
+            await reopened.waitUntilIdle()
+            XCTAssertEqual(reopened.note(for: entry.id), conflict ? competing : requested)
+            await session.shutdown()
+        }
+    }
+
+    func testSaveCopyRefreshesOnceAfterAcceptedMarksAndResumesAfterClosing() async throws {
+        for closeDuringSave in [false, true] {
+            let fixture = try EditorFeedbackFixture()
+            defer { fixture.remove() }
+            let session = fixture.session
+            let saved = fixture.root.appendingPathComponent("Saved copies")
+            let store = CollectionNotesStore(directory: fixture.root.appendingPathComponent("Notes"))
+            let scheduler = WorkScheduler()
+            let work = WorkPool(name: "Collection writes and refresh", count: 1, scheduler: scheduler)
+            session.application.workshop = StructureWorkshop(application: session.application, files: work, notesStore: store)
+            let workshop = session.workshop
+            let collection = workshop.collection
+            collection.configureSavedCopies(directory: saved, legacy: fixture.root.appendingPathComponent("Legacy"))
+            session.application.preferences.structureCollection = fixture.root
+            workshop.browseCollection()
+            await collection.waitUntilIdle()
+            let listing = try XCTUnwrap(collection.listing)
+            let entry = try XCTUnwrap(listing.entries.first { $0.supportsReview })
+            let baseline = try XCTUnwrap(scheduler.report().categories.first?.accepted)
+
+            let copyStarted = expectation(description: "Save copy is held")
+            let marksStarted = expectation(description: "Accepted marks are held")
+            let copyRelease = DispatchSemaphore(value: 0)
+            let marksRelease = DispatchSemaphore(value: 0)
+            defer {
+                copyRelease.signal()
+                marksRelease.signal()
+            }
+            let jobs = Mutex(0)
+            scheduler.configure(.profile) { _, run in
+                let position = jobs.withLock {
+                    $0 += 1
+                    return $0
+                }
+                if position == 1 {
+                    copyStarted.fulfill()
+                    copyRelease.wait()
+                } else if position == 2 {
+                    marksStarted.fulfill()
+                    marksRelease.wait()
+                }
+                return run()
+            }
+            workshop.saveClipboardToLibrary(.init(clipboard: fixture.value, name: "New building", tags: "house", anchor: .zero))
+            await fulfillment(of: [copyStarted], timeout: 5)
+            let note = CollectionNote(inPack: true)
+            collection.mark(note, for: entry.id)
+            XCTAssertTrue(collection.saving)
+            if closeDuringSave { workshop.collectionShown = false }
+            let copySaved = expectation(description: "Saved copy reaches the workspace")
+            withObservationTracking {
+                _ = workshop.librarySaveMessage
+            } onChange: {
+                copySaved.fulfill()
+            }
+            copyRelease.signal()
+            await fulfillment(of: [marksStarted, copySaved], timeout: 5)
+            XCTAssertEqual(workshop.librarySaveMessage, "Copy saved to Structures")
+            XCTAssertTrue(collection.saving)
+            XCTAssertEqual(scheduler.report().categories.first?.accepted, baseline + 2)
+            if closeDuringSave { workshop.browseCollection() }
+            XCTAssertTrue(workshop.collectionShown)
+            XCTAssertFalse(collection.loading)
+
+            marksRelease.signal()
+            await workshop.waitForAcceptedWrites()
+            await collection.waitUntilIdle()
+            XCTAssertEqual(scheduler.report().categories.first?.accepted, baseline + 3)
+            XCTAssertEqual(collection.note(for: entry.id), note)
+            XCTAssertEqual(try store.load(listing.root).notes[entry.id], note)
+            XCTAssertEqual(collection.matches.filter { $0.savedCopy != nil }.map(\.name), ["New building"])
+            await session.shutdown()
+        }
+    }
+
     func testCollectionPublishesResourceWarningsBeforeAnyDocumentIsOpened() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         let session = fixture.session
+        let texture = "assets/minecraft/textures/block/stone.png"
+        let pack = fixture.root.appendingPathComponent("broken-texture.zip")
+        try TestResources.archive([(texture, Data("broken PNG".utf8))]).data.write(to: pack)
+        session.application.resourcePacks = [pack]
+        let client = try XCTUnwrap(session.client)
+        let materials = try await session.application.resources.load(from: client, packs: [pack], using: .graphics)
+        let warning = try XCTUnwrap(materials.resourceIssues.first { $0.contains(texture) })
         XCTAssertNil(session.editing)
+        session.workshop.collection.configureSavedCopies(directory: nil)
         session.workshop.browseCollection()
         let collection = session.workshop.collection
         collection.load(fixture.root)
         await collection.waitUntilIdle()
-        let warning = "Collection test texture uses a fallback"
-        let materials = MaterialLibrary(
-            textures: [TexturePixels(name: "stone", rgba: [UInt8](repeating: 255, count: 1024))], layers: ["stone": 0], resourceIssues: [warning])
-        let panel = StructureCollectionPanel(session: session, materials: materials)
+        let panel = StructureCollectionPanel(session: session)
         await panel.prepareResources()
+        XCTAssertEqual(session.issues.errorCount, 0)
+        XCTAssertGreaterThan(session.issues.warningCount, 0)
         let entry = try XCTUnwrap(collection.pageEntries.first)
         collection.show(entry.id)
         await collection.waitUntilIdle()
         XCTAssertNotNil(collection.previews[entry.id]?.image)
-        XCTAssertTrue(session.issues.issues.contains { $0.text == "Collection textures: " + warning && $0.occurrences == 1 })
-        await panel.prepareResources()
-        XCTAssertTrue(session.issues.issues.contains { $0.text == "Collection textures: " + warning && $0.occurrences == 1 })
-        XCTAssertNil(session.editing)
+        session.workshop.collectionShown = false
+        session.open(fixture.file, preparedMaterials: materials)
+        await session.waitForOpening()
+        XCTAssertNotNil(session.editing, session.details)
+        await StructureCollectionPanel(session: session).prepareResources()
+        let recorded = session.issues.issues.filter { $0.text.contains(texture) }
+        XCTAssertEqual(recorded.map(\.text), [warning])
+        XCTAssertEqual(recorded.first?.severity, .warning)
+        XCTAssertEqual(recorded.first?.occurrences, 1)
+        let invalidClient = fixture.root.appendingPathComponent("invalid.jar")
+        try Data("invalid archive".utf8).write(to: invalidClient)
+        session.application.chosenClient = invalidClient
+        let errors = session.issues.errorCount
+        await StructureCollectionPanel(session: session).prepareResources()
+        XCTAssertEqual(session.issues.errorCount, errors + 1)
+        XCTAssertTrue(session.issues.issues.contains { $0.severity == .error && $0.text.hasPrefix("Unable to load resources: ") })
+        await session.shutdown()
+    }
+
+    func testMaterialWarningsAreBoundedAndRepeatedPresentationKeepsTheSameLog() {
+        let issues = IssueLog(directory: nil)
+        let warnings = (0..<200).map { "Resource warning \($0)" }
+        issues.reportResourceWarnings(warnings)
+        XCTAssertEqual(issues.occurrenceCount, 128)
+        XCTAssertEqual(issues.issues.last?.text, warnings[127])
+        XCTAssertEqual(issues.errorCount, 0)
+        issues.reportResourceWarnings(warnings)
+        XCTAssertEqual(issues.occurrenceCount, 128)
+        XCTAssertEqual(issues.issues.last?.text, warnings[127])
+    }
+
+    func testPaletteAndLegacyPreviewNotesKeepTheCardsAvailableAndOnlyFailuresReachIssues() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let value = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.init(name: "minecraft:stone", properties: [:])], indices: [0], objects: [])
+        guard case .compound(var root) = try StructureFormat.root(value, spongeVersion: nil),
+            let palette = root.removeValue(forKey: "palette")
+        else { return XCTFail("Unable to prepare the palette fixture") }
+        root["palettes"] = .list(type: 9, [palette, palette])
+        let files = fixture.root.appendingPathComponent("Structures")
+        try FileManager.default.createDirectory(at: files, withIntermediateDirectories: true)
+        let variants = files.appendingPathComponent("Variants.nbt")
+        try StructureFormat.writeRoot(.compound(root), to: variants)
+        let broken = files.appendingPathComponent("Broken.nbt")
+        try Data("broken".utf8).write(to: broken)
+
+        let legacy = fixture.root.appendingPathComponent("Legacy")
+        let pointer = legacy.appendingPathComponent("Saved Stone")
+        let version = String(repeating: "a", count: 32)
+        let bundle = pointer.appendingPathComponent(version)
+        try FileManager.default.createDirectory(at: bundle, withIntermediateDirectories: true)
+        let fragment = bundle.appendingPathComponent("fragment.nbt")
+        let footprint = bundle.appendingPathComponent("footprint.json")
+        try StructureFormat.write(value, to: fragment)
+        try Data("null".utf8).write(to: footprint)
+        var filesWithHashes: [String: String] = [:]
+        for file in [fragment, footprint] {
+            filesWithHashes[file.lastPathComponent] = SHA256.hash(data: try Data(contentsOf: file)).map { String(format: "%02x", $0) }.joined()
+        }
+        let record = try JSONSerialization.data(
+            withJSONObject: ["schema": 1, "name": "Saved Stone", "files": filesWithHashes, "anchor": [0, 0, 0]])
+        try record.write(to: bundle.appendingPathComponent("record.json"))
+        try JSONSerialization.data(withJSONObject: ["current": version]).write(to: pointer.appendingPathComponent("current.json"))
+
+        let workshop = session.workshop
+        let collection = workshop.collection
+        collection.configureSavedCopies(directory: fixture.root.appendingPathComponent("Saved"), legacy: legacy)
+        collection.load(files)
+        await collection.waitUntilIdle()
+        workshop.browseCollection()
+        await collection.waitUntilIdle()
+        await StructureCollectionPanel(session: session, materials: editing.exportMaterials).prepareResources()
+        let errors = session.issues.errorCount
+        let paletteEntry = try XCTUnwrap(collection.pageEntries.first { $0.file.lastPathComponent == variants.lastPathComponent })
+        let legacyEntry = try XCTUnwrap(collection.pageEntries.first { $0.savedCopy?.legacy == true })
+        for entry in [paletteEntry, legacyEntry] { collection.show(entry.id) }
+        await collection.waitUntilIdle()
+        let preview = try XCTUnwrap(collection.previews[paletteEntry.id])
+        XCTAssertNotNil(preview.image)
+        XCTAssertEqual(preview.note, "First of 2 palettes")
+        XCTAssertNil(preview.issue)
+        let legacyPreview = try XCTUnwrap(collection.previews[legacyEntry.id])
+        XCTAssertNil(legacyPreview.image)
+        XCTAssertTrue(legacyPreview.note.hasPrefix("Open or Paste"))
+        XCTAssertNil(legacyPreview.issue)
+        XCTAssertEqual(session.issues.errorCount, errors)
+
+        let brokenEntry = try XCTUnwrap(collection.pageEntries.first { $0.file.lastPathComponent == broken.lastPathComponent })
+        collection.show(brokenEntry.id)
+        await collection.waitUntilIdle()
+        let reason = try XCTUnwrap(collection.previews[brokenEntry.id]?.issue)
+        XCTAssertEqual(session.issues.errorCount, errors + 1)
+        XCTAssertTrue(session.issues.issues.contains { $0.severity == .error && $0.text == brokenEntry.id + ": " + reason })
+
+        workshop.pasteCollectionEntry(legacyEntry, revision: collection.revision)
+        await workshop.waitUntilReady()
+        XCTAssertFalse(workshop.collectionShown)
+        XCTAssertTrue(editing.canPaintStructure, editing.statusModel.fileMessage)
+        XCTAssertEqual(editing.clipboard?.indices, value.indices)
+        workshop.browseCollection()
+        await collection.waitUntilIdle()
+        workshop.openCollectionEntry(legacyEntry, revision: collection.revision)
+        await workshop.waitUntilReady()
+        let room = try XCTUnwrap(workshop.activeEditor)
+        let roomEditing = try XCTUnwrap(room.editing)
+        XCTAssertFalse(workshop.collectionShown)
+        let copied = session.application.clipboard?.id
+        for file in [fragment, footprint] {
+            let original = try Data(contentsOf: file)
+            try Data("damaged".utf8).write(to: file)
+            workshop.browseCollection()
+            await collection.waitUntilIdle()
+            let entry = try XCTUnwrap(collection.pageEntries.first { $0.savedCopy?.legacy == true })
+            workshop.openCollectionEntry(entry, revision: collection.revision)
+            await workshop.waitUntilReady()
+            XCTAssertTrue(workshop.collectionOpenFailure?.message.contains("checksum mismatch") == true)
+            workshop.pasteCollectionEntry(entry, revision: collection.revision)
+            await workshop.waitUntilReady()
+            XCTAssertTrue(roomEditing.statusModel.fileMessage.contains("checksum mismatch"))
+            XCTAssertTrue(workshop.activeEditor === room)
+            XCTAssertTrue(workshop.collectionShown)
+            XCTAssertEqual(session.application.clipboard?.id, copied)
+            try original.write(to: file)
+        }
         await session.shutdown()
     }
 
@@ -84,6 +371,7 @@ import XCTest
             session.application.preferences.structureCollection = folder
             let memory = ProcessMemory.read()
             let start = ContinuousClock.now
+            workshop.collection.configureSavedCopies(directory: nil)
             workshop.browseCollection()
             await workshop.collection.waitUntilIdle()
             let listed = start.duration(to: .now)
@@ -115,7 +403,8 @@ import XCTest
             workshop.collection.filter = .needsFix
             XCTAssertEqual(workshop.collection.matches.map(\.id), [selected.id])
             let openStart = ContinuousClock.now
-            try await workshop.openCollectionEntry(selected, revision: workshop.collection.revision)
+            workshop.openCollectionEntry(selected, revision: workshop.collection.revision)
+            await workshop.waitUntilReady()
             let openTime = openStart.duration(to: .now)
             let child = try XCTUnwrap(workshop.activeEditor)
             let editing = try XCTUnwrap(child.editing)
@@ -145,6 +434,7 @@ import XCTest
             for (index, file) in files.enumerated() where file != selected.file {
                 XCTAssertEqual(Data(SHA256.hash(data: try Data(contentsOf: file))), before[index])
             }
+            workshop.collection.configureSavedCopies(directory: nil)
             workshop.browseCollection()
             await workshop.collection.waitUntilIdle()
             XCTAssertEqual(workshop.collection.query, "house-0000")
@@ -186,6 +476,7 @@ import XCTest
         await editing.waitForAction()
         let history = editing.statusModel.history
         let revision = editing.documentRevision
+        workshop.collection.configureSavedCopies(directory: nil)
         workshop.browseCollection()
         let broken = fixture.root.appendingPathComponent("Broken.schem")
         try Data("broken".utf8).write(to: broken)
@@ -212,10 +503,8 @@ import XCTest
         let entry = try XCTUnwrap(workshop.collection.listing?.entries.first { $0.file.lastPathComponent == "Other.nbt" })
         let ticket = workshop.collection.revision
         workshop.collection.load(fixture.root.appendingPathComponent("missing"))
-        do {
-            try await workshop.openCollectionEntry(entry, revision: ticket)
-            XCTFail("A stale catalog callback opened a structure")
-        } catch is CancellationError {}
+        workshop.openCollectionEntry(entry, revision: ticket)
+        XCTAssertNil(workshop.collectionOpenEntry)
         await workshop.collection.waitUntilIdle()
         XCTAssertTrue(workshop.activeEditor === previous)
         XCTAssertEqual(editing.statusModel.history, history)
@@ -262,6 +551,7 @@ import XCTest
         let bytes = try Data(contentsOf: file)
         let camera = AsyncTestCheckpoint(child.cameraPresentation)
         XCTAssertTrue(EditorCommand.undo.enabled(in: child))
+        workshop.collection.configureSavedCopies(directory: nil)
         workshop.browseCollection()
         XCTAssertTrue(workshop.documentForPresentation === child)
         XCTAssertFalse(child.acceptsSceneInput)
@@ -314,14 +604,33 @@ import XCTest
         for name in ["A very long castle name that must truncate", "Village gate", "Café tower", "House", "地下室", "Temple"] {
             try bytes.write(to: folder.appendingPathComponent(name + ".nbt"))
         }
+        workshop.collection.configureSavedCopies(directory: nil)
         workshop.browseCollection()
         collection.load(folder)
         await collection.waitUntilIdle()
         let materials = try TestResources.materials()
+        let page = collection.pageEntries
+        let first = try XCTUnwrap(page.first)
+        collection.refresh()
+        XCTAssertTrue(collection.loading)
+        XCTAssertEqual(collection.pageEntries, page)
+        XCTAssertFalse(collection.accepts(first, revision: collection.revision))
+        await collection.waitUntilIdle()
+        XCTAssertTrue(collection.accepts(first, revision: collection.revision))
+        let tile = NSHostingView(
+            rootView: StructureCollectionTile(
+                entry: first, collection: collection, pictures: CollectionPictureCache(), disabled: false, pasteUnavailable: nil, open: {}, paste: {}
+            ).frame(width: 172).hoverHints())
+        tile.frame.size = NSSize(width: 172, height: 280)
+        await waitForLayout(tile)
+        XCTAssertNil(collection.previews[first.id])
+        let placeholderHeight = tile.fittingSize.height
         collection.setMaterials(materials)
         for entry in collection.pageEntries { collection.show(entry.id) }
         await collection.waitUntilIdle()
-        let first = try XCTUnwrap(collection.pageEntries.first)
+        XCTAssertNotNil(collection.previews[first.id]?.image)
+        await waitForLayout(tile)
+        XCTAssertEqual(tile.fittingSize.height, placeholderHeight, accuracy: 0.5)
         collection.mark(CollectionNote(review: .good, inPack: true), for: first.id)
         await collection.waitUntilIdle()
         let second = try XCTUnwrap(collection.pageEntries.dropFirst().first)
@@ -348,6 +657,105 @@ import XCTest
                 try data.write(to: URL(fileURLWithPath: directory).appendingPathComponent("structure-collection-\(Int(width)).png"))
             }
         }
+        workshop.collectionShown = false
+        await fixture.session.shutdown()
+    }
+
+    func testCollectionPageStartsAtTopAndRefreshingThePagePreservesItsScroll() async throws {
+        let fixture = try EditorFeedbackFixture(size: SIMD3(8, 4, 8))
+        defer { fixture.remove() }
+        await fixture.open()
+        let workshop = fixture.session.workshop
+        let collection = workshop.collection
+        let folder = fixture.root.appendingPathComponent("Paged structures")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let data = try Data(contentsOf: fixture.file)
+        for index in 0..<(StructureCollection.pageSize + 18) {
+            let name = String(format: "Structure-%03d.nbt", index)
+            try data.write(to: folder.appendingPathComponent(name))
+        }
+        collection.configureSavedCopies(directory: nil)
+        workshop.browseCollection()
+        collection.load(folder)
+        await collection.waitUntilIdle()
+        XCTAssertEqual(collection.pageCount, 2)
+        let size = CGSize(width: 576, height: 460)
+        let host = NSHostingView(
+            rootView: StructureCollectionPanel(session: fixture.session, materials: try TestResources.materials())
+                .frame(width: size.width, height: size.height))
+        host.sizingOptions = []
+        host.frame = NSRect(origin: .zero, size: size)
+        let window = NSWindow(contentRect: host.frame, styleMask: .borderless, backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        window.contentView = host
+        defer {
+            window.contentView = nil
+            window.close()
+        }
+        XCTAssertFalse(window.isVisible)
+
+        func targets(_ view: NSView) -> [HoverHintTarget] {
+            if let target = view as? HoverHintTarget { return [target] }
+            return view.subviews.flatMap(targets)
+        }
+        func target(_ title: String) -> HoverHintTarget? {
+            targets(host).first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true }
+        }
+        func scroll(_ view: NSScrollView, down distance: CGFloat) {
+            let clip = view.contentView
+            let direction: CGFloat = clip.isFlipped ? 1 : -1
+            let bounds = clip.bounds.offsetBy(dx: 0, dy: direction * distance)
+            clip.scroll(to: bounds.origin)
+            view.reflectScrolledClipView(clip)
+        }
+
+        let first = try XCTUnwrap(collection.pageEntries.first)
+        await waitForLayout(host, when: { target("Open " + first.name)?.enclosingScrollView != nil })
+        let firstScroll = try XCTUnwrap(target("Open " + first.name)?.enclosingScrollView)
+        XCTAssertNotNil(target("Next page"))
+        for (title, symbol) in [("Paste file…", CommandIcon.paste.symbol), ("Save clipboard…", CommandIcon.save.symbol)] {
+            let button = try XCTUnwrap(target(title))
+            let ideal = NSHostingView(rootView: TextActionButton(title, symbol: symbol, detail: "") {}.font(Appearance.body).fixedSize())
+            let frame = button.convert(button.bounds, to: host)
+            XCTAssertTrue(host.bounds.insetBy(dx: -1, dy: -1).contains(frame), title)
+            XCTAssertGreaterThanOrEqual(frame.width, ideal.fittingSize.width - 1, title)
+        }
+        let start = firstScroll.contentView.bounds.minY
+        scroll(firstScroll, down: try XCTUnwrap(firstScroll.documentView).bounds.height)
+        await waitForLayout(host)
+        XCTAssertGreaterThan(
+            abs(firstScroll.contentView.bounds.minY - start), 100,
+            "First page clip \(firstScroll.contentView.bounds), document \(firstScroll.documentView?.bounds ?? .zero)")
+
+        collection.page(collection.pageIndex + 1)
+        let second = try XCTUnwrap(collection.pageEntries.first)
+        await waitForLayout(host, when: { target("Open " + second.name)?.enclosingScrollView != nil })
+        let topCard = try XCTUnwrap(target("Open " + second.name))
+        let secondScroll = try XCTUnwrap(topCard.enclosingScrollView)
+        let visible = secondScroll.contentView.convert(secondScroll.contentView.bounds, to: host)
+        XCTAssertEqual(secondScroll.contentView.bounds.minY, start, accuracy: 0.5)
+        XCTAssertTrue(visible.insetBy(dx: -1, dy: -1).contains(topCard.convert(topCard.bounds, to: host)))
+        scroll(secondScroll, down: 80)
+        await waitForLayout(host)
+        let offset = secondScroll.contentView.bounds.minY
+        XCTAssertGreaterThan(
+            abs(offset - start), 48,
+            "Second page clip \(secondScroll.contentView.bounds), document \(secondScroll.documentView?.bounds ?? .zero)")
+
+        collection.refresh()
+        await collection.waitUntilIdle()
+        await waitForLayout(host, when: { target("Open " + second.name)?.enclosingScrollView != nil })
+        let refreshedScroll = try XCTUnwrap(target("Open " + second.name)?.enclosingScrollView)
+        XCTAssertEqual(collection.pageIndex, 1)
+        XCTAssertEqual(refreshedScroll.contentView.bounds.minY, offset, accuracy: 0.5)
+        let viewportHeight = refreshedScroll.contentView.bounds.height
+
+        collection.query = "structure-000"
+        await waitForLayout(host, when: { target("Open " + first.name)?.enclosingScrollView != nil && target("Next page") == nil })
+        let singlePage = try XCTUnwrap(target("Open " + first.name)?.enclosingScrollView)
+        XCTAssertEqual(collection.matches.count, 1)
+        XCTAssertNil(target("Previous page"))
+        XCTAssertEqual(singlePage.contentView.bounds.height, viewportHeight, accuracy: 0.5)
         workshop.collectionShown = false
         await fixture.session.shutdown()
     }

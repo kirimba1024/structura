@@ -38,7 +38,7 @@ import XCTest
         XCTAssertTrue(review.raw.isEmpty)
         await review.inspect()
         XCTAssertEqual(review.rows.first { $0.path == [.key("Marker")] }?.summary, "33")
-        let copied = try await review.rawBase64()
+        let copied = try await review.rawBase64(for: replacement.record)
         XCTAssertEqual(Data(base64Encoded: copied), replacement.record.payload)
         review.chosen = nil
         XCTAssertFalse(review.inspecting)
@@ -88,13 +88,20 @@ import XCTest
         await review.load(document: failed, center: .init(x: 0, z: 0))
         let readProblem = review.problem
         XCTAssertTrue(readProblem.contains("Unreadable neighbour"))
-        let invalid = try reviewEntry(column: 0, marker: 11, invalid: true)
+        let limit = QuarantineReview.rawPreviewByteLimit
+        let prefix = Data(repeating: 0xa5, count: limit)
+        let record = QuarantinedRecord(
+            column: .init(x: 0, z: 0), folder: "entities", path: [], index: nil, payload: prefix + Data([0xbc]),
+            reason: "Invalid entity container", position: nil, dataVersion: 3955)
+        let invalid = QuarantineEntry(record: record, selection: .init(.zero, .zero), sourceDigest: Data())
         review.chosen = invalid
         await review.inspect()
         XCTAssertFalse(review.inspecting)
+        XCTAssertTrue(review.rows.isEmpty)
+        XCTAssertEqual(review.raw, String(repeating: String(repeating: "a5 ", count: 15) + "a5\n", count: limit / 16))
         XCTAssertTrue(review.problem.hasPrefix(readProblem))
         XCTAssertNotEqual(review.problem, readProblem)
-        let copied = try await review.rawBase64()
+        let copied = try await review.rawBase64(for: invalid.record)
         XCTAssertEqual(Data(base64Encoded: copied), invalid.record.payload)
         review.chosen = try reviewEntry(column: 0, marker: 22)
         XCTAssertTrue(review.inspecting)
@@ -132,7 +139,7 @@ import XCTest
         XCTAssertTrue(review.loading)
         XCTAssertFalse(review.canGoForward)
         XCTAssertFalse(review.canGoBack)
-        XCTAssertEqual(review.requestedOffset, 256)
+        XCTAssertEqual(review.pageRequest.offset, 256)
         XCTAssertEqual(review.offset, 0)
         XCTAssertEqual(review.query?.entries.first?.record.index, 0)
         XCTAssertEqual(review.raw, raw)
@@ -142,7 +149,7 @@ import XCTest
         XCTAssertTrue(review.raw.isEmpty)
         review.previousPage()
         review.previousPage()
-        XCTAssertEqual(review.requestedOffset, 0)
+        XCTAssertEqual(review.pageRequest.offset, 0)
         XCTAssertEqual(review.offset, 256)
         await review.load(document: document, center: center)
         XCTAssertEqual(review.offset, 0)
@@ -178,6 +185,7 @@ import XCTest
             let offset = review.offset
             let chosen = review.chosen?.id
             if forward { review.nextPage() } else { review.previousPage() }
+            let request = review.pageRequest
             let began = expectation(description: "Page read held")
             let gate = QuarantineReadGate()
             let delayed = WorldDocument(world: URL(fileURLWithPath: "/in-memory/quarantine-cancelled-page")) { address in
@@ -192,10 +200,10 @@ import XCTest
             XCTAssertEqual(review.offset, offset)
             pending.cancel()
             await gate.release()
-            await pending.value
+            _ = await pending.value
             XCTAssertFalse(review.loading)
             XCTAssertEqual(review.offset, offset)
-            XCTAssertEqual(review.requestedOffset, offset)
+            XCTAssertEqual(review.pageRequest, request)
             XCTAssertEqual(review.chosen?.id, chosen)
             XCTAssertTrue(review.problem.isEmpty)
             XCTAssertEqual(review.canGoBack, !forward)
@@ -234,12 +242,12 @@ import XCTest
         XCTAssertEqual(review.offset, 256)
         XCTAssertEqual(review.chosen?.record.index, 256)
         review.nextPage()
-        XCTAssertEqual(review.requestedOffset, 512)
+        XCTAssertEqual(review.pageRequest.offset, 512)
         XCTAssertTrue(review.loading)
         await gate.release()
-        await pending.value
+        _ = await pending.value
         XCTAssertEqual(review.offset, 256)
-        XCTAssertEqual(review.requestedOffset, 512)
+        XCTAssertEqual(review.pageRequest.offset, 512)
         XCTAssertTrue(review.loading)
         XCTAssertEqual(review.chosen?.record.index, 256)
         await review.load(document: document, center: center)
@@ -263,10 +271,15 @@ import XCTest
         await review.load(document: unread, center: center)
         XCTAssertEqual(review.query?.total, 0)
         XCTAssertEqual(review.query?.errors.count, 9)
+        XCTAssertTrue(review.offersRecords)
+        XCTAssertTrue(review.hasLoadProblem)
+        XCTAssertEqual(review.recordCountDescription, "at least 0")
         XCTAssertEqual(review.selectionMessage, "Some nearby columns could not be read. See the errors below.")
         let empty = WorldDocument(world: URL(fileURLWithPath: "/in-memory/quarantine-known-empty")) { _ in nil }
         await review.load(document: empty, center: center)
         XCTAssertTrue(review.problem.isEmpty)
+        XCTAssertFalse(review.offersRecords)
+        XCTAssertFalse(review.hasLoadProblem)
         XCTAssertEqual(review.selectionMessage, "No unreadable records nearby.")
         let source = try reviewSource(count: 700)
         let partial = WorldDocument(world: URL(fileURLWithPath: "/in-memory/quarantine-partial-columns")) { address in
@@ -295,6 +308,40 @@ import XCTest
         XCTAssertEqual(review.query?.entries.count, 5)
         XCTAssertEqual(review.offset, 0)
         XCTAssertFalse(review.canGoBack)
+    }
+
+    func testInterruptedFirstReadOffersRetryAfterSave() async throws {
+        let source = try reviewSource(count: 300)
+        let document = reviewDocument(source: source)
+        let center = source.column.address
+        let review = QuarantineReview(worker: WorkPool(name: "Quarantine retry", count: 1))
+        let original = review.pageRequest
+        await document.holdQuarantineReadsForSave(true)
+        await review.load(document: document, center: center, request: original)
+        XCTAssertEqual(review.pageRequest, original)
+        XCTAssertFalse(review.loading)
+        XCTAssertNil(review.query)
+        XCTAssertTrue(review.offersRecords)
+        XCTAssertTrue(review.hasLoadProblem)
+        XCTAssertEqual(review.selectionMessage, "Nearby records could not be read.")
+        XCTAssertTrue(review.problem.contains("interrupted"))
+
+        await document.holdQuarantineReadsForSave(false)
+        review.retry()
+        let retry = review.pageRequest
+        XCTAssertNotEqual(retry, original)
+        XCTAssertEqual(retry.offset, 0)
+        XCTAssertTrue(review.loading)
+        let stale = await review.load(document: document, center: center, request: original)
+        XCTAssertNil(stale)
+        await review.load(document: document, center: center, request: retry)
+        XCTAssertFalse(review.loading)
+        XCTAssertEqual(review.query?.total, 300)
+        XCTAssertEqual(review.query?.entries.count, 256)
+        XCTAssertEqual(review.offset, 0)
+        XCTAssertFalse(review.hasLoadProblem)
+        XCTAssertTrue(review.problem.isEmpty)
+        XCTAssertTrue(review.canGoForward)
     }
 
     private func reviewDocument(source: DocumentSource) -> WorldDocument {
@@ -327,6 +374,10 @@ import XCTest
             reason: "Invalid entity container", position: nil, dataVersion: 3955)
         return QuarantineEntry(record: record, selection: .init(.zero, .zero), sourceDigest: Data())
     }
+}
+
+extension WorldDocument {
+    fileprivate func holdQuarantineReadsForSave(_ enabled: Bool) { saveBarrier = enabled }
 }
 
 private actor QuarantineReadGate {

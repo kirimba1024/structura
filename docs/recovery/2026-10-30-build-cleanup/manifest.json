@@ -11,7 +11,8 @@
       "source": "build/dev/reviews/camel-dimensions-0338-20261030/ExtractCamelDimensions.java",
       "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/dev/reviews/camel-dimensions-0338-20261030/ExtractCamelDimensions.java",
       "bytes": 4519,
-      "sha256": "0efc2b8de7a4e0236f25724f75242de4b43e91d1f5aa05ba3981234c63d13d81"
+      "sha256": "0efc2b8de7a4e0236f25724f75242de4b43e91d1f5aa05ba3981234c63d13d81",
+      "retained_git": "e4205206:docs/recovery/2026-10-30-build-cleanup/drafts/dev/reviews/camel-dimensions-0338-20261030/ExtractCamelDimensions.java"
     },
     {
       "source": "build/dev/reviews/camel-dimensions-0338-20261030/checkpoint.json",
@@ -29,7 +30,8 @@
       "source": "build/dev/reviews/camel-dimensions-0338-20261030/ExtractCamelPose.java",
       "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/dev/reviews/camel-dimensions-0338-20261030/ExtractCamelPose.java",
       "bytes": 4991,
-      "sha256": "8fc87fc25005fb9cf1af8932832368d3ae2c8953ad8ca669ed0f20c25c3d7408"
+      "sha256": "8fc87fc25005fb9cf1af8932832368d3ae2c8953ad8ca669ed0f20c25c3d7408",
+      "retained_git": "e4205206:docs/recovery/2026-10-30-build-cleanup/drafts/dev/reviews/camel-dimensions-0338-20261030/ExtractCamelPose.java"
     },
     {
       "source": "build/dev/reviews/camel-dimensions-0338-20261030/extract-camel-dimensions.py",
@@ -95,7 +97,8 @@
       "source": "build/investigations/2026-10-30-camel-dimensions-0338/ProbeCamelDimensions.java",
       "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-camel-dimensions-0338/ProbeCamelDimensions.java",
       "bytes": 4517,
-      "sha256": "9ff59614640129cc62c9dc1c1ce66ced279cbcbf6bed667a16a15efb276825f8"
+      "sha256": "9ff59614640129cc62c9dc1c1ce66ced279cbcbf6bed667a16a15efb276825f8",
+      "retained_git": "e4205206:docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-camel-dimensions-0338/ProbeCamelDimensions.java"
     },
     {
       "source": "build/investigations/2026-10-30-camel-dimensions-0338/capture.py",
@@ -125,7 +128,8 @@
       "source": "build/investigations/2026-10-30-camel-dimensions-0338/reproduced/NativeCamelDimensions.json",
       "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-camel-dimensions-0338/reproduced/NativeCamelDimensions.json",
       "bytes": 179939,
-      "sha256": "84458fbe9fc4b4165e9c2dc5601c05375f14d3137391e887bb95ce4e904e3d20"
+      "sha256": "84458fbe9fc4b4165e9c2dc5601c05375f14d3137391e887bb95ce4e904e3d20",
+      "retained_path": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-camel-dimensions-0338/initial/native.json"
     },
     {
       "source": "build/investigations/2026-10-30-memory-working-set-0334/accepted-release-clone.json",
@@ -341,7 +345,8 @@
       "source": "build/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/world-after.json",
       "saved": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/world-after.json",
       "bytes": 113912,
-      "sha256": "9085a5ef2bc23007c8b93b4e8b47602d0d83e09e9a970b38e260b5250450a7b2"
+      "sha256": "9085a5ef2bc23007c8b93b4e8b47602d0d83e09e9a970b38e260b5250450a7b2",
+      "retained_path": "docs/recovery/2026-10-30-build-cleanup/drafts/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/world-before.json"
     },
     {
       "source": "build/investigations/2026-10-30-memory-working-set-0334/large-native-map-1/target-run.json",

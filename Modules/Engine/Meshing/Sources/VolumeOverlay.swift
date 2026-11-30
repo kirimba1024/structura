@@ -2,23 +2,6 @@ import Foundation
 import WorldModel
 import simd
 
-package struct VolumeSection: Equatable, Sendable {
-    package var axis: Int
-    package var position: Int
-    package var reversed: Bool
-
-    package init(axis: Int, position: Int, reversed: Bool = false) {
-        self.axis = axis
-        self.position = position
-        self.reversed = reversed
-    }
-
-    package func contains(_ point: SIMD3<Int>) -> Bool {
-        guard (0..<3).contains(axis) else { return false }
-        return reversed ? point[axis] >= position : point[axis] < position
-    }
-}
-
 package struct VolumeOverlay: Sendable {
     package struct Part: Sendable {
         package let points: [SIMD4<Float>]
@@ -44,17 +27,16 @@ package struct VolumeOverlay: Sendable {
     }
 
     package static func surface(
-        _ mask: [Bool], size: SIMD3<Int>, maximumPoints: Int = pointLimit, section: VolumeSection? = nil,
+        _ mask: [Bool], size: SIMD3<Int>, maximumPoints: Int = pointLimit,
         check: @Sendable () throws -> Void = {}
     ) throws -> [SIMD4<Float>] {
-        guard section.map({ (0..<3).contains($0.axis) }) != false,
-            size.x > 0, size.y > 0, size.z > 0, mask.count / size.x / size.y == size.z, mask.count % size.x == 0,
+        guard size.x > 0, size.y > 0, size.z > 0, mask.count / size.x / size.y == size.z, mask.count % size.x == 0,
             mask.count / size.x % size.y == 0
         else { throw WorldError.invalid("Invalid volume overlay dimensions") }
         var points: [SIMD4<Float>] = []
         let strides = SIMD3(1, size.x * size.z, size.x)
         func included(_ point: SIMD3<Int>) -> Bool {
-            guard (0..<3).allSatisfy({ point[$0] >= 0 && point[$0] < size[$0] }), section?.contains(point) != false else { return false }
+            guard (0..<3).allSatisfy({ point[$0] >= 0 && point[$0] < size[$0] }) else { return false }
             return mask[point.x + point.z * size.x + point.y * strides.y]
         }
         for axis in 0..<3 {

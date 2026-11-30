@@ -37,7 +37,7 @@ import XCTest
         editing.cancel()
         await editing.previewWork.wait()
         XCTAssertNil(editing.preview)
-        XCTAssertTrue(editing.objectModel.drafts.current(.block(position))?.isDirty == true)
+        XCTAssertTrue(editing.objectModel.dataInput.current(.block(position))?.isDirty == true)
         var current = try await document.column(column.address)
         XCTAssertEqual(current?.blockEntities, [object])
         var history = await document.history()

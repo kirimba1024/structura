@@ -50,6 +50,19 @@ import XCTest
             let actual = await fixture.pixels(preview: rendered)
             XCTAssertEqual(actual, expected)
             XCTAssertEqual(probe.attempts, 3)
+            var distant = geometry
+            distant.faceOrigins = Array(repeating: .init(32, 0, 0, 0), count: distant.vertices.count / 6)
+            let beforeOriginUpload = probe.liveBuffers
+            probe.fail(at: 4)
+            do {
+                _ = try await fixture.renderer.prepareEditorPreview(distant)
+                XCTFail("Failed origin allocation published a Preview")
+            } catch {
+                XCTAssertTrue(error.localizedDescription.contains("allocation failed"), error.localizedDescription)
+            }
+            XCTAssertEqual(probe.attempts, 4)
+            XCTAssertEqual(probe.liveBuffers, beforeOriginUpload)
+            probe.fail(at: nil)
             await fixture.renderer.finish()
         } catch {
             await fixture.renderer.finish()

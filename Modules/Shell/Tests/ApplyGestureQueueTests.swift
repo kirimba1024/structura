@@ -300,6 +300,52 @@ import XCTest
         await editing.finish()
     }
 
+    func testNoChangePaintStrokeLetsTheNextQueuedPreviewAppear() async throws {
+        let applying = expectation(description: "First stroke Apply held")
+        let gate = BrushPathReadGate(applying)
+        defer { Task { await gate.release() } }
+        let fixture = try BrushPathFixture(changeGate: gate)
+        let editing = fixture.editing
+        editing.setApplyImmediately(false)
+        let first = BlockPosition(x: 8, y: 0, z: 8)
+        let next = BlockPosition(x: 9, y: 0, z: 8)
+
+        editing.beginStroke(fixture.ray(first.x, first.z))
+        editing.releaseStroke()
+        await editing.waitForStroke()
+        await editing.previewWork.wait()
+        editing.apply()
+        await fulfillment(of: [applying], timeout: 3)
+
+        for point in [first, next] {
+            editing.beginStroke(fixture.ray(point.x, point.z))
+            editing.releaseStroke()
+        }
+        XCTAssertEqual(editing.pendingBrushGestures, 2)
+        await gate.release()
+        await editing.waitForBrushGestures()
+        XCTAssertEqual(editing.pendingBrushGestures, 0)
+        XCTAssertEqual(try editing.preview?.validatedEdits().first?.cells, [next])
+        XCTAssertTrue(editing.canApplyPreview, editing.previewDetail)
+        let firstApplied = await editing.document.history()
+        XCTAssertEqual(firstApplied.cursor, 1)
+
+        editing.apply()
+        await editing.waitForAction()
+        let bothApplied = await editing.document.history()
+        XCTAssertEqual(bothApplied.entries.count, 2)
+        let both = try await editing.document.readSelection(fixture.area)
+        fixture.verify(both, cells: [first, next], state: "minecraft:dirt")
+        let remaining: [Set<BlockPosition>] = [[first], []]
+        for cells in remaining {
+            editing.undo()
+            await editing.waitForAction()
+            let value = try await editing.document.readSelection(fixture.area)
+            fixture.verify(value, cells: cells, state: "minecraft:dirt")
+        }
+        await editing.finish()
+    }
+
     func testCancelAndContentChangeDiscardPendingGesturesAndTheirLateRelease() async throws {
         for changeContent in [false, true] {
             let fixture = try BrushPathFixture()

@@ -155,7 +155,7 @@ import XCTest
         navigation.click(fixture.ray(2.1), in: session, count: 2)
         await navigation.waitUntilIdle()
         XCTAssertEqual(session.camera.position, SIMD3(2.5, 2, 2.5))
-        XCTAssertFalse(session.maps.shown)
+        XCTAssertTrue(session.maps.shown)
         XCTAssertEqual(editing.selectedEntity, cow)
         XCTAssertEqual(editing.selection, selection)
         let after = await editing.document.status()
@@ -186,7 +186,7 @@ import XCTest
         let marker = MapEntity(name: "Chest Minecart", position: .init(x: 5, y: -40, z: 5), entity: entity)
         session.teleportMapEntity(marker)
         XCTAssertLessThan(session.camera.position.y, -35)
-        XCTAssertFalse(session.maps.shown)
+        XCTAssertTrue(session.maps.shown)
         await session.shutdown()
     }
 
@@ -210,20 +210,21 @@ import XCTest
             XCTAssertEqual(selected?.y, 2)
         }
     }
-    func testDuplicateGhostFollowsCursorBeforeAndAfterPlacingACopy() async throws {
+    func testPasteGhostFollowsCursorBeforeAndAfterPlacingACopy() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
         editing.choose(.init(x: 5, y: 1, z: 5), extending: false)
-        editing.copy(.duplicate)
+        editing.copy()
         await editing.waitForAction()
+        editing.paste(stamping: true)
         editing.trackPlacement(BlockRay(origin: SIMD3(8.5, 7, 5.5), direction: SIMD3(0, -1, 0)))
         await editing.placement.waitForTracking()
         await editing.previewWork.wait()
         XCTAssertNil(editing.preview)
         XCTAssertEqual(editing.presentedPreview?.proposal.extent.lower, .init(x: 8, y: 1, z: 5))
-        XCTAssertEqual(editing.presentedPreview?.proposal.label, "Duplicate")
+        XCTAssertEqual(editing.presentedPreview?.proposal.label, "Paste")
         XCTAssertNil(editing.overlay)
         editing.brushModel.applyImmediately = true
         editing.stamp(BlockRay(origin: SIMD3(8.5, 7, 5.5), direction: SIMD3(0, -1, 0)))
@@ -299,7 +300,7 @@ import XCTest
         XCTAssertEqual(MapColoring.allCases, [.material, .height, .slope, .relief])
     }
 
-    func testDroppedItemDuplicateKeepsFractionalCursorPositionAndImmediateMoveHasOneUndo() async throws {
+    func testDroppedItemPasteKeepsFractionalCursorPositionAndImmediateMoveHasOneUndo() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -334,8 +335,9 @@ import XCTest
         editing.undo()
         await editing.waitForAction()
         XCTAssertEqual(editing.selectedEntity, item)
-        editing.copy(.duplicate)
+        editing.copy()
         await editing.waitForAction()
+        editing.paste(stamping: true)
         let ray = BlockRay(origin: SIMD3(8.173, 7, 5.829), direction: SIMD3(0, -1, 0))
         editing.trackPlacement(ray)
         await editing.placement.waitForTracking()

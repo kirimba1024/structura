@@ -17,7 +17,7 @@ import XCTest
         let original = try Data(contentsOf: fixture.file)
         let revision = await editing.document.revision
         let area = BlockSelection(.zero, .init(x: 1, y: 0, z: 1))
-        for section in ToolSection.allCases where section != .cleanup {
+        for section in ToolSection.allCases where section != .cleanup && section != .projections {
             if section == .wiki { session.choosePointerTool(.paint) }
             let tool = editing.brushModel.pointerTool
             session.openTools(section)

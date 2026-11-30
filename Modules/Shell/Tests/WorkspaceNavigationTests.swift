@@ -11,7 +11,7 @@ import XCTest
 @testable import WorldModel
 
 @MainActor final class WorkspaceNavigationTests: XCTestCase {
-    func testMapDataAndToolsKeepOneWorkspaceAndPreserveTheEdit() async throws {
+    func testMapDataAndToolsCancelUnacceptedFieldsAndPreserveAnExplicitPreview() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -22,7 +22,7 @@ import XCTest
         await editing.waitForSelection()
         let selection = editing.selection
         session.maps.radius = 12
-        session.openTools(.objects)
+        session.openTools(.changedFiles)
         session.openMap(.north)
         XCTAssertTrue(session.maps.shown)
         XCTAssertNil(session.toolWorkspace)
@@ -42,13 +42,16 @@ import XCTest
         XCTAssertEqual(session.maps.radius, 12)
         WorkspaceCommand.editData.perform(in: session)
         await editing.waitForDataChange()
-        XCTAssertEqual(try SNBT.decode(editing.objectModel.objectNBT)["CustomChest"], .long(101))
-        session.openTools(.objects)
-        XCTAssertFalse(session.maps.shown)
-        XCTAssertEqual(editing.selection, selection)
-        XCTAssertEqual(try SNBT.decode(editing.objectModel.objectNBT)["CustomChest"], .long(101))
+        XCTAssertEqual(try SNBT.decode(editing.objectModel.objectNBT)["CustomChest"], .long(99))
+        editing.objectModel.objectNBT = try SNBT.encode(NBTPath(components: [.key("CustomChest")]).replacing(in: root, with: .long(101)))
         editing.proposeNBT()
         await editing.waitForDataChange()
+        await editing.previewWork.wait()
+        XCTAssertTrue(editing.canApplyPreview)
+        XCTAssertNotNil(editing.preview)
+        session.openTools(.changedFiles)
+        XCTAssertFalse(session.maps.shown)
+        XCTAssertEqual(editing.selection, selection)
         XCTAssertNotNil(editing.preview)
         session.openMap(.top)
         session.closeTools()
@@ -77,7 +80,7 @@ import XCTest
         WorkspaceCommand.editData.perform(in: session)
         await editing.waitForDataChange()
         XCTAssertEqual(session.dataEditor?.target, .entities)
-        XCTAssertEqual(path.value(in: try SNBT.decode(editing.objectModel.entitiesNBT)), .long(44))
+        XCTAssertEqual(path.value(in: try SNBT.decode(editing.objectModel.entitiesNBT)), .long(42))
         editing.inspectEntities()
         await editing.waitForDataChange()
         XCTAssertEqual(path.value(in: try SNBT.decode(editing.objectModel.entitiesNBT)), .long(42))
@@ -106,12 +109,27 @@ import XCTest
         editing.choose(.zero, extending: false)
         await editing.waitForSelection()
         XCTAssertTrue(try available(data))
-        editing.replacePreview(.edit(RegionEdit(selection: try XCTUnwrap(editing.selection), state: .air), label: "Erase"), accepting: editing.pendingNBTDraft)
+        try invoke(data)
+        await editing.waitForDataChange()
+        XCTAssertEqual(session.dataEditor?.target, .block)
+        session.closeDataEditor()
+        editing.select(BlockSelection(.zero, .init(x: 4, y: 3, z: 4)))
+        await editing.waitForSelection()
+        menus.refresh(objects)
+        let regionData = try XCTUnwrap(objects.item(withTitle: WorkspaceCommand.editData.title))
+        XCTAssertTrue(try available(regionData))
+        try invoke(regionData)
+        await editing.waitForDataChange()
+        XCTAssertEqual(session.dataEditor?.target, .block)
+        XCTAssertTrue(session.dataEditor?.bulkBlocks == true)
+        XCTAssertEqual(session.dataEditor?.request?.selection, editing.selection)
+        session.closeDataEditor()
+        editing.replacePreview(.edit(RegionEdit(selection: try XCTUnwrap(editing.selection), state: .air), label: "Erase"), accepting: editing.previewDataInput)
         XCTAssertFalse(try available(data))
         try invoke(data)
         XCTAssertNil(session.dataEditor)
         XCTAssertNotNil(editing.preview)
-        session.sheet = .exit
+        session.exit.request()
         for item in [first] {
             XCTAssertFalse(try available(item))
             try invoke(item)
@@ -143,7 +161,7 @@ import XCTest
         XCTAssertNil(session.dataEditor)
         XCTAssertNil(session.toolWorkspace)
         XCTAssertFalse(session.maps.shown)
-        session.openTools(.objects)
+        session.openTools(.changedFiles)
         await session.shutdown()
         XCTAssertTrue(session.showsScene)
         XCTAssertNil(session.toolWorkspace)
@@ -280,7 +298,6 @@ import XCTest
         session.scenePlayer.selectDisplayed(editing: editing)
         XCTAssertNil(editing.selection)
         XCTAssertTrue(WorkspaceCommand.editData.enabled(in: session))
-        XCTAssertFalse(WorkspaceCommand.editEntities.enabled(in: session))
         session.openMap(.top)
         WorkspaceCommand.editData.perform(in: session)
         XCTAssertEqual(session.dataEditor?.target, .player)
@@ -292,10 +309,10 @@ import XCTest
         session.players.world = world
         WorkspaceCommand.editData.perform(in: session)
         let request = session.playerData.task
-        session.openTools(.objects)
+        session.openTools(.changedFiles)
         await request?.value
         XCTAssertNil(session.dataEditor)
-        XCTAssertEqual(session.toolWorkspace, .objects)
+        XCTAssertEqual(session.toolWorkspace, .changedFiles)
         XCTAssertFalse(session.playerData.running)
         await session.shutdown()
     }

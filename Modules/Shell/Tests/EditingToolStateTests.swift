@@ -72,7 +72,7 @@ import XCTest
         await editing.waitForSelection()
         let transform = session.entityTransform
         transform.snap = true
-        transform.activate(.move, in: session)
+        transform.activate(in: session)
         let host = NSHostingView(
             rootView: EntityTransformPanel(session: session).font(Appearance.body)
                 .buttonStyle(PixelButtonStyle()).foregroundStyle(Appearance.ink)

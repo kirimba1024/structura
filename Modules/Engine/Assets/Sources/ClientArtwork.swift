@@ -142,57 +142,21 @@ package struct ClientArtwork: Sendable {
         return ObjectIcon(width: width, height: height, pixels: pixels, outlined: icon.outlined)
     }
 
-    package struct Layer: Sendable {
-        package let icon: ObjectIcon
-        package let x: Int
-        package let y: Int
-        package let side: Int
-        package var tint: SIMD3<UInt8>?
-        package var turn: Int
-        package init(_ icon: ObjectIcon, x: Int = 0, y: Int = 0, side: Int, tint: SIMD3<UInt8>? = nil, turn: Int = 0) {
-            self.icon = icon
-            self.x = x
-            self.y = y
-            self.side = side
-            self.tint = tint
-            self.turn = turn
-        }
-    }
-
-    package static func compose(_ layers: [Layer], side: Int) -> ObjectIcon {
-        precondition((1...64).contains(side) && layers.count <= 16)
+    package static func resized(_ icon: ObjectIcon, side: Int, tint: SIMD3<UInt8>? = nil) -> ObjectIcon {
+        precondition((1...64).contains(side))
         var pixels = [UInt8](repeating: 0, count: side * side * 4)
-        for layer in layers {
-            guard let icon = trim(layer.icon), layer.side > 0, layer.side <= 64 else { continue }
-            let scale = Double(layer.side) / Double(max(icon.width, icon.height))
+        if let icon = trim(icon) {
+            let scale = Double(side) / Double(max(icon.width, icon.height))
             let width = max(1, Int((Double(icon.width) * scale).rounded()))
             let height = max(1, Int((Double(icon.height) * scale).rounded()))
-            let left = layer.x + (layer.side - width) / 2
-            let top = layer.y + (layer.side - height) / 2
-            let turn = (layer.turn % 4 + 4) % 4
+            let left = (side - width) / 2
+            let top = (side - height) / 2
             for y in 0..<height {
                 for x in 0..<width {
-                    let point: (Int, Int)
-                    switch turn {
-                    case 1: point = (layer.side - 1 - (top + y - layer.y), left + x - layer.x)
-                    case 2: point = (layer.side - 1 - (left + x - layer.x), layer.side - 1 - (top + y - layer.y))
-                    case 3: point = (top + y - layer.y, layer.side - 1 - (left + x - layer.x))
-                    default: point = (left + x - layer.x, top + y - layer.y)
-                    }
-                    let dx = layer.x + point.0
-                    let dy = layer.y + point.1
-                    guard (0..<side).contains(dx), (0..<side).contains(dy) else { continue }
                     let source = ((x * icon.width / width) + (y * icon.height / height) * icon.width) * 4
-                    let target = (dx + dy * side) * 4
-                    let alpha = Int(icon.pixels[source + 3])
-                    let old = Int(pixels[target + 3])
-                    let total = alpha * 255 + old * (255 - alpha)
-                    for channel in 0..<3 {
-                        let value = Int(layer.tint?[channel] ?? icon.pixels[source + channel])
-                        pixels[target + channel] =
-                            total == 0 ? 0 : UInt8(clamping: (value * alpha * 255 + Int(pixels[target + channel]) * old * (255 - alpha) + total / 2) / total)
-                    }
-                    pixels[target + 3] = UInt8(clamping: (total + 127) / 255)
+                    let target = (left + x + (top + y) * side) * 4
+                    for channel in 0..<3 { pixels[target + channel] = tint?[channel] ?? icon.pixels[source + channel] }
+                    pixels[target + 3] = icon.pixels[source + 3]
                 }
             }
         }

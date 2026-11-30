@@ -218,13 +218,13 @@ import XCTest
     }
 }
 
-@MainActor private final class CatalogKeyboardHost {
-    let window: CatalogKeyboardWindow
+@MainActor final class CatalogKeyboardHost {
+    let window: NSWindow
     let root: NSHostingView<AnyView>
 
-    init(_ view: some View) {
+    init(_ view: some View, size: CGSize = CGSize(width: 416, height: 420)) {
         root = NSHostingView(rootView: AnyView(view))
-        root.frame = CGRect(x: 0, y: 0, width: 416, height: 420)
+        root.frame = CGRect(origin: .zero, size: size)
         window = CatalogKeyboardWindow(contentRect: root.frame, styleMask: [.titled], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
         window.contentView = root

@@ -4,14 +4,32 @@ import WorldModel
 
 extension BlockClipboard {
     package func positions(at origin: BlockPosition) -> Set<BlockPosition> {
-        Set(
-            indices.enumerated().compactMap { i, index in
-                index == Self.omitted ? nil : BlockPosition(x: origin.x + i % size.x, y: origin.y + i / (size.x * size.z), z: origin.z + i / size.x % size.z)
-            })
+        positions(at: origin, check: {})
+    }
+
+    private func positions(at origin: BlockPosition, check: @Sendable () throws -> Void) rethrows -> Set<BlockPosition> {
+        var selected = Set<BlockPosition>()
+        let layer = size.x * size.z
+        for (index, state) in indices.enumerated() {
+            if index & 4095 == 0 { try check() }
+            guard state != Self.omitted else { continue }
+            selected.insert(BlockPosition(x: origin.x + index % size.x, y: origin.y + index / layer, z: origin.z + index / size.x % size.z))
+        }
+        return selected
     }
 
     package func sparsePositions(at origin: BlockPosition) -> Set<BlockPosition>? {
-        indices.contains(Self.omitted) ? positions(at: origin) : nil
+        sparsePositions(at: origin, check: {})
+    }
+
+    package func sparsePositions(at origin: BlockPosition, check: @Sendable () throws -> Void) rethrows -> Set<BlockPosition>? {
+        for start in stride(from: 0, to: indices.count, by: 4096) {
+            try check()
+            if indices[start..<min(start + 4096, indices.count)].contains(Self.omitted) {
+                return try positions(at: origin, check: check)
+            }
+        }
+        return nil
     }
 
     package func filtered(
@@ -19,7 +37,16 @@ extension BlockClipboard {
     ) throws -> Self {
         try check()
         var output = indices
-        if shape != .box || cells != nil {
+        if let cells, cells.count < indices.count {
+            output = [UInt32](repeating: Self.omitted, count: indices.count)
+            for (offset, point) in cells.enumerated() {
+                if offset & 4095 == 0 { try check() }
+                guard shape.contains(point, in: selection, thickness: thickness),
+                    let index = BlockVolumeIndex.index(point - selection.lower, size: size)
+                else { continue }
+                output[index] = indices[index]
+            }
+        } else if shape != .box || cells != nil {
             for i in output.indices {
                 if i & 4095 == 0 { try check() }
                 let p = BlockPosition(
@@ -27,8 +54,12 @@ extension BlockClipboard {
                 if !shape.contains(p, in: selection, thickness: thickness) || cells?.contains(p) == false { output[i] = Self.omitted }
             }
         }
-        let retained = objects.filter { output[$0.position.x + $0.position.z * size.x + $0.position.y * size.x * size.z] != Self.omitted }
+        let retained = try objects.filter {
+            try check()
+            return output[$0.position.x + $0.position.z * size.x + $0.position.y * size.x * size.z] != Self.omitted
+        }
         let entities = try (entities ?? []).filter { node in
+            try check()
             let local = try EntityTree.block(node)
             let p = BlockPosition(x: local.x + selection.lower.x, y: local.y + selection.lower.y, z: local.z + selection.lower.z)
             return shape.contains(p, in: selection, thickness: thickness) && cells?.contains(p) != false

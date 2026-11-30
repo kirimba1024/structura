@@ -46,7 +46,7 @@ final class NativeEntityLayerTests: XCTestCase {
         let wind = try XCTUnwrap(models.parts["BREEZE_WIND"])
         let data: NBT = .compound(["id": .string("minecraft:breeze")])
         try matches(
-            ArticulatedModel.geometry(breeze, data: data, only: ["head", "rods"], hiddenParts: ["eyes"], animate: false).map(\.vertices), native.breeze["base"])
+            ArticulatedModel.faces(breeze, data: data, only: ["head", "rods"], hiddenParts: ["eyes"]), native.breeze["base"])
         try matches(ArticulatedModel.faces(breeze, data: data, only: ["head"]), native.breeze["eyes"])
         try matches(ArticulatedModel.faces(wind, data: data, only: ["wind_body"]), native.breeze["wind"])
         for (key, layer) in [("SLIME", "inner"), ("SLIME_OUTER", "outer")] {
@@ -56,8 +56,6 @@ final class NativeEntityLayerTests: XCTestCase {
         let settled = ArticulatedModel.faces(frog, data: .compound(["id": .string("minecraft:frog")]))
         try matches(settled, native.frog["neutral"])
         XCTAssertEqual(native.frog["neutral"]?.croakingVisible, false)
-        XCTAssertEqual(native.frog["croaking_animation_started"]?.croakingVisible, true)
-        XCTAssertEqual(ArticulatedModel.faces(frog, data: .compound([:])).count, native.frog["croaking_animation_started"]?.quads)
         XCTAssertEqual(ArticulatedModel.faces(frog, data: .compound([:])).count - settled.count, 6)
         XCTAssertFalse(ArticulatedModel.faces(frog, data: .compound(["id": .string("minecraft:frog")]), only: ["tongue"]).isEmpty)
     }
@@ -75,7 +73,6 @@ final class NativeEntityLayerTests: XCTestCase {
             XCTAssertEqual(mesh.faces.filter { $0.material.alpha == .blend }.count, blend, kind)
             XCTAssertEqual(mesh.faces.filter { $0.material.emissive }.count, emissive, kind)
             XCTAssertEqual(mesh.faces.filter { !$0.material.shaded }.count, kind == "breeze" ? 42 : 0, kind)
-            XCTAssertEqual(mesh.faces.filter { !$0.material.usesHurtOverlay }.count, kind == "breeze" ? 42 : 0, kind)
             XCTAssertTrue(mesh.faces.allSatisfy { !$0.singleSided && $0.lowAlphaCutoff && !$0.material.mipmapped }, kind)
             let expected = kind == "breeze" ? native.breeze : kind == "slime" ? native.slime : ["body": try XCTUnwrap(native.frog["neutral"])]
             for layer in expected.values { XCTAssertTrue(mesh.faces.contains { $0.material.flags == layer.surfaceFlags }, kind) }
@@ -103,16 +100,16 @@ final class NativeEntityLayerTests: XCTestCase {
         let materials = MaterialLibrary(textures: [.init(name: "white", rgba: Array(repeating: 255, count: 1024))], layers: [:])
         for surface in [
             SurfaceMaterial(alpha: .blend, cutoff: 0.1, emissive: true, fadesToBlack: true),
-            .init(alpha: .blend, cutoff: 0.1, shaded: false, fadesToBlack: true, hurtOverlay: false),
+            .init(alpha: .blend, cutoff: 0.1, shaded: false, fadesToBlack: true),
         ] {
             let object = ObjectQuad(points: [.zero, .init(1, 0, 0), .init(1, 1, 0), .init(0, 1, 0)], uv: [.zero, .zero, .zero, .zero], surface: surface)
-                .textured(0).creature().lit(0).motion(3).layered(255).translated(.init(2, 3, 4)).rotated(degrees: 90)
+                .textured(0).creature().lit(0).billboard(3).layered(255).translated(.init(2, 3, 4)).rotated(degrees: 90)
             XCTAssertEqual(object.surface, surface)
             XCTAssertEqual(object.texture, 0)
             XCTAssertTrue(object.isCreature)
-            XCTAssertEqual(object.motionIndex, 3)
+            XCTAssertEqual(object.billboardIndex, 3)
             XCTAssertEqual(object.surfaceLayer, 255)
-            XCTAssertEqual(object.motion(.max).motionIndex, RenderObjectMotionMask)
+            XCTAssertEqual(object.billboard(.max).billboardIndex, RenderObjectBillboardMask)
             let face = SurfaceMesh.unpack(object, offset: .zero)
             XCTAssertEqual(face.material, surface)
             XCTAssertEqual(face.color.x, surface.shaded ? object.geometry.p0.w : 1)

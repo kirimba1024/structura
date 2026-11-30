@@ -1,12 +1,20 @@
 import Analysis
+import AppKit
 import Assets
+import Atlas
 import Concurrency
 import Document
+import Editing
 import Formats
+import Maps
+import MapsCore
 import Meshing
+import Observation
 import Rendering
+import SwiftUI
 import Synchronization
 import TestSupport
+import Voxel
 import WorldModel
 import XCTest
 
@@ -33,24 +41,40 @@ import XCTest
             client = directory.appendingPathComponent("client.jar")
             red = directory.appendingPathComponent("red.zip")
             blue = directory.appendingPathComponent("blue.zip")
-            func png(_ color: [UInt8], size: Int = 16) throws -> Data {
-                try ExportImages.png((0..<(size * size)).flatMap { _ in color + [255] }, width: size, height: size)
-            }
             let texture = "assets/minecraft/textures/block/stone.png"
-            redData = try TestResources.archive([(texture, try png([210, 60, 40]))]).data
-            blueData = try TestResources.archive([(texture, try png([40, 60, 210]))]).data
-            let colormap = try png([70, 150, 60], size: 256)
-            try TestResources.archive([
-                ("version.json", Data(#"{"id":"1.20.4"}"#.utf8)),
-                (texture, try png([100, 100, 100])),
-                ("assets/minecraft/textures/colormap/grass.png", colormap),
-                ("assets/minecraft/textures/colormap/foliage.png", colormap),
-            ]).data.write(to: client)
+            redData = try TestResources.archive([(texture, try Self.png([210, 60, 40]))]).data
+            blueData = try TestResources.archive([(texture, try Self.png([40, 60, 210]))]).data
+            try Self.writeClient(to: client, color: [100, 100, 100])
             try redData.write(to: red)
             try blueData.write(to: blue)
         }
 
         func remove() { try? FileManager.default.removeItem(at: directory) }
+
+        static func writeClient(to url: URL, color: [UInt8]) throws {
+            let colormap = try png([70, 150, 60], size: 256)
+            try TestResources.archive([
+                ("version.json", Data(#"{"id":"1.20.4"}"#.utf8)),
+                ("assets/minecraft/textures/block/stone.png", try png(color)),
+                ("assets/minecraft/textures/colormap/grass.png", colormap),
+                ("assets/minecraft/textures/colormap/foliage.png", colormap),
+            ]).data.write(to: url)
+        }
+
+        private static func png(_ color: [UInt8], size: Int = 16) throws -> Data {
+            try ExportImages.png((0..<(size * size)).flatMap { _ in color + [255] }, width: size, height: size)
+        }
+
+        func replacePackKeepingModificationTime() throws {
+            XCTAssertEqual(redData.count, blueData.count)
+            let metadata = try FileManager.default.attributesOfItem(atPath: red.path)
+            let modified = try XCTUnwrap(metadata[.modificationDate] as? Date)
+            let file = try FileHandle(forWritingTo: red)
+            try file.write(contentsOf: blueData)
+            try file.truncate(atOffset: UInt64(blueData.count))
+            try file.close()
+            try FileManager.default.setAttributes([.modificationDate: modified], ofItemAtPath: red.path)
+        }
     }
 
     private func color(_ materials: MaterialLibrary) throws -> [UInt8] {
@@ -92,7 +116,7 @@ import XCTest
         await second.waitForOpening()
         XCTAssertTrue(second.editing === other)
         XCTAssertTrue(second.renderer === renderer)
-        XCTAssertEqual(second.status, "Unable to open world")
+        XCTAssertNotNil(second.openingFailure)
         XCTAssertTrue(first.editing === original)
         try fixture.blueData.write(to: fixture.red)
         second.open(world)
@@ -104,6 +128,235 @@ import XCTest
         XCTAssertTrue(first.editing === original)
         await second.shutdown()
         await first.shutdown()
+    }
+
+    func testChangingResourcesKeepsBothDocumentsTheirHistoryInputsPreviewAndNavigation() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        let world = try SaveWorldFixture()
+        defer { world.remove() }
+        let structure = try EditorFeedbackFixture()
+        defer { structure.remove() }
+        try world.prepareForOpening()
+        let setup = WorkPool(name: "Resource update", count: 1)
+        let first = DocumentSession(options: try LaunchOptions(["--no-cache", "--assets", fixture.client.path]), setup: setup)
+        first.open(world.world)
+        await first.waitForOpening()
+        try await first.workshop.openForEditing(structure.file)
+        let second = try XCTUnwrap(first.workshop.activeEditor)
+        let editing = try XCTUnwrap(first.editing, first.details)
+        let isolatedEditing = try XCTUnwrap(second.editing, second.details)
+        let other = try XCTUnwrap(second.editing, second.details)
+        let originalRenderer = first.renderer
+        let point = SaveWorldFixture.point
+        XCTAssertTrue(editing.submit(.edit(RegionEdit(selection: BlockSelection(point, point), state: .air)), immediately: true))
+        await editing.waitForAction()
+        let history = editing.statusModel.history
+        editing.select(.init(.init(x: 3, y: 1, z: 1), .init(x: 4, y: 1, z: 1)))
+        first.copySelection()
+        await editing.waitForAction()
+        let clipboard = try XCTUnwrap(first.application.clipboard)
+        editing.pasteOptions.includeAir = false
+        let options = editing.pasteOptions
+        let chest = BlockPosition(x: 2, y: 1, z: 2)
+        editing.choose(chest, extending: false)
+        editing.inspectBlock()
+        await editing.waitForAction()
+        editing.objectModel.objectNBT = try SNBT.encode(
+            try NBTPath("test:container.long").replacing(in: SNBT.decode(editing.objectModel.objectNBT), with: .long(123)))
+        let draft = try XCTUnwrap(editing.objectModel.dataInput.capture(.block(chest)))
+        editing.setApplyImmediately(false)
+        editing.proposeNBT(immediately: false)
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        let previewID = editing.previewHistoryID
+        first.camera.position = SIMD3(7.25, 12.5, 3.75)
+        let camera = first.camera.position
+        first.maps.mode = .slice
+        first.maps.projection = .north
+        first.maps.slice = 7
+        first.maps.creatures = .dots
+        let before = await editing.document.snapshot()
+        let changed = await first.changeResources(client: first.chosenClient, packs: [fixture.red])
+        XCTAssertTrue(changed)
+        await editing.previewWork.wait()
+        XCTAssertTrue(first.editing === editing)
+        XCTAssertTrue(second.editing === other)
+        XCTAssertFalse(first.renderer === originalRenderer)
+        XCTAssertEqual(try color(XCTUnwrap(editing.exportMaterials)), [210, 60, 40])
+        XCTAssertTrue(try XCTUnwrap(first.renderer).materialResources === XCTUnwrap(second.renderer).materialResources)
+        XCTAssertEqual(editing.statusModel.history.entries, history.entries)
+        XCTAssertEqual(editing.statusModel.history.cursor, history.cursor)
+        XCTAssertTrue(editing.objectModel.dataInput.matches(draft))
+        XCTAssertEqual(editing.previewHistoryID, previewID)
+        XCTAssertTrue(editing.canApplyPreview, editing.previewDetail)
+        XCTAssertEqual(first.application.clipboard?.id, clipboard.id)
+        XCTAssertEqual(editing.pasteOptions, options)
+        XCTAssertEqual(first.camera.position, camera)
+        XCTAssertEqual(first.maps.mode, .slice)
+        XCTAssertEqual(first.maps.projection, .north)
+        XCTAssertEqual(first.maps.slice, 7)
+        XCTAssertEqual(first.maps.creatures, .dots)
+        let after = await editing.document.snapshot()
+        XCTAssertEqual(after.stateDigest, before.stateDigest)
+        let renderer = first.renderer
+        let otherRenderer = second.renderer
+        let coordinator = first.coordinator
+        let otherCoordinator = second.coordinator
+        let selection = editing.selectionModel.snapshot
+        let otherSelection = isolatedEditing.selectionModel.snapshot
+        let previewGeneration = editing.previewGeneration
+        let broken = fixture.directory.appendingPathComponent("broken.zip")
+        try Data([1, 2, 3]).write(to: broken)
+        let gate = DispatchSemaphore(value: 0)
+        defer { gate.signal() }
+        let occupied = expectation(description: "Resource reader is held")
+        let holding = Task {
+            try await setup.run {
+                occupied.fulfill()
+                gate.wait()
+            }
+        }
+        await fulfillment(of: [occupied], timeout: 3)
+        let updating = expectation(description: "Resources starts checking files")
+        withObservationTracking {
+            _ = first.application.resourcesChanging
+        } onChange: {
+            updating.fulfill()
+        }
+        let attempt = Task { await first.changeResources(client: first.chosenClient, packs: [broken]) }
+        await fulfillment(of: [updating], timeout: 3)
+        let checking = SceneLoadingState(session: second)
+        XCTAssertTrue(checking.active)
+        XCTAssertEqual(checking.title, "Checking resource files")
+        XCTAssertTrue(checking.messages.isEmpty)
+        gate.signal()
+        try await holding.value
+        let failed = await attempt.value
+        XCTAssertFalse(failed)
+        let failure = SceneLoadingState(session: second)
+        XCTAssertTrue(failure.failed)
+        XCTAssertEqual(failure.title, "Resource update failed")
+        XCTAssertFalse(failure.messages.isEmpty)
+        XCTAssertTrue(first.renderer === renderer)
+        XCTAssertEqual(first.resourcePacks, [fixture.red])
+        XCTAssertTrue(editing.objectModel.dataInput.matches(draft))
+        let reused = await first.changeResources(client: first.chosenClient, packs: [fixture.red])
+        XCTAssertTrue(reused)
+        XCTAssertEqual(SceneLoadingState(session: second).title, "Resources ready")
+        XCTAssertTrue(SceneLoadingState(session: second).messages.isEmpty)
+        XCTAssertTrue(first.renderer === renderer)
+        XCTAssertTrue(second.renderer === otherRenderer)
+        XCTAssertTrue(first.coordinator === coordinator)
+        XCTAssertTrue(second.coordinator === otherCoordinator)
+        XCTAssertEqual(editing.selectionModel.snapshot.selected, selection.selected)
+        XCTAssertEqual(isolatedEditing.selectionModel.snapshot.selected, otherSelection.selected)
+        XCTAssertEqual(editing.previewGeneration, previewGeneration)
+        XCTAssertEqual(editing.previewHistoryID, previewID)
+        XCTAssertTrue(editing.canApplyPreview, editing.previewDetail)
+
+        try fixture.replacePackKeepingModificationTime()
+        let refreshed = await first.changeResources(client: first.chosenClient, packs: [fixture.red])
+        XCTAssertTrue(refreshed)
+        XCTAssertFalse(first.renderer === renderer)
+        XCTAssertFalse(second.renderer === otherRenderer)
+        XCTAssertEqual(try color(XCTUnwrap(first.sceneMaterials)), [40, 60, 210])
+        XCTAssertEqual(try color(XCTUnwrap(second.sceneMaterials)), [40, 60, 210])
+        await editing.previewWork.wait()
+        editing.cancel()
+        editing.undo()
+        await editing.waitForAction()
+        let column = try await editing.document.column(point.column)
+        XCTAssertEqual(column?.sections[point.section]?.state(point.x & 15, point.y & 15, point.z & 15).name, "minecraft:stone")
+        await second.shutdown()
+        await first.shutdown()
+    }
+
+    func testOpenAtlasUsesAcceptedPacksAndRefreshReusesUnchangedSurface() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let metadata: NBT = .compound(["Data": .compound(["DataVersion": .int(3955), "SpawnX": .int(8), "SpawnY": .int(30), "SpawnZ": .int(8)])])
+        try Deflater.encode(NBTWriter.encode(metadata), gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let source = try WorldAtlasSource.read(world: world)
+        let products = Bundle(for: Self.self).bundleURL.deletingLastPathComponent()
+        let executable = try XCTUnwrap(Bundle(url: products.appendingPathComponent("Structura.app"))?.executableURL)
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--diagnostics", "off", "--assets", fixture.client.path]))
+        defer { session.atlas.cancel() }
+        session.resourcePacks = [fixture.red]
+        session.open(world)
+        await session.waitForOpening()
+        session.openAtlas(cache: fixture.directory.appendingPathComponent("atlas-cache"), executable: executable)
+        await session.atlas.wait()
+        XCTAssertTrue(session.atlasShown)
+        let red = try XCTUnwrap(session.atlas.manifest, session.atlas.status)
+        session.atlas.zoom(0.125)
+        session.atlas.pan(SIMD2(3, -2))
+        let view = session.atlas.viewport
+        let host = NSHostingView(rootView: MapWorkspace(session: session, usesMetal: false).preferredColorScheme(.light))
+        host.frame = CGRect(x: 0, y: 0, width: 480, height: 360)
+        host.appearance = NSAppearance(named: .aqua)
+        func waitForColor(red: Bool) async {
+            await waitForLayout(
+                host,
+                until: { bitmap in
+                    guard let color = bitmap.colorAt(x: bitmap.pixelsWide / 2, y: bitmap.pixelsHigh / 2)?.usingColorSpace(.deviceRGB) else { return false }
+                    let difference = color.redComponent - color.blueComponent
+                    return red ? difference > 0.1 : difference < -0.1
+                })
+        }
+        await waitForColor(red: true)
+
+        let accepted = await session.changeResources(client: session.chosenClient, packs: [fixture.red, fixture.blue])
+        XCTAssertTrue(accepted)
+        await session.atlas.wait()
+        let blue = try XCTUnwrap(session.atlas.manifest, session.atlas.status)
+        XCTAssertNotEqual(blue.sourceKey, red.sourceKey)
+        XCTAssertEqual(session.atlas.cacheState, .appearanceChanged)
+        XCTAssertEqual(session.atlas.viewport, view)
+        XCTAssertTrue(session.atlasShown)
+        await waitForColor(red: false)
+
+        let invalid = fixture.directory.appendingPathComponent("invalid.zip")
+        try Data([1, 2, 3]).write(to: invalid)
+        let rejected = await session.changeResources(client: session.chosenClient, packs: [invalid])
+        XCTAssertFalse(rejected)
+        XCTAssertEqual(session.resourcePacks, [fixture.red, fixture.blue])
+        XCTAssertEqual(session.atlas.manifest?.created, blue.created)
+        XCTAssertEqual(session.atlas.viewport, view)
+        await waitForColor(red: false)
+
+        try fixture.replacePackKeepingModificationTime()
+        let unchanged = await session.changeResources(client: session.chosenClient, packs: [fixture.red])
+        XCTAssertTrue(unchanged)
+        XCTAssertEqual(session.atlas.manifest?.created, blue.created)
+        XCTAssertFalse(session.atlas.running)
+        try FileManager.default.removeItem(at: fixture.blue)
+        session.atlas.refresh()
+        await session.atlas.wait()
+        XCTAssertEqual(session.atlas.manifest?.sourceKey, blue.sourceKey, session.atlas.status)
+        XCTAssertEqual(session.atlas.cacheState, .compatible)
+        XCTAssertEqual(session.atlas.statistics?.decodedColumns, 0)
+        XCTAssertGreaterThan(session.atlas.statistics?.reusedTiles ?? 0, 0)
+        XCTAssertEqual(session.atlas.viewport, view)
+        await waitForColor(red: false)
+
+        session.toggleMap()
+        XCTAssertTrue(session.showsScene)
+        try fixture.redData.write(to: fixture.red, options: .atomic)
+        let replaced = await session.changeResources(client: session.chosenClient, packs: [fixture.red])
+        XCTAssertTrue(replaced)
+        XCTAssertFalse(session.atlas.running)
+        session.toggleMap()
+        XCTAssertTrue(session.atlasShown)
+        await session.atlas.wait()
+        XCTAssertEqual(session.atlas.manifest?.sourceKey, red.sourceKey, session.atlas.status)
+        XCTAssertEqual(session.atlas.viewport, view)
+        await waitForColor(red: true)
+        XCTAssertEqual(try WorldAtlasSource.read(world: world), source)
+        await session.shutdown()
+        await WorldAtlasProcess.waitUntilIdle()
     }
 
     func testChangingResourcesKeepsTheReadOnlyJigsawSceneWithoutCreatingAnEditor() async throws {
@@ -123,7 +376,7 @@ import XCTest
         let camera = scene.cameraPresentation
         let bounds = scene.sceneBounds
         let project = root.application.jigsaw.project
-        let changed = await root.changeResources(client: fixture.client, packs: [fixture.red])
+        let changed = await root.changeResources(client: root.chosenClient, packs: [fixture.red])
         XCTAssertTrue(changed)
         XCTAssertTrue(root.workshop.activeEditor === scene)
         XCTAssertNil(scene.editing)
@@ -164,18 +417,56 @@ import XCTest
         let pool = WorkPool(name: "Resource changes", count: 1)
         let loads = Loads()
         let first = try await reuse.load(from: fixture.client, packs: [fixture.red], using: pool, progress: { loads.record($0) })
-        XCTAssertEqual(fixture.redData.count, fixture.blueData.count)
-        let metadata = try FileManager.default.attributesOfItem(atPath: fixture.red.path)
-        let modified = try XCTUnwrap(metadata[.modificationDate] as? Date)
-        let file = try FileHandle(forWritingTo: fixture.red)
-        try file.write(contentsOf: fixture.blueData)
-        try file.truncate(atOffset: UInt64(fixture.blueData.count))
-        try file.close()
-        try FileManager.default.setAttributes([.modificationDate: modified], ofItemAtPath: fixture.red.path)
+        try fixture.replacePackKeepingModificationTime()
         let changed = try await reuse.load(from: fixture.client, packs: [fixture.red], using: pool, progress: { loads.record($0) })
         XCTAssertEqual(loads.value, 2)
         XCTAssertEqual(try color(changed), [40, 60, 210])
         XCTAssertNotEqual(first.fingerprint, changed.fingerprint)
+    }
+
+    func testLaunchClientOverrideDisablesBothClientCommandsWithoutChangingThePreference() async throws {
+        let fixture = try Fixture()
+        defer { fixture.remove() }
+        let nextClient = fixture.directory.appendingPathComponent("next.jar")
+        try Fixture.writeClient(to: nextClient, color: [40, 60, 210])
+        let preferences = WorkspacePreferences()
+        preferences.client = fixture.client
+        var panels = 0
+        let dialogs = WindowDialogs(fileSelection: { _ in nextClient }) { _, reply in
+            panels += 1
+            reply(.OK)
+        }
+        let overridden = DocumentSession(
+            options: try LaunchOptions(["--no-cache", "--assets", fixture.client.path]), preferences: preferences, dialogs: dialogs)
+        let menu = ApplicationMenu(session: overridden)
+        let resources = try XCTUnwrap(menu.root.item(withTitle: "Resources")?.submenu)
+        for title in ["Choose Minecraft client…", "Use installed Minecraft"] {
+            let action = try XCTUnwrap(resources.item(withTitle: title) as? CommandMenuItem)
+            XCTAssertFalse(action.validateMenuItem(action))
+            XCTAssertTrue(action.toolTip?.contains("--assets") == true)
+        }
+        overridden.chooseClient()
+        overridden.useInstalledClient()
+        let changed = await overridden.changeResources(client: nextClient, packs: [])
+        XCTAssertFalse(changed)
+        XCTAssertEqual(overridden.client?.path, fixture.client.path)
+        XCTAssertEqual(preferences.client?.path, fixture.client.path)
+        XCTAssertEqual(panels, 0)
+        await overridden.shutdown()
+
+        let normal = DocumentSession(options: try LaunchOptions(["--no-cache"]), preferences: preferences, dialogs: dialogs)
+        let accepted = expectation(description: "The chosen client becomes active")
+        withObservationTracking {
+            _ = normal.chosenClient
+        } onChange: {
+            accepted.fulfill()
+        }
+        normal.chooseClient()
+        await fulfillment(of: [accepted], timeout: 5)
+        XCTAssertEqual(panels, 1)
+        XCTAssertEqual(normal.client?.path, nextClient.path)
+        XCTAssertEqual(preferences.client?.path, nextClient.path)
+        await normal.shutdown()
     }
 
     func testAtomicClientReplacementAndSingleEntryRetention() async throws {

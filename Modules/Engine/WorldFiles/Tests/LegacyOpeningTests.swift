@@ -8,6 +8,35 @@ import WorldModel
 import XCTest
 
 final class LegacyOpeningTests: XCTestCase {
+    func testWorldDirectorySuffixDoesNotChangeHowWorldAndLevelDatOpen() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        for name in ["Village.nbt", "Village.zip", "level.dat"] {
+            let fixture = try makeTestWorld()
+            defer { try? FileManager.default.removeItem(at: fixture) }
+            let world = folder.appendingPathComponent(name, isDirectory: true)
+            try FileManager.default.moveItem(at: fixture, to: world)
+            let level = world.appendingPathComponent("level.dat")
+            let metadata: NBT = .compound(["Data": .compound(["DataVersion": .int(3955), "LevelName": .string("Village")])])
+            try Deflater.encode(NBTWriter.encode(metadata), gzip: true).write(to: level)
+            for input in [world, level] {
+                for kind in [DocumentOpening.InputKind.automatic, .world] {
+                    let opened = try DocumentOpening(input, region: nil, paletteIndex: 0, kind: kind)
+                    XCTAssertNil(opened.structure)
+                    XCTAssertEqual(opened.world.standardizedFileURL.path, world.standardizedFileURL.path)
+                    XCTAssertEqual(opened.profileWorld?.path, world.resolvingSymlinksInPath().standardizedFileURL.path)
+                    XCTAssertEqual(opened.worldDataVersion, 3955)
+                }
+                XCTAssertEqual(try DocumentOpening.storage(input).standardizedFileURL.path, world.standardizedFileURL.path)
+            }
+        }
+        let file = folder.appendingPathComponent("Room.nbt")
+        let value = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air], indices: [0], objects: [])
+        try StructureFormat.write(value, to: file)
+        XCTAssertNotNil(try DocumentOpening(file, region: nil, paletteIndex: 0).structure)
+    }
+
     func testUnusableLegacyEntityPositionsAreVisibleInOpeningIssues() throws {
         guard case .compound(var fields) = root() else { return XCTFail() }
         fields["Blocks"] = .bytes(Data([1]))

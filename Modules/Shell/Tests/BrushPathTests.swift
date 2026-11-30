@@ -1,3 +1,4 @@
+import AppKit
 import Assets
 import Document
 import Formats
@@ -9,6 +10,7 @@ import WorldModel
 import XCTest
 
 @testable import Editing
+@testable import Shell
 
 @MainActor final class BrushPathTests: XCTestCase {
     func testBlockedReadKeepsEveryTurnAndTheReleasePointWithOneUndo() async throws {
@@ -114,11 +116,168 @@ import XCTest
         for tool in [PointerTool.paint, .erase] { try await heldOutline(tool: tool) }
     }
 
+    func testSameTargetReleaseKeepsThePreparationInBothApplyModes() async throws {
+        for tool in [PointerTool.paint, .erase] {
+            for immediate in [false, true] {
+                let began = expectation(description: "Exact preview upload held")
+                let gate = BrushPathReadGate(began)
+                defer { Task { await gate.release() } }
+                let fixture = try BrushPathFixture(previewGate: gate)
+                let editing = fixture.editing
+                editing.choosePointerTool(tool)
+                editing.setApplyImmediately(immediate)
+                let ray = fixture.ray(8, 8)
+                editing.beginStroke(ray)
+                await editing.waitForStroke()
+                await fulfillment(of: [began], timeout: 3)
+                let preparation = editing.strokePreviewWork.generation
+
+                editing.releaseStroke(fixture.ray(8, 8))
+                await editing.waitForStroke()
+                XCTAssertEqual(editing.strokePreviewWork.generation, preparation)
+                XCTAssertEqual(fixture.previews.count, 1)
+                let waiting = await editing.document.history()
+                XCTAssertTrue(waiting.entries.isEmpty)
+
+                await gate.release()
+                await editing.previewWork.wait()
+                if !immediate {
+                    XCTAssertTrue(editing.canApplyPreview)
+                    editing.apply()
+                }
+                await editing.waitForAction()
+                XCTAssertEqual(fixture.previews.count, 1)
+                let history = await editing.document.history()
+                XCTAssertEqual(history.entries.count, 1)
+                let expected: Set<BlockPosition> = [.init(x: 8, y: 0, z: 8)]
+                let applied = try await editing.document.readSelection(fixture.area)
+                fixture.verify(applied, cells: expected, state: tool == .paint ? "minecraft:dirt" : "minecraft:air")
+                editing.undo()
+                await editing.waitForAction()
+                let undone = try await editing.document.readSelection(fixture.area)
+                fixture.verify(undone, cells: [], state: "minecraft:stone")
+                await editing.finish()
+            }
+        }
+    }
+
+    func testImmediateReleaseWaitsForItsRayWhenTheEarlierPreviewPublishesFirst() async throws {
+        let showing = expectation(description: "Initial preview upload held")
+        let reading = expectation(description: "Release ray held")
+        let previewGate = BrushPathReadGate(showing)
+        let readGate = BrushPathReadGate(reading)
+        defer {
+            Task {
+                await readGate.release()
+                await previewGate.release()
+            }
+        }
+        let fixture = try BrushPathFixture(gate: readGate, previewGate: previewGate, gatedColumn: .init(x: 2, z: 0))
+        let editing = fixture.editing
+        editing.setApplyImmediately(true)
+        editing.beginStroke(fixture.ray(8, 8))
+        await editing.waitForStroke()
+        await fulfillment(of: [showing], timeout: 3)
+
+        editing.releaseStroke(fixture.ray(40, 8))
+        await fulfillment(of: [reading], timeout: 3)
+        await previewGate.release()
+        await editing.previewWork.wait()
+        XCTAssertNotNil(editing.presentedPreview?.edit)
+        XCTAssertTrue(editing.brushModel.strokeActive)
+        let waiting = await editing.document.history()
+        XCTAssertTrue(waiting.entries.isEmpty)
+
+        await readGate.release()
+        await editing.waitForAction()
+        let accepted = await editing.document.history()
+        XCTAssertEqual(accepted.entries.count, 1)
+        let expected = Set((8...40).map { BlockPosition(x: $0, y: 0, z: 8) })
+        let applied = try await editing.document.readSelection(fixture.area)
+        fixture.verify(applied, cells: expected, state: "minecraft:dirt")
+        editing.undo()
+        await editing.waitForAction()
+        let undone = try await editing.document.readSelection(fixture.area)
+        fixture.verify(undone, cells: [], state: "minecraft:stone")
+        await editing.finish()
+    }
+
+    func testViewportBrushFinishesTheVisiblePathOnReleaseOverAPanelOrOutsideTheView() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let windowFrame = CGRect(x: 0, y: 0, width: 800, height: 600)
+        let window = BrushInputWindow(contentRect: windowFrame, styleMask: .borderless, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        let root = NSView(frame: windowFrame)
+        let viewport = MetalViewport(session: session)
+        viewport.frame = CGRect(x: 0, y: 0, width: 400, height: 600)
+        root.addSubview(viewport)
+        root.addSubview(NSButton(frame: CGRect(x: 300, y: 260, width: 75, height: 80)))
+        window.contentView = root
+        defer {
+            window.contentView = nil
+            window.close()
+        }
+        session.startSelecting()
+        session.camera.position = SIMD3(16.5, 12, 4.5)
+        session.camera.yaw = 0
+        session.camera.pitch = 90
+        editing.setApplyImmediately(false)
+        editing.chooseMaterial("minecraft:dirt")
+        editing.brushModel.placeBlocks = false
+        let expected = Set((14...16).map { BlockPosition(x: $0, y: 0, z: 4) })
+        let row = BlockSelection(.init(x: 10, y: 0, z: 4), .init(x: 16, y: 0, z: 4))
+
+        func event(_ type: NSEvent.EventType, x: Double) throws -> NSEvent {
+            try XCTUnwrap(
+                NSEvent.mouseEvent(
+                    with: type, location: CGPoint(x: x, y: 300), modifierFlags: [], timestamp: 1, windowNumber: window.windowNumber,
+                    context: nil, eventNumber: 1, clickCount: 1, pressure: 0))
+        }
+
+        XCTAssertTrue(viewport.pointsAtScene(CGPoint(x: 260, y: 300)))
+        XCTAssertFalse(viewport.pointsAtScene(CGPoint(x: 340, y: 300)))
+        XCTAssertFalse(viewport.pointsAtScene(CGPoint(x: 440, y: 300)))
+        for tool in [PointerTool.paint, .erase] {
+            session.choosePointerTool(tool)
+            for release in [340.0, 440.0] {
+                viewport.mouseDown(with: try event(.leftMouseDown, x: 200))
+                viewport.mouseDragged(with: try event(.leftMouseDragged, x: 260))
+                viewport.mouseDragged(with: try event(.leftMouseDragged, x: 340))
+                viewport.mouseDragged(with: try event(.leftMouseDragged, x: 440))
+                viewport.mouseUp(with: try event(.leftMouseUp, x: release))
+                await editing.waitForStroke()
+                await editing.previewWork.wait()
+                XCTAssertEqual(try editing.preview?.validatedEdits().first?.cells, expected)
+                XCTAssertTrue(editing.canApplyPreview, editing.previewDetail)
+                editing.apply()
+                await editing.waitForAction()
+                let applied = try await editing.document.readSelection(row)
+                for x in row.lower.x...row.upper.x {
+                    let point = BlockPosition(x: x, y: 0, z: 4)
+                    let state = expected.contains(point) ? tool == .paint ? "minecraft:dirt" : "minecraft:air" : "minecraft:stone"
+                    XCTAssertEqual(applied.state(point - row.lower)?.name, state)
+                }
+                let history = await editing.document.history()
+                XCTAssertEqual(history.cursor, 1)
+                XCTAssertEqual(history.entries.count, 1)
+                editing.undo()
+                await editing.waitForAction()
+                let restored = try await editing.document.readSelection(row)
+                XCTAssertTrue(restored.palette.allSatisfy { $0.name == "minecraft:stone" })
+            }
+        }
+        await session.shutdown()
+    }
+
     private func heldOutline(tool: PointerTool) async throws {
         let began = expectation(description: "Exact preview upload held")
         let gate = BrushPathReadGate(began)
         defer { Task { await gate.release() } }
-        let fixture = try BrushPathFixture(previewGate: gate)
+        let fixture = try BrushPathFixture(previewGate: gate, publishesPreviewBody: true)
         let editing = fixture.editing
         editing.choosePointerTool(tool)
         editing.beginStroke(fixture.ray(8, 8))
@@ -167,6 +326,10 @@ import XCTest
     }
 }
 
+@MainActor private final class BrushInputWindow: NSWindow {
+    override var isKeyWindow: Bool { true }
+}
+
 @MainActor final class BrushPathFixture {
     let editing: EditingSession
     let area = BlockSelection(.zero, .init(x: 63, y: 1, z: 63))
@@ -177,7 +340,10 @@ import XCTest
                 + (8...24).map { BlockPosition(x: 24, y: 0, z: $0) })
     }
 
-    init(gate: BrushPathReadGate? = nil, previewGate: BrushPathReadGate? = nil, changeGate: BrushPathReadGate? = nil) throws {
+    init(
+        gate: BrushPathReadGate? = nil, previewGate: BrushPathReadGate? = nil, changeGate: BrushPathReadGate? = nil, gatedColumn: ColumnAddress? = nil,
+        publishesPreviewBody: Bool = false
+    ) throws {
         let value = BlockClipboard(
             dataVersion: 3955, size: SIMD3(64, 2, 64),
             palette: [.air, BlockState(name: "minecraft:stone", properties: [:])],
@@ -185,17 +351,16 @@ import XCTest
         let columns = try ClipboardColumns.build(value)
         let previews = previews
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/brush-path/" + UUID().uuidString)) { address in
-            if let gate { await gate.wait() }
+            if let gate, gatedColumn == nil || gatedColumn == address { await gate.wait() }
             return columns[address].map { DocumentSource(column: $0, digest: Data([1])) }
         }
         editing = EditingSession(
             document: document,
             showPreview: { geometry in
-                if geometry != nil {
-                    previews.record()
-                    if let previewGate { await previewGate.wait() }
-                }
-                return nil
+                guard let geometry else { return nil }
+                previews.record()
+                if let previewGate { await previewGate.wait() }
+                return publishesPreviewBody ? PreparedPreview(origin: geometry.origin) : nil
             }
         ) { _ in
             if let changeGate { await changeGate.wait() }

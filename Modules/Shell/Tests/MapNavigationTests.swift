@@ -51,7 +51,7 @@ import XCTest
         await fixture.overview.stop()
     }
 
-    func testTeleportRequiresTerrainAndKeepsTheMapOpenAtAnEmptyPoint() async throws {
+    func testTeleportRequiresTerrainAndKeepsTheMapOpen() async throws {
         let world = try makeNavigationWorld()
         defer { try? FileManager.default.removeItem(at: world) }
         let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", world.appendingPathComponent("draft").path]))
@@ -69,6 +69,7 @@ import XCTest
         session.mapClick(BlockPosition(x: 1, y: 100, z: 1), teleport: true, exact: false, projection: .top)
         await session.maps.waitForPicking()
         XCTAssertEqual(session.camera.position, SIMD3(1.5, 17, 1.5))
+        XCTAssertTrue(session.maps.shown)
         XCTAssertNil(session.editing?.selection)
         await session.shutdown()
     }

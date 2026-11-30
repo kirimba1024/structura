@@ -284,7 +284,7 @@ import XCTest
         search.find(selection: nil, cells: nil, center: SIMD3(40, 0, 0))
         await search.waitUntilIdle()
         let rows = try XCTUnwrap(search.result).matches
-        XCTAssertEqual(rows.map(\.block.x), [32, 16, 0])
+        XCTAssertEqual(rows.compactMap { $0.block?.x }, [32, 16, 0])
         XCTAssertEqual(rows.compactMap(\.item?.count), [3, 2, 1])
         XCTAssertTrue(rows.allSatisfy { $0.item?.path == [.key("Items"), .index(0)] && $0.item?.slot == 4 })
         XCTAssertEqual(search.result?.searchedColumns, 3)

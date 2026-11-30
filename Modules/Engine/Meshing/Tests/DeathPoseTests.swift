@@ -55,7 +55,6 @@ final class DeathPoseTests: XCTestCase {
             for column in 0..<4 { for row in 0..<4 { error = max(error, abs(actual[column][row] - expected[column][row])) } }
             maximum = max(maximum, error)
             XCTAssertLessThan(error, 0.00005, "\(sample.profile):\(profile.kind),ticks=\(sample.ticks),yaw=\(sample.yaw)")
-            if sample.ticks > 0 { XCTAssertEqual(EntityAnimationClips.available(entity, models: models), [.still]) }
         }
         print("STRUCTURA_DEATH_ROOTS=profiles=115,samples=1364,maximum_world_matrix_error=\(maximum)")
     }
@@ -84,30 +83,7 @@ final class DeathPoseTests: XCTestCase {
         XCTAssertEqual(DeathPose.ticks(.compound(["DeathTime": .list(type: 4, [])])), 0)
     }
 
-    func testDeathClipRootMatchesSavedNativeFramesAndKeepsRendererPrefixesBeforeTheFall() throws {
-        let capture = try capture()
-        let models = try XCTUnwrap(TestResources.java1211Materials().objects)
-        var checked = 0
-        for sample in capture.samples {
-            let profile = try XCTUnwrap(capture.profiles[sample.profile])
-            guard !profile.sleepingPose else { continue }
-            let entity = profile.entity(yaw: sample.yaw, ticks: 0)
-            let appearance = try XCTUnwrap(EntityAppearance(entity, models: models))
-            let coordinates = appearance.placement(yaw: appearance.bodyYaw)
-            let placement = coordinates.matrix(appearance.modelTransform(entity))
-            let motion = EntityPartMotion(joints: [], deathAngle: DeathPose.angle(profile.kind)).placed(
-                placement, root: appearance.reactionRoot(entity, coordinates: coordinates, offset: .zero))
-            let actual = EntityMotion.sample(motion, at: Double(sample.ticks) / 20, clip: .death).matrix * placement
-            let expected = try matrix(sample.matrix)
-            for column in 0..<4 {
-                for row in 0..<4 { XCTAssertEqual(actual[column][row], expected[column][row], accuracy: 0.00005, "\(sample.profile),\(sample.ticks)") }
-            }
-            checked += 1
-        }
-        XCTAssertEqual(checked, 1284)
-    }
-
-    func testWorldPreviewPickingLabelsAndFrozenFramesShareSavedDeathWithoutChangingNBT() throws {
+    func testWorldPreviewPickingAndLabelsShareSavedDeathWithoutChangingNBT() throws {
         let materials = try TestResources.java1211Materials()
         let models = try XCTUnwrap(materials.objects)
         let profiles = try capture().profiles.values.filter(\.focused)
@@ -125,7 +101,7 @@ final class DeathPoseTests: XCTestCase {
             let column = ChunkColumn(address: .init(x: 0, z: 0), dataVersion: 3955, sections: sections, sourceBytes: 0, fingerprint: 0, entities: [entity])
             let empty = TerrainPacket(
                 address: column.address, opaque: [], translucent: [], minimumY: 0, maximumY: 0, sourceFingerprint: 0, approximateStates: [])
-            let packet = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column, cells: [], animate: true)
+            let packet = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column, cells: [])
             let mesh = try SurfaceMesh.build(entity: entity, materials: materials, bed: storedBed)
             XCTAssertFalse(mesh.faces.isEmpty)
             XCTAssertEqual(packet.objects.count, mesh.faces.count)
@@ -136,8 +112,7 @@ final class DeathPoseTests: XCTestCase {
             let shape = try XCTUnwrap(EntityShape.build(entity, materials: materials, bed: storedBed))
             XCTAssertEqual(shape.faces, mesh.faces.map { Array($0.points) })
             XCTAssertEqual(preview.shape?.faces, shape.faces)
-            XCTAssertEqual(shape.labelPosition(at: 0), shape.labelPosition(at: 5))
-            XCTAssertEqual(shape.labelPosition(at: 0), preview.shape?.labelPosition(at: 0))
+            XCTAssertEqual(shape.labelPosition(), preview.shape?.labelPosition())
             let first = try XCTUnwrap(shape.faces.first)
             let center = first.reduce(SIMD3<Float>.zero, +) / Float(first.count)
             let normal = simd_normalize(simd_cross(first[1] - first[0], first[2] - first[0]))

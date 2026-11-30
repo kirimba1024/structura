@@ -51,9 +51,10 @@ import simd
         let session = try XCTUnwrap(root.workshop.activeEditor)
         let editing = try XCTUnwrap(session.editing)
         XCTAssertFalse(editing.document === original.document)
-        XCTAssertEqual(session.editorMode, .isolate)
+        XCTAssertEqual(session.editorMode, .select)
+        XCTAssertTrue(session.isIsolatedWorkspace)
         XCTAssertTrue(session.showsScene)
-        XCTAssertTrue(editing.isolatedTerrain?.hasAnimatedEntities == true)
+        XCTAssertNotNil(editing.isolatedTerrain)
         let source = try XCTUnwrap(editing.isolation)
         let center = (source.lower.vector + source.upper.vector + 1) / 2
         session.camera.position = center + SIMD3(4, 3, -6)
@@ -86,7 +87,7 @@ import simd
         XCTAssertEqual(simd_length(session.camera.position - center), distance, accuracy: 0.001)
         viewport.rightMouseUp(with: down)
         session.chooseIsolateTool(.paint)
-        XCTAssertEqual(session.editorMode, .isolate)
+        XCTAssertEqual(session.editorMode, .paint)
         XCTAssertTrue(session.canBrushScene)
         XCTAssertFalse(session.canPickScene)
         XCTAssertEqual(editing.selectedEntity?.id, entity.id)
@@ -126,7 +127,7 @@ import simd
         await root.shutdown()
     }
 
-    func testIsolatedIdleAndHurtChangePixelsWithoutChangingEntityData() async throws {
+    func testIsolatedEntityKeepsTheSamePixelsAcrossFrameTimes() async throws {
         let fixture = try EditorFeedbackFixture(entityID: "minecraft:skeleton")
         defer { fixture.remove() }
         await fixture.open()
@@ -152,22 +153,14 @@ import simd
         frame.visibleArea = nil
         frame.guides = nil
         frame.view.distanceFog = false
+        frame.view.animatedTextures = false
+        frame.view.clouds = false
+        frame.view.weather = false
         frame.time = 0
-        frame.entityTime = 0
-        let still = try await SceneCapture.pixels(frame, in: session)
-        frame.animatedEntities = true
-        frame.entityClip = .idle
-        frame.entityTime = 0.8
-        let idle = try await SceneCapture.pixels(frame, in: session)
-        XCTAssertNotEqual(still, idle)
-        session.selectModelClip(.hurt)
-        await session.modelPlayback.preparation.wait()
-        frame.hurtEntityKey = session.modelPlayback.hurtKey(in: editing)
-        frame.animatedEntities = false
-        frame.entityClip = .hurt
-        frame.hurtProgress = 0.25
-        let hurt = try await SceneCapture.pixels(frame, in: session)
-        XCTAssertNotEqual(still, hurt)
+        let first = try await SceneCapture.pixels(frame, in: session)
+        frame.time = 10
+        let later = try await SceneCapture.pixels(frame, in: session)
+        XCTAssertEqual(first, later)
         XCTAssertEqual(editing.selectedEntity?.data, local.data)
         XCTAssertFalse(editing.statusModel.isDirty)
         let localHistory = await editing.document.history()

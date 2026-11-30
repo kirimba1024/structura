@@ -5,29 +5,29 @@ import Meshing
 import Voxel
 
 extension EditingSession {
-    package var blockInventoryInput: InventoryInputSession? { cornerA.flatMap { objectModel.drafts.current(.block($0))?.inventory } }
+    package var blockInventoryInput: InventoryInputSession? { cornerA.flatMap { objectModel.dataInput.current(.block($0))?.inventory } }
 
-    package func acceptInventoryInput(for target: NBTDraftSession.Target) async throws -> (text: String, baseline: String, draft: NBTDraftSession.Snapshot) {
-        guard let draft = objectModel.drafts.current(target) else { throw CancellationError() }
+    package func acceptInventoryInput(for target: NBTEditInput.Target) async throws -> (text: String, baseline: String, draft: NBTEditInput.Snapshot) {
+        guard let draft = objectModel.dataInput.current(target) else { throw CancellationError() }
         let current: @MainActor () -> String = { [weak self] in
-            guard let self, !retired, objectModel.drafts.current(target)?.id == draft.id else { return "" }
+            guard let self, !retired, objectModel.dataInput.current(target)?.id == draft.id else { return "" }
             switch target {
             case .block(let point): guard cornerA == point else { return "" }
             case .entities(let request): guard entityDataRequest == request else { return "" }
             }
-            return objectModel.drafts.current(target)?.text ?? ""
+            return objectModel.dataInput.current(target)?.text ?? ""
         }
         let accept: @MainActor (String) -> Void = { [weak self] value in
             guard let self, current() != "" else { return }
-            objectModel.drafts.update(target, to: value)
+            objectModel.dataInput.update(target, to: value)
         }
-        try await draft.tree.acceptAll(worker: files, current: current, accept: accept)
-        try await draft.properties.acceptAll(current: current, accept: accept)
-        try await draft.inventory.acceptAll(current: current, accept: accept)
-        guard !retired, let accepted = objectModel.drafts.current(target), accepted.id == draft.id, current().utf8.elementsEqual(accepted.text.utf8) else {
+        let prepared = try await NBTInputPreparation.prepare(
+            current: current, tree: draft.tree, properties: draft.properties, inventory: draft.inventory, worker: files)
+        try prepared.accept(current: current, update: accept)
+        guard !retired, let accepted = objectModel.dataInput.current(target), accepted.id == draft.id, current().utf8.elementsEqual(accepted.text.utf8) else {
             throw CancellationError()
         }
-        guard let snapshot = objectModel.drafts.capture(target) else { throw CancellationError() }
+        guard let snapshot = objectModel.dataInput.capture(target) else { throw CancellationError() }
         return (accepted.text, accepted.baseline, snapshot)
     }
 }

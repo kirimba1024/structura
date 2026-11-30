@@ -39,30 +39,25 @@ package struct ProjectionVolumeData: Sendable {
 extension SelectionProjections {
     static func prepareVolumes(
         _ value: BlockClipboard, origin: BlockPosition, layers: ProjectionLayers, scope: ProjectionScope,
-        cached: ProjectionVolumeData? = nil, section: VolumeSection? = nil, check: @Sendable () throws -> Void
+        cached: ProjectionVolumeData? = nil, check: @Sendable () throws -> Void
     ) throws -> ProjectionVolumes? {
         try check()
         guard !layers.isEmpty else { return nil }
         try value.validate()
         let data = try cached.flatMap { $0.supports(layers) ? $0 : nil } ?? ProjectionVolumeData(value, origin: origin, layers: layers, check: check)
-        let overlay = scope == .structure ? try volumeOverlay(data, layers: layers, section: section, check: check) : nil
+        let overlay = scope == .structure ? try volumeOverlay(data, layers: layers, check: check) : nil
         return ProjectionVolumes(data: data, overlay: overlay)
     }
 
     static func volumeOverlay(
-        _ data: ProjectionVolumeData, layers: ProjectionLayers, section: VolumeSection? = nil,
-        check: @Sendable () throws -> Void
+        _ data: ProjectionVolumeData, layers: ProjectionLayers, check: @Sendable () throws -> Void
     ) throws -> VolumeOverlay? {
-        guard section.map({ (0..<3).contains($0.axis) }) != false else { throw WorldError.invalid("Invalid volume section axis") }
         var parts: [VolumeOverlay.Part] = []
         var remaining = VolumeOverlay.pointLimit - (data.ground != nil && layers.contains(.ground) ? 6 : 0)
-        let localSection = section.map {
-            VolumeSection(axis: $0.axis, position: $0.position - [data.origin.x, data.origin.y, data.origin.z][$0.axis], reversed: $0.reversed)
-        }
         if let envelope = data.envelope {
             for style in styles where layers.contains(style.layer) {
                 let mask = style.layer == .cavern ? envelope.cavern : style.layer == .aura ? envelope.aura : envelope.envelope
-                let points = try VolumeOverlay.surface(mask, size: data.size, maximumPoints: remaining, section: localSection, check: check)
+                let points = try VolumeOverlay.surface(mask, size: data.size, maximumPoints: remaining, check: check)
                 if !points.isEmpty {
                     let color = SIMD3<Float>(style.color / 255)
                     parts.append(.init(points: points, color: SIMD4(color, Float(style.opacity)), kind: UInt32(style.layer.rawValue)))
@@ -83,14 +78,5 @@ extension SelectionProjections {
             parts.insert(.init(points: [a, b, c, a, c, d], color: SIMD4(1, 0.45, 0.03, 0.3), kind: UInt32(RenderVolumeGround)), at: 0)
         }
         return parts.isEmpty ? nil : VolumeOverlay(origin: data.origin, parts: parts)
-    }
-
-    static func section(_ sheet: ProjectionSheet, layers: ProjectionLayers, section: VolumeSection?, check: @Sendable () throws -> Void) throws
-        -> ProjectionSheet
-    {
-        let overlay = try sheet.volumeData.flatMap { try volumeOverlay($0, layers: layers, section: section, check: check) }
-        return ProjectionSheet(
-            views: sheet.views, groundY: sheet.groundY, cavernRadius: sheet.cavernRadius, limitations: sheet.limitations,
-            volumeOverlay: overlay, volumeData: sheet.volumeData)
     }
 }

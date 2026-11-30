@@ -97,6 +97,7 @@ import XCTest
         session.openMap(.top)
         let host = NSHostingView(rootView: MapWorkspace(session: session, usesMetal: false).hoverHints())
         host.frame = CGRect(x: 0, y: 0, width: 1040, height: 480)
+        var gridFrame: CGRect?
         for mode in [MapMode.surface, .slice, .projection, .isometric] {
             session.maps.chooseMode(mode)
             await waitForLayout(host)
@@ -115,7 +116,11 @@ import XCTest
             XCTAssertGreaterThan(b.minX, host.bounds.width - 80)
             for title in mode == .isometric ? ["Grid"] : mode == .surface ? ["Grid", "Contours", "Entity names"] : ["Grid", "Entity names"] {
                 let target = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true })
-                XCTAssertEqual(target.convert(target.bounds, to: host).width, 28, accuracy: 0.5)
+                let frame = target.convert(target.bounds, to: host)
+                XCTAssertEqual(frame.width, 28, accuracy: 0.5)
+                if title == "Grid" {
+                    if let gridFrame { XCTAssertEqual(frame, gridFrame) } else { gridFrame = frame }
+                }
             }
             for input in views.compactMap({ $0 as? MapScrollInput.Control }) {
                 XCTAssertEqual(input.convert(input.bounds, to: host), host.bounds)

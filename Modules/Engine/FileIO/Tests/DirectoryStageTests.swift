@@ -44,7 +44,31 @@ final class DirectoryStageTests: XCTestCase {
         defer { try? stage.discard() }
         let external = Data("external replacement".utf8)
         try DurableFile.write(external, to: file)
-        XCTAssertThrowsError(try stage.exchange()) { XCTAssertTrue($0.localizedDescription.contains("changed")) }
+        XCTAssertThrowsError(try stage.exchange()) { XCTAssertTrue($0 is DirectoryStage.Conflict) }
         XCTAssertEqual(try Data(contentsOf: file), external)
     }
+
+    func testValidationCanRefuseThePreparedDirectoryBeforeExchange() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let source = root.appendingPathComponent("entities")
+        try FileManager.default.createDirectory(at: source, withIntermediateDirectories: true)
+        let file = source.appendingPathComponent("r.0.0.mca")
+        let original = Data("original".utf8)
+        let external = Data("external".utf8)
+        let replacement = Data("prepared".utf8)
+        try original.write(to: file)
+        let stage = try DirectoryStage(source) {
+            try external.write(to: file, options: .atomic)
+            throw DirectoryStageValidationFailure()
+        }
+        defer { try? stage.discard() }
+        let prepared = stage.directory.appendingPathComponent(file.lastPathComponent)
+        try DurableFile.write(replacement, to: prepared)
+        XCTAssertThrowsError(try stage.exchange()) { XCTAssertTrue($0 is DirectoryStageValidationFailure) }
+        XCTAssertEqual(try Data(contentsOf: file), external)
+        XCTAssertEqual(try Data(contentsOf: prepared), replacement)
+    }
 }
+
+private struct DirectoryStageValidationFailure: Error {}

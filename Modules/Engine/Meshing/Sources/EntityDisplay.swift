@@ -5,7 +5,7 @@ import WorldModel
 import simd
 
 package struct EntityDisplay {
-    package let billboard: EntityPartMotion.Billboard
+    package let billboard: EntityBillboard.Orientation
     let matrix: simd_float4x4
 
     package static func supports(_ entity: WorldEntity) -> Bool {
@@ -20,27 +20,25 @@ package struct EntityDisplay {
         return UInt8(sky << 4 | block)
     }
 
-    package static func bounds(_ quad: ObjectQuad, motions: [EntityPartMotion]) -> (lower: SIMD3<Float>, upper: SIMD3<Float>) {
+    package static func bounds(_ quad: ObjectQuad, billboards: [EntityBillboard]) -> (lower: SIMD3<Float>, upper: SIMD3<Float>) {
         let points = quad.points.map { SIMD3($0.x, $0.y, $0.z) }
-        if quad.motionIndex > 0, Int(quad.motionIndex) <= motions.count {
-            let motion = motions[Int(quad.motionIndex) - 1]
-            if motion.billboard != nil {
-                let pivot = motion.placement.point(.zero)
-                let radius = points.reduce(Float(0)) { max($0, simd_distance($1, pivot)) }
-                return (pivot - SIMD3(repeating: radius), pivot + SIMD3(repeating: radius))
-            }
+        if quad.billboardIndex > 0, Int(quad.billboardIndex) <= billboards.count {
+            let billboard = billboards[Int(quad.billboardIndex) - 1]
+            let pivot = billboard.placement.point(.zero)
+            let radius = points.reduce(Float(0)) { max($0, simd_distance($1, pivot)) }
+            return (pivot - SIMD3(repeating: radius), pivot + SIMD3(repeating: radius))
         }
         return (points.reduce(SIMD3(repeating: .infinity), min), points.reduce(SIMD3(repeating: -.infinity), max))
     }
 
     package init(_ entity: WorldEntity) throws {
         let mode = entity.data["billboard"]?.text ?? "fixed"
-        guard let mode = EntityPartMotion.Billboard.Mode(rawValue: mode) else { throw WorldError.invalid("Unknown display billboard mode: " + mode) }
+        guard let mode = EntityBillboard.Orientation.Mode(rawValue: mode) else { throw WorldError.invalid("Unknown display billboard mode: " + mode) }
         let rotation = entity.data["Rotation"]?.items ?? []
         billboard = .init(mode: mode, yaw: Float(rotation.first?.number ?? 0), pitch: Float(rotation.dropFirst().first?.number ?? 0))
         guard billboard.valid else { throw WorldError.invalid("Invalid display rotation") }
         let transform = try Self.transform(entity.data["transformation"])
-        matrix = simd_float4x4(EntityMotion.orientation(billboard)) * transform
+        matrix = simd_float4x4(billboard.rotation()) * transform
     }
 
     package func quads(_ entity: WorldEntity, items: EntityItems) throws -> [ObjectQuad]? {

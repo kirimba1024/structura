@@ -7,7 +7,11 @@ import WorldModel
 
 extension EditingSession {
     package var canQueueSave: Bool {
-        !retired && !isNewStructure && !objectModel.drafts.isDirty && !gestureQueue.pending && operations.active?.kind == .change
+        !retired && !isNewStructure && !objectModel.dataInput.isDirty && !gestureQueue.pending && operations.active?.kind == .change
+    }
+
+    package var firstSavePreviewRestriction: String? {
+        isNewStructure && preview != nil ? "Apply or cancel the preview before saving this new structure." : nil
     }
 
     package func save() {
@@ -19,26 +23,43 @@ extension EditingSession {
             statusModel.fileMessage = saveRestriction ?? "World saving is unavailable"
             return
         }
-        guard !objectModel.drafts.isDirty else {
-            statusModel.fileMessage = "Review \(objectModel.drafts.dirtyCount) NBT drafts before saving. Apply or discard each draft."
-            reviewDrafts()
+        guard !objectModel.dataInput.isDirty else {
+            statusModel.fileMessage = "Apply or cancel the current data operation before saving."
+            return
+        }
+        if let restriction = firstSavePreviewRestriction {
+            statusModel.fileMessage = restriction
             return
         }
         let queued = canQueueSave
-        fileAction(queued ? "Save queued · Waiting for the current edit…" : "Saving…", afterChange: queued) {
+        guard !fileBusy, !busy || queued else { return }
+        let waiting = "Waiting for the current edit…"
+        let progress = queued ? LoadingProgress(name: "Save", step: LoadingStep(title: waiting)) : nil
+        if let progress { statusModel.saveProgress = progress }
+        fileAction(
+            queued ? "Save queued · \(waiting)" : "Saving…", afterChange: queued,
+            completed: { [self] error in
+                if let progress, let error { failSave(progress, error: error) }
+            }
+        ) {
             self.statusModel.fileMessage = "Saving…"
-            try await self.saveAccepted()
+            try await self.saveAccepted(progress: progress)
         }
     }
 
-    package func saveAccepted(refreshView: Bool = true, destination: URL? = nil) async throws {
+    package func saveAccepted(refreshView: Bool = true, destination: URL? = nil, progress queuedProgress: LoadingProgress? = nil) async throws {
         try validateSave()
         let target = try await firstSaveDestination(destination)
         try validateSave()
         operations.beginSave()
         defer { operations.finishSave() }
-        let progress = LoadingProgress(name: "Save", step: LoadingStep(title: "Preparing save"))
-        statusModel.saveProgress = progress
+        let preparation = LoadingStep(title: "Preparing save")
+        let progress = queuedProgress ?? LoadingProgress(name: "Save", step: preparation)
+        if queuedProgress != nil {
+            progress.update(preparation)
+        } else {
+            statusModel.saveProgress = progress
+        }
         do {
             let change = try await document.save(destination: target) { progress.update($0) }
             await adoptSavedStructure()
@@ -53,10 +74,16 @@ extension EditingSession {
         } catch {
             await adoptSavedStructure()
             await refreshStatus()
-            if !(error is CancellationError) { statusModel.saveNotice = error.localizedDescription }
-            if progress.finish(.failed) { issues?.loading(progress) }
+            failSave(progress, error: error)
             throw error
         }
+    }
+
+    private func failSave(_ progress: LoadingProgress, error: Error) {
+        let cancelled = error is CancellationError
+        guard progress.finish(cancelled ? .cancelled : .failed) else { return }
+        if !cancelled { statusModel.saveNotice = error.localizedDescription }
+        issues?.loading(progress)
     }
 
     private func adoptSavedStructure() async {
@@ -68,20 +95,19 @@ extension EditingSession {
 
     package func validateSave() throws {
         guard canSaveToSource else { throw WorldError.invalid(saveRestriction ?? "World saving is unavailable") }
-        guard !objectModel.drafts.isDirty else {
-            throw WorldError.invalid(
-                "Review your NBT drafts before saving. Apply or discard each draft; your text and inventory input are kept at their original targets.")
+        guard !objectModel.dataInput.isDirty else {
+            throw WorldError.invalid("Apply or cancel the current data operation before saving.")
         }
-        guard !isNewStructure || preview == nil else { throw WorldError.invalid("Apply or cancel the preview before saving this new structure.") }
+        if let restriction = firstSavePreviewRestriction { throw WorldError.invalid(restriction) }
     }
 
     package func needsSaving() async -> Bool {
-        let state = await document.status()
-        return state.isDirty || objectModel.drafts.isDirty || isNewStructure
+        await document.status().isDirty
     }
 
     package func validateUnsavedChanges() async throws {
-        if await needsSaving() { try validateSave() }
+        let dirty = await needsSaving()
+        if dirty || objectModel.dataInput.isDirty { try validateSave() }
     }
 
     package func saveUnsavedChanges(refreshView: Bool = true) async throws {

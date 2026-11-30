@@ -13,22 +13,15 @@ extension EnvironmentValues {
 
 struct WorldAtlasWorkspace: View {
     @Environment(\.atlasPaper) private var paper
-    @Environment(\.displayScale) private var displayScale
-    @Bindable var session: DocumentSession
-    let embedded: Bool
+    let session: DocumentSession
     let controlsHeight: CGFloat
     @State private var pointer: WorldAtlasPointer
     @State private var canvasSize = CGSize(width: 720, height: 480)
     @State private var drawables: [WorldAtlasDrawable] = []
     @State private var footprintBitmap: CGImage?
     @State private var overviewBitmaps: [Int: CGImage] = [:]
-    @State private var helpShown = false
-    static let instructions =
-        "Drag to pan. Scroll or pinch to zoom. Double-click a saved area to check its surface and move the scene camera while the map loads. Visible areas get priority and gain detail as you zoom in. M or Esc returns to 3D. Returning to the globe keeps progress and position. Refresh checks for new saved terrain. A checkerboard marks unknown coverage."
-
-    init(session: DocumentSession, embedded: Bool = false, controlsHeight: CGFloat = 0, pointer: WorldAtlasPointer = WorldAtlasPointer()) {
+    init(session: DocumentSession, controlsHeight: CGFloat = 0, pointer: WorldAtlasPointer = WorldAtlasPointer()) {
         self.session = session
-        self.embedded = embedded
         self.controlsHeight = controlsHeight
         _pointer = State(initialValue: pointer)
         _footprintBitmap = State(initialValue: session.atlas.footprint.flatMap(Self.footprint))
@@ -50,31 +43,9 @@ struct WorldAtlasWorkspace: View {
             paper: SIMD4(paper.linearRed, paper.linearGreen, paper.linearBlue, paper.opacity))
     }
     var body: some View {
-        Group {
-            if embedded {
-                annotatedCanvas
-            } else {
-                VStack(spacing: 0) {
-                    PixelActionLayout {
-                        PixelActionGroup {
-                            IconActionButton(CommandIcon.back.symbol, title: "Back · Esc", detail: "Return to 3D. Atlas progress and position are kept.") {
-                                session.closeAtlas()
-                            }
-                        }
-                        WorldAtlasNavigation(session: session)
-                        PixelActionGroup {
-                            IconActionButton("info.circle", title: "Atlas help", detail: Self.instructions) { helpShown.toggle() }
-                                .hintPopover(isPresented: $helpShown) {
-                                    Text(Self.instructions).font(Appearance.note).padding(12).frame(width: 280).background(Appearance.paper)
-                                }
-                        }
-                    }.padding(8)
-                    annotatedCanvas
-                }
-            }
-        }.background(Appearance.paper).frame(maxWidth: .infinity, maxHeight: .infinity)
-            .onAppear { if embedded, session.atlasShown { atlas.resume() } }
-            .onDisappear { if embedded { atlas.pause() } }
+        annotatedCanvas.background(Appearance.paper).frame(maxWidth: .infinity, maxHeight: .infinity)
+            .onAppear { if session.atlasShown { atlas.resume() } }
+            .onDisappear { if session.atlasShown { atlas.pause() } }
             .task(id: rasterRequest) { await prepareImages(rasterRequest) }
             .onChange(of: atlas.imageRevision) { _, _ in if atlas.images.isEmpty { drawables = [] } }
             .onChange(of: atlas.footprint, initial: true) { _, value in footprintBitmap = value.flatMap(Self.footprint) }
@@ -108,7 +79,7 @@ struct WorldAtlasWorkspace: View {
             .overlay(alignment: .topLeading) { WorldAtlasCursorReadout(atlas: atlas, pointer: pointer, canvasSize: canvasSize) }
             .overlay(alignment: .top) {
                 if WorldAtlasStatus.shown(atlas) {
-                    WorldAtlasStatus(atlas: atlas).padding(8).background(Appearance.paper).padding(.top, embedded ? controlsHeight : 8)
+                    WorldAtlasStatus(atlas: atlas).padding(8).background(Appearance.paper).padding(.top, controlsHeight)
                 }
             }
     }
@@ -220,7 +191,7 @@ private struct WorldAtlasCursorReadout: View {
         if let point = pointer.point {
             let world = atlas.viewport.world(at: SIMD2(Double(point.x), Double(point.y)), size: SIMD2(Double(canvasSize.width), Double(canvasSize.height)))
             let text = "X \(Int(floor(world.x)))  Z \(Int(floor(world.y)))"
-            if let rect = MapCursorReadout.rect(for: text, at: point, in: canvasSize) { MapCursorReadout(text: text, rect: rect) }
+            if let rect = MapCursorReadout.rect(in: canvasSize) { MapCursorReadout(text: text, rect: rect) }
         }
     }
 }
@@ -229,7 +200,8 @@ private struct WorldAtlasStatus: View {
     let atlas: WorldAtlasSession
 
     static func shown(_ atlas: WorldAtlasSession) -> Bool {
-        atlas.running || atlas.refinementProgress != nil || atlas.paused || atlas.stopped || atlas.failure != nil || atlas.pointFailure != nil
+        atlas.clearingCache || atlas.running || atlas.refinementProgress != nil || atlas.paused || atlas.stopped || atlas.failure != nil
+            || atlas.pointFailure != nil
     }
 
     var body: some View {
@@ -255,6 +227,7 @@ private struct WorldAtlasStatus: View {
     }
 
     private var statusTitle: String {
+        if atlas.clearingCache { return atlas.status }
         if let failure = atlas.failure { return failure }
         if atlas.paused { return "Map paused" }
         if atlas.stopped { return "Map stopped" }
@@ -275,11 +248,12 @@ struct WorldAtlasNavigation: View {
     @Bindable var session: DocumentSession
     private var atlas: WorldAtlasSession { session.atlas }
     var body: some View {
+        let clearing = atlas.clearingCache ? "The atlas cache is being cleared" : nil
         PixelActionGroup {
             IconActionButton(
                 CommandIcon.refresh.symbol, title: "Refresh saved world",
-                detail: "Read new saved terrain. Returning to the globe continues the existing overview.",
-                disabledReason: atlas.running ? "Finish the current overview before refreshing saved terrain" : nil
+                detail: "Read saved terrain with the current resource packs. Returning to the globe continues the existing overview.",
+                disabledReason: clearing ?? (atlas.running ? "Finish the current overview before refreshing saved terrain" : nil)
             ) { atlas.refresh() }
             IconActionButton(
                 atlas.paused ? CommandIcon.resume.symbol : CommandIcon.pause.symbol, title: atlas.paused ? "Resume atlas" : "Pause atlas",
@@ -294,8 +268,8 @@ struct WorldAtlasNavigation: View {
             ) { atlas.fit() }
             IconActionButton(
                 "trash", title: "Clear atlas cache", detail: "Remove the derived overview. The saved world, edits and history stay unchanged.",
-                disabledReason: atlas.running && !atlas.paused ? "Pause atlas preparation before clearing its cache" : nil
-            ) { atlas.clearCache() }
+                disabledReason: clearing ?? (atlas.running && !atlas.paused ? "Pause atlas preparation before clearing its cache" : nil)
+            ) { session.clearAtlasCache() }
         }
     }
 }

@@ -10,10 +10,10 @@ package struct RenderModel: @unchecked Sendable {
     let opaque: (buffer: any MTLBuffer, count: Int)?
     let translucent: (buffer: any MTLBuffer, count: Int)?
     let overlays: (buffer: any MTLBuffer, count: Int)?
-    let motions: EntityMotionBuffers?
+    let billboards: EntityBillboardBuffers?
     let blendOrder: BlendOrder?
     package var byteCount: Int {
-        (opaque?.buffer.length ?? 0) + (translucent?.buffer.length ?? 0) + (overlays?.buffer.length ?? 0) + (motions?.byteCount ?? 0)
+        (opaque?.buffer.length ?? 0) + (translucent?.buffer.length ?? 0) + (overlays?.buffer.length ?? 0) + (billboards?.byteCount ?? 0)
             + (blendOrder?.byteCount ?? 0)
     }
 
@@ -23,15 +23,15 @@ package struct RenderModel: @unchecked Sendable {
     ) throws -> Self {
         try check()
         guard value.opaque.count + value.translucent.count + value.overlays.count <= SelectionModel.faceLimit * 6,
-            value.motions.count <= Int(RenderMotionLimit), value.motions.allSatisfy(\.valid)
-        else { throw WorldError.invalid("Invalid model geometry or motion") }
+            value.billboards.count <= Int(RenderBillboardLimit), value.billboards.allSatisfy(\.valid)
+        else { throw WorldError.invalid("Invalid model geometry or billboards") }
         var twoSidedOpaque = false
         for (section, vertices) in [value.opaque, value.translucent, value.overlays].enumerated() {
             for (index, vertex) in vertices.enumerated() {
                 if index & 4095 == 0 { try check() }
                 guard let reference = UInt32(exactly: vertex.texture.w), reference <= RenderPreviewIntegerLimit,
-                    Int(RenderPreviewMotion(reference)) <= value.motions.count
-                else { throw WorldError.invalid("Invalid model motion references") }
+                    Int(RenderPreviewBillboard(reference)) <= value.billboards.count
+                else { throw WorldError.invalid("Invalid model billboard references") }
                 if section == 0 && !twoSidedOpaque, let flags = UInt32(exactly: vertex.position.w), flags & RenderSurfaceTwoSided != 0 {
                     twoSidedOpaque = true
                 }
@@ -46,15 +46,16 @@ package struct RenderModel: @unchecked Sendable {
         let opaque = try buffer(value.opaque)
         let translucent = try buffer(value.translucent)
         let overlays = try buffer(value.overlays)
-        let motions = try EntityMotionBuffers.prepare(value.motions, slots: RenderingResources.modelFrameSlots, device: device)
+        let billboards = try EntityBillboardBuffers.prepare(value.billboards, slots: RenderingResources.modelFrameSlots, device: device)
         let order =
             try translucent.map {
                 try BlendOrder.preview(
-                    value.translucent, buffer: $0.buffer, slots: RenderingResources.modelFrameSlots, device: device, motions: value.motions,
+                    value.translucent, buffer: $0.buffer, slots: RenderingResources.modelFrameSlots, device: device, billboards: value.billboards,
                     partitioned: true, check: check)
             } ?? nil
         try check()
         return Self(
-            owner: owner, twoSidedOpaque: twoSidedOpaque, opaque: opaque, translucent: translucent, overlays: overlays, motions: motions, blendOrder: order)
+            owner: owner, twoSidedOpaque: twoSidedOpaque, opaque: opaque, translucent: translucent, overlays: overlays, billboards: billboards,
+            blendOrder: order)
     }
 }

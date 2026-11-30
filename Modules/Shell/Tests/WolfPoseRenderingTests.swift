@@ -32,8 +32,7 @@ import simd
                 for (index, entry) in views.enumerated() {
                     let (name, direction) = entry
                     let frame = ModelFrame(
-                        texture: texture, eye: center + simd_normalize(direction) * radius * 3, center: center, aspect: 1, animatedTextures: false,
-                        animatedEntities: false, time: 0)
+                        texture: texture, eye: center + simd_normalize(direction) * radius * 3, center: center, aspect: 1, animatedTextures: false, time: 0)
                     func render() async -> [UInt8] {
                         await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
                             Task { await renderer.drawModel(frame, model: ready, completion: { done.resume() }) }
@@ -77,7 +76,7 @@ import simd
         await editing.projections.waitUntilIdle()
         let model = try XCTUnwrap(editing.projections.model)
         XCTAssertEqual(model.faces, 132)
-        XCTAssertTrue(model.motions.isEmpty)
+        XCTAssertTrue(model.billboards.isEmpty)
         XCTAssertEqual(entity.data, original)
         XCTAssertEqual(editing.documentRevision, revision)
         XCTAssertEqual(status.history, history)

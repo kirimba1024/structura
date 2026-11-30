@@ -28,7 +28,7 @@ package struct WorldDirectory: Sendable {
         guard let split = Self.splitDimension(root), dimension.id == split.id else { return root }
         let name = String(root.lastPathComponent.dropLast(split.suffix.count))
         let base = root.deletingLastPathComponent().appendingPathComponent(name, isDirectory: true)
-        guard FileManager.default.fileExists(atPath: base.appendingPathComponent("level.dat").path),
+        guard Self.hasLevelFile(base),
             Self.isDirectory(base.appendingPathComponent("region")) || Self.isDirectory(base.appendingPathComponent("dimensions/minecraft/overworld/region"))
         else { return root }
         return base
@@ -43,10 +43,10 @@ package struct WorldDirectory: Sendable {
     }
 
     package init(_ input: URL) throws {
-        var storage = input.standardizedFileURL
+        var storage = Self.resolvingLevelFile(input).standardizedFileURL
         var candidate = storage
         while true {
-            if FileManager.default.fileExists(atPath: candidate.appendingPathComponent("level.dat").path) {
+            if Self.hasLevelFile(candidate) {
                 if storage == candidate {
                     let modern = candidate.appendingPathComponent("dimensions/minecraft/overworld")
                     if let split = Self.splitDimension(candidate) {
@@ -87,8 +87,7 @@ package struct WorldDirectory: Sendable {
         if Self.splitDimension(base) == nil {
             for split in Self.splitDimensions {
                 let sibling = base.deletingLastPathComponent().appendingPathComponent(base.lastPathComponent + split.suffix, isDirectory: true)
-                guard FileManager.default.fileExists(atPath: sibling.appendingPathComponent("level.dat").path),
-                    Self.splitDimension(sibling)?.id == split.id
+                guard Self.hasLevelFile(sibling), Self.splitDimension(sibling)?.id == split.id
                 else { continue }
                 let storage = sibling.appendingPathComponent(split.folder, isDirectory: true)
                 if Self.isDirectory(storage.appendingPathComponent("region")) { values.append(WorldDimension(id: split.id, storage: storage)) }
@@ -137,7 +136,17 @@ package struct WorldDirectory: Sendable {
         return values.filter { Self.isDirectory($0.storage.appendingPathComponent("region")) }
     }
 
-    private static func isDirectory(_ file: URL) -> Bool {
+    package static func resolvingLevelFile(_ input: URL) -> URL {
+        guard input.lastPathComponent == "level.dat", !isDirectory(input) else { return input }
+        return input.deletingLastPathComponent()
+    }
+
+    static func hasLevelFile(_ directory: URL) -> Bool {
+        var isDirectory: ObjCBool = false
+        return FileManager.default.fileExists(atPath: directory.appendingPathComponent("level.dat").path, isDirectory: &isDirectory) && !isDirectory.boolValue
+    }
+
+    package static func isDirectory(_ file: URL) -> Bool {
         var directory: ObjCBool = false
         return FileManager.default.fileExists(atPath: file.path, isDirectory: &directory) && directory.boolValue
     }

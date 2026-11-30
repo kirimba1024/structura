@@ -28,6 +28,30 @@ final class BlockEditKernelTests: XCTestCase {
             sourceBytes: 0, fingerprint: 0, blockEntities: objects)
     }
 
+    func testEraseTargetsAPassengerAndKeepsTheVehicleTree() throws {
+        let passenger: NBT = .compound([
+            "id": .string("minecraft:zombie"), "UUID": .ints([0, 0, 0, 2]),
+            "Pos": .list(type: 6, [.double(3), .double(1), .double(3)]),
+        ])
+        let boat: NBT = .compound([
+            "id": .string("minecraft:boat"), "UUID": .ints([0, 0, 0, 1]),
+            "Pos": .list(type: 6, [.double(1), .double(1), .double(1)]), "Passengers": .list(type: 10, [passenger]),
+        ])
+        let source = ChunkColumn(
+            address: .init(x: 0, z: 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0,
+            entities: try WorldEntity.read(.list(type: 10, [boat]), dataVersion: 3955))
+        let point = BlockPosition(x: 3, y: 1, z: 3)
+        let edit = RegionEdit(selection: .init(point, point), removingEntities: false, cells: [point], removeCreatures: true)
+        let result = try EditPreparation.column(source, view: DocumentView(), edits: [edit], placements: [[]])
+        let kept = try XCTUnwrap(result.entities?.after.first)
+        XCTAssertEqual(kept.id, "minecraft:boat")
+        XCTAssertEqual(kept.data["UUID"], boat["UUID"])
+        XCTAssertEqual(kept.data["Passengers"]?.items.count, 0)
+        let vehicle = BlockPosition(x: 1, y: 1, z: 1)
+        let unsafe = RegionEdit(selection: .init(vehicle, vehicle), removingEntities: false, cells: [vehicle], removeCreatures: true)
+        XCTAssertThrowsError(try EditPreparation.column(source, view: DocumentView(), edits: [unsafe], placements: [[]]))
+    }
+
     func testNegativeSectionEditReportsExactCellsAndOnlyTouchedNBT() throws {
         let p = BlockPosition(x: -2, y: -2, z: -2)
         let outside = BlockPosition(x: -3, y: -3, z: -3)
@@ -126,15 +150,18 @@ final class BlockEditKernelTests: XCTestCase {
         XCTAssertEqual(view.column(source).blockEntities, source.blockEntities)
     }
 
-    func testEntityOnlyEditsDoNotGenerateSectionsAndStillRejectVersionMismatch() throws {
+    func testEntityOnlyEditsIgnoreUnusedBlocksButStillRejectEntityVersionMismatch() throws {
         let p = BlockPosition.zero
         let edit = RegionEdit(selection: BlockSelection(p, p), removingEntities: false)
         XCTAssertTrue(try BlockFill.changes(in: column(), edit: edit).isEmpty)
         let value = BlockClipboard(dataVersion: 3954, size: SIMD3(repeating: 1), palette: [stone], indices: [0], objects: [])
+        XCTAssertTrue(try BlockFill.changes(in: column(), edit: RegionEdit(selection: .init(p, p), pasting: value, blocks: false)).isEmpty)
+        let entity: NBT = .compound(["id": .string("minecraft:pig"), "Pos": .list(type: 6, [.double(0), .double(0), .double(0)])])
+        let entities = BlockClipboard(dataVersion: 3954, size: SIMD3(repeating: 1), palette: [.air], indices: [0], objects: [], entities: [entity])
         XCTAssertThrowsError(
-            try BlockFill.changes(
-                in: column(),
-                edit: RegionEdit(selection: BlockSelection(p, p), pasting: value, blocks: false)))
+            try EditPreparation.column(
+                column(), view: DocumentView(),
+                edits: [RegionEdit(selection: .init(p, p), pasting: entities, blocks: false)], placements: [[entity]]))
     }
 
     func testPreparedCountIsRelativeToCurrentPagesWhileSaveMaskIsRelativeToTheSource() throws {

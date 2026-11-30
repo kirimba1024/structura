@@ -1,0 +1,118 @@
+{
+  "date": "2026-11-28",
+  "scope": [
+    19,
+    49
+  ],
+  "status": "verified",
+  "checks": [
+    {
+      "command": "test TypedPlayerHistoryTests HistoryActionTests/testSelectiveRedoRefusesOverlapAndCutsOnlyTheInactiveBranchAfterThatEditIsUndone HistoryActionTests/testUndoOnlyRetainsAdjacentIndependentCellsAndItsCompensationHasNormalUndoRedo WorldSavePreservationTests WorldQuarantineTests WorldGrowthBiomeTests POISaveConflictTests LocalSaveTests/testOneNewColumnAfterOneHundredSavedColumnsPreparesAndRefreshesOnlyThatColumn EditingHistoryRetentionTests/testRevertingThePlayerAndSavingTheWorldKeepsAbandonedRedoOutOfBothHistories EditingHistoryRetentionTests/testNewPlayerBranchReleasesDiscardedWorldSelectionButKeepsItWhileRedoIsAvailable EditingHistoryRetentionTests/testNoOpPlayerInputKeepsRedoAndUnavailablePlayersRejectTravelBeforeAnyWorldChange SelectivePlayerHistoryTests/testPlayerInverseKeepsAnotherPlayerAndWorldWorkAndHasNormalUndoRedo --package-build-system native",
+      "pid": 9751,
+      "status": "failed",
+      "source_sha256": "aa33005b9d66fcb5b78316a037daf7a31a3b79d6494b78cef19fea8a598be40a",
+      "sources_unchanged": true,
+      "seconds": 111.771,
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "directory": "build/dev/runs/20261128T182036.285281Z-6f4346",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 9763,
+          "seconds": 51.688,
+          "log": "build/dev/runs/20261128T182036.285281Z-6f4346/package-tests.log",
+          "test_counts": {
+            "totalTestCount": 31,
+            "passedTests": 31,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 10114,
+          "seconds": 59.545,
+          "log": "build/dev/runs/20261128T182036.285281Z-6f4346/tests.log",
+          "test_counts": {
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    },
+    {
+      "command": "test EditingHistoryRetentionTests/testRevertingThePlayerAndSavingTheWorldKeepsAbandonedRedoOutOfBothHistories EditingHistoryRetentionTests/testNewPlayerBranchReleasesDiscardedWorldSelectionButKeepsItWhileRedoIsAvailable EditingHistoryRetentionTests/testNoOpPlayerInputKeepsRedoAndUnavailablePlayersRejectTravelBeforeAnyWorldChange SelectivePlayerHistoryTests/testPlayerInverseKeepsAnotherPlayerAndWorldWorkAndHasNormalUndoRedo --package-build-system native",
+      "pid": 10546,
+      "status": "passed",
+      "source_sha256": "c275b8eb9cb39d9d789598935e3fa6a9e5997ddd09afac42d687698d1b074698",
+      "sources_unchanged": true,
+      "seconds": 64.153,
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "directory": "build/dev/runs/20261128T182258.638479Z-acf4ae",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 10556,
+          "seconds": 63.559,
+          "log": "build/dev/runs/20261128T182258.638479Z-acf4ae/tests.log",
+          "test_counts": {
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    }
+  ],
+  "distinct_passed": {
+    "package": 31,
+    "offscreen_xcode": 4
+  },
+  "retry": {
+    "reason": "The new test referred to the NBT tab as .raw. The app test target did not compile until the test used .nbt.",
+    "changed_sources": [
+      "Modules/Shell/Tests/EditingHistoryRetentionTests.swift"
+    ]
+  },
+  "player_history": {
+    "scenario": "Apply two world edits, Undo the second, accept player NBT, revert the player, then Save the world and exercise ordinary Undo/Redo.",
+    "result": "Both histories discard the second world edit. Saving and replaying retain only the first world edit. The player source bytes stay identical."
+  },
+  "world_save": {
+    "terrain_reads_in_plan_per_existing_changed_column": {
+      "before": 2,
+      "after": 1
+    },
+    "terrain_payload_decodes_in_plan_per_existing_changed_column": {
+      "before": 2,
+      "after": 1
+    },
+    "count_method": "Source paths in WorldSavePlan and AnvilReader. Initial document snapshots and the final source check are separate from the plan.",
+    "one_new_column_after_100_previously_saved_columns": {
+      "affected_columns": 9,
+      "conflict_sources": 101,
+      "cpu_ms": 23.997,
+      "elapsed_ms": 27.927958326472435,
+      "files_prepared": 1,
+      "peak_rss_bytes": 44236800,
+      "peak_rss_growth_bytes": 212992,
+      "prepared_bytes": 28672,
+      "prepared_columns": 1,
+      "refreshed_columns": 1,
+      "scenario": "100 saved columns, then one new column",
+      "source_reader_calls": 1
+    },
+    "elapsed_scope": "One full Save, including publication, on the current Debug source tree."
+  },
+  "runtime_scope": "Temporary worlds and native offscreen testing",
+  "code_patches_sha256": {
+    "player-branch-verified-candidate.patch": "34d09e2e24b549367cdc556813294f00fb889135439618fe98b3292df0b7bca5",
+    "single-terrain-input.patch": "021b064f9fa23ec6f26fb4b390163ae0aadcb6467d379317f185b960eca121a2"
+  }
+}

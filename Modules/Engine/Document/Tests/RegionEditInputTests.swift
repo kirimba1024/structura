@@ -59,7 +59,7 @@ final class RegionEditInputTests: XCTestCase {
             to: RegionEdit(selection: selection, state: BlockCatalog.resolve("red_bed"), cells: [point]))
         XCTAssertThrowsError(try paired.selecting(paired.selection, shape: paired.shape, cells: [point], thickness: paired.thickness))
         XCTAssertThrowsError(try paired.selecting(selection, shape: paired.shape, cells: paired.cells, thickness: paired.thickness))
-        XCTAssertThrowsError(try paired.selecting(paired.selection, shape: .hollow, cells: paired.cells, thickness: paired.thickness))
+        XCTAssertThrowsError(try paired.selecting(paired.selection, shape: .shell, cells: paired.cells, thickness: paired.thickness))
         XCTAssertEqual(paired.cells?.count, 2)
         XCTAssertEqual(paired.shape, .box)
         XCTAssertEqual(paired.pairedPlacement.count, 1)

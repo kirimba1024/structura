@@ -7,16 +7,30 @@ import simd
 
 package enum EntityHeadPose: Equatable, Sendable {
     package enum Unavailable: Equatable, Sendable {
-        case model, joint, attachment, armorStand, flightHistory, bodyPitch, multipleHeads, nativeAnimation, savedPose, sleeping
+        case model, joint, attachment, armorStand, flightHistory, bodyPitch, multipleHeads, modelPose, savedPose, sleeping
     }
 
-    case available(origin: SIMD3<Double>, range: ClosedRange<Double>)
+    package struct Guide: Equatable, Sendable {
+        package let origin: SIMD3<Double>
+        package let forward: SIMD3<Double>
+        package let positivePitch: SIMD3<Double>
+
+        package init(origin: SIMD3<Double>, forward: SIMD3<Double>, positivePitch: SIMD3<Double>) {
+            self.origin = origin
+            self.forward = forward
+            self.positivePitch = positivePitch
+        }
+    }
+
+    case available(guide: Guide, range: ClosedRange<Double>)
     case unavailable(Unavailable)
 
-    package var origin: SIMD3<Double>? {
-        if case .available(let origin, _) = self { return origin }
+    package var guide: Guide? {
+        if case .available(let guide, _) = self { return guide }
         return nil
     }
+
+    package var origin: SIMD3<Double>? { guide?.origin }
 
     package var range: ClosedRange<Double>? {
         if case .available(_, let range) = self { return range }
@@ -26,14 +40,14 @@ package enum EntityHeadPose: Equatable, Sendable {
     private static func restriction(_ data: NBT) -> Unavailable? {
         let id = data["id"]?.text ?? ""
         if EntityAttachment.kind(for: id) != nil { return .attachment }
-        if HumanoidPose.admiring(data) { return .nativeAnimation }
+        if HumanoidPose.admiring(data) { return .modelPose }
         switch id {
         case "minecraft:armor_stand": return .armorStand
         case "minecraft:ender_dragon": return .flightHistory
         case "minecraft:dolphin", "minecraft:phantom", "minecraft:strider": return .bodyPitch
         case "minecraft:wither": return .multipleHeads
         case "minecraft:bat", "minecraft:breeze", "minecraft:cod", "minecraft:frog", "minecraft:hoglin", "minecraft:salmon", "minecraft:zoglin":
-            return .nativeAnimation
+            return .modelPose
         default: break
         }
         return SavedAnimalPose.locksHead(data) || ArmadilloPose.locksHead(data) ? .savedPose : nil
@@ -47,12 +61,16 @@ package enum EntityHeadPose: Equatable, Sendable {
         }
     }
 
+    private static func pitchSign(_ data: NBT, inverted: Bool) -> Double {
+        inverted && !EntityModelParts.isHorse(data) ? -1 : 1
+    }
+
     package static func rotation(_ original: Float, data: NBT, inverted: Bool) -> Float {
         guard data["id"]?.text == "minecraft:wither" || restriction(data) == nil,
             let pitch = data["Rotation"]?.items.dropFirst().first?.number, pitch.isFinite
         else { return original }
         let range = nativeRange(data)
-        let value = pitch * (inverted && !EntityModelParts.isHorse(data) ? -1 : 1)
+        let value = pitch * pitchSign(data, inverted: inverted)
         let angle = Float(max(range.lowerBound, min(range.upperBound, value))) * 0.017453292
         return (CamelPose.active(data) || ArmadilloPose.active(data) ? 0 : original) + angle
     }
@@ -84,16 +102,24 @@ package enum EntityHeadPose: Equatable, Sendable {
         else {
             return .unavailable(.joint)
         }
-        var point = anchor.columns.3
-        if let transform = appearance.modelTransform(entity) { point = transform * point }
+        let basis = appearance.modelTransform(entity).map { $0 * anchor } ?? anchor
         let coordinates = appearance.placement(yaw: appearance.bodyYaw)
-        let origin = entity.position + SIMD3<Double>(coordinates.point(SIMD3(point.x, point.y, point.z)))
-        let limits = range.lowerBound != -range.upperBound && NamedEntityPose.invertsLook(entity.data) ? -range.upperBound ... -range.lowerBound : range
-        return .available(origin: origin, range: limits)
+        func placed(_ column: SIMD4<Float>) -> SIMD3<Double> {
+            SIMD3<Double>(coordinates.point(SIMD3(column.x, column.y, column.z)))
+        }
+        let origin = entity.position + placed(basis.columns.3)
+        let zero = placed(.zero)
+        let inverted = NamedEntityPose.invertsLook(entity.data)
+        let guide = Guide(
+            origin: origin, forward: placed(-basis.columns.2) - zero,
+            positivePitch: (placed(basis.columns.1) - zero) * pitchSign(entity.data, inverted: inverted))
+        let limits = range.lowerBound != -range.upperBound && inverted ? -range.upperBound ... -range.lowerBound : range
+        return .available(guide: guide, range: limits)
     }
 
     package static func aim(_ entity: WorldEntity, models: ObjectModels?, to point: SIMD3<Double>) -> SIMD2<Double>? {
-        guard case .available(let origin, let range) = read(entity, models: models) else { return nil }
+        guard case .available(let guide, let range) = read(entity, models: models) else { return nil }
+        let origin = guide.origin
         guard entity.id == "minecraft:shulker" || DeathPose.active(entity) else {
             let look = EntityLook.aim(from: entity.position, head: origin, to: point, yaw: Double(entity.yaw))
             let flippedRoot = NamedEntityPose.active(entity.data)

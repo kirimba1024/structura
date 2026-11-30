@@ -1,5 +1,6 @@
 import MapsCore
 import Meshing
+import Synchronization
 import TestSupport
 import Voxel
 import WorldModel
@@ -9,6 +10,50 @@ import XCTest
 @testable import WorldModel
 
 final class PlacementPreparationTests: XCTestCase {
+
+    func testCaptureKeepsPaletteOrderAtNegativeSectionBoundaries() throws {
+        let origin = BlockPosition(x: -17, y: -17, z: -17)
+        let region = BlockSelection(origin, .init(x: -15, y: -15, z: -15))
+        let dirt = BlockState(name: "minecraft:dirt", properties: [:])
+        let stone = BlockState(name: "minecraft:stone", properties: [:])
+        let cave = BlockState(name: "minecraft:cave_air", properties: [:])
+        let uniformDirt = SectionPage(y: -2, palette: [dirt], indices: [UInt16](repeating: 0, count: 4096))
+        let uniformCave = SectionPage(y: -1, palette: [cave], indices: [UInt16](repeating: 0, count: 4096))
+        var cells = [UInt16](repeating: 0, count: 4096)
+        cells[BlockPosition(x: -16, y: -17, z: -17).index] = 1
+        cells[BlockPosition(x: -15, y: -17, z: -17).index] = 2
+        let mixed = SectionPage(y: -2, palette: [.air, .omitted, stone], indices: cells)
+        let pages: [ColumnAddress: [Int: SectionPage]] = [
+            .init(x: -2, z: -2): [-2: uniformDirt],
+            .init(x: -1, z: -2): [-2: mixed],
+            .init(x: -1, z: -1): [-1: uniformCave],
+        ]
+        let columns = Dictionary(
+            uniqueKeysWithValues: region.columns.map { address in
+                (address, ChunkColumn(address: address, dataVersion: 3955, sections: pages[address] ?? [:], sourceBytes: 0, fingerprint: 0))
+            })
+        let captured = try ClipboardCapture.read(region, columns: columns)
+        XCTAssertEqual(captured.palette, [dirt, stone, .air, cave])
+        XCTAssertEqual(captured.state(.zero), dirt)
+        XCTAssertNil(captured.state(.init(x: 1, y: 0, z: 0)))
+        XCTAssertEqual(captured.state(.init(x: 2, y: 0, z: 0)), stone)
+        XCTAssertEqual(captured.state(.init(x: 0, y: 0, z: 1)), .air)
+        XCTAssertEqual(captured.state(.init(x: 1, y: 1, z: 1)), cave)
+    }
+
+    func testTrimKeepsTheFrameWhenItsOnlyOccupantIsAnOutsideRoot() throws {
+        let root = NBT.compound([
+            "id": .string("minecraft:pig"),
+            "Pos": .list(type: 6, [.double(-0.25), .double(0.5), .double(0.5)]),
+        ])
+        let value = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(2, 1, 1), palette: [.air], indices: [0, BlockClipboard.omitted], objects: [], entities: [root])
+        let copy = try PlacementCleanup.trim(value)
+        XCTAssertEqual(copy.offset, .zero)
+        XCTAssertEqual(copy.value.size, value.size)
+        XCTAssertEqual(copy.value.indices, value.indices)
+        XCTAssertEqual(copy.value.entities, [root])
+    }
 
     func testAirPreparationPreservesMaterialsConnectionsAndTypedData() throws {
         let source = preparationSource()
@@ -165,6 +210,28 @@ final class PlacementPreparationTests: XCTestCase {
             XCTAssertEqual(previousCount, optimizedCount)
             print("PLACEMENT_PREPARATION cells=\(value.indices.count) previous_ms=\(previousMS) current_ms=\(optimizedMS)")
         }
+    }
+
+    func testSparseSourceMaskChecksCancellationInsideTheCellLoop() throws {
+        let origin = BlockPosition(x: -16, y: -16, z: -16)
+        var indices = [UInt32](repeating: 0, count: 8192)
+        indices[0] = BlockClipboard.omitted
+        let source = BlockClipboard(dataVersion: 3955, size: SIMD3(16, 32, 16), palette: [.air], indices: indices, objects: [])
+        let calls = Mutex(0)
+        XCTAssertThrowsError(
+            try source.sparsePositions(at: origin) {
+                let count = calls.withLock { count in
+                    count += 1
+                    return count
+                }
+                if count == 3 { throw CancellationError() }
+            }
+        ) { XCTAssertTrue($0 is CancellationError) }
+        XCTAssertEqual(calls.withLock { $0 }, 3)
+        let positions = try XCTUnwrap(source.sparsePositions(at: origin))
+        XCTAssertEqual(positions.count, 8191)
+        XCTAssertFalse(positions.contains(origin))
+        XCTAssertTrue(positions.contains(origin + SIMD3(15, 31, 15)))
     }
 
     func testSparseCopyRetainsOmittedCellsAndNeverExpandsTheMovedSource() throws {

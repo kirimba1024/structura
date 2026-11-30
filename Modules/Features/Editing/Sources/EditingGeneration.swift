@@ -13,10 +13,12 @@ import WorldModel
         let summary: String
         let requestedGenerator: StructureGenerator
         let requestedProfile: GenerationProfile
+        let requestedTerrainReach: Int
         let requestedSeed: Int
     }
 
     package var profile = GenerationProfile()
+    package var domeTerrainReach = GenerationProfile().depth
     package var selectedGenerator = StructureGenerator.ground
     package var seed = 0
     package private(set) var generator: StructureGenerator?
@@ -30,7 +32,8 @@ import WorldModel
 
     package var isCurrent: Bool {
         guard generator == selectedGenerator, preparedSeed == seed, let preparedProfile,
-            let prepared = try? preparedProfile.applicable(to: selectedGenerator), let requested = try? profile.applicable(to: selectedGenerator)
+            let prepared = try? preparedProfile.applicable(to: selectedGenerator),
+            let requested = try? requestedProfile(for: selectedGenerator).applicable(to: selectedGenerator)
         else { return false }
         return prepared == requested
     }
@@ -39,12 +42,13 @@ import WorldModel
         guard let generator, let previewID, let profile = preparedProfile, let seed = preparedSeed else { return nil }
         return Snapshot(
             generator: generator, profile: profile, seed: seed, previewID: previewID, summary: summary,
-            requestedGenerator: selectedGenerator, requestedProfile: self.profile, requestedSeed: self.seed)
+            requestedGenerator: selectedGenerator, requestedProfile: self.profile, requestedTerrainReach: domeTerrainReach, requestedSeed: self.seed)
     }
 
     func restore(_ value: Snapshot) {
         presented(value.generator, profile: value.profile, seed: value.seed, id: value.previewID, summary: value.summary)
         profile = value.requestedProfile
+        domeTerrainReach = value.requestedTerrainReach
         seed = value.requestedSeed
         selectedGenerator = value.requestedGenerator
     }
@@ -56,6 +60,12 @@ import WorldModel
         self.summary = summary
         preparedProfile = profile
         preparedSeed = seed
+    }
+
+    func requestedProfile(for generator: StructureGenerator) -> GenerationProfile {
+        var value = profile
+        if generator == .dome { value.depth = domeTerrainReach }
+        return value
     }
 }
 
@@ -79,18 +89,17 @@ extension EditingSession {
             preview == nil || hasGenerationPreview, let request = selectionRequest
         else { return }
         generationModel.selectedGenerator = generator
-        let profile = generationModel.profile
+        let profile = generationModel.requestedProfile(for: generator)
         let seed = generationModel.seed
         let targetVersion = selectionModel.targetVersion
         let structureBounds = documentBounds
         let files = files
         prepareAction(generator.rawValue) { document, _ in
-            let source = try await document.readSelection(request)
-            let layout = try await files.runCancellable { check in
-                try StructureGeneration.prepare(source.value, profile: profile.applicable(to: generator), check: check)
-            }
-            let region = BlockSelection(request.selection.lower + layout.bounds.lower, request.selection.lower + layout.bounds.upper)
-            try region.validateEdit()
+            try request.selection.validateEdit()
+            let effectiveProfile = try profile.applicable(to: generator)
+            let bounds = try StructureGeneration.contextBounds(for: request.selection.dimensions, profile: effectiveProfile)
+            let region = BlockSelection(request.selection.lower + bounds.lower, request.selection.lower + bounds.upper)
+            try region.validateRange()
             let contextRegion: BlockSelection
             if let bounds = structureBounds {
                 contextRegion = BlockSelection(
@@ -98,6 +107,11 @@ extension EditingSession {
                     BlockPosition(x: min(region.upper.x, bounds.upper.x), y: min(region.upper.y, bounds.upper.y), z: min(region.upper.z, bounds.upper.z)))
             } else {
                 contextRegion = region
+            }
+            try contextRegion.validateEdit()
+            let source = try await document.readSelection(request)
+            let layout = try await files.runCancellable { check in
+                try StructureGeneration.prepare(source.value, profile: effectiveProfile, check: check)
             }
             let contextRequest = SelectionRequest(selection: contextRegion)
             let context = if request == contextRequest { source } else { try await document.readSelection(contextRequest) }
@@ -114,7 +128,7 @@ extension EditingSession {
             guard selectionModel.targetVersion == targetVersion, selectionRequest == request, virtualStructure == nil,
                 seed == generationModel.seed, generator == generationModel.selectedGenerator,
                 preview == nil || hasGenerationPreview,
-                try profile.applicable(to: generator) == generationModel.profile.applicable(to: generator)
+                try profile.applicable(to: generator) == generationModel.requestedProfile(for: generator).applicable(to: generator)
             else { throw CancellationError() }
             let proposal = EditProposal.edit(result.edit(at: request.selection.lower), label: generator.rawValue)
             guard submit(proposal, immediately: false) else { return }

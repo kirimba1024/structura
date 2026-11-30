@@ -8,10 +8,50 @@ import Voxel
 import WorldModel
 
 extension EditingSession {
-    package var replacingPresentedPreview: Bool {
+    struct EntityMotion {
+        let base: WorldEntity
+        let plan: EntityTransformPlan
+        let shape: EntityShape?
+        var following = true
+        var offset: SIMD3<Double> { plan.after.position - base.position }
+    }
+
+    package var entityMotionOffset: SIMD3<Double> { entityMotion?.offset ?? .zero }
+
+    @discardableResult package func showEntityMotion(_ plan: EntityTransformPlan) -> Bool {
+        guard let ready = presentedPreview, ready.generation == previewGeneration, ready.render != nil,
+            case .entity(let base) = ready.proposal, base.before == plan.before,
+            case .compound(var fields) = base.after.data, case .compound(var next) = plan.after.data
+        else { return false }
+        fields["Pos"] = nil
+        next["Pos"] = nil
+        guard fields == next else { return false }
+        entityMotion = EntityMotion(base: base.after, plan: plan, shape: ready.shape?.translated(by: plan.after.position - base.after.position))
+        return true
+    }
+
+    package func finishEntityMotion() {
+        guard let motion = entityMotion, motion.following else { return }
+        if motion.plan.after == motion.base {
+            entityMotion = nil
+        } else {
+            entityMotion?.following = false
+            replacePreview(.entity(motion.plan), accepting: previewDataInput, keepingEntityMotion: true)
+        }
+    }
+
+    var previewNeedsPreparation: Bool {
         _ = previewDetail
-        guard preview != nil, previewWork.running, let generation = presentedPreview?.generation else { return false }
-        return generation != previewGeneration
+        return (preview != nil || placement.hint != nil) && presentedPreview?.generation != previewGeneration
+    }
+
+    package var replacingPresentedPreview: Bool {
+        preview != nil && presentedPreview?.generation != nil && previewNeedsPreparation
+    }
+
+    package func resumePreviewPreparation() {
+        guard !retired, !previewWork.running, previewFailure == nil, previewNeedsPreparation else { return }
+        updatePreviewGeometry()
     }
 
     package func updatePreviewGeometry() {
@@ -54,7 +94,13 @@ extension EditingSession {
         } else if materials == nil, let proposal {
             presentPreview(PreviewPresentation(proposal: proposal, shape: nil, render: nil, pivot: pivot))
         }
-        previewWork.start(coalescing: proposal?.brush == true || reusedBody) { [self] request in
+        let coalescesEntities =
+            switch proposal {
+            case .entity, .entityGroup: true
+            default: false
+            }
+        let replacesVisibleMove = waitsForMovedStructurePreview
+        previewWork.start(coalescing: proposal?.brush == true || reusedBody && !replacesVisibleMove || coalescesEntities) { [self] request in
             guard let proposal else {
                 _ = try? await show(nil)
                 return
@@ -81,22 +127,34 @@ extension EditingSession {
                 }
                 let edits = try proposal.validatedEdits()
                 guard !edits.isEmpty else {
-                    describePreview(proposal.label + " · Apply or Cancel")
+                    _ = try await show(nil)
+                    guard
+                        publishPreview(
+                            PreviewPresentation(proposal: proposal, shape: nil, render: nil, pivot: pivot, generation: generation),
+                            detail: proposal.label + " · Apply or Cancel", request: request)
+                    else { return }
                     projections.preparePreview(proposal.label + " · bounds preview")
                     return
                 }
                 if case .entityGroup(let plan) = proposal {
-                    let context = try await previewPool.run { try EntityPreview.lightColumns(for: plan.after?.entities ?? plan.before.entities) }
+                    let context = try await previewPool.run { try EntityPreview.contextColumns(for: plan.before.entities + (plan.after?.entities ?? [])) }
                     let prepared = try await document.prepareEdit(edits, label: proposal.label, context: context)
                     let edit = prepared.edit
-                    guard await document.matches(edit), previewWork.accepts(request), previewGeneration == generation, !retired else { return }
+                    guard await document.matches(edit), previewWork.accepts(request), !retired else { return }
                     preparedCommand = edit
                     var geometry: PreviewGeometry?
                     if let materials {
-                        geometry = try await previewPool.runCancellable { check in
-                            try EntityPreview.group(
-                                before: plan.before.entities, after: plan.after?.entities ?? [], materials: materials, columns: prepared.after, check: check)
+                        let previous = entityPreviewReuse
+                        let ready = try await previewPool.runCancellable { check in
+                            var reuse = previous
+                            let ready = try EntityPreview.prepared(
+                                before: prepared.before, after: prepared.after, origin: plan.after?.bounds.lower ?? plan.before.bounds.lower,
+                                materials: materials, showsRemovals: plan.after == nil, reuse: &reuse, check: check)
+                            return (ready, reuse)
                         }
+                        guard await document.matches(edit), previewWork.accepts(request), !retired else { return }
+                        entityPreviewReuse = ready.1
+                        geometry = ready.0.geometry
                     }
                     guard await document.matches(edit), previewWork.accepts(request), previewGeneration == generation, !retired else { return }
                     let render = try await show(geometry)
@@ -107,10 +165,10 @@ extension EditingSession {
                     return
                 }
                 if case .entity(let plan) = proposal {
-                    let context = try await previewPool.run { try EntityPreview.lightColumns(for: [plan.after]) }
+                    let context = try await previewPool.run { try EntityPreview.contextColumns(for: [plan.before, plan.after]) }
                     let preparation = try await document.prepareEdit(edits, label: proposal.label, context: context)
                     let edit = preparation.edit
-                    guard await document.matches(edit), previewWork.accepts(request), previewGeneration == generation, !retired else { return }
+                    guard await document.matches(edit), previewWork.accepts(request), !retired else { return }
                     preparedCommand = edit
                     guard let materials else {
                         guard
@@ -121,19 +179,21 @@ extension EditingSession {
                         _ = try? await show(nil)
                         return
                     }
-                    var bed: BlockState?
-                    if LivingRootPose.asleep(plan.after), let position = LivingRootPose.sleepingPosition(plan.after.data) {
-                        bed = try await document.column(position.column).flatMap { LivingRootPose.bed(at: position, in: $0) }
+                    let previous = entityPreviewReuse
+                    let ready = try await previewPool.runCancellable { check in
+                        var reuse = previous
+                        let ready = try EntityPreview.prepared(
+                            before: preparation.before, after: preparation.after, origin: try BlockPosition.containing(plan.after.position),
+                            materials: materials, inspected: plan.after, showsRemovals: false, reuse: &reuse, check: check)
+                        return (ready, reuse)
                     }
-                    let prepared = try await previewPool.runCancellable { [bed] check in
-                        try EntityPreview.build(
-                            before: plan.before, after: plan.after, materials: materials, bed: bed, columns: preparation.after, check: check)
-                    }
+                    guard await document.matches(edit), previewWork.accepts(request), !retired else { return }
+                    entityPreviewReuse = ready.1
                     guard await document.matches(edit), previewWork.accepts(request), previewGeneration == generation, !retired else { return }
-                    let render = try await show(prepared.geometry)
+                    let render = try await show(ready.0.geometry)
                     guard await document.matches(edit) else { return }
                     publishPreview(
-                        PreviewPresentation(proposal: proposal, shape: prepared.shape, render: render, edit: edit, generation: generation),
+                        PreviewPresentation(proposal: proposal, shape: ready.0.shape, render: render, edit: edit, generation: generation),
                         detail: edit.summary + " · destination preview", request: request)
                     return
                 }
@@ -143,6 +203,7 @@ extension EditingSession {
                         return ([], error.localizedDescription)
                     }
                 }
+                guard previewWork.accepts(request), previewGeneration == generation, !retired else { return }
                 let groups = grouped.0
                 if hasGenerationPreview, let reason = grouped.1 { throw WorldError.invalid(reason) }
                 let surroundings = Set(
@@ -155,13 +216,16 @@ extension EditingSession {
                 bindPlacementBody(prepared.edit, generation: generation)
                 if preview != nil, !prepared.edit.hasChanges {
                     _ = try await show(nil)
-                    let message = "No blocks would change. Cancel this preview to adjust the operation."
+                    let message =
+                        isReplacementPreview
+                        ? "No blocks would change. Adjust From, To, conditions or the selected area."
+                        : "No blocks would change. Cancel this preview to adjust the operation."
                     guard await document.matches(prepared.edit),
                         publishPreview(
                             PreviewPresentation(proposal: proposal, shape: nil, render: nil, pivot: pivot, edit: prepared.edit, generation: generation),
                             detail: message, request: request)
                     else { return }
-                    projections.preparePreview(message)
+                    if previewWork.accepts(request) { projections.preparePreview(message) }
                     return
                 }
                 guard let materials, !groups.isEmpty else {
@@ -175,13 +239,31 @@ extension EditingSession {
                     _ = try? await show(nil)
                     return
                 }
-                let geometry = try await previewPool.runCancellable { check in
-                    var geometry = try EditPreview.geometry(
-                        groups, before: prepared.before, after: prepared.after, materials: materials, showsRemovals: proposal.showsRemovals, check: check)
-                    geometry.remeshColumns = prepared.edit.remeshColumns
-                    if proposal.showsRemovals { return geometry }
-                    return try geometry.destinationOnly(check: check)
+                let keepsBrushOutline = proposal.brush && strokeOutline != nil
+                let geometry: PreviewGeometry
+                do {
+                    if keepsBrushOutline, let changeCount = prepared.edit.blockChangeCount, changeCount > EditPreview.changedCellLimit {
+                        throw PreviewGeometryLimit.changedCells
+                    }
+                    geometry = try await previewPool.runCancellable { check in
+                        var geometry = try EditPreview.geometry(
+                            groups, before: prepared.before, after: prepared.after, materials: materials, showsRemovals: proposal.showsRemovals, check: check)
+                        geometry.remeshColumns = prepared.edit.remeshColumns
+                        if proposal.showsRemovals { return geometry }
+                        return try geometry.destinationOnly(check: check)
+                    }
+                } catch let limit as PreviewGeometryLimit where keepsBrushOutline {
+                    guard await document.matches(prepared.edit), previewWork.accepts(request), previewGeneration == generation, !retired else { return }
+                    _ = try await show(nil)
+                    guard await document.matches(prepared.edit),
+                        publishPreview(
+                            PreviewPresentation(proposal: proposal, shape: nil, render: nil, pivot: pivot, edit: prepared.edit, generation: generation),
+                            detail: prepared.edit.summary + " · bounds outline", request: request)
+                    else { return }
+                    projections.preparePreview(limit.localizedDescription)
+                    return
                 }
+                guard previewWork.accepts(request), previewGeneration == generation, !retired else { return }
                 let inspection = try await previewPool.runCancellable { check -> BlockClipboard? in
                     guard proposal.displayedEntity == nil, proposal.extent.volume <= SelectionModel.cellLimit,
                         proposal.extent.columns.allSatisfy({ prepared.after[$0] != nil })
@@ -214,6 +296,11 @@ extension EditingSession {
                 if inspection == nil, proposal.displayedEntity == nil { projections.preparePreview("Preview model is unavailable for this selection") }
             } catch is CancellationError {
             } catch {
+                if waitsForMovedStructurePreview, previewWork.accepts(request), previewGeneration == generation, !retired {
+                    presentPreview(presentedPreview, detail: error.localizedDescription, failure: error.localizedDescription)
+                    issues?.report("Unable to prepare the preview: " + error.localizedDescription, code: "preview.prepare", operation: operations.diagnosticID)
+                    return
+                }
                 var retainedCommand: PreparedDocumentEdit?
                 if let preparedCommand, await document.matches(preparedCommand) { retainedCommand = preparedCommand }
                 guard

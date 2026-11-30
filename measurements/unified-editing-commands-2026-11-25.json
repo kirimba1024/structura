@@ -1,0 +1,81 @@
+{
+  "task": "UNIFY25",
+  "date": "2026-11-25",
+  "status": "passed",
+  "behavior": [
+    "Copy/Paste replaces Duplicate.",
+    "Properties is the single selection data entry; Inventory, Equipment, Fields and Raw NBT remain inside the editor.",
+    "Paste uses the current options; new clipboard acquisition and Reset restore defaults.",
+    "Copy count changes use the current brush content without replacing its separate clipboard."
+  ],
+  "verification": {
+    "configuration": "Debug",
+    "scope": "Headless package tests and offscreen native UI; temporary fixtures only.",
+    "command": "./dev test CopyContentOwnershipTests PasteWorkflowTests PinnedPlacementWorkflowTests SelectionActionsTests/testEachTargetUsesOneContextWithoutASidebarAndDoesNotChangeTheFixture WorkspaceEditorModeTests/testCopyPasteChoosesPaintAndMoveChoosesSelect PreparedPreviewInspectionTests/testCopyAndPasteKeepTheirPreparedContentAndCancelDoesNotChangeTheDocument CurrentInteractionTests/testPasteGhostFollowsCursorBeforeAndAfterPlacingACopy CurrentInteractionTests/testDroppedItemPasteKeepsFractionalCursorPositionAndImmediateMoveHasOneUndo SceneEditingRegressionTests/testPasteBeyondTheEdgeGrowsAndUndoRestoresTheOriginalBounds EditingRefinementTests/testImmediatePasteDoesNotWaitForAnUnfinishedCursorHint InteractionLifetimeTests/testQuitAndContinueKeepPasteAndItsShownGhost InteractionLifetimeTests/testExitReviewKeepsAPinnedCopyAndApplyReturnsToTheSameBrush GestureCompletionTests/testPasteAllowsUndoAndRedoThroughTheSharedCommands SelectDataWorkspaceTests SelectionInformationAndDataTests/testSingleRegionAndGroupUseOneDataScopeAcrossAllTabsAndBulkInventoryHasNoEntityPicker SelectionInformationAndDataTests/testSharedGroupPreviewAndImmediateEachPreserveForeignDataSaveReopenAndUndoOnce WorkspaceNavigationTests/testSelectedPlayerOpensItsDataAndLeavingCancelsAPendingRequest InterfaceTests/testSelectionActionsKeepOnePropertiesEntryAndAllCommandsReachable InterfaceTests/testInspectorIconPagesKeepTheReferenceAndCoordinatesInsideTheSamePanel PlacementIsolationTests/testPasteApplyAndUndoKeepTheCopiedObjectCategoryWithoutFallingBackToBlockPainting PlacementIsolationTests/testLateStructurePlacementCannotExitANewerSourceModeOrDiscardTheWorldsPreview ToolNavigationOwnershipTests WorkspaceKeyOwnershipTests/testEveryWorkspaceKeyAndRepeatBelongsToTheFocusedNativeText WorkspaceContextTests/testEscapeClosesTheCurrentStepBeforeLeavingIsolation WorkspaceEditorModeTests/testSwitchingToolsDiscardsOnlyTheUnfinishedPreviewOrStroke InteractionCorrectionsTests/testDataEditorIdentifiesItsRealBlockEntityGroupAndTemplateAcrossViews DataEntryBoundaryTests/testPlayerListRoutesToTheSharedFormWithPendingSlotAndSeparateSave",
+    "run": "build/dev/runs/20261125T082431.948320Z-930b51",
+    "pid": 6576,
+    "seconds": 56.029,
+    "source_sha256": "1dc4d101f167edab165bfec1a41414de231bd79b520cdd75cf701ff28eb69744",
+    "head": "dd3b409b588d601ac5e28d42018707ff21e86ea6",
+    "steps": [
+      {
+        "name": "package-tests",
+        "status": "passed",
+        "pid": 6584,
+        "seconds": 7.664,
+        "tests": {
+          "totalTestCount": 5,
+          "passedTests": 5,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      },
+      {
+        "name": "tests",
+        "status": "passed",
+        "pid": 6726,
+        "seconds": 47.985,
+        "tests": {
+          "totalTestCount": 48,
+          "passedTests": 48,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      }
+    ]
+  },
+  "source_files_sha256": {
+    "Modules/Features/Editing/Sources/EditingSession.swift": "c016b95a8b81076396e4a4dfeb34c80a4752866b7fa7f1640590381e781fa60b",
+    "Modules/Features/Editing/Sources/EditingPlacement.swift": "d5a815af5d56700f9bd61a8cd711e2c2940b43aebb67292b5174a2b2f3ebcbbc",
+    "Modules/Features/Editing/Sources/StampPlacement.swift": "cf42070ef1d70a07150019c7763a153937c0c97782435d5e32f5ba8752c9390a",
+    "Modules/Features/Editing/Sources/SelectionInformation.swift": "536f877e9816fd99f784d18210f57842aafbd7eae90d9dfb68b68a0e5b4d264e",
+    "Modules/Features/Editing/Composition/ClipboardPanel.swift": "09bdb773a833fc1108b66174385e09bdb045f26ec06e096878b56fcd821bad65",
+    "Modules/Features/Editing/Composition/EditingPanel.swift": "efcb1f8ab27d6cf7a8efef57a0cd5ee0b8099965a5acef574a5a5a88b0ad88ee",
+    "Modules/Features/Editing/Composition/SelectionInformationPanel.swift": "da6590a948d6d675a0229e74207acee0398068a992989fbd3f24b0729b2e9a91",
+    "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "752f223c97ebff8e9481067abd277117927962935f91a46b2054a9d21cd02303",
+    "Modules/Features/DataEditing/Composition/PlayersPanel.swift": "c8c089a2902e4e1caf47c88ca6ad27d215bbee94a2eb7271bfc9d28ef8c91ed1",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "473776c438d4aa886ead86903214343c8f4452f9a39c51a1cb91fb6738ffc8fe",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "8f6490dbd7958825d6fa7be1b59e6e959847606ba1bbc205755905dc7a594a13",
+    "Modules/Shell/Sources/App/WorkspaceEditing.swift": "12b2692a39d35e0e578980decb2b90ffce894b65969d7bfe82e0b45eea6c2590",
+    "Modules/Shell/Sources/App/SelectionMenuPresenter.swift": "f871f6d3aeb2159547d6c29448c5af42ec6be0f6ef88c791f8d773f03193192d",
+    "Modules/Shell/Sources/App/ApplicationMenu.swift": "76ddf657ba24e0c78c78be743691c94305a87f408655e108e36c7ca331248fd6",
+    "Modules/Features/Editing/Tests/CopyContentOwnershipTests.swift": "e4fb02dfe4cdeee1b60696bafe9ddcbe7eec3ed01132967c7acd64031e0812b9",
+    "Modules/Shell/Tests/PasteWorkflowTests.swift": "25231582665a0fd626038e503bc104ff2698a6345006dc40e0fd3c10da17c375",
+    "Modules/Shell/Tests/SelectionActionsTests.swift": "7c0ce24ed7bada3adfd1370f1f4840954d354a0488b76072da2d9a5778086cdc",
+    "Modules/Shell/Tests/SelectionInformationAndDataTests.swift": "8707b408e48e3edd540d49820eccbf147faac225206800ffef3b6b460178cfc4",
+    "Modules/Shell/Tests/SelectDataWorkspaceTests.swift": "5f4610d26fed96f6e8dfc229c4f2595e72da033da020d7d0d8c96137c6b264a7",
+    "Modules/Shell/Tests/InterfaceTests.swift": "59ed0de553cbb330e6a0a201c54cbee73d175980190e254ee325026ed68d230f",
+    "Modules/Shell/Tests/DataEntryBoundaryTests.swift": "76802fd1294bfb271656185f4a47ab114d209e8ba8e95aab64888e6a95a6eff5",
+    "Modules/Engine/WorldFiles/Tests/SpongeBiomeHistoryTests.swift": "4c052cb050859873ebf020d50ee9541cd777ae055ecee2e446907299cdb3e2c6"
+  },
+  "retries": [
+    "Initial builds stopped on newly added Sponge biome sources/tests. Formats annotation was corrected in the shared tree; three BlockPosition test expressions were corrected for compilation.",
+    "Two legacy test expectations were updated for explicit Paste Reset and Frame outside Paint settings."
+  ],
+  "resources": {
+    "shared_runner": true,
+    "jobs": 2,
+    "extra_project_copies": 0,
+    "extra_build_caches": 0
+  }
+}

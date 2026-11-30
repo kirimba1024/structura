@@ -9,7 +9,8 @@ package struct RenderPreview: @unchecked Sendable {
     package let overlays: (buffer: any MTLBuffer, count: Int)?
     var translucent: (buffer: any MTLBuffer, count: Int)?
     var blendOrder: BlendOrder?
-    var motions: EntityMotionBuffers?
+    var billboards: EntityBillboardBuffers?
+    var faceOrigins: (buffer: any MTLBuffer, overlays: Int, translucent: Int)? = nil
     package let origin: BlockPosition
     package let entities: Set<Data>
     package let maskedColumns: Set<ColumnAddress>
@@ -43,7 +44,8 @@ package struct RenderPreview: @unchecked Sendable {
     }
     package var byteCount: Int {
         (geometry?.buffer.length ?? 0) + (overlays?.buffer.length ?? 0) + (translucent?.buffer.length ?? 0) + mask.buffer.length + (blendOrder?.byteCount ?? 0)
-            + (motions?.byteCount ?? 0)
+            + (billboards?.byteCount ?? 0)
+            + (faceOrigins?.buffer.length ?? 0)
     }
     package init(
         geometry: (buffer: any MTLBuffer, count: Int)?, overlays: (buffer: any MTLBuffer, count: Int)?, origin: BlockPosition, entities: Set<Data>,
@@ -80,13 +82,14 @@ package struct RenderPlacementBody: Sendable {
         let extent = BlockSelection(origin, origin + (size &- SIMD3(repeating: 1)))
         var result = RenderPreview(
             geometry: preview.geometry, overlays: preview.overlays, origin: origin, entities: masksTerrain ? preview.entities : [],
-            maskedColumns: Set(extent.columns).union(preview.sourceMaskedColumns),
+            maskedColumns: masksTerrain ? Set(extent.columns).union(preview.sourceMaskedColumns) : [],
             mask: (preview.mask.buffer, masksTerrain ? preview.mask.count : 0, preview.mask.origin + delta),
             effects: preview.effects.map { $0.translated(SIMD3<Double>(delta)) }, remeshColumns: remeshColumns,
             sourceMaskOrigin: preview.sourceMaskOrigin, sourceMaskedColumns: preview.sourceMaskedColumns)
         result.translucent = preview.translucent
         result.blendOrder = preview.blendOrder
-        result.motions = preview.motions
+        result.billboards = preview.billboards
+        result.faceOrigins = preview.faceOrigins
         result.bounds = [extent] + preview.bounds.dropFirst()
         return result
     }

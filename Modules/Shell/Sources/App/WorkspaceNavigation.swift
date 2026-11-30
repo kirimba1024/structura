@@ -6,17 +6,14 @@ import Voxel
 import WorldModel
 
 enum WorkspaceCommand: CaseIterable, Hashable {
-    case findObjects, players, diagnostics, editData, editEntities, studySelection, individual, structure, selectionActions
+    case findObjects, players, diagnostics, editData, structure, selectionActions
 
     var title: String {
         switch self {
         case .findObjects: "Find objects…"
         case .players: "Players…"
         case .diagnostics: "Inspect crash report…"
-        case .editData: "Properties of selected object…"
-        case .editEntities: "Edit entities in selection…"
-        case .studySelection: "Study selection…"
-        case .individual: "Edit selected object"
+        case .editData: "Properties…"
         case .structure: "Isolate · U"
         case .selectionActions: "Selection actions · I"
         }
@@ -29,11 +26,7 @@ enum WorkspaceCommand: CaseIterable, Hashable {
             "Saved players\nChoose a saved player profile to inspect its position, inventory and equipment. Players are separate from placeable entities."
         case .diagnostics: "Inspect crash report\nRead a Minecraft crash report to locate and inspect the affected world data."
         case .editData:
-            "Edit selected data\nEdit the selected block, entity or player. A region or entity group keeps one shared entity scope across all data tabs."
-        case .editEntities:
-            "Edit entities in selection\nEdit all saved entities inside the selected region, including dropped items and effects. Terrain blocks stay unchanged."
-        case .studySelection: "Study selection\nInspect the selected object or region without changing its saved contents."
-        case .individual: "Edit selected object\nOpen Properties, Inventory and NBT for this selected block, entity or saved player in Select."
+            "Properties\nEdit this selection's properties, inventory, fields and Raw NBT in one editor. For a region, choose Blocks or Entities explicitly; all tabs keep that data scope."
         case .structure: "Isolate · U\nOpen your independent room for building, opening and saving structures. Other pending work stays in its document."
         case .selectionActions: "Selection actions · I\nOpen actions and exact values near the selected object. Right-click opens the same menu."
         }
@@ -42,12 +35,14 @@ enum WorkspaceCommand: CaseIterable, Hashable {
     @MainActor func enabled(in session: DocumentSession) -> Bool { disabledReason(in: session) == nil }
 
     @MainActor func disabledReason(in session: DocumentSession) -> String? {
+        if session.application.resourcesChanging { return "Wait for textures and models to finish updating" }
         if session.commandContext == .jigsaw { return "Jigsaw is view only" }
         if let restriction = session.workshop.documentCommandRestriction { return restriction }
         guard session.canNavigateWorkspace, let editing = session.editing else { return "Open an active world or structure first" }
         switch self {
         case .diagnostics: return nil
         case .selectionActions:
+            if session.isFlying { return "Return to Cursor to use selection actions" }
             return session.selectionActionsTarget == nil ? "Use Select to choose a block, region or entity in the scene first" : nil
         case .structure: return session.isolateWorkspaceUnavailable
         case .findObjects:
@@ -55,16 +50,13 @@ enum WorkspaceCommand: CaseIterable, Hashable {
             if editing.busy || editing.fileBusy { return "Wait for the current edit or file operation to finish" }
             return nil
         case .players: return session.players.world == nil ? "Saved player profiles are available in world documents" : nil
-        case .studySelection:
-            return editing.selection != nil || editing.virtualStructure != nil || session.scenePlayer.selected != nil ? nil : "Select an object or region first"
-        case .individual, .editData, .editEntities:
+        case .editData:
             if editing.busy || editing.fileBusy { return "Wait for the current edit or file operation to finish" }
             if editing.preview != nil || session.entityTransform.hasPlayerPreview { return "Apply or cancel the current preview first" }
             if editing.brushModel.strokeActive { return "Finish or cancel the brush stroke first" }
-            if self == .individual, !session.hasIndividualSelection { return "Select one block, entity or saved player first" }
             if editing.virtualStructure != nil { return "Place the virtual structure before editing its saved data" }
             if editing.selection != nil || editing.selectedGroup != nil { return nil }
-            if self != .editEntities, session.scenePlayer.selected != nil {
+            if session.scenePlayer.selected != nil {
                 return session.players.busy ? "Wait for the player profile to finish loading" : nil
             }
             return "Select an object or region first"
@@ -80,17 +72,7 @@ enum WorkspaceCommand: CaseIterable, Hashable {
             session.releaseInput()
             session.sheet = .players
         case .diagnostics: session.openTools(.diagnostics)
-        case .studySelection:
-            if session.editing?.regionRequest != nil {
-                session.isolateSelection()
-            } else if session.hasIndividualSelection {
-                session.openIndividual()
-            } else {
-                session.isolateSelection()
-            }
-        case .individual: session.openIndividual()
         case .structure: session.showIsolate()
-        case .editEntities: session.openDataEditor(entities: true)
         case .editData:
             if session.editing?.selection == nil, session.scenePlayer.selected != nil { session.editSelectedPlayer() } else { session.openDataEditor() }
         }
@@ -103,13 +85,15 @@ enum WorkspaceDestination: Equatable {
     case atlas
     case tools(ToolSection)
     case data(DataEditorContext)
+
+    var dataContextID: UUID? { if case .data(let context) = self { context.id } else { nil } }
 }
 
 enum WorkspaceCommandContext: Equatable {
     case document, jigsaw
 }
 
-enum WorkspaceEditorMode { case select, paint, terrain, erase, search, isolate, jigsaw, wiki }
+enum WorkspaceEditorMode { case select, paint, terrain, erase, search, jigsaw, wiki }
 
 extension DocumentSession {
     var commandContext: WorkspaceCommandContext {
@@ -118,9 +102,11 @@ extension DocumentSession {
 
     var showsScene: Bool {
         guard workshop.documentCommandRestriction == nil else { return false }
-        if workshop.isJigsawRoom, workshop.activeEditor == nil { return false }
+        if workshop.isJigsawRoom, workshop.activeEditor == nil, !isEmptyJigsaw { return false }
         switch destination {
-        case .scene, .tools(.wiki), .tools(.search), .tools(.generation), .tools(.cleanup), .tools(.extrusion): return true
+        case .scene, .tools(.wiki), .tools(.search), .tools(.generation), .tools(.cleanup), .tools(.shape), .tools(.layers), .tools(.space), .tools(.bounds),
+            .tools(.projections):
+            return true
         default: return false
         }
     }
@@ -129,9 +115,6 @@ extension DocumentSession {
 
     var editorMode: WorkspaceEditorMode? {
         if commandContext == .jigsaw { return .jigsaw }
-        if case .scene = destination {
-            if isIsolatedWorkspace || editing?.isolation != nil { return .isolate }
-        }
         if case .scene = destination, let editing {
             return switch editing.brushModel.pointerTool {
             case .select: .select
@@ -150,7 +133,7 @@ extension DocumentSession {
 
     var selectedPointerTool: PointerTool? {
         switch destination {
-        case .scene, .tools(.wiki), .tools(.search), .tools(.extrusion): editing?.brushModel.pointerTool
+        case .scene, .tools(.wiki), .tools(.search): editing?.brushModel.pointerTool
         default: nil
         }
     }
@@ -165,15 +148,14 @@ extension DocumentSession {
 
     func chooseFly() {
         guard flyUnavailable == nil else { return }
-        if !showsScene || toolWorkspace != nil {
-            showScene(preservingPreview: true)
-        }
+        if !showsScene { showScene(preservingPreview: true) }
         startLooking()
     }
 
     var paintCatalogShown: Bool { showsScene && selectedPointerTool == .paint }
     var canPickScene: Bool {
         showsScene && commandContext != .jigsaw && selectedPointerTool == .select && editing?.preparingFile == false && editing?.fileSelection.running == false
+            && (toolWorkspace != .search || editing?.preview == nil)
     }
     var canBrushScene: Bool {
         showsScene && commandContext != .jigsaw
@@ -184,8 +166,9 @@ extension DocumentSession {
             && editing?.preview?.isPlacement != true
     }
     var canManipulateScene: Bool {
-        showsScene && commandContext != .jigsaw && palettePrompt == nil && editing?.preparingFile == false && editing?.fileSelection.running == false
-            && (canPickScene || selectedPointerTool == .paint && editing?.preview?.isPlacement == true)
+        showsScene && toolWorkspace != .search && commandContext != .jigsaw && palettePrompt == nil && editing?.preparingFile == false
+            && editing?.fileSelection.running == false
+            && (canPickScene || toolWorkspace == .bounds || selectedPointerTool == .paint && editing?.preview?.isPlacement == true)
             && editing?.isStamping == false
     }
     var canChangeEditorMode: Bool {
@@ -223,7 +206,9 @@ extension DocumentSession {
 
     func showScene(tool: PointerTool? = nil, preservingPreview: Bool = false) { showWorkspace(.scene, tool: tool, preservingPreview: preservingPreview) }
 
-    var canNavigateWorkspace: Bool { !closing && !exit.busy && openingStage == nil && sheet != .exit && renderer != nil }
+    var canNavigateWorkspace: Bool {
+        !closing && !exit.busy && !exit.confirmationShown && !application.resourcesChanging && displayedOpeningStage == nil && renderer != nil
+    }
     var acceptsSceneInput: Bool { canNavigateWorkspace && sheet == nil && showsScene }
 
     func chooseSceneLook(_ looking: Bool) {
@@ -232,7 +217,32 @@ extension DocumentSession {
     }
 
     func escapeWorkspace() {
+        if editing == nil, toolWorkspace == .wiki, sheet == nil {
+            if !wiki.goBack() { showScene() }
+            return
+        }
+        if commandContext == .jigsaw {
+            guard sheet == nil else { return }
+            let workspace = application.jigsaw
+            if applicationRoot.jigsawSettingsShown, !workspace.browsingMinecraftExamples, workspace.importChoices.isEmpty {
+                applicationRoot.jigsawSettingsShown = false
+            } else if workspace.busy || application.jigsawCommandBusy {
+                workspace.cancel()
+                application.jigsawCommandTask?.cancel()
+            } else if !workspace.importChoices.isEmpty {
+                workspace.cancelImportChoice()
+            } else if workspace.browsingMinecraftExamples {
+                workspace.stopBrowsingMinecraftExamples()
+            } else {
+                workspace.clearSelection()
+            }
+            return
+        }
         guard sheet == nil, renderer != nil else { return }
+        if toolWorkspace == .bounds, editing?.structureBoundsEditor.draft != nil {
+            editing?.structureBoundsEditor.cancel()
+            return
+        }
         if editing?.cancelActiveStroke() == true {
             invalidateSceneInput()
             return
@@ -241,12 +251,16 @@ extension DocumentSession {
             closeSelectionActions()
             return
         }
+        if toolWorkspace == .history {
+            if editing?.closeHistoryInspection() != true { closeTools() }
+            return
+        }
         if replacementShown {
             replacementShown = false
             return
         }
-        if copyOptionsShown {
-            copyOptionsShown = false
+        if pasteOptionsShown {
+            pasteOptionsShown = false
             return
         }
         if editing?.closeHistoryInspection() == true { return }
@@ -255,20 +269,9 @@ extension DocumentSession {
             return
         }
         if templateFieldsShown {
+            if individual.cancelNewIsolatePlacement() { return }
             templateFieldsShown = false
             individual.cancel()
-            return
-        }
-        if commandContext == .jigsaw {
-            let workspace = application.jigsaw
-            if workspace.busy || application.jigsawCommandBusy {
-                workspace.cancel()
-                application.jigsawCommandTask?.cancel()
-            } else if workspace.selectedInstance != nil || workspace.selectedConnection != nil {
-                workspace.clearSelection()
-            } else {
-                workshop.returnToDocument()
-            }
             return
         }
         if case .atlas = destination {
@@ -288,7 +291,7 @@ extension DocumentSession {
             return
         }
         if let context = activeDataContext, context.target != .player, let editing,
-            context.draft(in: editing)?.isDirty == true || editing.preview != nil
+            context.draft(in: editing)?.isDirty == true || editing.preview != nil || context.offersBatchNBT && editing.objectModel.hasBatchNBTInput
         {
             rejectDataEditorChanges(context)
             return
@@ -315,15 +318,7 @@ extension DocumentSession {
                 clearSelection()
                 return
             }
-            if isLocalWorkspace, workshop.activeEditor === self {
-                workshop.returnToDocument()
-                return
-            }
-            if application.jigsaw.shown {
-                workshop.returnToDocument()
-                return
-            }
-            if isWorkshop || editing?.isolation != nil {
+            if !isLocalWorkspace, editing?.isolation != nil {
                 showWorld()
                 return
             }
@@ -341,10 +336,6 @@ extension DocumentSession {
             showWorld()
             return true
         }
-        if workshop.activeEditor != nil {
-            workshop.returnToDocument()
-            return true
-        }
         switch destination {
         case .scene: return false
         case .data: closeDataEditor()
@@ -355,55 +346,19 @@ extension DocumentSession {
         return true
     }
 
-    var hasIndividualSelection: Bool {
-        scenePlayer.selected != nil || editing?.virtualStructure == nil && (editing?.selectedEntity != nil || editing?.selection?.volume == 1)
-    }
-
-    func openIndividual(useSelection: Bool = true) {
-        if !useSelection {
-            openPalette()
-            return
-        }
-        guard WorkspaceCommand.individual.enabled(in: self) else { return }
-        choosePointerTool(.select)
-        WorkspaceCommand.editData.perform(in: self)
-    }
-
-    func openStructure() {
-        showIsolate()
-    }
-
-    func useSelectedBlockForPainting() {
-        guard canChangeEditorMode, let editing, editing.selectedEntity == nil, editing.selection?.volume == 1,
-            editing.preview == nil, let state = editing.selectionModel.selectionState
-        else { return }
-        useMaterialForPainting(state)
-    }
-
-    func pickSceneMaterial(_ ray: BlockRay) {
-        guard canChangeEditorMode, let editing, editing.preview == nil else { return }
-        let navigation = workspaceRevision
-        let revision = editing.documentRevision
-        let target = editing.selectionModel.targetVersion
-        editing.pickMaterial(ray) { [weak self, weak editing] state in
-            guard let self, let editing, self.editing === editing, workspaceRevision == navigation,
-                editing.documentRevision == revision, editing.selectionModel.targetVersion == target
-            else { return }
-            useMaterialForPainting(state)
-        }
-    }
-
-    private func useMaterialForPainting(_ state: BlockState) {
-        guard canChangeEditorMode, let editing, editing.preview == nil else { return }
-        choosePaletteTab(.blocks)
-        editing.chooseMaterial(state.identifier)
-        editing.brushModel.placeBlocks = true
-        choosePointerTool(.paint)
-    }
-
     func openTemplateFields() {
         guard canChangeEditorMode else { return }
         cancelDataPreview()
+        editing?.cancel()
+        editing?.resetBlockInspection()
+        players.cancelFieldInput()
+        if let context = activeDataContext, let editing {
+            if context.target == .entities {
+                editing.inspectEntities(reload: true)
+            } else if context.target == .block, !context.bulkBlocks {
+                editing.inspectBlock(reload: true)
+            }
+        }
         for owner in application.documentSessions where owner !== self { owner.templateFieldsShown = false }
         releaseInput(preservingPreview: true)
         templateFieldsShown = true

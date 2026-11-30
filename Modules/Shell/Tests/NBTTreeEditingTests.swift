@@ -88,7 +88,7 @@ import XCTest
         editing.choose(point, extending: false)
         editing.inspectBlock(reload: false)
         await editing.waitForAction()
-        let draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
+        let draft = try XCTUnwrap(editing.objectModel.dataInput.current(.block(point)))
         let row = NBTOutline.row(.long(99), path: [.key("CustomChest")])
         draft.tree.choose(row, value: .long(99), source: draft.text)
         draft.tree.field?.draft = "9007199254740993"
@@ -99,7 +99,7 @@ import XCTest
         editing.choose(point, extending: false)
         editing.inspectBlock(reload: false)
         await editing.waitForAction()
-        XCTAssertTrue(editing.objectModel.drafts.current(.block(point))?.tree === draft.tree)
+        XCTAssertTrue(editing.objectModel.dataInput.current(.block(point))?.tree === draft.tree)
         XCTAssertEqual(draft.tree.field?.draft, "9007199254740993")
         try await editing.acceptObjectData(entities: false)
         XCTAssertFalse(draft.tree.hasChanges)

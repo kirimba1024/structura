@@ -96,40 +96,33 @@ struct ModelControls: View {
     var body: some View {
         PixelActionLayout {
             if let inspect {
-                Button {
+                IconActionButton(
+                    "arrow.up.left.and.arrow.down.right", title: "Inspect in Isolate",
+                    detail: "Open an independent copy with its own Undo and Save. The source stays unchanged.", enabled: canInspect
+                ) {
                     presentation.rotationPaused = true
                     inspect()
-                } label: {
-                    ActionIcon("arrow.up.left.and.arrow.down.right")
                 }
-                .frame(width: Appearance.controlHeight).disabled(!canInspect)
-                .hoverHint("Inspect in Isolate\nOpen an independent copy with its own Undo and Save. The source stays unchanged.")
-                .accessibilityLabel("Inspect in Isolate")
             }
-            Button {
+            IconActionButton(
+                "arrow.triangle.2.circlepath", title: "Reset view",
+                detail: "Restore the preview camera and zoom without changing the object.", enabled: presentation.model != nil
+            ) {
                 presentation.orbit = initialOrbit
-            } label: {
-                ActionIcon("arrow.triangle.2.circlepath")
             }
-            .frame(width: Appearance.controlHeight).hoverHint("Reset view\nRestore the preview camera and zoom without changing the object.")
-            .accessibilityLabel("Reset view")
-            .disabled(presentation.model == nil)
-            Button {
-                presentation.rotationPaused.toggle()
-            } label: {
-                ActionIcon(presentation.rotationPaused || reduceMotion ? CommandIcon.resume.symbol : CommandIcon.pause.symbol)
-            }
-            .frame(width: Appearance.controlHeight).hoverHint(
-                reduceMotion
-                    ? "Automatic motion is off\nReduce Motion is enabled in macOS. Drag can still turn the preview by hand."
+            IconActionButton(
+                presentation.rotationPaused || reduceMotion ? CommandIcon.resume.symbol : CommandIcon.pause.symbol,
+                title: reduceMotion ? "Automatic motion is off" : presentation.rotationPaused ? "Resume preview rotation" : "Pause preview rotation",
+                detail: reduceMotion
+                    ? "Reduce Motion is enabled in macOS. Drag can still turn the preview by hand."
                     : presentation.rotationPaused
-                        ? "Resume preview rotation\nTurn the preview automatically. The saved object stays unchanged."
-                        : "Pause preview rotation\nKeep the preview still for inspection. Drag can still turn it by hand."
-            )
-            .accessibilityLabel(
-                reduceMotion ? "Automatic motion is off with Reduce Motion" : presentation.rotationPaused ? "Resume rotation" : "Pause rotation"
-            )
-            .disabled(reduceMotion || presentation.model == nil)
+                        ? "Turn the preview automatically. The saved object stays unchanged."
+                        : "Keep the preview still for inspection. Drag can still turn it by hand.",
+                enabled: !reduceMotion && presentation.model != nil
+            ) {
+                presentation.rotationPaused.toggle()
+            }.accessibilityLabel(
+                reduceMotion ? "Automatic motion is off with Reduce Motion" : presentation.rotationPaused ? "Resume rotation" : "Pause rotation")
         }.frame(height: Appearance.controlHeight)
     }
 }

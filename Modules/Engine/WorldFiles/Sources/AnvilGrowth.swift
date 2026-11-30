@@ -20,6 +20,10 @@ extension AnvilReader {
     package func dimensionInfo(in directory: WorldDirectory? = nil) throws -> (version: Int, dimension: String, height: WorldHeight) {
         let directory = try directory ?? WorldDirectory(world)
         let root = try WorldMetadata.read(directory.root.appendingPathComponent("level.dat"))
+        return try Self.dimensionInfo(in: directory, level: root)
+    }
+
+    static func dimensionInfo(in directory: WorldDirectory, level root: NBT) throws -> (version: Int, dimension: String, height: WorldHeight) {
         guard let version = root["Data"]?["DataVersion"]?.integer, version > 0 else { throw WorldError.invalid("level.dat has no valid DataVersion") }
         let height = try WorldHeight.read(directory, level: root)
         return (version, directory.dimension.id, height)

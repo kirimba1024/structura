@@ -33,8 +33,8 @@ final class EntityLabelAnchorTests: XCTestCase {
                             (0..<4).map { column in SIMD4(values[column * 4], values[column * 4 + 1], values[column * 4 + 2], values[column * 4 + 3]) })
                         for vertex in part.cubes.flatMap(\.quads).flatMap({ $0 }) {
                             let p = matrix * SIMD4(vertex[0] / 16, vertex[1] / 16, vertex[2] / 16, 1)
-                            let x = -Double(p.x)
-                            let z = Double(p.z)
+                            let x = Double(p.x)
+                            let z = -Double(p.z)
                             vertices.append(entity.position + SIMD3(cos(angle) * x - sin(angle) * z, 1.501 - Double(p.y), sin(angle) * x + cos(angle) * z))
                         }
                     }
@@ -70,29 +70,6 @@ final class EntityLabelAnchorTests: XCTestCase {
                     shapes[0].labelPosition().z - (shapes[0].lower.z + shapes[0].upper.z) / 2)), 0.2)
     }
 
-    func testAnimatedHeadAnchorMatchesTheActualSurfaceMotionIncludingDeathRoot() throws {
-        let materials = try TestResources.java1211Materials()
-        let entity = try entity("zombie")
-        let mesh = try SurfaceMesh.build(entity: entity, materials: materials)
-        let shape = try XCTUnwrap(EntityShape.build(entity, materials: materials))
-        let head = mesh.faces.filter { face in
-            let ys = face.points.map { Double($0.y) + shape.origin.y }
-            return (ys.min() ?? 0) >= entity.position.y + 1.4 && (ys.max() ?? 0) > entity.position.y + 1.51
-        }
-        XCTAssertGreaterThanOrEqual(head.count, 5)
-        for clip in [EntityAnimationID.still, .walk, .death] {
-            for time in [0.0, 0.2, 0.7] {
-                let vertices = head.flatMap { face -> [SIMD3<Double>] in
-                    let motion = face.motion.map { EntityMotion.sample($0, at: time, clip: clip, clipTime: time) } ?? .identity
-                    return face.points.map { shape.origin + SIMD3<Double>(motion.point($0)) }
-                }
-                let expected = try top(vertices)
-                let actual = shape.labelPosition(at: time, clip: clip, clipTime: time)
-                for axis in 0..<3 { XCTAssertEqual(actual[axis], expected[axis], accuracy: 0.0001, "\(clip), \(time), \(axis)") }
-            }
-        }
-    }
-
     func testDragonHeadUsesTheRenderedAssemblyForSavedFlyingAndSittingPhases() throws {
         let materials = try TestResources.java1211Materials()
         var positions: [SIMD3<Double>] = []
@@ -110,22 +87,6 @@ final class EntityLabelAnchorTests: XCTestCase {
         }
         XCTAssertGreaterThan(simd_length(positions[0] - positions[1]), 0.1)
         XCTAssertEqual(positions[1], positions[2])
-    }
-
-    func testPreparedHeadAnimationSamplingCost() throws {
-        let materials = try TestResources.java1211Materials()
-        let shapes = try ["horse", "camel", "rabbit", "zombie"].map { try XCTUnwrap(EntityShape.build(entity($0), materials: materials)) }
-        var checksum = 0.0
-        var samples: [Double] = []
-        for frame in 0..<300 {
-            let start = ProcessInfo.processInfo.systemUptime
-            for shape in shapes { checksum += shape.labelPosition(at: Double(frame) / 30, clip: .walk).y }
-            if frame >= 20 { samples.append((ProcessInfo.processInfo.systemUptime - start) * 1000) }
-        }
-        XCTAssertTrue(checksum.isFinite)
-        let sorted = samples.sorted()
-        print(
-            "HEAD_ANCHOR_COST four_entities_ms_median=\(sorted[sorted.count / 2]) p95=\(sorted[Int(Double(sorted.count - 1) * 0.95)]) samples=\(samples.count)")
     }
 
     private func entity(_ kind: String, yaw: Float = 0, pitch: Float = 0, fields: [String: NBT] = [:]) throws -> WorldEntity {

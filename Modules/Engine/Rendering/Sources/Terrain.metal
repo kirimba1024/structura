@@ -6,14 +6,16 @@ constant bool terrainClipping [[function_constant(0)]];
 constant bool terrainMasking [[function_constant(1)]];
 constant bool terrainGrid [[function_constant(2)]];
 constant bool orderedGeometry [[function_constant(3)]];
+constant bool entityMaskOnly [[function_constant(4)]];
 constant bool usesClipping = !is_function_constant_defined(terrainClipping) || terrainClipping;
 constant bool usesMasking = !is_function_constant_defined(terrainMasking) || terrainMasking;
 constant bool usesGrid = !is_function_constant_defined(terrainGrid) || terrainGrid;
 constant bool usesOrder = is_function_constant_defined(orderedGeometry) && orderedGeometry;
+constant bool writesEntityMask = is_function_constant_defined(entityMaskOnly) && entityMaskOnly;
 
 typedef RenderTerrainQuad Quad;
 typedef RenderModelQuad ModelQuad;
-typedef RenderPartTransform PartMotion;
+typedef RenderPartTransform BillboardTransform;
 typedef RenderCameraFrame CameraFrame;
 float4 projectPoint(float3 relative, constant CameraFrame &camera) {
     float depth = dot(relative, camera.forward.xyz);
@@ -38,6 +40,9 @@ float3 foggedSurfaceColor(float3 color, float4 position, constant CameraFrame &c
         return (flags & RenderSurfaceFadeFog) != 0 ? color * (1 - fog) : mix(color, camera.fog.rgb, fog);
     }
     return color;
+}
+float3 worldFallbackLight(constant CameraFrame &camera, constant float4 *lightmap) {
+    return (camera.flags & RenderOverworldSkyFallback) != 0 ? lightmap[0xf0].rgb : float3(RenderFallbackLight(camera.flags, camera.daylightLevel));
 }
 float3 sampledFaceLight(uint light, float2 uv, constant float4 *lightmap) {
     return mix(mix(lightmap[RenderCornerLight(light, 0)].rgb, lightmap[RenderCornerLight(light, 1)].rgb, uv.x),
@@ -164,11 +169,11 @@ vertex RasterVertex terrainVertex(uint vertexID [[vertex_id]], const device Quad
     float ambient = (quad.shape & RenderFluidShape) != 0 || (shading & RenderDisableAmbientOcclusion) != 0
                         ? 1.0
                         : 1.0 - float((quad.surface >> (RenderAmbientShift + corner * RenderAmbientBits)) & RenderAmbientMask) * RenderAmbientStep;
-    float3 light = (shading & RenderSavedLighting) != 0 && (quad.surface & RenderTerrainSavedLight) != 0
-                       ? lightmap[RenderCornerLight(quad.light, corner)].rgb
-                       : float3(RenderFallbackLight(shading, camera.daylightLevel));
-    if (clipped && (shading & RenderSavedLighting) != 0 && (quad.surface & RenderTerrainSavedLight) != 0) {
-        light = sampledFaceLight(quad.light, lightUV, lightmap);
+    float3 light;
+    if ((shading & RenderSavedLighting) != 0 && (quad.surface & RenderTerrainSavedLight) != 0) {
+        light = clipped ? sampledFaceLight(quad.light, lightUV, lightmap) : lightmap[RenderCornerLight(quad.light, corner)].rgb;
+    } else {
+        light = worldFallbackLight(camera, lightmap);
     }
     out.tintFog.rgb *= ((shading & RenderDisableFaceShading) != 0 ? 1.0 : shade) * ambient * light;
     return out;
@@ -265,26 +270,11 @@ fragment float4 terrainFragment(RasterFragment in [[stage_in]], bool frontFacing
 
 typedef RenderObjectQuad ObjectQuad;
 
-float3 animatedEntityPoint(float3 point, uint index, const device PartMotion *motions, constant CameraFrame &camera) {
-    if (index == 0 || (camera.flags & RenderEntityAnimation) == 0) {
+float3 billboardPoint(float3 point, uint index, const device BillboardTransform *billboards) {
+    if (index == 0) {
         return point;
     }
-    PartMotion motion = motions[index - 1];
-    return RenderEntityMotionPoint(float4(point, 1), motion).xyz;
-}
-
-uint entityColor(uint index, const device uint *colors, uint enabled) { return enabled != 0 && index != 0 ? colors[index - 1] : 0; }
-
-float4 entityColorValue(uint color) { return float4(color & 255, (color >> 8) & 255, (color >> 16) & 255, color >> 24) / 255.0; }
-
-float3 hurtOverlay(float3 color, float opacity) {
-    if (opacity <= 0) {
-        return color;
-    }
-    float3 value = clamp(color, 0.0, 1.0);
-    float3 encoded = select(value * 12.92, 1.055 * powr(value, float3(1.0 / 2.4)) - 0.055, value > 0.0031308);
-    encoded = mix(encoded, float3(1.0, 0.0, 0.0), opacity);
-    return select(encoded / 12.92, powr((encoded + 0.055) / 1.055, float3(2.4)), encoded > 0.04045);
+    return RenderBillboardPoint(float4(point, 1), billboards[index - 1]).xyz;
 }
 
 struct ObjectVertex {
@@ -308,16 +298,15 @@ struct ObjectFragment {
 };
 
 vertex ObjectVertex objectVertex(uint vertexID [[vertex_id]], const device ObjectQuad *quads [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
-                                 constant float4 &origin [[buffer(2)]], const device PartMotion *motions [[buffer(3)]],
+                                 constant float4 &origin [[buffer(2)]], const device BillboardTransform *billboards [[buffer(3)]],
                                  constant float4 &maskOffset [[buffer(4)]], constant float4 *lightmap [[buffer(5)]],
-                                 const device uint *order [[buffer(6), function_constant(usesOrder)]], const device uint *colors [[buffer(8)]],
-                                 constant uint &colorEnabled [[buffer(9)]]) {
+                                 const device uint *order [[buffer(6), function_constant(usesOrder)]]) {
     uint instance = usesOrder ? order[vertexID / 4] : vertexID / 4;
     vertexID %= 4;
     ObjectQuad quad = quads[instance];
     uint index = vertexID, tint = quad.material.x;
     float4 point = quad.geometry.positions[index];
-    float3 relative = animatedEntityPoint(point.xyz, RenderObjectMotionIndex(quad.material.y), motions, camera) + origin.xyz;
+    float3 relative = billboardPoint(point.xyz, RenderObjectBillboardIndex(quad.material.y), billboards) + origin.xyz;
     ObjectVertex out;
     out.position = projectPoint(relative, camera);
     uint shading = camera.flags;
@@ -337,21 +326,13 @@ vertex ObjectVertex objectVertex(uint vertexID [[vertex_id]], const device Objec
                             : float3(RenderPositionX(owner), RenderPositionY(owner), RenderPositionZ(owner)) + maskOffset.xyz;
     }
     out.uv = quad.geometry.uvs[index];
-    out.material = RenderObjectSurfaceFlags(quad.material.y, quad.material.z) |
-                   ((quad.material.z & RenderObjectCreature) != 0 ? RenderObjectFragmentCreature : 0) | (quad.material.z & 0xffff0000u);
+    out.material = RenderObjectSurfaceFlags(quad.material.y, quad.material.z) | (quad.material.z & 0xffff0000u);
     out.opacity = RenderObjectOpacity(quad.material.z, quad.material.w);
     out.tintFog = float4(float3(tint & 255, (tint >> 8) & 255, (tint >> 16) & 255) / 255.0, 0);
-    uint color = entityColor(RenderObjectMotionIndex(quad.material.y), colors, colorEnabled);
-    if (color != 0) {
-        float4 value = entityColorValue(color);
-        out.tintFog.rgb = value.rgb;
-        out.opacity = value.a;
-    }
     bool emissive = (out.material & RenderSurfaceEmissive) != 0;
-    out.light = emissive ? float3(1)
-                : (shading & RenderSavedLighting) != 0 && (quad.material.z & RenderObjectSavedLight) != 0
-                    ? lightmap[tint >> 24].rgb
-                    : float3(RenderFallbackLight(shading, camera.daylightLevel));
+    out.light = emissive                                                                                  ? float3(1)
+                : (shading & RenderSavedLighting) != 0 && (quad.material.z & RenderObjectSavedLight) != 0 ? lightmap[tint >> 24].rgb
+                                                                                                          : worldFallbackLight(camera, lightmap);
     out.tintFog.rgb *= ((out.material & RenderSurfaceUnshaded) != 0 || (shading & RenderDisableFaceShading) != 0 ? 1.0 : point.w);
     return out;
 }
@@ -386,15 +367,13 @@ fragment float4 objectFragment(ObjectFragment in [[stage_in]], bool frontFacing 
     if (!portal) {
         color.rgb *= in.tintFog.rgb;
     }
-    if ((in.material & RenderObjectFragmentCreature) != 0 && (in.material & RenderSurfaceNoOverlay) == 0) {
-        color.rgb = hurtOverlay(color.rgb, camera.modelReaction.y);
-    }
     color.rgb *= in.light;
     color.rgb = foggedSurfaceColor(color.rgb, in.position, camera, in.material);
     return float4(color.rgb, RenderSurfaceOpacity(color.a, in.material));
 }
 
 typedef RenderSelectionUniforms SelectionUniforms;
+enum { StructureGuideDash = 2 };
 struct SelectionVertex {
     float4 position [[position]];
     float4 color;
@@ -440,6 +419,9 @@ vertex SelectionVertex selectionVertex(uint id [[vertex_id]], constant Selection
 
 fragment float4 selectionFragment(SelectionVertex in [[stage_in]]) {
     if (in.dashed > 0 && fmod(in.dashDistance, 14.0) > 8.0) {
+        if (in.dashed == StructureGuideDash) {
+            return float4(0.035, 0.05, 0.06, 0.93);
+        }
         discard_fragment();
     }
     return in.color;
@@ -508,11 +490,10 @@ struct PreviewFragment {
     uint surfaceFlags [[flat]];
 };
 
-PreviewOutput previewOutput(PreviewInput input, constant CameraFrame &camera, constant float4 &origin, const device PartMotion *motions, float3 light,
-                            const device uint *colors, uint colorEnabled) {
+PreviewOutput previewOutput(PreviewInput input, constant CameraFrame &camera, float4 origin, const device BillboardTransform *billboards, float3 light) {
     float3 point = input.pointShade.xyz;
-    uint motionIndex = RenderPreviewMotion(input.reference);
-    point = animatedEntityPoint(point, motionIndex, motions, camera);
+    uint billboardIndex = RenderPreviewBillboard(input.reference);
+    point = billboardPoint(point, billboardIndex, billboards);
     float3 relative = point + origin.xyz;
     if (camera.previewRotation.z != 1 || camera.previewRotation.w != 0) {
         float2 offset = relative.xz - camera.previewRotation.xy;
@@ -532,10 +513,6 @@ PreviewOutput previewOutput(PreviewInput input, constant CameraFrame &camera, co
     out.layer = RenderPreviewTexture(input.style);
     out.erase = RenderPreviewMode(input.reference);
     out.color = input.color;
-    uint color = entityColor(motionIndex, colors, colorEnabled);
-    if (color != 0) {
-        out.color = entityColorValue(color);
-    }
     out.color.rgb *= ((camera.flags & RenderDisableFaceShading) != 0 ? 1.0 : input.pointShade.w) *
                      ((camera.flags & RenderDisableAmbientOcclusion) != 0 ? 1.0 : RenderPreviewAmbient(input.style));
     if (camera.acceptedPreview > 0) {
@@ -548,22 +525,31 @@ PreviewOutput previewOutput(PreviewInput input, constant CameraFrame &camera, co
 }
 
 vertex PreviewOutput previewVertex(uint id [[vertex_id]], const device PreviewInput *vertices [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
-                                   constant float4 &origin [[buffer(2)]], const device PartMotion *motions [[buffer(3)]],
-                                   const device uint *order [[buffer(6), function_constant(usesOrder)]], const device uint *colors [[buffer(8)]],
-                                   constant uint &colorEnabled [[buffer(9)]]) {
+                                   constant float4 &origin [[buffer(2)]], const device BillboardTransform *billboards [[buffer(3)]],
+                                   const device uint *order [[buffer(6), function_constant(usesOrder)]]) {
     uint source = usesOrder ? order[id / RenderPreviewVertexCount] * RenderPreviewVertexCount + id % RenderPreviewVertexCount : id;
-    return previewOutput(vertices[source], camera, origin, motions, float3(RenderFallbackLight(camera.flags, camera.daylightLevel)), colors, colorEnabled);
+    return previewOutput(vertices[source], camera, origin, billboards, float3(RenderFallbackLight(camera.flags, camera.daylightLevel)));
+}
+
+vertex PreviewOutput entityMaskVertex(uint id [[vertex_id]], const device PreviewInput *vertices [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
+                                      constant float4 &origin [[buffer(2)]], const device BillboardTransform *billboards [[buffer(3)]],
+                                      constant float4 &crop [[buffer(4)]]) {
+    PreviewOutput out = previewOutput(vertices[id], camera, origin, billboards, float3(1));
+    out.position.xy = out.position.xy * crop.xy + out.position.w * crop.zw;
+    return out;
 }
 
 vertex PreviewOutput worldPreviewVertex(uint id [[vertex_id]], const device PreviewInput *vertices [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
-                                        constant float4 &origin [[buffer(2)]], const device PartMotion *motions [[buffer(3)]],
+                                        constant RenderPreviewSpace &space [[buffer(2)]], const device BillboardTransform *billboards [[buffer(3)]],
                                         constant float4 *lightmap [[buffer(5)]], const device uint *order [[buffer(6), function_constant(usesOrder)]],
-                                        const device uint *colors [[buffer(8)]], constant uint &colorEnabled [[buffer(9)]]) {
+                                        const device int4 *origins [[buffer(7)]]) {
     uint source = usesOrder ? order[id / RenderPreviewVertexCount] * RenderPreviewVertexCount + id % RenderPreviewVertexCount : id;
     PreviewInput input = vertices[source];
     uint flags = RenderPreviewVertexFlags(input.style, input.reference);
-    float3 light = float3(RenderFallbackLight(camera.flags, camera.daylightLevel));
-    if ((camera.flags & RenderSavedLighting) != 0 && RenderPreviewHasLight(flags) != 0 && (flags & RenderSurfaceEmissive) == 0) {
+    float3 light;
+    if ((flags & RenderSurfaceEmissive) != 0) {
+        light = float3(1);
+    } else if ((camera.flags & RenderSavedLighting) != 0 && RenderPreviewHasLight(flags) != 0) {
         if (RenderPreviewInterpolatesLight(flags) != 0) {
             const device PreviewInput *face = vertices + RenderPreviewFaceBase(source);
             uint corners = RenderPreviewCornerLights(face[0].reference, face[1].reference, face[2].reference, face[3].reference);
@@ -571,14 +557,17 @@ vertex PreviewOutput worldPreviewVertex(uint id [[vertex_id]], const device Prev
         } else {
             light = lightmap[RenderPreviewLightSample(input.reference)].rgb;
         }
+    } else {
+        light = worldFallbackLight(camera, lightmap);
     }
-    return previewOutput(input, camera, origin, motions, light, colors, colorEnabled);
+    int4 faceOrigin = space.origin.w != 0 ? origins[source / RenderPreviewVertexCount] : int4(0);
+    return previewOutput(input, camera, RenderPreviewTranslation(space, faceOrigin), billboards, light);
 }
 
 fragment float4 modelFragment(PreviewFragment in [[stage_in]], bool frontFacing [[front_facing]], constant CameraFrame &camera [[buffer(1)]],
                               texture2d_array<float> tiles [[texture(0)]], texture2d<float> objects [[texture(1)]], texture2d<float> portalSky [[texture(5)]],
                               texture2d<float> portalSurface [[texture(6)]], texture2d_array<float> blendTiles [[texture(7)]],
-                              const device uint4 *animation [[buffer(0)]]) {
+                              const device uint4 *animation [[buffer(0)]], constant float4 &maskStyle [[buffer(2), function_constant(writesEntityMask)]]) {
     if ((in.surfaceFlags & RenderSurfaceSingleSided) != 0 && !frontFacing) {
         discard_fragment();
     }
@@ -586,25 +575,70 @@ fragment float4 modelFragment(PreviewFragment in [[stage_in]], bool frontFacing 
     float4 color;
     bool portal = false;
     if (in.layer < 0) {
-        color = objects.sample(pixelSampler, in.uv);
+        constexpr sampler worldSampler(coord::normalized, address::clamp_to_edge, filter::nearest);
+        bool worldMask = writesEntityMask && maskStyle.z == 0;
+        color = worldMask ? objects.sample(worldSampler, in.uv) : objects.sample(pixelSampler, in.uv);
     } else {
         uint4 frames = animation[in.layer];
         portal = frames.w == RenderPortalTexture || frames.w == RenderGatewayTexture;
-        color = portal ? portalColor(in.position.xy, camera, frames, portalSky, portalSurface)
+        color = portal ? (writesEntityMask ? float4(1) : portalColor(in.position.xy, camera, frames, portalSky, portalSurface))
                        : animatedTile(tiles, blendTiles, animation, frames, in.uv, in.surfaceFlags);
     }
     color.a *= in.color.a;
     if (color.a < RenderSurfaceAlphaCutoff(in.surfaceFlags)) {
         discard_fragment();
     }
+    if (writesEntityMask) {
+        if (RenderSurfaceOpacity(color.a, in.surfaceFlags) <= 0) {
+            discard_fragment();
+        }
+        return float4(maskStyle.xy, 0, 1);
+    }
     if (!portal) {
         color.rgb *= in.color.rgb;
     }
-    if ((in.surfaceFlags & RenderSurfaceNoOverlay) == 0) {
-        color.rgb = hurtOverlay(color.rgb, camera.modelReaction.y);
-    }
     color.a = RenderSurfaceOpacity(color.a, in.surfaceFlags);
     return color;
+}
+
+float4 entityOutlineStroke(texture2d<float> mask, sampler coverageSampler, float2 point, float2 coverage, float background, float radius, bool selected) {
+    if (radius <= 0) {
+        return float4(0);
+    }
+    uint channel = selected ? 0 : 1;
+    constexpr float diagonal = 0.70710678f;
+    constexpr float2 directions[] = {float2(1, 0), float2(0, 1), float2(diagonal, diagonal), float2(diagonal, -diagonal)};
+    float center = coverage[channel];
+    float inner = center;
+    float outer = center;
+    float between = 0;
+    for (uint i = 0; i < 4; ++i) {
+        float2 step = directions[i] * radius;
+        float2 inside = step * (2.0f / 3.0f);
+        inner = max(inner, max(mask.sample(coverageSampler, point + inside)[channel], mask.sample(coverageSampler, point - inside)[channel]));
+        float a = mask.sample(coverageSampler, point + step)[channel];
+        float b = mask.sample(coverageSampler, point - step)[channel];
+        outer = max(outer, max(a, b));
+        between = max(between, min(a, b));
+    }
+    float ink = min(inner - center, background) * (1 - between) * (selected ? 1.0f : 0.9f);
+    float rim = min(max(outer - inner, 0.0f), background - ink) * (1 - between) * (selected ? 0.95f : 0.8f);
+    constexpr float3 dark = float3(0.02, 0.025, 0.02);
+    float3 tint = selected ? float3(1, 0.78, 0.055) : float3(1);
+    return float4(tint * ink + dark * rim, ink + rim);
+}
+
+fragment float4 entityOutlineFragment(float4 position [[position]], texture2d<float> mask [[texture(0)]], constant float4 &parameters [[buffer(0)]]) {
+    constexpr sampler coverageSampler(coord::pixel, address::clamp_to_edge, filter::linear);
+    float2 point = position.xy - parameters.xy;
+    float2 coverage = mask.sample(coverageSampler, point).rg;
+    float background = 1 - max(coverage.x, coverage.y);
+    if (background <= 0) {
+        return float4(0);
+    }
+    float4 selected = entityOutlineStroke(mask, coverageSampler, point, coverage, background, parameters.z, true);
+    float4 hovered = entityOutlineStroke(mask, coverageSampler, point, coverage, background, parameters.w, false);
+    return selected + hovered * (1 - selected.a);
 }
 
 vertex SelectionVertex guideVertex(uint id [[vertex_id]], const device float4 *points [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]]) {
@@ -613,7 +647,7 @@ vertex SelectionVertex guideVertex(uint id [[vertex_id]], const device float4 *p
     SelectionVertex out;
     out.position = projectEdgePoint(point.xyz, other, camera);
     out.color = point.w > 0.5 ? float4(0.35, 0.72, 1.0, 0.5) : float4(1.0, 0.88, 0.3, 0.65);
-    out.dashed = point.w == RenderGuideStructure || point.w == RenderGuideExpansion ? 1 : 0;
+    out.dashed = point.w == RenderGuideStructure ? float(StructureGuideDash) : float(point.w == RenderGuideExpansion);
     out.dashDistance = 0;
     if ((id & 1u) != 0 && out.dashed > 0) {
         float4 first = projectEdgePoint(other, point.xyz, camera);
@@ -632,7 +666,7 @@ vertex SelectionVertex guideVertex(uint id [[vertex_id]], const device float4 *p
         out.color = float4(0.3, 0.65, 1.0, 0.95);
     }
     if (point.w == RenderGuideStructure) {
-        out.color = float4(0.18, 0.22, 0.25, 0.75);
+        out.color = float4(0.86, 0.90, 0.92, 0.94);
     }
     if (point.w == RenderGuideExpansion) {
         out.color = float4(0.08, 0.40, 0.66, 0.78);
@@ -655,7 +689,13 @@ float gridCoverage(float2 coordinate) {
     return max(line.x, line.y);
 }
 
-fragment float4 buildGridFragment(BuildGridVertex in [[stage_in]], constant CameraFrame &camera [[buffer(1)]], constant float4 *plane [[buffer(0)]]) {
+struct BuildGridFragment {
+    float4 color [[color(0)]];
+    float depth [[depth(any)]];
+};
+
+fragment BuildGridFragment buildGridFragment(BuildGridVertex in [[stage_in]], constant CameraFrame &camera [[buffer(1)]],
+                                             constant float4 *plane [[buffer(8)]]) {
     float2 screen = float2(in.position.x * 2 / camera.viewport.x - 1, 1 - in.position.y * 2 / camera.viewport.y);
     float3 offset = camera.right.xyz * screen.x / camera.projection.x + camera.up.xyz * screen.y / camera.projection.y;
     float3 origin = (camera.flags & RenderOrthographicProjection) != 0 ? offset : float3(0);
@@ -688,7 +728,7 @@ fragment float4 buildGridFragment(BuildGridVertex in [[stage_in]], constant Came
     if (color.a < 0.001) {
         discard_fragment();
     }
-    return color;
+    return {color, depth};
 }
 
 struct VolumeSurfaceVertex {
@@ -703,7 +743,7 @@ struct VolumeSurfaceFragment {
 struct VolumeStyle {
     float4 origin;
     float4 tint;
-    float4 appearance;
+    float opacity;
 };
 
 vertex VolumeSurfaceVertex volumeSurfaceVertex(uint id [[vertex_id]], const device float4 *points [[buffer(0)]], constant CameraFrame &camera [[buffer(1)]],
@@ -766,35 +806,11 @@ fragment float4 volumeCompositeFragment(float4 position [[position]], constant C
     }
     float3 point = origin + direction * ((surface[axis] - origin[axis]) / direction[axis]);
     bool visible = sceneDepth <= 0 || dot(point, camera.forward.xyz) <= volumeLinearDepth(sceneDepth, camera) + 0.005;
-    constexpr int2 offsets[4] = {int2(1, 0), int2(-1, 0), int2(0, 1), int2(0, -1)};
-    bool edge = false;
-    for (uint i = 0; i < 4; i++) {
-        uint2 neighbor = uint2(clamp(int2(pixel) + offsets[i], int2(0), int2(dimensions) - 1));
-        float4 beside = normals.read(neighbor);
-        edge = edge || beside.a < 0.25 || distance(here.rgb, beside.rgb) > 0.4 ||
-               abs(volumeLinearDepth(depth, camera) - volumeLinearDepth(nearest.read(neighbor), camera)) > 0.55;
-    }
-    if (style.appearance.w < 0) {
-        if (visible || !edge || fmod(position.x + position.y, 14.0) > 7) {
-            discard_fragment();
-        }
-        return float4(style.tint.rgb, style.appearance.z);
-    }
-    float alpha = style.appearance.x;
-    if (edge && style.appearance.y > 0) {
-        alpha = style.appearance.y;
-    }
-    if (alpha <= 0) {
+    if (!visible || style.opacity <= 0) {
         discard_fragment();
     }
-    if (!visible) {
-        if (!edge || style.appearance.z <= 0 || fmod(position.x + position.y, 14.0) > 7) {
-            discard_fragment();
-        }
-        alpha = style.appearance.z;
-    }
     float3 color = style.tint.rgb;
-    if (visible && style.appearance.x > 0.05) {
+    if (style.opacity > 0.05) {
         float3 local = point - style.origin.xyz;
         float2 coordinate = axis == 0 ? local.yz : axis == 1 ? local.xz : local.xy;
         float2 width = max(fwidth(coordinate), float2(0.00001));
@@ -803,7 +819,7 @@ fragment float4 volumeCompositeFragment(float4 position [[position]], constant C
         float shade = axis == 1 ? 1 : axis == 0 ? 0.88 : 0.78;
         color *= shade * mix(1.0, 0.6, grid);
     }
-    return float4(color, alpha);
+    return float4(color, style.opacity);
 }
 
 fragment float4 previewFragment(PreviewFragment in [[stage_in]], bool frontFacing [[front_facing]], texture2d_array<float> tiles [[texture(0)]],

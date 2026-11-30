@@ -394,8 +394,11 @@ private actor DelayedTerrainDestination: TerrainDestination {
         self.fails = fails
     }
     func invalidate(_ addresses: Set<ColumnAddress>, documentRevision: UInt64) {}
-    func install(_ packets: [TerrainPacket], documentRevision: UInt64) async throws -> UInt64? {
-        guard let packet = packets.first else { return revision }
+    func install(_ packets: [TerrainPacket], removing: Set<ColumnAddress>, documentRevision: UInt64) async throws -> UInt64? {
+        guard let packet = packets.first else {
+            resident.subtract(removing)
+            return revision
+        }
         installations += 1
         if installations == 1 {
             installed.fulfill()
@@ -405,6 +408,7 @@ private actor DelayedTerrainDestination: TerrainDestination {
         }
         if fails { throw WorldError.invalid("Injected upload failure") }
         guard retained.contains(packet.address) else { return nil }
+        resident.subtract(removing)
         resident.insert(packet.address)
         return revision
     }
@@ -477,10 +481,12 @@ actor RecordingTerrainDestination: TerrainDestination {
     func invalidate(_ addresses: Set<ColumnAddress>, documentRevision: UInt64) {
         for address in addresses { required[address] = max(required[address, default: 0], documentRevision) }
     }
-    func install(_ packets: [TerrainPacket], documentRevision: UInt64) -> UInt64? {
+    func install(_ packets: [TerrainPacket], removing: Set<ColumnAddress>, documentRevision: UInt64) -> UInt64? {
         let packets = packets.filter { retained.contains($0.address) }
-        guard packets.allSatisfy({ documentRevision >= required[$0.address, default: 0] }) else { return nil }
+        let removed = removing.intersection(retained)
+        guard Set(packets.map(\.address)).union(removed).allSatisfy({ documentRevision >= required[$0, default: 0] }) else { return nil }
         for packet in packets { installed[packet.address] = (documentRevision, packet.translucent.count, packet.opaque.map(\.position)) }
+        for address in removed { installed[address] = nil }
         return demand
     }
     func retain(_ addresses: Set<ColumnAddress>, revision: UInt64) -> Set<ColumnAddress> {

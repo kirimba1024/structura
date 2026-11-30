@@ -8,6 +8,34 @@ import XCTest
 @testable import Document
 
 final class PreparedEditTests: XCTestCase {
+    func testClipboardCaptureKeepsOnlyTheDataAndMoveKeepsTheExactSource() async throws {
+        let stone = BlockState(name: "minecraft:stone", properties: [:])
+        let lower = BlockPosition(x: -16, y: -16, z: -16)
+        let upper = lower + SIMD3(2, 0, 0)
+        var indices = [UInt16](repeating: 0, count: 4096)
+        indices[(lower + SIMD3(1, 0, 0)).index] = 1
+        let page = SectionPage(y: lower.section, palette: [stone, .omitted], indices: indices)
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/" + UUID().uuidString)) { address in
+            DocumentSource(
+                column: ChunkColumn(address: address, dataVersion: 3955, sections: [page.y: page], sourceBytes: 0, fingerprint: 0), digest: Data([1]))
+        }
+        let request = SelectionRequest(selection: BlockSelection(lower, upper), cells: [lower, lower + SIMD3(1, 0, 0)])
+        let copy = try await document.copy(request, id: UUID(), retainingSource: false)
+        let move = try await document.copy(request, id: UUID())
+        let contents = try await document.readSelection(request, retainingSource: false)
+        XCTAssertTrue(contents.value.hasSameBlocks(as: copy.value))
+        XCTAssertEqual(contents.revision, copy.revision)
+        XCTAssertNil(contents.request)
+        XCTAssertNil(contents.sourceRequirement)
+        XCTAssertEqual(copy.value.palette, move.value.palette)
+        XCTAssertEqual(copy.value.indices, [0, BlockClipboard.omitted, BlockClipboard.omitted])
+        XCTAssertEqual(copy.value.indices, move.value.indices)
+        XCTAssertNil(copy.request)
+        XCTAssertNil(copy.sourceRequirement)
+        XCTAssertEqual(move.request?.cells, [lower])
+        XCTAssertNotNil(move.sourceRequirement)
+    }
+
     func testCopyCancellationInsideTheCellLoopReleasesTheSamePreparationWorker() async throws {
         let stone = BlockState(name: "minecraft:stone", properties: [:])
         let sections = Dictionary(
@@ -15,17 +43,19 @@ final class PreparedEditTests: XCTestCase {
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/" + UUID().uuidString)) { address in
             DocumentSource(column: ChunkColumn(address: address, dataVersion: 3955, sections: sections, sourceBytes: 0, fingerprint: 0), digest: Data([1]))
         }
+        let selection = BlockSelection(.zero, .init(x: 127, y: 127, z: 127))
+        let checkpoint = selection.columnCount + 3
         let entered = expectation(description: "Copy reached its cell loop")
         let gate = DispatchSemaphore(value: 0)
         let calls = Mutex(0)
         defer { gate.signal() }
         let copying = Task {
             try await document.copy(
-                BlockSelection(.zero, .init(x: 127, y: 127, z: 127)), id: UUID(),
+                selection, id: UUID(),
                 check: {
                     if calls.withLock({
                         $0 += 1
-                        return $0 == 3
+                        return $0 == checkpoint
                     }) {
                         entered.fulfill()
                         gate.wait()
@@ -41,7 +71,7 @@ final class PreparedEditTests: XCTestCase {
         } catch is CancellationError {}
         let next = try await document.compute.run { 42 }
         XCTAssertEqual(next, 42)
-        XCTAssertLessThanOrEqual(calls.withLock { $0 }, 4)
+        XCTAssertEqual(calls.withLock { $0 }, checkpoint)
         let status = await document.status()
         let history = await document.history()
         XCTAssertFalse(status.busy)

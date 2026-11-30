@@ -112,9 +112,7 @@ final class ClipboardPreflightTests: XCTestCase {
             BlockClipboard(dataVersion: 3955, size: .init(repeating: 1), palette: [stone], indices: [0], objects: [object, object]),
             BlockClipboard(dataVersion: 3955, size: .init(repeating: 1), palette: [stone], indices: [0], objects: [], entities: [.string("Invalid entity")]),
             BlockClipboard(dataVersion: 0, size: .init(repeating: 1), palette: [stone], indices: [0], objects: []),
-            BlockClipboard(
-                dataVersion: 3955, size: .init(repeating: 1), palette: [stone], indices: [0], objects: [],
-                entities: [.compound(["id": .string("minecraft:pig"), "Pos": .list(type: 6, [.double(2.5), .double(0), .double(0.5)])])]),
+
         ]
         var edits = invalid.map { RegionEdit(selection: selection, pasting: $0, expandsStructure: true) }
         let replacement = try RegionEdit(

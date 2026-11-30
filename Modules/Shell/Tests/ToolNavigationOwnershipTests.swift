@@ -19,7 +19,8 @@ import XCTest
         for tool in [PointerTool.erase, .select, .terrain] {
             session.choosePointerTool(.paint)
             editing.retainClipboard(fixture.value)
-            session.pasteClipboard(usingOptions: true)
+            session.pasteClipboard()
+            editing.setPlacementCoordinate(.x, to: 0)
             XCTAssertNotNil(editing.preview?.placement)
             session.chooseFly()
             XCTAssertTrue(session.isFlying)
@@ -50,7 +51,8 @@ import XCTest
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         editing.retainClipboard(fixture.value)
-        session.pasteClipboard(usingOptions: true)
+        session.pasteClipboard()
+        editing.setPlacementCoordinate(.x, to: 0)
         await editing.previewWork.wait()
         let origin = try XCTUnwrap(editing.preview?.placement?.origin)
         let command = try XCTUnwrap(editing.presentedPreview?.edit?.command.identifier, editing.previewDetail)

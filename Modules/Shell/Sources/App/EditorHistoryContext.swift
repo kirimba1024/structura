@@ -11,7 +11,7 @@ import SwiftUI
 
     var isPending: Bool {
         sourceReads > 0 || session?.dataWork.accepting == true || session?.entityTransform.running == true || session?.players.busy == true
-            || session?.players.inputBusy == true || editing?.objectModel.drafts.inputBusy == true
+            || session?.players.inputBusy == true || editing?.objectModel.dataInput.inputBusy == true
     }
 
     init(session: DocumentSession, editing: EditingSession) {

@@ -32,7 +32,7 @@ final class MaterialFillTests: XCTestCase {
             RegionEdit(selection: bounds, state: .air),
             RegionEdit(selection: bounds, state: target, pattern: pattern),
             RegionEdit(selection: bounds, pasting: clipboard),
-            RegionEdit(selection: bounds, state: target, shape: .hollow),
+            RegionEdit(selection: bounds, state: target, shape: .shell, clearInside: true),
             RegionEdit(selection: bounds, removingEntities: false),
         ]
         for edit in invalid {
@@ -61,7 +61,7 @@ final class MaterialFillTests: XCTestCase {
         XCTAssertEqual(replaced.properties["distance"], "4")
         XCTAssertEqual(replaced.properties["persistent"], "true")
         XCTAssertEqual(replaced.properties["waterlogged"], "true")
-        XCTAssertThrowsError(try request.selecting(bounds, shape: .hollow, cells: request.cells, thickness: request.thickness))
+        XCTAssertThrowsError(try request.selecting(bounds, shape: .shell, cells: request.cells, thickness: request.thickness).clearingInside(true))
         XCTAssertEqual(request.shape, .box)
     }
 

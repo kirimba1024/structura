@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-28",
+  "scope": [
+    "Return from the mounted Paint search field chooses a block from the displayed results.",
+    "Return with a new search pending waits for the matching results and chooses their first block. The old page never starts a placement.",
+    "Both choices keep Paint active, expose the scene at its previously occupied position, and preserve the query on reopening. The focused-card route and the shared native keyboard behavior are also exercised."
+  ],
+  "verification": [
+    {
+      "command": "./dev test WorkspaceToolDockTests/testPaintSearchReturnClosesControlsForReadyAndPendingResults WorkspaceToolDockTests/testChoosingPaintBlockCardClosesControlsAndReopensWithItsMaterial ResourceBrowserKeyboardTests",
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "pid": 80239,
+      "test_pid": 80249,
+      "source_sha256": "d024e4f835c102ff4480a4de6e21cfab0483012a159ce394eaf3310d49ad32bc",
+      "sources_unchanged": true,
+      "seconds": 45.016,
+      "status": "failed",
+      "passed": 9,
+      "failed": 1,
+      "skipped": 0,
+      "log": "build/dev/runs/20261128T160112.853090Z-274df1/tests.log",
+      "passed_tests": [
+        "ResourceBrowserKeyboardTests/testAnOldFocusedCardCannotBeChosenWhileTheQueryChangesOrHasNoMatches()",
+        "ResourceBrowserKeyboardTests/testEscapeClosesThePickerAndTheEmbeddedCatalogLeavesEscapeToItsParent()",
+        "ResourceBrowserKeyboardTests/testMarkedNativeSearchTextKeepsReturnEscapeSpaceAndArrowsUntilCompositionFinishes()",
+        "ResourceBrowserKeyboardTests/testSearchCaretDoesNotWaitForTheResourceRefresh()",
+        "ResourceBrowserKeyboardTests/testSearchKeepsTextArrowsAndReturnChoosesTheFocusedResource()",
+        "ResourceBrowserKeyboardTests/testTheNativeInputIsBoundToItsWindowAndFieldAndStopsWhenDetached()",
+        "ResourceBrowserKeyboardTests/testTheNativeMonitorConsumesReturnBeforeTheParentCommand()",
+        "ResourceBrowserKeyboardTests/testVerticalArrowsFollowTheDisplayedRowsAndReturnToSearch()",
+        "WorkspaceToolDockTests/testChoosingPaintBlockCardClosesControlsAndReopensWithItsMaterial()"
+      ],
+      "first_attempt_failure": "The test used an ordinary hidden NSWindow, where the injected Return did not route to the search editor. The existing offscreen CatalogKeyboardHost was reused for the exact retry."
+    },
+    {
+      "command": "./dev test WorkspaceToolDockTests/testPaintSearchReturnClosesControlsForReadyAndPendingResults",
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "pid": 80727,
+      "test_pid": 80737,
+      "source_sha256": "4f521cc0b37c82f97422c412dd1a5ec39005a3a90f6fba0a2e5fb8526a0135a4",
+      "sources_unchanged": true,
+      "seconds": 23.936,
+      "status": "passed",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "log": "build/dev/runs/20261128T160423.249001Z-1754f8/tests.log",
+      "passed_tests": [
+        "WorkspaceToolDockTests/testPaintSearchReturnClosesControlsForReadyAndPendingResults()"
+      ],
+      "files_at_start_sha256": {
+        "Modules/UI/DataUI/Sources/ResourceBrowser.swift": "6be3a26edccf117757598c75063e9fb4e064d28e83d40076afda9e63ad27e350",
+        "Modules/Shell/Sources/App/ScenePalette.swift": "d1b730b6f43a6e08de324b29e3ed426f933f294561a43a4cb0e783810f9e6b87",
+        "Modules/Shell/Tests/ResourceBrowserKeyboardTests.swift": "105bec2f3601a8165db9a559d7b7227a760363f7b212290de83f9f367cb4d17c",
+        "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "173197da371bef14147d8b5eb94558dc578a858c8688c50e0926d04b9224fc87"
+      }
+    }
+  ],
+  "changes_between_runs": [
+    "Modules/Shell/Tests/ResourceBrowserKeyboardTests.swift",
+    "Modules/Shell/Tests/WorkspaceToolDockTests.swift"
+  ],
+  "limits": "Debug offscreen on temporary structures. No visible window or full world A test."
+}

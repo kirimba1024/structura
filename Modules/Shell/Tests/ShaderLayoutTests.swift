@@ -44,6 +44,10 @@ final class ShaderLayoutTests: XCTestCase {
         offset(\PreviewVertex.style, \RenderPreviewVertex.style)
         offset(\PreviewVertex.reference, \RenderPreviewVertex.reference)
         offset(\PreviewVertex.color, \RenderPreviewVertex.color)
+        XCTAssertEqual(MemoryLayout<RenderPreviewSpace>.stride, 32)
+        XCTAssertEqual(MemoryLayout<RenderPreviewSpace>.alignment, 16)
+        XCTAssertEqual(MemoryLayout<RenderPreviewSpace>.offset(of: \.origin), 0)
+        XCTAssertEqual(MemoryLayout<RenderPreviewSpace>.offset(of: \.fraction), 16)
         layout(WeatherColumn.self, RenderWeatherColumn.self)
         offset(\WeatherColumn.cell, \RenderWeatherColumn.cell)
         offset(\WeatherColumn.height, \RenderWeatherColumn.height)
@@ -58,8 +62,8 @@ final class ShaderLayoutTests: XCTestCase {
     func testFrameFlagsDaylightAndAnimationHaveIndependentIntegerStorage() {
         var frame = CameraFrame(
             right: .zero, up: .zero, forward: .zero, projection: .zero,
-            flags: RenderEntityAnimation | (1 << 31), daylightLevel: 20, animationPhase: 65535)
-        XCTAssertEqual(frame.flags, RenderEntityAnimation | (1 << 31))
+            flags: RenderSavedLighting | (1 << 31), daylightLevel: 20, animationPhase: 65535)
+        XCTAssertEqual(frame.flags, RenderSavedLighting | (1 << 31))
         XCTAssertEqual(frame.animationPhase, 65535)
         XCTAssertEqual(RenderDaylightScale(frame.flags, frame.daylightLevel), 1)
         frame.flags |= RenderDaylightPreview
@@ -67,6 +71,17 @@ final class ShaderLayoutTests: XCTestCase {
         XCTAssertEqual(frame.animationPhase, 65535)
         XCTAssertEqual(ViewOptions(dayTime: 6000).daylightLevel, 255)
         XCTAssertEqual(ViewOptions(dayTime: 18000).daylightLevel, 20)
+    }
+
+    func testPreviewCancelsDistantIntegerOriginsBeforeConvertingTheCameraFraction() {
+        for sign: Int32 in [-1, 1] {
+            let space = RenderPreviewSpace(origin: .init(sign * -59_999_966, -2, -4, 1), fraction: .init(-0.625, -0.75, -0.875, 0))
+            let translation = RenderPreviewTranslation(space, .init(sign * 59_999_962, 0, 0, 0))
+            XCTAssertEqual(translation.x, Float(sign * -4) - 0.625)
+            XCTAssertEqual(translation.y, -2.75)
+            XCTAssertEqual(translation.z, -4.875)
+            XCTAssertEqual(MemoryLayout<PreviewVertex>.stride, 48)
+        }
     }
 
     func testPreviewFaceLightKeepsFourSamplesMotionRGBAAndFinite48ByteVertices() throws {
@@ -79,16 +94,16 @@ final class ShaderLayoutTests: XCTestCase {
         XCTAssertEqual(RenderPreviewSurfaceFlags(flags), material)
         XCTAssertEqual(RenderPreviewHasLight(RenderPackPreviewFlags(material, 0, 0)), 0)
         let color = SIMD4<Float>(0.2, 0.3, 0.4, 0.37)
-        for motion: UInt32 in [0, 1, RenderMotionLimit] {
+        for billboard: UInt32 in [0, 1, RenderBillboardLimit] {
             for metadata: UInt32 in 0...RenderPreviewMetadataMask {
                 let references = (0..<RenderPreviewVertexCount).map { index in
-                    RenderPackPreviewReference(metadata, motion, RenderPreviewVertexLight(light, 0, index, 1))
+                    RenderPackPreviewReference(metadata, billboard, RenderPreviewVertexLight(light, 0, index, 1))
                 }
                 for reference in references {
                     XCTAssertLessThanOrEqual(reference, RenderPreviewIntegerLimit)
                     XCTAssertTrue(Float(reference).isFinite)
                     XCTAssertEqual(UInt32(exactly: Float(reference)), reference)
-                    XCTAssertEqual(RenderPreviewMotion(reference), motion)
+                    XCTAssertEqual(RenderPreviewBillboard(reference), billboard)
                     XCTAssertEqual(RenderPreviewMetadata(reference), metadata)
                 }
                 XCTAssertEqual(RenderPreviewCornerLights(references[0], references[1], references[2], references[3]), light)

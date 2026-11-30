@@ -1,3 +1,4 @@
+import Concurrency
 import Document
 import FileIO
 import Formats
@@ -75,6 +76,58 @@ final class StructureLinkSaveTests: XCTestCase {
             XCTAssertTrue(status.canUndo)
             XCTAssertTrue(savedFiles.isEmpty)
         }
+    }
+
+    func testExternalTargetChangeAfterStagingKeepsTheFileAndUnsavedHistory() async throws {
+        let files = try linked()
+        defer { try? FileManager.default.removeItem(at: files.folder) }
+        let source = try StructureSource(file: files.link)
+        let backing = DocumentPersistence.structure(source)
+        let original = try Data(contentsOf: files.target)
+        let external = try bytes(state: "gold_block")
+        let raced = SaveInstallOverride(backing: backing) { write in
+            try write.install { target in
+                XCTAssertEqual(target, files.target.resolvingSymlinksInPath().standardizedFileURL)
+                let staged = try FileManager.default.contentsOfDirectory(at: files.folder, includingPropertiesForKeys: nil)
+                    .filter { $0.lastPathComponent.hasPrefix(".structura-write-") }
+                XCTAssertEqual(staged.count, 1)
+                XCTAssertEqual(try Data(contentsOf: XCTUnwrap(staged.first)), write.data)
+                XCTAssertEqual(try Data(contentsOf: target), original)
+                try external.write(to: target, options: .atomic)
+                return try DurableFile.digest(target)
+            }
+        }
+        let document = WorldDocument(world: source.file, bounds: source.bounds, persistence: raced) { try backing.source($0) }
+        _ = try await document.fill(source.bounds, with: BlockCatalog.resolve("glass"), id: UUID())
+        let before = await document.snapshot()
+        let history = await document.history()
+        do {
+            _ = try await document.save()
+            XCTFail("Replaced the external structure")
+        } catch {
+            XCTAssertTrue(error.localizedDescription.contains("changed outside Structura"), error.localizedDescription)
+            XCTAssertFalse(error is SaveInstallationFailure)
+        }
+        XCTAssertEqual(try Data(contentsOf: files.target), external)
+        XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: files.link.path), files.target.lastPathComponent)
+        let status = await document.status()
+        let keptHistory = await document.history()
+        let after = await document.snapshot()
+        let saved = await document.savedFiles
+        XCTAssertTrue(status.isDirty)
+        XCTAssertTrue(status.canUndo)
+        XCTAssertFalse(status.saving)
+        XCTAssertEqual(keptHistory.entries.map(\.commandID), history.entries.map(\.commandID))
+        XCTAssertEqual(keptHistory.cursor, history.cursor)
+        XCTAssertEqual(after.stateDigest, before.stateDigest)
+        XCTAssertTrue(saved.isEmpty)
+        XCTAssertFalse(try FileManager.default.contentsOfDirectory(atPath: files.folder.path).contains { $0.hasPrefix(".structura-write-") })
+        _ = try await document.undo(id: UUID())
+        let restored = try await document.column(source.bounds.lower.column)
+        let undone = await document.status()
+        XCTAssertEqual(restored?.sections[0]?.state(0, 0, 0).name, "minecraft:stone")
+        XCTAssertTrue(undone.canRedo)
+        XCTAssertEqual(try Data(contentsOf: files.target), external)
     }
 
     func testRetargetedMissingOrDanglingLinkCannotRedirectSaveOrUndo() async throws {
@@ -190,5 +243,25 @@ final class StructureLinkSaveTests: XCTestCase {
             try? FileManager.default.removeItem(at: folder)
             throw error
         }
+    }
+}
+
+struct SaveInstallOverride: DocumentBacking {
+    let backing: DocumentPersistence
+    let installFile: @Sendable (FileWrite) throws -> Void
+    var url: URL { backing.url }
+    var isWorld: Bool { backing.isWorld }
+    var structureVersion: Int? { backing.structureVersion }
+
+    func source(_ address: ColumnAddress) throws -> DocumentSource? { try backing.source(address) }
+    func growthInfo() throws -> DocumentGrowthInfo { try backing.growthInfo() }
+    func editingHeight() throws -> WorldHeight? { try backing.editingHeight() }
+    func checkSources(_ expected: [ColumnAddress: Data]) throws { try backing.checkSources(expected) }
+
+    func prepare(view: DocumentView, sources: [ColumnAddress: Data], progress: @Sendable (LoadingStep) -> Void) throws -> any PreparedDocumentSave {
+        let prepared = try XCTUnwrap(backing.prepare(view: view, sources: sources, progress: progress) as? DocumentWrite)
+        return DocumentWrite(
+            backing: backing, writes: prepared.writes, lease: prepared.lease, plan: prepared.plan, savedBacking: prepared.savedBacking,
+            installFile: installFile)
     }
 }

@@ -15,11 +15,16 @@ import XCTest
 @testable import WorldModel
 
 @MainActor final class UserScenarioRepairTests: XCTestCase {
+    private final class PlayersHostWindow: NSWindow {
+        var playersSheet: NSWindow?
+        override var attachedSheet: NSWindow? { playersSheet }
+    }
+
     private final class ReloadAnswer {
         var value = NSApplication.ModalResponse.alertSecondButtonReturn
         var presentations = 0
     }
-    func testSetDraftSurvivesOtherTargetsAndSaveRefusesToHideIt() async throws {
+    func testCurrentInputMustBeAppliedBeforeSaveAndDoesNotReturnAfterChangingTargets() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -31,34 +36,36 @@ import XCTest
         await editing.waitForAction()
         let fields = NBTFieldSession(worker: editing.files)
         editing.objectModel.objectNBT = try await fields.replacing(editing.objectModel.objectNBT, at: [.key("CustomChest")], with: "101", player: false)
-        XCTAssertTrue(editing.hasUnsavedChanges)
-        XCTAssertTrue(session.exit.hasUnsavedChanges)
+        XCTAssertFalse(editing.hasUnsavedChanges)
+        XCTAssertFalse(session.exit.hasUnsavedChanges)
+        XCTAssertTrue(editing.objectModel.dataInput.isDirty)
+        do {
+            try await editing.saveAccepted()
+            XCTFail("Current input must be explicitly applied or cancelled")
+        } catch { XCTAssertTrue(error.localizedDescription.contains("current data operation")) }
+        let allowed = await session.confirmClose()
+        XCTAssertFalse(allowed)
         editing.choose(.zero, extending: false)
         editing.inspectBlock(reload: false)
         await editing.waitForAction()
-        XCTAssertTrue(editing.hasUnsavedChanges)
+        XCTAssertFalse(editing.hasUnsavedChanges)
         editing.replacePreview(
             .edit(
                 RegionEdit(selection: BlockSelection(.zero, .zero), state: BlockState(name: "minecraft:gold_block", properties: [:])), label: "Another block"),
-            accepting: editing.pendingNBTDraft)
+            accepting: editing.previewDataInput)
         editing.apply()
         await editing.waitForAction()
         editing.choose(chest, extending: false)
         editing.inspectBlock(reload: false)
         await editing.waitForAction()
-        XCTAssertEqual(try SNBT.decode(editing.objectModel.objectNBT)["CustomChest"], .long(101))
-        do {
-            try await editing.saveAccepted()
-            XCTFail("An unapplied draft must not be reported as saved")
-        } catch { XCTAssertTrue(error.localizedDescription.contains("NBT drafts")) }
+        XCTAssertEqual(try SNBT.decode(editing.objectModel.objectNBT)["CustomChest"], .long(99))
         XCTAssertEqual(try StructureFormat.read(fixture.file).objects.first?.data["CustomChest"], .long(99))
-        let allowed = await session.confirmClose()
-        XCTAssertFalse(allowed)
+        editing.objectModel.objectNBT = try await fields.replacing(editing.objectModel.objectNBT, at: [.key("CustomChest")], with: "101", player: false)
         editing.proposeNBT()
         await editing.waitForAction()
         editing.apply()
         await editing.waitForAction()
-        XCTAssertFalse(editing.objectModel.drafts.isDirty)
+        XCTAssertFalse(editing.objectModel.dataInput.isDirty)
         try await editing.saveAccepted()
         XCTAssertEqual(try StructureFormat.read(fixture.file).objects.first?.data["CustomChest"], .long(101))
         editing.undo()
@@ -73,10 +80,10 @@ import XCTest
         defer { fixture.remove() }
         let shown = expectation(description: "Close sheet")
         var reply: WindowDialogs.Completion?
-        let dialogs = WindowDialogs { _, completion in
+        let dialogs = WindowDialogs(presenter: { _, completion in
             reply = completion
             shown.fulfill()
-        }
+        })
         let session = DocumentSession(options: fixture.session.options, dialogs: dialogs)
         session.open(fixture.file)
         await session.waitForOpening()
@@ -138,7 +145,7 @@ import XCTest
         let moved = try await editing.document.column(ColumnAddress(x: 1, z: 0))
         XCTAssertEqual(moved?.entities.first?.position.x, 20.25)
         XCTAssertEqual(editing.selectedEntity?.position.x, 20.25)
-        XCTAssertFalse(editing.objectModel.drafts.isDirty)
+        XCTAssertFalse(editing.objectModel.dataInput.isDirty)
         editing.undo()
         await editing.waitForAction()
         let original = try await editing.document.column(ColumnAddress(x: 0, z: 0))
@@ -200,7 +207,7 @@ import XCTest
         editing.replacePreview(
             .edit(
                 RegionEdit(selection: BlockSelection(point, point), state: BlockState(name: "minecraft:gold_block", properties: [:])), label: "Change original"),
-            accepting: editing.pendingNBTDraft)
+            accepting: editing.previewDataInput)
         editing.apply()
         await editing.waitForAction()
         try await editing.saveAccepted()
@@ -226,7 +233,7 @@ import XCTest
     private func movePlayer(_ session: DocumentSession, by distance: Double) async throws {
         let editing = try XCTUnwrap(session.editing)
         session.scenePlayer.selectDisplayed(editing: editing)
-        session.entityTransform.activate(.move, in: session)
+        session.entityTransform.activate(in: session)
         var pose = try XCTUnwrap(session.entityTransform.pose(in: session))
         pose.position.x += distance
         session.entityTransform.update(pose, in: session)
@@ -269,7 +276,7 @@ import XCTest
         let editing = try XCTUnwrap(session.editing)
         let point = BlockPosition(x: 1, y: 1, z: 1)
         editing.replacePreview(
-            .edit(RegionEdit(selection: BlockSelection(point, point), state: .air), label: "Erase block"), accepting: editing.pendingNBTDraft)
+            .edit(RegionEdit(selection: BlockSelection(point, point), state: .air), label: "Erase block"), accepting: editing.previewDataInput)
         editing.apply()
         await editing.waitForAction()
         try await movePlayer(session, by: 1)
@@ -331,7 +338,7 @@ import XCTest
         let editing = try XCTUnwrap(session.editing)
         let point = BlockPosition(x: 1, y: 1, z: 1)
         let region = BlockSelection(point, point)
-        editing.replacePreview(.edit(RegionEdit(selection: region, state: .air), label: "Erase block"), accepting: editing.pendingNBTDraft)
+        editing.replacePreview(.edit(RegionEdit(selection: region, state: .air), label: "Erase block"), accepting: editing.previewDataInput)
         editing.apply()
         await editing.waitForAction()
         try await movePlayer(session, by: 1)
@@ -357,7 +364,7 @@ import XCTest
         await editing.waitForAction()
         editing.replacePreview(
             .edit(RegionEdit(selection: region, state: BlockState(name: "minecraft:gold_block", properties: [:])), label: "New branch"),
-            accepting: editing.pendingNBTDraft)
+            accepting: editing.previewDataInput)
         editing.apply()
         await editing.waitForAction()
         XCTAssertFalse(EditorCommand.redo.enabled(in: session))
@@ -435,7 +442,7 @@ import XCTest
         try await movePlayer(session, by: 1)
         let point = BlockPosition(x: 1, y: 1, z: 1)
         editing.replacePreview(
-            .edit(RegionEdit(selection: BlockSelection(point, point), state: .air), label: "Later block edit"), accepting: editing.pendingNBTDraft)
+            .edit(RegionEdit(selection: BlockSelection(point, point), state: .air), label: "Later block edit"), accepting: editing.previewDataInput)
         editing.apply()
         await editing.waitForAction()
         session.players.text = session.players.text.replacingOccurrences(of: "42L", with: "43L")

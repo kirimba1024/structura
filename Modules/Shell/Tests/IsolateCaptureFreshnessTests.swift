@@ -40,11 +40,11 @@ import XCTest
         await editing.waitForSelection()
         await editing.waitForDataChange()
         let request = try XCTUnwrap(editing.selectionRequest)
-        let target = NBTDraftSession.Target.entities(request)
+        let target = NBTEditInput.Target.entities(request)
         let text = try SNBT.encode(.compound(["Entities": .list(type: 10, [entity.data])]))
-        editing.objectModel.drafts.deactivate()
+        editing.objectModel.dataInput.deactivate()
         if change == .cleanReload || change == .discardedInput {
-            let draft = editing.objectModel.drafts.install(target, revision: editing.documentRevision, text: text, reload: false)
+            let draft = editing.objectModel.dataInput.install(target, revision: editing.documentRevision, text: text, reload: false)
             if change == .discardedInput {
                 let slot = draft.inventory.editor(key: "Items", path: [.key("Entities"), .index(0)], dataVersion: 3955)
                 slot.choose(0, entries: [:])
@@ -59,15 +59,15 @@ import XCTest
         XCTAssertTrue(root.workshop.capturingIsolation)
         switch change {
         case .cleanArrival:
-            _ = editing.objectModel.drafts.install(target, revision: editing.documentRevision, text: text, reload: false)
+            _ = editing.objectModel.dataInput.install(target, revision: editing.documentRevision, text: text, reload: false)
         case .cleanReload:
-            _ = editing.objectModel.drafts.install(target, revision: editing.documentRevision, text: text, reload: true)
+            _ = editing.objectModel.dataInput.install(target, revision: editing.documentRevision, text: text, reload: true)
         case .lateText:
-            _ = editing.objectModel.drafts.install(target, revision: editing.documentRevision, text: text, reload: false)
+            _ = editing.objectModel.dataInput.install(target, revision: editing.documentRevision, text: text, reload: false)
             let updated = try NBTPath(components: [.key("Entities"), .index(0), .key("CustomCow")]).replacing(in: SNBT.decode(text), with: .long(73))
             editing.objectModel.entitiesNBT = try SNBT.encode(updated)
         case .discardedInput:
-            XCTAssertTrue(editing.objectModel.drafts.discard(try XCTUnwrap(initial)))
+            XCTAssertTrue(editing.objectModel.dataInput.discard(try XCTUnwrap(initial)))
         }
         await root.workshop.waitUntilReady()
         let room = root.workshop.activeEditor

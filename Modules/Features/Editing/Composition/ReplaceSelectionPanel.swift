@@ -19,7 +19,7 @@ extension DocumentSession {
         if dataEditor != nil { closeDataEditor() }
         if toolWorkspace != nil { showScene(tool: .select) }
         replacementShown = true
-        copyOptionsShown = false
+        pasteOptionsShown = false
         toolControlsShown = true
         revealSidePanels()
     }
@@ -29,7 +29,6 @@ struct ReplaceSelectionPanel: View {
     @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
     var maximumHeight: CGFloat = 420
-    @State private var sourceProperties = false
     @State private var destinationProperties = false
 
     private struct Request: Equatable {
@@ -61,7 +60,7 @@ struct ReplaceSelectionPanel: View {
             Rectangle().fill(Appearance.muted).frame(height: 1)
             ContentSizedScrollView(maximumHeight: max(Appearance.controlHeight, maximumHeight - Appearance.controlHeight - Appearance.panelPadding * 2 - 1)) {
                 VStack(alignment: .leading, spacing: Appearance.grid * 2) {
-                    source
+                    sourceActions
                     HStack(spacing: Appearance.grid) {
                         Text("To").font(Appearance.note)
                         Button("Air") { editing.chooseReplacementMaterial("minecraft:air") }
@@ -81,9 +80,12 @@ struct ReplaceSelectionPanel: View {
                     if destinationProperties {
                         BlockStateFields(identifier: $editing[dynamicMember: \.materialModel.replacement.blockIdentifier], materials: editing.exportMaterials)
                     }
-                    BlockConditionsPanel(
-                        expression: $editing[dynamicMember: \.materialModel.replacement.filterExpression], materials: editing.exportMaterials,
-                        reference: editing.materialModel.replaceAll ? "" : editing.materialModel.replaceIdentifier)
+                    sourceConditions
+                    if editing.canClearReplacementInside {
+                        Toggle("Clear inside", isOn: $editing[dynamicMember: \.materialModel.replacement.clearInside])
+                            .toggleStyle(PixelToggleStyle())
+                            .hoverHint("Clear inside\nWhen replacing a Shell, clear matching blocks inside it. Copy and other operations keep the Shell mask.")
+                    }
                     if let result = editing.replacementResult {
                         PanelNote(result.message).foregroundStyle(result.isFailure ? .red : Appearance.ink)
                             .hoverHint("Replacement result\n" + result.message)
@@ -103,42 +105,38 @@ struct ReplaceSelectionPanel: View {
             .onExitCommand { session.replacementShown = false }
     }
 
-    private var source: some View {
-        VStack(alignment: .leading, spacing: Appearance.grid) {
+    private var sourceActions: some View {
+        HStack(spacing: Appearance.grid) {
             Text("From").font(Appearance.note)
-            HStack(spacing: Appearance.grid) {
-                Button("All blocks") { editing.materialModel.replaceAll = true }
-                    .buttonStyle(PixelButtonStyle(selected: editing.materialModel.replaceAll))
-                    .hoverHint("All blocks\nMatch every block in the selected area, including air.")
-                    .accessibilityLabel("Replace from All").accessibilityAddTraits(editing.materialModel.replaceAll ? .isSelected : [])
-                ResourcePicker(
-                    identifier: Binding(get: { editing.materialModel.replaceIdentifier }, set: { editing.chooseReplacementSource($0) }),
-                    materials: editing.exportMaterials, kind: "block", catalogFirst: true, showsIdentifier: false,
-                    labelOverride: editing.materialModel.replaceAll ? "Choose source…" : nil)
-                IconActionButton(
-                    "eyedropper", title: "Sample source at A", detail: "Use the exact block at selection corner A as the source. Paint keeps its own material.",
-                    disabledReason: unavailable
-                ) { editing.sampleReplacementSource() }
-            }
-            if !editing.materialModel.replaceAll {
+            Button("All blocks") { editing.setReplacementSourceExpression("") }
+                .buttonStyle(PixelButtonStyle(selected: editing.replacementSourceExpression.isEmpty))
+                .hoverHint("All blocks\nMatch every block in the selected area, including air.")
+                .accessibilityLabel("Replace from All").accessibilityAddTraits(editing.replacementSourceExpression.isEmpty ? .isSelected : [])
+            IconActionButton(
+                "eyedropper", title: "Sample source at A", detail: "Use the exact block at selection corner A as the source. Paint keeps its own material.",
+                disabledReason: unavailable
+            ) { editing.sampleReplacementSource() }
+        }
+    }
+
+    private var sourceConditions: some View {
+        VStack(alignment: .leading, spacing: Appearance.grid) {
+            if editing.replacementSourceCanEdit {
                 HStack(spacing: Appearance.grid) {
                     PixelSegmentedPicker(
-                        title: "Source matching", selection: $editing[dynamicMember: \.materialModel.replaceMatch],
-                        values: ReplaceMatchMode.allCases, label: { $0.rawValue }
+                        title: "Source matching",
+                        selection: Binding(get: { editing.replacementSourceMatch }, set: { editing.setReplacementSourceMatch($0) }),
+                        values: editing.replacementHasSingleSource ? ReplaceMatchMode.allCases : [.allStates, .material], label: { $0.rawValue }
                     ).fixedSize()
-                    if editing.materialModel.replaceMatch == .exactState {
-                        IconActionButton(
-                            "slider.horizontal.3", title: "Source properties", detail: "Choose the saved properties that must match exactly.",
-                            selected: sourceProperties
-                        ) { sourceProperties.toggle() }
-                    }
                 }
                 Text(matchSummary).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
-                    .hoverHint(detail(editing.materialModel.replaceMatch))
-                if sourceProperties, editing.materialModel.replaceMatch == .exactState {
-                    BlockStateFields(identifier: $editing[dynamicMember: \.materialModel.replaceIdentifier], materials: editing.exportMaterials)
-                }
+                    .hoverHint(detail(editing.replacementSourceMatch))
             }
+            BlockConditionsPanel(
+                expression: Binding(get: { editing.replacementSourceExpression }, set: { editing.setReplacementSourceExpression($0) }),
+                materials: editing.exportMaterials, reference: editing.materialModel.replaceAll ? "" : editing.materialModel.replaceIdentifier,
+                title: "Source conditions", showsClearAction: false,
+                preservedDetail: "Existing source criteria are preserved below. Use All blocks to replace them.")
         }
     }
 
@@ -147,7 +145,7 @@ struct ReplaceSelectionPanel: View {
     }
 
     private var matchSummary: String {
-        switch editing.materialModel.replaceMatch {
+        switch editing.replacementSourceMatch {
         case .exactState: "Match the source block and its saved properties."
         case .allStates: "Match this block with any properties."
         case .material: "Preserve compatible properties and supported block data."

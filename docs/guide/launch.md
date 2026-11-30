@@ -1,9 +1,12 @@
 ## Запуск
 
-Двойной щелчок по `Structura.command` в корне запускает готовую версию.
-Готовое приложение 0.3.0 — `build/package/Structura.app`, ZIP рядом. Apple Silicon,
-macOS 15+; проверено на M4 Pro/macOS 27.0.1 (26A434). Xcode 27 + Metal Toolchain
-нужны разработчику. Подпись ad-hoc; macOS 15 и notarization отдельно не приняты.
+Двойной щелчок по `Structura.command` в корне собирает текущие исходники в Release
+и открывает приложение. `./dev package` создаёт `build/package/Structura.app`
+и ZIP рядом.
+
+Приложение рассчитано на Apple Silicon и macOS 15+. Сборка проверена на M4 Pro
+с macOS 27.0.1 (26A434). Для сборки нужны Xcode 27 и Metal Toolchain. Подпись
+ad-hoc. Приёмка на macOS 15 и notarization остаются отдельными задачами.
 
 Обычная схема Xcode `Structura` запускает Release без автоматического Metal API
 Validation и Frame Capture; для отладки есть `StructuraDebug`. Если эти слои

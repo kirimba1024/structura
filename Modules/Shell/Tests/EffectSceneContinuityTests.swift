@@ -114,7 +114,7 @@ import simd
         XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
     }
 
-    func testNativeCreatureClipsDoNotRepeatEffectsAcrossTerrainPreviewAndIsolation() async throws {
+    func testEachEffectIsDrawnOnceAcrossTerrainPreviewAndIsolation() async throws {
         let materials = try TestResources.java1211Materials()
         let models = try XCTUnwrap(materials.objects)
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
@@ -130,22 +130,14 @@ import simd
                     ])
                 }))
         let mesher = ObjectMesher(library: models, materials: materials)
-        func mesh(_ entities: [WorldEntity], animate: Bool = false) throws -> TerrainPacket {
+        func mesh(_ entities: [WorldEntity]) throws -> TerrainPacket {
             try mesher.attach(
                 to: packet(),
-                column: ChunkColumn(address: .init(x: 0, z: 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: entities),
-                animate: animate)
+                column: ChunkColumn(address: .init(x: 0, z: 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: entities))
         }
         do {
             let base = try mesh(cows)
             XCTAssertFalse(base.objects.isEmpty)
-            var animated: [AnimatedSceneEntity] = []
-            for cow in cows {
-                let packet = try mesh([cow], animate: true)
-                XCTAssertFalse(packet.motions.isEmpty)
-                let terrain = try await renderer.prepareIsolation([packet])
-                animated.append(try AnimatedSceneEntity(key: EntityTree.renderKey(cow), terrain: terrain))
-            }
             _ = await renderer.retain([base.address], revision: 1)
             let extent = BlockSelection(.zero, .init(x: 15, y: 31, z: 15))
             for identifier in ["area_effect_cloud", "lightning_bolt", "firework_rocket"] {
@@ -170,47 +162,14 @@ import simd
                         let expected = try await render(frame, with: renderer, count: 1)
                         let pixels = effectPixels(expected, excluding: without, width: texture.width)
                         XCTAssertGreaterThan(pixels.count, 1, identifier)
-                        for target in animated {
-                            for clip in [EntityAnimationID.idle, .walk, .hurt] {
-                                frame.animatedEntities = true
-                                frame.animatedEntity = target
-                                frame.entityClip = clip
-                                frame.entityTime = 0.17
-                                frame.entityClipTime = 0.17
-                                frame.hurtEntityKey = clip == .hurt ? target.key : nil
-                                frame.hurtProgress = clip == .hurt ? 0.5 : nil
-                                let actual = try await render(frame, with: renderer, count: 1)
-                                XCTAssertTrue(pixels.allSatisfy { expected[$0] == actual[$0] }, "\(identifier) \(clip) isolate=\(isolate) preview=\(replacing)")
-                            }
-                        }
                     }
                 }
                 var filtered = frame(texture)
-                filtered.animatedEntities = true
-                filtered.animatedEntity = animated[0]
-                filtered.visibleEntityKeys = Set(animated.map(\.key))
+                filtered.visibleEntityKeys = Set(try cows.map(EntityTree.renderKey))
                 _ = try await render(filtered, with: renderer, count: 0)
                 filtered.visibleEntityKeys = nil
                 filtered.isolation = extent
                 _ = try await render(filtered, with: renderer, count: 0)
-                let moved = try effect(identifier, height: 2, color: 0x00ff00)
-                var onlyEffect = packet()
-                onlyEffect.effects = [moved]
-                let ready = try await renderer.prepareIsolation([onlyEffect])
-                var reference = frame(texture)
-                reference.isolation = extent
-                reference.isolatedTerrain = ready
-                var hidden = reference
-                hidden.view.effectPreviews = false
-                let without = try await render(hidden, with: renderer, count: 0)
-                let expected = try await render(reference, with: renderer, count: 1)
-                let pixels = effectPixels(expected, excluding: without, width: texture.width)
-                XCTAssertGreaterThan(pixels.count, 1)
-                var selected = frame(texture)
-                selected.animatedEntities = true
-                selected.animatedEntity = .init(key: source.key, terrain: ready)
-                let actual = try await render(selected, with: renderer, count: 1)
-                XCTAssertTrue(pixels.allSatisfy { expected[$0] == actual[$0] }, "The selected geometry's effect was replaced with the terrain source")
             }
             XCTAssertTrue(cows.allSatisfy { $0.data["Foreign"] == .long(9) })
         } catch {

@@ -18,6 +18,10 @@ import XCTest
             XCTAssertEqual(controls.count, 12)
             let selected = try XCTUnwrap(controls.first { $0.accessibilityHelp() == "Selected" })
             let selectedRect = selected.convert(selected.bounds, to: host).insetBy(dx: 6, dy: 4)
+            let idleIcon = try XCTUnwrap(controls.first { $0.accessibilityHelp()?.hasPrefix("Wiki\n") == true })
+            let idleIconRect = idleIcon.convert(idleIcon.bounds, to: host)
+            let activeIcon = try XCTUnwrap(controls.first { $0.accessibilityHelp()?.hasPrefix("Select\n") == true })
+            let activeIconRect = activeIcon.convert(activeIcon.bounds, to: host)
             for target in controls {
                 let rect = target.convert(target.bounds, to: host)
                 XCTAssertGreaterThanOrEqual(rect.minX, 0)
@@ -35,13 +39,18 @@ import XCTest
                 host.cacheDisplay(in: host.bounds, to: bitmap)
                 let xScale = CGFloat(bitmap.pixelsWide) / host.bounds.width
                 let yScale = CGFloat(bitmap.pixelsHigh) / host.bounds.height
+                func pixel(x: CGFloat, y: CGFloat) throws -> NSColor {
+                    let row = host.isFlipped ? y : host.bounds.height - y
+                    return try XCTUnwrap(bitmap.colorAt(x: Int(x * xScale), y: Int(row * yScale))?.usingColorSpace(.sRGB))
+                }
                 let background = try XCTUnwrap(bitmap.colorAt(x: 2, y: 2)?.usingColorSpace(.sRGB))
                 if dark { XCTAssertLessThan(background.redComponent, 0.25) } else { XCTAssertGreaterThan(background.redComponent, 0.8) }
-                let selectedBackground = try XCTUnwrap(
-                    bitmap.colorAt(
-                        x: Int(selectedRect.minX * xScale),
-                        y: Int((host.isFlipped ? selectedRect.midY : host.bounds.height - selectedRect.midY) * yScale))?.usingColorSpace(.sRGB))
-                let selectedLuminance = luminance(selectedBackground)
+                XCTAssertEqual(try pixel(x: idleIconRect.minX + 1, y: idleIconRect.midY), background, "Idle icon margin matches the toolbar")
+                let activeFill = try pixel(x: activeIconRect.minX + 2, y: activeIconRect.midY)
+                XCTAssertNotEqual(activeFill, background, "Selection fills the button margin")
+                XCTAssertEqual(
+                    try pixel(x: activeIconRect.minX + 0.5 / xScale, y: activeIconRect.midY), activeFill, "Selected icon has a uniform fill at its edge")
+                let selectedLuminance = luminance(try pixel(x: selectedRect.minX, y: selectedRect.midY))
                 var readable = 0
                 var selectedReadable = 0
                 for y in 0..<bitmap.pixelsHigh {

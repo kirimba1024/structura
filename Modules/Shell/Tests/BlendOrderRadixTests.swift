@@ -9,6 +9,27 @@ import XCTest
 @testable import Rendering
 
 @MainActor final class BlendOrderRadixTests: XCTestCase {
+    func testSeparatedPreviewFacesUseTheSameIntegerSpacesForDepthAndColumnOrder() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let geometry = try XCTUnwrap(device.makeBuffer(length: 8, options: .storageModeShared))
+        let order = try XCTUnwrap(
+            BlendOrder.prepare(
+                centers: [.init(0.125, 0.25, 0.5, 0), .init(0.125, 0.25, 0.5, 0)], sources: [0, 1], geometry: geometry,
+                stride: 4, slots: 1, device: device, partitioned: true, faceOrigins: [.zero, .init(59_999_962, 0, 0, 0)]))
+        let eye = SIMD3<Double>(29_999_982.625, 2.75, 4.875)
+        let space = RenderPreviewSpace(origin: .init(-59_999_965, -2, -4, 1), fraction: .init(-0.625, -0.75, -0.875, 0))
+        let frame = CameraFrame(right: .init(1, 0, 0, 0), up: .init(0, 1, 0, 0), forward: .init(0, 0, -1, 0), projection: .init(1, 1, 0.1, 0))
+        let columns = BlendColumnOrder(eye: eye, forward: .init(0, 0, -1), parallel: false)
+        let sorted = try XCTUnwrap(order.ordered(slot: 0, origin: .zero, camera: frame, columns: columns, space: space))
+        let points = [-29_999_983.0, 29_999_979.0].map { SIMD3($0 + 0.125, 0.25, 0.5) - eye }
+        let expected = points.map { Float(simd_length_squared($0)) }
+        XCTAssertEqual(sorted.count, 2)
+        for index in expected.indices {
+            XCTAssertEqual(sorted.depths[index], expected[index], accuracy: max(0.00001, expected[index].ulp * 2))
+        }
+        XCTAssertEqual(Set(sorted.batches.map(\.column)), [.init(x: -1_874_999, z: 0), .init(x: 1_874_998, z: 0)])
+    }
+
     func testCancellingPreparationDuringSecondarySortReleasesTheWorker() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let count = 65_536
@@ -59,7 +80,7 @@ import XCTest
         XCTAssertEqual(next, 42)
     }
 
-    func testLargeOrderMatchesComparisonForTiesHurtVisibilityMotionAndRotation() throws {
+    func testLargeOrderMatchesComparisonForTiesVisibilityBillboardsAndRotation() throws {
         for count in [256, 32_768] { try verifyOrder(count: count) }
     }
 
@@ -71,39 +92,34 @@ import XCTest
             words[index * 2] = UInt32(index % 13)
             words[index * 2 + 1] = UInt32(count - index)
             let shuffled = index * 31 % count
-            let motion = index % 11 == 0 ? UInt32(1 << 8) : 0
+            let billboard = index % 11 == 0 ? UInt32(1 << 8) : 0
             return SIMD4(
-                Float(shuffled % 17), index.isMultiple(of: 2) ? -Float.zero : .zero, Float(shuffled % 19), Float(bitPattern: UInt32(index % 3) | motion))
+                Float(shuffled % 17), index.isMultiple(of: 2) ? -Float.zero : .zero, Float(shuffled % 19), Float(bitPattern: UInt32(index % 3) | billboard))
         }
-        let motion = EntityPartMotion(pivot: .init(-20, 0, 0), axis: .init(0, 1, 0), amplitude: 0.4)
+        let billboard = EntityBillboard(orientation: .init(mode: .center, yaw: 0, pitch: 0)).translated(.init(-20, 0, 0))
         let order = try XCTUnwrap(
             BlendOrder.prepare(
-                centers: centers, sources: (0..<count).reversed().map(UInt32.init), geometry: geometry, stride: 8, slots: 3, device: device, motions: [motion]))
+                centers: centers, sources: (0..<count).reversed().map(UInt32.init), geometry: geometry, stride: 8, slots: 3, device: device,
+                billboards: [billboard]))
         let reference = BlendOrder(
             centers: order.centers, sources: order.sources, geometry: order.geometry, stride: order.stride, buffers: order.buffers,
-            motionCount: order.motionCount,
             stableOrder: [], partitioned: false)
         XCTAssertFalse(order.stableOrder.isEmpty)
         for direction: SIMD4<Float> in [.init(1, 0, 0, 0), .init(0, 1, 0, 0), .init(-0.25, 0.5, 1, 0)] {
             var camera = CameraFrame(right: .init(1, 0, 0, 0), up: .init(0, 1, 0, 0), forward: direction, projection: .init(1, 1, 0.05, 0))
-            camera.flags |= RenderEntityAnimation
             camera.previewRotation = .init(1, 2, 0, 1)
-            for hurt: Range<Int>? in [nil, 100..<400] {
-                let transforms = [EntityMotion.sample(motion, at: 1.4)]
-                let expected = try transforms.withUnsafeBufferPointer {
-                    try XCTUnwrap(reference.ordered(slot: 1, origin: .init(-6, 0, 9), camera: camera, visible: { $0 % 7 != 0 }, hurt: hurt, transforms: $0))
-                }
-                let actual = try transforms.withUnsafeBufferPointer {
-                    try XCTUnwrap(order.ordered(slot: 0, origin: .init(-6, 0, 9), camera: camera, visible: { $0 % 7 != 0 }, hurt: hurt, transforms: $0))
-                }
-                func indices(_ draw: BlendDraw) -> [UInt32] {
-                    Array(UnsafeBufferPointer(start: draw.buffer.contents().assumingMemoryBound(to: UInt32.self), count: draw.count))
-                }
-                XCTAssertEqual(indices(actual), indices(expected))
-                XCTAssertEqual(actual.depths, expected.depths)
-                XCTAssertEqual(actual.runs.map(\.range), expected.runs.map(\.range))
-                XCTAssertEqual(actual.runs.map(\.hurt), expected.runs.map(\.hurt))
+            let transforms = [billboard.transform(toward: SIMD3(direction.x, direction.y, direction.z))]
+            let expected = try transforms.withUnsafeBufferPointer {
+                try XCTUnwrap(reference.ordered(slot: 1, origin: .init(-6, 0, 9), camera: camera, visible: { $0 % 7 != 0 }, transforms: $0))
             }
+            let actual = try transforms.withUnsafeBufferPointer {
+                try XCTUnwrap(order.ordered(slot: 0, origin: .init(-6, 0, 9), camera: camera, visible: { $0 % 7 != 0 }, transforms: $0))
+            }
+            func indices(_ draw: BlendDraw) -> [UInt32] {
+                Array(UnsafeBufferPointer(start: draw.buffer.contents().assumingMemoryBound(to: UInt32.self), count: draw.count))
+            }
+            XCTAssertEqual(indices(actual), indices(expected))
+            XCTAssertEqual(actual.depths, expected.depths)
         }
     }
 
@@ -127,16 +143,72 @@ import XCTest
             return Array(UnsafeBufferPointer(start: draw.buffer.contents().assumingMemoryBound(to: UInt32.self), count: draw.count))
         }
         let origin = SIMD3<Float>(-6, -3, 9)
-        let first = try indices(order.ordered(slot: 0, origin: origin, camera: camera(.init(0, 0, 1, 0)), reuse: true))
+        let first = try indices(order.ordered(slot: 0, origin: origin, camera: camera(.init(0, 0, 1, 0)), reuse: .terrain))
         XCTAssertEqual(try indices(reference.ordered(slot: 0, origin: origin, camera: camera(.init(1, 0, 0, 0)))), first)
-        XCTAssertEqual(try indices(order.ordered(slot: 1, origin: origin, camera: camera(.init(1, 0, 0, 0)), reuse: true)), first)
-        XCTAssertEqual(try indices(order.ordered(slot: 2, origin: origin + .init(0.5, 0, 0), camera: camera(.init(0, -1, 0, 0)), reuse: true)), first)
+        XCTAssertEqual(try indices(order.ordered(slot: 1, origin: origin, camera: camera(.init(1, 0, 0, 0)), reuse: .terrain)), first)
+        XCTAssertEqual(try indices(order.ordered(slot: 2, origin: origin + .init(0.5, 0, 0), camera: camera(.init(0, -1, 0, 0)), reuse: .terrain)), first)
         let moved = origin + SIMD3(3, 0, -2)
         XCTAssertEqual(
-            try indices(order.ordered(slot: 0, origin: moved, camera: camera(.init(0, 0, 1, 0)), reuse: true)),
+            try indices(order.ordered(slot: 0, origin: moved, camera: camera(.init(0, 0, 1, 0)), reuse: .terrain)),
             try indices(reference.ordered(slot: 1, origin: moved, camera: camera(.init(0, 0, 1, 0)))))
         XCTAssertEqual(
-            try indices(order.ordered(slot: 1, origin: moved, camera: camera(.init(0, -1, 0, 0), parallel: true), reuse: true)),
+            try indices(order.ordered(slot: 1, origin: moved, camera: camera(.init(0, -1, 0, 0), parallel: true), reuse: .terrain)),
             try indices(reference.ordered(slot: 2, origin: moved, camera: camera(.init(0, -1, 0, 0), parallel: true))))
+    }
+
+    func testStationaryTerrainReuseKeepsExactDepthsAcrossSlotsSmallMovesMasksAndProjectionChanges() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let count = 512
+        let geometry = try XCTUnwrap(device.makeBuffer(length: count * 4, options: .storageModeShared))
+        let words = geometry.contents().assumingMemoryBound(to: UInt32.self)
+        let centers = (0..<count).map { index -> SIMD4<Float> in
+            words[index] = UInt32(index)
+            return .init(Float(index % 16), Float(index / 256), Float(index / 16 % 16), 0)
+        }
+        func prepared() throws -> BlendOrder {
+            try XCTUnwrap(BlendOrder.prepare(centers: centers, sources: (0..<count).map(UInt32.init), geometry: geometry, stride: 4, slots: 3, device: device))
+        }
+        let order = try prepared()
+        let reference = try prepared()
+        var camera = CameraFrame(right: .init(1, 0, 0, 0), up: .init(0, 1, 0, 0), forward: .init(0, 0, 1, 0), projection: .init(1, 1, 0.05, 0))
+        let origin = SIMD3<Float>(-6, -3, 9)
+        func verify(_ actual: BlendDraw?, _ expected: BlendDraw?) throws {
+            let actual = try XCTUnwrap(actual)
+            let expected = try XCTUnwrap(expected)
+            XCTAssertEqual(actual.count, expected.count)
+            XCTAssertEqual(actual.depths, expected.depths)
+            XCTAssertEqual(
+                Array(UnsafeBufferPointer(start: actual.buffer.contents().assumingMemoryBound(to: UInt32.self), count: actual.count)),
+                Array(UnsafeBufferPointer(start: expected.buffer.contents().assumingMemoryBound(to: UInt32.self), count: expected.count)))
+        }
+        let bytes = order.byteCount
+        for (index, offset) in [Float(0), 0, 0, 0.125, 0.125, 0.25, 0, 0].enumerated() {
+            let eye = origin + SIMD3(offset, 0, 0)
+            let version = order.cache.version
+            let previousEye = order.cache.eye
+            try verify(
+                order.ordered(slot: index % 3, origin: eye, camera: camera, reuse: .stationary),
+                reference.ordered(slot: index % 3, origin: eye, camera: camera))
+            XCTAssertEqual(order.cache.version, version + (previousEye == eye ? 0 : 1))
+            XCTAssertEqual(order.byteCount, bytes)
+        }
+        for parallel in [false, true] {
+            camera.flags = parallel ? RenderOrthographicProjection : 0
+            try verify(
+                order.ordered(slot: 1, origin: origin, camera: camera, visible: { $0 % 3 != 0 }, reuse: .stationary),
+                reference.ordered(slot: 1, origin: origin, camera: camera, visible: { $0 % 3 != 0 }))
+            XCTAssertNil(order.cache.eye)
+            for slot in 0..<3 {
+                try verify(
+                    order.ordered(slot: slot, origin: origin, camera: camera, reuse: .stationary),
+                    reference.ordered(slot: slot, origin: origin, camera: camera))
+            }
+        }
+        camera.flags = 0
+        for slot in 0..<3 {
+            try verify(
+                order.ordered(slot: slot, origin: origin, camera: camera, reuse: .stationary),
+                reference.ordered(slot: slot, origin: origin, camera: camera))
+        }
     }
 }

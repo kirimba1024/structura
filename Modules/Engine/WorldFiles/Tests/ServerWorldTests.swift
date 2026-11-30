@@ -59,7 +59,12 @@ final class ServerWorldTests: XCTestCase {
             let directory = try WorldDirectory(input)
             let dimensions = try directory.dimensions()
             XCTAssertEqual(Dictionary(uniqueKeysWithValues: dimensions.map { ($0.id, $0.storage) }), expected)
-            let opening = try DocumentOpening(input, region: nil, paletteIndex: 0)
+            var reads: [URL] = []
+            let opening = try DocumentOpening(input, region: nil, paletteIndex: 0) { file in
+                reads.append(file)
+                return try WorldMetadata.read(file)
+            }
+            XCTAssertEqual(reads.map(\.path), [directory.root.appendingPathComponent("level.dat").path])
             XCTAssertEqual(opening.world, expected[id])
             XCTAssertEqual(opening.dimensionID, id)
             XCTAssertEqual(opening.profileWorld, URL(fileURLWithPath: server.overworld.resolvingSymlinksInPath().path, isDirectory: true))
@@ -68,6 +73,17 @@ final class ServerWorldTests: XCTestCase {
             XCTAssertEqual(try AnvilReader(world: opening.world).read(.init(x: 0, z: 0))?.sections[0]?.palette.first?.name, server.blocks[id])
         }
         try server.verifyUnchanged()
+    }
+
+    func testOpenRejectsAnInvalidVersionFromTheLevelSnapshot() throws {
+        let server = try ServerWorld()
+        defer { server.remove() }
+        let level = server.overworld.appendingPathComponent("level.dat")
+        let invalid = try NBTPath("Data.DataVersion").replacing(in: WorldMetadata.read(level), with: .int(0))
+        try Deflater.encode(NBTWriter.encode(invalid), gzip: true).write(to: level)
+        XCTAssertThrowsError(try DocumentOpening(server.overworld, region: nil, paletteIndex: 0)) {
+            XCTAssertEqual($0.localizedDescription, "level.dat has no valid DataVersion")
+        }
     }
 
     func testSplitDimensionsShareTheOverworldProfilesAndServerNameCache() throws {

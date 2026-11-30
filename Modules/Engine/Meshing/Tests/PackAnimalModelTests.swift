@@ -30,12 +30,10 @@ final class PackAnimalModelTests: XCTestCase {
                     let column = ChunkColumn(address: .init(x: 0, z: 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: [entity])
                     let empty = TerrainPacket(
                         address: column.address, opaque: [], translucent: [], minimumY: 0, maximumY: 16, sourceFingerprint: 0, approximateStates: [])
-                    for animated in [false, true] {
-                        let packet = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column, animate: animated)
-                        XCTAssertEqual(packet.objects.count, expected, context + ", animated=\(animated)")
-                        XCTAssertTrue(packet.objects.allSatisfy(\.valid), context)
-                        XCTAssertTrue(packet.issues.isEmpty, context)
-                    }
+                    let packet = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column)
+                    XCTAssertEqual(packet.objects.count, expected, context)
+                    XCTAssertTrue(packet.objects.allSatisfy(\.valid), context)
+                    XCTAssertTrue(packet.issues.isEmpty, context)
                     XCTAssertEqual(try SurfaceMesh.build(entity: entity, materials: materials).faces.count, expected, context)
                     XCTAssertEqual(entity.data, node, context)
                 }

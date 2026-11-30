@@ -73,7 +73,7 @@ import simd
         var moves = 0
         var finishes = 0
         var starts = 0
-        gizmo.move = { _ in moves += 1 }
+        gizmo.move = { _, _ in moves += 1 }
         gizmo.finished = { finishes += 1 }
         gizmo.started = { starts += 1 }
         let handle = try XCTUnwrap(gizmo.handles.first)
@@ -98,15 +98,16 @@ import simd
         XCTAssertEqual(starts, 2)
     }
 
-    func testQuitAndContinueKeepDuplicateAndItsShownGhost() async throws {
+    func testQuitAndContinueKeepPasteAndItsShownGhost() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         editing.choose(.init(x: 5, y: 1, z: 5), extending: false)
-        editing.copy(.duplicate)
+        editing.copy()
         await editing.waitForAction()
+        editing.paste(stamping: true)
         let ray = BlockRay(origin: SIMD3(8.5, 7, 5.5), direction: SIMD3(0, -1, 0))
         editing.trackPlacement(ray)
         await editing.placement.waitForTracking()
@@ -140,8 +141,9 @@ import simd
         let bytes = try Data(contentsOf: fixture.file)
         session.setApplyImmediately(false)
         editing.select(BlockSelection(.init(x: 5, y: 1, z: 5), .init(x: 5, y: 1, z: 5)))
-        session.copySelection(.duplicate)
+        session.copySelection()
         await editing.waitForAction()
+        session.pasteClipboard()
         let ray = fixture.ray(12.5)
         XCTAssertTrue(editing.beginStructureStroke(ray))
         editing.releaseStructureStroke(ray)
@@ -161,7 +163,7 @@ import simd
         XCTAssertNil(editing.preview)
         XCTAssertTrue(editing.canPaintStructure)
         let history = await editing.document.history()
-        XCTAssertEqual(history.entries.map(\.label), ["Duplicate"])
+        XCTAssertEqual(history.entries.map(\.label), ["Paste"])
         XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
         await session.shutdown()
     }
@@ -189,7 +191,7 @@ import simd
         XCTAssertGreaterThan(Set(before).count, 4)
         let lease = try SaveLease(document: fixture.file, isWorld: false)
         session.exit.request()
-        session.exit.quit(save: true)
+        session.exit.saveFiles()
         for _ in 0..<400 where session.exit.busy { try await Task.sleep(for: .milliseconds(5)) }
         XCTAssertFalse(session.exit.busy)
         XCTAssertFalse(session.exit.error.isEmpty)
@@ -218,7 +220,7 @@ import simd
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         XCTAssertTrue(session.acceptsSceneInput)
-        session.openTools(.files)
+        session.openTools(.changedFiles)
         XCTAssertFalse(session.acceptsSceneInput)
         session.closeTools()
         XCTAssertTrue(session.acceptsSceneInput)

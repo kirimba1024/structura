@@ -16,6 +16,10 @@ final class EntityPoseTests: XCTestCase {
             XCTAssertEqual(result.yaw, 30)
             XCTAssertEqual(result.pitch, -15)
             XCTAssertEqual(result.snappingPosition(), result)
+            let pose = EntityPose(entity)
+            XCTAssertEqual(pose.snappingPosition(along: .x).position, SIMD3(expected.x, input.y, input.z))
+            XCTAssertEqual(pose.snappingPosition(along: .y), pose)
+            XCTAssertEqual(pose.snappingPosition(along: .z).position, SIMD3(input.x, input.y, expected.z))
             XCTAssertEqual(entity.data, data)
         }
     }

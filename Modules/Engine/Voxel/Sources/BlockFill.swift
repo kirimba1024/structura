@@ -33,6 +33,7 @@ package enum BlockFill {
     package static func pastedObjects(_ edit: RegionEdit, check: @Sendable () throws -> Void = {}) throws -> [ColumnAddress: [Int: [BlockPosition:
         BlockEntity]]]
     {
+        guard edit.changesBlocks else { return [:] }
         var columns: [ColumnAddress: [Int: [BlockPosition: BlockEntity]]] = [:]
         for object in edit.clipboard?.objects ?? [] {
             try check()
@@ -139,7 +140,7 @@ package enum BlockFill {
                         let id = Int(indices[i])
                         let old = palette[id]
                         let p = BlockPosition(x: address.x * 16 + x, y: sy * 16 + y, z: address.z * 16 + z)
-                        guard edit.shape.contains(p, in: selection, thickness: edit.thickness) else { continue }
+                        guard edit.affectedShape.contains(p, in: selection, thickness: edit.thickness) else { continue }
                         if let bits = selected?[sy], bits[i >> 3] & (1 << (i & 7)) == 0 { continue }
                         if !acceptsEveryState {
                             let accepted: Bool
@@ -152,6 +153,7 @@ package enum BlockFill {
                             guard accepted else { continue }
                         }
                         let local = BlockPosition(x: p.x - selection.lower.x, y: p.y - selection.lower.y, z: p.z - selection.lower.z)
+                        let clearsInside = edit.clearInside && !SelectionShape.shell.contains(p, in: selection, thickness: edit.thickness)
                         let state: BlockState
                         if let clipboard = edit.clipboard {
                             guard let copied = clipboard.state(local), copied.name != "minecraft:structure_void", edit.includeAir || !copied.isAir else {
@@ -167,7 +169,7 @@ package enum BlockFill {
                             }
                         } else {
                             let choice =
-                                edit.shape == .hollow && !SelectionShape.shell.contains(p, in: selection, thickness: edit.thickness)
+                                clearsInside
                                 ? BlockPattern.Entry(state: .air) : edit.pattern?.entry(at: p) ?? .init(state: edit.state)
                             state = try SurfacePlacement.waterState(choice, replacing: old, dataVersion: column.dataVersion)
                             if state != choice.state, unknownWaterRecord || protected.contains(p) {
@@ -175,6 +177,9 @@ package enum BlockFill {
                             }
                         }
                         guard old != state || ((edit.clipboard != nil || !edit.pairedPlacement.isEmpty) && existing[p] != pasted[p]) else { continue }
+                        if clearsInside, unknownBlockRecord || protected.contains(p) {
+                            throw WorldError.invalid("A quarantined block record may occupy the inside. Review it in Issues before clearing it")
+                        }
                         if validatesPlantSoil, let requiredSoil = SurfacePlacement.plantSoil(state) {
                             let below = p + BlockDirection.down.vector
                             guard !unknownBlockRecord, !protected.contains(below) else {

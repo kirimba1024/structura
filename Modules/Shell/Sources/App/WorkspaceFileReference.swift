@@ -3,6 +3,7 @@ import Foundation
 struct WorkspaceFileReference: Codable, Equatable {
     private var url: URL
     private var bookmark: Data?
+    var location: URL { url }
 
     init(_ url: URL) {
         self.url = url

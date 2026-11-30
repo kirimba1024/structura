@@ -56,7 +56,7 @@ final class SpawnerGeometryTests: XCTestCase {
             let packet = try mesh(column)
             let quad = try XCTUnwrap(packet.objects.first, id)
             XCTAssertTrue(packet.objects.allSatisfy(\.valid), id)
-            XCTAssertTrue(packet.objects.allSatisfy { !$0.isCreature && $0.motionIndex == 0 }, id)
+            XCTAssertTrue(packet.objects.allSatisfy { !$0.isCreature && $0.billboardIndex == 0 }, id)
             XCTAssertEqual(quad.material.w, quad.block(at: SIMD3(3, 17, 5)).material.w, id)
             XCTAssertEqual(quad.geometry.uv0.x, textureStart, accuracy: 0.001, id)
             let points = packet.objects.flatMap(\.points)
@@ -115,7 +115,7 @@ final class SpawnerGeometryTests: XCTestCase {
                 }
             }
             XCTAssertTrue(packet.entityRanges.isEmpty)
-            XCTAssertTrue(packet.objects.allSatisfy { !$0.isCreature && $0.motionIndex == 0 })
+            XCTAssertTrue(packet.objects.allSatisfy { !$0.isCreature && $0.billboardIndex == 0 })
             XCTAssertEqual(populated.blockEntities.first?.data, saved)
         }
     }

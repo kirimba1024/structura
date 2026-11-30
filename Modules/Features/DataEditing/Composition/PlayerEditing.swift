@@ -86,11 +86,11 @@ extension DocumentSession {
         do {
             let change = try await players.applySupport(action, for: id)
             guard self.editing === editing, !closing, players.scopeID == scope else { return false }
-            if !change.before.utf8.elementsEqual(change.after.utf8) || change.beforeValue != change.player.player {
+            if change.hasChanges {
                 await recordPlayerChange(
                     player: change.player, before: change.before, after: change.after, editing: editing, title: action.title, beforeValue: change.beforeValue)
+                await updatePlayerDisplay(change.player)
             }
-            await updatePlayerDisplay(change.player)
             return true
         } catch is CancellationError { return false } catch {
             guard self.editing === editing, !closing, players.scopeID == scope else { return false }
@@ -121,30 +121,47 @@ extension DocumentSession {
     func goToLastDeath(id: String) async {
         guard canNavigateWorkspace, let editing, players.chosen == id, let text = players.documentText(for: id) else { return }
         let scope = players.scopeID
+        let navigation = workspaceRevision
+        let input = sceneInputRevision
+        let context = activeDataContext?.id
+        let initialCamera = cameraPresentation
+        let current: @MainActor () -> Bool = {
+            self.canNavigateWorkspace && self.editing === editing && self.players.scopeID == scope && self.players.chosen == id
+                && self.players.documentText(for: id)?.utf8.elementsEqual(text.utf8) == true
+                && self.workspaceRevision == navigation && self.sceneInputRevision == input && self.cameraPresentation == initialCamera
+                && self.activeDataContext?.id == context
+        }
         do {
-            let location = try await players.worker.run { try PlayerSupport.deathLocation(SNBT.decode(text)) }
-            guard self.editing === editing, !closing, players.scopeID == scope, players.chosen == id, players.documentText(for: id) == text else { return }
-            await goToPlayerLocation(location)?.value
+            let location = try await players.worker.runCancellable { check in try PlayerSupport.deathLocation(SNBT.decode(text, check: check)) }
+            guard !Task.isCancelled, current() else { return }
+            if location.dimension == dimensionID, activeDataContext?.target == .player {
+                look(at: location.position + SIMD3(0, 0.9, 0))
+            } else {
+                await goToPlayerLocation(location, accepting: current)?.value
+            }
+        } catch is CancellationError {
         } catch {
-            guard self.editing === editing, !closing, players.scopeID == scope else { return }
+            guard !Task.isCancelled, current() else { return }
             players.status = error.localizedDescription
             issues.report(error.localizedDescription)
         }
     }
 
-    @discardableResult func requestPlayerSaveData() -> Task<Void, Never>? {
-        guard !closing, !exit.busy, let editing, let id = players.chosen, !players.busy, players.saveRestriction(for: players.selected) == nil else {
+    @discardableResult func requestPlayerSaveData(for profileID: String? = nil) -> Task<Void, Never>? {
+        guard !closing, !exit.busy, let editing, let id = profileID ?? players.chosen, !players.busy,
+            players.saveRestriction(for: players.documentData(for: id)) == nil
+        else {
             return nil
         }
         let scope = players.scopeID
         players.status = "Preparing player save…"
         return Task { [weak self] in
             guard let self, self.editing === editing, !closing, players.scopeID == scope else { return }
-            guard players.chosen == id else {
+            guard profileID != nil || players.chosen == id else {
                 players.status = "Player save cancelled: the selected profile changed"
                 return
             }
-            await savePlayerData()
+            await savePlayerData(for: id)
         }
     }
 
@@ -185,8 +202,8 @@ extension DocumentSession {
             }
             await updatePlayerDisplay(draft.source.replacing(value), previouslyDisplayed: keepingDisplay ? false : displayed)
         }
-        editing.editHistory.recordPlayer(
-            title + " · \(player.name)", identity: player.id,
+        await editing.editHistory.recordPlayer(
+            title + " · \(player.name)", document: editing.document, identity: player.id,
             before: .init(text: before, value: previous), after: .init(text: after, value: player.player),
             snapshot: { [weak self, weak editing] expected in
                 guard let self, let editing, self.editing === editing, !closing, players.scopeID == scope, players.world == player.world, !players.busy,
@@ -201,12 +218,8 @@ extension DocumentSession {
                 guard let self, let editing else { return false }
                 return self.editing === editing && !closing && players.scopeID == scope && players.world == player.world && !players.busy
             },
-            inspection: { [weak self, weak editing] text in
-                guard let self, let editing, self.editing === editing, !closing, players.scopeID == scope, players.world == player.world else {
-                    throw CancellationError()
-                }
-                let value = try await players.worker.run { try SNBT.decode(text) }
-                guard self.editing === editing, !closing, players.scopeID == scope, players.world == player.world,
+            inspection: { [weak self, weak editing] value in
+                guard let self, let editing, self.editing === editing, !closing, players.scopeID == scope, players.world == player.world,
                     let entity = ScenePlayerSession.makeEntity(player.replacing(value))
                 else { throw CancellationError() }
                 return entity
@@ -225,20 +238,13 @@ extension DocumentSession {
         }
     }
 
-    func savePlayerData() async {
-        guard let editing, let player = players.selected else { return }
-        let saved = await players.save()
+    func savePlayerData(for profileID: String? = nil) async {
+        guard let editing, let id = profileID ?? players.chosen, let player = players.documentData(for: id) else { return }
+        let saved = await players.save(id)
         guard saved, self.editing === editing, !closing, players.world == player.world,
             let current = players.players.first(where: { $0.id == player.id })
         else { return }
-        if scenePlayer.displayed?.id == current.id || scenePlayer.selected?.id == current.id {
-            if current.dimension == dimensionID {
-                showPlayer(current)
-                await waitForPlayerGeometry()
-            } else {
-                await hidePlayer()
-            }
-        }
+        await updatePlayerDisplay(current)
     }
 
     func reloadPlayers() async { await refreshPlayers(revertingChanges: false) }
@@ -287,4 +293,31 @@ extension DocumentSession {
         }
     }
 
+    func discardPlayerChanges(_ id: String) async {
+        guard canNavigateWorkspace, !players.busy, !dataWork.accepting, let editing,
+            let profile = players.pendingProfiles.first(where: { $0.id == id })
+        else { return }
+        let revision = players.revision
+        let scope = players.scopeID
+        let alert = NSAlert()
+        alert.messageText = "Discard changes for “" + profile.name + "”?"
+        alert.informativeText = "Only this profile's unsaved input is discarded. Other profiles and the document stay unchanged."
+        alert.addButton(withTitle: "Discard player changes")
+        alert.addButton(withTitle: "Cancel")
+        guard await dialogs.response(to: alert) == .alertFirstButtonReturn, self.editing === editing, !closing, players.scopeID == scope else { return }
+        do {
+            try players.discardChanges(for: id, expectedRevision: revision)
+            for owner in application.documentSessions where owner.players === players {
+                if owner.scenePlayer.selected?.id == id, owner.entityTransform.hasPlayerPreview { owner.entityTransform.cancel(in: owner) }
+                owner.editing?.editHistory.discardPlayerActions(for: [id])
+                owner.editing?.updateHistoryStatus()
+                if let displayed = owner.scenePlayer.displayed, displayed.id == id, let current = players.players.first(where: { $0.id == id }) {
+                    await owner.updatePlayerDisplay(current)
+                }
+            }
+        } catch {
+            issues.report(error.localizedDescription)
+            players.status = error.localizedDescription
+        }
+    }
 }

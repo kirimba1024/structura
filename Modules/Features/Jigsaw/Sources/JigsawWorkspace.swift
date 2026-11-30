@@ -24,6 +24,7 @@ package struct JigsawOperation: Sendable {
             JigsawProject, JigsawRuntimeConfiguration, @Sendable () throws -> Void, @Sendable (String) -> Void
         ) throws -> (JigsawAssembly, String)
 
+    package var present: (@MainActor (JigsawProject, JigsawScene, UUID, UInt64, String, @escaping @MainActor () -> Void) async throws -> Void)?
     package private(set) var project: JigsawProject?
     package private(set) var file: URL?
     package private(set) var sourceSHA256 = ""
@@ -54,17 +55,21 @@ package struct JigsawOperation: Sendable {
     package var runtimeServer: URL?
     package var runtimeEula: URL?
     package var runtimeSeed = "1"
-    package var showsStart: Bool { !importChoices.isEmpty || browsingMinecraftExamples || project == nil }
     package var generationUnavailable: String? {
         if busy { return "Wait for the current Jigsaw operation to finish" }
         guard let project, !project.parts.isEmpty, !project.pools.isEmpty else { return "Open a pack with a generation recipe first" }
+        if let invalid = findings.first(where: { $0.severity == "error" }) { return invalid.message }
         if runtimeJava == nil || runtimeServer == nil || runtimeEula == nil {
-            return "Choose local Java 21, the Minecraft 1.21.1 server and your accepted eula.txt in generator settings"
+            return "Set up the local Minecraft generator to roll another layout."
         }
         return nil
     }
     package var variationDetails: String {
         guard let project else { return "" }
+        return Self.resultDetails(project, sourceSHA256: sourceSHA256, generationDetails: generationDetails)
+    }
+
+    private static func resultDetails(_ project: JigsawProject, sourceSHA256: String, generationDetails: String = "") -> String {
         let seed = project.assembly?.seed.map(String.init) ?? "Unknown (prepared layout)"
         let layout = project.assembly?.customized == true ? "Layout: Prepared layout\nOriginal generation seed: \(seed)" : "Seed: \(seed)"
         return "Structure: \(project.id)\nSource SHA-256: \(sourceSHA256)\n\(layout)\n"
@@ -89,7 +94,7 @@ package struct JigsawOperation: Sendable {
         run("Opening example") { check in
             try Self.prepare(JigsawExample.preparedProject(id: "structura:example", check: check), check: check)
         } receive: { value in
-            self.install(value, label: "Five-room example ready")
+            try await self.install(value, label: "Five-room example ready")
         }
     }
 
@@ -110,7 +115,7 @@ package struct JigsawOperation: Sendable {
             return .project(try Self.prepare(value.0, digest: value.1, check: check))
         } receive: { value in
             switch value {
-            case .project(let prepared): self.install(prepared, file: file, label: "Opened " + file.lastPathComponent)
+            case .project(let prepared): try await self.install(prepared, file: file, label: "Opened " + file.lastPathComponent)
             case .choices(let resources, let choices, let digest):
                 self.pendingPack = (resources, file, digest)
                 self.importChoices = choices
@@ -126,7 +131,7 @@ package struct JigsawOperation: Sendable {
         return run("Opening structure") { check in
             try Self.prepare(JigsawPackImport.pack(resources: pack.resources, structure: id, check: check), digest: pack.sha256, check: check)
         } receive: { value in
-            self.install(value, file: pack.file, label: "Opened " + value.project.title)
+            try await self.install(value, file: pack.file, label: "Opened " + value.project.title)
         }
     }
 
@@ -177,7 +182,7 @@ package struct JigsawOperation: Sendable {
             try Self.prepare(JigsawMinecraftExamples.project(id, client: client, name: JigsawNames.label(id), check: check), check: check)
         } receive: { value in
             guard accept() else { throw CancellationError() }
-            self.install(value, label: "Opened " + value.project.title)
+            try await self.install(value, label: "Opened " + value.project.title)
         } failure: { error in
             if self.minecraftExamples.contains(where: { $0.id == id }) { self.minecraftExampleFailures[id] = error.localizedDescription }
         }
@@ -244,14 +249,26 @@ package struct JigsawOperation: Sendable {
                 return (value, scene, details)
             }
         } receive: { value in
-            self.project = value.0
-            self.revision &+= 1
-            self.preparedScene = (self.revision, value.1)
-            self.generationDetails = value.2
-            self.runtimeSeed = String(configuration.seed)
-            self.clearSelection()
-            self.error = ""
-            self.message = "Variation ready"
+            self.runtimeCancellation = nil
+            try cancellation.check()
+            let nextRevision = self.revision &+ 1
+            let accept: @MainActor () -> Void = {
+                self.project = value.0
+                self.revision = nextRevision
+                self.preparedScene = (self.revision, value.1)
+                self.generationDetails = value.2
+                self.runtimeSeed = String(configuration.seed)
+                self.clearSelection()
+                self.error = ""
+                self.message = "Variation ready"
+            }
+            if let present = self.present {
+                let details = Self.resultDetails(value.0, sourceSHA256: self.sourceSHA256, generationDetails: value.2)
+                try await present(value.0, value.1, self.identifier, nextRevision, details, accept)
+            } else {
+                try Task.checkCancellation()
+                accept()
+            }
         }
     }
 
@@ -260,6 +277,26 @@ package struct JigsawOperation: Sendable {
         hoveredInstance = nil
         selectedConnection = nil
         hoveredConnection = nil
+    }
+
+    package func closeProject() {
+        guard !busy else { return }
+        project = nil
+        input = nil
+        file = nil
+        sourceSHA256 = ""
+        generationDetails = ""
+        findings = []
+        error = ""
+        message = ""
+        identifier = UUID()
+        revision &+= 1
+        preparedScene = nil
+        runtimeSeed = "1"
+        view = .orbit
+        cancelImportChoice()
+        stopBrowsingMinecraftExamples()
+        clearSelection()
     }
 
     package func cancel() {
@@ -285,25 +322,36 @@ package struct JigsawOperation: Sendable {
         return JigsawPreparedFile(project: value, scene: scene, sha256: sha.map { String(format: "%02x", $0) }.joined(), findings: value.findings())
     }
 
-    private func install(_ value: JigsawPreparedFile, file: URL? = nil, label: String) {
-        project = value.project
-        input = value.project
-        input?.assembly = nil
-        self.file = file
-        sourceSHA256 = value.sha256
-        generationDetails = ""
-        findings = value.findings
-        revision &+= 1
-        identifier = UUID()
-        preparedScene = value.scene.map { (revision, $0) }
-        importChoices = []
-        pendingPack = nil
-        stopBrowsingMinecraftExamples()
-        clearSelection()
-        view = .orbit
-        runtimeSeed = value.project.assembly?.seed.map(String.init) ?? "1"
-        error = ""
-        message = label
+    private func install(_ value: JigsawPreparedFile, file: URL? = nil, label: String) async throws {
+        let nextRevision = revision &+ 1
+        let nextIdentifier = UUID()
+        let accept: @MainActor () -> Void = { [self] in
+            project = value.project
+            input = value.project
+            input?.assembly = nil
+            self.file = file
+            sourceSHA256 = value.sha256
+            generationDetails = ""
+            findings = value.findings
+            revision = nextRevision
+            identifier = nextIdentifier
+            preparedScene = value.scene.map { (revision, $0) }
+            importChoices = []
+            pendingPack = nil
+            stopBrowsingMinecraftExamples()
+            clearSelection()
+            view = .orbit
+            runtimeSeed = value.project.assembly?.seed.map(String.init) ?? "1"
+            error = ""
+            message = label
+        }
+        if let scene = value.scene, let present {
+            let details = Self.resultDetails(value.project, sourceSHA256: value.sha256)
+            try await present(value.project, scene, nextIdentifier, nextRevision, details, accept)
+        } else {
+            try Task.checkCancellation()
+            accept()
+        }
     }
 
     private nonisolated static func generate(
@@ -347,7 +395,7 @@ package struct JigsawOperation: Sendable {
 
     @discardableResult private func run<T: Sendable>(
         _ label: String, work: @escaping @Sendable (@Sendable () throws -> Void) throws -> T,
-        receive: @escaping @MainActor (T) throws -> Void, failure: @escaping @MainActor (Error) -> Void = { _ in }
+        receive: @escaping @MainActor (T) async throws -> Void, failure: @escaping @MainActor (Error) -> Void = { _ in }
     ) -> JigsawOperation {
         guard !busy else { return rejected(WorldError.invalid("Wait for the current Jigsaw operation to finish")) }
         busy = true
@@ -366,7 +414,7 @@ package struct JigsawOperation: Sendable {
                 let result = try await worker.runCancellable(work)
                 try Task.checkCancellation()
                 guard generation == identifier else { throw CancellationError() }
-                try receive(result)
+                try await receive(result)
             } catch is CancellationError {
                 message = label + " cancelled"
                 throw CancellationError()

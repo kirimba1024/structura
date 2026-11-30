@@ -26,6 +26,7 @@ import WorldModel
     package var changed: (@MainActor () -> Void)?
     private var editors: [Target: InventorySlotSession] = [:]
     package var hasChanges: Bool { editors.values.contains(where: \.hasChanges) }
+    package var hasAcceptedChanges: Bool { editors.values.contains(where: \.hasPendingUpdate) }
     package var snapshot: [Target: InventorySlotSession.Snapshot] {
         editors.filter { $0.value.hasChanges }.mapValues(\.snapshot)
     }

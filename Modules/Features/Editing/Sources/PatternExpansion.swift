@@ -14,6 +14,7 @@ package enum PatternExpansion {
         -> PlacementPlan?
     {
         guard WorldLimits.horizontal.contains(distance) else { throw WorldError.invalid("Expand distance exceeds the world border") }
+        guard distance != 0 else { return nil }
         let entities = source.creatures ? try WorldEntity.read(.list(type: 10, source.clipboard.entities ?? []), dataVersion: source.clipboard.dataVersion) : []
         guard !entities.contains(where: { ["minecraft:player", "Player", "player"].contains($0.id) }) else {
             throw WorldError.invalid("Players cannot be repeated")
@@ -29,7 +30,7 @@ package enum PatternExpansion {
         let remainder = source.clipboard.isEntityOnly ? 0 : abs(distance) % stride
         let count = fullCount + (remainder > 0 ? 1 : 0)
         guard count > 0 else { return nil }
-        guard count <= EditLimits.copies else { throw WorldError.invalid("Expand supports up to \(EditLimits.copies) copies per drag") }
+        guard count <= EditLimits.gestureCopies else { throw WorldError.invalid("Expand supports up to \(EditLimits.gestureCopies) copies per drag") }
         let partial = remainder == 0 ? nil : try slice(source.clipboard, along: axis, count: remainder, negative: distance < 0, check: check)
         let partialEntities: [WorldEntity]
         if source.creatures, let partial {
@@ -39,7 +40,8 @@ package enum PatternExpansion {
         }
         let effects = entities.filter { EntityEffect.supports($0.id) }.count * fullCount + partialEntities.filter { EntityEffect.supports($0.id) }.count
         guard entities.count * fullCount + partialEntities.count <= objectLimit, effects <= effectLimit else {
-            throw WorldError.invalid("Expand supports up to \(EditLimits.copies) copies, \(objectLimit) new objects and \(effectLimit) new effects per drag")
+            throw WorldError.invalid(
+                "Expand supports up to \(EditLimits.gestureCopies) copies, \(objectLimit) new objects and \(effectLimit) new effects per drag")
         }
         var step = SIMD3<Int>.zero
         step[axis.index] = distance < 0 ? -stride : stride

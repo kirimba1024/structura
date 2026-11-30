@@ -18,29 +18,11 @@ struct WorkspaceSheetContent: View {
             case .issues: IssuesSheet(log: session.issues, editing: session.editing, center: TerrainCoordinator.center(at: session.camera.position))
             case .exit: ExitSheet(session: session.applicationRoot)
             case .players: PlayersPanel(session: session, players: session.players)
-            case .drafts:
-                if let editing = session.editing { PendingNBTDraftsPanel(session: session, drafts: editing.objectModel.drafts) }
-            case .nearby:
-                if let editing = session.editing { NearbyObjectsPanel(session: session, editing: editing, search: editing.search) }
-            case .reference:
-                if let guide = session.editing?.exportMaterials?.guide {
-                    ResourceGuidePanel(
-                        guide: guide, selected: session.editing?.selectedEntity?.id ?? session.editing?.selectionModel.selectionState?.name,
-                        materials: session.editing?.exportMaterials, failed: { session.issues.report("Resource reference: " + $0.localizedDescription) },
-                        export: session.exportTexture, openResource: session.openReferenceResource)
-                }
+            case .findFiles: FileDiscoverySheet(session: session, kind: session.fileDiscoveryKind)
             }
         }
         .font(Appearance.body).foregroundStyle(Appearance.ink)
         .buttonStyle(PixelButtonStyle()).toggleStyle(PixelToggleStyle()).hoverHints()
         .environment(\.openURL, OpenURLAction { url in session.openWikiURL(url) ? .handled : .systemAction })
-    }
-}
-
-extension DocumentSession {
-    func openReferenceResource(_ resource: WikiSchema.Resource) {
-        guard canChangeEditorMode(from: .reference) else { return }
-        sheet = nil
-        openWiki(resource)
     }
 }

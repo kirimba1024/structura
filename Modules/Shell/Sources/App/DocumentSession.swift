@@ -8,7 +8,6 @@ import DataEditing
 import DataUI
 import Document
 import Editing
-import FileIO
 import Formats
 import Inspection
 import Jigsaw
@@ -46,7 +45,7 @@ enum DocumentRole: Sendable {
 
     case document
     case isolate
-    case jigsaw(JigsawContext)
+    case jigsaw(JigsawContext?)
 }
 
 struct TerrainRequestGate {
@@ -81,11 +80,11 @@ struct TerrainRequestGate {
                     guard let self, self.editing === editing, self.closing == false else { return }
                     self.clipboardCopyRequest = self.application.beginClipboardCopy()
                 }
-                editing.clipboardCopied = { [weak self, weak editing] value in
+                editing.clipboardCopied = { [weak self, weak editing] value, metadata in
                     guard let self, let editing, self.editing === editing, !editing.retired, !self.closing,
                         let request = self.clipboardCopyRequest, self.application.clipboardRequest == request
                     else { return }
-                    let snapshot = ClipboardSnapshot(value: value, anchor: editing.clipboardAnchor)
+                    let snapshot = ClipboardSnapshot(value: value, anchor: editing.clipboardAnchor, name: metadata?.name ?? "Copy", tags: metadata?.tags ?? [])
                     self.application.clipboard = snapshot
                     self.clipboardID = snapshot.id
                 }
@@ -99,8 +98,9 @@ struct TerrainRequestGate {
     var isIsolatedWorkspace: Bool { if case .isolate = role { true } else { false } }
     var isJigsawWorkspace: Bool { if case .jigsaw = role { true } else { false } }
     var jigsawScene: DocumentRole.JigsawContext? { if case .jigsaw(let scene) = role { scene } else { nil } }
+    var isEmptyJigsaw: Bool { isJigsawWorkspace && jigsawScene == nil }
     var templateFieldsShown = false {
-        didSet { if oldValue, !templateFieldsShown { individual.cancel() } }
+        didSet { if oldValue, !templateFieldsShown { individual.close() } }
     }
     var isLocalWorkspace: Bool { if case .document = role { false } else { true } }
     var issues: IssueLog { application.issues }
@@ -110,20 +110,33 @@ struct TerrainRequestGate {
     var title: String { documentName.map { $0 + " — Structura" } ?? "Structura" }
     var status = "Open a world or structure"
     let dataWork = DataEditorWork()
+    let crashReport = CrashReportReview()
     private var opening: DocumentOpenRequest?
     var openingStage: String? { opening?.stage }
     var openingName: String { opening?.name ?? "" }
     var openingFailure: DocumentOpenFailure? { opening?.failure }
+    var openingOverWorkspace: DocumentSession? {
+        let root = applicationRoot
+        guard let request = root.opening, request.displayedOver == ObjectIdentifier(self), request.stage != nil || request.failure != nil else { return nil }
+        return root
+    }
+    var displayedOpeningStage: String? { openingStage ?? openingOverWorkspace?.openingStage }
+    var openedWorld: URL? {
+        guard let source = workspace?.source, source.structure == nil else { return nil }
+        return source.profileWorld ?? source.world
+    }
     private(set) var terrainLoading: LoadingProgress?
+    private(set) var terrainDetails = ""
     var loading: LoadingProgress? { opening?.loading }
     private(set) var destination = WorkspaceDestination.scene
     var replacementShown = false
-    var copyOptionsShown = false
-    var fileFragmentsShown = false
-    let modelPlayback = ModelPlayback()
-    let sceneAnimation = SceneEntityAnimation()
+    var pasteOptionsShown = false
+    var pasteOptionsSource = PasteOptionsSource.placement
+    @ObservationIgnored var pasteOptionsID = UUID()
     private(set) var lastSceneTool = PointerTool.select
     private(set) var workspaceRevision: UInt64 = 0
+    var searchFocusRequest: UInt64 = 0
+    @ObservationIgnored var searchNavigationID: UUID?
     var details = ""
     var resourcePacks: [URL] {
         get { application.resourcePacks }
@@ -139,7 +152,6 @@ struct TerrainRequestGate {
     private(set) var dimensionID = ""
     private(set) var worldEnvironment: WorldEnvironment?
     var worldDayTime: Int? { sceneEnvironment?.dayTime }
-    var coordinates = ""
     var progress = 0.0
     var mapContentRevision: UInt64 = 0
     var input = ViewportInput()
@@ -177,16 +189,23 @@ struct TerrainRequestGate {
     var hoverBlock: BlockPosition? { inspection.block }
     var entityShapes: EntityShapeCache? { workspace?.entityShapes }
     var hoverBox: OutlineBox? { inspection.outline }
-    var sheet: WorkspaceSheet?
+    private var workspaceSheet: WorkspaceSheet?
+    var fileDiscoveryKind: RecentDocument.Kind = .world
+    var sheet: WorkspaceSheet? {
+        get { exit.confirmationShown && workshop.documentForPresentation === self ? .exit : workspaceSheet }
+        set { workspaceSheet = newValue }
+    }
     @ObservationIgnored var sceneViewportSize = CGSize(width: 1040, height: 650)
     let framing = LatestTask()
     let instanceNavigation = LatestTask()
     var framingMessage: String?
     var lightingShown = false
+    var jigsawSettingsShown = false
     private(set) var sidePanelsShown = true
     var scenePanelWidth: CGFloat { 0 }
     var sceneOverlayFrames: [String: CGRect] = [:]
     var sceneOverlayExclusions: [CGRect] { sceneOverlayFrames.keys.sorted().compactMap { sceneOverlayFrames[$0] } }
+    var nativeToolAnchors: [String: CGFloat]?
     var toolControlsShown = false {
         didSet { if toolControlsShown != oldValue { toolControlsVisibilityRevision &+= 1 } }
     }
@@ -207,7 +226,6 @@ struct TerrainRequestGate {
     private(set) var heightRange = -64...319
     private(set) var maps: MapSession
     let atlas = WorldAtlasSession()
-    var atlasReturn: WorkspaceDestination?
     var lastMapWasAtlas = false
     var atlasWorld: URL? { workspace?.source.structure == nil ? workspace?.source.world : nil }
     private(set) var cameraPresentation = CameraPresentation(FlightCamera())
@@ -236,6 +254,7 @@ struct TerrainRequestGate {
     var individual: IndividualSession { application.individual }
     var isolatedDocument: DocumentSession?
     var jigsawAssemblyDocument: DocumentSession?
+    var jigsawEmptyDocument: DocumentSession?
     var isolationCamera: FlightCamera?
     private let cache: TerrainCache?
     private let setup: WorkPool
@@ -244,7 +263,7 @@ struct TerrainRequestGate {
     @ObservationIgnored private var documentGeneration: Int?
     @ObservationIgnored private var retirement: Task<Void, Never>?
     @ObservationIgnored private var openedAt = 0.0
-    @ObservationIgnored private var lastHUD = 0.0
+    @ObservationIgnored private var lastWorkspaceObservation = 0.0
     @ObservationIgnored private var terrainRequests = TerrainRequestGate()
     @ObservationIgnored private var terrainActive = true
     @ObservationIgnored let terrainDemand = LatestTask()
@@ -273,24 +292,79 @@ struct TerrainRequestGate {
             await recordPlayerChange(
                 player: change.player, before: change.before, after: change.after, editing: editing,
                 title: "Edit player data", beforeValue: change.beforeValue)
-            await updatePlayerDisplay(change.player)
+            if !change.acceptedForSave { await updatePlayerDisplay(change.player) }
         }
         if application.document == nil { application.document = self }
+
     }
 
-    func chooseShortcut(_ url: URL, available: Bool = true) {
+    func chooseShortcut(_ url: URL, available: Bool = true, kind: DocumentOpening.InputKind = .automatic) {
+        guard self === applicationRoot else {
+            applicationRoot.chooseShortcut(url, available: available, kind: kind)
+            return
+        }
         guard available, FileManager.default.fileExists(atPath: url.path) else {
             chooseWorld(replacing: url)
             return
         }
-        Task { if await confirmClose(replacing: true) { open(url) } }
+        Task {
+            if kind == .world {
+                await openWorld(url)
+                return
+            }
+            if await confirmClose(replacing: true) {
+                workshop.returnToDocument()
+                open(url)
+            }
+        }
+    }
+
+    func openRecent(_ entry: RecentDocument) {
+        let path = entry.url.standardizedFileURL.path
+        switch entry.kind {
+        case .world:
+            if applicationRoot.openedWorld?.standardizedFileURL.path == path {
+                showWorldWorkspace()
+            } else {
+                chooseShortcut(entry.url, kind: .world)
+            }
+        case .structure:
+            if let room = applicationRoot.isolatedDocument, room.editing?.structure?.file.standardizedFileURL.path == path {
+                showIsolate()
+            } else {
+                workshop.openRecentStructure(entry.url)
+            }
+        case .jigsaw:
+            if application.jigsaw.file?.standardizedFileURL.path == path {
+                if !workshop.isJigsawRoom { showJigsaw() }
+            } else {
+                runJigsawCommand { try await self.openJigsawFileNow(entry.url) }
+            }
+        }
     }
 
     func retryOpening() {
         opening?.retry { [weak self] in
             guard let self else { return false }
+            if case .structure = openingFailure?.recovery { return true }
             return await confirmClose(replacing: true)
         }
+    }
+
+    func browseOpening(_ failureID: UUID) {
+        guard openingStage == nil, let failure = openingFailure, failure.id == failureID else { return }
+        switch failure.recovery {
+        case .document(let missing): chooseWorld(replacing: missing)
+        case .structure:
+            if workshop.documentForPresentation === self { workshop.openFile() }
+        }
+    }
+
+    func presentOpeningFailure(_ failure: DocumentOpenFailure) {
+        guard !closing, displayedOpeningStage == nil else { return }
+        openingOverWorkspace?.dismissOpeningFailure()
+        opening?.dismissFailure()
+        opening = DocumentOpenRequest(failure: failure)
     }
 
     func dismissOpeningFailure() { opening?.dismissFailure() }
@@ -300,8 +374,6 @@ struct TerrainRequestGate {
         freezePointerInput()
         sidePanelsShown.toggle()
         if !sidePanelsShown { focusScene?() }
-        framing.cancel()
-        framingMessage = nil
         updateMap(force: true)
     }
 
@@ -319,15 +391,17 @@ struct TerrainRequestGate {
 
     func open(
         _ input: URL, region: String? = nil, paletteIndex: Int = 0, preparedMaterials: MaterialLibrary? = nil, newStructure: Bool = false,
-        preparedStructure: StructureSource? = nil, replacingRecentWorld: URL? = nil
+        preparedStructure: StructureSource? = nil, replacingRecentWorld: URL? = nil, kind: DocumentOpening.InputKind = .automatic
     ) {
-        guard !closing, !exit.busy else { return }
-        if preparedStructure == nil, ["structurajigsaw", "zip"].contains(input.pathExtension.lowercased()) {
+        guard !closing, !exit.busy, !application.resourcesChanging else { return }
+        if kind == .automatic, preparedStructure == nil, ["structurajigsaw", "zip"].contains(input.pathExtension.lowercased()),
+            !WorldDirectory.isDirectory(input)
+        {
             applicationRoot.openJigsawFile(input)
             return
         }
         let activity = issues.beginActivity(command: "Open", screen: "Open", revision: editing?.documentRevision)
-        let world = input.lastPathComponent == "level.dat" ? input.deletingLastPathComponent() : input
+        let world = WorldDirectory.resolvingLevelFile(input)
         let clipboard = application.clipboard
         let previousOpening = opening?.cancel()
         if let loading, loading.finish(.cancelled) { issues.loading(loading) }
@@ -335,16 +409,13 @@ struct TerrainRequestGate {
         workspaceRevision &+= 1
         let ticket = generation
         let retirement = retirement
-        terrainLoading = nil
         status = "Reading world and textures…"
         details = ""
-        progress = 0
-        let request = DocumentOpenRequest(name: world.lastPathComponent)
+        let coveredWorkspace = kind == .world ? workshop.activeEditor : nil
+        coveredWorkspace?.releaseInput(preservingPreview: true)
+        let request = DocumentOpenRequest(name: world.lastPathComponent, displayedOver: coveredWorkspace.map(ObjectIdentifier.init))
         opening = request
         let loading = request.loading
-        terrainErrors = 0
-        terrainMessages.removeAll()
-        terrainIssues.removeAll()
         openedAt = CACurrentMediaTime()
         releaseInput(preservingPreview: true)
         let maps = preferences.makeMapSession()
@@ -366,7 +437,8 @@ struct TerrainRequestGate {
                     await current.settleCurrentAction()
                     guard ticket == generation, !Task.isCancelled, self.editing === current else { return }
                 }
-                let opened = try await DocumentContent.open(world, region: region, paletteIndex: paletteIndex, structure: preparedStructure, using: setup)
+                let opened = try await DocumentContent.open(
+                    world, region: region, paletteIndex: paletteIndex, structure: preparedStructure, kind: kind, using: setup)
                 guard ticket == generation, !Task.isCancelled else { return }
                 guard let device else { throw WorldError.invalid("Metal is unavailable on this Mac") }
                 guard assets != nil || preparedMaterials != nil else { throw WorldError.invalid(MinecraftClient.missing) }
@@ -382,8 +454,8 @@ struct TerrainRequestGate {
                         guard self.generation == ticket, !self.closing else { return }
                         request.update(step)
                     },
-                    publish: { [weak self] update in
-                        guard let self, self.documentGeneration == ticket, !self.closing else { return }
+                    publish: { [weak self] materialID, update in
+                        guard let self, self.documentGeneration == ticket, self.workspace?.materials.identity == materialID, !self.closing else { return }
                         self.show(update)
                     },
                     changed: { [weak self] in
@@ -412,6 +484,7 @@ struct TerrainRequestGate {
                 let structure = source.structure
                 let materials = workspace.materials
                 let location = source.location
+                if structure == nil { camera.speed = FlightCamera.worldSpeed }
                 camera.position = location.position
                 camera.yaw = location.yaw
                 camera.pitch = location.pitch
@@ -431,6 +504,7 @@ struct TerrainRequestGate {
                 clipboardID = clipboard?.id
                 if let clipboard { editing?.clipboardAnchor = clipboard.anchor }
                 if let structure {
+                    if isIsolatedWorkspace { camera.speed = FlightCamera.isolateSpeed(for: structure.bounds) }
                     editing?.brushModel.placeBlocks = true
                     editing?.brushModel.planeY = structure.bounds.lower.y
                     self.input.prefersLook = false
@@ -443,29 +517,31 @@ struct TerrainRequestGate {
                         camera.position.y += options.heightOffset ?? 0
                     }
                 }
-                if newStructure, let editing {
-                    editing.isNewStructure = true
-                    if let structure, structure.clipboard.palette.allSatisfy(\.isAir), structure.clipboard.entities?.isEmpty != false,
-                        structure.clipboard.objects.isEmpty
-                    {
+                if newStructure { editing?.isNewStructure = true }
+                if newStructure || isEmptyJigsaw,
+                    let structure, structure.clipboard.palette.allSatisfy(\.isAir), structure.clipboard.entities?.isEmpty != false,
+                    structure.clipboard.objects.isEmpty
+                {
+                    if let editing {
                         editing.clear()
                         editing.chooseMaterial("minecraft:stone")
                         editing.choosePointerTool(.paint)
                         destination = .scene
                         lastSceneTool = .paint
-                        camera.yaw = 135
-                        camera.pitch = 35
-                        var center = (structure.bounds.lower.vector + structure.bounds.upper.vector) / 2 + 0.5
-                        center.y = Double(structure.bounds.lower.y)
-                        camera.position = center - SIMD3<Double>(camera.forward) * (simd_length(SIMD3<Double>(structure.bounds.dimensions)) * 0.9 + 4)
-                        self.input.prefersLook = false
                     }
+                    camera.yaw = 135
+                    camera.pitch = 35
+                    var center = (structure.bounds.lower.vector + structure.bounds.upper.vector) / 2 + 0.5
+                    center.y = Double(structure.bounds.lower.y)
+                    let distance = simd_length(SIMD3<Double>(structure.bounds.dimensions)) * 0.9 + 4
+                    camera.position = center - SIMD3<Double>(camera.forward) * distance
+                    self.input.prefersLook = false
                 }
-                editing?.reviewDrafts = { [weak self] in self?.reviewNBTDrafts() }
                 editing?.savedStructure = { [weak self, weak editing] source in
                     guard let self, let editing, self.editing === editing, !self.closing else { return }
                     self.currentInput = source.file
                     self.documentName = source.file.lastPathComponent
+                    if !self.isJigsawWorkspace { self.preferences.rememberOpened(source.file, kind: .structure) }
                 }
                 inspection.connect(document, materials: materials)
                 inspection.targetChanged = { [weak editing] target in
@@ -477,7 +553,11 @@ struct TerrainRequestGate {
                 }
                 environment.connect(document, colors: materials.biomes)
                 request.finishPreparation()
-                focusScene?()
+                if kind == .world {
+                    workshop.resume(self, preservingWorkspace: true)
+                } else if !exit.confirmationShown {
+                    focusScene?()
+                }
                 guard ticket == generation, !Task.isCancelled else { return }
                 for issue in source.openingIssues {
                     let environment = ["level.dat", "weather.dat", "world_clocks.dat"].contains(issue.file.lastPathComponent)
@@ -501,21 +581,17 @@ struct TerrainRequestGate {
                         recentWriteNoticeWorld = nil
                     }
                 }
-                for issue in materials.resourceIssues { issues.report(issue) }
+                issues.reportResourceWarnings(materials.resourceIssues)
                 if !source.dimensionID.isEmpty, materials.atmosphere.dimensions[source.dimensionID] == nil,
                     DimensionAtmosphere.builtin(source.dimensionID).sky == .unknown
                 {
                     issues.report("Sky settings are unavailable for " + source.dimensionID + ". A neutral background is shown.")
                 }
                 if structure == nil {
-                    let remembered = (source.profileWorld ?? source.world).standardizedFileURL.path
-                    let replaced = replacingRecentWorld?.standardizedFileURL.path
-                    let recent = preferences.recentWorlds.filter {
-                        let path = URL(fileURLWithPath: $0).standardizedFileURL.path
-                        return path != remembered && path != replaced
-                    }
-                    preferences.recentWorlds = [remembered] + recent
+                    preferences.rememberOpened(source.profileWorld ?? source.world, kind: .world, replacing: replacingRecentWorld)
                     catalog.refreshWorlds()
+                } else if !isIsolatedWorkspace, !newStructure, let structure {
+                    preferences.rememberOpened(structure.file, kind: .structure)
                 }
                 updateMap(force: true)
                 status = "Loading nearby terrain…"
@@ -530,11 +606,11 @@ struct TerrainRequestGate {
                 if loading.finish(.failed) { issues.loading(loading) }
                 status = "Could not open " + world.lastPathComponent
                 let failure = DocumentOpenFailure(
-                    name: world.lastPathComponent, error: error,
+                    name: world.lastPathComponent, error: error, recovery: .document(replacingRecentWorld: replacingRecentWorld),
                     retry: { [weak self] in
                         self?.open(
                             input, region: region, paletteIndex: paletteIndex, preparedMaterials: preparedMaterials, newStructure: newStructure,
-                            preparedStructure: preparedStructure, replacingRecentWorld: replacingRecentWorld)
+                            preparedStructure: preparedStructure, replacingRecentWorld: replacingRecentWorld, kind: kind)
                     })
                 request.fail(failure)
                 details = failure.message
@@ -543,8 +619,12 @@ struct TerrainRequestGate {
                     editing.statusModel.fileMessage =
                         "Unable to open \(world.lastPathComponent) · Still editing \(title.replacingOccurrences(of: " — Structura",with: ""))"
                 }
-                if region == nil, world.pathExtension.lowercased() == "litematic" {
-                    await chooseLitematicRegion(world, reason: error.localizedDescription, generation: ticket)
+                if let choice = error as? LitematicFormat.RegionChoiceRequired {
+                    if let name = await chooseLitematicRegion(choice), ticket == generation, !closing, !Task.isCancelled,
+                        request.failure?.id == failure.id
+                    {
+                        open(input, region: name, paletteIndex: paletteIndex, preparedMaterials: preparedMaterials, kind: kind)
+                    }
                 }
             }
         }
@@ -557,22 +637,25 @@ struct TerrainRequestGate {
         if let loading, loading.finish(.cancelled) { issues.loading(loading) }
         status = "Opening cancelled"
         details = ""
-        progress = 0
     }
 
     func waitForOpening() async {
-        await opening?.waitForRetry()
-        await opening?.wait()
+        while let request = opening {
+            await request.waitForRetry()
+            await request.wait()
+            if opening === request { return }
+        }
     }
 
     private func retireDocument() -> Task<Void, Never> {
+        crashReport.reset()
         selectionActions = nil
         dataWork.cancel()
         atlas.retire()
         wiki.reset()
-        atlasReturn = nil
         lastMapWasAtlas = false
         terrainDemand.cancel()
+        resetTerrainFeedback()
         palettePlacement.cancel()
         lightingShown = false
         framingMessage = nil
@@ -585,7 +668,6 @@ struct TerrainRequestGate {
         maps.cancelPicking()
         let previous = retirement
         let current = workspace?.retire()
-        framing.cancel()
         instanceNavigation.cancel()
         diagnostics.cancel()
         playerData.cancel()
@@ -608,24 +690,18 @@ struct TerrainRequestGate {
         return task
     }
 
-    private func chooseLitematicRegion(_ file: URL, reason: String, generation: Int) async {
-        guard
-            let names = try? await setup.run({
-                let bytes = try BoundedFile.read(file, limit: IOLimits.structureBytes, reason: "Structure file exceeds 64 MiB")
-                return try LitematicFormat.regions(StructureFormat.decode(bytes, format: .litematic)).map(\.name)
-            }), names.count > 1, self.generation == generation, !closing, !Task.isCancelled
-        else { return }
+    private func chooseLitematicRegion(_ choice: LitematicFormat.RegionChoiceRequired) async -> String? {
         let alert = NSAlert()
         alert.messageText = "Choose a Litematic region"
-        alert.informativeText = reason
+        alert.informativeText = choice.localizedDescription
         alert.addButton(withTitle: "Open region")
         alert.addButton(withTitle: "Cancel")
         let picker = NSPopUpButton(frame: NSRect(x: 0, y: 0, width: 320, height: 26))
-        picker.addItems(withTitles: names)
+        picker.addItems(withTitles: choice.names)
         alert.accessoryView = picker
+        alert.layout()
         let response = await dialogs.response(to: alert)
-        guard self.generation == generation, !closing, !Task.isCancelled else { return }
-        if response == .alertFirstButtonReturn, let name = picker.titleOfSelectedItem { open(file, region: name) }
+        return response == .alertFirstButtonReturn ? picker.titleOfSelectedItem : nil
     }
 
     var clipPlanes: (SIMD4<Float>, SIMD4<Float>) {
@@ -644,22 +720,28 @@ struct TerrainRequestGate {
 
     var sceneFilter: (@Sendable (BlockPosition) -> Bool)? {
         let isolation = editing?.isolationMask
-        let section = editing?.roomVolumeSection
         let plane = clipMode == .off ? nil : maps.slice
-        guard isolation != nil || plane != nil || section != nil else { return nil }
+        guard isolation != nil || plane != nil else { return nil }
         let axis = BlockAxis.allCases[maps.projection.depthAxis]
         let reverse = maps.projection.reverseDepth
         let layer = clipMode == .layer
         return { p in
             guard isolation?.contains(p) != false else { return false }
-            guard section?.contains(SIMD3(p.x, p.y, p.z)) != false else { return false }
             guard let plane else { return true }
             let value = p[axis]
             return layer ? value == plane : reverse ? value <= plane : value >= plane
         }
     }
 
-    func invalidateSceneInput() { sceneInputRevision &+= 1 }
+    func invalidateSceneInput() {
+        sceneInputRevision &+= 1
+        cancelFraming()
+    }
+
+    func cancelFraming() {
+        framing.cancel()
+        framingMessage = nil
+    }
 
     func freezePointerInput(preservingPreview: Bool = false) {
         instanceNavigation.cancel()
@@ -697,8 +779,9 @@ struct TerrainRequestGate {
         return ray
     }
 
-    func releaseInput(preservingPreview: Bool = false) {
-        let previewState = preservingPreview ? editing?.previewHistoryState : nil
+    func releaseInput(preservingPreview: Bool = true) {
+        let brushInProgress = editing?.brushModel.strokeActive == true || editing?.placement.drawingStructureStroke == true
+        let previewState = preservingPreview && !brushInProgress ? editing?.previewHistoryState : nil
         let previewGeneration = editing?.previewGeneration
         let restore = preservingPreview ? entityTransform.checkpoint(in: self) : nil
         pendingCameraTurn = nil
@@ -720,6 +803,7 @@ struct TerrainRequestGate {
     }
 
     func startSelecting() {
+        if input.prefersLook || input.rightButtonHeld { invalidateSceneInput() }
         pendingCameraTurn = nil
         camera.keys.removeAll()
         camera.inputAt = nil
@@ -743,15 +827,13 @@ struct TerrainRequestGate {
         panel.directoryURL = WorldLocations.minecraftSaves.deletingLastPathComponent().appendingPathComponent("resourcepacks")
         panel.prompt = "Add pack"
         Task {
-            guard let url = await chooseFile(panel), await confirmClose(replacing: true) else { return }
-            resourcePacks.removeAll { $0 == url }
-            resourcePacks.append(url)
-            preferences.resourcePacks = resourcePacks
-            reloadInput()
+            guard let url = await chooseFile(panel) else { return }
+            _ = await changeResources(client: chosenClient, packs: resourcePacks.filter { $0 != url } + [url])
         }
     }
 
     func chooseClient() {
+        guard application.clientChangeUnavailable == nil else { return }
         let panel = NSOpenPanel()
         panel.canChooseDirectories = false
         panel.allowedContentTypes = UTType(filenameExtension: "jar").map { [$0] } ?? []
@@ -768,32 +850,125 @@ struct TerrainRequestGate {
     func useInstalledClient() { Task { await useClient(nil) } }
 
     private func useClient(_ url: URL?) async {
-        guard await confirmClose(replacing: true) else { return }
-        chosenClient = url
-        preferences.client = url
-        reloadInput()
+        guard application.clientChangeUnavailable == nil else { return }
+        _ = await changeResources(client: url, packs: resourcePacks)
     }
 
     func clearResourcePacks() {
         Task {
-            guard await confirmClose(replacing: true) else { return }
-            resourcePacks = []
-            preferences.resourcePacks = []
-            reloadInput()
+            _ = await changeResources(client: chosenClient, packs: [])
         }
     }
 
-    func chooseStructureView(region: String? = nil, paletteIndex: Int = 0) {
-        guard let source = editing?.structure else { return }
-        Task { if await confirmClose(replacing: true) { open(source.file, region: region, paletteIndex: paletteIndex) } }
+    @discardableResult func chooseStructureView(region: String? = nil, paletteIndex: Int = 0) -> Task<Void, Never>? {
+        guard let editing, editing.structure != nil else { return nil }
+        return Task {
+            guard await confirmClose(replacing: true), self.editing === editing, let source = editing.structure else { return }
+            open(source.file, region: region, paletteIndex: paletteIndex)
+            await waitForOpening()
+        }
     }
 
-    private func reloadInput() {
-        guard let world = currentInput else { return }
-        open(world, region: editing?.structure?.region, paletteIndex: editing?.structure?.paletteIndex ?? 0)
+    @discardableResult func changeResources(client newClient: URL?, packs: [URL]) async -> Bool {
+        guard !closing, !exit.busy, !application.resourcesChanging, options.assets == nil || newClient == chosenClient else { return false }
+        let sessions = application.documentSessions
+        guard !workshop.preparingEditor,
+            sessions.allSatisfy({ !$0.closing && $0.openingStage == nil && $0.editing?.busy != true && $0.editing?.fileBusy != true && !$0.dataWork.accepting })
+        else {
+            issues.report("Finish the current document operation before changing resources", code: "resources.update")
+            return false
+        }
+        let loading = LoadingProgress(name: "Resources", step: LoadingStep(title: "Checking resource files"))
+        application.resourceUpdate = .loading(loading)
+        var prepared: [(session: DocumentSession, workspace: DocumentWorkspace, generation: Int, resources: DocumentWorkspace.RenderingResources)] = []
+        do {
+            guard let client = application.resourceClient(using: newClient) else { throw WorldError.invalid(MinecraftClient.missing) }
+            let materials = try await application.resources.load(from: client, packs: packs, using: setup) { loading.update($0) }
+            let materialID = materials.identity
+            for session in sessions {
+                guard !session.closing else { throw CancellationError() }
+                guard let workspace = session.workspace, workspace.materials.identity != materialID else { continue }
+                guard let device = session.device else { throw WorldError.invalid("Metal is unavailable on this Mac") }
+                let generation = session.generation
+                await session.editing?.settleCurrentAction()
+                let resources = try await workspace.prepareResources(
+                    materials, device: device, openedAt: session.openedAt,
+                    materialStore: application.renderMaterials, setup: session.setup, cache: session.cache, progress: { loading.update($0) },
+                    publish: { [weak session, weak workspace] update in
+                        guard let session, let workspace, !session.closing, session.workspace === workspace,
+                            workspace.materials.identity == materialID
+                        else { return }
+                        session.show(update)
+                    })
+                prepared.append((session, workspace, generation, resources))
+            }
+            for item in prepared {
+                guard await item.workspace.acceptsResources(item.resources), item.session.workspace === item.workspace,
+                    item.session.generation == item.generation, !item.session.closing
+                else { throw CancellationError() }
+            }
+            try Task.checkCancellation()
+            guard !closing, !exit.busy else { throw CancellationError() }
+            if options.assets == nil {
+                application.chosenClient = newClient
+                preferences.client = newClient
+            }
+            application.resourcePacks = packs
+            preferences.resourcePacks = packs
+            if !prepared.isEmpty { loading.update(LoadingStep(title: "Updating views", total: prepared.count)) }
+            for item in prepared {
+                item.session.releaseInput(preservingPreview: true)
+                item.session.editing?.pauseBackgroundWork()
+                item.session.terrainDemand.cancel()
+            }
+            for (index, item) in prepared.enumerated() {
+                await item.workspace.installResources(item.resources)
+                guard !item.session.closing else { continue }
+                item.session.inspection.connect(item.workspace.document, materials: materials)
+                item.session.environment.connect(item.workspace.document, colors: materials.biomes)
+                let navigation = item.session.paletteBrowsers.mapValues(\.navigation)
+                item.session.paletteBrowsers = [:]
+                item.session.preparePaletteBrowsers()
+                for (tab, value) in navigation { item.session.paletteBrowsers[tab]?.restoreNavigation(value) }
+                item.session.resetTerrainFeedback()
+                item.session.terrainRequests = TerrainRequestGate()
+                item.session.updateTerrainDemand()
+                item.session.updateMap(force: true)
+                item.session.mapContentRevision &+= 1
+                if let player = item.session.scenePlayer.displayed {
+                    item.session.showPlayer(player)
+                    await item.session.waitForPlayerGeometry()
+                }
+                loading.update(LoadingStep(title: "Updating views", completed: index + 1, total: prepared.count))
+            }
+            for session in sessions {
+                guard !session.closing, let world = session.atlasWorld, session.sceneMaterials?.identity == materialID else { continue }
+                session.atlas.updateResources(
+                    world: world, client: client, packs: packs, materialFingerprint: materials.atlasFingerprint, visible: session.atlasShown)
+            }
+            issues.reportResourceWarnings(materials.resourceIssues)
+            loading.finish(.completed)
+            application.resourceUpdate = .finished(loading, error: nil)
+            return true
+        } catch {
+            for item in prepared { await item.resources.finish() }
+            if error is CancellationError {
+                loading.finish(.cancelled)
+                application.resourceUpdate = nil
+            } else {
+                loading.finish(.failed)
+                application.resourceUpdate = .finished(loading, error: error.localizedDescription)
+                issues.report("Resources: " + error.localizedDescription, code: "resources.update")
+            }
+            return false
+        }
     }
 
     func chooseWorld(replacing missing: URL? = nil) {
+        if self !== applicationRoot {
+            applicationRoot.chooseWorld(replacing: missing)
+            return
+        }
         let panel = NSOpenPanel()
         panel.title = missing == nil ? "Open world" : "Locate world"
         panel.canChooseDirectories = true
@@ -804,19 +979,29 @@ struct TerrainRequestGate {
         panel.message =
             missing.map { "\($0.lastPathComponent) is unavailable at \($0.path). Choose its new location or another world." }
             ?? "Open a Java world folder or its level.dat. Dimensions are available inside the world."
+        let origin = workshop.activeEditor
         Task {
-            guard let url = await chooseFile(panel), await confirmClose(replacing: true) else { return }
-            open(url, replacingRecentWorld: missing)
+            guard let url = await chooseFile(panel), workshop.activeEditor === origin else { return }
+            await openWorld(url, replacing: missing)
         }
     }
 
+    func openWorld(_ url: URL, replacing missing: URL? = nil, preparedMaterials: MaterialLibrary? = nil) async {
+        let root = applicationRoot
+        let origin = root.workshop.activeEditor
+        guard !root.workshop.preparingEditor, await root.confirmClose(replacing: true), root.workshop.activeEditor === origin,
+            !root.workshop.preparingEditor
+        else { return }
+        root.open(url, preparedMaterials: preparedMaterials, replacingRecentWorld: missing, kind: .world)
+    }
+
     func chooseFile(_ panel: NSSavePanel, allowingAttachedSheet: Bool = false) async -> URL? {
-        guard !closing, !exit.busy, !Task.isCancelled else { return nil }
+        guard !closing, !exit.busy, !application.resourcesChanging, !Task.isCancelled else { return nil }
         let ticket = generation
         releaseInput(preservingPreview: true)
         let response = await dialogs.response(to: panel, allowingAttachedSheet: allowingAttachedSheet)
         guard ticket == generation, !closing, !exit.busy, !Task.isCancelled, response == .OK else { return nil }
-        return panel.url
+        return dialogs.selectedFile(in: panel)
     }
 
     func show(_ update: StreamingStatus) {
@@ -824,7 +1009,11 @@ struct TerrainRequestGate {
         let current = Set(update.issues)
         for issue in current.subtracting(terrainIssues).sorted() {
             if issue == TerrainPacket.missingSavedLightIssue {
-                issues.action("Saved world light", status: "unavailable", started: ProcessInfo.processInfo.systemUptime, details: ["reason": issue])
+                issues.action(
+                    "Saved world light", status: "unavailable", started: ProcessInfo.processInfo.systemUptime,
+                    details: ["reason": "Saved lighting is unavailable or invalidated in some chunks. Affected surfaces use approximate working light."])
+            } else if TerrainPacket.isApproximateModelLightingIssue(issue) {
+                issues.reportWarning(issue, code: "world.record_notice")
             } else {
                 issues.report(issue, code: "world.record_notice")
             }
@@ -854,10 +1043,20 @@ struct TerrainRequestGate {
             finished
             ? update.failed > 0 ? "Terrain incomplete · \(update.failed) unavailable" : "Terrain ready"
             : "Loading terrain \(update.processed) / \(update.requested)"
-        details =
+        terrainDetails =
             update.failed == 0
             ? "\(update.readCount) reads · \(update.reuseCount) reused · \(update.missing) empty or unfinished · Radius \(TerrainRange.blocks)"
             : "\(update.failed) unavailable columns · \(update.errors.first ?? "")"
+    }
+
+    private func resetTerrainFeedback() {
+        terrainLoading?.finish(.cancelled)
+        terrainLoading = nil
+        terrainDetails = ""
+        terrainErrors = 0
+        terrainMessages.removeAll()
+        terrainIssues.removeAll()
+        progress = 0
     }
 
     func tick(at time: Double, delta: Double, fast: Bool) {
@@ -877,12 +1076,10 @@ struct TerrainRequestGate {
                 Task { await coordinator.update(position: position) }
             }
         }
-        if time - lastHUD > 0.2 {
-            lastHUD = time
+        if time - lastWorkspaceObservation > 0.2 {
+            lastWorkspaceObservation = time
             issues.observeWorkspace(
                 screen: editing?.isolation != nil ? "Isolate" : maps.shown ? "Map" : isWorkshop ? "Structure" : "World", revision: editing?.documentRevision)
-            let text = String(format: "XYZ: %.1f %.1f %.1f · %.0f blocks/s", camera.position.x, camera.position.y, camera.position.z, camera.speed)
-            if coordinates != text { coordinates = text }
         }
         if workspace != nil { recordPerformance(at: time) }
     }
@@ -935,65 +1132,66 @@ struct TerrainRequestGate {
     }
 
     func mapClick(_ point: CGPoint, size: CGSize, teleport: Bool, frame: MapFrame? = nil, extending: Bool = false) {
-        guard let frame = frame ?? maps.frame, MapInteraction.contains(point, size: size) else { return }
+        guard MapInteraction.contains(point, size: size) else { return }
+        if teleport { maps.cancelPicking() }
+        guard let frame = frame ?? maps.frame, maps.acceptsPicking(in: frame) else { return }
         let x = point.x / size.width
         let z = point.y / size.height
         guard frame.containsTerrain(x: x, z: z) else { return }
-        let known = maps.exactPosition(in: frame, x: x, z: z)
+        let known = frame.exactPosition(x: x, z: z)
         let p = known ?? frame.position(x: x, z: z)
-        mapClick(p, teleport: teleport, exact: known != nil, projection: frame.geometry?.projection ?? .top, extending: extending)
+        mapClick(p, teleport: teleport, exact: known != nil, projection: frame.geometry?.projection ?? .top, extending: extending, geometry: frame.geometry)
     }
 
-    func mapClick(_ p: BlockPosition, teleport: Bool, exact: Bool, projection: OrthographicProjection, extending: Bool = false) {
-        maps.marker = p
+    func mapClick(
+        _ p: BlockPosition, teleport: Bool, exact: Bool, projection: OrthographicProjection, extending: Bool = false, geometry: MapGeometry? = nil
+    ) {
         guard let editing else { return }
         maps.cancelPicking()
-        if !exact, teleport || maps.shown,
+        if maps.shown, !teleport { editing.selectionModel.picking.cancel() }
+        if !exact {
+            guard teleport || maps.shown else { return }
+            let navigation = workspaceRevision
             maps.resolvePoint(
-                p, projection: projection,
+                p, projection: projection, geometry: geometry,
                 completion: { [weak self, weak editing] result in
-                    guard let self, let editing, self.editing === editing else { return }
+                    guard let self, let editing, self.editing === editing, workspaceRevision == navigation else { return }
                     switch result {
-                    case .success(let point):
-                        if teleport, let point {
-                            goToMapPoint(point, exact: true, projection: projection)
-                        } else if let point {
-                            mapClick(point, teleport: false, exact: true, projection: projection, extending: extending)
-                        } else {
-                            details = "This map point has no exact blocks to select"
-                        }
+                    case .success(let point?):
+                        mapClick(point, teleport: teleport, exact: true, projection: projection, extending: extending)
+                    case .success(nil):
+                        details = "This map point has no exact blocks to select"
                     case .failure(let error):
                         details = maps.pointFailure ?? error.localizedDescription
                         if MapIssue(error) != nil { issues.report(details, code: "map.pick") }
                     }
                 })
-        {
             return
         }
-        if teleport, exact {
-            goToMapPoint(p, exact: true, projection: projection)
-        } else if maps.shown, prepareMapSelection() {
-            editing.selectMapPoint(p, exact: exact, extending: extending && !teleport)
+        if teleport {
+            goToMapPoint(p, projection: projection)
+            return
         }
+        if maps.shown {
+            guard prepareMapSelection(), editing.choose(p, extending: extending) else { return }
+        }
+        maps.marker = p
     }
 
-    private func goToMapPoint(_ point: BlockPosition, exact: Bool, projection: OrthographicProjection) {
+    private func goToMapPoint(_ point: BlockPosition, projection: OrthographicProjection) {
+        guard canNavigateWorkspace else { return }
         var destination = point.vector + SIMD3(0.5, 0, 0.5)
-        if exact {
-            destination[projection.depthAxis] += projection.reverseDepth ? 2 : -2
-        } else if projection.depthAxis == 1 {
-            destination.y = camera.position.y
-        }
-        if maps.shown { toggleMap() }
+        destination[projection.depthAxis] += projection.reverseDepth ? 2 : -2
         releaseInput()
         moveCamera(to: destination)
+        maps.marker = point
     }
 
     func selectMapEntity(_ marker: MapEntity) {
         guard let editing, !editing.busy, editing.preview == nil, !editing.brushModel.strokeActive else { return }
-        maps.marker = nil
         guard prepareMapSelection() else { return }
         maps.cancelPicking()
+        maps.marker = nil
         if MapMarkerLayout.same(marker.entity, scenePlayer.entity) {
             scenePlayer.selectDisplayed(editing: editing)
             return
@@ -1011,6 +1209,7 @@ struct TerrainRequestGate {
         ray?.placementNames = editing?.brushPlacementNames ?? []
         let painting = selectedPointerTool == .paint && paletteTab == .blocks
         let input = editing.map { $0.brushEditInput(for: $0.brushModel.pointerTool) }
+        if let input, input.targetsEntities { ray?.entityFilter = { input.targetsEntity($0) } }
         inspection.update(
             cursorMode && editing?.placement.followsCursor == false ? ray : nil,
             entities: canPickScene || input?.targetsEntities == true,
@@ -1020,21 +1219,26 @@ struct TerrainRequestGate {
     func clearHover() { inspection.clear() }
 
     func showWorkspace(_ destination: WorkspaceDestination, tool: PointerTool? = nil, preservingPreview: Bool = false) {
-        guard canNavigateWorkspace else { return }
+        let emptyWiki =
+            editing == nil && wikiUnavailable == nil
+            && (destination == .tools(.wiki) || self.destination == .tools(.wiki) && destination == .scene)
+        guard canNavigateWorkspace || emptyWiki else { return }
         if commandContext == .jigsaw, destination != .scene { return }
         if isLocalWorkspace || workshop.isJigsawRoom, case .map = destination { return }
         if isLocalWorkspace || workshop.isJigsawRoom, case .atlas = destination { return }
-        if let dataEditor, dataEditor.target == .player {
-            switch destination {
-            case .data(let context) where context.target == .player && context.playerID == dataEditor.playerID: break
-            default: players.cancelFieldInput()
+        let historyNavigation = destination == .tools(.history) || self.destination == .tools(.history)
+        let keepsPreview = preservingPreview || historyNavigation
+        if dataEditor?.id != destination.dataContextID {
+            if dataEditor != nil || editing?.objectModel.dataInput.isDirty == true {
+                if !keepsPreview || editing?.canApplyPreview != true { editing?.cancel() }
+                editing?.resetBlockInspection()
+                players.cancelFieldInput()
             }
         }
         if case .atlas = destination {} else { atlas.pause() }
-        let historyNavigation = destination == .tools(.history) || self.destination == .tools(.history)
         if !historyNavigation {
             replacementShown = false
-            copyOptionsShown = false
+            pasteOptionsShown = false
         }
         cancelDataPreview()
         workspaceRevision &+= 1
@@ -1044,7 +1248,7 @@ struct TerrainRequestGate {
             individual.cancel()
         }
         playerData.cancel()
-        releaseInput(preservingPreview: preservingPreview || historyNavigation)
+        releaseInput(preservingPreview: keepsPreview)
         sheet = nil
         maps.cancelPicking()
         maps.shown = false
@@ -1062,16 +1266,16 @@ struct TerrainRequestGate {
             maps.shown = true
             maps.focus(projection)
         case .atlas: break
-        case .tools:
+        case .tools(let section):
             if showsScene { editing?.restorePointerTool(.select) }
             revealSidePanels()
-            if showsScene { focusScene?() }
+            if showsScene, section != .search { focusScene?() }
         case .data: revealSidePanels()
         }
     }
 
     @discardableResult func prepareMapSelection() -> Bool {
-        guard canChangeEditorMode, let editing, editing.preview == nil, !editing.brushModel.strokeActive else { return false }
+        guard canChangeEditorMode, let editing, editing.preview == nil, !editing.playerPreview, !editing.brushModel.strokeActive else { return false }
         if showsScene {
             choosePointerTool(.select)
         } else {
@@ -1111,7 +1315,28 @@ struct TerrainRequestGate {
             goToObject(position + SIMD3(0, 0.9, 0), entity: scenePlayer.selectedEntity, playerID: player.id)
             return
         }
+        if editing.preview == nil, let entity = editing.selectedEntity {
+            goToObject(entity.position, entity: entity)
+            return
+        }
         let virtual = editing.virtualStructure.flatMap { value in value.origin.map { value.value.selection(at: $0) } }
+        let group: EntitySelection?
+        if case .entityGroup(let plan) = editing.preview {
+            group = plan.after ?? plan.before
+        } else {
+            group = editing.preview == nil && virtual == nil ? editing.displayedGroup : nil
+        }
+        if let group {
+            let positions = group.entities.map { SIMD2($0.position.x, $0.position.z) }
+            let diameter = Double(2 * TerrainRange.blocks)
+            if positions.indices.contains(where: { index in
+                positions[..<index].contains { simd_length_squared(positions[index] - $0) > diameter * diameter }
+            }) {
+                cancelFraming()
+                framingMessage = "The selected entities are too far apart to frame together."
+                return
+            }
+        }
         guard
             let box = editing.preview?.extent ?? virtual ?? editing.displayedGroup?.bounds ?? editing.selection
                 ?? (editing.structure == nil ? nil : editing.documentBounds)
@@ -1122,8 +1347,7 @@ struct TerrainRequestGate {
 
     private func framingCandidates(for box: BlockSelection) -> [SelectionFraming.Candidate] {
         let viewport = sceneViewportSize
-        let left = framingLeftInset
-        let right = framingRightInset
+        let (left, right) = framingInsets
         return SelectionFraming.candidates(
             for: box, forward: SIMD3(camera.forward),
             visibleAspect: Double(max(1, viewport.width - left - right) / max(1, viewport.height)), tangent: Double(CameraSnapshot.tangent),
@@ -1131,7 +1355,7 @@ struct TerrainRequestGate {
     }
 
     private var framingContext: CGRect? {
-        guard sidePanelsShown, toolControlsShown, !isFlying, toolControlsContext == activeToolControlsContext else { return nil }
+        guard sidePanelsShown, toolControlsShown, toolControlsContext == activeToolControlsContext else { return nil }
         let rect = sceneOverlayFrames.filter { $0.key == "overlay.context" || $0.key.hasPrefix("overlay.context.") }
             .values.reduce(CGRect.null) { $0.union($1) }
         return rect.isNull ? nil : rect
@@ -1146,22 +1370,28 @@ struct TerrainRequestGate {
         return rect.isNull || rect.isEmpty ? nil : rect
     }
 
-    private var framingLeftInset: CGFloat {
-        var inset = max(scenePanelWidth, framingContext?.maxX ?? 0)
-        if framingSelectionOverlay != nil,
-            let controls = sceneOverlayFrames.filter({ $0.key == "overlay.tools" || $0.key == "overlay.actions" }).values.map(\.maxX).max()
-        {
-            inset = max(inset, controls + Appearance.grid * 2)
+    private var framingInsets: (left: CGFloat, right: CGFloat) {
+        let width = sceneViewportSize.width
+        let gap = Appearance.grid * 2
+        var left = scenePanelWidth
+        var right: CGFloat = 0
+        if let overlay = framingSelectionOverlay {
+            right = max(0, width - overlay.minX + gap)
+            if let actions = sceneOverlayFrames["overlay.actions"] { left = max(left, actions.maxX + gap) }
         }
-        return inset
+        if let context = framingContext {
+            let leftSpace = context.minX - gap - left
+            let rightSpace = width - right - context.maxX - gap
+            if rightSpace >= leftSpace {
+                left = max(left, context.maxX + gap)
+            } else {
+                right = max(right, width - context.minX + gap)
+            }
+        }
+        return (left, right)
     }
 
-    private var framingRightInset: CGFloat {
-        guard let overlay = framingSelectionOverlay else { return 0 }
-        return max(0, sceneViewportSize.width - overlay.minX + Appearance.grid * 2)
-    }
-
-    private func frame(_ box: BlockSelection, target: Bool = false, playerID: String? = nil) {
+    private func frame(_ box: BlockSelection, target: Bool = false, playerID: String? = nil, searchNavigation: SearchResultNavigation? = nil) {
         guard let editing else { return }
         let initialCamera = cameraPresentation
         let document = editing.document
@@ -1169,14 +1399,13 @@ struct TerrainRequestGate {
         let visibility = sceneFilter
         let selectionVersion = editing.selectionModel.targetVersion
         let isolation = editing.isolationMask
-        let searchGeneration = editing.search.generation
+        let clipping = (clipMode, maps.projection, maps.slice)
         let revision = editing.documentRevision
         let playerRevision = scenePlayer.revision
         let viewport = sceneViewportSize
-        let left = framingLeftInset
-        let right = framingRightInset
+        let (left, right) = framingInsets
         guard viewport.width - left - right > 0 else {
-            framing.cancel()
+            cancelFraming()
             framingMessage = "Close tool controls or hide side panels to frame the selection."
             return
         }
@@ -1186,6 +1415,15 @@ struct TerrainRequestGate {
         framingMessage = "Finding a clear view…"
         framing.start { [weak self, weak editing] ticket in
             guard let self, let editing else { return }
+            @MainActor func current() -> Bool {
+                let insets = framingInsets
+                return framing.accepts(ticket) && self.editing === editing && editing.selectionRequest == request && cameraPresentation == initialCamera
+                    && editing.selectionModel.targetVersion == selectionVersion && editing.isolationMask == isolation
+                    && (clipMode, maps.projection, maps.slice) == clipping
+                    && (playerID == nil || scenePlayer.revision == playerRevision && scenePlayer.selected?.id == playerID)
+                    && (searchNavigation?.isCurrentResult(in: self, editing: editing) ?? true) && sceneViewportSize == viewport
+                    && insets.left == left && insets.right == right && framingContext == context && activeToolControlsContext == contextID
+            }
             do {
                 let search = try await editing.previewPool.runCancellable { check in
                     try check()
@@ -1198,13 +1436,7 @@ struct TerrainRequestGate {
                     try SelectionFraming.best(search.0, bounds: box, columns: captured, visibility: visibility, check: check)
                 }
                 let currentRevision = await document.revision
-                guard framing.accepts(ticket), self.editing === editing, editing.selectionRequest == request, cameraPresentation == initialCamera,
-                    editing.selectionModel.targetVersion == selectionVersion,
-                    playerID == nil || scenePlayer.revision == playerRevision && scenePlayer.selected?.id == playerID,
-                    editing.search.generation == searchGeneration, currentRevision == revision, sceneViewportSize == viewport,
-                    framingLeftInset == left, framingRightInset == right, framingContext == context,
-                    activeToolControlsContext == contextID
-                else {
+                guard current(), currentRevision == revision else {
                     if framing.accepts(ticket) { framingMessage = nil }
                     return
                 }
@@ -1225,10 +1457,12 @@ struct TerrainRequestGate {
                 moveCamera(to: result.camera.position)
                 framingMessage = !result.cameraClear || result.visibleProbes < 5 ? unavailable : nil
             } catch is CancellationError { if framing.accepts(ticket) { framingMessage = nil } } catch {
-                if framing.accepts(ticket) {
-                    framingMessage = error.localizedDescription
-                    editing.fail(error)
+                guard current() else {
+                    if framing.accepts(ticket) { framingMessage = nil }
+                    return
                 }
+                framingMessage = error.localizedDescription
+                editing.fail(error)
             }
         }
     }
@@ -1236,7 +1470,8 @@ struct TerrainRequestGate {
     func waitForFraming() async { await framing.wait() }
 
     nonisolated private static func framingColumns(_ addresses: [ColumnAddress], document: WorldDocument) async throws -> [ColumnAddress: ChunkColumn] {
-        try await withThrowingTaskGroup(of: (ColumnAddress, ChunkColumn?).self) { group in
+        try Task.checkCancellation()
+        return try await withThrowingTaskGroup(of: (ColumnAddress, ChunkColumn?).self) { group in
             var next = min(6, addresses.count)
             var columns: [ColumnAddress: ChunkColumn] = [:]
             for address in addresses.prefix(next) { group.addTask { (address, try await document.buildingColumn(address)) } }
@@ -1267,7 +1502,8 @@ struct TerrainRequestGate {
     }
 
     func queueCameraTurn(dx: Double, dy: Double, time: Double) {
-        guard dx.isFinite, dy.isFinite, time.isFinite else { return }
+        guard dx.isFinite, dy.isFinite, time.isFinite, dx != 0 || dy != 0 else { return }
+        cancelFraming()
         var next = pendingCameraTurn?.camera ?? camera
         let orbit = canOrbitScene && !input.prefersLook
         if orbit, let center = structureViewCenter { next.orbit(around: center, dx: dx, dy: dy, time: time) } else { next.turn(dx: dx, dy: dy, time: time) }
@@ -1287,7 +1523,8 @@ struct TerrainRequestGate {
 
     func zoomStructure(factor: Double, time: Double = ProcessInfo.processInfo.systemUptime) {
         flushCameraTurn()
-        guard let center = structureViewCenter else { return }
+        guard factor.isFinite, factor > 0, let center = structureViewCenter else { return }
+        cancelFraming()
         camera.zoom(around: center, factor: factor, time: time)
     }
 
@@ -1318,10 +1555,12 @@ struct TerrainRequestGate {
         moveCamera(to: point - SIMD3<Double>(camera.forward) * 8)
     }
 
-    @discardableResult func goToObject(_ point: SIMD3<Double>, entity: WorldEntity? = nil, playerID: String? = nil) -> Task<Void, Never>? {
+    @discardableResult func goToObject(
+        _ point: SIMD3<Double>, entity: WorldEntity? = nil, playerID: String? = nil, searchNavigation: SearchResultNavigation? = nil
+    ) -> Task<Void, Never>? {
         guard let cell = BlockPosition.containingIfValid(point), editing != nil else { return nil }
         sheet = nil
-        freezePointerInput()
+        freezePointerInput(preservingPreview: toolWorkspace == .search)
         startSelecting()
         var bounds = BlockSelection(cell, cell)
         if let box = entity.flatMap(EntityBounds.box), let lower = BlockPosition.containingIfValid(box.lower),
@@ -1329,31 +1568,41 @@ struct TerrainRequestGate {
         {
             bounds = BlockSelection(lower, upper)
         }
-        frame(bounds, target: true, playerID: playerID)
+        frame(bounds, target: true, playerID: playerID, searchNavigation: searchNavigation)
         return framing.task
     }
 
-    @discardableResult func goToPlayer(_ player: PlayerData, select: Bool = false) -> Task<Void, Never>? {
+    @discardableResult func goToPlayer(
+        _ player: PlayerData, select: Bool = false, searchNavigation: SearchResultNavigation? = nil,
+        accepting: @escaping @MainActor () -> Bool = { true }
+    ) -> Task<Void, Never>? {
         guard let position = player.position else { return nil }
-        return goToPlayerLocation(PlayerDestination(position: position, dimension: player.dimension), player: player, select: select)
+        return goToPlayerLocation(
+            PlayerDestination(position: position, dimension: player.dimension), player: player, select: select, searchNavigation: searchNavigation,
+            accepting: accepting)
     }
 
-    @discardableResult func goToPlayerLocation(_ location: PlayerDestination, player: PlayerData? = nil, select: Bool = false) -> Task<Void, Never>? {
-        guard canNavigateWorkspace else { return nil }
+    @discardableResult func goToPlayerLocation(
+        _ location: PlayerDestination, player: PlayerData? = nil, select: Bool = false, searchNavigation: SearchResultNavigation? = nil,
+        accepting: @escaping @MainActor () -> Bool = { true }
+    ) -> Task<Void, Never>? {
+        guard canNavigateWorkspace, accepting() else { return nil }
         sheet = nil
         if location.dimension == dimensionID {
-            closeDataEditor()
+            if !showsScene { closeDataEditor() }
             if let player {
                 showPlayer(player)
                 if select { return framePlayerInstance(player) }
-                return goToObject(location.position + SIMD3(0, 0.9, 0), entity: ScenePlayerSession.makeEntity(player))
+                return goToObject(location.position + SIMD3(0, 0.9, 0), entity: ScenePlayerSession.makeEntity(player), searchNavigation: searchNavigation)
             }
             look(at: location.position + SIMD3(0, 0.9, 0))
             startLooking()
         } else if let dimension = dimensions.first(where: { $0.id == location.dimension }) {
             let request = PlayerNavigationRequest(location: location, player: player, storage: dimension.storage, editing: editing)
+            let navigation = workspaceRevision
             return Task {
-                guard await confirmClose(replacing: true), self.editing === request.editing, !closing else { return }
+                guard await confirmClose(replacing: true, accepting: accepting), workspaceRevision == navigation, self.editing === request.editing, !closing
+                else { return }
                 open(request.storage, preparedMaterials: request.editing?.exportMaterials)
                 let ticket = generation
                 await opening?.wait()
@@ -1414,6 +1663,10 @@ struct TerrainRequestGate {
 
     func pickTarget(_ ray: BlockRay, extending: Bool, framing: Bool = false) {
         guard canPickScene, let editing, !editing.busy, editing.brushModel.pointerTool == .select, editing.preview == nil else { return }
+        guard !editing.playerPreview else {
+            editing.statusModel.message = "Apply or cancel the current preview first"
+            return
+        }
         let ray = sceneRay(ray)
         let input = sceneInputRevision
         let initialCamera = cameraPresentation
@@ -1469,13 +1722,16 @@ struct TerrainRequestGate {
             openPlayerDataEditor(tab: tab, inventoryKey: inventoryKey)
             return
         }
+        let input = sceneInputRevision
         playerData.start { [self] ticket in
             await players.loadIfNeeded()
             guard playerData.accepts(ticket), self.editing === editing, scenePlayer.selected?.id == player.id,
-                canNavigateWorkspace, players.profiles.contains(where: { $0.id == player.id && $0.world == player.world })
+                sceneInputRevision == input, canNavigateWorkspace, players.profiles.contains(where: { $0.id == player.id && $0.world == player.world })
             else { return }
             let selected = await players.choose(player.id)
-            guard selected, playerData.accepts(ticket), self.editing === editing, scenePlayer.selected?.id == player.id, canNavigateWorkspace else { return }
+            guard selected, playerData.accepts(ticket), self.editing === editing, scenePlayer.selected?.id == player.id,
+                sceneInputRevision == input, canNavigateWorkspace
+            else { return }
             openPlayerDataEditor(tab: tab, inventoryKey: inventoryKey)
         }
     }
@@ -1504,8 +1760,6 @@ struct TerrainRequestGate {
         guard !stopped else { return }
         stopped = true
         dataWork.retire()
-        modelPlayback.select(.still)
-        sceneAnimation.reset()
         atlas.retire()
         wiki.retire()
         generation += 1
@@ -1513,7 +1767,10 @@ struct TerrainRequestGate {
             individual.cancel()
             catalog.stop()
         }
-        if !isWorkshop { workshop.opening?.cancelOpening() }
+        if !isWorkshop {
+            workshop.cancelCollectionOpen()
+            workshop.opening?.cancelOpening()
+        }
         dialogs.cancel()
         releaseInput()
         opening?.cancel()
@@ -1526,7 +1783,6 @@ struct TerrainRequestGate {
         maps.cancelPicking()
         inspection.connect(nil)
         environment.connect(nil)
-        framing.cancel()
         instanceNavigation.cancel()
         diagnostics.cancel()
     }
@@ -1554,20 +1810,41 @@ struct TerrainRequestGate {
         clipboardID = shared.id
     }
 
-    func confirmClose(replacing: Bool = false) async -> Bool {
-        guard !closing, !exit.busy, !Task.isCancelled else { return false }
+    func exportClipboard(to file: URL? = nil) {
+        guard !closing, let editing, !editing.retired, !editing.busy, !editing.fileBusy else { return }
+        adoptClipboard()
+        let id = application.clipboard?.id
+        editing.exportStructure(to: file) { [weak self, weak editing] in
+            guard let self, let editing else { return false }
+            return self.editing === editing && self.application.clipboard?.id == id
+        }
+    }
+
+    func upgradeClipboard() {
+        guard !closing, let editing, !editing.retired, !editing.busy, !editing.fileBusy else { return }
+        adoptClipboard()
+        let id = application.clipboard?.id
+        editing.upgradeClipboard { [weak self, weak editing] in
+            guard let self, let editing else { return false }
+            return self.editing === editing && self.application.clipboard?.id == id
+                && self.clipboardCopyRequest == self.application.clipboardRequest
+        }
+    }
+
+    func confirmClose(replacing: Bool = false, accepting: @MainActor () -> Bool = { true }) async -> Bool {
+        guard !closing, !exit.busy, !Task.isCancelled, accepting() else { return false }
         if isJigsawWorkspace { return true }
         guard let editing else { return true }
         let ticket = generation
         await editing.settleCurrentAction()
         let state = await editing.document.status()
         let playerRevision = players.revision
-        let nbtRevision = editing.objectModel.drafts.revision
-        guard ticket == generation, !closing, !exit.busy, !Task.isCancelled else { return false }
-        guard state.isDirty || editing.objectModel.drafts.isDirty || editing.isNewStructure || players.hasUnsavedChanges || players.hasUnacceptedInput else {
+        let nbtRevision = editing.objectModel.dataInput.revision
+        guard ticket == generation, !closing, !exit.busy, !Task.isCancelled, accepting() else { return false }
+        guard state.isDirty || editing.objectModel.dataInput.isDirty || players.hasUnsavedChanges || players.hasUnacceptedInput else {
             return true
         }
-        releaseInput(preservingPreview: replacing)
+        releaseInput()
         let alert = NSAlert()
         alert.messageText = replacing ? "Save changes to \(title) before replacing it?" : "Save changes before closing?"
         if replacing {
@@ -1590,7 +1867,8 @@ struct TerrainRequestGate {
                 try await players.saveAll()
                 try await editing.saveUnsavedChanges()
                 let unsaved = await editing.needsSaving()
-                return ticket == generation && !closing && !exit.busy && !players.hasUnsavedChanges && !players.hasUnacceptedInput && !unsaved
+                return ticket == generation && !closing && !exit.busy && !players.hasUnsavedChanges && !players.hasUnacceptedInput
+                    && !editing.objectModel.dataInput.isDirty && !unsaved
             } catch is CancellationError {
                 return false
             } catch {
@@ -1602,7 +1880,9 @@ struct TerrainRequestGate {
         case .alertSecondButtonReturn:
             do {
                 guard players.revision == playerRevision, !players.busy else { throw WorldError.invalid("Player data changed while the confirmation was open") }
-                guard editing.objectModel.drafts.revision == nbtRevision else { throw WorldError.invalid("NBT drafts changed while the confirmation was open") }
+                guard editing.objectModel.dataInput.revision == nbtRevision else {
+                    throw WorldError.invalid("The current data operation changed while the confirmation was open")
+                }
                 if replacing {
                     guard await editing.document.revision == state.revision else {
                         throw WorldError.invalid("The document changed while the confirmation was open")
@@ -1610,7 +1890,7 @@ struct TerrainRequestGate {
                 } else {
                     try await editing.document.discardUnsavedChanges(expectedRevision: state.revision)
                     try players.discardChanges(expectedRevision: playerRevision)
-                    editing.objectModel.drafts.discard()
+                    editing.objectModel.dataInput.discard()
                 }
                 return ticket == generation && !closing && !exit.busy
             } catch is CancellationError {
@@ -1638,6 +1918,7 @@ struct TerrainRequestGate {
         await retirement?.value
         await current?.value
         await players.waitForSaving()
+        if !isWorkshop { await workshop.waitForAcceptedWrites() }
         guard drainRendering else { return }
         await cache?.flush()
     }

@@ -4,6 +4,33 @@ import WorldModel
 import XCTest
 
 final class NBTPropertiesTests: XCTestCase {
+    func testEffectRGBAndDyeColorsHaveDifferentControls() throws {
+        let effect = try SNBT.decode("{id:\"minecraft:area_effect_cloud\",Color:1193046}")
+        let rgb = try XCTUnwrap(NBTProperties.read(effect).first { $0.path == [.key("Color")] })
+        XCTAssertEqual(rgb.control, .number)
+        XCTAssertEqual(rgb.maximum, 16_777_215)
+        XCTAssertEqual(try NBTProperties.replacing(effect, property: rgb, text: "16711680")["Color"], .int(16_711_680))
+        let sheep = try SNBT.decode("{id:\"minecraft:sheep\",Color:4b}")
+        let wool = try XCTUnwrap(NBTProperties.read(sheep).first { $0.path == [.key("Color")] })
+        guard case .choice(let choices) = wool.control else { return XCTFail("Dye selector missing") }
+        XCTAssertEqual(choices.count, 16)
+    }
+
+    func testItemNamesKeepTheirDifferentMeaningAndPaths() throws {
+        let root: NBT = .compound([
+            "id": .string("minecraft:stone"), "count": .int(1),
+            "components": .compound([
+                "minecraft:custom_name": .string("\"special\""), "minecraft:item_name": .string("\"base\""),
+            ]),
+        ])
+        let fields = NBTProperties.read(root)
+        let custom = try XCTUnwrap(fields.first { $0.path.last == .key("minecraft:custom_name") })
+        let base = try XCTUnwrap(fields.first { $0.path.last == .key("minecraft:item_name") })
+        XCTAssertEqual(custom.title, "Custom name")
+        XCTAssertEqual(base.title, "Item name")
+        XCTAssertNotEqual(custom.path, base.path)
+    }
+
     func testNumericDescriptionsMatchTypedStorageAndCoordinateAcceptanceWithoutChangingSourceData() throws {
         let root = try SNBT.decode(
             "{Health:20f,Age:-1200,foodLevel:4s,XpLevel:9007199254740993L,BurnTime:100s,SpawnRange:4s,Pos:[-0.125d,1.25d,5d],Foreign:9223372036854775807L,Empty:[]}"
@@ -111,7 +138,7 @@ final class NBTPropertiesTests: XCTestCase {
         let fields = NBTProperties.read(root)
         let health = try XCTUnwrap(fields.first { $0.title == "Health" })
         let flag = try XCTUnwrap(fields.first { $0.title == "Cannot take damage" })
-        let name = try XCTUnwrap(fields.first { $0.title == "Name" })
+        let name = try XCTUnwrap(fields.first { $0.title == "Custom name" })
         XCTAssertEqual(name.text, "Bess")
         var updated = try NBTProperties.replacing(root, property: health, text: "9.5")
         updated = try NBTProperties.replacing(updated, property: flag, text: "1")
@@ -134,7 +161,7 @@ final class NBTPropertiesTests: XCTestCase {
         for version in [3700, 3955] {
             let count: NBT = version < 3837 ? .byte(3) : .int(3)
             let root: NBT = .compound(["Item": .compound(["id": .string("minecraft:apple"), version < 3837 ? "Count" : "count": count, "Custom": .long(99)])])
-            let name = try XCTUnwrap(NBTProperties.read(root, dataVersion: version).first { $0.title == "Item name" })
+            let name = try XCTUnwrap(NBTProperties.read(root, dataVersion: version).first { $0.title == "Custom name" })
             let updated = try NBTProperties.replacing(root, property: name, text: "Lunch")
             let stack = try XCTUnwrap(updated["Item"])
             let component = version < 3837 ? stack["tag"]?["display"]?["Name"] : stack["components"]?["minecraft:custom_name"]
@@ -154,7 +181,7 @@ final class NBTPropertiesTests: XCTestCase {
         XCTAssertEqual(updated["Entities"]?.items[0], root["Entities"]?.items[0])
         XCTAssertEqual(updated["Entities"]?.items[1]["Health"], .float(7))
         let template = try SNBT.decode("{id:'minecraft:cow',Pos:[0d,0d,0d],Foreign:7L}")
-        let name = try XCTUnwrap(NBTProperties.read(template).first { $0.title == "Name" })
+        let name = try XCTUnwrap(NBTProperties.read(template).first { $0.title == "Custom name" })
         let named = try NBTProperties.replacing(template, property: name, text: "Bess")
         XCTAssertEqual(NBTProperties.componentText(try XCTUnwrap(named["CustomName"]?.text)), "Bess")
         XCTAssertEqual(named["Foreign"], .long(7))

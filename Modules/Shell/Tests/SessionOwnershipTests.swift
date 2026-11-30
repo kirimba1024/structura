@@ -192,7 +192,7 @@ import XCTest
         await editing.previewWork.wait()
         XCTAssertNil(session.activeDataContext)
         XCTAssertNil(editing.preview)
-        XCTAssertEqual(editing.objectModel.drafts.current(.block(point))?.text, text)
+        XCTAssertEqual(editing.objectModel.dataInput.current(.block(point))?.text, text)
         let history = await editing.document.history()
         XCTAssertTrue(history.entries.isEmpty)
         await session.shutdown()

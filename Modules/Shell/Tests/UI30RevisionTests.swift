@@ -24,36 +24,36 @@ import simd
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         editing.clear()
-        XCTAssertFalse(WorkspaceCommand.individual.enabled(in: session))
-        session.openIndividual()
+        XCTAssertFalse(WorkspaceCommand.editData.enabled(in: session))
+        WorkspaceCommand.editData.perform(in: session)
         XCTAssertNil(session.dataEditor)
         XCTAssertNil(session.toolWorkspace)
         XCTAssertNil(editing.selection)
         let point = BlockPosition(x: 5, y: 1, z: 5)
         editing.choose(point, extending: false)
         await editing.waitForSelection()
-        session.openIndividual()
+        WorkspaceCommand.editData.perform(in: session)
         await editing.waitForDataChange()
         XCTAssertEqual(session.dataEditor?.target, .block)
         XCTAssertEqual(editing.selection, BlockSelection(point, point))
         XCTAssertNil(session.toolWorkspace)
         let pending = "{id:'minecraft:chest',Foreign:99L,Items:[]}"
         editing.objectModel.objectNBT = pending
-        session.openStructure()
+        WorkspaceCommand.structure.perform(in: session)
         await session.workshop.waitUntilReady()
         let room = try XCTUnwrap(session.workshop.activeEditor)
         XCTAssertTrue(room.isIsolatedWorkspace)
         XCTAssertNil(room.toolWorkspace)
         room.showWorld()
-        XCTAssertEqual(editing.objectModel.drafts.current(.block(point))?.text, pending)
-        session.openIndividual()
+        XCTAssertEqual(editing.objectModel.dataInput.current(.block(point))?.text, pending)
+        WorkspaceCommand.editData.perform(in: session)
         await editing.waitForDataChange()
         XCTAssertEqual(editing.objectModel.objectNBT, pending)
         XCTAssertEqual(editing.selection, BlockSelection(point, point))
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
         editing.select(entity)
         await editing.waitForSelection()
-        session.openIndividual()
+        WorkspaceCommand.editData.perform(in: session)
         await editing.waitForDataChange()
         XCTAssertEqual(session.dataEditor?.target, .entities)
         XCTAssertEqual(editing.selectedEntity, entity)
@@ -71,12 +71,12 @@ import simd
         let chest = BlockPosition(x: 5, y: 1, z: 5)
         editing.choose(chest, extending: false)
         await editing.waitForSelection()
-        session.openIndividual()
+        WorkspaceCommand.editData.perform(in: session)
         await editing.waitForDataChange()
         let pending = "{id:'minecraft:chest',Foreign:99L,Items:[]}"
         editing.objectModel.objectNBT = pending
         XCTAssertEqual(editing.objectModel.objectNBT, pending)
-        XCTAssertTrue(editing.objectModel.drafts.isDirty)
+        XCTAssertTrue(editing.objectModel.dataInput.isDirty)
         session.closeDataEditor()
         editing.select(source)
         await editing.waitForSelection()
@@ -104,7 +104,7 @@ import simd
         XCTAssertNil(session.workshop.activeEditor)
         XCTAssertEqual(session.entityTransform.pose(in: session), pose)
         XCTAssertEqual(editing.preview?.displayedEntity, candidate)
-        XCTAssertEqual(editing.objectModel.drafts.current(.block(chest))?.text, pending)
+        XCTAssertEqual(editing.objectModel.dataInput.current(.block(chest))?.text, pending)
         XCTAssertEqual(session.cameraPresentation, camera)
         session.showIsolate()
         await session.workshop.waitUntilReady()
@@ -119,7 +119,7 @@ import simd
         XCTAssertEqual(editing.selectedEntity, source)
         editing.choose(chest, extending: false)
         await editing.waitForSelection()
-        session.openIndividual()
+        WorkspaceCommand.editData.perform(in: session)
         await editing.waitForDataChange()
         XCTAssertEqual(editing.objectModel.objectNBT, pending)
         XCTAssertEqual(editing.documentRevision, revision)
@@ -203,7 +203,7 @@ import simd
             if let distance { XCTAssertEqual(simd_length(eye - model.center), distance, accuracy: 0.0001) }
             distance = simd_length(eye - model.center)
             let frame = ModelFrame(
-                texture: target, eye: eye, center: model.center, aspect: 1, animatedTextures: false, animatedEntities: false, time: 0,
+                texture: target, eye: eye, center: model.center, aspect: 1, animatedTextures: false, time: 0,
                 transparentBackground: true)
             await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
                 Task {
@@ -277,7 +277,6 @@ import simd
                 frame.view.distanceFog = false
                 frame.view.fluidFog = false
                 frame.view.animatedTextures = false
-                frame.animatedEntities = false
                 await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
                     Task {
                         await renderer.draw(frame) { _, error in

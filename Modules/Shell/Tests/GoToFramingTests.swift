@@ -87,7 +87,7 @@ import simd
         await session.shutdown()
     }
 
-    func testNewCameraSelectionSearchAndDocumentRejectThePreviousFraming() async throws {
+    func testNewCameraSelectionAndDocumentRejectThePreviousFraming() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(32, 16, 32))
         defer { fixture.remove() }
         await fixture.open()
@@ -103,13 +103,6 @@ import simd
         editing.choose(.init(x: 5, y: 1, z: 5), extending: false)
         await pending?.value
         XCTAssertEqual(session.camera.position, manual)
-        pending = session.goToObject(target)
-        editing.search.text = "chest"
-        editing.search.kind = .blocks
-        editing.search.find(selection: nil, cells: nil, center: .zero)
-        await editing.search.waitUntilIdle()
-        await pending?.value
-        XCTAssertEqual(session.camera.position, manual)
         _ = try await editing.document.fill(BlockSelection(.zero, .zero), with: BlockState(name: "minecraft:gold_block", properties: [:]), id: UUID())
         await session.goToObject(target)?.value
         XCTAssertEqual(session.camera.position, manual)
@@ -123,6 +116,73 @@ import simd
         await pending?.value
         XCTAssertEqual(session.camera.position, opened)
         await session.shutdown()
+    }
+
+    func testFrameSelectionContinuesWhileSearchChanges() async throws {
+        let fixture = try EditorFeedbackFixture(size: SIMD3(32, 16, 32))
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let manual = SIMD3<Double>(24, 14, 24)
+        session.moveCamera(to: manual)
+        editing.choose(BlockPosition(x: 5, y: 1, z: 5), extending: false)
+        session.frameSelection()
+        let frame = try XCTUnwrap(session.framing.task)
+        editing.search.text = "chest"
+        editing.search.kind = .blocks
+        editing.search.find(selection: nil, cells: nil, center: manual)
+        await frame.value
+        await editing.search.waitUntilIdle()
+        XCTAssertNotEqual(session.camera.position, manual)
+        await session.shutdown()
+    }
+
+    func testZoomCancelsTheRunningFrameAndASecondFrameStillWorks() async throws {
+        let fixture = try EditorFeedbackFixture(size: SIMD3(16, 8, 16))
+        defer { fixture.remove() }
+        await fixture.open()
+        let root = fixture.session
+        try await root.workshop.openForEditing(fixture.file)
+        let session = try XCTUnwrap(root.workshop.activeEditor)
+        let editing = try XCTUnwrap(session.editing)
+        editing.choose(.init(x: 5, y: 1, z: 5), extending: false)
+        await editing.waitForSelection()
+        await editing.projections.waitUntilIdle()
+        await editing.previewWork.wait()
+        let pool = editing.previewPool
+        let gate = DispatchSemaphore(value: 0)
+        defer { gate.signal() }
+        let occupied = expectation(description: "Frame worker is held")
+        let holding = Task {
+            try await pool.run {
+                occupied.fulfill()
+                gate.wait()
+            }
+        }
+        await fulfillment(of: [occupied], timeout: 3)
+        let queuedBeforeFrame = pool.outstanding
+        session.frameSelection()
+        let previous = try XCTUnwrap(session.framing.task)
+        let deadline = ContinuousClock.now + .seconds(3)
+        while pool.outstanding <= queuedBeforeFrame, ContinuousClock.now < deadline { try await Task.sleep(for: .milliseconds(5)) }
+        XCTAssertGreaterThan(pool.outstanding, queuedBeforeFrame)
+        XCTAssertEqual(session.framingMessage, "Finding a clear view…")
+        let priorPosition = session.camera.position
+        session.zoomStructure(factor: 0.8)
+        let zoomed = session.cameraPresentation
+        XCTAssertNotEqual(zoomed.position, priorPosition)
+        XCTAssertNil(session.framingMessage)
+        XCTAssertFalse(session.framing.running)
+        gate.signal()
+        try await holding.value
+        await previous.value
+        XCTAssertEqual(session.cameraPresentation, zoomed)
+        XCTAssertNil(session.framingMessage)
+        session.frameSelection()
+        await session.waitForFraming()
+        XCTAssertNotEqual(session.camera.position, zoomed.position)
+        await root.shutdown()
     }
 
     func testOnlyTheLatestTargetCanMoveTheCameraAndMissingTerrainIsExplained() async throws {

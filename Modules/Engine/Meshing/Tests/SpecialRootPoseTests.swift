@@ -41,10 +41,9 @@ final class SpecialRootPoseTests: XCTestCase {
             let appearance = try XCTUnwrap(EntityAppearance(entity, models: models))
             XCTAssertEqual(appearance.bodyYaw, profile.bodyYaw, accuracy: 0.0001, sample.profile)
             let actualRoot = appearance.placement(yaw: appearance.bodyYaw).matrix(appearance.modelTransform(entity))
-            let actualHead = try headMatrix(entity, models: models, idle: true)
-            let reflection = simd_float4x4(diagonal: SIMD4<Float>(profile.kind == "camel" ? -1 : 1, 1, profile.kind == "camel" ? -1 : 1, 1))
+            let actualHead = try headMatrix(entity, models: models)
             for (actual, values) in [(actualRoot, sample.root), (actualHead, sample.head)] {
-                let expected = try reflection * matrix(values)
+                let expected = try matrix(values)
                 var error: Float = 0
                 for column in 0..<4 { for row in 0..<4 { error = max(error, abs(actual[column][row] - expected[column][row])) } }
                 maximumError = max(maximumError, error)
@@ -122,11 +121,10 @@ final class SpecialRootPoseTests: XCTestCase {
             let column = ChunkColumn(address: .init(x: 0, z: 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: [entity])
             let empty = TerrainPacket(
                 address: column.address, opaque: [], translucent: [], minimumY: 0, maximumY: 0, sourceFingerprint: 0, approximateStates: [])
-            let packet = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column, animate: true)
+            let packet = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column)
             let mesh = try SurfaceMesh.build(entity: entity, materials: materials)
-            let visible = packet.objects.filter { $0.motionIndex == 0 || packet.motions[Int($0.motionIndex) - 1].visibleAtRest }
-            XCTAssertEqual(visible.count, mesh.faces.count)
-            for (object, face) in zip(visible, mesh.faces) {
+            XCTAssertEqual(packet.objects.count, mesh.faces.count)
+            for (object, face) in zip(packet.objects, mesh.faces) {
                 for (a, b) in zip(object.points, face.points) { XCTAssertLessThan(simd_length(SIMD3(a.x, a.y, a.z) - b), 0.00001) }
             }
             let preview = try EntityPreview.build(before: entity, after: entity, materials: materials)
@@ -139,7 +137,7 @@ final class SpecialRootPoseTests: XCTestCase {
             let normal = simd_normalize(simd_cross(face[1] - face[0], face[2] - face[0]))
             XCTAssertNotNil(shape.intersection(origin: SIMD3<Double>(center + normal * 4), direction: SIMD3<Double>(-normal)))
             let label = try XCTUnwrap(shape.labelAnchor)
-            XCTAssertEqual(label.position(at: 0, clip: .still), preview.shape?.labelAnchor?.position(at: 0, clip: .still))
+            XCTAssertEqual(label.position, preview.shape?.labelAnchor?.position)
             let head = try headMatrix(entity, models: models)
             let expected = SIMD3<Double>(SIMD3(head.columns.3.x, head.columns.3.y, head.columns.3.z))
             let actual = try XCTUnwrap(EntityHeadPose.read(entity, models: models).origin)
@@ -150,19 +148,11 @@ final class SpecialRootPoseTests: XCTestCase {
         }
     }
 
-    private func headMatrix(_ entity: WorldEntity, models: ObjectModels, idle: Bool = false) throws -> simd_float4x4 {
+    private func headMatrix(_ entity: WorldEntity, models: ObjectModels) throws -> simd_float4x4 {
         let appearance = try XCTUnwrap(EntityAppearance(entity, models: models))
         let root = try XCTUnwrap(models.parts[appearance.layer + (appearance.exactBaby ? "_BABY" : "")])
         let anchor = try XCTUnwrap(ArticulatedModel.anchor(root, name: "head", data: entity.data, riding: appearance.riding, headYaw: appearance.headYaw))
-        var local = anchor
-        if idle, EntityAnimationClips.available(entity, models: models).contains(.idle),
-            let motion = ArticulatedModel.motion(
-                root, name: "head", data: entity.data, animations: models.animations[entity.id.minecraftPath] ?? [:], riding: appearance.riding,
-                headYaw: appearance.headYaw)
-        {
-            local = EntityMotion.sample(motion, at: 0, clip: .idle).matrix * local
-        }
-        return appearance.placement(yaw: appearance.bodyYaw).matrix(appearance.modelTransform(entity)) * local
+        return appearance.placement(yaw: appearance.bodyYaw).matrix(appearance.modelTransform(entity)) * anchor
     }
 
     private func rotated(_ entity: WorldEntity, yaw: Double, pitch: Double) -> WorldEntity {

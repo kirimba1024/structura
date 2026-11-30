@@ -17,6 +17,14 @@ import simd
         let shown = await fixture.pixels(preview: preview)
         await fixture.renderer.invalidate([point.column], documentRevision: 1)
         await fixture.renderer.commitPreview(preview, revision: 1, addresses: [point.column])
+        let overlapping = await fixture.pixels(preview: preview)
+        XCTAssertEqual(fixture.difference(shown, overlapping), 0)
+
+        let next = fixture.body.placed(at: point + SIMD3(3, 0, 0))
+        let marked = await fixture.pixels(preview: next)
+        let unmarked = await fixture.pixels(preview: next, pending: false)
+        XCTAssertGreaterThan(fixture.difference(marked, unmarked), 8)
+
         let accepted = await fixture.pixels()
         XCTAssertGreaterThan(fixture.difference(empty, accepted), 8)
         XCTAssertEqual(fixture.difference(shown, accepted), 0)
@@ -84,7 +92,7 @@ import simd
     }
 
     func testAcceptedEraseKeepsARedMarkerWhileAnotherCursorPreviewIsVisible() async throws {
-        let fixture = try await HandoffRenderFixture()
+        let fixture = try await HandoffRenderFixture(showsAcceptedChangeBounds: false)
         let hover = fixture.body.placed(at: .init(x: 8, y: 0, z: 0))
         let base = await fixture.pixels(preview: hover)
         for prepared in [false, true] {
@@ -111,6 +119,40 @@ import simd
             let ready = await fixture.pixels(preview: hover)
             XCTAssertEqual(fixture.difference(base, ready), 0)
         }
+        await fixture.renderer.finish()
+    }
+
+    func testIsolateShowsAcceptedBlocksWithoutAccumulatingCyanBounds() async throws {
+        let fixture = try await HandoffRenderFixture(showsAcceptedChangeBounds: false)
+        let a = BlockPosition.zero
+        let b = BlockPosition(x: 2, y: 0, z: 0)
+        let c = BlockPosition(x: 4, y: 0, z: 0)
+        let d = BlockPosition(x: 6, y: 0, z: 0)
+        _ = try await fixture.renderer.install([fixture.packet([a])], documentRevision: 1)
+        let original = await fixture.pixels()
+        await fixture.renderer.commitPreviewBounds([BlockSelection(a, b)], revision: 2, addresses: [b.column])
+        await fixture.renderer.commitPreviewBounds([BlockSelection(b, c)], revision: 3, addresses: [c.column])
+        let waiting = await fixture.pixels()
+        XCTAssertEqual(fixture.difference(original, waiting), 0)
+
+        _ = try await fixture.renderer.install([fixture.packet([a, b, c])], documentRevision: 3)
+        let terrain = await fixture.pixels()
+        XCTAssertGreaterThan(fixture.difference(original, terrain), 8)
+        let preview = fixture.body.placed(at: d)
+        let shown = await fixture.pixels(preview: preview)
+        await fixture.renderer.commitPreview(preview, revision: 4, addresses: [d.column])
+        let accepted = await fixture.pixels()
+        XCTAssertGreaterThan(fixture.difference(terrain, accepted), 8)
+        XCTAssertEqual(fixture.difference(shown, accepted), 0)
+
+        let next = fixture.body.placed(at: .init(x: 8, y: 0, z: 0))
+        let nextWithPending = await fixture.pixels(preview: next)
+        let nextAlone = await fixture.pixels(preview: next, pending: false)
+        XCTAssertEqual(fixture.difference(nextWithPending, nextAlone), 0)
+
+        _ = try await fixture.renderer.install([fixture.packet([a, b, c, d])], documentRevision: 4)
+        let installed = await fixture.pixels()
+        XCTAssertEqual(fixture.difference(accepted, installed), 0)
         await fixture.renderer.finish()
     }
 
@@ -239,6 +281,7 @@ import simd
     init(
         focus: SIMD3<Double> = SIMD3(4, 0.5, 0.5),
         materials supplied: MaterialLibrary? = nil,
+        showsAcceptedChangeBounds: Bool = true,
         geometryAllocator: (@Sendable (UnsafeRawBufferPointer) -> (any MTLBuffer)?)? = nil
     ) async throws {
         self.focus = focus
@@ -246,7 +289,7 @@ import simd
         let allocations = allocations
         materials = supplied ?? MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: [UInt8](repeating: 255, count: 1024))], layers: ["stone": 0])
         let renderer = try MetalRenderer(
-            device: device, materials: materials, openedAt: 0,
+            device: device, materials: materials, openedAt: 0, showsAcceptedChangeBounds: showsAcceptedChangeBounds,
             geometryAllocator: { data in
                 allocations.allocate(data.count)
                 if let geometryAllocator { return geometryAllocator(data) }

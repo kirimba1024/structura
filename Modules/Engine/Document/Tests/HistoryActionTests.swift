@@ -15,9 +15,31 @@ final class HistoryActionTests: XCTestCase {
         }
         let bounds = BlockSelection(.zero, .init(x: 511, y: 31, z: 15))
         _ = try await document.fill(bounds, with: glass, id: UUID())
+        let history = await document.history()
+        XCTAssertEqual(history.entries.last?.selectiveRestriction, .changeLimit)
         let identifier = try await command(document)
+        try await fill(document, x: 1, state: dirt, label: "Later fill")
         let before = reads.withLock { $0 }
-        let inspection = try await document.inspectHistory(identifier)
+
+        let occupied = expectation(description: "Document computation is occupied")
+        let finished = expectation(description: "Bounds inspection returns while computation is occupied")
+        let release = DispatchSemaphore(value: 0)
+        let worker = Task {
+            try await document.compute.run {
+                occupied.fulfill()
+                _ = release.wait(timeout: .now() + 10)
+            }
+        }
+        await fulfillment(of: [occupied], timeout: 5)
+        let preview = Task {
+            defer { finished.fulfill() }
+            return try await document.inspectHistory(identifier)
+        }
+        await fulfillment(of: [finished], timeout: 5)
+        release.signal()
+        try await worker.value
+        let inspection = try await preview.value
+        XCTAssertEqual(inspection.bounds, bounds)
         XCTAssertNil(inspection.before)
         XCTAssertNil(inspection.after)
         XCTAssertTrue(inspection.detail.contains("Bounds only"))
@@ -97,13 +119,80 @@ final class HistoryActionTests: XCTestCase {
         let history = await document.history()
         XCTAssertEqual(history.entries.map(\.label), ["First", "Later", "Undo First only"])
         XCTAssertEqual(history.cursor, 3)
+        XCTAssertEqual(history.selectivelyUndoneActionIDs, [first])
+        do {
+            try await undoOnly(document, first)
+            XCTFail("Stale selective Undo was accepted")
+        } catch { XCTAssertTrue(error.localizedDescription.contains("selective state changed")) }
+        let unchanged = await document.history()
+        XCTAssertEqual(unchanged, history)
+
         _ = try await document.undo(id: UUID())
         let restored = await document.snapshot()
+        let restoredHistory = await document.history()
         XCTAssertEqual(restored.stateDigest, accepted.stateDigest)
+        XCTAssertTrue(restoredHistory.selectivelyUndoneActionIDs.isEmpty)
         _ = try await document.redo(id: UUID())
+        let repeatedUndo = await document.history()
+        XCTAssertEqual(repeatedUndo.selectivelyUndoneActionIDs, [first])
+
+        try await fill(document, x: 3, state: glass, label: "Another edit")
+        let revision = await document.revision
+        _ = try await document.changeOnly(first, direction: .redo, revision: revision, id: UUID())
         column = try await self.column(document)
-        XCTAssertEqual(column.sections[0]?.state(1, 1, 1), stone)
+        let reapplied = await document.history()
+        XCTAssertEqual(reapplied.entries.map(\.label), ["First", "Later", "Undo First only", "Another edit", "Redo First only"])
+        XCTAssertTrue(reapplied.selectivelyUndoneActionIDs.isEmpty)
+        XCTAssertEqual(column.sections[0]?.state(1, 1, 1), glass)
         XCTAssertEqual(column.sections[0]?.state(2, 1, 1), dirt)
+        XCTAssertEqual(column.sections[0]?.state(3, 1, 1), glass)
+
+        _ = try await document.undo(id: UUID())
+        let undoneRedo = await document.history()
+        XCTAssertEqual(undoneRedo.selectivelyUndoneActionIDs, [first])
+        _ = try await document.redo(id: UUID())
+        let redone = await document.history()
+        XCTAssertEqual(redone, reapplied)
+        try await undoOnly(document, first)
+        let repeated = await document.history()
+        XCTAssertEqual(repeated.selectivelyUndoneActionIDs, [first])
+    }
+
+    func testSelectiveRedoRefusesOverlapAndCutsOnlyTheInactiveBranchAfterThatEditIsUndone() async throws {
+        let document = try document()
+        try await fill(document, x: 1, state: glass, label: "Fill")
+        let first = try await command(document)
+        try await fill(document, x: 2, state: dirt, label: "Fill")
+        let second = try await command(document, first: false)
+        try await undoOnly(document, first)
+        try await fill(document, x: 1, state: dirt, label: "Overwrite")
+        let overlapping = try await command(document, first: false)
+        let before = await document.snapshot()
+        let history = await document.history()
+        do {
+            _ = try await document.changeOnly(first, direction: .redo, revision: before.revision, id: UUID())
+            XCTFail("Selective Redo overwrote a later action")
+        } catch {
+            XCTAssertTrue(error.localizedDescription.contains("Overwrite"))
+            XCTAssertTrue(error.localizedDescription.contains("Nothing was changed"))
+        }
+        let after = await document.snapshot()
+        let unchanged = await document.history()
+        XCTAssertEqual(after.revision, before.revision)
+        XCTAssertEqual(after.stateDigest, before.stateDigest)
+        XCTAssertEqual(unchanged, history)
+
+        _ = try await document.undo(id: UUID())
+        let revision = await document.revision
+        _ = try await document.changeOnly(first, direction: .redo, revision: revision, id: UUID())
+        let branch = await document.history()
+        XCTAssertFalse(branch.entries.contains { $0.commandID == overlapping })
+        XCTAssertEqual(branch.entries.prefix(2).compactMap(\.commandID), [first, second])
+        XCTAssertTrue(branch.selectivelyUndoneActionIDs.isEmpty)
+        XCTAssertEqual(branch.cursor, branch.entries.count)
+        let result = try await column(document)
+        XCTAssertEqual(result.sections[0]?.state(1, 1, 1), glass)
+        XCTAssertEqual(result.sections[0]?.state(2, 1, 1), dirt)
     }
 
     func testOverlappingLaterWritesRefuseAtomicallyEvenWhenTheyReturnToTheSameValue() async throws {

@@ -11,7 +11,7 @@ package enum ObjectSearchScope: String, CaseIterable, Sendable {
 
 package enum ObjectSearchKind: String, CaseIterable, Sendable {
     case all = "All objects"
-    case creatures = "Creatures"
+    case creatures = "Entities"
     case items = "Dropped items"
     case blocks = "Blocks"
     case blockData = "Block data"
@@ -42,8 +42,8 @@ package struct ObjectMatch: Identifiable, Equatable, Sendable {
     package let id: Int
     package let isCreature: Bool
     package let identity: String
-    package let block: BlockPosition
-    package let position: SIMD3<Double>
+    package let block: BlockPosition?
+    package let position: SIMD3<Double>?
     package var label: String? = nil
     package var entity: WorldEntity? = nil
     package var item: InventoryMatch? = nil
@@ -52,7 +52,7 @@ package struct ObjectMatch: Identifiable, Equatable, Sendable {
 
     package var name: String { label ?? ObjectNames.display(identity) }
     package init(
-        id: Int, isCreature: Bool, identity: String, block: BlockPosition, position: SIMD3<Double>, label: String? = nil, entity: WorldEntity? = nil,
+        id: Int, isCreature: Bool, identity: String, block: BlockPosition?, position: SIMD3<Double>?, label: String? = nil, entity: WorldEntity? = nil,
         item: InventoryMatch? = nil, playerID: String? = nil, dimension: String? = nil
     ) {
         self.id = id
@@ -71,6 +71,7 @@ package struct ObjectMatch: Identifiable, Equatable, Sendable {
 package struct ObjectSearchResult: Sendable {
     package var matches: [ObjectMatch] = [] { didSet { sortedCenter = nil } }
     private var sortedCenter: SIMD3<Double>?
+    private var sortedDimension: String?
     package var total = 0
     package var searchedColumns = 0
     package var unavailableColumns = 0
@@ -83,7 +84,7 @@ package struct ObjectSearchResult: Sendable {
         self.unavailableColumns = unavailableColumns
     }
 
-    package mutating func append(_ other: ObjectSearchResult, center: SIMD3<Double>?, limit: Int = ObjectSearch.limit) {
+    package mutating func append(_ other: ObjectSearchResult, center: SIMD3<Double>?, dimension: String? = nil, limit: Int = ObjectSearch.limit) {
         let offset = total
         let limit = max(0, min(ObjectSearch.limit, limit))
         total += other.total
@@ -104,15 +105,17 @@ package struct ObjectSearchResult: Sendable {
             if matches.count < limit { matches += other.matches.prefix(limit - matches.count).map(shifted) }
             return
         }
-        let nearer: (ObjectMatch, ObjectMatch) -> Bool = { ObjectSearch.nearer($0, $1, center: center) }
-        if sortedCenter != center { matches.sort(by: nearer) }
+        let nearer: (ObjectMatch, ObjectMatch) -> Bool = { ObjectSearch.nearer($0, $1, center: center, dimension: dimension) }
+        if sortedCenter != center || sortedDimension != dimension { matches.sort(by: nearer) }
         if matches.count > limit { matches = Array(matches.prefix(limit)) }
         guard !other.matches.isEmpty else {
             sortedCenter = center
+            sortedDimension = dimension
             return
         }
         if matches.count >= limit, let closest = other.matches.min(by: nearer), !nearer(shifted(closest), matches[limit - 1]) {
             sortedCenter = center
+            sortedDimension = dimension
             return
         }
         let incoming = other.matches.map(shifted).sorted(by: nearer)
@@ -131,6 +134,7 @@ package struct ObjectSearchResult: Sendable {
         }
         matches = merged
         sortedCenter = center
+        sortedDimension = dimension
     }
 }
 
@@ -146,9 +150,18 @@ package enum ObjectSearch {
         return words.allSatisfy { text.contains($0) }
     }
 
-    package static func nearer(_ a: ObjectMatch, _ b: ObjectMatch, center: SIMD3<Double>) -> Bool {
-        let first = a.position - center
-        let second = b.position - center
+    package static func nearer(_ a: ObjectMatch, _ b: ObjectMatch, center: SIMD3<Double>, dimension: String? = nil) -> Bool {
+        func local(_ match: ObjectMatch) -> Bool { match.position != nil && (dimension == nil || match.dimension == nil || match.dimension == dimension) }
+        let firstLocal = local(a)
+        let secondLocal = local(b)
+        if firstLocal != secondLocal { return firstLocal }
+        guard firstLocal, let ap = a.position, let bp = b.position else {
+            let first = (a.dimension ?? "", a.name, a.id)
+            let second = (b.dimension ?? "", b.name, b.id)
+            return first < second
+        }
+        let first = ap - center
+        let second = bp - center
         let da = first.x * first.x + first.y * first.y + first.z * first.z
         let db = second.x * second.x + second.y * second.y + second.z * second.z
         return da == db ? a.id < b.id : da < db
@@ -157,18 +170,18 @@ package enum ObjectSearch {
     package static func search(
         _ columns: [ChunkColumn], text: String, kind: ObjectSearchKind, region: BlockSelection? = nil,
         cells: Set<BlockPosition>? = nil, limit: Int = limit, center: SIMD3<Double>? = nil,
-        target: ObjectSearchTarget? = nil,
+        target: ObjectSearchTarget? = nil, shape: SelectionShape = .box, thickness: Int = 1,
         check: () throws -> Void = { try Task.checkCancellation() }
     ) throws -> ObjectSearchResult {
         try search(
             columns, text: text, kinds: kind == .all ? Set(ObjectSearchKind.selectable) : [kind], region: region, cells: cells, limit: limit, center: center,
-            target: target, check: check)
+            target: target, shape: shape, thickness: thickness, check: check)
     }
 
     package static func search(
         _ columns: [ChunkColumn], text: String, kinds: Set<ObjectSearchKind>, region: BlockSelection? = nil,
         cells: Set<BlockPosition>? = nil, limit: Int = limit, center: SIMD3<Double>? = nil,
-        target: ObjectSearchTarget? = nil,
+        target: ObjectSearchTarget? = nil, shape: SelectionShape = .box, thickness: Int = 1,
         check: () throws -> Void = { try Task.checkCancellation() }
     ) throws -> ObjectSearchResult {
         try check()
@@ -182,8 +195,8 @@ package enum ObjectSearch {
             guard let center else { return a.id < b.id }
             return Self.nearer(a, b, center: center)
         }
-        func included(_ p: BlockPosition) -> Bool { (region?.contains(p) ?? true) && (cells?.contains(p) ?? true) }
-        func record(creature: Bool, identity: String, block: BlockPosition, position: SIMD3<Double>, label: String? = nil, entity: WorldEntity? = nil) {
+        func included(_ p: BlockPosition) -> Bool { (region.map { shape.contains(p, in: $0, thickness: thickness) } ?? true) && (cells?.contains(p) ?? true) }
+        func record(creature: Bool, identity: String, block: BlockPosition?, position: SIMD3<Double>?, label: String? = nil, entity: WorldEntity? = nil) {
             if limit > 0 && (center != nil || result.matches.count < limit) {
                 result.matches.append(
                     ObjectMatch(id: result.total, isCreature: creature, identity: identity, block: block, position: position, label: label, entity: entity))
@@ -224,10 +237,13 @@ package enum ObjectSearch {
                     let state = page.palette[Int(page.indices[p.index])]
                     let identity = state.identifier
                     guard !state.isAir, !state.isOmitted, target?.matches(state) ?? true,
-                        matches(identity + " " + (object.data["id"]?.text ?? ""), words: words)
+                        matches(identity + " " + (object.data["id"]?.text ?? "") + " " + ObjectNames.storedName(object.data), words: words)
                     else { continue }
                     if kinds.contains(.blocks), matches(identity, words: words) { continue }
-                    record(creature: false, identity: identity, block: p, position: p.vector + 0.5)
+                    let custom = ObjectNames.storedName(object.data)
+                    record(
+                        creature: false, identity: identity, block: p, position: p.vector + 0.5,
+                        label: custom.isEmpty ? nil : custom + " (" + ObjectNames.display(identity) + ")")
                 }
             }
         }
@@ -259,7 +275,8 @@ package enum ObjectSearch {
         }
         if kinds.contains(.inventory), target == nil || target?.kind == .item {
             let inventory = try InventorySearch.search(
-                columns, text: text, region: region, cells: cells, limit: limit, center: center, exactID: target?.id, check: check)
+                columns, text: text, region: region, cells: cells, limit: limit, center: center, exactID: target?.id, shape: shape, thickness: thickness,
+                check: check)
             result.append(inventory, center: center, limit: limit)
             result.searchedColumns = columns.count
             if result.matches.count > limit { result.matches = Array(result.matches.prefix(limit)) }

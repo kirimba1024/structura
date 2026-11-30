@@ -3,6 +3,15 @@ import Minecraft
 import XCTest
 
 final class BatchOptionTests: XCTestCase {
+    func testReplaceSourceAndDestinationResolveTheSameExactState() throws {
+        let request = try request("replace", ["--from", "oak_log", "--block", "oak_log"])
+        XCTAssertEqual(request.matching, request.state)
+        XCTAssertEqual(request.matching?.properties["axis"], "y")
+        let horizontal = try self.request("replace", ["--from", "oak_log[axis=x]", "--block", "stone"])
+        XCTAssertEqual(horizontal.matching?.properties["axis"], "x")
+        XCTAssertThrowsError(try self.request("replace", ["--from", "oak_log[axis=bad]", "--block", "stone"]))
+    }
+
     func testCommandsRejectOptionsWhoseEffectWouldBeIgnored() {
         for (command, options) in [
             ("convert", ["--radius", "8"]),

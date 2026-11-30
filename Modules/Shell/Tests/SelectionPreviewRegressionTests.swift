@@ -166,19 +166,28 @@ import XCTest
                 "equipment": .compound(["mainhand": stack("bow"), "offhand": stack("shield"), "head": stack("iron_helmet")])
             ]))
         let status = EntityStatus(entity: entity, name: "Skeleton", guide: nil)
-        XCTAssertEqual(status.equipment.count, 3)
-        let host = host(Color.clear, size: CGSize(width: TargetMiniInspector.width, height: 72))
-        var firstFrames: [String: CGRect]?
+        let equipment = status.equipment.map(\.detail)
+        XCTAssertEqual(equipment.count, 3)
+        let modelHelp = "Ready target model"
+        let host = host(Color.clear, size: CGSize(width: TargetMiniInspector.width, height: TargetMiniInspector.maximumHeight))
+        var firstFrames: [CGRect]?
         for preparing in [true, false] {
             host.rootView = AnyView(
                 TargetInspectorContent(
                     name: status.name, image: nil, status: status, facts: [], materials: nil,
-                    preparing: preparing, model: preparing ? nil : AnyView(Color.clear)
+                    preparing: preparing, model: preparing ? nil : AnyView(Color.clear.hoverHint(modelHelp))
                 ).hoverHints())
-            await settle(host)
-            let equipment = hints(host).filter { target in status.equipment.contains { $0.detail == target.accessibilityHelp() } }
-            XCTAssertEqual(equipment.count, status.equipment.count)
-            let frames = Dictionary(uniqueKeysWithValues: equipment.map { ($0.accessibilityHelp() ?? "", $0.convert($0.bounds, to: host)) })
+            await waitForLayout(
+                host,
+                when: {
+                    let help = self.visibleHints(host).compactMap { $0.accessibilityHelp() }
+                    return equipment.allSatisfy(help.contains) && help.contains(modelHelp) == !preparing
+                })
+            let displayed = visibleHints(host)
+            let frames = try equipment.map { detail in
+                let target = try XCTUnwrap(displayed.first { $0.accessibilityHelp() == detail }, detail)
+                return target.convert(target.bounds, to: host)
+            }
             if let firstFrames { XCTAssertEqual(frames, firstFrames) } else { firstFrames = frames }
         }
     }
@@ -190,13 +199,25 @@ import XCTest
                 IssuesButton(log: log, open: {})
                 IconActionButton("cube", title: "Next control", detail: "Layout probe") {}
             }.fixedSize(), size: CGSize(width: 100, height: 36))
+        let issuesPrefix = "Issues · "
+        let nextHelp = "Next control\nLayout probe"
         var initial: CGRect?
         for count in [0, 1, IssueLog.capacity] {
             for index in log.issues.count..<count { log.report("Issue \(index)") }
-            await settle(host)
-            let issue = try XCTUnwrap(hints(host).first { $0.accessibilityHelp()?.hasPrefix("Issues · ") == true })
+            let issueAtCount = {
+                self.visibleHints(host).first { target in
+                    guard let help = target.accessibilityHelp(), help.hasPrefix(issuesPrefix) else { return false }
+                    return Int(help.dropFirst(issuesPrefix.count).prefix(while: \.isNumber)) == count
+                }
+            }
+            await waitForLayout(
+                host,
+                when: {
+                    issueAtCount() != nil && self.visibleHints(host).contains { $0.accessibilityHelp() == nextHelp }
+                })
+            let issue = try XCTUnwrap(issueAtCount())
             XCTAssertEqual(issue.bounds.width, 48)
-            let next = try XCTUnwrap(hints(host).first { $0.accessibilityHelp()?.hasPrefix("Next control\n") == true })
+            let next = try XCTUnwrap(visibleHints(host).first { $0.accessibilityHelp() == nextHelp })
             let frame = next.convert(next.bounds, to: host)
             if let initial { XCTAssertEqual(frame, initial) } else { initial = frame }
         }
@@ -208,10 +229,8 @@ import XCTest
         return host
     }
 
-    private func settle(_ host: NSView) async {
-        host.layoutSubtreeIfNeeded()
-        try? await Task.sleep(for: .milliseconds(150))
-        host.layoutSubtreeIfNeeded()
+    private func visibleHints(_ view: NSView) -> [HoverHintTarget] {
+        hints(view).filter { !$0.visibleRect.isEmpty }
     }
 
     private func hints(_ view: NSView) -> [HoverHintTarget] {

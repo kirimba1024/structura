@@ -34,14 +34,14 @@ import XCTest
             try await document.fill(BlockSelection(other, other), with: BlockState(name: "minecraft:glass", properties: [:]), id: id)
         }
         await editing.waitForAction()
-        _ = editing.objectModel.drafts.install(.block(other), revision: editing.documentRevision, text: "{}", reload: false)
-        editing.objectModel.drafts.blockText = "{Foreign: 84L}"
-        let otherDraft = try XCTUnwrap(editing.objectModel.drafts.pending.first)
+        _ = editing.objectModel.dataInput.install(.block(other), revision: editing.documentRevision, text: "{}", reload: false)
+        editing.objectModel.dataInput.blockText = "{Foreign: 84L}"
+        let otherDraft = try XCTUnwrap(editing.objectModel.dataInput.pending.first)
         editing.choose(point, extending: false)
         await editing.waitForSelection()
         session.openDataEditor(tab: .inventory)
         await editing.waitForDataChange()
-        let draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
+        let draft = try XCTUnwrap(editing.objectModel.dataInput.current(.block(point)))
         let input = draft.inventory.editor(key: "Items", path: [], dataVersion: 3955)
         input.choose(0, entries: [:])
         input.item = "minecraft:diamond"
@@ -55,11 +55,11 @@ import XCTest
         XCTAssertEqual(editing.statusModel.history.worldActions, 2)
         XCTAssertTrue(editing.statusModel.isDirty)
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
-        XCTAssertEqual(editing.objectModel.drafts.pending.map(\.text), [otherDraft.text])
+        XCTAssertEqual(editing.objectModel.dataInput.pending.map(\.text), [otherDraft.text])
         XCTAssertEqual(session.players.text, profileInput)
         XCTAssertEqual(try Data(contentsOf: player.file), player.original)
         XCTAssertFalse(EditorCommand.save.enabled(in: session))
-        XCTAssertTrue(editing.objectModel.drafts.discard(otherDraft))
+        XCTAssertTrue(editing.objectModel.dataInput.discard(otherDraft))
         EditorCommand.save.perform(in: session)
         await editing.waitForAcceptedWrites()
         let saved = try StructureFormat.read(fixture.file)
@@ -100,7 +100,7 @@ import XCTest
         await session.waitForDataAcceptance()
         await editing.waitForAction()
         XCTAssertEqual(editing.statusModel.history.worldActions, 0)
-        XCTAssertEqual(editing.objectModel.drafts.current(.block(point))?.text, input)
+        XCTAssertEqual(editing.objectModel.dataInput.current(.block(point))?.text, input)
         XCTAssertEqual(try StructureFormat.read(fixture.file).objects.first?.data["CustomChest"], .long(99))
         await session.shutdown()
     }
@@ -316,7 +316,7 @@ import XCTest
     }
 
     func saveScenePreview() async throws {
-        session.entityTransform.activate(.move, in: session)
+        session.entityTransform.activate(in: session)
         var pose = try XCTUnwrap(session.entityTransform.pose(in: session))
         pose.position.x += 2
         session.entityTransform.update(pose, in: session)

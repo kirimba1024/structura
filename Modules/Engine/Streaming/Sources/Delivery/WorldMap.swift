@@ -110,15 +110,11 @@ package actor WorldMap {
     package func useOverview(_ value: MapOverview) { overview = value }
 
     package func markers(_ entities: [WorldEntity], geometry: MapGeometry) async -> ([MapEntity], [String: EntityIcon]) {
-        let axis = geometry.projection.depthAxis
-        let range = geometry.mode == .slice ? 1 : geometry.mode == .surface || geometry.mode == .projection ? Int.max : 16
         var chosen: [(WorldEntity, BlockPosition)] = []
         for entity in entities where !["minecraft:marker", "minecraft:area_effect_cloud"].contains(entity.id) {
             let p = BlockPosition(
                 x: Int(floor(entity.position.x)), y: Int(floor(entity.position.y)), z: Int(floor(entity.position.z)))
-            guard geometry.bounds.contains(p), range == Int.max || abs([p.x, p.y, p.z][axis] - geometry.plane) <= range
-            else { continue }
-            if geometry.startsAtPlane, !geometry.depthRange(isCave: false).contains(geometry.coordinate(p).z) { continue }
+            guard geometry.containsMarker(at: p) else { continue }
             chosen.append((entity, p))
             if chosen.count == 4096 { break }
         }
@@ -150,7 +146,7 @@ package actor WorldMap {
     package func invalidate(revision: UInt64) {
         guard revision > ticket else { return }
         ticket = revision
-        cancelPending()
+        if (pending?.ticket ?? 0) <= revision { cancelPending() }
     }
 
     package func stop() {

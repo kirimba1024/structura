@@ -129,11 +129,7 @@ final class ShulkerPoseTests: XCTestCase {
             XCTAssertEqual(points, mesh.faces.map { Array($0.points) })
             XCTAssertEqual(points, shape.faces)
             XCTAssertEqual(points, preview.shape?.faces)
-            XCTAssertTrue(world.motions.isEmpty)
-            let animated = try packet(saved, materials: materials, animate: true)
-            XCTAssertFalse(animated.motions.isEmpty)
-            XCTAssertTrue(animated.objects.contains { $0.motionIndex > 0 })
-            XCTAssertEqual(animated.objects.map(\.points), world.objects.map(\.points))
+            XCTAssertTrue(world.billboards.isEmpty)
             XCTAssertTrue(mesh.limitations.isEmpty)
             let centers = shape.faces.map { $0.reduce(SIMD3<Float>.zero, +) / 4 }
             let extended = try XCTUnwrap(
@@ -182,10 +178,10 @@ final class ShulkerPoseTests: XCTestCase {
         for column in 0..<4 { for row in 0..<4 { XCTAssertEqual(actual[column][row], expected[column][row], accuracy: 0.00002, message) } }
     }
 
-    private func packet(_ saved: WorldEntity, materials: MaterialLibrary, animate: Bool = false) throws -> TerrainPacket {
+    private func packet(_ saved: WorldEntity, materials: MaterialLibrary) throws -> TerrainPacket {
         let column = ChunkColumn(address: .init(x: 0, z: 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: [saved])
         let empty = TerrainPacket(address: column.address, opaque: [], translucent: [], minimumY: 0, maximumY: 16, sourceFingerprint: 0, approximateStates: [])
-        return try ObjectMesher(library: XCTUnwrap(materials.objects), materials: materials).attach(to: empty, column: column, animate: animate)
+        return try ObjectMesher(library: XCTUnwrap(materials.objects), materials: materials).attach(to: empty, column: column)
     }
 
     private func entity(peek: NBT?, face: NBT? = nil, yaw: Float = 0, pitch: Float = 0, id: String = "minecraft:shulker") throws -> WorldEntity {

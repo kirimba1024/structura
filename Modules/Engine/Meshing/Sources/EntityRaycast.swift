@@ -19,6 +19,7 @@ extension BlockRay {
         var nearest: EntityRayIntersection?
         for entity in candidates {
             try Task.checkCancellation()
+            guard entityFilter?(entity) != false else { continue }
             guard (0..<3).allSatisfy({ entity.position[$0].isFinite && abs(entity.position[$0]) < WorldLimits.serializedMagnitudeExclusive }) else { continue }
             let point = BlockPosition(x: Int(floor(entity.position.x)), y: Int(floor(entity.position.y)), z: Int(floor(entity.position.z)))
             guard bounds?.contains(point) ?? true else { continue }

@@ -54,7 +54,6 @@ package struct ObjectModels: Sendable {
     package var itemTextures: [String: [String]] = [:]
     package var itemVisuals: [String: [ItemVisualModel]] = [:]
     package var villagerHats: [String: VillagerHat] = [:]
-    package var animations: [String: [String: EntityAnimationDefinition]] = [:]
 
     package static func load(
         _ archive: ZipArchive, additionalTextures: [TexturePixels] = [], blockFallbacks: [String: TexturePixels] = [:],
@@ -70,7 +69,6 @@ package struct ObjectModels: Sendable {
         let catalog = try JSONDecoder().decode(Catalog.self, from: data)
         let version = try MinecraftClient.resourceVersion(archive) ?? catalog.version
         let exactModels = version == catalog.version
-        let animations = exactModels ? try EntityAnimationLibrary.load() : nil
         let poseTraits = exactModels ? try EntityPoseTraits.java1211.get() : nil
         var atlas = try ObjectAtlas.load(archive, additionalTextures: additionalTextures, blockFallbacks: blockFallbacks, progress: progress)
         try progress(LoadingStep(title: "Fonts"))
@@ -131,7 +129,6 @@ package struct ObjectModels: Sendable {
             blocks: blocks, bakedBlocks: baked, properties: properties, icons: icons, iconIssues: loadedIcons.issues + items.issues + hats.issues + limitations,
             itemTextures: items.textures)
         result.villagerHats = hats.hats
-        result.animations = animations?.clips ?? [:]
         result.itemVisuals = items.visuals
         return result
     }

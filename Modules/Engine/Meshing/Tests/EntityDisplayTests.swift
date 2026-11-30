@@ -55,7 +55,7 @@ final class EntityDisplayTests: XCTestCase {
         XCTAssertTrue(try XCTUnwrap(items.quads(chest)).isEmpty)
     }
 
-    func testBillboardsUseTheCameraInStillModeAndTheSameGeometryForPicking() throws {
+    func testBillboardsUseTheCameraAndTheSameGeometryForPicking() throws {
         let materials = try TestResources.java1211Materials()
         for mode in ["center", "vertical", "horizontal", "fixed"] {
             let value = try entity(fields: ["billboard": .string(mode), "transformation": .compound(["translation": floats([2, 0, 0])])])
@@ -65,15 +65,15 @@ final class EntityDisplayTests: XCTestCase {
             if mode == "center" || mode == "vertical" {
                 XCTAssertEqual(facing.lower.x, -3, accuracy: 0.00001)
                 XCTAssertEqual(facing.upper.z, 0, accuracy: 0.00001)
-                let motion = try XCTUnwrap(mesh.faces.first?.motion)
-                let point = EntityMotion.sample(motion, at: 0, clip: .still, forward: SIMD3(0, 0, 1)).point(SIMD3(2, 0, 0))
+                let billboard = try XCTUnwrap(mesh.faces.first?.billboard)
+                let point = billboard.transform(toward: SIMD3(0, 0, 1)).point(SIMD3(2, 0, 0))
                 XCTAssertLessThan(simd_distance(point, SIMD3(-2, 0, 0)), 0.00001)
                 XCTAssertNotNil(facing.intersection(origin: SIMD3(-2.5, 0.5, -4), direction: SIMD3(0, 0, 1)))
             } else {
                 XCTAssertEqual(facing.lower.x, 2, accuracy: 0.00001)
             }
             let preview = try EntityPreview.build(before: value, after: value, materials: materials).geometry
-            XCTAssertEqual(preview.motions.count, mode == "fixed" ? 0 : 1)
+            XCTAssertEqual(preview.billboards.count, mode == "fixed" ? 0 : 1)
         }
     }
 

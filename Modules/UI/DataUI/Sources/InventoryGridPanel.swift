@@ -26,9 +26,8 @@ package struct InventoryGridPanel: View {
     package var tree: NBTTreeInput? = nil
     package var sharedRoots: NBTRootSession? = nil
     package let entityEquipment: Bool
-    @State private var entries: [Int: NBT] = [:]
-    @State private var slots = Array(0..<27)
-    @State private var slotCapacity = 27
+    @State private var grid: InventoryGridData?
+    private var entries: [Int: NBT] { grid?.entries ?? [:] }
     @State private var localEditor = InventorySlotSession(worker: Self.worker)
     private var editor: InventorySlotSession {
         input?.editor(key: key, path: path, dataVersion: dataVersion, equipment: entityEquipment, gameVersion: gameVersion) ?? localEditor
@@ -37,10 +36,7 @@ package struct InventoryGridPanel: View {
     @State private var images = InventoryImages()
     @State private var localRoots = NBTRootSession()
     private var roots: NBTRootSession { sharedRoots ?? input?.roots ?? tree?.roots ?? localRoots }
-    @State private var loot = false
     @State private var ready = false
-    @State private var equipmentIsSeparate = false
-    @State private var itemPaths: [Int: [NBTPath.Component]] = [:]
     @State private var slotNumber = "0"
     private enum SlotAction { case item, quantity, details }
     private struct SlotRequest {
@@ -72,23 +68,27 @@ package struct InventoryGridPanel: View {
 
     package var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if loot { PanelNote("Editing a slot replaces generated loot with stored items. Undo restores the loot table.") }
-            if ready, slotCapacity == 0 { PanelNote("This animal has no cargo slots.") }
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .top, spacing: 8) {
-                    slotPanel.frame(width: 286)
-                    slotControls.frame(width: 224)
+            if let grid {
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .top, spacing: 8) {
+                        slotPanel.frame(width: 286)
+                        slotControls.frame(width: 224)
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        slotPanel
+                        slotControls
+                    }
                 }
-                VStack(alignment: .leading, spacing: 8) {
-                    slotPanel
-                    slotControls
-                }
+                if grid.loot { PanelNote("Editing a slot replaces generated loot with stored items. Undo restores the loot table.") }
+                if grid.capacity == 0 { PanelNote("This animal has no cargo slots.") }
+                if detailsShown { slotDetails }
+            } else if problem.isEmpty {
+                PanelNote("Reading inventory…")
             }
             if !problem.isEmpty { PanelNote(problem) }
             if !editor.message.isEmpty {
                 PanelNote(editor.message).hoverHint(editor.message)
             }
-            if detailsShown { slotDetails }
         }.task(
             id: Request(
                 text: NBTString(text), editor: ObjectIdentifier(editor), key: key, path: path,
@@ -107,6 +107,8 @@ package struct InventoryGridPanel: View {
             }
         }
         .onChange(of: ObjectIdentifier(editor)) { _, _ in
+            grid = nil
+            ready = false
             overlay = nil
             pendingOverlay = nil
             browser = nil
@@ -114,10 +116,14 @@ package struct InventoryGridPanel: View {
         }
         .onDisappear { if input == nil { localEditor.cancel() } }
         .onChange(of: key) { _, _ in
-            input?.cancel()
+            grid = nil
+            ready = false
+            if !player { input?.cancel() }
             localEditor.cancel()
         }
         .onChange(of: path) { _, _ in
+            grid = nil
+            ready = false
             input?.cancel()
             localEditor.cancel()
         }
@@ -131,7 +137,7 @@ package struct InventoryGridPanel: View {
                 }
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: entityEquipment ? 4 : 2), count: entityEquipment ? 6 : 9), spacing: 2) {
-                ForEach(slots.filter { slot in !playerEquipment.contains { $0.rawValue == slot } }, id: \.self) { slot in slotButton(slot) }
+                ForEach((grid?.slots ?? []).filter { slot in !playerEquipment.contains { $0.rawValue == slot } }, id: \.self) { slot in slotButton(slot) }
             }
         }
     }
@@ -172,7 +178,7 @@ package struct InventoryGridPanel: View {
                     .hoverHint("Quantity \(amount)\nSet this stack to \(amount) items. Apply or Save accepts the change.")
                 }
                 IconActionButton(
-                    "trash", title: "Remove item", detail: "Remove this stack from the inventory draft. " + acceptance,
+                    "trash", title: "Remove item", detail: "Remove this stack from the current inventory. " + acceptance,
                     disabledReason: entries[editor.selected] == nil && !editor.hasInputChanges ? "This slot is empty" : nil
                 ) {
                     update(0)
@@ -197,12 +203,15 @@ package struct InventoryGridPanel: View {
     private var slotDetails: some View {
         VStack(alignment: .leading, spacing: 8) {
             if !entityEquipment { otherSlot }
-            if let properties, let path = itemPaths[editor.selected] {
+            if let properties, let path = grid?.paths[editor.selected] {
                 NBTPropertiesPanel(text: $text, input: properties, dataVersion: dataVersion, focusPath: path).frame(minHeight: 120, maxHeight: 280)
             }
-            if let path = itemPaths[editor.selected] {
+            if let path = grid?.paths[editor.selected] {
                 Section("NBT") {
-                    NBTTreePanel(text: $text, expanded: true, showsHeader: false, paths: [path], worker: Self.worker, input: tree).id(path)
+                    NBTTreePanel(
+                        text: $text, expanded: true, showsHeader: false, paths: [path], worker: Self.worker, input: tree,
+                        properties: properties, inventory: input
+                    ).id(path)
                 }
             }
         }.font(Appearance.body).foregroundStyle(Appearance.ink)
@@ -221,7 +230,9 @@ package struct InventoryGridPanel: View {
         }
     }
 
-    private var playerEquipment: [PlayerEquipmentSlot] { player && key == "Inventory" && !equipmentIsSeparate ? PlayerEquipmentSlot.allCases : [] }
+    private var playerEquipment: [PlayerEquipmentSlot] {
+        player && key == "Inventory" && grid?.equipmentIsSeparate == false ? PlayerEquipmentSlot.allCases : []
+    }
     private var note: String {
         if !problem.isEmpty { return problem }
         return editor.message
@@ -448,6 +459,7 @@ package struct InventoryGridPanel: View {
 
     private func refresh() async {
         ready = false
+        let expectedEditor = editor
         let source = text
         let key = key
         let player = player
@@ -460,16 +472,11 @@ package struct InventoryGridPanel: View {
                 try InventoryGridData(
                     document: document, key: key, path: path, player: player, equipment: entityEquipment, dataVersion: dataVersion, check: check)
             }
-            guard !Task.isCancelled, text.utf8.elementsEqual(source.utf8) else { return }
-            entries = result.entries
-            slots = result.slots
-            slotCapacity = result.capacity
-            loot = result.loot
-            itemPaths = result.paths
-            equipmentIsSeparate = result.equipmentIsSeparate
+            guard !Task.isCancelled, editor === expectedEditor, text.utf8.elementsEqual(source.utf8) else { return }
+            grid = result
             ready = true
             problem = ""
-            editor.reconcile(entries: entries, owner: result.owner, slots: result.slots)
+            expectedEditor.reconcile(entries: result.entries, owner: result.owner, slots: result.slots)
         } catch is CancellationError {} catch { if !Task.isCancelled, text.utf8.elementsEqual(source.utf8) { problem = error.localizedDescription } }
     }
     package init(

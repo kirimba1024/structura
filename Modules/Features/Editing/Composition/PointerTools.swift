@@ -10,9 +10,6 @@ import WorldModel
 struct PointerTools: View {
     @Bindable var editing: EditingSession
     let session: DocumentSession
-    var columns: Int? = nil
-    var activated: (() -> Void)? = nil
-    var includesNavigation = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -58,14 +55,16 @@ struct PointerTools: View {
                             Toggle("Blocks", isOn: $editing[dynamicMember: \.brushModel.eraseBlocks])
                                 .accessibilityLabel("Erase blocks")
                                 .hoverHint("Erase blocks\nRemove blocks touched by the eraser.")
-                            Toggle("Creatures", isOn: $editing[dynamicMember: \.brushModel.eraseCreatures])
-                                .accessibilityLabel("Erase creatures")
-                                .hoverHint("Erase creatures\nRemove creatures touched by the eraser. Players are kept.")
+                            Toggle("Entities", isOn: $editing[dynamicMember: \.brushModel.eraseCreatures])
+                                .accessibilityLabel("Erase entities")
+                                .hoverHint(
+                                    "Erase entities\nRemove creatures, vehicles, decorations and other entities touched by the eraser. Dropped items have a separate switch; players are kept."
+                                )
                             Toggle("Dropped items", isOn: $editing[dynamicMember: \.brushModel.eraseItems])
                                 .accessibilityLabel("Erase dropped items")
                                 .hoverHint("Erase dropped items\nRemove dropped item stacks touched by the eraser.")
                         }.toggleStyle(PixelToggleStyle())
-                    }.disabled(reason: editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil)
+                    }.disabled(reason: settingsUnavailable)
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     if editing.usesTerrainBrush {
@@ -113,87 +112,13 @@ struct PointerTools: View {
         return editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil
     }
 
-    private var toolUnavailable: String? { WorkspaceCommand.findObjects.disabledReason(in: session) }
-
-    private var sceneToolUnavailable: String? {
-        if session.commandContext == .jigsaw { return "Jigsaw is view only" }
-        return toolUnavailable
-    }
-
-    @ViewBuilder var buttons: some View {
+    var buttons: some View {
         WorkspaceInlineToolModes {
-            PixelActionGroup(columns: columns) {
-                ForEach(PointerTool.allCases, id: \.self) { tool in
-                    let symbol =
-                        switch tool {
-                        case .select: CommandIcon.select.symbol
-                        case .paint: CommandIcon.paint.symbol
-                        case .erase: CommandIcon.erase.symbol
-                        case .terrain: CommandIcon.terrain.symbol
-                        }
-                    let detail =
-                        switch tool {
-                        case .select:
-                            "Choose blocks, regions or entities. Right-click, press I or open the action list beside the target. Shift-click extends a block selection; triple-click frames the target."
-                        case .paint:
-                            "Choose a resource, then click or drag in the scene to place or replace it. Each completed gesture can be undone. Switching tools cancels the unfinished edit."
-                        case .erase:
-                            "Remove blocks, creatures or dropped items with a brush. Players are kept; Undo restores the stroke."
-                        case .terrain:
-                            "Raise, lower, level or smooth the ground. Each completed stroke can be undone."
-                        }
-                    IconActionButton(
-                        symbol, title: tool.rawValue, detail: detail,
-                        selected: selected(tool), disabledReason: sceneToolUnavailable
-                    ) {
-                        session.choosePointerTool(tool)
-                        activated?()
-                    }.accessibilityLabel(tool.rawValue).accessibilityAddTraits(selected(tool) ? .isSelected : [])
-                        .workspaceToolFrame("anchor." + tool.rawValue)
+            PixelActionGroup {
+                ForEach(PointerTool.allCases.map(WorkspaceToolCommand.pointer) + [.search, .wiki], id: \.self) { command in
+                    command.button(in: session, acceptsAction: { true })
                 }
-                if includesNavigation { navigationControls }
-            }.buttonStyle(PixelButtonStyle(expands: true)).disabled(reason: toolUnavailable).frame(maxWidth: .infinity, alignment: .leading)
-        }
-    }
-
-    var navigationButtons: some View {
-        PixelActionGroup(columns: columns) { navigationControls }
-            .buttonStyle(PixelButtonStyle(expands: true)).disabled(reason: toolUnavailable)
-    }
-
-    @ViewBuilder private var navigationControls: some View {
-        IconActionButton(
-            CommandIcon.search.symbol, title: "Search", detail: "Find supported objects in the active document by name, ID or UUID, then go to a result.",
-            selected: !session.isFlying && session.editorMode == .search, disabledReason: WorkspaceCommand.findObjects.disabledReason(in: session)
-        ) {
-            session.openSearch()
-            session.startSelecting()
-            activated?()
-        }
-        .accessibilityLabel("Search").accessibilityAddTraits(!session.isFlying && session.editorMode == .search ? .isSelected : [])
-        .workspaceToolFrame("anchor.Search")
-        IconActionButton(
-            CommandIcon.wiki.symbol, title: "Wiki", detail: "Read useful Minecraft reference articles here. Opening the website is a separate action.",
-            selected: !session.isFlying && session.editorMode == .wiki
-        ) {
-            session.openWiki()
-            session.startSelecting()
-            activated?()
-        }
-        .accessibilityLabel("Wiki").accessibilityAddTraits(!session.isFlying && session.editorMode == .wiki ? .isSelected : [])
-        .workspaceToolFrame("anchor.Wiki")
-    }
-
-    private func selected(_ tool: PointerTool) -> Bool {
-        if session.isFlying { return false }
-        if session.isLocalWorkspace {
-            return session.showsScene && session.selectedPointerTool == tool
-        }
-        switch tool {
-        case .select: return session.editorMode == .select
-        case .paint: return session.editorMode == .paint
-        case .erase: return session.editorMode == .erase
-        case .terrain: return session.editorMode == .terrain
+            }.buttonStyle(PixelButtonStyle(expands: true)).frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 

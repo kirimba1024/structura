@@ -32,7 +32,8 @@ import XCTest
         XCTAssertFalse(copy.document === editing.document)
         child.isolateSelection()
         XCTAssertTrue(child.showsScene)
-        XCTAssertEqual(child.editorMode, .isolate)
+        XCTAssertEqual(child.editorMode, .select)
+        XCTAssertTrue(child.isIsolatedWorkspace)
         child.escapeWorkspace()
         XCTAssertNil(editing.isolation)
         XCTAssertEqual(editing.selectedEntity, entities[0])
@@ -119,7 +120,13 @@ import XCTest
         await copy.waitForAction()
         XCTAssertNil(copy.preview)
         XCTAssertFalse(copy.isStamping)
+        XCTAssertTrue(child.hasSelection)
         child.escapeWorkspace()
+        XCTAssertTrue(session.workshop.activeEditor === child)
+        XCTAssertFalse(child.hasSelection)
+        child.escapeWorkspace()
+        XCTAssertTrue(session.workshop.activeEditor === child)
+        XCTAssertTrue(child.returnToParentWorkspace())
         XCTAssertNil(session.workshop.activeEditor)
         let history = await editing.document.history()
         XCTAssertTrue(history.entries.isEmpty)
@@ -154,7 +161,7 @@ import XCTest
         await fixture.session.shutdown()
     }
 
-    func testDuplicateBeyondTheEdgeGrowsAndUndoRestoresTheOriginalBounds() async throws {
+    func testPasteBeyondTheEdgeGrowsAndUndoRestoresTheOriginalBounds() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -164,8 +171,9 @@ import XCTest
         let target = BlockPosition(x: 36, y: 1, z: 5)
         editing.choose(source, extending: false)
         await editing.waitForSelection()
-        editing.copy(.duplicate)
+        editing.copy()
         await editing.waitForAction()
+        editing.paste(stamping: true)
         editing.setApplyImmediately(true)
         try editing.stamp(at: target)
         await editing.waitForAction()
@@ -173,7 +181,7 @@ import XCTest
         let value = try await editing.document.readSelection(BlockSelection(target, target))
         XCTAssertEqual(value.state(.zero)?.name, "minecraft:chest")
         let history = await editing.document.history()
-        XCTAssertEqual(history.entries.map(\.label), ["Duplicate"])
+        XCTAssertEqual(history.entries.map(\.label), ["Paste"])
         editing.undo()
         await editing.waitForAction()
         XCTAssertEqual(editing.documentBounds, bounds)
@@ -638,15 +646,15 @@ import XCTest
         await session.shutdown()
     }
 
-    func testImportFromTheFilesPanelReturnsToCursorPlacementWithoutChangingTheDocument() async throws {
+    func testImportFromTheChangedFilesReportReturnsToCursorPlacementWithoutChangingTheDocument() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         let before = await editing.document.revision
-        session.openTools(.files)
-        session.importClipboard(from: fixture.file)
+        session.openTools(.changedFiles)
+        session.pasteStructure(from: fixture.file)
         await editing.settleCurrentAction()
         XCTAssertTrue(session.showsScene)
         XCTAssertTrue(editing.isStamping)

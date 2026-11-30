@@ -18,8 +18,9 @@ package struct PixelIntegerStepper: View {
     package var body: some View {
         let explanation = PixelIntegerField.explanation(range: range, detail: detail)
         let label = title + (axis.map { " · " + AxisPresentation.names[$0] } ?? "")
-        let increase: (() -> Void)? = value < range.upperBound ? { increment() } : nil
-        let decrease: (() -> Void)? = value > range.lowerBound ? { decrement() } : nil
+        let inRange = range.contains(value)
+        let increase: (() -> Void)? = inRange && value < range.upperBound ? { increment() } : nil
+        let decrease: (() -> Void)? = inRange && value > range.lowerBound ? { decrement() } : nil
         HStack(spacing: Appearance.grid) {
             PixelIntegerField(title, value: $value, range: range, axis: axis, detail: detail).frame(minWidth: 40)
             Stepper(title, onIncrement: increase, onDecrement: decrease)
@@ -30,10 +31,10 @@ package struct PixelIntegerStepper: View {
     }
 
     private func increment() {
-        if value < range.upperBound { value += 1 }
+        if range.contains(value), value < range.upperBound { value += 1 }
     }
 
     private func decrement() {
-        if value > range.lowerBound { value -= 1 }
+        if range.contains(value), value > range.lowerBound { value -= 1 }
     }
 }

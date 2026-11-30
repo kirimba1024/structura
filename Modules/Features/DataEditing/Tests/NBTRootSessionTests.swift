@@ -192,9 +192,9 @@ import XCTest
     }
 
     func testOnlyTheCurrentDraftRetainsItsPreparedRoot() async throws {
-        let drafts = NBTDraftSession()
+        let drafts = NBTEditInput()
         let worker = WorkPool(name: "Root lifetime", count: 1)
-        var retained: [NBTDraftSession.Draft] = []
+        var retained: [NBTEditInput.Value] = []
         for index in 0..<20 {
             let text = "{Foreign:99L,Payload:'" + String(repeating: "x", count: 64 << 10) + "'}"
             let draft = drafts.install(.block(BlockPosition(x: index, y: 0, z: 0)), revision: 0, text: text, reload: false)

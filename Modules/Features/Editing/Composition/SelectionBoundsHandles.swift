@@ -1,4 +1,5 @@
 import AppKit
+import Document
 import Meshing
 import Rendering
 import Voxel
@@ -21,10 +22,13 @@ import simd
         let a: BlockPosition
         let b: BlockPosition
         let height: ClosedRange<Int>
+        let structure: StructureBoundsSnapshot?
+        let trimming: Bool
         static func == (lhs: Self, rhs: Self) -> Bool {
             lhs.camera.position == rhs.camera.position && lhs.camera.forward == rhs.camera.forward && lhs.camera.aspect == rhs.camera.aspect
                 && lhs.camera.orthographicSpan == rhs.camera.orthographicSpan && lhs.bounds == rhs.bounds && lhs.controls == rhs.controls
                 && lhs.exclusions == rhs.exclusions && lhs.a == rhs.a && lhs.b == rhs.b && lhs.height == rhs.height
+                && lhs.structure == rhs.structure && lhs.trimming == rhs.trimming
         }
     }
     private struct Drag {
@@ -55,7 +59,8 @@ import simd
 
     package func update(
         camera: CameraSnapshot, a: BlockPosition?, b: BlockPosition?, enabled: Bool, controlBounds: CGRect? = nil, excluding: [CGRect] = [],
-        target: PlacementGizmo.Target? = nil, height: ClosedRange<Int> = -2048...2047
+        target: PlacementGizmo.Target? = nil, height: ClosedRange<Int> = -2048...2047,
+        structure: StructureBoundsSnapshot? = nil, trimming: Bool = false
     ) {
         if self.target != target {
             if !committing { cancelGesture() }
@@ -79,7 +84,9 @@ import simd
                 return
             }
         }
-        let next = Layout(camera: camera, bounds: bounds, controls: controlBounds ?? bounds, exclusions: excluding, a: a, b: b, height: height)
+        let next = Layout(
+            camera: camera, bounds: bounds, controls: controlBounds ?? bounds, exclusions: excluding, a: a, b: b, height: height, structure: structure,
+            trimming: trimming)
         guard layout != next else { return }
         if let layout, layout.a != a || layout.b != b, !committing { active = nil }
         committing = false
@@ -88,14 +95,29 @@ import simd
         let low = selection.lower.vector
         let high = selection.upper.vector + 1
         let center = (low + high) / 2
+        let corners =
+            structure == nil
+            ? []
+            : (0..<8).compactMap { i in
+                project(SIMD3(i & 1 == 0 ? low.x : high.x, i & 2 == 0 ? low.y : high.y, i & 4 == 0 ? low.z : high.z))
+            }
         handles = SelectionResize.Grip.all.compactMap { grip in
+            if structure != nil, grip.axes.count != 1 { return nil }
             var position = center
             for axis in grip.axes { position[axis] = grip.sides[axis] < 0 ? low[axis] : high[axis] }
             let toward = camera.orthographicSpan == nil ? camera.position - position : -SIMD3<Double>(camera.forward)
-            guard grip.axes.contains(where: { toward[$0] * Double(grip.sides[$0]) > 0.001 }),
-                let point = project(position), next.controls.insetBy(dx: 8, dy: 8).contains(point),
-                !next.exclusions.contains(where: { $0.insetBy(dx: -8, dy: -8).contains(point) })
-            else { return nil }
+            var visible = grip.axes.contains { toward[$0] * Double(grip.sides[$0]) > 0.001 }
+            if !visible, structure != nil, let axis = grip.axes.first {
+                visible = camera.orthographicSpan == nil ? (low[axis]...high[axis]).contains(camera.position[axis]) : abs(toward[axis]) <= 0.001
+            }
+            guard visible, let point = project(position) else { return nil }
+            if structure == nil {
+                guard next.controls.insetBy(dx: 8, dy: 8).contains(point),
+                    !next.exclusions.contains(where: { $0.insetBy(dx: -8, dy: -8).contains(point) })
+                else { return nil }
+            } else {
+                guard next.controls.contains(point) else { return nil }
+            }
             var vectors: [Int: SIMD2<Double>] = [:]
             for axis in grip.axes {
                 var unit = SIMD3<Double>.zero
@@ -128,7 +150,24 @@ import simd
                 end[axis] = high[axis]
                 if let a = project(start), let b = project(end) { edge = (a, b) }
             }
-            return Handle(grip: grip, point: point, position: position, vectors: vectors, edge: edge)
+            var control = point
+            if structure != nil, let axis = grip.axes.first, let vector = vectors[axis] {
+                let direction = simd_normalize(vector) * Double(grip.sides[axis])
+                let reach = corners.map { simd_dot(SIMD2(Double($0.x - point.x), Double($0.y - point.y)), direction) }.max() ?? 0
+                let outward = direction * (max(0, reach) + 18)
+                let available = next.controls.insetBy(dx: 10, dy: 10)
+                guard !available.isEmpty else { return nil }
+                let candidates = [CGPoint(x: point.x + outward.x, y: point.y + outward.y), point].map {
+                    CGPoint(x: min(available.maxX, max(available.minX, $0.x)), y: min(available.maxY, max(available.minY, $0.y)))
+                }
+                guard
+                    let visible = candidates.first(where: { candidate in
+                        !next.exclusions.contains { $0.insetBy(dx: -10, dy: -10).contains(candidate) }
+                    })
+                else { return nil }
+                control = visible
+            }
+            return Handle(grip: grip, point: control, position: position, vectors: vectors, edge: edge)
         }
         if let handle = handles.first(where: { $0.grip == active }) { activeVectors = handle.vectors }
         needsDisplay = true
@@ -141,7 +180,8 @@ import simd
     }
     package func handle(at point: CGPoint) -> Handle? {
         guard blocksHit?(point) != true, layout?.exclusions.contains(where: { $0.insetBy(dx: -4, dy: -4).contains(point) }) != true else { return nil }
-        if let direct = handles.filter({ $0.edge == nil && hypot($0.point.x - point.x, $0.point.y - point.y) <= 8 })
+        let radius: CGFloat = layout?.structure == nil ? 8 : 10
+        if let direct = handles.filter({ $0.edge == nil && hypot($0.point.x - point.x, $0.point.y - point.y) <= radius })
             .min(by: { hypot($0.point.x - point.x, $0.point.y - point.y) < hypot($1.point.x - point.x, $1.point.y - point.y) })
         {
             return direct
@@ -174,11 +214,13 @@ import simd
             needsDisplay = true
         }
         toolTip =
-            next == nil
-            ? nil
-            : next?.axes.count == 2
-                ? "Selection edge\nClick the line to choose a rotation axis. Drag to resize; the white square keeps resize and arrow-key control."
-                : "Resize selection only\nDrag by blocks. Click, then use arrow keys; Shift moves 10 blocks. Page Up/Down adjusts height. Esc cancels."
+            next != nil && layout?.structure != nil
+            ? "Resize structure\nDrag by whole blocks. Click, then use arrows; Page Up/Down changes height. Red areas need Apply. Esc cancels."
+            : next == nil
+                ? nil
+                : next?.axes.count == 2
+                    ? "Selection edge\nClick the line to choose a rotation axis. Drag to resize; the white square keeps resize and arrow-key control."
+                    : "Resize selection only\nDrag by blocks. Click, then use arrow keys; Shift moves 10 blocks. Page Up/Down adjusts height. Esc cancels."
     }
     package override func mouseExited(with event: NSEvent) {
         if hovered != nil {
@@ -225,6 +267,8 @@ import simd
         var offset = SIMD3<Int>.zero
         for axis in axes where values[axis].isFinite { offset[axis] = Int(max(-512, min(512, values[axis])).rounded()) }
         if offset != drag.offset {
+            let candidate = resized(drag.model, by: offset)
+            if layout?.structure != nil, (try? BlockSelection(candidate.a, candidate.b).validateDocument()) == nil { return }
             drag.offset = offset
             self.drag = drag
             needsDisplay = true
@@ -235,7 +279,7 @@ import simd
         mouseDragged(with: event)
         guard let drag else { return }
         self.drag = nil
-        let result = drag.model.resized(by: drag.offset)
+        let result = resized(drag.model, by: drag.offset)
         if result.a == drag.model.a, result.b == drag.model.b,
             hypot(convert(event.locationInWindow, from: nil).x - drag.point.x, convert(event.locationInWindow, from: nil).y - drag.point.y) < 3,
             let handle = handles.first(where: { $0.grip == active }), handle.edge != nil,
@@ -274,7 +318,8 @@ import simd
         {
             offset[axis] = simd_dot(vector, direction) < 0 ? -step : step
         }
-        let result = SelectionResize(a: layout.a, b: layout.b, grip: active, height: layout.height).resized(by: offset)
+        let result = resized(SelectionResize(a: layout.a, b: layout.b, grip: active, height: layout.height), by: offset)
+        if layout.structure != nil, (try? BlockSelection(result.a, result.b).validateDocument()) == nil { return true }
         if result.a != layout.a || result.b != layout.b {
             committing = true
             resized?(result.a, result.b)
@@ -284,6 +329,12 @@ import simd
     private func ray(at point: CGPoint, camera: CameraSnapshot) -> BlockRay {
         camera.ray(x: Double((point.x - bounds.minX) * 2 / bounds.width - 1), y: Double((point.y - bounds.minY) * 2 / bounds.height - 1))
     }
+    private func resized(_ model: SelectionResize, by offset: SIMD3<Int>) -> (a: BlockPosition, b: BlockPosition) {
+        let result = model.resized(by: offset)
+        guard let structure = layout?.structure, layout?.trimming == false else { return result }
+        let kept = structure.keepingContents(BlockSelection(result.a, result.b))
+        return (kept.lower, kept.upper)
+    }
     package override func draw(_ dirtyRect: NSRect) {
         NSGraphicsContext.saveGraphicsState()
         defer { NSGraphicsContext.restoreGraphicsState() }
@@ -291,8 +342,11 @@ import simd
         for rect in layout?.exclusions ?? [] { clip.appendRect(rect.insetBy(dx: -2, dy: -2)) }
         clip.windingRule = .evenOdd
         clip.addClip()
-        let candidate = drag.map { $0.model.resized(by: $0.offset) }
+        let candidate = drag.map { resized($0.model, by: $0.offset) }
         let shown = candidate.map { BlockSelection($0.a, $0.b) }
+        if let shown, layout?.trimming == true, let structure = layout?.structure, structure.removesContents(shown) {
+            for region in structure.outside(shown) { drawTrimmed(region) }
+        }
         func location(_ grip: SelectionResize.Grip) -> SIMD3<Double>? {
             guard let shown else { return nil }
             let low = shown.lower.vector
@@ -324,8 +378,18 @@ import simd
         }
         for handle in handles where handle.grip.axes.count != 2 || handle.grip == hovered || handle.grip == active {
             let selected = handle.grip == active || handle.grip == hovered
+            var point = location(handle.grip).flatMap(project) ?? handle.point
+            if layout?.structure != nil, let axis = handle.grip.axes.first, let vector = handle.vectors[axis] {
+                let original = project(handle.position) ?? handle.point
+                let anchor = shown == nil ? original : point
+                if shown != nil {
+                    point.x += handle.point.x - original.x
+                    point.y += handle.point.y - original.y
+                }
+                drawStructureHandle(at: point, anchor: anchor, direction: simd_normalize(vector), selected: selected)
+                continue
+            }
             let size: CGFloat = selected ? 10 : handle.grip.axes.count == 1 ? 7 : 8
-            let point = location(handle.grip).flatMap(project) ?? handle.point
             let rect = CGRect(x: point.x - size / 2, y: point.y - size / 2, width: size, height: size)
             NSColor.black.withAlphaComponent(0.85).setStroke()
             let outline = NSBezierPath(rect: rect.insetBy(dx: -1, dy: -1))
@@ -335,7 +399,7 @@ import simd
             NSBezierPath(rect: rect).fill()
         }
         guard let drag else { return }
-        let result = drag.model.resized(by: drag.offset)
+        let result = resized(drag.model, by: drag.offset)
         let selection = BlockSelection(result.a, result.b)
         let low = selection.lower.vector
         let high = selection.upper.vector + 1
@@ -360,15 +424,74 @@ import simd
         NSColor.black.withAlphaComponent(0.75).setStroke()
         path.lineWidth = 4
         path.stroke()
-        NSColor.systemYellow.setStroke()
-        path.lineWidth = 2
+        (layout?.structure == nil ? NSColor.systemYellow : NSColor.systemCyan).setStroke()
+        if layout?.structure != nil { path.setLineDash([5, 4], count: 2, phase: 0) }
+        path.lineWidth = layout?.structure == nil ? 2 : 1.5
         path.stroke()
         let d = selection.dimensions
-        let text = "\(d.x) × \(d.y) × \(d.z) · Selection only"
+        let suffix =
+            layout?.structure == nil
+            ? "Selection only" : layout?.structure?.removesContents(selection) == true ? "Trim · Apply to remove red areas" : "Structure"
+        let text = "\(d.x) × \(d.y) × \(d.z) · \(suffix)"
         let attrs: [NSAttributedString.Key: Any] = [
             .font: NSFont.monospacedSystemFont(ofSize: 12, weight: .semibold), .foregroundColor: NSColor.white, .backgroundColor: NSColor.black,
         ]
         (text as NSString).draw(
             at: CGPoint(x: max(8, min(bounds.width - 270, drag.point.x + 14)), y: max(8, min(bounds.height - 28, drag.point.y + 14))), withAttributes: attrs)
+    }
+
+    private func drawStructureHandle(at point: CGPoint, anchor: CGPoint, direction: SIMD2<Double>, selected: Bool) {
+        let dark = NSColor(calibratedWhite: 0.08, alpha: 0.95)
+        let ink = selected ? NSColor.systemCyan : NSColor.white
+        let tether = NSBezierPath()
+        tether.move(to: anchor)
+        tether.line(to: point)
+        dark.setStroke()
+        tether.lineWidth = 3
+        tether.stroke()
+        ink.setStroke()
+        tether.lineWidth = 1
+        tether.stroke()
+
+        let knob = NSBezierPath(ovalIn: CGRect(x: point.x - 8, y: point.y - 8, width: 16, height: 16))
+        dark.setFill()
+        knob.fill()
+        knob.lineWidth = 1.5
+        knob.stroke()
+
+        let across = SIMD2(-direction.y, direction.x)
+        let arrows = NSBezierPath()
+        func mark(_ along: Double, _ side: Double = 0) -> CGPoint {
+            let offset = direction * along + across * side
+            return CGPoint(x: point.x + offset.x, y: point.y + offset.y)
+        }
+        arrows.move(to: mark(-5))
+        arrows.line(to: mark(5))
+        for side in [-1.0, 1.0] {
+            arrows.move(to: mark(2 * side, 2.5))
+            arrows.line(to: mark(5 * side))
+            arrows.line(to: mark(2 * side, -2.5))
+        }
+        arrows.lineWidth = 1.25
+        arrows.stroke()
+    }
+
+    private func drawTrimmed(_ region: BlockSelection) {
+        let lo = region.lower.vector
+        let hi = region.upper.vector + 1
+        let corners = (0..<8).map { i in project(SIMD3(i & 1 == 0 ? lo.x : hi.x, i & 2 == 0 ? lo.y : hi.y, i & 4 == 0 ? lo.z : hi.z)) }
+        for face in [[0, 1, 3, 2], [4, 5, 7, 6], [0, 1, 5, 4], [2, 3, 7, 6], [0, 2, 6, 4], [1, 3, 7, 5]] {
+            let points = face.compactMap { corners[$0] }
+            guard points.count == 4 else { continue }
+            let path = NSBezierPath()
+            path.move(to: points[0])
+            for point in points.dropFirst() { path.line(to: point) }
+            path.close()
+            NSColor.systemRed.withAlphaComponent(0.07).setFill()
+            path.fill()
+            NSColor.systemRed.withAlphaComponent(0.65).setStroke()
+            path.lineWidth = 1
+            path.stroke()
+        }
     }
 }

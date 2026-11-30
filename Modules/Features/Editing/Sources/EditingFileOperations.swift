@@ -8,44 +8,51 @@ import WorldFiles
 import WorldModel
 
 package enum EditingFileRequest: Sendable {
-    case importStructure
+    case pasteStructure
     case structure(name: String, sparse: Bool)
     case model(name: String, virtual: Bool)
 }
 
 extension EditingSession {
-    package func importStructure(from file: URL? = nil, acceptPlacement: (@MainActor (BlockClipboard) -> Bool)? = nil) {
+    package var selectionExportUnavailable: String? {
+        if retired { return "This document is closing" }
+        if busy || fileBusy { return "Wait for the current edit or file operation to finish" }
+        if preview != nil || playerPreview { return "Apply or cancel the current preview before exporting" }
+        if brushModel.strokeActive { return "Finish or cancel the brush stroke before exporting" }
+        return virtualStructure == nil && selectionRequest == nil ? "Select an object or region first" : nil
+    }
+
+    package func pasteStructure(from file: URL? = nil, saved: FragmentItem? = nil, acceptPlacement: (@MainActor (BlockClipboard) -> Bool)? = nil) {
         guard !busy, !fileBusy, !retired else { return }
         guard let file else {
             let ticket = clipboardTicket
-            requestFile({ (.importStructure, ()) }, current: { self.clipboardTicket == ticket }) { file, _ in
-                self.importStructure(from: file, acceptPlacement: acceptPlacement)
+            requestFile({ (.pasteStructure, ()) }, current: { self.clipboardTicket == ticket }) { file, _ in
+                self.pasteStructure(from: file, saved: saved, acceptPlacement: acceptPlacement)
             }
             return
         }
         clipboardWillCopy?()
         let ticket = beginClipboardRead()
-        let options = pasteOptions
-        let changed = "The clipboard changed while importing. Its newer contents were kept; import the structure again if needed."
-        var prepared: StampPlacement?
+        let changed = "The clipboard changed while loading the structure. Its newer contents were kept; choose Paste again if needed."
+        var prepared: (FragmentRecord, StampPlacement)?
         fileAction("Reading structure…", kind: .preparation) {
-            let stamp = try await self.files.runCancellable { check in
+            let result = try await self.files.runCancellable { check in
                 try check()
-                let value = try StructureFormat.read(file)
+                let record = try FragmentLibrary.readStructure(file, saved: saved, check: check)
+                let value = record.clipboard
                 try check()
-                let anchor = value.isEntityOnly ? BlockPosition.zero : BlockPosition(x: value.size.x / 2, y: 0, z: value.size.z / 2)
                 let stamp = StampPlacement(
-                    clipboard: value, anchor: anchor, predicate: try selectionBlockPredicate(options.filter), includeAir: options.includeAir)
-                _ = try stamp.edit(at: .zero - anchor, blocks: !value.isEntityOnly, creatures: true)
-                return stamp
+                    clipboard: value, anchor: record.anchor, predicate: .any, includeAir: true)
+                _ = try stamp.edit(at: .zero - record.anchor, blocks: !value.isEntityOnly, creatures: true)
+                return (record, stamp)
             }
             guard !self.retired, !Task.isCancelled else { throw CancellationError() }
             guard ticket == self.clipboardTicket else { throw WorldError.invalid(changed) }
-            prepared = stamp
+            prepared = result
         }
         fileSelection.start { [self] generation in
             await operations.waitForDataChange()
-            guard fileSelection.accepts(generation), !retired, !Task.isCancelled, !busy, !fileBusy, let stamp = prepared else { return }
+            guard fileSelection.accepts(generation), !retired, !Task.isCancelled, !busy, !fileBusy, let (record, stamp) = prepared else { return }
             guard ticket == clipboardTicket else {
                 statusModel.fileMessage = changed
                 return
@@ -55,24 +62,23 @@ extension EditingSession {
                 return
             }
             guard !retired else { return }
-            showVirtual(stamp.clipboard, name: file.deletingPathExtension().lastPathComponent)
+            showVirtual(stamp.clipboard, name: record.name)
             clipboardAnchor = stamp.anchor
             installStamp(stamp)
-            pasteOptions = options
             _ = placement.setContents(blocks: !stamp.clipboard.isEntityOnly, creatures: true)
-            clipboardCopied?(stamp.clipboard)
-            self.statusModel.fileMessage = "Imported \(file.lastPathComponent) · choose a position in the scene"
+            clipboardCopied?(stamp.clipboard, (record.name, record.tags))
+            self.statusModel.fileMessage = "Structure ready · choose a position in the scene"
         }
     }
 
-    package func exportStructure(to file: URL? = nil) {
-        guard !busy, !fileBusy, !retired, let clipboard else { return }
+    package func exportStructure(to file: URL? = nil, accepting: @escaping @MainActor () -> Bool = { true }) {
+        guard !busy, !fileBusy, !retired, accepting(), let clipboard else { return }
         guard let file else {
             let ticket = clipboardTicket
             requestFile(
                 { (.structure(name: "Clipboard", sparse: clipboard.indices.contains(BlockClipboard.omitted)), ()) },
-                current: { self.clipboardTicket == ticket }
-            ) { file, _ in self.exportStructure(to: file) }
+                current: { self.clipboardTicket == ticket && accepting() }
+            ) { file, _ in self.exportStructure(to: file, accepting: accepting) }
             return
         }
         fileAction("Writing structure…") {
@@ -82,7 +88,10 @@ extension EditingSession {
     }
 
     package func exportSelection(to file: URL? = nil) {
-        guard !busy, !fileBusy, !retired else { return }
+        if let reason = selectionExportUnavailable {
+            statusModel.fileMessage = reason
+            return
+        }
         let virtual = virtualStructure
         let request = selectionRequest
         guard virtual != nil || request != nil else { return }
@@ -101,7 +110,7 @@ extension EditingSession {
                     return (.structure(name: self.selectionFileName, sparse: sparse), captured)
                 },
                 current: {
-                    self.virtualStructure?.id == virtual?.id
+                    self.selectionExportUnavailable == nil && self.virtualStructure?.id == virtual?.id
                         && (virtual != nil || (self.selectionModel.targetVersion == version && self.selectionRequest == request))
                 },
                 validating: { captured in
@@ -138,7 +147,10 @@ extension EditingSession {
     }
 
     package func exportModel(to file: URL? = nil) {
-        guard !busy, !fileBusy, !retired else { return }
+        if let reason = selectionExportUnavailable {
+            statusModel.fileMessage = reason
+            return
+        }
         guard let materials = exportMaterials else {
             statusModel.fileMessage = "3D export needs Minecraft textures; choose a client in Resources"
             return
@@ -154,7 +166,7 @@ extension EditingSession {
                     return (.model(name: self.selectionFileName, virtual: virtual != nil), ())
                 },
                 current: {
-                    self.virtualStructure?.id == virtual?.id
+                    self.selectionExportUnavailable == nil && self.virtualStructure?.id == virtual?.id
                         && (virtual != nil || self.selectionModel.targetVersion == version)
                 }
             ) { file, _ in self.exportModel(to: file) }

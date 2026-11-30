@@ -70,34 +70,22 @@ struct IndividualBlockStateForm: View {
 
 struct SelectedBlockStatePanel: View {
     @Bindable var editing: EditingSession
-    @State private var state = BlockState.air
-
-    private var acceptance: String {
-        editing.brushModel.applyImmediately
-            ? "Changes apply in memory. Undo reverses them; Save writes the document."
-            : "Changes prepare a preview. Use Apply or Cancel above; Save writes accepted changes."
-    }
+    private let acceptance = "State and NBT form one operation. Apply accepts them together; Undo restores both."
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if editing.selectionModel.selectionState != nil {
+            if let point = editing.cornerA, let draft = editing.objectModel.dataInput.current(.block(point)), let state = draft.blockState {
                 IndividualBlockStateForm(
                     state: Binding(
-                        get: { state },
-                        set: { value in
-                            state = value
-                            if let current = editing.selectionModel.selectionState, let point = editing.cornerA {
-                                editing.previewIndividualState(value, expected: current, at: point)
-                            }
-                        }), guide: editing.exportMaterials?.guide, acceptance: acceptance
+                        get: { editing.objectModel.dataInput.current(.block(point))?.blockState ?? state },
+                        set: { editing.objectModel.dataInput.updateBlockState(at: point, to: $0) }), guide: editing.exportMaterials?.guide,
+                    acceptance: acceptance
                 )
-                .hoverHint(
-                    "Block states\n" + acceptance
-                        + (editing.objectModel.drafts.isDirty ? "\nUnavailable: Apply or discard this object's pending data first." : ""))
+                .hoverHint("Block states\n" + acceptance)
             } else {
                 PanelNote("Reading block settings…")
             }
-        }.padding(8).disabled(editing.busy || editing.fileBusy || editing.preview != nil || editing.objectModel.drafts.isDirty)
-            .onChange(of: editing.selectionModel.selectionState, initial: true) { _, value in if let value { state = value } }
+        }.padding(8).disabled(
+            editing.busy || editing.fileBusy || editing.preview != nil && editing.previewDataInput?.target != editing.cornerA.map { .block($0) })
     }
 }

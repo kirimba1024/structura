@@ -57,7 +57,7 @@ package enum DurableFile {
         try synchronize(parent, directory: true)
     }
 
-    package static func write(_ data: Data, to file: URL, publication: Publication = .replace) throws {
+    package static func write(_ data: Data, to file: URL, publication: Publication = .replace, checkDestination: () throws -> Void = {}) throws {
         let parent = file.deletingLastPathComponent()
         try createDirectory(parent)
         let temporary = parent.appendingPathComponent(".structura-write-\(getpid())-" + UUID().uuidString)
@@ -68,7 +68,7 @@ package enum DurableFile {
         {
             try FileManager.default.setAttributes([.posixPermissions: mode], ofItemAtPath: temporary.path)
         }
-        try publish(temporary, to: file, publication: publication)
+        try publish(temporary, to: file, publication: publication, checkDestination: checkDestination)
     }
 
     package static func remove(_ file: URL) throws {
@@ -98,8 +98,11 @@ package enum DurableFile {
         }
     }
 
-    package static func publish(_ temporary: URL, to target: URL, publication: Publication = .replace, directory: Bool = false) throws {
+    package static func publish(
+        _ temporary: URL, to target: URL, publication: Publication = .replace, directory: Bool = false, checkDestination: () throws -> Void = {}
+    ) throws {
         try synchronize(temporary, directory: directory)
+        try checkDestination()
         let result =
             publication == .create
             ? renameatx_np(AT_FDCWD, temporary.path, AT_FDCWD, target.path, UInt32(RENAME_EXCL))

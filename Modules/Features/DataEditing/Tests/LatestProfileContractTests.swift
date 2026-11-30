@@ -15,7 +15,7 @@ import XCTest
             XCTAssertEqual(driver.state.player, "Player A")
             driver.enter(driver.state.text.replacingOccurrences(of: "42L", with: "43L"))
             let expected = driver.state
-            XCTAssertTrue(expected.dirty)
+            XCTAssertFalse(expected.dirty)
             await driver.finishA(failing: failing)
             let installed = await old.value
             XCTAssertFalse(installed)
@@ -61,7 +61,7 @@ import XCTest
         XCTAssertEqual(driver.state.player, "Player B")
         driver.enter(driver.state.text.replacingOccurrences(of: "42L", with: "43L"))
         let expected = driver.state
-        XCTAssertTrue(expected.dirty)
+        XCTAssertFalse(expected.dirty)
         await driver.finishA()
         let installed = await old.value
         XCTAssertFalse(installed)

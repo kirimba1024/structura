@@ -14,19 +14,18 @@ import XCTest
     private let decomposed = "{Foreign:'e\u{301}'}"
 
     func testRawHistoryAndDiscardDistinguishCanonicalUnicodeSpellings() throws {
-        let drafts = NBTDraftSession()
-        let target = NBTDraftSession.Target.block(.zero)
+        let drafts = NBTEditInput()
+        let target = NBTEditInput.Target.block(.zero)
         _ = drafts.install(target, revision: 0, text: composed, reload: false)
         drafts.blockText = decomposed
         XCTAssertTrue(drafts.isDirty)
         let captured = try XCTUnwrap(drafts.capture(target))
-        let history = drafts.historyState
         drafts.blockText = composed
         XCTAssertFalse(drafts.discard(captured))
-        XCTAssertNotEqual(history, drafts.historyState)
-        drafts.restoreHistory(history, revision: 1)
-        XCTAssertTrue(drafts.blockText.utf8.elementsEqual(decomposed.utf8))
-        XCTAssertTrue(drafts.isDirty)
+        XCTAssertFalse(drafts.matches(captured))
+        XCTAssertTrue(drafts.blockText.utf8.elementsEqual(composed.utf8))
+        drafts.deactivate()
+        XCTAssertNil(drafts.current(target))
     }
 
     func testFieldsReparseExactInputAndKeepUnicodeOnlyEditsPending() async throws {

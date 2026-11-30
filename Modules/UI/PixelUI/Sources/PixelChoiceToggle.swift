@@ -33,7 +33,7 @@ package struct PixelChoiceToggle<Value: Equatable>: View {
                 label(selection)
             }.fixedSize()
         }
-        .buttonStyle(PixelButtonStyle(selected: true, horizontalPadding: Appearance.grid, bordered: false))
+        .buttonStyle(PixelButtonStyle(selected: true, horizontalPadding: Appearance.grid))
         .hoverHint(title(selection) + "\n" + explanation)
         .accessibilityLabel(title(selection)).accessibilityValue(title(selection)).accessibilityHint(explanation)
         .accessibilityAddTraits(.isSelected)
@@ -41,7 +41,8 @@ package struct PixelChoiceToggle<Value: Equatable>: View {
 
     private func label(_ value: Value) -> some View {
         HStack(spacing: Appearance.grid) {
-            ActionIcon(symbol(value)).font(.system(size: 16, weight: .medium)).frame(width: 20, height: 20)
+            ActionIcon(symbol(value)).font(.system(size: Appearance.inlineIconSize, weight: .medium))
+                .frame(width: Appearance.inlineIconSize, height: Appearance.inlineIconSize)
             Text(title(value)).lineLimit(1)
         }
     }

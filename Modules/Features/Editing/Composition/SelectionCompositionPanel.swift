@@ -9,7 +9,6 @@ import WorldModel
 struct SelectionCompositionPanel: View {
     let value: SelectionComposition
     let materials: MaterialLibrary?
-    var openResource: ((WikiSchema.Resource) -> Void)? = nil
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -33,30 +32,24 @@ struct SelectionCompositionPanel: View {
         VStack(alignment: .leading, spacing: 6) {
             Text("Materials · \(value.materials.count)").font(Appearance.body).hoverHint(
                 "Selection materials\nCounts belong to this same selection and document revision.")
-            LazyVStack(alignment: .leading, spacing: 8) {
-                ForEach(value.materials) { part in
-                    let fraction = Double(part.count) / Double(max(1, value.blocks))
-                    HStack(spacing: 6) {
-                        ResourceIcon(part.id, kind: "block", materials: materials)
-                        VStack(alignment: .leading, spacing: 3) {
-                            HStack(spacing: 4) {
-                                Text(ObjectNames.display(part.id)).lineLimit(1)
-                                Spacer(minLength: 4)
-                                Text(part.count.formatted()).monospacedDigit()
-                            }
-                            GeometryReader { proxy in
-                                Rectangle().fill(Appearance.accent.opacity(0.12))
-                                    .overlay(alignment: .leading) { Rectangle().fill(Appearance.accent).frame(width: proxy.size.width * fraction) }
-                            }.frame(height: 3)
+            PagedRows(count: value.materials.count, pageSize: 8, subject: "materials") { index in
+                let part = value.materials[index]
+                let fraction = Double(part.count) / Double(max(1, value.blocks))
+                HStack(spacing: 6) {
+                    ResourceIcon(part.id, kind: "block", materials: materials)
+                    VStack(alignment: .leading, spacing: 3) {
+                        HStack(spacing: 4) {
+                            Text(ObjectNames.display(part.id)).lineLimit(1)
+                            Spacer(minLength: 4)
+                            Text(part.count.formatted()).monospacedDigit()
                         }
-                        Text(fraction.formatted(.percent.precision(.fractionLength(1)))).monospacedDigit().frame(width: 45, alignment: .trailing)
-                        if let openResource {
-                            IconActionButton("book", title: "Wiki: " + ObjectNames.display(part.id), detail: "Read the block article for " + part.id) {
-                                openResource(.init(resourceID: part.id, kind: .block))
-                            }
-                        }
-                    }.font(Appearance.note).hoverHint(part.id + " · \(part.count.formatted()) blocks")
-                }
+                        GeometryReader { proxy in
+                            Rectangle().fill(Appearance.accent.opacity(0.12))
+                                .overlay(alignment: .leading) { Rectangle().fill(Appearance.accent).frame(width: proxy.size.width * fraction) }
+                        }.frame(height: 3)
+                    }
+                    Text(fraction.formatted(.percent.precision(.fractionLength(1)))).monospacedDigit().frame(width: 45, alignment: .trailing)
+                }.font(Appearance.note).hoverHint(part.id + " · \(part.count.formatted()) blocks")
             }
         }
     }

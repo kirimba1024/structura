@@ -20,10 +20,12 @@ EntityTransformPlan запрашивает рост проверяемым ут�
 PlacementPlan передаёт исходные shape/cells/thickness в очистку через RegionEdit.selecting; захват и удаление используют одну область, включая пустое пересечение ([0650](../../../docs/decisions/0650-selection-shape-survives-source-removal.md)).
 PlacementPlan.transformed передаёт одну отмену основному clipboard и tail; результат остаётся значением до принятия владельцем сессии ([0652](../../../docs/decisions/0652-cancellable-placement-transforms.md)).
 NBTProperty сообщает единицы и числовые ограничения по исходному NBT-типу и своим minimum/maximum; подсказка сохраняет исключённую верхнюю границу. Чтение этой метаинформации не изменяет значение или тип.
-NBTEditing применяет путь один раз к block entity; Passengers обходит только у сущностей и при выбранном охвате. Ввод содержит ровно одно typed scalar/array значение, лишнее поле отклоняется до Preview/истории.
+NBTEditing различает Blocks / Entities и совместный batch-scope; невыбранные данные сохраняет. Один typed scalar/array применяется общим Replacement; точная группа передаёт корни в EntityNBTEdit без массива блоков. Passengers обходится только при выбранном охвате. BlockNBTEdit проверяет исходное состояние и NBT и готовит обе части одной правкой.
 
 PlayerSupport.move снимает известные SleepingX/Y/Z и сбрасывает существующий SleepTimer в исходном типе вместе с Pos/Dimension; неизвестная запись сна даёт отказ без изменения значения.
 Вход: WorldDocument, DocumentView, EditProposal; DocumentBacking/PreparedDocumentSave — порты.
+StructureBoundsSnapshot хранит проверенные границы содержимого по ревизии. Resize/Trim меняют extent и страницы/сущности одной командой; обрезка использует общий пересчёт света и не возвращается новым Grow.
+Программный growStructure только проверяет расширение и делегирует общему resizeStructure; отдельной реализации роста и EditProposal.growStructure нет ([0714](../../../docs/decisions/0714-one-structure-paste-bounds-selection-and-properties.md)).
 Исходники — [Sources](Sources); реализации портов принадлежат WorldFiles.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
@@ -32,3 +34,5 @@ PlayerSupport.move снимает известные SleepingX/Y/Z и сбрас
 `Document` включает пакетные тесты, `DocumentTests` — Xcode-класс; пакет один не закрывает Save/Undo.
 Дополнительные gates выбираются по затронутому сценарию, не по импорту.
 Подробности и открытые находки: [долг](../../../docs/debt.md).
+
+EditPreparation применяет Erase к самим пассажирам, сохраняя транспорт вне охвата; удаление родителя с сохраняемыми пассажирами отклоняется. ObjectNames даёт общие имена для поиска; NBTProperties различает RGB/красители и Custom name/Item name (SEM34).

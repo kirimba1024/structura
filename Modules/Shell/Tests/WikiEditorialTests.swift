@@ -61,7 +61,11 @@ import XCTest
         wiki.open(title: "Wither", guide: guide)
         await wiki.load(materials: materials)
         XCTAssertNil(wiki.entryID)
-        XCTAssertEqual(Set(wiki.alternatives.flatMap(\.kinds)), [.entity, .effect])
+        XCTAssertEqual(
+            Set(wiki.alternatives.map(\.bookResource)),
+            [
+                .init(resourceID: "minecraft:wither", kind: .entity), .init(resourceID: "minecraft:wither", kind: .effect),
+            ])
         wiki.open(try XCTUnwrap(wiki.alternatives.first { $0.kinds == [.effect] }))
         await wiki.load(materials: materials)
         XCTAssertEqual(wiki.entryKind, "effect")
@@ -122,6 +126,67 @@ import XCTest
         XCTAssertEqual(wiki.article?.name, "Skeleton")
     }
 
+    func testAmbiguousBookVariantsKeepTheirTypedAddressAndReturnToTheSameChoices() async throws {
+        let wiki = WikiSession()
+        wiki.open(title: "Music Disc", guide: nil)
+        await wiki.load(materials: nil)
+        let choices = wiki.alternatives.map(\.bookResource)
+        XCTAssertEqual(choices.count, 19)
+        XCTAssertEqual(Set(choices).count, choices.count)
+        let shared = Set(wiki.alternatives.map(\.articleID))
+        XCTAssertEqual(shared.count, 1)
+        let list = wiki.selectedTitle
+        for number in [11, 13] {
+            let resource = WikiSchema.Resource(resourceID: "minecraft:music_disc_\(number)", kind: .item)
+            let choice = try XCTUnwrap(wiki.alternatives.first { $0.bookResource == resource })
+            XCTAssertEqual(wiki.alternativeNames[resource], "Music Disc \(number)")
+            wiki.open(choice)
+            await wiki.load(materials: nil)
+            XCTAssertEqual(wiki.article?.resource, resource)
+            XCTAssertTrue(wiki.goBack())
+            await wiki.load(materials: nil)
+            XCTAssertEqual(wiki.selectedTitle, list)
+            XCTAssertEqual(wiki.alternatives.map(\.bookResource), choices)
+        }
+        for title in ["Banner Pattern", "Smithing Template"] {
+            wiki.open(title: title, guide: nil)
+            await wiki.load(materials: nil)
+            let addresses = wiki.alternatives.map(\.bookResource)
+            XCTAssertGreaterThan(addresses.count, 1, title)
+            XCTAssertEqual(Set(addresses).count, addresses.count, title)
+        }
+    }
+
+    func testAmbiguousBookUsesSharedPagingAndBackRestoresTheChosenPage() async throws {
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache"]))
+        let wiki = session.wiki
+        wiki.open(title: "Music Disc", guide: nil)
+        let view = host(WikiWorkspace(session: session, editing: nil, height: 400))
+        defer { view.rootView = AnyView(EmptyView()) }
+        view.frame.size = CGSize(width: 320, height: 400)
+        func nextPageIsVisible() -> Bool {
+            hints(view).contains { $0.accessibilityHelp()?.hasPrefix("Next references page\n") == true }
+        }
+        func shows(_ record: WikiManifest.Record) -> Bool {
+            hints(view).contains { $0.accessibilityHelp()?.hasSuffix("\n" + record.resourceID) == true }
+        }
+        await waitForLayout(view, when: { !wiki.loading && nextPageIsVisible() })
+        let first = try XCTUnwrap(wiki.alternatives.first)
+        XCTAssertTrue(shows(first))
+        XCTAssertEqual(wiki.referencePage.count, 4)
+        wiki.showReferencePage(1)
+        let index = try XCTUnwrap(wiki.referencePage.rows.first)
+        let chosen = wiki.alternatives[index]
+        await waitForLayout(view, when: { shows(chosen) && !shows(first) })
+        wiki.open(chosen)
+        await waitForLayout(view, when: { !wiki.loading && wiki.article?.resource == chosen.bookResource })
+        XCTAssertTrue(wiki.goBack())
+        await waitForLayout(view, when: { !wiki.loading && shows(chosen) && nextPageIsVisible() })
+        XCTAssertEqual(wiki.referencePage.index, 1)
+        XCTAssertFalse(shows(first))
+        await session.shutdown()
+    }
+
     func testChangingClientWithTheSameSurfaceFingerprintDropsTheOldArticleAndCatalog() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -157,6 +222,15 @@ import XCTest
         let browser = try XCTUnwrap(wiki.index)
         await browser.update()
         XCTAssertEqual(browser.content?.choices.map(\.identifier), ["example:new_block"])
+        let target = try XCTUnwrap(browser.content?.choices.first)
+        wiki.open(target)
+        await waitForLayout(
+            view,
+            when: { !wiki.loading && self.hints(view).contains { $0.accessibilityHelp() == "example:new_block" } })
+        XCTAssertEqual(wiki.entryID, "example:new_block")
+        XCTAssertEqual(wiki.selectedTitle, "New Block")
+        XCTAssertNil(wiki.article)
+        XCTAssertTrue(wiki.failure.isEmpty)
         await session.shutdown()
     }
 
@@ -237,6 +311,90 @@ import XCTest
             })
         XCTAssertEqual(session.wiki.scrollOffset, saved, accuracy: 2)
         XCTAssertEqual(try XCTUnwrap(scrolls(view).first).contentView.bounds.minY, saved, accuracy: 2)
+        XCTAssertFalse(window.isVisible)
+        await session.shutdown()
+    }
+
+    func testBackRestoresTheNativeScrollAfterDelayedLootOrFinalMissingTable() async throws {
+        let materials = try TestResources.java1211Materials()
+        let noTable = MaterialLibrary(textures: [], layers: [:], creativeCatalog: .init(version: WikiLibrary.referenceVersion, tabs: [], search: []))
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let session = fixture.session
+        session.open(fixture.file, preparedMaterials: materials)
+        await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing)
+        let wiki = session.wiki
+        let lootWorker = WorkPool(name: "Held Wiki loot", count: 1)
+        let witch = WikiSchema.Resource(resourceID: "minecraft:witch", kind: .entity)
+        let brewing = WikiSchema.Resource(resourceID: "minecraft:brewing_stand", kind: .block)
+        session.openWiki(witch)
+        let view = host(WikiWorkspace(session: session, editing: editing, height: 450, lootWorker: lootWorker))
+        view.sizingOptions = []
+        view.frame.size = CGSize(width: 320, height: 450)
+        let window = NSWindow(contentRect: view.frame, styleMask: .borderless, backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        window.contentView = view
+        defer {
+            window.contentView = nil
+            window.close()
+        }
+
+        func maximum(_ scroll: NSScrollView) -> CGFloat {
+            max(0, (scroll.documentView?.bounds.height ?? 0) - scroll.contentView.bounds.height)
+        }
+
+        for hasTable in [true, false] {
+            await waitForLayout(
+                view,
+                when: {
+                    !wiki.loading && wiki.article?.resource == witch
+                        && self.hints(view).contains { $0.accessibilityHelp()?.hasPrefix("Loot amount · ") == true }
+                })
+            let scroll = try XCTUnwrap(scrolls(view).first)
+            scroll.contentView.scroll(to: CGPoint(x: 0, y: maximum(scroll)))
+            scroll.reflectScrolledClipView(scroll.contentView)
+            let saved = scroll.contentView.bounds.minY
+            await waitForLayout(view, when: { abs(wiki.scrollOffset - saved) < 1 })
+            XCTAssertGreaterThan(saved, 100)
+            if !hasTable { editing.exportMaterials = noTable }
+            wiki.open(brewing)
+            await waitForLayout(view, when: { !wiki.loading && wiki.article?.resource == brewing && lootWorker.outstanding == 0 })
+
+            let entered = expectation(description: "The loot worker is occupied before Back")
+            let release = DispatchSemaphore(value: 0)
+            let held = Task {
+                try await lootWorker.run {
+                    entered.fulfill()
+                    _ = release.wait(timeout: .now() + 10)
+                }
+            }
+            defer { release.signal() }
+            await fulfillment(of: [entered], timeout: 5)
+            XCTAssertTrue(wiki.goBack())
+            await waitForLayout(
+                view,
+                when: {
+                    guard let current = self.scrolls(view).first else { return false }
+                    return !wiki.loading && wiki.article?.resource == witch && lootWorker.outstanding > 1 && maximum(current) + 20 < saved
+                })
+            XCTAssertEqual(wiki.scrollOffset, saved, accuracy: 1)
+
+            release.signal()
+            try await held.value
+            await waitForLayout(
+                view,
+                when: {
+                    guard let current = self.scrolls(view).first, lootWorker.outstanding == 0 else { return false }
+                    let target = hasTable ? saved : min(saved, maximum(current))
+                    return abs(wiki.scrollOffset - target) < 1 && abs(current.contentView.bounds.minY - target) < 1
+                })
+            let current = try XCTUnwrap(scrolls(view).first)
+            let target = hasTable ? saved : min(saved, maximum(current))
+            XCTAssertEqual(current.contentView.bounds.minY, target, accuracy: 1)
+            XCTAssertEqual(wiki.scrollOffset, target, accuracy: 1)
+            if !hasTable { XCTAssertLessThan(target + 20, saved) }
+        }
         XCTAssertFalse(window.isVisible)
         await session.shutdown()
     }

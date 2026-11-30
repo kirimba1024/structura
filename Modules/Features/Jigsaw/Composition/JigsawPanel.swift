@@ -15,17 +15,12 @@ struct JigsawPanel: View {
         self.session = session
         workspace = session.application.jigsaw
         self.maximumHeight = maximumHeight
-        _setupExpanded = State(initialValue: workspace.runtimeJava == nil || workspace.runtimeServer == nil || workspace.runtimeEula == nil)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: 8) {
                 PixelActionGroup {
-                    TextActionButton(
-                        "New variation", symbol: "dice", detail: "Generate another layout and keep the accepted assembly until it is ready.",
-                        disabledReason: busy ? "Wait for the current request" : workspace.generationUnavailable, prominent: true
-                    ) { session.generateJigsawAssembly() }
                     IconActionButton(
                         "arrow.clockwise", title: "Repeat seed", detail: "Generate this pack using the entered 64-bit seed.",
                         disabledReason: busy ? "Wait for the current request" : repeatSeedUnavailable
@@ -33,16 +28,8 @@ struct JigsawPanel: View {
                         guard let seed = Int64(workspace.runtimeSeed) else { return }
                         session.generateJigsawAssembly(seed: seed)
                     }
-                    IconActionButton(
-                        CommandIcon.stop.symbol, title: "Stop generation", detail: "Cancel this request and keep the previous assembly.",
-                        disabledReason: busy ? nil : "No generation is running"
-                    ) {
-                        workspace.cancel()
-                        session.application.jigsawCommandTask?.cancel()
-                    }
                     IconActionButton("doc.on.doc", title: "Copy result details", detail: "Copy the accepted seed, fingerprint and runtime details.") {
-                        NSPasteboard.general.clearContents()
-                        NSPasteboard.general.setString(resultDetails, forType: .string)
+                        copyResultDetails()
                     }
                 }
                 HStack(spacing: 8) {
@@ -71,7 +58,8 @@ struct JigsawPanel: View {
                     }
                     if !workspace.findings.isEmpty {
                         Text("Issues").font(Appearance.body)
-                        ForEach(Array(workspace.findings.enumerated()), id: \.offset) { _, finding in
+                        PagedRows(count: workspace.findings.count, pageSize: 4, subject: "findings") { index in
+                            let finding = workspace.findings[index]
                             HStack(alignment: .top, spacing: 8) {
                                 if let part = finding.part, let instance = workspace.project?.assembly?.instances.first(where: { $0.part == part }) {
                                     IconActionButton(
@@ -87,6 +75,11 @@ struct JigsawPanel: View {
                 }.padding(Appearance.panelPadding)
             }
         }
+    }
+
+    func copyResultDetails(to pasteboard: NSPasteboard = .general) {
+        pasteboard.clearContents()
+        pasteboard.setString(resultDetails, forType: .string)
     }
 
     private var resultDetails: String {

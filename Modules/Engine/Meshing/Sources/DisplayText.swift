@@ -98,7 +98,7 @@ extension EntityDisplay {
         let scale: Float = 0.025
         let alpha = UInt32(truncatingIfNeeded: data["text_opacity"]?.integer ?? 255) & 255
         func rgba(_ argb: UInt32) -> UInt32 { argb & 0xff00_ff00 | (argb >> 16 & 255) | (argb & 255) << 16 }
-        let surface = SurfaceMaterial(alpha: .blend, cutoff: 0.1, shaded: false, hurtOverlay: false)
+        let surface = SurfaceMaterial(alpha: .blend, cutoff: 0.1, shaded: false)
         var result: [ObjectQuad] = []
         let background = data["default_background"]?.integer == 1 ? UInt32(0x4000_0000) : UInt32(truncatingIfNeeded: data["background"]?.integer ?? 0x4000_0000)
         if background >> 24 != 0 {

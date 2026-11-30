@@ -9,6 +9,16 @@ package enum ObjectNames {
         return path.replacingOccurrences(of: "_", with: " ").capitalized
     }
 
+    package static func storedName(_ root: NBT) -> String {
+        guard let value = root["CustomName"]?.text else { return "" }
+        return TextComponent.plainText(value, literalOnly: true)
+    }
+
+    package static func itemName(_ root: NBT) -> String {
+        let values = [root["components"]?["minecraft:custom_name"], root["components"]?["minecraft:item_name"], root["tag"]?["display"]?["Name"]]
+        return values.compactMap { $0?.text }.map { TextComponent.plainText($0, literalOnly: true) }.joined(separator: " ")
+    }
+
     package static func label(_ entity: WorldEntity) -> String {
         let stack = entity.id == "minecraft:item" ? entity.data["Item"] ?? entity.data["item"] : nil
         let count = stack?["count"]?.integer ?? stack?["Count"]?.integer ?? 1

@@ -28,3 +28,34 @@ Cancel, вставку в другое место, Apply, Undo/Redo и чтен�
 также прошли. Исходные файлы неизменны до явного Save временной структуры.
 
 [Снимок, команда, PID и результат](../../measurements/prepared-copy-scope-and-origin-2026-11-21.json).
+
+28.11. Paste at original position начинает с той же закреплённой копии,
+что готовый одиночный отпечаток Paint. Раньше Apply оставлял повторный
+Preview и задерживал первый Save. Принятая вставка оставляет выбранное
+содержимое кисти для следующего клика.
+
+Пакетный `./dev test CopyContentOwnershipTests PreparedPlacementCommandTests StampPreviewContinuityTests --package-build-system native`
+прошёл 19/19. Тест подставляет выбор пути, читает сохранённый файл и проверяет
+Undo и следующий отпечаток. PID 81333, SHA-256 снимка
+`354595591b91d45a428812184b5b46743f81f0284757d4018b7073ab4a0b0215`.
+
+Trim empty margins ограничивает расчёт границ исходной блоковой рамкой.
+Положение внешнего корня раньше вызывало отказ при допустимом содержимом.
+Обрезка сохраняет все деревья и переводит их на тот же offset, что блоки.
+`./dev test CopyContentOwnershipTests PlacementPreparationTests LegacyStructurePreservationTests --package-build-system native`
+прошёл 17/17. Проверены Copy → Paste с внешним корнем и пассажиром, рамка
+без внутренних занятых клеток, typed NBT и прежняя обрезка legacy.
+PID 83941, SHA-256 снимка `1b7f086787535b18cee12014c0ec0dabc694be4d2855fda04922b6c7dc5a2fa8`.
+
+## Copy при закреплённой вставке
+
+Команда Copy использует причину текущего Preview для доступности меню и ⌘C.
+Внеэкранный сценарий проверил сохранность позиции и clipboard при попытке Copy,
+действие клавиши после Apply и действие меню после Cancel.
+
+Селектор `PinnedPlacementWorkflowTests/testCopyMenuAndShortcutKeepThePinnedPasteUntilApplyOrCancel`
+прошёл за 0,47 с в общем `./dev test` с PID 99828, прогон
+`20261128T173339.349781Z-e272d2`, неизменный снимок
+`a649c930d829048d37ca5c42b352858e43d5015c52d24a4b5a165c332f329eae`.
+Суммарно 10/12. Отказы относятся к проверкам выбора строки Resize в History и
+сохранения ракурса при генерации Jigsaw.

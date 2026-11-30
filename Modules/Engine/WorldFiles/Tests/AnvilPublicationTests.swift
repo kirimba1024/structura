@@ -55,6 +55,55 @@ final class AnvilPublicationTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: external), original)
     }
 
+    func testRetryKeepsANewReferencedExternalPayloadAndCanRemoveAnUnpublishedOne() throws {
+        let firstPayload = try payload(noiseCount: 1_060_000)
+        let secondPayload = try payload(noiseCount: 1_070_000)
+        for failBeforeRegion in [false, true] {
+            let fixture = try SaveWorldFixture()
+            defer { fixture.remove() }
+            let address = SaveWorldFixture.first
+            let reader = AnvilReader(world: fixture.world)
+            let backing = DocumentPersistence.world(fixture.world)
+            let region = reader.regions.appendingPathComponent("r.0.0.mca")
+            let external = reader.regions.appendingPathComponent("c.0.0.mcc")
+            let inline = try NBTWriter.encode(XCTUnwrap(fixture.original[address]))
+            try AnvilWriter.write([address: firstPayload], to: reader.regions)
+            XCTAssertTrue(try XCTUnwrap(reader.source(address)).external)
+            let lease = try SaveLease(document: fixture.world, isWorld: true)
+            defer { lease.release() }
+            let sources = [address: try XCTUnwrap(backing.source(address)).digest]
+            let interrupted = DocumentWrite(
+                backing: backing, writes: try AnvilWriter.prepare([address: inline], to: reader.regions), lease: lease
+            ) { write in
+                if write.file == external { throw WorldError.invalid("Injected cleanup failure") }
+                try write.install()
+            }
+            var first: SaveInstallation?
+            do { _ = try interrupted.install(sources: sources, absentVersions: [:]) } catch let error as SaveInstallationFailure { first = error.installation }
+            let partial = try XCTUnwrap(first)
+            let retry = DocumentWrite(
+                backing: try XCTUnwrap(partial.backing as? DocumentPersistence),
+                writes: try AnvilWriter.prepare([address: secondPayload], to: reader.regions), lease: lease
+            ) { write in
+                if failBeforeRegion, write.file == region { throw WorldError.invalid("Injected region failure") }
+                try write.install()
+            }
+            let second: SaveInstallation
+            do {
+                second = try retry.install(sources: partial.sources, absentVersions: [:])
+                XCTAssertFalse(failBeforeRegion)
+            } catch let error as SaveInstallationFailure {
+                XCTAssertTrue(failBeforeRegion)
+                second = error.installation
+            }
+            let check = DocumentWrite(backing: try XCTUnwrap(second.backing as? DocumentPersistence), writes: [], lease: lease)
+            let last = try check.install(sources: second.sources, absentVersions: [:])
+            XCTAssertEqual(last.files, failBeforeRegion ? [SavedFileChange(file: external, removed: true)] : [])
+            XCTAssertEqual(FileManager.default.fileExists(atPath: external.path), !failBeforeRegion)
+            XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(reader.source(address))), failBeforeRegion ? inline : secondPayload)
+        }
+    }
+
     private func checkPublication(compression: UInt8, external: Bool, updated: Data, step: Int, after: Bool) throws {
         let label = "codec=\(compression), external=\(external), bytes=\(updated.count), step=\(step), after=\(after)"
         let fixture = try SaveWorldFixture()

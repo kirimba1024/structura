@@ -22,7 +22,7 @@ final class FollowthroughTests: XCTestCase {
         XCTAssertEqual(session.sheet, .exit)
         XCTAssertFalse(session.exit.busy)
         let start = ContinuousClock.now
-        session.exit.quit(save: false)
+        session.exit.quit()
         XCTAssertTrue(terminated)
         XCTAssertTrue(session.closing)
         XCTAssertLessThan(start.duration(to: .now), .milliseconds(20))

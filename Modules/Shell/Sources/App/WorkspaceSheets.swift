@@ -6,7 +6,7 @@ import SwiftUI
 import Voxel
 
 enum WorkspaceSheet: String, Identifiable {
-    case goTo, controls, issues, exit, players, reference, nearby, drafts
+    case goTo, controls, issues, exit, players, findFiles
     var id: String { rawValue }
 }
 
@@ -91,6 +91,7 @@ struct ControlsSheet: View {
                 ("Triple-click", "Select and frame the target in the scene"),
                 ("1 / 2", "Set corner A / B at the camera position"),
                 ("Click a creature", "Select it and show its data; the outline shows what the pointer is on"),
+                ("⌘A in Isolate", "Select the entire volume inside the current bounds"),
                 ("⇧⌘A", "Deselect"),
                 ("Arrows with a selected handle", "Adjust a selection boundary by one block; hold Shift for ten"),
                 ("Page Up / Page Down with a handle", "Adjust the selected boundary vertically"),
@@ -101,14 +102,14 @@ struct ControlsSheet: View {
             [
                 ("Right-click / I / i", "Selection actions near the selected object"),
                 ("U", "Open Isolate"),
-                ("Middle button", "Use the block under the pointer as the material"),
                 ("B", "Open Paint and the material catalogue"),
                 ("R / Shift-R", "Rotate blocks or a placement preview around Y; Shift reverses the direction"),
                 ("Trackpad rotate", "Turn a block selection or placement preview in quarter turns"),
                 ("Delete / Backspace", "Delete the selection; dismiss a virtual structure"),
                 ("⌘C / ⌘X / ⌘V", "Copy / Move / Paste the selection"),
                 ("Return", "Apply the ready preview"),
-                ("⌘Z / ⇧⌘Z", "Undo / Redo; Cancel while a preview is open"),
+                ("⌘Z / ⇧⌘Z", "Undo / Redo accepted changes; focused text uses its own history"),
+                ("Cancel / Esc", "Discard the current preview and keep accepted changes"),
                 ("⌘S", "Save the world or structure; in a player editor, save that profile"),
             ]
         ),
@@ -155,8 +156,10 @@ struct ControlsSheet: View {
             }.frame(height: 300)
             PanelNote("Keys follow their position on the keyboard, so they also work with other input languages.")
             PixelActionGroup {
-                IconActionButton("xmark", title: "Done", detail: "Close the controls reference and return to the editor. Data stays unchanged.") { dismiss() }
-                    .keyboardShortcut(.defaultAction)
+                IconActionButton(
+                    CommandIcon.cancel.symbol, title: "Done", detail: "Close the controls reference and return to the editor. Data stays unchanged."
+                ) { dismiss() }
+                .keyboardShortcut(.defaultAction)
             }
         }
         .padding(20).frame(width: 560).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)

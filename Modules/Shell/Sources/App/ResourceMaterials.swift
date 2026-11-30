@@ -52,7 +52,7 @@ struct ResourceStamp: Equatable, Sendable {
             }
             try check()
             guard try files.map(ResourceStamp.init) == inputs else {
-                throw WorldError.invalid("Resource files changed while loading; open the document again")
+                throw WorldError.invalid("Resource files changed while loading; try updating resources again")
             }
             return materials
         }

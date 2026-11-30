@@ -14,7 +14,21 @@ import WorldModel
 
     @Published package var text = "" { didSet { if text != oldValue { target = nil } } }
     @Published package private(set) var target: ObjectSearchTarget?
-    @Published package var kinds = Set(ObjectSearchKind.selectable)
+    @Published package var kinds = Set(ObjectSearchKind.selectable) {
+        didSet {
+            guard let target else { return }
+            let compatible: Set<ObjectSearchKind>
+            switch target.kind {
+            case .block: compatible = [.blocks, .blockData]
+            case .entity: compatible = [.creatures]
+            case .item: compatible = [.items, .inventory]
+            }
+            if kinds.isDisjoint(with: compatible) {
+                self.target = nil
+                text = ""
+            }
+        }
+    }
     package var kind: ObjectSearchKind {
         get { kinds.count == ObjectSearchKind.selectable.count ? .all : ObjectSearchKind.selectable.first(where: kinds.contains) ?? .all }
         set { kinds = newValue == .all ? Set(ObjectSearchKind.selectable) : [newValue] }
@@ -44,7 +58,10 @@ import WorldModel
     @Published package var inSelection = false
     @Published package var scope = ObjectSearchScope.nearby
     @Published package var includesPlayers = false
-    @Published package var chosen: ObjectMatch?
+    @Published package var chosen: ObjectMatch? {
+        didSet { if chosen?.id != oldValue?.id { chosenRevision &+= 1 } }
+    }
+    package private(set) var chosenRevision: UInt64 = 0
     @Published package private(set) var marked = Set<EntityIdentity>()
     @Published package private(set) var result: ObjectSearchResult?
     @Published package private(set) var page = 0
@@ -59,6 +76,8 @@ import WorldModel
     private var partial = ObjectSearchResult()
     private var nextProgress = ContinuousClock.now
     private var revision: UInt64 = 0
+    private var profileRevision: UInt64?
+    private var currentProfileRevision: (@MainActor () -> UInt64)?
     private let document: WorldDocument
     package weak var issues: (any IssueSink)?
     private let pool = WorkPool(name: "Object search", count: 1)
@@ -128,12 +147,16 @@ import WorldModel
 
     package func find(
         selection: BlockSelection?, cells: Set<BlockPosition>?, center: SIMD3<Double>, playersWorld: URL? = nil, dimension: String? = nil,
-        documentRevision: UInt64? = nil
+        documentRevision: UInt64? = nil, shape: SelectionShape = .box, thickness: Int = 1,
+        profiles: [String: PlayerData] = [:], profileRevision: (@MainActor () -> UInt64)? = nil
     ) {
         let playersWorld = kinds.contains(.players) || kinds.contains(.inventory) && includesPlayers ? playersWorld : nil
+        currentProfileRevision = playersWorld == nil ? nil : profileRevision
+        self.profileRevision = currentProfileRevision?()
         let request = Request(
             operation: UUID().uuidString, text: text, target: target, kinds: kinds, includesPlayerItems: includesPlayers, scope: scope,
-            inSelection: inSelection, region: inSelection ? selection : nil, cells: cells, center: center, playersWorld: playersWorld, dimension: dimension)
+            inSelection: inSelection, region: inSelection ? selection : nil, cells: cells, shape: shape, thickness: thickness, center: center,
+            playersWorld: playersWorld, dimension: dimension, profiles: profiles)
         let query = text.trimmingCharacters(in: .whitespacesAndNewlines)
         let title =
             kinds.count == ObjectSearchKind.selectable.count
@@ -171,9 +194,12 @@ import WorldModel
         let inSelection: Bool
         let region: BlockSelection?
         let cells: Set<BlockPosition>?
+        let shape: SelectionShape
+        let thickness: Int
         let center: SIMD3<Double>
         let playersWorld: URL?
         let dimension: String?
+        let profiles: [String: PlayerData]
     }
 
     private func performFind(_ request: Request, ticket: LatestTask.Ticket, activity: UUID?, issues: (any IssueSink)?) async {
@@ -196,8 +222,8 @@ import WorldModel
             self.revision = revision
             let scope: String
             if profilesOnly {
-                scope = "in saved player profiles"
-                resultArea = "Saved player profiles"
+                scope = request.region == nil ? "in saved player profiles" : "in the selection, saved player profiles"
+                if request.region == nil { resultArea = "Saved player profiles" }
             } else if request.scope == .wholeWorld, request.region == nil, bounds == nil {
                 scope = "in the current dimension"
                 resultArea = "Saved chunks · current dimension"
@@ -214,7 +240,7 @@ import WorldModel
             try await findProfiles(request, ticket: ticket, issues: issues)
             let currentRevision = await document.revision
             guard work.accepts(ticket) else { return }
-            guard currentRevision == revision else {
+            guard currentRevision == revision, currentProfileRevision?() == profileRevision else {
                 stale = true
                 status = "The document changed; search again for current results"
                 return
@@ -267,7 +293,8 @@ import WorldModel
                     let part = try await pool.runCancellable { check in
                         try ObjectSearch.search(
                             [column], text: request.text, kinds: request.kinds, region: request.region,
-                            cells: request.region == nil ? nil : request.cells, center: request.center, target: request.target, check: check)
+                            cells: request.region == nil ? nil : request.cells, center: request.center, target: request.target, shape: request.shape,
+                            thickness: request.thickness, check: check)
                     }
                     try accept(part, request: request, ticket: ticket)
                 }
@@ -311,7 +338,7 @@ import WorldModel
 
     private func accept(_ part: ObjectSearchResult, request: Request, ticket: LatestTask.Ticket) throws {
         guard work.accepts(ticket) else { throw CancellationError() }
-        partial.append(part, center: request.center)
+        partial.append(part, center: request.center, dimension: request.dimension)
     }
 
     @discardableResult private func publish(force: Bool = false) -> Bool {
@@ -326,25 +353,25 @@ import WorldModel
     {
         let words = ObjectSearch.words(request.text)
         let items = request.kinds.contains(.inventory) && request.includesPlayerItems && (request.target == nil || request.target?.kind == .item)
-        if !items, profile.cachedName != nil,
-            !ObjectSearch.matches(profile.name + " " + profile.id + " minecraft:player", words: words)
-        {
-            return ObjectSearchResult()
-        }
-        let player = try PlayerStorage.load(profile, check: check)
+        let player = try request.profiles[profile.id] ?? PlayerStorage.load(profile, check: check)
         if request.region != nil, player.dimension != request.dimension { return ObjectSearchResult() }
         var result = ObjectSearchResult()
         if items {
             result = try InventorySearch.search(
                 [], text: request.text, region: request.region, cells: request.region == nil ? nil : request.cells,
-                players: [player], center: request.center, exactID: request.target?.id, check: check)
+                players: [player], center: request.center, exactID: request.target?.id, shape: request.shape, thickness: request.thickness,
+                dimension: request.dimension, check: check)
         }
-        guard request.target == nil, request.kinds.contains(.players), ObjectSearch.matches(player.name + " " + player.id + " minecraft:player", words: words)
+        guard request.target == nil, request.kinds.contains(.players),
+            ObjectSearch.matches(
+                player.name + " " + player.id + " " + (EntityIdentity(player.player)?.uuid.uuidString ?? "") + " minecraft:player", words: words)
         else { return result }
-        guard let point = player.position else { throw WorldError.invalid("This player has no valid saved position") }
-        let block = BlockPosition(x: Int(floor(point.x)), y: Int(floor(point.y)), z: Int(floor(point.z)))
+        let point = player.position
+        let block = point.map { BlockPosition(x: Int(floor($0.x)), y: Int(floor($0.y)), z: Int(floor($0.z))) }
         if let region = request.region {
-            guard player.dimension == request.dimension, region.contains(block), request.cells?.contains(block) ?? true else { return result }
+            guard player.dimension == request.dimension, let block, request.shape.contains(block, in: region, thickness: request.thickness),
+                request.cells?.contains(block) ?? true
+            else { return result }
         }
         result.append(
             ObjectSearchResult(
@@ -352,7 +379,7 @@ import WorldModel
                     ObjectMatch(
                         id: 0, isCreature: false, identity: player.id, block: block, position: point,
                         label: player.name, playerID: player.id, dimension: player.dimension)
-                ], total: 1), center: request.center)
+                ], total: 1), center: request.center, dimension: request.dimension)
         return result
     }
 
@@ -378,12 +405,16 @@ import WorldModel
         let expected = generation ?? work.generation
         let current = await document.revision
         guard expected == work.generation else { return false }
-        guard !stale, current == revision else {
-            stale = true
-            status = "The document changed; search again before inspecting a result"
+        guard !stale, current == revision, currentProfileRevision?() == profileRevision else {
+            invalidateResults("The document changed; search again before inspecting a result")
             return false
         }
         return true
+    }
+
+    package func invalidateResults(_ message: String) {
+        stale = true
+        status = message
     }
 
     package func cancel() {
@@ -394,6 +425,10 @@ import WorldModel
             publish(force: true)
             status = "Stopped · partial · " + resultQuery + "\n" + summary(result ?? ObjectSearchResult(), scope: "in the chunks and profiles checked so far")
         }
+    }
+
+    package func playerDataChanged() {
+        if result != nil, currentProfileRevision?() != profileRevision { stale = true }
     }
 
     package func documentChanged(revision: UInt64) {

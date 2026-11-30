@@ -131,7 +131,7 @@ package enum AnvilWriter {
             func scheduleExternalRemoval(_ address: ColumnAddress) throws {
                 let external = regions.appendingPathComponent("c.\(address.x).\(address.z).mcc")
                 if let digest = try DurableFile.digest(external) {
-                    cleanup.append(FileWrite(file: external, data: nil, expected: digest))
+                    cleanup.append(FileWrite(file: external, data: nil, expected: digest, unreferencedChunk: address))
                 }
             }
             var externalCompressions: [ColumnAddress: UInt8] = [:]

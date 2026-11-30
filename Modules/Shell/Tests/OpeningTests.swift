@@ -79,7 +79,7 @@ final class OpeningTests: XCTestCase {
                         }
                         throw WorldError.invalid("Injected resource failure")
                     }, device: device, openedAt: 0, setup: setup, cache: nil, maps: maps, preferences: preferences, issues: issues, dialogs: dialogs,
-                    progress: { _ in }, publish: { _ in }, changed: {})
+                    progress: { _ in }, publish: { _, _ in }, changed: {})
                 XCTFail("Resource failure must reject scene preparation")
             } catch {
                 XCTAssertTrue(
@@ -90,7 +90,7 @@ final class OpeningTests: XCTestCase {
             source: opened.source, content: opened.content,
             prepareMaterials: { MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: [UInt8](repeating: 255, count: 1024))], layers: ["stone": 0]) },
             device: device, openedAt: 0, setup: setup,
-            cache: nil, maps: maps, preferences: preferences, issues: issues, dialogs: dialogs, progress: { _ in }, publish: { _ in }, changed: {})
+            cache: nil, maps: maps, preferences: preferences, issues: issues, dialogs: dialogs, progress: { _ in }, publish: { _, _ in }, changed: {})
         XCTAssertTrue(workspace.document === opened.content.document)
         let status = await workspace.document.status()
         XCTAssertEqual(status.revision, 1)

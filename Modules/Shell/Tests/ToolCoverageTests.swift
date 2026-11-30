@@ -41,20 +41,13 @@ final class ToolCoverageTests: XCTestCase {
         XCTAssertFalse(status.canUndo)
     }
 
-    func testExtrudeUsesSparseProfileAndSurfaceSelection() throws {
+    func testSurfaceSelectionPreservesTheSparseProfile() throws {
         let value = BlockClipboard(
             dataVersion: 3955, size: SIMD3(2, 1, 2), palette: [stone, BlockState.air], indices: [0, 1, BlockClipboard.omitted, 0], objects: [])
-        let result = try value.extruded(axis: .y, distance: -3)
-        XCTAssertEqual(result.size, SIMD3(2, 4, 2))
-        XCTAssertEqual(result.state(BlockPosition(x: 0, y: 3, z: 0)), stone)
-        XCTAssertNil(result.state(BlockPosition(x: 1, y: 3, z: 0)))
-        XCTAssertThrowsError(try value.extruded(axis: .x, distance: 2))
         let origin = BlockPosition(x: -12, y: -4, z: -9)
         XCTAssertEqual(
-            try result.surfaceCells(in: result.selection(at: origin)),
-            [
-                BlockPosition(x: -12, y: -1, z: -9), BlockPosition(x: -11, y: -1, z: -8),
-            ])
+            try value.surfaceCells(in: value.selection(at: origin)),
+            [BlockPosition(x: -12, y: -4, z: -9), BlockPosition(x: -11, y: -4, z: -8)])
     }
 
     func testSixMapProjectionsRoundTripAndExactSlice() throws {

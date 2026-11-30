@@ -1,0 +1,425 @@
+{
+  "task": "UNIFY27",
+  "date": "2026-11-25",
+  "status": "completed; targeted scope verified",
+  "decision": "docs/decisions/0708-one-copy-shell-and-structure-library.md",
+  "behavior": [
+    "One Copy command; Trim empty margins on Copy is an initially disabled Selection options setting. Captured source, trimming offset, typed NBT and clipboard freshness retained. Move always keeps full source coverage.",
+    "One Shell shape with Layers and explicit Clear inside for filling. Copy/Delete/Move use the Shell mask; explicit cells and predicates restrict the affected area. Shell and inner clearing share one Preview/Immediate/Undo command.",
+    "Inner clearing rejects changed cells containing quarantined block data, including records without known positions; excluded inner cells remain untouched. Inner chest data survives preservation and exact Undo after Save.",
+    "One Structures list for existing saved copies/legacy records and ordinary folder files. Common search/Open/Paste; saved tags/anchor/omitted cells retained. Folder review/in-pack marks retained. No automatic migration or user-source writes.",
+    "Structures also owns Save clipboard/name/tags/anchor. Saved files reports actual document saves only. Open saved copies creates an independent unsaved Isolate; Paste uses the saved anchor in the ordinary ray-placement path.",
+    "Closed/stale libraries and newer clipboard contents reject late loads before publication or placement. Bounded indexing/previews, shared workers, page 60 and image cache 64 retained.",
+    "Obsolete Nearby objects and Minecraft reference surfaces/adapter removed. Search and Wiki remain, including exact resource ID/kind, Back/history, item loot links and PNG texture export."
+  ],
+  "verification": {
+    "debug_unique_methods": 95,
+    "asan_methods": 27,
+    "debug_block": {
+      "command": "./dev test MaterialFillTests DefaultBlockEntityFillTests RegionEditInputTests EntityRemovalShapeTests ShellFillProtectionTests StructureCollectionIndexTests StructureLibraryTests CopyContentOwnershipTests UnifiedLibraryAndShellTests PreparedClipboardWorkflowTests ClipboardLifetimeTests StructureCollectionWorkflowTests SelectionActionsTests NumericParameterContextTests WikiResourceNavigationTests ResourceReferenceTextureTests ResourceLootPresentationTests/testItemOpensTheExactWikiTargetAndRespectsAnUnrelatedSheet CompletionTests/testLegacyFragmentFailuresReachIssuesWithTheirFullPaths CompletionTests/testLegacyFragmentCatalogReportsTheExactDamagedRecordAndKeepsOtherRecords CompletionTests/testDamagedFragmentIsReportedWithoutHidingValidRecords CompletionTests/testFragmentsRetainSparseCellsAndAnchor InterfaceTests/testInventoryCellsAndResourceListsUseCompactVisualEntries InterfaceTests/testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT InterfaceTests/testSelectionActionsKeepOnePropertiesEntryAndAllCommandsReachable MainMenuTests",
+      "status": "failed",
+      "pid": 83772,
+      "seconds": 87.8,
+      "started_utc": "20261125T133635.138641Z",
+      "head": "8463b2539cc5b1bd2a25808c6e771c2dac8cb5ca",
+      "source_sha256": "30a9d96f50cdc48035d6d8882aa5627427b47c868e6f9088116c2de585f7f61d",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "tools/minecraft/PackInventoryLoadProbe.java"
+      ],
+      "directory": "<PROJECT>/build/dev/runs/20261125T133635.138641Z-1b614c",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 83780,
+          "seconds": 18.814,
+          "log": "<PROJECT>/build/dev/runs/20261125T133635.138641Z-1b614c/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 41,
+            "passedTests": 41,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 205043044352,
+            "build_bytes": 14153109504,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 84257,
+          "seconds": 68.596,
+          "log": "<PROJECT>/build/dev/runs/20261125T133635.138641Z-1b614c/tests.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 54,
+            "passedTests": 51,
+            "failedTests": 3,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqualWithAccuracy failed: (\"2.1\") is not equal to (\"8.125\") +/- (\"0.0001\") - Field nil = 2.1, editor = 8.125, target = false, preview = SIMD3<Double>(8.125, 1.0, 2.5), status = Transform entity · selection (2, 1, 2) to (8, 1, 2): Entity DataVersion does not match its destination; version conversion is not supported",
+                "targetName": "StructuraTests",
+                "testIdentifier": 37,
+                "testIdentifierString": "SelectionActionsTests/testEntityReturnCreatesOneMoveAndStaleInputCannotMoveAnotherEntity()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/SelectionActionsTests/testEntityReturnCreatesOneMoveAndStaleInputCannotMoveAnotherEntity",
+                "testName": "testEntityReturnCreatesOneMoveAndStaleInputCannotMoveAnotherEntity()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"Optional(\"minecraft:air\")\") is not equal to (\"Optional(\"minecraft:chest\")\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 50,
+                "testIdentifierString": "UnifiedLibraryAndShellTests/testOneLibraryPastesBothKindsAtTheirAnchorsAndOpensSavedCopiesWithoutChangingSources()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/UnifiedLibraryAndShellTests/testOneLibraryPastesBothKindsAtTheirAnchorsAndOpensSavedCopiesWithoutChangingSources",
+                "testName": "testOneLibraryPastesBothKindsAtTheirAnchorsAndOpensSavedCopiesWithoutChangingSources()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"[\"Copy to Isolate\", \"Export structure\", \"Properties\", \"Paste · ⌘V\", \"Export 3D model\", \"Delete selection\", \"Replace blocks\", \"Copy · ⌘C\", \"Selection options\", \"Move\", \"Frame selection · F\"]\") is not equal to (\"[\"Copy · ⌘C\", \"Move\", \"Copy to Isolate\", \"Selection options\", \"Copy trimmed\", \"Properties\", \"Export structure\", \"Replace blocks\", \"Export 3D model\", \"Paste · ⌘V\", \"Delete selection\", \"Frame selection · F\"]\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 11,
+                "testIdentifierString": "InterfaceTests/testSelectionActionsKeepOnePropertiesEntryAndAllCommandsReachable()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testSelectionActionsKeepOnePropertiesEntryAndAllCommandsReachable",
+                "testName": "testSelectionActionsKeepOnePropertiesEntryAndAllCommandsReachable()"
+              }
+            ]
+          },
+          "storage": {
+            "free_bytes": 205048512512,
+            "build_bytes": 14153297920,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    "corrected_debug_methods": {
+      "command": "./dev test SelectionActionsTests/testEntityReturnCreatesOneMoveAndStaleInputCannotMoveAnotherEntity UnifiedLibraryAndShellTests/testOneLibraryPastesBothKindsAtTheirAnchorsAndOpensSavedCopiesWithoutChangingSources InterfaceTests/testSelectionActionsKeepOnePropertiesEntryAndAllCommandsReachable",
+      "status": "passed",
+      "pid": 84470,
+      "seconds": 24.661,
+      "started_utc": "20261125T133955.348795Z",
+      "head": "8463b2539cc5b1bd2a25808c6e771c2dac8cb5ca",
+      "source_sha256": "9e66c75fb9b14ab421373ebe2d1458998a4fb141aa5b90a81557644e35cccd47",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261125T133955.348795Z-36d7cb",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 84478,
+          "seconds": 24.297,
+          "log": "<PROJECT>/build/dev/runs/20261125T133955.348795Z-36d7cb/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 204860317696,
+            "build_bytes": 14226345984,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    "asan": {
+      "command": "./dev test --asan ShellFillProtectionTests MaterialFillTests DefaultBlockEntityFillTests StructureLibraryTests CopyContentOwnershipTests UnifiedLibraryAndShellTests",
+      "status": "changed",
+      "pid": 84518,
+      "seconds": 90.175,
+      "started_utc": "20261125T134100.317948Z",
+      "head": "8463b2539cc5b1bd2a25808c6e771c2dac8cb5ca",
+      "source_sha256": "9e66c75fb9b14ab421373ebe2d1458998a4fb141aa5b90a81557644e35cccd47",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/Document/Sources/InventoryEditing.swift",
+        "Modules/Engine/Minecraft/Sources/ContainerSchema.swift",
+        "Modules/Features/DataEditing/Sources/InventoryGridData.swift"
+      ],
+      "directory": "<PROJECT>/build/dev/runs/20261125T134100.317948Z-d8d196",
+      "reason": "Sources changed during the run; results do not verify the current snapshot.",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 84526,
+          "seconds": 47.859,
+          "log": "<PROJECT>/build/dev/runs/20261125T134100.317948Z-d8d196/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 23,
+            "passedTests": 23,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 204860420096,
+            "build_bytes": 14227116032,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 85057,
+          "seconds": 41.951,
+          "log": "<PROJECT>/build/dev/runs/20261125T134100.317948Z-d8d196/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 4,
+            "passedTests": 4,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 204825554944,
+            "build_bytes": 14228221952,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    "scope": "95 distinct selected Debug methods passed across the block and three corrected-method reruns; 27 selected ASan methods passed. This is targeted headless/offscreen evidence, not a clean whole-tree, live-input, Release or full-matrix claim.",
+    "source_guard_review": [
+      "Debug block guard recorded only tools/minecraft/PackInventoryLoadProbe.java, an unrelated native inventory investigation. All 41 package tests passed; 51 of 54 hosted tests passed, with three later corrected and passed on an unchanged snapshot.",
+      "ASan tests all passed but the whole-tree guard marked changed for InventoryEditing.swift, ContainerSchema.swift and InventoryGridData.swift. Their diffs concern inventory slot ranges/validation for pack animals and player containers, outside this command/library block.",
+      "All 46 task-touched live Swift files match the ASan starting snapshot after completion. The 3-method Debug correction ran with sources_unchanged=true. No additional broad rebuild was used for unrelated concurrent work."
+    ],
+    "current_task_source_hashes_match_asan": true,
+    "quick_gate": {
+      "command": "./dev check --quick",
+      "status": "passed",
+      "pid": 85600,
+      "seconds": 39.694,
+      "started_utc": "20261125T134559.454844Z",
+      "head": "8463b2539cc5b1bd2a25808c6e771c2dac8cb5ca",
+      "source_sha256": "f0b6590fe4e8e61c3ebcaf5e2fcb7a03f56ea802364ccf7c05b5f18ce9253450",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261125T134559.454844Z-9961f6",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 85606,
+          "seconds": 0.031,
+          "log": "<PROJECT>/build/dev/runs/20261125T134559.454844Z-9961f6/repository-policy.log",
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 85608,
+          "seconds": 5.239,
+          "log": "<PROJECT>/build/dev/runs/20261125T134559.454844Z-9961f6/source-format.log",
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 85804,
+          "seconds": 7.2,
+          "log": "<PROJECT>/build/dev/runs/20261125T134559.454844Z-9961f6/architecture.log",
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 85805,
+          "seconds": 0.167,
+          "log": "<PROJECT>/build/dev/runs/20261125T134559.454844Z-9961f6/module-map.log",
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 85806,
+          "seconds": 25.775,
+          "log": "<PROJECT>/build/dev/runs/20261125T134559.454844Z-9961f6/tool-tests.log",
+          "tests": null
+        }
+      ]
+    },
+    "record_retention": "Compact results and actual source hashes captured from completed run.json/sources.json before shared five-run pruning; run directories may no longer be retained."
+  },
+  "retries": [
+    {
+      "reason": "A new protection test found an actual gap: Shell inner clearing could change a cell with quarantined block data. Added a per-changed-inner-cell guard; known/unknown positions, excluded cells and predicates are now covered.",
+      "run": {
+        "command": "./dev test MaterialFillTests DefaultBlockEntityFillTests RegionEditInputTests EntityRemovalShapeTests ShellFillProtectionTests StructureCollectionIndexTests StructureLibraryTests CopyContentOwnershipTests UnifiedLibraryAndShellTests PreparedClipboardWorkflowTests ClipboardLifetimeTests StructureCollectionWorkflowTests SelectionActionsTests NumericParameterContextTests WikiResourceNavigationTests ResourceReferenceTextureTests ResourceLootPresentationTests/testItemOpensTheExactWikiTargetAndRespectsAnUnrelatedSheet CompletionTests/testLegacyFragmentFailuresReachIssuesWithTheirFullPaths CompletionTests/testLegacyFragmentCatalogReportsTheExactDamagedRecordAndKeepsOtherRecords CompletionTests/testDamagedFragmentIsReportedWithoutHidingValidRecords CompletionTests/testFragmentsRetainSparseCellsAndAnchor InterfaceTests/testInventoryCellsAndResourceListsUseCompactVisualEntries InterfaceTests/testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT InterfaceTests/testSelectionActionsKeepOnePropertiesEntryAndAllCommandsReachable MainMenuTests",
+        "status": "failed",
+        "pid": 83178,
+        "seconds": 29.836,
+        "started_utc": "20261125T133431.493299Z",
+        "head": "8463b2539cc5b1bd2a25808c6e771c2dac8cb5ca",
+        "source_sha256": "af4b686c9a969e128472c49134a55b7e89f2087615e00cc852f2098d83c232bf",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261125T133431.493299Z-29aa5a",
+        "steps": [
+          {
+            "name": "package-tests",
+            "status": "failed",
+            "pid": 83186,
+            "seconds": 29.478,
+            "log": "<PROJECT>/build/dev/runs/20261125T133431.493299Z-29aa5a/package-tests.log",
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 41,
+              "passedTests": 40,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "assertionFailures": 3,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[DocumentTests.ShellFillProtectionTests testClearInsideIncludesProtectedInnerCellsWhileAnOuterShellLeavesTheirDataUntouched]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            },
+            "storage": {
+              "free_bytes": 205069217792,
+              "build_bytes": 14152192000,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            }
+          }
+        ]
+      }
+    },
+    {
+      "reason": "Three hosted assertions needed updating: removed Copy trimmed expectation; test entity was read without its source DataVersion after native-version enforcement; the new library test passed an anchor destination to a low-level origin-based stamp overload. Updated expectations/version and used the actual ray-placement path. All three reran and passed; no production version/anchor guard was weakened.",
+      "followup_command": "./dev test SelectionActionsTests/testEntityReturnCreatesOneMoveAndStaleInputCannotMoveAnotherEntity UnifiedLibraryAndShellTests/testOneLibraryPastesBothKindsAtTheirAnchorsAndOpensSavedCopiesWithoutChangingSources InterfaceTests/testSelectionActionsKeepOnePropertiesEntryAndAllCommandsReachable"
+    },
+    {
+      "reason": "The final shared format gate found a long line in concurrent InventoryGridData.swift changes. Ran the existing Swift formatter on that file only, preserving all behavior. The common quick gate then passed; no application rebuild was needed for formatting.",
+      "run": {
+        "command": "./dev check --quick",
+        "status": "failed",
+        "pid": 85349,
+        "seconds": 5.483,
+        "started_utc": "20261125T134451.685500Z",
+        "head": "8463b2539cc5b1bd2a25808c6e771c2dac8cb5ca",
+        "source_sha256": "21ed2b64810982486f6bc027d12bbe04d7b20e20a1438614bad42b031394b4b0",
+        "sources_unchanged": true,
+        "directory": "<PROJECT>/build/dev/runs/20261125T134451.685500Z-b1f7e9",
+        "steps": [
+          {
+            "name": "repository-policy",
+            "status": "passed",
+            "pid": 85355,
+            "seconds": 0.032,
+            "log": "<PROJECT>/build/dev/runs/20261125T134451.685500Z-b1f7e9/repository-policy.log",
+            "tests": null
+          },
+          {
+            "name": "source-format",
+            "status": "failed",
+            "pid": 85357,
+            "seconds": 5.234,
+            "log": "<PROJECT>/build/dev/runs/20261125T134451.685500Z-b1f7e9/source-format.log",
+            "tests": null
+          }
+        ]
+      }
+    }
+  ],
+  "snapshot": {
+    "head": "8463b2539cc5b1bd2a25808c6e771c2dac8cb5ca",
+    "scoped_diff_sha256": "3f6ad0c8f6961ba1ba1a6dacadddb73db856b32a3f89f95c6b4bf2455df2776f",
+    "source_sha256": {
+      "Modules/Package.swift": "f4d0d5add6c63ff8b91168997994f7cd74e7867bfc3f30c5263dd24a9ebe988e",
+      "Modules/Engine/WorldFiles/Sources/FileCatalog.swift": "39d0208b4ef53ebb1dd8c697dfb8cc324b793146edd2473c9cec3f27778b8933",
+      "Modules/Engine/WorldFiles/Sources/FragmentLibrary.swift": "bd54764781b44ae282aaacfe0ab8939adfe7cda6a5f2ce638c827fe27ce725f7",
+      "Modules/Engine/Voxel/Sources/SelectionShape.swift": "04b8e20d8c7fdfb24babb188bd4966455d0ca21ac44a1d67b60a8938caccc4aa",
+      "Modules/Engine/Voxel/Sources/RegionEdit.swift": "07033d715b2946855646842375c802ccec97541a9720a01b6e9151b1e2e26470",
+      "Modules/Engine/Voxel/Sources/BlockFill.swift": "d3a84fcb45f2437fb956e232b638eae1687348c13228651cf9a2059987541da2",
+      "Modules/Engine/Document/Sources/EditPreparation.swift": "d67aef78060e6a454c1bebd10db7a48d9f1504c7c031ca7f7966c88c53e77985",
+      "Modules/Engine/Document/Sources/DocumentEditing.swift": "0026b287932cc86006612035932d1b6230600f2eb1461867e19b436df6fc489b",
+      "Modules/Engine/Document/Tests/ShellFillProtectionTests.swift": "3091727771273eeb7de53f99bda9f3ae45789645da3ba2cd2a0c170e02067178",
+      "Modules/Engine/Document/Tests/RegionEditInputTests.swift": "e1bef095863fbdfde8895d0ae122a9cc3db69688818ca057f81a26deb993d510",
+      "Modules/Engine/Document/Tests/EntityRemovalShapeTests.swift": "7bf0d05f9f616f28c170cf6eb43506167fa6f713105328e573c796fd13d68b06",
+      "Modules/Engine/Voxel/Tests/MaterialFillTests.swift": "634167cf8c3cb39c6105bbc79c1be03f01ada647baf316b728564d0c175ba1be",
+      "Modules/Engine/Voxel/Tests/DefaultBlockEntityFillTests.swift": "cbbac6db8e823bc9f12a7802a69383359fd26c2047ae3d8a5c84c304b813e29d",
+      "Modules/Features/Editing/Sources/EditingSelectionModel.swift": "a992a42f3870bb038d5733e97fb7d34743429152a214884d882ea3a264b3d8a9",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "4f10205e88d2776e91266ba48901de6b117898a765939a3c41b19151e3de82c4",
+      "Modules/Features/Editing/Sources/EditingMaterialModel.swift": "1e9d9823218533de03a60ef302ca41dd60c961692e87b363e749cf512b1e32b0",
+      "Modules/Features/Editing/Sources/EditingFragments.swift": "8546de9ffe709e5e93d6e685aa7986d888810e0be537bc86138abe6405d89b6d",
+      "Modules/Features/Editing/Composition/SelectionEditor.swift": "dc1f38bd9c2b8e022c3bcaa0e43fd58daa5e39cfd02c11606420129912dbf814",
+      "Modules/Features/Editing/Composition/FilesWorkspace.swift": "aa1ef66918bed8870f1374b551a9206db33eb7dd9d78f809229b139268441bf4",
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "f555ae29a4868eac4d9f7cd5d00fb472e8c70702b3d4125ae91edaf6060fdd6e",
+      "Modules/Features/Workshop/Sources/StructureCollectionIndex.swift": "c16947dcfe16ae32013b96f1ae35797a3e0072d59b404085b95ab8270ff3aaff",
+      "Modules/Features/Workshop/Sources/StructureCollection.swift": "e330de8401f5167055caaabc7635bdf9e618612ef8801a58019336b70828d792",
+      "Modules/Features/Workshop/Sources/StructureCollectionPreview.swift": "38ba7dd739439b3f3e91238a8f169b97969d749ca795c3cbefc6c88f8ce15324",
+      "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "ff5cea08447a726ac291e6c3dd4ed45df07d4228f682d18037c831d8a67c7ae6",
+      "Modules/Features/Workshop/Composition/StructureCollectionPanel.swift": "3b7e5ef28f31ffd870c6c33770d0efdad5af56476831070e295cae356bee71f3",
+      "Modules/Features/Workshop/Composition/IsolateRoomActions.swift": "7f56d9ab0475f7da8a7d5ea8c93a843e89e7c654844dadf34605d9696797dafe",
+      "Modules/Features/Workshop/Tests/StructureLibraryTests.swift": "514aee3f79b7c6e9bea14acf7b466eaf89f3647ed5fa1760da956896d31808c8",
+      "Modules/UI/DataUI/Sources/ResourceReference.swift": "97e32d0d6819a2d031a38d6d2ceab8082e958e233b7f219ae0d62f035e0b614a",
+      "Modules/Shell/Sources/App/WorkspaceInspector.swift": "b745d7980c3d63ef60250f13b81ae2ad35a17ecbe3fb2c1b62fe26a35c109fda",
+      "Modules/Shell/Sources/App/ApplicationMenu.swift": "ce143c9ae3548538e122c5f0bc0472cefa4bfe7e81d14a3b35f1a671f0e4a011",
+      "Modules/Shell/Sources/App/SelectionMenuPresenter.swift": "61623e36bc96e4803c468eafeba8281205e2637adf51fd0122a0c66e8ee588f7",
+      "Modules/Shell/Sources/App/WorkspaceSheets.swift": "7e4877dafad5ff8dcfb5ee7f41fac1b4135d74bf7236d0f6594eb64b81e45fe4",
+      "Modules/Shell/Sources/App/WorkspaceSheetContent.swift": "b86a7449a67ed2594140f366decf92046e444cbb4d1f6f67fbb3cc460a100938",
+      "Modules/Shell/Sources/App/ResourceTextureExport.swift": "d9cbce7b9c75b53571239f8cb92c785da68d8c5a6ec1238553f3bec12b8f8a91",
+      "Modules/Shell/Sources/App/DocumentSession.swift": "3ac61d83f75e043f37b99d2ed125cefafa734604dc70b9331fe6222457f0b796",
+      "Modules/Shell/Tests/WikiResourceNavigationTests.swift": "7dcdb37df2cc7a78fd494e25006df9f57ec7b6834190d84a95d81ae39492cfef",
+      "Modules/Shell/Tests/ResourceReferenceTextureTests.swift": "511172a934cbd25490f7a15fa7749cd401251d61d996e78dd73e8e87eca886e6",
+      "Modules/Shell/Tests/ResourceLootPresentationTests.swift": "76e8e70a2453a59e34ff23468097607ad16b1a85e29ed8c9a918f17775a6bc04",
+      "Modules/Shell/Tests/ClipboardLifetimeTests.swift": "e7afa93dfbb89af7712193bcd4957b6819ec71943588d242c4a8e7f593fafad2",
+      "Modules/Shell/Tests/PreparedClipboardWorkflowTests.swift": "72e01fac97c8d01548bb193ccebc7f7f2aaff149e3e38a7b01c8c4ed668a30cb",
+      "Modules/Shell/Tests/InterfaceTests.swift": "3d5365e95b219e118a769da1f3698d20af3dff5c208977afd2baa891f5e90289",
+      "Modules/Shell/Tests/CompletionTests.swift": "cacab63c159a9bf0a0c066fcd128081af054d1fad658e80459f25d02571ebed9",
+      "Modules/Shell/Tests/NumericParameterContextTests.swift": "4cd719f83b7ce9606a8623ec22ad9280cb9cd65f696e8950d7f11c2269691935",
+      "Modules/Shell/Tests/StructureCollectionWorkflowTests.swift": "fd3a67dba410eac790f6db7c8e48def1f3538e2b214001ac31618e2fa14aa2da",
+      "Modules/Shell/Tests/UnifiedLibraryAndShellTests.swift": "6696b66cbb87ce39a9de474f91565467c44ed73941449457edc18bbe6d6c7020",
+      "Modules/Shell/Tests/SelectionActionsTests.swift": "b0ecb6a58c0c957a692c84d56e3abf60ec691988936eb467bac862b56d1b130b"
+    },
+    "removed_paths": [
+      "Modules/Features/Inspection/Composition/NearbyObjectsPanel.swift",
+      "Modules/UI/DataUI/Sources/ResourceGuidePanel.swift",
+      "Modules/Shell/Tests/ReferenceWikiNavigationTests.swift"
+    ]
+  },
+  "resources": {
+    "jobs": 2,
+    "cache": "Existing shared build/dev/derived caches; no isolated project copy, new scratch path or downloads.",
+    "preflight": "About 190 GiB free; build about 13.2 GiB. Shared runner enforced 30 GiB free / 20 GiB build before each heavy step.",
+    "source_writes": "Only temporary fixture worlds and records in tests. No user worlds/sources migrated or rewritten.",
+    "cleanup": "No project copies or new caches created. Failed xcresult was already removed by shared retention; successful xcresults removed by runner."
+  },
+  "limitations": [
+    "No visible windows, live pointer/focus acceptance, Release or full test matrix.",
+    "Full tree contains concurrent changes owned by other chats; their verification is not claimed."
+  ],
+  "static_checks": [
+    "git diff --check passed",
+    "python3 tools/agent-map.py --check passed",
+    "docs/plan.md: 59 lines, below 12 KiB",
+    "./dev check --quick passed: repository policy, source format, architecture, module map and tools"
+  ],
+  "naming_followup_2026_11_25": {
+    "change": "During the next requested duplication audit, two remaining context-menu names Structure collection were changed to the already accepted Structures. Updated the Isolate hint and existing layout expectation. No operation, routing or data behavior changed.",
+    "checks": "Existing Swift formatter and git diff --check passed; production-source search has no remaining Structure collection / Fragment library labels. Application tests were not rerun for this local text correction.",
+    "source_sha256": {
+      "Modules/Shell/Sources/App/WorkspaceToolbar.swift": "40a707e53aa46ae26bb2ea59137d1876722f3bb61b6e0470f54944b0eaae4d97",
+      "Modules/Shell/Sources/App/WorkspaceWindowToolbar.swift": "255342ef4a22bbf2f6f7cff91a9269ca8b84fc4f1765ef16e75e7fcbc194b412",
+      "Modules/Shell/Tests/InterfaceTests.swift": "770f2138f4df3a4a50beea2f426ebc18d81e9823f0e7e8359b724c452c243c3e"
+    },
+    "scope": "Earlier test snapshots remain recorded as run; these later text/expectation hashes are separate."
+  }
+}

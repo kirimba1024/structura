@@ -11,12 +11,6 @@ import Voxel
 import WorldModel
 
 @MainActor final class SelectionModelCanvas: NSView {
-    private struct AnimationFrame: Equatable {
-        let textures: Int
-        let entities: Int
-        let playback: Int
-    }
-
     private let session: DocumentSession
     private let presentation: ModelPresentation
     private let surface = MetalSurface()
@@ -40,8 +34,7 @@ import WorldModel
     private var prepared: RenderModel?
     private weak var installedRenderer: MetalRenderer?
     private var generation: UInt64 = 0
-    private var drawn: (revision: Int, orbit: ModelOrbit, size: CGSize, animation: AnimationFrame, mode: SelectionViewMode)?
-    var playback: ModelPlayback?
+    private var drawn: (revision: Int, orbit: ModelOrbit, size: CGSize, textureTick: Int, mode: SelectionViewMode)?
     private(set) var rendering: (revision: Int, renderer: MetalRenderer, task: Task<Void, Never>)?
     var transparentBackground = false {
         didSet {
@@ -89,25 +82,6 @@ import WorldModel
         let rotating = !reduceMotion && allowsRotation && !dragging && !presentation.rotationPaused && presentation.mode == .model
         if rotating { orbit.advance(delta) }
         return rotating
-    }
-
-    func motion(at time: Double) -> (time: Double, entityTime: Double, textures: Bool, entities: Bool, hurt: Float?) {
-        let enabled = !reduceMotion
-        let matches =
-            playback.map { value in
-                guard value.target != nil else { return value.clip == .idle || value.clip == .still }
-                guard let editing = session.editing, !presentation.running, value.entityKey(in: editing) != nil else { return false }
-                return value.target?.modelRevision == nil || value.target?.modelRevision == presentation.modelRevision
-            } ?? true
-        return (
-            enabled ? time : 0,
-            enabled ? playback?.time(at: time) ?? time : 0,
-            enabled && session.viewOptions.animatedTextures,
-            enabled && matches && (playback.map { $0.clip != .still && $0.clip != .hurt } ?? (presentation.model?.hasIdleAnimation == true))
-                && presentation.model?.motions.isEmpty == false,
-            enabled && !presentation.running
-                ? session.editing.flatMap { playback?.modelHurtProgress(in: $0, revision: presentation.modelRevision, at: time) } : nil
-        )
     }
 
     override func viewDidMoveToWindow() {
@@ -161,9 +135,7 @@ import WorldModel
         guard let model = presentation.model, presentation.mode == .model, presentation.failure == nil else { return .paused }
         if dragging { return .interactive }
         let rotating = allowsRotation && !presentation.rotationPaused
-        let animated =
-            model.hasAnimatedTextures && session.viewOptions.animatedTextures
-            || (playback.map { $0.isPlaying(at: CACurrentMediaTime()) } ?? model.hasIdleAnimation)
+        let animated = model.hasAnimatedTextures && session.viewOptions.animatedTextures
         if !reduceMotion && (rotating || animated) { return .animation }
         _ = presentation.orbit
         return .onDemand
@@ -211,16 +183,10 @@ import WorldModel
             return
         }
         let size = bounds.size
-        let motion = motion(at: time)
-        let animation = AnimationFrame(
-            textures: model.hasAnimatedTextures && motion.textures ? Int(motion.time * 20) : 0,
-            entities: motion.entities || motion.hurt != nil ? Int(motion.entityTime * 60) : 0,
-            playback: reduceMotion ? 0 : playback?.revision ?? 0)
-        if !install, let drawn, drawn.orbit == orbit, drawn.size == size, drawn.animation == animation, drawn.mode == presentation.mode {
-            let animating =
-                !reduceMotion
-                && (model.hasAnimatedTextures && motion.textures || motion.entities && playback?.paused != true
-                    || playback.map { $0.clip == .hurt && !$0.paused } == true)
+        let animatedTextures = !reduceMotion && session.viewOptions.animatedTextures
+        let animating = model.hasAnimatedTextures && animatedTextures
+        let textureTick = animating ? Int(time * 20) : 0
+        if !install, let drawn, drawn.orbit == orbit, drawn.size == size, drawn.textureTick == textureTick, drawn.mode == presentation.mode {
             if !rotating && !animating { presentationID = nil }
             return
         }
@@ -228,9 +194,7 @@ import WorldModel
         var frame = ModelFrame(
             texture: texture, drawable: drawable,
             eye: orbit.eye(center: model.center, halfExtent: model.halfExtent, aspect: aspect, projectionTangent: CameraSnapshot.tangent), center: model.center,
-            aspect: aspect, animatedTextures: motion.textures, animatedEntities: motion.entities, time: motion.time, entityTime: motion.entityTime,
-            hurtProgress: motion.hurt,
-            transparentBackground: transparentBackground, entityClip: playback?.clip ?? .idle, entityClipTime: playback?.position(at: time))
+            aspect: aspect, animatedTextures: animatedTextures, time: reduceMotion ? 0 : time, transparentBackground: transparentBackground)
         if presentationID == nil { presentationID = UUID() }
         frame.presentationID = presentationID
         frame.presentationIsPrimary = !session.showsScene
@@ -238,7 +202,7 @@ import WorldModel
         frame.presentationActivity = surface.currentActivity.rawValue
         frame.targetFPS = surface.targetFPS > 0 ? surface.targetFPS : nil
         frame.requestedAt = time
-        let nextDrawn = (revision, orbit, size, animation, presentation.mode)
+        let nextDrawn = (revision, orbit, size, textureTick, presentation.mode)
         let key = ModelFrameKey(renderer: renderer, content: .selection(revision), generation: generation)
         rendering = (
             revision, renderer,
@@ -340,7 +304,6 @@ struct SelectionModelView: NSViewRepresentable {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let session: DocumentSession
     @Bindable var presentation: ModelPresentation
-    var playback: ModelPlayback? = nil
     var allowsRotation = true
     var transparentBackground = false
     func makeNSView(context: Context) -> SelectionModelCanvas {
@@ -355,7 +318,6 @@ struct SelectionModelView: NSViewRepresentable {
         view.transparentBackground = transparentBackground
         view.reduceMotion = reduceMotion
         view.allowsRotation = allowsRotation
-        view.playback = playback
         view.invalidateSurface()
     }
 }

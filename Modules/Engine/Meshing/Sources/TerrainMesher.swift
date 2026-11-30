@@ -30,8 +30,14 @@ package struct TerrainPacket: Sendable {
         "Fluid heights and flow are approximate because native block properties are unavailable for these resources."
     package static let unverifiedLightingIssue =
         "Some blocks use approximate lighting because native state properties are unavailable for these resources."
+    private static let approximateModelLightingPrefix = "Smooth lighting is approximate for "
+
     package static func approximateModelLightingIssue(for name: String) -> String {
-        "Smooth lighting is approximate for \(name) because its model has non-axis-aligned geometry."
+        "\(approximateModelLightingPrefix)\(name) because its model has non-axis-aligned geometry."
+    }
+
+    package static func isApproximateModelLightingIssue(_ message: String) -> Bool {
+        message.hasPrefix(approximateModelLightingPrefix)
     }
     package let address: ColumnAddress
     package let opaque: [TerrainQuad]
@@ -45,13 +51,14 @@ package struct TerrainPacket: Sendable {
     package var overlays: [TerrainQuad] = []
     package var issues: Set<String> = []
     package var missingSavedLight: Bool { issues.contains(Self.missingSavedLightIssue) }
-    package var motions: [EntityPartMotion] = []
+    package var billboards: [EntityBillboard] = []
     package var weather: [WeatherColumn] = []
+    package var meshedSections = 0
     package var effects: [EntityEffect] = []
     package var byteCount: Int {
         (opaque.count + translucent.count + overlays.count) * MemoryLayout<TerrainQuad>.stride + objects.count * MemoryLayout<ObjectQuad>.stride
             + entityRanges.reduce(0) { $0 + MemoryLayout<EntityMeshRange>.stride + $1.key.count }
-            + motions.reduce(0) { $0 + $1.byteCount }
+            + billboards.count * MemoryLayout<EntityBillboard>.stride
             + weather.count * MemoryLayout<WeatherColumn>.stride
             + effects.count * (MemoryLayout<EntityEffect>.stride + 32)
     }
@@ -61,7 +68,7 @@ package struct TerrainPacket: Sendable {
             objects.capacity * MemoryLayout<ObjectQuad>.stride + entityRanges.capacity * MemoryLayout<EntityMeshRange>.stride
             + entityRanges.reduce(0) { $0 + $1.key.count }
         let auxiliary =
-            (motions.capacity - motions.count) * MemoryLayout<EntityPartMotion>.stride + motions.reduce(0) { $0 + $1.byteCount }
+            billboards.capacity * MemoryLayout<EntityBillboard>.stride
             + weather.capacity * MemoryLayout<WeatherColumn>.stride + effects.capacity * (MemoryLayout<EntityEffect>.stride + 32)
         let names = approximateStates.reduce(0) { $0 + $1.utf8.count + 32 } + issues.reduce(0) { $0 + $1.utf8.count + 32 }
         return quads + objectBytes + auxiliary + names + 256
@@ -194,10 +201,12 @@ package enum TerrainMesher {
                 ?? page.indices.map { palette[Int($0)] }
         }
         let offsets = SectionHalo.neighbors
+        var meshedSections = 0
         for sy in sections {
             try check()
             let palette = prepared[column.address]![sy]!
             if palette.allSatisfy({ air[Int($0)] && fluidKinds[Int($0)] == 0 }) { continue }
+            meshedSections += 1
             let sectionCells = cells[sy]!
             let halo = try buildHalo(section: sy, address: column.address, columns: columns, palettes: prepared, center: cells, check: check)
             let surfaceHalo =
@@ -365,7 +374,7 @@ package enum TerrainMesher {
                                 translucent.append(quad)
                             } else {
                                 opaque.append(quad)
-                                if block.surfaceRule == nil, block.kind == .cutout { appendBack(quad, face: face, coverage: .full) }
+                                if block.emitsBackFaces, block.kind == .cutout { appendBack(quad, face: face, coverage: .full) }
                             }
                         }
                     } else {
@@ -394,7 +403,7 @@ package enum TerrainMesher {
                                     translucent.append(quad)
                                 } else {
                                     opaque.append(quad)
-                                    if block.surfaceRule == nil, face.doubleSided {
+                                    if block.emitsBackFaces, face.doubleSided {
                                         if let side = face.cull { appendBack(quad, face: side, coverage: face.coverage) } else { opaque.append(quad.reversed) }
                                     }
                                 }
@@ -427,6 +436,7 @@ package enum TerrainMesher {
         var packet = TerrainPacket(
             address: column.address, opaque: mergedOpaque, translucent: mergedTranslucent,
             minimumY: minimumY, maximumY: maximumY, sourceFingerprint: column.fingerprint, approximateStates: approximations)
+        packet.meshedSections = meshedSections
         packet.overlays = mergedOverlays
         packet.weather = try WeatherColumns.build(column, materials: materials, check: check)
         packet.issues.formUnion(column.lightIssues ?? [])

@@ -81,7 +81,7 @@ import simd
             return directions.map { direction in
                 ModelFrame(
                     texture: target, eye: center + simd_normalize(direction) * distance, center: center, aspect: 1,
-                    animatedTextures: false, animatedEntities: false, time: 0)
+                    animatedTextures: false, time: 0)
             }
         }
     }

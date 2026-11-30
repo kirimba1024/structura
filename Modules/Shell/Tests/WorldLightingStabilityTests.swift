@@ -397,14 +397,14 @@ import XCTest
         let face = [PreviewVertex](repeating: vertex, count: Int(RenderPreviewVertexCount))
         var mode = face
         var flags = face
-        var motion = face
+        var billboard = face
         var nonfinite = face
         mode[3] = PreviewVertex(position: vertex.position, texture: SIMD4(0, 0, 1, Float(RenderPreviewRemoved)), color: vertex.color)
         flags[4] = PreviewVertex(position: .zero, texture: vertex.texture, color: vertex.color)
-        motion[0] = PreviewVertex(
-            position: vertex.position, texture: SIMD4(0, 0, 1, Float(RenderPackPreviewReference(0, RenderMotionLimit + 1, 0))), color: vertex.color)
+        billboard[0] = PreviewVertex(
+            position: vertex.position, texture: SIMD4(0, 0, 1, Float(RenderPackPreviewReference(0, RenderBillboardLimit + 1, 0))), color: vertex.color)
         nonfinite[5] = PreviewVertex(position: vertex.position, texture: SIMD4(0, 0, 1, Float.infinity), color: vertex.color)
-        for vertices in [Array(face.dropLast()), mode, flags, motion, nonfinite] {
+        for vertices in [Array(face.dropLast()), mode, flags, billboard, nonfinite] {
             do {
                 _ = try await scene.renderer.preparePreview(PreviewGeometry(vertices: vertices, origin: .zero, changedCells: 0))
                 XCTFail("Invalid preview face was accepted")
@@ -468,15 +468,55 @@ import XCTest
         await scene.renderer.finish()
     }
 
-    func testUnavailableSavedLightUsesEditorLightingAcrossTimesAndTerrainPaths() async throws {
-        let scene = try LightingStabilityScene()
-        try await scene.install(lava: false, saved: false)
+    func testUnavailableOverworldLightMatchesTheSkyAcrossAChunkSeamAndKeepsLocalShadow() async throws {
+        let scene = try LightingStabilityScene(focus: SIMD3(-256, 1, 0.5), brightness: 0.23)
+        let front = UInt32(1) | 4 << RenderTerrainFaceShift
+        let covered = front | 0xaa << RenderAmbientShift
+        let missing = TerrainPacket(
+            address: ColumnAddress(x: -17, z: 0),
+            opaque: [
+                TerrainQuad(position: RenderPackPosition(15, 1, 0), surface: front, tint: .max, shape: 0),
+                TerrainQuad(position: RenderPackPosition(15, 0, 0), surface: covered, tint: .max, shape: 0),
+            ], translucent: [], minimumY: 0, maximumY: 2, sourceFingerprint: 0, approximateStates: [])
+        let saved = TerrainPacket(
+            address: ColumnAddress(x: -16, z: 0),
+            opaque: [
+                TerrainQuad(position: RenderPackPosition(0, 1, 0), surface: front, tint: .max, shape: 0, light: 0xf0f0_f0f0),
+                TerrainQuad(position: RenderPackPosition(0, 0, 0), surface: front, tint: .max, shape: 0, light: 0),
+            ], translucent: [], minimumY: 0, maximumY: 2, sourceFingerprint: 0, approximateStates: [])
+        try await scene.install([missing, saved])
+        let pixels = [SIMD2(96, 32), SIMD2(32, 32), SIMD2(96, 96), SIMD2(32, 96)]
+        let stone = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.init(name: "minecraft:stone", properties: [:])], indices: [0], objects: [])
+        let geometry = try PlacementPreview.build(stone, includeAir: true, creatures: false, materials: scene.materials, origin: .init(x: -257, y: 1, z: 0))
+        let prepared = try await scene.renderer.preparePreview(geometry.geometry)
+        let preview = try XCTUnwrap(prepared)
         for reference in [false, true] {
-            let editor = try await scene.render(0, reference: reference, editor: true)
-            for time in [0, 1] {
-                let fallback = try await scene.render(time, reference: reference)
-                XCTAssertEqual(fallback, editor)
+            let day = try await scene.renderSamples(0, reference: reference, pixels: pixels)
+            let night = try await scene.renderSamples(1, reference: reference, pixels: pixels)
+            XCTAssertGreaterThan(Int(day[0][0]), Int(night[0][0]) + 40)
+            XCTAssertEqual(day[3], night[3])
+            for (time, colors) in [day, night].enumerated() {
+                XCTAssertEqual(colors[0], colors[1])
+                XCTAssertGreaterThan(Int(colors[0][0]), Int(colors[2][0]) + 5)
+                XCTAssertGreaterThan(Int(colors[2][0]), Int(colors[3][0]) + 5)
+                let pending = try await scene.render(time, reference: reference, preview: preview, pixel: pixels[0])
+                XCTAssertEqual(pending, colors[0])
             }
+
+            let flat = try await scene.renderSamples(1, reference: reference, ambientOcclusion: false, pixels: pixels)
+            XCTAssertEqual(flat[2], night[0])
+            XCTAssertEqual(flat[3], night[3])
+            let editor = try await scene.render(0, reference: reference, editor: true, pixel: pixels[0])
+            XCTAssertGreaterThan(Int(editor[0]), Int(night[0][0]) + 40)
+            for dimension in ["minecraft:the_nether", "minecraft:the_end"] {
+                let working = try await scene.render(1, reference: reference, dimension: dimension, pixel: pixels[0])
+                XCTAssertEqual(working, editor)
+            }
+            let explicitTime = try await scene.render(1, reference: reference, savedLighting: false, pixel: pixels[0])
+            let unchangedTime = try await scene.render(
+                1, reference: reference, dimension: "example:unknown_dimension", savedLighting: false, pixel: pixels[0])
+            XCTAssertEqual(explicitTime, unchangedTime)
         }
         await scene.renderer.finish()
     }
@@ -582,7 +622,7 @@ import XCTest
     private let texture: any MTLTexture
     private let frames: [DrawableFrame]
 
-    init(focus: SIMD3<Double> = SIMD3(repeating: 0.5)) throws {
+    init(focus: SIMD3<Double> = SIMD3(repeating: 0.5), brightness: Float? = nil) throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let library = MaterialLibrary(
             textures: [
@@ -605,6 +645,7 @@ import XCTest
                     frame.dimensionID = "minecraft:overworld"
                     frame.view.dayTime = time
                     frame.view.savedLighting = true
+                    frame.view.brightness = brightness
                     frame.referenceTerrain = reference
                     frame.view.animatedTextures = true
                     frame.view.clouds = false
@@ -629,17 +670,29 @@ import XCTest
         try await install(packet)
     }
 
-    func install(_ packet: TerrainPacket) async throws {
-        _ = await renderer.retain([packet.address], revision: 1)
-        _ = try await renderer.install(packet)
+    func install(_ packet: TerrainPacket) async throws { try await install([packet]) }
+
+    func install(_ packets: [TerrainPacket]) async throws {
+        _ = await renderer.retain(Set(packets.map(\.address)), revision: 1)
+        _ = try await renderer.install(packets, documentRevision: 0)
     }
 
     func render(
         _ time: Int, reference: Bool = false, phase: Int = 0, editor: Bool = false, dimension: String? = nil, savedLighting: Bool? = nil,
         preview: RenderPreview? = nil, pixel: SIMD2<Int> = SIMD2(64, 64)
     ) async throws -> [UInt8] {
+        try await renderSamples(
+            time, reference: reference, phase: phase, editor: editor, dimension: dimension, savedLighting: savedLighting,
+            preview: preview, pixels: [pixel])[0]
+    }
+
+    func renderSamples(
+        _ time: Int, reference: Bool = false, phase: Int = 0, editor: Bool = false, dimension: String? = nil, savedLighting: Bool? = nil,
+        preview: RenderPreview? = nil, ambientOcclusion: Bool = true, pixels: [SIMD2<Int>]
+    ) async throws -> [[UInt8]] {
         var requested = frames[time * 4 + (reference ? 2 : 0) + phase]
         requested.preview = preview
+        requested.view.ambientOcclusion = ambientOcclusion
         if let dimension { requested.dimensionID = dimension }
         if let savedLighting { requested.view.savedLighting = savedLighting }
         if editor {
@@ -651,8 +704,10 @@ import XCTest
             Task { await renderer.draw(frame) { _, error in done.resume(returning: error) } }
         }
         if let error { throw WorldError.invalid(error) }
-        var color = [UInt8](repeating: 0, count: 4)
-        texture.getBytes(&color, bytesPerRow: 4, from: MTLRegionMake2D(pixel.x, pixel.y, 1, 1), mipmapLevel: 0)
-        return [color[2], color[1], color[0], color[3]]
+        return pixels.map { pixel in
+            var color = [UInt8](repeating: 0, count: 4)
+            texture.getBytes(&color, bytesPerRow: 4, from: MTLRegionMake2D(pixel.x, pixel.y, 1, 1), mipmapLevel: 0)
+            return [color[2], color[1], color[0], color[3]]
+        }
     }
 }

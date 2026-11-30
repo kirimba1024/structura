@@ -10,6 +10,63 @@ import XCTest
 @testable import Shell
 
 @MainActor final class PinnedPlacementWorkflowTests: XCTestCase {
+    func testCopyMenuAndShortcutKeepThePinnedPasteUntilApplyOrCancel() async throws {
+        _ = NSApplication.shared
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let chest = BlockPosition(x: 5, y: 1, z: 5)
+        editing.select(BlockSelection(chest, chest + SIMD3(1, 0, 0)))
+        session.copySelection()
+        await editing.waitForAction()
+        session.setApplyImmediately(false)
+        let menus = ApplicationMenu(session: session, includesSections: false)
+        let edit = NSMenu(title: "Edit")
+        menus.edit(edit, textEditor: nil)
+        let copy = try XCTUnwrap(edit.item(withTitle: "Copy selection") as? CommandMenuItem)
+        let action = try XCTUnwrap(copy.action)
+        let shortcut = try XCTUnwrap(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0, windowNumber: 0,
+                context: nil, characters: "c", charactersIgnoringModifiers: "c", isARepeat: false, keyCode: 8))
+        XCTAssertTrue(copy.validateMenuItem(copy))
+
+        for applying in [true, false] {
+            session.pasteClipboard()
+            await pin(fixture.ray(10.5), in: editing)
+            editing.setPlacementCoordinate(.x, to: applying ? 12 : 16)
+            await editing.previewWork.wait()
+            let preview = editing.previewHistoryState
+            let clipboard = try XCTUnwrap(session.application.clipboard?.id)
+            menus.menuWillOpen(edit)
+            edit.update()
+            XCTAssertFalse(copy.validateMenuItem(copy))
+            XCTAssertEqual(copy.toolTip, "Apply or cancel the current preview first")
+            _ = copy.perform(action, with: copy)
+            _ = edit.performKeyEquivalent(with: shortcut)
+            editing.copy()
+            await editing.waitForAction()
+            XCTAssertEqual(editing.previewHistoryState, preview)
+            XCTAssertEqual(session.application.clipboard?.id, clipboard)
+
+            if applying { editing.apply() } else { editing.cancel() }
+            await editing.waitForAction()
+            XCTAssertNil(editing.preview)
+            edit.update()
+            XCTAssertTrue(copy.validateMenuItem(copy))
+            if applying {
+                XCTAssertTrue(edit.performKeyEquivalent(with: shortcut))
+            } else {
+                _ = copy.perform(action, with: copy)
+            }
+            await editing.waitForAction()
+            XCTAssertNotEqual(session.application.clipboard?.id, clipboard)
+        }
+        await session.shutdown()
+    }
+
     func testClipboardClickPinsXYZAndRotationUntilApplyThenFollowsTheNextTarget() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -34,7 +91,7 @@ import XCTest
         XCTAssertEqual(editing.preview?.placement?.origin, pinned)
         let viewport = viewport(in: session)
         viewport.gizmo.started?()
-        viewport.gizmo.move?(SIMD3(12, 2, 3))
+        viewport.gizmo.move?(.x, SIMD3(12, 2, 3))
         viewport.gizmo.finished?()
         await editing.blockTransform.waitUntilIdle()
         await editing.rotationWork.wait()
@@ -83,8 +140,8 @@ import XCTest
         await session.shutdown()
     }
 
-    func testImportDuplicateAndIsolatePinTheSameCopyAndKeepItsAnchorAfterRotation() async throws {
-        for entry in ["paste", "import", "duplicate", "isolate"] {
+    func testImportPasteAndIsolatePinTheSameCopyAndKeepItsAnchorAfterRotation() async throws {
+        for entry in ["paste", "import", "isolate"] {
             let fixture = try EditorFeedbackFixture()
             defer { fixture.remove() }
             await fixture.open()
@@ -96,7 +153,7 @@ import XCTest
             if entry == "import" {
                 let input = fixture.root.appendingPathComponent("copy.nbt")
                 try StructureFormat.write(value, to: input)
-                session.importClipboard(from: input)
+                session.pasteStructure(from: input)
                 await editing.settleCurrentAction()
             } else {
                 editing.select(source)
@@ -104,9 +161,6 @@ import XCTest
                     session.copySelection()
                     await editing.waitForAction()
                     session.pasteClipboard()
-                } else if entry == "duplicate" {
-                    session.copySelection(.duplicate)
-                    await editing.waitForAction()
                 } else {
                     session.isolateSelection()
                     await session.workshop.waitUntilReady()
@@ -161,8 +215,12 @@ import XCTest
         await pin(fixture.ray(10.125), in: editing)
         XCTAssertEqual(editing.preview?.placement?.position, SIMD3(10.125, 1, 2.5))
         let viewport = viewport(in: session)
+        for axis in BlockAxis.allCases {
+            viewport.gizmo.started?()
+            viewport.gizmo.move?(axis, SIMD3(12.375, 2.25, 3.625))
+            viewport.gizmo.finished?()
+        }
         viewport.gizmo.started?()
-        viewport.gizmo.move?(SIMD3(12.375, 2.25, 3.625))
         viewport.gizmo.rotate?(SIMD2(90, 0))
         viewport.gizmo.finished?()
         let adjusted = try XCTUnwrap(editing.preview?.displayedEntity)
@@ -205,7 +263,7 @@ import XCTest
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
-        let originals = try WorldEntity.read(.list(type: 10, try XCTUnwrap(fixture.value.entities)))
+        let originals = try WorldEntity.read(.list(type: 10, try XCTUnwrap(fixture.value.entities)), dataVersion: fixture.value.dataVersion)
         editing.select(try XCTUnwrap(originals.first))
         let value = BlockClipboard(
             dataVersion: 3955, size: SIMD3(2, 1, 1), palette: [.air], indices: [BlockClipboard.omitted, BlockClipboard.omitted], objects: [],
@@ -217,7 +275,7 @@ import XCTest
         XCTAssertNil(session.entityTransform.pose(in: session))
         let viewport = viewport(in: session)
         viewport.gizmo.started?()
-        viewport.gizmo.move?(SIMD3(12, 2, 3))
+        viewport.gizmo.move?(.x, SIMD3(12, 2, 3))
         viewport.gizmo.finished?()
         await editing.blockTransform.waitUntilIdle()
         await editing.rotationWork.wait()

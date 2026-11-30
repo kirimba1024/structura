@@ -191,7 +191,6 @@ private struct LivePreviewSample: Codable {
         session.viewOptions.clouds = false
         session.viewOptions.weatherMode = .clear
         session.viewOptions.effectPreviews = false
-        session.modelPlayback.select(.still)
         session.camera.position = SIMD3(63.5, 64, 63.5)
         session.camera.yaw = 0
         session.camera.pitch = 90

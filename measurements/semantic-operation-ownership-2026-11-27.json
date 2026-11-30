@@ -1,0 +1,728 @@
+{
+  "block": "SEM35",
+  "status": "complete",
+  "source_sha256": {
+    "Modules/Shell/Sources/App/WikiWorkspace.swift": "189a7955c33ae14f52285663bdeda5ae7d9b31ede788f0fafa826ee34cf402fa",
+    "Modules/Features/Editing/Composition/ToolWorkspace.swift": "da797a1c07150b24cc30930f063a7e368ef6a51cba9f6ecc4839130b99c7a89c",
+    "Modules/UI/DataUI/Sources/NBTTreePanel.swift": "fb0e63c2009cf7d42129d0aa010d1441bb228a9d4d9ff97790e24764aa57323a",
+    "Modules/UI/DataUI/Sources/InventoryGridPanel.swift": "68f6a3caf7dde774088d89b4d76f0863625088884945ff7d999a1c95591cf438",
+    "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "f2bb04c0d5bf8f405bbd1d329d601d961c94c549a47decc39fb28b5bc1c251e9",
+    "Modules/Features/DataEditing/Composition/IndividualTemplatePanel.swift": "707d768fee25ff9813259d517020b52965b4a99ae395f291b5f5fef6d672765d",
+    "Modules/Features/DataEditing/Sources/NBTInputPreparation.swift": "19ecdfa053ef1301c5d382cc4368a5e21d28d6b2a9d0147df9472e30dabe0a27",
+    "Modules/Features/DataEditing/Tests/NBTInputPreparationTests.swift": "6b7e6e98d4ec7e446e62723a56797cf2e36e30bc5f78e9c70a3115d6d31a5847",
+    "Modules/Features/Editing/Sources/PasteOptionsInput.swift": "36268a31dcb4e6d1c987bd18e02024bd3308549b50ee5b8b6d08e0bb96fab924",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "af884e95f817a834f9073ca1491930ed85223d42e0d4ce660db5216aeed3da17",
+    "Modules/Features/Editing/Sources/PlacementSession.swift": "cff1f6945e7a9ee78ffade88099e23581a752c76ce9a072f19b997c4d59f4a92",
+    "Modules/Features/Editing/Sources/EditingPlacement.swift": "90a3c5decd5ee6ecef13ed5e6e8489c3e71f70c3b9814801976ea638c48569b2",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "1a5b4a518d25b0a5cd82f3ef60e7050d9c381794ca065f2db7343092b45572cb",
+    "Modules/Features/Editing/Composition/ClipboardPanel.swift": "61658be6ef7c8024f288f9d884353cc70e66d54dbe4d9d188545ce9c93647b0e",
+    "Modules/Features/Editing/Composition/PlacementSettings.swift": "21d7822b42d00f1f150e2013acc388033480e7c362d8df78a6cafdd216df1aec",
+    "Modules/Shell/Tests/SemanticOperationOwnershipTests.swift": "6d1adcff487dc542ce16bcfbe4c3348de569f57b846cf2b5badc6c8a3f5c9427",
+    "Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift": "0dcb527778b1354bfa2c9742c7339d91dda88633d65a0b8c16d2fc0e18f79b46"
+  },
+  "runs": [
+    {
+      "command": "test NBTInputPreparationTests NBTPropertiesInputTests SemanticOperationOwnershipTests IndependentEditingDomainsTests WorkspaceContextTests PasteWorkflowTests PlayerSupportWorkflowTests",
+      "pid": 31426,
+      "status": "failed",
+      "seconds": 2.173,
+      "source_sha256": "5af915e55d91d3e64fd1c812bc7281b6605f676a35932e9edeadcb53981f6ee2",
+      "changed_sources": null,
+      "report": "build/dev/runs/20261127T190326.624259Z-31a770/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 31437,
+          "seconds": 1.748,
+          "log": "<PROJECT>/build/dev/runs/20261127T190326.624259Z-31a770/package-tests.log",
+          "tests": {},
+          "failures": []
+        }
+      ]
+    },
+    {
+      "command": "test NBTInputPreparationTests NBTPropertiesInputTests SemanticOperationOwnershipTests IndependentEditingDomainsTests WorkspaceContextTests PasteWorkflowTests PlayerSupportWorkflowTests",
+      "pid": 31497,
+      "status": "failed",
+      "seconds": 119.969,
+      "source_sha256": "a469c355240baef199bbdf1eca359ff341093e6c2b039ba11721ece24ccd8703",
+      "changed_sources": [
+        "Modules/Features/Maps/AGENTS.md",
+        "Modules/Features/Maps/Sources/MapTextureUpload.swift",
+        "Modules/Shell/AGENTS.md",
+        "Modules/Shell/Tests/MapTextureUpdateTests.swift"
+      ],
+      "report": "build/dev/runs/20261127T190359.282657Z-bad3d3/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 31510,
+          "seconds": 28.764,
+          "log": "<PROJECT>/build/dev/runs/20261127T190359.282657Z-bad3d3/package-tests.log",
+          "tests": {
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failures": []
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 31752,
+          "seconds": 90.408,
+          "log": "<PROJECT>/build/dev/runs/20261127T190359.282657Z-bad3d3/tests.log",
+          "tests": {
+            "totalTestCount": 34,
+            "passedTests": 33,
+            "failedTests": 1,
+            "skippedTests": 0
+          },
+          "failures": [
+            "PlayerSupportWorkflowTests/testReopeningTheSameWorldRejectsAnOldSupportResult()"
+          ]
+        }
+      ]
+    },
+    {
+      "command": "test SemanticOperationOwnershipTests IndependentEditingDomainsTests WorkspaceContextTests PasteWorkflowTests PlayerSupportWorkflowTests",
+      "pid": 32065,
+      "status": "passed",
+      "seconds": 27.87,
+      "source_sha256": "e1aa5af7e78c7eba8b76f5d01aa7cc3caeb5174d2b58ec919dcfa4c524883ffa",
+      "changed_sources": null,
+      "report": "build/dev/runs/20261127T190858.006964Z-b4372c/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 32073,
+          "seconds": 27.348,
+          "log": "<PROJECT>/build/dev/runs/20261127T190858.006964Z-b4372c/tests.log",
+          "tests": {
+            "totalTestCount": 34,
+            "passedTests": 34,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failures": []
+        }
+      ]
+    },
+    {
+      "command": "test NBTInputPreparationTests NBTPropertiesInputTests SemanticOperationOwnershipTests IndependentEditingDomainsTests WorkspaceContextTests PasteWorkflowTests PlayerSupportWorkflowTests --asan",
+      "pid": 32233,
+      "status": "passed",
+      "seconds": 207.422,
+      "source_sha256": "75a486274c32c99a7d5da2eb6b503c3ba8ea2ecd7beee987fa3ac232bfc648fb",
+      "changed_sources": null,
+      "report": "build/dev/runs/20261127T191033.753372Z-046ea3/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 32241,
+          "seconds": 78.312,
+          "log": "<PROJECT>/build/dev/runs/20261127T191033.753372Z-046ea3/package-tests.log",
+          "tests": {
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 32989,
+          "seconds": 128.702,
+          "log": "<PROJECT>/build/dev/runs/20261127T191033.753372Z-046ea3/tests.log",
+          "tests": {
+            "totalTestCount": 34,
+            "passedTests": 34,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 33636,
+      "status": "passed",
+      "seconds": 44.528,
+      "source_sha256": "aea592d282b49a31eb658ba4699ebe610282c5dd48261d23b7873e0f149d80a8",
+      "changed_sources": null,
+      "head": "74cbb1ce89c77413363a98ca8d5ca8c721934a0e",
+      "report": "build/dev/runs/20261127T191656.848175Z-7e041e/run.json",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 33643,
+          "seconds": 0.13,
+          "log": "<PROJECT>/build/dev/runs/20261127T191656.848175Z-7e041e/repository-policy.log",
+          "tests": {},
+          "failures": []
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 33659,
+          "seconds": 9.497,
+          "log": "<PROJECT>/build/dev/runs/20261127T191656.848175Z-7e041e/source-format.log",
+          "tests": {},
+          "failures": []
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 34053,
+          "seconds": 7.8,
+          "log": "<PROJECT>/build/dev/runs/20261127T191656.848175Z-7e041e/architecture.log",
+          "tests": {},
+          "failures": []
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 34054,
+          "seconds": 0.188,
+          "log": "<PROJECT>/build/dev/runs/20261127T191656.848175Z-7e041e/module-map.log",
+          "tests": {},
+          "failures": []
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 34055,
+          "seconds": 26.658,
+          "log": "<PROJECT>/build/dev/runs/20261127T191656.848175Z-7e041e/tool-tests.log",
+          "tests": {},
+          "failures": []
+        }
+      ]
+    },
+    {
+      "command": "test NBTInputPreparationTests NBTPropertiesInputTests SemanticOperationOwnershipTests PlayerSupportWorkflowTests",
+      "pid": 34863,
+      "status": "passed",
+      "seconds": 67.426,
+      "source_sha256": "aea592d282b49a31eb658ba4699ebe610282c5dd48261d23b7873e0f149d80a8",
+      "changed_sources": null,
+      "head": "74cbb1ce89c77413363a98ca8d5ca8c721934a0e",
+      "report": "build/dev/runs/20261127T191758.500793Z-05113c/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 34871,
+          "seconds": 35.968,
+          "log": "<PROJECT>/build/dev/runs/20261127T191758.500793Z-05113c/package-tests.log",
+          "tests": {
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failures": []
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 35168,
+          "seconds": 31.066,
+          "log": "<PROJECT>/build/dev/runs/20261127T191758.500793Z-05113c/tests.log",
+          "tests": {
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failures": []
+        }
+      ]
+    },
+    {
+      "command": "test NBTInputPreparationTests NBTPropertiesInputTests PlayerSupportWorkflowTests --asan",
+      "pid": 35318,
+      "status": "changed",
+      "seconds": 60.269,
+      "source_sha256": "aea592d282b49a31eb658ba4699ebe610282c5dd48261d23b7873e0f149d80a8",
+      "changed_sources": [
+        "Modules/Features/DataEditing/Sources/PlayerDocument.swift",
+        "Modules/Features/DataEditing/Sources/PlayerSession.swift",
+        "Modules/Features/Jigsaw/Sources/JigsawWorkspace.swift"
+      ],
+      "head": "74cbb1ce89c77413363a98ca8d5ca8c721934a0e",
+      "report": "build/dev/runs/20261127T192004.063744Z-ca6c92/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 35326,
+          "seconds": 20.93,
+          "log": "<PROJECT>/build/dev/runs/20261127T192004.063744Z-ca6c92/package-tests.log",
+          "tests": {
+            "totalTestCount": 11,
+            "passedTests": 11,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failures": []
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 35545,
+          "seconds": 38.929,
+          "log": "<PROJECT>/build/dev/runs/20261127T192004.063744Z-ca6c92/tests.log",
+          "tests": {
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failures": []
+        }
+      ]
+    },
+    {
+      "command": "test PlayerSupportWorkflowTests",
+      "pid": 35672,
+      "status": "passed",
+      "seconds": 15.085,
+      "source_sha256": "131cf85a384afaba039b451faa8eabee67dd85346ca91ecaa92de8986875f3d9",
+      "changed_sources": null,
+      "head": "74cbb1ce89c77413363a98ca8d5ca8c721934a0e",
+      "report": "build/dev/runs/20261127T192239.154264Z-dd016d/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 35680,
+          "seconds": 14.686,
+          "log": "<PROJECT>/build/dev/runs/20261127T192239.154264Z-dd016d/tests.log",
+          "tests": {
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "failures": []
+        }
+      ]
+    },
+    {
+      "command": "test PlayerSupportWorkflowTests --asan",
+      "pid": 35749,
+      "status": "passed",
+      "seconds": 25.364,
+      "source_sha256": "131cf85a384afaba039b451faa8eabee67dd85346ca91ecaa92de8986875f3d9",
+      "changed_sources": null,
+      "head": "74cbb1ce89c77413363a98ca8d5ca8c721934a0e",
+      "report": "build/dev/runs/20261127T192411.550849Z-5cfa7a/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 35757,
+          "seconds": 24.968,
+          "log": "<PROJECT>/build/dev/runs/20261127T192411.550849Z-5cfa7a/tests.log",
+          "tests": {
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    }
+  ],
+  "verification_notes": [
+    "Первый запуск остановлен sandbox до компиляции; повтор использовал существующий общий кэш.",
+    "Соседний PlayerSupportWorkflowTests выявил прежний отказ отмены после повторного открытия мира; prepareInput теперь проверяет владельца результата и ошибки.",
+    "Повтор Debug проверил свежий снимок после исправления отмены и параллельных изменений Maps.",
+    "Финальное ревью добавило идентичность формы по явной цели Clipboard/Paint; окончательный снимок проверяется ASan.",
+    "После завершённых прогонов параллельно изменён общий NBTInputPreparation (приёмка инвентаря и повторное использование root); собственный Set сохранён. Повтор ограничен связанными NBT/Player сценариями.",
+    "ASan связанных NBT/Player: 19 тестов прошли, но во время прогона изменились PlayerSession/PlayerDocument и посторонний JigsawWorkspace. Последний повтор ограничен 8 сценариями профиля."
+  ],
+  "dependency_sha256": {
+    "Modules/Features/DataEditing/Sources/PlayerSession.swift": "d3bef5c538947797737ba44358b09841d903fc4cdecf8812fe820a1bd700e0a9",
+    "Modules/Features/DataEditing/Sources/PlayerDocument.swift": "656d14b4baac4ea9fa4c2aa70612eb291f9a09f3a4398112ce52517d62fd42cb"
+  },
+  "head": "74cbb1ce89c77413363a98ca8d5ca8c721934a0e",
+  "verification": {
+    "targeted_suite": {
+      "distinct_tests": 45,
+      "debug": "passed",
+      "asan": "passed"
+    },
+    "after_shared_nbt_update": {
+      "debug_tests": 21,
+      "debug": "passed",
+      "asan_tests_passed": 19,
+      "asan_run_status": "changed: PlayerSession, PlayerDocument and unrelated JigsawWorkspace changed during the run"
+    },
+    "latest_player_sources": {
+      "debug_tests": 8,
+      "asan_tests": 8,
+      "status": "passed",
+      "sources_unchanged": true
+    },
+    "quick": {
+      "status": "passed",
+      "report": "build/dev/runs/20261127T191656.848175Z-7e041e/run.json"
+    },
+    "current_shared_source_format": "passed",
+    "current_architecture": "passed: 840 Swift files, no cycles",
+    "final_module_map_and_decision_index": "passed",
+    "diff_whitespace": "passed",
+    "interaction_coverage": "headless/offscreen; physical focus and gestures not tested"
+  },
+  "contracts_sha256": {
+    "docs/plan.md": "252b47b3555fd45ea3b7ec03c724d7c57c0de56ccdf774f1215907d78ccb69e3",
+    "docs/decisions/0777-wiki-fields-and-paste-option-ownership.md": "806e72ed150e003d0f8bffffd4ef1754fd1196f166c2d7c21ad8706456ccf20f",
+    "docs/product/editing.md": "6cdc4e40ea359ab28975a80d1cf5325be6669ce4821755451159f0013bf1bae4",
+    "docs/product/structures.md": "b9362ab73edeed94b350b868aaeec00f8c3405ab7ca73541169ddf725ee2266e",
+    "docs/product/selection-and-inspection.md": "1f4cd4e0fdb09e4c873c5e1aeb7193cd17c2f457dcc6064dcdedd2393ade258d",
+    "docs/product/data-and-individual.md": "ce7bd96933e88ffe28a8078109b34682caaf964894d3984052c7b0e7e598777a",
+    "docs/product/local-wiki.md": "7f5aa157b92596830b191dc01a28572a8f56592ee0cc990084708fc27934708b",
+    "docs/ui/editing.md": "b700b549904bcac69613b6bca404270d47093f5fe1acbd27c7a28872d09684c2",
+    "docs/ui/workspace.md": "e4b1a66f58626c797ed259a9b17eff2085c6d4f938738f371543ee7e1fcaaf8c",
+    "Modules/Features/Editing/AGENTS.md": "0174182d151e9363c3a712595f6e55b8072171ab39c1e353231debcf601c3799",
+    "Modules/Features/DataEditing/AGENTS.md": "41ca3d4f298fd9f8fe1cee3668250cf17f3733f9d69f44b94ef21802b5222d63",
+    "Modules/UI/DataUI/AGENTS.md": "55a4c51c4b74b21a5c7db8e236318022a68fa65389b0f71094a1ff5980e15fd0",
+    "Modules/Shell/AGENTS.md": "b1f65ac92585eade3d21d82c10db2fe6fd669c802298f88c189f9ab7ca11b492"
+  },
+  "resource_bounds": {
+    "build_gib_rounded": 14,
+    "free_gib_last_check": 182,
+    "max_parallel_build_jobs": 2,
+    "runner": "shared; serialized",
+    "project_copies_created": 0
+  },
+  "baseline_verification": {
+    "source_sha256": {
+      "Modules/Shell/Sources/App/WikiWorkspace.swift": "189a7955c33ae14f52285663bdeda5ae7d9b31ede788f0fafa826ee34cf402fa",
+      "Modules/Features/Editing/Composition/ToolWorkspace.swift": "da797a1c07150b24cc30930f063a7e368ef6a51cba9f6ecc4839130b99c7a89c",
+      "Modules/UI/DataUI/Sources/NBTTreePanel.swift": "fb0e63c2009cf7d42129d0aa010d1441bb228a9d4d9ff97790e24764aa57323a",
+      "Modules/UI/DataUI/Sources/InventoryGridPanel.swift": "68f6a3caf7dde774088d89b4d76f0863625088884945ff7d999a1c95591cf438",
+      "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "f2bb04c0d5bf8f405bbd1d329d601d961c94c549a47decc39fb28b5bc1c251e9",
+      "Modules/Features/DataEditing/Composition/IndividualTemplatePanel.swift": "707d768fee25ff9813259d517020b52965b4a99ae395f291b5f5fef6d672765d",
+      "Modules/Features/DataEditing/Sources/NBTInputPreparation.swift": "19ecdfa053ef1301c5d382cc4368a5e21d28d6b2a9d0147df9472e30dabe0a27",
+      "Modules/Features/DataEditing/Tests/NBTInputPreparationTests.swift": "6b7e6e98d4ec7e446e62723a56797cf2e36e30bc5f78e9c70a3115d6d31a5847",
+      "Modules/Features/Editing/Sources/PasteOptionsInput.swift": "36268a31dcb4e6d1c987bd18e02024bd3308549b50ee5b8b6d08e0bb96fab924",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "af884e95f817a834f9073ca1491930ed85223d42e0d4ce660db5216aeed3da17",
+      "Modules/Features/Editing/Sources/PlacementSession.swift": "cff1f6945e7a9ee78ffade88099e23581a752c76ce9a072f19b997c4d59f4a92",
+      "Modules/Features/Editing/Sources/EditingPlacement.swift": "90a3c5decd5ee6ecef13ed5e6e8489c3e71f70c3b9814801976ea638c48569b2",
+      "Modules/Shell/Sources/App/DocumentSession.swift": "1a5b4a518d25b0a5cd82f3ef60e7050d9c381794ca065f2db7343092b45572cb",
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "61658be6ef7c8024f288f9d884353cc70e66d54dbe4d9d188545ce9c93647b0e",
+      "Modules/Features/Editing/Composition/PlacementSettings.swift": "21d7822b42d00f1f150e2013acc388033480e7c362d8df78a6cafdd216df1aec",
+      "Modules/Shell/Tests/SemanticOperationOwnershipTests.swift": "6d1adcff487dc542ce16bcfbe4c3348de569f57b846cf2b5badc6c8a3f5c9427",
+      "Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift": "0dcb527778b1354bfa2c9742c7339d91dda88633d65a0b8c16d2fc0e18f79b46"
+    },
+    "dependency_sha256": {
+      "Modules/Features/DataEditing/Sources/PlayerSession.swift": "d3bef5c538947797737ba44358b09841d903fc4cdecf8812fe820a1bd700e0a9",
+      "Modules/Features/DataEditing/Sources/PlayerDocument.swift": "656d14b4baac4ea9fa4c2aa70612eb291f9a09f3a4398112ce52517d62fd42cb"
+    },
+    "verification": {
+      "targeted_suite": {
+        "distinct_tests": 45,
+        "debug": "passed",
+        "asan": "passed"
+      },
+      "after_shared_nbt_update": {
+        "debug_tests": 21,
+        "debug": "passed",
+        "asan_tests_passed": 19,
+        "asan_run_status": "changed: PlayerSession, PlayerDocument and unrelated JigsawWorkspace changed during the run"
+      },
+      "latest_player_sources": {
+        "debug_tests": 8,
+        "asan_tests": 8,
+        "status": "passed",
+        "sources_unchanged": true
+      },
+      "quick": {
+        "status": "passed",
+        "report": "build/dev/runs/20261127T191656.848175Z-7e041e/run.json"
+      },
+      "current_shared_source_format": "passed",
+      "current_architecture": "passed: 840 Swift files, no cycles",
+      "final_module_map_and_decision_index": "passed",
+      "diff_whitespace": "passed",
+      "interaction_coverage": "headless/offscreen; physical focus and gestures not tested"
+    }
+  },
+  "followup": {
+    "scope": [
+      "preserve owned Paste options through clipboard schema upgrade",
+      "give repeated placement its own anchor and subsequent Paint content",
+      "name both form targets",
+      "remove obsolete test-only preparation path and exercise explicit sources through the production preparation"
+    ],
+    "status": "complete",
+    "source_sha256": {
+      "Modules/Features/Editing/Sources/PasteOptionsInput.swift": "86070061621ac493b2b65fbdecce1aaafd75e95989266632fbc84c85edba8b13",
+      "Modules/Features/Editing/Sources/EditingFragments.swift": "6ab464eddccdd3bc8742a631a9fb187d51846b831362db4f1ec003c481516956",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "21128b8c7fa8d1aa4b3dbb00325eca4c90c1f19fe8a115d5b8a037031c9f4bff",
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "4cdb72c074c81be8867c9df03531926287801556c30dfacb39987debbb6ecec5",
+      "Modules/Shell/Tests/ClipboardLifetimeTests.swift": "ab9e8d2b8a9a8378c9158c72aa64077ffe382dd48970d0bcc131fbb56b9b86e1",
+      "Modules/Shell/Tests/SemanticOperationOwnershipTests.swift": "f1777dbb909cc1eef030b1436bca2e656e919e558876c25344b35f205538acb3",
+      "Modules/Features/Editing/Sources/EditingPlacement.swift": "baeabbf664eb101dd36029e6c0cbb885e5dbbd406d9bc1431eadf0f1106f4031",
+      "Modules/Shell/Tests/PasteOptionsTestInput.swift": "058c1ae96ce1a0c7a4d213e110a9c7b0784e7d9ce21a699fcdcb2493f06df45d",
+      "Modules/Shell/Tests/PasteWorkflowTests.swift": "20d1f704d75cf1ba6a93f57591ab0c59728c3ba21d43bfd0244af83739684934",
+      "Modules/Shell/Tests/PasteRepetitionWorkflowTests.swift": "974f50c0e7ee9285caaf3af5e014f4f519017bf6b58eabff80c9bf5aee938ebf",
+      "Modules/Shell/Tests/PasteRepetitionPreviewTests.swift": "330b3932db52ac35c4d60eb4df8619393c72e199f130d0135954d4893d378681",
+      "Modules/Shell/Tests/ImportWorkflowTests.swift": "56b7bd427cb548d8fb577418637703031e634940a9dfd27c6f3f867026619d8b",
+      "Modules/Shell/Tests/PlacementBodyTests.swift": "42dace6695c8c5718e7432390c31397b428d9f56fe7a9d5aea6dd6841f10300d",
+      "Modules/Shell/Tests/PatternExpansionTests.swift": "28dd0f1da4d29ed3c28a57bac36414bed683c9dc881e8d7c55277ab7daf711cf",
+      "Modules/Shell/Tests/ReplacementFormInterfaceTests.swift": "8c870230cce2434994695f3ad45b130a1a72a6fcb9848b251cad87878eaaefc7"
+    },
+    "planned_checks": {
+      "debug": [
+        "ClipboardLifetimeTests",
+        "SemanticOperationOwnershipTests",
+        "IndependentEditingDomainsTests",
+        "PasteWorkflowTests",
+        "PasteRepetitionWorkflowTests",
+        "PasteRepetitionPreviewTests",
+        "ImportWorkflowTests",
+        "PlacementBodyTests",
+        "PatternExpansionTests",
+        "ReplacementFormInterfaceTests"
+      ],
+      "asan": [
+        "ClipboardLifetimeTests",
+        "SemanticOperationOwnershipTests",
+        "IndependentEditingDomainsTests",
+        "PasteWorkflowTests",
+        "PasteRepetitionWorkflowTests",
+        "PasteRepetitionPreviewTests",
+        "ImportWorkflowTests",
+        "PlacementBodyTests",
+        "PatternExpansionTests",
+        "ReplacementFormInterfaceTests"
+      ],
+      "quick": true
+    },
+    "runs": [
+      {
+        "command": "test ClipboardLifetimeTests SemanticOperationOwnershipTests IndependentEditingDomainsTests PasteWorkflowTests PasteRepetitionWorkflowTests PasteRepetitionPreviewTests ImportWorkflowTests",
+        "pid": 38677,
+        "status": "failed",
+        "head": "64b83a8657a890fea22b0e6fa3eafa3585884cff",
+        "source_sha256": "db5ea117218fee92f809b0e7256fb943f30b023fa66820e21c24e33fc4f4eb3e",
+        "changed_sources": null,
+        "report": "build/dev/runs/20261127T201129.329378Z-6754e5/run.json",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 38685,
+            "seconds": 101.893,
+            "log": "<PROJECT>/build/dev/runs/20261127T201129.329378Z-6754e5/tests.log",
+            "tests": {
+              "totalTestCount": 38,
+              "passedTests": 34,
+              "failedTests": 4,
+              "skippedTests": 0
+            },
+            "failures": [
+              {
+                "testIdentifierString": "PasteRepetitionWorkflowTests/test129CopiesKeepTheSourceAtEitherEndAndUndoTheWholeResult()",
+                "failureText": "XCTAssertEqual failed: (\"Optional(WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 140, y: 4, z: 4), upper: WorldModel.BlockPosition(x: 140, y: 4, z: 4)))\") is not equal to (\"Optional(WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 140, y: 4, z: 4), upper: WorldModel.BlockPosition(x: 268, y: 4, z: 4)))\")"
+              },
+              {
+                "testIdentifierString": "PasteRepetitionWorkflowTests/testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()",
+                "failureText": "XCTAssertEqual failed: (\"Optional(WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 12, y: 4, z: 4), upper: WorldModel.BlockPosition(x: 12, y: 4, z: 4)))\") is not equal to (\"Optional(WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 12, y: 4, z: 4), upper: WorldModel.BlockPosition(x: 12, y: 4, z: 6)))\")"
+              },
+              {
+                "testIdentifierString": "PasteWorkflowTests/testExplicitOptionsRepeatOnlyThePreviewAndPreserveDestinationAirAndUndo()",
+                "failureText": "XCTAssertEqual failed: (\"Optional(3)\") is not equal to (\"Optional(1)\")"
+              },
+              {
+                "testIdentifierString": "PasteWorkflowTests/testPasteUsesCurrentOptionsAndResetReturnsToOneCursorCopy()",
+                "failureText": "XCTAssertTrue failed"
+              }
+            ],
+            "log_text": "Writing result bundle at path:\n\t<PROJECT>/build/dev/runs/20261127T201129.329378Z-6754e5/debug.xcresult\n\n2026-11-27 23:12:42.029 xcodebuild[38685:7184581]  DVTAssertions: Warning in IDEFrameworks/IDEFoundation/Execution/LaunchSystem/IDELaunchSession.m:395\nDetails:  setRunnablePIDWithDiagnostics:logSection:andCompletionHandler: called without a completion handler - blocking until diagnostics setup completes. Callers should migrate to using a completion handler for better performance.\nObject:   <IDELaunchSession: 0x7ada465380>\nMethod:   -setRunnablePIDWithDiagnostics:logSection:andCompletionHandler:\nThread:   <NSThread: 0x7ad72544c0>{number = 20, name = (null)}\nPlease file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.\n2026-11-27 23:13:10.865 xcodebuild[38685:7184528] [MT] IDETestOperationsObserverDebug: 28.864 elapsed -- Testing started completed.\n2026-11-27 23:13:10.865 xcodebuild[38685:7184528] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start\n2026-11-27 23:13:10.865 xcodebuild[38685:7184528] [MT] IDETestOperationsObserverDebug: 28.864 sec, +28.864 sec -- end\nFailing tests:\n\tPasteRepetitionWorkflowTests.test129CopiesKeepTheSourceAtEitherEndAndUndoTheWholeResult()\n\tPasteRepetitionWorkflowTests.test129CopiesKeepTheSourceAtEitherEndAndUndoTheWholeResult()\n\tPasteRepetitionWorkflowTests.test129CopiesKeepTheSourceAtEitherEndAndUndoTheWholeResult()\n\tPasteRepetitionWorkflowTests.test129CopiesKeepTheSourceAtEitherEndAndUndoTheWholeResult()\n\tPasteRepetitionWorkflowTests.test129CopiesKeepTheSourceAtEitherEndAndUndoTheWholeResult()\n\tPasteRepetitionWorkflowTests.test129CopiesKeepTheSourceAtEitherEndAndUndoTheWholeResult()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteRepetitionWorkflowTests.testEveryDirectionInPreviewAndImmediateUsesOneUndoForBlocksAndAutomaticSelection()\n\tPasteWorkflowTests.testExplicitOptionsRepeatOnlyThePreviewAndPreserveDestinationAirAndUndo()\n\tPasteWorkflowTests.testExplicitOptionsRepeatOnlyThePreviewAndPreserveDestinationAirAndUndo()\n\tPasteWorkflowTests.testPasteUsesCurrentOptionsAndResetReturnsToOneCursorCopy()\n\tPasteWorkflowTests.testPasteUsesCurrentOptionsAndResetReturnsToOneCursorCopy()\n\tPasteWorkflowTests.testPasteUsesCurrentOptionsAndResetReturnsToOneCursorCopy()\n\tPasteWorkflowTests.testPasteUsesCurrentOptionsAndResetReturnsToOneCursorCopy()\n\n** TEST FAILED **\n\nTesting started\n"
+          }
+        ],
+        "repeat_reason": "Four legacy tests implicitly selected Paint once explicit repeated Paste retained its content. Removed the test-only update/reset implementation; all callers now use real preparation with an explicit source. No test assertions on document content, history or source preservation were removed."
+      },
+      {
+        "command": "test ClipboardLifetimeTests SemanticOperationOwnershipTests IndependentEditingDomainsTests PasteWorkflowTests PasteRepetitionWorkflowTests PasteRepetitionPreviewTests ImportWorkflowTests PlacementBodyTests PatternExpansionTests ReplacementFormInterfaceTests",
+        "pid": 39038,
+        "status": "failed",
+        "head": "64b83a8657a890fea22b0e6fa3eafa3585884cff",
+        "source_sha256": "21210e296f61c27bd4b7c4e4e54b95e9a0d503375dadaaed99f19100834a8cf8",
+        "changed_sources": null,
+        "report": "build/dev/runs/20261127T201746.057063Z-8ef29f/run.json",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 39046,
+            "seconds": 53.119,
+            "log": "<PROJECT>/build/dev/runs/20261127T201746.057063Z-8ef29f/tests.log",
+            "tests": {
+              "totalTestCount": 73,
+              "passedTests": 72,
+              "failedTests": 1,
+              "skippedTests": 0
+            },
+            "failures": [
+              {
+                "testIdentifierString": "ReplacementFormInterfaceTests/testPasteOptionsKeepTheSelectionSceneAndRepeatedCopyControlsVisibleInTheSmallViewport()",
+                "failureText": "XCTUnwrap failed: expected non-nil value of type \"HoverHintTarget\" - Use options\n"
+              }
+            ],
+            "log_text": "Writing result bundle at path:\n\t<PROJECT>/build/dev/runs/20261127T201746.057063Z-8ef29f/debug.xcresult\n\n2026-11-27 23:18:06.814 xcodebuild[39046:7189714]  DVTAssertions: Warning in IDEFrameworks/IDEFoundation/Execution/LaunchSystem/IDELaunchSession.m:395\nDetails:  setRunnablePIDWithDiagnostics:logSection:andCompletionHandler: called without a completion handler - blocking until diagnostics setup completes. Callers should migrate to using a completion handler for better performance.\nObject:   <IDELaunchSession: 0x797eff1080>\nMethod:   -setRunnablePIDWithDiagnostics:logSection:andCompletionHandler:\nThread:   <NSThread: 0x797bbbdb00>{number = 17, name = (null)}\nPlease file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.\n2026-11-27 23:18:38.728 xcodebuild[39046:7189695] [MT] IDETestOperationsObserverDebug: 31.936 elapsed -- Testing started completed.\n2026-11-27 23:18:38.729 xcodebuild[39046:7189695] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start\n2026-11-27 23:18:38.729 xcodebuild[39046:7189695] [MT] IDETestOperationsObserverDebug: 31.936 sec, +31.936 sec -- end\nFailing tests:\n\tReplacementFormInterfaceTests.testPasteOptionsKeepTheSelectionSceneAndRepeatedCopyControlsVisibleInTheSmallViewport()\n\n** TEST FAILED **\n\nTesting started\n"
+          }
+        ],
+        "repeat_reason": "72/73 passed; compact-form test still opened the default Paint target after configuring Clipboard. Made that entry explicitly Clipboard and asserted its source before inspecting controls; only this scenario needs another Debug run."
+      },
+      {
+        "command": "test ReplacementFormInterfaceTests/testPasteOptionsKeepTheSelectionSceneAndRepeatedCopyControlsVisibleInTheSmallViewport",
+        "pid": 39156,
+        "status": "passed",
+        "head": "64b83a8657a890fea22b0e6fa3eafa3585884cff",
+        "source_sha256": "2d8168b7b582f9c7ce4b45cd9a17486f7ba8945bf2f0e982149bfa269d84be85",
+        "changed_sources": null,
+        "report": "build/dev/runs/20261127T201931.697040Z-9fb607/run.json",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 39164,
+            "seconds": 14.942,
+            "log": "<PROJECT>/build/dev/runs/20261127T201931.697040Z-9fb607/tests.log",
+            "tests": {
+              "totalTestCount": 1,
+              "passedTests": 1,
+              "failedTests": 0,
+              "skippedTests": 0
+            },
+            "log_text": "Writing result bundle at path:\n\t<PROJECT>/build/dev/runs/20261127T201931.697040Z-9fb607/debug.xcresult\n\n2026-11-27 23:19:39.982 xcodebuild[39164:7191336]  DVTAssertions: Warning in IDEFrameworks/IDEFoundation/Execution/LaunchSystem/IDELaunchSession.m:395\nDetails:  setRunnablePIDWithDiagnostics:logSection:andCompletionHandler: called without a completion handler - blocking until diagnostics setup completes. Callers should migrate to using a completion handler for better performance.\nObject:   <IDELaunchSession: 0x7856dd5080>\nMethod:   -setRunnablePIDWithDiagnostics:logSection:andCompletionHandler:\nThread:   <NSThread: 0x7853554840>{number = 9, name = (null)}\nPlease file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.\n2026-11-27 23:19:46.834 xcodebuild[39164:7191311] [MT] IDETestOperationsObserverDebug: 6.873 elapsed -- Testing started completed.\n2026-11-27 23:19:46.834 xcodebuild[39164:7191311] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start\n2026-11-27 23:19:46.834 xcodebuild[39164:7191311] [MT] IDETestOperationsObserverDebug: 6.873 sec, +6.873 sec -- end\nTesting started\n"
+          }
+        ]
+      },
+      {
+        "command": "test ClipboardLifetimeTests SemanticOperationOwnershipTests IndependentEditingDomainsTests PasteWorkflowTests PasteRepetitionWorkflowTests PasteRepetitionPreviewTests ImportWorkflowTests PlacementBodyTests PatternExpansionTests ReplacementFormInterfaceTests --asan",
+        "pid": 39197,
+        "status": "passed",
+        "head": "64b83a8657a890fea22b0e6fa3eafa3585884cff",
+        "source_sha256": "2d8168b7b582f9c7ce4b45cd9a17486f7ba8945bf2f0e982149bfa269d84be85",
+        "changed_sources": null,
+        "report": "build/dev/runs/20261127T202013.232210Z-e049c5/run.json",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "passed",
+            "pid": 39205,
+            "seconds": 140.158,
+            "log": "<PROJECT>/build/dev/runs/20261127T202013.232210Z-e049c5/tests.log",
+            "tests": {
+              "totalTestCount": 73,
+              "passedTests": 73,
+              "failedTests": 0,
+              "skippedTests": 0
+            },
+            "log_text": "Writing result bundle at path:\n\t<PROJECT>/build/dev/runs/20261127T202013.232210Z-e049c5/debug-asan.xcresult\n\n2026-11-27 23:21:28.251 xcodebuild[39205:7191927]  DVTAssertions: Warning in IDEFrameworks/IDEFoundation/Execution/LaunchSystem/IDELaunchSession.m:395\nDetails:  setRunnablePIDWithDiagnostics:logSection:andCompletionHandler: called without a completion handler - blocking until diagnostics setup completes. Callers should migrate to using a completion handler for better performance.\nObject:   <IDELaunchSession: 0x7a72ec5080>\nMethod:   -setRunnablePIDWithDiagnostics:logSection:andCompletionHandler:\nThread:   <NSThread: 0x7a70edc600>{number = 2, name = (null)}\nPlease file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.\n2026-11-27 23:22:33.544 xcodebuild[39205:7191926] [MT] IDETestOperationsObserverDebug: 65.314 elapsed -- Testing started completed.\n2026-11-27 23:22:33.544 xcodebuild[39205:7191926] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start\n2026-11-27 23:22:33.544 xcodebuild[39205:7191926] [MT] IDETestOperationsObserverDebug: 65.314 sec, +65.314 sec -- end\nTesting started\n"
+          }
+        ]
+      },
+      {
+        "command": "check --quick",
+        "pid": 39375,
+        "status": "passed",
+        "head": "64b83a8657a890fea22b0e6fa3eafa3585884cff",
+        "source_sha256": "2d8168b7b582f9c7ce4b45cd9a17486f7ba8945bf2f0e982149bfa269d84be85",
+        "changed_sources": null,
+        "report": "build/dev/runs/20261127T202309.995616Z-cbf875/run.json",
+        "steps": [
+          {
+            "name": "repository-policy",
+            "status": "passed",
+            "pid": 39381,
+            "seconds": 0.031,
+            "log": "<PROJECT>/build/dev/runs/20261127T202309.995616Z-cbf875/repository-policy.log",
+            "log_text": "Repository artifact budget passed\n"
+          },
+          {
+            "name": "source-format",
+            "status": "passed",
+            "pid": 39383,
+            "seconds": 9.511,
+            "log": "<PROJECT>/build/dev/runs/20261127T202309.995616Z-cbf875/source-format.log",
+            "log_text": "Source formatting: 388 files checked (Swift / Metal / C); configuration changes include unchanged sources\n"
+          },
+          {
+            "name": "architecture",
+            "status": "passed",
+            "pid": 39776,
+            "seconds": 7.585,
+            "log": "<PROJECT>/build/dev/runs/20261127T202309.995616Z-cbf875/architecture.log",
+            "log_text": "Architecture boundaries passed for 840 Swift files; 0 known references, 0 cyclic groups\n"
+          },
+          {
+            "name": "module-map",
+            "status": "passed",
+            "pid": 39782,
+            "seconds": 0.188,
+            "log": "<PROJECT>/build/dev/runs/20261127T202309.995616Z-cbf875/module-map.log",
+            "log_text": ""
+          },
+          {
+            "name": "tool-tests",
+            "status": "passed",
+            "pid": 39783,
+            "seconds": 24.165,
+            "log": "<PROJECT>/build/dev/runs/20261127T202309.995616Z-cbf875/tool-tests.log",
+            "log_text": "...........................................................................xcrun: warning: confstr() failed with code 5: couldn't get path of DARWIN_USER_TEMP_DIR; using /tmp instead\n............................................................................................................................................................................................................................................\n----------------------------------------------------------------------\nRan 311 tests in 24.062s\n\nOK\n"
+          }
+        ]
+      }
+    ],
+    "diff_sha256": "f3b5abd3edfd2596642cc1ca5feaecbd285f8502ef4eed4f69ce0470f26e525f",
+    "head": "64b83a8657a890fea22b0e6fa3eafa3585884cff",
+    "verification": {
+      "debug": {
+        "scenarios": 73,
+        "passed_in_general_run": 72,
+        "passed_after_single_scenario_fix": 1,
+        "failed_final": 0
+      },
+      "asan": {
+        "scenarios": 73,
+        "passed": 73,
+        "failed": 0,
+        "changed_sources": null
+      },
+      "quick": "passed; final map/index and diff check also passed after documentation closeout",
+      "bounds": "headless/offscreen; no live focus or physical gestures; no new formats or conversion guarantees",
+      "frozen_sources": 15
+    },
+    "contracts_sha256": {
+      "docs/plan.md": "707e6cda1f6e395d7e2fbf047a23dba7d803a61f677bcf78e85d7ab7cecfe118",
+      "docs/decisions/0777-wiki-fields-and-paste-option-ownership.md": "31f40b693e8113f140358d0e2bdf8e5b88b4da79aaeb3d4ee0897eb512b0628d",
+      "docs/product/editing.md": "5f68f00d9dca23acc4487a463a4acf4b0058b5447653338cd2cb4e571e4a8786",
+      "docs/ui/editing.md": "8422ffc60eadc265c8d0d57a0dcc839f670e6f7885c26744034e66c51aa80afd",
+      "Modules/Features/Editing/AGENTS.md": "4c232dd7cdba1b0e0357b0ac58580b7a57bb0a14807816614f319a0118c912e1",
+      "Modules/Shell/AGENTS.md": "b1f65ac92585eade3d21d82c10db2fe6fd669c802298f88c189f9ab7ca11b492"
+    },
+    "cleanup": {
+      "removed_failed_result_bundles": [
+        "build/dev/runs/20261127T201129.329378Z-6754e5/debug.xcresult",
+        "build/dev/runs/20261127T201746.057063Z-8ef29f/debug.xcresult"
+      ],
+      "project_copies_created": 0,
+      "new_caches_created": 0
+    }
+  }
+}

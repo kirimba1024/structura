@@ -69,27 +69,9 @@ package struct NativeBatch {
         switch request.command {
         case .convert, .recoverDraft: break
         case .ground, .dome:
-            let generator: StructureGenerator = request.command == .ground ? .ground : .dome
-            let value = try await document.readSelection(selection)
-            let layout = try await pool.runCancellable { check in
-                try StructureGeneration.prepare(value, profile: request.generationProfile.applicable(to: generator), check: check)
+            let edit = try await prepareGeneration(request, selection: selection, structureBounds: source?.bounds, using: pool) {
+                try await document.readSelection($0)
             }
-            let region = BlockSelection(selection.lower + layout.bounds.lower, selection.lower + layout.bounds.upper)
-            let contextRegion: BlockSelection
-            if let bounds = source?.bounds {
-                contextRegion = BlockSelection(
-                    BlockPosition(x: max(region.lower.x, bounds.lower.x), y: max(region.lower.y, bounds.lower.y), z: max(region.lower.z, bounds.lower.z)),
-                    BlockPosition(x: min(region.upper.x, bounds.upper.x), y: min(region.upper.y, bounds.upper.y), z: min(region.upper.z, bounds.upper.z)))
-            } else {
-                contextRegion = region
-            }
-            let contextValue = try await document.readSelection(contextRegion)
-            let generated = try await pool.runCancellable { check in
-                let environment = try layout.environment(
-                    containing: contextValue, at: contextRegion.lower - region.lower, exteriorIsAir: source != nil, check: check)
-                return try layout.build(generator, seed: request.seed, environment: environment, check: check)
-            }
-            let edit = generated.edit(at: selection.lower)
             _ = try await document.edit([edit], label: request.command.rawValue, id: UUID())
             let extent = (source?.bounds ?? selection).union(edit.selection)
             try await exportDocument(worldSelection: extent)
@@ -169,6 +151,35 @@ package struct NativeBatch {
             try await exportDocument(worldSelection: selection)
         }
         return try encode(ConversionResult(warnings: warnings, output: request.output.path))
+    }
+
+    static func prepareGeneration(
+        _ request: BatchRequest, selection: BlockSelection, structureBounds: BlockSelection?, using pool: WorkPool,
+        capture: (BlockSelection) async throws -> BlockClipboard
+    ) async throws -> RegionEdit {
+        let generator: StructureGenerator = request.command == .ground ? .ground : .dome
+        try selection.validateEdit()
+        let profile = try request.generationProfile.applicable(to: generator)
+        let bounds = try StructureGeneration.contextBounds(for: selection.dimensions, profile: profile)
+        let region = BlockSelection(selection.lower + bounds.lower, selection.lower + bounds.upper)
+        let value = try await capture(selection)
+        let layout = try await pool.runCancellable { check in
+            try StructureGeneration.prepare(value, profile: profile, check: check)
+        }
+        let contextRegion: BlockSelection
+        if let bounds = structureBounds {
+            contextRegion = BlockSelection(
+                BlockPosition(x: max(region.lower.x, bounds.lower.x), y: max(region.lower.y, bounds.lower.y), z: max(region.lower.z, bounds.lower.z)),
+                BlockPosition(x: min(region.upper.x, bounds.upper.x), y: min(region.upper.y, bounds.upper.y), z: min(region.upper.z, bounds.upper.z)))
+        } else {
+            contextRegion = region
+        }
+        let context = if contextRegion == selection { value } else { try await capture(contextRegion) }
+        return try await pool.runCancellable { check in
+            let environment = try layout.environment(
+                containing: context, at: contextRegion.lower - region.lower, exteriorIsAir: structureBounds != nil, check: check)
+            return try layout.build(generator, seed: request.seed, environment: environment, check: check).edit(at: selection.lower)
+        }
     }
 
     private static func encode<T: Encodable>(_ value: T) throws -> String {

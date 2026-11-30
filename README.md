@@ -7,7 +7,7 @@
 - [Как пользоваться](docs/guide/README.md).
 - [Поведение](docs/product/README.md), [архитектура](docs/architecture.md).
 - [Разработка](docs/dev.md), [интерфейс](docs/ui.md).
-- [Очередь](docs/plan.md), [решения](docs/decisions/0001-local-swift-package.md).
+- [Очередь](docs/plan.md), [индекс решений](docs/decisions/README.md).
 
 Приложение не зависит от Python-библиотек сообщества. Локальные structura-core и
 structura-render находятся отдельно в соседней `../structura-py/`, каждый со своей Git-историей.

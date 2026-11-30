@@ -91,7 +91,7 @@ import XCTest
         editing.choose(.init(x: 1, y: 0, z: 1), extending: false)
         editing.blockTransform.move(.init(x: 3, y: 1, z: 3), in: editing)
         XCTAssertTrue(editing.blockTransform.isRunning)
-        XCTAssertTrue(editing.statusModel.message.localizedCaseInsensitiveContains("move"))
+        XCTAssertTrue(editing.statusModel.message.localizedCaseInsensitiveContains("Preparing"))
         await editing.blockTransform.waitUntilIdle()
         editing.cancel()
         await fixture.session.shutdown()
@@ -184,6 +184,9 @@ import XCTest
         XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
         XCTAssertEqual(try Data(contentsOf: other), scenario.original)
         await session.players.choose(scenario.player.id)
+        XCTAssertFalse(session.players.hasUnacceptedInput)
+        XCTAssertNotNil(session.players.saveRestriction(for: session.players.selected))
+        session.players.text = try SNBT.encode(scenario.updated)
         let previousScope = session.players.scopeID
         let reopened = try XCTUnwrap(session.requestPlayerSaveData())
         session.players.reset()

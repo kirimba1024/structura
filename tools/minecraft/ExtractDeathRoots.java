@@ -10,11 +10,11 @@ import org.joml.Matrix4f;
 
 public final class ExtractDeathRoots {
     record Profile(String kind, String renderer, boolean named, boolean sleeping, boolean rider, boolean baby, boolean sitting, int face) {}
-    static void field(Object entity, Class<?> owner, String name, Object value) throws Exception { ExtractEntityLocomotion.field(owner, name).set(entity, value); }
+    static void field(Object entity, Class<?> owner, String name, Object value) throws Exception { NativePoseEntity.field(owner, name).set(entity, value); }
     static Object item(Object entity, Class<?> owner, String key) throws Exception {
-        Object data = ExtractEntityLocomotion.field(Class.forName("bsr"), "ao").get(entity);
+        Object data = NativePoseEntity.field(Class.forName("bsr"), "ao").get(entity);
         Method item = Class.forName("aka").getDeclaredMethod("b", Class.forName("ajw")); item.setAccessible(true);
-        return item.invoke(data, ExtractEntityLocomotion.field(owner, key).get(null));
+        return item.invoke(data, NativePoseEntity.field(owner, key).get(null));
     }
     static void stored(Object entity, Class<?> owner, String key, Object value) throws Exception {
         Object entry = item(entity, owner, key); field(entry, entry.getClass(), "b", value);
@@ -47,7 +47,7 @@ public final class ExtractDeathRoots {
         Class<?> base = Class.forName("bsr"), living = Class.forName("btn"), pose = Class.forName("fbi");
         ExtractSpecialRoots.entityType = base; ExtractSpecialRoots.living = living; ExtractSpecialRoots.pose = pose; ExtractSpecialRoots.vertex = Class.forName("fbm");
         Field access = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe"); access.setAccessible(true);
-        ExtractEntityLocomotion.memory = access.get(null); ExtractEntityLocomotion.allocate = ExtractEntityLocomotion.memory.getClass().getMethod("allocateInstance", Class.class);
+        NativePoseEntity.memory = access.get(null); NativePoseEntity.allocate = NativePoseEntity.memory.getClass().getMethod("allocateInstance", Class.class);
         JsonObject registry = JsonParser.parseString(Files.readString(Path.of(args[0]))).getAsJsonObject().getAsJsonObject("types");
         Object dimension;
         try (var stream = ExtractDeathRoots.class.getResourceAsStream("/data/minecraft/dimension_type/the_nether.json")) {
@@ -75,8 +75,8 @@ public final class ExtractDeathRoots {
         Map<String, Object> renderers = NativeRendererContext.renderers(kinds);
         JsonObject inputs = new JsonObject(); JsonArray samples = new JsonArray();
         for (int index = 0; index < profiles.size(); index++) {
-            Profile profile = profiles.get(index); ExtractEquippedIdle.Kind registered = ExtractEquippedIdle.kind(profile.kind());
-            Object entity = ExtractEntityLocomotion.entity(registered.entity(), profile.kind(), 0, false, profile.kind().equals("wolf") ? living : registered.entity());
+            Profile profile = profiles.get(index); NativeEntityEquipment.Kind registered = NativeEntityEquipment.kind(profile.kind());
+            Object entity = NativePoseEntity.entity(registered.entity(), profile.kind().equals("wolf") ? living : registered.entity());
             for (Class<?> current = registered.entity(); current != null; current = current.getSuperclass()) for (Field value : current.getDeclaredFields()) {
                 if (Modifier.isStatic(value.getModifiers())) continue;
                 if (value.getType().getName().equals("bup")) { value.setAccessible(true); value.set(entity, value.getType().getConstructor().newInstance()); }
@@ -84,7 +84,7 @@ public final class ExtractDeathRoots {
                     value.setAccessible(true); value.set(entity, value.getType().getConstructor(UUID.class, String.class).newInstance(new UUID(0, 1), "NativeDeath"));
                 }
             }
-            Object level = ExtractEntityLocomotion.field(base, "r").get(entity); field(level, Class.forName("dcw"), "D", holder);
+            Object level = NativePoseEntity.field(base, "r").get(entity); field(level, Class.forName("dcw"), "D", holder);
             if (profile.kind().equals("armor_stand")) {
                 Class<?> data = Class.forName("erm");
                 Object clock = Proxy.newProxyInstance(data.getClassLoader(), new Class<?>[]{data}, (proxy, method, values) -> {
@@ -110,7 +110,7 @@ public final class ExtractDeathRoots {
             field(entity, base, "aj", true);
             if (!(Boolean)base.getMethod("bf").invoke(entity)) throw new IllegalStateException("Native water input mismatch");
             if (profile.named()) base.getMethod("b", Class.forName("wz")).invoke(entity, Class.forName("wz").getMethod("b", String.class).invoke(null, "Dinnerbone"));
-            Object vehicle = profile.rider() ? ExtractEntityLocomotion.allocate.invoke(ExtractEntityLocomotion.memory, ExtractEquippedIdle.kind("horse").entity()) : null;
+            Object vehicle = profile.rider() ? NativePoseEntity.allocate.invoke(NativePoseEntity.memory, NativeEntityEquipment.kind("horse").entity()) : null;
             field(entity, base, "q", vehicle);
             if ((Boolean)base.getMethod("bS").invoke(entity) != profile.rider()) throw new IllegalStateException("Native passenger mismatch");
             if (profile.kind().equals("shulker")) {

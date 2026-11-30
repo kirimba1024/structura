@@ -19,20 +19,6 @@ final class VolumeSurfaceTests: XCTestCase {
         }
     }
 
-    func testSectionBuildsAClosedCapAtTheExactBlockBoundary() throws {
-        let mask = [Bool](repeating: true, count: 8 * 4 * 6)
-        for reversed in [false, true] {
-            let points = try VolumeOverlay.surface(mask, size: SIMD3(8, 4, 6), section: .init(axis: 1, position: 2, reversed: reversed))
-            XCTAssertEqual(area(points), 152, accuracy: 0.001)
-            let cap = stride(from: 0, to: points.count, by: 3).filter {
-                points[$0].w == (reversed ? 2 : 3) && points[$0].y == 2
-            }.flatMap { Array(points[$0..<($0 + 3)]) }
-            XCTAssertEqual(area(cap), 48, accuracy: 0.001)
-            XCTAssertTrue(points.allSatisfy { reversed ? $0.y >= 2 : $0.y <= 2 })
-        }
-        XCTAssertTrue(try VolumeOverlay.surface(mask, size: SIMD3(8, 4, 6), section: .init(axis: 1, position: 0)).isEmpty)
-    }
-
     func testInvalidInputBudgetAndCancellationAreVisibleFailures() throws {
         XCTAssertThrowsError(try VolumeOverlay.surface([true], size: SIMD3(2, 1, 1)))
         XCTAssertThrowsError(try VolumeOverlay.surface([true], size: SIMD3(repeating: 1), maximumPoints: 5))

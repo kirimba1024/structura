@@ -1,0 +1,185 @@
+{
+  "schema": 1,
+  "date": "2026-11-28",
+  "scope": "Wiki descriptions, typed Related and Java 1.21.1 drops (WIKI28-04–06 and WIKI14-01–03/06–07)",
+  "editorial": {
+    "changed_articles": 534,
+    "new_exact_family_descriptions": 1308,
+    "families_receiving_exact_descriptions": 91,
+    "entity_articles_reviewed_for_navigation": 130,
+    "item_names_distinguished_by_native_variant_title": 46,
+    "editorial_state": "drafted",
+    "accepted_articles": 0
+  },
+  "client_data": {
+    "client_sha256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
+    "counts": {
+      "family_variant_summaries": 1964,
+      "view_related_edges": 5991,
+      "articles": 598,
+      "spawn_egg_pairs": 80,
+      "resolved_recipes": 1258,
+      "dynamic_recipes": 32,
+      "entity_tables": 100
+    },
+    "typed_resources_by_kind": {
+      "block": 1060,
+      "item": 1333,
+      "entity": 130,
+      "effect": 39
+    },
+    "entity_tables_by_kind": {
+      "root_empty": 26,
+      "root_item_pools": 58,
+      "variant_item_pools": 16
+    },
+    "vault_chance_per_opening": {
+      "minecraft:golden_apple": "1/12",
+      "minecraft:bolt_armor_trim_smithing_template": "1/16",
+      "minecraft:guster_banner_pattern": "1/24",
+      "minecraft:music_disc_precipice": "1/24",
+      "minecraft:trident": "1/48",
+      "minecraft:enchanted_golden_apple": "9/40",
+      "minecraft:flow_armor_trim_smithing_template": "9/40",
+      "minecraft:flow_banner_pattern": "3/20",
+      "minecraft:music_disc_creator": "3/40",
+      "minecraft:heavy_core": "3/40"
+    },
+    "largest_article_bundle_bytes": 521810,
+    "all_article_bundles_bytes": 3950264
+  },
+  "evidence": {
+    "spawn_eggs": "Installed registry lt.g / lt.f, default SpawnEggItem target cwa.i(cuq), original client in a headless JVM; 80 extracted pairs compared in both directions.",
+    "recipes": "Read-only comparison of actual outputs, counts, grids, tags in slots and fixed versus dynamic state in the shipped JSON against installed recipe entries.",
+    "entity_tables": "All 100 verified for item identifiers and loot table references. Canonical 84 top-level lookups checked through the production ResourceRecipes methods.",
+    "loot_profiles": "Known weights, gates, zero stacks, nested tables, expanded tags and repeated draws at neutral Luck. The chance is scoped to each supported path. Quantities before explosion decay.",
+    "vaults": "The Java 1.21.1 reward and reward_ominous tables reference the underlying unique tables with gates of 25% and 75%. Flow Banner Pattern is in reward_ominous_unique and Guster Banner Pattern is in reward_unique.",
+    "mojang_release_notes": [
+      "https://feedback.minecraft.net/hc/en-us/articles/27547857163917-Minecraft-Java-Edition-1-21-Tricky-Trials",
+      "https://feedback.minecraft.net/hc/en-us/articles/26136167989005-Minecraft-Java-Edition-1-20-5-Armored-Paws"
+    ],
+    "production_loot_smoke": {
+      "status": "passed",
+      "top_level_tables": 84,
+      "outcome_rows": 151,
+      "rows_with_calculated_item_chance": 108,
+      "representatives": [
+        "zombie iron ingot",
+        "creeper gunpowder",
+        "creeper music disc",
+        "elder guardian tide trim",
+        "guardian extra cod",
+        "witch sticks with base total 0–6"
+      ],
+      "compiler": "Xcode Swift compiler linked only to dependency objects from the shared Debug cache"
+    },
+    "production_wiki_loader": {
+      "status": "passed",
+      "articles": 598,
+      "typed_page_routes": 2562,
+      "bidirectional_egg_pairs": 80,
+      "load_all_articles_seconds": 0.271,
+      "rendered": false
+    },
+    "python_tools": {
+      "status": "passed",
+      "tests": 6,
+      "command": "python3 -m unittest discover -s tools -p 'test_wiki*.py'"
+    }
+  },
+  "remaining": [
+    "Separate independent acceptance of the rewritten pages and per-batch visual review.",
+    "General joint probabilities across different outcomes and arbitrary conditions. Gameplay-code item sources and unsupported components beyond the reviewed cases."
+  ],
+  "workspace_head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+  "files_sha256": {
+    "Modules/Engine/Assets/Sources/LootChance.swift": "986fe5bfef766d35aa45f45e1bc55feaed6c92d16382d8a87ff2e90172dc2672",
+    "Modules/Engine/Assets/Sources/LootCondition.swift": "befe72de11bb90c70e8a33bc95ea7aaa8c4dc910afe2d45e713f7351d3c40841",
+    "Modules/Engine/Assets/Sources/LootCount.swift": "6e0c2e7153d448c1075b668af1f37bbfae566c258c1749b6a29a4cc16b85b8c1",
+    "Modules/Engine/Assets/Sources/LootDraws.swift": "494c69eb8b654ce796ae5ea2c4ee30d6a859a75f04fe065f46ea28a1a1496b87",
+    "Modules/Engine/Assets/Sources/LootItemRule.swift": "d4ca0da6ca06eee65dcfabbe539f6012467f168657c5049698890ec1d33ce4cb",
+    "Modules/Engine/Assets/Sources/ResourceRecipes.swift": "f4b087a5b85d13a919c035e408acd64557f9571174e1efd7bb9995ae545139ae",
+    "Modules/Engine/Assets/Sources/Wiki/articles/001-exemplars.json": "db9b4b8c5d6a05fed13ac86103946132eb1b57d22429fb5a91ee4c0e22ee0c80",
+    "Modules/Engine/Assets/Sources/Wiki/articles/002-reference.json": "ed06c70909ba6a441cd5df72190739491f487993a6e47a3e4316a6f4c1663511",
+    "Modules/Engine/Assets/Sources/Wiki/articles/003-reference.json": "6d75caf3c1ce4d26e2e80b3464afbc904a0d05cb907fea96e0af21d056ebd532",
+    "Modules/Engine/Assets/Sources/Wiki/articles/004-reference.json": "8ee8a80c9a7e1fccbe4da3ab8ffc8b84be9d139f3e0c1e810215ae3b935016c1",
+    "Modules/Engine/Assets/Sources/Wiki/articles/005-reference.json": "de97228525ad92a4751285b4e504bf3618066e7656908579c3e31e02d73550cd",
+    "Modules/Engine/Assets/Sources/Wiki/articles/006-reference.json": "3d08a630103e69b2b485f0e6539acfebfa83bccb848bb87a28e0657440bda4b9",
+    "Modules/Engine/Assets/Sources/Wiki/articles/007-reference.json": "0f44f91655a46cfed945ffc650194127e12406aeaddef1072d2f70aa90ea3a58",
+    "Modules/Engine/Assets/Sources/Wiki/articles/008-reference.json": "20ee0fb1817fde249c7ea9213cf2dba0b96df0e8029724f1baa5cd628d4e4e45",
+    "Modules/Engine/Assets/Sources/Wiki/articles/009-reference.json": "4b61ab8fc2e83cd34593e646b824c7513cd4c0c7a0209d73efabc310fddb7d0b",
+    "Modules/Engine/Assets/Sources/Wiki/articles/010-reference.json": "df302067da030f1fda5b1ccfb4a9c1523cde1be27c95579fb1ef82b7445787b2",
+    "Modules/Engine/Assets/Sources/Wiki/articles/011-reference.json": "8cc96440611b4c331d8c5406275cec14ad9ceae4fde6fd661ab8e369206dc06c",
+    "Modules/Engine/Assets/Sources/Wiki/articles/012-reference.json": "f7dd8ab3fac36e9f115a62059e6f38b0984a94c6c7f5b15a5ed4b49cb40d749c",
+    "Modules/Engine/Assets/Sources/Wiki/articles/013-reference.json": "c6af3a105a358d6a3a730b5b65af6ac948018e1ddd3c60b8595ff2c585639356",
+    "Modules/Engine/Assets/Sources/Wiki/articles/014-reference.json": "3a9f9ba85d6ad648f695687521af35848c27191d08a315d386712b2b7a5ca78e",
+    "Modules/Engine/Assets/Sources/Wiki/articles/015-reference.json": "a8328c4f073ebe8250bb7c302f6c6690f2a302489e8bf4a6bff162c8e40ff93f",
+    "Modules/Engine/Assets/Sources/Wiki/articles/016-reference.json": "0b10f1828aba18d63e0675193d65e377668ec4a3b86df700ce908188f8c56406",
+    "Modules/Engine/Assets/Sources/Wiki/articles/017-reference.json": "35910f4ce3ec24eb7c0e711572b56af4da85ac51fa4f2c161fdd6632b810c834",
+    "Modules/Engine/Assets/Sources/Wiki/articles/018-reference.json": "0ef8e3b2bfc28fc4422faf443028d1017bc0814ff3027c704554fc8724095bf3",
+    "Modules/Engine/Assets/Sources/Wiki/articles/019-reference.json": "380bcefdddcdc94ee0d2a4fb89624beeb55dff1d49d499528ee0c5db489de353",
+    "Modules/Engine/Assets/Sources/Wiki/articles/020-reference.json": "4f031d5530ef4ae7d269eb0b50eab6f13dda8fb0b005251496adcd2dfabda8a6",
+    "Modules/Engine/Assets/Sources/Wiki/articles/021-reference.json": "56bf1d5a6d3fd4e366247cc5589a20cd20efc9df19cfefcf62622743121787b0",
+    "Modules/Engine/Assets/Sources/Wiki/blocks-01.json": "9a96c29285917f7102faded384e0a5bceb4d621cb4b239c4de0acd66b585e2ad",
+    "Modules/Engine/Assets/Sources/Wiki/blocks-02.json": "bfeb5065286e28b4e3d3b49f8b6d84204adf80c85e6552a5bd9d8bf32b460a14",
+    "Modules/Engine/Assets/Sources/Wiki/blocks-03.json": "3b93a4ebe7aabe45dad5ebccf44c696df9f25ec41b0cc8879ea523de31e71635",
+    "Modules/Engine/Assets/Sources/Wiki/catalog.json": "1f72eefbfe02074a4c005fa2e456f936043f8d70578e121629861311e14478e0",
+    "Modules/Engine/Assets/Sources/Wiki/effects.json": "e8115c856517e692237b741ac2c6d36344f6947d45a18cce75614c7f9e933d1d",
+    "Modules/Engine/Assets/Sources/Wiki/entities.json": "660d3e1446e741a398e28005f4a24ffb11f1ce4abec153105ce21d39453363b2",
+    "Modules/Engine/Assets/Sources/Wiki/items.json": "55c024d7d79a17651f858e8d0e93e4b61421a351e25409641a47c0ac750e12c0",
+    "Modules/Engine/Assets/Sources/Wiki/manifest.json": "c240377ff0c684a26faa265aa8f2544b86dbdda37551c26795be17a213d8002c",
+    "Modules/Engine/Assets/Sources/Wiki/recipes.json": "6af3c4d8ed4c0b48995b149a42d26c22e18e554cdbd55bc4b801fee9cc7cdfbc",
+    "Modules/Engine/Assets/Sources/WikiLibrary.swift": "0f71d95f42ce077434baea919288bb0757775e3677dece352fb84b3a0d3e4f1d",
+    "Modules/Engine/Assets/Sources/WikiManifest.swift": "b99b74d1683af5f166a71982ffe8e6575b4a522f25f5ff26c746ce423536cba3",
+    "Modules/Engine/Assets/Sources/WikiSchema.swift": "1e6ab4178c36584c3055451383a7b0f5b0c34c71bc4a73d0f1c0f15ddc9a8bcc",
+    "Modules/Engine/Assets/Tests/ResourceLootChanceTests.swift": "a006a52a1e41375ed9ce9d5b0cec9d9b077a625940aab5e30e1071f4aebbcbcb",
+    "Modules/Engine/Assets/Tests/WikiLibraryTests.swift": "3e0fe938eee45a16d88d71716deff08534cbc51dcf2e8c6c39326e9fcacf4a97",
+    "Modules/Engine/Assets/Tests/WikiResourceIdentityTests.swift": "e4efcfcd9652252a2e2df96e124cd8d3655022d4b9dea3875786d4bcb6f5e6d3",
+    "Modules/Shell/Tests/ResourceLootPresentationTests.swift": "884ba64daaff82e4f1c525d768922d77ae87ad798ef9885d666fd26ff892ba08",
+    "Modules/UI/DataUI/Sources/ResourceLootCard.swift": "f3ca60d715022f1d9dc47f1b8cb149437aa2f4d5a1a156f05ae8f7f138c01c60"
+  },
+  "dev_run": {
+    "status": "blocked",
+    "date": "2026-11-29",
+    "command": "./dev test --package-build-system native WikiSchemaTests WikiManifestTests WikiLibraryTests WikiResourceIdentityTests ResourceLootCountTests ResourceLootTotalTests ResourceLootBonusTests ResourceLootFunctionTests ResourceLootItemDataTests ResourceLootChanceTests ResourceLootConditionTests ResourceLootEntityConditionTests ResourceLootReferenceTests WikiEditorialTests WikiEditorialCostsTests ResourceLootPresentationTests",
+    "reason": "The shared runner stayed occupied across three attempts to acquire its lock. The standard suites and the application 50-visit cost measurement did not start. The observed offscreen cases and separate production-code probes are recorded above."
+  },
+  "offscreen": {
+    "date": "2026-11-29",
+    "width_points": 304,
+    "status": "reviewed",
+    "description": "Two representative production cards were rendered with NSHostingView from the shared Debug cache. The current source bundle and installed client loot tables were read. Item icons use the local fallback because no materials were supplied. Text, counts, chance lines and the Related button fit at both scales. No window, world, or 3D renderer was used.",
+    "frames": [
+      {
+        "case": "drops",
+        "scale": 1,
+        "width_pixels": 304,
+        "height_pixels": 590,
+        "sha256": "b88cfb8fd3ac3b50b133cec1e466efd85762b1d4d7a36d576f886fc71eadf4db",
+        "file": "measurements/wiki-editorial-drops-304-2026-11-29.png"
+      },
+      {
+        "case": "drops",
+        "scale": 2,
+        "width_pixels": 608,
+        "height_pixels": 1180,
+        "sha256": "24e09feecb2f4ec0e22baa9b4c73e135235d550b83c7ed2df97760d706a7a3e9"
+      },
+      {
+        "case": "egg",
+        "scale": 1,
+        "width_pixels": 304,
+        "height_pixels": 332,
+        "sha256": "d19096624085aa0961d069b21cabe27870b04654a8e5003acd7fe83051b61a3d",
+        "file": "measurements/wiki-editorial-spawn-egg-304-2026-11-29.png"
+      },
+      {
+        "case": "egg",
+        "scale": 2,
+        "width_pixels": 608,
+        "height_pixels": 664,
+        "sha256": "89f42ced4e55a0ad19807ff148f0106c49921787b173cd0693cc93682e3ac3d2"
+      }
+    ]
+  }
+}

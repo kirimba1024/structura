@@ -98,7 +98,7 @@ import XCTest
         XCTAssertEqual(editing.paintClipboard?.size, fixture.value.size)
         XCTAssertNil(editing.preview)
         XCTAssertFalse(room.cancelGhost())
-        room.importClipboard(from: fixture.file)
+        room.pasteStructure(from: fixture.file)
         await editing.settleCurrentAction()
         XCTAssertTrue(root.workshop.activeEditor === room)
         XCTAssertTrue(editing.isStamping)

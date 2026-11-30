@@ -38,7 +38,7 @@ package struct MapGeometry: Equatable, Sendable {
         return Array(Set((0..<width).map { x in position(x: x, y: 0, depth: planeDepth).column })).sorted()
     }
 
-    private var depthBounds: BlockSelection? {
+    var depthBounds: BlockSelection? {
         guard mode == .slice || mode == .projection && startsAtPlane else { return bounds }
         let range = depthRange(isCave: false)
         guard !range.isEmpty else { return nil }
@@ -85,7 +85,8 @@ package struct MapGeometry: Equatable, Sendable {
         let target = resolution ?? (radius > 16 && mode != .surface ? 96 : mode == .slice && projection.depthAxis != 1 ? 512 : 192)
         return Self(
             bounds: bounds, projection: projection, mode: mode, plane: mode == .surface ? 0 : plane ?? Int(center[axis]),
-            step: mode != .surface && span <= TerrainRange.blocks * 2 ? 1 : max(1, (span + max(1, target) - 1) / max(1, target))
+            step: mode != .surface && span <= TerrainRange.blocks * 2 ? 1 : max(1, (span + max(1, target) - 1) / max(1, target)),
+            startsAtPlane: mode == .projection && axis == 1
         )
     }
 
@@ -94,6 +95,17 @@ package struct MapGeometry: Equatable, Sendable {
         let start = mode == .slice || mode == .cutaway || isCave || startsAtPlane ? min(depth, max(0, planeDepth)) : 0
         let end = mode == .slice ? min(depth, max(0, planeDepth + 1)) : depth
         return start..<end
+    }
+
+    package func containsMarker(at point: BlockPosition) -> Bool {
+        guard bounds.contains(point) else { return false }
+        switch mode {
+        case .surface, .projection: break
+        case .slice: return depthRange(isCave: false).contains(coordinate(point).z)
+        case .cutaway, .cave, .auto, .isometric:
+            guard abs(Int(point.vector[projection.depthAxis]) - plane) <= 16 else { return false }
+        }
+        return !startsAtPlane || depthRange(isCave: false).contains(coordinate(point).z)
     }
 
     package func coordinate(_ point: BlockPosition) -> SIMD3<Int> {

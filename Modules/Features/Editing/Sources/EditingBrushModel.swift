@@ -25,9 +25,11 @@ import WorldModel
     package var terrainOperation = TerrainOperation.raise
     package var terrainShape = BrushShape.disk
     package var terrainAmount = 1
-    package var terrainTargetY = 64
+    package var terrainTargetY: Int?
     package var terrainLevelMode = TerrainLevelMode.both
-    package var terrainFill = ""
+    package var terrainAutomaticSubsoil = true
+    package var terrainFill = "minecraft:dirt"
+    package var terrainUsesSubsoil: Bool { terrainOperation.usesSubsoil(levelMode: terrainLevelMode) }
     package var moveWithTerrain = TerrainBrushSettings.defaultMoveWithTerrain
     package var applyImmediately: Bool {
         get { applyMode.immediate }
@@ -37,13 +39,4 @@ import WorldModel
     package var eraseCreatures = false
     package var eraseItems = false
     package var strokeActive = false
-    package var extrudeDirection = BlockDirection.up
-    package var extrudeDistance = 1
-    package var extrudeAxis: BlockAxis {
-        switch extrudeDirection {
-        case .east, .west: .x
-        case .up, .down: .y
-        case .north, .south: .z
-        }
-    }
 }

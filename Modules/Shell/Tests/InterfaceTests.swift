@@ -68,12 +68,16 @@ import XCTest
                     size: size, name: "search-fixed-controls-\(Int(size.width))-\(chosen)",
                     inspect: { host in
                         let hints = self.reviewHintTargets(host)
-                        let frames = try ["Find objects · Return", "Go to result", "Select result", "Inspect result"].map { name in
+                        let frames = try ["Find objects · Return", "Go to result", "Select result", "Properties"].map { name in
                             let target = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(name + "\n") == true }, name)
                             let rect = target.convert(target.bounds, to: host)
                             XCTAssertTrue(host.bounds.contains(rect), name + " · " + rect.debugDescription)
                             return rect
                         }
+                        let firstRow = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Double-click to go to \(match.name)") == true })
+                        let row = firstRow.convert(firstRow.bounds, to: host)
+                        XCTAssertEqual(frames[3].midY, row.midY, accuracy: 1)
+                        XCTAssertGreaterThanOrEqual(frames[3].minX, row.maxX)
                         if before.isEmpty { before = frames } else { XCTAssertEqual(frames, before) }
                     }, contentReady: true)
             }
@@ -274,9 +278,9 @@ import XCTest
         editing.paste(followCursor: false)
         editing.movePreview(to: .init(x: 3, y: 1, z: 3))
         await editing.previewWork.wait()
-        session.openCopyOptions()
+        session.openPasteOptions()
         _ = try await loadedLayout(
-            CopyPlacementOptionsPanel(session: session, editing: editing, maximumHeight: 360).background(Appearance.paper),
+            PasteOptionsPanel(session: session, editing: editing, maximumHeight: 360).background(Appearance.paper),
             size: CGSize(width: 320, height: 360),
             name: "placement-axis-safe-inset",
             inspect: { host in
@@ -305,7 +309,7 @@ import XCTest
         editing.paste(stamping: true)
         await editing.settleCurrentAction()
         _ = try await loadedLayout(
-            CopyPlacementOptionsPanel(session: session, editing: editing, maximumHeight: 360).background(Appearance.paper),
+            PasteOptionsPanel(session: session, editing: editing, maximumHeight: 360).background(Appearance.paper),
             size: CGSize(width: 320, height: 360), name: "copy-options-contents",
             inspect: { host in
                 for title in ["Place blocks", "Place entities", "Include air", "Copy spacing", "Rotation axis", "Mirror axis"] {
@@ -360,7 +364,7 @@ import XCTest
                     XCTAssertGreaterThanOrEqual(menu.bounds.width + 0.5, try XCTUnwrap(menu.cell).cellSize.width)
                     XCTAssertTrue(host.bounds.insetBy(dx: 7, dy: 7).contains(menu.convert(menu.bounds, to: host)))
                     XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Keep crops\n") == true }, operation == .foliage)
-                    XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Wall thickness · ") == true }, operation == .ground)
+                    XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Wall thickness\n") == true }, operation == .ground)
                 })
         }
         var generationFrame: CGRect?
@@ -389,27 +393,22 @@ import XCTest
                     XCTAssertEqual(editing.generationModel.selectedGenerator, generator == .ground ? .dome : .ground)
                     choices.selectedSegment = generator == .ground ? 0 : 1
                     XCTAssertTrue(NSApp.sendAction(try XCTUnwrap(choices.action), to: choices.target, from: choices))
-                    XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Glass · ") == true }, generator == .dome)
-                    XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Depth · ") == true }, generator == .ground)
-                    XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Terrain reach · ") == true }, generator == .dome)
+                    XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Glass\n") == true }, generator == .dome)
+                    XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Depth\n") == true }, generator == .ground)
+                    XCTAssertEqual(hints.contains { $0.accessibilityHelp()?.hasPrefix("Terrain reach\n") == true }, generator == .dome)
                 })
         }
-        var fileFrames: [CGRect] = []
-        for fragments in [false, true] {
-            session.fileFragmentsShown = fragments
-            _ = try await loadedLayout(
-                FilesWorkspace(editing: editing, session: session, maximumHeight: size.height).hoverHints()
-                    .frame(width: size.width, height: size.height, alignment: .topLeading), size: size, name: "files-mode-\(fragments)",
-                inspect: { host in
-                    let hints = self.reviewHintTargets(host)
-                    let frames = try ["Import structure", "Export structure", "Export 3D model"].map { title in
-                        let command = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true })
-                        return command.convert(command.bounds, to: host)
-                    }
-                    if fileFrames.isEmpty { fileFrames = frames } else { XCTAssertEqual(frames, fileFrames) }
-                    XCTAssertTrue(frames.allSatisfy(host.bounds.contains))
-                })
-        }
+        _ = try await loadedLayout(
+            ChangedFilesReport(editing: editing, session: session, maximumHeight: size.height).hoverHints()
+                .frame(width: size.width, height: size.height, alignment: .topLeading),
+            size: size, name: "changed-files-report",
+            inspect: { host in
+                let hints = self.reviewHintTargets(host)
+                XCTAssertTrue(hints.contains { $0.accessibilityHelp()?.hasPrefix("Copy list\n") == true })
+                for title in ["Structures", "Export structure", "Export 3D model"] {
+                    XCTAssertFalse(hints.contains { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true }, title)
+                }
+            })
         _ = try await loadedLayout(
             JigsawPanel(session: session, maximumHeight: 320).hoverHints().frame(width: 320, height: 320, alignment: .topLeading),
             size: CGSize(width: 320, height: 320), name: "jigsaw-fixed-commands",
@@ -441,11 +440,6 @@ import XCTest
         metrics["cleanup_height"] = try layout(
             GroundSeparationPanel(editing: editing).frame(width: 304).padding(8).background(Appearance.paper), name: "audit-cleanup"
         ).height
-        metrics["creation_height"] = try layout(
-            EntityCreationPanel(editing: editing, session: session, creation: EntityCreation(kind: .item, identifier: "minecraft:diamond", count: 64)).frame(
-                width: 304
-            ).padding(8).background(Appearance.paper), name: "audit-create-item"
-        ).height
         let column = try await editing.document.column(.init(x: 0, z: 0))
         let cow = try XCTUnwrap(column?.entities.first)
         editing.select(cow)
@@ -462,11 +456,12 @@ import XCTest
             EntityTransformPanel(session: session).frame(width: 248).background(Appearance.paper), name: "audit-attached-pose"
         ).height
         _ = try await loadedLayout(
-            EntityTransformPanel(session: session).frame(width: 248).background(Appearance.paper), size: CGSize(width: 248, height: 84),
+            EntityTransformPanel(session: session).frame(width: 248).background(Appearance.paper),
+            size: CGSize(width: 248, height: max(84, metrics["attachment_height"] ?? 84)),
             name: "audit-attached-pose",
             inspect: { host in
                 let targets = self.reviewHintTargets(host)
-                var turns: [CGRect] = []
+                var fieldWidths: [CGFloat] = []
                 for axis in AxisPresentation.names {
                     @MainActor func rect(_ prefix: String) throws -> CGRect {
                         let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(prefix) == true })
@@ -475,14 +470,18 @@ import XCTest
                     let field = try rect("Position · " + axis)
                     let minus = try rect("Rotate −90° around " + axis + "\n")
                     let plus = try rect("Rotate +90° around " + axis + "\n")
-                    XCTAssertEqual(field.width, (248 - 24) / 3, accuracy: 1, axis)
+                    fieldWidths.append(field.width)
+                    XCTAssertGreaterThan(field.width, 50, axis)
+                    XCTAssertGreaterThanOrEqual(field.minX, 0, axis)
+                    XCTAssertLessThanOrEqual(field.maxX, host.bounds.width, axis)
                     XCTAssertEqual(minus.width, 28, accuracy: 0.1, axis)
                     XCTAssertEqual(plus.width, 28, accuracy: 0.1, axis)
-                    turns += [minus, plus]
                     XCTAssertEqual(minus.minY, plus.minY, accuracy: 1, axis)
+                    XCTAssertEqual(plus.minX - minus.maxX, Appearance.grid, accuracy: 1, axis)
+                    XCTAssertGreaterThanOrEqual(minus.minX, 0, axis)
+                    XCTAssertLessThanOrEqual(plus.maxX, host.bounds.width, axis)
                 }
-                XCTAssertEqual((turns[0].minX + turns[5].maxX) / 2, 124, accuracy: 1)
-                for pair in zip(turns, turns.dropFirst()) { XCTAssertEqual(pair.1.minX - pair.0.maxX, 4, accuracy: 1) }
+                for width in fieldWidths { XCTAssertEqual(width, try XCTUnwrap(fieldWidths.first), accuracy: 1) }
             })
         editing.clear()
         for (index, id) in ["stone", "dirt", "oak_planks", "glass", "cobblestone", "sand"].enumerated() {
@@ -490,6 +489,7 @@ import XCTest
                 BlockSelection(.init(x: index, y: 0, z: 0), .init(x: index, y: 0, z: 0)), with: BlockState(name: "minecraft:" + id, properties: [:]), id: UUID()
             )
         }
+        await editing.refreshStatus()
         editing.select(BlockSelection(.zero, .init(x: 7, y: 3, z: 7)))
         await editing.waitForSelection()
         editing.projections.mode = .model
@@ -521,18 +521,6 @@ import XCTest
                 let hints = self.reviewHintTargets(host).compactMap { $0.accessibilityHelp() }
                 XCTAssertEqual(Set(manyMaterials.composition.materials.map(\.id)), Set(palette.map(\.name)))
                 XCTAssertTrue(hints.contains { $0.hasPrefix("Selection materials\n") })
-            })
-        _ = try await loadedLayout(
-            EntityCreationPanel(
-                editing: editing, session: session, creation: EntityCreation(kind: .item, identifier: "minecraft:diamond", count: 100), expanded: true
-            ).frame(
-                width: 304), size: CGSize(width: 304, height: 260), name: "audit-create-invalid-count",
-            inspect: { host in
-                let add = try XCTUnwrap(
-                    self.reviewHintTargets(host).first {
-                        $0.accessibilityHelp()?.hasPrefix("Preview addition\n") == true || $0.accessibilityHelp()?.hasPrefix("Add object\n") == true
-                    })
-                XCTAssertTrue(add.accessibilityHelp()?.contains("Unavailable: Enter a whole number from 1 to 99.") == true)
             })
         editing.brushModel.pointerTool = .erase
         _ = try await loadedLayout(
@@ -602,7 +590,7 @@ import XCTest
         }
         session.setApplyImmediately(false)
         editing.replacePreview(
-            try .edit(RegionEdit(selection: BlockSelection(.zero, .zero), state: .air), label: "Pending erase"), accepting: editing.pendingNBTDraft)
+            try .edit(RegionEdit(selection: BlockSelection(.zero, .zero), state: .air), label: "Pending erase"), accepting: editing.previewDataInput)
         await editing.previewWork.wait()
         session.setApplyImmediately(true)
         XCTAssertFalse(editing.brushModel.applyImmediately)
@@ -685,7 +673,7 @@ import XCTest
         view.window?.toolbar == nil ? view : view.window?.contentView?.superview ?? view
     }
 
-    func testHistoryUsesPanelHeightAndKeepsTheCursorVisibleAfterUndoRedoAndAppending() async throws {
+    func testHistoryPagesKeepTheCursorVisibleAfterUndoRedoAndAppending() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -713,19 +701,22 @@ import XCTest
                         let scroll = try XCTUnwrap(ancestor as? NSScrollView)
                         let visible = scroll.contentView.convert(scroll.contentView.bounds, to: host)
                         let row = current.convert(current.bounds, to: host)
-                        if cursor == 0 { XCTAssertLessThanOrEqual(visible.height, 48) } else { XCTAssertGreaterThan(visible.height, size.height - 260) }
+                        XCTAssertLessThanOrEqual(visible.height, 264)
+                        if cursor == 0 { XCTAssertLessThanOrEqual(visible.height, 48) }
                         XCTAssertTrue(visible.insetBy(dx: -1, dy: -1).contains(row), "\(row) outside \(visible)")
                         let clear = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Clear history…\n") == true })
                         XCTAssertTrue(host.bounds.contains(clear.convert(clear.bounds, to: host)))
                         let table = try XCTUnwrap(scroll.documentView as? NSTableView)
-                        XCTAssertEqual(table.selectedRowIndexes, IndexSet(integer: cursor))
+                        XCTAssertLessThanOrEqual(table.numberOfRows, 6)
+                        XCTAssertTrue((0..<table.numberOfRows).contains(table.selectedRow))
+                        if cursor != 0 { XCTAssertTrue(hints.contains { $0.accessibilityHelp()?.hasPrefix("Previous history page\n") == true }) }
                         if cursor == 12 {
                             let before = editing.statusModel.history
                             let revision = editing.documentRevision
-                            table.selectRowIndexes(IndexSet(integer: 7), byExtendingSelection: false)
-                            table.scrollRowToVisible(7)
+                            let other = table.selectedRow == 0 ? 1 : 0
+                            table.selectRowIndexes(IndexSet(integer: other), byExtendingSelection: false)
                             host.layoutSubtreeIfNeeded()
-                            XCTAssertEqual(table.selectedRowIndexes, IndexSet(integer: 7))
+                            XCTAssertEqual(table.selectedRowIndexes, IndexSet(integer: other))
                             XCTAssertEqual(editing.statusModel.history, before)
                             XCTAssertEqual(editing.documentRevision, revision)
                         }
@@ -742,7 +733,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testHistoryKeepsAnOlderRowAndItsScrollPositionUntilThatRowIsReplaced() async throws {
+    func testHistoryStaysOnTheSelectedPageUntilThatActionIsReplaced() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -750,27 +741,69 @@ import XCTest
         let editing = try XCTUnwrap(session.editing)
         let entries = (1...80).map { HistoryEntry(index: $0, label: "Edit \($0)", changedBlocks: $0, commandID: UUID()) }
         editing.statusModel.history = DocumentHistory(entries: entries, cursor: 80)
+        func shows(_ row: Int, in host: NSView) -> Bool {
+            reviewHintTargets(host).contains { $0.accessibilityHelp()?.hasPrefix("History state \(row) · ") == true }
+        }
         _ = try await loadedLayout(
             HistoryPanel(editing: editing, maximumRowsHeight: 300).frame(width: 320),
             size: CGSize(width: 320, height: 376), name: "history-older-selection",
             afterLayout: { host in
                 let table = try XCTUnwrap(self.reviewDescendants(host).compactMap { $0 as? NSTableView }.first)
-                let scroll = try XCTUnwrap(table.enclosingScrollView)
-                table.selectRowIndexes(IndexSet(integer: 7), byExtendingSelection: false)
-                table.scrollRowToVisible(7)
-                await waitForLayout(host)
-                let offset = scroll.contentView.bounds.minY
+                table.selectRowIndexes(IndexSet(integer: 1), byExtendingSelection: false)
+                await waitForLayout(host, when: { table.selectedRow == 1 && shows(79, in: host) })
 
                 editing.statusModel.history.cursor = 67
                 editing.statusModel.history.entries.append(.init(index: 81, label: "New action", changedBlocks: 1))
-                await waitForLayout(host, when: { table.numberOfRows == 82 })
-                XCTAssertEqual(table.selectedRow, 7)
-                XCTAssertEqual(scroll.contentView.bounds.minY, offset, accuracy: 0.5)
-                XCTAssertTrue(table.visibleRect.insetBy(dx: -1, dy: -1).contains(table.rect(ofRow: 7)))
+                await waitForLayout(host, when: { table.numberOfRows == 4 && shows(79, in: host) })
+                XCTAssertEqual(table.selectedRow, 1)
+                XCTAssertTrue(shows(79, in: host))
 
-                editing.statusModel.history.entries[6] = .init(index: 7, label: "Other action", changedBlocks: 1, commandID: UUID())
-                await waitForLayout(host, when: { table.selectedRow == 67 })
-                XCTAssertTrue(table.visibleRect.insetBy(dx: -1, dy: -1).contains(table.rect(ofRow: 67)))
+                editing.statusModel.history.entries[78] = .init(index: 79, label: "Other action", changedBlocks: 1, commandID: UUID())
+                await waitForLayout(host, when: { table.numberOfRows == 6 && shows(67, in: host) })
+                XCTAssertEqual(table.selectedRow, 1)
+                XCTAssertTrue(shows(67, in: host))
+            },
+            when: { shows(80, in: $0) })
+        await session.shutdown()
+    }
+
+    func testBatchFieldsKeepTextAcrossTabsAndClearOnCancelCloseOrNewTarget() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        editing.select(BlockSelection(.zero, .init(x: 6, y: 2, z: 6)))
+        session.openDataEditor(tab: .fields)
+        let context = try XCTUnwrap(session.dataEditor)
+        XCTAssertTrue(context.bulkBlocks)
+        let size = CGSize(width: 1040, height: 480)
+        _ = try await loadedLayout(
+            WorkspaceView(session: session).frame(width: size.width, height: size.height), size: size, name: "bulk-field-lifetime",
+            afterLayout: { host in
+                editing.objectModel.nbtPath = "CustomChest"
+                editing.objectModel.nbtValue = "123L"
+                await waitForLayout(host, when: { self.textFieldValues(host).contains("123L") })
+                session.updateDataContext(tab: .properties)
+                await waitForLayout(host, when: { !self.textFieldValues(host).contains("123L") })
+                session.updateDataContext(tab: .fields)
+                await waitForLayout(host, when: { self.textFieldValues(host).contains("123L") })
+                XCTAssertEqual(session.dataEditor?.id, context.id)
+                XCTAssertEqual(editing.objectModel.nbtPath, "CustomChest")
+                XCTAssertTrue(EditorCommand.cancel.enabled(in: session))
+                EditorCommand.cancel.perform(in: session)
+                XCTAssertFalse(editing.objectModel.hasBatchNBTInput)
+                XCTAssertEqual(session.dataEditor?.id, context.id)
+
+                editing.objectModel.nbtValue = "456L"
+                session.closeDataEditor()
+                XCTAssertFalse(editing.objectModel.hasBatchNBTInput)
+                session.openDataEditor(tab: .fields)
+                editing.objectModel.nbtPath = "OldPath"
+                editing.select(BlockSelection(.zero, .init(x: 7, y: 2, z: 6)))
+                session.openDataEditor(tab: .fields)
+                XCTAssertFalse(editing.objectModel.hasBatchNBTInput)
+                XCTAssertFalse(editing.hasUnsavedChanges)
             })
         await session.shutdown()
     }
@@ -780,7 +813,6 @@ import XCTest
         defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session
-        let editing = try XCTUnwrap(session.editing)
         @MainActor func check<V: View>(_ view: V, width: CGFloat, height: CGFloat, prefixes: [String], name: String) async throws {
             _ = try await loadedLayout(
                 view.hoverHints(), size: CGSize(width: width, height: height), name: name,
@@ -798,8 +830,6 @@ import XCTest
                     for pair in zip(frames, frames.dropFirst()) { XCTAssertEqual(pair.1.minX - pair.0.maxX, 4, accuracy: 0.1) }
                 })
         }
-        try await check(
-            PendingNBTDraftsPanel(session: session, drafts: editing.objectModel.drafts), width: 560, height: 320, prefixes: ["Done\n"], name: "footer-pending")
         try await check(
             IssuesSheet(log: session.issues), width: 560, height: 520, prefixes: ["Copy details\n", "Clear list\n", "Close\n"], name: "footer-issues")
         try await check(GoToSheet(session: session), width: 400, height: 300, prefixes: ["Cancel\n", "Go\n"], name: "footer-go-to")
@@ -858,7 +888,7 @@ import XCTest
         let symbols = [
             "move.3d", "doc.on.doc", "shippingbox", "slider.horizontal.3", "paintbrush.pointed", "plus.square.on.square", "doc.on.clipboard", "viewfinder",
             "cube.transparent", "square.and.pencil", "curlybraces", "square.and.arrow.up", "shippingbox.and.arrow.backward", "trash", "sun.max", "bolt.fill",
-            "eye", "carrot", "shield", "minus", "plus", "pawprint", "sparkles", "cursorarrow.motionlines", "square.dashed", "repeat",
+            "eye", "carrot", "shield", "minus", "plus", "pawprint", "sparkles", "cursorarrow.motionlines", "square.dashed",
             "arrow.uturn.backward.circle",
         ]
         for symbol in symbols { XCTAssertNotNil(NSImage(systemSymbolName: symbol, accessibilityDescription: nil), symbol) }
@@ -972,13 +1002,16 @@ import XCTest
                     return view.subviews.flatMap(targets)
                 }
                 let hints = targets(host)
-                for title in ["Save\n", "Quit\n", "Main menu\n"] {
-                    let button = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(title) == true })
-                    XCTAssertTrue(host.bounds.contains(button.convert(button.bounds, to: host)))
+                XCTAssertFalse(hints.contains { $0.accessibilityHelp()?.hasPrefix("Close documents\n") == true })
+                let buttons = try ["Save\n", "Quit\n"].map { title in
+                    try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(title) == true })
                 }
+                let frames = buttons.map { $0.convert($0.bounds, to: host) }
+                XCTAssertTrue(frames.allSatisfy { host.bounds.contains($0) })
+                XCTAssertEqual(frames[0].midY, frames[1].midY, accuracy: 0.5)
             })
         session.exit.continueEditing()
-        XCTAssertEqual(session.individual.modifiedDrafts.count, 1)
+        XCTAssertTrue(session.application.pendingChanges.allSatisfy { if case .document = $0 { true } else { false } })
         XCTAssertEqual(session.individual.draft?.identifier, "minecraft:diamond")
         await session.shutdown()
     }
@@ -996,7 +1029,7 @@ import XCTest
             await editing.waitForSelection()
             session.openDataEditor(tab: .inventory)
             await editing.waitForDataChange()
-            let draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
+            let draft = try XCTUnwrap(editing.objectModel.dataInput.current(.block(point)))
             let input = draft.inventory.editor(key: "Items", path: [], dataVersion: 3955)
             input.choose(0, entries: [:])
             input.item = "minecraft:diamond"
@@ -1131,7 +1164,8 @@ import XCTest
         XCTAssertEqual(child.selectedPointerTool, .select)
         _ = try await loadedLayout(WorkspaceView(session: child).frame(width: size.width, height: size.height), size: size, name: "isolated-select-minimum")
         child.chooseIsolateTool(.paint)
-        XCTAssertEqual(child.editorMode, .isolate)
+        XCTAssertEqual(child.editorMode, .paint)
+        XCTAssertTrue(child.isIsolatedWorkspace)
         XCTAssertTrue(copy.brushModel.placeBlocks)
         _ = try await loadedLayout(
             WorkspaceView(session: child).frame(width: size.width, height: size.height), size: size, name: "isolated-paint-place-minimum")
@@ -1139,6 +1173,9 @@ import XCTest
         XCTAssertTrue(session.workshop.activeEditor === child)
         child.escapeWorkspace()
         XCTAssertEqual(child.selectedPointerTool, .select)
+        XCTAssertTrue(session.workshop.activeEditor === child)
+        child.escapeWorkspace()
+        XCTAssertNil(copy.selection)
         XCTAssertTrue(session.workshop.activeEditor === child)
         child.escapeWorkspace()
         XCTAssertNil(session.workshop.activeEditor)
@@ -1327,12 +1364,46 @@ import XCTest
             name: "blocks-exact-preview-actions")
         editing.cancel()
         _ = try await loadedLayout(
-            ScrollView { CrashReportPanel(session: session, editing: editing) }.background(Appearance.paper), size: CGSize(width: 320, height: 480),
+            CrashReportPanel(session: session, editing: editing).background(Appearance.paper), size: CGSize(width: 320, height: 480),
             name: "world-diagnostics-readable-actions")
         editing.statusModel.fileMessage = "This format cannot keep omitted cells; export it as .nbt to preserve them"
         _ = try await loadedLayout(
-            ScrollView { EditingPanel(editing: editing, session: session, section: .files) }.background(Appearance.paper),
+            ChangedFilesReport(editing: editing, session: session).background(Appearance.paper),
             size: CGSize(width: 320, height: 480), name: "files-visible-export-refusal")
+        await session.shutdown()
+    }
+
+    func testCrashReportKeepsItsCommandsOutsideTheLocationsScroll() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        session.openTools(.diagnostics)
+        let report = session.crashReport
+        report.text = (1...14).map { "-- Block --\nBlock location: (\($0),1,1)\n" }.joined()
+        report.useCurrentDimension = true
+        report.parse(in: session)
+        await report.wait()
+        XCTAssertEqual(report.hints.count, 14)
+        _ = try await loadedLayout(
+            ToolWorkspace(session: session, editing: editing, section: .diagnostics, maximumHeight: 340).hoverHints(),
+            size: CGSize(width: 320, height: 340), name: "world-diagnostics-fixed-commands",
+            afterLayout: { host in
+                let hints = self.reviewHintTargets(host)
+                let find = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Find locations\n") == true })
+                let inspect = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Inspect current object\n") == true })
+                XCTAssertNil(find.enclosingScrollView)
+                let scroll = try XCTUnwrap(inspect.enclosingScrollView)
+                let commandFrame = find.convert(find.bounds, to: host)
+                XCTAssertTrue(host.bounds.contains(commandFrame))
+                let clip = scroll.contentView
+                clip.scroll(to: clip.constrainBoundsRect(clip.bounds.offsetBy(dx: 0, dy: 80)).origin)
+                scroll.reflectScrolledClipView(clip)
+                await waitForLayout(host)
+                XCTAssertGreaterThan(abs(clip.bounds.minY), 0)
+                XCTAssertEqual(find.convert(find.bounds, to: host), commandFrame)
+            })
         await session.shutdown()
     }
 
@@ -1354,38 +1425,12 @@ import XCTest
             try await Task.sleep(for: .milliseconds(10))
         }
         XCTAssertEqual(session.catalog.worldShortcuts.prefix(6).map(\.url.path), recent)
-        let welcomeSize = CGSize(width: 1040, height: 480)
-        _ = try await loadedLayout(
-            WorkspaceView(session: session).welcome.frame(width: welcomeSize.width, height: welcomeSize.height),
-            size: welcomeSize, name: "welcome-six-recents-minimum",
-            inspect: { host in
-                @MainActor func targets(_ view: NSView) -> [HoverHintTarget] {
-                    if let target = view as? HoverHintTarget { return [target] }
-                    return view.subviews.flatMap(targets)
-                }
-                let hints = targets(host)
-                let create = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("New structure\n") == true })
-                let creation = create.convert(create.bounds, to: host)
-                XCTAssertGreaterThan(creation.width, Appearance.controlHeight * 3)
-                XCTAssertEqual(creation.height, Appearance.controlHeight, accuracy: 1)
-                let opening = try ["Open world…", "Open structure…", "Open Jigsaw…"].map { title in
-                    let control = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true })
-                    return control.convert(control.bounds, to: host)
-                }
-                for (index, frame) in opening.enumerated() {
-                    XCTAssertTrue(host.bounds.contains(frame))
-                    XCTAssertGreaterThan(frame.width, Appearance.controlHeight * 3)
-                    XCTAssertEqual(frame.midY, opening[0].midY, accuracy: 1)
-                    if index > 0 { XCTAssertEqual(frame.minX - opening[index - 1].maxX, Appearance.grid, accuracy: 1) }
-                }
-                XCTAssertFalse(hints.contains { $0.accessibilityHelp()?.hasPrefix("Structure collection") == true })
-                let actions = hints.filter { $0.accessibilityHelp()?.hasPrefix("Open Recent world ") == true }
-                XCTAssertEqual(actions.count, 6)
-                for action in actions {
-                    XCTAssertTrue(host.bounds.contains(action.convert(action.bounds, to: host)))
-                }
-            }
-        )
+        let pack = fixture.root.appendingPathComponent("Pack.structurajigsaw")
+        session.preferences.rememberOpened(pack, kind: .jigsaw)
+        let menus = ApplicationMenu(session: session)
+        let fileMenu = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu)
+        let recents = try XCTUnwrap(fileMenu.item(withTitle: "Recents")?.submenu)
+        XCTAssertEqual(recents.items.map(\.title), ["Jigsaw · Pack.structurajigsaw"] + recent.map { "World · " + URL(fileURLWithPath: $0).lastPathComponent })
         await fixture.open()
         let editing = try XCTUnwrap(session.editing)
         let original = WorkspaceDocumentContext(session: session, editing: editing)
@@ -1419,7 +1464,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testIconSelectionActionsKeepInventoryVisibleAndAllCommandsReachable() async throws {
+    func testSelectionActionsKeepOnePropertiesEntryAndAllCommandsReachable() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -1429,8 +1474,8 @@ import XCTest
         editing.choose(.init(x: 5, y: 1, z: 5), extending: false)
         await editing.waitForSelection()
         let common: Set<String> = [
-            "Move", "Copy · ⌘C", "Copy trimmed", "Use this block for painting", "Copy to Isolate", "Inventory", "Replace blocks", "Duplicate", "Paste · ⌘V",
-            "Frame selection · F", "NBT", "Export structure", "Export 3D model", "Delete selection",
+            "Move", "Copy · ⌘C", "Isolate", "Properties", "Replace blocks", "Paste · ⌘V",
+            "Selection options", "Frame selection · F", "Export structure", "Export 3D model", "Delete selection",
         ]
         var initialFrames: [String: CGRect] = [:]
         @MainActor func inspect(_ host: NSView, preview: Bool, isolated: Bool = false) {
@@ -1450,20 +1495,16 @@ import XCTest
             }
             visit(host)
             XCTAssertEqual(Set(frames.keys), common)
-            if let copy = frames["Copy · ⌘C"], let trimmed = frames["Copy trimmed"] {
-                XCTAssertEqual(copy.minY, trimmed.minY, accuracy: 0.5)
-                XCTAssertEqual(copy.maxX + Appearance.grid, trimmed.minX, accuracy: 0.5)
-            }
             if preview || isolated { XCTAssertEqual(frames, initialFrames) } else { initialFrames = frames }
         }
-        @MainActor func inspectInspector(_ name: String, externalModel: Bool = false, inventory: Bool = true) async throws {
+        @MainActor func inspectInspector(_ name: String, externalModel: Bool = false, properties: Bool = true, frame: Bool = true) async throws {
             _ = try await loadedLayout(
                 WorkspaceInspector(session: session, editing: editing, height: 480, initialPage: .info, externalModel: externalModel).hoverHints(),
                 size: CGSize(width: 320, height: 480), name: name,
                 inspect: { host in
                     let titles = self.reviewHintTargets(host).compactMap { $0.accessibilityHelp()?.split(separator: "\n").first.map(String.init) }
-                    XCTAssertEqual(titles.filter { $0 == "Frame selection · F" }.count, 1, name)
-                    XCTAssertEqual(titles.filter { $0 == "Inventory" }.count, inventory ? 1 : 0, name)
+                    XCTAssertEqual(titles.filter { $0 == "Frame selection · F" }.count, frame ? 1 : 0, name)
+                    XCTAssertEqual(titles.filter { $0 == "Properties" }.count, properties ? 1 : 0, name)
                 })
         }
         _ = try await loadedLayout(
@@ -1499,61 +1540,20 @@ import XCTest
                 name: "readable-inspector-\(Int(height))")
         }
         editing.clear()
-        try await inspectInspector("inspector-frame-without-selection", inventory: false)
+        try await inspectInspector("inspector-frame-without-selection", properties: false)
         editing.choose(.init(x: 5, y: 1, z: 5), extending: false)
         await editing.waitForSelection()
         for tool in [PointerTool.paint, .erase] {
             session.choosePointerTool(tool)
             XCTAssertEqual(session.selectedPointerTool, tool)
-            try await inspectInspector("inspector-frame-" + tool.rawValue, inventory: false)
+            try await inspectInspector("inspector-frame-" + tool.rawValue, properties: false, frame: tool != .paint)
         }
         session.choosePointerTool(.select)
         editing.retainClipboard(fixture.value)
         editing.paste(followCursor: false)
         await editing.previewWork.wait()
         XCTAssertTrue(editing.preview?.isPlacement == true)
-        try await inspectInspector("inspector-frame-placement", inventory: false)
-        await session.shutdown()
-    }
-
-    func testScopedSaveAndCombinedDraftReviewFitWithoutAWindow() async throws {
-        let fixture = try EditorFeedbackFixture()
-        defer { fixture.remove() }
-        await fixture.open()
-        let session = fixture.session
-        let editing = try XCTUnwrap(session.editing)
-        let player = try PlayerSaveScenario(nested: false, rich: true)
-        defer { player.remove() }
-        session.players.world = player.world
-        await session.players.loadIfNeeded()
-        await session.players.choose(player.player.id)
-        session.players.text = try SNBT.encode(player.updated)
-        for x in 1...3 {
-            _ = editing.objectModel.drafts.install(.block(.init(x: x, y: 0, z: 0)), revision: editing.documentRevision, text: "{}", reload: false)
-            editing.objectModel.drafts.blockText = "{Custom: \(x)}"
-        }
-        _ = try await loadedLayout(
-            WorkspaceToolbar(session: session, editing: editing).frame(width: 1040, height: 36).hoverHints(), size: CGSize(width: 1040, height: 36),
-            name: "save-scope-scene")
-        session.openPlayerDataEditor()
-        let host = NSHostingView(rootView: ActionBar(session: session).hoverHints())
-        host.frame = CGRect(x: 0, y: 0, width: ActionBar.width, height: Appearance.controlHeight + Appearance.grid * 2)
-        for clean in [true, false, true, false] {
-            session.players.text = try SNBT.encode(clean ? player.player.player : player.updated)
-            XCTAssertEqual(session.saveOwner, .player(player.player.id))
-            await waitForLayout(host)
-            let hints = self.reviewHintTargets(host)
-            let title = EditorCommand.save.title(in: session)
-            let save = try XCTUnwrap(
-                hints.first { $0.accessibilityHelp()?.hasPrefix(title) == true },
-                "Expected \(title), found \(hints.compactMap { $0.accessibilityHelp() })")
-            XCTAssertEqual(save.accessibilityHelp()?.contains("Unavailable:"), clean)
-        }
-        _ = try await loadedLayout(
-            PendingNBTDraftsPanel(session: session, drafts: editing.objectModel.drafts), size: CGSize(width: 560, height: 320),
-            name: "review-objects-and-player")
-        XCTAssertEqual(editing.objectModel.drafts.dirtyCount, 3)
-        XCTAssertEqual(session.players.dirtyCount, 1)
+        try await inspectInspector("inspector-frame-placement", properties: false)
         await session.shutdown()
     }
 
@@ -1735,7 +1735,8 @@ import XCTest
                 name: "horse-inspector-" + page.title,
                 inspect: { host in
                     let titles = self.reviewHintTargets(host).compactMap { $0.accessibilityHelp()?.split(separator: "\n").first.map(String.init) }
-                    XCTAssertEqual(titles.filter { $0 == "Equipment" }.count, 1)
+                    XCTAssertFalse(titles.contains("Equipment"))
+                    XCTAssertEqual(titles.filter { $0 == "Properties" }.count, 1)
                     XCTAssertEqual(titles.filter { $0 == "Frame selection · F" }.count, 1)
                 })
             XCTAssertEqual(result, size)
@@ -2026,13 +2027,13 @@ import XCTest
         await editing.waitForSelection()
         session.openDataEditor(tab: .inventory)
         await editing.waitForAction()
-        let sourceDraft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
+        let sourceDraft = try XCTUnwrap(editing.objectModel.dataInput.current(.block(point)))
         let size = CGSize(width: 1040, height: 480)
         let empty = try await loadedLayout(
             WorkspaceView(session: session).frame(width: size.width, height: size.height),
             size: size, name: "inventory-choose-empty-item")
         XCTAssertEqual(empty, size)
-        XCTAssertFalse(editing.objectModel.drafts.isDirty)
+        XCTAssertFalse(editing.objectModel.dataInput.isDirty)
         session.isolateSelection()
         await root.workshop.waitUntilReady()
         session = try XCTUnwrap(root.workshop.activeEditor)
@@ -2044,7 +2045,7 @@ import XCTest
         XCTAssertTrue(session.isIsolatedWorkspace)
         XCTAssertNotNil(editing.isolation)
         XCTAssertNil(original.isolation)
-        let draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(.zero)))
+        let draft = try XCTUnwrap(editing.objectModel.dataInput.current(.block(.zero)))
         XCTAssertNotEqual(draft.id, sourceDraft.id)
         let context = try XCTUnwrap(session.dataEditor)
         let input = draft.inventory.editor(key: "Items", path: [], dataVersion: 3955)
@@ -2060,8 +2061,8 @@ import XCTest
             }, contentReady: true)
         XCTAssertEqual(pending, size)
         XCTAssertNotNil(editing.preview)
-        XCTAssertTrue(editing.objectModel.drafts.isDirty)
-        XCTAssertFalse(original.objectModel.drafts.isDirty)
+        XCTAssertTrue(editing.objectModel.dataInput.isDirty)
+        XCTAssertFalse(original.objectModel.dataInput.isDirty)
         let documentHistory = await editing.document.history()
         XCTAssertTrue(documentHistory.entries.isEmpty)
         XCTAssertEqual(input.item, "minecraft:stone")
@@ -2119,7 +2120,7 @@ import XCTest
                 width: largeSize.width, height: largeSize.height
             ), size: largeSize, name: "friendly-object-properties-tall-panel")
         XCTAssertEqual(large, largeSize)
-        editing.objectModel.drafts.discard()
+        editing.objectModel.dataInput.discard()
         session.closeDataEditor()
         session.workshop.createEmpty()
         await session.workshop.waitUntilReady()
@@ -2210,7 +2211,8 @@ import XCTest
         XCTAssertEqual(bounds.height, 28)
         editing.select(.init(.zero, .init(x: 15, y: 7, z: 7)))
         XCTAssertEqual(try layout(SelectionBoundsPanel(editing: editing, compact: true), name: "compact-selection-two-corners").height, 60)
-        XCTAssertLessThan(try layout(BlockRotationPanel(editing: editing), name: "compact-block-rotation").height, 120)
+        XCTAssertLessThanOrEqual(
+            try layout(BlockRotationPanel(editing: editing), name: "compact-block-rotation").height, Appearance.controlHeight + 2 * Appearance.grid)
         _ = try await loadedLayout(ScenePalette(session: session), size: CGSize(width: 416, height: 540), name: "direct-scene-palette")
         editing.brushModel.brushShape = .cylinder
         for tool in [PointerTool.paint, .erase] {
@@ -2263,10 +2265,13 @@ import XCTest
         let fixture = try QuarantineWorkflowFixture()
         defer { fixture.remove() }
         let editing = EditingSession(document: fixture.document()) { _ in }
+        let review = QuarantineReview(worker: editing.files)
+        let log = IssueLog(directory: nil, mode: .off)
+        await review.load(document: editing.document, center: SaveWorldFixture.first)
         let size = CGSize(width: 720, height: 410)
         let actual = try await loadedLayout(
-            QuarantineRecordsPanel(editing: editing, center: SaveWorldFixture.first, preview: {}).frame(width: size.width, height: size.height).background(
-                Appearance.paper), size: size, name: "issues-quarantined-records",
+            QuarantineRecordsPanel(editing: editing, center: SaveWorldFixture.first, review: review, log: log, preview: {})
+                .frame(width: size.width, height: size.height).background(Appearance.paper), size: size, name: "issues-quarantined-records",
             when: { host in
                 let hints = self.reviewHintTargets(host)
                 return hints.contains { $0.accessibilityHelp()?.contains("nan") == true }
@@ -2437,14 +2442,14 @@ import XCTest
                     }
                 })
             if operation == .level {
-                editing.brushModel.terrainFill = "minecraft:dirt"
+                editing.brushModel.terrainAutomaticSubsoil = false
                 _ = try await loadedLayout(
                     WorkspaceView(session: session).frame(width: size.width, height: size.height), size: size, name: "brush-level-manual-subsoil",
                     inspect: { host in
                         let behavior = try XCTUnwrap(hints(host).first { $0.accessibilityHelp()?.hasPrefix("Level behavior\n") == true })
                         XCTAssertEqual(behavior.convert(behavior.bounds, to: host), levelBehaviorFrame)
                     })
-                editing.brushModel.terrainFill = ""
+                editing.brushModel.terrainAutomaticSubsoil = true
             }
             guard operation == .raise || operation == .level else { continue }
             var ray = fixture.ray(8.5)
@@ -2497,7 +2502,7 @@ import XCTest
                         (view as? HoverHintTarget).map { [$0] } ?? view.subviews.flatMap(hints)
                     }
                     let targets = hints(host)
-                    for title in ["New structure\n", "Open structure in Isolate\n", "Structure collection\n"] {
+                    for title in ["New structure\n", "Open structure in Isolate\n", "Structures\n"] {
                         let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(title) == true }, title)
                         XCTAssertTrue(host.bounds.contains(target.convert(target.bounds, to: host)))
                     }
@@ -2590,40 +2595,24 @@ import XCTest
         let size = CGSize(width: 1040, height: 480)
         session.startSelecting()
         var frames: [CGRect] = []
-        for failed in [false, true] {
-            editing.statusModel.saveNotice = failed ? "Close this world in Minecraft before saving" : nil
+        let progress = LoadingProgress(name: "Save", step: LoadingStep(title: "Waiting for the current edit…"))
+        let refusal = "Save was not started because the edit did not complete. Review the edit and choose Save again."
+        for (name, expected) in [("clean", nil), ("queued", progress.snapshot.step.title), ("refused", refusal)] as [(String, String?)] {
+            if name == "queued" { editing.statusModel.saveProgress = progress }
+            if name == "refused" {
+                progress.finish(.failed)
+                editing.statusModel.saveNotice = refusal
+            }
             _ = try await loadedLayout(
                 WorkspaceView(session: session).frame(width: size.width, height: size.height), size: size,
-                name: failed ? "save-workspace-locked" : "save-workspace-clean",
+                name: "save-workspace-" + name,
                 inspect: { host in
                     let save = try XCTUnwrap(self.reviewHintTargets(host).first { $0.accessibilityHelp()?.hasPrefix("Save structure") == true })
+                    if let expected { XCTAssertTrue(save.accessibilityHelp()?.contains(expected) == true) }
                     frames.append(save.convert(save.bounds, to: self.reviewCanvas(host)))
                 })
         }
-        XCTAssertEqual(frames.first, frames.last)
-        await session.shutdown()
-    }
-
-    func testPendingDraftReviewAndWorkspaceStatusFitTheFixedPanels() async throws {
-        let fixture = try EditorFeedbackFixture()
-        defer { fixture.remove() }
-        await fixture.open()
-        let session = fixture.session
-        let editing = try XCTUnwrap(session.editing)
-        let drafts = editing.objectModel.drafts
-        _ = drafts.install(.block(BlockPosition(x: -30_000_000, y: -2048, z: 30_000_000)), revision: 0, text: "{}", reload: false)
-        drafts.blockText = "{Changed: 1}"
-        _ = drafts.install(
-            .entities(SelectionRequest(selection: BlockSelection(.zero, BlockPosition(x: 16, y: 255, z: 16)))), revision: 0, text: "{}", reload: false)
-        drafts.entityText = "{Entities: []}"
-        let size = CGSize(width: 560, height: 320)
-        let panel = try await loadedLayout(PendingNBTDraftsPanel(session: session, drafts: drafts), size: size, name: "pending-nbt-drafts", contentReady: true)
-        XCTAssertEqual(panel, size)
-        let statusSize = CGSize(width: 1040, height: 28)
-        let status = try await loadedLayout(
-            WorkspaceToolbar(session: session, editing: editing).frame(width: statusSize.width, height: statusSize.height), size: statusSize,
-            name: "pending-drafts-status", contentReady: true)
-        XCTAssertEqual(status, statusSize)
+        XCTAssertEqual(frames, Array(repeating: try XCTUnwrap(frames.first), count: 3))
         await session.shutdown()
     }
 
@@ -2663,10 +2652,6 @@ import XCTest
         _ = try await loadedLayout(
             InventoryStackCount(value: .constant("64"), editing: true, begin: {}, accept: {}, cancel: {}), size: CGSize(width: 30, height: 18),
             name: "inventory-direct-quantity", contentReady: true)
-        let guide = try XCTUnwrap(materials.guide)
-        _ = try await loadedLayout(
-            ResourceGuidePanel(guide: guide, selected: "minecraft:pig", materials: materials), size: CGSize(width: 650, height: 520),
-            name: "reference-real-resource-icons")
         _ = try await loadedLayout(
             HStack(spacing: 8) {
                 Toggle("Grid", isOn: .constant(true)).fixedSize()
@@ -2805,7 +2790,7 @@ import XCTest
                 for filesInitiallyOpen in [false, true] {
                     editing.statusModel.saveNotice = failed ? "Save stopped after publication. Retry Save to finish the remaining files." : nil
                     editing.statusModel.isDirty = failed
-                    if filesInitiallyOpen { session.openTools(.files) } else { session.showScene() }
+                    if filesInitiallyOpen { session.openTools(.changedFiles) } else { session.showScene() }
                     _ = try await loadedLayout(
                         WorkspaceView(session: session).frame(width: size.width, height: size.height), size: size,
                         name: "workspace-files-\(Int(size.width))-\(failed)-\(filesInitiallyOpen)",
@@ -2816,8 +2801,8 @@ import XCTest
                                     return hint.hasPrefix("Files ") && !hint.hasPrefix("Files written or removed ")
                                 })
                         })
-                    session.openTools(.files)
-                    XCTAssertEqual(session.toolWorkspace, .files)
+                    session.openTools(.changedFiles)
+                    XCTAssertEqual(session.toolWorkspace, .changedFiles)
                     _ = try await loadedLayout(
                         WorkspaceView(session: session).frame(width: size.width, height: size.height), size: size,
                         name: "workspace-files-open-\(Int(size.width))-\(failed)-\(filesInitiallyOpen)",
@@ -2840,9 +2825,9 @@ import XCTest
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
-        session.openTools(.files)
+        session.openTools(.changedFiles)
         let empty = try await loadedLayout(
-            ToolWorkspace(session: session, editing: editing, section: .files, maximumHeight: 340), size: CGSize(width: 320, height: 420),
+            ToolWorkspace(session: session, editing: editing, section: .changedFiles, maximumHeight: 340), size: CGSize(width: 320, height: 420),
             name: "files-compact-empty")
         XCTAssertEqual(empty.width, 320)
         XCTAssertLessThan(empty.height, 256, "All fragment fields remain visible with framed actions")
@@ -2850,7 +2835,7 @@ import XCTest
             WorkspaceOverlays(session: session, editing: editing), size: CGSize(width: 1040, height: 480), name: "files-compact-over-scene")
         editing.statusModel.savedFiles = (0..<80).map { SavedFileChange(file: fixture.root.appendingPathComponent("region/r.\($0).0.mca")) }
         let populated = try await loadedLayout(
-            ToolWorkspace(session: session, editing: editing, section: .files, maximumHeight: 340), size: CGSize(width: 320, height: 420),
+            ToolWorkspace(session: session, editing: editing, section: .changedFiles, maximumHeight: 340), size: CGSize(width: 320, height: 420),
             name: "files-compact-many")
         XCTAssertGreaterThan(populated.height, empty.height + 80)
         XCTAssertLessThanOrEqual(populated.height, 393)
@@ -3141,9 +3126,20 @@ import XCTest
             WorkspaceInspector(session: session, editing: editing, height: size.height, showsDocumentContext: false).frame(
                 width: size.width, height: size.height), size: size, name: "selection-without-rotation-minimum")
         XCTAssertEqual(selectionSize, size)
+        await editing.rotationWork.wait()
         let rotationSize = try await loadedLayout(
-            BlockRotationPanel(editing: editing).frame(width: Appearance.panelWidth - 16), size: CGSize(width: Appearance.panelWidth - 16, height: 190),
-            name: "rotation-axis-buttons-minimum")
+            BlockRotationPanel(editing: editing).frame(width: Appearance.panelWidth - 16),
+            size: CGSize(width: Appearance.panelWidth - 16, height: Appearance.controlHeight + 2 * Appearance.grid), name: "rotation-axis-buttons-minimum",
+            inspect: { host in
+                let hints = self.reviewHintTargets(host).compactMap { $0.accessibilityHelp() }
+                XCTAssertEqual(hints.filter { $0.hasPrefix("Rotate ") }.count, 6)
+                for axis in BlockAxis.allCases {
+                    for direction in ["−90°", "+90°"] {
+                        let hint = try XCTUnwrap(hints.first { $0.hasPrefix("Rotate \(direction) around \(axis.rawValue)\n") })
+                        XCTAssertTrue(hint.contains("Apply or Cancel"))
+                    }
+                }
+            }, contentReady: true)
         XCTAssertEqual(rotationSize.width, Appearance.panelWidth - 16)
         let inventorySize = CGSize(width: 476, height: 386)
         let inventory = DataWorkspace(
@@ -3190,15 +3186,6 @@ import XCTest
                 })
         }
         let editing = EditingSession(document: document) { _ in }
-        XCTAssertEqual(
-            try layout(EntityCreationPanel(editing: editing, session: session, expanded: true).frame(width: Appearance.panelWidth - 16), name: "add-entity")
-                .width, Appearance.panelWidth - 16)
-        XCTAssertEqual(
-            try layout(
-                EntityCreationPanel(
-                    editing: editing, session: session, creation: EntityCreation(kind: .item, identifier: "minecraft:diamond", count: 7), expanded: true
-                ).frame(width: Appearance.panelWidth - 16), name: "add-dropped-item"
-            ).width, Appearance.panelWidth - 16)
         _ = try layout(WorkspaceOverlays(session: session, editing: editing).frame(width: 1200, height: 704), name: "map-sidebar-loaded")
         let started = Date()
         session.maps.shown = true
@@ -3347,7 +3334,7 @@ import XCTest
                 await waitForLayout(host, when: { !editing.objectModel.entitiesNBT.isEmpty })
                 await editing.settleCurrentAction()
                 XCTAssertFalse(editing.objectModel.entitiesNBT.isEmpty, "Fields must refresh after Apply moves their owner")
-                XCTAssertFalse(editing.objectModel.drafts.isDirty)
+                XCTAssertFalse(editing.objectModel.dataInput.isDirty)
                 XCTAssertEqual(editing.selectedEntity?.position.x, 20.25)
             }, contentReady: true)
         XCTAssertEqual(fieldSize, CGSize(width: 1040, height: 480))
@@ -3436,10 +3423,7 @@ import XCTest
 
     func testReferenceFactsKeepShortValuesOnOneRowAndWrapLongDescriptions() throws {
         func card(_ facts: [ResourceKnowledge.Fact], width: CGFloat) -> some View {
-            let entry = ResourceGuide.Entry(
-                id: "example:reference", name: "Reference", kinds: ["item"], description: "", tags: [], properties: [:], facts: facts)
-            return ResourceGuideCard(entry: entry, showsSummary: false, showsLinks: false, showsBlockStates: false).frame(width: width).background(
-                Appearance.paper)
+            ResourceFactsCard(facts: facts).frame(width: width).background(Appearance.paper)
         }
         let short: [ResourceKnowledge.Fact] = [
             .init(title: "Food restored", text: "8 hunger points"),
@@ -3462,21 +3446,14 @@ import XCTest
         XCTAssertGreaterThanOrEqual(narrow.height, wide.height, "A narrower panel must grow instead of clipping text")
     }
 
-    func testReferenceAndInventoryHaveReadableLayoutsWithoutReplacingNBT() async throws {
+    func testInventoryAndNBTFieldsHaveReadableLayoutsWithoutReplacingNBT() async throws {
         let materials = try TestResources.materials()
-        let guide = try XCTUnwrap(materials.guide)
-        let reference = try layout(ResourceGuidePanel(guide: guide, selected: "minecraft:sculk_sensor"), name: "reference-sculk")
-        XCTAssertEqual(reference, CGSize(width: 650, height: 520))
         let nbt =
             #"{id:"minecraft:chest",Items:[{Slot:0b,id:"minecraft:diamond",count:64},{Slot:8b,id:"minecraft:diamond_sword",count:1,components:{"minecraft:damage":3}}]}"#
         let grid = try layout(
             InventoryGridPanel(text: .constant(nbt), dataVersion: 3955, materials: materials).frame(width: Appearance.panelWidth - 16), name: "inventory-chest")
         XCTAssertEqual(grid.width, Appearance.panelWidth - 16)
         XCTAssertLessThanOrEqual(grid.height, 260)
-        let entry = try XCTUnwrap(guide.entry("minecraft:sculk_sensor"))
-        let card = try layout(ResourceGuideCard(entry: entry).frame(width: Appearance.panelWidth - 16), name: "reference-card")
-        XCTAssertEqual(card.width, Appearance.panelWidth - 16)
-        XCTAssertGreaterThan(card.height, 40)
         let values = NBTFocusValues()
         let host = NSHostingView(rootView: NBTFocusView(values: values, text: values.text))
         host.frame = NSRect(x: 0, y: 0, width: 640, height: 420)
@@ -3551,7 +3528,7 @@ import XCTest
             Appearance.panelWidth - 16)
         editing.brushModel.pointerTool = .select
         XCTAssertEqual(try layout(WorkspaceView(session: session).frame(width: 680, height: 452), name: "whole-window-680"), CGSize(width: 680, height: 452))
-        for section in [ToolSection.blocks, .objects, .history, .files] {
+        for section in [ToolSection.blocks, .selection, .history] {
             let tab = section.rawValue
             let size = try layout(
                 EditingPanel(editing: editing, session: session, section: section).frame(width: Appearance.panelWidth), name: "tools-" + tab.lowercased())

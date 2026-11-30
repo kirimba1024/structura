@@ -52,9 +52,11 @@ package enum PreviewBlocks {
             }
         }
         var vertices: [PreviewVertex] = []
+        var faceOrigins: [SIMD4<Int32>] = []
+        var faceOrigin = SIMD4<Int32>.zero
         func append(_ face: SurfaceFace, owner: BlockPosition, light: UInt32? = nil, surface: UInt32 = 0, shape: UInt32 = 0) throws {
             guard vertices.count + 6 <= PreviewGeometry.vertexLimit else {
-                throw WorldError.invalid("Detailed preview exceeds 131,072 faces; bounds are shown")
+                throw PreviewGeometryLimit.faces
             }
             let bilinear = light != nil && RenderIsFaceClip(shape) != 0
             if bilinear {
@@ -67,6 +69,7 @@ package enum PreviewBlocks {
             }
             let mode = (changed.contains(owner) ? 0 : RenderPreviewCommitted) | (face.overlay ? RenderPreviewOverlay : 0)
             let flags = Float(RenderPackPreviewFlags(UInt32(face.previewFlags), light == nil ? 0 : 1, bilinear ? 1 : 0))
+            faceOrigins.append(faceOrigin)
             for vertex in 0..<RenderPreviewVertexCount {
                 let i = Int(RenderPreviewCorner(vertex))
                 let sample = light.map { RenderPreviewVertexLight($0, surface, vertex, bilinear ? 1 : 0) } ?? 0
@@ -93,14 +96,14 @@ package enum PreviewBlocks {
                     packet = try ObjectMesher(library: objects, materials: materials).attach(
                         to: packet, column: column, neighbors: neighbors, cells: selected, check: check)
                 }
-                let offset = SIMD3<Float>(Float(address.x * 16 - origin.x), Float(-origin.y), Float(address.z * 16 - origin.z))
+                faceOrigin = try PreviewGeometry.offset(from: origin, to: BlockPosition(x: address.x * 16, y: 0, z: address.z * 16))
                 func owner(_ packed: UInt32) -> BlockPosition {
                     BlockPosition(x: address.x * 16 + Int(packed & 255), y: Int(packed >> 8 & 65535) - 2048, z: address.z * 16 + Int(packed >> 24))
                 }
                 for (quads, overlay) in [(packet.opaque + packet.translucent, false), (packet.overlays, true)] {
                     for quad in quads {
                         try check()
-                        var face = try SurfaceMesh.unpack(quad, offset: offset, models: materials.models?.quads ?? [])
+                        var face = try SurfaceMesh.unpack(quad, offset: .zero, models: materials.models?.quads ?? [])
                         face.overlay = overlay
                         try append(face, owner: owner(quad.position), light: quad.savedLight, surface: quad.surface, shape: quad.shape)
                     }
@@ -108,10 +111,12 @@ package enum PreviewBlocks {
                 for object in packet.objects {
                     try check()
                     let light: UInt32? = object.material.z & RenderObjectSavedLight != 0 ? RenderUniformCornerLight(object.material.x >> 24) : nil
-                    try append(SurfaceMesh.unpack(object, offset: offset), owner: owner(object.material.w), light: light)
+                    try append(SurfaceMesh.unpack(object, offset: .zero), owner: owner(object.material.w), light: light)
                 }
             }
         }
-        return PreviewGeometry(vertices: vertices, origin: origin, changedCells: 0, replacedBlocks: cells.sorted { ($0.x, $0.y, $0.z) < ($1.x, $1.y, $1.z) })
+        return PreviewGeometry(
+            vertices: vertices, origin: origin, changedCells: 0, faceOrigins: faceOrigins,
+            replacedBlocks: cells.sorted { ($0.x, $0.y, $0.z) < ($1.x, $1.y, $1.z) })
     }
 }

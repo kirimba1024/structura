@@ -163,11 +163,9 @@ import simd
             let expected = try await PreviewGeometryFixture.build(plan.edits(), columns: columns, materials: materials).destinationOnly()
             let actual = try EntityPreview.build(before: plan.before, after: plan.after, materials: materials)
             XCTAssertEqual(actual.geometry.vertices.count, expected.vertices.count)
-            for (a, b) in zip(actual.geometry.vertices, expected.vertices) {
-                XCTAssertLessThan(
-                    simd_length(
-                        SIMD3(a.position.x, a.position.y, a.position.z) + SIMD3<Float>(actual.geometry.origin.vector)
-                            - SIMD3(b.position.x, b.position.y, b.position.z) - SIMD3<Float>(expected.origin.vector)), 0.0001)
+            for (index, pair) in zip(actual.geometry.vertices, expected.vertices).enumerated() {
+                let (a, b) = pair
+                XCTAssertLessThan(simd_length(actual.geometry.position(at: index) - expected.position(at: index)), 0.0001)
                 XCTAssertEqual(a.texture, b.texture)
                 XCTAssertEqual(a.color, b.color)
             }

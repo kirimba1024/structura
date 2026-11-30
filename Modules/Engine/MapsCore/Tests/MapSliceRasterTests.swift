@@ -57,6 +57,32 @@ final class MapSliceRasterTests: XCTestCase {
         }
     }
 
+    func testPointRefinementUsesThePresentedPlaneAndReadsItsColumnsInRayOrder() throws {
+        let bounds = BlockSelection(.init(x: -20, y: 0, z: -20), .init(x: 19, y: 8, z: 19))
+        for direction in [OrthographicProjection.north, .south, .east, .west] {
+            let frame = MapGeometry(
+                bounds: bounds, projection: direction, mode: .projection,
+                plane: direction.reverseDepth ? 1 : -1, step: 2, startsAtPlane: true)
+            let point = BlockPosition(x: 3, y: 3, z: 3)
+            let query = try XCTUnwrap(MapPointQuery(point: point, frame: frame))
+            XCTAssertGreaterThan(query.segments.count, 1)
+            var positions: [BlockPosition] = []
+            for segment in query.segments {
+                XCTAssertEqual(segment.geometry.bounds.columnCount, 1)
+                XCTAssertEqual(segment.geometry.width, 1)
+                XCTAssertEqual(segment.geometry.height, 1)
+                for depth in segment.geometry.depthRange(isCave: false) {
+                    let position = segment.geometry.position(x: 0, y: 0, depth: depth)
+                    XCTAssertEqual(position.vector[direction.horizontalAxis], point.vector[direction.horizontalAxis])
+                    XCTAssertEqual(position.vector[direction.verticalAxis], point.vector[direction.verticalAxis])
+                    positions.append(position)
+                }
+            }
+            let expected = frame.depthRange(isCave: false).map { frame.position(x: 0, y: 0, depth: $0).vector[direction.depthAxis] }
+            XCTAssertEqual(positions.map { $0.vector[direction.depthAxis] }, expected)
+        }
+    }
+
     func testSideSlicesMatchIndividualVoxelsAcrossDirectionsAndChunkBoundaries() throws {
         let stone = BlockState(name: "minecraft:stone", properties: [:])
         let materials = MaterialLibrary(textures: [], layers: [:])

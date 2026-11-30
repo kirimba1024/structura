@@ -756,7 +756,7 @@ final class AtmosphereRenderingTests: XCTestCase {
             address: packet.address, opaque: packet.opaque.filter(visible), translucent: packet.translucent,
             minimumY: packet.minimumY, maximumY: packet.maximumY, sourceFingerprint: packet.sourceFingerprint, approximateStates: packet.approximateStates,
             objects: packet.objects, entityRanges: packet.entityRanges, overlays: packet.overlays.filter(visible), issues: packet.issues)
-        result.motions = packet.motions
+        result.billboards = packet.billboards
         result.weather = packet.weather
         result.effects = packet.effects
         return result

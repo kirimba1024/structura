@@ -32,7 +32,7 @@ import XCTest
             let proposal = EditProposal.edit(RegionEdit(selection: selection, state: BlockState(name: "minecraft:dirt", properties: [:])))
             let input = fixture.data + materials.fingerprint + Data("preview-apply-v1: exact full fill; one Undo; source unchanged".utf8)
             let prepare = {
-                editing.replacePreview(proposal, accepting: editing.pendingNBTDraft)
+                editing.replacePreview(proposal, accepting: editing.previewDataInput)
                 await editing.previewWork.wait()
             }
             let apply = {

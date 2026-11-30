@@ -207,10 +207,11 @@ private struct DestinationRaceBacking: DocumentBacking {
                 backing: write.backing, writes: write.writes, lease: write.lease, plan: write.plan, savedBacking: write.savedBacking,
                 installFile: { write in
                     if phase == .beforePublish {
-                        try write.check()
-                        try occupy(write.data)
-                        guard let data = write.data else { throw WorldError.invalid("Missing prepared structure") }
-                        try DurableFile.write(data, to: write.file, publication: .create)
+                        try write.install { target in
+                            let observed = try DurableFile.digest(target)
+                            try occupy(write.data)
+                            return observed
+                        }
                     } else {
                         try occupy(write.data)
                         try write.install()

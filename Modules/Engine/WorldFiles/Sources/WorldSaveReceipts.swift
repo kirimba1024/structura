@@ -1,4 +1,3 @@
-import CryptoKit
 import Document
 import Foundation
 import WorldModel
@@ -9,33 +8,36 @@ package struct WorldSaveReceipts {
         var entities: Data?
         let vacant: Data?
 
-        var digest: Data? {
-            terrain.map { Data(SHA256.hash(data: $0 + (entities ?? Data()))) } ?? vacant
-        }
+        var existingDigest: Data? { terrain.map { AnvilReader.documentDigest(terrainDigest: $0, entityDigest: entities) } }
+        var digest: Data? { existingDigest ?? vacant }
     }
 
     private let original: [ColumnAddress: Parts]
     private let external: [URL: (address: ColumnAddress, compression: UInt8)]
 
-    package init(world: URL, sources: [ColumnAddress: Data], absentVersions: [ColumnAddress: Int]) throws {
-        let reader = AnvilReader(world: world)
+    package init(
+        backing: DocumentPersistence, sources: [ColumnAddress: Data], absentVersions: [ColumnAddress: Int],
+        readSource: (AnvilReader, ColumnAddress, String) throws -> ChunkSource? = { try $0.source($1, folder: $2) }
+    ) throws {
+        let reader = AnvilReader(world: backing.url)
         var parts: [ColumnAddress: Parts] = [:]
         var external: [URL: (address: ColumnAddress, compression: UInt8)] = [:]
-        for (address, digest) in sources {
-            let version = absentVersions[address] ?? DocumentSource.vacantVersion(digest)
-            let terrain = try reader.source(address)
-            let entities = try reader.source(address, folder: "entities")
+        try backing.checkSourceDigests(sources) { address, absentVersion in
+            let version = absentVersions[address] ?? absentVersion
+            let terrain = try readSource(reader, address, "region")
+            let entities = try readSource(reader, address, "entities")
+            guard terrain != nil || version == absentVersion else { throw WorldError.invalid("The source changed before writing") }
             let value = Parts(
                 terrain: terrain?.digest, entities: entities?.digest,
                 vacant: version.map { DocumentSource.vacant(address, version: $0).digest })
-            guard value.digest == digest else { throw WorldError.invalid("The source changed before writing") }
             parts[address] = value
             for (folder, source) in [("region", terrain), ("entities", entities)] {
                 if let source, source.external {
-                    let file = world.appendingPathComponent(folder).appendingPathComponent("c.\(address.x).\(address.z).mcc")
+                    let file = backing.url.appendingPathComponent(folder).appendingPathComponent("c.\(address.x).\(address.z).mcc")
                     external[file] = (address, source.compression)
                 }
             }
+            return value.existingDigest
         }
         original = parts
         self.external = external

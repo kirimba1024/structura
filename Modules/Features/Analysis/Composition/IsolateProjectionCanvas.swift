@@ -49,14 +49,14 @@ struct IsolateProjectionImage: NSViewRepresentable {
 
     required init?(coder: NSCoder) { fatalError("Use init(frame:)") }
 
-    private var imageSize: SIMD2<Int> { SIMD2(image?.width ?? 0, image?.height ?? 0) }
+    private var imageSize: SIMD2<Int> { projection.map { viewport.frameSize(for: $0) } ?? SIMD2(image?.width ?? 0, image?.height ?? 0) }
     private var viewportSize: SIMD2<Double> { SIMD2(Double(bounds.width), Double(bounds.height)) }
 
     override func draw(_ dirtyRect: NSRect) {
         NSColor(Appearance.input).setFill()
         bounds.fill()
         guard let image else { return }
-        let geometry = viewport.imageRect(image: imageSize, in: viewportSize)
+        let geometry = projection.map { viewport.imageRect(for: $0, in: viewportSize) } ?? viewport.imageRect(image: imageSize, in: viewportSize)
         let rect = CGRect(x: geometry.origin.x, y: geometry.origin.y, width: geometry.size.x, height: geometry.size.y)
         NSGraphicsContext.current?.imageInterpolation = .none
         NSImage(cgImage: image, size: NSSize(width: CGFloat(image.width), height: CGFloat(image.height)))
@@ -118,7 +118,7 @@ struct IsolateProjectionImage: NSViewRepresentable {
     override func keyDown(with event: NSEvent) {
         switch event.charactersIgnoringModifiers {
         case "0":
-            viewport.fit()
+            viewport.fit(projection)
             publish()
         case "+", "=": zoom(2)
         case "-": zoom(0.5)

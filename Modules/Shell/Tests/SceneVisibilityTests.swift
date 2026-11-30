@@ -73,6 +73,9 @@ import simd
         let viewport = try await waitForViewport(in: host, session: child)
         let texture = try SceneCapture.texture(in: child)
         let copiedCow = try XCTUnwrap(copy.selectedEntity)
+        let copiedPoint = try EntityTree.block(copiedCow.data)
+        let copiedColumn = try await copy.document.column(copiedPoint.column)
+        let storedCow = try XCTUnwrap(copiedColumn?.entities.first { $0.data == copiedCow.data })
         let copyRay = BlockRay(origin: copiedCow.position + SIMD3(0, 5, 0), direction: SIMD3(0, -1, 0))
         let center = copiedCow.position + SIMD3(0, 1, 0)
         let eye = center + SIMD3(4, 2, -6)
@@ -84,8 +87,8 @@ import simd
             await child.inspection.waitUntilIdle()
             child.pickTarget(copyRay, extending: false)
             await copy.waitForSelection()
-            XCTAssertEqual(child.inspection.entity == copiedCow, visible)
-            XCTAssertEqual(copy.selectedEntity == copiedCow, visible)
+            XCTAssertEqual(child.inspection.entity, visible ? storedCow : nil)
+            XCTAssertEqual(copy.selectedEntity, visible ? storedCow : nil)
             var frame = viewport.sceneFrame(texture: texture, camera: camera)
             frame.selection = nil
             frame.bounds = nil
@@ -97,7 +100,6 @@ import simd
             frame.view.distanceFog = false
             frame.view.animatedTextures = false
             frame.time = 0
-            frame.entityTime = 0
             frame.effectTime = 0
             XCTAssertEqual(frame.view.showsCreatures, visible)
             XCTAssertNotNil(frame.isolatedTerrain)
@@ -122,12 +124,13 @@ import simd
         let ray = BlockRay(origin: SIMD3(12.5, 1.5, 0.5), direction: SIMD3(0, 0, 1), additionalEntities: [entity])
         for visible in [true, false, true] {
             session.viewOptions.showsCreatures = visible
+            session.scenePlayer.clear()
             session.hover(ray)
             await session.inspection.waitUntilIdle()
             session.pickTarget(ray, extending: false)
             await session.scenePlayer.waitUntilIdle()
             XCTAssertEqual(session.inspection.entity == entity, visible)
-            XCTAssertEqual(session.scenePlayer.selected?.id == player.id, visible)
+            XCTAssertEqual(session.scenePlayer.selected?.id, visible ? player.id : nil)
         }
         XCTAssertEqual(editing.documentRevision, revision)
         XCTAssertEqual(editing.statusModel.history, history)

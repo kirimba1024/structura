@@ -11,6 +11,8 @@ package struct BlockConditionsPanel: View {
     package let materials: MaterialLibrary?
     package var reference = ""
     package var title = "Destination blocks"
+    package var showsClearAction = true
+    package var preservedDetail = "Existing conditions are preserved. Clear conditions to replace them with these controls."
     @State private var form: BlockConditionSet?
     @State private var source: String?
     @State private var property = ""
@@ -26,15 +28,17 @@ package struct BlockConditionsPanel: View {
         VStack(alignment: .leading, spacing: Appearance.grid) {
             HStack(spacing: Appearance.grid) {
                 Text(title).font(Appearance.note).frame(maxWidth: .infinity, alignment: .leading)
-                IconActionButton(
-                    "xmark", title: "Clear conditions", detail: "Allow all destination blocks within the selected area.",
-                    disabledReason: expression.isEmpty ? "No condition is active" : nil
-                ) { update(BlockConditionSet()) }
+                if showsClearAction {
+                    IconActionButton(
+                        "xmark", title: "Clear conditions", detail: "Allow all destination blocks within the selected area.",
+                        disabledReason: expression.isEmpty ? "No condition is active" : nil
+                    ) { update(BlockConditionSet()) }
+                }
             }
             if let form, source?.utf8.elementsEqual(expression.utf8) == true {
                 controls(form)
             } else if source?.utf8.elementsEqual(expression.utf8) == true {
-                PanelNote("Existing conditions are preserved. Clear conditions to replace them with these controls.")
+                PanelNote(preservedDetail)
                 Text(expression).font(Appearance.note).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             } else {
                 ProgressView().controlSize(.small).accessibilityLabel("Reading block conditions")
@@ -162,11 +166,14 @@ package struct BlockConditionsPanel: View {
     }
 
     package init(
-        expression: Binding<String>, materials: MaterialLibrary?, reference: String = "", title: String = "Destination blocks"
+        expression: Binding<String>, materials: MaterialLibrary?, reference: String = "", title: String = "Destination blocks",
+        showsClearAction: Bool = true, preservedDetail: String = "Existing conditions are preserved. Clear conditions to replace them with these controls."
     ) {
         self._expression = expression
         self.materials = materials
         self.reference = reference
         self.title = title
+        self.showsClearAction = showsClearAction
+        self.preservedDetail = preservedDetail
     }
 }

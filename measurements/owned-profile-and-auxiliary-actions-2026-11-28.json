@@ -1,0 +1,460 @@
+{
+  "block": "SEM37",
+  "status": "verification_stopped_by_user",
+  "head": "5854069129a30a8c9b61463df35cd30b69f99486",
+  "source_sha256": {
+    "Modules/Features/DataEditing/Sources/PlayerSession.swift": "8aba14d1f8bb59c23ba528b46b1a325e4126d637602f5e19c0c670fb38354222",
+    "Modules/Features/DataEditing/Composition/PlayersPanel.swift": "73d8e2bb8c24c502568ea38a265bf241fc8b71e2a43a02da67161f6cb5d7c484",
+    "Modules/Features/DataEditing/Composition/PlayerEditing.swift": "888b44fcaa2a2c0aa7641cc3e3ef7ff1927e9ac9449da2b3ef2fcee838adccca",
+    "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "af8134d47ac23b91366075edf84c35f36a9243e590bb5872c2c78e811c4350b2",
+    "Modules/Features/Editing/Sources/PlacementSession.swift": "6ca29bbd97e6a4e4a324978ef5dbfe10c285bf00192d9376ac08733f9c4a70ec",
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "87178a347ace030e80a4d5a26d3484c1cd96ee4a6274556e0e5fdd7b1fb08c3d",
+    "Modules/Shell/Sources/App/ApplicationMenu.swift": "1892a0c952e72541b3b7bc768924e8b0c0d5d07cba2bc9b33a3b2be07e216963",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "0d14bb53f97c1424470d9f77184db9def9a8154bedea2c9ff9eefc639ea00c3d",
+    "Modules/Shell/Sources/App/SceneLightingControls.swift": "815f07e6affe938a8ea3980038c8a720a2b77cd48d06afd2100af8c1fc0cb03a",
+    "Modules/Features/DataEditing/Tests/PlayerCatalogOwnershipTests.swift": "6fec2150437e90c84de4e1636e11750fc8307643d29c05c67d86ae1dc33cacb9",
+    "Modules/Shell/Tests/OwnedAuxiliaryActionsTests.swift": "37270837cafa6d427b6f022f51f80e76188f9d649c211e91a6034e4136ccea92"
+  },
+  "source_manifest_sha256": "d0291d4e3f95746282f9506d3ce04d072a38d277630b2058b9dd20b1f21da077",
+  "diff_sha256": "657fb8fb9378614212409e134e8279dd7640666db5af63f8c6fcffa99a8ae524",
+  "scope": [
+    "catalog selection distinct from active player editor and explicit profile Save",
+    "auxiliary input pause preserves prepared operation and pin",
+    "one Lighting action across menu and toolbar",
+    "structure content choices owned by StructureSource and available in File"
+  ],
+  "runs": [
+    {
+      "command": "test PlayerCatalogOwnershipTests OwnedAuxiliaryActionsTests LazyPlayerProfileTests PlayerSupportWorkflowTests PlayerCloseTests SemanticOperationOwnershipTests StructureCollectionWorkflowTests CameraInteractionTests WorkspaceContextTests SaveOwnerRoutingTests StructureSourceCheckTests",
+      "pid": 14826,
+      "status": "failed",
+      "source_sha256": "81361bf725332331bf1daec6af928be9ade5a78f365ba6f589499c1c0aba4311",
+      "head": "5854069129a30a8c9b61463df35cd30b69f99486",
+      "sources_unchanged": true,
+      "seconds": 3.234,
+      "report": "build/dev/runs/20261128T065016.790040Z-70bdb3/run.json",
+      "reason": "Environment failure before tests: SwiftPM could not resolve the installed Metal Toolchain by identifier. Its existing mounted absolute path was verified with metal --version; no download or install.",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 14842,
+          "status": "failed",
+          "exit_code": 1,
+          "seconds": 2.847,
+          "log": "<PROJECT>/build/dev/runs/20261128T065016.790040Z-70bdb3/package-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 14911,
+      "status": "passed",
+      "head": "5854069129a30a8c9b61463df35cd30b69f99486",
+      "source_sha256": "81361bf725332331bf1daec6af928be9ade5a78f365ba6f589499c1c0aba4311",
+      "seconds": 33.405,
+      "reused_shared": true,
+      "report": "build/dev/runs/20261128T065020.420466Z-f72acd/run.json",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 14917,
+          "seconds": 0.058,
+          "log": "<PROJECT>/build/dev/runs/20261128T065020.420466Z-f72acd/repository-policy.log"
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 14925,
+          "seconds": 0.037,
+          "log": "<PROJECT>/build/dev/runs/20261128T065020.420466Z-f72acd/source-format.log"
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 14928,
+          "seconds": 8.038,
+          "log": "<PROJECT>/build/dev/runs/20261128T065020.420466Z-f72acd/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 14973,
+          "seconds": 0.209,
+          "log": "<PROJECT>/build/dev/runs/20261128T065020.420466Z-f72acd/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 14974,
+          "seconds": 24.72,
+          "log": "<PROJECT>/build/dev/runs/20261128T065020.420466Z-f72acd/tool-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test PlayerCatalogOwnershipTests OwnedAuxiliaryActionsTests LazyPlayerProfileTests PlayerSupportWorkflowTests PlayerCloseTests SemanticOperationOwnershipTests StructureCollectionWorkflowTests CameraInteractionTests WorkspaceContextTests SaveOwnerRoutingTests StructureSourceCheckTests",
+      "pid": 19456,
+      "status": "failed",
+      "head": "8ef84182437fd2447367b83aa587b48d178f09ea",
+      "source_sha256": "41c83113878748b26cec315db32fed8f08e01de717bf9a75e1583addc24a6f4d",
+      "sources_unchanged": true,
+      "seconds": 87.058,
+      "report": "build/dev/runs/20261128T065525.445493Z-575405/run.json",
+      "reason": "Package tests passed 10/10 with the installed absolute-path Metal Toolchain. The same absolute override was not accepted by native Xcode Metal compilation; native tests did not start. Retry only native selectors with the registered toolchain identifier.",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 19686,
+          "seconds": 79.893,
+          "log": "<PROJECT>/build/dev/runs/20261128T065525.445493Z-575405/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "slowestTests": [
+              {
+                "test": "-[WorldFilesTests.StructureSourceCheckTests testAllFormatsKeepColumnAndAbsentVersionsAndRejectWrongExpectedData]",
+                "seconds": 0.631,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.StructureSourceCheckTests testFileWriteStillRejectsAHeaderChangeAfterItsSourceAndInitialFileChecks]",
+                "seconds": 0.027,
+                "result": "passed"
+              },
+              {
+                "test": "-[DataEditingTests.PlayerCatalogOwnershipTests testInspectionRejectsAnOldWorldsResultAndErrorWithoutChangingTheNewProfile]",
+                "seconds": 0.013,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.StructureSourceCheckTests testSelectedPaletteAndNamedRegionRemainPartOfTheVersion]",
+                "seconds": 0.012,
+                "result": "passed"
+              },
+              {
+                "test": "-[DataEditingTests.PlayerCatalogOwnershipTests testClosingTheOriginRejectsALateProfileActivation]",
+                "seconds": 0.009,
+                "result": "passed"
+              },
+              {
+                "test": "-[DataEditingTests.PlayerCatalogOwnershipTests testInspectionShowsAcceptedDataWithoutAcceptingTheCurrentRawInput]",
+                "seconds": 0.009,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.StructureSourceCheckTests testHeaderOnlyChangeWithEqualSizeAndNanosecondMtimeStillConflicts]",
+                "seconds": 0.008,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.StructureSourceCheckTests testTruncatedMissingAndOversizedFilesAreNotAcceptedAsTheOpenedSource]",
+                "seconds": 0.007,
+                "result": "passed"
+              },
+              {
+                "test": "-[DataEditingTests.PlayerCatalogOwnershipTests testInspectingAnotherProfileKeepsTheActiveInputAndDoesNotExpandTheDocumentCache]",
+                "seconds": 0.006,
+                "result": "passed"
+              },
+              {
+                "test": "-[WorldFilesTests.StructureSourceCheckTests testMemoryAndFirstSaveSourcesKeepTheirExistingSnapshotWithoutReadingAFile]",
+                "seconds": 0.001,
+                "result": "passed"
+              }
+            ],
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 21092,
+          "seconds": 5.874,
+          "log": "<PROJECT>/build/dev/runs/20261128T065525.445493Z-575405/tests.log",
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test OwnedAuxiliaryActionsTests LazyPlayerProfileTests PlayerSupportWorkflowTests PlayerCloseTests SemanticOperationOwnershipTests StructureCollectionWorkflowTests CameraInteractionTests WorkspaceContextTests SaveOwnerRoutingTests",
+      "pid": 21474,
+      "status": "failed",
+      "head": "8ef84182437fd2447367b83aa587b48d178f09ea",
+      "source_sha256": "658df8fb352acee18ec80664b10f38f59cfbca5d37c8b0d6ecf5ecd0975c1b78",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Features/Maps/Composition/MapCanvas.swift",
+        "Modules/Shell/Sources/App/IssueLog.swift",
+        "Modules/Shell/Sources/App/SceneEntityAnimationButton.swift",
+        "Modules/Shell/Sources/App/WorkspaceOverlays.swift",
+        "Modules/Shell/Sources/App/WorkspaceSelectionActions.swift",
+        "Modules/UI/PixelUI/Sources/Appearance.swift",
+        "Modules/UI/PixelUI/Sources/IconActionButton.swift",
+        "Modules/UI/PixelUI/Sources/PixelChoiceToggle.swift"
+      ],
+      "seconds": 255.705,
+      "report": "build/dev/runs/20261128T065817.372555Z-d49612/run.json",
+      "reason": "44/45 native tests passed. The Litematic test fixture placed a second full-width region at fixed X=16, overlapping a larger original; moved it to value.size.x. Concurrent UI files changed outside the eleven SEM37 paths.",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 21489,
+          "seconds": 254.314,
+          "log": "<PROJECT>/build/dev/runs/20261128T065817.372555Z-d49612/tests.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 45,
+            "passedTests": 44,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "failed: caught error: \"invalid(\"Litematic regions overlap; choose a named region\")\"",
+                "targetName": "StructuraTests",
+                "testIdentifier": 12,
+                "testIdentifierString": "OwnedAuxiliaryActionsTests/testPaletteAndRegionChoicesBelongToTheIsolateStructureAndCancelKeepsItsEdits()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/OwnedAuxiliaryActionsTests/testPaletteAndRegionChoicesBelongToTheIsolateStructureAndCancelKeepsItsEdits",
+                "testName": "testPaletteAndRegionChoicesBelongToTheIsolateStructureAndCancelKeepsItsEdits()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test OwnedAuxiliaryActionsTests",
+      "pid": 24201,
+      "status": "changed",
+      "head": "8ef84182437fd2447367b83aa587b48d178f09ea",
+      "source_sha256": "bb89739fd22529b27c50c7265fc1e3ca8ac02ed00036b6202b975eb938c7116f",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Shell/Tests/MapCoverageTests.swift",
+        "Modules/UI/PixelUI/Sources/Appearance.swift"
+      ],
+      "seconds": 71.07,
+      "report": "build/dev/runs/20261128T070452.071885Z-2d927b/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 24215,
+          "seconds": 70.577,
+          "log": "<PROJECT>/build/dev/runs/20261128T070452.071885Z-2d927b/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": [],
+            "slowestTests": [
+              {
+                "test": "OwnedAuxiliaryActionsTests/testPaletteAndRegionChoicesBelongToTheIsolateStructureAndCancelKeepsItsEdits()",
+                "seconds": 7.125751972198486,
+                "result": "Passed"
+              },
+              {
+                "test": "OwnedAuxiliaryActionsTests/testBrowsingAProfileKeepsTheOpenEditorAndExplicitPropertiesChangesItsWholeTarget()",
+                "seconds": 6.145974040031433,
+                "result": "Passed"
+              },
+              {
+                "test": "OwnedAuxiliaryActionsTests/testCollectionAndFocusPauseKeepPinnedPlacementThroughApplyAndUndo()",
+                "seconds": 0.43326401710510254,
+                "result": "Passed"
+              },
+              {
+                "test": "OwnedAuxiliaryActionsTests/testLightingMenuAndButtonKeepTheDataContextAndUnacceptedInput()",
+                "seconds": 0.41003096103668213,
+                "result": "Passed"
+              },
+              {
+                "test": "OwnedAuxiliaryActionsTests/testSavingTheBrowsedProfileDoesNotSwitchOrAcceptTheOpenProfilesInput()",
+                "seconds": 0.3882629871368408,
+                "result": "Passed"
+              }
+            ]
+          }
+        }
+      ],
+      "scope_note": "5/5 passed, including the same-profile return and both palette/region choices. Concurrent MapCoverageTests and Appearance edits are outside these workflow state assertions; all eleven SEM37 hashes still match."
+    },
+    {
+      "command": "test PlayerCatalogOwnershipTests StructureSourceCheckTests --asan",
+      "pid": 25433,
+      "status": "failed",
+      "head": "8ef84182437fd2447367b83aa587b48d178f09ea",
+      "source_sha256": "cf8923148255deea4660d07e7789838f0d567a286c515e053584ab21dbe6b024",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/Diagnostics/Sources/DiagnosticLogging.swift",
+        "Modules/Engine/Meshing/Sources/TerrainMesher.swift",
+        "Modules/Features/Maps/Composition/MapCanvas.swift",
+        "Modules/Features/Maps/Sources/MapMetalLayer.swift",
+        "Modules/Features/Maps/Sources/MapMetalRenderer.swift",
+        "Modules/Features/Maps/Sources/MapPresentation.swift",
+        "Modules/Shell/Sources/App/DocumentSession.swift",
+        "Modules/Shell/Sources/App/IssueLog.swift",
+        "Modules/Shell/Sources/App/WelcomeScreen.swift",
+        "Modules/Shell/Tests/LoadingStatusBarTests.swift",
+        "Modules/Shell/Tests/MapCoverageTests.swift"
+      ],
+      "seconds": 118.642,
+      "report": "build/dev/runs/20261128T070946.438548Z-886eca/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 26935,
+          "seconds": 118.115,
+          "log": "<PROJECT>/build/dev/runs/20261128T070946.438548Z-886eca/package-tests.log"
+        }
+      ],
+      "reason": "Concurrent diagnostics API change reached Shell after dependency compilation: isApproximateModelLightingIssue was missing and warning parameter was extra in the compiled modules. Both definitions now exist in current Meshing/Diagnostics sources. No SEM37 API or scenario failed; rerun after the other shared verification finishes."
+    },
+    {
+      "command": "test PlayerCatalogOwnershipTests StructureSourceCheckTests --asan",
+      "pid": 29649,
+      "status": "failed",
+      "head": "8ef84182437fd2447367b83aa587b48d178f09ea",
+      "source_sha256": "bbf32b87357c3e4422a263fb3257c0d8a7d9b6b84bcbb7a38a443a01b8cffc2d",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/Assets/Sources/EntityAnimationLibrary.swift",
+        "Modules/Engine/Assets/Sources/EntityAnimations.json",
+        "Modules/Engine/Assets/Sources/ObjectModels.swift",
+        "Modules/Engine/Assets/Sources/ObjectQuad.swift",
+        "Modules/Engine/Assets/Sources/SurfaceMaterial.swift",
+        "Modules/Engine/Meshing/Sources/ArticulatedModel.swift",
+        "Modules/Engine/Meshing/Sources/DisplayText.swift",
+        "Modules/Engine/Meshing/Sources/DragonModel.swift",
+        "Modules/Engine/Meshing/Sources/DragonPose.swift",
+        "Modules/Engine/Meshing/Sources/EndCrystalModel.swift",
+        "Modules/Engine/Meshing/Sources/EntityAnimationClips.swift",
+        "Modules/Engine/Meshing/Sources/EntityAppearance.swift",
+        "Modules/Engine/Meshing/Sources/EntityDisplay.swift",
+        "Modules/Engine/Meshing/Sources/EntityIdleMotion.swift",
+        "Modules/Engine/Meshing/Sources/EntityItems.swift",
+        "Modules/Engine/Meshing/Sources/EntityKeyframes.swift",
+        "Modules/Engine/Meshing/Sources/EntityLabelAnchor.swift",
+        "Modules/Engine/Meshing/Sources/EntityModelParts.swift",
+        "Modules/Engine/Meshing/Sources/EntityMotion.swift",
+        "Modules/Engine/Meshing/Sources/EntityObjectMotion.swift",
+        "Modules/Engine/Meshing/Sources/EntityPreview.swift",
+        "Modules/Engine/Meshing/Sources/EntityPreviewColumns.swift",
+        "Modules/Engine/Meshing/Sources/EntityPreviewReuse.swift",
+        "Modules/Engine/Meshing/Sources/EntityShape.swift",
+        "Modules/Engine/Meshing/Sources/EntityWalkMotion.swift",
+        "Modules/Engine/Meshing/Sources/ExperienceOrbModel.swift",
+        "Modules/Engine/Meshing/Sources/HumanoidPose.swift",
+        "Modules/Engine/Meshing/Sources/IsolationMesher.swift",
+        "Modules/Engine/Meshing/Sources/ObjectMesher.swift",
+        "Modules/Engine/Meshing/Sources/OrthographicRaster.swift",
+        "Modules/Engine/Meshing/Sources/PreparedPreview.swift",
+        "Modules/Engine/Meshing/Sources/PreviewGeometry.swift",
+        "Modules/Engine/Meshing/Sources/RidingPose.swift",
+        "Modules/Engine/Meshing/Sources/SelectionModel.swift",
+        "Modules/Engine/Meshing/Sources/SpawnerGeometry.swift",
+        "Modules/Engine/Meshing/Sources/SurfaceMesh.swift",
+        "Modules/Engine/Meshing/Sources/TerrainMesher.swift",
+        "Modules/Engine/Meshing/Sources/WitherPose.swift",
+        "Modules/Engine/Streaming/Sources/Cache/TerrainPacketCodec.swift",
+        "Modules/Engine/Streaming/Sources/Delivery/EntityColumnIndex.swift",
+        "Modules/Engine/Streaming/Sources/Delivery/TerrainInputs.swift",
+        "Modules/Engine/WorldModel/Sources/EntityAnimation.swift",
+        "Modules/Engine/WorldModel/Sources/EntityBillboard.swift",
+        "Modules/Engine/WorldModel/Sources/EntityPartMotion.swift",
+        "Modules/Engine/WorldModel/Sources/EntityPartTransform.swift",
+        "Modules/Features/Analysis/Composition/SelectionModelView.swift",
+        "Modules/Features/Analysis/Sources/ExportImages.swift",
+        "Modules/Features/Inspection/Composition/SceneTargetLabels.swift",
+        "Modules/Features/Inspection/Composition/TargetModelView.swift",
+        "Modules/Features/Workshop/Composition/StructureWorkshop.swift",
+        "Modules/Package.swift",
+        "Modules/Shell/Sources/App/DocumentSession.swift",
+        "Modules/Shell/Sources/App/MetalViewport.swift",
+        "Modules/Shell/Sources/App/ModelPlayback.swift",
+        "Modules/Shell/Sources/App/ModelPlaybackControls.swift",
+        "Modules/Shell/Sources/App/SceneEntityAnimation.swift",
+        "Modules/Shell/Sources/App/SceneEntityAnimationButton.swift",
+        "Modules/Shell/Sources/App/SceneEntityAnimationPanel.swift",
+        "Modules/Shell/Sources/App/SceneIsolation.swift"
+      ],
+      "seconds": 51.391,
+      "report": "build/dev/runs/20261128T071618.682882Z-692acb/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 30125,
+          "seconds": 50.909,
+          "log": "<PROJECT>/build/dev/runs/20261128T071618.682882Z-692acb/package-tests.log"
+        }
+      ],
+      "reason": "The concurrent architecture move removed five ModelPlayback/SceneEntityAnimation files from the paths in the active build description. Package.swift and about sixty model/animation sources changed during compilation. Do not recreate the old files or clean the useful cache; wait for the move and retry the current manifest."
+    }
+  ],
+  "verification_bounds": "Headless/offscreen; temporary fixtures only; shared runner/jobs 2; no downloads or project copies.",
+  "verification_notes": [
+    "Shared quick passed with all eleven SEM37 source hashes matching. Repeat only after covered code changes.",
+    "Retry requires only TOOLCHAINS set to the existing mounted Metal.xctoolchain absolute path; no install, download or isolated cache.",
+    "The same-target review correction changes only DataWorkspace.swift and OwnedAuxiliaryActionsTests.swift. Package sources and their passed Debug tests are unchanged. Debug repeats only OwnedAuxiliaryActionsTests; ASan covers the final implementation."
+  ],
+  "initial_source_sha256": {
+    "Modules/Features/DataEditing/Sources/PlayerSession.swift": "8aba14d1f8bb59c23ba528b46b1a325e4126d637602f5e19c0c670fb38354222",
+    "Modules/Features/DataEditing/Composition/PlayersPanel.swift": "73d8e2bb8c24c502568ea38a265bf241fc8b71e2a43a02da67161f6cb5d7c484",
+    "Modules/Features/DataEditing/Composition/PlayerEditing.swift": "888b44fcaa2a2c0aa7641cc3e3ef7ff1927e9ac9449da2b3ef2fcee838adccca",
+    "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "172fc83e26f305c52d464f2dc3284a7f72ab28c93864c2c2020596906b5404e8",
+    "Modules/Features/Editing/Sources/PlacementSession.swift": "6ca29bbd97e6a4e4a324978ef5dbfe10c285bf00192d9376ac08733f9c4a70ec",
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "87178a347ace030e80a4d5a26d3484c1cd96ee4a6274556e0e5fdd7b1fb08c3d",
+    "Modules/Shell/Sources/App/ApplicationMenu.swift": "1892a0c952e72541b3b7bc768924e8b0c0d5d07cba2bc9b33a3b2be07e216963",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "3408db1e58bd885c99b1f2a82eb365b1cc1699cad46e63be1c362188c31de946",
+    "Modules/Shell/Sources/App/SceneLightingControls.swift": "815f07e6affe938a8ea3980038c8a720a2b77cd48d06afd2100af8c1fc0cb03a",
+    "Modules/Features/DataEditing/Tests/PlayerCatalogOwnershipTests.swift": "6fec2150437e90c84de4e1636e11750fc8307643d29c05c67d86ae1dc33cacb9",
+    "Modules/Shell/Tests/OwnedAuxiliaryActionsTests.swift": "e2fb793e396aa743ce3b07ac482ddf461834cf1b1eaf28f903f8502a641d0cb6"
+  },
+  "initial_manifest_sha256": "ceedca075b030c86377430b346824a616b6d1b7990804bf447b72396812db22b",
+  "manifest_encoding": "SHA-256 of sorted JSON mapping repository path to content SHA-256",
+  "review_corrections": [
+    "Reentering Properties for the already active player keeps its existing DataEditorContext and unaccepted input; added behavioral assertions.",
+    "Litematic variant fixture uses its actual width for a non-overlapping second region; production format behavior unchanged."
+  ],
+  "prior_to_diagnostics_manifest": "69250b5695db3a252048008cef328efb58f8d1862753bb6a7a6e98b19be8eff4",
+  "concurrent_source_update": {
+    "path": "Modules/Shell/Sources/App/DocumentSession.swift",
+    "before": "3408db1e58bd885c99b1f2a82eb365b1cc1699cad46e63be1c362188c31de946",
+    "after": "3385c92b66ad5358e1c083343408bd28846014cb7a15f4e37dd988e94b1e9a43",
+    "scope": "Only the terrain issue severity routing near show(StreamingStatus); input release, confirmClose, palette reopening and player workflow changes remain intact."
+  },
+  "concurrent_updates": [
+    {
+      "path": "Modules/Shell/Sources/App/DocumentSession.swift",
+      "before": "3385c92b66ad5358e1c083343408bd28846014cb7a15f4e37dd988e94b1e9a43",
+      "after": "0d14bb53f97c1424470d9f77184db9def9a8154bedea2c9ff9eefc639ea00c3d",
+      "reason": "Model/animation file move updated unrelated scene model wiring. Re-read releaseInput, chooseStructureView and confirmClose: SEM37 behavior intact. The remaining EntityPreviewColumns animationFaces call reported by the other build has now been removed by its owner."
+    }
+  ],
+  "user_stop": {
+    "date": "2026-11-28",
+    "reason": "User said to stop and switched to a monochrome icon workflow.",
+    "terminated_waiting_pid": 32415,
+    "queued_verification_started": false,
+    "unrelated_runner_untouched": true,
+    "resume": "Only on a new user instruction."
+  }
+}

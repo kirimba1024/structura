@@ -3,6 +3,7 @@ import Concurrency
 import Diagnostics
 import Editing
 import Meshing
+import Observation
 import PixelUI
 import SwiftUI
 import Voxel
@@ -10,9 +11,16 @@ import WorldFiles
 import WorldModel
 
 struct Issue: Identifiable, Sendable {
-    enum Key: Hashable, Sendable {
-        case message(String)
-        case group(code: String, operation: String?, name: String)
+    enum Severity: String, Hashable, Sendable {
+        case warning, error
+    }
+    struct Key: Hashable, Sendable {
+        enum Target: Hashable, Sendable {
+            case message(String)
+            case group(code: String, operation: String?, name: String)
+        }
+        let severity: Severity
+        let target: Target
     }
     let id = UUID()
     let key: Key
@@ -20,10 +28,16 @@ struct Issue: Identifiable, Sendable {
     var text: String
     var occurrences = 1
     var examples: [String]
+    var severity: Severity { key.severity }
 
     var details: String {
         guard occurrences > 1 else { return text }
         return "Occurrences: \(occurrences.formatted())\n" + examples.joined(separator: "\n")
+    }
+
+    var logEntry: String {
+        let timestamp = date.formatted(date: .abbreviated, time: .standard)
+        return "\(timestamp) · \(severity.rawValue.capitalized)\n\(details)"
     }
 }
 
@@ -34,6 +48,7 @@ struct Issue: Identifiable, Sendable {
     let mode: DiagnosticMode
     private(set) var occurrenceCount = 0
     private var repetitions: [Issue.Key: (count: Int, last: Double)] = [:]
+    private var resourceWarnings = Set<String>()
     private(set) var heartbeat: MainThreadHeartbeat?
     private var workspaceActivity: UUID?
     var enabled: Bool { mode != .off }
@@ -44,7 +59,15 @@ struct Issue: Identifiable, Sendable {
     }
 
     var details: String {
-        issues.map { "\($0.date.formatted(date: .abbreviated,time: .standard))\n\($0.details)" }.joined(separator: "\n\n")
+        issues.map(\.logEntry).joined(separator: "\n\n")
+    }
+
+    var errorCount: Int { issues.count { $0.severity == .error } }
+    var warningCount: Int { issues.count - errorCount }
+    var countDescription: String {
+        let errors = errorCount
+        let warnings = issues.count - errors
+        return "\(errors) \(errors == 1 ? "error" : "errors"), \(warnings) \(warnings == 1 ? "warning" : "warnings")"
     }
 
     func report(_ text: String, code: String = "operation.issue", operation: String? = nil) {
@@ -55,10 +78,24 @@ struct Issue: Identifiable, Sendable {
         append(text, code: code, operation: operation, group: group)
     }
 
-    private func append(_ text: String, code: String, operation: String?, group: String?) {
+    func reportWarning(_ text: String, code: String) {
+        append(text, code: code, operation: nil, group: nil, severity: .warning)
+    }
+
+    func reportResourceWarnings(_ messages: [String]) {
+        let previous = resourceWarnings
+        let visible = Set(issues.lazy.filter { $0.severity == .warning }.map(\.text))
+        resourceWarnings.removeAll(keepingCapacity: true)
+        for message in messages.prefix(128) where resourceWarnings.insert(message).inserted {
+            if !previous.contains(message), !visible.contains(message) { reportWarning(message, code: "resources.fallback") }
+        }
+    }
+
+    private func append(_ text: String, code: String, operation: String?, group: String?, severity: Issue.Severity = .error) {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        let key = group.map { Issue.Key.group(code: code, operation: operation, name: $0) } ?? .message(text)
+        let target: Issue.Key.Target = group.map { .group(code: code, operation: operation, name: $0) } ?? .message(text)
+        let key = Issue.Key(severity: severity, target: target)
         var issue: Issue
         if let index = issues.firstIndex(where: { $0.key == key }) {
             issue = issues.remove(at: index)
@@ -76,15 +113,15 @@ struct Issue: Identifiable, Sendable {
         guard mode != .off else { return }
         occurrenceCount += 1
         let now = ProcessInfo.processInfo.systemUptime
-        let journalKey = Issue.Key.group(code: code, operation: operation, name: text)
+        let journalKey = Issue.Key(severity: severity, target: .group(code: code, operation: operation, name: text))
         let previous = repetitions[journalKey]
         if repetitions.count >= Self.capacity, previous == nil { repetitions = [:] }
         let count = (previous?.count ?? 0) + 1
         let emit = previous == nil || now - (previous?.last ?? now) >= 30
         repetitions[journalKey] = (count, emit ? now : previous!.last)
         guard emit else { return }
-        DiagnosticLogging.issue(text, code: code)
-        var fields = ["kind": "issue", "code": code, "text": String(text.prefix(3000)), "occurrences": String(count)]
+        DiagnosticLogging.issue(text, code: code, warning: severity == .warning)
+        var fields = ["kind": "issue", "severity": severity.rawValue, "code": code, "text": String(text.prefix(3000)), "occurrences": String(count)]
         fields["operation_id"] = operation
         fields["group"] = group.map { String($0.prefix(3000)) }
         record(fields)
@@ -103,6 +140,7 @@ struct Issue: Identifiable, Sendable {
     func clear() {
         issues = []
         repetitions = [:]
+        resourceWarnings.removeAll()
     }
 
     func beginActivity(command: String, screen: String, revision: UInt64?) -> UUID? {
@@ -160,8 +198,29 @@ struct Issue: Identifiable, Sendable {
     func performance(_ data: Data) { journal?.writePerformance(data) }
 
     func copyDetails() {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(details, forType: .string)
+        Self.copy(details)
+    }
+
+    static func copy(_ text: String, to pasteboard: NSPasteboard = .general) {
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
+    }
+
+    @discardableResult func copyPrepared(
+        to pasteboard: NSPasteboard = .general, prepare: @escaping @MainActor () async throws -> String,
+        finished: @escaping @MainActor () -> Void = {}
+    ) -> Task<Void, Never> {
+        let originalChangeCount = pasteboard.changeCount
+        return Task {
+            defer { finished() }
+            do {
+                let text = try await prepare()
+                guard !Task.isCancelled, pasteboard.changeCount == originalChangeCount else { return }
+                Self.copy(text, to: pasteboard)
+            } catch is CancellationError {} catch {
+                if !Task.isCancelled { report(error.localizedDescription, code: "clipboard.copy") }
+            }
+        }
     }
 
     private func record(_ fields: [String: String]) {
@@ -177,65 +236,98 @@ struct IssuesButton: View {
     let open: () -> Void
 
     var body: some View {
+        let errors = log.errorCount
+        let count = errors > 0 ? errors : log.warningCount
+        let symbol = count > 0 ? CommandIcon.issues.symbol : CommandIcon.issuesLog.symbol
+        let tint = errors > 0 ? Color(red: 1, green: 0.24, blue: 0.18) : count > 0 ? Color(nsColor: .systemOrange) : Appearance.ink
         Button(action: open) {
             HStack(spacing: 3) {
-                ActionIcon(log.issues.isEmpty ? CommandIcon.issuesLog.symbol : CommandIcon.issues.symbol, size: 24)
-                if !log.issues.isEmpty {
-                    Text(log.issues.count > 99 ? "99+" : "\(log.issues.count)").font(.system(size: 12, weight: .bold, design: .monospaced))
+                ActionIcon(symbol, size: Appearance.iconSize)
+                if count > 0 {
+                    Text(count, format: .number).font(.system(size: 12, weight: .bold, design: .monospaced))
                 }
-            }.foregroundStyle(log.issues.isEmpty ? Appearance.ink : Color(red: 1, green: 0.24, blue: 0.18))
-                .shadow(color: Appearance.paper, radius: 1)
-                .frame(width: 48, height: Appearance.controlHeight).contentShape(Rectangle())
-        }.buttonStyle(.plain)
-            .hoverHint("Issues · \(log.issues.count)\nRead or copy recent problems, including their affected files and locations.").accessibilityLabel(
-                "Issues, \(log.issues.count)")
+            }.foregroundStyle(tint)
+                .frame(width: 48)
+        }.buttonStyle(PixelButtonStyle(horizontalPadding: 0, bordered: false))
+            .hoverHint("Issues · \(log.countDescription)\nRead or copy recent errors and warnings.")
+            .accessibilityLabel("Issues, \(log.countDescription)")
     }
 }
 
 struct IssuesSheet: View {
+    @Observable @MainActor final class RecordsTab {
+        let editing: EditingSession
+        let center: ColumnAddress
+        let review: QuarantineReview
+        var shown = false
+
+        init(editing: EditingSession, center: ColumnAddress) {
+            self.editing = editing
+            self.center = center
+            review = QuarantineReview(worker: editing.files)
+        }
+    }
+
     @ObservedObject var log: IssueLog
-    var editing: EditingSession? = nil
-    var center: ColumnAddress = ColumnAddress(x: 0, z: 0)
-    @State private var recordsShown = false
-    @State private var recordCount = 0
+    @State private var records: RecordsTab?
+    @State private var pageIndex = 0
     @Environment(\.dismiss) private var dismiss
 
+    init(log: IssueLog, editing: EditingSession? = nil, center: ColumnAddress = .init(x: 0, z: 0)) {
+        self.init(log: log, records: editing.flatMap { $0.structure == nil ? RecordsTab(editing: $0, center: center) : nil })
+    }
+
+    init(log: IssueLog, records: RecordsTab?) {
+        self.log = log
+        _records = State(initialValue: records)
+    }
+
     var body: some View {
+        let request = records?.review.pageRequest
+        let recordsShown = records?.shown == true
+        let page = ListPage(index: pageIndex, total: log.issues.count, size: 5)
         VStack(alignment: .leading, spacing: 12) {
             Text("Issues").font(Appearance.title)
-            if recordCount > 0 {
+            if let records, recordsShown || records.review.offersRecords {
+                @Bindable var tab = records
+                let recordsTitle = records.review.recordCountDescription.map { "Unreadable records · \($0)" } ?? "Unreadable records"
                 PixelActionGroup {
                     PixelChoiceToggle(
-                        selection: $recordsShown, values: (false, true), symbol: { $0 ? "exclamationmark.triangle" : "list.bullet" },
-                        title: { $0 ? "Unreadable records · \(recordCount)" : "Recent issues" },
+                        selection: $tab.shown, values: (false, true), symbol: { $0 ? "exclamationmark.triangle" : "list.bullet" },
+                        title: { $0 ? recordsTitle : "Recent issues" },
                         detail: {
                             $0
                                 ? "Review preserved raw records that could not be decoded. Reading them does not change world files."
-                                : "Show recent errors and recovery details for this session."
+                                : "Show recent errors and warnings for this session."
                         })
                 }
             }
-            if recordsShown, let editing {
-                QuarantineRecordsPanel(editing: editing, center: center, preview: { dismiss() })
+            if recordsShown, let records {
+                QuarantineRecordsPanel(editing: records.editing, center: records.center, review: records.review, log: log, preview: { dismiss() })
             } else {
                 ScrollView {
-                    Text(log.issues.isEmpty ? "No issues recorded." : log.details)
-                        .font(.system(size: 11, design: .monospaced)).textSelection(.enabled)
+                    Text(log.issues.isEmpty ? "No issues recorded." : log.issues[page.rows].map(\.logEntry).joined(separator: "\n\n"))
+                        .font(Appearance.note.monospaced()).textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading).padding(8)
                 }
-                .frame(height: 220).background(Color.white.opacity(0.6)).border(Appearance.muted, width: 1)
+                .frame(height: 220).background(Appearance.input).border(Appearance.muted, width: 1)
+                .id(page.index)
+                ListPageControls(page, subject: "issues") { pageIndex = $0 }
             }
             PixelActionGroup {
-                IconActionButton(
-                    "doc.on.doc", title: "Copy details",
-                    detail: "Copy the visible issue details for inspection or sharing. The issue list and document stay unchanged."
-                ) { log.copyDetails() }.disabled(log.issues.isEmpty)
-                IconActionButton(
-                    "trash", title: "Clear list", detail: "Clear this session's issue list and close it. World contents and quarantined records stay unchanged."
-                ) {
-                    log.clear()
-                    dismiss()
-                }.disabled(log.issues.isEmpty)
+                if !recordsShown {
+                    IconActionButton(
+                        "doc.on.doc", title: "Copy log",
+                        detail: "Copy this session's recent issue log. The issue list and document stay unchanged."
+                    ) { log.copyDetails() }.disabled(log.issues.isEmpty)
+                    IconActionButton(
+                        "trash", title: "Clear log",
+                        detail: "Clear this session's issue log and close it. World contents and quarantined records stay unchanged."
+                    ) {
+                        log.clear()
+                        dismiss()
+                    }.disabled(log.issues.isEmpty)
+                }
                 IconActionButton(
                     CommandIcon.cancel.symbol, title: "Close", detail: "Close Issues and return to the editor. The recorded issues remain available."
                 ) { dismiss() }
@@ -243,16 +335,13 @@ struct IssuesSheet: View {
             }
         }
         .padding(20).frame(width: recordsShown ? 760 : 560).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
-        .task {
-            guard let editing, editing.structure == nil else { return }
-            do {
-                let query = try await editing.document.quarantined(around: center)
-                guard !Task.isCancelled else { return }
-                recordCount = query.total
-                if !query.errors.isEmpty {
-                    log.report("Some nearby saved records could not be checked: " + query.errors.joined(separator: "; "), code: "world.record_review")
-                }
-            } catch is CancellationError {} catch { log.report(error.localizedDescription, code: "world.record_review") }
+        .onChange(of: page.index) { _, value in pageIndex = value }
+        .task(id: request) {
+            guard let records, let request,
+                let query = await records.review.load(document: records.editing.document, center: records.center, request: request),
+                request.offset == 0, !query.errors.isEmpty
+            else { return }
+            log.report("Some nearby saved records could not be checked: " + query.errors.joined(separator: "; "), code: "world.record_review")
         }
     }
 }

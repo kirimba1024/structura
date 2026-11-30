@@ -91,3 +91,27 @@ package struct BlockCatalog: Decodable, Sendable {
         fingerprint = Data(hash.finalize())
     }
 }
+
+package enum BlockMaterialRequirement: Hashable, Sendable {
+    case block
+    case solid
+
+    package func resolve(_ identifier: String) throws -> BlockState {
+        let state = try BlockCatalog.resolve(identifier.trimmingCharacters(in: .whitespacesAndNewlines))
+        guard self != .solid || !state.isAir && !state.isOmitted else {
+            throw WorldError.invalid("Expand requires a solid fill material")
+        }
+        return state
+    }
+
+    package func accepts(_ identifier: String) -> Bool { (try? resolve(identifier)) != nil }
+
+    package func unavailableReason(for identifier: String) -> String? {
+        do {
+            _ = try resolve(identifier)
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+}

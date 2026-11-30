@@ -1,3 +1,4 @@
+import Assets
 import Document
 import Editing
 import MapsCore
@@ -71,22 +72,31 @@ final class DocumentReadTests: XCTestCase {
     }
 
     @MainActor func testLateSurfaceReadCannotUndoANewerMapSelection() async throws {
-        let world = try makeTestWorld()
-        defer { try? FileManager.default.removeItem(at: world) }
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
         let began = expectation(description: "Surface read")
         let source = DelayedSelectionSource(began: began)
-        let document = WorldDocument(world: world) {
+        let document = WorldDocument(world: fixture.root) {
             await source.read($0)
         }
-        let editing = EditingSession(document: document) { _ in }
-        editing.selectMapPoint(BlockPosition(x: 1, y: 0, z: 1), exact: false, extending: false)
+        await session.maps.connect(
+            store: WorldStore(world: fixture.root), materials: MaterialLibrary(textures: [], layers: [:]),
+            height: .overworld, document: document, bounds: nil)
+        session.openMap(.top)
+        await session.maps.waitUntilIdle()
+        session.mapClick(.init(x: 1, y: 0, z: 1), teleport: false, exact: false, projection: .top)
         await fulfillment(of: [began], timeout: 3)
         let latest = BlockPosition(x: 17, y: 7, z: 1)
-        editing.selectMapPoint(latest, exact: true, extending: false)
+        session.mapClick(latest, teleport: false, exact: true, projection: .top)
         await source.release()
+        await session.maps.waitForPicking()
         await editing.waitForSelection()
         XCTAssertEqual(editing.selection, BlockSelection(latest, latest))
-        await editing.finish()
+        XCTAssertEqual(session.maps.marker, latest)
+        await session.shutdown()
     }
 }
 

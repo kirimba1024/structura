@@ -173,7 +173,9 @@ import WorldModel
     private func profilesToSave(including openProfile: String? = nil) -> [PlayerData] {
         documents.keys.sorted().filter { $0 == openProfile || hasUnsavedChanges(for: $0) }.compactMap { documentData(for: $0) }
     }
-    package func hasUnsavedChanges(for id: String) -> Bool { documents[id]?.isDirty == true }
+    package func hasUnsavedChanges(for id: String) -> Bool {
+        documents[id]?.isDirty == true || inventoryInputs[id]?.hasAcceptedChanges == true
+    }
     package func saveRestriction(for player: PlayerData?) -> String? {
         guard let player else { return "Choose a saved player first" }
         if let reason = playerSaveRestriction(for: player) { return reason }
@@ -285,22 +287,13 @@ import WorldModel
         guard !busy, chosen == id, let player = documentData(for: id), player.canSave else {
             throw WorldError.invalid("Choose an editable player profile and wait for the current operation to finish")
         }
-        let scope = lifetime
-        let requestedRevision = revision
-        let backup: NBT?
-        if case .restoreInventory(let file, _) = action {
-            backup = try await worker.runCancellable { check in try PlayerBackup.read(file, for: player, check: check) }
-            guard scope == lifetime, chosen == id, !busy, revision == requestedRevision, !Task.isCancelled else { throw CancellationError() }
-        } else {
-            backup = nil
-        }
         let prepared = try await prepareInput(for: id)
-        return try await applyPrepared(prepared, for: id, title: action.title) { root in
+        return try await applyPrepared(prepared, for: id, title: action.title) { input, check in
             switch action {
-            case .move(let destination): return try PlayerSupport.move(root, to: destination)
-            case .restoreInventory(_, let ender):
-                guard let backup else { throw WorldError.invalid("The inventory backup was not verified") }
-                return try PlayerSupport.restoreInventory(root, from: backup, enderChest: ender)
+            case .move(let destination): return try PlayerSupport.move(input.player, to: destination)
+            case .restoreInventory(let file, let ender):
+                let backup = try PlayerBackup.read(file, for: input, check: check)
+                return try PlayerSupport.restoreInventory(input.player, from: backup, enderChest: ender)
             }
         }
     }
@@ -317,10 +310,10 @@ import WorldModel
         else {
             throw WorldError.invalid("The player's pose changed during this preview. Cancel and review the current profile.")
         }
-        return try await applyPrepared(prepared, for: id, title: "Transform player", current: isCurrent) { root in
-            var updated = root
+        return try await applyPrepared(prepared, for: id, title: "Transform player", current: isCurrent) { input, _ in
+            var updated = input.player
             if candidate.data["Pos"] != expected.player["Pos"] {
-                updated = try PlayerSupport.move(root, to: PlayerDestination(position: candidate.position, dimension: player.dimension))
+                updated = try PlayerSupport.move(updated, to: PlayerDestination(position: candidate.position, dimension: input.dimension))
             }
             guard case .compound(var fields) = updated else { throw WorldError.invalid("Player NBT must remain a compound") }
             fields["Rotation"] = candidate.data["Rotation"]
@@ -330,28 +323,46 @@ import WorldModel
 
     private func applyPrepared(
         _ prepared: NBTInputPreparation, for id: String, title: String, current: @escaping @MainActor () -> Bool = { true },
-        transform: @escaping @Sendable (NBT) throws -> NBT
+        transform: @escaping @Sendable (PlayerData, @Sendable () throws -> Void) throws -> NBT
     ) async throws -> PlayerChange {
         guard let player = documentData(for: id), player.canSave, let before = acceptedData(for: id) else { throw CancellationError() }
         let scope = lifetime
-        let acceptedRevision = dataRevision
+        let acceptedRevision = revision
+        let stillCurrent = {
+            !Task.isCancelled && self.lifetime == scope && self.chosen == id && !self.busy && self.revision == acceptedRevision && current()
+        }
         let activity = issues?.beginActivity(command: title, screen: "Players", revision: revision)
         defer { issues?.endActivity(activity) }
-        let root = prepared.root
-        let (updated, after) = try await worker.runCancellable { check in
-            let updated = try transform(root)
-            _ = try PlayerStorage.rootKeepingVersion(player, updated)
-            try check()
-            return (updated, try SNBT.encode(updated))
+        let input = player.replacing(prepared.root)
+        let result: (text: String, root: NBT)?
+        do {
+            result = try await worker.runCancellable { check in
+                try check()
+                _ = try PlayerStorage.rootForEdit(player, input.player)
+                let updated = try transform(input, check)
+                try check()
+                guard updated != input.player else { return nil }
+                _ = try PlayerStorage.rootForEdit(player, updated)
+                return (try SNBT.encode(updated), updated)
+            }
+        } catch {
+            guard stillCurrent() else { throw CancellationError() }
+            throw error
         }
-        guard !Task.isCancelled, scope == lifetime, chosen == id, !busy, current(), dataRevision == acceptedRevision else { throw CancellationError() }
+        guard stillCurrent() else { throw CancellationError() }
+        let updated = result?.root ?? prepared.root
+        let after = result?.text ?? prepared.text
+        let change = PlayerChange(player: player.replacing(updated), before: before.text, after: after, beforeValue: before.player.player)
+        let changed = change.hasChanges
         try prepared.accept(
-            result: (after, updated), current: { self.documentText(for: id) ?? "" },
+            result: result, current: { self.documentText(for: id) ?? "" },
             update: { text in
-                _ = self.replaceData(id, expected: prepared.source, text: text, typeSource: updated)
+                if changed || !prepared.source.utf8.elementsEqual(text.utf8) {
+                    _ = self.replaceData(id, expected: prepared.source, text: text, typeSource: updated)
+                }
             })
-        status = title + " applied · Undo is available · Save player writes the profile"
-        return PlayerChange(player: player.replacing(updated), before: before.text, after: after, beforeValue: before.player.player)
+        status = changed ? title + " applied · Undo is available · Save player writes the profile" : "No player changes"
+        return change
     }
 
     package func reset() { world = nil }
@@ -505,7 +516,41 @@ import WorldModel
         }
     }
 
-    @discardableResult package func choose(_ id: String?) async -> Bool {
+    package func inspectProfile(_ id: String) async throws -> PlayerData {
+        try Task.checkCancellation()
+        if let current = acceptedData(for: id) { return current.player }
+        guard let world, let profile = profiles.first(where: { $0.id == id }) else {
+            throw WorldError.invalid("This saved profile is unavailable. Reload or choose another player.")
+        }
+        let scope = lifetime
+        do {
+            let value = try await readProfile(profile)
+            try Task.checkCancellation()
+            guard lifetime == scope, self.world == world else { throw CancellationError() }
+            guard value.id == profile.id, value.world == profile.world else {
+                throw WorldError.invalid("The saved player profile identity changed")
+            }
+            readIssues.removeAll { $0.file == profile.file }
+            return acceptedData(for: id)?.player ?? value
+        } catch {
+            guard lifetime == scope, self.world == world, !Task.isCancelled else { throw CancellationError() }
+            if !(error is CancellationError) { _ = reportProfileReadFailure(error, profile: profile) }
+            throw error
+        }
+    }
+
+    private func reportProfileReadFailure(_ error: Error, profile: PlayerReference) -> FileReadIssue {
+        let issue = FileReadIssue(file: profile.file, message: profile.name + ": " + error.localizedDescription)
+        readIssues.removeAll { $0.file == profile.file }
+        readIssues.append(issue)
+        issues?.report("Unable to read player data: " + issue.description, code: "player.read", operation: nil)
+        return issue
+    }
+
+    @discardableResult package func choose(
+        _ id: String?, validating validateProfile: (@MainActor (PlayerData) -> Bool)? = nil, accepting: @MainActor () -> Bool = { true }
+    ) async -> Bool {
+        guard accepting(), !Task.isCancelled else { return false }
         if profileReading != nil {
             generation &+= 1
             profileReading?.cancel()
@@ -517,7 +562,8 @@ import WorldModel
             selectCached(nil)
             return true
         }
-        if documents[id] != nil {
+        if let cached = documents[id] {
+            guard validateProfile?(cached.source.replacing(cached.acceptedValue)) != false else { return false }
             selectCached(id)
             return true
         }
@@ -559,6 +605,10 @@ import WorldModel
             }
             guard generation == ticket else { return false }
             try Task.checkCancellation()
+            guard accepting(), validateProfile?(draft.source) != false else {
+                status = previousStatus
+                return false
+            }
             documents[id] = draft
             players.append(draft.source)
             if let index = profiles.firstIndex(where: { $0.id == id }) {
@@ -576,11 +626,11 @@ import WorldModel
                 status = previousStatus
                 return false
             }
-            let issue = FileReadIssue(file: profile.file, message: profile.name + ": " + error.localizedDescription)
-            readIssues.removeAll { $0.file == profile.file }
-            readIssues.append(issue)
-            status = issue.description
-            issues?.report("Unable to read player data: " + issue.description, code: "player.read", operation: nil)
+            guard accepting() else {
+                status = previousStatus
+                return false
+            }
+            status = reportProfileReadFailure(error, profile: profile).description
             return false
         }
     }
@@ -689,7 +739,7 @@ import WorldModel
             throw WorldError.invalid(reason)
         }
         if acceptingInput {
-            do { try await acceptInventoryInput(for: player.id) } catch {
+            do { try await acceptInventoryInput(for: player.id, acceptedForSave: true) } catch {
                 if lifetime == scope { showSaveFailure(error, player: player) }
                 throw error
             }

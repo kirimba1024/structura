@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-28",
+  "scope": [
+    "An ordinary Paint stroke is accepted with Clear inside off. Enabling the option afterward leaves it on through Undo and Redo, while the block is restored and reapplied.",
+    "Preview and Immediate Replace in Shell, with either value of Clear inside, restore the accepted setting through Undo and Redo after Save. The chest keeps its exact data under the appropriate operation.",
+    "A single History jump across the Shell replacement and an ordinary later change restores the associated Shell setting in both directions. Material mode continues to hide and ignore the option."
+  ],
+  "verification": {
+    "command": "./dev test EditorInteractionHistoryTests/testUndoAndRedoOfAPaintStrokeKeepTheCurrentClearInsideFlag EditorInteractionHistoryTests/testNavigationSelectionSettingsAndDraftsKeepDocumentHistoryAndRedo UnifiedLibraryAndShellTests/testShellKeepsOrClearsTheInnerContainerAndUndoRestoresItsExactDataAfterSave ReplacementFormInterfaceTests/testMaterialReplacementHidesClearInsideAndPreservesTheShellInterior",
+    "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+    "pid": 84634,
+    "test_pid": 84644,
+    "source_sha256": "db26916ce56487cf033a12a95a1c09bc5a07aaf0f4283ee9ce90bb381fc2f6ba",
+    "sources_unchanged": true,
+    "seconds": 66.976,
+    "files_at_start_sha256": {
+      "Modules/Features/Editing/Sources/EditingMaterialModel.swift": "8fc52e45e9ac0a430c5d130359b1d5239f7207ebe3ae35a4e1c8b0521b929ade",
+      "Modules/Features/Editing/Sources/EditingHistory.swift": "94e89592c1e8b661844dac0017865c848766d26eb041f65ea0dec868f5560b32",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "ff63978aec96ea6181acdbafef66a2c4b5d297c528a75739cf52748d1b4b0ab3",
+      "Modules/Shell/Tests/EditorInteractionHistoryTests.swift": "a9dbd3ca2e8be5df881d60077775208839e60d94ed50247d626d0af143017234",
+      "Modules/Shell/Tests/UnifiedLibraryAndShellTests.swift": "c85a961d94d084e82cc6fbfdd24483951ffe77b877cd9d0fa6af4ae51b78bfba"
+    },
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "passed_tests": [
+      "EditorInteractionHistoryTests/testNavigationSelectionSettingsAndDraftsKeepDocumentHistoryAndRedo()",
+      "EditorInteractionHistoryTests/testUndoAndRedoOfAPaintStrokeKeepTheCurrentClearInsideFlag()",
+      "ReplacementFormInterfaceTests/testMaterialReplacementHidesClearInsideAndPreservesTheShellInterior()",
+      "UnifiedLibraryAndShellTests/testShellKeepsOrClearsTheInnerContainerAndUndoRestoresItsExactDataAfterSave()"
+    ],
+    "log": "build/dev/runs/20261128T162312.129859Z-d486c8/tests.log"
+  },
+  "limits": "Debug offscreen with temporary structure fixtures."
+}

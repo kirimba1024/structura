@@ -72,19 +72,19 @@ import XCTest
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         let disk = try Data(contentsOf: fixture.file)
-        _ = editing.objectModel.drafts.install(.block(.zero), revision: editing.documentRevision, text: "{}", reload: false)
-        editing.objectModel.drafts.blockText = "{Custom: 1}"
+        _ = editing.objectModel.dataInput.install(.block(.zero), revision: editing.documentRevision, text: "{}", reload: false)
+        editing.objectModel.dataInput.blockText = "{Custom: 1}"
         XCTAssertFalse(editing.statusModel.isDirty)
-        XCTAssertTrue(EditorSaveFeedback(session: session).unsaved)
-        XCTAssertTrue(EditorSaveFeedback(session: session).detail.hasPrefix("Unsaved object changes."))
+        XCTAssertFalse(EditorSaveFeedback(session: session).unsaved)
+        XCTAssertTrue(EditorSaveFeedback(session: session).detail.hasPrefix("Apply or cancel the current data operation"))
         session.workshop.createEmpty()
         await session.workshop.waitUntilReady()
         let child = try XCTUnwrap(session.workshop.activeEditor)
         let local = try XCTUnwrap(child.editing)
         XCTAssertFalse(local.statusModel.isDirty)
-        XCTAssertTrue(EditorSaveFeedback(session: child).unsaved)
+        XCTAssertFalse(EditorSaveFeedback(session: child).unsaved)
         XCTAssertTrue(EditorSaveFeedback(session: child).detail.contains("first file"))
-        XCTAssertTrue(editing.objectModel.drafts.isDirty)
+        XCTAssertTrue(editing.objectModel.dataInput.isDirty)
         XCTAssertEqual(try Data(contentsOf: fixture.file), disk)
         await session.shutdown()
     }

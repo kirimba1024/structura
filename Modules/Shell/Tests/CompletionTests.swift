@@ -1,4 +1,5 @@
 import Assets
+import Concurrency
 import CoreGraphics
 import Document
 import Editing
@@ -8,6 +9,7 @@ import MapsCore
 import Meshing
 import Streaming
 import Voxel
+import Workshop
 import WorldFiles
 import WorldModel
 import XCTest
@@ -41,7 +43,9 @@ final class CompletionTests: XCTestCase {
             Set([broken, legacy.appendingPathComponent("bad-record/" + version + "/record.json")].map { Array($0.pathComponents.suffix(5)) }))
         XCTAssertEqual(try Data(contentsOf: broken), badBytes)
         XCTAssertEqual(try Data(contentsOf: valid.appendingPathComponent("record.json")), metadata)
-        XCTAssertThrowsError(try FragmentLibrary.catalog(at: root, legacy: legacy) { throw CancellationError() }) { XCTAssertTrue($0 is CancellationError) }
+        XCTAssertThrowsError(try FragmentLibrary.catalog(at: root, legacy: legacy, check: { throw CancellationError() })) {
+            XCTAssertTrue($0 is CancellationError)
+        }
     }
 
     @MainActor func testLegacyFragmentFailuresReachIssuesWithTheirFullPaths() async throws {
@@ -57,16 +61,16 @@ final class CompletionTests: XCTestCase {
         let version = String(repeating: "a", count: 32)
         try Data(("{\"current\":\"" + version + "\"}").utf8).write(to: missing.appendingPathComponent("current.json"))
         let log = IssueLog(directory: nil)
-        let document = WorldDocument(world: root) { _ in throw WorldError.notGenerated }
-        let editing = EditingSession(document: document) { _ in XCTFail("Listing fragments changed the document") }
-        editing.issues = log
-        editing.refreshFragments(at: root.appendingPathComponent("absent"), legacy: legacy)
-        await editing.waitForDataChange()
+        let collection = StructureCollection(
+            store: CollectionNotesStore(directory: nil), work: WorkPool(name: "Test structures", count: 1), report: { log.report($0) })
+        let saved = root.appendingPathComponent("absent")
+        collection.configureSavedCopies(directory: saved, legacy: legacy)
+        collection.load(saved)
+        await collection.waitUntilIdle()
         XCTAssertEqual(log.occurrenceCount, 2)
         XCTAssertTrue(log.details.contains(broken.resolvingSymlinksInPath().path))
         XCTAssertTrue(log.details.contains(missing.appendingPathComponent(version + "/record.json").resolvingSymlinksInPath().path))
         XCTAssertEqual(try Data(contentsOf: broken), bytes)
-        await editing.finish(drainRendering: false)
     }
 
     func testDamagedFragmentIsReportedWithoutHidingValidRecords() throws {
@@ -251,6 +255,10 @@ extension CompletionTests {
         _ = try await document.undo(id: UUID())
         _ = try await document.save()
         XCTAssertTrue(try AnvilReader(world: root).read(p.column)?.sections[p.section]?.state(p.x & 15, p.y & 15, p.z & 15).isAir == true)
+        let editing = await EditingSession(document: document) { _ in }
+        await editing.refreshStatus()
+        await expectSelectiveUndoRestriction(.chunkCreation, in: editing)
+        await editing.finish()
     }
 }
 

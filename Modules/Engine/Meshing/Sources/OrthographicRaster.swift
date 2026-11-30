@@ -47,8 +47,8 @@ package enum OrthographicRaster {
         let forward = yaw.map { simd_normalize(SIMD3<Float>(-sin($0), -0.55, -cos($0))) } ?? simd_normalize(SIMD3<Float>(-0.6, -0.55, -0.8))
         let mesh = SurfaceMesh(
             faces: mesh.faces.map { face in
-                guard let motion = face.motion, motion.billboard != nil else { return face }
-                let transform = EntityMotion.sample(motion, at: 0, forward: forward)
+                guard let billboard = face.billboard else { return face }
+                let transform = billboard.transform(toward: forward)
                 var changed = SurfaceFace(
                     points: face.points.map(transform.point), uv: Array(face.uv), texture: face.texture,
                     color: face.color, ambient: face.ambient.map { [$0.x, $0.y, $0.z, $0.w] }, material: face.material)

@@ -78,7 +78,7 @@ import XCTest
             {
                 XCTAssertFalse(hints.contains { $0.accessibilityHelp()?.hasPrefix(prefix) == true }, prefix)
             }
-            XCTAssertFalse(hints.contains { $0.accessibilityHelp()?.hasPrefix("Copy placement options\n") == true })
+            XCTAssertFalse(hints.contains { $0.accessibilityHelp()?.hasPrefix("Paste options\n") == true })
             try capture(host, name: tab.rawValue)
         }
         let blocks = BlockClipboard(dataVersion: 3955, size: SIMD3(2, 1, 1), palette: [.air], indices: [0, 0], objects: [])
@@ -90,7 +90,7 @@ import XCTest
         XCTAssertEqual(catalog.width, initial.width, accuracy: 0.5)
         XCTAssertGreaterThanOrEqual(catalog.height, 232)
         XCTAssertEqual(try searchFrame(in: host).minY, initialSearch.minY, accuracy: 0.5)
-        let options = try XCTUnwrap(hints(host).first { $0.accessibilityHelp()?.hasPrefix("Copy placement options\n") == true })
+        let options = try XCTUnwrap(hints(host).first { $0.accessibilityHelp()?.hasPrefix("Paste options\n") == true })
         XCTAssertEqual(options.bounds.size, CGSize(width: 28, height: 28))
         XCTAssertNil(session.sceneOverlayFrames["overlay.selection.model"])
         for (tab, _, name, query) in choices.reversed() {
@@ -177,6 +177,7 @@ import XCTest
         XCTAssertEqual(browser.content?.offset, offset)
         XCTAssertEqual(browser.content?.choices.first?.identifier, first)
         XCTAssertGreaterThan(catalog.height, Appearance.controlHeight * 2)
+        XCTAssertTrue(hints(host).contains { $0.accessibilityHelp() == "Paint destination condition\nOnly Air" })
         XCTAssertNotNil(hints(host).first { $0.accessibilityHelp()?.hasPrefix("Clear Paint conditions\n") == true })
         XCTAssertNotNil(hints(host).first { $0.accessibilityHelp()?.hasPrefix("Paint material\n") == true })
         let panel = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])

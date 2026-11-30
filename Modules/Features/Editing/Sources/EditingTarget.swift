@@ -31,11 +31,20 @@ extension EditingSession {
         work: @escaping @Sendable (BlockClipboard, BlockPosition, @Sendable () throws -> Void) throws -> Value,
         receive: @escaping @MainActor (Value, EditingTarget) throws -> Void
     ) {
+        prepareTarget(label, preflight: { () }, work: { source, origin, _, _, check in try work(source, origin, check) }, receive: receive)
+    }
+
+    package func prepareTarget<Input: Sendable, Value: Sendable>(
+        _ label: String, preflight: @escaping @Sendable () async throws -> Input,
+        work: @escaping @Sendable (BlockClipboard, BlockPosition, Input, UInt64?, @Sendable () throws -> Void) throws -> Value,
+        receive: @escaping @MainActor (Value, EditingTarget) throws -> Void
+    ) {
         guard !busy, preview == nil else { return }
         let target: EditingTarget
         if let virtualStructure { target = .virtual(virtualStructure) } else if let selectionRequest { target = .selection(selectionRequest) } else { return }
         let files = files
         prepareAction(label) { document, _ in
+            let input = try await preflight()
             let source: BlockClipboard
             let captured: CapturedSelection?
             switch target {
@@ -48,7 +57,7 @@ extension EditingSession {
                 captured = selection
             }
             let result = try await files.runCancellable { check in
-                try work(source, target.origin ?? BlockPosition.zero, check)
+                try work(source, target.origin ?? BlockPosition.zero, input, captured?.revision, check)
             }
             if let captured, case .selection(let request) = target {
                 guard await document.matches(captured.dependencies, in: request.dependencyBounds) else { throw CancellationError() }

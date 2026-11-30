@@ -10,6 +10,7 @@ struct WikiResourceFacts: View {
     let materials: MaterialLibrary?
     let open: (WikiSchema.Resource) -> Void
     let failed: (String) -> Void
+    var worker: WorkPool = .inventory
     @State private var loot: ResourceRecipes.Loot?
     @State private var loading = true
     @State private var failure = ""
@@ -24,7 +25,9 @@ struct WikiResourceFacts: View {
             ResourceLootCard(
                 state, materials: materials, itemName: { library.manifest.record(.init(resourceID: $0, kind: .item))?.name },
                 open: { open(.init(resourceID: $0, kind: .item)) }
-            ).task(id: Request(resource: resource, materials: materials?.identity)) {
+            )
+            .preference(key: WikiReaderLayout.self, value: .init(lootPending: loading))
+            .task(id: Request(resource: resource, materials: materials?.identity)) {
                 let ticket = UUID()
                 request = ticket
                 loot = nil
@@ -33,7 +36,7 @@ struct WikiResourceFacts: View {
                 defer { if request == ticket { loading = false } }
                 do {
                     let recipes = materials?.guide?.recipes
-                    let value = try await WorkPool.inventory.runCancellable { check in
+                    let value = try await worker.runCancellable { check in
                         try recipes?.loot(for: resource.resourceID, entity: resource.kind == .entity, check: check)
                     }
                     guard !Task.isCancelled, request == ticket else { return }

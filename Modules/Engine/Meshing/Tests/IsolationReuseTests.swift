@@ -223,7 +223,7 @@ final class IsolationReuseTests: XCTestCase {
             XCTAssertEqual(a.sourceFingerprint, b.sourceFingerprint, file: file, line: line)
             XCTAssertEqual(a.approximateStates, b.approximateStates, file: file, line: line)
             XCTAssertEqual(a.issues, b.issues, file: file, line: line)
-            XCTAssertEqual(a.motions, b.motions, file: file, line: line)
+            XCTAssertEqual(a.billboards, b.billboards, file: file, line: line)
             XCTAssertEqual(try encoder.encode(a.entityRanges), try encoder.encode(b.entityRanges), file: file, line: line)
             XCTAssertEqual(try encoder.encode(a.weather), try encoder.encode(b.weather), file: file, line: line)
             XCTAssertEqual(try encoder.encode(a.effects), try encoder.encode(b.effects), file: file, line: line)

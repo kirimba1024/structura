@@ -33,7 +33,8 @@ package struct ResourceLootCard: View {
                 if !loot.found {
                     Text("No local loot table is available; drops are unknown.").font(Appearance.note).fixedSize(horizontal: false, vertical: true)
                 } else {
-                    ForEach(Array(loot.drops.prefix(24).enumerated()), id: \.offset) { _, drop in
+                    PagedRows(count: loot.drops.count, pageSize: 4, subject: "loot outcomes") { index in
+                        let drop = loot.drops[index]
                         let name = itemName(drop.identifier)
                         let rules = drop.conditions.isEmpty ? "No additional loot condition" : drop.conditions.joined(separator: " · ")
                         let amount = "Base amount: " + drop.amount.text
@@ -57,6 +58,14 @@ package struct ResourceLootCard: View {
                                         "Loot amount · " + drop.identifier + "\n"
                                             + ([amount] + (rolls.map { [$0] } ?? []) + details + bonusRules).joined(separator: "\n"))
                                 if let rolls { Text(rolls).font(Appearance.note).fixedSize(horizontal: false, vertical: true) }
+                                if let outcome = drop.outcome {
+                                    if let total = outcome.repeatedBaseAmount {
+                                        Text("Base total from these rolls: " + LootCount.text(total)).font(Appearance.note)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
+                                    Text(outcome.chanceText).font(Appearance.note).fixedSize(horizontal: false, vertical: true)
+                                        .hoverHint("Chance for this loot path · " + drop.identifier + "\n" + outcome.chanceText)
+                                }
                                 Text(rules).font(Appearance.note).fixedSize(horizontal: false, vertical: true)
                                     .hoverHint("Loot conditions · " + drop.identifier + "\n" + rules)
                                 ForEach(Array(details.enumerated()), id: \.offset) { _, detail in
@@ -70,7 +79,6 @@ package struct ResourceLootCard: View {
                             }
                         }
                     }
-                    if loot.drops.count > 24 { Text("\(loot.drops.count - 24) more outcomes in the local loot table.").font(Appearance.note) }
                     if !loot.unresolved.isEmpty {
                         Text("Some loot rules could not be resolved. This list is incomplete.")
                             .font(Appearance.note).fixedSize(horizontal: false, vertical: true).hoverHint(loot.unresolved.joined(separator: "\n"))
@@ -78,9 +86,13 @@ package struct ResourceLootCard: View {
                         Text("The local loot table has no item outcomes.").font(Appearance.note)
                     }
                     Text(
-                        "Amounts are per result, before explosion losses. Base excludes enchantment bonuses; With Looting/Fortune includes known rules in order at levels I–III. Chances apply to individual conditions. Item selection, other conditions, rolls and world data packs affect totals."
+                        "Amounts are per result, before explosion losses. Base excludes enchantment bonuses. With Looting or Fortune includes known rules at levels I–III. Condition chance refers to an individual condition."
                     )
                     .font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
+                    if loot.drops.contains(where: { $0.outcome != nil }) {
+                        Text("Each item chance covers one loot path at zero Luck, assuming its non-random conditions hold. Other paths can drop the same item.")
+                            .font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
+                    }
                     if loot.drops.contains(where: { !$0.itemDataRules.isEmpty }) {
                         Text("Item data rules run in order. Copied values depend on the source; these are not the contents of a particular item.")
                             .font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)

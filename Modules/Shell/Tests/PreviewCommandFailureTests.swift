@@ -60,7 +60,7 @@ import XCTest
             }
         ) { _ in }
         editing.exportMaterials = MaterialLibrary(textures: [], layers: ["stone": 0, "dirt": 1])
-        editing.replacePreview(proposal, accepting: editing.pendingNBTDraft)
+        editing.replacePreview(proposal, accepting: editing.previewDataInput)
         await editing.previewWork.wait()
         let command = try XCTUnwrap(editing.presentedPreview?.edit)
         let current = await document.matches(command)

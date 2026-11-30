@@ -1,0 +1,434 @@
+{
+  "task": "Найти проблемные механизмы, избыточную сложность и обоснованные улучшения сложных сценариев интерфейса.",
+  "date": "2026-11-23",
+  "status": "audit_block_complete_findings_open",
+  "changes": "В этом блоке код приложения не менялся. Три временных probe проверяют две причины нестабильности и описательно измеряют стоимость третьего механизма.",
+  "verification": {
+    "command": "test ComplexWorkflowAuditTests",
+    "pid": 94266,
+    "status": "failed",
+    "seconds": 24.125,
+    "started_utc": "20261123T122254.125089Z",
+    "source_sha256": "fbd3b5ecc0b70d2eb72e674c5970654f2304d15901eb385bdbbc48e01d608c1c",
+    "sources_unchanged": true,
+    "exit_code": 65,
+    "head": "1df3cb6d9d91dbe0c24b55a2f58fec02e9a6ddbf",
+    "report": "build/dev/runs/20261123T122254.125089Z-fdd7ad/run.json",
+    "steps": [
+      {
+        "name": "tests",
+        "status": "failed",
+        "pid": 94274,
+        "seconds": 23.543,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 3,
+          "passedTests": 1,
+          "failedTests": 2,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTAssertTrue failed - Moving the same copy cleared its already prepared inspection model",
+              "targetName": "StructuraTests",
+              "testIdentifier": 2,
+              "testIdentifierString": "ComplexWorkflowAuditTests/testMovingTheSameMultiBlockInspectionKeepsItsReadyModel()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ComplexWorkflowAuditTests/testMovingTheSameMultiBlockInspectionKeepsItsReadyModel",
+              "testName": "testMovingTheSameMultiBlockInspectionKeepsItsReadyModel()"
+            },
+            {
+              "failureText": "XCTAssertTrue failed - An older search action changed the explicitly selected Fly mode",
+              "targetName": "StructuraTests",
+              "testIdentifier": 3,
+              "testIdentifierString": "ComplexWorkflowAuditTests/testSearchNavigationCannotOverrideANewerFlyChoice()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ComplexWorkflowAuditTests/testSearchNavigationCannotOverrideANewerFlyChoice",
+              "testName": "testSearchNavigationCannotOverrideANewerFlyChoice()"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "detailed_results": [
+    {
+      "test": "ComplexWorkflowAuditTests/testSearchNavigationCannotOverrideANewerFlyChoice()",
+      "result": "Failed",
+      "seconds": 5.2271130084991455,
+      "failures": [
+        {
+          "name": "XCTAssertTrue failed - An older search action changed the explicitly selected Fly mode",
+          "result": "Failed",
+          "sourceLocation": {
+            "filePath": "<PROJECT>/Modules/Shell/Tests/ComplexWorkflowAuditTests.swift",
+            "lineNumber": 52
+          }
+        },
+        {
+          "name": "XCTAssertTrue failed - An older search action moved the camera after the newer Fly choice",
+          "result": "Failed",
+          "sourceLocation": {
+            "filePath": "<PROJECT>/Modules/Shell/Tests/ComplexWorkflowAuditTests.swift",
+            "lineNumber": 53
+          }
+        }
+      ]
+    },
+    {
+      "test": "ComplexWorkflowAuditTests/testMovingTheSameMultiBlockInspectionKeepsItsReadyModel()",
+      "result": "Failed",
+      "seconds": 1.6162240505218506,
+      "failures": [
+        {
+          "name": "XCTAssertTrue failed - Moving the same copy cleared its already prepared inspection model",
+          "result": "Failed",
+          "sourceLocation": {
+            "filePath": "<PROJECT>/Modules/Shell/Tests/ComplexWorkflowAuditTests.swift",
+            "lineNumber": 85
+          }
+        }
+      ]
+    },
+    {
+      "test": "ComplexWorkflowAuditTests/testDenseSearchResultMergeMainActorCost()",
+      "result": "Passed",
+      "seconds": 0.3538510799407959,
+      "failures": []
+    }
+  ],
+  "observations": {
+    "search_navigation": {
+      "camera_unchanged": false,
+      "fly_after_new_choice": true,
+      "fly_after_old_search_task": false,
+      "input_after_new_choice": 7,
+      "input_after_old_search_task": 10,
+      "position_after_old_search_task": [
+        0.5,
+        2.869748360636879,
+        -0.8681748539253769
+      ],
+      "initial_position": [
+        90,
+        30,
+        80
+      ],
+      "camera_displacement_blocks": 123.63641153891605
+    },
+    "inspection_pose": {
+      "cases": [
+        {
+          "model_kept_during_pose_change": true,
+          "revision_after": 1,
+          "revision_before": 1,
+          "revision_during": 1,
+          "same_vertex_buffer_after": true,
+          "width": 1
+        },
+        {
+          "model_kept_during_pose_change": false,
+          "revision_after": 3,
+          "revision_before": 1,
+          "revision_during": 2,
+          "same_vertex_buffer_after": false,
+          "width": 2
+        }
+      ]
+    },
+    "main_actor_search_merge": {
+      "chunks": 8,
+      "configuration": "Debug",
+      "main_actor_merge_milliseconds": [
+        3.828833345323801,
+        6.171916669700295,
+        5.797999998321757,
+        5.780708335805684,
+        5.810416652821004,
+        5.8202916698064655,
+        5.805291672004387,
+        5.899249983485788
+      ],
+      "matches_per_input": [
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000,
+        10000
+      ],
+      "maximum_milliseconds": 6.171916669700295,
+      "median_milliseconds": 5.810416652821004,
+      "retained_matches": 10000,
+      "scope": "MainActor ObjectSearchResult.append; real pre-sorted per-column search outputs; no I/O or source scan inside measured interval",
+      "total_matches": 98304,
+      "derived_median_milliseconds": 5.807854162412696,
+      "derived_mean_milliseconds": 5.614338540908648
+    }
+  },
+  "findings": [
+    {
+      "id": "FLICKER-15",
+      "severity": "P2",
+      "status": "reproduced_headless",
+      "title": "Запоздалое действие Search меняет уже выбранный Fly и камеру",
+      "source": "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift:356",
+      "related_sources": [
+        "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift:401",
+        "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift:404",
+        "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift:407"
+      ],
+      "trigger": "Go из Search поставлен в Task так же, как в go(_:). До его выполнения пользователь выбирает Fly; данные поиска и документ не меняются.",
+      "mechanism": "search.validate проверяет поколение поиска и данные. Это не проверка актуальности навигационного намерения. Старый Task проходит её, вызывает closeTools/goToObject и создаёт новый Frame уже после свежего выбора режима. Отмена прежнего Frame из 0687 не отклоняет такой новый, но принадлежащий старому намерению Frame.",
+      "observed": {
+        "camera_unchanged": false,
+        "fly_after_new_choice": true,
+        "fly_after_old_search_task": false,
+        "input_after_new_choice": 7,
+        "input_after_old_search_task": 10,
+        "position_after_old_search_task": [
+          0.5,
+          2.869748360636879,
+          -0.8681748539253769
+        ],
+        "initial_position": [
+          90,
+          30,
+          80
+        ],
+        "camera_displacement_blocks": 123.63641153891605
+      },
+      "controls": "Новый явный Go успешно выбирает Cursor и ракурс без framingMessage. Файлы пользователя не используются.",
+      "repair_boundary": "Захватывать workspace/sceneInputRevision и владельца в момент команды, до Task, и использовать общий проверяемый маршрут Go/Inspect/Select marked. Продолжающийся поиск данных и переход по старому намерению имеют разные сроки актуальности.",
+      "acceptance": "Go/Inspect/Select marked → Fly, другой инструмент, другая цель и другая комната; поздний успех и отказ сохраняют новый контекст. Свежая команда продолжает работать.",
+      "limitation": "Детерминированная очередность MainActor-задач, без реальных событий окна и display link. Измерено выполнение доступного UI-маршрута, а не частота на физическом вводе."
+    },
+    {
+      "id": "FLICKER-16",
+      "severity": "P2",
+      "status": "reproduced_headless",
+      "title": "Перенос той же многоблочной копии сбрасывает готовую модель осмотра",
+      "source": "Modules/Features/Analysis/Sources/ProjectionSession.swift:192",
+      "related_sources": [
+        "Modules/Features/Analysis/Sources/ProjectionSession.swift:194",
+        "Modules/Features/Analysis/Sources/ProjectionSession.swift:537",
+        "Modules/Features/Analysis/Composition/ProjectionPanel.swift:27",
+        "Modules/Features/Analysis/Composition/SelectionModelView.swift:202",
+        "Modules/Features/Editing/Sources/EditingSession.swift:96"
+      ],
+      "trigger": "showVirtual того же clipboard 2×1×1 с теми же материалами, изменяется только origin с 0 на 16 по X.",
+      "mechanism": "Ключ совместимого BlockContent существует только для 1×1×1. Для двух блоков clearReadyContent публикует model=nil и увеличивает revision, затем virtualRevision заставляет построить ту же геометрию снова. ProjectionPanel в промежутке не содержит SelectionModelView, canvas отпускает prepared.",
+      "observed": {
+        "cases": [
+          {
+            "model_kept_during_pose_change": true,
+            "revision_after": 1,
+            "revision_before": 1,
+            "revision_during": 1,
+            "same_vertex_buffer_after": true,
+            "width": 1
+          },
+          {
+            "model_kept_during_pose_change": false,
+            "revision_after": 3,
+            "revision_before": 1,
+            "revision_during": 2,
+            "same_vertex_buffer_after": false,
+            "width": 2
+          }
+        ]
+      },
+      "controls": "Для 1×1×1 модель остаётся готовой, revision остаётся 1 и vertex buffer переиспользуется. Для двух блоков все opaque position/texture/color после перестройки совпали с прежними.",
+      "repair_boundary": "Разделить ключ локальной геометрии осмотра и мировую позу. Передавать готовую семантическую идентичность содержимого; сохранять совместимый model до замены, использовать существующий кэш. Крупный fingerprint готовить вне GUI, не сравнивать весь clipboard на каждом кадре.",
+      "acceptance": "Серия поз одной копии сохраняет модель, orbit и её буферы. Изменение блоков/NBT/materials обновляет результат; новая цель не получает несовместимый старый model. Проверить границу nil в промежуточных кадрах.",
+      "limitation": "Проверены состояния CPU-модели и равенство вершин, без снимка физического экрана. Длительность пустого интервала не измерена; видимое мигание зависит от момента кадра и длительности подготовки."
+    }
+  ],
+  "improvement_candidates": [
+    {
+      "id": "COMPLEX-01",
+      "priority": "P1",
+      "evidence": [
+        "FLICKER-09"
+      ],
+      "problem": "Готовность Apply распределена между логическим preview, presentedPreview.generation, previewWork.running и подготовленной командой. После lifecycle-отмены running=false маскирует несовпадение поколений.",
+      "simplification": "Одна оценка допустимости принятия у Editing по опубликованному снимку/receipt, общая для UI и операции. Совпадение generation проверяется независимо от жизни worker; активация документа возобновляет необходимую подготовку.",
+      "value": "Убирает принятие непоказанных данных и особый путь зависимости кнопки от отменённой задачи.",
+      "acceptance": "Уже сохранённый двухдокументный Exit/Cancel/Return probe FLICKER-09; обычная замена Preview, быстрый Apply и повтор после отказа.",
+      "status": "implemented_regression_verified",
+      "implementation": {
+        "date": "2026-11-25",
+        "report": "measurements/render-state-audit-2026-11-23.json",
+        "section": "preview_resume_followup",
+        "run": "build/dev/runs/20261125T075638.699924Z-5327ef/run.json",
+        "passed": 21,
+        "total": 21,
+        "notes": "Общее сравнение свежести у Editing; возобновление только недостающего, без нового флага, очереди или таймера. Сохранён контракт прямой быстрой приёмки при работающей подготовке."
+      }
+    },
+    {
+      "id": "COMPLEX-02",
+      "priority": "P2",
+      "evidence": [
+        "FLICKER-15"
+      ],
+      "problem": "Go, Inspect и Select marked держат сходные, но разные цепочки Task/await/проверок в панели поиска; data-generation используется вместо проверки срока UI-намерения.",
+      "simplification": "Общий вход навигационной команды у Shell захватывает контекст до планирования и проверяет его на границах ожидания. Панель передаёт выбранную цель.",
+      "value": "Убирает несколько мест забывания одной и той же проверки и запоздалое переключение режима."
+    },
+    {
+      "id": "COMPLEX-03",
+      "priority": "P2",
+      "evidence": [
+        "FLICKER-16"
+      ],
+      "problem": "ContentKey соединяет selection с origin и virtualRevision; одноблочный BlockContent обходится отдельной веткой, многоблочная та же геометрия очищается.",
+      "simplification": "Ключ содержимого для локального model отделён от позы; общий механизм совместимого результата вместо расширения списка частных случаев.",
+      "value": "Стабильный осмотр и устранение доказанной повторной подготовки одинаковых вершин."
+    },
+    {
+      "id": "COMPLEX-04",
+      "priority": "P2_after_correctness",
+      "status": "measured_optimization_candidate",
+      "source": "Modules/Features/Inspection/Sources/ObjectSearchSession.swift:294",
+      "related_sources": [
+        "Modules/Features/Inspection/Sources/ObjectSearch.swift:256",
+        "Modules/Features/Inspection/Sources/ObjectSearch.swift:118"
+      ],
+      "problem": "Порция уже отсортирована ObjectSearch.search на worker. accept синхронно вызывает append на MainActor; append снова создаёт shifted-массив, сортирует его и сливает до 10 000 строк.",
+      "measurement": {
+        "chunks": 8,
+        "configuration": "Debug",
+        "main_actor_merge_milliseconds": [
+          3.828833345323801,
+          6.171916669700295,
+          5.797999998321757,
+          5.780708335805684,
+          5.810416652821004,
+          5.8202916698064655,
+          5.805291672004387,
+          5.899249983485788
+        ],
+        "matches_per_input": [
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000,
+          10000
+        ],
+        "maximum_milliseconds": 6.171916669700295,
+        "median_milliseconds": 5.807854162412696,
+        "retained_matches": 10000,
+        "scope": "MainActor ObjectSearchResult.append; real pre-sorted per-column search outputs; no I/O or source scan inside measured interval",
+        "total_matches": 98304,
+        "mean_milliseconds": 5.614338540908648
+      },
+      "simplification": "Перенести объединение в существующий search pool вместе с поиском порции; сохранить известный порядок center и не сортировать уже упорядоченный вход повторно. MainActor принимает готовый результат после проверки ticket.",
+      "acceptance": "Те же nearest 10 000, total, стабильные IDs, Stop/Cancel и partial-результаты; отдельно измерить GUI-блокировку и полную готовность.",
+      "limitation": "Один описательный Debug-образец восьми порций. Это 3,83–6,17 мс синхронной работы на порцию, не измерение FPS/живого отклика и не оценка Release."
+    },
+    {
+      "id": "COMPLEX-05",
+      "priority": "P1",
+      "evidence": [
+        "FLICKER-07"
+      ],
+      "problem": "Подготовка отсутствующей колонки возвращает nil, который исчезает при сборе packets. Затронутый адрес остаётся в bookkeeping, а renderer не получает удаление и актуальную установленную ревизию.",
+      "simplification": "Доставка геометрии явно несёт удаления вместе с заменами и их ревизией. Отсутствие, отказ и готовый пустой меш различаются; адрес и смысл изменения не теряются при compactMap.",
+      "value": "Убирает фантомный меш после Undo роста и зависимость исправления от вылета за retention radius.",
+      "acceptance": "Сохранённый TerrainRemovalAuditTests из FLICKER-07: Grow/Undo, все задачи закончены, геометрия отсутствует без полёта; handoff завершается по ревизии.",
+      "status": "implemented_regression_verified",
+      "implementation": {
+        "date": "2026-11-25",
+        "report": "measurements/render-state-audit-2026-11-23.json",
+        "section": "terrain_removal_followup",
+        "run": "build/dev/runs/20261125T071736.523953Z-07d3eb/run.json",
+        "passed": 21,
+        "total": 21
+      }
+    }
+  ],
+  "retained_mechanisms": [
+    {
+      "mechanism": "Ограниченная очередь жестов и отдельный режим явного Apply",
+      "reason": "Существующий ApplyGestureQueueTests покрывает отдельные Undo, Release во время Apply, Preview с несколькими жестами, лимиты и отмену. В просмотренном пути повторный Apply возобновляет drain; исходная гипотеза зависания очереди не подтвердилась.",
+      "verification_boundary": "Существующие проверки читались, в этом блоке не перезапускались."
+    },
+    {
+      "mechanism": "WorkPool и поколения LatestTask",
+      "reason": "Они ограничивают ресурсы и отклоняют поздние результаты. Новые сбои связаны с потерей контекста у отдельных потребителей и сбросом совместимых результатов."
+    }
+  ],
+  "source_hashes_sha256": {
+    "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift": "050393a4f2b86a61f45b138f7f4d89cde7d5f868f7d830c206a1d9fd8accb204",
+    "Modules/Features/Inspection/Composition/NearbyObjectsPanel.swift": "1cf6d3f5c10dac5d56265eeb21348d16926cd0d628d2749a791e2af1e9ab5358",
+    "Modules/Features/Inspection/Sources/ObjectSearchSession.swift": "65d934a949409bff73e8bb0e1da606a7694e945178658a4d973e0477b9c1f27e",
+    "Modules/Features/Inspection/Sources/ObjectSearch.swift": "0bdd8c35e0ea41bce700b851e790da370f8e7b05c36d3d09071e6db43be8522e",
+    "Modules/Features/Analysis/Sources/ProjectionSession.swift": "a24dafe85890de0eb383280864de38f490ddc62d1e6977b6088bf45533e91b05",
+    "Modules/Features/Analysis/Composition/ProjectionPanel.swift": "8bd2dfbd8f18fdbecd830768d5d390e8f60afa2c0cea0c20cb578f594799c65f",
+    "Modules/Features/Analysis/Composition/SelectionModelView.swift": "84c2a9a73d1710362b28bdb179359a6e3ae99e8edeaa35c2a55ab3c8bc5dc60f",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "24d5381f4fc115ea825086012f5f38324952dc6b0d49dbcae9ab3d5ecceac322",
+    "Modules/Features/Editing/Sources/EditingGestureQueue.swift": "d6fbfc59a5c39cb3b17be86f6508625f75feb64e03d96c8dc33d788b8e70a593",
+    "Modules/Features/Editing/Sources/EditingOperations.swift": "4f5cd4c66a3203fd525e5907a14d81a7d94ab29ff3e9eb15001d65700d814725",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "ed2352f216406375ef700cde5d245d695a507c6022b952e1161f0ade05b9dafd",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "d3fa266ba9a0fb51954a109f546edfa1e4de5d3f79ebb279db49a864cf6d8aaf"
+  },
+  "audited_source_drift": [],
+  "reproducer": {
+    "path": "Modules/Shell/Tests/ComplexWorkflowAuditTests.swift",
+    "sha256": "708c90360cc2439417aa16fc8270b8a8219a9f1a01fa2635b692e0b4b51dbab7",
+    "source": "import Analysis\nimport Assets\nimport Document\nimport Editing\nimport Formats\nimport Foundation\nimport Inspection\nimport Meshing\nimport TestSupport\nimport Voxel\nimport WorldModel\nimport XCTest\n\n@testable import Shell\n\n@MainActor final class ComplexWorkflowAuditTests: XCTestCase {\n    func testSearchNavigationCannotOverrideANewerFlyChoice() async throws {\n        let fixture = try EditorFeedbackFixture()\n        defer { fixture.remove() }\n        await fixture.open()\n        let session = fixture.session\n        let editing = try XCTUnwrap(session.editing)\n        session.openSearch()\n        editing.search.kind = .blocks\n        editing.search.text = \"stone\"\n        editing.search.find(selection: nil, cells: nil, center: .zero)\n        await editing.search.waitUntilIdle()\n        let match = try XCTUnwrap(editing.search.chosen)\n        let generation = editing.search.generation\n        session.camera.position = SIMD3(90, 30, 80)\n        let pending = Task { await session.goToSearchResult(match, editing: editing, generation: generation) }\n        session.chooseFly()\n        XCTAssertTrue(session.isFlying)\n        let intended = session.cameraPresentation\n        let input = session.sceneInputRevision\n        await pending.value\n        let stayedFlying = session.isFlying\n        let stayedCamera = session.cameraPresentation == intended\n        try save(\n            \"search-navigation\",\n            [\n                \"fly_after_new_choice\": true, \"fly_after_old_search_task\": stayedFlying,\n                \"camera_unchanged\": stayedCamera, \"input_after_new_choice\": input,\n                \"input_after_old_search_task\": session.sceneInputRevision,\n                \"position_after_old_search_task\": [session.camera.position.x, session.camera.position.y, session.camera.position.z],\n            ])\n        session.camera.position = SIMD3(90, 30, 80)\n        await session.goToSearchResult(match, editing: editing, generation: editing.search.generation)\n        XCTAssertFalse(session.isFlying)\n        XCTAssertNotEqual(session.cameraPresentation, intended)\n        XCTAssertNil(session.framingMessage)\n        XCTAssertTrue(stayedFlying, \"An older search action changed the explicitly selected Fly mode\")\n        XCTAssertTrue(stayedCamera, \"An older search action moved the camera after the newer Fly choice\")\n        await session.shutdown()\n    }\n\n    func testMovingTheSameMultiBlockInspectionKeepsItsReadyModel() async throws {\n        let document = WorldDocument(world: URL(fileURLWithPath: \"/in-memory/projection-pose-audit\")) { _ in nil }\n        let materials = MaterialLibrary(textures: [TexturePixels(name: \"stone\", rgba: Array(repeating: 255, count: 1024))], layers: [\"stone\": 0])\n        var observations: [[String: Any]] = []\n        for width in [1, 2] {\n            let projection = ProjectionSession(document: document)\n            projection.materials = materials\n            let value = BlockClipboard(\n                dataVersion: 3955, size: SIMD3(width, 1, 1), palette: [BlockState(name: \"minecraft:stone\", properties: [:])],\n                indices: Array(repeating: 0, count: width), objects: [])\n            projection.showVirtual(value)\n            await projection.waitUntilIdle()\n            let original = try XCTUnwrap(projection.model)\n            let revision = projection.modelRevision\n            projection.showVirtual(value, at: .init(x: 16, y: 0, z: 0))\n            let kept = projection.model != nil\n            let during = projection.modelRevision\n            await projection.waitUntilIdle()\n            let rebuilt = try XCTUnwrap(projection.model)\n            XCTAssertEqual(original.opaque.map { [$0.position, $0.texture, $0.color] }, rebuilt.opaque.map { [$0.position, $0.texture, $0.color] })\n            XCTAssertEqual(original.translucent.count, rebuilt.translucent.count)\n            XCTAssertEqual(original.overlays.count, rebuilt.overlays.count)\n            observations.append([\n                \"width\": width, \"model_kept_during_pose_change\": kept, \"revision_before\": revision,\n                \"revision_during\": during, \"revision_after\": projection.modelRevision,\n                \"same_vertex_buffer_after\": original.opaque.withUnsafeBufferPointer { $0.baseAddress }\n                    == rebuilt.opaque.withUnsafeBufferPointer { $0.baseAddress },\n            ])\n            XCTAssertTrue(kept, \"Moving the same copy cleared its already prepared inspection model\")\n            projection.cancel()\n        }\n        try save(\"projection-pose\", [\"cases\": observations])\n    }\n\n    func testDenseSearchResultMergeMainActorCost() async throws {\n        let inputs = try await Task.detached {\n            try (-8 ... -1).map { x -> ObjectSearchResult in\n                let address = ColumnAddress(x: x, z: -8)\n                let stone = BlockState(name: \"minecraft:stone\", properties: [:])\n                let sections = Dictionary(\n                    uniqueKeysWithValues: (0..<3).map { y in\n                        (y, SectionPage(y: y, palette: [stone], indices: Array(repeating: 0, count: 4096)))\n                    })\n                let column = ChunkColumn(address: address, dataVersion: 3955, sections: sections, sourceBytes: 0, fingerprint: 0)\n                return try ObjectSearch.search([column], text: \"stone\", kind: .blocks, center: .zero)\n            }\n        }.value\n        var aggregate = ObjectSearchResult()\n        var samples: [Double] = []\n        for input in inputs {\n            let started = ProcessInfo.processInfo.systemUptime\n            aggregate.append(input, center: .zero)\n            samples.append((ProcessInfo.processInfo.systemUptime - started) * 1000)\n        }\n        XCTAssertEqual(aggregate.matches.count, 10_000)\n        XCTAssertEqual(aggregate.total, 8 * 3 * 4096)\n        XCTAssertTrue(zip(aggregate.matches, aggregate.matches.dropFirst()).allSatisfy { !ObjectSearch.nearer($0.1, $0.0, center: .zero) })\n        try save(\n            \"search-merge\",\n            [\n                \"configuration\": \"Debug\",\n                \"scope\": \"MainActor ObjectSearchResult.append; real pre-sorted per-column search outputs; no I/O or source scan inside measured interval\",\n                \"chunks\": inputs.count, \"matches_per_input\": inputs.map { $0.matches.count }, \"retained_matches\": aggregate.matches.count,\n                \"total_matches\": aggregate.total, \"main_actor_merge_milliseconds\": samples,\n                \"median_milliseconds\": samples.sorted()[samples.count / 2], \"maximum_milliseconds\": samples.max() ?? 0,\n            ])\n    }\n\n    private func save(_ name: String, _ values: [String: Any]) throws {\n        let file = URL(fileURLWithPath: \"/tmp/structura-complex-workflow-audit-20261123-\\(ProcessInfo.processInfo.processIdentifier)-\\(name).json\")\n        try JSONSerialization.data(withJSONObject: values, options: [.prettyPrinted, .sortedKeys]).write(to: file, options: .atomic)\n    }\n}\n"
+  },
+  "review_basis": [
+    "docs/ui/presentation.md:9",
+    "docs/ui/workspace.md",
+    "docs/decisions/0687-current-input-owns-deferred-navigation.md",
+    "Modules/Features/Inspection/AGENTS.md",
+    "Modules/Features/Analysis/AGENTS.md",
+    "Modules/Features/Editing/AGENTS.md"
+  ],
+  "resources": {
+    "free_disk_gib_before": 191,
+    "build_kib_before": 12882820,
+    "runner": "Один общий ./dev; отдельные кэши, окна, скачивания и полная матрица не использовались.",
+    "build_kib_after_observed": 13013284,
+    "build_after_note": "Общий каталог продолжает использоваться другими потоками; лимит 20 ГиБ соблюдён. Чужие результаты и полезные кэши не удалялись."
+  },
+  "cleanup": {
+    "status": "complete",
+    "temporary_probe_removed": "Modules/Shell/Tests/ComplexWorkflowAuditTests.swift",
+    "probe_source_retained": "reproducer.source с проверенным SHA-256",
+    "xcresult_removed": "build/dev/runs/20261123T122254.125089Z-fdd7ad/debug.xcresult",
+    "xcresult_kib_removed": 67680,
+    "temporary_files_removed": [
+      "/tmp/structura-complex-workflow-audit-20261123-94322-projection-pose.json",
+      "/tmp/structura-complex-workflow-audit-20261123-94322-search-merge.json",
+      "/tmp/structura-complex-workflow-audit-20261123-94322-search-navigation.json",
+      "/tmp/structura-complex-workflow-evidence-20261123.json"
+    ],
+    "retained": "Компактные результаты, исходник probe, сырые наблюдения и хеши — в этом JSON; общий полезный build-кэш сохранён."
+  },
+  "post_run_source_drift": {
+    "files": [
+      {
+        "path": "Modules/Shell/Sources/App/DocumentSession.swift",
+        "tested_sha256": "ed2352f216406375ef700cde5d245d695a507c6022b952e1161f0ade05b9dafd",
+        "current_sha256": "39d6ee9e4b4b7879bce0cd086334eafd2e399271164128c60a332794307da901"
+      }
+    ],
+    "review": "После неизменного прогона другой поток изменил подтверждение замены/Open в DocumentSession. Это сохранено; goToObject, current-input/Frame и первичные файлы новых находок не изменились. Полный изменённый снимок заново не проверялся."
+  },
+  "final_review": {
+    "canon": "docs/ui/presentation.md:9–10 требует сохранять подготовленный кадр и внешность/orbit при перемещении; 0687 и действующий workspace-контракт требуют сохранять актуальное намерение ввода.",
+    "checks": [
+      "SHA-256 исходника reproducer совпадает; временный test-файл удалён.",
+      "Первичные исходники новых находок совпадают с проверенным снимком; единственное последующее изменение DocumentSession явно записано отдельно.",
+      "docs/plan.md: в пределах 60 строк / 12 КиБ; обе новые находки и пять предложений связаны с очередью.",
+      "git diff --check -- docs/plan.md: без ошибок.",
+      "python3 tools/agent-map.py --check: без ошибок."
+    ],
+    "scope": "Новые production-исправления этим исследовательским блоком не внесены. FLICKER-15/16 остаются открыты; живой display-link timing не проверялся."
+  }
+}

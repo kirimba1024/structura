@@ -12,7 +12,7 @@ import Observation
 import Voxel
 import WorldModel
 
-enum IndividualPlacementTarget { case current, world, structure }
+enum IndividualPlacementTarget { case current, world, structure, newIsolate }
 
 @Observable @MainActor final class IndividualSession {
     private(set) var kind = IndividualKind.block
@@ -24,11 +24,10 @@ enum IndividualPlacementTarget { case current, world, structure }
     private(set) var identifier = ""
     private(set) var name = "Choose an individual"
     private(set) var busy = false
+    private(set) var placingInNewIsolate = false
     var message = ""
     private let work = LatestTask()
 
-    var hasContent: Bool { draft != nil }
-    var modifiedDrafts: [IndividualInput] { draft.map { $0.isModified ? [$0] : [] } ?? [] }
     func identity(in session: DocumentSession) -> SelectionIdentity? {
         guard let draft else { return nil }
         let kind: String
@@ -49,6 +48,22 @@ enum IndividualPlacementTarget { case current, world, structure }
         work.cancel()
         draft?.cancel()
         busy = false
+        placingInNewIsolate = false
+    }
+
+    @discardableResult func cancelNewIsolatePlacement() -> Bool {
+        guard placingInNewIsolate else { return false }
+        work.task?.cancel()
+        return true
+    }
+
+    func close() {
+        cancel()
+        draft = nil
+        source = "Catalog"
+        identifier = ""
+        name = "Choose an individual"
+        message = ""
     }
 
     func addBlockData(in session: DocumentSession) {
@@ -85,8 +100,6 @@ enum IndividualPlacementTarget { case current, world, structure }
     func choose(_ identifier: String, kind: IndividualKind, in session: DocumentSession) {
         guard session.canNavigateWorkspace, session.templateFieldsShown, let editing = session.editing, !editing.busy, !editing.fileBusy, editing.preview == nil
         else { return }
-        let sameTemplate = draft?.value.kind == kind && draft?.identifier == identifier
-        guard sameTemplate || canReplaceTemplate else { return }
         cancel()
         catalogKind = kind
         busy = true
@@ -127,7 +140,6 @@ enum IndividualPlacementTarget { case current, world, structure }
     }
 
     private func show(_ draft: IndividualInput, in session: DocumentSession) {
-        guard self.draft === draft || canReplaceTemplate else { return }
         self.draft = draft
         kind = draft.value.kind
         source = draft.source
@@ -138,31 +150,9 @@ enum IndividualPlacementTarget { case current, world, structure }
         if !draft.count.hasChanges, !draft.hasPendingFields { refresh(in: session) }
     }
 
-    func resume(_ draft: IndividualInput, in session: DocumentSession) {
-        guard session.canNavigateWorkspace, session.templateFieldsShown, let editing = session.editing, !editing.busy, !editing.fileBusy, editing.preview == nil
-        else { return }
-        guard self.draft === draft else { return }
-        cancel()
-        catalogKind = draft.value.kind
-        show(draft, in: session)
-    }
-
-    private var canReplaceTemplate: Bool {
-        guard draft?.isModified != true else {
-            message = "The current template has changes. Keep editing it or discard the template before choosing another object."
-            return false
-        }
-        return true
-    }
-
     func discardTemplate(in session: DocumentSession) {
         guard !busy, session.templateFieldsShown else { return }
-        cancel()
-        draft = nil
-        source = "Catalog"
-        identifier = ""
-        name = "Choose an individual"
-        message = "Template discarded"
+        close()
     }
 
     func refresh(in session: DocumentSession) {
@@ -173,19 +163,17 @@ enum IndividualPlacementTarget { case current, world, structure }
         busy = true
         work.start { [self] ticket in
             defer { if work.accepts(ticket) { busy = false } }
-            var expected = input
             do {
                 guard
                     let prepared = try await prepare(
-                        draft, in: session, editing: editing, ticket: ticket, catalog: materials?.blockCatalog,
-                        expected: &expected)
+                        draft, in: session, editing: editing, ticket: ticket, catalog: materials?.blockCatalog, expected: input)
                 else { return }
-                let value = expected.value
-                guard work.accepts(ticket), self.draft === draft, draft.matches(expected), !draft.hasPendingFields, session.editing === editing,
+                let value = prepared.value
+                guard work.accepts(ticket), self.draft === draft, session.editing === editing,
                     session.templateFieldsShown,
                     session.workspaceRevision == navigation, editing.exportMaterials?.identity == materials?.identity
                 else { return }
-                guard draft.accept(prepared, previewing: true) else { return }
+                guard try draft.accept(prepared, previewing: true) else { return }
                 let id =
                     value.kind == .block
                     ? value.state.name
@@ -198,7 +186,7 @@ enum IndividualPlacementTarget { case current, world, structure }
                 draft.message = message
                 draft.failure = nil
             } catch {
-                guard work.accepts(ticket), self.draft === draft, draft.matches(expected),
+                guard work.accepts(ticket), self.draft === draft, draft.matches(input),
                     session.editing === editing, session.templateFieldsShown, session.workspaceRevision == navigation,
                     editing.exportMaterials?.identity == materials?.identity
                 else { return }
@@ -215,15 +203,15 @@ enum IndividualPlacementTarget { case current, world, structure }
 
     private func prepare(
         _ draft: IndividualInput, in session: DocumentSession, editing: EditingSession, ticket: LatestTask.Ticket,
-        catalog: Result<BlockCatalog, Error>?, expected: inout IndividualInput.Snapshot
+        catalog: Result<BlockCatalog, Error>?, expected: IndividualInput.Snapshot
     ) async throws -> IndividualInput.Prepared? {
-        try await draft.prepare(worker: editing.files, catalog: catalog, expected: &expected) {
+        try await draft.prepare(worker: editing.files, catalog: catalog, expected: expected) {
             self.work.accepts(ticket) && self.draft === draft && session.editing === editing && session.templateFieldsShown
         }
     }
 
     @discardableResult func editItemCopy(_ copy: InventoryItemCopy, source: String, in session: DocumentSession) -> Bool {
-        guard !busy, session.canChangeEditorMode, canReplaceTemplate else { return false }
+        guard !busy, session.canChangeEditorMode else { return false }
         cancel()
         session.openTemplateFields()
         catalogKind = .item
@@ -239,13 +227,16 @@ enum IndividualPlacementTarget { case current, world, structure }
             guard let editing = session.applicationRoot.editing, editing.structure == nil else { return nil }
             return session.applicationRoot
         case .structure: return session.isIsolatedWorkspace ? session : session.applicationRoot.isolatedDocument
+        case .newIsolate: return nil
         }
     }
 
     func canPlace(in session: DocumentSession, target: IndividualPlacementTarget = .current) -> Bool {
         guard draft != nil, !busy, session.canNavigateWorkspace, session.sheet == nil, session.templateFieldsShown,
-            let editing = session.editing, !editing.busy, !editing.fileBusy,
-            let target = placementEditor(in: session, target: target), target.canNavigateWorkspace, target.sheet == nil,
+            let editing = session.editing, !editing.busy, !editing.fileBusy
+        else { return false }
+        if target == .newIsolate { return session.workshop.canPlaceInNewIsolate(from: session) }
+        guard let target = placementEditor(in: session, target: target), target.canNavigateWorkspace, target.sheet == nil,
             let destination = target.editing, !destination.busy, !destination.fileBusy, destination.preview == nil,
             !destination.brushModel.strokeActive, !target.entityTransform.hasPlayerPreview
         else { return false }
@@ -253,37 +244,49 @@ enum IndividualPlacementTarget { case current, world, structure }
     }
 
     func place(in session: DocumentSession, target placementTarget: IndividualPlacementTarget = .current) {
-        guard canPlace(in: session, target: placementTarget) else { return }
-        guard let draft, !busy, let editing = session.editing, !editing.busy, !editing.fileBusy else { return }
+        guard canPlace(in: session, target: placementTarget), let draft, let editing = session.editing else { return }
         let root = session.applicationRoot
         let target = placementEditor(in: session, target: placementTarget)
-        guard let target, let destination = target.editing, !destination.busy, !destination.fileBusy, destination.preview == nil else { return }
+        let destination = target?.editing
         let input = draft.snapshot
         let navigation = session.workspaceRevision
-        let targetNavigation = target.workspaceRevision
+        let targetNavigation = target?.workspaceRevision
         let activeEditor = root.workshop.activeEditor
         let materials = editing.exportMaterials
+        let newIsolate = placementTarget == .newIsolate
         busy = true
+        placingInNewIsolate = newIsolate
         work.start { [self] ticket in
-            defer { if work.accepts(ticket) { busy = false } }
-            var expected = input
+            defer {
+                if work.generation == ticket.generation {
+                    busy = false
+                    placingInNewIsolate = false
+                }
+            }
+            @MainActor func current() -> Bool {
+                work.accepts(ticket) && self.draft === draft && draft.matches(input) && session.editing === editing
+                    && session.templateFieldsShown && session.canNavigateWorkspace && session.sheet == nil
+                    && session.workspaceRevision == navigation && editing.exportMaterials?.identity == materials?.identity
+                    && target?.editing === destination && target?.workspaceRevision == targetNavigation && root.workshop.activeEditor === activeEditor
+            }
             do {
                 guard
                     let prepared = try await prepare(
-                        draft, in: session, editing: editing, ticket: ticket, catalog: materials?.blockCatalog,
-                        expected: &expected)
+                        draft, in: session, editing: editing, ticket: ticket, catalog: materials?.blockCatalog, expected: input),
+                    current(), draft.matches(prepared)
                 else { return }
-                guard work.accepts(ticket), self.draft === draft, draft.matches(expected), !draft.hasPendingFields, session.editing === editing,
-                    target.editing === destination,
-                    session.templateFieldsShown, session.canNavigateWorkspace, session.sheet == nil, target.canNavigateWorkspace, target.sheet == nil,
-                    session.workspaceRevision == navigation, target.workspaceRevision == targetNavigation, root.workshop.activeEditor === activeEditor,
-                    editing.exportMaterials?.identity == materials?.identity
-                else { return }
+                if newIsolate, let task = work.task {
+                    try await root.workshop.placeInNewIsolate(prepared.clipboard, from: session, task: task) {
+                        guard current(), try draft.accept(prepared) else { throw CancellationError() }
+                    }
+                    return
+                }
+                guard let target, let destination, target.canNavigateWorkspace, target.sheet == nil else { return }
                 guard !destination.busy, !destination.fileBusy, destination.preview == nil, !destination.brushModel.strokeActive,
                     !target.entityTransform.hasPlayerPreview
                 else { throw WorldError.invalid("Apply or cancel the destination preview before placing an individual") }
                 try target.placeCopy(prepared.clipboard, blocks: !prepared.clipboard.isEntityOnly, creatures: prepared.clipboard.isEntityOnly)
-                guard draft.accept(prepared) else { return }
+                guard try draft.accept(prepared) else { return }
                 if target !== session {
                     session.releaseInput(preservingPreview: true)
                     if target === root { root.workshop.resume(root) } else { root.workshop.resumeIsolation(from: session) }
@@ -291,18 +294,13 @@ enum IndividualPlacementTarget { case current, world, structure }
                 draft.failure = nil
                 session.templateFieldsShown = false
                 target.startSelecting()
+            } catch is CancellationError {
             } catch {
-                if work.accepts(ticket), self.draft === draft, draft.matches(expected),
-                    session.editing === editing, target.editing === destination, session.templateFieldsShown,
-                    session.workspaceRevision == navigation, target.workspaceRevision == targetNavigation, root.workshop.activeEditor === activeEditor,
-                    editing.exportMaterials?.identity == materials?.identity
-                {
+                if current() {
                     message = error.localizedDescription
-                    draft.failure = error is CancellationError ? nil : message
-                    if !(error is CancellationError) {
-                        draft.clearPreview()
-                        session.issues.report("Place copy · " + draft.name + ": " + message, code: "individual.place", operation: nil)
-                    }
+                    draft.failure = message
+                    draft.clearPreview()
+                    session.issues.report("Place copy · " + draft.name + ": " + message, code: "individual.place", operation: nil)
                 }
             }
         }

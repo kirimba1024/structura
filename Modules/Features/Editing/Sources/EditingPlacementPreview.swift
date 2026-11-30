@@ -13,7 +13,7 @@ package struct PlacementBodyKey: Equatable {
     let materials: Data
 
     init?(_ plan: PlacementPlan, materials: MaterialLibrary) {
-        guard plan.blocks, !plan.clipboard.isEntityOnly, plan.repeatCount == 1, plan.tail == nil, plan.source?.isEntityTarget != true,
+        guard plan.blocks, !plan.isEntityOnly, plan.repeatCount == 1, plan.tail == nil, plan.source?.isEntityTarget != true,
             case .any = plan.predicate
         else { return nil }
         content = plan.contentID
@@ -38,6 +38,21 @@ package struct PlacementBodyState {
 }
 
 extension EditingSession {
+    func anchorsPlacementBody(_ plan: PlacementPlan) -> Bool {
+        guard structure != nil, let source = plan.source, !source.isEntityTarget, plan.blocks, plan.repeatCount == 1, plan.tail == nil,
+            !plan.isExpansion, case .any = plan.predicate, plan.clipboard.size == SIMD3(repeating: 1)
+        else { return false }
+        return plan.clipboard.objects.isEmpty && plan.clipboard.entities?.isEmpty != false
+    }
+
+    var waitsForMovedStructurePreview: Bool {
+        guard let requested = preview?.placement, anchorsPlacementBody(requested),
+            let shown = presentedPreview, shown.render != nil, shown.generation != previewGeneration,
+            let displayed = shown.proposal.placement, displayed.contentID == requested.contentID, displayed.origin != requested.origin
+        else { return false }
+        return true
+    }
+
     package func clearPlacementBody() {
         placementBodyWork.cancel()
         placementBody = nil
@@ -63,6 +78,7 @@ extension EditingSession {
         }
         presentPlacementBody(plan, generation: generation)
         guard placementBody?.prepared != true, !placementBodyWork.running else { return reused }
+        let anchoredOrigin = anchorsPlacementBody(plan) ? plan.origin : nil
         placementBodyWork.start { [self] ticket in
             do {
                 let ready = try await previewPool.runCancellable { check in
@@ -71,15 +87,18 @@ extension EditingSession {
                         source: plan.source?.selection, sourceCells: plan.source?.cells,
                         sourceShape: plan.source?.shape ?? .box, sourceThickness: plan.source?.thickness ?? 1,
                         sourceEntities: plan.sourceEntities ?? [], materials: materials,
-                        check: check)
+                        origin: anchoredOrigin ?? .zero, context: anchoredOrigin == nil ? nil : [:], check: check)
                 }
                 guard placementBodyWork.accepts(ticket), placementBody?.key == key, !retired else { return }
                 let render = try await showPreview(ready.geometry)
                 guard placementBodyWork.accepts(ticket), placementBody?.key == key, !retired else { return }
                 placementBody?.body = render.map { ($0, ready.size) }
                 placementBody?.prepared = true
-                if let current = preview?.placement, presentedPreview?.isPlacementBody == true {
-                    presentPlacementBody(current, generation: previewGeneration, edit: presentedPreview?.edit)
+                if let current = preview?.placement,
+                    presentedPreview?.isPlacementBody == true || presentedPreview?.generation != previewGeneration
+                {
+                    let edit = presentedPreview?.generation == previewGeneration ? presentedPreview?.edit : nil
+                    presentPlacementBody(current, generation: previewGeneration, edit: edit)
                 }
             } catch is CancellationError {
             } catch {
@@ -92,9 +111,17 @@ extension EditingSession {
     }
 
     private func presentPlacementBody(_ plan: PlacementPlan, generation: UInt64, edit: PreparedDocumentEdit? = nil) {
-        let render = placementBody?.body.map {
-            $0.render.placed(at: plan.origin, size: $0.size, remeshColumns: edit?.remeshColumns ?? [], masksTerrain: false)
+        let anchored = anchorsPlacementBody(plan)
+        if anchored, let shown = presentedPreview, !shown.isPlacementBody, shown.render != nil,
+            shown.proposal.placement?.contentID == plan.contentID
+        {
+            return
         }
+        let render: PreparedPreview? = placementBody?.body.flatMap {
+            guard !anchored || $0.render.origin == plan.origin else { return nil }
+            return $0.render.placed(at: plan.origin, size: $0.size, remeshColumns: edit?.remeshColumns ?? [], masksTerrain: false)
+        }
+        if render == nil, presentedPreview?.render != nil { return }
         presentPreview(
             PreviewPresentation(
                 proposal: .placement(plan), shape: nil, render: render,

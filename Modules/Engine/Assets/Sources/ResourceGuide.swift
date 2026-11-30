@@ -108,7 +108,7 @@ package struct ResourceGuide: Sendable {
 
     package func entry(_ identifier: String) -> Entry? { indices[ResourceIdentifier(identifier).identifier].map { entries[$0] } }
 
-    package func search(_ query: String, kind: String? = nil, limit: Int = 8) -> [Entry] {
+    package func search(_ query: String, kind: String? = nil, limit: Int = 8, accepts: (Entry) -> Bool = { _ in true }) -> [Entry] {
         guard limit > 0 else { return [] }
         let terms = query.lowercased().split(whereSeparator: \.isWhitespace).map(String.init)
         let tags = terms.filter { $0.hasPrefix("#") }.map { String($0.dropFirst()) }
@@ -126,7 +126,7 @@ package struct ResourceGuide: Sendable {
                         }
                 })
             else { return nil }
-            guard words.allSatisfy({ entry.primary.contains($0) || entry.information.contains($0) }) else { return nil }
+            guard words.allSatisfy({ entry.primary.contains($0) || entry.information.contains($0) }), accepts(entries[entry.index]) else { return nil }
             let rank: Int
             if entry.names.contains(query) || entry.id == query {
                 rank = 0

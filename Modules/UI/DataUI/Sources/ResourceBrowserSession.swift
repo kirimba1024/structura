@@ -15,7 +15,7 @@ package enum ResourceCatalogKind: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .block: "Blocks"
         case .item: "Items"
-        case .entity: "Creatures"
+        case .entity: "Entities"
         case .effect: "Status effects"
         case .worldEffect: "World effects"
         case .player: "Saved players"

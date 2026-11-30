@@ -45,6 +45,9 @@ package enum WorldAtlasWorker {
         _ request: WorldAtlasRequest, materials: MaterialLibrary, preparation: Preparation, demand: WorldAtlasDemandSource? = nil,
         publish: @escaping @Sendable (WorldAtlasEvent) -> Void
     ) async throws -> WorldAtlasManifest {
+        guard request.materialFingerprint.map({ $0 == materials.atlasFingerprint }) ?? true else {
+            throw WorldError.invalid("Atlas surface resources changed after they were accepted. Update Resources and try again.")
+        }
         let check: @Sendable () throws -> Void = { try Task.checkCancellation() }
         let source = preparation.source
         let catalog = preparation.catalog

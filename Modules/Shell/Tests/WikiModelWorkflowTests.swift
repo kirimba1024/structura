@@ -98,7 +98,7 @@ import XCTest
                     texture: texture,
                     eye: model.presentation.orbit.eye(
                         center: ready.center, halfExtent: ready.halfExtent, aspect: Float(width) / Float(height), projectionTangent: CameraSnapshot.tangent),
-                    center: ready.center, aspect: Float(width) / Float(height), animatedTextures: animated, animatedEntities: animated, time: time,
+                    center: ready.center, aspect: Float(width) / Float(height), animatedTextures: animated, time: time,
                     transparentBackground: true)
                 frame.presentationIsPrimary = false
                 let started = ProcessInfo.processInfo.systemUptime
@@ -138,7 +138,7 @@ import XCTest
         }
         if let output {
             let report: [String: Any] = [
-                "scenario": "Wiki models, common renderer, 2x 304x168 point viewport; 30 animated offscreen frames per resource after warmup",
+                "scenario": "Wiki models, common renderer, 2x 304x168 point viewport; 30 offscreen frames with textures enabled per resource after warmup",
                 "pid": ProcessInfo.processInfo.processIdentifier, "width": width, "height": height,
                 "models": measurements, "memory_before": memoryBefore, "memory_after": ProcessMemory.read()?.fields ?? [:],
                 "timing": "Wall time from submission to GPU completion callback, excluding pixel readback; not isolated GPU execution or live input-to-present",

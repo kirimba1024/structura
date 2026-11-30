@@ -16,23 +16,25 @@ package struct PreparedColumnEdit: Sendable {
 
 package enum EditPreparation {
     package struct Inputs: Sendable {
-        package let bounds: [BlockSelection]
+        package let bounds: [BlockSelection?]
         package let objects: [[ColumnAddress: [Int: [BlockPosition: BlockEntity]]]]
         package let entities: [[ColumnAddress: [NBT]]]
         package let masks: [[ColumnAddress: [Int: Data]]?]
 
         package init(edits: [RegionEdit], placements: [[NBT]], check: @Sendable () throws -> Void = {}) throws {
             bounds = try zip(edits, placements).map { edit, roots in
-                try roots.reduce(edit.selection) { bounds, node in
+                try roots.reduce(edit.affectedSelection) { bounds, node in
                     try check()
                     let point = try EntityTree.block(node)
                     let cell = BlockSelection(point, point)
                     try cell.validateRange()
-                    return bounds.union(cell)
+                    return bounds?.union(cell) ?? cell
                 }
             }
             objects = try edits.map { try BlockFill.pastedObjects($0, check: check) }
-            masks = try edits.map { edit in try edit.cells.map { try BlockFill.cellMask($0, in: edit.selection, check: check) } }
+            masks = try edits.map { edit in
+                try edit.changesBlocks ? edit.cells.map { try BlockFill.cellMask($0, in: edit.selection, check: check) } : nil
+            }
             entities = try placements.map { roots in
                 try Dictionary(
                     grouping: roots,
@@ -54,7 +56,9 @@ package enum EditPreparation {
         var local = snapshot
         var touched = Set<PageAddress>()
         local.pages = [address: snapshot.pages[address] ?? [:]]
-        for (i, edit) in edits.enumerated() where edit.selection.columns.contains(address) || inputs.entities[i][address] != nil {
+        for (i, edit) in edits.enumerated() {
+            let selected = edit.clipboardWriteColumns?.contains(address) ?? (edit.affectedSelection?.columns.contains(address) == true)
+            guard selected || inputs.entities[i][address] != nil else { continue }
             try check()
             let pastedVersion = edit.clipboard.flatMap { (inputs.entities[i][address] ?? []).isEmpty ? nil : $0.dataVersion }
             if let version = edit.entityReplacement?.dataVersion ?? pastedVersion, version != source.entityDataVersion {
@@ -62,7 +66,7 @@ package enum EditPreparation {
                     "Entity DataVersion \(version) does not match destination \(source.entityDataVersion.map(String.init) ?? "unknown"); version conversion is not supported"
                 )
             }
-            guard edit.selection.columns.contains(address) else { continue }
+            guard selected, edit.changesBlocks else { continue }
             let changes = try BlockFill.changes(
                 in: local.column(source), edit: edit, objects: inputs.objects[i][address] ?? [:],
                 mask: inputs.masks[i].map { $0[address] ?? [:] }, blockRegistry: blockRegistry, requiresVerifiedBlockData: requiresVerifiedBlockData,
@@ -119,10 +123,15 @@ package enum EditPreparation {
         let originalRoots = try EntityTree.roots(originalColumn.entities)
         var roots = originalRoots
         for (i, edit) in edits.enumerated() {
-            if edit.selection.columns.contains(address), let patch = edit.entityPatch ?? edit.entityPatches[address] {
+            let selected = edit.clipboardWriteColumns?.contains(address) ?? (edit.affectedSelection?.columns.contains(address) == true)
+            if selected, let patch = edit.entityPatch ?? edit.entityPatches[address] {
                 if let expected = patch.version {
-                    guard let version = expected.value, version > 0, version == source.entityDataVersion else {
-                        throw WorldError.invalid("Entity DataVersion does not match its destination; version conversion is not supported")
+                    let destination = source.entityDataVersion
+                    guard let version = expected.value, version > 0, version == destination else {
+                        let originVersion = expected.value.map(String.init) ?? "unknown"
+                        let destinationVersion = destination.map(String.init) ?? "unknown"
+                        throw WorldError.invalid(
+                            "Entity DataVersion \(originVersion) does not match destination \(destinationVersion); version conversion is not supported")
                     }
                 }
                 guard try (patch.before + patch.after).allSatisfy({ try edit.selection.contains(EntityTree.block($0)) }) else {
@@ -130,14 +139,38 @@ package enum EditPreparation {
                 }
                 roots = try patch.applying(to: roots)
             }
-            if edit.selection.columns.contains(address), edit.entityReplacement != nil || edit.removeEntities || edit.removeCreatures || edit.removeItems {
-                roots = try roots.filter { node in
-                    let p = try EntityTree.block(node)
-                    guard edit.shape.contains(p, in: edit.selection, thickness: edit.thickness), edit.cells?.contains(p) != false else { return true }
-                    let nodes = try EntityTree.renderNodes([node])
-                    if nodes.contains(where: { $0["id"]?.text == "minecraft:player" }) { return true }
-                    let item = node["id"]?.text == "minecraft:item"
-                    return !(edit.entityReplacement != nil || edit.removeEntities || (item ? edit.removeItems : edit.removeCreatures))
+            if selected, edit.entityReplacement != nil || edit.removeEntities || edit.removeCreatures || edit.removeItems {
+                if edit.entityReplacement == nil, !edit.removeEntities {
+                    func retained(_ node: NBT) throws -> NBT? {
+                        try check()
+                        let p = try EntityTree.block(node)
+                        let selected = edit.affectedShape.contains(p, in: edit.selection, thickness: edit.thickness) && edit.cells?.contains(p) != false
+                        let remove = selected && RegionEdit.matchesEraseCategory(node["id"]?.text, creatures: edit.removeCreatures, items: edit.removeItems)
+                        let children = try (node["Passengers"]?.compounds("Passengers") ?? []).compactMap(retained)
+                        if remove {
+                            guard children.isEmpty else {
+                                throw WorldError.invalid(
+                                    "This vehicle has passengers outside Erase's targets. Include its passengers or select the exact object to delete its whole tree."
+                                )
+                            }
+                            return nil
+                        }
+                        guard case .compound(var fields) = node else { throw WorldError.invalid("Invalid entity compound") }
+                        if node["Passengers"] != nil { fields["Passengers"] = .list(type: 10, children) }
+                        return .compound(fields)
+                    }
+                    roots = try roots.compactMap(retained)
+                } else {
+                    roots = try roots.filter { node in
+                        let p = try EntityTree.block(node)
+                        guard edit.affectedShape.contains(p, in: edit.selection, thickness: edit.thickness), edit.cells?.contains(p) != false else {
+                            return true
+                        }
+                        let nodes = try EntityTree.renderNodes([node])
+                        if nodes.contains(where: { $0["id"]?.text == "minecraft:player" }) { return true }
+                        let matchesCategory = RegionEdit.matchesEraseCategory(node["id"]?.text, creatures: edit.removeCreatures, items: edit.removeItems)
+                        return edit.entityReplacement == nil && !edit.removeEntities && !matchesCategory
+                    }
                 }
             }
             roots += inputs.entities[i][address] ?? []

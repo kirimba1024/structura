@@ -14,7 +14,7 @@ import simd
 @testable import Shell
 
 enum FullRouteAction: String, CaseIterable, Codable, Sendable {
-    case flight, map, paint, duplicate, move, rotatePig, undoRedo, saveReopen
+    case flight, map, paint, paste, move, rotatePig, undoRedo, saveReopen
     var fraction: Double { [0, 0.20, 0.34, 0.44, 0.56, 0.70, 0.79, 0.90][Self.allCases.firstIndex(of: self)!] }
 }
 
@@ -144,7 +144,7 @@ struct FullRouteActionRecord: Codable, Sendable {
             editing.releaseStroke()
             await editing.waitForStroke()
             await editing.waitForAction()
-        case .duplicate: try await transfer(.duplicate, offset: SIMD3(76, 0, 0))
+        case .paste: try await transfer(.copy, offset: SIMD3(76, 0, 0))
         case .move:
             try await transfer(.move, offset: SIMD3(0, 0, 76))
             pigPosition += SIMD3(0, 0, 76)
@@ -155,7 +155,7 @@ struct FullRouteActionRecord: Codable, Sendable {
             let pig = try XCTUnwrap(entities.first { EntityIdentity($0.data) == pigID }, "The moved route Pig is unavailable")
             focus(pig.position + SIMD3(0, 1, 0))
             editing.select(pig)
-            session.entityTransform.activate(.rotate, in: session, entity: pig)
+            session.entityTransform.activate(in: session, entity: pig)
             var pose = EntityPose(pig)
             pose.yaw = 137
             pose.pitch = -19
@@ -186,7 +186,7 @@ struct FullRouteActionRecord: Codable, Sendable {
         let returned = ProcessInfo.processInfo.systemUptime
         let cpuMilliseconds = ScenarioBenchmark.cpuTime() - cpuBefore
         let memoryAfter = await Task.detached(priority: .utility) { ProcessMemory.read() }.value
-        if [.paint, .duplicate, .move, .rotatePig].contains(action), status.revision != before.revision + 1 {
+        if [.paint, .paste, .move, .rotatePig].contains(action), status.revision != before.revision + 1 {
             throw WorldError.invalid("The route action was not accepted: " + action.rawValue + " · " + editing.statusModel.message)
         }
         records.append(
@@ -207,7 +207,7 @@ struct FullRouteActionRecord: Codable, Sendable {
         editing.select(area)
         editing.copy(intent)
         await editing.waitForAction()
-        if intent == .duplicate { editing.setPlacementCoordinate(.x, to: Double(area.lower.x)) }
+        if intent == .copy { editing.paste(followCursor: false) }
         await editing.previewWork.wait()
         guard editing.preview?.placement?.clipboard.size == SIMD3(43, 22, 28) else { throw WorldError.invalid("The route transfer has no 43×22×28 preview") }
         let target = BlockSelection(area.lower + offset, area.upper + offset)

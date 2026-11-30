@@ -15,7 +15,7 @@ final class PreviewShadingTests: XCTestCase {
         for flags: UInt32 in [0, RenderSurfaceOpaque, RenderSurfaceBlend | RenderSurfaceEmissive, 0x00ff_1fff] {
             for layer in [-1, 0, 65535] {
                 for ambient: UInt32 in 0...3 {
-                    let reference = RenderPackPreviewReference(7, RenderPreviewMotionMask, 255)
+                    let reference = RenderPackPreviewReference(7, RenderPreviewBillboardMask, 255)
                     let vertex = PreviewVertex(
                         position: SIMD4(0.125, -1.25, 3.5, Float(flags)), texture: SIMD4(0.2, 0.8, Float(layer), Float(reference)), color: color,
                         shade: 0.7312345, ambient: ambient)

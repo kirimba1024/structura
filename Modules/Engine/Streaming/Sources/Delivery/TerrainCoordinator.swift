@@ -7,6 +7,7 @@ import QuartzCore
 import WorldModel
 
 package struct StreamingStatus: Sendable {
+    package let center: ColumnAddress?
     package let loaded: Int
     package let requested: Int
     package let missing: Int
@@ -25,8 +26,9 @@ package struct StreamingStatus: Sendable {
     package init(
         loaded: Int, requested: Int, missing: Int, active: Int, readCount: Int, reuseCount: Int, meshMilliseconds: Double, cpuBytes: Int,
         approximateStates: [String], products: TerrainProductStatistics, completeRadiusMilliseconds: Double?, errors: [String], issues: [String] = [],
-        failed: Int = 0
+        failed: Int = 0, center: ColumnAddress? = nil
     ) {
+        self.center = center
         self.loaded = loaded
         self.requested = requested
         self.missing = missing
@@ -231,9 +233,9 @@ package actor TerrainCoordinator {
             }
             try Task.checkCancellation()
             guard !stopped, !suspended else { return }
-            let accepted = try await renderer.install(packets.map(\.packet), documentRevision: view.revision)
-            guard !stopped, accepted != nil else { return }
             let present = Set(packets.map(\.packet.address))
+            let accepted = try await renderer.install(packets.map(\.packet), removing: addresses.subtracting(present), documentRevision: view.revision)
+            guard !stopped, accepted != nil else { return }
             for prepared in packets { sourceIssues[prepared.packet.address] = prepared.packet.issues.isEmpty ? nil : prepared.packet.issues }
             for address in addresses where required[address, default: 0] <= view.revision {
                 dirty[address] = nil
@@ -335,6 +337,7 @@ package actor TerrainCoordinator {
             meshMilliseconds: meshMilliseconds, cpuBytes: source.sourceBytes, approximateStates: approximations.sorted(), products: source,
             completeRadiusMilliseconds: completeRadiusMilliseconds,
             errors: requested.compactMap { address in failures[address].map { "\(address.x), \(address.z): \($0)" } }.prefix(12).map { $0 },
-            issues: requested.flatMap { sourceIssues[$0, default: []].sorted() }.prefix(32).map { $0 }, failed: desired.intersection(failures.keys).count)
+            issues: requested.flatMap { sourceIssues[$0, default: []].sorted() }.prefix(32).map { $0 }, failed: desired.intersection(failures.keys).count,
+            center: center)
     }
 }

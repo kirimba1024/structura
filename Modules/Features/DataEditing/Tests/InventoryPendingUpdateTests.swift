@@ -166,8 +166,8 @@ import XCTest
     }
 
     func testOldDiscardSnapshotCannotCancelANewerRemoval() async throws {
-        let drafts = NBTDraftSession()
-        let target = NBTDraftSession.Target.block(.zero)
+        let drafts = NBTEditInput()
+        let target = NBTEditInput.Target.block(.zero)
         let text = try inventory()
         let draft = drafts.install(target, revision: 0, text: text, reload: false)
         let editor = draft.inventory.editor(key: "Items", path: [], dataVersion: 3955)

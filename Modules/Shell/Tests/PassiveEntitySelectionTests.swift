@@ -19,27 +19,22 @@ import simd
 @testable import Shell
 
 @MainActor final class PassiveEntitySelectionTests: XCTestCase {
-    func testCrowdingKeepsTheNameOverItsHeadAndRetainsTheFullDetails() throws {
+    func testCrowdingKeepsTheNameOverItsHeadAndRetainsTheFullDetails() {
         let entity = WorldEntity(
             id: "minecraft:horse", position: .zero, yaw: 0,
             data: .compound([
                 "Health": .float(40), "active_effects": .list(type: 10, [.compound(["id": .string("minecraft:speed"), "duration": .int(100)])]),
             ]))
         let status = EntityStatus(entity: entity, name: "Saved horse")
-        let bounds = CGRect(x: 0, y: 0, width: 800, height: 600)
-        let anchor = CGPoint(x: 350, y: 300)
-        let full = try XCTUnwrap(SceneTargetLabelLayout.place(anchor, status: status, animation: true, in: bounds, excluding: []))
-        XCTAssertFalse(full.compact)
-        let obstacle = CGRect(x: full.nameRect.maxX + 1, y: 240, width: 300, height: 80)
-        let crowded = try XCTUnwrap(SceneTargetLabelLayout.place(anchor, status: status, animation: true, in: bounds, excluding: [obstacle]))
-        XCTAssertTrue(crowded.compact)
-        XCTAssertEqual(crowded.nameRect.midX, full.nameRect.midX)
-        XCTAssertEqual(crowded.nameRect.maxY, full.nameRect.maxY)
-        XCTAssertEqual(crowded.nameRect.maxY, anchor.y - 6)
-        XCTAssertFalse(crowded.rect.intersects(obstacle))
-        XCTAssertEqual(status.health, 40)
-        XCTAssertTrue(status.detail.contains("40"))
-        XCTAssertNil(SceneTargetLabelLayout.place(anchor, status: status, animation: true, in: bounds, excluding: [full.nameRect]))
+        let center = CGPoint(x: 350, y: 300)
+        let full = SceneTargetLabelLayout.place(center, status: status, width: 800)
+        let edge = CGPoint(x: 4, y: 18)
+        let clipped = SceneTargetLabelLayout.place(edge, status: status, width: 800)
+        XCTAssertEqual(clipped.rect, full.rect.offsetBy(dx: edge.x - center.x, dy: edge.y - center.y))
+        XCTAssertEqual(clipped.nameRect.midX, edge.x)
+        XCTAssertEqual(clipped.nameRect.maxY, edge.y - 6)
+        XCTAssertLessThan(clipped.rect.minX, 0)
+        XCTAssertEqual(clipped.rect.size, full.rect.size)
     }
 
     func testNearPlaneAndOffscreenHeadsNeverClampNamesToAnUnrelatedScreenEdge() throws {
@@ -76,7 +71,7 @@ import simd
         let shapes = try XCTUnwrap(editing.entityShapes)
         let renderer = try XCTUnwrap(session.renderer)
         let device = try XCTUnwrap(session.device)
-        let entities = try WorldEntity.read(.list(type: 10, value.entities ?? []))
+        let entities = try WorldEntity.read(.list(type: 10, value.entities ?? []), dataVersion: value.dataVersion)
         let coordinator = try XCTUnwrap(session.coordinator)
         let deadline = ProcessInfo.processInfo.systemUptime + 5
         var terrain = await coordinator.statistics()
@@ -97,7 +92,6 @@ import simd
         func pixels() async -> [UInt8] {
             var frame = viewport.sceneFrame(texture: texture, camera: camera)
             XCTAssertNil(frame.preview)
-            XCTAssertFalse(frame.animatedEntities)
             frame.selection = nil
             frame.hover = nil
             frame.auras = []
@@ -178,7 +172,7 @@ import simd
         await session.shutdown()
     }
 
-    func testHidingAndRestoringAnAnimatedCaptionDoesNotResetItsPoseOrClock() async throws {
+    func testSelectedCaptionReturnsToItsHeadAndHasNoPlaybackButton() async throws {
         let fixture = try EditorFeedbackFixture(entityID: "minecraft:blaze")
         defer { fixture.remove() }
         let session = fixture.session
@@ -188,49 +182,27 @@ import simd
         let editing = try XCTUnwrap(session.editing)
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
         editing.select(entity)
-        await editing.waitForSelection()
-        session.maps.shown = false
         session.camera.position = entity.position + SIMD3(0, 1, -7)
         session.camera.yaw = 0
         session.camera.pitch = 0
-        session.sceneAnimation.prepare(in: session)
-        await session.sceneAnimation.work.wait()
-        let ready = try XCTUnwrap(session.sceneAnimation.ready)
-        session.selectSceneEntityClip(.idle)
-        session.modelPlayback.seek(0.7)
-        let target = session.modelPlayback.target
         let view = SceneTargetLabels(session: session, editing: editing)
+        let size = CGSize(width: 1400, height: 900)
+        XCTAssertEqual(view.captions(size: size).first?.status.name, "Blaze")
+        await editing.waitForSelection()
+        session.maps.shown = false
         let host = NSHostingView(rootView: AnyView(view))
         host.frame = CGRect(x: 0, y: 0, width: 1400, height: 900)
-        try await waitForAnimationHints(host, count: 1)
+        host.layoutSubtreeIfNeeded()
+        CATransaction.flush()
+        XCTAssertEqual(animationHints(host), 0)
         let before = try XCTUnwrap(view.captions(size: host.bounds.size).first?.nameRect)
-        session.camera.yaw = 180
-        try await waitForAnimationHints(host, count: 0)
-        XCTAssertTrue(view.captions(size: host.bounds.size).isEmpty)
-        XCTAssertEqual(session.modelPlayback.clip, .idle)
-        XCTAssertEqual(session.modelPlayback.position, 0.7, accuracy: 0.0001)
-        XCTAssertEqual(session.modelPlayback.target, target)
-        XCTAssertEqual(session.sceneAnimation.ready?.key, ready.key)
-        session.camera.yaw = 0
-        try await waitForAnimationHints(host, count: 1)
+        session.sceneOverlayFrames["test.sceneControls"] = before.insetBy(dx: -4, dy: -4)
         XCTAssertEqual(view.captions(size: host.bounds.size).first?.nameRect, before)
-        XCTAssertEqual(session.modelPlayback.clip, .idle)
-        XCTAssertEqual(session.modelPlayback.position, 0.7, accuracy: 0.0001)
-        host.rootView = AnyView(EmptyView())
-        try await waitForAnimationHints(host, count: 0)
-        XCTAssertEqual(session.modelPlayback.clip, .still)
+        session.camera.yaw = 180
+        XCTAssertTrue(view.captions(size: host.bounds.size).isEmpty)
+        session.camera.yaw = 0
+        XCTAssertEqual(view.captions(size: host.bounds.size).first?.nameRect, before)
         await session.shutdown()
-    }
-
-    private func waitForAnimationHints(_ host: NSView, count: Int) async throws {
-        let deadline = ProcessInfo.processInfo.systemUptime + 5
-        repeat {
-            host.layoutSubtreeIfNeeded()
-            CATransaction.flush()
-            if animationHints(host) == count { return }
-            try await Task.sleep(for: .milliseconds(10))
-        } while ProcessInfo.processInfo.systemUptime < deadline
-        XCTFail("The caption did not publish \(count) animation controls")
     }
 
     private func animationHints(_ view: NSView) -> Int {

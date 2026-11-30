@@ -13,7 +13,7 @@ final class CutoutExportTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: directory) }
         let surfaces = [
             SurfaceMaterial(alpha: .blend, cutoff: 0.1, emissive: true, fadesToBlack: true),
-            .init(alpha: .blend, cutoff: 0.1, shaded: false, fadesToBlack: true, hurtOverlay: false),
+            .init(alpha: .blend, cutoff: 0.1, shaded: false, fadesToBlack: true),
         ]
         let faces = surfaces.map {
             SurfaceFace(
@@ -26,7 +26,6 @@ final class CutoutExportTests: XCTestCase {
             XCTAssertEqual(face.material.emissive, source.emissive)
             XCTAssertEqual(face.material.shaded, source.shaded)
             XCTAssertEqual(face.material.fadesToBlack, source.fadesToBlack)
-            XCTAssertEqual(face.material.usesHurtOverlay, source.usesHurtOverlay)
             XCTAssertEqual(face.material.cutoff, 0)
             XCTAssertEqual(face.material.alpha, .blend)
         }

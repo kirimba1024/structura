@@ -11,7 +11,7 @@ import WorldModel
 
 enum ScenePaletteTab: String, CaseIterable, Sendable {
     case blocks = "Blocks"
-    case entities = "Creatures"
+    case entities = "Entities"
     case items = "Items"
     case effects = "World effects"
     init(entity identifier: String) {
@@ -30,7 +30,7 @@ enum ScenePaletteTab: String, CaseIterable, Sendable {
     var prompt: String {
         switch self {
         case .blocks: "Choose a block"
-        case .entities: "Choose a creature"
+        case .entities: "Choose an entity"
         case .items: "Choose an item"
         case .effects: "Choose a world effect"
         }
@@ -75,12 +75,9 @@ struct ScenePalette: View {
                         get: { tab.catalogKind },
                         set: { value in
                             if let tab = ScenePaletteTab.allCases.first(where: { $0.catalogKind == value }) { session.choosePaletteTab(tab) }
-                        }), canChangeType: session.canChangeEditorMode,
-                    chooseFromCard: { entry in
-                        session.choosePalette(entry.identifier, kind: tab.kind, closeBlockControls: embedded)
-                    }
+                        }), canChangeType: session.canChangeEditorMode
                 ) { entry in
-                    session.choosePalette(entry.identifier, kind: tab.kind)
+                    session.choosePalette(entry.identifier, kind: tab.kind, closeBlockControls: embedded)
                 }.id(tab)
             }
             if tab == .effects {
@@ -113,14 +110,15 @@ extension DocumentSession {
         _ = beginPaintPlacement(tab)
     }
 
-    @discardableResult func beginPaintPlacement(_ tab: ScenePaletteTab) -> Bool {
+    @discardableResult func beginPaintPlacement(_ tab: ScenePaletteTab, showsCatalog: Bool = true) -> Bool {
         guard canChangeEditorMode, let editing else { return false }
         endEditorMode()
         editing.placement.stopStamping()
         paletteTab = tab
         showScene(tool: .paint)
         editing.hoverBrush(at: nil)
-        revealSidePanels()
+        if showsCatalog { revealSidePanels() }
+        setToolControlsShown(showsCatalog)
         startSelecting()
         return true
     }

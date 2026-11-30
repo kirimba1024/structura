@@ -7,6 +7,23 @@ import Rendering
 
 enum ExportKind { case structure, model }
 
+struct RecentDocument: Codable, Equatable {
+    enum Kind: String, CaseIterable, Codable, Sendable {
+        case world = "World"
+        case structure = "Structure"
+        case jigsaw = "Jigsaw"
+    }
+
+    let kind: Kind
+    var reference: WorkspaceFileReference
+    var url: URL { reference.location }
+
+    init(_ url: URL, kind: Kind) {
+        self.kind = kind
+        reference = WorkspaceFileReference(url.standardizedFileURL)
+    }
+}
+
 @MainActor final class WorkspacePreferences: EditingPreferences {
     static let keyPrefix = "Structura.preferences.v1."
     private let defaults: UserDefaults?
@@ -22,7 +39,12 @@ enum ExportKind { case structure, model }
         map = load("map", fallback: MapSettings())
         preview = load("preview", fallback: PreviewSettings())
         applyMode.immediate = load("applyImmediately", fallback: false)
-        recentWorlds = loadFiles("recentWorlds").map(\.path)
+        let storedRecent = load("recentDocuments", fallback: Optional<[RecentDocument]>.none)
+        var recent = storedRecent ?? loadFiles("recentWorlds").map { RecentDocument($0, kind: .world) }
+        let previousRecent = recent
+        for index in recent.indices { _ = recent[index].reference.resolve() }
+        if storedRecent == nil || recent != previousRecent { persist("recentDocuments", recent) }
+        recentDocuments = recent
         recentMaterials = load("recentMaterials", fallback: [String]())
         structureCollection = loadFile("structureCollection")
         jigsawRuntime = load("jigsawRuntime", fallback: [String: URL]())
@@ -59,7 +81,9 @@ enum ExportKind { case structure, model }
     }
     private var mapValue = MapSettings()
     private var previewValue = PreviewSettings()
-    private var worlds: [String] = []
+    private(set) var recentDocuments: [RecentDocument] = [] {
+        didSet { if recentDocuments != oldValue { store("recentDocuments", recentDocuments) } }
+    }
     private var materials: [String] = []
     private var exportFormats: [ExportKind: String] = [:]
 
@@ -86,11 +110,23 @@ enum ExportKind { case structure, model }
     }
 
     var recentWorlds: [String] {
-        get { worlds }
+        get { recentDocuments.filter { $0.kind == .world }.prefix(8).map { $0.url.path } }
         set {
-            worlds = Array(newValue.prefix(8))
-            storeFiles("recentWorlds", worlds.map { URL(fileURLWithPath: $0) })
+            var worlds = newValue.prefix(8).map { path in
+                recentDocuments.first { $0.kind == .world && $0.url.path == path } ?? RecentDocument(URL(fileURLWithPath: path), kind: .world)
+            }.makeIterator()
+            let updated = recentDocuments.compactMap { $0.kind == .world ? worlds.next() : $0 }
+            recentDocuments = Array((updated + Array(worlds)).prefix(16))
         }
+    }
+
+    func rememberOpened(_ url: URL, kind: RecentDocument.Kind, replacing previous: URL? = nil) {
+        let entry = RecentDocument(url, kind: kind)
+        let replacedPath = previous?.standardizedFileURL.path
+        let existing = recentDocuments.filter {
+            $0.kind != kind || $0.url.path != entry.url.path && $0.url.path != replacedPath
+        }
+        recentDocuments = Array(([entry] + existing).prefix(16))
     }
 
     var recentMaterials: [String] {

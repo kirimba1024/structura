@@ -41,7 +41,7 @@ import XCTest
         session.showPlayer(scenario.player)
         await session.waitForPlayerGeometry()
         session.scenePlayer.selectDisplayed(editing: editing)
-        session.entityTransform.activate(.move, in: session)
+        session.entityTransform.activate(in: session)
         var pose = try XCTUnwrap(session.entityTransform.pose(in: session))
         pose.position = SIMD3(20.125, 72.75, -9.375)
         session.entityTransform.update(pose, in: session)
@@ -83,7 +83,7 @@ import XCTest
         session.showPlayer(scenario.player)
         await session.waitForPlayerGeometry()
         session.scenePlayer.selectDisplayed(editing: editing)
-        session.entityTransform.activate(.move, in: session)
+        session.entityTransform.activate(in: session)
         var pose = try XCTUnwrap(session.entityTransform.pose(in: session))
         pose.position.x += 1
         session.entityTransform.update(pose, in: session)
@@ -108,7 +108,7 @@ import XCTest
         session.showPlayer(scenario.player)
         await session.waitForPlayerGeometry()
         session.scenePlayer.selectDisplayed(editing: editing)
-        session.entityTransform.activate(.move, in: session)
+        session.entityTransform.activate(in: session)
         var pose = try XCTUnwrap(session.entityTransform.pose(in: session))
         pose.position.x += 1.25
         session.entityTransform.update(pose, in: session)
@@ -169,7 +169,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testSaveAndQuitIncludesTheLocalPlayerAndWorldEdits() async throws {
+    func testExitSaveIncludesTheLocalPlayerAndWorldEdits() async throws {
         let scenario = try PlayerSaveScenario(nested: true)
         defer { scenario.remove() }
         let session = try await open(scenario)
@@ -179,7 +179,13 @@ import XCTest
         session.players.text = try SNBT.encode(scenario.updated)
         let terminated = expectation(description: "Saved profiles before quitting")
         session.exit.terminate = { terminated.fulfill() }
-        session.exit.quit(save: true)
+        session.exit.request()
+        session.exit.saveFiles()
+        await session.exit.waitForSaving()
+        XCTAssertTrue(session.exit.confirmationShown)
+        XCTAssertFalse(session.closing)
+        XCTAssertTrue(session.exit.error.isEmpty, session.exit.error)
+        session.exit.quit()
         await fulfillment(of: [terminated], timeout: 20)
         XCTAssertTrue(session.closing)
         XCTAssertEqual(try PlayerStorage.list(scenario.world).first?.player, scenario.updated)

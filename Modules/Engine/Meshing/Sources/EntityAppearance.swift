@@ -46,20 +46,18 @@ package struct EntityAppearance {
 
     private func placementYaw(_ yaw: Float) -> Float { layer == "SHULKER" && !riding ? 0 : yaw }
 
-    package func modelTransform(_ entity: WorldEntity, bed: BlockState? = nil, forDeath: Bool = false) -> simd_float4x4? {
+    package func modelTransform(_ entity: WorldEntity, bed: BlockState? = nil) -> simd_float4x4? {
         let attachment = ShulkerPose.attachment(entity.data, baseline: baseline)
         let sleepingYaw = layer == "SHULKER" ? 180 + placementYaw(bodyYaw) : bodyYaw
         let death: simd_float4x4? =
-            !forDeath && DeathPose.active(entity)
+            DeathPose.active(entity)
             ? LivingRootPose.usesSleepingPose(entity.data)
                 ? placed(LivingRootPose.bedShift(entity, bed: bed) * DeathPose.rotation(entity), yaw: bodyYaw)
                 : DeathPose.transform(entity, baseline: baseline)
             : nil
         let pose: simd_float4x4? =
-            forDeath
-            ? nil
-            : (death ?? LivingRootPose.sleeping(entity, bed: bed, body: sleepingYaw).map { placed($0, yaw: bodyYaw) }
-                ?? NamedEntityPose.transform(entity, baseline: baseline, scale: scale))
+            death ?? LivingRootPose.sleeping(entity, bed: bed, body: sleepingYaw).map { placed($0, yaw: bodyYaw) }
+            ?? NamedEntityPose.transform(entity, baseline: baseline, scale: scale)
         var renderer: simd_float4x4?
         if offset != .zero {
             renderer = matrix_identity_float4x4
@@ -67,12 +65,6 @@ package struct EntityAppearance {
         }
         let parts = [prefix(entity), pose, root(entity).map(modelSpace), attachment, renderer].compactMap { $0 }
         return parts.first.map { parts.dropFirst().reduce($0, *) }
-    }
-
-    package func reactionRoot(_ entity: WorldEntity, coordinates: Placement, offset: SIMD3<Float>) -> EntityPartMotion.Root {
-        EntityPartMotion.Root(
-            basis: coordinates.matrix(prefix(entity), offset: offset),
-            neutral: coordinates.matrix(modelTransform(entity, forDeath: true), offset: offset))
     }
 
     private func prefix(_ entity: WorldEntity) -> simd_float4x4? {

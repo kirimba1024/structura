@@ -17,19 +17,17 @@ final class EntitySavedLightTests: XCTestCase {
                     let fixture = try EntityLightFixture(
                         owner: owner, passengerX: offset.x, passengerZ: offset.y, ownerLight: levels.x, neighborLight: levels.y)
                     let column = try XCTUnwrap(fixture.columns[owner])
-                    for animate in [false, true] {
-                        let packet = try ObjectMesher(library: models, materials: materials).attach(
-                            to: empty(owner), column: column, neighbors: fixture.columns, animate: animate)
-                        XCTAssertEqual(packet.entityRanges.count, 2)
-                        for (index, range) in packet.entityRanges.enumerated() {
-                            let quads = packet.objects[range.quads]
-                            XCTAssertFalse(quads.isEmpty)
-                            XCTAssertTrue(quads.allSatisfy { $0.material.z & RenderObjectSavedLight != 0 })
-                            XCTAssertEqual(Set(quads.map { UInt8($0.material.x >> 24) }), [index == 0 ? levels.x : levels.y])
-                        }
-                        XCTAssertEqual(column.entities[0].data, fixture.root)
-                        XCTAssertEqual(column.entities[1].containerColumn, owner)
+                    let packet = try ObjectMesher(library: models, materials: materials).attach(
+                        to: empty(owner), column: column, neighbors: fixture.columns)
+                    XCTAssertEqual(packet.entityRanges.count, 2)
+                    for (index, range) in packet.entityRanges.enumerated() {
+                        let quads = packet.objects[range.quads]
+                        XCTAssertFalse(quads.isEmpty)
+                        XCTAssertTrue(quads.allSatisfy { $0.material.z & RenderObjectSavedLight != 0 })
+                        XCTAssertEqual(Set(quads.map { UInt8($0.material.x >> 24) }), [index == 0 ? levels.x : levels.y])
                     }
+                    XCTAssertEqual(column.entities[0].data, fixture.root)
+                    XCTAssertEqual(column.entities[1].containerColumn, owner)
                 }
             }
         }

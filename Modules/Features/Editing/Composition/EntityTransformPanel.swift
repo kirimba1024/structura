@@ -124,7 +124,7 @@ struct EntityTransformPanel: View {
                 guard isCurrent else { return }
                 guard var pose = session.entityTransform.pose(in: session) else { return }
                 pose.position[axis] = value
-                session.entityTransform.update(pose, in: session)
+                session.entityTransform.update(pose, in: session, snappingAlong: BlockAxis.allCases[axis])
             })
     }
 

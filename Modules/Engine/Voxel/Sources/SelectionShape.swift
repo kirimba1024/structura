@@ -3,7 +3,6 @@ import WorldModel
 
 package enum SelectionShape: String, CaseIterable, Sendable {
     case box = "Box"
-    case hollow = "Hollow"
     case shell = "Shell"
     case walls = "Walls"
     case interior = "Interior"
@@ -12,7 +11,7 @@ package enum SelectionShape: String, CaseIterable, Sendable {
     case cylinder = "Cylinder"
     case floor = "Floor"
     case ceiling = "Ceiling"
-    package var usesThickness: Bool { [.hollow, .shell, .walls, .interior, .floor, .ceiling].contains(self) }
+    package var usesThickness: Bool { [.shell, .walls, .interior, .floor, .ceiling].contains(self) }
 
     package static func depth(_ p: BlockPosition, in selection: BlockSelection, horizontal: Bool = false) -> Int {
         let xDepth = min(p.x - selection.lower.x, selection.upper.x - p.x)
@@ -27,7 +26,7 @@ package enum SelectionShape: String, CaseIterable, Sendable {
         guard selection.contains(p) else { return false }
         let layers = max(1, thickness)
         switch self {
-        case .box, .hollow: return true
+        case .box: return true
         case .shell: return Self.depth(p, in: selection) < layers
         case .walls: return Self.depth(p, in: selection, horizontal: true) < layers
         case .interior: return Self.depth(p, in: selection) >= layers

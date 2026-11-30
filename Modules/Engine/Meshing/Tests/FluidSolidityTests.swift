@@ -80,9 +80,9 @@ final class FluidSolidityTests: XCTestCase {
         let changed = states.keys.filter { $0 != point }
         let preview = try PreviewBlocks.build(changed: changed, columns: columns, origin: point, materials: materials, check: {})
         let layer = Float(materials.material(fluid).faces[3])
-        let top = preview.vertices.filter { $0.texture.z == layer && $0.position.y > 0 }
+        let top = preview.vertices.indices.filter { preview.vertices[$0].texture.z == layer && preview.position(at: $0).y > Double(point.y) }
         XCTAssertGreaterThanOrEqual(top.count, 6)
-        for vertex in top { XCTAssertEqual(vertex.position.y, Float(113) / 127, accuracy: 0.000001) }
+        for index in top { XCTAssertEqual(preview.position(at: index).y - Double(point.y), Double(Float(113) / 127), accuracy: 0.000001) }
         let bounds = BlockSelection(point + SIMD3(-1, -1, -1), point + SIMD3(1, 1, 1))
         let clipboard = try ClipboardCapture.read(bounds, columns: columns)
         let result = try IsolationMesher.prepare(

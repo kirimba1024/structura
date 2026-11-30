@@ -32,8 +32,16 @@ import XCTest
             XCTAssertNil(root.application.jigsawCommandTask)
             let hints = descendants(view).compactMap { $0 as? HoverHintTarget }
             XCTAssertTrue(hints.contains { $0.accessibilityHelp()?.hasPrefix("Ancient city\n") == true })
-            let back = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Back to project\n") == true })
+            let back = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Close Minecraft examples\n") == true })
             XCTAssertTrue(view.bounds.contains(back.convert(back.bounds, to: view)))
+            let cards = workspace.minecraftExamples.prefix(6).compactMap { example in
+                hints.first { $0.accessibilityHelp()?.hasPrefix(example.title + "\n") == true }.map { $0.convert($0.bounds, to: view) }
+            }
+            XCTAssertEqual(cards.count, 6)
+            for (index, frame) in cards.enumerated() {
+                XCTAssertGreaterThanOrEqual(frame.height, 104)
+                XCTAssertFalse(cards.dropFirst(index + 1).contains { $0.intersects(frame) })
+            }
             for scale in [1, 2] { try save(view, name: "minecraft-examples-\(Int(size.width))-\(scale)x", scale: scale) }
         }
         XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)

@@ -11,8 +11,10 @@ import WorldModel
 import simd
 
 @MainActor final class EntityDragSession {
+    private enum MoveOutcome { case moved, missedSurface, rejected }
+
     private let work = LatestTask()
-    private let input = InputQueue<BlockRay>()
+    private let input = InputQueue<BlockRay?>()
     private var plan: PlacementPlan?
     private var blockSource: BlockPosition?
     private var blockAnchor = BlockPosition.zero
@@ -22,6 +24,7 @@ import simd
     private var pendingStart: BlockRay?
     private var moving = false
     private var released = false
+    private var lastMove: MoveOutcome = .rejected
     var isDragging: Bool { moving || released }
     var isActive: Bool { isDragging || work.running || plan != nil || blockSource != nil || entitySource || previewSource || pendingStart != nil }
     private var restore: (() -> Void)?
@@ -50,7 +53,7 @@ import simd
             }
             plan = placed
             previewSource = true
-            if !placed.clipboard.isEntityOnly {
+            if !placed.isEntityOnly {
                 let point = ray.origin + simd_normalize(ray.direction) * (distance + 0.00001)
                 let cell = BlockPosition(
                     x: min(bounds.upper.x, max(bounds.lower.x, Int(floor(point.x)))),
@@ -82,6 +85,11 @@ import simd
                 let target = try await ray.target { try await editing.document.buildingColumn($0) }
                 guard work.accepts(ticket) else { return }
                 if case .block(let hit) = target, session != nil {
+                    if editing.playerPreview {
+                        editing.statusModel.message = "Apply or cancel the current preview first"
+                        cancel()
+                        return
+                    }
                     blockSource = hit.position
                     return
                 }
@@ -127,19 +135,28 @@ import simd
             prepareSource(initial, editing: editing, session: session)
         }
         moving = true
+        queueMove(ray)
+    }
+
+    private func queueMove(_ ray: BlockRay?) {
         input.send(ray) { [self] ray, _, ticket in
             await work.wait()
             guard input.accepts(ticket) else { return }
-            await update(ray, ticket: ticket)
+            let outcome = if let ray { await update(ray, ticket: ticket) } else { MoveOutcome.missedSurface }
+            if input.accepts(ticket) { lastMove = outcome }
         } finished: { [self] _ in
             if released { finish() }
         }
     }
 
-    func release(_ ray: BlockRay? = nil) {
+    func release(_ ray: BlockRay?) {
+        if moving, !released { queueMove(ray) }
+        release()
+    }
+
+    func release() {
         guard !released else { return }
         immediate = editing?.brushModel.applyImmediately ?? false
-        if moving, let ray { move(ray) }
         released = true
         if !moving {
             cancel()
@@ -148,33 +165,22 @@ import simd
         if !input.running, !work.running { finish() }
     }
 
-    private func update(_ ray: BlockRay, ticket: InputQueue<BlockRay>.Ticket) async {
-        guard let editing, editing.brushModel.pointerTool == .select, !editing.busy else { return }
+    private func update(_ ray: BlockRay, ticket: InputQueue<BlockRay?>.Ticket) async -> MoveOutcome {
+        guard let editing, editing.brushModel.pointerTool == .select, !editing.busy, !editing.retired else { return .rejected }
         do {
-            let hit = try await ray.hit { try await editing.document.buildingColumn($0) }
-            guard input.accepts(ticket), editing.brushModel.pointerTool == .select, !editing.busy, let hit else { return }
-            if previewSource, let plan {
-                if plan.clipboard.isEntityOnly {
-                    _ = editing.moveEntityPreview(to: ray.surfacePoint(hit))
-                } else {
-                    _ = editing.movePreview(to: hit.position + hit.normal - blockAnchor)
-                }
-                await editing.previewWork.wait()
-                return
+            if entitySource || plan?.isEntityOnly == true {
+                let support = try await editing.placement.entitySupport(ray, dataVersion: editing.worldDataVersion)
+                guard acceptsMove(ticket, editing: editing) else { return .rejected }
+                guard let support else { return .missedSurface }
+                return try await updateEntity(at: support, editing: editing)
             }
-            if entitySource, let session {
-                if let entityTarget {
-                    session.entityTransform.activate(.move, in: session, entity: entityTarget)
-                    self.entityTarget = nil
-                }
-                guard let current = session.entityTransform.pose(in: session) else { return }
-                var pose = current
-                let point = ray.surfacePoint(hit)
-                let normal = SIMD3<Double>(hit.normal)
-                pose.position = point + SIMD3(normal.x * 0.5, normal.y < 0 ? -1.8 : 0, normal.z * 0.5)
-                session.entityTransform.update(pose, in: session)
-                await session.entityTransform.waitUntilIdle()
-                return
+            let hit = try await ray.hit { try await editing.document.buildingColumn($0) }
+            guard acceptsMove(ticket, editing: editing) else { return .rejected }
+            guard let hit else { return .missedSurface }
+            if previewSource {
+                guard editing.movePreview(to: hit.position + hit.normal - blockAnchor) else { return .rejected }
+                await editing.previewWork.wait()
+                return editing.previewFailure == nil ? .moved : .rejected
             }
             if session != nil, let source = blockSource {
                 if editing.preview == nil {
@@ -185,51 +191,77 @@ import simd
                 }
                 editing.blockTransform.move(hit.position + hit.normal - blockAnchor, in: editing)
                 await editing.blockTransform.waitUntilIdle()
-                return
+                return .moved
             }
-            guard let initial = plan else { return }
-            var placed = initial
-            placed.origin = hit.position + hit.normal
-            let proposal = EditProposal.placement(placed)
-            _ = try proposal.validatedEdits()
-            if editing.preview == nil, let entity = initial.source?.entity { editing.select(entity) }
-            editing.placement.freezePlacement()
-            editing.replacePreview(proposal, accepting: editing.pendingNBTDraft)
-            editing.statusModel.message = "Move entity · Release to place · Esc to cancel"
+            return .rejected
         } catch {
-            guard input.accepts(ticket), self.editing === editing, !editing.retired, !editing.busy,
-                editing.brushModel.pointerTool == .select, !(error is CancellationError)
-            else { return }
-            if let session, session.editing !== editing || session.closing { return }
+            guard acceptsMove(ticket, editing: editing), self.editing === editing, !(error is CancellationError) else { return .rejected }
+            if let session, session.editing !== editing || session.closing { return .rejected }
             editing.fail(error, "Unable to move selection")
+            return .rejected
         }
     }
 
+    private func acceptsMove(_ ticket: InputQueue<BlockRay?>.Ticket, editing: EditingSession) -> Bool {
+        input.accepts(ticket) && editing.brushModel.pointerTool == .select && !editing.busy && !editing.retired
+    }
+
+    private func updateEntity(at support: BlockRay.CollisionContact, editing: EditingSession) async throws -> MoveOutcome {
+        if previewSource {
+            guard editing.moveEntityPreview(to: support.point) else { return .rejected }
+            await editing.previewWork.wait()
+            return editing.previewFailure == nil ? .moved : .rejected
+        }
+        if let session {
+            if let entityTarget {
+                guard session.entityTransform.activate(in: session, entity: entityTarget) else { return .rejected }
+                self.entityTarget = nil
+            }
+            guard var pose = session.entityTransform.pose(in: session) else { return .rejected }
+            let normal = SIMD3<Double>(support.normal)
+            pose.position = support.point + SIMD3(normal.x * 0.5, normal.y < 0 ? -1.8 : 0, normal.z * 0.5)
+            guard session.entityTransform.update(pose, in: session, continuousMove: true) else { return .rejected }
+            await editing.previewWork.wait()
+            await session.entityTransform.waitUntilIdle()
+            return .moved
+        }
+        guard let initial = plan else { return .rejected }
+        let offset = initial.position - initial.origin.vector
+        let point = SIMD3(floor(support.point.x) + offset.x, support.point.y, floor(support.point.z) + offset.z)
+        let proposal = EditProposal.placement(try initial.movingEntity(to: point))
+        _ = try proposal.validatedEdits()
+        if editing.preview == nil, let entity = initial.source?.entity { editing.select(entity) }
+        editing.placement.freezePlacement()
+        editing.replacePreview(proposal, accepting: editing.previewDataInput)
+        editing.statusModel.message = "Move entity · Release to place · Esc to cancel"
+        return .moved
+    }
+
     private func finish() {
-        if moving, previewSource, let editing {
+        defer { cancel() }
+        guard moving, let editing, editing.brushModel.pointerTool == .select, !editing.retired, !editing.busy else { return }
+        guard lastMove == .moved else {
+            if entitySource { editing.finishEntityMotion() }
+            if lastMove == .missedSurface { editing.fail(WorldError.invalid("No surface at the release point"), "Unable to move selection") }
+            return
+        }
+        if previewSource {
             editing.statusModel.message = "Move preview · Apply or Cancel"
             editing.submitPreview(immediately: immediate)
-            cancel()
             return
         }
-        if moving, entitySource, let session, let editing, session.entityTransform.pose(in: session) != nil {
+        if entitySource, let session, session.entityTransform.pose(in: session) != nil {
             editing.statusModel.message = "Move preview · Apply or Cancel"
             session.entityTransform.finishGesture(in: session, immediately: immediate)
-            cancel()
             return
         }
-        if moving, blockSource != nil, let editing {
+        if blockSource != nil {
             editing.blockTransform.finish(in: editing, immediately: immediate)
-            cancel()
             return
         }
-        guard moving, let editing, editing.brushModel.pointerTool == .select, editing.preview?.placement?.source?.entity != nil else {
-            cancel()
-            return
-        }
+        guard editing.preview?.placement?.source?.entity != nil else { return }
         editing.statusModel.message = "Move entity preview · Apply or Cancel"
         editing.submitPreview(immediately: immediate)
-        cancel()
     }
 
     func cancel(restoring: Bool = false) {
@@ -246,6 +278,7 @@ import simd
         blockAnchor = .zero
         moving = false
         released = false
+        lastMove = .rejected
         immediate = false
         editing = nil
         session = nil

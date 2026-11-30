@@ -22,7 +22,7 @@ package struct InventoryWorkspace: View {
     package var properties: NBTPropertiesInputSession? = nil
     package var tree: NBTTreeInput? = nil
     package var selectedObject = false
-    @State private var targets: [InventoryTarget] = []
+    @State private var targets: [InventoryTarget]?
     @State private var names: [String: String] = [:]
     @State private var chosen = ""
     @State private var message = ""
@@ -37,7 +37,7 @@ package struct InventoryWorkspace: View {
 
     package var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            if !targets.isEmpty {
+            if let targets {
                 if let target = targets.first(where: { $0.id == chosen }) {
                     if targets.count > 1 {
                         PixelPicker(title: "Inventory", selection: $chosen, values: targets.map(\.id), label: { names[$0] ?? $0 }).hoverHint(target.label)
@@ -48,9 +48,11 @@ package struct InventoryWorkspace: View {
                         copyBaseline: copyBaseline, copyItem: target.equipment ? nil : copyItem, input: input, entityEquipment: target.equipment,
                         properties: properties, tree: tree, roots: roots
                     ).id(target.id)
+                } else {
+                    PanelNote(message.isEmpty ? "This object has no supported inventory. Fields and Raw NBT keep all of its stored data available." : message)
                 }
             } else {
-                PanelNote(message.isEmpty ? "This object has no supported inventory. Fields and Raw NBT keep all of its stored data available." : message)
+                PanelNote("Reading inventory…")
             }
         }.task(id: Request(text: NBTString(text), owner: ObjectIdentifier(roots), entities: entities, selectedObject: selectedObject)) {
             let source = text
@@ -67,7 +69,7 @@ package struct InventoryWorkspace: View {
                 targets = values.0
                 names = values.1
                 message = ""
-                if !targets.contains(where: { $0.id == chosen }) { chosen = targets.first?.id ?? "" }
+                if !values.0.contains(where: { $0.id == chosen }) { chosen = values.0.first?.id ?? "" }
             } catch is CancellationError {} catch {
                 if !Task.isCancelled, text.utf8.elementsEqual(source.utf8) {
                     targets = []

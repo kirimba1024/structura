@@ -20,6 +20,8 @@ package struct StructureSource: Sendable {
 
     package let region: String?
     package let paletteIndex: Int
+    package let paletteCount: Int
+    package let regionNames: [String]
     private let litematicLayout: LitematicLayout?
     private let layoutOrigin: BlockPosition
 
@@ -47,6 +49,13 @@ package struct StructureSource: Sendable {
         self.storageFile = storageFile ?? (source?.file == file ? source?.storageFile : nil) ?? file.resolvingSymlinksInPath().standardizedFileURL
         digest = Data(SHA256.hash(data: data))
         (root, blocks) = try StructureFormat.load(data, format: StructureFileFormat(fileExtension: file.pathExtension) ?? .nbt)
+        let container = try StructureContainer.detect(root)
+        paletteCount = container == .java ? max(1, root["palettes"]?.items.count ?? 1) : 1
+        if container == .litematic, case .compound(let regions)? = root["Regions"] {
+            regionNames = regions.keys.sorted()
+        } else {
+            regionNames = []
+        }
         clipboard = Self.structureSpace(try StructureFormat.read(root, blocks: blocks, region: region, paletteIndex: paletteIndex))
         let origin: BlockPosition
         if case .ints(let stored)? = root["StructuraOrigin"], stored.count == 3 {
@@ -64,7 +73,7 @@ package struct StructureSource: Sendable {
         }
         let bounds = clipboard.selection(at: origin)
         self.bounds = bounds
-        if try StructureContainer.detect(root) == .litematic {
+        if container == .litematic {
             if let source, let layout = source.litematicLayout {
                 guard source.region == region else { throw WorldError.invalid("The selected Litematic region changed") }
                 litematicLayout = layout
@@ -97,6 +106,8 @@ package struct StructureSource: Sendable {
         columns = try ClipboardColumns.build(value, at: .zero)
         region = nil
         paletteIndex = 0
+        paletteCount = 1
+        regionNames = []
         litematicLayout = nil
         layoutOrigin = .zero
         openingIssues = LegacyBlockContext.warnings(root, value: value).map { FileReadIssue(file: file, message: $0) }
@@ -122,7 +133,9 @@ package struct StructureSource: Sendable {
 
     package func capture(_ view: DocumentView) throws -> BlockClipboard {
         let extent = view.extent ?? view.initialExtent ?? bounds
-        let bases = columns.merging(view.created) { existing, _ in existing }
+        try extent.validateDocument()
+        var bases = columns.merging(view.baselines) { existing, _ in existing }.merging(view.created) { existing, _ in existing }
+        for address in extent.columns where bases[address] == nil { bases[address] = DocumentSource.vacant(address, version: clipboard.dataVersion).column }
         return try ClipboardCapture.read(
             extent, columns: bases.mapValues { view.column($0) }, includingExternalEntities: true, requireUniformEntityVersion: true,
             scope: clipboard.anchorScope)

@@ -45,6 +45,11 @@ import XCTest
         XCTAssertEqual(session.camera.pitch, expected.pitch)
         XCTAssertEqual(session.camera.keys, [ViewportKey.w])
         XCTAssertEqual(session.camera.speed, 256)
+        session.tick(at: 1002, delta: 0.01, fast: false)
+        XCTAssertNotEqual(session.cameraPresentation.position, pose.position)
+        for axis in 0..<3 {
+            XCTAssertEqual(CameraValue.position(axis).value(session.cameraPresentation), session.camera.position[axis])
+        }
         await session.shutdown()
     }
 

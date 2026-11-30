@@ -13,5 +13,8 @@ Analyze передаёт каталог выбранных материалов 
 BatchRequest сохраняет отсутствие палитры отдельно от явного нуля; NativeBatch проверяет селекторы структуры до операции, мир их не принимает.
 
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
-Из корня: `./dev map Batch`; тесты — `./dev test ComputationPerformanceTests`.
+Карта владельца — `./dev map Batch`. Пакетные проверки — `./dev test Batch`.
+Профили вычислений — `./dev test ComputationPerformanceTests`.
 Подробности и открытые находки: [долг](../../../docs/debt.md).
+
+Replace разбирает --from и --block через один BlockCatalog с defaults; источник сравнивается по точному state (SEM34).

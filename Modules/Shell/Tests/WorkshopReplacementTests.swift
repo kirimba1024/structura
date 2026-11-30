@@ -239,7 +239,7 @@ import XCTest
         await editing.refreshStatus()
         editing.select(selection)
         await editing.waitForSelection()
-        editing.replacePreview(try .edit(RegionEdit(selection: selection, state: .air), label: "Retained preview"), accepting: editing.pendingNBTDraft)
+        editing.replacePreview(try .edit(RegionEdit(selection: selection, state: .air), label: "Retained preview"), accepting: editing.previewDataInput)
         child.camera.position = SIMD3(20, 30, 40)
     }
 

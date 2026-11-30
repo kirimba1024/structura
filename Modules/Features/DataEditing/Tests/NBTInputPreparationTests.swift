@@ -83,6 +83,56 @@ import XCTest
         XCTAssertFalse(tree.hasChanges)
     }
 
+    func testSetFieldAcceptsTheSameOperationBeforeItsNextApply() async throws {
+        let tree = NBTTreeInput()
+        let properties = NBTPropertiesInputSession(roots: tree.roots)
+        let inventory = InventoryInputSession(roots: tree.roots)
+        var text = "{Health:20f,foodLevel:20,Foreign:42L,Inventory:[]}"
+        await properties.refresh(text, player: true, dataVersion: 3955)
+        properties.edit("18", property: try XCTUnwrap(properties.fields.first { $0.path == [.key("Health")] }))
+        tree.choose(NBTOutline.row(.int(20), path: [.key("foodLevel")]), value: .int(20), source: text)
+        tree.field?.draft = "15"
+        try await NBTInputPreparation.setField(
+            current: { text }, update: { text = $0 }, tree: tree, properties: properties, inventory: inventory, worker: .inventory, player: true)
+        let root = try SNBT.decode(text)
+        XCTAssertEqual(root["Health"], .float(18))
+        XCTAssertEqual(root["foodLevel"], .int(15))
+        XCTAssertEqual(root["Foreign"], .long(42))
+        XCTAssertFalse(properties.hasChanges)
+        XCTAssertFalse(tree.hasChanges)
+        XCTAssertEqual(tree.field?.row.path, [.key("foodLevel")])
+        let prepared = try await NBTInputPreparation.prepare(
+            current: { text }, tree: tree, properties: properties, inventory: inventory, worker: .inventory, player: true)
+        XCTAssertEqual(prepared.root, root)
+    }
+
+    func testSetFieldRefusesConflictsInvalidInputAndSeparateRawChangesWithoutPartialAcceptance() async throws {
+        for change in ["conflict", "invalid", "raw"] {
+            let tree = NBTTreeInput()
+            let properties = NBTPropertiesInputSession(roots: tree.roots)
+            let inventory = InventoryInputSession(roots: tree.roots)
+            var text = "{Health:20f,foodLevel:20,Foreign:42L}"
+            await properties.refresh(text, player: true, dataVersion: 3955)
+            properties.edit("18", property: try XCTUnwrap(properties.fields.first { $0.path == [.key("Health")] }))
+            let path: [NBTPath.Component] = [.key(change == "conflict" ? "Health" : "foodLevel")]
+            let value: NBT = change == "conflict" ? .float(20) : .int(20)
+            tree.choose(NBTOutline.row(value, path: path), value: value, source: text)
+            tree.field?.draft = change == "invalid" ? "wrong" : "15"
+            if change == "raw" { text += " " }
+            let original = text
+            let field = tree.field
+            let snapshot = properties.snapshot
+            do {
+                try await NBTInputPreparation.setField(
+                    current: { text }, update: { text = $0 }, tree: tree, properties: properties, inventory: inventory, worker: .inventory, player: true)
+                XCTFail("Conflicting input accepted: \(change)")
+            } catch {}
+            XCTAssertEqual(text, original)
+            XCTAssertEqual(properties.snapshot, snapshot)
+            XCTAssertEqual(tree.field, field)
+        }
+    }
+
     func testAcceptanceKeepsNewInventorySelectionAndRejectsNewSlotInput() async throws {
         let tree = NBTTreeInput()
         let properties = NBTPropertiesInputSession(roots: tree.roots)
@@ -167,5 +217,21 @@ import XCTest
         } catch {}
         XCTAssertEqual(tree.field?.draft, "10")
         XCTAssertTrue(properties.hasChanges)
+    }
+
+    func testResetOfAnItemPreservesUnrelatedProperties() async throws {
+        let input = NBTPropertiesInputSession()
+        let text = "{Health:20f,Inventory:[{id:\"minecraft:stone\",count:1,Slot:0b,components:{\"minecraft:damage\":2}}]}"
+        await input.refresh(text, dataVersion: 3955, focusPath: [.key("Inventory"), .index(0)])
+        let damage = try XCTUnwrap(input.fields.first { $0.path.last == .key("minecraft:damage") })
+        input.edit("4", property: damage)
+        await input.refresh(text, dataVersion: 3955)
+        let health = try XCTUnwrap(input.fields.first { $0.path == [.key("Health")] })
+        input.edit("12", property: health)
+        input.discard(in: [.key("Inventory"), .index(0)])
+        XCTAssertEqual(input.text(for: health), "12")
+        XCTAssertEqual(input.text(for: damage), "2")
+        XCTAssertTrue(input.hasChanges)
+        XCTAssertFalse(input.hasChanges(in: [.key("Inventory"), .index(0)]))
     }
 }

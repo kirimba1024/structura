@@ -125,6 +125,40 @@ import XCTest
         XCTAssertFalse(saved.isDirty)
     }
 
+    func testChangedFilesKeepsAPartialSaveFailureThroughModelExportUntilRetry() async throws {
+        let (world, document) = try await fixture()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let editing = EditingSession(document: document) { _ in }
+        await editing.refreshStatus()
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache"]))
+        let files = ChangedFilesReport(editing: editing, session: session)
+        editing.save()
+        await editing.waitForAcceptedWrites()
+        let notice = try XCTUnwrap(editing.saveNotice)
+        let receipts = editing.statusModel.savedFiles
+        XCTAssertTrue(notice.contains("Injected second-file write failure"), notice)
+        XCTAssertEqual(receipts.count, 1)
+        XCTAssertEqual(files.messages, [notice])
+
+        editing.select(BlockSelection(first, first))
+        editing.exportMaterials = try TestResources.materials()
+        let model = world.appendingPathComponent("Selection.glb")
+        editing.exportModel(to: model)
+        await editing.waitForAcceptedWrites()
+        XCTAssertEqual(Data(try Data(contentsOf: model).prefix(4)), Data("glTF".utf8))
+        XCTAssertTrue(editing.statusModel.fileMessage.hasPrefix("Exported Selection.glb"), editing.statusModel.fileMessage)
+        XCTAssertEqual(files.messages, [notice, editing.statusModel.fileMessage])
+        XCTAssertEqual(editing.statusModel.savedFiles, receipts)
+
+        editing.save()
+        await editing.waitForAcceptedWrites()
+        XCTAssertEqual(files.messages, ["Saved"])
+        XCTAssertEqual(editing.statusModel.savedFiles.count, 2)
+        XCTAssertFalse(editing.statusModel.isDirty)
+        await editing.finish()
+        await session.shutdown()
+    }
+
     func testClearAfterPartialSaveKeepsThePendingRetryAndAllCurrentChanges() async throws {
         let (world, document) = try await fixture()
         defer { try? FileManager.default.removeItem(at: world) }

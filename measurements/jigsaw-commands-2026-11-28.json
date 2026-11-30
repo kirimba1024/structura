@@ -1,0 +1,34 @@
+{
+  "command": "test JigsawStartTests/testViewerCommandsKeepNamedVariationAndCompactViewControlsAtSmallAndLargeSizes JigsawAssemblyWorkflowTests/testCameraCommandsStayAvailableDuringGenerationAndKeepThePresentedView JigsawAssemblyWorkflowTests/testOpenAndVariationCopyTheAcceptedDetailsAcrossRefusalAndStop --package-build-system native",
+  "pid": 11230,
+  "status": "passed",
+  "source_sha256": "1ba28c35ea1d66231b13738fa335d7d8d62dd9c12e07b4f8076e9975b332765f",
+  "sources_unchanged": true,
+  "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+  "seconds": 55.347,
+  "date": "2026-11-28",
+  "scope": 9,
+  "directory": "build/dev/runs/20261128T182858.977869Z-8e0f4d",
+  "step": {
+    "name": "tests",
+    "pid": 11246,
+    "log": "build/dev/runs/20261128T182858.977869Z-8e0f4d/tests.log",
+    "cases": [
+      "JigsawAssemblyWorkflowTests/testCameraCommandsStayAvailableDuringGenerationAndKeepThePresentedView()",
+      "JigsawStartTests/testViewerCommandsKeepNamedVariationAndCompactViewControlsAtSmallAndLargeSizes()",
+      "JigsawAssemblyWorkflowTests/testOpenAndVariationCopyTheAcceptedDetailsAcrossRefusalAndStop()"
+    ],
+    "counts": {
+      "totalTestCount": 3,
+      "passedTests": 3,
+      "failedTests": 0,
+      "skippedTests": 0
+    }
+  },
+  "coverage": [
+    "Offscreen UI at 1040×480 and 1440×900. The New variation and Stop frames are stable as generator settings open and close.",
+    "A single Stop appears beside request progress. The settings retain Repeat seed and access to accepted result details.",
+    "Independent view controls stay usable during a held request. Cancellation and refusal preserve accepted details and assembly."
+  ],
+  "worktree_patch_sha256": "8955002e7def264cb0792371ebb7c7e5184c82c73f0debeebd5adadb4d08ef79"
+}

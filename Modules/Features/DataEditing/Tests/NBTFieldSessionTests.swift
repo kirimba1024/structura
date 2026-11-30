@@ -79,19 +79,17 @@ import XCTest
     }
 
     func testTreeInputParticipatesInDraftHistoryAndRejectsAnOlderDiscard() throws {
-        let drafts = NBTDraftSession()
-        let target = NBTDraftSession.Target.block(BlockPosition(x: 1, y: 2, z: 3))
+        let drafts = NBTEditInput()
+        let target = NBTEditInput.Target.block(BlockPosition(x: 1, y: 2, z: 3))
         let text = "{value:42L}"
         let draft = drafts.install(target, revision: 0, text: text, reload: false)
         draft.tree.choose(NBTOutline.row(.long(42), path: [.key("value")]), value: .long(42), source: text)
         draft.tree.field?.draft = "43"
-        let state = drafts.historyState
         let captured = try XCTUnwrap(drafts.capture(target))
         XCTAssertTrue(drafts.isDirty)
         draft.tree.field?.draft = "44"
         XCTAssertFalse(drafts.discard(captured))
-        drafts.restoreHistory(state, revision: 1)
-        XCTAssertEqual(drafts.current(target)?.tree.field?.draft, "43")
+        XCTAssertEqual(drafts.current(target)?.tree.field?.draft, "44")
         XCTAssertTrue(drafts.isDirty)
         XCTAssertTrue(drafts.discard(try XCTUnwrap(drafts.capture(target))))
         XCTAssertFalse(drafts.isDirty)

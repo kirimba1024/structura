@@ -6,6 +6,7 @@ import SwiftUI
 struct JigsawMinecraftExamplesView: View {
     let session: DocumentSession
     @Bindable private var workspace: JigsawWorkspace
+    @State private var pageIndex = 0
 
     init(session: DocumentSession) {
         self.session = session
@@ -15,10 +16,13 @@ struct JigsawMinecraftExamplesView: View {
     private var busy: Bool { workspace.busy || session.application.jigsawCommandBusy || workspace.minecraftExamplesLoading }
 
     var body: some View {
+        let page = ListPage(index: pageIndex, total: workspace.minecraftExamples.count, size: 6)
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 8) {
-                    IconActionButton(CommandIcon.back.symbol, title: "Back to project", detail: "Keep the current project and leave the example list.") {
+                    IconActionButton(
+                        CommandIcon.cancel.symbol, title: "Close Minecraft examples", detail: "Keep the current project and close the example list."
+                    ) {
                         workspace.cancel()
                         workspace.stopBrowsingMinecraftExamples()
                     }
@@ -53,7 +57,8 @@ struct JigsawMinecraftExamplesView: View {
                     PanelNote("No jigsaw examples were found in this client.")
                 }
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 210), spacing: 8)], spacing: 8) {
-                    ForEach(workspace.minecraftExamples) { example in
+                    ForEach(page.rows, id: \.self) { index in
+                        let example = workspace.minecraftExamples[index]
                         let reason = workspace.minecraftExampleFailures[example.id] ?? example.unavailableReason
                         Button {
                             session.importMinecraftJigsawExample(example)
@@ -68,14 +73,17 @@ struct JigsawMinecraftExamplesView: View {
                                     .frame(height: 44, alignment: .topLeading)
                             }.padding(12).frame(maxWidth: .infinity, minHeight: 104, alignment: .topLeading)
                                 .contentShape(Rectangle())
-                        }.buttonStyle(PixelButtonStyle())
+                        }.buttonStyle(PixelButtonStyle(expands: true, horizontalPadding: 0, height: nil))
                             .disabled(busy || reason != nil)
                             .accessibilityLabel("View " + example.title)
                             .hoverHint(example.title + "\n" + (reason ?? "Open this building set for viewing without changing the client."))
                     }
                 }
+                ListPageControls(page, subject: "examples") { pageIndex = $0 }
                 if !workspace.minecraftExampleFailures.isEmpty {
-                    IconActionButton("arrow.clockwise", title: "Check examples again", detail: "Retry reading the local examples that could not be loaded.") {
+                    IconActionButton(
+                        CommandIcon.refresh.symbol, title: "Check examples again", detail: "Retry reading the local examples that could not be loaded."
+                    ) {
                         workspace.loadMinecraftExamples(session.client)
                     }.disabled(busy)
                 }
@@ -84,6 +92,7 @@ struct JigsawMinecraftExamplesView: View {
         }.background(Appearance.paper).foregroundStyle(Appearance.ink)
             .accessibilityElement(children: .contain).accessibilityLabel("Minecraft example browser")
             .task(id: session.client) { workspace.loadMinecraftExamples(session.client) }
+            .onChange(of: page.index) { _, value in pageIndex = value }
             .onDisappear { workspace.stopBrowsingMinecraftExamples() }
     }
 }

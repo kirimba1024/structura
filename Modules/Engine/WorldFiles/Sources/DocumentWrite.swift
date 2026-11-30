@@ -12,31 +12,67 @@ package struct FileWrite: Sendable {
     package let expected: Data?
     package var chunkDigests: [ColumnAddress: Data] = [:]
     package var removed: Set<ColumnAddress> = []
-    package var savedChange: SavedFileChange { SavedFileChange(file: file, removed: data == nil) }
+    fileprivate let unreferencedChunk: ColumnAddress?
+    package var savedChange: SavedFileChange {
+        let directory = file.deletingLastPathComponent().resolvingSymlinksInPath()
+        return SavedFileChange(file: directory.appendingPathComponent(file.lastPathComponent), removed: data == nil)
+    }
 
-    package func check() throws {
-        guard try DurableFile.digest(file) == expected else {
+    fileprivate var externalRegion: URL? {
+        unreferencedChunk.map { file.deletingLastPathComponent().appendingPathComponent(AnvilReader.regionFileName($0)) }
+    }
+
+    package func check(readDigest: (URL) throws -> Data? = DurableFile.digest) throws {
+        guard try readDigest(file) == expected else {
             throw FileWriteConflict(file: file)
         }
     }
 
-    package func install() throws {
-        try check()
+    package func install(readDigest: (URL) throws -> Data? = DurableFile.digest) throws {
+        func checkDestination() throws {
+            try check(readDigest: readDigest)
+            try checkExternalReference()
+        }
         if let data {
-            try DurableFile.write(data, to: file, publication: expected == nil ? .create : .replace)
+            try DurableFile.write(data, to: file, publication: expected == nil ? .create : .replace, checkDestination: checkDestination)
         } else {
+            try checkDestination()
             try DurableFile.remove(file)
         }
     }
+
+    fileprivate func checkExternalReference() throws {
+        if let unreferencedChunk, try AnvilReader.referencesExternalChunk(unreferencedChunk, in: file.deletingLastPathComponent()) {
+            throw FileWriteConflict(file: file, referenced: true)
+        }
+    }
+
+    func staged(in directory: URL) -> Self {
+        Self(file: directory.appendingPathComponent(file.lastPathComponent), data: data, expected: expected, unreferencedChunk: unreferencedChunk)
+    }
+
     package func wasInstalled() throws -> Bool {
         try DurableFile.digest(file) == data.map { Data(SHA256.hash(data: $0)) }
     }
-    package init(file: URL, data: Data?, expected: Data?, chunkDigests: [ColumnAddress: Data] = [:], removed: Set<ColumnAddress> = []) {
+
+    func wasInstalled(after error: any Error) throws -> Bool {
+        let failure = error as NSError
+        guard !(error is FileWriteConflict), !(error is DirectoryStage.Conflict), failure.domain != NSPOSIXErrorDomain || failure.code != EEXIST else {
+            return false
+        }
+        return try wasInstalled()
+    }
+
+    package init(
+        file: URL, data: Data?, expected: Data?, chunkDigests: [ColumnAddress: Data] = [:], removed: Set<ColumnAddress> = [],
+        unreferencedChunk: ColumnAddress? = nil
+    ) {
         self.file = file
         self.data = data
         self.expected = expected
         self.chunkDigests = chunkDigests
         self.removed = removed
+        self.unreferencedChunk = unreferencedChunk
     }
 }
 
@@ -55,7 +91,13 @@ package final class DocumentWrite: PreparedDocumentSave {
         exchangeDirectory: @escaping @Sendable (DirectoryStage) throws -> Void = { try $0.exchange() }
     ) {
         self.backing = backing
-        self.writes = writes
+        var pending = backing.pendingExternalRemovals
+        self.writes =
+            writes.map { write in
+                guard let removal = pending.removeValue(forKey: write.file) else { return write }
+                guard let data = write.data else { return removal }
+                return FileWrite(file: write.file, data: data, expected: removal.expected, unreferencedChunk: removal.unreferencedChunk)
+            } + pending.values.sorted { $0.file.path < $1.file.path }
         self.lease = lease
         self.plan = plan
         self.savedBacking = savedBacking
@@ -68,16 +110,25 @@ package final class DocumentWrite: PreparedDocumentSave {
     package func install(sources: [ColumnAddress: Data], absentVersions: [ColumnAddress: Int]) throws -> SaveInstallation {
         let sources = (plan?.sources ?? [:]).merging(sources) { _, current in current }
         if let plan { try backing.validateCreation(plan.created, check: {}) }
-        try backing.checkSources(sources)
+        if !backing.isWorld { try backing.checkSources(sources) }
         try plan?.checkPOISources(backing.url)
         for write in writes { try write.check() }
-        let receipts = try backing.isWorld ? WorldSaveReceipts(world: backing.url, sources: sources, absentVersions: absentVersions) : nil
+        for removal in backing.pendingExternalRemovals.values { try removal.checkExternalReference() }
+        let receipts = try backing.isWorld ? WorldSaveReceipts(backing: backing, sources: sources, absentVersions: absentVersions) : nil
         for directory in Set(writes.map { $0.file.deletingLastPathComponent() }).sorted(by: { $0.path < $1.path }) {
             try DurableFile.removeAbandonedWrites(in: directory)
         }
-        let entityStage = try plan?.atomicEntities == true ? DirectoryStage(backing.url.appendingPathComponent("entities")) : nil
+        let atomicEntities = plan?.atomicEntities == true
+        let entityWrites = atomicEntities ? writes.filter { $0.file.deletingLastPathComponent().lastPathComponent == "entities" } : []
+        let entityStage =
+            try atomicEntities
+            ? DirectoryStage(backing.url.appendingPathComponent("entities")) {
+                for write in entityWrites {
+                    try write.check()
+                    if self.backing.pendingExternalRemovals[write.file] != nil { try write.checkExternalReference() }
+                }
+            } : nil
         defer { if let entityStage { try? entityStage.discard() } }
-        let entityWrites = entityStage == nil ? [] : writes.filter { $0.file.deletingLastPathComponent().lastPathComponent == "entities" }
         var installed: [FileWrite] = []
         var attempted: FileWrite?
         var exchanging = false
@@ -90,11 +141,8 @@ package final class DocumentWrite: PreparedDocumentSave {
             }
             if let entityStage {
                 for write in entityWrites {
-                    let staged = FileWrite(
-                        file: entityStage.directory.appendingPathComponent(write.file.lastPathComponent), data: write.data, expected: write.expected)
-                    try staged.install()
+                    try write.staged(in: entityStage.directory).install()
                 }
-                for write in entityWrites { try write.check() }
                 exchanging = true
                 try exchangeDirectory(entityStage)
                 installed += entityWrites
@@ -102,32 +150,26 @@ package final class DocumentWrite: PreparedDocumentSave {
             }
             if let plan { try plan.verify(at: backing.url) }
             try entityStage?.discard()
-            if let receipts, plan != nil {
-                return SaveInstallation(backing: backing, sources: receipts.sources(after: installed), files: installed.map(\.savedChange))
-            }
-            return try installation(sources: sources, absentVersions: absentVersions, files: installed.map(\.savedChange))
+            return try installation(sources: sources, absentVersions: absentVersions, installed: installed, receipts: plan == nil ? nil : receipts)
         } catch {
-            if exchanging, entityWrites.allSatisfy({ (try? $0.wasInstalled()) == true }) { installed += entityWrites }
-            let failure = error as NSError
-            let conflict = error is FileWriteConflict || failure.domain == NSPOSIXErrorDomain && failure.code == EEXIST
-            if let attempted, !conflict, (try? attempted.wasInstalled()) == true {
+            if exchanging, entityWrites.allSatisfy({ (try? $0.wasInstalled(after: error)) == true }) { installed += entityWrites }
+            if let attempted, (try? attempted.wasInstalled(after: error)) == true {
                 installed.append(attempted)
             }
             if !installed.isEmpty {
-                let files = installed.map(\.savedChange)
-                let partial: SaveInstallation
-                if let receipts {
-                    partial = SaveInstallation(backing: backing, sources: receipts.sources(after: installed), files: files)
-                } else {
-                    partial = try installation(sources: sources, absentVersions: absentVersions, files: files)
-                }
+                let partial = try installation(sources: sources, absentVersions: absentVersions, installed: installed, receipts: receipts)
                 throw SaveInstallationFailure(installation: partial, cause: error)
             }
             throw error
         }
     }
 
-    private func installation(sources: [ColumnAddress: Data], absentVersions: [ColumnAddress: Int], files: [SavedFileChange]) throws -> SaveInstallation {
+    private func installation(
+        sources: [ColumnAddress: Data], absentVersions: [ColumnAddress: Int], installed: [FileWrite], receipts: WorldSaveReceipts?
+    ) throws -> SaveInstallation {
+        let backing = backingAfterInstallation(installed)
+        let files = installed.map(\.savedChange)
+        if let receipts { return SaveInstallation(backing: backing, sources: receipts.sources(after: installed), files: files) }
         let saved = try savedBacking ?? backing.reloaded()
         var updated: [ColumnAddress: Data] = [:]
         for address in sources.keys {
@@ -143,10 +185,31 @@ package final class DocumentWrite: PreparedDocumentSave {
         }
         return SaveInstallation(backing: saved, sources: updated, files: files)
     }
+
+    private func backingAfterInstallation(_ installed: [FileWrite]) -> DocumentPersistence {
+        let published = Set(installed.map(\.file))
+        var pending = backing.pendingExternalRemovals
+        for write in writes where write.data == nil && !published.contains(write.file) {
+            if let region = write.externalRegion, published.contains(region) { pending[write.file] = write }
+        }
+        for write in installed {
+            if let removal = pending.removeValue(forKey: write.file), let data = write.data,
+                let region = removal.externalRegion, !published.contains(region)
+            {
+                pending[write.file] = FileWrite(
+                    file: write.file, data: nil, expected: Data(SHA256.hash(data: data)), unreferencedChunk: removal.unreferencedChunk)
+            }
+        }
+        return backing.retainingExternalRemovals(pending)
+    }
 }
 
 private struct FileWriteConflict: LocalizedError {
     let file: URL
+    var referenced = false
 
-    var errorDescription: String? { "\(file.lastPathComponent) changed outside Structura; reopen the document before saving" }
+    var errorDescription: String? {
+        if referenced { return "\(file.lastPathComponent) is still referenced by its region. Reopen the document before saving." }
+        return "\(file.lastPathComponent) changed outside Structura; reopen the document before saving"
+    }
 }

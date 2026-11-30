@@ -1,0 +1,163 @@
+{
+  "head": "172817368d358fd9c0a24b98618466d32acfc243",
+  "configuration": "Debug offscreen",
+  "scope": [
+    "Expanded map selection and Shift",
+    "Frame selection while Search changes",
+    "Search navigation and repeated Find"
+  ],
+  "verification": [
+    {
+      "command": "./dev test GoToFramingTests MapSessionTests/testMapEntitySelectionSupersedesAPendingBlockPick MapSessionTests/testChangingMapModeRejectsThePendingPointRead MapNavigationTests/testTeleportRequiresTerrainAndKeepsTheMapOpen SearchWorkspaceTests/testSearchTabAndMenuUseTheExistingSearchAndKeepItsSettingsAndResults SearchWorkspaceTests/testNewPlayerGoRejectsEarlierFramingWhileTheProfileLoads UserConvenienceTests/testANewSearchCannotAdoptAnEarlierPendingNavigationOrSelection PlayerSupportWorkflowTests/testGoToDeathOpensTheSavedDimensionWithoutChangingTheProfile",
+      "pid": 92641,
+      "test_pid": 92649,
+      "runner_status": "interrupted",
+      "seconds": 507.33,
+      "source_sha256": "ebd4216e4f7d831c4de6da3d0f1cf14a6ade39af4b8d2c49c991c25b7426b91d",
+      "files_at_start_sha256": {
+        "Modules/Shell/Sources/App/DocumentSession.swift": "fbc65f1a38b3165ce07afa6e944d1c88d6aae4ebffcbaf4292251986cef15eff",
+        "Modules/Features/Maps/Composition/MapCanvas.swift": "a9d2f696e43c438c4733d95ac458b3923379b6937b25250824fe34df3dcc9fe2",
+        "Modules/Shell/Tests/MapSessionTests.swift": "38e26f34419495eccb0f8c8d309a5f6d45cb62fae857339b10abe9db97c439fc",
+        "Modules/Shell/Tests/GoToFramingTests.swift": "95913df086c7292aa0f66a63cbbc4e8a228e13eedb4c2e2c1e577a50d8dd26e6"
+      },
+      "passed_tests": [
+        {
+          "test": "GoToFramingTests/testEnclosedTargetKeepsTheCameraUntilLayerRevealsIt",
+          "seconds": 5.984
+        },
+        {
+          "test": "GoToFramingTests/testFrameSelectionContinuesWhileSearchChanges",
+          "seconds": 0.532
+        },
+        {
+          "test": "GoToFramingTests/testNewCameraSelectionAndDocumentRejectThePreviousFraming",
+          "seconds": 0.737
+        },
+        {
+          "test": "GoToFramingTests/testOnlyTheLatestTargetCanMoveTheCameraAndMissingTerrainIsExplained",
+          "seconds": 0.568
+        },
+        {
+          "test": "GoToFramingTests/testSearchChoosesTheClearSideOfAWallAndKeepsCursorAndSelection",
+          "seconds": 0.606
+        },
+        {
+          "test": "MapNavigationTests/testTeleportRequiresTerrainAndKeepsTheMapOpen",
+          "seconds": 5.584
+        },
+        {
+          "test": "MapSessionTests/testChangingMapModeRejectsThePendingPointRead",
+          "seconds": 0.003
+        },
+        {
+          "test": "MapSessionTests/testMapEntitySelectionSupersedesAPendingBlockPick",
+          "seconds": 0.445
+        },
+        {
+          "test": "PlayerSupportWorkflowTests/testGoToDeathOpensTheSavedDimensionWithoutChangingTheProfile",
+          "seconds": 0.416
+        }
+      ],
+      "log": "build/dev/runs/20261128T091122.714263Z-fbcac1/tests.log",
+      "reason": "Interrupted after these tests finished. The first Search fixture paused the initial profile read before the test could release it."
+    },
+    {
+      "command": "./dev test SearchWorkspaceTests/testNewPlayerGoRejectsEarlierFramingWhileTheProfileLoads SearchWorkspaceTests/testSearchTabAndMenuUseTheExistingSearchAndKeepItsSettingsAndResults UserConvenienceTests/testANewSearchCannotAdoptAnEarlierPendingNavigationOrSelection",
+      "pid": 97839,
+      "test_pid": 98722,
+      "runner_status": "passed",
+      "seconds": 168.747,
+      "source_sha256": "3d23fb82f895a14ed6b6b04a34c4d39ef57a5198d4165a3f988749d9e5f4ab29",
+      "files_at_start_sha256": {
+        "Modules/Shell/Sources/App/DocumentSession.swift": "fbc65f1a38b3165ce07afa6e944d1c88d6aae4ebffcbaf4292251986cef15eff",
+        "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift": "8a691213375b398d9edb9fbdbf6fd6f7e86f9964c68a5360a2c23b43837cbb0c",
+        "Modules/Features/Editing/Composition/ToolWorkspace.swift": "a1eea2572750b3113006359ab2baccdc89cbd372e7a74f4cd46f4480f953afbf",
+        "Modules/Shell/Tests/SearchWorkspaceTests.swift": "06c0bc7af3cf4c2586e1eff890de6ea850364a7afc8626e9900a412f5f2a1dc5"
+      },
+      "passed_tests": [
+        {
+          "test": "SearchWorkspaceTests/testNewPlayerGoRejectsEarlierFramingWhileTheProfileLoads()",
+          "seconds": 5.735229015350342,
+          "result": "Passed"
+        },
+        {
+          "test": "SearchWorkspaceTests/testSearchTabAndMenuUseTheExistingSearchAndKeepItsSettingsAndResults()",
+          "seconds": 0.40687990188598633,
+          "result": "Passed"
+        },
+        {
+          "test": "UserConvenienceTests/testANewSearchCannotAdoptAnEarlierPendingNavigationOrSelection()",
+          "seconds": 0.3883190155029297,
+          "result": "Passed"
+        }
+      ],
+      "log": "build/dev/runs/20261128T092258.782409Z-df42d5/tests.log"
+    },
+    {
+      "command": "./dev test SearchWorkspaceTests/testSearchAndLocalGoKeepPinnedPasteThroughCancelAndApply GoToFramingTests/testFrameSelectionContinuesWhileSearchChanges StructureCollectionWorkflowTests/testCollectionLayoutRendersOffscreenWithReadyPreviewsAtCompactAndWideSizes",
+      "head": "2d1dc9af8a4e57e2b8635401ac0e6545e3f70f96",
+      "pid": 43494,
+      "test_pid": 43503,
+      "runner_status": "passed",
+      "sources_unchanged": true,
+      "seconds": 168.268,
+      "source_sha256": "02af2dac9ed95a7e182dbcd15fc24c97a52cfd4da0166000bf8f4a9ccbbca147",
+      "files_at_start_sha256": {
+        "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift": "29ba975cd0758577d1d3b0bfeb2b96736815ad666659fb9986f7347fbee8f604",
+        "Modules/Features/Workshop/Composition/StructureCollectionPanel.swift": "f84a22a98841f20d6e5fa188f0f1e76138dbfb9478dd4d30d16739f3fd815739",
+        "Modules/Shell/Sources/App/DocumentSession.swift": "3d17b9d2f3a9d7a761a7bf01f4ee05668da7a4664151469828c674a0f3438dd8",
+        "Modules/Shell/Tests/GoToFramingTests.swift": "95913df086c7292aa0f66a63cbbc4e8a228e13eedb4c2e2c1e577a50d8dd26e6",
+        "Modules/Shell/Tests/SearchWorkspaceTests.swift": "cdabf56c64acf86a9973f39530f5cccc1a8a3890bd170e54da19521fcacf806e",
+        "Modules/Shell/Tests/StructureCollectionWorkflowTests.swift": "2c4bba07e99ce6e8792785dea8215d177044a94410e6e044f800afe236cc89f7"
+      },
+      "passed_tests": [
+        {
+          "test": "GoToFramingTests/testFrameSelectionContinuesWhileSearchChanges()",
+          "seconds": 5.922,
+          "result": "Passed"
+        },
+        {
+          "test": "SearchWorkspaceTests/testSearchAndLocalGoKeepPinnedPasteThroughCancelAndApply()",
+          "seconds": 0.470,
+          "result": "Passed"
+        },
+        {
+          "test": "StructureCollectionWorkflowTests/testCollectionLayoutRendersOffscreenWithReadyPreviewsAtCompactAndWideSizes()",
+          "seconds": 1.149,
+          "result": "Passed"
+        }
+      ],
+      "log": "build/dev/runs/20261128T103403.646067Z-849df7/tests.log",
+      "scope": "Working-tree Search navigation and the updated Structures header at 576 and 1080 pt."
+    },
+    {
+      "command": "./dev test RotationGizmoTests SearchWorkspaceTests GoToFramingTests SelectionEntityShapeFailureTests SearchEntitySelectionFailureTests IndividualWorkflowTests/testWorldIndividualEntersANewStructureWithoutAFileDialogAndReturnsWithACopy IndividualWorkflowTests/testNewIsolatePlacementKeepsTheOpenCopyOnCancelAndValidationFailure IndividualWorkflowTests/testTemplatePlacesDirectlyIntoWorldAndStructureWithSeparateUndo IndividualWorkflowTests/testPaintCatalogAndEmptyIsolateUseTheWorldItemFormat CopyToIsolateDiscoveryTests/testSelectHasOneIsolateIconWithTheSameIndependentResultAndRefusal MapSessionTests/testShiftClickKeepsItsModifierUntilMapPointResolves UserConvenienceTests/testANewSearchCannotAdoptAnEarlierPendingNavigationOrSelection",
+      "head": "670efb948b80eff91d594f2fa11e1c7320a65785",
+      "pid": 57522,
+      "test_pid": 57547,
+      "runner_status": "passed",
+      "sources_unchanged": true,
+      "seconds": 53.888,
+      "source_sha256": "5b995185e0f4c05e8905287d43c4fb1e093ef2f400a3d5099989a816be2d5e6e",
+      "files_at_start_sha256": {
+        "Modules/Features/DataEditing/Composition/IndividualSession.swift": "75a509deea507e1956b36bd8b3a3d631a19eb88a2a89833a37d715777e8045e0",
+        "Modules/Features/Editing/Composition/GizmoProjection.swift": "a3a5ce18f65ec7253e064700e20d2e49dc07063af172af7746219e1719165af4",
+        "Modules/Features/Editing/Composition/PlacementGizmo.swift": "6f173ad40b819dafec8d5898fb26a35fd402db4fe7f5af5e6a6978a7d0b10fa1",
+        "Modules/Features/Editing/Sources/EditingSelection.swift": "f780b03da6b48b4cb5a573e0c2b00e2f51e6b1aaf50207fbc629781301775157",
+        "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift": "4f5bf99926a252495bbc10a564d0770b6584e6c01a0fdfe74dcc9841f3c626ab",
+        "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "6036da9fef2e9c3db50268d5ad13ded1e4a1457761f57d83bf5f4ec46300f615",
+        "Modules/Shell/Sources/App/DocumentSession.swift": "293605842a6875e958a97c60fa20cace0b240986ad3f3acd429241446d77a091",
+        "Modules/Shell/Tests/IndividualWorkflowTests.swift": "fa7b47123a63e0a176a47bc327dd88544032d1f2767e915ab3a77e4c609a73a2",
+        "Modules/Shell/Tests/SelectionEntityShapeFailureTests.swift": "b1ddf67bb393b7de210fd02eafde15ebd8a939d30dd2338552657afc51d9a042"
+      },
+      "tests": {"passed": 66, "failed": 0, "skipped": 0},
+      "log": "build/dev/runs/20261128T144534.732491Z-3701ae/tests.log",
+      "scope": "Search navigation and delayed entity reads, map Shift click, first Isolate placement and cancellation, and head tilt projection before and after Preview publication."
+    }
+  ],
+  "static_checks": [
+    "swift-format lint --strict for the seven affected Swift files",
+    "git diff --check for the affected files",
+    "python3 tools/agent-map.py --check"
+  ]
+}

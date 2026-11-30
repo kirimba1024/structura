@@ -26,9 +26,16 @@ struct CameraCoordinates: View {
 
     nonisolated static func destination(_ text: String, axis: Int, position: SIMD3<Double>) -> SIMD3<Double>? {
         guard (0..<3).contains(axis), let value = number(text) else { return nil }
+        let valid =
+            if axis == 1 {
+                value >= Double(WorldLimits.height.lowerBound) && value < Double(WorldLimits.height.upperBound)
+            } else {
+                value >= Double(WorldLimits.horizontal.lowerBound) && value <= Double(WorldLimits.horizontal.upperBound)
+            }
+        guard valid else { return nil }
         var result = position
         result[axis] = value
-        return WorldLimits.contains(x: result.x, y: result.y, z: result.z) ? result : nil
+        return result.x.isFinite && result.y.isFinite && result.z.isFinite ? result : nil
     }
 
     nonisolated static func rotation(_ text: String, axis: Int, yaw: Double, pitch: Double) -> SIMD2<Double>? {

@@ -11,12 +11,13 @@ import UniformTypeIdentifiers
     static func choose(_ request: EditingFileRequest, using dialogs: WindowDialogs, preferences: WorkspacePreferences?) async -> URL? {
         let ticket = dialogs.generation
         switch request {
-        case .importStructure:
+        case .pasteStructure:
             let panel = NSOpenPanel()
+            panel.title = "Paste structure file"
             panel.allowsMultipleSelection = false
             panel.allowedContentTypes = StructureFormat.extensions.compactMap { UTType(filenameExtension: $0) }
             guard await dialogs.response(to: panel) == .OK, !Task.isCancelled, dialogs.generation == ticket else { return nil }
-            return panel.url
+            return dialogs.selectedFile(in: panel)
         case .structure(let name, let sparse):
             let formats = SaveFormat.structures.filter { !sparse || StructureFileFormat(fileExtension: $0.fileExtension)?.preservesOmittedBlocks == true }
             return await FormatSavePanel.choose(

@@ -12,6 +12,14 @@ extension EditingSession {
         return selectedGroup
     }
 
+    package var groupMoveUnavailable: String? {
+        if busy || fileBusy { return "Wait for the current operation to finish" }
+        guard let group = selectedGroup else { return "Select an entity group to move" }
+        guard let preview else { return nil }
+        if case .entityGroup(let plan) = preview, plan.isMove, plan.before == group { return nil }
+        return "Apply or cancel the current preview first"
+    }
+
     package func selectEntities(_ entities: [WorldEntity], current: @MainActor () -> Bool = { true }) async throws {
         guard !retired, !busy, !fileBusy, preview == nil, !brushModel.strokeActive else {
             throw WorldError.invalid("Finish the current operation before selecting entities")
@@ -33,8 +41,12 @@ extension EditingSession {
     }
 
     package func moveEntityGroup(to position: BlockPosition) {
-        guard !busy, !fileBusy, let group = selectedGroup else { return }
-        if let preview, case .entityGroup = preview {} else if preview != nil { return }
+        guard !retired, !busy, !fileBusy, let group = selectedGroup else { return }
+        if let reason = groupMoveUnavailable {
+            statusModel.message = reason
+            return
+        }
+        guard position != groupMovePosition else { return }
         let version = selectionModel.targetVersion
         let revision = documentRevision
         let pool = previewPool
@@ -54,31 +66,35 @@ extension EditingSession {
                     _ = try EditProposal.entityGroup(plan).validatedEdits()
                     return plan
                 }
-                guard groupMoveWork.accepts(ticket), !retired, !busy, version == selectionModel.targetVersion,
+                guard groupMoveWork.accepts(ticket), !retired, groupMoveUnavailable == nil, version == selectionModel.targetVersion,
                     revision == documentRevision, selectedGroup == group
                 else { return }
-                replacePreview(plan.map(EditProposal.entityGroup), accepting: pendingNBTDraft)
+                replacePreview(plan.map(EditProposal.entityGroup), accepting: previewDataInput)
                 statusModel.message = plan.map { $0.label + " · Apply or Cancel" } ?? "Entity group is unchanged"
             } catch is CancellationError {} catch {
-                guard groupMoveWork.accepts(ticket), version == selectionModel.targetVersion, !retired else { return }
+                guard groupMoveWork.accepts(ticket), !retired, groupMoveUnavailable == nil, version == selectionModel.targetVersion,
+                    revision == documentRevision, selectedGroup == group
+                else { return }
                 groupMovePosition = nil
-                replacePreview(nil, accepting: nil)
                 fail(error, "Move selected entities", selection: group.bounds)
             }
         }
     }
 
     package func finishEntityGroupMove() {
+        guard !retired, groupMoveUnavailable == nil, brushModel.applyImmediately else { return }
         let generation = groupMoveWork.generation
         let version = selectionModel.targetVersion
         let revision = documentRevision
         groupMoveFinish?.cancel()
         groupMoveFinish = Task { [self] in
+            defer { if !Task.isCancelled { groupMoveFinish = nil } }
             await groupMoveWork.wait()
-            guard !Task.isCancelled, !retired, generation == groupMoveWork.generation, version == selectionModel.targetVersion, revision == documentRevision
+            guard !Task.isCancelled, !retired, generation == groupMoveWork.generation, version == selectionModel.targetVersion,
+                revision == documentRevision, groupMoveUnavailable == nil, let groupMovePosition,
+                case .entityGroup(let plan) = preview, plan.after?.bounds.lower == groupMovePosition
             else { return }
-            groupMoveFinish = nil
-            if brushModel.applyImmediately { submitPreview(immediately: true) }
+            submitPreview(immediately: true)
         }
     }
 

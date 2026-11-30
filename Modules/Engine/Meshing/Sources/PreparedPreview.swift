@@ -34,11 +34,9 @@ package struct PreparedPreview: Sendable {
 
 package final class PreparedIsolation: Sendable {
     package let byteCount: Int
-    package let hasAnimatedEntities: Bool
 
-    package init(byteCount: Int, hasAnimatedEntities: Bool) {
+    package init(byteCount: Int) {
         self.byteCount = byteCount
-        self.hasAnimatedEntities = hasAnimatedEntities
     }
 }
 

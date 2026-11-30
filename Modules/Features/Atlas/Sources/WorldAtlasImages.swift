@@ -14,13 +14,18 @@ package actor WorldAtlasImages {
 
     package init() {}
 
+    func readLease(root: URL, source: String, world: URL) throws -> WorldAtlasCache.Lease? {
+        try Task.checkCancellation()
+        return try WorldAtlasCache.readLease(root: root, source: source, world: world)
+    }
+
     package func loadProgressively(
         _ keys: [AtlasTileKey], root: URL, source: String, world: URL, retaining lease: WorldAtlasCache.Lease?, baseLevel: Int? = nil,
         publish: @MainActor @Sendable ([AtlasTileKey: WorldAtlasImage], WorldAtlasCache.Lease?) throws -> Void
     ) async throws -> [AtlasTileKey: WorldAtlasImage] {
         let lease =
             try lease.flatMap { $0.protects(root: root, source: source) ? $0 : nil }
-            ?? WorldAtlasCache.readLease(root: root, source: source, world: world)
+            ?? readLease(root: root, source: source, world: world)
         let store = try AtlasTileStore(directory: root, sourceKey: source, world: world)
         var result: [AtlasTileKey: WorldAtlasImage] = [:]
         var batch: [AtlasTileKey: WorldAtlasImage] = [:]
@@ -39,12 +44,7 @@ package actor WorldAtlasImages {
         return result
     }
 
-    package func load(_ keys: [AtlasTileKey], root: URL, source: String, world: URL) throws -> [AtlasTileKey: WorldAtlasImage] {
-        let store = try AtlasTileStore(directory: root, sourceKey: source, world: world)
-        return try load(keys, store: store, source: source)
-    }
-
-    private func load(_ keys: [AtlasTileKey], store: AtlasTileStore, source: String, allowMissing: Bool = false) throws -> [AtlasTileKey: WorldAtlasImage] {
+    private func load(_ keys: [AtlasTileKey], store: AtlasTileStore, source: String, allowMissing: Bool) throws -> [AtlasTileKey: WorldAtlasImage] {
         var result: [AtlasTileKey: WorldAtlasImage] = [:]
         for tile in keys.prefix(64) {
             try Task.checkCancellation()

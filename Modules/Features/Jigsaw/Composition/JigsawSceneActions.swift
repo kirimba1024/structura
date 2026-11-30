@@ -1,17 +1,39 @@
+import Assets
 import Foundation
 import Jigsaw
 import JigsawCore
 import Meshing
+import Minecraft
+import Workshop
+import WorldFiles
 import WorldModel
 
 extension DocumentSession {
+    private static let emptyJigsawMaterials = MaterialLibrary(
+        textures: [TexturePixels(name: "empty", rgba: [UInt8](repeating: 255, count: TexturePixels.byteCount))], layers: [:])
+
     var isJigsawAssembly: Bool { jigsawScene?.projectID == application.jigsaw.identifier }
+
+    func openEmptyJigsawScene() {
+        guard jigsawEmptyDocument == nil, !closing, !exit.busy, !application.resourcesChanging else { return }
+        do {
+            let value = IsolateSpace.empty(dataVersion: MinecraftTarget.dataVersion)
+            let file = FileManager.default.temporaryDirectory.appendingPathComponent("Jigsaw.nbt")
+            let source = try StructureSource(value: value, file: file)
+            let child = DocumentSession(options: options, application: application, role: .jigsaw(nil))
+            jigsawEmptyDocument = child
+            child.open(file, preparedMaterials: sceneMaterials ?? isolatedDocument?.sceneMaterials ?? Self.emptyJigsawMaterials, preparedStructure: source)
+        } catch {
+            issues.report("Unable to prepare Jigsaw: " + error.localizedDescription)
+        }
+    }
 
     func showJigsawAssembly() {
         runJigsawCommand { try await self.showJigsawAssemblyNow() }
     }
 
     func generateJigsawAssembly(seed: Int64? = nil) {
+        guard application.jigsaw.generationUnavailable == nil else { return }
         runJigsawCommand {
             try await self.application.jigsaw.generateAssembly(seed: seed).value
             try await self.showJigsawAssemblyNow()
@@ -32,20 +54,29 @@ extension DocumentSession {
             workshop.showJigsaw(from: self)
             return
         }
-        let previous = root.jigsawAssemblyDocument
         let prepared = try await workspace.prepareScene()
         try Task.checkCancellation()
         guard workspace.identifier == project, workspace.revision == revision, !root.closing else { throw CancellationError() }
+        guard let value = workspace.project else { throw CancellationError() }
+        try await installJigsawPresentation(value, prepared: prepared, project: project, revision: revision, details: workspace.variationDetails) {}
+    }
+
+    func installJigsawPresentation(
+        _ value: JigsawProject, prepared: JigsawScene, project: UUID, revision: UInt64, details: String,
+        accept: @escaping @MainActor () -> Void
+    ) async throws {
+        let root = applicationRoot
+        let previous = root.jigsawAssemblyDocument
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("Structura/Assembly.nbt")
         let materials = sceneMaterials ?? root.sceneMaterials ?? previous?.sceneMaterials
-        let source = try await workspace.sceneSource(prepared, file: file)
+        let source = try await application.jigsaw.sceneSource(prepared, file: file)
         let child = DocumentSession(
             options: root.options, application: application,
             role: .jigsaw(
                 .init(
                     projectID: project, revision: revision, origin: prepared.origin, connections: prepared.connections,
-                    seed: workspace.project?.assembly?.customized == true ? nil : workspace.project?.assembly?.seed,
-                    details: workspace.variationDetails)))
+                    seed: value.assembly?.customized == true ? nil : value.assembly?.seed,
+                    details: details)))
         child.dialogs.window = root.dialogs.window
         child.open(file, preparedMaterials: materials, preparedStructure: source)
         do {
@@ -56,12 +87,13 @@ extension DocumentSession {
             }
             try Task.checkCancellation()
             guard child.renderer != nil, child.sceneBounds != nil else { throw WorldError.invalid(child.details) }
-            guard workspace.identifier == project, workspace.revision == revision, !root.closing else { throw CancellationError() }
+            guard !root.closing else { throw CancellationError() }
             child.sceneViewportSize = root.workshop.activeEditor?.sceneViewportSize ?? sceneViewportSize
             if let previous, let scene = previous.jigsawScene, scene.projectID == project {
                 child.camera = previous.camera
                 child.camera.position += scene.origin.vector - prepared.origin.vector
             }
+            accept()
             root.jigsawAssemblyDocument = child
             workshop.showJigsaw(from: self)
             child.startSelecting()

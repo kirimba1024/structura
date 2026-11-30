@@ -70,11 +70,11 @@ extension PlayerSession {
         }
     }
 
-    package func acceptInventoryInput(for id: String) async throws {
+    package func acceptInventoryInput(for id: String, acceptedForSave: Bool = false) async throws {
         guard chosen == id, hasUnacceptedInput(for: id) else { return }
         let prepared = try await prepareInput(for: id)
         guard let before = acceptedData(for: id), let player = documentData(for: id) else { throw CancellationError() }
-        _ = try PlayerStorage.rootKeepingVersion(player, prepared.root)
+        _ = try PlayerStorage.rootForEdit(player, prepared.root)
         try prepared.accept(
             current: { self.documentText(for: id) ?? "" },
             update: { value in
@@ -83,7 +83,8 @@ extension PlayerSession {
         if before.player.player != prepared.root {
             await acceptedChange?(
                 PlayerChange(
-                    player: player.replacing(prepared.root), before: before.text, after: prepared.text, beforeValue: before.player.player))
+                    player: player.replacing(prepared.root), before: before.text, after: prepared.text, beforeValue: before.player.player,
+                    acceptedForSave: acceptedForSave))
         }
     }
 }

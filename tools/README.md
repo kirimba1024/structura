@@ -403,12 +403,13 @@ python3 tools/minecraft/object-gallery.py --output /tmp/structura-object-gallery
 ./dev run --world /tmp/structura-object-gallery-new --no-cache
 ```
 
-`minecraft/extract-entity-animations.py --mappings <client.txt> --output <новая-папка>`
-снимает 37 игровых AnimationDefinition 1.21.1 и независимые кадры JVM, включая
-процедурные Idle/Walk и корень Hurt/Death. Использует установленный проверенный
-клиент без копии JAR, окон и симуляции мира; JVM ограничена 256 МиБ и двумя CPU.
-`--mappings` указывает заранее разрешённый официальный client.txt; инструмент
-ничего не скачивает. В проект входят только компактный каталог и численные fixtures.
+`minecraft/extract-entity-poses.py --output <новая-папка>` снимает сохранённые
+позы и renderer-матрицы из установленного клиента 1.21.1. Выбрать нужный вход
+можно через `--riding-poses`, `--saved-look`, `--special-roots`, `--death-roots`,
+`--named-roots` или `--sleeping-roots`. `--pose-traits` воспроизводит перечень
+любимых предметов Piglin для его сохранённой позы. `extract-experience-orb.py`
+снимает UV, размер и цвет сферы опыта при нулевой фазе. Проверки используют
+локальный клиент и готовые fixtures.
 
 `minecraft/extract-spawner-pose.py --output <новая-папка>` снимает трансформ
 нулевой фазы самого renderer спавнера: 11 размеров семи видов, включая детёнышей.

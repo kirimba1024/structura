@@ -14,7 +14,6 @@ final class EntityRemovalShapeTests: XCTestCase {
         ]
         let cases: [(SelectionShape, Int, Set<BlockPosition>?, Set<Int>)] = [
             (.box, 1, nil, [0, 1, 2, 3, 4]),
-            (.hollow, 1, nil, [0, 1, 2, 3, 4]),
             (.ellipsoid, 1, nil, [0, 2, 3, 4]),
             (.cylinder, 1, nil, [0, 2, 3, 4]),
             (.shell, 1, nil, [1, 2, 3]),

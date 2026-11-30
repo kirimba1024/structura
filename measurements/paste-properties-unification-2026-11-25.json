@@ -1,0 +1,155 @@
+{
+  "task": "UNIFY26",
+  "date": "2026-11-25",
+  "status": "completed; targeted scope verified",
+  "decision": "docs/decisions/0702-paste-and-properties-entrypoints.md",
+  "behavior": [
+    "One Paste options name, state and opening route; one Properties name and shared data editor for search results.",
+    "Exact item field, saved-player profile and separate player Save preserved.",
+    "Unused Study selection / Edit selected object commands and old opening wrappers removed; I and U keep their canonical actions.",
+    "Standalone Extrude removed end to end; layers use Copy/Paste with total Copies 1..129 and signed XYZ Step.",
+    "Accepted repeated Paste selects its complete extent; one Undo restores blocks and prior selection/mask.",
+    "Sparse omissions and occupied destination holes, typed NBT/states, entity identities, six directions, Preview/Immediate and Save/reopen covered."
+  ],
+  "verification": {
+    "full_block": {
+      "command": "./dev test EditLimitsTests BrushInputValidationTests CopyContentOwnershipTests PasteRepetitionWorkflowTests PasteRepetitionPreviewTests SearchWorkspaceTests SelectionActionsTests UI30RevisionTests/testObjectEditingStaysWithSelectAndTheFormerStructureCommandOpensOnlyIsolate UI30RevisionTests/testIndependentRoomPreservesTheSourcePreviewPoseAndPendingFieldsOnEntryAndReturn IndividualWorkflowTests/testIndividualMovesBetweenParentAndWorkshopWithoutLosingTheTemplate IndividualWorkflowTests/testWorldIndividualEntersANewStructureWithoutAFileDialogAndReturnsWithACopy IndividualWorkflowTests/testInspectAndIsolateShortcutsUseTheCanonicalWorkspacesAndRespectTextFocus PatternExpansionTests StampPlacementTests ReplacementFormInterfaceTests/testPasteOptionsKeepTheSelectionSceneAndRepeatedCopyControlsVisibleInTheSmallViewport CompactPaintContextTests/testCatalogKeepsItsStartWhenContentChangesWithoutOpeningSelectionOrNumericFields WorkspaceToolDockTests/testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen InterfaceTests/testSearchQueryAndResultActionsKeepTheirPositionsWhenChoosingAMatch InterfaceTests/testSelectionActionsKeepOnePropertiesEntryAndAllCommandsReachable PasteWorkflowTests PreparedClipboardWorkflowTests/testPreparedCopiesRespectCellsAndShapeAndKeepSourceCoordinates DataEntryBoundaryTests/testPlayerListRoutesToTheSharedFormWithPendingSlotAndSeparateSave",
+      "run": "build/dev/runs/20261125T092120.897374Z-10d11b",
+      "status": "changed",
+      "pid": 27346,
+      "seconds": 59.348,
+      "source_sha256": "47c78ea4c914280a507242420861f40b995f4cc639442534e0e4c2bcaf5e7ac4",
+      "head": "5e5505344f2a35543af42d7c74d1a1d2eb70be52",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "seconds": 6.427,
+          "passed": 10,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 52.541,
+          "passed": 69,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "changed_sources": [
+        "Modules/Engine/Meshing/Tests/EntityBudgetContinuityAuditTests.swift",
+        "Modules/Engine/Streaming/Tests/RelightNeighborCacheBugTests.swift"
+      ],
+      "evidence": "Values read from completed run.json and execution output before shared five-run retention pruned the directory. All 79 tests passed; only these two unrelated unselected audit tests changed, so the global run status remains changed."
+    },
+    "frozen_regression": {
+      "command": "test SearchWorkspaceTests/testPropertiesOfSavedPlayerResultsKeepTheirProfileAndExactInventoryPath",
+      "status": "passed",
+      "pid": 29066,
+      "seconds": 9.353,
+      "source_sha256": "be99d991fc136a95cdf8b8621ceb7381bb4f9b494940f252dea662f116785024",
+      "head": "a816051e234b1d6d3ddd544ff68142ed60e39de9",
+      "sources_unchanged": true,
+      "run": "<PROJECT>/build/dev/runs/20261125T092524.328902Z-491fd1",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 29071,
+          "seconds": 8.991,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 207324094464,
+            "build_bytes": 13910601728,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    "current_hash_review": {
+      "unchanged_touched_swift_files": 33,
+      "later_concurrent_files": [
+        "Modules/Features/Editing/Composition/ToolWorkspace.swift",
+        "Modules/Shell/Sources/App/WorkspaceToolDock.swift"
+      ],
+      "review": "Both later changes belong to another task: availability guards/reasons for Structure bounds. The Paste options state/name/routes and removal of extrusion were re-read and remain intact. These Bounds changes are outside this task and its verification claim."
+    },
+    "scope": "79 targeted headless Debug checks passed, plus one frozen saved-player/item Properties regression. No full-project, live-window, Release or ASan claim.",
+    "queue": "Existing shared tools/dev.py runner, with runtime blocking flock wait only. Normal commands, source guard, two jobs, cache and budget checks retained."
+  },
+  "retries": [
+    {
+      "run": "build/dev/runs/20261125T091154.763719Z-96b513",
+      "pid": 24350,
+      "seconds": 63.391,
+      "passed": 78,
+      "failed": 1,
+      "reason": "New player inventory test omitted the existing includesPlayers opt-in. Test setup corrected."
+    },
+    {
+      "run": "build/dev/runs/20261125T091956.093864Z-0d5d23",
+      "reason": "A newly added unrelated EntityBudgetContinuityAuditTests failed compilation. Its author corrected .intArray to .ints and the map return type; this task did not edit it."
+    }
+  ],
+  "tested_source_files_sha256": {
+    "Modules/Engine/Document/Sources/PlacementPlan.swift": "4c7268382a9abce70069d3691d73d284dfbc918a73b01031ab0fa7ac795a7627",
+    "Modules/Engine/Document/Tests/EditLimitsTests.swift": "63e28b9adbe2b1075fcfdc8c49dccf9362157d35c422d62d249e2754fdfdb968",
+    "Modules/Engine/Voxel/Sources/EditLimits.swift": "5c1a65d27314e81782abc67411740ba79e8097423030eb8210955ce6961ba25b",
+    "Modules/Engine/Voxel/Sources/BrushStroke.swift": "c34ecff47c5cc0fd062386b065a938a9d0ba545d6b4b2f7bff5a46cb4caf7101",
+    "Modules/Engine/Voxel/Tests/BrushInputValidationTests.swift": "725d740c9c8e8d47f7e9136801b7c2e294b880bae0e25fb21119576e4e21ea8a",
+    "Modules/Features/Editing/Sources/EditingBrushModel.swift": "17879af451997731b5132144d7bd5158b4981d9c8a69666880f0d4a80002594a",
+    "Modules/Features/Editing/Sources/EditingBrush.swift": "5ff6e529693871d3a9a7dbe58fa4d4134e004fce69e7a0f51436741895d7d99c",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "fa6dbbbff3ec18d1f52a1fb23eb5b64d03a70ebaca156fca70161953d0815573",
+    "Modules/Features/Editing/Sources/PatternExpansion.swift": "37f3839949ad9904fc4f7caede8ac029a008e4cd78ddbbe9bba19bf766278bed",
+    "Modules/Features/Editing/Sources/StructureStampStroke.swift": "0d42b96667be61ff8c7ff2e6b0e25d6b8714e88be7b8fc319e0267858ca0c187",
+    "Modules/Features/Editing/Composition/ToolWorkspace.swift": "49158138f5feb6bc316c840061503f58177a4ed306920da9c0be35084e92646f",
+    "Modules/Features/Editing/Composition/EditingPanel.swift": "c5ce7f617e9000c3530b1e2023c205d22051a6c3732bdca1dbdbaf9f95ca9147",
+    "Modules/Features/Editing/Composition/SelectionEditor.swift": "6d1d5ef3ee26e5e19043071b1016519ebf6571bfe06568eb42a876a36df12e1f",
+    "Modules/Features/Editing/Composition/PlacementSettings.swift": "7c79cf067c25f7ebc1103bc521dc84f5553cdaa4a5a1c41a87e6ee3745b910cd",
+    "Modules/Features/Editing/Composition/ClipboardPanel.swift": "c3955dc6ae39a2b1617a75feb5738a8b778b88958d5f80bd07fb3339580b4e81",
+    "Modules/Features/Editing/Composition/ReplaceSelectionPanel.swift": "052c8e30bdc145b02728c53fd9d216ea29703333c9838b29a7eb10fbebd15de2",
+    "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift": "ebb6149aa0605125a06238297bfadaf0a018fd5a338380a3fac6620421930a26",
+    "Modules/Shell/Sources/App/ApplicationMenu.swift": "cf5f8ac100455dcaabfe33c54c3d8c527d6153a7d8637a90a11095147f3a0e84",
+    "Modules/Shell/Sources/App/WorkspaceInspector.swift": "8b97f59408d89fcb7bcadabae96eed1bc96f0caf54252b5c17de2a5771d67f34",
+    "Modules/Shell/Sources/App/SelectionMenuPresenter.swift": "e20ce2762f370bad6bd9820c5f87a8eb53c302d24b318b4976e286d5c2214d91",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "a96a852486d62d6b10510b61143930a46f6946d735b55676023d21cc61dfb3e7",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "fed8ab72df20c5ee9a1de0ad7f71a034d9b661a61a4724ef8dde036f9632ac89",
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "713a282de5e1195293d03873451961996b28c0403c3faff09545078a4d75fb44",
+    "Modules/Shell/Tests/UI30RevisionTests.swift": "15f2c64d3a59cd1757921e6e4d5b202deedcc323132ab6fa2188b219b81bda35",
+    "Modules/Shell/Tests/IndividualWorkflowTests.swift": "6225eeef8bf1977e669c6ad671afb6a09d79992774488f95a18b48697a4c9387",
+    "Modules/Shell/Tests/InterfaceTests.swift": "8e2a651269efbac84857b9707d238ff80ee59304563426b3284d2fc5e2216181",
+    "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "2d0320a5d8b55caeae1fb6c9ed1b9777ff290ad06204a16e5f985a3f8b30f8eb",
+    "Modules/Shell/Tests/PatternExpansionTests.swift": "8f9c75b797eaa1010c65d2daa91848d317724b045edcbc4ae42d86a5fd2daced",
+    "Modules/Shell/Tests/ToolCoverageTests.swift": "74fce0de0663fc654ab5ab063afe685fb03ec53d112d7989af15833acfb89228",
+    "Modules/Shell/Tests/ReplacementFormInterfaceTests.swift": "6af6159ade48582da66217e87836d18ffae1f5c8d7393837a80591b84aed6e0d",
+    "Modules/Shell/Tests/CompactPaintContextTests.swift": "f87a5eded3e82fb8049db3f36000de892e7a20c2433b62be190d8f2bbfbf71a2",
+    "Modules/Shell/Tests/SelectionActionsTests.swift": "708030313b1e93337cabc604ab8424ddf0e92a5bf671a38292395b0f0e354c48",
+    "Modules/Shell/Tests/SearchWorkspaceTests.swift": "e541fe372db34a19d4c1cc1b08ea3a35c685695d177b39f1b9be1f2bbafea5ce",
+    "Modules/Shell/Tests/PasteRepetitionWorkflowTests.swift": "bb1bbead5ca7c672ad79859b68017ef9d741fb26ad903123778cbab6ddde588a",
+    "Modules/Shell/Tests/PasteRepetitionPreviewTests.swift": "1864621105aa0939c63c4a30b1154728beadcb3921fd4967f0dd7376423a420c"
+  },
+  "later_concurrent_files_sha256": {
+    "Modules/Features/Editing/Composition/ToolWorkspace.swift": "118f17bd6be5af12dae1b8ee39f6cb9fec9361304cff22c53e5bcda1e59ee68d",
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "c76e5bdedddcf2d01db393ce053cce934a2c4ff31f419bf19e3844baeca87d9e"
+  },
+  "resources": {
+    "preflight_free_kib": 202400000,
+    "preflight_build_kib": 13584196,
+    "maximum_jobs": 2,
+    "paste_copies": 129,
+    "gesture_copies": 64,
+    "command_parts": 130,
+    "command_cells": 4194304,
+    "command_columns": 128
+  }
+}

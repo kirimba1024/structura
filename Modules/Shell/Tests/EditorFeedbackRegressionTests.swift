@@ -205,24 +205,6 @@ import simd
         await parent.shutdown()
     }
 
-    func testPlainBlockUsesBrushInsteadOfOfferingAnEmptyDataCopy() async throws {
-        let fixture = try EditorFeedbackFixture()
-        defer { fixture.remove() }
-        let editing = try await open(fixture)
-        let session = fixture.session
-        session.choosePaletteTab(.effects)
-        editing.choose(.init(x: 1, y: 0, z: 1), extending: false)
-        session.openDataEditor()
-        await editing.waitForDataChange()
-        XCTAssertFalse(editing.objectModel.inspectedObject)
-        session.useSelectedBlockForPainting()
-        XCTAssertTrue(session.showsScene)
-        XCTAssertEqual(editing.materialModel.blockIdentifier, "minecraft:stone")
-        XCTAssertEqual(editing.brushModel.pointerTool, .paint)
-        XCTAssertEqual(session.paletteTab, .blocks)
-        await session.shutdown()
-    }
-
     func testBuildGridIsBoundedAndUnknownColumnsCannotBecomePlacementSpace() async throws {
         let bounds = BlockSelection(.zero, .init(x: 15, y: 15, z: 15))
         let grid = GuideLines(chunks: false, sections: false, height: 0...15, buildPlane: bounds).vertices(camera: .zero)

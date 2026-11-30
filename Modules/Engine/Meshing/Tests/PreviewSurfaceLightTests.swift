@@ -127,7 +127,11 @@ final class PreviewSurfaceLightTests: XCTestCase {
         let expected = Set(points[face])
         var matching: [[PreviewVertex]] = []
         for start in stride(from: 0, to: geometry.vertices.count, by: 6) {
-            let vertices = Array(geometry.vertices[start..<start + 6])
+            let vertices = (start..<start + 6).map { index in
+                let vertex = geometry.vertices[index]
+                let point = SIMD3<Float>(geometry.position(at: index) - geometry.origin.vector)
+                return PreviewVertex(position: SIMD4(point, vertex.position.w), texture: vertex.texture, color: vertex.color)
+            }
             guard vertices.allSatisfy({ RenderPreviewMode(UInt32($0.texture.w)) == UInt32(RenderPreviewCommitted) }) else { continue }
             let actual = Set(vertices.map { SIMD3($0.position.x, $0.position.y, $0.position.z) })
             if actual == expected { matching.append(vertices) }

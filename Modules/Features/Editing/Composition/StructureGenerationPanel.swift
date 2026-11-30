@@ -16,6 +16,7 @@ struct StructureGenerationPanel: View {
             }
         }.disabled(reason: unavailable)
             .onChange(of: editing.generationModel.profile) { _, _ in editing.refreshGeneration() }
+            .onChange(of: editing.generationModel.domeTerrainReach) { _, _ in editing.refreshGeneration() }
             .onChange(of: editing.generationModel.seed) { _, _ in editing.refreshGeneration() }
             .onChange(of: editing.generationModel.selectedGenerator) { _, _ in editing.refreshGeneration() }
     }
@@ -71,7 +72,7 @@ struct StructureGenerationPanel: View {
                     .hoverHint("Dome seam\nReserve this glass-shell width around the ground so a matching dome can join it. Expand to change the shell layers.")
             } else {
                 parameter(
-                    "Terrain reach", value: $generation.profile.depth, range: 4...96,
+                    "Terrain reach", value: $generation.domeTerrainReach, range: 4...96,
                     detail: "Distance to search below the expected ground for the dome foundation, in blocks.")
                 glassParameters
             }

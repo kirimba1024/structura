@@ -68,12 +68,12 @@ package struct NBTPropertiesPanel: View {
                     }
                 }.padding(8).frame(maxWidth: .infinity, alignment: .leading).background(Appearance.input).border(Appearance.muted, width: 1)
             }
-            if input.hasChanges {
+            if input.hasChanges(in: focusPath) {
                 PixelActionGroup {
                     IconActionButton(
                         "arrow.counterclockwise", title: "Reset fields",
-                        detail: "Discard the unaccepted property fields for this object. Accepted document edits stay unchanged."
-                    ) { input.discard() }
+                        detail: "Discard the unaccepted properties shown here. Other fields and accepted document edits stay unchanged."
+                    ) { input.discard(in: focusPath) }
                 }
             }
             if !input.message.isEmpty, !input.fields.isEmpty { PanelNote(input.message) }

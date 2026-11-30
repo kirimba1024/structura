@@ -1,3 +1,4 @@
+import Concurrency
 import Diagnostics
 import MapsCore
 import Meshing
@@ -13,6 +14,68 @@ import XCTest
 @testable import WorldModel
 
 final class MapTextureUpdateTests: XCTestCase {
+    @MainActor func testBackgroundUploadPreparationPreservesTheDisplayedImageUntilInstallAndRejectsStaleWork() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let renderer = try MapMetalRenderer(device: device)
+        let first = frame(width: 32, height: 16)
+        let original = try renderer.snapshot(frame: first, region: first.region, width: 128, height: 64)
+        let source = renderer.uploadSource
+        var second = first
+        second.renderID = UUID()
+        second.textures = MapTextureGrid(indices: Array(repeating: 1, count: 512), tiles: [tile(180)])
+        var state = renderer.textureState
+        let update = try state.update(second)
+        let preparedState = state
+        let onMain = Mutex(false)
+        let worker = WorkPool(name: "Map upload preparation test", count: 1)
+        let upload = try await worker.runCancellable { check in
+            try source.prepare(update, state: preparedState) {
+                onMain.withLock { $0 = $0 || Thread.isMainThread }
+                try check()
+            }
+        }
+        XCTAssertFalse(onMain.withLock { $0 })
+        XCTAssertEqual(renderer.textureState.renderID, first.renderID)
+        XCTAssertEqual(renderer.uploads, 1)
+        XCTAssertEqual(try renderer.snapshot(frame: first, region: first.region, width: 128, height: 64).pixels, original.pixels)
+        try renderer.install(upload)
+        let actual = try renderer.snapshot(frame: second, region: second.region, width: 128, height: 64)
+        let expected = try MapMetalRenderer(device: device).snapshot(frame: second, region: second.region, width: 128, height: 64)
+        XCTAssertEqual(actual.pixels, expected.pixels)
+        XCTAssertNotEqual(actual.pixels, original.pixels)
+        XCTAssertThrowsError(try renderer.install(upload))
+        XCTAssertEqual(renderer.textureState.renderID, second.renderID)
+        XCTAssertEqual(renderer.uploads, 2)
+        XCTAssertEqual(try renderer.snapshot(frame: second, region: second.region, width: 128, height: 64).pixels, actual.pixels)
+    }
+
+    func testCancellingStagingCopyLeavesTextureAndDisplayedRevisionUntouched() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let renderer = try MapMetalRenderer(device: device)
+        let first = frame(width: 16, height: 16)
+        let original = try renderer.snapshot(frame: first, region: first.region, width: 64, height: 64)
+        var next = first
+        next.renderID = UUID()
+        next.pixels = Data(repeating: 200, count: first.pixels.count)
+        var state = renderer.textureState
+        let update = try state.update(next)
+        let checks = Mutex(0)
+        XCTAssertThrowsError(
+            try renderer.uploadSource.prepare(update, state: state) {
+                let count = checks.withLock {
+                    $0 += 1
+                    return $0
+                }
+                if count == 6 { throw CancellationError() }
+            }
+        ) { XCTAssertTrue($0 is CancellationError) }
+        XCTAssertEqual(renderer.textureState.renderID, first.renderID)
+        XCTAssertEqual(renderer.uploads, 1)
+        XCTAssertEqual(try renderer.snapshot(frame: first, region: first.region, width: 64, height: 64).pixels, original.pixels)
+        try renderer.install(renderer.uploadSource.prepare(update, state: state))
+        XCTAssertEqual(renderer.textureState.renderID, next.renderID)
+    }
+
     func testIncrementalAssemblyFeedsPartialGPUUploadsAndPreservesEveryOtherTile() throws {
         let geometry = try XCTUnwrap(frame(width: 32, height: 16).geometry)
         let parts = (0..<2).map { index in

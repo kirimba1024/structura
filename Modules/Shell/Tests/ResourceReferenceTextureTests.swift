@@ -94,7 +94,7 @@ import XCTest
         XCTAssertEqual(texture.png, image)
         XCTAssertEqual([texture.image.width, texture.image.height], [32, 96])
         XCTAssertLessThan(try XCTUnwrap(TexturePixel.read(texture.image, x: 1, y: 1)).rgba.w, 255)
-        session.sheet = .reference
+        session.sheet = nil
         let output = fixture.root.appendingPathComponent("original.png")
         await session.exportTexture(
             texture,
@@ -106,7 +106,7 @@ import XCTest
             })
         XCTAssertEqual(try Data(contentsOf: output), image)
         XCTAssertEqual(try Data(contentsOf: pack), originalPack)
-        XCTAssertEqual(session.sheet, .reference)
+        XCTAssertNil(session.sheet)
         XCTAssertEqual(try Data(contentsOf: fixture.file), source)
         let after = await editing.document.revision
         XCTAssertEqual(after, revision)
@@ -127,7 +127,7 @@ import XCTest
         try original.write(to: output)
         let issues = session.issues.issues.count
         let source = try Data(contentsOf: fixture.file)
-        session.sheet = .reference
+        session.sheet = nil
         var choices = 0
         await session.exportTexture(
             texture,
@@ -136,7 +136,7 @@ import XCTest
                 return nil
             })
         XCTAssertEqual(choices, 1)
-        XCTAssertEqual(session.sheet, .reference)
+        XCTAssertNil(session.sheet)
         XCTAssertEqual(session.issues.issues.count, issues)
         let shown = expectation(description: "Reference export destination held")
         var finish: CheckedContinuation<URL?, Never>?
@@ -162,7 +162,7 @@ import XCTest
                 XCTFail("Another sheet must keep its ownership")
                 return output
             })
-        session.sheet = .reference
+        session.sheet = nil
         await session.exportTexture(texture, choosing: { _ in fixture.root })
         XCTAssertEqual(session.issues.issues.count, issues + 1)
         let retiring = expectation(description: "Reference export held before closing")
@@ -244,14 +244,14 @@ import XCTest
         session.open(fixture.file, preparedMaterials: materials)
         await session.waitForOpening()
         XCTAssertNotNil(session.editing, session.details)
-        session.sheet = .reference
+        session.sheet = nil
         session.exportTexture(texture)
         dialogs.cancel()
         await fulfillment(of: [stale], timeout: 0.1)
         active.withLock { $0 = true }
         session.exportTexture(texture)
         await fulfillment(of: [current], timeout: 5)
-        XCTAssertEqual(session.sheet, .reference)
+        XCTAssertNil(session.sheet)
         await session.shutdown()
         await fixture.session.shutdown()
     }

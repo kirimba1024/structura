@@ -120,7 +120,7 @@ import XCTest
             let cowData: NBT = .compound(["id": .string("minecraft:cow"), "Pos": .list(type: 6, [.double(1), .double(70), .double(1)])])
             let cow = try XCTUnwrap(WorldEntity.read(.list(type: 10, [cowData])).first)
             editing.select(cow)
-            session.entityTransform.activate(.move, in: session)
+            session.entityTransform.activate(in: session)
             if fromMap {
                 session.selectMapEntity(MapEntity(name: "Player", position: try EntityTree.block(player.data), entity: player))
             } else {
@@ -138,6 +138,52 @@ import XCTest
             XCTAssertEqual(session.scenePlayer.entity.map(EntityPose.init)?.pitch, pose.pitch)
             XCTAssertNil(editing.preview)
             XCTAssertEqual(try Data(contentsOf: fixture.scenario.file), fixture.scenario.original)
+            await session.shutdown()
+        }
+    }
+
+    func testPendingPlayerMoveKeepsItsSceneSelectionUntilApplyOrCancel() async throws {
+        for apply in [false, true] {
+            let fixture = try PlayerTransformFixture()
+            defer { fixture.remove() }
+            try await fixture.open()
+            let session = fixture.session
+            let editing = try XCTUnwrap(session.editing)
+            let pose = try XCTUnwrap(fixture.pose)
+            let cowData: NBT = .compound([
+                "id": .string("minecraft:cow"), "Pos": .list(type: 6, [.double(4.5), .double(16), .double(4.5)]),
+            ])
+            let cow = try XCTUnwrap(WorldEntity.read(.list(type: 10, [cowData])).first)
+            let ray = BlockRay(origin: cow.position + SIMD3(0, 5, 0), direction: SIMD3(0, -1, 0), additionalEntities: [cow])
+            session.startSelecting()
+            editing.setApplyImmediately(false)
+
+            session.pickTarget(ray, extending: false)
+            await session.scenePlayer.waitUntilIdle()
+            XCTAssertEqual(editing.statusModel.message, "Apply or cancel the current preview first")
+            XCTAssertEqual(session.scenePlayer.selected?.id, fixture.scenario.player.id)
+            XCTAssertEqual(session.entityTransform.pose(in: session), pose)
+            XCTAssertNil(editing.selectedEntity)
+            XCTAssertTrue(EditorCommand.apply.enabled(in: session))
+
+            if apply {
+                let loading = Task { await session.players.loadIfNeeded() }
+                await fixture.gate.waitUntilStarted()
+                await fixture.gate.release()
+                await loading.value
+                await session.entityTransform.applyPlayer(in: session)
+                XCTAssertEqual(try EntityTree.position(SNBT.decode(session.players.text)), pose.position)
+            } else {
+                EditorCommand.cancel.perform(in: session)
+                await session.waitForPlayerGeometry()
+                XCTAssertEqual(session.scenePlayer.entity?.position, fixture.scenario.player.position)
+            }
+            XCTAssertFalse(session.entityTransform.hasPlayerPreview)
+            XCTAssertEqual(try Data(contentsOf: fixture.scenario.file), fixture.scenario.original)
+            session.pickTarget(ray, extending: false)
+            await session.scenePlayer.waitUntilIdle()
+            XCTAssertEqual(editing.selectedEntity, cow)
+            XCTAssertNil(session.scenePlayer.selected)
             await session.shutdown()
         }
     }
@@ -304,7 +350,7 @@ import XCTest
         session.showPlayer(scenario.player)
         await session.waitForPlayerGeometry()
         session.scenePlayer.selectDisplayed(editing: editing)
-        session.entityTransform.activate(.move, in: session)
+        session.entityTransform.activate(in: session)
         var changed = try XCTUnwrap(session.entityTransform.pose(in: session))
         changed.position = SIMD3(20.125, 72.75, -9.375)
         changed.yaw = 45

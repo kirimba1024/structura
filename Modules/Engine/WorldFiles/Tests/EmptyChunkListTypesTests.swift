@@ -29,9 +29,38 @@ final class EmptyChunkListTypesTests: XCTestCase {
                     _ = try await document.save()
                     XCTAssertEqual(try fixture.root()[key], empty, "Undo: \(version), \(key), tag \(kind)")
                     let source = try XCTUnwrap(AnvilReader(world: fixture.world).source(SaveWorldFixture.neighbor))
-                    XCTAssertEqual(try AnvilReader.payload(source), fixture.neighborPayload)
+                    let payload = try AnvilReader.payload(source)
+                    var actualReader = NBTReader(payload)
+                    var originalReader = NBTReader(fixture.neighborPayload)
+                    let actual = try actualReader.read()
+                    let original = try originalReader.read()
+                    if payload != fixture.neighborPayload {
+                        XCTAssertEqual(actual["isLightOn"], .byte(0))
+                        for section in actual["sections"]?.items ?? [] {
+                            XCTAssertNil(section["SkyLight"])
+                            XCTAssertNil(section["BlockLight"])
+                        }
+                    }
+                    XCTAssertEqual(try excludingLight(actual), try excludingLight(original), "\(version), \(key), tag \(kind)")
                 }
             }
         }
     }
+
+    private func excludingLight(_ root: NBT) throws -> NBT {
+        var fields = try SaveWorldFixture.fields(root)
+        fields["isLightOn"] = nil
+        if case .list(let type, let sections)? = fields["sections"] {
+            fields["sections"] = .list(
+                type: type,
+                try sections.map { section in
+                    var values = try SaveWorldFixture.fields(section)
+                    values["SkyLight"] = nil
+                    values["BlockLight"] = nil
+                    return .compound(values)
+                })
+        }
+        return .compound(fields)
+    }
+
 }

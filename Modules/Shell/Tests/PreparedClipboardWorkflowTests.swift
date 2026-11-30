@@ -13,7 +13,14 @@ import XCTest
     private let selection = BlockSelection(.init(x: 1, y: 0, z: 1), .init(x: 7, y: 3, z: 7))
 
     private func prepare(_ mode: Int, in editing: EditingSession) {
-        if mode == 2 { editing.copyProtectedSpace(.envelope) } else { editing.preparePlacementClipboard(trimOnly: mode == 0) }
+        if mode == 2 {
+            editing.prepareProtectedSpace(.envelope)
+        } else if mode == 0 {
+            editing.trimCopyMargins = true
+            editing.copy()
+        } else {
+            editing.preparePlacementClipboard(trimOnly: false)
+        }
     }
 
     func testPreparedCopiesRespectCellsAndShapeAndKeepSourceCoordinates() async throws {
@@ -105,7 +112,8 @@ import XCTest
         let editing = try XCTUnwrap(fixture.session.editing)
         let source = try await editing.document.readSelection(selection)
         editing.select(selection)
-        editing.preparePlacementClipboard(trimOnly: true)
+        editing.trimCopyMargins = true
+        editing.copy()
         await editing.waitForAction()
         let copied = try XCTUnwrap(editing.clipboard)
         let origin = try XCTUnwrap(editing.clipboardOrigin)
@@ -170,7 +178,7 @@ import XCTest
             var requests = 0
             var completed = 0
             editing.clipboardWillCopy = { requests += 1 }
-            editing.clipboardCopied = { _ in completed += 1 }
+            editing.clipboardCopied = { _, _ in completed += 1 }
             let release = DispatchSemaphore(value: 0)
             let started = expectation(description: "Preparation worker held")
             defer { release.signal() }

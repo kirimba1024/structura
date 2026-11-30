@@ -17,7 +17,7 @@ import XCTest
         let result = try await WorkPool.inventory.run {
             let client = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(
                 "Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar")
-            return try CommandArtworkStore.load(client: client, materials: TestResources.java1211Materials(), tint: SIMD3(38, 59, 48))
+            return try CommandArtworkStore.load(client: client, tint: SIMD3(38, 59, 48))
         }
         cached = result
         return result
@@ -30,17 +30,18 @@ final class ClientArtworkTests: XCTestCase {
         XCTAssertTrue(
             owners.contains { PixelUI.bundle.bundleURL.standardizedFileURL.path.hasPrefix($0) },
             "Command artwork must be embedded in the application or test bundle")
+        let resources = try XCTUnwrap(PixelUI.bundle.resourceURL)
+        for path in ["CommandArt/custom", "CommandArt/menu"] {
+            XCTAssertFalse(FileManager.default.fileExists(atPath: resources.appendingPathComponent(path).path), path)
+        }
         let result = try await WorkPool.inventory.run {
-            try CommandArtworkStore.load(client: nil, materials: nil, tint: SIMD3(38, 59, 48))
+            try CommandArtworkStore.load(client: nil, tint: SIMD3(38, 59, 48))
         }
         XCTAssertEqual(result.issues, [])
-        for name in [
-            "folder", "structura.save", "trash", "doc.on.doc", "doc.on.clipboard", "move.3d", "cursorarrow", "eraser", "camera", "eyedropper",
-            "slider.horizontal.3", "checkmark", "xmark",
-        ] {
-            XCTAssertNotNil(result.images.regular[name], name)
+        XCTAssertEqual(Set(result.images.regular.keys), ["pawprint", "pawprint.fill", "speaker.slash.fill"])
+        for name in ["folder", "structura.save", "cursorarrow", "eraser", "mountain.2"] {
+            XCTAssertNil(result.images.regular[name], name)
         }
-        XCTAssertNil(result.images.regular["puzzlepiece.extension"])
     }
 
     func testOnlyRequestedClientImagesAreReadAndInvalidPNGDoesNotHideValidArt() throws {
@@ -80,17 +81,12 @@ final class ClientArtworkTests: XCTestCase {
         XCTAssertEqual(result.issues, ["Missing Minecraft interface glyph: X"])
     }
 
-    func testCompositionPreservesReadyPixelsAtIntegerScaleAndQuarterTurns() {
+    func testStatusArtworkPreservesPixelsAtIntegerScaleAndKeepsAlpha() {
         let icon = ObjectIcon(width: 2, height: 1, pixels: [255, 0, 0, 255, 0, 255, 0, 255], outlined: false)
-        let turned = ClientArtwork.compose([.init(icon, side: 2, turn: 1)], side: 2)
-        XCTAssertEqual(turned.pixels, [0, 0, 0, 0, 255, 0, 0, 255, 0, 0, 0, 0, 0, 255, 0, 255])
-        let big = ClientArtwork.compose([.init(icon, side: 4)], side: 4)
+        let big = ClientArtwork.resized(icon, side: 4)
         XCTAssertEqual(Array(big.pixels[4 * 4..<6 * 4]), [255, 0, 0, 255, 255, 0, 0, 255])
-        let over = ClientArtwork.compose(
-            [
-                .init(ObjectIcon(width: 1, height: 1, pixels: [0, 0, 255, 255], outlined: false), side: 1),
-                .init(ObjectIcon(width: 1, height: 1, pixels: [255, 0, 0, 128], outlined: false), side: 1),
-            ], side: 1)
-        XCTAssertEqual(over.pixels, [128, 0, 127, 255])
+        let translucent = ObjectIcon(width: 1, height: 1, pixels: [255, 0, 0, 128], outlined: false)
+        XCTAssertEqual(ClientArtwork.resized(translucent, side: 1).pixels, translucent.pixels)
+        XCTAssertEqual(ClientArtwork.resized(translucent, side: 1, tint: SIMD3(0, 100, 200)).pixels, [0, 100, 200, 128])
     }
 }

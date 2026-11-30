@@ -1,0 +1,43 @@
+{
+  "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+  "command": "test IsolateTransferWorkflowTests/testReopenOfTheSameIsolateReadsAfterSaveAndKeepsThePreviousRoomOnCancel OpenReplacementTests/testWorldOpenKeepsIsolateVisibleThroughFailureAndCancelAndSwitchesOnSuccess OpenReplacementTests/testFailedOpenStructureRetriesAndBrowsesFromTheRetainedIsolate OpenReplacementTests/testBrowseAfterFailedLocateRetainsTheOriginalRecentWorld OpenReplacementTests/testLitematicOpenOffersRegionChoiceOnlyWhenCombiningRegionsFails StructureBoundsWorkflowTests/testPassengerInAdjacentStorageColumnProducesATrimOverlay SemanticTaskBoundaryTests/testLayersOpenedFromWorldUseLocalYThroughApply FirstSaveWorkflowTests/testFirstSaveToolbarAndFileMenuShareThePreviewRestriction",
+  "pid": 13867,
+  "source_sha256": "2a5ac85a8aa7a74fe3f708217afec33cd1d7c5e2948ab4f895cd6cc8c9f98f5b",
+  "sources_unchanged": true,
+  "status": "failed",
+  "seconds": 26.794,
+  "date": "2026-11-28",
+  "scope": {
+    "workflow_review": [
+      10,
+      11,
+      12,
+      14,
+      40,
+      47,
+      50
+    ],
+    "configuration": "Debug offscreen"
+  },
+  "log": "build/dev/runs/20261128T184437.471043Z-7bbc0c/tests.log",
+  "cases": {
+    "FirstSaveWorkflowTests/testFirstSaveToolbarAndFileMenuShareThePreviewRestriction()": "Passed",
+    "IsolateTransferWorkflowTests/testReopenOfTheSameIsolateReadsAfterSaveAndKeepsThePreviousRoomOnCancel()": "Passed",
+    "OpenReplacementTests/testBrowseAfterFailedLocateRetainsTheOriginalRecentWorld()": "Failed",
+    "OpenReplacementTests/testFailedOpenStructureRetriesAndBrowsesFromTheRetainedIsolate()": "Passed",
+    "OpenReplacementTests/testLitematicOpenOffersRegionChoiceOnlyWhenCombiningRegionsFails()": "Failed",
+    "OpenReplacementTests/testWorldOpenKeepsIsolateVisibleThroughFailureAndCancelAndSwitchesOnSuccess()": "Passed",
+    "SemanticTaskBoundaryTests/testLayersOpenedFromWorldUseLocalYThroughApply()": "Passed",
+    "StructureBoundsWorkflowTests/testPassengerInAdjacentStorageColumnProducesATrimOverlay()": "Passed"
+  },
+  "failures": {
+    "12": "Browse after failed Locate missed the five-second wait for the replacement to finish. The separate Browse after Open structure passed.",
+    "14": "The offscreen Litematic alert exposed no popup to the test presenter. Accepting the default opened Left instead of the intended Right."
+  },
+  "bounds_package_verification": {
+    "command": "./dev test StructureBoundsEntityTests StructureBoundsTests StructureEntityPreservationTests ExternalEntityPlacementBugTests --package-build-system native",
+    "pid": 11802,
+    "source_sha256": "43571018603f885e62ca776262540557fbb224555ac841e555e86f255f06b2b4",
+    "passed": 13
+  }
+}

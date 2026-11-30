@@ -71,7 +71,7 @@ struct FullRouteMapReport: Codable, Sendable {
             }
             let backingURL = await editing.document.persistence?.url
             guard backingURL?.standardizedFileURL.resolvingSymlinksInPath() == world.standardizedFileURL.resolvingSymlinksInPath() else {
-                throw WorldError.invalid("The route did not open its temporary world")
+                throw WorldError.invalid("The route did not open its requested world")
             }
             let dimensions = CGSize(width: width, height: height)
             let targets = try (0..<RenderingResources.frameSlots).map { _ in try SceneCapture.texture(in: opened, width: width, height: height) }

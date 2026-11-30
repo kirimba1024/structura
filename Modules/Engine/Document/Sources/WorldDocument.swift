@@ -16,6 +16,7 @@ package actor WorldDocument {
     package var savedFiles: [SavedFileChange] = []
     package var view = DocumentView() { didSet { cachedContent = nil } }
     var cachedHistory: DocumentHistory?
+    var structureBoundsCache: StructureBoundsSnapshot?
     private var cachedContent: (digest: Data, pages: Int)?
     private static let emptyDigest = DocumentView().stateDigest
     package var operation: UUID?
@@ -30,6 +31,7 @@ package actor WorldDocument {
     package var saveBarrier = false
     package var savingCursor: Int?
     package var idleWaiters: [CheckedContinuation<Void, Never>] = []
+    var saveBarrierWaiters: [CheckedContinuation<Void, Never>] = []
 
     package init(
         world: URL, bounds: BlockSelection? = nil, context: (any DocumentContext)? = nil, persistence: (any DocumentBacking)? = nil,
@@ -45,7 +47,7 @@ package actor WorldDocument {
     }
 
     package func snapshot() -> DocumentView { view }
-    func referenceScope() async throws -> ObjectAnchors.Scope {
+    package func referenceScope() async throws -> ObjectAnchors.Scope {
         let context = context
         return try await files.run { try context?.referenceScope() ?? .structure }
     }
@@ -74,14 +76,74 @@ package actor WorldDocument {
         if operation != nil { await withCheckedContinuation { idleWaiters.append($0) } }
     }
 
-    package func copy(_ selection: BlockSelection, id: UUID, check: @escaping @Sendable () throws -> Void = {}) async throws -> BlockClipboard {
+    package func copy(
+        _ selection: BlockSelection, id: UUID, includingEntities: Bool = true, omittingUnavailableColumns: Bool = false,
+        check: @escaping @Sendable () throws -> Void = {}
+    ) async throws -> BlockClipboard {
         try begin(id)
         defer { finishOperation(id) }
-        return try await capture(selection, operation: id, check: check).value
+        return try await capture(
+            selection, operation: id, includingEntities: includingEntities, omittingUnavailableColumns: omittingUnavailableColumns, check: check
+        ).value
     }
 
     package func readSelection(_ selection: BlockSelection) async throws -> BlockClipboard {
         return try await capture(selection, operation: nil).value
+    }
+
+    package func exposedBlocks(in selection: BlockSelection, id: UUID) async throws -> (cells: Set<BlockPosition>, limited: Bool) {
+        try selection.validateEdit()
+        try begin(id)
+        defer { finishOperation(id) }
+        var innerFaces: [BlockSelection] = []
+        var outerFaces: [BlockSelection] = []
+        var addresses = Set(selection.columns)
+        for axis in BlockAxis.allCases {
+            for value in [selection.lower[axis] - 1, selection.upper[axis] + 1] {
+                let face = BlockSelection(selection.lower.replacing(axis, with: value), selection.upper.replacing(axis, with: value))
+                guard (try? face.validateRange()) != nil else { continue }
+                if addresses.contains(face.lower.column), addresses.contains(face.upper.column) {
+                    innerFaces.append(face)
+                } else {
+                    outerFaces.append(face)
+                }
+            }
+        }
+        var regions = [selection]
+        var cellsLeft = EditLimits.cells - selection.volume
+        for face in innerFaces + outerFaces where face.volume <= cellsLeft {
+            let covered = addresses.union(face.columns)
+            guard covered.count <= EditLimits.selectionColumns else { continue }
+            addresses = covered
+            cellsLeft -= face.volume
+            regions.append(face)
+        }
+        let limited = regions.count - 1 < innerFaces.count + outerFaces.count
+        let requested = regions
+        let extent = requested.reduce(selection) { $0.union($1) }
+        let snapshot = view
+        let dependencies = requested.map { snapshot.dependencies(in: $0, entities: false) }
+        var columns: [ColumnAddress: ChunkColumn] = [:]
+        for address in addresses.sorted() {
+            try check(id)
+            guard let source = try await source(address) else { throw WorldError.invalid("The copied region is not fully available") }
+            columns[address] = snapshot.column(source.column)
+        }
+        let captured = columns
+        let result = try await compute.runCancellable { check in
+            for bounds in requested {
+                try ClipboardCapture.validateQuarantine(in: bounds, columns: captured, includingEntities: false, check: check)
+            }
+            _ = try ClipboardCapture.blockDataVersion(in: captured)
+            return try ExposedBlocks.cells(in: selection, check: check) { point in
+                guard extent.contains(point), let column = captured[point.column] else { return nil }
+                if let page = column.sections[point.section] { return page.state(point.x & 15, point.y & 15, point.z & 15) }
+                return column.isFullyGenerated ? .air : nil
+            }
+        }
+        try check(id)
+        guard zip(requested, dependencies).allSatisfy({ view.dependencies(in: $0.0, entities: false) == $0.1 }) else { throw CancellationError() }
+        return (result, limited)
     }
 
     package func readEntities(_ request: SelectionRequest) async throws -> CapturedEntities {
@@ -137,7 +199,7 @@ package actor WorldDocument {
 
     func capture(
         _ selection: BlockSelection, operation id: UUID?, shape: SelectionShape = .box, cells: Set<BlockPosition>? = nil, thickness: Int = 1,
-        includingEntities: Bool = true,
+        includingEntities: Bool = true, omittingUnavailableColumns: Bool = false,
         check additionalCheck: @escaping @Sendable () throws -> Void = {}
     ) async throws
         -> (value: BlockClipboard, sources: [ColumnAddress: Data])
@@ -149,11 +211,16 @@ package actor WorldDocument {
         var sources: [ColumnAddress: Data] = [:]
         for address in selection.columns {
             try checkReading(id, selection: selection, dependencies: dependencies)
-            guard let source = try await source(address) else { throw WorldError.invalid("The copied region is not fully available") }
+            let source = try await source(address, fullyGeneratedOnly: omittingUnavailableColumns)
             try checkReading(id, selection: selection, dependencies: dependencies)
+            guard let source else {
+                guard omittingUnavailableColumns else { throw WorldError.invalid("The copied region is not fully available") }
+                continue
+            }
             columns[address] = snapshot.column(source.column)
             sources[address] = source.digest
         }
+        if omittingUnavailableColumns, columns.isEmpty { throw WorldError.invalid("No terrain columns are available for this stroke") }
         let captured = columns
         let scope: ObjectAnchors.Scope
         if includingEntities { scope = try await referenceScope() } else { scope = .structure }
@@ -165,7 +232,7 @@ package actor WorldDocument {
                     try additionalCheck()
                 })
             var value = try ClipboardCapture.read(
-                selection, columns: captured, includingEntities: false, scope: scope,
+                selection, columns: captured, includingEntities: false, omittingUnavailableColumns: omittingUnavailableColumns, scope: scope,
                 check: {
                     try check()
                     try additionalCheck()

@@ -22,12 +22,28 @@ final class EditLimitsTests: XCTestCase {
     }
 
     func testRepeatAcceptsItsAdvertisedLimitAndRejectsTheNextCopy() throws {
+        XCTAssertEqual(EditLimits.copies, 129)
         let clipboard = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [BlockState.air], indices: [0], objects: [])
         let point = BlockPosition(x: 0, y: 1, z: 0)
         var placement = PlacementPlan(clipboard: clipboard, origin: point, repeatCount: EditLimits.copies, step: SIMD3(1, 0, 0))
         XCTAssertEqual(try EditProposal.placement(placement).validatedEdits().count, EditLimits.copies)
         placement.repeatCount += 1
         XCTAssertThrowsError(try EditProposal.placement(placement).validatedEdits())
+    }
+
+    func test129CopiesStillRespectTheCommandCellAndColumnBudgets() throws {
+        let layer = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(128, 2, 128), palette: [.air], indices: Array(repeating: 0, count: 32_768), objects: [])
+        let overlapping = PlacementPlan(clipboard: layer, origin: .zero, repeatCount: 129)
+        XCTAssertThrowsError(try EditProposal.placement(overlapping).validatedEdits()) { error in
+            XCTAssertTrue(error.localizedDescription.contains(EditLimits.cells.formatted()), error.localizedDescription)
+        }
+        let point = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air], indices: [0], objects: [])
+        let separated = PlacementPlan(clipboard: point, origin: .zero, repeatCount: 129, step: SIMD3(16, 0, 0))
+        XCTAssertThrowsError(try EditProposal.placement(separated).validatedEdits()) { error in
+            XCTAssertTrue(error.localizedDescription.contains("128 chunk columns"), error.localizedDescription)
+        }
+        XCTAssertEqual(EditLimits.gestureCopies, 64)
     }
 
     func testFullWidthCopyMovesOnTheChunkGridAndRefusesAnExtraColumn() throws {

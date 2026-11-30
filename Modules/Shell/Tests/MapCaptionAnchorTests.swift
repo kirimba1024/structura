@@ -24,35 +24,28 @@ import XCTest
                     "equipment": .compound(["mainhand": .compound(["id": .string("minecraft:bow"), "count": .int(1)])]),
                 ]))
             let status = EntityStatus(entity: entity, name: name, belowSurface: 12)
-            let frame = try XCTUnwrap(EntityStatusPlacement.frame(target: target, status: status, in: bounds, maximumGap: 32))
-            let layout = EntityStatusLayout(status, width: frame.width)
+            let placement = EntityStatusPlacement(
+                anchor: MapMarkerLayout.nameAnchor(at: CGPoint(x: target.midX, y: target.midY)), status: status, availableWidth: bounds.width)
             let text = NSHostingView(rootView: Text(name).font(Appearance.body).fixedSize())
             text.layoutSubtreeIfNeeded()
-            XCTAssertGreaterThanOrEqual(layout.nameWidth, text.fittingSize.width, name)
-            XCTAssertEqual(frame.minX + layout.nameWidth / 2, target.midX, accuracy: 1, name)
-            XCTAssertFalse(frame.intersects(target))
-            XCTAssertTrue(bounds.contains(frame))
-            XCTAssertLessThanOrEqual(target.minY - frame.maxY, 32)
+            XCTAssertGreaterThanOrEqual(placement.nameRect.width, text.fittingSize.width, name)
+            XCTAssertEqual(placement.nameRect.midX, target.midX, accuracy: 1, name)
+            XCTAssertEqual(target.minY - placement.rect.maxY, 4)
+            XCTAssertTrue(bounds.contains(placement.rect))
         }
     }
 
-    func testACompactMapKeepsTheFullNameAndDoesNotSendTheCaptionToADistantFreeCorner() throws {
+    func testCaptionIsClippedAtTheMapEdgeWithoutShiftingItsName() {
         let status = EntityStatus(
             entity: WorldEntity(id: "minecraft:creeper", position: .zero, yaw: 0, data: .compound(["Health": .float(20)])), name: "Creeper", belowSurface: 12)
         let bounds = CGRect(x: 0, y: 0, width: 320, height: 300)
-        let target = CGRect(x: 146, y: 126, width: 28, height: 28)
-        let rect = try XCTUnwrap(EntityStatusPlacement.frame(target: target, status: status, in: bounds, maximumGap: 32))
-        let layout = EntityStatusLayout(status, width: rect.width)
-        XCTAssertGreaterThanOrEqual(rect.width, EntityStatusLayout.minimumWidth(status))
-        XCTAssertEqual(rect.minX + layout.nameWidth / 2, target.midX, accuracy: 4)
-        let blocked = CGRect(x: 0, y: 0, width: 320, height: 220)
-        XCTAssertNil(
-            EntityStatusPlacement.frame(target: CGRect(x: 146, y: 36, width: 28, height: 28), status: status, in: bounds, excluding: [blocked], maximumGap: 32))
-        let sides = [CGRect(x: 0, y: 0, width: 800, height: 132), CGRect(x: 0, y: 168, width: 800, height: 232), CGRect(x: 316, y: 0, width: 484, height: 400)]
-        XCTAssertNil(
-            EntityStatusPlacement.frame(
-                target: CGRect(x: 286, y: 136, width: 28, height: 28), status: status, in: CGRect(x: 0, y: 0, width: 800, height: 400), excluding: sides,
-                maximumGap: 32))
+        let center = CGPoint(x: 160, y: 140)
+        let edge = CGPoint(x: 6, y: 26)
+        let normal = EntityStatusPlacement(anchor: MapMarkerLayout.nameAnchor(at: center), status: status, availableWidth: bounds.width)
+        let clipped = EntityStatusPlacement(anchor: MapMarkerLayout.nameAnchor(at: edge), status: status, availableWidth: bounds.width)
+        XCTAssertEqual(clipped.rect, normal.rect.offsetBy(dx: edge.x - center.x, dy: edge.y - center.y))
+        XCTAssertLessThan(clipped.rect.minX, 0)
+        XCTAssertLessThan(clipped.rect.minY, 0)
     }
 
     func testDetailsActionAppearsOnlyForHiddenStatusAndCountsIt() {
@@ -122,24 +115,21 @@ import XCTest
             for pan in [0.0, 4] {
                 let region = MapViewRegion(center: selected.position + SIMD3(pan, 0, pan / 2), span: span, projection: .top)
                 let markers = MapMarkerLayout.visible(entities + nearby, region: region, size: size, icons: true, selected: selected)
-                let cards = canvas.statusCards(markers, hovered: hovered, size: size, excluding: [])
+                let cards = canvas.statusCards(markers, hovered: hovered, size: size)
                 XCTAssertEqual(cards.count, 2)
                 XCTAssertTrue(cards.first?.selected == true)
+                let alone = canvas.statusCards(markers, hovered: nil, size: size)
+                XCTAssertEqual(cards.first?.rect, alone.first?.rect)
                 for card in cards {
                     let marker = try XCTUnwrap(markers.first { MapMarkerLayout.same($0.entity.entity, card.entity) })
-                    XCTAssertEqual(card.target.midX, marker.point.x)
-                    XCTAssertEqual(card.target.midY, marker.point.y)
+                    XCTAssertEqual(card.nameRect.midX, marker.point.x, accuracy: 0.001)
+                    XCTAssertEqual(card.nameRect.maxY, marker.point.y - 18, accuracy: 0.001)
                     XCTAssertEqual(card.status.name, card.selected ? "Parrot" : "Creeper")
                     XCTAssertEqual(card.status.health, card.selected ? 10 : 20)
-                    XCTAssertFalse(card.rect.intersects(card.target))
-                    for other in cards where !MapMarkerLayout.same(other.entity, card.entity) {
-                        XCTAssertFalse(card.rect.intersects(other.rect))
-                        XCTAssertFalse(card.rect.intersects(other.target))
-                    }
                 }
-                XCTAssertEqual(canvas.statusCards(markers, hovered: selected, size: size, excluding: []).count, 1)
+                XCTAssertEqual(canvas.statusCards(markers, hovered: selected, size: size).count, 1)
                 let unrelated = WorldEntity(id: selected.id, position: selected.position, yaw: 0, data: .compound(["UUID": .ints([9, 9, 9, 9])]))
-                XCTAssertEqual(canvas.statusCards(markers, hovered: unrelated, size: size, excluding: []).count, 1)
+                XCTAssertEqual(canvas.statusCards(markers, hovered: unrelated, size: size).count, 1)
             }
         }
         XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)

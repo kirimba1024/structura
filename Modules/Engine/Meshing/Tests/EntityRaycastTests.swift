@@ -37,7 +37,7 @@ final class EntityRaycastTests: XCTestCase {
             faces: [
                 [SIMD3(-80, 0, 0.5), SIMD3(-79, 0, 0.5), SIMD3(-79, 1, 0.5), SIMD3(-80, 1, 0.5)],
                 [SIMD3(79, 0, 0.5), SIMD3(80, 0, 0.5), SIMD3(80, 1, 0.5), SIMD3(79, 1, 0.5)],
-            ], lines: [])
+            ])
         for (x, hit) in [(-79.5, true), (0.5, false), (79.5, true), (81, false)] {
             let ray = BlockRay(origin: SIMD3(x, 0.5, -4), direction: SIMD3(0, 0, 1), entityShape: { _ in shape })
             let selected = try await ray.entityIntersection(in: [value], limit: 10)
@@ -84,7 +84,7 @@ final class EntityRaycastTests: XCTestCase {
     func testSmallNonzeroDirectionIsNotTreatedAsParallelToTheBounds() async throws {
         let value = try entity("pig", fields: [:])
         let face: [SIMD3<Float>] = [SIMD3(0, 0, 0), SIMD3(1, 0, 0), SIMD3(1, 1, 0), SIMD3(0, 1, 0)]
-        let shape = EntityShape(origin: .zero, lower: .zero, upper: SIMD3(1, 1, 0), faces: [face], lines: [])
+        let shape = EntityShape(origin: .zero, lower: .zero, upper: SIMD3(1, 1, 0), faces: [face])
         let ray = BlockRay(origin: SIMD3(-5e-14, 0.5, -1), direction: SIMD3(1e-13, 0, 1), entityShape: { _ in shape })
         let selected = try await ray.entityIntersection(in: [value], limit: 2)
         XCTAssertEqual(selected?.entity, value)
@@ -126,7 +126,7 @@ final class EntityRaycastTests: XCTestCase {
             faces: [
                 [SIMD3(-1, 0, 4), SIMD3(-0.5, 0, 4), SIMD3(-0.5, 1, 4), SIMD3(-1, 1, 4)],
                 [SIMD3(1.5, 0, 4), SIMD3(2, 0, 4), SIMD3(2, 1, 4), SIMD3(1.5, 1, 4)],
-            ], lines: [])
+            ])
         let cases: [(ColumnAddress, [WorldEntity], EntityShape)] = [
             (.init(x: 0, z: 2), [], Self.surface(at: 4)), (.init(x: 1, z: 0), [], Self.surface(at: 4)),
             (.init(x: 0, z: 2), [value], hollow), (.init(x: 1, z: 0), [value], hollow),
@@ -190,7 +190,7 @@ final class EntityRaycastTests: XCTestCase {
             origin: .zero, lower: SIMD3(0, 0, Double(z)), upper: SIMD3(1, 1, Double(z)),
             faces: [
                 [SIMD3(0, 0, z), SIMD3(1, 0, z), SIMD3(1, 1, z), SIMD3(0, 1, z)]
-            ], lines: [])
+            ])
     }
 
     private static func column(_ address: ColumnAddress, entities: [WorldEntity], stone: BlockPosition? = nil) -> ChunkColumn {

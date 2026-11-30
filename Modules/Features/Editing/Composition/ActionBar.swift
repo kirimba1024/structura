@@ -91,11 +91,10 @@ private struct EditorSaveButton: View {
         let saving = progress != nil && progress?.snapshot.outcome == nil
         TimelineView(.animation(minimumInterval: 0.2, paused: !saving)) { _ in
             let snapshot = progress?.snapshot
-            let notice = feedback.notice
-            let hint =
-                baseHint + "\n" + feedback.detail
-                + (saving ? "\n" + (snapshot?.step.title ?? "Saving") : "")
-                + (notice.map { "\n" + $0 } ?? "")
+            let step = snapshot?.outcome == nil ? snapshot?.step : nil
+            let notice = step == nil ? feedback.notice : nil
+            let status = step?.title ?? notice ?? feedback.result
+            let hint = baseHint + "\n" + feedback.detail + (status.map { "\n" + $0 } ?? "")
             Button(action: action) {
                 HStack(spacing: Appearance.grid) {
                     ActionIcon(EditorCommand.save.symbol).font(.system(size: 16, weight: .medium)).frame(width: 20, height: 20)
@@ -109,14 +108,16 @@ private struct EditorSaveButton: View {
             }.buttonStyle(
                 PixelButtonStyle(
                     expands: true, borderColor: notice == nil ? nil : .red,
-                    prominent: disabledReason == nil && !saving && !EditorCommand.apply.enabled(in: session))
+                    prominent: disabledReason == nil && step == nil && !EditorCommand.apply.enabled(in: session))
             )
             .frame(width: Self.width, height: Appearance.controlHeight).hoverHint(hint).disabled(reason: disabledReason).accessibilityLabel(accessibilityTitle)
-            .accessibilityValue(feedback.detail)
+            .accessibilityValue(status ?? feedback.detail)
             .overlay(alignment: .bottom) {
-                if saving {
-                    ProgressView(value: snapshot?.step.fraction).controlSize(.mini).frame(width: Self.width - 12, height: 3).clipped()
+                if let step {
+                    ProgressView(value: step.fraction).progressViewStyle(.linear).controlSize(.mini)
+                        .frame(width: Self.width - 12, height: 3).clipped()
                         .padding(.bottom, 2).allowsHitTesting(false)
+                        .accessibilityHidden(true)
                 }
             }
         }

@@ -81,10 +81,81 @@ import XCTest
 
         session.goToAtlasPoint(center)
         await session.maps.waitForPicking()
-        XCTAssertTrue(session.showsScene, session.atlas.pointFailure ?? "")
+        assertAtlas(session)
         XCTAssertEqual(session.camera.position, SIMD3(7.5, 17, 7.5))
         XCTAssertNil(session.atlas.pointFailure)
         XCTAssertEqual(try WorldAtlasSource.read(world: world), before)
+        await session.shutdown()
+        await WorldAtlasProcess.waitUntilIdle()
+    }
+
+    func testClearAtlasCacheCancelsPendingNavigationAndRefreshRestoresIt() async throws {
+        let world = try makeTestWorld()
+        let root = try temporaryDirectory()
+        defer {
+            try? FileManager.default.removeItem(at: world)
+            try? FileManager.default.removeItem(at: root)
+        }
+        let metadata: NBT = .compound([
+            "Data": .compound(["DataVersion": .int(Int32(MinecraftTarget.dataVersion)), "SpawnX": .int(8), "SpawnY": .int(30), "SpawnZ": .int(8)])
+        ])
+        try Deflater.encode(NBTWriter.encode(metadata), gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let client = root.appendingPathComponent("client.jar")
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--diagnostics", "off", "--assets", client.path]))
+        let materials = self.materials()
+        session.open(world, preparedMaterials: materials)
+        await session.waitForOpening()
+        let document = try XCTUnwrap(session.editing, session.details).document
+        let (cache, executable) = try await prepare(world: world, root: root)
+        session.openAtlas(cache: cache, executable: executable)
+        await session.atlas.wait()
+        let request = WorldAtlasRequest(world: world, client: client, cache: cache)
+        let center = SIMD2<Double>(360, 240)
+        let camera = session.camera.position
+        let message = "Delayed Atlas column is unreadable"
+
+        for failing in [true, false] {
+            let began = expectation(description: "Atlas column read began")
+            let gate = BrushPathReadGate(began)
+            let delayed = WorldDocument(world: world) { address in
+                await gate.wait()
+                if failing { throw WorldError.invalid(message) }
+                return try await document.source(address)
+            }
+            await session.maps.connect(store: WorldStore(world: world), materials: materials, height: .overworld, document: delayed, bounds: nil)
+            XCTAssertTrue(session.atlas.canNavigate, session.atlas.status)
+            session.goToAtlasPoint(center)
+            await fulfillment(of: [began], timeout: 3)
+            let waiting = expectation(description: "Waiting for the pending Atlas point")
+            let pending = Task {
+                waiting.fulfill()
+                await session.maps.waitForPicking()
+            }
+            await fulfillment(of: [waiting], timeout: 3)
+
+            session.clearAtlasCache()
+            XCTAssertTrue(session.atlas.clearingCache)
+            session.goToAtlasPoint(center)
+            await session.atlas.wait()
+            await gate.release()
+            await pending.value
+            XCTAssertNil(session.atlas.failure)
+            XCTAssertNil(session.atlas.index)
+            XCTAssertNil(session.atlas.pointFailure)
+            XCTAssertNil(session.maps.pointFailure)
+            XCTAssertFalse(session.issues.issues.contains { $0.text.contains(message) })
+            XCTAssertEqual(session.camera.position, camera)
+
+            _ = try await WorldAtlasWorker.build(request, materials: materials)
+            session.atlas.refresh()
+            await session.atlas.wait()
+        }
+
+        session.goToAtlasPoint(center)
+        await session.maps.waitForPicking()
+        assertAtlas(session)
+        XCTAssertNil(session.atlas.pointFailure)
+        XCTAssertEqual(session.camera.position, SIMD3(7.5, 17, 7.5))
         await session.shutdown()
         await WorldAtlasProcess.waitUntilIdle()
     }
@@ -131,15 +202,20 @@ import XCTest
         let atlasView = session.atlas.viewport
         let atlasImages = session.atlas.images.mapValues(\.id)
         let atlasCreated = session.atlas.manifest?.created
-        session.toggleMap()
+        let viewport = MetalViewport(session: session)
+        let mapKey = try key("m", code: ViewportKey.map)
+        let escapeKey = try key("\u{1B}", code: ViewportKey.escape)
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: mapKey))
         XCTAssertTrue(session.showsScene)
         XCTAssertFalse(session.maps.shown)
+        XCTAssertTrue(session.atlas.paused)
         XCTAssertEqual(session.camera.position, camera)
         XCTAssertEqual(editing.selection, selection)
         XCTAssertEqual(editing.statusModel.history.worldActions, history)
-        session.toggleMap()
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: mapKey))
         assertAtlas(session)
         XCTAssertFalse(session.atlas.running)
+        XCTAssertFalse(session.atlas.paused)
         XCTAssertEqual(session.atlas.viewport, atlasView)
         XCTAssertEqual(session.atlas.images.mapValues(\.id), atlasImages)
         XCTAssertEqual(session.atlas.manifest?.created, atlasCreated)
@@ -152,12 +228,14 @@ import XCTest
         XCTAssertEqual(session.maps.mode, mapMode)
         session.openAtlas(cache: cache, executable: executable)
         await session.atlas.wait()
-        session.escapeWorkspace()
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: escapeKey))
         XCTAssertTrue(session.showsScene)
         XCTAssertFalse(session.maps.shown)
         XCTAssertEqual(session.maps.mode, mapMode)
         XCTAssertEqual(session.camera.position, camera)
-        session.openAtlas(cache: cache, executable: executable)
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: mapKey))
+        assertAtlas(session)
+        XCTAssertEqual(session.atlas.viewport, atlasView)
         await session.atlas.wait()
         session.atlas.resize(SIMD2(720, 480))
         session.atlas.viewport = WorldAtlasViewport(center: SIMD2(7.5, 7.5), blocksPerPoint: 1)
@@ -169,8 +247,9 @@ import XCTest
         XCTAssertEqual(session.camera.position, camera)
         session.goToAtlasPoint(SIMD2(360, 240))
         await session.maps.waitForPicking()
-        XCTAssertTrue(session.showsScene, session.atlas.pointFailure ?? "")
+        assertAtlas(session)
         XCTAssertEqual(session.camera.position, SIMD3(7.5, 17, 7.5))
+        session.closeAtlas()
         let coarse = try coarseScript(cache: cache, world: world, root: root)
         session.openAtlas(cache: cache, executable: coarse)
         await session.atlas.wait()
@@ -223,36 +302,56 @@ import XCTest
         await session.shutdown()
     }
 
-    func testAtlasCanvasAndCompactControlsRenderAtBothScalesWithoutAWindow() async throws {
+    func testSharedMapWorkspaceFitsAtlasControlsAndCanvasAtBothScales() async throws {
         let world = try makeTestWorld()
         let root = try temporaryDirectory()
         defer {
             try? FileManager.default.removeItem(at: world)
             try? FileManager.default.removeItem(at: root)
         }
-        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--diagnostics", "off", "--logs", root.appendingPathComponent("logs").path]))
+        let metadata: NBT = .compound(["Data": .compound(["DataVersion": .int(Int32(MinecraftTarget.dataVersion))])])
+        try Deflater.encode(NBTWriter.encode(metadata), gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        let session = DocumentSession(
+            options: try LaunchOptions(["--no-cache", "--diagnostics", "off", "--assets", root.appendingPathComponent("client.jar").path]))
+        session.open(world, preparedMaterials: materials())
+        await session.waitForOpening()
         let (cache, executable) = try await prepare(world: world, root: root)
-        session.atlas.open(WorldAtlasRequest(world: world, client: root.appendingPathComponent("client.jar"), cache: cache), executable: executable)
+        session.openMap(.top)
+        session.openAtlas(cache: cache, executable: executable)
+        assertAtlas(session)
         await session.atlas.wait()
         XCTAssertTrue(session.atlas.canNavigate)
+        let host = NSHostingView(
+            rootView: MapWorkspace(session: session, usesMetal: false).buttonStyle(PixelButtonStyle()).foregroundStyle(Appearance.ink)
+                .preferredColorScheme(.light).hoverHints())
+        host.appearance = NSAppearance(named: .aqua)
+        func pauseTitle() -> String { session.atlas.paused ? "Resume atlas" : "Pause atlas" }
         for width in [304, 960] {
-            let host = NSHostingView(
-                rootView: WorldAtlasWorkspace(session: session).font(Appearance.body).buttonStyle(PixelButtonStyle()).foregroundStyle(Appearance.ink)
-                    .preferredColorScheme(.light).hoverHints())
             host.frame = CGRect(x: 0, y: 0, width: CGFloat(width), height: 480)
-            host.appearance = NSAppearance(named: .aqua)
-            await waitForLayout(host)
-            await session.atlas.wait()
-            await waitForLayout(host, until: { self.canvasColors($0).contains { $0.redComponent > $0.blueComponent + 0.1 } })
+            await waitForLayout(
+                host, until: { self.canvasColors($0).contains { $0.redComponent > $0.blueComponent + 0.1 } },
+                when: { self.hints(host).contains { $0.accessibilityHelp()?.hasPrefix(pauseTitle() + "\n") == true } })
             XCTAssertNil(host.window)
             let targets = hints(host)
-            for title in ["Back · Esc", "Refresh saved world", "Pause atlas", "Fit saved world", "Zoom atlas out", "Zoom atlas in", "Clear atlas cache"] {
-                let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true }, title)
+            let titles = [
+                "Surface", "Slice", "Projection", "Isometric", "World atlas", "Document information", "Close map · M / Esc", "Refresh saved world",
+                pauseTitle(),
+                "Fit saved world", "Zoom atlas out", "Zoom atlas in", "Clear atlas cache",
+            ]
+            var frames: [CGRect] = []
+            for title in titles {
+                let matching = targets.filter { $0.accessibilityHelp()?.hasPrefix(title + "\n") == true }
+                XCTAssertEqual(matching.count, 1, title)
+                let target = try XCTUnwrap(matching.first, title)
                 let frame = target.convert(target.bounds, to: host)
                 XCTAssertEqual(frame.width, 28, accuracy: 0.1)
                 XCTAssertEqual(frame.height, 28, accuracy: 0.1)
                 XCTAssertTrue(host.bounds.contains(frame))
+                XCTAssertFalse(frames.contains(where: { $0.intersects(frame) }), title)
+                frames.append(frame)
             }
+            XCTAssertTrue(targets.contains { $0.accessibilityHelp()?.contains(MapWorkspace.atlasNavigationHelp) == true })
+            XCTAssertFalse(targets.contains { $0.accessibilityHelp()?.hasPrefix("Atlas help\n") == true })
             for scale in [1.0, 2.0] {
                 let bitmap = try XCTUnwrap(
                     NSBitmapImageRep(
@@ -395,6 +494,13 @@ import XCTest
         XCTAssertTrue(session.atlas.images.isEmpty)
         XCTAssertEqual(session.atlas.footprint, footprint)
         await session.shutdown()
+    }
+
+    private func key(_ text: String, code: UInt16) throws -> NSEvent {
+        try XCTUnwrap(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 1, windowNumber: 0, context: nil,
+                characters: text, charactersIgnoringModifiers: text, isARepeat: false, keyCode: code))
     }
 
     private func canvasColors(_ bitmap: NSBitmapImageRep) -> [NSColor] {

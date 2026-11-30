@@ -9,13 +9,12 @@ import SwiftUI
 import Voxel
 
 @MainActor final class ApplicationDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
-    private(set) var session: DocumentSession
+    let session: DocumentSession
     private var window: NSWindow?
     private var menus: ApplicationMenu?
     init(session: DocumentSession) {
         self.session = session
         super.init()
-        session.exit.returnToMainMenu = { [weak self] in await self?.showMainMenu() }
     }
 
     convenience init(options: LaunchOptions, preferences: WorkspacePreferences? = nil) {
@@ -30,8 +29,10 @@ import Voxel
             contentRect: NSRect(x: 0, y: 0, width: 1200, height: 800), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered,
             defer: false)
         window.title = "Structura"
+        window.titleVisibility = .hidden
         window.minSize = NSSize(width: Appearance.minimumWorkspaceWidth, height: 480)
         session.dialogs.window = window
+        startWorkspace()
         let host = NSHostingView(rootView: WorkshopContainer(session: session))
         host.sizingOptions = []
         window.contentView = host
@@ -47,7 +48,13 @@ import Voxel
         menus = ApplicationMenu(session: session)
         NSApplication.shared.mainMenu = menus?.root
         NSApplication.shared.activate(ignoringOtherApps: true)
-        if let world = session.options.world { session.open(world) }
+    }
+    func startWorkspace() {
+        if let world = session.options.world {
+            session.open(world)
+        } else if session.client != nil {
+            session.workshop.createEmpty()
+        }
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
         true
@@ -70,24 +77,6 @@ import Voxel
         if !session.returnToParentWorkspace() { session.exit.request() }
         return false
     }
-
-    private func showMainMenu() async {
-        let previous = session
-        await previous.shutdown()
-        guard session === previous else { return }
-        let session = DocumentSession(options: previous.options, preferences: previous.preferences, issues: previous.issues)
-        self.session = session
-        session.exit.returnToMainMenu = { [weak self] in await self?.showMainMenu() }
-        guard let window else { return }
-        session.dialogs.window = window
-        let host = NSHostingView(rootView: WorkshopContainer(session: session))
-        host.sizingOptions = []
-        window.contentView = host
-        window.title = "Structura"
-        menus = ApplicationMenu(session: session)
-        NSApplication.shared.mainMenu = menus?.root
-    }
-
 }
 
 public enum Launcher {

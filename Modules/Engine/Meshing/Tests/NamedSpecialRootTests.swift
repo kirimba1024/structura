@@ -112,19 +112,18 @@ final class NamedSpecialRootTests: XCTestCase {
                 let column = ChunkColumn(address: .init(x: 0, z: 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: [entity])
                 let empty = TerrainPacket(
                     address: column.address, opaque: [], translucent: [], minimumY: 0, maximumY: 0, sourceFingerprint: 0, approximateStates: [])
-                let packet = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column, cells: [], animate: true)
+                let packet = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column, cells: [])
                 let mesh = try SurfaceMesh.build(entity: entity, materials: materials)
-                let visible = packet.objects.filter { $0.motionIndex == 0 || packet.motions[Int($0.motionIndex) - 1].visibleAtRest }
                 XCTAssertFalse(mesh.faces.isEmpty)
-                XCTAssertEqual(visible.count, mesh.faces.count)
-                for (object, face) in zip(visible, mesh.faces) {
+                XCTAssertEqual(packet.objects.count, mesh.faces.count)
+                for (object, face) in zip(packet.objects, mesh.faces) {
                     for (a, b) in zip(object.points, face.points) { XCTAssertLessThan(simd_length(SIMD3(a.x, a.y, a.z) - b), 0.00001) }
                 }
                 let preview = try EntityPreview.build(before: entity, after: entity, materials: materials)
                 let shape = try XCTUnwrap(EntityShape.build(entity, materials: materials))
                 XCTAssertEqual(shape.faces, mesh.faces.map { Array($0.points) })
                 XCTAssertEqual(preview.shape?.faces, shape.faces)
-                XCTAssertEqual(shape.labelPosition(at: 0), preview.shape?.labelPosition(at: 0))
+                XCTAssertEqual(shape.labelPosition(), preview.shape?.labelPosition())
                 let face = try XCTUnwrap(shape.faces.first)
                 let center = face.reduce(SIMD3<Float>.zero, +) / Float(face.count)
                 let normal = simd_normalize(simd_cross(face[1] - face[0], face[2] - face[0]))
@@ -143,7 +142,7 @@ final class NamedSpecialRootTests: XCTestCase {
         }
     }
 
-    func testStillWitherAppliesNativeSideHeadsAtZeroPitchWithoutANameOrVehicle() throws {
+    func testWitherAppliesNativeSideHeadsAtZeroPitchWithoutANameOrVehicle() throws {
         let materials = try TestResources.java1211Materials()
         let models = try XCTUnwrap(materials.objects)
         let profile = try XCTUnwrap(capture().profiles.values.first { $0.kind == "wither" && !$0.named && !$0.rider && $0.value == "0" })
@@ -152,11 +151,11 @@ final class NamedSpecialRootTests: XCTestCase {
         let entity = WorldEntity(id: "minecraft:wither", position: .zero, yaw: 137, data: .compound(fields))
         let column = ChunkColumn(address: .init(x: 0, z: 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: [entity])
         let empty = TerrainPacket(address: column.address, opaque: [], translucent: [], minimumY: 0, maximumY: 0, sourceFingerprint: 0, approximateStates: [])
-        let animated = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column, cells: [], animate: true)
+        let packet = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column, cells: [])
         let still = try SurfaceMesh.build(entity: entity, materials: materials)
         XCTAssertFalse(still.faces.isEmpty)
-        XCTAssertEqual(animated.objects.count, still.faces.count)
-        for (object, face) in zip(animated.objects, still.faces) {
+        XCTAssertEqual(packet.objects.count, still.faces.count)
+        for (object, face) in zip(packet.objects, still.faces) {
             for (a, b) in zip(object.points, face.points) { XCTAssertLessThan(simd_length(SIMD3(a.x, a.y, a.z) - b), 0.00001) }
         }
     }

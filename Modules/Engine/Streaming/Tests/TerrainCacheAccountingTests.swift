@@ -38,8 +38,8 @@ final class TerrainCacheAccountingTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: directory) }
         let cache = TerrainCache(directory: directory, memoryLimit: 1024, diskLimit: 0)
         var value = packet()
-        value.motions.reserveCapacity(128)
-        value.motions.append(EntityPartMotion(pivot: .zero, axis: SIMD3(0, 1, 0), amplitude: 0.02))
+        value.billboards.reserveCapacity(128)
+        value.billboards.append(EntityBillboard(orientation: .init(mode: .center, yaw: 0, pitch: 0)))
         await cache.offer(value, key: Data([1]))
         let statistics = await cache.statistics()
         XCTAssertEqual(statistics.memoryBytes, 0)

@@ -18,6 +18,8 @@ package struct RegionEdit: Sendable {
     package private(set) var materialReplacement: BlockState? = nil
     package private(set) var pairedPlacement: [BlockPosition: BlockPosition] = [:]
     package private(set) var shape: SelectionShape = .box
+    package private(set) var clearInside = false
+    package var affectedShape: SelectionShape { clearInside ? .box : shape }
     package let clipboard: BlockClipboard?
     package private(set) var predicate: BlockPredicate = .any
     package private(set) var pattern: BlockPattern? = nil
@@ -34,19 +36,29 @@ package struct RegionEdit: Sendable {
     package var previewsRemovals = false
     package private(set) var thickness = 1
     package private(set) var sourceRequirement: DocumentSourceRequirement?
+    package internal(set) var clipboardWriteColumns: Set<ColumnAddress>?
     package let entityPatch: EntityPatch?
     package let entityPatches: [ColumnAddress: EntityPatch]
     package let entityReplacement: RegionEntityReplacement?
+    package var affectedSelection: BlockSelection? {
+        clipboard != nil && !changesBlocks && !removeEntities && entityPatches.isEmpty ? nil : selection
+    }
+
+    package static func matchesEraseCategory(_ id: String?, creatures: Bool, items: Bool) -> Bool {
+        id != "minecraft:player" && (id == "minecraft:item" ? items : creatures)
+    }
+
     package init(
         selection: BlockSelection, state: BlockState, matching: BlockState? = nil, shape: SelectionShape = .box,
         predicate: BlockPredicate = .any, pattern: BlockPattern? = nil, includeAir: Bool = true, cells: Set<BlockPosition>? = nil, removeEntities: Bool = false,
         removeCreatures: Bool = false, removeItems: Bool = false, preserveEntityIDs: Bool = false, expandsStructure: Bool = false,
-        thickness: Int = 1, updatesConnections: Bool = false
+        thickness: Int = 1, updatesConnections: Bool = false, clearInside: Bool = false
     ) {
         self.selection = selection
         self.state = state
         self.matching = matching
         self.shape = shape
+        self.clearInside = clearInside
         self.clipboard = nil
         self.predicate = predicate
         self.pattern = pattern
@@ -99,7 +111,7 @@ package struct RegionEdit: Sendable {
         self.cells = cells
         self.removeEntities = removeEntities
         self.preserveEntityIDs = preserveEntityIDs
-        self.changesBlocks = blocks
+        self.changesBlocks = blocks && !clipboard.isEntityOnly
         self.expandsStructure = expandsStructure
         self.thickness = thickness
         self.entityPatch = nil
@@ -215,6 +227,13 @@ package struct RegionEdit: Sendable {
         return result
     }
 
+    package func clearingInside(_ value: Bool) throws -> Self {
+        var result = self
+        result.clearInside = value
+        try result.validateInput()
+        return result
+    }
+
     package func expandingStructure(_ value: Bool = true) throws -> Self {
         var result = self
         result.expandsStructure = value
@@ -223,6 +242,11 @@ package struct RegionEdit: Sendable {
     }
 
     func validateInput() throws {
+        if clearInside {
+            guard shape == .shell, clipboard == nil, changesBlocks, pairedPlacement.isEmpty, !updatesConnections else {
+                throw WorldError.invalid("Clear inside requires a plain Shell fill")
+            }
+        }
         if entityReplacement != nil {
             guard case .any = predicate, matching == nil, pattern == nil,
                 pairedPlacement.isEmpty, !updatesConnections, !removeEntities, !removeCreatures, !removeItems
@@ -262,11 +286,11 @@ package struct RegionEdit: Sendable {
             else { throw WorldError.invalid("Both halves must be included in the Paint preview") }
         }
         if let target = materialReplacement {
-            guard target.name == state.name, clipboard == nil, pattern == nil, shape != .hollow, changesBlocks else {
-                throw WorldError.invalid("Material replacement uses one target block without per-cell placement, clipboard or hollow fill")
+            guard target.name == state.name, clipboard == nil, pattern == nil, !clearInside, changesBlocks else {
+                throw WorldError.invalid("Material replacement uses one target block without per-cell placement, clipboard or Clear inside")
             }
         }
-        try selection.validateEdit()
+        try affectedSelection?.validateEdit()
         if let clipboard, selection.dimensions != clipboard.size {
             throw WorldError.invalid("Clipboard dimensions do not match the destination")
         }

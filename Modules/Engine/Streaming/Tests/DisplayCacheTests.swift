@@ -23,7 +23,7 @@ final class DisplayCacheTests: XCTestCase {
         let saved = try XCTUnwrap(TerrainPacketCodec.encode(packet))
         let loaded = try TerrainPacketCodec.decode(
             saved, address: address, layerCount: materials.textures.count, modelCount: materials.models?.quads.count ?? 0)
-        XCTAssertEqual(loaded.motions, packet.motions)
+        XCTAssertEqual(loaded.billboards, packet.billboards)
         XCTAssertEqual(loaded.entityRanges, packet.entityRanges)
         XCTAssertEqual(loaded.objects.flatMap(\.points), packet.objects.flatMap(\.points))
         let shapes = EntityShapeCache()

@@ -61,6 +61,66 @@ final class AnvilWriterTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: fixture.external), foreign)
     }
 
+    func testLateSourceCheckBuildsReceiptsFromOneReadOfEachChunkPart() throws {
+        let fixture = try externalWorld()
+        defer { try? FileManager.default.removeItem(at: fixture.world) }
+        let backing = DocumentPersistence.world(fixture.world)
+        let sources = [fixture.address: try XCTUnwrap(backing.source(fixture.address)).digest]
+        var reads: [String] = []
+        let verified = try WorldSaveReceipts(backing: backing, sources: sources, absentVersions: [:]) { reader, address, folder in
+            XCTAssertEqual(address, fixture.address)
+            reads.append(folder)
+            let source = try reader.source(address, folder: folder)
+            if folder == "region" { XCTAssertTrue(source?.external == true) }
+            return source
+        }
+        XCTAssertEqual(reads, ["region", "entities"])
+        XCTAssertEqual(verified.sources(after: []), sources)
+
+        let changed = try Data(contentsOf: fixture.external) + Data([1])
+        try changed.write(to: fixture.external)
+        XCTAssertThrowsError(try WorldSaveReceipts(backing: backing, sources: sources, absentVersions: [:])) {
+            XCTAssertTrue($0.localizedDescription.contains("changed on disk"), $0.localizedDescription)
+        }
+        XCTAssertEqual(try Data(contentsOf: fixture.external), changed)
+    }
+
+    func testLateSourceCheckValidatesAbsentColumnAgainstTheWorldVersion() throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let backing = DocumentPersistence.world(world)
+        let address = ColumnAddress(x: 1, z: 0)
+        let sources = [address: DocumentSource.vacant(address, version: 3955).digest]
+        let level = world.appendingPathComponent("level.dat")
+        func writeVersion(_ version: Int32) throws {
+            let root: NBT = .compound(["Data": .compound(["DataVersion": .int(version)])])
+            try Deflater.encode(NBTWriter.encode(root), gzip: true).write(to: level)
+        }
+        try writeVersion(3955)
+        let verified = try WorldSaveReceipts(backing: backing, sources: sources, absentVersions: [address: 3955])
+        XCTAssertEqual(verified.sources(after: []), sources)
+        XCTAssertThrowsError(try WorldSaveReceipts(backing: backing, sources: sources, absentVersions: [address: 3465]))
+
+        try writeVersion(3465)
+        XCTAssertThrowsError(try WorldSaveReceipts(backing: backing, sources: sources, absentVersions: [address: 3955])) {
+            XCTAssertTrue($0.localizedDescription.contains("changed on disk"), $0.localizedDescription)
+        }
+    }
+
+    func testRemovalRefusesAStillReferencedExternalFileWithTheOriginalDigest() throws {
+        let fixture = try externalWorld()
+        defer { try? FileManager.default.removeItem(at: fixture.world) }
+        let bytes = try Data(contentsOf: fixture.external)
+        let writes = try AnvilWriter.prepare([fixture.address: fixture.original], to: fixture.external.deletingLastPathComponent())
+        let cleanup = try XCTUnwrap(writes.last)
+        XCTAssertEqual(cleanup.file, fixture.external)
+        XCTAssertThrowsError(try cleanup.install()) { XCTAssertTrue($0.localizedDescription.contains("still referenced"), $0.localizedDescription) }
+        XCTAssertEqual(try Data(contentsOf: fixture.external), bytes)
+        let source = try XCTUnwrap(AnvilReader(world: fixture.world).source(fixture.address))
+        XCTAssertTrue(source.external)
+        XCTAssertEqual(try AnvilReader.payload(source), fixture.original)
+    }
+
     func testFailureBeforeExternalCleanupLeavesAReadableChunkAndAllowsRetry() throws {
         try checkCleanupFailure(afterDeletion: false)
     }

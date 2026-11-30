@@ -73,7 +73,9 @@ package struct SaveFormat: Sendable {
 
     private func apply(_ format: SaveFormat) {
         panel.allowedContentTypes = [UTType(filenameExtension: format.fileExtension) ?? .data]
-        let stem = (panel.nameFieldStringValue as NSString).deletingPathExtension
+        let name = panel.nameFieldStringValue
+        let suffix = (name as NSString).pathExtension.lowercased()
+        let stem = formats.contains(where: { $0.fileExtension == suffix }) ? (name as NSString).deletingPathExtension : name
         panel.nameFieldStringValue = stem + "." + format.fileExtension
     }
 

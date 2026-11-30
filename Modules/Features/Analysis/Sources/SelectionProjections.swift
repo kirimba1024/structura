@@ -34,6 +34,8 @@ package enum ProjectionColoring: String, CaseIterable, Codable, Sendable {
 
 package struct ProjectionView: Sendable {
     package let geometry: MapGeometry
+    package let contentGeometry: MapGeometry
+    package let contentPixelsPerBlock: Int
     package let pixels: [UInt8]
     package let depths: [Int32]
     package var pixelsPerBlock = 1
@@ -45,8 +47,13 @@ package struct ProjectionView: Sendable {
         let depth = depths[x + y * geometry.width]
         return depth < 0 ? nil : geometry.position(x: x, y: y, depth: Int(depth))
     }
-    package init(geometry: MapGeometry, pixels: [UInt8], depths: [Int32], pixelsPerBlock: Int = 1) {
+    package init(
+        geometry: MapGeometry, pixels: [UInt8], depths: [Int32], pixelsPerBlock: Int = 1, contentGeometry: MapGeometry? = nil,
+        contentPixelsPerBlock: Int? = nil
+    ) {
         self.geometry = geometry
+        self.contentGeometry = contentGeometry ?? geometry
+        self.contentPixelsPerBlock = contentPixelsPerBlock ?? pixelsPerBlock
         self.pixels = pixels
         self.depths = depths
         self.pixelsPerBlock = pixelsPerBlock
@@ -90,7 +97,7 @@ package enum SelectionProjections {
 
     package static func render(
         _ value: BlockClipboard, origin: BlockPosition, materials: MaterialLibrary?, coloring: ProjectionColoring, layers: ProjectionLayers,
-        scope: ProjectionScope = .selection, volumes: ProjectionVolumes? = nil, section: VolumeSection? = nil,
+        scope: ProjectionScope = .selection, volumes: ProjectionVolumes? = nil,
         check: @Sendable () throws -> Void = {}
     ) throws -> ProjectionSheet {
         try check()
@@ -116,14 +123,14 @@ package enum SelectionProjections {
         } else {
             mesh = nil
         }
-        let volumes = try volumes ?? prepareVolumes(value, origin: origin, layers: layers, scope: scope, section: section, check: check)
+        let volumes = try volumes ?? prepareVolumes(value, origin: origin, layers: layers, scope: scope, check: check)
         let volumeData = volumes?.data
         let padded = layers.isDisjoint(with: .volumes) ? nil : volumeData?.envelope
         try check()
         let offset = padded?.offset ?? .zero
         let size = padded?.size ?? value.size
         let low = BlockPosition(x: origin.x - offset.x, y: origin.y - offset.y, z: origin.z - offset.z)
-        var bounds = BlockSelection(low, BlockPosition(x: low.x + size.x - 1, y: low.y + size.y - 1, z: low.z + size.z - 1))
+        var contentBounds = value.selection(at: origin)
         if let extent = mesh?.bounds {
             guard
                 (0..<3).allSatisfy({
@@ -137,13 +144,17 @@ package enum SelectionProjections {
             let first = SIMD3<Int>(Int(floor(extent.lower.x)), Int(floor(extent.lower.y)), Int(floor(extent.lower.z)))
             let upper = SIMD3<Int>(Int(ceil(extent.upper.x)), Int(ceil(extent.upper.y)), Int(ceil(extent.upper.z)))
             let last = SIMD3<Int>(max(first.x, upper.x - 1), max(first.y, upper.y - 1), max(first.z, upper.z - 1))
-            bounds = bounds.union(
+            contentBounds = contentBounds.union(
                 BlockSelection(
                     BlockPosition(x: origin.x + first.x, y: origin.y + first.y, z: origin.z + first.z),
                     BlockPosition(x: origin.x + last.x, y: origin.y + last.y, z: origin.z + last.z)))
         }
+        let layerBounds = BlockSelection(low, BlockPosition(x: low.x + size.x - 1, y: low.y + size.y - 1, z: low.z + size.z - 1))
+        let bounds = contentBounds.union(layerBounds)
         let dimensions = bounds.dimensions
-        let density = mesh == nil ? 1 : max(1, min(16, 256 / max(dimensions.x, dimensions.y, dimensions.z)))
+        func samplingDensity(_ size: SIMD3<Int>) -> Int { mesh == nil ? 1 : max(1, min(16, 256 / max(size.x, size.y, size.z))) }
+        let density = samplingDensity(dimensions)
+        let contentDensity = samplingDensity(contentBounds.dimensions)
         if scope == .structure {
             guard (0..<3).allSatisfy({ dimensions[$0] <= roomPixelLimit }) else {
                 throw WorldError.invalid("Six sides exceed the room image dimensions budget")
@@ -165,6 +176,7 @@ package enum SelectionProjections {
         let ground = layers.contains(.ground) ? volumeData?.ground : nil
         let views = try order.map { projection in
             let geometry = MapGeometry(bounds: bounds, projection: projection, mode: .surface, plane: 0)
+            let contentGeometry = MapGeometry(bounds: contentBounds, projection: projection, mode: .surface, plane: 0)
             let pixelWidth = geometry.width * density
             let pixelHeight = geometry.height * density
             var canvas = [SIMD3<Double>](repeating: background, count: pixelWidth * pixelHeight)
@@ -229,7 +241,9 @@ package enum SelectionProjections {
             for (i, color) in canvas.enumerated() {
                 for channel in 0..<3 { pixels[i * 4 + channel] = UInt8(min(255, max(0, color[channel])).rounded(.towardZero)) }
             }
-            return ProjectionView(geometry: geometry, pixels: pixels, depths: depths, pixelsPerBlock: density)
+            return ProjectionView(
+                geometry: geometry, pixels: pixels, depths: depths, pixelsPerBlock: density,
+                contentGeometry: contentGeometry, contentPixelsPerBlock: contentDensity)
         }
         return ProjectionSheet(
             views: views, groundY: ground, cavernRadius: padded?.cavernRadius, limitations: mesh?.limitations ?? [],

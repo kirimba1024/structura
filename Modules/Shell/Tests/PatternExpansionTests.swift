@@ -65,7 +65,11 @@ import simd
             for start in stride(from: 0, to: geometry.vertices.count, by: 6) {
                 let face = geometry.vertices[start..<start + 6]
                 let first = face[face.startIndex]
-                let points = Set(face.map { [$0.position.x.bitPattern, $0.position.y.bitPattern, $0.position.z.bitPattern] })
+                let points = Set(
+                    (start..<start + 6).map { index in
+                        let point = SIMD3<Float>(geometry.position(at: index) - geometry.origin.vector)
+                        return [point.x.bitPattern, point.y.bitPattern, point.z.bitPattern]
+                    })
                 let a = first.position
                 let b = geometry.vertices[start + 1].position
                 let c = geometry.vertices[start + 2].position
@@ -211,7 +215,7 @@ import simd
         let repeated = plan.repeating(2, step: SIMD3(0, 1, 0))
         XCTAssertFalse(repeated.isExpansion)
         XCTAssertNil(repeated.tail)
-        XCTAssertEqual(repeated.label, "Repeat")
+        XCTAssertEqual(repeated.label, "Paste")
     }
 
     func testObjectAndEffectLimitsCountPassengersAndRejectPlayers() throws {
@@ -311,7 +315,7 @@ import simd
             editing.retainClipboard(value)
             editing.setApplyImmediately(false)
             var expected = try XCTUnwrap(PatternExpansion.placement(from: PlacementPlan(clipboard: value, origin: .zero), along: .x, by: -1))
-            editing.replacePreview(.placement(expected), accepting: editing.pendingNBTDraft)
+            editing.replacePreview(.placement(expected), accepting: editing.previewDataInput)
             editing.placement.freezePlacement()
             await editing.previewWork.wait()
             let before = await document.snapshot().stateDigest
@@ -373,21 +377,22 @@ import simd
         editing.retainClipboard(value)
         editing.setApplyImmediately(false)
         let original = try XCTUnwrap(PatternExpansion.placement(from: PlacementPlan(clipboard: value, origin: .zero), along: .x, by: 4))
-        editing.replacePreview(.placement(original), accepting: editing.pendingNBTDraft)
+        editing.replacePreview(.placement(original), accepting: editing.previewDataInput)
         await editing.previewWork.wait()
-        try editing.updatePasteOptions(PasteOptions(includeAir: false, copies: original.repeatCount, step: original.step, filter: "stone"))
+        try await acceptPasteOptions(
+            PasteOptions(includeAir: false, copies: original.repeatCount, step: original.step, filter: "stone"), for: .placement, in: editing)
         let filtered = try XCTUnwrap(editing.preview?.placement)
         XCTAssertNotNil(filtered.tail)
         XCTAssertEqual(filtered.tail?.offset, original.tail?.offset)
         XCTAssertEqual(filtered.extent, original.extent)
         XCTAssertEqual(filtered.label, "Expand")
         for (copies, step) in [(3, original.step), (original.repeatCount, SIMD3(0, 0, 4))] {
-            editing.replacePreview(.placement(original), accepting: editing.pendingNBTDraft)
+            editing.replacePreview(.placement(original), accepting: editing.previewDataInput)
             await editing.previewWork.wait()
-            try editing.updatePasteOptions(PasteOptions(copies: copies, step: step))
+            try await acceptPasteOptions(PasteOptions(copies: copies, step: step), for: .placement, in: editing)
             let repeated = try XCTUnwrap(editing.preview?.placement)
             XCTAssertNil(repeated.tail)
-            XCTAssertEqual(repeated.label, "Repeat")
+            XCTAssertEqual(repeated.label, "Paste")
             let edits = try repeated.edits()
             XCTAssertEqual(edits.count, copies)
             XCTAssertTrue(edits.allSatisfy { $0.clipboard?.size == value.size })
@@ -546,6 +551,10 @@ import simd
         await editing.blockTransform.waitUntilIdle()
         await editing.previewWork.wait()
         XCTAssertEqual(editing.preview?.placement?.repeatCount, 3)
+        let prepared = editing.previewHistoryID
+        editing.blockTransform.expand(along: .x, by: 3, in: editing)
+        await editing.blockTransform.waitUntilIdle()
+        XCTAssertEqual(editing.previewHistoryID, prepared)
         editing.blockTransform.expand(along: .x, by: 0, in: editing)
         await editing.blockTransform.waitUntilIdle()
         await editing.previewWork.wait()
@@ -564,6 +573,87 @@ import simd
         let undone = await editing.document.snapshot().stateDigest
         XCTAssertEqual(undone, before)
         await fixture.session.shutdown()
+    }
+
+    func testFailedExpansionReleaseRestoresTheCircleBeforeASecondGesture() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        session.choosePointerTool(.select)
+        session.input.prefersLook = false
+        session.input.active = true
+        let point = BlockPosition(x: 5, y: 1, z: 5)
+        let selection = BlockSelection(point, point)
+        let before = await editing.document.snapshot().stateDigest
+        let viewport = MetalViewport(session: session)
+        viewport.frame = CGRect(x: 0, y: 0, width: 1040, height: 650)
+        viewport.layout()
+        let camera = CameraSnapshot(
+            position: SIMD3(8, 12, -10), forward: simd_normalize(SIMD3<Float>(-2, -10, 16)), aspect: 1.6, inputAt: nil, orthographicSpan: 18)
+        let gizmo = viewport.gizmo
+        for immediate in [false, true] {
+            editing.setApplyImmediately(immediate)
+            editing.select(selection)
+            viewport.updateGizmo(camera: camera)
+            let handle = try XCTUnwrap(gizmo.handles.first { $0.axis == 0 })
+            let circle = try XCTUnwrap(handle.expansion)
+            let projection = try XCTUnwrap(gizmo.projection)
+            let center = try XCTUnwrap(projection.project(point.vector + 0.5))
+            let unit = try XCTUnwrap(projection.project(point.vector + 0.5 + SIMD3(1, 0, 0)))
+            func dragPoint(_ distance: Double) -> CGPoint {
+                CGPoint(x: circle.x + CGFloat(distance) * (unit.x - center.x), y: circle.y + CGFloat(distance) * (unit.y - center.y))
+            }
+            gizmo.mouseDown(with: try event(.leftMouseDown, circle))
+            gizmo.mouseDragged(with: try event(.leftMouseDragged, dragPoint(2)))
+            await editing.blockTransform.waitUntilIdle()
+            await editing.previewWork.wait()
+            XCTAssertEqual(editing.preview?.placement?.repeatCount, 2)
+            gizmo.mouseUp(with: try event(.leftMouseUp, dragPoint(65)))
+            await editing.waitForAction()
+            await editing.previewWork.wait()
+            let reason = try XCTUnwrap(editing.statusModel.actionError)
+            XCTAssertTrue(reason.contains("64 copies"), reason)
+            XCTAssertTrue(session.issues.issues.contains { $0.text.contains(reason) })
+            XCTAssertNil(editing.preview)
+            XCTAssertNil(editing.presentedPreview)
+            XCTAssertEqual(editing.selection, selection)
+            let refused = await editing.document.snapshot().stateDigest
+            XCTAssertEqual(refused, before)
+            XCTAssertEqual(editing.editHistory.currentWorldCursor, 0)
+
+            viewport.updateGizmo(camera: camera)
+            let retry = try XCTUnwrap(gizmo.handles.first { $0.axis == 0 }?.expansion)
+            let sample = dragPoint(2)
+            let repeated = dragPoint(2.2)
+            let end = dragPoint(3)
+            gizmo.mouseDown(with: try event(.leftMouseDown, retry))
+            gizmo.mouseDragged(with: try event(.leftMouseDragged, CGPoint(x: retry.x + sample.x - circle.x, y: retry.y + sample.y - circle.y)))
+            await editing.blockTransform.waitUntilIdle()
+            XCTAssertEqual(editing.preview?.placement?.repeatCount, 2)
+            let prepared = editing.previewHistoryID
+            gizmo.mouseDragged(with: try event(.leftMouseDragged, CGPoint(x: retry.x + repeated.x - circle.x, y: retry.y + repeated.y - circle.y)))
+            await editing.blockTransform.waitUntilIdle()
+            XCTAssertEqual(editing.previewHistoryID, prepared)
+            gizmo.mouseUp(with: try event(.leftMouseUp, CGPoint(x: retry.x + end.x - circle.x, y: retry.y + end.y - circle.y)))
+            await editing.waitForAction()
+            await editing.previewWork.wait()
+            if !immediate {
+                XCTAssertEqual(editing.preview?.placement?.repeatCount, 3)
+                editing.apply()
+                await editing.waitForAction()
+            }
+            XCTAssertEqual(editing.editHistory.currentWorldCursor, 1, editing.statusModel.message)
+            let last = point + SIMD3(3, 0, 0)
+            let accepted = try await editing.document.readSelection(BlockSelection(last, last))
+            XCTAssertEqual(accepted.state(.zero)?.name, "minecraft:chest")
+            editing.undo()
+            await editing.waitForAction()
+            let undone = await editing.document.snapshot().stateDigest
+            XCTAssertEqual(undone, before)
+        }
+        await session.shutdown()
     }
 
     func testPassengerCopiesKeepForeignTypesAndEnforceTheWholeObjectBudget() async throws {

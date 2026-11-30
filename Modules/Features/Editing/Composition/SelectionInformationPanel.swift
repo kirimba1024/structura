@@ -57,13 +57,10 @@ struct SelectionInformationPanel: View {
                     ReferenceFactRow("Origin") { Text("X \(bounds.lower.x) · Y \(bounds.lower.y) · Z \(bounds.lower.z)") }
                 }
                 if let result = editing.currentAnalysis {
-                    SelectionAnalysisPanel(
-                        result: result, materials: editing.exportMaterials, openResource: { resource in if request == source { session.openWiki(resource) } })
+                    SelectionAnalysisPanel(result: result, materials: editing.exportMaterials)
                 } else {
                     if let composition = editing.currentSelectionComposition {
-                        SelectionCompositionPanel(
-                            value: composition.value, materials: editing.exportMaterials,
-                            openResource: { resource in if request == source { session.openWiki(resource) } })
+                        SelectionCompositionPanel(value: composition.value, materials: editing.exportMaterials)
                     }
                     if editing.analyzingSelection {
                         ProgressView("Analyzing connected blocks and enclosed spaces…").font(Appearance.note)
@@ -91,15 +88,6 @@ struct SelectionInformationPanel: View {
                     ForEach(Array(information.facts.enumerated()), id: \.offset) { _, fact in
                         ReferenceFactRow(fact.title) { Text(fact.text).textSelection(.enabled) }
                     }
-                    if let resource = information.resource {
-                        IconActionButton(
-                            "book", title: "Read Wiki", detail: "Open the exact resource article. Instance data stays in this document.",
-                            enabled: session.canChangeEditorMode
-                        ) {
-                            guard request == source else { return }
-                            session.openWiki(resource)
-                        }
-                    }
                 }
             } else {
                 ProgressView("Reading current instance data…").font(Appearance.note)
@@ -109,34 +97,11 @@ struct SelectionInformationPanel: View {
             } else if editing.preview != nil {
                 PanelNote("Preview changes are not included in the current document values above.")
             }
-            dataActions
         }.frame(maxWidth: .infinity, alignment: .leading)
             .task(id: request) { await load(request) }
             .task(id: AnalysisRequest(source: request, materials: editing.exportMaterials?.identity, ready: !editing.busy && !editing.fileBusy)) {
                 if region, !editing.busy, !editing.fileBusy { editing.analyzeSelection(reportStatus: false, automatically: true) }
             }
-    }
-
-    private var dataActions: some View {
-        let source = request
-        return PixelActionGroup {
-            ForEach([DataEditorTab.properties, .inventory, .fields, .nbt], id: \.self) { tab in
-                IconActionButton(
-                    tab == .properties
-                        ? "slider.horizontal.3"
-                        : tab == .inventory ? "shippingbox" : tab == .fields ? "list.bullet.indent" : "chevron.left.forwardslash.chevron.right",
-                    title: tab == .nbt ? "Raw NBT" : tab.rawValue, detail: "Open \(tab.rawValue) for this same selection.",
-                    disabledReason: WorkspaceCommand.editData.disabledReason(in: session)
-                ) {
-                    guard request == source else { return }
-                    if session.scenePlayer.selected != nil {
-                        session.editSelectedPlayer(tab: tab)
-                    } else {
-                        session.openDataEditor(entities: editing.selectedGroup != nil || editing.selectedEntity != nil || region, tab: tab)
-                    }
-                }
-            }
-        }
     }
 
     private func load(_ source: Request) async {

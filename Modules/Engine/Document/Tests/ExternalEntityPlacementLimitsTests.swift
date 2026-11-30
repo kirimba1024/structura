@@ -36,14 +36,14 @@ final class ExternalEntityPlacementLimitsTests: XCTestCase {
     }
 
     func testOutsideHeightAndCoordinatesAreRejectedBeforeColumnReads() async throws {
-        for point in [SIMD3(0.5, 400, 0.5), SIMD3(30_000_001, 1, 0.5)] {
+        for (point, blocks) in [(SIMD3<Double>(0.5, 400, 0.5), true), (SIMD3(0.5, 400, 0.5), false), (SIMD3(30_000_001, 1, 0.5), false)] {
             let reads = Mutex(0)
             let context = ExternalPlacementContext()
             let document = WorldDocument(world: context.url, context: context) { address in
                 reads.withLock { $0 += 1 }
                 return DocumentSource.vacant(address, version: 3955)
             }
-            let plan = PlacementPlan(clipboard: value(points: [point]), origin: .zero)
+            let plan = PlacementPlan(clipboard: value(points: [point]), origin: .zero, blocks: blocks)
             do {
                 _ = try await document.prepareEdit(plan.edits(), label: "Paste")
                 XCTFail("Invalid outside entity destination was accepted")

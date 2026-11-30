@@ -3,6 +3,23 @@ import WorldModel
 import XCTest
 
 final class LitematicLayoutTests: XCTestCase {
+    func testOnlyCombinedExtentAndOverlapReturnTheParsedRegionChoices() throws {
+        let original = try fixture()
+        XCTAssertNoThrow(try LitematicFormat.read(original))
+        for position in [0, 4_194_304] {
+            let root = try NBTPath("Regions.Right.Position.x").replacing(in: original, with: .int(Int32(position)))
+            XCTAssertThrowsError(try LitematicFormat.read(root)) { error in
+                XCTAssertEqual((error as? LitematicFormat.RegionChoiceRequired)?.names, ["Left", "Right"])
+            }
+            XCTAssertEqual(try LitematicFormat.read(root, region: "Right").size, SIMD3(repeating: 2))
+        }
+        let damaged = try NBTPath("Regions.Right.BlockStates").replacing(in: original, with: .longs([]))
+        XCTAssertThrowsError(try LitematicFormat.read(damaged)) { error in
+            XCTAssertFalse(error is LitematicFormat.RegionChoiceRequired)
+            XCTAssertTrue(error.localizedDescription.contains("packed length"))
+        }
+    }
+
     func testUndoRemovesOnlyGeneratedExtensionsAcrossGrowthAndInteriorGaps() throws {
         let original = try fixture()
         let layout = try LitematicLayout(original)
@@ -93,13 +110,17 @@ final class LitematicLayoutTests: XCTestCase {
         XCTAssertEqual(saved["Regions"]?["Right"], original["Regions"]?["Right"])
         let undone = try LitematicFormat.updating(saved, with: value, region: "Left", layout: layout)
         try assertOriginalRegions(undone, original: original)
-        XCTAssertThrowsError(try LitematicFormat.updating(saved, with: value, region: "Left"))
+        let resized = try LitematicFormat.updating(saved, with: value, region: "Left")
+        XCTAssertTrue(try LitematicFormat.read(resized, region: "Left").hasSameBlocks(as: value))
+        XCTAssertEqual(resized["Regions"]?["Right"], original["Regions"]?["Right"])
         XCTAssertThrowsError(try LitematicFormat.updating(original, with: value, region: "Right", layout: layout))
         let right = try XCTUnwrap(original["Regions"]?["Right"])
         let missing = try NBTPath("Regions").replacing(in: original, with: .compound(["Right": right]))
         XCTAssertThrowsError(try LitematicFormat.updating(missing, with: LitematicFormat.read(original), layout: LitematicLayout(original)))
         let tiny = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air], indices: [0], objects: [])
-        XCTAssertThrowsError(try LitematicFormat.updating(original, with: tiny, region: "Left", layout: layout))
+        let trimmed = try LitematicFormat.updating(original, with: tiny, region: "Left", layout: layout)
+        XCTAssertTrue(try LitematicFormat.read(trimmed, region: "Left").hasSameBlocks(as: tiny))
+        XCTAssertEqual(trimmed["Regions"]?["Right"], original["Regions"]?["Right"])
     }
 
     func testTickTranslationPreservesEmptyListTypesAndRefusesNumericTypeOverflow() throws {

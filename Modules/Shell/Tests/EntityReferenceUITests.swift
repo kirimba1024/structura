@@ -8,7 +8,7 @@ import XCTest
 @testable import DataUI
 
 @MainActor final class EntityReferenceUITests: XCTestCase {
-    func testSavedHealthUsesOneCompactHeartRowWithoutInventingMaximumOrRepeatingTheFact() async throws {
+    func testSavedHealthUsesOneCompactHeartRowWithoutInventingMaximum() async throws {
         for (health, maximum, expected) in [
             (Float(40), nil, "20 hearts · 40 HP"), (39, Double(60), "19.5 hearts · 39 / 60 HP"), (200, nil, "100 hearts · 200 HP"),
         ] {
@@ -18,8 +18,11 @@ import XCTest
             ]
             if let maximum { data["attributes"] = .list(type: 10, [.compound(["id": .string("minecraft:max_health"), "base": .double(maximum)])]) }
             let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, [.compound(data)])).first)
+            let information = ResourceKnowledge.entity(entity)
             let host = NSHostingView(
-                rootView: ResourceEntityFacts(entity: entity).frame(width: 304, height: 80, alignment: .topLeading).background(Appearance.paper).hoverHints())
+                rootView: EntityHealthRow(health: try XCTUnwrap(information.health), maximum: information.maximumHealth).frame(
+                    width: 304, height: 80, alignment: .topLeading
+                ).background(Appearance.paper).hoverHints())
             host.frame = CGRect(x: 0, y: 0, width: 304, height: 80)
             await waitForLayout(host)
             func targets(_ view: NSView) -> [HoverHintTarget] {

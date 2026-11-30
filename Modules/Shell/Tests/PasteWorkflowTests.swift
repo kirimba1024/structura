@@ -14,6 +14,61 @@ import XCTest
 @testable import Shell
 
 @MainActor final class PasteWorkflowTests: XCTestCase {
+    func testChangingCopyCountKeepsTheCurrentBrushAndItsSeparateClipboard() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        let glass = BlockState(name: "minecraft:glass", properties: [:])
+        let content = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [glass], indices: [0], objects: [])
+        editing.retainClipboard(content)
+        editing.paste(stamping: true)
+        let brush = try XCTUnwrap(editing.placement.stamp)
+        editing.retainClipboard(fixture.value)
+        editing.placement.beginStamping(brush)
+        editing.choosePointerTool(.paint)
+        try await acceptPasteOptions(PasteOptions(copies: 2, step: SIMD3(4, 0, 0)), for: .placement, in: editing)
+        let plan = try XCTUnwrap(editing.preview?.placement)
+        XCTAssertEqual(plan.repeatCount, 2)
+        XCTAssertEqual(plan.clipboard.size, content.size)
+        XCTAssertEqual(plan.clipboard.state(.zero), glass)
+        XCTAssertEqual(editing.clipboard?.size, fixture.value.size)
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        await fixture.session.shutdown()
+    }
+
+    func testPasteUsesAcceptedClipboardOptionsAndAcceptingDefaultsReturnsToOneCursorCopy() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        editing.select(BlockSelection(.zero, .zero))
+        session.copySelection()
+        await editing.waitForAction()
+        var options = PasteOptions(includeAir: false, copies: 3, step: SIMD3(4, 0, 0), filter: "gold_block")
+        options.blocks = true
+        options.creatures = true
+        try await acceptPasteOptions(options, for: .clipboard, in: editing)
+        session.pasteClipboard()
+        let plan = try XCTUnwrap(editing.preview?.placement)
+        XCTAssertEqual(plan.repeatCount, 3)
+        XCTAssertFalse(plan.includeAir)
+        XCTAssertEqual(editing.pasteOptions, options)
+        XCTAssertFalse(editing.isStamping)
+        editing.cancel()
+        let defaults = editing.pasteOptionsInput(for: .clipboard, reset: true)
+        try editing.preparePasteOptions(defaults, target: editing.pasteOptionsTarget(for: .clipboard))
+        await editing.waitForAction()
+        session.pasteClipboard()
+        XCTAssertTrue(editing.isStamping)
+        XCTAssertNil(editing.preview)
+        XCTAssertTrue(try XCTUnwrap(editing.placement.stamp).includeAir)
+        XCTAssertEqual(editing.pasteOptions, defaults.options)
+        XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+        await session.shutdown()
+    }
+
     func testChangingToolsWithZeroOrTwoCopiesPreservesPaintContentWithoutPlacingAnother() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -25,8 +80,9 @@ import XCTest
         let source = BlockSelection(.zero, .zero)
         for copies in [0, 2] {
             editing.select(source)
-            session.copySelection(.duplicate)
+            session.copySelection()
             await editing.waitForAction()
+            session.pasteClipboard()
             XCTAssertTrue(editing.isStamping)
             for index in 0..<copies {
                 try editing.stamp(at: .init(x: 10 + index, y: 2, z: 2))
@@ -108,11 +164,12 @@ import XCTest
         XCTAssertNil(editing.preview)
         XCTAssertTrue(editing.canPaintStructure)
         XCTAssertNotNil(editing.paintClipboard)
-        editing.copy(.duplicate)
+        editing.copy()
         await editing.waitForAction()
+        editing.paste(stamping: true)
         XCTAssertNil(editing.preview)
         XCTAssertTrue(editing.canPaintStructure)
-        XCTAssertEqual(editing.placement.stamp?.label, "Duplicate")
+        XCTAssertEqual(editing.placement.stamp?.label, "Paste")
         editing.cancel()
         let after = await editing.document.snapshot().stateDigest
         let history = await editing.document.history()
@@ -258,14 +315,15 @@ import XCTest
         }
     }
 
-    func testOrdinaryPasteDoesNotInheritRepeatFilterContentsOrAirOptionsAndHasOneUndo() async throws {
+    func testNewCopyResetsPasteOptionsAndKeepsPaintConditionsAndOneUndo() async throws {
         let fixture = try PasteFixture()
         defer { fixture.remove() }
         let editing = fixture.editing
         await fixture.copy()
-        try editing.updatePasteOptions(PasteOptions(includeAir: false, copies: 5, step: SIMD3(4, 0, 0), filter: "stone"))
+        try await acceptPasteOptions(PasteOptions(includeAir: false, copies: 5, step: SIMD3(4, 0, 0), filter: "stone"), for: .clipboard, in: editing)
         editing.materialModel.filterExpression = "diamond_block"
         XCTAssertTrue(editing.placement.setContents(blocks: false))
+        await fixture.copy()
         editing.choose(fixture.destination, extending: false)
         editing.paste()
         let plan = try XCTUnwrap(editing.preview?.placement)
@@ -306,8 +364,8 @@ import XCTest
         let editing = fixture.editing
         await fixture.copy()
         editing.choose(fixture.destination, extending: false)
-        try editing.updatePasteOptions(PasteOptions(includeAir: false, copies: 3, step: SIMD3(4, 0, 0), filter: "gold_block"))
-        editing.paste(usingOptions: true)
+        try await acceptPasteOptions(PasteOptions(includeAir: false, copies: 3, step: SIMD3(4, 0, 0), filter: "gold_block"), for: .clipboard, in: editing)
+        editing.paste()
         XCTAssertEqual(editing.pasteOptions.copies, 3)
         XCTAssertFalse(editing.pasteOptions.includeAir)
         XCTAssertEqual(editing.pasteOptions.filter, "gold_block")
@@ -334,14 +392,17 @@ import XCTest
             XCTAssertTrue(restored.objects.isEmpty)
             XCTAssertTrue(restored.entities?.isEmpty != false)
         }
+        let defaults = editing.pasteOptionsInput(for: .clipboard, reset: true)
+        try editing.preparePasteOptions(defaults, target: editing.pasteOptionsTarget(for: .clipboard))
+        await editing.waitForAction()
         editing.paste()
         XCTAssertEqual(editing.preview?.placement?.repeatCount, 1)
-        XCTAssertEqual(editing.pasteOptions, PasteOptions())
+        XCTAssertEqual(editing.pasteOptions, defaults.options)
         editing.cancel()
         await editing.finish()
     }
 
-    func testResetKeepsTheTransformedGhostAndItsPositionWithoutAcceptingIt() async throws {
+    func testAcceptingDefaultPlacementOptionsKeepsTheTransformedGhostAndItsPositionWithoutApplyingIt() async throws {
         let fixture = try PasteFixture()
         defer { fixture.remove() }
         let editing = fixture.editing
@@ -351,11 +412,13 @@ import XCTest
         editing.transformAxis = .y
         editing.transform(mirror: false)
         await editing.waitForAction()
-        try editing.updatePasteOptions(PasteOptions(includeAir: false, copies: 3, step: SIMD3(4, 0, 0), filter: "gold_block"))
+        try await acceptPasteOptions(PasteOptions(includeAir: false, copies: 3, step: SIMD3(4, 0, 0), filter: "gold_block"), for: .placement, in: editing)
         editing.setPlacement(blocks: false)
         let original = AsyncTestCheckpoint(try XCTUnwrap(editing.preview?.placement))
         let followsCursor = editing.placement.followsCursor
-        editing.resetPasteOptions()
+        let defaults = editing.pasteOptionsInput(for: .placement, reset: true)
+        try editing.preparePasteOptions(defaults, target: editing.pasteOptionsTarget(for: .placement))
+        await editing.waitForAction()
         let reset = try XCTUnwrap(editing.preview?.placement)
         XCTAssertEqual(reset.origin, original.value.origin)
         XCTAssertEqual(reset.clipboard.size, original.value.clipboard.size)
@@ -379,7 +442,9 @@ import XCTest
         editing.choose(fixture.destination, extending: false)
         editing.paste()
         for options in [PasteOptions(copies: 0), PasteOptions(step: SIMD3(Int.max, 0, 0)), PasteOptions(filter: "stone[")] {
-            XCTAssertThrowsError(try editing.updatePasteOptions(options))
+            var input = editing.pasteOptionsInput(for: .placement)
+            input.options = options
+            XCTAssertThrowsError(try editing.preparePasteOptions(input, target: editing.pasteOptionsTarget(for: .placement)))
             XCTAssertEqual(editing.pasteOptions, PasteOptions())
             XCTAssertEqual(editing.preview?.placement?.origin, fixture.destination)
             XCTAssertEqual(editing.preview?.placement?.repeatCount, 1)
@@ -437,7 +502,7 @@ import XCTest
         await editing.finish()
     }
 
-    func testVirtualDuplicateKeepsItsExplicitAirAndDestinationFilterOptions() async throws {
+    func testVirtualCopyAndPasteKeepExplicitAirAndDestinationFilterOptions() async throws {
         let fixture = try PasteFixture()
         defer { fixture.remove() }
         let editing = fixture.editing
@@ -446,8 +511,9 @@ import XCTest
         _ = try await editing.document.fill(BlockSelection(fixture.destination, fixture.destination), with: dirt, id: UUID())
         await editing.refreshStatus()
         editing.showVirtual(copied.value, name: "House", origin: fixture.source.lower)
-        try editing.updatePasteOptions(PasteOptions(includeAir: false, copies: 5, step: SIMD3(4, 0, 0), filter: "gold_block"))
-        editing.copy(.duplicate)
+        editing.copy()
+        try await acceptPasteOptions(PasteOptions(includeAir: false, copies: 5, step: SIMD3(4, 0, 0), filter: "gold_block"), for: .clipboard, in: editing)
+        editing.paste(stamping: true)
         XCTAssertTrue(editing.isStamping)
         XCTAssertFalse(try XCTUnwrap(editing.placement.stamp).includeAir)
         editing.setApplyImmediately(true)

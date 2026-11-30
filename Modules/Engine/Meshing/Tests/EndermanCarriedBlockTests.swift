@@ -106,21 +106,6 @@ final class EndermanCarriedBlockTests: XCTestCase {
             let plain = try XCTUnwrap(ArticulatedModel.anchor(root, name: name, data: entity.data))
             let held = try XCTUnwrap(ArticulatedModel.anchor(root, name: name, data: .compound(equipped)))
             XCTAssertEqual(plain, held)
-            XCTAssertNil(ArticulatedModel.motion(root, name: name, data: .compound(equipped), supportsReaction: false))
-            let reaction = try XCTUnwrap(ArticulatedModel.motion(root, name: name, data: .compound(equipped)))
-            XCTAssertEqual(EntityMotion.sample(reaction, at: 2).matrix, matrix_identity_float4x4)
-            XCTAssertNotEqual(EntityMotion.sample(reaction, at: 2, clip: .death, clipTime: 1).matrix, matrix_identity_float4x4)
-        }
-        let column = ChunkColumn(address: .init(x: 0, z: 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: [entity])
-        let empty = TerrainPacket(address: column.address, opaque: [], translucent: [], minimumY: 0, maximumY: 16, sourceFingerprint: 0, approximateStates: [])
-        let animated = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column, animate: true)
-        for time in [0.0, 0.5, 2.0] {
-            for motion in animated.motions {
-                let pose = EntityMotion.sample(motion, at: time).matrix
-                for column in 0..<4 {
-                    for row in 0..<4 { XCTAssertEqual(pose[column][row], matrix_identity_float4x4[column][row], accuracy: 0.00001) }
-                }
-            }
         }
         equipped.removeValue(forKey: "HandItems")
         equipped["Invisible"] = .byte(1)

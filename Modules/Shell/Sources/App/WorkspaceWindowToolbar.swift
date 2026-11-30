@@ -87,10 +87,13 @@ final class WorkspaceToolbarAnchor: NSView {
     private var observing = false
     private var generation: UInt64 = 0
     private var playerChanges: AnyCancellable?
+    private var windowResize: AnyCancellable?
     private var update: CFRunLoopObserver?
+    private var anchorsUpdate: CFRunLoopObserver?
+    private var toolFrames: [WorkspaceToolbar.Part: [String: CGRect]] = [:]
 
     private struct Context: Equatable {
-        let editing: ObjectIdentifier
+        let editing: ObjectIdentifier?
         let owner: EditorSaveOwner
         let parts: [WorkspaceToolbar.Part]
         let state: [String]
@@ -126,14 +129,20 @@ final class WorkspaceToolbarAnchor: NSView {
         playerChanges = session.players.objectWillChange.sink { [weak self] _ in
             Task { @MainActor in self?.scheduleUpdate() }
         }
+        windowResize = NotificationCenter.default.publisher(for: NSWindow.didResizeNotification, object: window).sink { [weak self] _ in
+            Task { @MainActor in self?.scheduleAnchors() }
+        }
         refresh()
     }
 
     fileprivate func retire() {
         generation &+= 1
         if let update { CFRunLoopObserverInvalidate(update) }
+        if let anchorsUpdate { CFRunLoopObserverInvalidate(anchorsUpdate) }
         update = nil
+        anchorsUpdate = nil
         playerChanges = nil
+        windowResize = nil
         menus = nil
         observing = false
         context = nil
@@ -146,12 +155,16 @@ final class WorkspaceToolbarAnchor: NSView {
         statusHost = nil
         status.view = NSView()
         if let window {
-            if window.toolbar === toolbar { window.toolbar = nil }
+            if window.toolbar === toolbar {
+                session.nativeToolAnchors = nil
+                window.toolbar = nil
+            }
             if let index = window.titlebarAccessoryViewControllers.firstIndex(where: { $0 === status }) {
                 window.removeTitlebarAccessoryViewController(at: index)
             }
         }
         window = nil
+        toolFrames = [:]
         resetToolbar()
     }
 
@@ -180,19 +193,52 @@ final class WorkspaceToolbarAnchor: NSView {
         }
     }
 
+    private func scheduleAnchors() {
+        guard anchorsUpdate == nil, let window, window.toolbar === toolbar else { return }
+        anchorsUpdate = afterWorkspaceLayout { [weak self] in
+            guard let self else { return }
+            self.anchorsUpdate = nil
+            self.publishAnchors()
+        }
+    }
+
+    private func publishAnchors() {
+        guard let window, window.toolbar === toolbar, let content = window.contentView else { return }
+        let visible = toolbar.visibleItems ?? toolbar.items
+        var anchors: [String: CGFloat] = [:]
+        for item in visible {
+            guard let part = WorkspaceToolbar.Part(rawValue: item.itemIdentifier.rawValue), let host = hosts[part], host.window === window,
+                !host.visibleRect.isEmpty
+            else { continue }
+            if part == .tools || part == .sections, toolFrames[part] == nil { return }
+            let hostX = host.convert(host.bounds, to: content).minX - content.bounds.minX
+            for (name, frame) in toolFrames[part] ?? [:] where name.hasPrefix("anchor.") && !frame.isEmpty {
+                anchors[name] = hostX + frame.minX
+            }
+            if anchors["toolbar"] == nil { anchors["toolbar"] = hostX }
+        }
+        if anchors["toolbar"] == nil { anchors["toolbar"] = 8 }
+        if session.nativeToolAnchors != anchors { session.nativeToolAnchors = anchors }
+    }
+
     private func currentContext() -> Context? {
         guard session.workshop.documentForPresentation == nil || session.workshop.documentForPresentation === session,
-            !session.closing, session.openingStage == nil, !session.workshop.isJigsawRoom,
-            session.workshop.documentCommandRestriction == nil, let editing = session.editing
+            !session.closing, session.workshop.documentCommandRestriction == nil
         else { return nil }
+        guard !session.workshop.isJigsawRoom, session.openingStage == nil, let editing = session.editing else {
+            return Context(editing: nil, owner: session.saveOwner, parts: [.rooms], state: [session.roomSwitchUnavailable ?? ""])
+        }
         let palette = WorkspaceToolbar(session: session, editing: editing)
+        let toolState = (palette.commands(.tools) + palette.commands(.sections)).flatMap {
+            [$0.anchor, $0.disabledReason(in: session) ?? "", String($0.selected(in: session))]
+        }
         return Context(
             editing: ObjectIdentifier(editing), owner: session.saveOwner, parts: palette.parts,
             state: EditorCommand.allCases.flatMap { [$0.title(in: session), $0.disabledReason(in: session) ?? ""] }
-                + [
+                + toolState + [
                     String(editing.brushModel.applyImmediately), String(editing.preparingGeneration),
-                    String(session.canChangeEditorMode), session.applyModeDisabledReason ?? "", session.isolateWorkspaceUnavailable ?? "",
-                    String(session.sidePanelsShown), String(session.lightingShown), String(session.workshop.busy), session.returnDocumentTitle,
+                    String(session.canChangeEditorMode), session.applyModeDisabledReason ?? "", session.roomSwitchUnavailable ?? "",
+                    String(session.sidePanelsShown), String(session.lightingShown), String(session.workshop.busy),
                     session.dimensionID,
                 ] + session.dimensions.flatMap { [$0.id, $0.name] })
     }
@@ -240,10 +286,14 @@ final class WorkspaceToolbarAnchor: NSView {
         if previous?.editing != next?.editing {
             generation &+= 1
             observing = false
+            toolFrames = [:]
         }
-        guard let next, let editing = session.editing else {
+        guard let next else {
             menus = nil
-            if window.toolbar === toolbar { window.toolbar = nil }
+            if window.toolbar === toolbar {
+                session.nativeToolAnchors = nil
+                window.toolbar = nil
+            }
             if let index = window.titlebarAccessoryViewControllers.firstIndex(where: { $0 === status }) {
                 window.removeTitlebarAccessoryViewController(at: index)
             }
@@ -254,17 +304,26 @@ final class WorkspaceToolbarAnchor: NSView {
             resetToolbar()
             return
         }
-        let palette = palette(editing, owner: next.owner)
+        let editing = next.editing == nil ? nil : session.editing
+        let palette = editing.map { self.palette($0, owner: next.owner) }
         if previous?.editing != next.editing || menus == nil {
             menus = ApplicationMenu(session: session, includesSections: false)
             hosts.removeAll()
             items.removeAll()
             while !toolbar.items.isEmpty { toolbar.removeItem(at: toolbar.items.count - 1) }
-            let host = hosted(palette.status.padding(.horizontal, Appearance.grid))
-            statusHost = host
-            status.view = host
-            host.frame.size = host.fittingSize
-        } else if previous?.owner != next.owner {
+            if let palette {
+                let host = hosted(palette.status.padding(.horizontal, Appearance.grid))
+                statusHost = host
+                status.view = host
+                host.frame.size = host.fittingSize
+            } else {
+                statusHost = nil
+                status.view = NSView()
+                if let index = window.titlebarAccessoryViewControllers.firstIndex(where: { $0 === status }) {
+                    window.removeTitlebarAccessoryViewController(at: index)
+                }
+            }
+        } else if previous?.owner != next.owner, let palette {
             hosts[.editing]?.rootView = AnyView(
                 palette.control(.editing).padding(.vertical, Appearance.grid / 2).font(Appearance.note).buttonStyle(PixelButtonStyle()))
         }
@@ -274,11 +333,34 @@ final class WorkspaceToolbarAnchor: NSView {
             for (index, part) in next.parts.enumerated() {
                 if items[part] == nil {
                     let item = NSToolbarItem(itemIdentifier: .init(part.rawValue))
-                    let host = hosted(palette.control(part).padding(.vertical, Appearance.grid / 2))
+                    let generation = generation
+                    let content: AnyView
+                    if part == .rooms {
+                        content = AnyView(
+                            WorkspaceRoomControls(
+                                session: session,
+                                acceptsAction: { [weak self] in
+                                    guard let self else { return false }
+                                    return self.generation == generation && self.window?.toolbar === self.toolbar
+                                        && self.session.workshop.documentForPresentation === self.session
+                                }))
+                    } else if let palette {
+                        content = AnyView(palette.control(part))
+                    } else {
+                        continue
+                    }
+                    let host = hosted(
+                        content.padding(.vertical, Appearance.grid / 2)
+                            .coordinateSpace(name: WorkspaceToolFramesKey.coordinateSpace)
+                            .onWorkspaceToolFramesChange { [weak self] frames in
+                                guard let self, self.generation == generation else { return }
+                                self.toolFrames[part] = frames
+                                self.scheduleAnchors()
+                            })
                     host.heightAnchor.constraint(equalToConstant: Appearance.controlHeight + Appearance.grid).isActive = true
                     item.view = host
                     item.isBordered = false
-                    item.visibilityPriority = part == .editing ? .high : .standard
+                    item.visibilityPriority = part == .editing || part == .rooms ? .high : .standard
                     hosts[part] = host
                     items[part] = item
                 }
@@ -286,25 +368,35 @@ final class WorkspaceToolbarAnchor: NSView {
             }
         }
         for part in next.parts {
-            items[part]?.label = part == .returnToSource ? session.returnDocumentTitle : part.rawValue.capitalized
+            items[part]?.label = part == .rooms ? "Workspaces" : part.rawValue.capitalized
             items[part]?.menuFormRepresentation = menu(for: part, editing: editing)
         }
         window.toolbarStyle = .unifiedCompact
         if window.toolbar !== toolbar { window.toolbar = toolbar }
-        if !window.titlebarAccessoryViewControllers.contains(where: { $0 === status }) { window.addTitlebarAccessoryViewController(status) }
+        if session.nativeToolAnchors == nil { session.nativeToolAnchors = [:] }
+        scheduleAnchors()
+        if statusHost != nil, !window.titlebarAccessoryViewControllers.contains(where: { $0 === status }) { window.addTitlebarAccessoryViewController(status) }
     }
 
-    private func menu(for part: WorkspaceToolbar.Part, editing: EditingSession) -> NSMenuItem {
+    private func menu(for part: WorkspaceToolbar.Part, editing: EditingSession?) -> NSMenuItem {
         let menu = NSMenu()
         guard let menus else { return NSMenuItem() }
         let session = session
         menu.delegate = menus
         switch part {
-        case .returnToSource:
-            let item = menus.add(session.returnDocumentTitle, to: menu, enabled: session.canChangeEditorMode) { session.showWorld() }
-            menu.removeItem(item)
-            return item
+        case .tools, .sections:
+            guard let editing else { break }
+            let generation = generation
+            for command in WorkspaceToolbar(session: session, editing: editing).commands(part) {
+                let reason = command.disabledReason(in: session)
+                menus.add(command.title, to: menu, enabled: reason == nil, disabledReason: reason, checked: command.selected(in: session)) {
+                    [weak self, weak editing] in
+                    guard let self, let editing, accepts(editing, generation: generation) else { return }
+                    command.perform(in: session)
+                }
+            }
         case .editing:
+            guard let editing else { break }
             for command in [EditorCommand.undo, .redo] { menus.command(command, to: menu) }
             menus.add(
                 "Apply immediately", to: menu, enabled: session.applyModeDisabledReason == nil, disabledReason: session.applyModeDisabledReason,
@@ -323,16 +415,23 @@ final class WorkspaceToolbarAnchor: NSView {
                 }
             }
         case .rooms:
+            let reason = session.roomSwitchUnavailable
             menus.add(
-                "Isolate", to: menu, enabled: session.isolateWorkspaceUnavailable == nil, disabledReason: session.isolateWorkspaceUnavailable,
+                "World", to: menu, enabled: reason == nil, disabledReason: reason,
+                checked: !session.workshop.active && editing != nil && editing?.structure == nil
+            ) { session.showWorldWorkspace() }
+            menus.add(
+                "Isolate", to: menu, enabled: reason == nil, disabledReason: reason,
                 checked: session.isIsolatedWorkspace
             ) {
                 session.showIsolate()
             }
             menus.add("New structure", to: menu, enabled: !session.workshop.busy) { session.workshop.createEmptyIsolation(from: session) }
             menus.add("Open structure in Isolate…", to: menu, enabled: !session.workshop.busy) { session.workshop.openFile() }
-            menus.add("Structure collection…", to: menu, enabled: !session.workshop.busy) { session.workshop.browseCollection() }
-            menus.add("Jigsaw", to: menu, enabled: session.canChangeEditorMode) { session.showJigsaw() }
+            menus.add("Structures…", to: menu, enabled: !session.workshop.busy) { session.workshop.browseCollection() }
+            menus.add("Jigsaw", to: menu, enabled: reason == nil, disabledReason: reason, checked: session.workshop.isJigsawRoom) {
+                if !session.workshop.isJigsawRoom { session.showJigsaw() }
+            }
         case .view:
             menus.add(session.sidePanelsShown ? "Hide side panels" : "Show side panels", to: menu, checked: session.sidePanelsShown) {
                 session.toggleSidePanels()

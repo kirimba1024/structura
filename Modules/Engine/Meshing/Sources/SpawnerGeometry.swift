@@ -39,7 +39,7 @@ struct SpawnerGeometry {
         let quads = try packet.objects.map { quad in
             try check()
             let points = quad.points.map { tilt.act(SIMD3($0.x, $0.y, $0.z) * scale) + SIMD3<Float>(0.5, 0.2, 0.5) }
-            return quad.reshaped(points).motion(0).creature(false)
+            return quad.reshaped(points).billboard(0).creature(false)
         }
         return Self(quads: quads, approximate: packet.approximateStates, issues: packet.issues)
     }

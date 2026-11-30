@@ -138,7 +138,7 @@ import XCTest
             }
             let targets = hints(host)
             let kinds = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix("Resource type\n") == true })
-            for title in ["Blocks", "Items", "Creatures", "World effects"] {
+            for title in ["Blocks", "Items", "Entities", "World effects"] {
                 XCTAssertTrue(kinds.accessibilityHelp()?.contains(title) == true, title)
             }
             XCTAssertLessThanOrEqual(kinds.convert(kinds.bounds, to: host).maxX, CGFloat(width))

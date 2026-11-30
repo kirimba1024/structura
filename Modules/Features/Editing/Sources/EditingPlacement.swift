@@ -12,6 +12,8 @@ package struct PasteOptions: Equatable, Sendable {
     package var copies = 1
     package var step = SIMD3<Int>.zero
     package var filter = ""
+    package var blocks: Bool?
+    package var creatures: Bool?
 
     package init(includeAir: Bool = true, copies: Int = 1, step: SIMD3<Int> = .zero, filter: String = "") {
         self.includeAir = includeAir
@@ -25,9 +27,11 @@ package struct PasteOptions: Equatable, Sendable {
             throw WorldError.invalid("Choose 1–\(EditLimits.copies) copies and a step inside the world border")
         }
         var plan = original.repeating(copies, step: step)
+        if let blocks { plan.blocks = blocks }
+        if let creatures { plan.creatures = creatures }
         plan.predicate = try selectionBlockPredicate(filter)
         plan.includeAir = includeAir
-        _ = try EditProposal.placement(plan).validatedEdits()
+        if !plan.needsContents { _ = try EditProposal.placement(plan).validatedEdits() }
         return plan
     }
 }
@@ -35,6 +39,7 @@ package struct PasteOptions: Equatable, Sendable {
 extension EditingSession {
     func installStamp(_ stamp: StampPlacement) {
         placement.beginStamping(stamp)
+        placement.options = PasteOptions(includeAir: stamp.includeAir)
         brushModel.pointerTool = .paint
         selectionModel.picking.cancel()
         replacePreview(nil, accepting: nil)
@@ -56,37 +61,12 @@ extension EditingSession {
             return
         }
         guard originalPasteUnavailable == nil else { return }
-        do { try preparePlacement(stamping: false, followCursor: false, origin: origin) } catch { fail(error) }
-    }
-
-    package func updatePasteOptions(_ options: PasteOptions) throws {
-        guard !retired, !busy, !fileBusy, !placement.drawingStructureStroke, let clipboard = paintClipboard ?? clipboard else {
-            throw WorldError.invalid("Finish the current operation before changing paste options")
-        }
-        if let proposal = preview {
-            guard let original = proposal.placement, original.source == nil else {
-                throw WorldError.invalid("Paste options do not change a Move or another pending edit")
-            }
-            let plan = try options.applying(to: original)
-            blockTransform.cancel()
-            pasteOptions = options
-            replacePreview(.placement(plan), accepting: pendingNBTDraft)
-        } else {
-            _ = try options.applying(to: PlacementPlan(clipboard: clipboard, origin: (cornerA ?? virtualStructure?.origin ?? .zero) - clipboardAnchor))
-            pasteOptions = options
-        }
-        if let stamp = placement.stamp {
-            placement.stamp = StampPlacement(
-                clipboard: preview?.placement?.clipboard ?? stamp.clipboard, anchor: stamp.anchor,
-                predicate: try selectionBlockPredicate(options.filter), includeAir: options.includeAir, label: stamp.label)
-        }
-    }
-
-    package func resetPasteOptions() {
         do {
-            try updatePasteOptions(PasteOptions())
-            setPlacement(blocks: (paintClipboard ?? clipboard)?.isEntityOnly == false, creatures: true)
-        } catch { fail(error) }
+            try preparePlacement(stamping: false, followCursor: false, options: pasteOptions, origin: origin)
+            placement.pinnedCopy = true
+        } catch {
+            fail(error)
+        }
     }
 
     package func setPlacementCoordinate(_ axis: BlockAxis, to value: Double) {
@@ -94,7 +74,7 @@ extension EditingSession {
         if preview == nil, isStamping, let stamp = placement.stamp {
             do {
                 var plan = PlacementPlan(
-                    clipboard: stamp.clipboard, origin: (cornerA ?? documentBounds?.lower ?? .zero) - stamp.anchor,
+                    content: stamp.content, origin: (cornerA ?? documentBounds?.lower ?? .zero) - stamp.anchor,
                     blocks: placement.blocks, creatures: placement.creatures, label: stamp.label)
                 plan.predicate = stamp.predicate
                 plan.includeAir = stamp.includeAir
@@ -103,7 +83,7 @@ extension EditingSession {
                 placement.freezeStamping()
                 placement.freezePlacement()
                 placement.pinnedCopy = true
-                replacePreview(proposal, accepting: pendingNBTDraft)
+                replacePreview(proposal, accepting: previewDataInput)
             } catch {
                 fail(error)
                 return
@@ -111,7 +91,7 @@ extension EditingSession {
         }
         guard let plan = preview?.placement else { return }
         let changed: Bool
-        if plan.clipboard.isEntityOnly {
+        if plan.isEntityOnly {
             var point = plan.position
             point[axis.index] = value
             changed = moveEntityPreview(to: point)
@@ -143,12 +123,12 @@ extension EditingSession {
         guard let plan = preview?.placement else { return }
         let generation = previewGeneration
         let tracked = placement.track(
-            ray(), anchor: placementAnchor, entityOnly: plan.clipboard.isEntityOnly, predicting: placementBody != nil,
+            ray(), anchor: placementAnchor, entityOnly: plan.isEntityOnly, dataVersion: worldDataVersion, predicting: placementBody != nil,
             content: plan.contentID, revision: documentRevision
         ) { [self] target in
             cursorPreview = true
             defer { cursorPreview = false }
-            if plan.clipboard.isEntityOnly {
+            if plan.isEntityOnly {
                 if preview?.placement?.position != target { moveEntityPreview(to: target) }
             } else {
                 let point = BlockPosition(x: Int(target.x), y: Int(target.y), z: Int(target.z))
@@ -161,11 +141,11 @@ extension EditingSession {
     }
 
     @discardableResult package func moveEntityPreview(to point: SIMD3<Double>) -> Bool {
-        guard !busy, let plan = preview?.placement, plan.clipboard.isEntityOnly else { return false }
+        guard !busy, let plan = preview?.placement, plan.isEntityOnly else { return false }
         do {
             let moved = EditProposal.placement(try plan.movingEntity(to: point))
             _ = try moved.validatedEdits()
-            replacePreview(moved, accepting: pendingNBTDraft)
+            replacePreview(moved, accepting: previewDataInput)
             return true
         } catch {
             fail(error)
@@ -174,7 +154,7 @@ extension EditingSession {
     }
 
     package func updateEntityPlacement(_ entity: WorldEntity) throws {
-        guard !busy, !fileBusy, var plan = preview?.placement, plan.clipboard.isEntityOnly, plan.clipboard.entities?.count == 1 else {
+        guard !busy, !fileBusy, var plan = preview?.placement, plan.isEntityOnly, plan.clipboard.entities?.count == 1 else {
             throw WorldError.invalid("Select one placed entity to adjust its pose")
         }
         plan.origin = try BlockPosition.containing(entity.position)
@@ -184,7 +164,7 @@ extension EditingSession {
         _ = try proposal.validatedEdits()
         placement.freezePlacement()
         if plan.source == nil { try placement.transformStamp(clipboard: plan.clipboard, anchor: placementAnchor) }
-        replacePreview(proposal, accepting: pendingNBTDraft)
+        replacePreview(proposal, accepting: previewDataInput)
         statusModel.message =
             plan.source == nil ? "Copy pinned · Move with XYZ or rotate · Apply to place" : "Move preview · Apply to accept, Cancel to keep the original"
     }
@@ -209,20 +189,21 @@ extension EditingSession {
 
     private func acceptStamp(_ edit: RegionEdit, at point: SIMD3<Double>, immediately: Bool) throws {
         guard preview == nil else { return }
-        if immediately, submitStampHint(at: point) { return }
+        if immediately, submitStampHint(at: point, matching: edit) { return }
         if !immediately {
             placement.freezeStamping()
         }
-        submit(.edit(edit, label: placement.stamp?.label ?? "Duplicate"), immediately: immediately)
+        submit(.edit(edit, label: placement.stamp?.label ?? "Paste"), immediately: immediately)
     }
 
     package func confirmPlacement(_ ray: BlockRay? = nil, immediately: Bool? = nil) {
         placement.planeY = brushModel.planeY
         guard let plan = preview?.placement else { return }
         let immediate = immediately ?? brushModel.applyImmediately
-        placement.confirm(ray, anchor: placementAnchor, entityOnly: plan.clipboard.isEntityOnly, predicting: placementBody != nil) { [weak self] point in
+        placement.confirm(ray, anchor: placementAnchor, entityOnly: plan.isEntityOnly, dataVersion: worldDataVersion, predicting: placementBody != nil) {
+            [weak self] point in
             guard let self else { return false }
-            if plan.clipboard.isEntityOnly { return moveEntityPreview(to: point) }
+            if plan.isEntityOnly { return moveEntityPreview(to: point) }
             return movePreview(to: BlockPosition(x: Int(point.x), y: Int(point.y), z: Int(point.z)))
         } accept: { [weak self] in
             self?.acceptPlacement(immediately: immediate)

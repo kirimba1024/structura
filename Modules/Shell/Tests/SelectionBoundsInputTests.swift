@@ -1,5 +1,6 @@
 import AppKit
 import Editing
+import Formats
 import PixelUI
 import SwiftUI
 import Voxel
@@ -9,6 +10,65 @@ import XCTest
 @testable import Shell
 
 @MainActor final class SelectionBoundsInputTests: XCTestCase {
+    func testReturningTheSameCornerKeepsTheSurfaceMaskUsedByInfoCopyAndDelete() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let stone = try BlockCatalog.resolve("stone")
+        let value = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 4), palette: [stone], indices: [UInt32](repeating: 0, count: 64), objects: [])
+        try StructureFormat.write(value, to: fixture.file)
+        await fixture.open()
+        let editing = try XCTUnwrap(fixture.session.editing)
+        let area = value.selection(at: .zero)
+        editing.select(area)
+        XCTAssertEqual(editing.selectionIdentity?.kind, "Structure")
+        editing.selectSurface()
+        await editing.waitForAction()
+        let mask = try XCTUnwrap(editing.selectedCells)
+        let version = editing.selectionModel.targetVersion
+        XCTAssertEqual(mask.count, 16)
+
+        let input = BoundsInputFixture(editing: editing)
+        defer { input.close() }
+        await input.layout()
+        for corner in ["Corner A · X", "Corner B · X"] {
+            let editor = try await input.focus(corner)
+            editor.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+            await input.layout()
+            XCTAssertEqual(editing.selectedCells, mask)
+            XCTAssertEqual(editing.selectionModel.targetVersion, version)
+        }
+
+        for (shape, count) in [(SelectionShape.box, 16), (.floor, 0), (.box, 16)] {
+            editing.selectionModel.shape = shape
+            XCTAssertEqual(editing.selectionModel.maskedCellCount, count)
+            XCTAssertEqual(editing.selectionIdentity?.kind, "Structure region")
+            XCTAssertTrue(editing.selectionIdentity?.detail.contains("\(shape.rawValue) · \(count) selected cells") == true)
+            editing.copy()
+            await editing.waitForAction()
+            XCTAssertEqual(editing.clipboard?.positions(at: area.lower).count, count)
+        }
+        editing.setApplyImmediately(true)
+        editing.deleteSelection()
+        await editing.waitForAction()
+        let deleted = try await editing.document.readSelection(area)
+        XCTAssertEqual(deleted.state(.init(x: 0, y: 3, z: 0)), .air)
+        XCTAssertEqual(deleted.state(.init(x: 0, y: 2, z: 0)), stone)
+        editing.undo()
+        await editing.waitForAction()
+
+        for (corner, x) in [("Corner A · X", 1), ("Corner B · X", 2)] {
+            await input.layout()
+            let editor = try await input.focus(corner)
+            input.replace(editor, with: String(x))
+            editor.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+            await input.layout()
+        }
+        XCTAssertEqual(editing.cornerA?.x, 1)
+        XCTAssertEqual(editing.cornerB?.x, 2)
+        XCTAssertNil(editing.selectedCells)
+        await fixture.session.shutdown()
+    }
+
     func testSingleBlockCoordinatesMoveOneCellUntilASecondCornerIsExplicitlyChosen() async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(8, 128, 8))
         defer { fixture.remove() }

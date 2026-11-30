@@ -5,6 +5,8 @@ package enum EntityTransform {
     package static func applying(_ pose: EntityPose, to entity: WorldEntity, dataVersion: Int? = nil, attachmentPixels: SIMD2<Int>? = nil) throws -> WorldEntity
     {
         let dataVersion = dataVersion ?? entity.dataVersion
+        let originalPose = EntityPose(entity)
+        let changesRotation = pose.yaw != originalPose.yaw || pose.pitch != originalPose.pitch
         let pose = try pose.validated()
         let attachment = try EntityAttachment.read(entity.data, dataVersion: dataVersion, identifier: entity.id)
         let originalPosition = attachment?.position(fallback: entity.position, pixels: attachmentPixels) ?? entity.position
@@ -17,10 +19,12 @@ package enum EntityTransform {
         } else {
             moved = try EntityTree.translated([entity.data], by: delta, dataVersion: dataVersion, scope: .entity)[0]
         }
-        var data = attachment?.kind == .knot ? moved : rotation(moved, yaw: pose.yaw, pitch: pose.pitch)
+        let data: NBT
         if let attachment {
-            data = try attachment.replacingDirection(in: data, with: attachment.direction(yaw: pose.yaw, pitch: pose.pitch))
-            data = try canonicalAttachment(data, source: entity, sourceAttachment: attachment, pixels: attachmentPixels, dataVersion: dataVersion)
+            let directed = try attachment.replacingDirection(in: moved, with: attachment.direction(yaw: pose.yaw, pitch: pose.pitch))
+            data = try canonicalAttachment(directed, source: entity, sourceAttachment: attachment, pixels: attachmentPixels, dataVersion: dataVersion)
+        } else {
+            data = changesRotation ? rotation(moved, yaw: pose.yaw, pitch: pose.pitch) : moved
         }
         guard
             let result = try WorldEntity.read(

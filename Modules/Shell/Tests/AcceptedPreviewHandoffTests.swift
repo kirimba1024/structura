@@ -49,7 +49,7 @@ import XCTest
 
     func testOnlyTheActualAcceptedCommandIsPublishedBeforeStatusRefresh() async throws {
         let (editing, probe) = try fixture()
-        editing.replacePreview(.edit(RegionEdit(selection: BlockSelection(point, point), state: dirt)), accepting: editing.pendingNBTDraft)
+        editing.replacePreview(.edit(RegionEdit(selection: BlockSelection(point, point), state: dirt)), accepting: editing.previewDataInput)
         await editing.previewWork.wait()
         let prepared = try XCTUnwrap(editing.presentedPreview?.edit)
         editing.apply()
@@ -63,7 +63,7 @@ import XCTest
     }
     func testUnrelatedImmediateSubmissionDoesNotPublishTheOldVisiblePreview() async throws {
         let (editing, probe) = try fixture()
-        editing.replacePreview(.edit(RegionEdit(selection: BlockSelection(point, point), state: dirt)), accepting: editing.pendingNBTDraft)
+        editing.replacePreview(.edit(RegionEdit(selection: BlockSelection(point, point), state: dirt)), accepting: editing.previewDataInput)
         await editing.previewWork.wait()
         let other = point + SIMD3(2, 0, 0)
         XCTAssertTrue(editing.submit(.edit(RegionEdit(selection: BlockSelection(other, other), state: dirt)), immediately: true))
@@ -79,7 +79,7 @@ import XCTest
         for stale in [false, true] {
             let (editing, probe) = try fixture()
             let state = stale ? dirt : BlockState(name: "minecraft:stone", properties: [:])
-            editing.replacePreview(.edit(RegionEdit(selection: BlockSelection(point, point), state: state)), accepting: editing.pendingNBTDraft)
+            editing.replacePreview(.edit(RegionEdit(selection: BlockSelection(point, point), state: state)), accepting: editing.previewDataInput)
             await editing.previewWork.wait()
             let prepared = try XCTUnwrap(editing.presentedPreview?.edit)
             if stale {

@@ -154,14 +154,6 @@ import XCTest
             case .terrain: active.choosePointerTool(.terrain)
             case .erase: active.choosePointerTool(.erase)
             case .search: active.openSearch()
-            case .isolate:
-                if active.isIsolatedWorkspace { return }
-                if let isolated = session.isolatedDocument {
-                    session.workshop.resume(isolated)
-                } else {
-                    active.isolateSelection()
-                    await session.workshop.waitUntilReady()
-                }
             case .jigsaw: active.showJigsaw()
             case .wiki: active.openWiki()
             }
@@ -174,8 +166,8 @@ import XCTest
                 XCTAssertEqual(active.editorMode, to, "\(from) → \(to)")
                 XCTAssertEqual(active.selectedPointerTool, active.editing?.brushModel.pointerTool)
                 XCTAssertEqual(modes.filter { active.editorMode == $0 }, [to])
-                XCTAssertEqual(active.canPickScene, to == .select || to == .isolate || to == .wiki || to == .search)
-                XCTAssertEqual(active.isIsolatedWorkspace, to == .isolate)
+                XCTAssertEqual(active.canPickScene, to == .select || to == .wiki || to == .search)
+                XCTAssertFalse(active.isIsolatedWorkspace)
                 XCTAssertEqual(active.canBrushScene, to == .paint || to == .terrain || to == .erase)
                 XCTAssertEqual(active.paintCatalogShown, to == .paint)
                 let revision = active.sceneInputRevision
@@ -267,11 +259,12 @@ import XCTest
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         editing.retainClipboard(fixture.value)
-        session.pasteClipboard(usingOptions: true)
+        session.pasteClipboard()
+        editing.setPlacementCoordinate(.x, to: 0)
         let origin = try XCTUnwrap(editing.preview?.placement?.origin)
         session.choosePointerTool(.paint)
         XCTAssertEqual(editing.preview?.placement?.origin, origin)
-        XCTAssertTrue(editing.placement.followsCursor)
+        XCTAssertFalse(editing.placement.followsCursor)
         session.choosePointerTool(.erase)
         XCTAssertNil(editing.preview)
         XCTAssertFalse(editing.placement.followsCursor)
@@ -293,7 +286,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testClipboardIntentChoosesPaintAndMoveChoosesSelectBeforeTheResultArrives() async throws {
+    func testCopyPasteChoosesPaintAndMoveChoosesSelect() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -302,16 +295,19 @@ import XCTest
         let selected = BlockSelection(.zero, .init(x: 2, y: 0, z: 2))
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
         editing.select(entity)
-        session.copySelection(.duplicate)
+        session.copySelection()
+        await editing.waitForAction()
+        session.pasteClipboard()
         XCTAssertEqual(session.editorMode, .paint)
         XCTAssertEqual(session.paletteTab, .entities)
-        await editing.waitForAction()
+        XCTAssertFalse(session.toolControlsShown)
         XCTAssertTrue(editing.isStamping)
         XCTAssertFalse(session.canBrushScene)
         XCTAssertEqual(editing.clipboard?.entities?.count, 1)
         XCTAssertEqual(editing.clipboard?.entities?.first?["id"], .string(entity.id))
         XCTAssertEqual(session.editorMode, .paint)
-        session.choosePointerTool(.paint)
+        WorkspaceToolCommand.pointer(.paint).perform(in: session)
+        XCTAssertTrue(session.toolControlsShown)
         XCTAssertTrue(editing.isStamping)
         session.choosePointerTool(.select)
         XCTAssertFalse(editing.isStamping)
@@ -329,8 +325,17 @@ import XCTest
         session.choosePointerTool(.erase)
         XCTAssertNil(editing.preview)
         session.pasteClipboard()
+        XCTAssertEqual(session.paletteTab, .entities)
+        XCTAssertFalse(session.toolControlsShown)
+        XCTAssertTrue(editing.isStamping)
+        session.choosePointerTool(.select)
+        editing.select(selected)
+        session.copySelection()
+        await editing.waitForAction()
+        session.pasteClipboard()
         XCTAssertEqual(session.editorMode, .paint)
         XCTAssertEqual(session.paletteTab, .blocks)
+        XCTAssertFalse(session.toolControlsShown)
         XCTAssertFalse(session.canBrushScene)
         XCTAssertNil(editing.preview?.placement?.source)
         XCTAssertNil(editing.preview)
@@ -395,7 +400,7 @@ import XCTest
             viewport.keyDown(with: event)
         }
         session.choosePointerTool(.select)
-        viewport.gizmo.move?(SIMD3(10, 1, 10))
+        viewport.gizmo.move?(.x, SIMD3(10, 1, 10))
         viewport.gizmo.finished?()
         viewport.gizmo.cancelled?()
         viewport.selectionHandles.resized?(.zero, .init(x: 15, y: 1, z: 15))
@@ -440,6 +445,48 @@ import XCTest
         await session.shutdown()
     }
 
+    func testIsolateToolTransitionsKeepTheDocumentRoleAndReturnState() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let root = fixture.session
+        let source = try XCTUnwrap(root.editing)
+        source.select(BlockSelection(.zero, .init(x: 2, y: 0, z: 2)))
+        root.isolateSelection()
+        await root.workshop.waitUntilReady()
+        let session = try XCTUnwrap(root.workshop.activeEditor)
+        let editing = try XCTUnwrap(session.editing)
+        XCTAssertEqual(editing.documentBounds, BlockSelection(.zero, .init(x: 7, y: 7, z: 7)))
+        XCTAssertEqual(editing.selection, BlockSelection(.zero, .init(x: 2, y: 0, z: 2)))
+        let selected = editing.selection
+        let revision = await editing.document.revision
+        for (tool, mode) in [
+            (PointerTool.select, WorkspaceEditorMode.select), (.paint, .paint), (.terrain, .terrain), (.erase, .erase),
+        ] {
+            session.choosePointerTool(tool)
+            XCTAssertEqual(session.editorMode, mode)
+            XCTAssertEqual(session.selectedPointerTool, tool)
+            XCTAssertTrue(session.isIsolatedWorkspace)
+            XCTAssertEqual(session.commandContext, .document)
+            XCTAssertEqual(session.canPickScene, tool == .select)
+            XCTAssertEqual(session.canBrushScene, tool != .select)
+            XCTAssertEqual(editing.usesTerrainBrush, tool == .terrain)
+            XCTAssertEqual(editing.selection, selected)
+            let input = session.sceneInputRevision
+            session.choosePointerTool(tool)
+            XCTAssertEqual(session.sceneInputRevision, input)
+            root.workshop.returnToDocument()
+            XCTAssertTrue(root.workshop.activeEditor == nil)
+            root.workshop.resume(session)
+            XCTAssertTrue(root.workshop.activeEditor === session)
+            XCTAssertEqual(session.editorMode, mode)
+            XCTAssertEqual(editing.selection, selected)
+        }
+        let after = await editing.document.revision
+        XCTAssertEqual(after, revision)
+        await root.shutdown()
+    }
+
     func testIsolatedLateMouseUpCannotSelectAfterSwitchingAwayAndBack() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -475,7 +522,7 @@ import XCTest
         viewport.mouseUp(with: try mouse(.leftMouseUp))
         await editing.waitForSelection()
         XCTAssertEqual(editing.selection, selected)
-        XCTAssertEqual(session.editorMode, .isolate)
+        XCTAssertEqual(session.editorMode, .select)
         let history = await editing.document.history()
         XCTAssertTrue(history.entries.isEmpty)
         window.contentView = nil

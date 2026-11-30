@@ -7,14 +7,14 @@ import org.joml.Matrix4f;
 
 public final class ExtractNamedRoots {
     record State(String kind, String type, String value) {}
-    static void value(Object entity, Class<?> owner, String name, Object value) throws Exception { ExtractEntityLocomotion.field(owner, name).set(entity, value); }
+    static void value(Object entity, Class<?> owner, String name, Object value) throws Exception { NativePoseEntity.field(owner, name).set(entity, value); }
     public static void main(String[] args) throws Exception {
         Class.forName("ab").getMethod("a").invoke(null); Class.forName("akt").getMethod("a").invoke(null);
         Class<?> base = Class.forName("bsr"), living = Class.forName("btn"), pose = Class.forName("fbi");
         ExtractSpecialRoots.entityType = base; ExtractSpecialRoots.living = living; ExtractSpecialRoots.pose = pose; ExtractSpecialRoots.vertex = Class.forName("fbm");
-        ExtractEntityIdle.part = Class.forName("fyk"); ExtractEntityIdle.definitions = (Map<?, ?>)Class.forName("fyh").getMethod("a").invoke(null);
+        NativeModelParts.part = Class.forName("fyk"); NativeModelParts.definitions = (Map<?, ?>)Class.forName("fyh").getMethod("a").invoke(null);
         Field access = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe"); access.setAccessible(true);
-        ExtractEntityLocomotion.memory = access.get(null); ExtractEntityLocomotion.allocate = ExtractEntityLocomotion.memory.getClass().getMethod("allocateInstance", Class.class);
+        NativePoseEntity.memory = access.get(null); NativePoseEntity.allocate = NativePoseEntity.memory.getClass().getMethod("allocateInstance", Class.class);
         Set<String> kinds = Set.of("pufferfish", "slime", "magma_cube", "phantom", "wither");
         Map<String, Object> renderers = NativeRendererContext.renderers(kinds);
         List<State> states = new ArrayList<>();
@@ -30,7 +30,7 @@ public final class ExtractNamedRoots {
         Method dimensions = living.getDeclaredMethod("e", Class.forName("bua")); dimensions.setAccessible(true);
         JsonObject profiles = new JsonObject(); JsonArray samples = new JsonArray();
         for (State state : states) for (boolean named : new boolean[]{false, true}) for (boolean rider : new boolean[]{false, true}) for (float pitch : new float[]{-35, 30, 80}) {
-            var registered = ExtractEquippedIdle.kind(state.kind()); Object entity = ExtractEntityLocomotion.entity(registered.entity(), state.kind(), 0, false);
+            var registered = NativeEntityEquipment.kind(state.kind()); Object entity = NativePoseEntity.entity(registered.entity());
             for (Field field : base.getDeclaredFields()) if (!Modifier.isStatic(field.getModifiers()) && field.getType() == Class.forName("bsx")) { field.setAccessible(true); field.set(entity, registered.value()); }
             String key = state.kind().equals("pufferfish") ? "PuffState" : state.kind().equals("wither") ? "Invul" : "Size";
             Object tag = NativeNumericInputs.tag(state.type(), state.value(), key);
@@ -50,17 +50,17 @@ public final class ExtractNamedRoots {
             if (named) ExtractDeathRoots.stored(entity, base, "aQ", Optional.of(Class.forName("wz").getMethod("b", String.class).invoke(null, "Dinnerbone")));
             boolean inverted = (Boolean)Class.forName("glk").getMethod("e", living).invoke(null, entity);
             if (inverted != named) throw new IllegalStateException("Native named root mismatch");
-            Object vehicle = rider ? ExtractEntityLocomotion.allocate.invoke(ExtractEntityLocomotion.memory, ExtractEquippedIdle.kind("horse").entity()) : null;
+            Object vehicle = rider ? NativePoseEntity.allocate.invoke(NativePoseEntity.memory, NativeEntityEquipment.kind("horse").entity()) : null;
             value(entity, base, "q", vehicle);
             if ((Boolean)base.getMethod("bS").invoke(entity) != rider) throw new IllegalStateException("Native passenger mismatch");
             String modelKey = state.kind().equals("pufferfish") ? "pufferfish_" + (nativeState == 0 ? "small" : nativeState == 1 ? "medium" : "big") : state.kind();
             Object renderer = renderers.get(state.kind()), model = Class.forName("glk").getMethod("a").invoke(renderer);
             Object root;
             if (state.kind().equals("slime")) {
-                Object layer = Class.forName("fyj").getField("bt").get(null); root = ExtractEntityIdle.definitions.get(layer).getClass().getMethod("a").invoke(ExtractEntityIdle.definitions.get(layer));
-            } else root = ExtractEntityIdle.root(modelKey);
+                Object layer = Class.forName("fyj").getField("bt").get(null); root = NativeModelParts.definitions.get(layer).getClass().getMethod("a").invoke(NativeModelParts.definitions.get(layer));
+            } else root = NativeModelParts.root(modelKey);
             Class<?> modelType = state.kind().equals("pufferfish") ? Class.forName(nativeState == 0 ? "fwt" : nativeState == 1 ? "fws" : "fwr") : model.getClass();
-            model = modelType.getConstructor(ExtractEntityIdle.part).newInstance(root); modelType.getField("e").setBoolean(model, false); modelType.getField("d").setBoolean(model, rider);
+            model = modelType.getConstructor(NativeModelParts.part).newInstance(root); modelType.getField("e").setBoolean(model, false); modelType.getField("d").setBoolean(model, rider);
             JsonObject input = new JsonObject(); input.addProperty("kind", state.kind()); input.addProperty("field", key); input.addProperty("type", state.type()); input.addProperty("value", state.value());
             input.addProperty("state", nativeState); input.addProperty("named", named); input.addProperty("rider", rider); input.addProperty("pitch", pitch); input.addProperty("modelKey", modelKey);
             input.addProperty("width", (Float)Class.forName("bsu").getMethod("a").invoke(size)); input.addProperty("height", (Float)Class.forName("bsu").getMethod("b").invoke(size));
@@ -71,11 +71,11 @@ public final class ExtractNamedRoots {
                 for (String name : new String[]{"aY", "aZ", "ba", "bb"}) value(entity, living, name, yaw);
                 for (String name : new String[]{"P", "aE"}) value(entity, base, name, pitch);
                 float body = rider ? ExtractRidingPose.body(yaw, 25) : yaw, head = yaw - body;
-                ExtractEntityLocomotion.method(modelType, 4).invoke(model, entity, 0f, 0f, 0f);
-                ExtractEntityLocomotion.method(modelType, 6).invoke(model, entity, 0f, 0f, 0f, inverted ? -head : head, inverted ? -pitch : pitch);
+                NativePoseEntity.method(modelType, 4).invoke(model, entity, 0f, 0f, 0f);
+                NativePoseEntity.method(modelType, 6).invoke(model, entity, 0f, 0f, 0f, inverted ? -head : head, inverted ? -pitch : pitch);
                 Matrix4f matrix = ExtractSpecialRoots.matrix(ExtractSpecialRoots.stack(renderer, entity, body)).scale(1f / 16);
                 if (!(Math.abs(matrix.determinant()) > 1e-12f)) throw new IllegalStateException("Singular native named matrix: " + state);
-                JsonObject all = new JsonObject(), heads = new JsonObject(); ExtractEntityIdle.capture(root, "", all);
+                JsonObject all = new JsonObject(), heads = new JsonObject(); NativeModelParts.capture(root, "", all);
                 for (var entry : all.entrySet()) if (entry.getKey().matches(".*(^|/)(head|center_head|left_head|right_head)$")) heads.add(entry.getKey(), entry.getValue());
                 JsonObject sample = new JsonObject(); sample.addProperty("profile", id); sample.addProperty("yaw", yaw); sample.addProperty("death", death);
                 sample.add("root", ExtractSpecialRoots.values(matrix)); sample.add("heads", heads); samples.add(sample);

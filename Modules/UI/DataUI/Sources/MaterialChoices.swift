@@ -4,6 +4,7 @@ import Meshing
 import Minecraft
 import PixelUI
 import SwiftUI
+import WorldModel
 
 package struct MaterialChoices: View {
     package let title: String
@@ -12,6 +13,8 @@ package struct MaterialChoices: View {
     package let materials: MaterialLibrary?
     private var selection: Binding<[String]>?
     @State private var choice = "minecraft:stone"
+    @State private var problem: String?
+    @State private var pageIndex = 0
 
     private var selected: [String] {
         if let selection { return selection.wrappedValue }
@@ -19,9 +22,11 @@ package struct MaterialChoices: View {
     }
 
     package var body: some View {
+        let values = selected
+        let page = ListPage(index: pageIndex, total: values.count, size: 8)
         VStack(alignment: .leading, spacing: 4) {
             LazyVGrid(columns: [GridItem(.flexible(), spacing: 4), GridItem(.flexible(), spacing: 4)], spacing: 4) {
-                ForEach(selected, id: \.self) { identifier in
+                ForEach(values[page.rows], id: \.self) { identifier in
                     HStack(spacing: 4) {
                         ResourceIcon(identifier, kind: "block", materials: materials)
                         Text(ResourceIdentifier(identifier).path.replacingOccurrences(of: "_", with: " ").capitalized).font(Appearance.note).lineLimit(1)
@@ -34,6 +39,7 @@ package struct MaterialChoices: View {
                     }
                 }
             }
+            ListPageControls(page, subject: "materials") { pageIndex = $0 }
             HStack(spacing: 4) {
                 ActionIcon(symbol).font(.system(size: 16, weight: .medium)).frame(width: 28, height: 28)
                     .accessibilityLabel(title).hoverHint(title + "\nMaterials included in this condition.")
@@ -42,11 +48,18 @@ package struct MaterialChoices: View {
                     "plus", title: "Add to " + title.lowercased(),
                     detail: "Add the chosen material to this condition. Existing blocks stay unchanged until an edit is accepted."
                 ) {
-                    guard let state = try? BlockCatalog.resolve(choice), !selected.contains(state.name) else { return }
-                    update(selected + [state.name])
+                    do {
+                        let state = try BlockState(identifier: choice)
+                        guard !selected.contains(state.name) else { return }
+                        update(selected + [state.name])
+                        pageIndex = values.count / page.size
+                        problem = nil
+                    } catch { problem = error.localizedDescription }
                 }
             }
+            if let problem { PanelNote(problem).foregroundStyle(.red) }
         }
+        .onChange(of: page.index) { _, value in pageIndex = value }
     }
     package init(title: String, symbol: String = "line.3.horizontal.decrease", expression: Binding<String>, materials: MaterialLibrary?) {
         self.title = title

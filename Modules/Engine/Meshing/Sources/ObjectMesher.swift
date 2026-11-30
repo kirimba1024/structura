@@ -8,51 +8,116 @@ import WorldModel
 import simd
 
 package struct ObjectMesher {
+    package struct TextGeometry {
+        private var values: [Data: [ObjectQuad]] = [:]
+        package private(set) var byteCount = 0
+        package private(set) var hits = 0
+        package let limit: Int
+
+        package init(limit: Int = 4 << 20) { self.limit = max(0, limit) }
+
+        mutating func quads(_ entity: WorldEntity, using items: EntityItems) throws -> [ObjectQuad]? {
+            guard limit > 0, entity.id == "minecraft:text_display", case .compound(var fields) = entity.data else { return try items.quads(entity) }
+            fields["Pos"] = nil
+            fields["UUID"] = nil
+            fields["UUIDMost"] = nil
+            fields["UUIDLeast"] = nil
+            var key = items.library.fingerprint
+            key.append(try EntityTree.digest(.compound(fields)))
+            if let value = values[key] {
+                hits += 1
+                return value
+            }
+            let value = try items.quads(entity)
+            if let value {
+                let cost = value.capacity * MemoryLayout<ObjectQuad>.stride + key.count + 128
+                if cost <= limit - byteCount {
+                    values[key] = value
+                    byteCount += cost
+                }
+            }
+            return value
+        }
+    }
+
+    struct EntityContext: Equatable, Sendable {
+        let light: UInt8?
+        let bed: BlockState?
+    }
+
     package let library: ObjectModels
     package var materials: MaterialLibrary? = nil
 
+    static func savedLight(
+        at offset: SIMD3<Float>, creature: Bool, column: ChunkColumn, neighbors: [ColumnAddress: ChunkColumn]
+    ) -> UInt8? {
+        let point = SIMD3(Int(floor(offset.x)), Int(floor(offset.y + (creature ? 1 : 0))), Int(floor(offset.z)))
+        if (0..<16).contains(point.x), (0..<16).contains(point.z) {
+            return column.savedLight(x: point.x, y: point.y, z: point.z)
+        }
+        let address = column.address.offset(floorDiv(point.x, 16), floorDiv(point.z, 16))
+        return neighbors[address]?.savedLight(x: point.x, y: point.y, z: point.z)
+    }
+
+    static func entityContext(
+        _ entity: WorldEntity, at offset: SIMD3<Float>, column: ChunkColumn, neighbors: [ColumnAddress: ChunkColumn]
+    ) -> EntityContext {
+        let bed = LivingRootPose.sleepingPosition(entity.data).flatMap { point -> BlockState? in
+            guard let owner = point.column == column.address ? column : neighbors[point.column] else { return nil }
+            return LivingRootPose.bed(at: point, in: owner)
+        }
+        return EntityContext(light: savedLight(at: offset, creature: true, column: column, neighbors: neighbors), bed: bed)
+    }
+
     package func attach(
         to source: TerrainPacket, column: ChunkColumn, neighbors: [ColumnAddress: ChunkColumn] = [:], cells: Set<BlockPosition>? = nil,
-        animate: Bool = false, check: @Sendable () throws -> Void = {}
+        check: @Sendable () throws -> Void = {}
+    ) throws -> TerrainPacket {
+        var text = TextGeometry()
+        return try attach(to: source, column: column, neighbors: neighbors, cells: cells, text: &text, check: check)
+    }
+
+    package func attach(
+        to source: TerrainPacket, column: ChunkColumn, neighbors: [ColumnAddress: ChunkColumn] = [:], cells: Set<BlockPosition>? = nil,
+        text: inout TextGeometry, check: @Sendable () throws -> Void = {}
     ) throws -> TerrainPacket {
         try check()
         var packet = source
         var quads: [ObjectQuad] = []
         var approximate = source.approximateStates
         var creatures = false
+        var entityLight: UInt8? = nil
         var entityBudgetReached = false
-        var motions: [EntityPartMotion] = []
-        var motionIndices: [EntityPartMotion: UInt32] = [:]
-        var motionBytes = 0
-        func register(_ motion: EntityPartMotion) -> UInt32 {
-            if let index = motionIndices[motion] { return index }
-            guard motion.valid, motions.count < Int(RenderMotionLimit) else { return 0 }
-            motions.append(motion)
-            motionBytes += motion.byteCount
-            let index = UInt32(motions.count)
-            motionIndices[motion] = index
+        var billboards: [EntityBillboard] = []
+        var billboardIndices: [EntityBillboard: UInt32] = [:]
+        var billboardBytes = 0
+        func register(_ billboard: EntityBillboard) -> UInt32 {
+            if let index = billboardIndices[billboard] { return index }
+            guard billboard.valid, billboards.count < Int(RenderBillboardLimit) else { return 0 }
+            billboards.append(billboard)
+            billboardBytes += MemoryLayout<EntityBillboard>.stride
+            let index = UInt32(billboards.count)
+            billboardIndices[billboard] = index
             return index
         }
         let data = Dictionary(column.blockEntities.map { ($0.position, $0.data) }, uniquingKeysWith: { _, last in last })
         func append(_ part: [ObjectQuad], offset: SIMD3<Float>, lightOverride: UInt8? = nil) throws {
             try check()
             if creatures && entityBudgetReached { return }
-            guard (quads.count + part.count) * MemoryLayout<ObjectQuad>.stride + motionBytes <= 16 << 20 else {
+            guard (quads.count + part.count) * MemoryLayout<ObjectQuad>.stride + billboardBytes <= 16 << 20 else {
                 if creatures {
                     entityBudgetReached = true
                     return
                 }
                 throw WorldError.invalid("Object geometry exceeds the per-column budget")
             }
-            let point = SIMD3(Int(floor(offset.x)), Int(floor(offset.y + (creatures ? 1 : 0))), Int(floor(offset.z)))
             let light: UInt8?
             if let lightOverride {
                 light = lightOverride
-            } else if (0..<16).contains(point.x), (0..<16).contains(point.z) {
-                light = column.savedLight(x: point.x, y: point.y, z: point.z)
+            } else if creatures {
+                light = entityLight
             } else {
-                let address = column.address.offset(floorDiv(point.x, 16), floorDiv(point.z, 16))
-                light = neighbors[address]?.savedLight(x: point.x, y: point.y, z: point.z)
+                light = Self.savedLight(at: offset, creature: false, column: column, neighbors: neighbors)
             }
             if light == nil, !part.isEmpty, column.sourceBytes > 0 { packet.issues.insert(TerrainPacket.missingSavedLightIssue) }
             quads.append(
@@ -103,7 +168,7 @@ package struct ObjectMesher {
             try check()
             if entityBudgetReached { break }
             if let limitation = WolfPose.limitation(entity.data) { packet.issues.insert(limitation) }
-            if let limitation = EntityIdleMotion.limitation(entity.data) { packet.issues.insert(limitation) }
+            if let limitation = WitherPose.limitation(entity.data) { packet.issues.insert(limitation) }
             if let limitation = HumanoidPose.limitation(entity.data) { packet.issues.insert(limitation) }
             let start = quads.count
             let key = try EntityTree.renderKey(entity)
@@ -134,26 +199,25 @@ package struct ObjectMesher {
                 continue
             }
             if ["marker", "interaction"].contains(kind) { continue }
+            let context = Self.entityContext(entity, at: position, column: column, neighbors: neighbors)
+            entityLight = context.light
             if ["minecraft:area_effect_cloud", "minecraft:lightning_bolt"].contains(entity.id) {
                 if !showsEffect { try append(unavailableGeometry(entity), offset: position) }
                 continue
             }
             do {
-                if var details = try EntityItems(library: library, materials: materials).quads(entity) {
+                if var details = try text.quads(entity, using: EntityItems(library: library, materials: materials)) {
                     if EntityDisplay.supports(entity) {
                         let display = try EntityDisplay(entity)
                         if display.billboard.mode != .fixed, !details.isEmpty {
-                            let index = register(EntityPartMotion(joints: [], billboard: display.billboard).translated(position))
+                            let index = register(EntityBillboard(orientation: display.billboard).translated(position))
                             guard index > 0 else { throw WorldError.invalid("Display billboard exceeds the per-column transform budget") }
-                            details = details.map { $0.motion(index) }
+                            details = details.map { $0.billboard(index) }
                         }
-                    } else if let motion = EntityObjectMotion.billboard(entity) {
-                        let index = register(motion.translated(position))
+                    } else if let billboard = EntityItems.spriteBillboard(entity) {
+                        let index = register(billboard.translated(position))
                         guard index > 0 else { throw WorldError.invalid("Sprite billboard exceeds the per-column transform budget") }
-                        details = details.map { $0.motion(index) }
-                    } else if animate, library.version == "1.21.1", entity.id == "minecraft:item" {
-                        let index = register(EntityObjectMotion.item(entity.data).translated(position))
-                        details = details.map { $0.motion(index) }
+                        details = details.map { $0.billboard(index) }
                     }
                     try append(details, offset: position, lightOverride: EntityDisplay.supports(entity) ? try EntityDisplay.light(entity) : nil)
                     continue
@@ -183,26 +247,13 @@ package struct ObjectMesher {
             let boat = kind == "boat" || kind == "chest_boat"
             let cart = kind.hasSuffix("minecart")
             let coordinates = appearance.placement(yaw: boat || cart ? appearance.bodyYaw + 90 : appearance.bodyYaw)
-            let placement = appearance.modelTransform(
-                entity, bed: LivingRootPose.sleepingPosition(entity.data).flatMap { LivingRootPose.bed(at: $0, in: column) })
+            let placement = appearance.modelTransform(entity, bed: context.bed)
             func point(_ vertex: SIMD3<Float>) -> SIMD3<Float> {
                 if let placement {
                     let p = placement * SIMD4(vertex, 1)
                     return coordinates.point(SIMD3(p.x, p.y, p.z))
                 }
                 return coordinates.point(vertex)
-            }
-            let motionPlacement = animate ? coordinates.matrix(placement, offset: position) : matrix_identity_float4x4
-            let reactionRoot: EntityPartMotion.Root?
-            if animate {
-                reactionRoot = appearance.reactionRoot(entity, coordinates: coordinates, offset: position)
-            } else {
-                reactionRoot = nil
-            }
-            func motionIndex(_ native: EntityPartMotion?) -> UInt32 {
-                guard animate, let native else { return 0 }
-                let motion = native.placed(motionPlacement, root: reactionRoot)
-                return register(motion)
             }
             let clothing = VillagerClothing(entity, models: library)
             let nativeCreature = library.creatures[kind] != nil
@@ -214,38 +265,35 @@ package struct ObjectMesher {
                 guard let model = young ?? library.models[layer], library.atlas.tiles[texture] != nil else { return [] }
                 let hierarchy = library.parts[layer + (young == nil ? "" : "_BABY")]
                 if kind == "end_crystal", let hierarchy, let geometry = EndCrystalModel.geometry(hierarchy, data: entity.data) {
-                    let baseCount = entity.data["ShowBottom"] == .byte(0) ? 0 : 6
-                    return geometry.enumerated().map { index, vertices in
-                        let motion = animate && index >= baseCount ? register(EndCrystalModel.motion((index - baseCount) / 6).translated(position)) : 0
-                        return ObjectQuad(
+                    return geometry.map { vertices in
+                        ObjectQuad(
                             points: vertices.map { SIMD3($0[0], $0[1], $0[2]) },
                             uv: vertices.map { library.atlas.uv(SIMD2($0[3], $0[4]), texture: texture, normalized: true) }, tint: tint, lowAlphaCutoff: true
-                        ).motion(motion)
+                        )
                     }
                 }
                 let needsPose =
-                    animate || only != nil || clothing != nil || !hiddenParts.isEmpty || appearance.riding || EntityModelParts.requiresPose(entity.data)
+                    only != nil || clothing != nil || !hiddenParts.isEmpty || appearance.riding || EntityModelParts.requiresPose(entity.data)
                 let surface = surface.map { nativeCreature ? SurfaceMaterial(flags: $0.flags & ~RenderSurfaceSingleSided | RenderSurfaceTwoSided) : $0 }
-                func quad(_ vertices: [[Float]], motion: EntityPartMotion?) -> ObjectQuad {
+                func quad(_ vertices: [[Float]]) -> ObjectQuad {
                     let points = vertices.map { point(SIMD3($0[0], $0[1], $0[2])) }
                     return ObjectQuad(
                         points: points, uv: vertices.map { library.atlas.uv(SIMD2($0[3], $0[4]), texture: texture, normalized: true) }, tint: tint,
                         singleSided: !nativeCreature, surface: surface
-                    ).motion(motionIndex(motion)).layered(surfaceLayer)
+                    ).layered(surfaceLayer)
                 }
                 if kind == "ender_dragon", let hierarchy,
-                    let geometry = DragonModel.geometry(hierarchy, phase: entity.data["DragonPhase"]?.integer, animate: animate)
+                    let geometry = DragonModel.geometry(hierarchy, phase: entity.data["DragonPhase"]?.integer)
                 {
-                    return geometry.map { quad($0.vertices, motion: $0.motion) }
+                    return geometry.map(quad)
                 }
                 if needsPose, let hierarchy {
-                    return ArticulatedModel.geometry(
-                        hierarchy, data: entity.data, only: only, hiddenParts: hiddenParts.union(hidesHead ? ["head", "hat"] : []), animate: animate,
-                        animations: library.animations[kind] ?? [:], supportsReaction: library.creatures[kind] != nil, riding: appearance.riding,
+                    return ArticulatedModel.faces(
+                        hierarchy, data: entity.data, only: only, hiddenParts: hiddenParts.union(hidesHead ? ["head", "hat"] : []), riding: appearance.riding,
                         headYaw: appearance.headYaw
-                    ).map { quad($0.vertices, motion: $0.motion) }
+                    ).map(quad)
                 }
-                return model.map { quad($0, motion: nil) }
+                return model.map(quad)
             }
             let equipment = EntityEquipment(entity.data)
             let visible = (entity.data["Invisible"]?.integer ?? entity.data["invisible"]?.integer ?? 0) == 0
@@ -276,7 +324,7 @@ package struct ObjectMesher {
                 try append(
                     mesh(
                         "BREEZE_WIND", "entity/breeze/breeze_wind", only: ["wind_body"], surfaceLayer: 1,
-                        surface: .init(alpha: .blend, cutoff: 0.1, shaded: false, fadesToBlack: true, hurtOverlay: false)), offset: position)
+                        surface: .init(alpha: .blend, cutoff: 0.1, shaded: false, fadesToBlack: true)), offset: position)
                 try append(
                     mesh(
                         "BREEZE", "entity/breeze/breeze_eyes", only: ["head"], surfaceLayer: 2,
@@ -292,11 +340,6 @@ package struct ObjectMesher {
                         approximate.insert("Carried block: " + name)
                         packet.issues.insert("Carried block preview unavailable: " + name + " on " + entity.id + ". Showing an outline; saved data is kept.")
                     }
-                    let carriedMotion =
-                        animate
-                        ? library.parts[appearance.layer].flatMap {
-                            ArticulatedModel.motion($0, name: "body", data: entity.data, riding: appearance.riding, headYaw: appearance.headYaw)
-                        }.map(motionIndex) ?? 0 : 0
                     let parts = block ?? unavailableGeometry(lower: SIMD3(-0.5, 0, -0.5), upper: SIMD3(0.5, 1, 0.5))
                     try append(
                         parts.map { quad in
@@ -305,7 +348,7 @@ package struct ObjectMesher {
                                     let p = EndermanPose.blockTransform * SIMD4(vertex.x + 0.5, vertex.y, vertex.z + 0.5, 1)
                                     return point(SIMD3(p.x, p.y, p.z) * 16)
                                 }
-                            ).motion(carriedMotion)
+                            )
                         }, offset: position)
                 }
             }
@@ -382,12 +425,6 @@ package struct ObjectMesher {
                         packet.issues.insert("Held item preview unavailable: " + id + " on " + entity.id + ". Saved equipment is kept.")
                         continue
                     }
-                    let motion =
-                        animate
-                        ? motionIndex(
-                            ArticulatedModel.motion(
-                                root, name: arm, data: entity.data, animations: library.animations[kind] ?? [:],
-                                supportsReaction: library.creatures[kind] != nil, riding: appearance.riding, headYaw: appearance.headYaw)) : 0
                     let held = parts.map { quad in
                         quad.reshaped(
                             quad.points.map { vertex in
@@ -398,7 +435,7 @@ package struct ObjectMesher {
                                 let p = anchor * local
                                 return point(SIMD3(p.x, p.y, p.z))
                             }
-                        ).motion(motion)
+                        )
                     }
                     try append(held, offset: position)
                 }
@@ -412,9 +449,9 @@ package struct ObjectMesher {
         packet.objects = quads
         packet.entityRanges = entityRanges
         packet.approximateStates = approximate
-        packet.motions = motions
+        packet.billboards = billboards
         for quad in quads {
-            let bounds = EntityDisplay.bounds(quad, motions: motions)
+            let bounds = EntityDisplay.bounds(quad, billboards: billboards)
             packet.minimumY = min(packet.minimumY, Int(floor(bounds.lower.y)))
             packet.maximumY = max(packet.maximumY, Int(ceil(bounds.upper.y)) + 1)
         }

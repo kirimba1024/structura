@@ -5,7 +5,7 @@ import java.util.*;
 
 final class NativeRendererContext {
     static Class<?> type(String name) throws Exception { return Class.forName(name); }
-    static Object allocate(String name) throws Exception { return ExtractEntityLocomotion.allocate.invoke(ExtractEntityLocomotion.memory, type(name)); }
+    static Object allocate(String name) throws Exception { return NativePoseEntity.allocate.invoke(NativePoseEntity.memory, type(name)); }
     static Field field(Class<?> owner, Class<?> value) throws Exception {
         for (Class<?> current = owner; current != null; current = current.getSuperclass()) for (Field field : current.getDeclaredFields())
             if (!Modifier.isStatic(field.getModifiers()) && field.getType() == value) { field.setAccessible(true); return field; }
@@ -31,7 +31,7 @@ final class NativeRendererContext {
         for (String id : ids) {
             Object provider;
             if (id.equals("player")) provider = playerProviders.entrySet().stream().filter(e -> e.getKey().toString().equalsIgnoreCase("wide")).findFirst().orElseThrow().getValue();
-            else provider = providers.get(ExtractEquippedIdle.kind(id).value());
+            else provider = providers.get(NativeEntityEquipment.kind(id).value());
             if (provider == null) throw new IllegalStateException("Native renderer provider missing: " + id);
             out.put(id, create.invoke(provider, context));
         }

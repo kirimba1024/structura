@@ -60,7 +60,7 @@ final class MetalResourceRegressionTests: XCTestCase {
         func model(layer: Float) -> SelectionModel {
             SelectionModel(
                 opaque: [0, 1, 2, 0, 2, 3].map {
-                    PreviewVertex(position: SIMD4(points[$0], 1), texture: SIMD4(0.5, 0.5, layer, 0), color: SIMD4(repeating: 1))
+                    PreviewVertex(position: SIMD4(points[$0], Float(RenderSurfaceTwoSided)), texture: SIMD4(0.5, 0.5, layer, 0), color: SIMD4(repeating: 1))
                 }, translucent: [], center: .zero, radius: 1, faces: 1)
         }
         let target = try texture(device)
@@ -87,8 +87,8 @@ final class MetalResourceRegressionTests: XCTestCase {
         let profile = try XCTUnwrap(profiles.first)
         XCTAssertEqual(profile.context.scene, "Model")
         XCTAssertEqual(profile.samples, 6)
-        XCTAssertEqual(profile.drawCalls, 1)
-        XCTAssertEqual(profile.quads, 1)
+        XCTAssertEqual(profile.drawCalls, 2)
+        XCTAssertEqual(profile.quads, 2)
         XCTAssertNil(profile.fps)
     }
 

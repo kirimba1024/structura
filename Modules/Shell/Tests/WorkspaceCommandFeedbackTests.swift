@@ -42,7 +42,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testSaveNamesAndWritesOnlyTheVisibleOwnerWhileReviewKeepsAllDrafts() async throws {
+    func testSaveTargetsTheVisibleOwnerAndHasNoFormReview() async throws {
         let fixture = try PlayerSaveScenario(nested: false, rich: true)
         defer { fixture.remove() }
         let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", fixture.world.appendingPathComponent("logs").path]))
@@ -65,32 +65,16 @@ import XCTest
         await editing.waitForAcceptedWrites()
         XCTAssertFalse(editing.statusModel.isDirty)
         XCTAssertEqual(try Data(contentsOf: fixture.file), fixture.original)
-        XCTAssertEqual(session.players.profilesForSaveAll.map(\.id), [fixture.player.id])
-        XCTAssertTrue(session.players.hasUnacceptedInput)
+        XCTAssertEqual(session.players.pendingProfiles.map(\.id), [fixture.player.id])
+        XCTAssertTrue(session.players.hasUnsavedChanges)
         for x in 1...3 {
-            _ = editing.objectModel.drafts.install(.block(.init(x: x, y: 1, z: 1)), revision: editing.documentRevision, text: "{}", reload: false)
-            editing.objectModel.drafts.blockText = "{Custom: \(x)}"
+            _ = editing.objectModel.dataInput.install(.block(.init(x: x, y: 1, z: 1)), revision: editing.documentRevision, text: "{}", reload: false)
+            editing.objectModel.dataInput.blockText = "{Custom: \(x)}"
         }
-        let inputs = editing.objectModel.drafts.pending.map(\.text)
-        editing.replacePreview(
-            .edit(RegionEdit(selection: BlockSelection(point, point), state: .air), label: "Pending fill"), accepting: editing.pendingNBTDraft)
-        XCTAssertTrue(session.canReviewChanges)
-        XCTAssertFalse(session.canReviewNBTDrafts)
-        session.reviewNBTDrafts()
-        XCTAssertEqual(session.sheet, .drafts)
-        XCTAssertNotNil(editing.preview)
-        XCTAssertEqual(editing.objectModel.drafts.pending.map(\.text), inputs)
-        XCTAssertEqual(session.players.profilesForSaveAll.count, 1)
-        session.sheet = nil
-        editing.cancel()
-        session.reviewNBTDrafts()
-        let abandonedReview = try XCTUnwrap(session.reviewPlayerDraft(fixture.player.id))
-        session.sheet = nil
-        await abandonedReview.value
-        XCTAssertNil(session.dataEditor)
-        session.reviewNBTDrafts()
-        let review = try XCTUnwrap(session.reviewPlayerDraft(fixture.player.id))
-        await review.value
+        XCTAssertEqual(editing.objectModel.dataInput.dirtyCount, 1)
+        XCTAssertNil(file.item(withTitle: "Review changes…"))
+        await session.players.choose(fixture.player.id)
+        session.openPlayerDataEditor()
         XCTAssertEqual(session.dataEditor?.playerID, fixture.player.id)
         XCTAssertEqual(EditorCommand.save.title(in: session), "Save player")
         XCTAssertTrue(EditorCommand.save.hint(in: session).contains("this player's fields"))
@@ -102,7 +86,7 @@ import XCTest
         EditorCommand.save.perform(in: session)
         await session.waitForDataAcceptance()
         XCTAssertFalse(session.players.hasUnsavedChanges, session.players.status)
-        XCTAssertEqual(editing.objectModel.drafts.pending.map(\.text), inputs)
+        XCTAssertTrue(editing.objectModel.dataInput.pending.isEmpty)
         XCTAssertEqual(try PlayerStorage.list(fixture.world).first?.player, fixture.updated)
         await session.shutdown()
     }
@@ -113,7 +97,6 @@ import XCTest
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
-        let initialSelection = editing.selectionModel.snapshot
         for (x, label) in [(1, "Fill near"), (1001, "Fill far")] {
             let area = BlockSelection(.init(x: x, y: 0, z: 0), .init(x: x, y: 0, z: 0))
             editing.select(area)
@@ -144,20 +127,15 @@ import XCTest
         EditorCommand.undo.perform(in: session)
         await editing.waitForAction()
         XCTAssertEqual(editing.selection?.lower.x, 1)
-        XCTAssertEqual(EditorCommand.undo.title(in: session), "Undo Select Selection")
-        XCTAssertEqual(EditorCommand.redo.title(in: session), "Redo Fill near")
-        EditorCommand.undo.perform(in: session)
-        await editing.waitForAction()
-        XCTAssertEqual(editing.selectionModel.snapshot, initialSelection)
         XCTAssertEqual(EditorCommand.undo.title(in: session), "Undo")
-        XCTAssertEqual(EditorCommand.redo.title(in: session), "Redo Select Selection")
+        XCTAssertEqual(EditorCommand.redo.title(in: session), "Redo Fill near")
         EditorCommand.redo.perform(in: session)
         await editing.waitForAction()
         XCTAssertEqual(editing.selection?.lower.x, 1)
-        XCTAssertEqual(EditorCommand.redo.title(in: session), "Redo Fill near")
+        XCTAssertEqual(EditorCommand.redo.title(in: session), "Redo Fill far")
         EditorCommand.redo.perform(in: session)
         await editing.waitForAction()
-        XCTAssertTrue(editing.statusModel.message.hasPrefix("Redo Fill near"))
+        XCTAssertTrue(editing.statusModel.message.hasPrefix("Redo Fill far"))
         XCTAssertEqual(session.camera.position, camera)
         XCTAssertEqual(EditorCommand.save.title(in: session), "Save structure")
         await session.shutdown()

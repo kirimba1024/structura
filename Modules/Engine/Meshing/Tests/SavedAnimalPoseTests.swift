@@ -172,7 +172,7 @@ final class SavedAnimalPoseTests: XCTestCase {
                 XCTAssertEqual(points, preview.shape?.faces)
                 XCTAssertTrue(world.issues.isEmpty)
                 XCTAssertTrue(mesh.limitations.isEmpty)
-                XCTAssertTrue(world.motions.isEmpty)
+                XCTAssertTrue(world.billboards.isEmpty)
                 let face = try XCTUnwrap(shape.faces.first)
                 let target = face.reduce(SIMD3<Float>.zero, +) / 4
                 let normal = simd_normalize(simd_cross(face[1] - face[0], face[2] - face[0]))

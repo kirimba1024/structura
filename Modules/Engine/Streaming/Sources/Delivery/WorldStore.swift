@@ -131,8 +131,11 @@ package actor WorldStore {
         return (value.0, value.1)
     }
 
-    package func cachedColumns(_ addresses: [ColumnAddress]) -> [ColumnAddress: ChunkColumn] {
-        addresses.reduce(into: [:]) { columns, address in columns[address] = entries[address]?.column }
+    package func cachedColumns(_ addresses: [ColumnAddress], requiringEntities: Bool = false) -> [ColumnAddress: ChunkColumn] {
+        addresses.reduce(into: [:]) { columns, address in
+            guard let entry = entries[address], !requiringEntities || entry.entitiesLoaded else { return }
+            columns[address] = entry.column
+        }
     }
 
     package func read(_ address: ColumnAddress) async throws -> ChunkColumn? {

@@ -59,6 +59,25 @@ final class StructureEnvelopeTests: XCTestCase {
         XCTAssertTrue(contains(try XCTUnwrap(StructureEnvelope.compute(block)), .zero))
     }
 
+    func testTinyEnclosedNaturalRoomStillCountsAfterClosingFillsIt() throws {
+        let size = SIMD3(15, 5, 5)
+        let room = SIMD3(2, 2, 2)
+        let terrain = SIMD3(13, 1, 1)
+        var cells = [UInt32](repeating: 0, count: size.x * size.y * size.z)
+        for y in 1...3 {
+            for z in 1...3 {
+                for x in 1...3 where SIMD3(x, y, z) != room { cells[index(SIMD3(x, y, z), size)] = 1 }
+            }
+        }
+        cells[index(terrain, size)] = 1
+        let closed = try VoxelMorphology.closed(cells.map { $0 != 0 }, size: size, radius: StructureEnvelope.envelopeRadius)
+        XCTAssertTrue(closed[index(room, size)])
+        let source = BlockClipboard(dataVersion: 3955, size: size, palette: [.air, state("stone")], indices: cells, objects: [])
+        let envelope = try XCTUnwrap(StructureEnvelope.compute(source))
+        XCTAssertTrue(contains(envelope, room))
+        XCTAssertFalse(contains(envelope, terrain))
+    }
+
     func testVegetationCannotBecomeTheWallsOfAnOutdoorRoom() throws {
         let size = SIMD3(13, 5, 13)
         var cells = [UInt32](repeating: 0, count: size.x * size.y * size.z)

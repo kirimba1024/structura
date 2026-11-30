@@ -54,9 +54,13 @@ extension EditingSession {
                     } else if value.before != nil {
                         detail = "Bounds only · model resources are unavailable"
                     }
-                } else if let (before, after) = try await editHistory.inspectPlayer(entry) {
-                    guard before.data["Dimension"] == after.data["Dimension"] else {
+                } else if let (before, after) = try editHistory.inspectPlayer(entry) {
+                    let dimension = PlayerData.dimension(in: after.data)
+                    guard PlayerData.dimension(in: before.data) == dimension else {
                         throw WorldError.invalid("This action changes dimensions. Inspect the player data for its positions")
+                    }
+                    guard try await document.referenceScope().dimension == dimension else {
+                        throw WorldError.invalid("This player action belongs to another dimension. Open that dimension before inspecting its position.")
                     }
                     let a = try BlockPosition.containing(before.position)
                     let b = try BlockPosition.containing(after.position)

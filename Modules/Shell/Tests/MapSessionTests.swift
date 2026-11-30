@@ -18,6 +18,35 @@ import XCTest
 @testable import WorldModel
 
 @MainActor final class MapSessionTests: XCTestCase {
+    func testMiniSurfacePicksItsReadyFrameAndKeepsItAfterClosingTheExpandedMap() async throws {
+        let world = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let store = WorldStore(world: world)
+        let document = WorldDocument(world: world) { try await store.documentSource($0) }
+        let maps = MapSession()
+        await maps.connect(store: store, materials: MaterialLibrary(textures: [], layers: [:]), height: .overworld, document: document, bounds: nil)
+        _ = try await store.read(ColumnAddress(x: 0, z: 0))
+        maps.update(position: SIMD3(8, 60, 8), sideVisible: false)
+        await maps.waitUntilIdle()
+        let mini = try XCTUnwrap(maps.frame)
+        let point = BlockPosition(x: 1, y: 15, z: 1)
+        let unit = mini.coordinates(point)
+        XCTAssertGreaterThan(mini.revision, 0)
+        XCTAssertEqual(maps.exactPosition(in: mini, x: unit.x, z: unit.y), point)
+
+        maps.shown = true
+        for _ in 0..<4 { maps.focus(.top) }
+        maps.shown = false
+        maps.returnToScene()
+        await maps.waitUntilIdle()
+        let diagnostics = try JSONDecoder().decode(MapDiagnostics.self, from: await maps.diagnostics())
+        XCTAssertEqual(diagnostics.expanded?.published, 1)
+        XCTAssertEqual(maps.frame?.revision, mini.revision)
+        XCTAssertEqual(maps.frame?.renderID, mini.renderID)
+        XCTAssertEqual(maps.exactPosition(in: mini, x: unit.x, z: unit.y), point)
+        await maps.retire().value
+    }
+
     func testPlaneInputAndItsLimitsFollowTheProjectionAxis() {
         let maps = MapSession()
         maps.chooseMode(.slice)
@@ -217,10 +246,12 @@ import XCTest
         await session.maps.waitUntilIdle()
         XCTAssertTrue(session.maps.shown)
         let navigation = session.workspaceRevision
+        let accepted = BlockPosition(x: 1, y: 0, z: 1)
+        session.mapClick(accepted, teleport: false, exact: true, projection: .top)
         let block = BlockPosition(x: 6, y: 0, z: 6)
         session.mapClick(block, teleport: false, exact: false, projection: .top)
         await fulfillment(of: [began], timeout: 3)
-        XCTAssertEqual(session.maps.marker, block)
+        XCTAssertEqual(session.maps.marker, accepted)
         let waiting = expectation(description: "Waiting for the first map pick")
         let pointRead = Task {
             waiting.fulfill()
@@ -236,6 +267,38 @@ import XCTest
         await editing.waitForSelection()
         XCTAssertEqual(editing.selectedEntity?.data, data)
         XCTAssertNil(session.maps.marker)
+        await session.shutdown()
+    }
+
+    func testACoarseSliceClickKeepsItsAcceptedMarkerOnAMissAndMovesItOnAHit() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        session.openMap(.top)
+        session.maps.mode = .slice
+        session.maps.creatures = .off
+        let previous = BlockPosition(x: 2, y: 0, z: 2)
+        session.mapClick(previous, teleport: false, exact: true, projection: .top)
+        let geometry = MapGeometry(
+            bounds: .init(.init(x: 4, y: 1, z: 4), .init(x: 7, y: 1, z: 7)), projection: .top, mode: .slice, plane: 1, step: 2)
+        let frame = MapFrame(
+            origin: .init(x: 0, z: 0), width: 2, pixels: Data(repeating: 255, count: 16), loaded: 1, total: 1,
+            geometry: geometry, depths: [0, -1, -1, -1], isApproximate: true, documentRevision: await editing.document.revision)
+        let size = CGSize(width: 160, height: 160)
+        let canvas = MapCanvas(session: session, frame: frame, image: nil, projection: .top, usesMetal: false)
+        canvas.click(CGPoint(x: 20, y: 20), size: size, region: frame.region, teleport: false)
+        XCTAssertEqual(session.maps.marker, previous)
+        await session.maps.waitForPicking()
+        XCTAssertEqual(session.maps.marker, previous)
+        XCTAssertEqual(editing.cornerA, previous)
+        XCTAssertTrue(session.details.contains("no exact blocks"))
+        let chest = BlockPosition(x: 5, y: 1, z: 5)
+        canvas.click(CGPoint(x: 60, y: 60), size: size, region: frame.region, teleport: false)
+        await session.maps.waitForPicking()
+        XCTAssertEqual(editing.cornerA, chest)
+        XCTAssertEqual(session.maps.marker, chest)
         await session.shutdown()
     }
 
@@ -255,6 +318,7 @@ import XCTest
             height: WorldHeight(minimum: 0, height: 16), document: document, bounds: nil)
         session.openMap(.top)
         await session.maps.waitUntilIdle()
+        session.mapClick(anchor, teleport: false, exact: true, projection: .top)
 
         let block = BlockPosition(x: 6, y: 0, z: 6)
         let exact = block.replacing(.y, with: 15)
@@ -281,13 +345,14 @@ import XCTest
         }
 
         await fulfillment(of: [began], timeout: 3)
-        XCTAssertEqual(session.maps.marker, block)
+        XCTAssertEqual(session.maps.marker, anchor)
         XCTAssertEqual(editing.cornerA, anchor)
         XCTAssertEqual(editing.cornerB, anchor)
         await source.release()
         await session.maps.waitForPicking()
         XCTAssertEqual(editing.cornerA, anchor)
         XCTAssertEqual(editing.cornerB, exact)
+        XCTAssertEqual(session.maps.marker, exact)
         await session.shutdown()
     }
 

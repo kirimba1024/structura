@@ -27,7 +27,7 @@ final class DisplayRenderingTests: XCTestCase {
         let target = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
         for eye in [SIMD3<Float>(0, 0.1, -2), SIMD3(2, 0.1, 0)] {
             func image(_ model: RenderModel) async -> [UInt8] {
-                let frame = ModelFrame(texture: target, eye: eye, center: SIMD3(0, 0.1, 0), aspect: 1, animatedTextures: false, animatedEntities: false)
+                let frame = ModelFrame(texture: target, eye: eye, center: SIMD3(0, 0.1, 0), aspect: 1, animatedTextures: false)
                 await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
                     Task { await renderer.drawModel(frame, model: model, onFailure: { XCTFail($0) }, completion: { done.resume() }) }
                 }

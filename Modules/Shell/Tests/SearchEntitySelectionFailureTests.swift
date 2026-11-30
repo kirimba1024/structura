@@ -92,9 +92,9 @@ import XCTest
                 let message = editing.statusModel.message
                 var acknowledged: WorldEntity?
                 if byCell {
-                    editing.selectCreature(at: try EntityTree.block(entity.data)) { acknowledged = $0 }
+                    editing.selectCreature(at: try EntityTree.block(entity.data), onSelect: { acknowledged = $0 })
                 } else {
-                    editing.selectCreature(entity) { acknowledged = $0 }
+                    editing.selectCreature(entity, onSelect: { acknowledged = $0 })
                 }
                 await editing.waitForSelection(includingEntityShape: false)
                 XCTAssertNil(acknowledged)
@@ -125,9 +125,9 @@ import XCTest
             let version = editing.selectionModel.targetVersion
             var accepted: [WorldEntity] = []
             if byCell {
-                editing.selectCreature(at: try EntityTree.block(entity.data)) { accepted.append($0) }
+                editing.selectCreature(at: try EntityTree.block(entity.data), onSelect: { accepted.append($0) })
             } else {
-                editing.selectCreature(entity) { accepted.append($0) }
+                editing.selectCreature(entity, onSelect: { accepted.append($0) })
             }
             await editing.waitForSelection(includingEntityShape: false)
             XCTAssertEqual(accepted, [entity])
@@ -149,7 +149,7 @@ import XCTest
         }
         let editing = EditingSession(document: document) { _ in }
         var acknowledged: WorldEntity?
-        editing.selectCreature(entity) { acknowledged = $0 }
+        editing.selectCreature(entity, onSelect: { acknowledged = $0 })
         let pending = editing.selectionModel.picking.task
         await fulfillment(of: [started], timeout: 5)
         let point = BlockPosition(x: 7, y: 2, z: 7)

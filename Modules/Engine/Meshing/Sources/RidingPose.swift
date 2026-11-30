@@ -4,7 +4,7 @@ enum RidingPose {
     static func affects(_ data: NBT) -> Bool {
         guard let id = data["id"]?.text, id.hasPrefix("minecraft:") else { return false }
         let kind = String(id.dropFirst(10))
-        return EntityWalkMotion.humanoids.contains(kind) && !["villager", "wandering_trader", "witch"].contains(kind)
+        return EntityModelParts.humanoids.contains(kind) && !["villager", "wandering_trader", "witch"].contains(kind)
     }
 
     static func wrapped(_ value: Float) -> Float {

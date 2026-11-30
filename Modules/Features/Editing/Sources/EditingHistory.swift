@@ -27,10 +27,11 @@ import WorldModel
         let after: PlayerSnapshot
         let snapshot: @MainActor (PlayerSnapshot) async throws -> PlayerSnapshot?
         let available: @MainActor () -> Bool
-        let inspection: (@MainActor (String) async throws -> WorldEntity)?
+        let inspection: (@MainActor (NBT) throws -> WorldEntity)?
         let selectiveChange: (@MainActor (Bool) async throws -> Void)?
         let change: @MainActor (Bool) async throws -> Void
         let estimatedBytes: Int
+        let compensation: HistoryCompensation?
     }
 
     private enum Action {
@@ -53,14 +54,25 @@ import WorldModel
             case .player(let action): action.identifier
             }
         }
+        var compensation: HistoryCompensation? {
+            switch self {
+            case .world(let entry): entry.compensation
+            case .player(let action): action.compensation
+            }
+        }
     }
 
     private static let byteLimit = 256 << 20
     private var actions: [Action] = []
+    package struct ReplacementState {
+        let clearInside: Bool
+        let restore: @MainActor (Bool) -> Void
+    }
     private struct WorldSelection {
         let before: EditingSelectionModel.Snapshot
         let after: EditingSelectionModel.Snapshot
         let restore: @MainActor (EditingSelectionModel.Snapshot) -> Void
+        let replacement: ReplacementState?
         let estimatedBytes: Int
     }
     private var selections: [UUID: WorldSelection] = [:]
@@ -77,18 +89,19 @@ import WorldModel
             if case .world(let entry) = action { blocks = entry.changedBlocks } else { blocks = 0 }
             let countsBlocks: Bool
             if case .world(let entry) = action { countsBlocks = entry.countsBlocks } else { countsBlocks = false }
-            let commandID: UUID?
-            switch action {
-            case .world(let entry): commandID = entry.commandID
-            case .player(let action): commandID = action.identifier
-            }
             let canInspect: Bool
+            let selectiveRestriction: HistorySelectiveRestriction?
             switch action {
-            case .world(let entry): canInspect = entry.canInspect
-            case .player(let action): canInspect = action.inspection != nil
+            case .world(let entry):
+                canInspect = entry.canInspect
+                selectiveRestriction = entry.selectiveRestriction
+            case .player(let action):
+                canInspect = action.inspection != nil
+                selectiveRestriction = nil
             }
             return HistoryEntry(
-                index: offset + 1, label: action.label, changedBlocks: blocks, commandID: commandID, countsBlocks: countsBlocks, canInspect: canInspect)
+                index: offset + 1, label: action.label, changedBlocks: blocks, commandID: action.contentID, countsBlocks: countsBlocks, canInspect: canInspect,
+                compensation: action.compensation, selectiveRestriction: selectiveRestriction)
         }
         let saved: Int?
         if actions.contains(where: { if case .player = $0 { true } else { false } }) {
@@ -131,7 +144,7 @@ import WorldModel
     }
 
     @discardableResult package func recordSelection(
-        before: EditingSelectionModel.Snapshot, after: EditingSelectionModel.Snapshot,
+        before: EditingSelectionModel.Snapshot, after: EditingSelectionModel.Snapshot, replacement: ReplacementState? = nil,
         restore: @escaping @MainActor (EditingSelectionModel.Snapshot) -> Void
     ) -> Bool {
         guard let command = world.entries.first(where: { $0.index == world.cursor })?.commandID,
@@ -139,39 +152,42 @@ import WorldModel
         else { return false }
         let bytes = editorHistorySelectionBytes(before) + editorHistorySelectionBytes(after)
         guard cost(action) - (selections[command]?.estimatedBytes ?? 0) + bytes <= Self.byteLimit else { return false }
-        selections[command] = WorldSelection(before: before, after: after, restore: restore, estimatedBytes: bytes)
+        selections[command] = WorldSelection(before: before, after: after, restore: restore, replacement: replacement, estimatedBytes: bytes)
         trim()
         return true
     }
 
     package func recordPlayer(
-        _ label: String, identity: String, before: String, after: String, snapshot: @escaping @MainActor () async throws -> String?,
+        _ label: String, document: WorldDocument, identity: String, before: String, after: String, snapshot: @escaping @MainActor () async throws -> String?,
         available: @escaping @MainActor () -> Bool = { true },
-        inspection: (@MainActor (String) async throws -> WorldEntity)? = nil, selectiveChange: (@MainActor (Bool) async throws -> Void)? = nil,
-        change: @escaping @MainActor (Bool) async throws -> Void
-    ) {
-        recordPlayer(
-            label, identity: identity, before: PlayerSnapshot(text: before), after: PlayerSnapshot(text: after),
-            snapshot: { _ in try await snapshot().map { PlayerSnapshot(text: $0) } }, available: available, inspection: inspection,
-            selectiveChange: selectiveChange, change: change)
+        selectiveChange: (@MainActor (Bool) async throws -> Void)? = nil, change: @escaping @MainActor (Bool) async throws -> Void
+    ) async {
+        await recordPlayer(
+            label, document: document, identity: identity, before: PlayerSnapshot(text: before), after: PlayerSnapshot(text: after),
+            snapshot: { _ in try await snapshot().map { PlayerSnapshot(text: $0) } }, available: available, selectiveChange: selectiveChange,
+            change: change)
     }
 
     package func recordPlayer(
-        _ label: String, identity: String, before: PlayerSnapshot, after: PlayerSnapshot,
+        _ label: String, document: WorldDocument, identity: String, before: PlayerSnapshot, after: PlayerSnapshot,
         snapshot: @escaping @MainActor (PlayerSnapshot) async throws -> PlayerSnapshot?,
         available: @escaping @MainActor () -> Bool = { true },
-        inspection: (@MainActor (String) async throws -> WorldEntity)? = nil, selectiveChange: (@MainActor (Bool) async throws -> Void)? = nil,
+        inspection: (@MainActor (NBT) throws -> WorldEntity)? = nil, selectiveChange: (@MainActor (Bool) async throws -> Void)? = nil,
         change: @escaping @MainActor (Bool) async throws -> Void
-    ) {
+    ) async {
         guard before != after else { return }
-        actions = Array(actions.prefix(cursor))
-        actions.append(
-            .player(
-                PlayerAction(
-                    label: label, identity: identity, before: before, after: after, snapshot: snapshot, available: available, inspection: inspection,
-                    selectiveChange: selectiveChange, change: change, estimatedBytes: before.byteCount + after.byteCount)))
+        await appendPlayer(
+            PlayerAction(
+                label: label, identity: identity, before: before, after: after, snapshot: snapshot, available: available, inspection: inspection,
+                selectiveChange: selectiveChange, change: change, estimatedBytes: before.byteCount + after.byteCount, compensation: nil),
+            in: document)
+    }
+
+    private func appendPlayer(_ action: PlayerAction, in document: WorldDocument) async {
+        actions = Array(actions.prefix(cursor)) + [.player(action)]
         cursor = actions.count
         trim()
+        reconcile(await document.discardRedo())
     }
 
     private func cost(_ action: Action) -> Int {
@@ -220,53 +236,74 @@ import WorldModel
         }.first
     }
 
-    package func inspectPlayer(_ entry: HistoryEntry) async throws -> (WorldEntity, WorldEntity)? {
+    package func inspectPlayer(_ entry: HistoryEntry) throws -> (WorldEntity, WorldEntity)? {
+        try Task.checkCancellation()
         guard let identifier = entry.commandID else { return nil }
         for action in actions {
-            guard case .player(let value) = action, value.identifier == identifier, let inspect = value.inspection else { continue }
-            return (try await inspect(value.before.text), try await inspect(value.after.text))
+            guard case .player(let value) = action, value.identifier == identifier, let inspect = value.inspection,
+                let before = value.before.value, let after = value.after.value
+            else { continue }
+            return (try inspect(before), try inspect(after))
         }
         return nil
     }
 
     package func undoOnly(_ entry: HistoryEntry, document: WorldDocument, id: UUID, changed: @MainActor (DocumentChange) async -> Void) async throws {
-        guard !running, let identifier = entry.commandID, let index = presentation.entries.firstIndex(where: { $0.commandID == identifier }), index < cursor
+        try await changeOnly(entry, direction: .undo, document: document, id: id, changed: changed)
+    }
+
+    package func changeOnly(
+        _ entry: HistoryEntry, direction: HistoryCompensation.Direction, document: WorldDocument, id: UUID,
+        changed: @MainActor (DocumentChange) async -> Void
+    ) async throws {
+        guard !running, let identifier = entry.commandID, let index = actions.prefix(cursor).firstIndex(where: { $0.contentID == identifier })
         else {
-            throw WorldError.invalid("Choose an applied action that is still in history")
+            throw WorldError.invalid("Choose an action in the current history state")
+        }
+        let original = actions[index]
+        guard original.compensation == nil else { throw WorldError.invalid("Choose the original action for selective Undo or Redo") }
+        let effectIndex = actions[(index + 1)..<cursor].lastIndex { $0.compensation?.actionID == identifier } ?? index
+        let effect = actions[effectIndex]
+        guard direction == (effect.compensation?.direction.opposite ?? .undo) else {
+            throw WorldError.invalid("The action’s selective state changed. Choose the action again")
         }
         running = true
         defer { running = false }
         try Task.checkCancellation()
-        let selected = actions[index]
-        if case .player(let action) = selected {
-            guard action.available(), try await action.snapshot(action.after) == action.after, action.available(),
-                !actions[(index + 1)..<cursor].contains(where: {
-                    if case .player(let later) = $0 { return later.identity == action.identity }
-                    return false
-                })
-            else { throw WorldError.invalid("Cannot undo only this action: this player has later changes or pending input. Nothing was changed") }
-        }
-        try Task.checkCancellation()
-        switch selected {
+        switch original {
         case .world:
             let revision = await document.revision
-            let result = try await document.undoOnly(identifier, revision: revision, id: id)
+            let result = try await document.changeOnly(identifier, direction: direction, revision: revision, id: id)
             let next = await document.history()
-            guard let added = next.entries.last else { preconditionFailure("Accepted inverse is missing from history") }
+            guard let added = next.entries.last(where: { $0.commandID == result.commandID }) else {
+                preconditionFailure("Accepted compensation is missing from history")
+            }
             actions = Array(actions.prefix(cursor)) + [.world(added)]
             cursor = actions.count
             world = next
             trim()
             await changed(result)
         case .player(let action):
-            let reverse = action.selectiveChange ?? action.change
-            try await reverse(false)
-            recordPlayer(
-                "Undo \(action.label) only", identity: action.identity, before: action.after, after: action.before, snapshot: action.snapshot,
-                available: action.available, inspection: action.inspection
-            ) { forward in
-                try await reverse(!forward)
-            }
+            let forward = direction == .redo
+            let expected = forward ? action.before : action.after
+            let replacement = forward ? action.after : action.before
+            let unavailable = "Cannot \(direction.rawValue.lowercased()) only this action. This player has later changes or pending input. Nothing was changed"
+            guard action.available(), try await action.snapshot(expected) == expected, action.available() else { throw WorldError.invalid(unavailable) }
+            try Task.checkCancellation()
+            guard let position = actions.prefix(cursor).lastIndex(where: { $0.contentID == effect.contentID }),
+                !actions[(position + 1)..<cursor].contains(where: {
+                    if case .player(let later) = $0 { return later.identity == action.identity }
+                    return false
+                })
+            else { throw WorldError.invalid(unavailable) }
+            let change = action.selectiveChange ?? action.change
+            try await change(forward)
+            await appendPlayer(
+                PlayerAction(
+                    label: direction.label(for: action.label), identity: action.identity, before: expected, after: replacement, snapshot: action.snapshot,
+                    available: action.available, inspection: action.inspection, selectiveChange: nil,
+                    change: { try await change(forward ? $0 : !$0) }, estimatedBytes: action.estimatedBytes,
+                    compensation: HistoryCompensation(actionID: identifier, direction: direction)), in: document)
         }
     }
 
@@ -293,13 +330,18 @@ import WorldModel
                 }
                 let worldTarget = actions.prefix(destination).compactMap(\.worldIndex).last ?? baseWorldIndex
                 let traversed = forward ? Array(actions[cursor..<destination]) : Array(actions[destination..<cursor].reversed())
-                let selection = traversed.compactMap { action -> WorldSelection? in
+                let retained = traversed.compactMap { action -> WorldSelection? in
                     guard case .world(let entry) = action, let id = entry.commandID else { return nil }
                     return selections[id]
-                }.last
+                }
                 let result = try await document.travel(to: worldTarget, id: id)
                 cursor = destination
-                if let selection { selection.restore(forward ? selection.after : selection.before) }
+                if let selection = retained.last {
+                    selection.restore(forward ? selection.after : selection.before)
+                }
+                if let replacement = retained.last(where: { $0.replacement != nil })?.replacement {
+                    replacement.restore(replacement.clearInside)
+                }
                 await changed(result)
             }
         }
@@ -319,7 +361,7 @@ import WorldModel
                 guard action.available() else { throw WorldError.invalid("This player's document is no longer active. Nothing was changed.") }
                 guard current == expected else {
                     throw WorldError.invalid(
-                        "The player draft changed after this move. History was kept unchanged; finish these changes or use Discard drafts and reload.")
+                        "The player data changed after this move. Undo newer edits or reload the profile before retrying.")
                 }
                 snapshots[action.identity] = forward ? action.after : action.before
             }

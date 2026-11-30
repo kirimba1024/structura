@@ -16,6 +16,30 @@ package struct MapTextureGrid: Sendable {
         self.ends = ends
         self.reusedPixels = reusedPixels
     }
+
+    func covers(_ cell: Int, at fraction: SIMD2<Double>, pixelsPerCell: Double) -> Bool? {
+        guard indices.indices.contains(cell), indices[cell] > 0 else { return nil }
+        let index = Int(indices[cell]) - 1
+        guard tiles.indices.contains(index) else { return false }
+        let tile = tiles[index]
+        guard tile.width == 16, tile.height == 16, tile.pixels.count == 1024 else { return false }
+        let level = Int(min(4, max(0, log2(16 / pixelsPerCell))).rounded())
+        let width = 16 >> level
+        let x = Int(fraction.x * Double(width))
+        let y = Int(fraction.y * Double(width))
+        return Self.alpha(tile.pixels, x: x, y: y, level: level) > 0
+    }
+
+    private static func alpha(_ pixels: [UInt8], x: Int, y: Int, level: Int) -> Int {
+        guard level > 0 else { return Int(pixels[(x + y * 16) * 4 + 3]) }
+        let x = x * 2
+        let y = y * 2
+        let next = level - 1
+        let sum =
+            alpha(pixels, x: x, y: y, level: next) + alpha(pixels, x: x + 1, y: y, level: next)
+            + alpha(pixels, x: x, y: y + 1, level: next) + alpha(pixels, x: x + 1, y: y + 1, level: next)
+        return Int((Double(sum) / 4).rounded(.toNearestOrEven))
+    }
 }
 
 package struct MapTileKey: Hashable, Sendable {

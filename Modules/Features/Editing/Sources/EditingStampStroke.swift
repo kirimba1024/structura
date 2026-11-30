@@ -28,9 +28,11 @@ extension EditingSession {
     @discardableResult package func beginStructureStroke(_ ray: BlockRay) -> Bool {
         guard canPaintStructure else { return false }
         if enqueueBrushGesture(ray, structure: true) { return true }
-        guard placement.beginStructureStroke() else { return false }
+        let preservesHover =
+            preview == nil && placement.hint != nil && presentedPreview?.generation == previewGeneration && presentedPreview?.edit != nil
+        guard placement.beginStructureStroke(consumingHint: preservesHover) else { return false }
         selectionModel.picking.cancel()
-        replacePreview(nil, accepting: nil)
+        if !preservesHover { replacePreview(nil, accepting: nil) }
         enqueueStructureStroke(ray)
         return true
     }
@@ -46,13 +48,17 @@ extension EditingSession {
         if !gestureQueue.replaying, gestureQueue.gestures.last?.structure == true { gestureQueue.cancel() }
         guard placement.drawingStructureStroke else { return }
         placement.freezeStamping()
-        if case .stamps = preview { replacePreview(nil, accepting: nil) }
+        if preview == nil {
+            replacePreview(nil, accepting: nil)
+        } else if case .stamps = preview {
+            replacePreview(nil, accepting: nil)
+        }
     }
 
     private func enqueueStructureStroke(_ ray: BlockRay, releasing: Bool = false) {
         placement.planeY = buildPlaneY
-        placement.sampleStructureStroke(ray, releasing: releasing) { [self] plan in
-            replacePreview(.stamps(plan), accepting: pendingNBTDraft)
+        placement.sampleStructureStroke(ray, releasing: releasing) { [self] plan, preservesHint in
+            if !preservesHint || presentedPreview == nil { replacePreview(.stamps(plan), accepting: previewDataInput) }
             if let markers = placement.strokePreview, structureStrokeBounds.isEmpty {
                 statusModel.message =
                     markers.count == markers.totalCount
@@ -61,25 +67,35 @@ extension EditingSession {
             } else {
                 statusModel.message = "\(plan.edits.count) structures · Release to finish the stroke"
             }
+        } missed: { [self] in
+            if preview == nil, presentedPreview != nil { replacePreview(nil, accepting: nil) }
         } finished: { [self] stroke in
             if !brushModel.applyImmediately, stroke.edits.count == 1, let edit = stroke.edits.first {
                 let stamp = stroke.stamp
                 let plan = PlacementPlan(
-                    clipboard: stamp.clipboard.isEntityOnly ? edit.clipboard ?? stamp.clipboard : stamp.clipboard,
+                    content: stamp.isEntityOnly ? edit.clipboard.map(PlacementContent.init) ?? stamp.content : stamp.content,
                     origin: edit.selection.lower, predicate: stamp.predicate, includeAir: stamp.includeAir,
                     blocks: stroke.blocks, creatures: stroke.creatures, label: stamp.label)
                 placement.freezePlacement()
                 placement.pinnedCopy = true
-                replacePreview(.placement(plan), accepting: pendingNBTDraft)
+                replacePreview(.placement(plan), accepting: previewDataInput)
                 statusModel.message = "Copy pinned · Move with XYZ or rotate · Apply to place"
             } else if !stroke.edits.isEmpty {
-                updatePreviewGeometry()
+                if preview == nil {
+                    do { replacePreview(.stamps(try StampStrokePlan(stroke.edits)), accepting: previewDataInput) } catch {
+                        fail(error)
+                        return
+                    }
+                } else {
+                    updatePreviewGeometry()
+                }
                 if brushModel.applyImmediately {
                     submitPreview(immediately: true)
                 } else {
                     statusModel.message = "Paint structures · Apply to accept, Cancel to keep the original"
                 }
             } else {
+                if presentedPreview != nil { replacePreview(nil, accepting: nil) }
                 statusModel.message = "Point at a surface to paint structures"
             }
         } failed: { [self] error in

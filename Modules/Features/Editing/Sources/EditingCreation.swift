@@ -11,7 +11,7 @@ import WorldModel
 
 extension EditingSession {
     package func previewIndividualState(_ state: BlockState, expected: BlockState, at point: BlockPosition, immediately: Bool? = nil) {
-        guard !busy, !fileBusy, preview == nil, !objectModel.drafts.isDirty, selectedEntity == nil, selection?.volume == 1, cornerA == point else { return }
+        guard !busy, !fileBusy, preview == nil, !objectModel.dataInput.isDirty, selectedEntity == nil, selection?.volume == 1, cornerA == point else { return }
         let immediately = immediately ?? brushModel.applyImmediately
         let files = files
         prepareAction("Preview block state") { document, _ in
@@ -42,14 +42,16 @@ extension EditingSession {
         let origin = (cornerA ?? documentBounds?.lower ?? .zero) - anchor
         let proposal = EditProposal.placement(PlacementPlan(clipboard: value, origin: origin, blocks: blocks, creatures: creatures, label: "Place"))
         _ = try proposal.validatedEdits()
-        retainClipboard(value)
-        clipboardAnchor = anchor
+        placement.stopStamping()
         blockTransform.cancel()
+        _ = placement.setContents(blocks: blocks, creatures: creatures)
         if stamping {
-            try preparePlacement(stamping: true, followCursor: true, label: "Place")
+            try preparePlacement(
+                stamping: true, followCursor: true, defaultContents: false, label: "Place", source: value, anchor: anchor, rememberingOptions: false)
             return
         }
-        replacePreview(proposal, accepting: pendingNBTDraft)
+        placement.anchor = anchor
+        replacePreview(proposal, accepting: previewDataInput)
         placement.followsCursor = true
         statusModel.message =
             brushModel.applyImmediately

@@ -9,6 +9,20 @@ import XCTest
 @testable import Shell
 
 @MainActor final class WorkspaceContextTests: XCTestCase {
+    func testWikiCanOpenAndCloseBeforeADocumentExists() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let session = fixture.session
+        XCTAssertNil(session.editing)
+        session.openWiki()
+        XCTAssertEqual(session.toolWorkspace, .wiki)
+        XCTAssertNil(session.editing)
+        session.escapeWorkspace()
+        XCTAssertTrue(session.showsScene)
+        XCTAssertNil(session.editing)
+        await session.shutdown()
+    }
+
     func testIsolationKeepsItsSourceContextThroughSaveReturnAndReopen() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -28,12 +42,13 @@ import XCTest
         let copy = try XCTUnwrap(child.editing)
         XCTAssertFalse(child === session)
         XCTAssertFalse(copy.document === editing.document)
-        XCTAssertEqual(copy.documentBounds, BlockSelection(.zero, .zero))
+        XCTAssertEqual(copy.documentBounds, BlockSelection(.zero, .init(x: 7, y: 7, z: 7)))
+        XCTAssertEqual(copy.selection, BlockSelection(.zero, .zero))
         let context = WorkspaceDocumentContext(session: child, editing: copy)
         XCTAssertEqual(context.title, "Structure · Isolated selection.nbt")
         XCTAssertEqual(context.subtitle, "Independent structure · Local coordinates")
         XCTAssertTrue(context.explanation.contains("this structure"))
-        XCTAssertEqual(child.returnDocumentTitle, "Return to source.nbt")
+        XCTAssertTrue(child.workshop.isolationReturnDocument === session)
         copy.perform { document, id in
             try await document.fill(BlockSelection(.zero, .zero), with: .init(name: "minecraft:gold_block", properties: [:]), id: id)
         }
@@ -70,7 +85,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testEscapeClosesTheCurrentStepBeforeLeavingIsolation() async throws {
+    func testEscapeClosesTheCurrentStepAndKeepsIsolateActive() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -92,6 +107,8 @@ import XCTest
         XCTAssertEqual(copy.selection, BlockSelection(.zero, .zero))
         await copy.waitForSelection()
         child.openDataEditor(tab: .inventory)
+        await copy.waitForDataChange()
+        XCTAssertEqual(child.dataEditor?.target, .block)
         XCTAssertNotNil(child.dataEditor)
         child.escapeWorkspace()
         await copy.waitForAction()
@@ -99,11 +116,11 @@ import XCTest
         XCTAssertNotNil(copy.isolation)
         XCTAssertTrue(session.workshop.activeEditor === child)
         child.openSearch()
-        XCTAssertNil(session.workshop.activeEditor)
+        XCTAssertTrue(session.workshop.activeEditor === child)
         XCTAssertTrue(session.workshop.editor === child)
-        XCTAssertEqual(session.toolWorkspace, .search)
-        session.escapeWorkspace()
-        XCTAssertTrue(session.showsScene)
+        XCTAssertEqual(child.toolWorkspace, .search)
+        child.escapeWorkspace()
+        XCTAssertTrue(child.showsScene)
         XCTAssertEqual(source.selection, selection)
         session.workshop.resume()
         XCTAssertTrue(session.workshop.activeEditor === child)
@@ -114,10 +131,12 @@ import XCTest
         XCTAssertTrue(session.workshop.activeEditor === child)
         copy.retainClipboard(fixture.value)
         child.pasteClipboard()
+        copy.setPlacementCoordinate(.x, to: 0)
         XCTAssertNotNil(copy.preview)
         child.escapeWorkspace()
         XCTAssertNil(copy.preview)
-        XCTAssertEqual(child.editorMode, .isolate)
+        XCTAssertEqual(child.editorMode, .paint)
+        XCTAssertTrue(child.isIsolatedWorkspace)
         XCTAssertEqual(child.selectedPointerTool, .paint)
         XCTAssertNotNil(copy.isolation)
         child.escapeWorkspace()
@@ -125,7 +144,10 @@ import XCTest
         XCTAssertNotNil(copy.isolation)
         XCTAssertTrue(session.workshop.activeEditor === child)
         child.escapeWorkspace()
-        XCTAssertNil(session.workshop.activeEditor)
+        XCTAssertNil(copy.selection)
+        XCTAssertTrue(session.workshop.activeEditor === child)
+        child.escapeWorkspace()
+        XCTAssertTrue(session.workshop.activeEditor === child)
         XCTAssertTrue(session.workshop.editor === child)
         let sourceHistory = await source.document.history()
         let copyHistory = await copy.document.history()
@@ -162,7 +184,7 @@ import XCTest
         XCTAssertNil(source.preview)
         XCTAssertNil(source.virtualStructure)
         XCTAssertFalse(source.placement.followsCursor)
-        XCTAssertEqual(child.editorMode, .isolate)
+        XCTAssertEqual(child.editorMode, .select)
         XCTAssertTrue(child.isIsolatedWorkspace)
         XCTAssertEqual(child.selectedPointerTool, .select)
         let unchangedHistory = await source.document.history()
@@ -170,8 +192,9 @@ import XCTest
         XCTAssertEqual(unchangedHistory, history)
         try await session.workshop.placeInDocument()
         XCTAssertNil(session.workshop.activeEditor)
-        XCTAssertTrue(source.placement.followsCursor)
-        XCTAssertNotNil(source.preview)
+        XCTAssertTrue(source.isStamping)
+        XCTAssertEqual(source.paintClipboard?.size, fixture.value.size)
+        XCTAssertNil(source.preview)
         let pending = await source.document.history()
         let unchangedRevision = await source.document.revision
         XCTAssertTrue(pending.entries.isEmpty)

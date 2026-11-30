@@ -43,7 +43,7 @@ import Voxel
         func add(_ action: SelectionActions.Action) {
             let command = commands.command(action)
             let title = command.title.components(separatedBy: " · ").first ?? command.title
-            let opens = [SelectionActions.Action.selection, .extrude, .fill, .inventory, .nbt, .exportStructure, .exportModel].contains(action)
+            let opens = [SelectionActions.Action.selection, .fill, .properties, .exportStructure, .exportModel].contains(action)
             add(
                 String(describing: action), title + (opens ? "…" : ""), icon: CommandIcon(symbol: command.symbol),
                 hint: command.title + "\n" + command.detail,
@@ -83,20 +83,7 @@ import Voxel
             }
         }
         if editing.selectedGroup != nil {
-            section {
-                add(
-                    "properties", "Shared entity properties…", hint: WorkspaceCommand.editData.hint,
-                    reason: { WorkspaceCommand.editData.disabledReason(in: session) }
-                ) {
-                    session.openDataEditor(entities: true)
-                }
-                add(
-                    "nbt", "Selected entity NBT…", hint: "Edit the same selected entities in Fields or Raw NBT.",
-                    reason: { WorkspaceCommand.editData.disabledReason(in: session) }
-                ) {
-                    session.openDataEditor(entities: true, tab: .nbt)
-                }
-            }
+            section { add(.properties) }
             section { position() }
             section {
                 add("frame", "Frame entity group", hint: commands.command(.frame).detail) { session.frameSelection() }
@@ -115,26 +102,15 @@ import Voxel
             section { position() }
             section {
                 add("frame", "Frame player", hint: commands.command(.frame).detail) { session.frameSelection() }
-                add(
-                    "properties", "Player properties…",
-                    hint: "Player properties\nEdit the selected player's saved profile and position. Save player writes the profile."
-                ) {
-                    session.editSelectedPlayer()
-                }
-                add(
-                    "inventory", "Player inventory…",
-                    hint: "Player inventory\nEdit the selected player's saved inventory and equipment. Save player writes the profile."
-                ) {
-                    session.editSelectedPlayer(tab: .inventory)
-                }
+                add(.properties)
             }
         } else {
             section {
                 position()
-                for action in [SelectionActions.Action.move, .selection, .extrude] where commands.actions.contains(action) { add(action) }
+                for action in [SelectionActions.Action.move, .selection] where commands.actions.contains(action) { add(action) }
             }
             section {
-                for action in [SelectionActions.Action.duplicate, .copy, .copyTrimmed, .sample, .isolate, .fill] where commands.actions.contains(action) {
+                for action in [SelectionActions.Action.copy, .paste, .isolate, .fill] where commands.actions.contains(action) {
                     add(action)
                 }
                 for page in InspectorPage.available(in: session, editing: editing).filter(\.isOperation) {
@@ -147,23 +123,8 @@ import Voxel
                 }
             }
             section {
-                for action in [SelectionActions.Action.frame, .inventory] where commands.actions.contains(action) { add(action) }
-                let region = editing.selectedEntity == nil && (editing.selection?.volume ?? 0) > 1
-                add(
-                    "properties", region ? "Entity properties in selection…" : "Properties and data…", hint: WorkspaceCommand.editData.hint,
-                    reason: {
-                        WorkspaceCommand.editData.disabledReason(in: session)
-                    }
-                ) { WorkspaceCommand.editData.perform(in: session) }
-                if let entity = editing.selectedEntity, EntityEquipmentEditing.supports(entity.data) {
-                    add(
-                        "equipment", "Equipment…", hint: "Equipment\nEdit the selected creature's armor and held items.",
-                        reason: { WorkspaceCommand.editEntities.disabledReason(in: session) }
-                    ) {
-                        session.openDataEditor(entities: true, tab: .inventory)
-                    }
-                }
-                add(.nbt)
+                add(.frame)
+                add(.properties)
             }
             section {
                 for action in [SelectionActions.Action.exportStructure, .exportModel] { add(action) }

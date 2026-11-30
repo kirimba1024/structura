@@ -9,7 +9,7 @@ struct IsolateProjectionPanel: View {
     @Bindable var projections: ProjectionSession
     let height: CGFloat
     var width = Appearance.panelWidth
-    var active = true
+    var showsTitle = true
     @State private var viewports: [OrthographicProjection: ProjectionViewport] = [:]
     private var bounds: BlockSelection? { projections.requestedBounds }
 
@@ -30,7 +30,6 @@ struct IsolateProjectionPanel: View {
                     }
                 }
             }
-            sectionControls
             let columns = height < 640 ? 3 : 2
             VStack(spacing: Appearance.grid) {
                 ForEach(0..<(6 / columns), id: \.self) { row in
@@ -50,86 +49,16 @@ struct IsolateProjectionPanel: View {
         .background(Appearance.paper).overlay(alignment: .leading) { Rectangle().fill(Appearance.muted).frame(width: 1) }
         .onAppear {
             projections.mode = .sides
-            projections.shown = active
-        }
-        .onChange(of: active) { _, value in
-            projections.shown = value
+            projections.shown = true
         }
         .onDisappear {
             projections.shown = false
         }
     }
 
-    private var sectionControls: some View {
-        VStack(spacing: Appearance.grid) {
-            HStack(spacing: Appearance.grid) {
-                Toggle(
-                    "Cutaway",
-                    isOn: Binding(
-                        get: { projections.section != nil },
-                        set: {
-                            projections.section =
-                                $0 ? projections.centeredSection(axis: projections.sectionAxes.contains(1) ? 1 : projections.sectionAxes.first ?? 1) : nil
-                        })
-                )
-                .accessibilityIdentifier("volumeCutaway")
-                .hoverHint(
-                    "3D cutaway\nHide one side of the structure at an internal block boundary to look inside. This changes the 3D view only; blocks, entities and saved data stay unchanged."
-                )
-                .disabled(reason: projections.section == nil ? sectionUnavailable : nil)
-                Spacer(minLength: Appearance.grid)
-                Toggle("Contours", isOn: $projections.volumeContours)
-                    .hoverHint("Volume contours\nAdd exact visible boundaries and faint dashed contours behind the structure.")
-                    .disabled(
-                        reason: projections.volumeContours
-                            ? nil : layersUnavailable ?? (projections.layers.isDisjoint(with: .volumes) ? "Enable Envelope, Aura or Cavern first." : nil))
-            }
-            if let section = projections.section, let range = projections.sectionRange(axis: section.axis) {
-                HStack(spacing: Appearance.grid) {
-                    Text("Boundary").font(Appearance.note)
-                    PixelPicker(
-                        title: "Cutaway axis", selection: Binding(get: { section.axis }, set: { projections.section = projections.centeredSection(axis: $0) }),
-                        values: projections.sectionAxes, label: { ["X", "Y", "Z"][$0] }
-                    ).frame(width: 56)
-                        .hoverHint("Cutaway axis\nChoose an axis with at least two block layers. The cut stays between blocks.")
-                    PixelIntegerStepper(
-                        "Cutaway boundary",
-                        value: Binding(
-                            get: { section.position },
-                            set: { projections.section = VolumeSection(axis: section.axis, position: $0, reversed: section.reversed) }),
-                        range: range, axis: section.axis,
-                        detail: "Local block boundary. \(sectionDescription(section)). Move between whole block layers; document contents stay unchanged.")
-                    Text("blocks").font(Appearance.note)
-                }.frame(height: Appearance.controlHeight)
-                PixelSegmentedPicker(
-                    title: "Keep side",
-                    selection: Binding(
-                        get: { section.reversed },
-                        set: { projections.section = VolumeSection(axis: section.axis, position: section.position, reversed: $0) }),
-                    values: [false, true],
-                    label: { reversed in
-                        if section.axis == 1 { return reversed ? "Keep above" : "Keep below" }
-                        return "Keep \(reversed ? "higher" : "lower") \(["X", "Y", "Z"][section.axis])"
-                    }
-                )
-                .accessibilityValue(sectionDescription(section))
-                .hoverHint(
-                    "Visible side of the 3D cutaway\n\(sectionDescription(section)). Choose which half stays visible. Blocks and entities are not changed.")
-            }
-        }
-    }
-
-    private var sectionUnavailable: String? {
-        layersUnavailable ?? (projections.sectionAxes.isEmpty ? "A cutaway needs at least two block layers along one axis." : nil)
-    }
-
-    private func sectionDescription(_ section: VolumeSection) -> String {
-        "Keep \(["X", "Y", "Z"][section.axis]) \(section.reversed ? "≥" : "<") \(section.position)"
-    }
-
     private var header: some View {
         HStack(spacing: Appearance.grid) {
-            Text("3D & six sides").lineLimit(1)
+            if showsTitle { Text("Projections").lineLimit(1) }
             Spacer(minLength: 0)
             if projections.running { ProgressView().controlSize(.mini) }
             if let dimensions = bounds?.dimensions {
@@ -140,7 +69,12 @@ struct IsolateProjectionPanel: View {
                 "arrow.up.left.and.down.right.magnifyingglass", title: "Fit all six views",
                 detail: "Restore the full view and its true proportions. Document contents and history stay unchanged."
             ) {
-                viewports.removeAll()
+                viewports = Dictionary(
+                    uniqueKeysWithValues: (projections.sheet?.views ?? []).map { view in
+                        var viewport = ProjectionViewport()
+                        viewport.fit(view)
+                        return (view.geometry.projection, viewport)
+                    })
             }.frame(width: Appearance.controlHeight)
         }.frame(height: Appearance.controlHeight)
     }
@@ -199,7 +133,7 @@ struct IsolateProjectionPanel: View {
                 if let sheet, let index = sheet.views.firstIndex(where: { $0.geometry.projection == side }), images.indices.contains(index) {
                     GeometryReader { geometry in
                         let view = sheet.views[index]
-                        let dimensions = SIMD2(view.pixelWidth, view.pixelHeight)
+                        let dimensions = viewports[side, default: ProjectionViewport()].frameSize(for: view)
                         IsolateProjectionImage(
                             image: images[index], projection: view, groundY: projections.layers.contains(.ground) ? sheet.groundY : nil,
                             viewport: Binding(get: { viewports[side, default: ProjectionViewport()] }, set: { viewports[side] = $0 })

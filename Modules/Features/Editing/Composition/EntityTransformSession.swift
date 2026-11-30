@@ -8,13 +8,7 @@ import Observation
 import Voxel
 import WorldModel
 
-enum EntityTransformMode: String, CaseIterable {
-    case move = "Move"
-    case rotate = "Rotate"
-}
-
 @Observable @MainActor final class EntityTransformSession {
-    var mode: EntityTransformMode = .move
     var enabled = false
     var snap = false
     private(set) var original: WorldEntity?
@@ -34,49 +28,56 @@ enum EntityTransformMode: String, CaseIterable {
         let candidate: WorldEntity?
         let player: String?
         let enabled: Bool
-        let mode: EntityTransformMode
         let pickingLookTarget: Bool
         let restore: () -> Void
         static func == (lhs: Self, rhs: Self) -> Bool {
-            lhs.original == rhs.original && lhs.candidate == rhs.candidate && lhs.player == rhs.player && lhs.enabled == rhs.enabled && lhs.mode == rhs.mode
+            lhs.original == rhs.original && lhs.candidate == rhs.candidate && lhs.player == rhs.player && lhs.enabled == rhs.enabled
                 && lhs.pickingLookTarget == rhs.pickingLookTarget
         }
     }
     func historyState(in session: DocumentSession) -> HistoryState {
         HistoryState(
-            original: original, candidate: candidate, player: player?.id, enabled: enabled, mode: mode, pickingLookTarget: pickingLookTarget,
+            original: original, candidate: candidate, player: player?.id, enabled: enabled, pickingLookTarget: pickingLookTarget,
             restore: checkpoint(in: session))
     }
 
-    func activate(_ mode: EntityTransformMode, in session: DocumentSession, entity: WorldEntity? = nil) {
-        if enabled, !matchesSelection(in: session) { reset() }
-        guard finishing == nil, let editing = session.editing, !editing.busy else { return }
-        if enabled, entity == nil || entity == original, pose(in: session) != nil, matchesSelection(in: session) {
-            self.mode = mode
-            return
+    @discardableResult func activate(in session: DocumentSession, entity: WorldEntity? = nil) -> Bool {
+        guard finishing == nil, let editing = session.editing, !editing.busy,
+            let source = entity ?? session.scenePlayer.selectedEntity ?? editing.selectedEntity
+        else { return false }
+        let targetPlayer = source == session.scenePlayer.entity ? session.scenePlayer.displayed : nil
+        if targetPlayer?.canSave == false {
+            editing.statusModel.showActionError("This player profile is read-only for its DataVersion")
+            return false
         }
-        guard editing.preview == nil else { return }
-        let source = entity ?? session.scenePlayer.selectedEntity ?? editing.selectedEntity
-        guard let source else { return }
+        if enabled, !matchesSelection(in: session) { reset() }
+        if enabled, entity == nil || entity == original || targetPlayer != nil && player != nil {
+            return true
+        }
+        guard editing.preview == nil, !editing.playerPreview else {
+            editing.statusModel.message = "Apply or cancel the current preview first"
+            return false
+        }
+        if targetPlayer != nil {
+            session.scenePlayer.selectDisplayed(editing: editing)
+        } else {
+            guard source.id != "minecraft:player", editing.selectedEntity == source || editing.select(source) else { return false }
+            session.scenePlayer.clear()
+        }
         freeze()
-        self.mode = mode
         enabled = true
         self.editing = editing
         previewSession = session
         original = source
         candidate = source
-        player = source == session.scenePlayer.entity ? session.scenePlayer.displayed : nil
+        player = targetPlayer
         editing.placement.freezePlacement()
-        if player != nil {
-            session.scenePlayer.selectDisplayed(editing: editing)
-        } else {
-            session.scenePlayer.clear()
-            editing.select(source)
-        }
         editing.statusModel.message = "Drag the object, a move arrow or a rotation control"
+        return true
     }
 
     func pose(in session: DocumentSession) -> EntityPose? {
+        if session.scenePlayer.selected?.canSave == false { return nil }
         if let entity = placedEntity(in: session) { return EntityPose(entity) }
         guard let original, enabled else {
             guard let editing = session.editing, !editing.busy, editing.preview == nil else { return nil }
@@ -89,40 +90,50 @@ enum EntityTransformMode: String, CaseIterable {
         return candidate.map(EntityPose.init)
     }
 
-    func update(_ pose: EntityPose, in session: DocumentSession) {
+    @discardableResult func update(_ pose: EntityPose, in session: DocumentSession, snappingAlong axis: BlockAxis? = nil, continuousMove: Bool = false) -> Bool
+    {
         if let entity = placedEntity(in: session), let editing = session.editing {
-            do { try editing.updateEntityPlacement(transformed(pose, from: entity, in: session)) } catch { editing.fail(error) }
-            return
+            do {
+                try editing.updateEntityPlacement(transformed(pose, from: entity, in: session, snappingAlong: axis))
+                return true
+            } catch {
+                editing.fail(error)
+                return false
+            }
         }
-        if !enabled || !matchesSelection(in: session) || self.pose(in: session) == nil { activate(.move, in: session) }
-        guard finishing == nil, enabled, let original, let editing = session.editing, !editing.busy else { return }
+        guard activate(in: session), let original, let editing = session.editing else { return false }
         do {
             let source = player == nil && editing.preview == nil ? original : candidate ?? original
-            let changed = try transformed(pose, from: source, in: session)
-            candidate = changed
+            let changed = try transformed(pose, from: source, in: session, snappingAlong: axis)
+            if changed == source { return true }
             if let player {
-                editing.playerPreview = changed != original
-                guard case .compound(var fields) = player.player else { return }
+                guard case .compound(var fields) = player.player else { return false }
                 fields["Pos"] = changed.data["Pos"]
                 fields["Rotation"] = changed.data["Rotation"]
+                candidate = changed
+                editing.playerPreview = changed != original
                 session.showPlayer(player.replacing(.compound(fields)), coalescing: true)
+            } else if changed == original {
+                candidate = changed
+                editing.replacePreview(nil, accepting: nil)
             } else {
-                if changed == original {
-                    editing.replacePreview(nil, accepting: nil)
-                    return
-                }
                 let plan = EntityTransformPlan(before: original, after: changed, label: "Transform entity")
                 _ = try plan.edits()
-                editing.replacePreview(.entity(plan), accepting: editing.pendingNBTDraft)
+                candidate = changed
+                if !continuousMove || !editing.showEntityMotion(plan) { editing.replacePreview(.entity(plan), accepting: editing.previewDataInput) }
                 editing.statusModel.message = "\(plan.label) preview · Apply or Cancel"
             }
-        } catch { editing.fail(error) }
+            return true
+        } catch {
+            editing.fail(error)
+            return false
+        }
     }
 
-    private func transformed(_ pose: EntityPose, from source: WorldEntity, in session: DocumentSession) throws -> WorldEntity {
+    private func transformed(_ pose: EntityPose, from source: WorldEntity, in session: DocumentSession, snappingAlong axis: BlockAxis?) throws -> WorldEntity {
         var pose = pose
         let before = EntityPose(source)
-        if snap, attachment(in: session) == nil, pose.position != before.position { pose = pose.snappingPosition() }
+        if snap, attachment(in: session) == nil, pose.position != before.position { pose = pose.snappingPosition(along: axis) }
         if pose.yaw != before.yaw, !supportsFacing(in: session) { throw WorldError.invalid(facingUnavailableReason) }
         if pose.pitch != before.pitch {
             guard pose.pitch.isFinite else { throw WorldError.invalid("Head tilt must be a finite angle") }
@@ -136,7 +147,7 @@ enum EntityTransformMode: String, CaseIterable {
 
     private func placedEntity(in session: DocumentSession) -> WorldEntity? {
         guard let editing = session.editing, !editing.busy, let plan = editing.preview?.placement,
-            plan.clipboard.isEntityOnly, plan.clipboard.entities?.count == 1
+            plan.isEntityOnly, plan.clipboard.entities?.count == 1
         else { return nil }
         return editing.preview?.displayedEntity
     }
@@ -148,7 +159,10 @@ enum EntityTransformMode: String, CaseIterable {
     private func matchesSelection(in session: DocumentSession) -> Bool {
         guard enabled, session.editing === editing else { return false }
         if let player {
-            return session.scenePlayer.selected?.id == player.id && session.scenePlayer.selected?.world == player.world
+            guard session.scenePlayer.selected?.id == player.id, session.scenePlayer.selected?.world == player.world else { return false }
+            guard let current = session.players.acceptedData(for: player.id)?.player else { return true }
+            return current.player["Pos"] == player.player["Pos"] && current.player["Rotation"] == player.player["Rotation"]
+                && current.dimension == player.dimension
         }
         return session.scenePlayer.selected == nil && session.editing?.selectedEntity == original
     }
@@ -183,8 +197,7 @@ enum EntityTransformMode: String, CaseIterable {
             }
             return
         }
-        if !enabled || !matchesSelection(in: session) || pose(in: session) == nil { activate(.rotate, in: session) }
-        guard finishing == nil, enabled, let original, let source = candidate, let editing = session.editing, !editing.busy,
+        guard activate(in: session), let original, let source = candidate, let editing = session.editing,
             attachment(in: session)?.axes.contains(axis) == true
         else { return }
         do {
@@ -196,7 +209,7 @@ enum EntityTransformMode: String, CaseIterable {
             candidate = changed
             editing.replacePreview(
                 changed == original ? nil : .entity(EntityTransformPlan(before: original, after: changed, label: "Turn attached entity")),
-                accepting: editing.pendingNBTDraft)
+                accepting: editing.previewDataInput)
             finishGesture(in: session)
         } catch {
             if !(error is CancellationError) { editing.fail(error, "Unable to turn attached entity") }
@@ -205,7 +218,9 @@ enum EntityTransformMode: String, CaseIterable {
 
     func finishGesture(in session: DocumentSession, immediately: Bool? = nil) {
         guard placedEntity(in: session) == nil else { return }
-        guard finishing == nil, candidate != original, let editing = session.editing, immediately ?? editing.brushModel.applyImmediately else { return }
+        guard finishing == nil, candidate != original, let editing = session.editing else { return }
+        editing.finishEntityMotion()
+        guard immediately ?? editing.brushModel.applyImmediately else { return }
         if hasPlayerPreview {
             let ticket = generation
             finishing = Task { [weak self, weak session] in
@@ -247,7 +262,7 @@ enum EntityTransformMode: String, CaseIterable {
         case .flightHistory: return "The dragon's head follows its flight history and saved phase. It has no independent saved head tilt."
         case .bodyPitch: return "This model uses body pitch rather than independent head tilt."
         case .multipleHeads: return "This model uses separate head joints; independent head editing is not supported."
-        case .nativeAnimation: return "The native model has no independently adjustable saved head tilt."
+        case .modelPose: return "The native model has no independently adjustable saved head tilt."
         case .savedPose: return "The saved pose fixes this creature's head angle."
         case .sleeping: return "Sleeping creatures lie in their bed pose. Edit the saved Rotation to tilt the head."
         }
@@ -319,7 +334,6 @@ enum EntityTransformMode: String, CaseIterable {
         let candidate = candidate
         let player = player
         let enabled = enabled
-        let mode = mode
         let pickingLookTarget = pickingLookTarget
         let displayed = session.scenePlayer.displayed
         let playerPreview = session.editing?.playerPreview ?? false
@@ -331,7 +345,6 @@ enum EntityTransformMode: String, CaseIterable {
             self.candidate = candidate
             self.player = player
             self.enabled = enabled
-            self.mode = mode
             self.pickingLookTarget = pickingLookTarget
             editing = session.editing
             previewSession = session

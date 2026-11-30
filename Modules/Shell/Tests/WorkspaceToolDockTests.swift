@@ -45,7 +45,7 @@ private struct CapturedWorkspaceControls: View {
             }
         } panel: {
             GeometryReader { geometry in
-                WorkspaceMaps(session: session, height: geometry.size.height, width: geometry.size.width, active: session.sidePanelsShown)
+                WorkspaceMaps(session: session, height: geometry.size.height, width: geometry.size.width)
             }
         }.background(WorkspaceToolbarAttachment(session: session))
     }
@@ -238,7 +238,7 @@ private struct CapturedWorkspaceControls: View {
             let frame = ModelFrame(
                 texture: texture,
                 eye: projections.orbit.eye(center: model.center, halfExtent: model.halfExtent, aspect: aspect, projectionTangent: CameraSnapshot.tangent),
-                center: model.center, aspect: aspect, animatedTextures: false, animatedEntities: false, time: 0,
+                center: model.center, aspect: aspect, animatedTextures: false, time: 0,
                 transparentBackground: canvas.transparentBackground)
             await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
                 Task { await renderer.drawModel(frame, model: ready, completion: { done.resume() }) }
@@ -277,7 +277,7 @@ private struct CapturedWorkspaceControls: View {
                 heights[tab] = panel.height
                 XCTAssertLessThanOrEqual(panel.maxY, size.height - 7)
                 if tab == .fields || tab == .nbt {
-                    XCTAssertEqual(panel.maxY, size.height - 8, accuracy: 0.5)
+                    XCTAssertLessThanOrEqual(panel.maxY, size.height - 32)
                 }
                 let close = try target("Close data controls", in: host)
                 let closeFrame = close.convert(close.bounds, to: host)
@@ -298,6 +298,105 @@ private struct CapturedWorkspaceControls: View {
         let finalRevision = await editing.document.revision
         XCTAssertEqual(finalHistory, history)
         XCTAssertEqual(finalRevision, revision)
+        await session.shutdown()
+    }
+
+    func testFloatingPanelsMoveByTheirTitlesAndRecallTheirPositions() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        session.choosePointerTool(.select)
+        editing.choose(.init(x: 5, y: 1, z: 5), extending: false)
+        await editing.waitForSelection()
+
+        let host = NSHostingView(rootView: WorkspaceSceneControls(session: session, editing: editing))
+        host.frame = CGRect(x: 0, y: 0, width: 960, height: 600)
+        XCTAssertNil(host.window)
+        let details = "overlay.selection.details"
+        let context = "overlay.context"
+
+        func panel(_ key: String, when ready: @escaping (CGRect) -> Bool = { _ in true }) async throws -> CGRect {
+            await waitForLayout(host, when: { session.sceneOverlayFrames[key].map(ready) == true })
+            return try XCTUnwrap(session.sceneOverlayFrames[key])
+        }
+
+        func drag(_ key: String, by delta: CGSize, beside button: String) async throws -> CGRect {
+            let before = try await panel(key)
+            let handle = try XCTUnwrap(descendants(host).compactMap { $0 as? WorkspacePanelDragHandle }.first)
+            let center = CGPoint(x: handle.bounds.midX, y: handle.bounds.midY)
+            XCTAssertTrue(handle.hitTest(handle.convert(center, to: handle.superview)) === handle)
+            let point = handle.convert(center, to: nil)
+            let control = try target(button, in: host)
+            XCTAssertFalse(handle.convert(handle.bounds, to: host).intersects(control.convert(control.bounds, to: host)))
+            let end = CGPoint(x: point.x + delta.width, y: point.y - delta.height)
+            func event(_ type: NSEvent.EventType, _ location: CGPoint) throws -> NSEvent {
+                try XCTUnwrap(
+                    NSEvent.mouseEvent(
+                        with: type, location: location, modifierFlags: [], timestamp: 0,
+                        windowNumber: 0, context: nil, eventNumber: 0, clickCount: 1, pressure: 0))
+            }
+            handle.mouseDown(with: try event(.leftMouseDown, point))
+            handle.mouseDragged(with: try event(.leftMouseDragged, end))
+            handle.mouseUp(with: try event(.leftMouseUp, end))
+            return try await panel(key, when: { $0.origin != before.origin })
+        }
+
+        session.openSelectionInspector(.info)
+        let initialDetails = try await panel(details)
+        XCTAssertEqual(initialDetails.minX, 8, accuracy: 1)
+        XCTAssertEqual(initialDetails.minY, 8, accuracy: 1)
+        let actionFrames = try ["Read Wiki", "Properties…", "Close selection details · Esc"].map { title in
+            let action = try target(title, in: host)
+            return action.convert(action.bounds, to: host)
+        }
+        XCTAssertTrue(actionFrames.allSatisfy { abs($0.width - 28) <= 1 })
+        XCTAssertLessThan(actionFrames[0].maxX, actionFrames[1].minX)
+        XCTAssertLessThan(actionFrames[1].maxX, actionFrames[2].minX)
+        let movedDetails = try await drag(details, by: CGSize(width: 96, height: 0), beside: "Properties…")
+        XCTAssertEqual(movedDetails.minX, initialDetails.minX + 96, accuracy: 1)
+
+        session.openDataEditor(tab: .properties)
+        await editing.waitForDataChange()
+        let initialData = try await panel(context)
+        XCTAssertEqual(initialData.minX, 8, accuracy: 1)
+        XCTAssertEqual(initialData.minY, 8, accuracy: 1)
+        let movedData = try await drag(context, by: CGSize(width: 96, height: 16), beside: "Close data controls")
+        XCTAssertEqual(movedData.minX, initialData.minX + 96, accuracy: 1)
+        XCTAssertEqual(movedData.minY, initialData.minY + 16, accuracy: 1)
+        let dataID = session.dataEditor?.id
+        session.updateDataContext(tab: .nbt)
+        let raw = try await panel(context, when: { $0.height > movedData.height })
+        XCTAssertEqual(raw.origin, movedData.origin)
+        XCTAssertEqual(session.dataEditor?.id, dataID)
+        let atEdge = try await drag(context, by: CGSize(width: 4000, height: 4000), beside: "Close data controls")
+        XCTAssertEqual(atEdge.maxX, host.bounds.width - 8, accuracy: 1)
+        XCTAssertEqual(atEdge.maxY, host.bounds.height - 8, accuracy: 1)
+
+        session.closeDataEditor()
+        editing.choose(.init(x: 2, y: 0, z: 2), extending: false)
+        await editing.waitForSelection()
+        session.openSelectionInspector(.info)
+        let nextDetails = try await panel(details)
+        XCTAssertEqual(nextDetails.minX, movedDetails.minX, accuracy: 1)
+        session.openDataEditor(tab: .nbt)
+        let nextData = try await panel(context)
+        XCTAssertEqual(nextData.origin, atEdge.origin)
+        host.frame.size = CGSize(width: 700, height: 440)
+        let resized = try await panel(context, when: { $0.maxX <= 693 && $0.maxY <= 433 })
+        XCTAssertEqual(resized.maxX, 692, accuracy: 1)
+        XCTAssertEqual(resized.maxY, 432, accuracy: 1)
+
+        session.openTools(.diagnostics)
+        let report = try await panel(context, when: { $0.minX < resized.minX })
+        XCTAssertEqual(report.minX, 8, accuracy: 1)
+        XCTAssertEqual(report.minY, 8, accuracy: 1)
+        let movedReport = try await drag(context, by: CGSize(width: 60, height: 0), beside: "Close world diagnostics controls")
+        XCTAssertEqual(movedReport.minX, report.minX + 60, accuracy: 1)
+        session.openDataEditor(tab: .nbt)
+        let returnedData = try await panel(context, when: { $0.origin == resized.origin })
+        XCTAssertEqual(returnedData, resized)
         await session.shutdown()
     }
 
@@ -570,8 +669,8 @@ private struct CapturedWorkspaceControls: View {
             XCTAssertFalse(initial.contains { $0.accessibilityHelp()?.hasPrefix("Corner ") == true })
             XCTAssertFalse(initial.contains { $0.accessibilityHelp()?.contains("90° around") == true })
             XCTAssertFalse(initial.contains { $0.accessibilityHelp()?.hasPrefix("More workspace controls\n") == true })
-            let copy = initial.filter { $0.accessibilityHelp()?.hasPrefix("Copy to Isolate\n") == true }
-            XCTAssertTrue(copy.isEmpty)
+            let isolateHint = "Isolate\n" + DocumentSession.isolateSelectionDetail
+            XCTAssertFalse(initial.contains { $0.accessibilityHelp()?.hasPrefix(isolateHint) == true })
             let canvas = try XCTUnwrap(descendants(host).compactMap { $0 as? SelectionModelCanvas }.first)
             let model = canvas.convert(canvas.bounds, to: host)
             let reset = try target("Reset view", in: host)
@@ -620,7 +719,7 @@ private struct CapturedWorkspaceControls: View {
             let options = hints(host)
             let menu = SelectionActionMenu.make(in: session, context: try XCTUnwrap(session.currentSelectionActions))
             XCTAssertEqual(menu.items.filter { $0.identifier?.rawValue == "isolate" }.count, 1)
-            XCTAssertFalse(options.contains { $0.accessibilityHelp()?.hasPrefix("Copy to Isolate\n") == true })
+            XCTAssertFalse(options.contains { $0.accessibilityHelp()?.hasPrefix(isolateHint) == true })
             XCTAssertFalse(options.contains { $0.accessibilityHelp()?.hasPrefix("Corner ") == true })
             XCTAssertFalse(options.contains { $0.accessibilityHelp()?.contains("90° around") == true })
             XCTAssertEqual(descendants(host).compactMap { $0 as? SelectionCornerLabels }.count, 1)
@@ -636,9 +735,11 @@ private struct CapturedWorkspaceControls: View {
             await settle(host)
             XCTAssertEqual(session.selectionInspectorPage, .info)
             XCTAssertTrue(session.toolControlsShown)
+            let detailsFrame = try XCTUnwrap(session.sceneOverlayFrames["overlay.selection.details"])
             session.toggleLook()
             await settle(host)
             XCTAssertTrue(session.isFlying)
+            XCTAssertEqual(session.sceneOverlayFrames["overlay.selection.details"], detailsFrame)
             XCTAssertTrue(canvas.allowsRotation)
             canvas.reduceMotion = false
             editing.projections.rotationPaused = false
@@ -684,10 +785,12 @@ private struct CapturedWorkspaceControls: View {
         let revision = await editing.document.revision
         session.toolControlsShown = true
         await settle(host)
+        let paintContext = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])
         for _ in 0..<2 {
             session.chooseFly()
             await settle(host)
             XCTAssertTrue(session.isFlying)
+            XCTAssertEqual(session.sceneOverlayFrames["overlay.context"], paintContext)
             XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Close paint controls\n") == true })
             XCTAssertTrue(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true })
             session.choosePointerTool(.paint)
@@ -806,19 +909,12 @@ private struct CapturedWorkspaceControls: View {
                 }
                 XCTAssertEqual(session.cameraPresentation, capturedCamera)
                 let targets = hints(host)
-                XCTAssertTrue(targets.contains { $0.accessibilityHelp()?.hasPrefix("Issues · 1\n") == true })
-                let primary = try ["Fly · Tab", "Select", "Paint", "Erase", "Terrain", "Search", "Wiki"].map { name in
-                    let target = try XCTUnwrap(targets.first { $0.accessibilityHelp()?.hasPrefix(name + "\n") == true })
-                    return target.convert(target.bounds, to: host)
+                XCTAssertTrue(targets.contains { $0.accessibilityHelp()?.hasPrefix("Issues · 1 error, 0 warnings\n") == true })
+                for name in ["Fly · Tab", "Select", "Paint", "Erase", "Terrain", "Search", "Wiki"] {
+                    let control = try target(name, in: host)
+                    XCTAssertEqual(control.bounds.size, CGSize(width: 28, height: 28), name)
                 }
-                for rect in primary {
-                    XCTAssertEqual(rect.width, 28, accuracy: 0.5)
-                    XCTAssertEqual(rect.height, 28, accuracy: 0.5)
-                    XCTAssertEqual(rect.midX, primary[0].midX, accuracy: 0.5)
-                    XCTAssertGreaterThanOrEqual(rect.minX, 8)
-                    XCTAssertLessThanOrEqual(rect.maxX, 44)
-                }
-                XCTAssertLessThan(primary[0].minY, primary[1].minY)
+                XCTAssertNil(session.sceneOverlayFrames["overlay.tools"], "The toolbar is outside the scene")
                 XCTAssertFalse(targets.contains { $0.accessibilityHelp()?.hasPrefix("Cursor · Tab\n") == true })
                 XCTAssertFalse(targets.contains { $0.accessibilityHelp()?.hasPrefix("Individual\n") == true })
                 XCTAssertFalse(targets.contains { $0.accessibilityHelp()?.hasPrefix("Structure\n") == true })
@@ -826,7 +922,6 @@ private struct CapturedWorkspaceControls: View {
                 XCTAssertEqual(session.preferences.sidebarWidth, 320)
                 XCTAssertTrue(targets.contains { $0.accessibilityHelp()?.hasPrefix("Apply · Return") == true })
                 XCTAssertTrue(targets.contains { $0.accessibilityHelp()?.hasPrefix("Cancel preview · Esc\n") == true })
-                XCTAssertGreaterThanOrEqual(session.sceneOverlayExclusions.count, 3)
                 for rect in session.sceneOverlayExclusions {
                     XCTAssertGreaterThanOrEqual(rect.minY, 0)
                     XCTAssertLessThanOrEqual(rect.maxY, size.height + 0.5)
@@ -892,6 +987,7 @@ private struct CapturedWorkspaceControls: View {
                 XCTAssertLessThanOrEqual(details.maxX, session.sceneViewportSize.width - 8 + 1)
                 XCTAssertNil(session.sceneOverlayFrames["overlay.context"])
                 if page == .info {
+                    try verifyControlHit("Properties…", in: host, session: session)
                     XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Analyze selection\n") == true })
                     if size.height >= 800 {
                         let lastDetail = try target("Light proximity", in: host)
@@ -929,7 +1025,7 @@ private struct CapturedWorkspaceControls: View {
         await session.shutdown()
     }
 
-    func testCustomToolArtworkFitsTheRailBesideItsContext() async throws {
+    func testFallbackToolbarKeepsOneRowAndOpensTheContextBelowPaint() async throws {
         defer { closeHosts() }
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -937,21 +1033,91 @@ private struct CapturedWorkspaceControls: View {
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         session.choosePointerTool(.paint)
+        let names = ["Fly · Tab", "Select", "Paint", "Erase", "Terrain", "Search", "Wiki", "Structure bounds", "History", "Files"]
         for size in [CGSize(width: 1040, height: 480), CGSize(width: 1440, height: 900)] {
             let host = host(WorkspaceSceneControls(session: session, editing: editing), size: size)
             await settle(host)
             let context = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])
-            for name in ["Select"] {
-                let control = try XCTUnwrap(hints(host).first { $0.accessibilityHelp()?.hasPrefix(name + "\n") == true })
+            let row = try XCTUnwrap(session.sceneOverlayFrames["overlay.tools"])
+            XCTAssertGreaterThan(context.minY, row.maxY)
+            var previous: CGRect?
+            for name in names {
+                let control = try target(name, in: host)
                 let rect = control.convert(control.bounds, to: host)
                 XCTAssertEqual(rect.size, CGSize(width: 28, height: 28), name)
-                XCTAssertEqual(rect.midX, 8 + WorkspaceToolDock.railWidth / 2, accuracy: 0.5, name)
+                XCTAssertTrue(row.contains(rect), name)
                 XCTAssertTrue(host.bounds.contains(rect), name)
                 XCTAssertEqual(control.visibleRect.size, control.bounds.size, name)
-                XCTAssertLessThan(rect.maxX, context.minX, name)
+                if name == "Paint" { XCTAssertEqual(rect.minX, context.minX, accuracy: 0.5) }
+                if let previous {
+                    XCTAssertEqual(rect.midY, previous.midY, accuracy: 0.5, name)
+                    XCTAssertEqual(rect.minX - previous.maxX, name == "Search" ? 8 : Appearance.grid, accuracy: 0.5, name)
+                }
+                previous = rect
             }
             host.rootView = AnyView(EmptyView())
         }
+        await session.shutdown()
+    }
+
+    func testNativeToolbarAnchorsSearchAndKeepsTheOverflowCommand() async throws {
+        defer { closeHosts() }
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        session.choosePointerTool(.select)
+        let host = host(WorkspaceView(session: session), size: CGSize(width: 1440, height: 480))
+        let window = try XCTUnwrap(host.window)
+        for width in [CGFloat(1440), Appearance.minimumWorkspaceWidth, 700] {
+            let size = CGSize(width: width, height: 480)
+            hostSizes[ObjectIdentifier(host)] = size
+            window.setContentSize(size)
+            await settle(host)
+            let toolbar = try XCTUnwrap(window.toolbar)
+            let sections = try XCTUnwrap(toolbar.items.first { $0.itemIdentifier.rawValue == "sections" })
+            let isVisible = toolbar.visibleItems?.contains(where: { $0.itemIdentifier == sections.itemIdentifier }) == true
+            let anchors = try XCTUnwrap(session.nativeToolAnchors)
+            if width == 1440 { XCTAssertTrue(isVisible) }
+            if width == 700 { XCTAssertFalse(isVisible) }
+            if isVisible {
+                let button = try target("Search", in: host)
+                let buttonFrame = button.convert(button.bounds, to: host)
+                XCTAssertFalse(buttonFrame.intersects(host.bounds))
+                XCTAssertEqual(try XCTUnwrap(anchors["anchor.Search"]), buttonFrame.minX, accuracy: 1)
+            } else {
+                XCTAssertNil(anchors["anchor.Search"], "A hidden button cannot anchor an open form")
+            }
+            if width == 1440 {
+                WorkspaceToolCommand.search.perform(in: session)
+                await settle(host)
+            }
+            XCTAssertEqual(session.toolWorkspace, .search)
+            XCTAssertTrue(WorkspaceToolCommand.search.selected(in: session))
+            XCTAssertFalse(WorkspaceToolCommand.pointer(.select).selected(in: session))
+            let context = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])
+            let anchorX = try XCTUnwrap(anchors[isVisible ? "anchor.Search" : "toolbar"])
+            let expectedX = WorkspaceToolDock.panelX(anchorX: anchorX, width: context.width, availableWidth: session.sceneViewportSize.width)
+            XCTAssertEqual(context.minX, expectedX, accuracy: 1)
+            XCTAssertEqual(context.minY, 8, accuracy: 0.5)
+            XCTAssertNil(session.sceneOverlayFrames["overlay.tools"])
+            if !isVisible {
+                session.escapeWorkspace()
+                await settle(host)
+                XCTAssertNil(session.toolWorkspace)
+                XCTAssertNil(session.sceneOverlayFrames["overlay.context"])
+                let menu = try XCTUnwrap(sections.menuFormRepresentation?.submenu)
+                let search = try XCTUnwrap(menu.item(withTitle: "Search"))
+                menu.performActionForItem(at: menu.index(of: search))
+                await settle(host)
+                XCTAssertEqual(session.toolWorkspace, .search)
+                XCTAssertEqual(session.sceneOverlayFrames["overlay.context"], context)
+            }
+        }
+        session.escapeWorkspace()
+        await settle(host)
+        XCTAssertNil(session.toolWorkspace)
+        XCTAssertNil(session.sceneOverlayFrames["overlay.context"])
         await session.shutdown()
     }
 
@@ -964,7 +1130,7 @@ private struct CapturedWorkspaceControls: View {
         let editing = try XCTUnwrap(session.editing)
         let identifier = "minecraft:oak_log"
         XCTAssertNotEqual(editing.materialModel.blockIdentifier, identifier)
-        session.choosePointerTool(.paint)
+        WorkspaceToolCommand.pointer(.paint).perform(in: session)
         session.preparePaletteBrowsers()
         let browser = try XCTUnwrap(session.paletteBrowsers[.blocks])
         browser.search = identifier
@@ -1003,7 +1169,7 @@ private struct CapturedWorkspaceControls: View {
         XCTAssertFalse(session.toolControlsShown)
         XCTAssertTrue(viewport.pointsAtScene(point))
 
-        session.choosePointerTool(.paint)
+        WorkspaceToolCommand.pointer(.paint).perform(in: session)
         await waitForLayout(host, when: { session.sceneOverlayFrames["overlay.context.catalog"] != nil })
         XCTAssertTrue(session.toolControlsShown)
         XCTAssertEqual(browser.search, identifier)
@@ -1011,7 +1177,64 @@ private struct CapturedWorkspaceControls: View {
         await session.shutdown()
     }
 
-    func testPaintSettingsStayInsideOnePanelAndRepeatedToolChoiceKeepsItOpen() async throws {
+    func testPaintSearchReturnClosesControlsForReadyAndPendingResults() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        WorkspaceToolCommand.pointer(.paint).perform(in: session)
+        session.preparePaletteBrowsers()
+        let browser = try XCTUnwrap(session.paletteBrowsers[.blocks])
+        browser.search = "minecraft:oak_log"
+        let keyboard = CatalogKeyboardHost(
+            WorkspaceView(session: session).font(Appearance.body).foregroundStyle(Appearance.ink).buttonStyle(PixelButtonStyle()).hoverHints(),
+            size: CGSize(width: 1040, height: 600))
+        defer { keyboard.close() }
+        let host = keyboard.root
+        await waitForLayout(host, when: { browser.isCurrent && browser.content?.choices.first?.identifier == "minecraft:oak_log" })
+        let viewport = try XCTUnwrap(descendants(host).compactMap { $0 as? MetalViewport }.first)
+
+        for (identifier, pending) in [("minecraft:oak_log", false), ("minecraft:birch_log", true)] {
+            let search = try target("Search resources", in: host)
+            let rect = search.convert(search.bounds, to: host)
+            let point = host.convert(CGPoint(x: rect.midX, y: rect.midY), to: nil)
+            let field = try XCTUnwrap(
+                descendants(host).compactMap { $0 as? NSTextField }.first {
+                    $0.isEditable && rect.intersects($0.convert($0.bounds, to: host))
+                })
+            XCTAssertTrue(keyboard.window.makeFirstResponder(field))
+            field.selectText(nil)
+            await waitForLayout(host, when: { field.currentEditor() != nil })
+            let generation = session.palettePlacement.generation
+            if pending {
+                browser.search = identifier
+                XCTAssertFalse(browser.isCurrent)
+            } else {
+                XCTAssertTrue(browser.isCurrent)
+            }
+            try keyboard.key("\r", code: 36)
+            if pending {
+                XCTAssertEqual(session.palettePlacement.generation, generation)
+                XCTAssertTrue(session.toolControlsShown)
+            }
+            await waitForLayout(
+                host,
+                when: {
+                    editing.materialModel.blockIdentifier == identifier && !session.toolControlsShown
+                        && !session.sceneOverlayFrames.keys.contains { $0.hasPrefix("overlay.context") }
+                })
+            XCTAssertGreaterThan(session.palettePlacement.generation, generation)
+            XCTAssertEqual(session.selectedPointerTool, .paint)
+            XCTAssertTrue(viewport.pointsAtScene(point))
+            WorkspaceToolCommand.pointer(.paint).perform(in: session)
+            await waitForLayout(host, when: { session.sceneOverlayFrames["overlay.context.catalog"] != nil })
+            XCTAssertEqual(browser.search, identifier)
+        }
+        await session.shutdown()
+    }
+
+    func testPaintSettingsStayInsideOnePanelAndRepeatedToolbarClickHidesIt() async throws {
         defer { closeHosts() }
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -1057,21 +1280,14 @@ private struct CapturedWorkspaceControls: View {
             let control = try target(title, in: host)
             XCTAssertTrue(expanded.insetBy(dx: 7, dy: 7).contains(control.convert(control.bounds, to: host)), title)
         }
-        for _ in 0..<2 {
-            session.choosePointerTool(.paint)
-            await settle(host)
-            XCTAssertTrue(session.toolControlsShown)
-            XCTAssertTrue(session.inspectorBrushSettingsShown)
-            XCTAssertEqual(session.sceneOverlayFrames["overlay.context"], expanded)
-            XCTAssertNil(session.sceneOverlayFrames["overlay.actions"])
-            XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Close paint controls\n") == true })
-        }
-        session.closeToolControls()
+        WorkspaceToolCommand.pointer(.paint).perform(in: session)
         await settle(host)
         XCTAssertNil(session.sceneOverlayFrames["overlay.context"])
-        session.choosePointerTool(.paint)
+        XCTAssertEqual(session.selectedPointerTool, .paint)
+        WorkspaceToolCommand.pointer(.paint).perform(in: session)
         await settle(host)
-        XCTAssertNotNil(session.sceneOverlayFrames["overlay.context"])
+        XCTAssertEqual(session.sceneOverlayFrames["overlay.context"], expanded)
+        XCTAssertNil(session.sceneOverlayFrames["overlay.actions"])
         XCTAssertTrue(session.inspectorBrushSettingsShown)
         session.inspectorBrushSettingsShown = false
         session.choosePaletteTab(.items)
@@ -1094,20 +1310,56 @@ private struct CapturedWorkspaceControls: View {
             for prefix in ["Placement destination", "Copy spacing", "Current paste options", "Follow cursor", "Place blocks", "Place entities"] {
                 XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix(prefix) == true }, prefix)
             }
-            XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Copy placement options\n") == true })
+            XCTAssertFalse(hints(host).contains { $0.accessibilityHelp()?.hasPrefix("Paste options\n") == true })
         }
         let blocks = BlockClipboard(dataVersion: 3955, size: SIMD3(2, 1, 1), palette: [.air], indices: [0, 0], objects: [])
         try session.placeCopy(blocks, blocks: true, creatures: true)
         await settle(host)
+        XCTAssertNil(session.sceneOverlayFrames["overlay.context.catalog"])
+        WorkspaceToolCommand.pointer(.paint).perform(in: session)
+        await settle(host)
         XCTAssertEqual(try XCTUnwrap(session.sceneOverlayFrames["overlay.context.catalog"]).minY, catalog.minY, accuracy: 0.5)
-        XCTAssertEqual(try target("Copy placement options", in: host).bounds.size, CGSize(width: 28, height: 28))
+        XCTAssertEqual(try target("Paste options", in: host).bounds.size, CGSize(width: 28, height: 28))
         XCTAssertNil(session.sceneOverlayFrames["overlay.selection.model"])
         let history = await editing.document.history()
         XCTAssertTrue(history.entries.isEmpty)
         await session.shutdown()
     }
 
-    func testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput() async throws {
+    func testToolButtonsDismissTheirPanelsWithoutReopeningTerrain() async throws {
+        defer { closeHosts() }
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let host = host(WorkspaceSceneControls(session: session, editing: editing), size: CGSize(width: 1040, height: 650))
+        for tool in [PointerTool.erase, .terrain] {
+            let command = WorkspaceToolCommand.pointer(tool)
+            command.perform(in: session)
+            await settle(host)
+            XCTAssertNotNil(session.sceneOverlayFrames["overlay.context"])
+            command.perform(in: session)
+            await settle(host)
+            XCTAssertNil(session.sceneOverlayFrames["overlay.context"])
+            XCTAssertEqual(session.selectedPointerTool, tool)
+            command.perform(in: session)
+            await settle(host)
+            XCTAssertNotNil(session.sceneOverlayFrames["overlay.context"])
+        }
+        WorkspaceToolCommand.wiki.perform(in: session)
+        await settle(host)
+        XCTAssertEqual(session.toolWorkspace, .wiki)
+        XCTAssertNotNil(session.sceneOverlayFrames["overlay.context"])
+        WorkspaceToolCommand.wiki.perform(in: session)
+        await settle(host)
+        XCTAssertNil(session.toolWorkspace)
+        XCTAssertEqual(session.selectedPointerTool, .terrain)
+        XCTAssertNil(session.sceneOverlayFrames["overlay.context"])
+        await session.shutdown()
+    }
+
+    func testTransparentGapsReachTheViewportAndClosingDataDiscardsPendingInput() async throws {
         defer { closeHosts() }
         let fixture = try EditorFeedbackFixture(entityID: "minecraft:skeleton")
         defer { fixture.remove() }
@@ -1119,15 +1371,12 @@ private struct CapturedWorkspaceControls: View {
         session.clearSelection()
         let host = host(WorkspaceView(session: session), size: size)
         await settle(host)
-        let paint = try target("Paint", in: host)
-        let erase = try target("Erase", in: host)
-        let a = paint.convert(paint.bounds, to: host)
-        let b = erase.convert(erase.bounds, to: host)
-        let cancel = try target("Select", in: host)
-        let c = cancel.convert(cancel.bounds, to: host)
         XCTAssertNil(session.sceneOverlayFrames["overlay.context"])
         let viewport = try XCTUnwrap(descendants(host).compactMap { $0 as? MetalViewport }.first)
-        for point in [CGPoint(x: a.midX, y: (a.midY + b.midY) / 2), CGPoint(x: c.maxX + 10, y: c.midY), CGPoint(x: 46, y: a.midY)] {
+        WorkspaceToolCommand.pointer(.paint).perform(in: session)
+        await settle(host)
+        let panel = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])
+        for point in [CGPoint(x: panel.minX - 4, y: panel.midY), CGPoint(x: panel.maxX + 4, y: panel.midY)] {
             let hit = host.hitTest(host.convert(point, to: host.superview))
             XCTAssertTrue(
                 hit === viewport || hit?.isDescendant(of: viewport) == true, "Tool gaps must reach the scene at \(point); hit: \(String(describing: hit))")
@@ -1146,6 +1395,7 @@ private struct CapturedWorkspaceControls: View {
         session.openDataEditor()
         await editing.waitForDataChange()
         await settle(host)
+        let revision = await editing.document.revision
         let pending = "{id:'minecraft:chest',CustomChest:101L,Items:[]}"
         editing.objectModel.objectNBT = pending
         try snapshot(host, name: "tool-dock-1040x650-data-1x", scale: 1)
@@ -1153,7 +1403,9 @@ private struct CapturedWorkspaceControls: View {
         session.closeToolControls()
         await settle(host)
         XCTAssertNil(session.dataEditor)
-        XCTAssertEqual(editing.objectModel.objectNBT, pending)
+        XCTAssertTrue(editing.objectModel.objectNBT.isEmpty)
+        let finalRevision = await editing.document.revision
+        XCTAssertEqual(finalRevision, revision)
         XCTAssertEqual(editing.selection?.lower, point)
         XCTAssertNil(editing.preview)
         await session.shutdown()
@@ -1185,7 +1437,6 @@ private struct CapturedWorkspaceControls: View {
         let layout = WorkspaceSelectionLayout(size: wide, rightInset: 320)
         let options = CGRect(x: 128, y: 84, width: 304, height: 180)
         let overlays = [
-            "overlay.tools": CGRect(x: 8, y: 52, width: 36, height: 300),
             "overlay.actions": CGRect(x: 48, y: 84, width: 68, height: 300),
             "overlay.context.options": options,
             "overlay.selection.model": layout.model,
@@ -1198,18 +1449,18 @@ private struct CapturedWorkspaceControls: View {
         session.sceneOverlayFrames = overlays
         session.frameSelection()
         await session.waitForFraming()
-        try assertFits(box, in: wide, session: session, left: options.maxX, right: wide.width - layout.model.minX + 8)
+        try assertFits(box, in: wide, session: session, left: options.maxX + 8, right: wide.width - layout.model.minX + 8)
         session.camera.position.x += 5
         session.frameSelection()
         session.sceneOverlayFrames["overlay.target"] = CGRect(x: 872, y: 180, width: TargetMiniInspector.width, height: 72)
         await session.waitForFraming()
-        try assertFits(box, in: wide, session: session, left: options.maxX, right: wide.width - layout.model.minX + 8)
+        try assertFits(box, in: wide, session: session, left: options.maxX + 8, right: wide.width - layout.model.minX + 8)
         let beforeRemoval = session.cameraPresentation
         session.sceneOverlayFrames = overlays.filter { !$0.key.hasPrefix("overlay.selection.") }
         XCTAssertEqual(session.cameraPresentation, beforeRemoval)
         session.frameSelection()
         await session.waitForFraming()
-        try assertFits(box, in: wide, session: session, left: options.maxX)
+        try assertFits(box, in: wide, session: session, left: options.maxX + 8)
         session.camera.position.x += 5
         let beforeAppearance = session.cameraPresentation
         session.frameSelection()
@@ -1259,9 +1510,9 @@ private struct CapturedWorkspaceControls: View {
         XCTAssertFalse(selection.isNull)
         session.frameSelection()
         await session.waitForFraming()
-        let rail = try XCTUnwrap(session.sceneOverlayFrames["overlay.tools"])
+        XCTAssertNil(session.sceneOverlayFrames["overlay.tools"])
         let viewport = session.sceneViewportSize
-        try assertFits(box, in: viewport, session: session, left: rail.maxX + 8, right: viewport.width - selection.minX + 8)
+        try assertFits(box, in: viewport, session: session, right: viewport.width - selection.minX + 8)
         XCTAssertEqual(session.scenePanelWidth, 0)
         session.openTools(.history)
         await settle(host)

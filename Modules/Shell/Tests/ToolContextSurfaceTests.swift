@@ -23,7 +23,7 @@ import XCTest
                             PixelIconToggle("cube", title: "Erase blocks", detail: "Include blocks.", isOn: .constant(true))
                             PixelPicker(title: "Brush shape", selection: .constant(BrushShape.sphere), values: BrushShape.allCases)
                             PixelIntegerField("Brush size", value: .constant(1), range: 1...17, detail: "Brush size.").frame(width: 64)
-                        }.padding(8)
+                        }.padding(8).environment(\.pixelOverlayControls, true)
                     }.font(Appearance.body).foregroundStyle(Appearance.ink)
                         .preferredColorScheme(dark ? .dark : .light).buttonStyle(PixelButtonStyle()).hoverHints()))
             let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 400, height: 80), styleMask: .borderless, backing: .buffered, defer: true)
@@ -39,11 +39,10 @@ import XCTest
             let backdrop = try XCTUnwrap(descendants(host).compactMap { $0 as? ContextBackdropView }.first)
             for title in ["Erase\n", "Erase blocks\n", "Brush shape", "Brush size"] {
                 let control = try target(title, in: host)
-                var rect = control.convert(control.bounds, to: host)
+                let rect = control.convert(control.bounds, to: host)
                 if title == "Erase\n" || title == "Erase blocks\n" {
                     XCTAssertEqual(rect.width, Appearance.controlHeight, accuracy: 0.5)
                     XCTAssertEqual(rect.height, Appearance.controlHeight, accuracy: 0.5)
-                    rect = rect.insetBy(dx: (rect.width - Appearance.iconSize) / 2, dy: (rect.height - Appearance.iconSize) / 2)
                 }
                 backdrop.color = .systemGreen
                 await waitForLayout(host)
@@ -72,7 +71,7 @@ import XCTest
             window.contentView = nil
             window.close()
         }
-        for mode in ["Erase", "Terrain", "Level", "Paint", "Stamp", "Paste", "Selection", "Data", "History", "Files", "Search", "Wiki"] {
+        for mode in ["Erase", "Terrain", "Level", "Paint", "Stamp", "Paste", "Selection", "Data", "History", "Changed files", "Search", "Wiki"] {
             session.closeToolControls()
             session.choosePointerTool(.select)
             editing.cancel()
@@ -100,7 +99,7 @@ import XCTest
                 session.openDataEditor()
                 await editing.waitForDataChange()
             case "History": session.openTools(.history)
-            case "Files": session.openTools(.files)
+            case "Changed files": session.openTools(.changedFiles)
             case "Search": session.openSearch()
             case "Wiki": session.openWiki()
             default: XCTFail(mode)
@@ -123,7 +122,10 @@ import XCTest
                     for _ in 0..<4 { await waitForLayout(host) }
                     let context = try XCTUnwrap(session.sceneOverlayFrames[mode == "Selection" ? "overlay.selection-actions.panel" : "overlay.context"], name)
                     XCTAssertTrue(host.bounds.contains(context), "\(name): \(context)")
-                    if mode != "Selection" { XCTAssertEqual(context.minX, 48, accuracy: 1, name) }
+                    if mode != "Selection" {
+                        let row = try XCTUnwrap(session.sceneOverlayFrames["overlay.tools"], name)
+                        XCTAssertGreaterThan(context.minY, row.maxY, name)
+                    }
                     XCTAssertNil(session.sceneOverlayFrames["overlay.actions"], name)
                     if session.dataEditor != nil || session.toolWorkspace != nil || mode == "Selection" {
                         if mode != "Selection", session.dataEditor == nil, session.toolWorkspace == nil {
@@ -155,8 +157,8 @@ import XCTest
                     XCTAssertNotEqual(try sample(host, rect: outside), outsideBefore, name + ": backdrop probe must change")
                     let padding = CGPoint(x: context.minX + 3, y: context.minY + 3)
                     XCTAssertFalse(host.hitTest(host.convert(padding, to: host.superview)) === backdrop, name + ": panel padding must consume input")
-                    let gap = CGPoint(x: 46, y: 60)
-                    XCTAssertTrue(host.hitTest(host.convert(gap, to: host.superview)) === backdrop, name + ": gap beside the rail must reach the scene")
+                    let gap = CGPoint(x: 4, y: 120)
+                    XCTAssertTrue(host.hitTest(host.convert(gap, to: host.superview)) === backdrop, name + ": exposed scene must receive input")
                     if mode == "Erase" {
                         for title in ["Brush size", "Erase blocks", "Erase entities", "Erase dropped items", "Brush shape"] {
                             let control = try target(title, in: host)

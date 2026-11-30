@@ -11,8 +11,12 @@ package struct WorldAtlasRequest: Codable, Sendable {
     package let cache: URL
     package let quotaBytes: Int
     package let interactive: Bool?
+    package let materialFingerprint: Data?
 
-    package init(world: URL, client: URL, packs: [URL] = [], cache: URL, quotaBytes: Int = 512 << 20, token: UUID = UUID(), interactive: Bool = false) {
+    package init(
+        world: URL, client: URL, packs: [URL] = [], cache: URL, quotaBytes: Int = 512 << 20, token: UUID = UUID(), interactive: Bool = false,
+        materialFingerprint: Data? = nil
+    ) {
         self.token = token
         self.world = world.standardizedFileURL
         self.client = client.standardizedFileURL
@@ -20,11 +24,12 @@ package struct WorldAtlasRequest: Codable, Sendable {
         self.cache = cache.standardizedFileURL
         self.quotaBytes = quotaBytes
         self.interactive = interactive
+        self.materialFingerprint = materialFingerprint
     }
 
     package func validate() throws {
         guard world.isFileURL, client.isFileURL, cache.isFileURL, packs.count <= 64, packs.allSatisfy(\.isFileURL),
-            ((32 << 20)...(2 << 30)).contains(quotaBytes)
+            ((32 << 20)...(2 << 30)).contains(quotaBytes), materialFingerprint.map({ $0.count == 32 }) ?? true
         else { throw WorldError.invalid("Invalid world atlas source or cache limits") }
         try AtlasPaths.requireOutside(cache, world: world)
         try AtlasPaths.requireOutside(cache, world: client)
@@ -34,7 +39,7 @@ package struct WorldAtlasRequest: Codable, Sendable {
     package func matches(_ other: Self) -> Bool {
         func path(_ url: URL) -> String { url.standardizedFileURL.resolvingSymlinksInPath().path }
         return path(world) == path(other.world) && path(client) == path(other.client) && packs.map(path) == other.packs.map(path)
-            && path(cache) == path(other.cache) && quotaBytes == other.quotaBytes
+            && path(cache) == path(other.cache) && quotaBytes == other.quotaBytes && materialFingerprint == other.materialFingerprint
     }
 }
 

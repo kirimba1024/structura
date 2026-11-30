@@ -8,6 +8,17 @@ import WorldModel
 enum JigsawRuntimeFile { case java, server, eula }
 
 extension DocumentSession {
+    func closeJigsawProject() {
+        guard workshop.isJigsawRoom, !application.jigsawCommandBusy, !application.jigsaw.busy else { return }
+        let root = applicationRoot
+        let scene = root.jigsawAssemblyDocument
+        root.jigsawSettingsShown = false
+        root.jigsawAssemblyDocument = nil
+        application.jigsaw.closeProject()
+        workshop.showJigsaw(from: root)
+        if let scene { Task { await scene.shutdown() } }
+    }
+
     func showJigsaw() {
         guard workshop.isJigsawRoom || editing == nil || canChangeEditorMode else { return }
         workshop.showJigsaw(from: self)
@@ -25,6 +36,7 @@ extension DocumentSession {
         let workspace = application.jigsaw
         guard !workspace.busy, !application.jigsawCommandBusy else { return }
         showJigsaw()
+        guard workshop.isJigsawRoom else { return }
         workspace.browsingMinecraftExamples = true
     }
 
@@ -66,6 +78,9 @@ extension DocumentSession {
             workshop.showJigsaw(from: self)
             return
         }
+        if application.jigsaw.identifier != previous, let opened = application.jigsaw.file {
+            preferences.rememberOpened(opened, kind: .jigsaw)
+        }
         await finishJigsawReplacement(previous)
     }
 
@@ -73,6 +88,9 @@ extension DocumentSession {
         runJigsawCommand {
             let previous = self.application.jigsaw.identifier
             try await self.application.jigsaw.chooseImportedStructure(id).value
+            if self.application.jigsaw.identifier != previous, let opened = self.application.jigsaw.file {
+                self.preferences.rememberOpened(opened, kind: .jigsaw)
+            }
             await self.finishJigsawReplacement(previous)
         }
     }
@@ -118,7 +136,13 @@ extension DocumentSession {
         guard !application.jigsawCommandBusy, !application.jigsaw.busy else { return }
         application.jigsawCommandBusy = true
         application.jigsawCommandTask = Task { [self] in
+            let previousPresentation = application.jigsaw.present
+            application.jigsaw.present = { [weak self] value, scene, id, revision, details, accept in
+                guard let self, !closing else { throw CancellationError() }
+                try await installJigsawPresentation(value, prepared: scene, project: id, revision: revision, details: details, accept: accept)
+            }
             defer {
+                application.jigsaw.present = previousPresentation
                 application.jigsawCommandBusy = false
                 application.jigsawCommandTask = nil
             }

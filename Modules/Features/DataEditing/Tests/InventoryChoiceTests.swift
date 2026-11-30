@@ -7,8 +7,8 @@ import XCTest
 
 @MainActor final class InventoryChoiceTests: XCTestCase {
     func testRefreshingAnInventoryKeepsItsWorkingSlotAndReloadDiscardsOnlyTheInput() throws {
-        let drafts = NBTDraftSession()
-        let target = NBTDraftSession.Target.block(.zero)
+        let drafts = NBTEditInput()
+        let target = NBTEditInput.Target.block(.zero)
         let stack: NBT = .compound(["Slot": .byte(16), "id": .string("minecraft:diamond"), "count": .int(1)])
         let source = try SNBT.encode(.compound(["Items": .list(type: 10, [stack]), "Foreign": .long(99)]))
         let first = drafts.install(target, revision: 0, text: source, reload: false)

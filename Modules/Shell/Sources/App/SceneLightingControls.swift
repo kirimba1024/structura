@@ -30,7 +30,7 @@ struct SceneLightingControls: View {
                 + " Adjust viewport lighting, time and weather without changing the document.", selected: session.lightingShown
         ) {
             guard acceptsAction() else { return }
-            session.lightingShown.toggle()
+            session.toggleLighting()
         }.frame(width: Appearance.controlHeight)
             .hintPopover(isPresented: $session.lightingShown, arrowEdge: .bottom) { controls }
     }
@@ -168,13 +168,20 @@ struct SceneLightingControls: View {
     }
 
     private func setTime(_ time: Int) {
+        let savedLighting = session.sceneViewOptions.savedLighting
         session.viewOptions.useWorldTime = nil
         session.viewOptions.dayTime = time
-        session.viewOptions.savedLighting = true
+        session.viewOptions.savedLighting = savedLighting
     }
 }
 
 extension DocumentSession {
+    func toggleLighting() {
+        guard !isLocalWorkspace, commandContext == .document, canNavigateWorkspace, sheet == nil else { return }
+        releaseInput()
+        lightingShown.toggle()
+    }
+
     var sceneViewOptions: ViewOptions {
         var options = viewOptions
         if options.useWorldTime == true { options.dayTime = worldDayTime }

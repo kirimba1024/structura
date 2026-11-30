@@ -1,13 +1,18 @@
+import AppKit
 import Batch
 import Document
 import Editing
 import Formats
 import Foundation
+import PixelUI
+import SwiftUI
 import TestSupport
 import Voxel
 import WorldFiles
 import WorldModel
 import XCTest
+
+@testable import Shell
 
 @MainActor final class BulkNBTWorkflowTests: XCTestCase {
     func testBlockDataNamedPassengersIsOpaqueForEveryAcceptedNBTType() throws {
@@ -147,6 +152,150 @@ import XCTest
         }
     }
 
+    func testBatchRejectsBlockAndEntityIdentityChangesWithoutCreatingOutput() async throws {
+        let folder = try BulkNBTFixture.folder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let input = folder.appendingPathComponent("source.nbt")
+        let output = folder.appendingPathComponent("refused.nbt")
+        try StructureFormat.write(BulkNBTFixture.value(entities: true), to: input)
+        let bytes = try Data(contentsOf: input)
+        for (path, literal, reason) in [
+            ("id", "\"minecraft:chest\"", "block-entity id"),
+            ("UUID[3]", "9", "entity UUID"),
+            ("Passengers[0].Passengers[0].UUID", "[I;1,2,3,4]", "entity UUID"),
+        ] {
+            do {
+                _ = try await NativeBatch.run(
+                    BatchRequest(["set-nbt", "--input", input.path, "--output", output.path, "--nbt-path", path, "--nbt-value", literal]))
+                XCTFail("Changed protected field \(path)")
+            } catch { XCTAssertTrue(error.localizedDescription.contains(reason), error.localizedDescription) }
+            XCTAssertFalse(FileManager.default.fileExists(atPath: output.path), path)
+            XCTAssertEqual(try Data(contentsOf: input), bytes, path)
+        }
+    }
+
+    func testExplicitPassengerPathProtectsLegacyUUIDButAllowsAnUnrelatedUUIDField() throws {
+        var parent = try BulkNBTFixture.fields(BulkNBTFixture.parent)
+        var passenger = try BulkNBTFixture.fields(XCTUnwrap(parent["Passengers"]?.items.first))
+        passenger["UUID"] = nil
+        passenger["UUIDMost"] = .long(7)
+        passenger["UUIDLeast"] = .long(8)
+        passenger["Custom"] = .compound(["UUID": .ints([1, 2])])
+        parent["Passengers"] = .list(type: 10, [.compound(passenger)])
+        let roots = [NBT.compound(parent)]
+        for key in ["UUIDMost", "UUIDLeast"] {
+            XCTAssertThrowsError(try NBTEditing.replacingEntities(roots, path: "Passengers[0].\(key)", literal: "9L", includingPassengers: false)) {
+                XCTAssertTrue($0.localizedDescription.contains("entity UUID"), $0.localizedDescription)
+            }
+        }
+        let unchanged = try NBTEditing.replacingEntities(roots, path: "Passengers[0].UUIDMost", literal: "7L", includingPassengers: false)
+        XCTAssertEqual(unchanged, roots)
+        let path = "Passengers[0].Custom.UUID[0]"
+        let changed = try NBTEditing.replacingEntities(roots, path: path, literal: "9", includingPassengers: false)
+        XCTAssertEqual(changed, [try NBTPath(path).replacing(in: roots[0], with: .int(9))])
+    }
+
+    func testEditorKeepsTwoBlockEntityIDsAndCanUndoNestedItemChanges() async throws {
+        let fixture = try SaveWorldFixture()
+        defer { fixture.remove() }
+        let document = fixture.document()
+        let editing = EditingSession(document: document) { _ in }
+        let first = BlockPosition(x: 2, y: 1, z: 2)
+        let last = BlockPosition(x: 18, y: 1, z: 2)
+        let addresses = [first.column, last.column]
+        var original: [NBT] = []
+        for address in addresses {
+            let column = try await document.column(address)
+            original.append(try XCTUnwrap(column?.blockEntities.first?.data))
+        }
+        let before = await document.snapshot()
+        editing.select(BlockSelection(first, last))
+        editing.objectModel.nbtPath = "id"
+        editing.objectModel.nbtValue = "\"minecraft:barrel\""
+        editing.proposeNBTBatch(scope: .blocks)
+        await editing.waitForAction()
+        XCTAssertTrue(editing.statusModel.actionError?.contains("block-entity id") == true)
+        XCTAssertNil(editing.preview)
+        let after = await document.snapshot()
+        XCTAssertEqual(after.stateDigest, before.stateDigest)
+        let history = await document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+
+        editing.objectModel.nbtPath = "Items[0].id"
+        editing.objectModel.nbtValue = "\"minecraft:diamond\""
+        editing.proposeNBTBatch(scope: .blocks)
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        XCTAssertNotNil(editing.preview, editing.previewDetail)
+        editing.apply()
+        await editing.waitForAction()
+        for (address, data) in zip(addresses, original) {
+            let column = try await document.column(address)
+            let expected = try NBTPath("Items[0].id").replacing(in: data, with: .string("minecraft:diamond"))
+            XCTAssertEqual(column?.blockEntities.first?.data, expected)
+        }
+        editing.undo()
+        await editing.waitForAction()
+        for (address, data) in zip(addresses, original) {
+            let column = try await document.column(address)
+            XCTAssertEqual(column?.blockEntities.first?.data, data)
+        }
+        await editing.finish()
+    }
+
+    func testEditorKeepsRootAndPassengerUUIDsWhileHealthCanBeAppliedAndUndone() async throws {
+        let fixture = try SaveWorldFixture()
+        defer { fixture.remove() }
+        var parent = try SaveWorldFixture.fields(fixture.parent)
+        parent["Health"] = .float(10)
+        var neighbor = parent
+        neighbor["UUID"] = .ints([9, 10, 11, 12])
+        neighbor["Pos"] = .list(type: 6, [.double(4.5), .double(2), .double(3.5)])
+        neighbor["Passengers"] = nil
+        var container = try SaveWorldFixture.fields(fixture.root(folder: "entities"))
+        container["Entities"] = .list(type: 10, [.compound(parent), .compound(neighbor)])
+        let address = SaveWorldFixture.first
+        try AnvilWriter.write([address: NBTWriter.encode(.compound(container))], to: fixture.world.appendingPathComponent("entities"))
+
+        let document = fixture.document()
+        let editing = EditingSession(document: document) { _ in }
+        let initial = try await document.column(address)
+        let original = try EntityTree.roots(XCTUnwrap(initial).entities)
+        let before = await document.snapshot()
+        editing.select(BlockSelection(.init(x: 3, y: 2, z: 3), .init(x: 4, y: 2, z: 3)))
+        for (path, literal) in [("UUID", "[I;1,2,3,4]"), ("Passengers[0].UUID[0]", "9")] {
+            editing.objectModel.nbtPath = path
+            editing.objectModel.nbtValue = literal
+            editing.proposeNBTBatch(scope: .entities)
+            await editing.waitForAction()
+            XCTAssertTrue(editing.statusModel.actionError?.contains("entity UUID") == true, path)
+            XCTAssertNil(editing.preview, path)
+        }
+        let after = await document.snapshot()
+        XCTAssertEqual(after.stateDigest, before.stateDigest)
+        let history = await document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+
+        editing.objectModel.nbtPath = "Health"
+        editing.objectModel.nbtValue = "1f"
+        editing.proposeNBTBatch(scope: .entities)
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        XCTAssertNotNil(editing.preview, editing.previewDetail)
+        editing.apply()
+        await editing.waitForAction()
+        let applied = try await document.column(address)
+        let roots = try EntityTree.roots(XCTUnwrap(applied).entities)
+        XCTAssertEqual(roots.compactMap(EntityIdentity.init), original.compactMap(EntityIdentity.init))
+        XCTAssertEqual(roots.compactMap { $0["Health"] }, [.float(1), .float(1)])
+        XCTAssertEqual(roots.map { $0["Passengers"] }, original.map { $0["Passengers"] })
+        editing.undo()
+        await editing.waitForAction()
+        let undone = try await document.column(address)
+        XCTAssertEqual(try EntityTree.roots(XCTUnwrap(undone).entities), original)
+        await editing.finish()
+    }
+
     func testEditorPreviewCancelApplyUndoRedoAndSavePreserveOpaqueBlockData() async throws {
         for passengers in [BulkNBTFixture.opaquePassengers, .string("vendor")] {
             let fixture = try BulkNBTFixture.world(passengers: passengers)
@@ -198,6 +347,136 @@ import XCTest
             }
             await editing.finish()
         }
+    }
+
+    func testBulkFieldsKeepTheDisplayedValuesUntilApplyOrCancel() async throws {
+        let fixture = try BulkNBTFixture.world(passengers: .string("vendor"), extra: NBTCompound(["Marker": .long(1)]))
+        defer { fixture.base.remove() }
+        try fixture.base.prepareForOpening()
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", fixture.base.world.appendingPathComponent("logs").path]))
+        session.open(fixture.base.world, preparedMaterials: try TestResources.java1211Materials())
+        await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing, session.details)
+        let point = fixture.object.position
+        session.choosePointerTool(.select)
+        editing.setApplyImmediately(false)
+        editing.setCorner(point, second: false)
+        editing.setCorner(point + SIMD3(1, 0, 0), second: true)
+        await editing.waitForSelection()
+        session.openDataEditor(tab: .fields)
+        let context = try XCTUnwrap(session.activeDataContext)
+        XCTAssertTrue(context.bulkBlocks)
+        let host = NSHostingView(rootView: DataWorkspace(session: session, editing: editing, players: session.players, context: context))
+        host.frame = CGRect(x: 0, y: 0, width: 460, height: 480)
+        let titles = ["NBT change path", "Typed NBT value"]
+        func hint(_ title: String, in view: NSView) -> String? {
+            if let control = view as? HoverHintTarget, !control.isHiddenOrHasHiddenAncestor,
+                let text = control.accessibilityHelp(), text.hasPrefix(title + "\n")
+            {
+                return text
+            }
+            return view.subviews.lazy.compactMap { hint(title, in: $0) }.first
+        }
+        await waitForLayout(host, when: { titles.allSatisfy { hint($0, in: host) != nil } })
+        for title in titles { XCTAssertFalse(try XCTUnwrap(hint(title, in: host)).contains("\nUnavailable:")) }
+
+        editing.objectModel.nbtPath = "Marker"
+        editing.objectModel.nbtValue = "9L"
+        session.previewSelectedNBTChanges(context)
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        XCTAssertNotNil(editing.preview, editing.statusModel.actionError ?? editing.statusModel.message)
+        session.updateDataContext(tab: .properties)
+        await waitForLayout(host, when: { hint(titles[0], in: host) == nil })
+        session.updateDataContext(tab: .fields)
+        let restriction = "\nUnavailable: Apply or cancel the current preview first"
+        await waitForLayout(host, when: { titles.allSatisfy { hint($0, in: host)?.contains(restriction) == true } })
+        XCTAssertEqual(editing.objectModel.nbtPath, "Marker")
+        XCTAssertEqual(editing.objectModel.nbtValue, "9L")
+
+        EditorCommand.apply.perform(in: session)
+        await editing.waitForAction()
+        let changed = try await editing.document.column(point.column)
+        XCTAssertEqual(changed?.blockEntities.first?.data["Marker"], .long(9))
+        XCTAssertEqual(editing.statusModel.history.entries.count, 1)
+        editing.undo()
+        await editing.waitForAction()
+        let undone = try await editing.document.column(point.column)
+        XCTAssertEqual(undone?.blockEntities.first?.data["Marker"], .long(1))
+        XCTAssertEqual(editing.statusModel.history.cursor, 0)
+
+        session.openDataEditor(tab: .fields)
+        let next = try XCTUnwrap(session.activeDataContext)
+        editing.objectModel.nbtPath = "Marker"
+        editing.objectModel.nbtValue = "12L"
+        session.previewSelectedNBTChanges(next)
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        guard case .edit(let edit, _, _) = editing.preview else { return XCTFail(editing.previewDetail) }
+        XCTAssertEqual(edit.clipboard?.objects.first?.data["Marker"], .long(12))
+        EditorCommand.cancel.perform(in: session)
+        await session.waitForDataAcceptance()
+        await editing.waitForAction()
+        XCTAssertNil(editing.preview)
+        let cancelled = try await editing.document.column(point.column)
+        XCTAssertEqual(cancelled?.blockEntities.first?.data["Marker"], .long(1))
+        XCTAssertEqual(editing.statusModel.history.cursor, 0)
+        await session.shutdown()
+    }
+
+    func testScopedAndSingleBlockNBTKeepIndependentStoredVersionsThroughSave() async throws {
+        let fixture = try BulkNBTFixture.world(passengers: .string("vendor"), extra: NBTCompound(["Marker": .long(1)]))
+        defer { fixture.base.remove() }
+        let point = fixture.object.position
+        let region = fixture.base.world.appendingPathComponent("entities")
+        var root = try SaveWorldFixture.fields(fixture.base.root(folder: "entities"))
+        var entity = try SaveWorldFixture.fields(BulkNBTFixture.entity(41, marker: 3, y: Double(point.y)))
+        entity["Pos"] = .list(type: 6, [.double(Double(point.x) + 0.5), .double(Double(point.y)), .double(Double(point.z) + 0.5)])
+        entity["Marker"] = .long(3)
+        root["DataVersion"] = .int(3700)
+        root["Entities"] = .list(type: 10, [.compound(entity)])
+        try AnvilWriter.write([point.column: NBTWriter.encode(.compound(root))], to: region)
+        let document = fixture.base.document()
+        let editing = EditingSession(document: document) { _ in }
+        let box = BlockSelection(point, point + SIMD3(1, 1, 1))
+        editing.setCorner(point, second: false)
+        editing.inspectBlock()
+        await editing.waitForDataChange()
+        let before = try SNBT.decode(editing.objectModel.objectNBT)
+        editing.objectModel.objectNBT = try SNBT.encode(NBTPath("Marker").replacing(in: before, with: .long(7)))
+        editing.proposeNBT(immediately: true)
+        await editing.waitForAction()
+        let one = try await document.column(point.column)
+        XCTAssertEqual(one?.blockEntities.first?.data["Marker"], .long(7))
+        XCTAssertEqual(one?.entities.first?.data["Marker"], .long(3))
+
+        editing.setApplyImmediately(false)
+        editing.setCorner(box.upper, second: true)
+        editing.objectModel.nbtPath = "Marker"
+        for (scope, value) in [(NBTEditing.Scope.blocks, "9L"), (.entities, "12L")] {
+            editing.objectModel.nbtValue = value
+            editing.proposeNBTBatch(scope: scope)
+            await editing.waitForAction()
+            await editing.previewWork.wait()
+            XCTAssertTrue(editing.canApplyPreview, editing.previewDetail)
+            editing.apply()
+            await editing.waitForAction()
+            let column = try await document.column(point.column)
+            XCTAssertEqual(column?.blockEntities.first?.data["Marker"], .long(9))
+            XCTAssertEqual(column?.entities.first?.data["Marker"], scope == .blocks ? .long(3) : .long(12))
+            XCTAssertEqual(column?.entities.first?.data["Foreign"], entity["Foreign"])
+        }
+        let history = await document.history()
+        XCTAssertEqual(history.entries.count, 3)
+        _ = try await document.save()
+        let terrain = try fixture.base.root()
+        let creatures = try fixture.base.root(folder: "entities")
+        XCTAssertEqual(terrain["DataVersion"], .int(3955))
+        XCTAssertEqual(terrain["block_entities"]?.items.first?["Marker"], .long(9))
+        XCTAssertEqual(creatures["DataVersion"], .int(3700))
+        XCTAssertEqual(creatures["Entities"]?.items.first?["Marker"], .long(12))
+        XCTAssertEqual(creatures["Entities"]?.items.first?["UUID"], entity["UUID"])
+        await editing.finish()
     }
 
     func testInvalidEditorLiteralKeepsTheDocumentHistoryAndFilesWithoutPreview() async throws {

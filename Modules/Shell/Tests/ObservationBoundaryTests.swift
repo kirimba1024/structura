@@ -62,7 +62,8 @@ final class ObservationBoundaryTests: XCTestCase {
         XCTAssertEqual(EditorCommand.save.disabledReason(in: editing), "All changes are saved")
         editing.choose(BlockPosition(x: 1, y: 2, z: 3), extending: false)
         XCTAssertTrue(EditorCommand.delete.enabled(in: editing))
-        editing.replacePreview(.edit(RegionEdit(selection: try XCTUnwrap(editing.selection), state: .air), label: "Remove"), accepting: editing.pendingNBTDraft)
+        editing.replacePreview(
+            .edit(RegionEdit(selection: try XCTUnwrap(editing.selection), state: .air), label: "Remove"), accepting: editing.previewDataInput)
         XCTAssertTrue(EditorCommand.apply.enabled(in: editing))
         XCTAssertTrue(EditorCommand.cancel.enabled(in: editing))
         XCTAssertFalse(EditorCommand.delete.enabled(in: editing))

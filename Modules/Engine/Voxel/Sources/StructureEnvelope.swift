@@ -6,6 +6,7 @@ package struct StructureEnvelope: Sendable {
     package static let envelopeRadius = 1.5
     package static let auraRadius = 1.0
     private static let maximumCavernRadius = 6.5
+    private static let padding = Int((envelopeRadius + maximumCavernRadius).rounded(.up)) + 1
     package static let cellLimit = 8_388_608
     package static let groundMarkers: Set<String> = [
         "minecraft:grass_block", "minecraft:dirt_path", "minecraft:coarse_dirt", "minecraft:farmland", "minecraft:podzol",
@@ -29,36 +30,11 @@ package struct StructureEnvelope: Sendable {
     }
 
     package static func compute(_ clipboard: BlockClipboard, check: @Sendable () throws -> Void = {}) throws -> StructureEnvelope? {
-        try check()
-        try clipboard.validate()
-        let cells = try structureCells(clipboard, check: check)
-        let solid = cells.solid
-        guard solid.contains(true) else { return nil }
-        let margin = Int((envelopeRadius + maximumCavernRadius).rounded(.up)) + 1
-        let paddedSize = clipboard.size &+ margin * 2
-        guard paddedSize.x <= cellLimit / paddedSize.z / paddedSize.y else {
-            throw WorldError.invalid("Diagnostic volume layers exceed the memory limit; turn off Envelope, Aura and Cavern or select a smaller area")
-        }
+        guard let (envelope, paddedSolid, paddedSize) = try paddedEnvelope(clipboard, check: check) else { return nil }
+        let margin = padding
         let layerCellCount = paddedSize.x * paddedSize.z
-        var paddedSolid = [Bool](repeating: false, count: paddedSize.x * paddedSize.y * paddedSize.z)
-        var paddedBuilding = paddedSolid
-        for sourceIndex in solid.indices {
-            if sourceIndex & 4095 == 0 { try check() }
-            guard solid[sourceIndex] else { continue }
-            let paddedPosition =
-                SIMD3(sourceIndex % clipboard.size.x, sourceIndex / (clipboard.size.x * clipboard.size.z), sourceIndex / clipboard.size.x % clipboard.size.z)
-                &+ margin
-            let paddedIndex = paddedPosition.x + paddedPosition.z * paddedSize.x + paddedPosition.y * layerCellCount
-            paddedSolid[paddedIndex] = true
-            paddedBuilding[paddedIndex] = cells.building[sourceIndex]
-        }
         let baseY = try baseLevel(clipboard, solid: paddedSolid, size: paddedSize, margin: margin, check: check)
         let groundHeights = try heightField(clipboard, size: paddedSize, margin: margin, check: check)
-        let closed = zip(try VoxelMorphology.closed(paddedSolid, size: paddedSize, radius: envelopeRadius, check: check), paddedSolid).map { $0 || $1 }
-        let filled = zip(
-            try VoxelMorphology.filledHoles(closed, size: paddedSize, check: check), try layeredHull(paddedSolid, size: paddedSize, check: check)
-        ).map { $0 || $1 }
-        let envelope = try buildingEnvelope(filled, solid: paddedSolid, building: paddedBuilding, size: paddedSize, check: check)
         let cavernRadius = max(auraRadius, try adaptiveCavernRadius(envelope, size: paddedSize, maximum: maximumCavernRadius, check: check))
         let layers = try expandedLayers(envelope, size: paddedSize, cavernRadius: cavernRadius, check: check)
         let retainedMargin = Int((envelopeRadius + cavernRadius).rounded(.up)) + 1
@@ -87,6 +63,54 @@ package struct StructureEnvelope: Sendable {
         return StructureEnvelope(
             size: croppedSize, offset: SIMD3(retainedMargin, 0, retainedMargin), envelope: cropped.envelope, aura: cropped.aura, cavern: cropped.cavern,
             groundY: baseY - margin, cavernRadius: cavernRadius)
+    }
+
+    package static func envelopeMask(_ clipboard: BlockClipboard, check: @Sendable () throws -> Void = {}) throws
+        -> (cells: ArraySlice<Bool>, size: SIMD3<Int>, offset: BlockPosition)?
+    {
+        guard let (envelope, _, size) = try paddedEnvelope(clipboard, check: check) else { return nil }
+        let cells = envelope.dropFirst(padding * size.x * size.z)
+        return (cells, SIMD3(size.x, size.y - padding, size.z), BlockPosition(x: padding, y: 0, z: padding))
+    }
+
+    private static func paddedEnvelope(_ clipboard: BlockClipboard, check: @Sendable () throws -> Void) throws
+        -> (envelope: [Bool], solid: [Bool], size: SIMD3<Int>)?
+    {
+        try check()
+        try clipboard.validate()
+        let cells = try structureCells(clipboard, check: check)
+        let solid = cells.solid
+        guard solid.contains(true) else { return nil }
+        let margin = padding
+        let paddedSize = clipboard.size &+ margin * 2
+        guard paddedSize.x <= cellLimit / paddedSize.z / paddedSize.y else {
+            throw WorldError.invalid("Diagnostic volume layers exceed the memory limit; turn off Envelope, Aura and Cavern or select a smaller area")
+        }
+        let layerCellCount = paddedSize.x * paddedSize.z
+        var paddedSolid = [Bool](repeating: false, count: paddedSize.x * paddedSize.y * paddedSize.z)
+        var paddedBuilding = paddedSolid
+        for sourceIndex in solid.indices {
+            if sourceIndex & 4095 == 0 { try check() }
+            guard solid[sourceIndex] else { continue }
+            let paddedPosition =
+                SIMD3(sourceIndex % clipboard.size.x, sourceIndex / (clipboard.size.x * clipboard.size.z), sourceIndex / clipboard.size.x % clipboard.size.z)
+                &+ margin
+            let paddedIndex = paddedPosition.x + paddedPosition.z * paddedSize.x + paddedPosition.y * layerCellCount
+            paddedSolid[paddedIndex] = true
+            paddedBuilding[paddedIndex] = cells.building[sourceIndex]
+        }
+        let closed = zip(try VoxelMorphology.closed(paddedSolid, size: paddedSize, radius: envelopeRadius, check: check), paddedSolid).map { $0 || $1 }
+        let filledVolume = try VoxelMorphology.filledHoles(closed, size: paddedSize, check: check)
+        let needsLayerEvidence = !paddedBuilding.contains(true) && filledVolume == closed
+        let layered = try layeredHull(paddedSolid, size: paddedSize, checkingEnclosure: needsLayerEvidence, check: check)
+        let envelope: [Bool]
+        if needsLayerEvidence, !layered.enclosesAir {
+            envelope = paddedSolid
+        } else {
+            let filled = zip(filledVolume, layered.mask).map { $0 || $1 }
+            envelope = try buildingEnvelope(filled, solid: paddedSolid, building: paddedBuilding, size: paddedSize, check: check)
+        }
+        return (envelope, paddedSolid, paddedSize)
     }
 
     private static func structureCells(_ clipboard: BlockClipboard, check: @Sendable () throws -> Void) rethrows
@@ -174,20 +198,29 @@ package struct StructureEnvelope: Sendable {
         return (min(maximum, max(minimum, radius)) * 2).rounded(.toNearestOrEven) / 2
     }
 
-    package static func layeredHull(_ solid: [Bool], size: SIMD3<Int>, check: @Sendable () throws -> Void = {}) rethrows -> [Bool] {
+    private static func layeredHull(
+        _ solid: [Bool], size: SIMD3<Int>, checkingEnclosure: Bool, check: @Sendable () throws -> Void
+    ) rethrows -> (mask: [Bool], enclosesAir: Bool) {
         let layerCellCount = size.x * size.z
         let layerDimensions = SIMD3(size.x, 1, size.z)
         var result = [Bool](repeating: false, count: solid.count)
+        var enclosesAir = false
         for y in 0..<size.y {
             try check()
             let layerSolid = Array(solid[(y * layerCellCount)..<((y + 1) * layerCellCount)])
             guard layerSolid.contains(true) else { continue }
             let closed = zip(try VoxelMorphology.closed(layerSolid, size: layerDimensions, radius: envelopeRadius, check: check), layerSolid).map { $0 || $1 }
-            for (layerIndex, filled) in try VoxelMorphology.filledHoles(closed, size: layerDimensions, axes: [0, 2], check: check).enumerated() {
-                result[y * layerCellCount + layerIndex] = filled
+            let filled = try VoxelMorphology.filledHoles(closed, size: layerDimensions, axes: [0, 2], check: check)
+            if checkingEnclosure, !enclosesAir {
+                enclosesAir = filled != closed
+                if !enclosesAir, closed != layerSolid {
+                    enclosesAir = try VoxelMorphology.filledHoles(layerSolid, size: layerDimensions, axes: [0, 2], check: check) != layerSolid
+                }
             }
+            let start = y * layerCellCount
+            result.replaceSubrange(start..<(start + layerCellCount), with: filled)
         }
-        return result
+        return (result, enclosesAir)
     }
 
     package static func baseLevel(_ clipboard: BlockClipboard, solid: [Bool], size: SIMD3<Int>, margin: Int, check: @Sendable () throws -> Void = {}) rethrows

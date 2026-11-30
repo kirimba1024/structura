@@ -24,10 +24,10 @@ package struct EntityPose: Equatable, Sendable {
         return result
     }
 
-    package func snappingPosition() -> Self {
+    package func snappingPosition(along axis: BlockAxis? = nil) -> Self {
         var result = self
-        result.position.x = floor(position.x) + 0.5
-        result.position.z = floor(position.z) + 0.5
+        if axis == nil || axis == .x { result.position.x = floor(position.x) + 0.5 }
+        if axis == nil || axis == .z { result.position.z = floor(position.z) + 0.5 }
         return result
     }
 }

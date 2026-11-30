@@ -110,6 +110,7 @@ package struct DocumentCommand: Codable, Sendable {
     package var created: [ColumnAddress: ChunkColumn]? = nil
     package var extent: StructureExtentChange? = nil
     package var lighting: [LightChange]? = nil
+    var compensation: HistoryCompensation? = nil
 
     package var columns: Set<ColumnAddress> {
         Set(pages.map(\.address.column) + (entities ?? []).map(\.column) + (created ?? [:]).keys + (quarantine.map { [$0.column] } ?? []))
@@ -138,7 +139,7 @@ package struct DocumentCommand: Codable, Sendable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case identifier, label, selection, changedBlocks, pages, entities, quarantine, created, extent, countsBlocks, lighting
+        case identifier, label, selection, changedBlocks, pages, entities, quarantine, created, extent, countsBlocks, lighting, compensation
     }
 
     package init(from decoder: any Decoder) throws {
@@ -155,6 +156,7 @@ package struct DocumentCommand: Codable, Sendable {
             countsBlocks: try values.decodeIfPresent(Bool.self, forKey: .countsBlocks))
         quarantine = try values.decodeIfPresent(QuarantineChange.self, forKey: .quarantine)
         lighting = try values.decodeIfPresent([LightChange].self, forKey: .lighting)
+        compensation = try values.decodeIfPresent(HistoryCompensation.self, forKey: .compensation)
     }
 }
 
@@ -191,9 +193,14 @@ package struct DocumentState: Sendable {
     package var savedColumns: [ColumnAddress: DocumentColumnVersion] = [:]
     package var incompleteColumns: Set<ColumnAddress> = []
 
-    package mutating func append(_ command: DocumentCommand) {
+    mutating func discardRedo() {
         if let savedCursor, savedCursor > cursor { self.savedCursor = nil }
-        commands = Array(commands.prefix(cursor)) + [command]
+        commands.removeLast(commands.count - cursor)
+    }
+
+    package mutating func append(_ command: DocumentCommand) {
+        discardRedo()
+        commands.append(command)
         cursor = commands.count
     }
     package init(

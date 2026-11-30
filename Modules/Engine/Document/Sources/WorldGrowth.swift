@@ -24,38 +24,23 @@ extension WorldDocument {
         return DocumentSource.vacant(address, version: version).column
     }
 
-    package func source(_ address: ColumnAddress) async throws -> DocumentSource? {
-        if let source = try await read(address) { return source }
+    package func source(_ address: ColumnAddress, fullyGeneratedOnly: Bool = false) async throws -> DocumentSource? {
+        do {
+            if let source = try await read(address) {
+                return !fullyGeneratedOnly || source.column.isFullyGenerated ? source : nil
+            }
+        } catch WorldError.notGenerated where fullyGeneratedOnly {
+            return nil
+        }
         if let column = view.created[address] { return .vacant(address, version: column.dataVersion) }
         return nil
     }
 
     package func growStructure(to extent: BlockSelection, id: UUID) async throws -> DocumentChange {
-        try begin(id)
-        defer {
-            finishOperation(id)
-            committing = false
-        }
-        try extent.validateDocument()
-        guard let before = bounds, let version = context?.structureVersion,
+        guard let before = bounds, context?.structureVersion != nil,
             extent.contains(before.lower), extent.contains(before.upper)
         else { throw WorldError.invalid("Grow the complete structure without removing existing cells") }
-        var created: [ColumnAddress: ChunkColumn] = [:]
-        var next = archive
-        for address in extent.columns {
-            try check(id)
-            if try await self.source(address) == nil {
-                let vacant = DocumentSource.vacant(address, version: version)
-                created[address] = vacant.column
-                next.sources[address] = vacant.digest
-            }
-        }
-        guard extent != before else { return DocumentChange(view: view, affected: [], changedBlocks: 0, label: "No change") }
-        let command = DocumentCommand(
-            label: "Grow structure", selection: extent, changedBlocks: 1, pages: [], created: created,
-            extent: StructureExtentChange(before: before, after: extent))
-        append(command, to: &next)
-        return try await commit(next, command: command, id: id)
+        return try await resizeStructure(to: extent, revision: view.revision, trimming: false, id: id)
     }
 
     package func createColumns(_ selection: BlockSelection, id: UUID) async throws -> DocumentChange {

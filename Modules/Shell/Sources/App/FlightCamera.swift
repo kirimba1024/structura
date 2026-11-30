@@ -22,13 +22,19 @@ struct CameraPresentation: Equatable {
 }
 
 struct FlightCamera {
+    static let worldSpeed = 64.0
     var position = SIMD3<Double>(0, 100, 0)
     var yaw = 135.0
     var pitch = 20.0
-    var speed = 64.0
+    var speed = FlightCamera.worldSpeed
     var keys = Set<UInt16>()
     var inputAt: Double?
     var forward: SIMD3<Float> { CameraPresentation(self).forward }
+
+    static func isolateSpeed(for bounds: BlockSelection) -> Double {
+        let size = bounds.dimensions
+        return min(Self.worldSpeed, max(4, Double(max(size.x, size.y, size.z) / 2)))
+    }
 
     mutating func turn(dx: Double, dy: Double, time: Double) {
         yaw += dx * 0.16

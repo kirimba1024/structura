@@ -26,22 +26,22 @@ struct ClipboardPanel: View {
                 PixelActionGroup {
                     IconActionButton(
                         CommandIcon.copy.symbol, title: "Copy · ⌘C", detail: "Keep the current selection on the clipboard. The original stays unchanged.",
-                        disabledReason: editing.selection != nil || editing.virtualStructure != nil ? nil : "Select blocks or a region first"
+                        disabledReason: editing.copyUnavailable
                     ) { session.copySelection() }
                     IconActionButton(
                         CommandIcon.paste.symbol, title: "Paste · ⌘V",
-                        detail: "Place an independent clipboard copy with a cursor preview. Apply accepts it; Undo reverses placement.",
+                        detail: "Choose a position for an independent clipboard copy. " + placementAcceptance,
                         disabledReason: session.availableClipboard != nil ? nil : "Copy a selection or import a structure first"
                     ) { session.pasteClipboard() }
                     IconActionButton(
-                        "square.and.arrow.down", title: "Import structure",
+                        CommandIcon.structures.symbol, title: "Structures…",
                         detail:
-                            "Choose a structure file and place an independent copy in the current document. Apply accepts placement; Undo restores the previous contents."
-                    ) { session.importClipboard() }
+                            "Browse saved structures or choose Paste file to place an independent copy. " + placementAcceptance
+                    ) { session.workshop.browseCollection() }
                 }.buttonStyle(PixelButtonStyle(expands: true)).disabled(
                     reason: editing.busy ? "Wait for the current edit to finish" : editing.preview != nil ? "Apply or cancel the current preview first" : nil)
             }
-            if let clipboard = editing.clipboard {
+            if let clipboard = session.availableClipboard {
                 Section("Clipboard · \(clipboard.size.x) × \(clipboard.size.y) × \(clipboard.size.z)") {
                     PixelActionGroup {
                         IconActionButton(
@@ -54,7 +54,7 @@ struct ClipboardPanel: View {
                                 : editing.preview != nil ? "Apply or cancel the current preview first" : "The copied area is not available in this document")
                         IconActionButton(
                             CommandIcon.paste.symbol, title: "Paste at original position",
-                            detail: "Preview a complete clipboard copy at its original lower corner. Apply accepts it; the original contents stay unchanged.",
+                            detail: "Place clipboard copies from the original lower corner, using the current Paste options. " + placementAcceptance,
                             disabledReason: session.originalClipboardPasteUnavailable
                         ) { session.pasteClipboard(atOriginalPosition: true) }
                         if clipboard.dataVersion < MinecraftTarget.dataVersion {
@@ -62,46 +62,60 @@ struct ClipboardPanel: View {
                             IconActionButton(
                                 "arrow.up.circle", title: "Upgrade to Java \(MinecraftTarget.name)", detail: "Translate the clipboard to this Java version.",
                                 disabledReason: restriction ?? (editing.fileBusy ? "Wait for the current file operation." : nil)
-                            ) { editing.upgradeClipboard() }
+                            ) { session.upgradeClipboard() }
                         }
                     }
-                    PlacementSettings(editing: editing).transforms
                     PixelActionGroup {
-                        IconActionButton(
-                            "doc.on.clipboard", title: "Paste with options",
-                            detail: "Preview clipboard copies using Copies, Step and the destination filter. Ordinary Paste uses default options."
-                        ) { session.pasteClipboard(usingOptions: true) }.disabled(
-                            reason: editing.preview != nil ? "Apply or cancel the current preview first" : nil)
                         IconActionButton(
                             CommandIcon.pasteOptions.symbol, title: "Paste options…",
                             detail: "Open clipboard copy count, step and destination filter. Opening the form does not change the document."
-                        ) { session.openCopyOptions() }
+                        ) { session.openPasteOptions(for: .clipboard) }
                         IconActionButton(
                             CommandIcon.exportStructure.symbol, title: "Export clipboard…",
                             detail: "Write the clipboard contents to a separate structure file. The source document stays unchanged."
-                        ) { editing.exportStructure() }.disabled(reason: editing.fileBusy ? "Wait for the current file operation to finish" : nil)
+                        ) { session.exportClipboard() }.disabled(reason: editing.fileBusy ? "Wait for the current file operation to finish" : nil)
                     }.buttonStyle(PixelButtonStyle(expands: true))
                 }.disabled(reason: editing.busy ? "Wait for the current edit to finish" : nil)
             }
         }
     }
 
+    private var placementAcceptance: String {
+        editing.brushModel.applyImmediately
+            ? "Immediate accepts placement in memory; Undo restores the previous contents. Save writes the file."
+            : "Preview waits for Apply; Undo restores an accepted placement. Save writes the file."
+    }
 }
 
 struct PasteOptionsEditor: View {
     let editing: EditingSession
     let dismiss: () -> Void
     let maximumHeight: CGFloat
-    let copyControls: AnyView?
-    @State private var options: PasteOptions
+    @State private var accept: @MainActor () -> Bool
+    @State private var input: PasteOptionsInput
+    @State private var target: PasteOptionsTarget
+    @State private var hasEntities: Bool
+    @State private var targetTitle: String
     @State private var error: String?
+    @State private var acceptedInput: PasteOptionsInput?
 
-    init(editing: EditingSession, maximumHeight: CGFloat = 420, copyControls: AnyView? = nil, dismiss: @escaping () -> Void) {
+    init(
+        editing: EditingSession, source: PasteOptionsSource? = nil, maximumHeight: CGFloat = 420,
+        accept: @escaping @MainActor () -> Bool = { true }, dismiss: @escaping () -> Void
+    ) {
         self.editing = editing
         self.dismiss = dismiss
         self.maximumHeight = maximumHeight
-        self.copyControls = copyControls
-        _options = State(initialValue: editing.pasteOptions)
+        _accept = State(initialValue: accept)
+        let source = source ?? editing.pasteOptionsTarget.source
+        _input = State(initialValue: editing.pasteOptionsInput(for: source))
+        _target = State(initialValue: editing.pasteOptionsTarget(for: source))
+        _hasEntities = State(initialValue: editing.pasteOptionsClipboard(for: source)?.entities?.isEmpty == false)
+        let title =
+            source == .clipboard
+            ? editing.clipboard.map { "Clipboard · \($0.size.x) × \($0.size.y) × \($0.size.z)" } ?? "Clipboard"
+            : "Paint · " + editing.placementName
+        _targetTitle = State(initialValue: title)
     }
 
     var body: some View {
@@ -110,66 +124,121 @@ struct PasteOptionsEditor: View {
             Rectangle().fill(Appearance.muted).frame(height: 1)
             ContentSizedScrollView(maximumHeight: max(Appearance.controlHeight, maximumHeight - Appearance.controlHeight - Appearance.panelPadding * 2 - 1)) {
                 VStack(alignment: .leading, spacing: Appearance.grid * 2) {
-                    if let copyControls { copyControls }
-                    HStack(spacing: Appearance.grid) {
-                        Toggle("Include air", isOn: $options.includeAir).toggleStyle(PixelToggleStyle())
-                            .hoverHint("Include air\nClear destination blocks where the copy contains air.")
-                        if !editing.isStamping {
-                            Text("Copies").font(Appearance.note)
-                            PixelIntegerField(
-                                "Copies", value: $options.copies, range: 1...EditLimits.copies,
-                                detail: "Number of repeated copies. Step sets the offset between copies."
-                            ).frame(width: 64)
-                        }
+                    Text(targetTitle).font(Appearance.note)
+                    transforms
+                    if hasEntities {
+                        HStack(spacing: Appearance.grid * 2) {
+                            Toggle("Blocks", isOn: $input.blocks).accessibilityLabel("Place blocks")
+                                .hoverHint("Place blocks\nInclude blocks and their saved data when these options are accepted.")
+                                .disabled(reason: input.creatures ? nil : "Keep blocks or entities enabled")
+                            Toggle("Entities", isOn: $input.creatures).accessibilityLabel("Place entities")
+                                .hoverHint("Place entities\nInclude creatures, vehicles, dropped items and passengers when these options are accepted.")
+                                .disabled(reason: input.blocks ? nil : "Keep blocks or entities enabled")
+                        }.toggleStyle(PixelToggleStyle())
                     }
-                    if !editing.isStamping, options.copies > 1 {
+                    HStack(spacing: Appearance.grid) {
+                        Toggle("Include air", isOn: $input.options.includeAir).toggleStyle(PixelToggleStyle())
+                            .hoverHint("Include air\nClear destination blocks where the copy contains air.")
+                        Text("Copies").font(Appearance.note)
+                        PixelIntegerField(
+                            "Copies", value: $input.options.copies, range: 1...EditLimits.copies,
+                            detail: "Total copies, including the first. For 128 additional layers, use 129 copies and a one-block step."
+                        ).frame(width: 64)
+                    }
+                    if input.options.copies > 1 {
                         HStack(spacing: Appearance.grid) {
                             Text("Step").font(Appearance.note)
                             ForEach(BlockAxis.allCases, id: \.self) { axis in
                                 PixelIntegerField(
                                     "Copy step", value: step(axis), range: CoordinateLimits.horizontal, axis: axis.index,
-                                    detail: "Offset between repeated copies in whole blocks. Accepting options updates the current preview.")
+                                    detail: "Offset between repeated copies in whole blocks. Use options accepts the complete input.")
                             }
                             Text("blocks").font(Appearance.note)
                         }
+                    } else {
+                        HStack(spacing: Appearance.grid) {
+                            Text("Spacing").font(Appearance.note)
+                            PixelIntegerField(
+                                "Copy spacing", value: $input.spacing, range: 1...512,
+                                detail: "Distance between copies while dragging, in blocks. Use options accepts this distance."
+                            ).frame(width: 64)
+                            Text("blocks").font(Appearance.note)
+                        }
                     }
-                    BlockConditionsPanel(
-                        expression: $options.filter, materials: editing.exportMaterials,
-                        title: "Paste destination blocks")
-                    if let error { PanelNote(error).foregroundStyle(.red) }
+                    BlockConditionsPanel(expression: $input.options.filter, materials: editing.exportMaterials, title: "Paste destination blocks")
+                    PanelNote(
+                        target.source == .clipboard
+                            ? "Use options prepares the next Paste. Closing discards any further unaccepted changes."
+                            : "Use options accepts the settings. Closing discards any further unaccepted changes.")
+                    if let error = error ?? editing.statusModel.actionError { PanelNote(error).foregroundStyle(.red) }
+                    if acceptedInput == input, error == nil, editing.statusModel.actionError == nil { PanelNote("Options accepted") }
                 }.padding(Appearance.panelPadding)
             }
         }.frame(width: Appearance.panelWidth).background(Appearance.paper).onExitCommand(perform: dismiss)
+            .disabled(reason: unavailable)
+    }
+
+    private var transforms: some View {
+        VStack(alignment: .leading, spacing: Appearance.grid) {
+            HStack(spacing: Appearance.grid) {
+                Text("Rotate").font(Appearance.note)
+                PixelPicker(title: "Rotation axis", selection: $input.rotationAxis, values: BlockAxis.allCases)
+                    .hoverHint("Rotation axis\nChoose the axis for the next staged quarter turn.")
+                IconActionButton(
+                    CommandIcon.rotate.symbol, title: "Rotate copy 90°", detail: "Add a quarter turn to this form. Use options prepares the result."
+                ) {
+                    input.transforms.append(.init(axis: input.rotationAxis, mirror: false))
+                }
+            }
+            HStack(spacing: Appearance.grid) {
+                Text("Mirror").font(Appearance.note)
+                PixelPicker(title: "Mirror axis", selection: $input.mirrorAxis, values: BlockAxis.allCases)
+                    .hoverHint("Mirror axis\nChoose the axis for the next staged reflection.")
+                IconActionButton(CommandIcon.mirror.symbol, title: "Mirror copy", detail: "Add a reflection to this form. Use options prepares the result.") {
+                    input.transforms.append(.init(axis: input.mirrorAxis, mirror: true))
+                }
+            }
+            if !input.transforms.isEmpty { PanelNote("\(input.transforms.count) transformations · Use options prepares this orientation") }
+        }.disabled(reason: input.transforms.count >= 256 ? "Use or reset these transformations before adding more" : nil)
     }
 
     private var actions: some View {
         HStack(spacing: Appearance.grid) {
             TextActionButton(
-                editing.preview == nil ? "Use options" : "Update preview",
-                detail: "Validate these clipboard options and update the preview. This changes no document blocks until placement is accepted."
+                target.source == .clipboard || editing.preview == nil ? "Use options" : "Update preview",
+                detail: target.source == .clipboard
+                    ? "Prepare these clipboard options for the next Paste. The current Paint content stays unchanged."
+                    : "Validate and prepare every setting in this form together. Apply accepts only the resulting scene preview."
             ) {
                 do {
-                    try editing.updatePasteOptions(options)
-                    dismiss()
-                } catch {
-                    self.error = error.localizedDescription
-                    editing.fail(error)
-                }
-            }
+                    error = nil
+                    let submitted = input
+                    try editing.preparePasteOptions(input, target: target, accept: { accept() && input == submitted }) {
+                        target = editing.pasteOptionsTarget(for: target.source)
+                        input = editing.pasteOptionsInput(for: target.source)
+                        acceptedInput = input
+                    }
+                } catch { self.error = error.localizedDescription }
+            }.frame(minWidth: 124, alignment: .leading)
             IconActionButton(
-                "arrow.counterclockwise", title: "Reset options",
-                detail: "Reset clipboard placement options to defaults. The document and source clipboard stay unchanged."
+                "arrow.counterclockwise", title: "Reset options", detail: "Reset this form's pending input. Use options accepts the defaults."
             ) {
-                editing.resetPasteOptions()
-                options = editing.pasteOptions
+                input = editing.pasteOptionsInput(for: target.source, reset: true)
                 error = nil
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
-            .disabled(reason: editing.busy || editing.fileBusy ? "Wait for the current operation to finish" : nil)
-            .hoverHint("Paste options\nOrdinary Paste (⌘V) starts with default options. Apply accepts only the preview shown in the scene.")
+    }
+
+    private var unavailable: String? {
+        if editing.busy || editing.fileBusy { return "Wait for the current operation to finish" }
+        if !accept() { return "The copy changed; reopen Paste options" }
+        if target != editing.pasteOptionsTarget(for: target.source) || editing.pasteOptionsClipboard(for: target.source) == nil {
+            return "The copy changed; reopen Paste options"
+        }
+        return nil
     }
 
     private func step(_ axis: BlockAxis) -> Binding<Int> {
-        Binding(get: { options.step[axis.index] }, set: { options.step[axis.index] = $0 })
+        Binding(get: { input.options.step[axis.index] }, set: { input.options.step[axis.index] = $0 })
     }
 }

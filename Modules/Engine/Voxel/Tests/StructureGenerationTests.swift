@@ -1,3 +1,4 @@
+import CryptoKit
 import Darwin
 import Formats
 import Foundation
@@ -7,6 +8,44 @@ import WorldModel
 import XCTest
 
 final class StructureGenerationTests: XCTestCase {
+    func testGenerationUsesTheSameEnvelopeProtectionAsSpace() throws {
+        let size = SIMD3(8, 6, 8)
+        let indices = (0..<(size.x * size.y * size.z)).map { index -> UInt32 in
+            let point = StructureGeneration.position(index, size: size)
+            if point.y == 0, point.z == 0 { return 2 }
+            guard (2...5).contains(point.x), (2...5).contains(point.z), (1...5).contains(point.y) else { return 0 }
+            return point.y == 1 || point.y == 5 || point.x == 2 || point.x == 5 || point.z == 2 || point.z == 5 ? 1 : 0
+        }
+        let source = BlockClipboard(
+            dataVersion: 3955, size: size, palette: [.air, try BlockCatalog.resolve("stone"), try BlockCatalog.resolve("grass_block")],
+            indices: indices, objects: [])
+        var before = rusage()
+        XCTAssertEqual(getrusage(RUSAGE_SELF, &before), 0)
+        let layout = try StructureGeneration.prepare(source)
+        var after = rusage()
+        XCTAssertEqual(getrusage(RUSAGE_SELF, &after), 0)
+        let protection = SHA256.hash(data: Data(layout.protected.map { $0 ? 1 : 0 }))
+        print("GEO07 8×6×8 prepare peak bytes before=\(before.ru_maxrss) after=\(after.ru_maxrss) protection=\(protection)")
+        for generator in StructureGenerator.allCases {
+            let result = try layout.build(generator, seed: 17)
+            let digest = SHA256.hash(data: try NBTWriter.encode(StructureFormat.root(result.patch, spongeVersion: nil)))
+            print("GEO07 8×6×8 \(generator.rawValue) offset=\(result.offset) patch=\(digest)")
+        }
+        let volumes = try XCTUnwrap(StructureEnvelope.compute(source))
+        let maskOffset = BlockPosition.zero + volumes.offset
+        let space = Set(
+            volumes.envelope.indices.lazy.filter { volumes.envelope[$0] }.map {
+                StructureGeneration.position($0, size: volumes.size) - maskOffset
+            })
+        let authored = source.indices.indices.lazy.filter { source.indices[$0] != 0 }.map { StructureGeneration.position($0, size: size) }
+        let protected = Set(
+            layout.protected.indices.lazy.filter { layout.protected[$0] }.map {
+                StructureGeneration.position($0, size: layout.size) - layout.sourceOffset
+            })
+        XCTAssertEqual(protected, space.union(authored))
+        XCTAssertTrue(protected.contains(.init(x: 3, y: 2, z: 3)))
+    }
+
     func testSeventyTwoPlacementsPreserveProtectedCellsClearanceConnectivityAndClosedSeams() throws {
         var cases = 0
         var largestContext = 0

@@ -65,7 +65,7 @@ import XCTest
         let glass = BlockState(name: "minecraft:glass", properties: [:])
         editing.setApplyImmediately(false)
         let proposal = try EditProposal.edit(RegionEdit(selection: BlockSelection(point, point), state: glass), label: "Preview glass")
-        editing.replacePreview(proposal, accepting: editing.pendingNBTDraft)
+        editing.replacePreview(proposal, accepting: editing.previewDataInput)
         await editing.previewWork.wait()
         let previewTicket = editing.previewTicket
         editing.setApplyImmediately(true)
@@ -164,7 +164,7 @@ import XCTest
         await editing.waitForAction()
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
         XCTAssertEqual(editing.objectModel.objectNBT, pending)
-        XCTAssertTrue(editing.objectModel.drafts.isDirty)
+        XCTAssertTrue(editing.objectModel.dataInput.isDirty)
         XCTAssertTrue(editing.statusModel.isDirty)
         XCTAssertFalse(EditorCommand.save.enabled(in: session))
         editing.undo()
@@ -276,5 +276,17 @@ import XCTest
         }
         XCTAssertNil(CameraCoordinates.destination("2048", axis: 1, position: position))
         XCTAssertNotNil(CameraCoordinates.destination("-2048", axis: 1, position: position))
+
+        var camera = FlightCamera()
+        camera.position = SIMD3(42, 2047, 12)
+        camera.keys = [ViewportKey.e]
+        XCTAssertTrue(camera.advance(seconds: 0.05, time: 1, fast: false))
+        let high = camera.position
+        XCTAssertGreaterThan(high.y, 2048)
+        XCTAssertEqual(CameraCoordinates.destination("100", axis: 0, position: high), SIMD3(100, high.y, high.z))
+        XCTAssertEqual(CameraCoordinates.destination("200", axis: 2, position: high), SIMD3(high.x, high.y, 200))
+        XCTAssertNil(CameraCoordinates.destination("30000001", axis: 2, position: high))
+        XCTAssertNil(CameraCoordinates.destination("2048", axis: 1, position: high))
+        XCTAssertNil(CameraCoordinates.destination("100", axis: 0, position: SIMD3(42, .infinity, 12)))
     }
 }

@@ -54,7 +54,6 @@ package class MapMetalView: MTKView, MTKViewDelegate {
         self.reportIssue = reportIssue
         super.init(frame: .zero, device: device)
         MetalSurface.configureOnDemand(self)
-        clearColor = MapMetalRenderer.clearColor
         delegate = self
         guard let device else {
             fail("Map graphics are unavailable")
@@ -87,6 +86,7 @@ package class MapMetalView: MTKView, MTKViewDelegate {
         guard requestedID != frame.renderID, let mapRenderer else { return }
         requestedID = frame.renderID
         let previous = mapRenderer.textureState
+        let source = mapRenderer.uploadSource
         let compute = compute
         let preparation = preparation
         preparation.start { [weak self] ticket in
@@ -94,11 +94,11 @@ package class MapMetalView: MTKView, MTKViewDelegate {
                 let result = try await compute.runCancellable { check in
                     var state = previous
                     let update = try state.update(frame, check: check)
-                    return (state, update)
+                    return try source.prepare(update, state: state, check: check)
                 }
                 guard preparation.accepts(ticket), let self else { return }
                 let renderID = frame.renderID
-                try mapRenderer.prepare(result.1, state: result.0) { [weak self] error in
+                try mapRenderer.install(result) { [weak self] error in
                     Task { @MainActor [weak self] in self?.fail(error, renderID: renderID) }
                 }
                 self.frameData = frame
@@ -136,6 +136,7 @@ package class MapMetalView: MTKView, MTKViewDelegate {
                 return
             }
         } else {
+            descriptor.colorAttachments[0].clearColor = MapMetalRenderer.clearColor(for: region.projection)
             guard let encoder = command.makeRenderCommandEncoder(descriptor: descriptor) else {
                 fail("Unable to clear the map image")
                 return

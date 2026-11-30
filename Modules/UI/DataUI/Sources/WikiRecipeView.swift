@@ -78,19 +78,39 @@ package struct WikiRecipeView: View {
     }
 }
 
+package struct WikiIngredientChoice {
+    package var showsAlternatives = false
+    package private(set) var selected: String?
+
+    package init() {}
+
+    package mutating func activate(_ identifiers: [String]) -> WikiSchema.Resource? {
+        guard let first = identifiers.first else { return nil }
+        if identifiers.count == 1 { return .init(resourceID: first, kind: .item) }
+        showsAlternatives.toggle()
+        return nil
+    }
+
+    package mutating func choose(_ identifier: String) { selected = identifier }
+
+    package mutating func read(fallback: String) -> WikiSchema.Resource {
+        showsAlternatives = false
+        return .init(resourceID: selected ?? fallback, kind: .item)
+    }
+}
+
 private struct WikiIngredient: View {
     let slot: WikiSchema.Recipe.Slot
     let library: WikiLibrary
     let materials: MaterialLibrary?
     let openResource: (WikiSchema.Resource) -> Void
-    @State private var choices = false
-    @State private var selected: String?
-    private var identifiers: [String] { library.ingredients(slot) }
+    @State private var choice = WikiIngredientChoice()
 
     var body: some View {
-        if let identifier = selected ?? identifiers.first {
+        let identifiers = library.ingredients(slot)
+        if let identifier = choice.selected ?? identifiers.first {
             Button {
-                if identifiers.count > 1 { choices.toggle() } else { openResource(.init(resourceID: identifier, kind: .item)) }
+                if let resource = choice.activate(identifiers) { openResource(resource) }
             } label: {
                 RecipeItemIcon(identifier: identifier, name: name(identifier), count: slot.alternatives.first?.count ?? 1, materials: materials)
                     .overlay(alignment: .topTrailing) {
@@ -100,23 +120,24 @@ private struct WikiIngredient: View {
                 .hoverHint(
                     name(identifier) + (identifiers.count > 1 ? "\nChoose from \(identifiers.count) interchangeable ingredients." : "\nOpen local reference.")
                 )
-                .hintPopover(isPresented: $choices) {
+                .hintPopover(isPresented: $choice.showsAlternatives) {
                     VStack(spacing: 8) {
                         ScrollView {
                             LazyVGrid(columns: [GridItem(.adaptive(minimum: 40))], spacing: 8) {
                                 ForEach(identifiers, id: \.self) { id in
                                     Button {
-                                        selected = id
-                                        choices = false
+                                        choice.choose(id)
                                     } label: {
                                         RecipeItemIcon(identifier: id, name: name(id), count: 1, materials: materials)
                                     }.buttonStyle(.plain).hoverHint(name(id))
                                 }
                             }
                         }.frame(height: min(240, CGFloat((identifiers.count + 4) / 5) * 40))
-                        IconActionButton("book", title: "Read selected ingredient", detail: name(identifier) + "\nOpen local reference for this ingredient.") {
-                            choices = false
-                            openResource(.init(resourceID: identifier, kind: .item))
+                        IconActionButton(
+                            "book", title: "Read selected ingredient",
+                            detail: name(choice.selected ?? identifier) + "\nOpen local reference for this ingredient."
+                        ) {
+                            openResource(choice.read(fallback: identifier))
                         }
                     }.padding(8).frame(width: 248).background(Appearance.paper)
                 }

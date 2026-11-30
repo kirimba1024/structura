@@ -6,6 +6,7 @@ import WorldModel
 indirect enum LootCondition {
     case constant(Bool)
     case rule(String)
+    case chance(String, [Float?])
     case conjunction([Self])
     case disjunction([Self])
     case inverted(Self)
@@ -61,6 +62,7 @@ indirect enum LootCondition {
             switch value {
             case .constant(let value): result = value ? "Always" : "Never"
             case .rule(let label): result = label
+            case .chance(let label, _): result = label
             case .inverted(let term): result = "Not: " + (try text(term))
             case .conjunction(let terms): result = "(" + (try terms.map(text).joined(separator: " and ")) + ")"
             case .disjunction(let terms): result = "(" + (try terms.map(text).joined(separator: " or ")) + ")"
@@ -70,6 +72,49 @@ indirect enum LootCondition {
         }
         if case .conjunction(let terms) = self { return try terms.map(text) }
         return [try text(self)]
+    }
+
+    func probability(level: Int) -> LootChance.Probability {
+        switch self {
+        case .constant(let value): return .random(value ? 1 : 0)
+        case .rule: return .contextual
+        case .chance(_, let values): return values[level].map { .random(LootChance.threshold($0)) } ?? .unknown
+        case .inverted(let term):
+            switch term.probability(level: level) {
+            case .contextual: return .contextual
+            case .random(let value): return .random(1 - value)
+            case .conditional, .unknown: return .unknown
+            }
+        case .conjunction(let terms), .disjunction(let terms):
+            let isDisjunction = if case .disjunction = self { true } else { false }
+            var probabilities: [Double] = []
+            var contextual = false
+            for term in terms {
+                switch term.probability(level: level) {
+                case .contextual: contextual = true
+                case .conditional(let value):
+                    contextual = true
+                    probabilities.append(value)
+                case .random(let value): probabilities.append(value)
+                case .unknown: return .unknown
+                }
+            }
+            if probabilities.isEmpty { return .contextual }
+            if contextual {
+                if isDisjunction { return .unknown }
+                return .conditional(probabilities.reduce(1, *))
+            }
+            return .random(isDisjunction ? 1 - probabilities.reduce(1) { $0 * (1 - $1) } : probabilities.reduce(1, *))
+        }
+    }
+
+    var hasRandomChance: Bool {
+        switch self {
+        case .constant, .rule: false
+        case .chance: true
+        case .inverted(let term): term.hasRandomChance
+        case .conjunction(let terms), .disjunction(let terms): terms.contains(where: \.hasRandomChance)
+        }
     }
 
     static func read(_ object: [String: Any], check: () throws -> Void) throws -> Self {
@@ -84,10 +129,12 @@ indirect enum LootCondition {
         let id = value["condition"] as? String ?? "unknown condition"
         switch id {
         case "minecraft:random_chance":
-            guard let chance = try LootChance.constant(value["chance"], check: check) else { return .rule("Condition chance: Unknown (number provider)") }
+            guard let chance = try LootChance.constant(value["chance"], check: check) else {
+                return .chance("Condition chance: Unknown (number provider)", Array(repeating: nil, count: 4))
+            }
             if chance <= 0 { return .constant(false) }
             if chance >= 1 { return .constant(true) }
-            return .rule("Condition chance: " + LootChance.percent(chance))
+            return .chance("Condition chance: " + LootChance.percent(chance), Array(repeating: chance, count: 4))
         case "minecraft:random_chance_with_enchanted_bonus", "minecraft:table_bonus":
             guard let enchantment = value["enchantment"] as? String, !enchantment.isEmpty else {
                 throw WorldError.invalid("Loot chance has no enchantment identifier")
@@ -100,7 +147,8 @@ indirect enum LootCondition {
                 chances = try LootChance.enchanted(value, check: check)
             }
             if let fixed = chances.fixed { return .constant(fixed) }
-            return .rule(chances.text(enchantment: enchantmentName))
+            let values = enchantment == "minecraft:looting" ? chances.values : [chances.values[0], nil, nil, nil]
+            return .chance(chances.text(enchantment: enchantmentName), values)
         case "minecraft:inverted":
             guard let term = value["term"] as? [String: Any] else { throw WorldError.invalid("Inverted loot condition has no readable term") }
             return try read(term, depth: depth + 1, check: check).negated
@@ -114,7 +162,11 @@ indirect enum LootCondition {
             guard let terms = value["terms"] as? [[String: Any]], terms.count <= 64 else { throw WorldError.invalid("Loot condition terms are invalid") }
             let values = try terms.map { try read($0, depth: depth + 1, check: check) }
             return id == "minecraft:any_of" ? any(values) : all(values)
-        default: return try .rule(label(value, id: id, check: check))
+        case "minecraft:killed_by_player", "minecraft:match_tool", "minecraft:damage_source_properties", "minecraft:block_state_property",
+            "minecraft:location_check":
+            return try .rule(label(value, id: id, check: check))
+        default:
+            return try .chance(label(value, id: id, check: check), Array(repeating: nil, count: 4))
         }
     }
 

@@ -8,7 +8,7 @@ package struct EditorPreviewState: Equatable {
     let id: UUID
     let proposal: EditProposal?
     let virtual: VirtualStructure?
-    let draft: NBTDraftSession.Snapshot?
+    let draft: NBTEditInput.Snapshot?
     let label: String?
     let transform: BlockTransformSession.HistoryState
     let generation: EditingGenerationModel.Snapshot?

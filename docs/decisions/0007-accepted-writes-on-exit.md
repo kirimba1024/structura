@@ -14,3 +14,10 @@ EditingOperations владеет ожиданием своих Save; PlayerSessi
 
 Проверки на temp-мирах: queued ⌘S до progress, прямой Save, Save and quit с мастерской,
 старый профиль после смены мира, новые правки и отказы; журнал читается уже при terminate.
+
+## Отметки Structures
+
+Review и In pack принимаются собственником коллекции сразу после команды. Quit,
+Main menu и shutdown ждут задачу отметок вместе с Save copy. Сканирование
+каталога и подготовка миниатюр продолжают свой прежний цикл отмены. Отказ отметки
+записывается в Issues до выхода. [Проверки](../../measurements/exit-apply-and-collection-marks-2026-11-28.json).

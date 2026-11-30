@@ -170,6 +170,10 @@ import simd
         let editing = try XCTUnwrap(fixture.session.editing)
         let point = BlockPosition(x: 1, y: 0, z: 1)
         editing.select(BlockSelection(point, point))
+        editing.selectSurface()
+        await editing.waitForAction()
+        XCTAssertEqual(editing.selectedCells, [point])
+        let version = editing.selectionModel.targetVersion
         let labels = SelectionCornerLabels(frame: CGRect(x: 0, y: 0, width: 800, height: 600))
         let window = SelectionControlsInputWindow(contentRect: labels.bounds, styleMask: [.borderless], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false
@@ -183,12 +187,21 @@ import simd
         await waitForLayout(labels)
         let projected = try XCTUnwrap(camera.project(point.vector + 0.5))
         let marker = CGPoint(x: (CGFloat(projected.x) + 1) * 400, y: (CGFloat(projected.y) + 1) * 300)
-        labels.mouseDown(with: try event(.leftMouseDown, marker))
         func fields(_ view: NSView) -> [NSTextField] { (view as? NSTextField).map { [$0] } ?? view.subviews.flatMap(fields) }
-        await waitForLayout(labels, when: { !fields(labels).isEmpty })
-        let field = try XCTUnwrap(fields(labels).first)
-        XCTAssertTrue(window.makeFirstResponder(field))
-        let editor = try XCTUnwrap(field.currentEditor() as? NSTextView)
+        func startEditing() async throws -> NSTextView {
+            labels.mouseDown(with: try event(.leftMouseDown, marker))
+            await waitForLayout(labels, when: { !fields(labels).isEmpty })
+            let field = try XCTUnwrap(fields(labels).first)
+            XCTAssertTrue(window.makeFirstResponder(field))
+            return try XCTUnwrap(field.currentEditor() as? NSTextView)
+        }
+        let unchanged = try await startEditing()
+        unchanged.doCommand(by: #selector(NSResponder.insertNewline(_:)))
+        await waitForLayout(labels, when: { fields(labels).isEmpty })
+        XCTAssertEqual(editing.selectionModel.targetVersion, version)
+        XCTAssertEqual(editing.selectedCells, [point])
+
+        let editor = try await startEditing()
         editor.insertText("9", replacementRange: NSRange(location: 0, length: editor.string.utf16.count))
         let next = BlockPosition(x: 5, y: 2, z: 3)
         editing.select(BlockSelection(next, next))

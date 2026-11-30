@@ -9,6 +9,43 @@ import XCTest
 @testable import Shell
 
 @MainActor final class EditorInteractionHistoryTests: XCTestCase {
+    func testUndoAndRedoOfAPaintStrokeKeepTheCurrentClearInsideFlag() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let point = BlockPosition(x: 8, y: 0, z: 2)
+        let area = BlockSelection(point, point)
+        editing.choosePointerTool(.paint)
+        editing.brushModel.brushRadius = 0
+        editing.brushModel.placeBlocks = false
+        editing.materialModel.blockIdentifier = "minecraft:glass"
+        editing.materialModel.replacement.clearInside = false
+        editing.setApplyImmediately(true)
+        editing.beginStroke(fixture.ray(8.5))
+        editing.releaseStroke()
+        await editing.waitForStroke()
+        await settle(session)
+        let drawn = try await editing.document.readSelection(area)
+        XCTAssertEqual(drawn.state(.zero)?.name, "minecraft:glass")
+        XCTAssertEqual(editing.statusModel.history.worldActions, 1)
+
+        editing.selectionModel.shape = .shell
+        editing.materialModel.replacement.clearInside = true
+        editing.undo()
+        await settle(session)
+        let undone = try await editing.document.readSelection(area)
+        XCTAssertEqual(undone.state(.zero)?.name, "minecraft:stone")
+        XCTAssertTrue(editing.materialModel.replacement.clearInside)
+        editing.redo()
+        await settle(session)
+        let redone = try await editing.document.readSelection(area)
+        XCTAssertEqual(redone.state(.zero)?.name, "minecraft:glass")
+        XCTAssertTrue(editing.materialModel.replacement.clearInside)
+        await session.shutdown()
+    }
+
     func testNavigationSelectionSettingsAndDraftsKeepDocumentHistoryAndRedo() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -40,7 +77,6 @@ import XCTest
         session.viewOptions.surfaceGrid = true
         editing.search.text = "minecraft:chest"
         session.wiki.open(articleID: "minecraft:stone")
-        session.modelPlayback.select(.idle)
         session.effectPlayback.toggle()
         editing.objectModel.nbtValue = "unaccepted input"
         await settle(session)
@@ -123,7 +159,7 @@ import XCTest
         editing.objectModel.objectNBT = try SNBT.encode(changed)
         editing.proposeNBT()
         await settle(session)
-        XCTAssertNotNil(editing.pendingNBTDraft)
+        XCTAssertNotNil(editing.previewDataInput)
         XCTAssertTrue(editing.canApplyPreview, editing.previewDetail)
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
         editing.apply()
@@ -134,7 +170,7 @@ import XCTest
         let undone = try await editing.document.readSelection(BlockSelection(point, point))
         XCTAssertEqual(undone.objects.first?.data["CustomChest"], .long(99))
         XCTAssertNil(editing.preview)
-        XCTAssertNil(editing.pendingNBTDraft)
+        XCTAssertNil(editing.previewDataInput)
         editing.redo()
         await settle(session)
         let redone = try await editing.document.readSelection(BlockSelection(point, point))

@@ -28,13 +28,15 @@ package struct TerrainProductStatistics: Codable, Sendable {
     package let decodes: Int
     package let sourceBytes: Int
     package let meshBuilds: Int
+    package let meshSections: Int
     package let cache: TerrainCacheStatistics?
-    package init(sourceReads: Int, sourceReuse: Int, decodes: Int, sourceBytes: Int, meshBuilds: Int, cache: TerrainCacheStatistics?) {
+    package init(sourceReads: Int, sourceReuse: Int, decodes: Int, sourceBytes: Int, meshBuilds: Int, cache: TerrainCacheStatistics?, meshSections: Int = 0) {
         self.sourceReads = sourceReads
         self.sourceReuse = sourceReuse
         self.decodes = decodes
         self.sourceBytes = sourceBytes
         self.meshBuilds = meshBuilds
+        self.meshSections = meshSections
         self.cache = cache
     }
 }
@@ -47,6 +49,7 @@ package actor TerrainProducts {
     private let cache: TerrainCache?
     private let worldIdentity: Data
     private var meshBuilds = 0
+    private var meshSections = 0
 
     package init(world: URL, materials: MaterialLibrary, cache: TerrainCache? = nil, store: WorldStore? = nil) {
         self.store = store ?? WorldStore(world: world)
@@ -73,6 +76,8 @@ package actor TerrainProducts {
                 guard let objects = materials.objects else { return terrain }
                 return try ObjectMesher(library: objects, materials: materials).attach(to: terrain, column: column, neighbors: halo, check: check)
             }
+            meshBuilds += 1
+            meshSections += packet.meshedSections
             return PreparedTerrain(
                 packet: packet, readMilliseconds: 0, meshMilliseconds: (CACurrentMediaTime() - started) * 1000, reused: false, documentRevision: view.revision)
         }
@@ -104,6 +109,7 @@ package actor TerrainProducts {
         try Task.checkCancellation()
         let meshTime = (CACurrentMediaTime() - meshStart) * 1000
         meshBuilds += 1
+        meshSections += packet.meshedSections
         await cache?.offer(packet, key: key)
         return PreparedTerrain(
             packet: packet, readMilliseconds: (meshStart - started) * 1000,
@@ -116,6 +122,6 @@ package actor TerrainProducts {
         let source = await store.statistics()
         return await TerrainProductStatistics(
             sourceReads: source.reads, sourceReuse: source.hits, decodes: source.decodes,
-            sourceBytes: source.bytes, meshBuilds: meshBuilds, cache: cache?.statistics())
+            sourceBytes: source.bytes, meshBuilds: meshBuilds, cache: cache?.statistics(), meshSections: meshSections)
     }
 }

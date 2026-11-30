@@ -62,7 +62,6 @@ final class BlockDescriptionReuseTests: XCTestCase {
             let actual = try SurfaceMesh.build(value, materials: materials, biome: "minecraft:swamp")
             XCTAssertEqual(surfaceDigest(actual.faces), surfaceDigest(faces))
             XCTAssertEqual(actual.limitations, limitations.sorted())
-            XCTAssertTrue(actual.animationFaces.isEmpty)
         }
     }
 

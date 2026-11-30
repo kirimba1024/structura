@@ -15,6 +15,9 @@ extension WorldDocument {
             saving = false
             saveBarrier = false
             savingCursor = nil
+            let waiters = saveBarrierWaiters
+            saveBarrierWaiters.removeAll()
+            for waiter in waiters { waiter.resume() }
         }
         savingCursor = archive.cursor
         let savedView = view

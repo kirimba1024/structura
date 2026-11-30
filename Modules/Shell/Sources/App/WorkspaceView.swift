@@ -20,20 +20,26 @@ struct WorkspaceView: View {
     @Bindable var session: DocumentSession
 
     var body: some View {
+        let opening = session.openingOverWorkspace ?? session.workshop.opening ?? session
         WorkspaceSplitView(shown: panelShown, preferredWidth: session.preferences.sidebarWidth, resized: { width in session.preferences.sidebarWidth = width })
         {
-            workspace
+            workspace(opening: opening)
         } panel: {
-            if session.editing != nil, !session.workshop.isJigsawRoom {
+            if !session.isLocalWorkspace, session.editing != nil, !session.workshop.isJigsawRoom {
                 GeometryReader { geometry in
-                    WorkspaceMaps(session: session, height: geometry.size.height, width: geometry.size.width, active: panelShown)
+                    WorkspaceMaps(session: session, height: geometry.size.height, width: geometry.size.width)
                         .hoverHintsEnabled(panelShown)
                 }
             }
         }.font(Appearance.body).foregroundStyle(Appearance.ink).buttonStyle(PixelButtonStyle()).toggleStyle(PixelToggleStyle())
+            .overlay(alignment: .topLeading) {
+                if opening !== session || session.editing == nil, opening.openingStage != nil, opening.openingFailure == nil {
+                    OpeningProgressNotice(session: opening).frame(width: 360).padding(16)
+                }
+            }
             .overlay(alignment: .top) {
-                if session.editing != nil, let failure = session.openingFailure {
-                    OpeningFailureNotice(session: session, failure: failure).frame(maxWidth: 480).padding(.horizontal, 12).padding(.top, 56)
+                if let failure = opening.openingFailure {
+                    OpeningFailureNotice(session: session, opening: opening, failure: failure).frame(maxWidth: 480).padding(.horizontal, 12).padding(.top, 56)
                 }
             }
             .hoverHints()
@@ -57,18 +63,24 @@ struct WorkspaceView: View {
                 return true
             }
             .onExitCommand {
-                let opening = session.workshop.opening ?? session
+                let opening = session.workshop.opening ?? session.openingOverWorkspace ?? session
                 if opening.openingStage != nil { opening.cancelOpening() } else { session.escapeWorkspace() }
+            }
+            .onChange(of: session.client) { _, client in
+                if client != nil, session.editing == nil, session.isolatedDocument == nil, !session.workshop.active, session.openingStage == nil {
+                    session.workshop.createEmpty()
+                }
             }
 
     }
 
     private var panelShown: Bool {
-        session.sidePanelsShown && session.editing != nil && session.openingStage == nil && !session.workshop.isJigsawRoom && !session.maps.shown
+        session.sidePanelsShown && !session.isLocalWorkspace && session.editing != nil && session.openingStage == nil && !session.workshop.isJigsawRoom
+            && !session.maps.shown
             && !session.atlasShown
     }
 
-    private var workspace: some View {
+    private func workspace(opening: DocumentSession) -> some View {
         ZStack(alignment: .topLeading) {
             if session.workshop.isJigsawRoom {
                 JigsawRoomView(session: session).hoverHintsEnabled(true)
@@ -86,24 +98,44 @@ struct WorkspaceView: View {
                     case .tools, .data: EmptyView()
                     }
                 }
-            } else {
+            } else if session.toolWorkspace == .wiki, session.openingStage == nil {
+                GeometryReader { geometry in
+                    WikiWorkspace(session: session, editing: nil, height: max(320, geometry.size.height - 32)).padding(16)
+                }
+            } else if session.editing != nil {
                 ViewportHost(session: session)
-                if session.editing == nil {
-                    welcome
-                } else {
-                    Appearance.highlight.opacity(0.4).allowsHitTesting(false)
-                    OpeningProgressNotice(session: session).frame(width: 360).padding(16)
+                Appearance.highlight.opacity(0.4).allowsHitTesting(false)
+                OpeningProgressNotice(session: session).frame(width: 360).padding(16)
+            } else {
+                Appearance.paper
+                if !session.workshop.preparingEditor, opening.openingStage == nil, opening.openingFailure == nil {
+                    emptyEditor
                 }
             }
         }
     }
 
-    var welcome: some View { WelcomeScreen(session: session) }
+    private var emptyEditor: some View {
+        VStack(spacing: 8) {
+            if session.client == nil {
+                Text("Choose an installed Minecraft Java client to prepare the editor.").font(Appearance.note)
+                TextActionButton("Choose Minecraft client…", symbol: CommandIcon.open.symbol, detail: "Use textures and models from an installed client.") {
+                    session.chooseClient()
+                }.disabled(reason: session.application.clientChangeUnavailable)
+            } else {
+                TextActionButton("New structure", symbol: CommandIcon.newStructure.symbol, detail: "Open an empty structure in Isolate.") {
+                    session.workshop.createEmpty()
+                }
+            }
+            IssuesButton(log: session.issues) { session.sheet = .issues }
+        }.frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
 
 }
 
 struct OpeningFailureNotice: View {
     let session: DocumentSession
+    let opening: DocumentSession
     let failure: DocumentOpenFailure
 
     var body: some View {
@@ -113,7 +145,7 @@ struct OpeningFailureNotice: View {
                 Text("Could not open " + failure.name).font(Appearance.body).lineLimit(2)
                 Spacer(minLength: 0)
                 Button {
-                    session.dismissOpeningFailure()
+                    opening.dismissOpeningFailure()
                 } label: {
                     ActionIcon("xmark")
                 }
@@ -125,13 +157,13 @@ struct OpeningFailureNotice: View {
             }
             PixelActionGroup {
                 Button {
-                    session.retryOpening()
+                    opening.retryOpening()
                 } label: {
                     ActionLabel("Retry", symbol: "arrow.clockwise")
                 }
                 .hoverHint("Retry\nOpen the same file again. Your current document stays available if opening fails.")
                 Button {
-                    session.chooseWorld()
+                    opening.browseOpening(failure.id)
                 } label: {
                     ActionLabel("Browse…", symbol: "folder")
                 }

@@ -29,6 +29,23 @@ final class WorldLocationsTests: XCTestCase {
         XCTAssertEqual(shortcuts.filter { $0.url.path == root.path }.count, 1)
     }
 
+    func testWorldNamedLevelDatKeepsItsAddressForOpenAndLocate() throws {
+        let saves = FileManager.default.temporaryDirectory.appendingPathComponent("world-shortcut-" + UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: saves) }
+        let world = try makeWorld(at: saves.appendingPathComponent("level.dat", isDirectory: true))
+        let level = world.appendingPathComponent("level.dat")
+        let listing = WorldLocations.discover(recent: [level.path, world.path, saves.path], in: saves)
+        XCTAssertEqual(listing.recent.map(\.id), [world.path, saves.path])
+        XCTAssertEqual(listing.recent.map(\.available), [true, false])
+        XCTAssertEqual(try listing.discovered.get().map(\.id), [world.path])
+
+        try FileManager.default.removeItem(at: world)
+        let missing = WorldLocations.discover(recent: [world.path, level.path], in: saves)
+        XCTAssertEqual(missing.recent.map(\.id), [world.path, level.path])
+        XCTAssertEqual(missing.recent.map(\.available), [false, false])
+        XCTAssertTrue(try missing.discovered.get().isEmpty)
+    }
+
     func testLegacyAndCustomDimensionShortcutsKeepOneOwningWorld() throws {
         let root = try makeWorld()
         defer { try? FileManager.default.removeItem(at: root) }
@@ -42,6 +59,15 @@ final class WorldLocationsTests: XCTestCase {
         XCTAssertEqual(listing.recent.first?.available, true)
         XCTAssertEqual(listing.recent.filter { $0.url.path == root.path }.count, 1)
         XCTAssertFalse(listing.recent.contains { $0.url.path.hasPrefix(root.path + "/") })
+    }
+
+    func testMissingDimensionKeepsItsLocateAddressBesideTheOwningWorld() throws {
+        let root = try makeWorld()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let missing = root.appendingPathComponent("dimensions/example/moved", isDirectory: true)
+        let listing = WorldLocations.discover(recent: [missing.path, root.path], in: noSaves)
+        XCTAssertEqual(listing.recent.map(\.id), [missing.path, root.path])
+        XCTAssertEqual(listing.recent.map(\.available), [false, true])
     }
 
     func testSplitServerDimensionsShareTheOverworldShortcut() throws {

@@ -174,33 +174,6 @@ final class NamedEntityPoseTests: XCTestCase {
         }
     }
 
-    func testIdleTransformsFollowTheSameSavedRoot() throws {
-        let materials = try TestResources.java1211Materials()
-        let saved = try entity("zombie", yaw: 23)
-        let plain = try entity("zombie", name: "Normal", yaw: 23)
-        let posed = try packet(saved, materials: materials, animate: true)
-        let regular = try packet(plain, materials: materials, animate: true)
-        XCTAssertFalse(posed.motions.isEmpty)
-        XCTAssertEqual(posed.motions.count, regular.motions.count)
-        XCTAssertEqual(posed.objects.map(\.motionIndex), regular.objects.map(\.motionIndex))
-        let angle: Float = 23 * .pi / 180
-        let c = cos(angle)
-        let s = sin(angle)
-        func flipped(_ point: SIMD3<Float>) -> SIMD3<Float> {
-            let local = c * (point.x - 0.5) + s * (point.z - 0.5)
-            return SIMD3(point.x - 2 * c * local, 2.05 - point.y, point.z - 2 * s * local)
-        }
-        for (actual, source) in zip(posed.motions, regular.motions) {
-            for time in [0.0, 0.25, 5] {
-                let point = SIMD3<Float>(0.2, 0.7, -0.4)
-                let first = EntityMotion.sample(actual, at: time).point(flipped(point))
-                let second = flipped(EntityMotion.sample(source, at: time).point(point))
-                for axis in 0..<3 { XCTAssertEqual(first[axis], second[axis], accuracy: 0.00001) }
-            }
-            XCTAssertTrue(actual.valid)
-        }
-    }
-
     func testUnknownNamesNamespacesSpecialRenderersAndTransientStatesKeepTheStandingPose() throws {
         for kind in [
             "armor_stand", "ender_dragon", "squid", "glow_squid", "player", "unknown",
@@ -238,10 +211,10 @@ final class NamedEntityPoseTests: XCTestCase {
             ))
     }
 
-    private func packet(_ saved: WorldEntity, materials: MaterialLibrary, animate: Bool = false) throws -> TerrainPacket {
+    private func packet(_ saved: WorldEntity, materials: MaterialLibrary) throws -> TerrainPacket {
         let column = ChunkColumn(address: .init(x: 0, z: 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: [saved])
         let empty = TerrainPacket(address: column.address, opaque: [], translucent: [], minimumY: 0, maximumY: 16, sourceFingerprint: 0, approximateStates: [])
-        return try ObjectMesher(library: XCTUnwrap(materials.objects), materials: materials).attach(to: empty, column: column, animate: animate)
+        return try ObjectMesher(library: XCTUnwrap(materials.objects), materials: materials).attach(to: empty, column: column)
     }
 
     private func entity(_ kind: String, name: String = "\"Dinnerbone\"", yaw: Float = 0, pitch: Float = 0, extra: [String: NBT] = [:]) throws -> WorldEntity {

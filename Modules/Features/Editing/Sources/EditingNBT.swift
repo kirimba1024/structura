@@ -33,7 +33,8 @@ extension EditingSession {
             return (state: state.identifier, nbt: encoded, hasObject: object != nil, version: column.dataVersion, revision: revision)
         } receive: { result in
             guard self.cornerA == p else { return }
-            _ = self.objectModel.drafts.install(.block(p), revision: result.revision, text: result.nbt, reload: reload)
+            _ = self.objectModel.dataInput.install(
+                .block(p), revision: result.revision, text: result.nbt, reload: reload, blockState: try BlockState(identifier: result.state))
             self.objectModel.inspectedState = result.state
             self.objectModel.inspectedObject = result.hasObject
             self.objectModel.inspectedDataVersion = result.version
@@ -46,14 +47,18 @@ extension EditingSession {
     }
 
     package func proposeNBT(remove: Bool = false, immediately: Bool? = nil, acceptPreview: @escaping @MainActor () -> Bool = { true }) {
-        guard !busy, let inspected = blockInspection, objectModel.inspectedObject else { return }
+        guard !busy, let inspected = blockInspection else { return }
         let immediately = immediately ?? brushModel.applyImmediately
         let files = files
         prepareAction("Preview NBT") { document, _ in
             let input = try await self.acceptInventoryInput(for: .block(inspected.point))
-            let captured = try await document.readSelection(SelectionRequest(selection: BlockSelection(inspected.point, inspected.point)))
+            let captured = try await document.readSelection(
+                SelectionRequest(selection: BlockSelection(inspected.point, inspected.point)), includingEntities: false, retainingSource: false)
+            let catalog = await self.exportMaterials?.blockCatalog
             let prepared = try await files.runCancellable { check in
-                try BlockNBTEdit(original: captured.value, point: inspected.point, text: input.text, baseline: input.baseline, remove: remove, check: check)
+                try BlockNBTEdit(
+                    original: captured.value, point: inspected.point, text: input.text, baseline: input.baseline, remove: remove,
+                    state: input.draft.blockState, baselineState: input.draft.baselineState, catalog: catalog, check: check)
             }
             guard await document.revision == captured.revision else { throw WorldError.invalid("The document changed while preparing NBT; preview again") }
             return (prepared, input.draft)

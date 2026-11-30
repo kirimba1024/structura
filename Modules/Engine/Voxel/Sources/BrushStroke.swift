@@ -86,36 +86,6 @@ package struct BrushStroke {
 }
 
 extension BlockClipboard {
-    package func extruded(axis: BlockAxis, distance: Int, check: @Sendable () throws -> Void = {}) throws -> Self {
-        try check()
-        guard distance != 0, (-128...128).contains(distance), size[axis.index] == 1 else {
-            throw WorldError.invalid("Extrude requires a one-block-thick selection on the chosen axis and a distance of 1…128")
-        }
-        guard objects.isEmpty, entities?.isEmpty != false else {
-            throw WorldError.invalid("Extrude geometry without block entities or creatures; use Repeat to duplicate objects")
-        }
-        try validate()
-        var dimensions = size
-        dimensions[axis.index] = abs(distance) + 1
-        let bounds = BlockSelection(BlockPosition.zero, BlockPosition(x: dimensions.x - 1, y: dimensions.y - 1, z: dimensions.z - 1))
-        try bounds.validateEdit()
-        var output = [UInt32](repeating: Self.omitted, count: dimensions.x * dimensions.y * dimensions.z)
-        for y in 0..<dimensions.y {
-            for z in 0..<dimensions.z {
-                for x in 0..<dimensions.x {
-                    let outputIndex = x + z * dimensions.x + y * dimensions.x * dimensions.z
-                    if outputIndex & 4095 == 0 { try check() }
-                    var original = SIMD3(x, y, z)
-                    original[axis.index] = 0
-                    let paletteIndex = indices[original.x + original.z * size.x + original.y * size.x * size.z]
-                    guard paletteIndex != Self.omitted, !palette[Int(paletteIndex)].isAir else { continue }
-                    output[outputIndex] = paletteIndex
-                }
-            }
-        }
-        return Self(dataVersion: dataVersion, size: dimensions, palette: palette, indices: output, objects: [])
-    }
-
     package func surfaceCells(in selection: BlockSelection, above: Bool = false, check: @Sendable () throws -> Void = {}) rethrows -> Set<BlockPosition> {
         try check()
         var result = Set<BlockPosition>()
@@ -126,7 +96,9 @@ extension BlockClipboard {
                     let p = BlockPosition(x: x, y: y, z: z)
                     guard let state = state(p), !state.isAir else { continue }
                     let top = above ? y + 1 : y
-                    if top < size.y { result.insert(BlockPosition(x: selection.lower.x + x, y: selection.lower.y + top, z: selection.lower.z + z)) }
+                    if !above || top < size.y && self.state(BlockPosition(x: x, y: top, z: z))?.isAir == true {
+                        result.insert(selection.lower + SIMD3(x, top, z))
+                    }
                     break
                 }
             }
@@ -135,21 +107,29 @@ extension BlockClipboard {
     }
 
     package func exposedCells(in selection: BlockSelection, margin: SIMD3<Int>, check: @Sendable () throws -> Void = {}) rethrows -> Set<BlockPosition> {
+        let origin = selection.lower - BlockPosition(x: margin.x, y: margin.y, z: margin.z)
+        return try ExposedBlocks.cells(in: selection, check: check) { point in
+            let local = point - origin
+            guard BlockVolumeIndex.index(local, size: size) != nil else { return nil }
+            return state(local)
+        }
+    }
+}
+
+package enum ExposedBlocks {
+    package static func cells(
+        in selection: BlockSelection, check: @Sendable () throws -> Void = {}, state: (BlockPosition) -> BlockState?
+    ) rethrows -> Set<BlockPosition> {
         try check()
         var result = Set<BlockPosition>()
         let steps = [SIMD3(1, 0, 0), SIMD3(-1, 0, 0), SIMD3(0, 1, 0), SIMD3(0, -1, 0), SIMD3(0, 0, 1), SIMD3(0, 0, -1)]
-        func open(_ p: SIMD3<Int>) -> Bool {
-            guard p.x >= 0, p.y >= 0, p.z >= 0, p.x < size.x, p.y < size.y, p.z < size.z else { return false }
-            return state(BlockPosition(x: p.x, y: p.y, z: p.z))?.isAir ?? false
-        }
         let dimensions = selection.dimensions
         for i in 0..<selection.volume {
             if i & 4095 == 0 { try check() }
             let p = BlockPosition(
                 x: selection.lower.x + i % dimensions.x, y: selection.lower.y + i / (dimensions.x * dimensions.z),
                 z: selection.lower.z + i / dimensions.x % dimensions.z)
-            let local = SIMD3(p.x, p.y, p.z) &- SIMD3(selection.lower.x, selection.lower.y, selection.lower.z) &+ margin
-            guard let state = state(BlockPosition(x: local.x, y: local.y, z: local.z)), !state.isAir, steps.contains(where: { open(local &+ $0) }) else {
+            guard let center = state(p), !center.isOmitted, !center.isAir, steps.contains(where: { state(p + $0)?.isAir == true }) else {
                 continue
             }
             result.insert(p)

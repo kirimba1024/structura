@@ -3,17 +3,75 @@ import Foundation
 import Voxel
 import WorldModel
 
+package struct PlacementContent: Sendable {
+    private struct TransformSource: Sendable {
+        let clipboard: BlockClipboard
+        let transform: BlockTransform
+        let blocks: Bool
+        let creatures: Bool
+    }
+
+    package let clipboard: BlockClipboard
+    private var transformSource: TransformSource?
+    package var sourceClipboard: BlockClipboard { transformSource?.clipboard ?? clipboard }
+    package var isEntityOnly: Bool { sourceClipboard.isEntityOnly }
+
+    package init(_ clipboard: BlockClipboard) { self.clipboard = clipboard }
+
+    package func needsContents(blocks: Bool, creatures: Bool) -> Bool {
+        guard let transformSource else { return false }
+        return blocks && !transformSource.blocks || creatures && !transformSource.creatures
+    }
+
+    func prepared(
+        _ next: BlockTransform?, blocks: Bool, creatures: Bool, allowed: [String: [String: Set<String>]], check: @Sendable () throws -> Void
+    ) throws -> Self {
+        guard next != nil || needsContents(blocks: blocks, creatures: creatures) else { return self }
+        let transform: BlockTransform
+        if let previous = transformSource?.transform, let next {
+            let orientation = next.orientation.composed(with: previous.orientation)
+            transform = BlockTransform(orientation: orientation, allowLoss: previous.allowLoss || next.allowLoss)
+        } else if let value = next ?? transformSource?.transform {
+            transform = value
+        } else {
+            return self
+        }
+        let source = sourceClipboard
+        if transform.orientation == .identity { return Self(source) }
+        let hasBlocks = blocks || source.isEntityOnly
+        let hasCreatures = creatures || source.entities?.isEmpty != false
+        let value = try source.transformed(transform, allowed: allowed, blocks: hasBlocks, creatures: hasCreatures, check: check)
+        var result = Self(value)
+        if !hasBlocks || !hasCreatures {
+            result.transformSource = TransformSource(clipboard: source, transform: transform, blocks: hasBlocks, creatures: hasCreatures)
+        }
+        return result
+    }
+}
+
 package struct PlacementPlan: Sendable {
     package struct Tail: Sendable {
-        package let clipboard: BlockClipboard
+        fileprivate let content: PlacementContent
+        package var clipboard: BlockClipboard { content.clipboard }
         package let offset: SIMD3<Int>
         package init(clipboard: BlockClipboard, offset: SIMD3<Int>) {
-            self.clipboard = clipboard
+            self.init(content: PlacementContent(clipboard), offset: offset)
+        }
+        fileprivate init(content: PlacementContent, offset: SIMD3<Int>) {
+            self.content = content
             self.offset = offset
         }
     }
     package private(set) var contentID = UUID()
-    package var clipboard: BlockClipboard { didSet { contentID = UUID() } }
+    package private(set) var content: PlacementContent { didSet { contentID = UUID() } }
+    package var clipboard: BlockClipboard {
+        get { content.clipboard }
+        set { content = PlacementContent(newValue) }
+    }
+    package var isEntityOnly: Bool { content.isEntityOnly }
+    package var needsContents: Bool {
+        content.needsContents(blocks: blocks, creatures: creatures) || tail?.content.needsContents(blocks: blocks, creatures: creatures) == true
+    }
     package var origin: BlockPosition
     package var sourceCapture: CapturedSelection? = nil {
         didSet {
@@ -37,20 +95,27 @@ package struct PlacementPlan: Sendable {
         return part.clipboard.selection(at: part.origin)
     }
     package var position: SIMD3<Double> {
-        guard clipboard.isEntityOnly, let first = clipboard.entities?.first, let offset = try? EntityTree.position(first) else { return origin.vector }
+        guard isEntityOnly, let first = clipboard.entities?.first, let offset = try? EntityTree.position(first) else { return origin.vector }
         return origin.vector + offset
     }
 
-    package func transformed(_ transform: BlockTransform, allowed: [String: [String: Set<String>]] = [:], check: @Sendable () throws -> Void = {}) throws
+    package func transformed(_ transform: BlockTransform? = nil, allowed: [String: [String: Set<String>]] = [:], check: @Sendable () throws -> Void = {}) throws
         -> Self
     {
+        try check()
+        let transform = transform.flatMap { $0.orientation == .identity ? nil : $0 }
+        guard transform != nil || needsContents else { return self }
         var result = self
-        result.clipboard = try clipboard.transformed(transform, allowed: allowed, check: check)
+        result.content = try content.prepared(transform, blocks: blocks, creatures: creatures, allowed: allowed, check: check)
         if let tail {
-            let first = transform.point(BlockPosition.zero + tail.offset, size: clipboard.size)
-            let last = transform.point(BlockPosition.zero + (tail.offset &+ tail.clipboard.size &- SIMD3(repeating: 1)), size: clipboard.size)
-            let offset = SIMD3(min(first.x, last.x), min(first.y, last.y), min(first.z, last.z))
-            result.tail = Tail(clipboard: try tail.clipboard.transformed(transform, allowed: allowed, check: check), offset: offset)
+            var offset = tail.offset
+            if let transform {
+                let first = transform.point(BlockPosition.zero + offset, size: clipboard.size)
+                let last = transform.point(BlockPosition.zero + (offset &+ tail.clipboard.size &- SIMD3(repeating: 1)), size: clipboard.size)
+                offset = SIMD3(min(first.x, last.x), min(first.y, last.y), min(first.z, last.z))
+            }
+            let content = try tail.content.prepared(transform, blocks: blocks, creatures: creatures, allowed: allowed, check: check)
+            result.tail = Tail(content: content, offset: offset)
         }
         return result
     }
@@ -76,7 +141,7 @@ package struct PlacementPlan: Sendable {
         return placed
     }
 
-    package var label: String { actionLabel ?? (isExpansion ? "Expand" : source != nil ? "Move" : repeatCount > 1 ? "Repeat" : "Paste") }
+    package var label: String { actionLabel ?? (isExpansion ? "Expand" : source != nil ? "Move" : "Paste") }
     package var extent: BlockSelection {
         let last = fragment(max(0, repeatCount - 1))
         let end = last.clipboard.selection(at: last.origin)
@@ -92,6 +157,7 @@ package struct PlacementPlan: Sendable {
     }
 
     package func edits() throws -> [RegionEdit] {
+        guard !needsContents else { throw WorldError.invalid("Prepare the enabled placement contents first") }
         guard (1...EditLimits.copies).contains(repeatCount) else {
             throw WorldError.invalid("One placement supports 1–\(EditLimits.copies) copies")
         }
@@ -131,7 +197,16 @@ package struct PlacementPlan: Sendable {
         clipboard: BlockClipboard, origin: BlockPosition, source: CapturedSelection? = nil, predicate: BlockPredicate = .any, includeAir: Bool = true,
         repeatCount: Int = 1, step: SIMD3<Int> = .zero, blocks: Bool = true, creatures: Bool = true, label: String? = nil
     ) {
-        self.clipboard = clipboard
+        self.init(
+            content: PlacementContent(clipboard), origin: origin, source: source, predicate: predicate, includeAir: includeAir,
+            repeatCount: repeatCount, step: step, blocks: blocks, creatures: creatures, label: label)
+    }
+
+    package init(
+        content: PlacementContent, origin: BlockPosition, source: CapturedSelection? = nil, predicate: BlockPredicate = .any, includeAir: Bool = true,
+        repeatCount: Int = 1, step: SIMD3<Int> = .zero, blocks: Bool = true, creatures: Bool = true, label: String? = nil
+    ) {
+        self.content = content
         self.origin = origin
         sourceCapture = source
         self.predicate = predicate

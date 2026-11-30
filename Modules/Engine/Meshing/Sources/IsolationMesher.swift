@@ -91,7 +91,7 @@ package enum IsolationMesher {
                 var built = try TerrainMesher.build(column, neighbors: neighbors, materials: materials, check: check)
                 if let objects = materials.objects {
                     built = try ObjectMesher(library: objects, materials: materials).attach(
-                        to: built, column: column, neighbors: neighbors, animate: true, check: check)
+                        to: built, column: column, neighbors: neighbors, check: check)
                 }
                 packet = built
                 rebuilt.insert(address)

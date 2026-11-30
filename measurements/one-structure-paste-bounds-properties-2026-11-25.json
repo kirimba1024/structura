@@ -1,0 +1,454 @@
+{
+  "task": "UNIFY28",
+  "date": "2026-11-25",
+  "status": "completed; targeted scope verified",
+  "decision": "docs/decisions/0714-one-structure-paste-bounds-selection-and-properties.md",
+  "order": "Accepted behavior and four-item plan recorded before implementation; checks run after the complete code/review block.",
+  "behavior": [
+    "One Structures owner for card Paste and Paste file. Editing.pasteStructure reads ordinary files or saved records through FragmentLibrary.readStructure and prepares one StampPlacement before publication.",
+    "Ordinary files use bottom-center anchor, entity-only files use zero, saved records preserve explicit anchors. New copies reset Paste options uniformly; omitted cells, typed NBT, metadata, entities and source bytes retained.",
+    "Cancelled/retired/stale file choices, newer clipboard contents and changed library/workspace/scene inputs cannot publish or place late results. Existing preview/tool remains until preparation succeeds.",
+    "One Bounds editor with Expand to selection using union(current bounds, selection) and common Resize/Trim. File Grow command and EditProposal.growStructure removed; programmatic grow delegates to resizeStructure.",
+    "One Connected blocks command with Volume/Plane and its own axis; one Surface command with On/Above surface. Modes do not change selection until run. Exposed blocks remains separate.",
+    "Legacy Objects section and EntityCreationPanel removed. Creation remains in Paint; exact-path batch NBT is in common Properties / Fields using the existing operation and context/parameter/dependency checks.",
+    "Batch NBT keeps types, foreign fields, UUIDs, omitted/shape/cell masks and passenger behavior. Preview/Immediate/Apply/Undo/Redo/Save and stale navigation/input/selection are covered.",
+    "Workshop readiness waits for fileSelection and data changes without cancelling preparation."
+  ],
+  "verification": {
+    "distinct_debug_methods_passed": 111,
+    "asan_methods_passed": 15,
+    "initial_block": {
+      "command": "./dev test StructureLibraryTests LegacyStructurePreservationTests LitematicGrowthHistoryTests DocumentContextTests UnifiedOperationsWorkflowTests UnifiedLibraryAndShellTests ImportWorkflowTests EditingFileWorkflowTests ClipboardLifetimeTests PlacementIsolationTests EmptyIsolateTests PinnedPlacementWorkflowTests EntityNBTTargetTests PassengerEditingTests AnonymousEntityMoveTests StructureBoundsWorkflowTests EditProposalTests SchematicBoundsTests PreviewResumeContinuityTests WorkspaceNavigationTests DataEntryBoundaryTests MainMenuTests InterfaceTests/testPatternAuditNeighbouringPanelsKeepTheirContentsAndRecordNaturalSize SceneEditingRegressionTests/testImportFromTheFilesPanelReturnsToCursorPlacementWithoutChangingTheDocument UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo",
+      "status": "failed",
+      "pid": 2296,
+      "seconds": 116.897,
+      "started_utc": "20261125T153901.079186Z",
+      "head": "1f88b636d60eaad33a2f07ba7757b10b6d2944df",
+      "source_sha256": "e2d0f014649ab39d82a7457dfa719430f39289d08dc629a53bb99624d9fbf951",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Shell/Tests/BulkNBTWorkflowTests.swift"
+      ],
+      "directory": "<PROJECT>/build/dev/runs/20261125T153901.079186Z-37ead9",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 2305,
+          "seconds": 60.715,
+          "log": "<PROJECT>/build/dev/runs/20261125T153901.079186Z-37ead9/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 13,
+            "passedTests": 13,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 204422295552,
+            "build_bytes": 14252142592,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 2978,
+          "seconds": 55.766,
+          "log": "<PROJECT>/build/dev/runs/20261125T153901.079186Z-37ead9/tests.log",
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 204400488448,
+            "build_bytes": 14252724224,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    "hosted_after_compile_migration": {
+      "command": "./dev test UnifiedOperationsWorkflowTests UnifiedLibraryAndShellTests ImportWorkflowTests EditingFileWorkflowTests ClipboardLifetimeTests PlacementIsolationTests EmptyIsolateTests PinnedPlacementWorkflowTests EntityNBTTargetTests PassengerEditingTests AnonymousEntityMoveTests StructureBoundsWorkflowTests EditProposalTests SchematicBoundsTests PreviewResumeContinuityTests WorkspaceNavigationTests DataEntryBoundaryTests MainMenuTests InterfaceTests/testPatternAuditNeighbouringPanelsKeepTheirContentsAndRecordNaturalSize SceneEditingRegressionTests/testImportFromTheFilesPanelReturnsToCursorPlacementWithoutChangingTheDocument UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo",
+      "status": "failed",
+      "pid": 3281,
+      "seconds": 121.878,
+      "started_utc": "20261125T154254.575577Z",
+      "head": "1f88b636d60eaad33a2f07ba7757b10b6d2944df",
+      "source_sha256": "51d58c632ef9db252198141bcd1cac538d69a3347837a843917983d3c3371646",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Shell/Tests/BulkNBTWorkflowTests.swift"
+      ],
+      "directory": "<PROJECT>/build/dev/runs/20261125T154254.575577Z-2a7ecc",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 3289,
+          "seconds": 121.469,
+          "log": "<PROJECT>/build/dev/runs/20261125T154254.575577Z-2a7ecc/tests.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 98,
+            "passedTests": 95,
+            "failedTests": 3,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(Set([WorldModel.BlockPosition(x: 2, y: 1, z: 1), WorldModel.BlockPosition(x: 1, y: 2, z: 1), WorldModel.BlockPosition(x: 1, y: 1, z: 1)]))\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 87,
+                "testIdentifierString": "UnifiedOperationsWorkflowTests/testConnectedAndSurfaceModesKeepTheirOwnSettingsAndDoNotChangeTheDocument()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/UnifiedOperationsWorkflowTests/testConnectedAndSurfaceModesKeepTheirOwnSettingsAndDoNotChangeTheDocument",
+                "testName": "testConnectedAndSurfaceModesKeepTheirOwnSettingsAndDoNotChangeTheDocument()"
+              },
+              {
+                "failureText": "XCTAssertEqualWithAccuracy failed: (\"61.0\") is not equal to (\"74.66666666666667\") +/- (\"1.0\") - X",
+                "targetName": "StructuraTests",
+                "testIdentifier": 45,
+                "testIdentifierString": "InterfaceTests/testPatternAuditNeighbouringPanelsKeepTheirContentsAndRecordNaturalSize()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testPatternAuditNeighbouringPanelsKeepTheirContentsAndRecordNaturalSize",
+                "testName": "testPatternAuditNeighbouringPanelsKeepTheirContentsAndRecordNaturalSize()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"Optional(WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 0, y: 0, z: 0), upper: WorldModel.BlockPosition(x: 1, y: 1, z: 1)))\") is not equal to (\"Optional(WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: -1, y: -1, z: -1), upper: WorldModel.BlockPosition(x: 1025, y: 2, z: 2)))\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 19,
+                "testIdentifierString": "EditProposalTests/testStructureGrowthUsesDocumentLimitsAndOneUndo()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EditProposalTests/testStructureGrowthUsesDocumentLimitsAndOneUndo",
+                "testName": "testStructureGrowthUsesDocumentLimitsAndOneUndo()"
+              }
+            ]
+          },
+          "storage": {
+            "free_bytes": 204383547392,
+            "build_bytes": 14256533504,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    "two_corrected_methods_and_wait_diagnosis": {
+      "command": "./dev test UnifiedOperationsWorkflowTests/testConnectedAndSurfaceModesKeepTheirOwnSettingsAndDoNotChangeTheDocument EditProposalTests/testStructureGrowthUsesDocumentLimitsAndOneUndo InterfaceTests/testPatternAuditNeighbouringPanelsKeepTheirContentsAndRecordNaturalSize",
+      "status": "failed",
+      "pid": 4308,
+      "seconds": 26.352,
+      "started_utc": "20261125T155113.450491Z",
+      "head": "1f88b636d60eaad33a2f07ba7757b10b6d2944df",
+      "source_sha256": "caaa42330ad39b800a9aea973095c6d7c1fa27456ae40fdea0422db835ccad6d",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261125T155113.450491Z-cdf6d3",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 4511,
+          "seconds": 25.93,
+          "log": "<PROJECT>/build/dev/runs/20261125T155113.450491Z-cdf6d3/tests.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 3,
+            "passedTests": 2,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"nil\") is not equal to (\"Optional(Set([WorldModel.BlockPosition(x: 2, y: 1, z: 1), WorldModel.BlockPosition(x: 1, y: 1, z: 1), WorldModel.BlockPosition(x: 1, y: 2, z: 1)]))\") - Select connected cancelled",
+                "targetName": "StructuraTests",
+                "testIdentifier": 3,
+                "testIdentifierString": "UnifiedOperationsWorkflowTests/testConnectedAndSurfaceModesKeepTheirOwnSettingsAndDoNotChangeTheDocument()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/UnifiedOperationsWorkflowTests/testConnectedAndSurfaceModesKeepTheirOwnSettingsAndDoNotChangeTheDocument",
+                "testName": "testConnectedAndSurfaceModesKeepTheirOwnSettingsAndDoNotChangeTheDocument()"
+              }
+            ]
+          },
+          "storage": {
+            "free_bytes": 204175982592,
+            "build_bytes": 14334881792,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    "final_related_debug": {
+      "command": "./dev test UnifiedOperationsWorkflowTests UnifiedLibraryAndShellTests",
+      "status": "passed",
+      "pid": 4826,
+      "seconds": 15.281,
+      "started_utc": "20261125T155401.570442Z",
+      "head": "1f88b636d60eaad33a2f07ba7757b10b6d2944df",
+      "source_sha256": "5b9eaf5167ee04902dfa5326400b27af1b32da25a197e8b2d2455506dd04e4ee",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261125T155401.570442Z-9bc7e1",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 5000,
+          "seconds": 14.882,
+          "log": "<PROJECT>/build/dev/runs/20261125T155401.570442Z-9bc7e1/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 8,
+            "passedTests": 8,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 204006817792,
+            "build_bytes": 14403878912,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    "asan": {
+      "command": "./dev test --asan LegacyStructurePreservationTests LitematicGrowthHistoryTests DocumentContextTests UnifiedOperationsWorkflowTests UnifiedLibraryAndShellTests/testClosingTheLibraryRejectsALatePasteAndKeepsTheCurrentClipboard",
+      "status": "passed",
+      "pid": 5046,
+      "seconds": 38.638,
+      "started_utc": "20261125T155448.005621Z",
+      "head": "1f88b636d60eaad33a2f07ba7757b10b6d2944df",
+      "source_sha256": "5b9eaf5167ee04902dfa5326400b27af1b32da25a197e8b2d2455506dd04e4ee",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261125T155448.005621Z-d37c2c",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 5054,
+          "seconds": 13.653,
+          "log": "<PROJECT>/build/dev/runs/20261125T155448.005621Z-d37c2c/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 10,
+            "passedTests": 10,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 204005163008,
+            "build_bytes": 14403534848,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        },
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 5205,
+          "seconds": 24.592,
+          "log": "<PROJECT>/build/dev/runs/20261125T155448.005621Z-d37c2c/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 5,
+            "passedTests": 5,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          },
+          "storage": {
+            "free_bytes": 204009205760,
+            "build_bytes": 14403567616,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          }
+        }
+      ]
+    },
+    "scope": "111 unique targeted Debug methods passed across the initial 13 package methods, 98 hosted methods and focused corrections. Final related Debug (8/8) and ASan (10 package + 5 hosted) passed on the same unchanged source snapshot. No clean whole-project, live-input, Release or full-matrix claim.",
+    "source_guard_review": [
+      "Early failed/partial runs also recorded concurrent edits only to Modules/Shell/Tests/BulkNBTWorkflowTests.swift, an unrelated unselected audit test. Their whole-tree changed flag is preserved; functional failures are listed separately.",
+      "After the broad hosted run, only StructureWorkshop.waitUntilReady changed in production code, to avoid cancelling unrelated preparation. The final 8-method Debug set and all 5 hosted ASan methods cover its Structures workflows.",
+      "All 39 task-touched live Swift files match the ASan starting snapshot after completion."
+    ],
+    "changed_task_files_since_broad_run": [
+      "Modules/Features/Workshop/Composition/StructureWorkshop.swift",
+      "Modules/Shell/Tests/UnifiedOperationsWorkflowTests.swift",
+      "Modules/Shell/Tests/InterfaceTests.swift",
+      "Modules/Shell/Tests/EditProposalTests.swift"
+    ],
+    "current_task_source_hashes_match_asan": true,
+    "retention": "Compact run results and actual source hashes captured before shared five-run pruning; build run directories may no longer be retained.",
+    "queue": "Existing tools/dev.py and shared runner/lock; runtime blocking flock wait only when another chat owned the runner. No second build, persistent runner modification or private cache.",
+    "quick_gate": {
+      "command": "./dev check --quick",
+      "status": "passed",
+      "pid": 6243,
+      "seconds": 45.156,
+      "head": "aa8aae4afad94bcd7349a814495b65560b806df3",
+      "source_sha256": "5b9eaf5167ee04902dfa5326400b27af1b32da25a197e8b2d2455506dd04e4ee",
+      "sources_unchanged": true,
+      "directory": "<PROJECT>/build/dev/runs/20261125T155749.571512Z-d4740a",
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 6249,
+          "seconds": 0.034,
+          "log": "<PROJECT>/build/dev/runs/20261125T155749.571512Z-d4740a/repository-policy.log"
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 6251,
+          "seconds": 6.247,
+          "log": "<PROJECT>/build/dev/runs/20261125T155749.571512Z-d4740a/source-format.log"
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 6492,
+          "seconds": 7.86,
+          "log": "<PROJECT>/build/dev/runs/20261125T155749.571512Z-d4740a/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 6495,
+          "seconds": 0.367,
+          "log": "<PROJECT>/build/dev/runs/20261125T155749.571512Z-d4740a/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 6496,
+          "seconds": 30.109,
+          "log": "<PROJECT>/build/dev/runs/20261125T155749.571512Z-d4740a/tool-tests.log"
+        }
+      ]
+    }
+  },
+  "retries": [
+    {
+      "reason": "Initial hosted compilation found one obsolete .objects enum value in a layout test after removing the legacy section. Package checks had already passed; removed the stale value and continued hosted checks."
+    },
+    {
+      "reason": "The migrated shared-draft test reused a local context name and still expected the removed Inventory shortcut. Renamed the local variable and asserted the canonical Properties entry; no production behavior changed.",
+      "run": {
+        "command": "./dev test UnifiedOperationsWorkflowTests UnifiedLibraryAndShellTests ImportWorkflowTests EditingFileWorkflowTests ClipboardLifetimeTests PlacementIsolationTests EmptyIsolateTests PinnedPlacementWorkflowTests EntityNBTTargetTests PassengerEditingTests AnonymousEntityMoveTests StructureBoundsWorkflowTests EditProposalTests SchematicBoundsTests PreviewResumeContinuityTests WorkspaceNavigationTests DataEntryBoundaryTests MainMenuTests InterfaceTests/testPatternAuditNeighbouringPanelsKeepTheirContentsAndRecordNaturalSize SceneEditingRegressionTests/testImportFromTheFilesPanelReturnsToCursorPlacementWithoutChangingTheDocument UserConvenienceTests/testImportedPlacementRotatesAndMirrorsBeforeOneApplyAndUndo",
+        "status": "failed",
+        "pid": 3193,
+        "seconds": 15.419,
+        "started_utc": "20261125T154154.183214Z",
+        "head": "1f88b636d60eaad33a2f07ba7757b10b6d2944df",
+        "source_sha256": "c4948ee28cc60310a674ec88651e98ae1f1390b72b3563462498a486b419a514",
+        "sources_unchanged": false,
+        "changed_sources": [
+          "Modules/Shell/Tests/BulkNBTWorkflowTests.swift"
+        ],
+        "directory": "<PROJECT>/build/dev/runs/20261125T154154.183214Z-38ae5d",
+        "steps": [
+          {
+            "name": "tests",
+            "status": "failed",
+            "pid": 3201,
+            "seconds": 15.022,
+            "log": "<PROJECT>/build/dev/runs/20261125T154154.183214Z-38ae5d/tests.log",
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            },
+            "storage": {
+              "free_bytes": 204388327424,
+              "build_bytes": 14255411200,
+              "minimum_free_bytes": 32212254720,
+              "maximum_build_bytes": 21474836480
+            }
+          }
+        ]
+      }
+    },
+    {
+      "reason": "Bounds test had not refreshed document presentation before using the new editor. The old pose layout test assumed fixed widths/one row and stale revision after direct edits. Updated fixture readiness and checked equal readable fields, whole rotation groups, containment and current analysis."
+    },
+    {
+      "reason": "The new selection-mode test called settleCurrentAction, which deliberately cancels preparation. Changed its wait to waitForDataChange and made Workshop.waitUntilReady wait for fileSelection/data without cancellation. Final 8 Debug and 15 ASan checks passed; no timeout or source/data guard was disabled."
+    }
+  ],
+  "snapshot": {
+    "head": "aa8aae4afad94bcd7349a814495b65560b806df3",
+    "scoped_diff_sha256": "9c18666e1dc3be0fb1c154eff0a0bfbf33384934a5cbf5fa699595bf1fb85841",
+    "source_sha256": {
+      "Modules/Engine/Document/Sources/EditProposal.swift": "e5ec037b354c98b116c52f89e9f26d983cb1a64da3dae500663caf9d85e4d715",
+      "Modules/Engine/Document/Sources/WorldGrowth.swift": "d8bafe3d7d0c18f1812a359ca1d64057bc64a8dd14294321437bd4a68b4f09b2",
+      "Modules/Engine/WorldFiles/Sources/FragmentLibrary.swift": "011bffbc9e0bc69dada4116cdd993f9f2092673090d76fed36aafea7bf827464",
+      "Modules/Features/Editing/Sources/EditingFileOperations.swift": "88b2bbdfba68a95842f48cca46649ad44aff0facdb09084780645d45a9011f6b",
+      "Modules/Features/Editing/Sources/EditingFragments.swift": "d8050d7ee1589040e08491ab4904e683fbf1371169777b30b123b081e4467adb",
+      "Modules/Features/Editing/Sources/EditingSelectionModel.swift": "8d1bc5040fa38a00f05fe9e9c81b4d98a3723904ec21bb157eafe72f1e4fa06e",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "4373330e4a94b42ba43c08b34b31242ef760cdb1794509e590b0d6a1a2124792",
+      "Modules/Features/Editing/Sources/EditingBrush.swift": "a8d71753d50cf5cdd65ed63150496fe355e2d248ed8c50d81630fa8b172508f5",
+      "Modules/Features/Editing/Sources/EditingStructureBounds.swift": "d74a1854ef3c9c34f4a0b5696c32380329ff63faab603527e3ca38152d52272f",
+      "Modules/Features/Editing/Sources/EditingExports.swift": "110aed2e423c7109eeb984e1c25f6f9aa6bceab597d842e14038bd4b002f8996",
+      "Modules/Features/Editing/Sources/EditingEntities.swift": "99a730319ef3b9ebcbc31e9ea3117b9a963aa85ed2d9cf77cf8110772cbb511a",
+      "Modules/Features/Editing/Composition/ClipboardPanel.swift": "5a5d765d6677d3a3243b2dc4617ba3e456b2054c4a0721ed7e10119db43325a1",
+      "Modules/Features/Editing/Composition/FilesWorkspace.swift": "6347285d7538960fa95e9c9862e4543db4cd66ad601c3271a99458588249dea2",
+      "Modules/Features/Editing/Composition/SelectionEditor.swift": "cdf604e9b894a58155b63d2cd3980f7d6d3f46786a411d31eeeaf2d031f8cc35",
+      "Modules/Features/Editing/Composition/StructureBoundsPanel.swift": "d94ee191eaf69135f09c5c15a928d0fef71a9d6c50c20409d275264fdf2995d9",
+      "Modules/Features/Editing/Composition/ToolWorkspace.swift": "716d6d11111180dd72cfe5466ff363570bcfaa4d13d8f58417f1085f5c24f318",
+      "Modules/Features/Editing/Composition/EditingPanel.swift": "903e1d41d8e60ff321cfd00aa2bb7037ef49c754883365ed5ddfe6dad302e2b1",
+      "Modules/Features/Workshop/Composition/StructureCollectionPanel.swift": "344bcf8b472cef37e73721b60f126cb249931f7ec215a63224aae615381e1e2b",
+      "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "0bcaeed7eda86e5fe6e06b5d604d73ca1cf89d59fa4489973f6c636518824f0c",
+      "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "1d43c688ad0e0b6d901c991c7fa5193d2ee3faa937ace85368d488550e6fd968",
+      "Modules/Features/DataEditing/Composition/SelectedNBTChangesPanel.swift": "fdac2a7759d79d8b604b66fa4eed0cc5dded19c158bd7b560340154199f571e9",
+      "Modules/Shell/Sources/App/WorkspaceFiles.swift": "b0e21c330ab4f5855bc6f4899a8f1b569bc06cb20c2968f6591aa66cfcf094bc",
+      "Modules/Shell/Sources/App/WorkspaceEditing.swift": "40f59f785c0089a575c1fc66d763582d3bf5b1499fe3df9929f27950e3d29041",
+      "Modules/Shell/Sources/App/ApplicationMenu.swift": "0bf31a4556a183709386cfc0a9f0d7156349596fad3b790aacf6fca45d541988",
+      "Modules/Shell/Tests/UnifiedOperationsWorkflowTests.swift": "a97df156805596acb17682f5fd9697e2b00618204a3fb054ce708f4fb1e436d4",
+      "Modules/Shell/Tests/ClipboardLifetimeTests.swift": "add96b695a66ffa240444b77627a9356cd882a861a18ad3df5bdf4ba2662341c",
+      "Modules/Shell/Tests/EditingFileWorkflowTests.swift": "36f9f601ebeb8f44f081fb0bfca8c87e882072d5bd1f6a0779dec71c322e510f",
+      "Modules/Shell/Tests/EmptyIsolateTests.swift": "31e60d0101334ec7ab9f1895399be194888c3618d7240600c1082b7817c3e2db",
+      "Modules/Shell/Tests/ImportWorkflowTests.swift": "57f9875d7d29e125e23e65262461b242e817edcf8e48c392c9c353c875de54ec",
+      "Modules/Shell/Tests/PinnedPlacementWorkflowTests.swift": "4f7aface4421a09303b312bf46b0fb7551c9bb456affdf8b9e5fd1d25cfaa667",
+      "Modules/Shell/Tests/PlacementIsolationTests.swift": "595dc2b5bd2bff444be63fd07a99d3b87a60988892de062a9d8e6a4c60fd7dfb",
+      "Modules/Shell/Tests/SceneEditingRegressionTests.swift": "e68f697810518f9505ac276fb88673bda4a230f375229d284e544fdb82f863e9",
+      "Modules/Shell/Tests/UserConvenienceTests.swift": "553484b786fe11a097a3238ff425b917aec7b17bb9dbf8da7fddbc90ab66241c",
+      "Modules/Shell/Tests/WorkspaceNavigationTests.swift": "dc3676526ca07c5f5f02eedbb77472eadc0e31e840c4973f68376c7e8033e84f",
+      "Modules/Shell/Tests/DataEntryBoundaryTests.swift": "f147ad1a0c2a62fbb1fa1c72c3dbc927861fda8c7395c939370fcedb0da9d452",
+      "Modules/Shell/Tests/InterfaceTests.swift": "56484105664dd6d39e825d187a710693c80ca4a4399cd24eaaf3cd9c03925917",
+      "Modules/Shell/Tests/SchematicBoundsTests.swift": "4c20be8de298038d92ad71fdbfb65c9c7349c0462e5405e23c65e01106e696c1",
+      "Modules/Shell/Tests/PreviewResumeContinuityTests.swift": "e054df1b293714556c436b2f5c6c71d94b4fab1653cd6e6a35293bdfccb45bf3",
+      "Modules/Shell/Tests/EditProposalTests.swift": "e788c0c27a1e045e7e5b7f3d5993ba7e8936d26b28f75259ca953190db476c05"
+    },
+    "removed_paths": [
+      "Modules/Features/Editing/Composition/EntityCreationPanel.swift"
+    ]
+  },
+  "resources": {
+    "jobs": 2,
+    "cache": "Existing shared build/dev/derived caches; no clones, source copies, new scratch paths, dependencies or downloads.",
+    "preflight": "About 190 GiB free; build about 13.3 GiB. Existing runner enforced 30 GiB free / 20 GiB build before heavy steps.",
+    "source_writes": "Only temporary fixture structures/worlds and saved-copy records; no user world or source migration.",
+    "retained": "Compact JSON/source hashes and bounded runner logs; successful xcresults removed by runner.",
+    "cleanup": "Own failed xcresults removed after extracting compact failure details, or already pruned by shared retention; useful shared caches kept."
+  },
+  "limitations": [
+    "Headless/offscreen verification only; no visible windows, physical clicks/focus acceptance, Release or full matrix.",
+    "Other chats' work and their validation remain outside this task."
+  ],
+  "static_checks": [
+    "git diff --check passed",
+    "python3 tools/agent-map.py --check passed",
+    "docs/plan.md: 59 lines, below 12 KiB",
+    "./dev check --quick passed: repository policy, source format, architecture, module map, tool tests"
+  ]
+}

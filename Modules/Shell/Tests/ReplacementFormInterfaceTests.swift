@@ -23,7 +23,14 @@ import XCTest
         for size in [CGSize(width: 1040, height: 480), CGSize(width: 1280, height: 800)] {
             let form = FormHost(WorkspaceToolDock(session: session, editing: editing).workspaceToolLayout(in: session), size: size)
             defer { form.close() }
-            await waitForLayout(form.host)
+            await waitForLayout(
+                form.host,
+                when: {
+                    guard form.host.bounds.size == size, let context = session.sceneOverlayFrames["overlay.context"],
+                        let row = session.sceneOverlayFrames["overlay.tools"]
+                    else { return false }
+                    return !context.isEmpty && !row.isEmpty
+                })
             let before = try target("Preview replacement\n", in: form.host)
             let original = before.convert(before.bounds, to: form.host)
             XCTAssertTrue(form.host.bounds.contains(original))
@@ -39,9 +46,11 @@ import XCTest
             XCTAssertTrue(form.host.bounds.contains(closeRect))
             XCTAssertEqual(help.filter { $0.hasPrefix("Close replacement controls") }.count, 1)
             XCTAssertEqual(close.toolTip, close.accessibilityHelp())
-            let context = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"])
-            XCTAssertEqual(context.minX, 48, accuracy: 1)
-            XCTAssertEqual(context.minY, 52, accuracy: 1)
+            let context = try XCTUnwrap(session.sceneOverlayFrames["overlay.context"], "Replace did not register its frame at \(size)")
+            let select = try target("Select\n", in: form.host)
+            let row = try XCTUnwrap(session.sceneOverlayFrames["overlay.tools"])
+            XCTAssertEqual(context.minX, select.convert(select.bounds, to: form.host).minX, accuracy: 1)
+            XCTAssertGreaterThan(context.minY, row.maxY)
             editing.materialModel.replacement.blockIdentifier = "minecraft:dirt"
             editing.proposeReplacement()
             await editing.previewWork.wait()
@@ -71,6 +80,60 @@ import XCTest
         await session.shutdown()
     }
 
+    func testMaterialReplacementHidesClearInsideAndPreservesTheShellInterior() async throws {
+        let fixture = try EditorFeedbackFixture(floorHeight: 2)
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let area = BlockSelection(.init(x: 4, y: 0, z: 4), .init(x: 7, y: 2, z: 6))
+        let original = try await editing.document.readSelection(area)
+        editing.setApplyImmediately(false)
+        editing.select(area)
+        editing.selectionModel.shape = .shell
+        editing.chooseReplacementSource("minecraft:stone")
+        editing.materialModel.replacement.blockIdentifier = "minecraft:dirt"
+        editing.materialModel.replacement.clearInside = true
+        session.openReplacement()
+        let form = FormHost(ReplaceSelectionPanel(session: session, editing: editing), size: CGSize(width: Appearance.panelWidth, height: 480))
+        defer { form.close() }
+        let hasClearInside: @MainActor () -> Bool = {
+            self.descendants(form.host).contains { ($0 as? HoverHintTarget)?.accessibilityHelp()?.hasPrefix("Clear inside\n") == true }
+        }
+        await waitForLayout(form.host, when: hasClearInside)
+        XCTAssertTrue(hasClearInside())
+        XCTAssertEqual(editing.replacementSourceMatch, .exactState)
+        editing.proposeReplacement()
+        await editing.previewWork.wait()
+        let exact = try XCTUnwrap(try editing.preview?.validatedEdits().first)
+        XCTAssertTrue(exact.clearInside)
+
+        editing.setReplacementSourceMatch(.material)
+        await waitForLayout(form.host, when: { !hasClearInside() })
+        await editing.previewWork.wait()
+        XCTAssertFalse(hasClearInside())
+        XCTAssertTrue(editing.materialModel.replacement.clearInside)
+        XCTAssertTrue(editing.canApplyPreview, editing.previewDetail)
+        let material = try XCTUnwrap(try editing.preview?.validatedEdits().first)
+        XCTAssertEqual(material.materialReplacement?.name, "minecraft:dirt")
+        XCTAssertEqual(material.shape, .shell)
+        XCTAssertFalse(material.clearInside)
+
+        editing.apply()
+        await editing.waitForAction()
+        let after = try await editing.document.readSelection(area)
+        XCTAssertEqual(after.state(.zero)?.name, "minecraft:dirt")
+        XCTAssertEqual(after.state(.init(x: 2, y: 1, z: 1))?.name, "minecraft:stone")
+        XCTAssertEqual(after.state(.init(x: 1, y: 1, z: 1))?.name, "minecraft:chest")
+        XCTAssertFalse(original.objects.isEmpty)
+        XCTAssertEqual(after.objects, original.objects)
+        editing.setReplacementSourceMatch(.exactState)
+        await waitForLayout(form.host, when: hasClearInside)
+        XCTAssertTrue(hasClearInside())
+        XCTAssertTrue(editing.materialModel.replacement.clearInside)
+        await session.shutdown()
+    }
+
     func testPaintKeepsItsMainControlsAndCatalogStartWhenGeometryAndSettingsChange() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -80,7 +143,7 @@ import XCTest
         session.choosePointerTool(.paint)
         let form = FormHost(WorkspaceToolDock(session: session, editing: editing).workspaceToolLayout(in: session), size: CGSize(width: 1040, height: 480))
         defer { form.close() }
-        await waitForLayout(form.host)
+        await waitForLayout(form.host, when: { session.sceneOverlayFrames["overlay.context.catalog"] != nil })
         let control = try target("Place blocks\n", in: form.host)
         let mode = control.convert(control.bounds, to: form.host)
         let catalog = try XCTUnwrap(session.sceneOverlayFrames["overlay.context.catalog"])
@@ -103,25 +166,31 @@ import XCTest
         await session.shutdown()
     }
 
-    func testExtendLayerKeepsTheSelectionSceneAndItsCommandVisibleInTheSmallViewport() async throws {
+    func testPasteOptionsKeepTheSelectionSceneAndRepeatedCopyControlsVisibleInTheSmallViewport() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         editing.select(.init(.init(x: 8, y: 0, z: 3), .init(x: 10, y: 0, z: 4)))
-        session.openTools(.extrusion)
+        editing.copy()
+        await editing.waitForAction()
+        try await acceptPasteOptions(.init(includeAir: false, copies: 129, step: SIMD3(0, 1, 0)), for: .clipboard, in: editing)
+        session.openPasteOptions(for: .clipboard)
+        XCTAssertTrue(session.pasteOptionsShown)
+        XCTAssertEqual(session.pasteOptionsSource, .clipboard)
         for size in [CGSize(width: 1040, height: 480), CGSize(width: 1440, height: 900)] {
             let form = FormHost(WorkspaceToolDock(session: session, editing: editing).workspaceToolLayout(in: session), size: size)
             defer { form.close() }
             for immediate in [false, true] {
                 editing.setApplyImmediately(immediate)
-                await waitForLayout(form.host)
-                let command = try target(immediate ? "Extend blocks\n" : "Preview extension\n", in: form.host)
+                await waitForLayout(form.host, when: { form.host.bounds.size == size && session.sceneOverlayFrames["overlay.context"] != nil })
+                let command = try target("Use options\n", in: form.host)
                 XCTAssertTrue(form.host.bounds.contains(command.convert(command.bounds, to: form.host)))
                 XCTAssertEqual(command.visibleRect.height, command.bounds.height, accuracy: 1)
                 let hints = descendants(form.host).compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() }
-                XCTAssertTrue(hints.contains { $0.hasPrefix("Extension direction") })
+                XCTAssertTrue(hints.contains { $0.hasPrefix("Copies\n") })
+                XCTAssertTrue(hints.contains { $0.hasPrefix("Copy step") })
                 XCTAssertFalse(hints.contains { $0.hasPrefix("Nudge") })
                 XCTAssertTrue(session.canPickScene)
                 XCTAssertNotNil(editing.overlay)
@@ -203,32 +272,21 @@ import XCTest
         await parent.shutdown()
     }
 
-    func testRayAndVisibleSampleChooseTheSameSinglePaintMaterialAndCopyOptionsKeepTheBrush() async throws {
+    func testCopyOptionsKeepTheClipboardBrush() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
-        editing.choose(.init(x: 1, y: 0, z: 2), extending: false)
-        await editing.waitForSelection()
-        session.useSelectedBlockForPainting()
-        let identifier = editing.materialModel.blockIdentifier
-        session.choosePointerTool(.select)
-        editing.brushModel.placeBlocks = false
-        session.pickSceneMaterial(fixture.ray(1.5))
-        await editing.waitForAction()
-        XCTAssertEqual(session.selectedPointerTool, .paint)
-        XCTAssertTrue(editing.brushModel.placeBlocks)
-        XCTAssertEqual(editing.materialModel.blockIdentifier, identifier)
         editing.retainClipboard(fixture.value)
         editing.paste(stamping: true)
         await editing.waitForDataChange()
         XCTAssertTrue(editing.isStamping)
-        session.openCopyOptions()
-        XCTAssertTrue(session.copyOptionsShown)
+        session.openPasteOptions()
+        XCTAssertTrue(session.pasteOptionsShown)
         XCTAssertTrue(editing.isStamping)
         session.escapeWorkspace()
-        XCTAssertFalse(session.copyOptionsShown)
+        XCTAssertFalse(session.pasteOptionsShown)
         XCTAssertTrue(editing.isStamping)
         let history = await editing.document.history()
         XCTAssertTrue(history.entries.isEmpty)

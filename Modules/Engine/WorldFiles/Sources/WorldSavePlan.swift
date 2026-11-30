@@ -50,21 +50,19 @@ package struct WorldSavePlan: Sendable {
         for (index, address) in addresses.enumerated() {
             progress(LoadingStep(title: "Preparing changed columns", completed: index, total: addresses.count))
             try Task.checkCancellation()
-            let existing = try reader.documentSource(address)
+            let existing = try reader.documentInput(address)
             let vacant = (view.created[address]?.dataVersion ?? view.originallyAbsent[address]).map { DocumentSource.vacant(address, version: $0) }
-            guard let source = existing ?? vacant, source.digest == sources[address] else {
+            guard let source = existing?.document ?? vacant, source.digest == sources[address] else {
                 throw WorldError.invalid("The world changed at \(address.x), \(address.z); no files were saved")
             }
             if removed.contains(address) {
                 poiSources.updateValue(try reader.source(address, folder: "poi")?.digest, forKey: address)
                 continue
             }
-            let input = try reader.source(address)
             let originalRoot: NBT
-            let originalData = try input.map(AnvilReader.payload)
-            if let originalData {
-                var nbt = NBTReader(originalData)
-                originalRoot = try nbt.read()
+            let originalData = existing?.payload
+            if let root = existing?.root {
+                originalRoot = root
             } else {
                 let info = try reader.growthVersion()
                 originalRoot = try AnvilWriter.emptyRoot(source.column, dimension: info.dimension, height: info.height, biomes: reader.creationBiomes())
@@ -264,12 +262,13 @@ package struct WorldSavePlan: Sendable {
         let writes = try AnvilWriter.prepare(entityChanges, to: folder, removing: removed.union(entityRemoved), regionOrder: entityRegionOrder)
         for write in writes { try write.check() }
         if atomicEntities {
-            let stage = try DirectoryStage(folder)
+            let stage = try DirectoryStage(folder) {
+                for write in writes { try write.check() }
+            }
             defer { try? stage.discard() }
             for write in writes {
-                try FileWrite(file: stage.directory.appendingPathComponent(write.file.lastPathComponent), data: write.data, expected: write.expected).install()
+                try write.staged(in: stage.directory).install()
             }
-            for write in writes { try write.check() }
             try stage.exchange()
             try stage.discard()
         } else {

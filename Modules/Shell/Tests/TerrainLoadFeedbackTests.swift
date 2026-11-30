@@ -29,6 +29,27 @@ import XCTest
         let corrupt = TerrainCoordinator.addresses(around: SIMD3(504, 30, 8), radius: 512).filter { (32..<64).contains($0.x) && (0..<32).contains($0.z) }
         XCTAssertEqual(failed.failed, corrupt.count)
         XCTAssertEqual(session.progress, 1)
+        session.camera.speed = 512
+        let failedView = SceneLoadingState(session: session)
+        XCTAssertTrue(failedView.canRetryTerrain)
+        let missing = fixture.world.appendingPathComponent("missing-world")
+        session.open(missing, kind: .world)
+        XCTAssertFalse(SceneLoadingState(session: session).canRetryTerrain)
+        session.cancelOpening()
+        await session.waitForOpening()
+        XCTAssertTrue(session.coordinator === coordinator)
+        XCTAssertEqual(session.flightSpeed, 512)
+        XCTAssertTrue(SceneLoadingState(session: session).canRetryTerrain)
+        session.open(missing, kind: .world)
+        await session.waitForOpening()
+        XCTAssertNotNil(session.openingFailure)
+        XCTAssertTrue(session.coordinator === coordinator)
+        XCTAssertEqual(session.flightSpeed, 512)
+        session.dismissOpeningFailure()
+        let retained = SceneLoadingState(session: session)
+        XCTAssertEqual(retained.title, "Terrain incomplete")
+        XCTAssertEqual(retained.messages, failedView.messages)
+        XCTAssertTrue(retained.canRetryTerrain)
         XCTAssertEqual(session.loading?.snapshot.outcome, .failed)
         XCTAssertEqual(session.terrainLoading?.snapshot.outcome, .failed)
         XCTAssertNil(failed.completeRadiusMilliseconds)
@@ -66,6 +87,16 @@ import XCTest
         print(
             "TERRAIN_FAILURE requested=\(failed.requested) loaded=\(failed.loaded) missing=\(failed.missing) failed=\(failed.failed) messages=\(failed.errors.count) retried_loaded=\(retried.loaded)"
         )
+        let replacement = try makeTestWorld()
+        defer { try? FileManager.default.removeItem(at: replacement) }
+        let level: NBT = .compound(["Data": .compound(["DataVersion": .int(3955), "SpawnX": .int(8), "SpawnY": .int(32)])])
+        try Deflater.encode(NBTWriter.encode(level), gzip: true).write(to: replacement.appendingPathComponent("level.dat"))
+        session.open(replacement, preparedMaterials: try XCTUnwrap(session.sceneMaterials), kind: .world)
+        await session.waitForOpening()
+        XCTAssertNil(session.openingFailure)
+        XCTAssertFalse(session.coordinator === coordinator)
+        XCTAssertEqual(session.flightSpeed, 64)
+        XCTAssertEqual(session.camera.position, SIMD3(8, 40, 0))
         await session.shutdown()
     }
 }

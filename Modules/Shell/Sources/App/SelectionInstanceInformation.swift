@@ -8,6 +8,17 @@ struct SelectionInstanceInformation: Sendable {
     let facts: [ResourceKnowledge.Fact]
     let resource: WikiSchema.Resource?
 
+    static func wikiResource(_ value: NBT?, entity: Bool = false, player: Bool = false, state: BlockState? = nil) -> WikiSchema.Resource? {
+        if player { return .init(resourceID: "minecraft:player", kind: .entity) }
+        if entity, let type = value?["id"]?.text {
+            if type == "minecraft:item", let id = (value?["Item"] ?? value?["item"])?["id"]?.text {
+                return .init(resourceID: id, kind: .item)
+            }
+            return .init(resourceID: type, kind: .entity)
+        }
+        return state.map { .init(resourceID: $0.name, kind: .block) }
+    }
+
     static func read(_ root: NBT, entities: Bool, player: Bool = false, state: BlockState? = nil, dataVersion: Int) throws -> Self {
         let roots = entities ? root["Entities"]?.items ?? [] : [root]
         if entities, roots.count != 1 {
@@ -31,16 +42,7 @@ struct SelectionInstanceInformation: Sendable {
         var facts: [ResourceKnowledge.Fact] = []
         let type = value["id"]?.text
         let item = value["Item"] ?? value["item"]
-        let resource: WikiSchema.Resource?
-        if player {
-            resource = .init(resourceID: "minecraft:player", kind: .entity)
-        } else if entities, type == "minecraft:item", let id = item?["id"]?.text {
-            resource = .init(resourceID: id, kind: .item)
-        } else if entities, let type {
-            resource = .init(resourceID: type, kind: .entity)
-        } else {
-            resource = state.map { .init(resourceID: $0.name, kind: .block) }
-        }
+        let resource = wikiResource(value, entity: entities, player: player, state: state)
         if let state {
             facts.append(.init(title: "Block", text: state.name))
             for key in state.properties.keys.sorted() { facts.append(.init(title: key, text: state.properties[key]!)) }

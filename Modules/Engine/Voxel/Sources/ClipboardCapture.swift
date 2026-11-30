@@ -67,24 +67,30 @@ package enum ClipboardCapture {
         }
     }
 
+    package static func blockDataVersion(in columns: [ColumnAddress: ChunkColumn]) throws -> Int {
+        let versions = Set(columns.values.map(\.dataVersion))
+        guard versions.count == 1, let version = versions.first, version > 0, version <= Int32.max else {
+            throw WorldError.invalid("Copied columns must have one known DataVersion; version conversion is not supported")
+        }
+        return version
+    }
+
     package static func read(
         _ selection: BlockSelection, columns: [ColumnAddress: ChunkColumn], includingExternalEntities: Bool = false,
-        includingEntities: Bool = true, requireUniformEntityVersion: Bool = false, scope: ObjectAnchors.Scope = .structure,
+        includingEntities: Bool = true, requireUniformEntityVersion: Bool = false, omittingUnavailableColumns: Bool = false,
+        scope: ObjectAnchors.Scope = .structure,
         check: @Sendable () throws -> Void = {}
     ) throws
         -> BlockClipboard
     {
         try check()
-        let versions = Set(columns.values.map(\.dataVersion))
-        guard versions.count == 1, let version = versions.first, version > 0, version <= Int32.max else {
-            throw WorldError.invalid("Copied columns must have one known DataVersion; version conversion is not supported")
-        }
+        let version = try blockDataVersion(in: columns)
         let size = selection.dimensions
         var palette: [BlockState] = []
         var lookup: [BlockState: UInt32] = [:]
         var indices: [UInt32] = []
         var objects: [BlockEntity] = []
-        var remaps: [SIMD3<Int>: [UInt32?]] = [:]
+        var remaps: [ColumnAddress: [UInt32?]] = [:]
         var missingAir: UInt32?
         func mapped(_ state: BlockState) -> UInt32 {
             if state.isOmitted { return BlockClipboard.omitted }
@@ -96,24 +102,47 @@ package enum ClipboardCapture {
         }
         indices.reserveCapacity(selection.volume)
         for y in selection.lower.y...selection.upper.y {
+            if y & 15 == 0 { remaps.removeAll(keepingCapacity: true) }
+            let section = y >> 4
+            let layer = (y & 15) * 256
             for z in selection.lower.z...selection.upper.z {
-                for x in selection.lower.x...selection.upper.x {
-                    if indices.count & 4095 == 0 { try check() }
-                    let p = BlockPosition(x: x, y: y, z: z)
-                    guard let column = columns[p.column] else { throw WorldError.invalid("The copied region is not fully available") }
-                    if let page = column.sections[p.section] {
-                        let source = Int(page.indices[p.index])
-                        let key = SIMD3(p.column.x, p.section, p.column.z)
-                        if let index = remaps[key]?[source] {
-                            indices.append(index)
+                let columnZ = z >> 4
+                let row = layer + (z & 15) * 16
+                var x = selection.lower.x
+                while x <= selection.upper.x {
+                    let columnX = x >> 4
+                    let end = min(selection.upper.x, (columnX << 4) + 15)
+                    let count = end - x + 1
+                    let start = row + (x & 15)
+                    x = end + 1
+                    if (indices.count & 4095) + count >= 4096 { try check() }
+                    let address = ColumnAddress(x: columnX, z: columnZ)
+                    guard let column = columns[address] else {
+                        guard omittingUnavailableColumns else { throw WorldError.invalid("The copied region is not fully available") }
+                        indices.append(contentsOf: repeatElement(BlockClipboard.omitted, count: count))
+                        continue
+                    }
+                    if let page = column.sections[section] {
+                        if let uniform = page.indices.uniformValue {
+                            let index = mapped(page.palette[Int(uniform)])
+                            indices.append(contentsOf: repeatElement(index, count: count))
                         } else {
-                            let index = mapped(page.palette[source])
-                            remaps[key, default: Array(repeating: nil, count: page.palette.count)][source] = index
-                            indices.append(index)
+                            var remap = remaps.removeValue(forKey: address) ?? Array(repeating: nil, count: page.palette.count)
+                            for offset in start..<(start + count) {
+                                let source = Int(page.indices[offset])
+                                if let index = remap[source] {
+                                    indices.append(index)
+                                } else {
+                                    let index = mapped(page.palette[source])
+                                    remap[source] = index
+                                    indices.append(index)
+                                }
+                            }
+                            remaps[address] = remap
                         }
                     } else {
                         if missingAir == nil { missingAir = mapped(.air) }
-                        indices.append(missingAir!)
+                        indices.append(contentsOf: repeatElement(missingAir!, count: count))
                     }
                 }
             }

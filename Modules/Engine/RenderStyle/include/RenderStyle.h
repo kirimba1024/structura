@@ -5,11 +5,13 @@
 typedef metal::float2 RenderFloat2;
 typedef metal::float4 RenderFloat4;
 typedef metal::uint4 RenderUInt4;
+typedef metal::int4 RenderInt4;
 #else
 #include <simd/simd.h>
 typedef simd_float2 RenderFloat2;
 typedef simd_float4 RenderFloat4;
 typedef simd_uint4 RenderUInt4;
+typedef simd_int4 RenderInt4;
 #endif
 
 #ifdef __METAL_VERSION__
@@ -26,8 +28,6 @@ typedef enum STRUCTURA_CLOSED_ENUM RenderMaterialKind : unsigned int {
 } RenderMaterialKind;
 
 #undef STRUCTURA_CLOSED_ENUM
-
-enum { RenderHurtOriginalAlpha = 178 };
 
 enum {
     RenderVolumeEnvelope = 1,
@@ -64,6 +64,10 @@ typedef struct {
     RenderFloat4 color;
 } RenderPreviewVertex;
 typedef struct {
+    RenderInt4 origin;
+    RenderFloat4 fraction;
+} RenderPreviewSpace;
+typedef struct {
     unsigned int cell;
     float height;
     float temperature;
@@ -82,8 +86,6 @@ typedef struct {
     RenderFloat4 isolationUpper;
     RenderFloat4 viewport;
     RenderFloat4 previewRotation;
-    RenderFloat4 modelReaction;
-    RenderFloat4 modelPivot;
     unsigned int flags;
     unsigned int daylightLevel;
     unsigned int animationPhase;
@@ -141,13 +143,23 @@ STRUCTURA_ASSERT_SIZE(RenderModelQuad, 96);
 STRUCTURA_ASSERT_SIZE(RenderObjectQuad, 112);
 STRUCTURA_ASSERT_SIZE(RenderPartTransform, 48);
 STRUCTURA_ASSERT_SIZE(RenderPreviewVertex, 48);
+STRUCTURA_ASSERT_SIZE(RenderPreviewSpace, 32);
 STRUCTURA_ASSERT_SIZE(RenderWeatherColumn, 16);
-STRUCTURA_ASSERT_SIZE(RenderCameraFrame, 240);
+STRUCTURA_ASSERT_SIZE(RenderCameraFrame, 208);
 STRUCTURA_ASSERT_SIZE(RenderSelectionUniforms, 64);
 STRUCTURA_ASSERT_SIZE(RenderAtmosphereUniforms, 160);
 STRUCTURA_ASSERT_SIZE(RenderEffectUniforms, 48);
 STRUCTURA_ASSERT_SIZE(RenderMapUniforms, 32);
 #undef STRUCTURA_ASSERT_SIZE
+
+static inline RenderFloat4 RenderPreviewTranslation(RenderPreviewSpace space, RenderInt4 faceOrigin) {
+#ifdef __METAL_VERSION__
+    RenderFloat4 translation = RenderFloat4(space.origin + faceOrigin);
+#else
+    RenderFloat4 translation = __builtin_convertvector(space.origin + faceOrigin, RenderFloat4);
+#endif
+    return translation + space.fraction;
+}
 
 #ifdef __METAL_VERSION__
 #define STRUCTURA_CONSTANT constant
@@ -160,7 +172,7 @@ STRUCTURA_CONSTANT unsigned int RenderDisableAmbientOcclusion = 1u << 2;
 STRUCTURA_CONSTANT unsigned int RenderHideCreatures = 1u << 3;
 STRUCTURA_CONSTANT unsigned int RenderShowSurfaceGrid = 1u << 4;
 STRUCTURA_CONSTANT unsigned int RenderDaylightPreview = 1u << 5;
-STRUCTURA_CONSTANT unsigned int RenderEntityAnimation = 1u << 6;
+STRUCTURA_CONSTANT unsigned int RenderOverworldSkyFallback = 1u << 6;
 STRUCTURA_CONSTANT unsigned int RenderSavedLighting = 1u << 7;
 STRUCTURA_CONSTANT unsigned int RenderMaterialKindMask = 3u;
 STRUCTURA_CONSTANT unsigned int RenderPreserveTextureAlpha = 4u;
@@ -174,7 +186,6 @@ STRUCTURA_CONSTANT unsigned int RenderSurfaceLegacyOpacity = 64u;
 STRUCTURA_CONSTANT unsigned int RenderSurfaceEmissive = 128u;
 STRUCTURA_CONSTANT unsigned int RenderSurfaceUnshaded = 256u;
 STRUCTURA_CONSTANT unsigned int RenderSurfaceFadeFog = 512u;
-STRUCTURA_CONSTANT unsigned int RenderSurfaceNoOverlay = 1024u;
 STRUCTURA_CONSTANT float RenderLegacyOpacityLimit = 0.62f;
 STRUCTURA_CONSTANT unsigned int RenderMapUnknownIndex = 32768u;
 STRUCTURA_CONSTANT float RenderMapUnknownShade = 0.5f;
@@ -233,7 +244,7 @@ STRUCTURA_CONSTANT unsigned int RenderTerrainSavedLight = 1u << 31;
 STRUCTURA_CONSTANT unsigned int RenderAmbientShift = 23u;
 STRUCTURA_CONSTANT unsigned int RenderAmbientBits = 2u;
 STRUCTURA_CONSTANT unsigned int RenderAmbientMask = (1u << RenderAmbientBits) - 1u;
-STRUCTURA_CONSTANT unsigned int RenderMotionLimit = 4096u;
+STRUCTURA_CONSTANT unsigned int RenderBillboardLimit = 4096u;
 STRUCTURA_CONSTANT unsigned int RenderFrameSlots = 3u;
 STRUCTURA_CONSTANT unsigned int RenderEffectParticles = 64u;
 STRUCTURA_CONSTANT unsigned int RenderLightningSegments = 16u;
@@ -271,12 +282,11 @@ STRUCTURA_CONSTANT unsigned int RenderMergedReservedMask = 0xfffe0000u;
 STRUCTURA_CONSTANT unsigned int RenderMergedFluidReservedMask = 0xfe00u;
 STRUCTURA_CONSTANT unsigned int RenderFluidReservedMask = 0x20000000u;
 STRUCTURA_CONSTANT unsigned int RenderObjectSingleSided = 1u;
-STRUCTURA_CONSTANT unsigned int RenderObjectMotionShift = 1u;
-STRUCTURA_CONSTANT unsigned int RenderObjectMotionMask = 0x0fffffffu;
+STRUCTURA_CONSTANT unsigned int RenderObjectBillboardShift = 1u;
+STRUCTURA_CONSTANT unsigned int RenderObjectBillboardMask = 0x0fffffffu;
 STRUCTURA_CONSTANT unsigned int RenderObjectSurfaceMask = 255u;
-STRUCTURA_CONSTANT unsigned int RenderObjectSurfaceExtraMask = 1792u;
+STRUCTURA_CONSTANT unsigned int RenderObjectSurfaceExtraMask = 768u;
 STRUCTURA_CONSTANT unsigned int RenderObjectSurfaceExtraShift = 21u;
-STRUCTURA_CONSTANT unsigned int RenderObjectFragmentCreature = 32768u;
 STRUCTURA_CONSTANT unsigned int RenderObjectCreature = 1u;
 STRUCTURA_CONSTANT unsigned int RenderObjectSavedLight = 2u;
 STRUCTURA_CONSTANT unsigned int RenderObjectOpacityFlag = 256u;
@@ -286,7 +296,7 @@ static inline float RenderObjectOpacity(unsigned int detail, unsigned int owner)
 STRUCTURA_CONSTANT unsigned int RenderObjectLowAlphaCutoff = 4u;
 STRUCTURA_CONSTANT unsigned int RenderObjectLayerShift = 8u;
 STRUCTURA_CONSTANT unsigned int RenderPreviewLayerShift = 16u;
-static inline unsigned int RenderObjectMotionIndex(unsigned int value) { return (value >> RenderObjectMotionShift) & RenderObjectMotionMask; }
+static inline unsigned int RenderObjectBillboardIndex(unsigned int value) { return (value >> RenderObjectBillboardShift) & RenderObjectBillboardMask; }
 static inline unsigned int RenderObjectSurfaceFlags(unsigned int flags, unsigned int detail) {
     return (detail & RenderObjectSurfaceMask & ~(RenderSurfaceSingleSided | RenderSurfaceTwoSided)) |
            ((flags >> RenderObjectSurfaceExtraShift) & RenderObjectSurfaceExtraMask) |
@@ -298,8 +308,8 @@ STRUCTURA_CONSTANT unsigned int RenderPreviewCommitted = 2u;
 STRUCTURA_CONSTANT unsigned int RenderPreviewHidden = 3u;
 STRUCTURA_CONSTANT unsigned int RenderPreviewOverlay = 4u;
 STRUCTURA_CONSTANT unsigned int RenderPreviewMetadataMask = 7u;
-STRUCTURA_CONSTANT unsigned int RenderPreviewMotionShift = 3u;
-STRUCTURA_CONSTANT unsigned int RenderPreviewMotionMask = 8191u;
+STRUCTURA_CONSTANT unsigned int RenderPreviewBillboardShift = 3u;
+STRUCTURA_CONSTANT unsigned int RenderPreviewBillboardMask = 8191u;
 STRUCTURA_CONSTANT unsigned int RenderPreviewLightShift = 16u;
 STRUCTURA_CONSTANT unsigned int RenderPreviewIntegerLimit = 0xffffffu;
 STRUCTURA_CONSTANT unsigned int RenderPreviewSavedLight = 1u << 11;
@@ -394,13 +404,13 @@ static inline int RenderPreviewTexture(unsigned int style) {
     return texture == RenderPreviewTextureMask ? -1 : (int)texture;
 }
 static inline float RenderPreviewAmbient(unsigned int style) { return 1.0f - (float)(style >> RenderPreviewAOShift) * RenderAmbientStep; }
-static inline unsigned int RenderPackPreviewReference(unsigned int metadata, unsigned int motion, unsigned int sample) {
-    return (metadata & RenderPreviewMetadataMask) | ((motion & RenderPreviewMotionMask) << RenderPreviewMotionShift) |
+static inline unsigned int RenderPackPreviewReference(unsigned int metadata, unsigned int billboard, unsigned int sample) {
+    return (metadata & RenderPreviewMetadataMask) | ((billboard & RenderPreviewBillboardMask) << RenderPreviewBillboardShift) |
            ((sample & RenderLightCornerMask) << RenderPreviewLightShift);
 }
 static inline unsigned int RenderPreviewMetadata(unsigned int reference) { return reference & RenderPreviewMetadataMask; }
 static inline unsigned int RenderPreviewMode(unsigned int reference) { return reference & RenderPreviewModeMask; }
-static inline unsigned int RenderPreviewMotion(unsigned int reference) { return (reference >> RenderPreviewMotionShift) & RenderPreviewMotionMask; }
+static inline unsigned int RenderPreviewBillboard(unsigned int reference) { return (reference >> RenderPreviewBillboardShift) & RenderPreviewBillboardMask; }
 static inline unsigned int RenderPreviewLightSample(unsigned int reference) { return (reference >> RenderPreviewLightShift) & RenderLightCornerMask; }
 static inline unsigned int RenderPreviewFaceBase(unsigned int vertexIndex) { return vertexIndex - vertexIndex % RenderPreviewVertexCount; }
 static inline unsigned int RenderPreviewCorner(unsigned int vertexIndex) {
@@ -463,7 +473,7 @@ typedef struct {
     float z;
 } RenderPoint;
 
-static inline RenderFloat4 RenderEntityMotionPoint(RenderFloat4 point, RenderPartTransform transform) {
+static inline RenderFloat4 RenderBillboardPoint(RenderFloat4 point, RenderPartTransform transform) {
     RenderFloat4 result;
     result.x = transform.x.x * point.x + transform.x.y * point.y + transform.x.z * point.z + transform.x.w;
     result.y = transform.y.x * point.x + transform.y.y * point.y + transform.y.z * point.z + transform.y.w;

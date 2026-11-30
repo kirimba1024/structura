@@ -44,17 +44,17 @@ import XCTest
         XCTAssertEqual(white(try image(markers, all: false, hovered: unrelated), in: band), 0)
     }
 
-    func testLongActiveNameStaysBelowAnExcludedToolbarAtTheMapEdge() throws {
+    func testLongActiveNameKeepsItsAnchorAtTheMapEdge() throws {
         let entity = try XCTUnwrap(makeMarkers()[0].entity.entity)
         let marker = MapMarkerLayout.Marker(
             entity: MapEntity(
                 name: "An unusually long saved creature name at the map edge",
-                position: .zero, entity: entity), point: CGPoint(x: 1, y: 2))
-        let bar = CGRect(x: 0, y: 0, width: 304, height: 48)
+                position: .zero, entity: entity), point: CGPoint(x: 1, y: 58))
+        let anchorBand = CGRect(x: 0, y: 0, width: 304, height: 48)
         for scale in [1, 2] {
-            let bitmap = try image([marker], all: false, selected: entity, scale: scale, excluding: [bar], name: "map-name-edge")
-            XCTAssertEqual(white(bitmap, in: bar), 0)
-            XCTAssertGreaterThan(white(bitmap, in: CGRect(x: 4, y: 48, width: 296, height: 100)), 10)
+            let bitmap = try image([marker], all: false, selected: entity, scale: scale, name: "map-name-edge")
+            XCTAssertGreaterThan(white(bitmap, in: anchorBand), 10)
+            XCTAssertEqual(white(bitmap, in: CGRect(x: 0, y: 48, width: 304, height: 100)), 0)
         }
     }
 
@@ -72,12 +72,12 @@ import XCTest
 
     private func image(
         _ markers: [MapMarkerLayout.Marker], all: Bool, selected: WorldEntity? = nil, hovered: WorldEntity? = nil,
-        scale: Int = 1, excluding: [CGRect] = [], name: String? = nil
+        scale: Int = 1, name: String? = nil
     ) throws -> NSBitmapImageRep {
         let size = CGSize(width: 304, height: 280)
         let view = Canvas { context, _ in
             context.fill(Path(CGRect(origin: .zero, size: size)), with: .color(.black))
-            MapMarkerLayout.drawNames(markers, all: all, selected: selected, hovered: hovered, size: size, excluding: excluding, context: &context)
+            MapMarkerLayout.drawNames(markers, all: all, selected: selected, hovered: hovered, hiddenNames: [], width: size.width, context: &context)
         }.frame(width: size.width, height: size.height)
         let host = NSHostingView(rootView: view)
         host.frame = CGRect(origin: .zero, size: size)

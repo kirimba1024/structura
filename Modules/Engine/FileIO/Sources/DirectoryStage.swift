@@ -2,6 +2,10 @@ import Darwin
 import Foundation
 
 package final class DirectoryStage: Sendable {
+    package struct Conflict: LocalizedError {
+        package var errorDescription: String? { "The source directory changed while preparing the atomic write" }
+    }
+
     private struct Entry: Equatable, Sendable {
         let device: Int32
         let inode: UInt64
@@ -14,8 +18,10 @@ package final class DirectoryStage: Sendable {
     package let source: URL
     package let directory: URL
     private let original: [String: Entry]
+    private let checkSource: @Sendable () throws -> Void
 
-    package init(_ input: URL) throws {
+    package init(_ input: URL, checkSource: @escaping @Sendable () throws -> Void = {}) throws {
+        self.checkSource = checkSource
         source = input.resolvingSymlinksInPath().standardizedFileURL
         original = try Self.entries(source)
         guard original[""]?.kind == UInt16(S_IFDIR) else { throw Self.error("The atomic source must be a directory") }
@@ -46,11 +52,12 @@ package final class DirectoryStage: Sendable {
     }
 
     package func exchange() throws {
-        guard try Self.entries(source) == original else { throw Self.error("The source directory changed while preparing the atomic write") }
         for path in original.keys.sorted(by: { $0.count > $1.count }) where original[path]?.kind == UInt16(S_IFDIR) {
             try DurableFile.synchronize(path.isEmpty ? directory : directory.appendingPathComponent(path), directory: true)
         }
         try DurableFile.synchronize(directory.deletingLastPathComponent(), directory: true)
+        guard try Self.entries(source) == original else { throw Conflict() }
+        try checkSource()
         guard renameatx_np(AT_FDCWD, directory.path, AT_FDCWD, source.path, UInt32(RENAME_SWAP)) == 0 else {
             throw Self.posix("Unable to exchange the prepared directory")
         }

@@ -10,12 +10,11 @@ import WorldModel
 struct SelectionAnalysisPanel: View {
     let result: SelectionAnalysisSnapshot
     let materials: MaterialLibrary?
-    var openResource: ((WikiSchema.Resource) -> Void)? = nil
     private var summary: StructureSummary { result.analysis.structure }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            SelectionCompositionPanel(value: result.composition, materials: materials, openResource: openResource)
+            SelectionCompositionPanel(value: result.composition, materials: materials)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 128), spacing: 4)], spacing: 4) {
                 metric("Block groups", result.analysis.connectedComponents, symbol: "square.3.layers.3d")
                     .hoverHint("Block groups\nBlocks joined through their faces form one group. Edge and corner contact do not connect groups.")
@@ -31,7 +30,7 @@ struct SelectionAnalysisPanel: View {
                 VStack(alignment: .leading, spacing: 6) {
                     ActionLabel("Review selection · \(summary.findings.count)", symbol: "exclamationmark.triangle")
                         .foregroundStyle(AnglePresentation.pitch)
-                    ForEach(summary.findings.indices, id: \.self) { index in finding(summary.findings[index]) }
+                    PagedRows(count: summary.findings.count, pageSize: 5, subject: "findings") { index in finding(summary.findings[index]) }
                 }
             }
             VStack(alignment: .leading, spacing: 4) {

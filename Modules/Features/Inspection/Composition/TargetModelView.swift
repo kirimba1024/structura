@@ -148,12 +148,11 @@ struct TargetModelView: NSViewRepresentable {
         let size = bounds.size
         let aspect = Float(max(1, size.width) / max(1, size.height))
         let now = CACurrentMediaTime()
-        let orbit = ModelOrbit(azimuth: 35 + (reduceMotion ? 0 : (now - started) * 48))
+        let orbit = ModelOrbit(azimuth: 35 + (reduceMotion ? 0 : (now - started) * 96))
         var frame = ModelFrame(
             texture: update.drawable.texture, drawable: update.drawable,
             eye: orbit.eye(center: model.center, halfExtent: model.halfExtent, aspect: aspect, projectionTangent: CameraSnapshot.tangent),
             center: model.center, aspect: aspect, animatedTextures: !reduceMotion && session?.viewOptions.animatedTextures == true,
-            animatedEntities: !reduceMotion && !model.motions.isEmpty,
             time: reduceMotion ? 0 : now, transparentBackground: true)
         frame.presentationIsPrimary = false
         frame.presentationState = surface.presentationState

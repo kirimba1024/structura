@@ -99,7 +99,8 @@ import XCTest
         await session.shutdown()
     }
 
-    func testLayoutKeepsTheMenuAndButtonAccessibleAtEdgesAndAwayFromAvailableTargets() {
+    func testLayoutKeepsTheMenuAccessibleAtEdgesAndAwayFromAvailableTargets() {
+        let size = CGSize(width: 300, height: 220)
         for viewport in [CGSize(width: 1040, height: 480), CGSize(width: 1440, height: 900)] {
             let bounds = CGRect(x: 48, y: 72, width: viewport.width - 376, height: viewport.height - 80)
             for target in [
@@ -109,18 +110,16 @@ import XCTest
                 CGRect(x: bounds.maxX - 32, y: bounds.maxY - 32, width: 32, height: 32),
                 CGRect(x: bounds.midX - 16, y: bounds.midY - 16, width: 32, height: 32),
             ] {
-                for size in [CGSize(width: 28, height: 28), CGSize(width: 300, height: 220)] {
-                    let frame = SelectionActionsLayout.frame(near: target, size: size, in: bounds, excluding: [])
-                    XCTAssertTrue(bounds.contains(frame))
-                    XCTAssertFalse(frame.intersects(target))
-                    XCTAssertEqual(frame.size, size)
-                }
+                let frame = SelectionActionsLayout.frame(near: target, size: size, in: bounds, excluding: [])
+                XCTAssertTrue(bounds.contains(frame))
+                XCTAssertFalse(frame.intersects(target))
+                XCTAssertEqual(frame.size, size)
             }
-            XCTAssertTrue(bounds.contains(SelectionActionsLayout.frame(near: nil, size: CGSize(width: 300, height: 220), in: bounds, excluding: [])))
+            XCTAssertTrue(bounds.contains(SelectionActionsLayout.frame(near: nil, size: size, in: bounds, excluding: [])))
         }
     }
 
-    func testEachTargetUsesOneContextWithoutASidebarAndDoesNotChangeTheFixture() async throws {
+    func testRightClickOpensEachTargetsActionsWithoutAFloatingButton() async throws {
         let fixture = try EditorFeedbackFixture(entityID: "minecraft:skeleton", size: SIMD3(64, 8, 8))
         defer { fixture.remove() }
         let third = try XCTUnwrap(
@@ -159,50 +158,7 @@ import XCTest
                 session.camera.pitch = 0
             }
             for size in [CGSize(width: 1040, height: 480), CGSize(width: 1440, height: 900)] {
-                session.sceneViewportSize = size
                 session.closeSelectionActions()
-                session.toggleSelectionActions()
-                let context = try XCTUnwrap(session.currentSelectionActions)
-                let menu = SelectionActionMenu.make(in: session, context: context)
-                let items = menu.items.filter { !$0.isSeparatorItem }
-                let titles = items.map(\.title)
-                XCTAssertFalse(titles.contains("More"))
-                XCTAssertTrue(items.allSatisfy { !$0.title.isEmpty && $0.identifier != nil })
-                XCTAssertEqual(Set(items.compactMap(\.identifier)).count, items.count)
-                let groups = menuGroups(menu)
-                XCTAssertFalse(menu.items.first?.isSeparatorItem == true || menu.items.last?.isSeparatorItem == true)
-                XCTAssertFalse(zip(menu.items, menu.items.dropFirst()).contains { $0.0.isSeparatorItem && $0.1.isSeparatorItem })
-                XCTAssertEqual(groups.last, ["delete"])
-                if kind == "group" {
-                    XCTAssertEqual(groups, [["information"], ["properties", "nbt"], ["position"], ["frame", "deselect"], ["delete"]])
-                } else {
-                    XCTAssertEqual(groups[groups.count - 2], ["exportStructure", "exportModel"])
-                    let data = try XCTUnwrap(groups.first { $0.contains("nbt") })
-                    XCTAssertTrue(data.contains("properties") && data.contains("frame"))
-                    let transforms = try XCTUnwrap(groups.first { $0.contains("move") })
-                    XCTAssertFalse(transforms.contains("copy") || transforms.contains("duplicate") || transforms.contains("frame"))
-                    XCTAssertTrue(
-                        items.filter { ["exportStructure", "exportModel", "nbt"].contains($0.identifier?.rawValue ?? "") }.allSatisfy { $0.submenu == nil })
-                }
-                for item in items {
-                    let command = try XCTUnwrap(item as? CommandMenuItem)
-                    let hint = try XCTUnwrap(command.toolTip)
-                    XCTAssertFalse(hint.isEmpty)
-                    for _ in 0..<2 {
-                        _ = command.validateMenuItem(command)
-                        XCTAssertEqual(command.toolTip, hint)
-                    }
-                }
-                if kind == "entity" { XCTAssertTrue(titles.contains("Equipment…")) }
-                if kind == "container" { XCTAssertTrue(titles.contains("Inventory…")) }
-                if kind == "region" { XCTAssertTrue(titles.contains("Entity properties in selection…")) }
-                if kind == "group" {
-                    XCTAssertFalse(titles.contains("Equipment…") || titles.contains("Properties and data…"))
-                } else {
-                    for name in ["Export structure…", "Export 3D model…", "Raw NBT…"] {
-                        XCTAssertEqual(titles.filter { $0 == name }.count, 1, kind + " · " + name)
-                    }
-                }
                 let host = NSHostingView(
                     rootView: WorkspaceOverlays(session: session, editing: editing).font(Appearance.body)
                         .buttonStyle(PixelButtonStyle()).hoverHints())
@@ -218,6 +174,56 @@ import XCTest
                 try await settle(host)
                 XCTAssertFalse(window.isVisible)
                 XCTAssertNil(session.sceneOverlayFrames["overlay.context"])
+                XCTAssertNil(session.sceneOverlayFrames["overlay.selection-actions.button"])
+                let viewport = try XCTUnwrap(descendants(host).compactMap { $0 as? MetalViewport }.first)
+                window.makeFirstResponder(viewport)
+                viewport.updateInput(modifiers: [])
+                viewport.rightMouseDown(with: try mouse(.rightMouseDown, window: window))
+                viewport.rightMouseUp(with: try mouse(.rightMouseUp, window: window))
+                let context = try XCTUnwrap(session.currentSelectionActions)
+                let menu = SelectionActionMenu.make(in: session, context: context)
+                let items = menu.items.filter { !$0.isSeparatorItem }
+                let titles = items.map(\.title)
+                XCTAssertFalse(titles.contains("More"))
+                XCTAssertFalse(items.contains { ["duplicate", "inventory", "nbt", "equipment", "extrude"].contains($0.identifier?.rawValue ?? "") })
+                XCTAssertEqual(items.filter { $0.identifier?.rawValue == "properties" }.count, 1)
+                XCTAssertTrue(items.allSatisfy { !$0.title.isEmpty && $0.identifier != nil })
+                XCTAssertEqual(Set(items.compactMap(\.identifier)).count, items.count)
+                let groups = menuGroups(menu)
+                XCTAssertFalse(menu.items.first?.isSeparatorItem == true || menu.items.last?.isSeparatorItem == true)
+                XCTAssertFalse(zip(menu.items, menu.items.dropFirst()).contains { $0.0.isSeparatorItem && $0.1.isSeparatorItem })
+                XCTAssertEqual(groups.last, ["delete"])
+                if kind == "group" {
+                    XCTAssertEqual(groups, [["information"], ["properties"], ["position"], ["frame", "deselect"], ["delete"]])
+                } else {
+                    XCTAssertTrue(items.contains { $0.identifier?.rawValue == "copy" })
+                    XCTAssertTrue(items.contains { $0.identifier?.rawValue == "paste" })
+                    XCTAssertEqual(groups[groups.count - 2], ["exportStructure", "exportModel"])
+                    let data = try XCTUnwrap(groups.first { $0.contains("properties") })
+                    XCTAssertTrue(data.contains("properties") && data.contains("frame"))
+                    let transforms = try XCTUnwrap(groups.first { $0.contains("move") })
+                    XCTAssertFalse(transforms.contains("copy") || transforms.contains("duplicate") || transforms.contains("frame"))
+                    XCTAssertTrue(
+                        items.filter { ["exportStructure", "exportModel", "properties"].contains($0.identifier?.rawValue ?? "") }.allSatisfy {
+                            $0.submenu == nil
+                        })
+                }
+                for item in items {
+                    let command = try XCTUnwrap(item as? CommandMenuItem)
+                    let hint = try XCTUnwrap(command.toolTip)
+                    XCTAssertFalse(hint.isEmpty)
+                    for _ in 0..<2 {
+                        _ = command.validateMenuItem(command)
+                        XCTAssertEqual(command.toolTip, hint)
+                    }
+                }
+                if kind == "group" {
+                    XCTAssertFalse(titles.contains("Equipment…") || titles.contains("Properties and data…"))
+                } else {
+                    for name in ["Export structure…", "Export 3D model…", "Properties…"] {
+                        XCTAssertEqual(titles.filter { $0 == name }.count, 1, kind + " · " + name)
+                    }
+                }
                 XCTAssertNil(session.sceneOverlayFrames["overlay.selection-actions.panel"])
                 if kind == "entity" || kind == "group" {
                     let position = try XCTUnwrap(items.first { $0.identifier?.rawValue == "position" })
@@ -230,13 +236,6 @@ import XCTest
                     let hints = descendants(host).compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() }
                     XCTAssertTrue(hints.contains { $0.hasPrefix("Close position controls\n") })
                     XCTAssertFalse(descendants(host).compactMap { $0 as? NSTextField }.filter(\.isEditable).isEmpty)
-                    if kind == "entity", size.width == 1040 {
-                        try verifyActionsButtonHit(in: host, session: session)
-                        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-                        host.cacheDisplay(in: host.bounds, to: bitmap)
-                        try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
-                            to: URL(fileURLWithPath: "/private/tmp/structura-selection-actions.png"))
-                    }
                 }
 
             }
@@ -289,7 +288,7 @@ import XCTest
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         session.choosePointerTool(.select)
-        let entities = try WorldEntity.read(.list(type: 10, fixture.value.entities ?? []))
+        let entities = try WorldEntity.read(.list(type: 10, fixture.value.entities ?? []), dataVersion: fixture.value.dataVersion)
         let first = try XCTUnwrap(entities.first)
         let second = try XCTUnwrap(entities.last)
         editing.select(first)
@@ -349,21 +348,6 @@ import XCTest
     }
 
     private func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
-
-    private func verifyActionsButtonHit(in host: NSView, session: DocumentSession) throws {
-        let frame = try XCTUnwrap(session.sceneOverlayFrames["overlay.selection-actions.button"])
-        let point = CGPoint(x: frame.midX, y: frame.midY)
-        let hit = try XCTUnwrap(host.hitTest(host.convert(point, to: host.superview)))
-        let viewport = try XCTUnwrap(descendants(host).compactMap { $0 as? MetalViewport }.first)
-        XCTAssertFalse(hit === viewport || hit.isDescendant(of: viewport))
-        XCTAssertFalse(viewport.pointsAtScene(host.convert(point, to: nil)))
-        let hint = try XCTUnwrap(
-            descendants(host).compactMap { $0 as? HoverHintTarget }.first { $0.accessibilityHelp()?.hasPrefix("Selection actions · I\n") == true })
-        let hintFrame = hint.convert(hint.bounds, to: host)
-        XCTAssertEqual(hintFrame.minX, frame.minX, accuracy: 0.5)
-        XCTAssertEqual(hintFrame.minY, frame.minY, accuracy: 0.5)
-        XCTAssertEqual(hintFrame.size, frame.size)
-    }
 
     private func xField(in host: NSView) throws -> NSTextField {
         let fields = descendants(host).compactMap { $0 as? NSTextField }.filter(\.isEditable)

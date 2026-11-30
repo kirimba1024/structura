@@ -90,6 +90,7 @@ extension WorldDocument {
     {
         guard let selection = edits.last?.selection else { throw WorldError.invalid("Invalid edit request") }
         _ = try EditLimits.validate(edits)
+        let changesBlocks = edits.contains(where: \.changesBlocks)
         let updatesConnections = edits.contains(where: \.updatesConnections)
         if updatesConnections {
             guard edits.count == 1 else {
@@ -146,7 +147,7 @@ extension WorldDocument {
                     guard
                         try nodes.allSatisfy({
                             let point = try EntityTree.block($0)
-                            return edit.shape.contains(point, in: edit.selection, thickness: edit.thickness) && edit.cells?.contains(point) != false
+                            return edit.affectedShape.contains(point, in: edit.selection, thickness: edit.thickness) && edit.cells?.contains(point) != false
                         })
                     else { throw WorldError.invalid("Entity placement extends beyond the selected area") }
                 }
@@ -161,24 +162,27 @@ extension WorldDocument {
             worldHeight = try await files.run { try documentContext.editingHeight() }
         }
         try checkPreparation(id, revision: snapshot.revision)
-        var grownBounds = bounds
         let originalBounds = bounds
-        if let originalBounds, edits.contains(where: \.expandsStructure) {
+        var grownBounds = originalBounds
+        if let originalBounds {
+            var expanded = originalBounds
             for (index, edit) in edits.enumerated() where edit.expandsStructure {
-                grownBounds = grownBounds!.union(inputs.bounds[index])
+                if let extent = inputs.bounds[index] { expanded = expanded.union(extent) }
             }
-            if grownBounds != originalBounds { try grownBounds!.validateDocument() }
+            if expanded != originalBounds { try expanded.validateDocument() }
+            grownBounds = expanded
         }
         var created: [ColumnAddress: ChunkColumn] = [:]
-        if let grownBounds, grownBounds != originalBounds {
+        if let originalBounds, let grownBounds, grownBounds != originalBounds {
             guard let version = self.context?.structureVersion else { throw WorldError.invalid("This document cannot grow while building") }
-            for address in grownBounds.columns {
+            let existing = changesBlocks ? [] : Set(originalBounds.columns)
+            for address in grownBounds.columns where !existing.contains(address) {
                 try checkPreparation(id, revision: snapshot.revision)
                 if try await source(address) == nil { created[address] = DocumentSource.vacant(address, version: version).column }
             }
         }
         for (index, edit) in edits.enumerated() {
-            let extent = inputs.bounds[index]
+            guard let extent = inputs.bounds[index] else { continue }
             if let worldHeight {
                 guard extent.lower.y >= worldHeight.minimum, extent.upper.y < worldHeight.maximum else {
                     throw WorldError.invalid("The edit is outside this dimension’s height range")
@@ -194,7 +198,7 @@ extension WorldDocument {
         var available: [ColumnAddress: DocumentSource] = [:]
         var sources: [ColumnAddress: Data] = [:]
         var captured: [ColumnAddress: ChunkColumn] = [:]
-        let validatesBlocks = self.context?.isWorld == true && edits.contains { $0.changesBlocks }
+        let validatesBlocks = self.context?.isWorld == true && changesBlocks
         let requiresVerifiedBlockData = self.context?.isWorld != false
         for address in columns {
             try checkPreparation(id, revision: snapshot.revision)
@@ -311,12 +315,17 @@ extension WorldDocument {
         let pages = ordered.flatMap(\.pages)
         let entityChanges = ordered.compactMap(\.entities)
         let count = ordered.reduce(0) { $0 + $1.count }
+        let sparseClipboard = edits.contains { $0.clipboardWriteColumns != nil }
         for address in (context ?? []).subtracting(captured.keys).sorted() {
             try checkPreparation(id, revision: snapshot.revision)
-            captured[address] = try await source(address)?.column
+            captured[address] = try await source(address, fullyGeneratedOnly: sparseClipboard)?.column
         }
         try checkPreparation(id, revision: snapshot.revision)
-        let commandSelection = edits.allSatisfy { !$0.changesBlocks } ? edits.reduce(selection) { $0.union($1.selection) } : selection
+        let extents = inputs.bounds.compactMap { $0 }
+        let commandSelection =
+            !changesBlocks
+            ? extents.dropFirst().reduce(extents.first ?? selection) { $0.union($1) }
+            : edits.last?.affectedSelection ?? extents.last ?? selection
         var command = DocumentCommand(
             label: label, selection: commandSelection, changedBlocks: count, pages: pages, entities: entityChanges.isEmpty ? nil : entityChanges)
         if grownBounds != originalBounds, let originalBounds, let grownBounds {

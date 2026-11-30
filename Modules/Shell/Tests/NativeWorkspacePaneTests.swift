@@ -134,7 +134,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testFullMapAndIsolateRestoreTheSamePanelWidthAndKeepTheSources() async throws {
+    func testFullMapAndIsolateRestoreTheWorldPanelAndKeepTheSources() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -174,23 +174,15 @@ import XCTest
         await settle(host)
         split = try XCTUnwrap(descendants(host).compactMap { $0 as? NSSplitView }.first)
         controller = try XCTUnwrap(split.delegate as? WorkspaceSplitController)
-        XCTAssertEqual(controller.panelHost.view.bounds.width, 420, accuracy: 0.5)
+        let isolatedViewport = try XCTUnwrap(descendants(host).compactMap { $0 as? MetalViewport }.first { $0.session === child })
+        XCTAssertTrue(controller.panelItem.isCollapsed)
+        XCTAssertEqual(isolatedViewport.bounds.width, 1040, accuracy: 0.5)
+        XCTAssertEqual(session.preferences.sidebarWidth, 420, accuracy: 0.5)
         XCTAssertFalse(descendants(controller.panelHost.view).contains { $0 is MapMetalView })
         window.setContentSize(CGSize(width: 1040, height: 480))
         await settle(host)
-        XCTAssertEqual(controller.panelHost.view.bounds.height, 480, accuracy: 0.5)
-        if ProcessInfo.processInfo.environment["STRUCTURA_INTERFACE_SNAPSHOTS"] != nil {
-            for width in [CGFloat(240), 320, 480] {
-                split.setPosition(split.bounds.width - width - split.dividerThickness, ofDividerAt: 0)
-                await settle(host)
-                try await capturePanel(controller.panelHost.view, session: child, name: "isolate-1040x480-pane-\(Int(width))")
-            }
-            window.setContentSize(CGSize(width: 1440, height: 900))
-            await settle(host)
-            try await capturePanel(controller.panelHost.view, session: child, name: "isolate-1440-pane-480")
-            split.setPosition(split.bounds.width - 420 - split.dividerThickness, ofDividerAt: 0)
-            await settle(host)
-        }
+        XCTAssertEqual(isolatedViewport.bounds.height, split.bounds.height, accuracy: 0.5)
+        XCTAssertEqual(child.sceneViewportSize, isolatedViewport.bounds.size)
         child.showWorld()
         await settle(host)
         split = try XCTUnwrap(descendants(host).compactMap { $0 as? NSSplitView }.first)

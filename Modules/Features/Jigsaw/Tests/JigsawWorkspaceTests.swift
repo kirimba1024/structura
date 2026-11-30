@@ -5,6 +5,38 @@ import WorldModel
 import XCTest
 
 @MainActor final class JigsawWorkspaceTests: XCTestCase {
+    func testPresentationFailureAndStopKeepThePreviousPackAndIdentity() async throws {
+        let workspace = JigsawWorkspace()
+        try await workspace.openExample().value
+        let previous = workspace.project
+        let identifier = workspace.identifier
+        let sha = workspace.sourceSHA256
+        let revision = workspace.revision
+        for cancellation in [false, true] {
+            workspace.present = { _, _, _, _, _, _ in
+                XCTAssertEqual(workspace.project, previous)
+                XCTAssertEqual(workspace.identifier, identifier)
+                if cancellation { throw CancellationError() }
+                throw WorldError.invalid("Renderer preparation refused")
+            }
+            do {
+                try await workspace.openExample().value
+                XCTFail("Presentation failure accepted a pack")
+            } catch {}
+            XCTAssertEqual(workspace.project, previous)
+            XCTAssertEqual(workspace.identifier, identifier)
+            XCTAssertEqual(workspace.sourceSHA256, sha)
+            XCTAssertEqual(workspace.revision, revision)
+        }
+        workspace.present = { _, _, _, _, _, accept in
+            XCTAssertEqual(workspace.identifier, identifier)
+            accept()
+        }
+        try await workspace.openExample().value
+        XCTAssertNotEqual(workspace.identifier, identifier)
+        XCTAssertEqual(workspace.revision, revision + 1)
+    }
+
     func testViewStateNeverChangesTheOpenedPackOrItsFingerprint() async throws {
         let workspace = JigsawWorkspace()
         try await workspace.openExample().value

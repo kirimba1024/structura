@@ -75,7 +75,7 @@ import XCTest
         let orbit = ModelOrbit(azimuth: angle)
         var frame = ModelFrame(
             texture: texture, eye: orbit.eye(center: model.center, halfExtent: model.halfExtent, aspect: 1, projectionTangent: CameraSnapshot.tangent),
-            center: model.center, aspect: 1, animatedTextures: false, animatedEntities: false, time: 0, transparentBackground: true)
+            center: model.center, aspect: 1, animatedTextures: false, time: 0, transparentBackground: true)
         frame.presentationIsPrimary = false
         frame.presentationState = "Catalog experiment offscreen"
         frame.presentationActivity = "animation"

@@ -4,34 +4,75 @@ import PixelUI
 import SwiftUI
 
 @MainActor struct SceneLoadingState {
+    let opening: DocumentSession
     let progress: LoadingProgress.Snapshot?
     let title: String
     let active: Bool
     let failed: Bool
+    let canRetryTerrain: Bool
     let fraction: Double?
     let messages: [String]
 
     init(session: DocumentSession) {
-        let opening = session.workshop.opening ?? session
+        opening = session.openingOverWorkspace ?? session.workshop.opening ?? session
         let isolating = session.editing?.isolationWork.running == true
         let terrain = session.editing?.isolation == nil && !session.isLocalWorkspace ? session.terrainLoading?.snapshot : nil
-        progress = opening.openingStage != nil ? opening.loading?.snapshot : isolating ? nil : terrain
-        active = opening.openingStage != nil || isolating || progress != nil && progress?.outcome == nil
-        failed = opening.openingFailure != nil || terrain?.outcome == .failed && session.terrainErrors > 0
-        if failed {
-            title = session.terrainErrors > 0 ? "Terrain incomplete" : "Loading failed"
+        let terrainFailed = terrain?.outcome == .failed && session.terrainErrors > 0
+        let terrainActive = terrain != nil && terrain?.outcome == nil
+        let resourceUpdate = session.application.resourceUpdate
+        var messages: [String] = []
+        if let stage = opening.openingStage, opening.openingFailure == nil {
+            progress = opening.loading?.snapshot
+            title = progress?.step.title ?? stage
+            active = true
+            failed = false
+        } else if case .loading(let loading) = resourceUpdate {
+            let snapshot = loading.snapshot
+            progress = snapshot
+            title = snapshot.step.title
+            active = true
+            failed = false
         } else if isolating {
+            progress = nil
             title = "Preparing Isolate"
-        } else if active {
-            title = progress?.step.title ?? "Loading scene"
-        } else if progress?.outcome == .cancelled {
-            title = "Loading cancelled"
+            active = true
+            failed = false
+        } else if let failure = opening.openingFailure {
+            progress = opening.loading?.snapshot
+            title = "Loading failed"
+            messages = [failure.message, failure.details]
+            active = opening.openingStage != nil
+            failed = true
+        } else if case .finished(let loading, .some(let error)) = resourceUpdate {
+            progress = loading.snapshot
+            title = "Resource update failed"
+            messages = [error]
+            active = false
+            failed = true
+        } else if terrainActive || terrainFailed {
+            progress = terrain
+            title = terrainFailed ? "Terrain incomplete" : "Loading terrain"
+            messages = [session.terrainDetails]
+            active = terrainActive
+            failed = terrainFailed
+        } else if case .finished(let loading, nil) = resourceUpdate {
+            progress = loading.snapshot
+            title = "Resources ready"
+            active = false
+            failed = false
         } else {
-            title = terrain != nil ? "Terrain ready" : session.isLocalWorkspace || session.editing?.structure != nil ? "Scene ready" : "Waiting for terrain"
+            progress = terrain
+            title =
+                if terrain?.outcome == .cancelled { "Loading cancelled" } else if terrain != nil {
+                    "Terrain ready"
+                } else if session.isLocalWorkspace || session.editing?.structure != nil { "Scene ready" } else { "Waiting for terrain" }
+            messages = terrain == nil ? [] : [session.terrainDetails]
+            active = false
+            failed = false
         }
-        let currentFraction = terrain == nil ? progress?.step.fraction : session.progress
-        fraction = progress?.outcome == .completed ? 1 : currentFraction ?? (title == "Scene ready" ? 1 : nil)
-        messages = [opening.openingFailure?.message, opening.openingFailure?.details ?? opening.details].compactMap { $0 }.reduce(into: []) {
+        canRetryTerrain = terrainFailed && !active
+        fraction = progress?.outcome == .completed ? 1 : progress?.step.fraction ?? (title == "Scene ready" ? 1 : nil)
+        self.messages = messages.reduce(into: []) {
             if !$1.isEmpty, !$0.contains($1) { $0.append($1) }
         }
     }
@@ -46,8 +87,8 @@ struct LoadingStatusBar: View {
         let state = SceneLoadingState(session: session)
         TimelineView(.animation(minimumInterval: 0.2, paused: !state.active)) { _ in
             let state = SceneLoadingState(session: session)
-            let opening = session.workshop.opening ?? session
-            let retry = session.terrainErrors > 0 && !state.active
+            let opening = state.opening
+            let retry = state.canRetryTerrain
             HStack(spacing: 4) {
                 Button {
                     detailsShown.toggle()
@@ -73,7 +114,7 @@ struct LoadingStatusBar: View {
                         LoadingDetailsPanel(
                             title: state.title, messages: state.messages, progress: state.progress, now: ProcessInfo.processInfo.systemUptime,
                             cancelOpening: opening.openingStage == nil ? nil : { opening.cancelOpening() },
-                            reload: session.terrainErrors == 0 ? nil : { Task { await session.coordinator?.retry() } }, close: { detailsShown = false })
+                            reload: retry ? { Task { await session.coordinator?.retry() } } : nil, close: { detailsShown = false })
                     }
                 if retry {
                     IconActionButton(
@@ -113,7 +154,8 @@ struct LoadingDetailsPanel: View {
                             action: cancelOpening)
                     }
                     headerButton(
-                        "arrow.clockwise", title: "Reload unavailable terrain", detail: "Retry unavailable columns. Accepted document edits stay unchanged.",
+                        CommandIcon.refresh.symbol, title: "Reload unavailable terrain",
+                        detail: "Retry unavailable columns. Accepted document edits stay unchanged.",
                         action: reload)
                     headerButton(
                         CommandIcon.cancel.symbol, title: "Close loading details", detail: "Return to the scene. Loading and accepted changes continue.",

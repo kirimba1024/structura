@@ -1,5 +1,6 @@
 import Assets
 import Concurrency
+import Diagnostics
 import Document
 import Editing
 import Foundation
@@ -7,17 +8,18 @@ import Maps
 import MapsCore
 import Meshing
 import Metal
+import Observation
 import Rendering
 import Streaming
 import Voxel
 import WorldFiles
 import WorldModel
 
-@MainActor final class DocumentWorkspace {
+@Observable @MainActor final class DocumentWorkspace {
     let source: DocumentOpening
-    let materials: MaterialLibrary
-    let renderer: MetalRenderer
-    let coordinator: TerrainCoordinator
+    private(set) var materials: MaterialLibrary
+    private(set) var renderer: MetalRenderer
+    private(set) var coordinator: TerrainCoordinator
     let entityShapes = EntityShapeCache()
     let content: DocumentContent
     var document: WorldDocument { content.document }
@@ -37,19 +39,28 @@ import WorldModel
     var editing: EditingSession? {
         if case .jigsaw = role { return nil }
         if let editingSession { return editingSession }
-        let renderer = renderer
         let editing = EditingSession(
             document: document, structure: source.structure, allowedStates: materials.models?.propertyValues ?? [:], preferences: preferences,
             height: source.height, worldDataVersion: source.worldDataVersion,
+            terrainCachedColumns: { [store] addresses in await store.cachedColumns(addresses, requiringEntities: true) },
+            terrainScope: source.structure?.clipboard.anchorScope ?? .structureIn(source.dimensionID),
             chooseFile: { [dialogs, preferences] request in await WorkspaceFiles.choose(request, using: dialogs, preferences: preferences) },
             cancelFileChoice: { [dialogs] in dialogs.cancel() },
             chooseFirstSaveFile: { [dialogs] in await WorkspaceSave.firstStructureFile(using: dialogs) },
-            showPreview: { geometry in try await renderer.prepareEditorPreview(geometry) },
-            showIsolation: { packets in try await renderer.prepareEditorIsolation(packets) },
-            acceptPreview: { preview, change, erasing in
+            showPreview: { [weak self] geometry in
+                guard let renderer = await self?.renderer else { return nil }
+                return try await renderer.prepareEditorPreview(geometry)
+            },
+            showIsolation: { [weak self] packets in
+                guard let renderer = await self?.renderer else { return nil }
+                return try await renderer.prepareEditorIsolation(packets)
+            },
+            acceptPreview: { [weak self] preview, change, erasing in
+                guard let renderer = await self?.renderer else { return }
                 await renderer.commitPreview(preview, revision: change.revision, addresses: change.affected, erasing: erasing)
             },
-            acceptBounds: { bounds, change, erasing in
+            acceptBounds: { [weak self] bounds, change, erasing in
+                guard let renderer = await self?.renderer else { return }
                 await renderer.commitPreviewBounds(bounds, revision: change.revision, addresses: change.affected, erasing: erasing)
             }
         ) { [weak self] change in
@@ -67,33 +78,102 @@ import WorldModel
         device: any MTLDevice, openedAt: Double, materialStore: RenderMaterialStore? = nil, setup: WorkPool, cache: TerrainCache?, maps: MapSession,
         preferences: WorkspacePreferences, issues: IssueLog, dialogs: WindowDialogs,
         role: DocumentRole = .document, progress: @MainActor (LoadingStep) -> Void,
-        publish: @escaping @MainActor @Sendable (StreamingStatus) -> Void, changed: @escaping @MainActor () -> Void
+        publish: @escaping @MainActor @Sendable (UUID, StreamingStatus) -> Void, changed: @escaping @MainActor () -> Void
     ) async throws -> DocumentWorkspace {
         try Task.checkCancellation()
         progress(LoadingStep(title: "Loading textures and models"))
         let materials = try await prepareMaterials()
+        let materialID = materials.identity
+        let rendering = try await prepareRendering(
+            source: source, content: content, role: role, materials: materials, device: device, openedAt: openedAt,
+            materialStore: materialStore, setup: setup, cache: cache, diagnostics: issues.mode, progress: progress,
+            publish: { update in publish(materialID, update) })
+        return DocumentWorkspace(
+            source: source, content: content, materials: materials, renderer: rendering.renderer, coordinator: rendering.coordinator,
+            maps: maps, preferences: preferences, issues: issues, dialogs: dialogs, role: role, changed: changed)
+    }
+
+    struct RenderingResources {
+        let materials: MaterialLibrary
+        let renderer: MetalRenderer
+        let coordinator: TerrainCoordinator
+        let revision: UInt64
+        func finish() async {
+            await coordinator.finish(flushCache: false)
+            await renderer.finish()
+        }
+    }
+
+    private static func prepareRendering(
+        source: DocumentOpening, content: DocumentContent, role: DocumentRole, materials: MaterialLibrary, device: any MTLDevice,
+        openedAt: Double, materialStore: RenderMaterialStore?, setup: WorkPool, cache: TerrainCache?, diagnostics: DiagnosticMode,
+        progress: @MainActor (LoadingStep) -> Void, publish: @escaping @MainActor @Sendable (StreamingStatus) -> Void
+    ) async throws -> RenderingResources {
         try Task.checkCancellation()
         guard !materials.textures.isEmpty else {
             throw WorldError.invalid("No textures are available for the scene. Choose a valid Minecraft client in Resources.")
         }
         _ = try materials.blockCatalog.get()
         progress(LoadingStep(title: "Preparing the view"))
-        let mode = issues.mode
+        let showsAcceptedChangeBounds = if case .isolate = role { false } else { true }
         let renderer = try await setup.run {
-            try MetalRenderer(device: device, materials: materials, openedAt: openedAt, diagnostics: mode, materialStore: materialStore)
+            try MetalRenderer(
+                device: device, materials: materials, openedAt: openedAt, diagnostics: diagnostics, materialStore: materialStore,
+                showsAcceptedChangeBounds: showsAcceptedChangeBounds)
         }
         do {
             try Task.checkCancellation()
+            let view = await content.document.snapshot()
             let coordinator = TerrainCoordinator(
                 world: source.world, materials: materials, renderer: renderer, cache: cache,
-                store: content.store, documentView: await content.document.snapshot(), publish: publish)
-            return DocumentWorkspace(
-                source: source, content: content, materials: materials, renderer: renderer, coordinator: coordinator,
-                maps: maps, preferences: preferences, issues: issues, dialogs: dialogs, role: role, changed: changed)
+                store: content.store, documentView: view, publish: publish)
+            return RenderingResources(materials: materials, renderer: renderer, coordinator: coordinator, revision: view.revision)
         } catch {
             await renderer.finish()
             throw error
         }
+    }
+
+    func prepareResources(
+        _ materials: MaterialLibrary, device: any MTLDevice, openedAt: Double, materialStore: RenderMaterialStore, setup: WorkPool,
+        cache: TerrainCache?, progress: @MainActor (LoadingStep) -> Void, publish: @escaping @MainActor @Sendable (StreamingStatus) -> Void
+    ) async throws -> RenderingResources {
+        guard active else { throw CancellationError() }
+        return try await Self.prepareRendering(
+            source: source, content: content, role: role, materials: materials, device: device, openedAt: openedAt,
+            materialStore: materialStore, setup: setup, cache: cache, diagnostics: issues.mode, progress: progress, publish: publish)
+    }
+
+    func acceptsResources(_ resources: RenderingResources) async -> Bool {
+        guard active else { return false }
+        let revision = await document.revision
+        return active && revision == resources.revision
+    }
+
+    func installResources(_ resources: RenderingResources) async {
+        guard active else {
+            await resources.finish()
+            return
+        }
+        let previous = RenderingResources(materials: materials, renderer: renderer, coordinator: coordinator, revision: resources.revision)
+        await coordinator.stop()
+        guard active else {
+            await resources.finish()
+            return
+        }
+        materials = resources.materials
+        renderer = resources.renderer
+        coordinator = resources.coordinator
+        await entityShapes.connect(materials) { [document] position in
+            try await document.column(position.column).flatMap { LivingRootPose.bed(at: position, in: $0) }
+        }
+        if case .document = role {
+            await maps.connect(
+                store: store, materials: materials, height: source.height, document: document, bounds: editing?.documentBounds,
+                preservingView: true, reportIssue: { [weak self] issue in self?.issues.report(issue.description, code: "map.preparation") })
+        }
+        editing?.updateResources(materials)
+        await previous.finish()
     }
 
     private var store: WorldStore { content.store }

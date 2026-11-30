@@ -1,5 +1,6 @@
 import AppKit
 import DataEditing
+import DataUI
 import Document
 import Editing
 import PixelUI
@@ -16,19 +17,19 @@ struct ChangedFilesList {
     }
 
     init(files: [SavedFileChange], root preferredRoot: URL? = nil) {
-        guard let first = files.first else {
+        let changes = SavedFileChange.merging([], with: files)
+        guard let first = changes.first else {
             root = nil
             written = []
             removed = []
             return
         }
         var folder = (preferredRoot ?? first.file.deletingLastPathComponent()).standardizedFileURL
-        for change in files {
+        for change in changes {
             while folder.path != "/", !change.file.path.hasPrefix(folder.path + "/") { folder = folder.deletingLastPathComponent() }
         }
         root = folder
         let prefix = folder.path == "/" ? "/" : folder.path + "/"
-        let changes = SavedFileChange.merging([], with: files)
         written = changes.filter { !$0.removed }.map { String($0.file.path.dropFirst(prefix.count)) }
         removed = changes.filter(\.removed).map { String($0.file.path.dropFirst(prefix.count)) }
     }
@@ -41,17 +42,43 @@ struct DocumentChangedFilesPanel: View {
     @ObservedObject var players: PlayerSession
     var scrolls = true
 
+    var list: ChangedFilesList {
+        ChangedFilesList(
+            files: editing.statusModel.savedFiles + players.savedFiles,
+            root: players.world ?? editing.structure?.storageFile.deletingLastPathComponent())
+    }
+
     var body: some View {
-        ChangedFilesPanel(
-            list: ChangedFilesList(
-                files: SavedFileChange.merging(editing.statusModel.savedFiles, with: players.savedFiles),
-                root: players.world ?? editing.structure?.file.deletingLastPathComponent()), scrolls: scrolls)
+        ChangedFilesPanel(list: list, scrolls: scrolls)
+    }
+}
+
+struct ChangedFilesReport: View {
+    @Bindable var editing: EditingSession
+    let session: DocumentSession
+    var maximumHeight: CGFloat = 400
+
+    var messages: [String] {
+        let notice = editing.saveNotice
+        let message = editing.statusModel.fileMessage
+        return [notice, message.isEmpty || message == notice ? nil : message].compactMap { $0 }
+    }
+
+    var body: some View {
+        ContentSizedScrollView(maximumHeight: maximumHeight) {
+            VStack(alignment: .leading, spacing: Appearance.grid) {
+                ForEach(messages, id: \.self) { PanelNote($0).textSelection(.enabled) }
+                DocumentChangedFilesPanel(editing: editing, players: session.players, scrolls: false)
+            }.padding(Appearance.panelPadding)
+        }
     }
 }
 
 struct ChangedFilesPanel: View {
     let list: ChangedFilesList
     var scrolls = true
+    var pasteboard: NSPasteboard = .general
+    @State private var pageIndex = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -62,7 +89,7 @@ struct ChangedFilesPanel: View {
                 IconActionButton(
                     "doc.on.doc", title: "Copy list",
                     detail: "Copy the saved file list, including its folder and written or removed paths. Files stay unchanged."
-                ) { copy(list.text) }.disabled(list.count == 0)
+                ) { copyList() }.disabled(list.count == 0)
             }
             if let root = list.root {
                 Text(root.path).font(Appearance.note).textSelection(.enabled).lineLimit(2).hoverHint(
@@ -74,32 +101,44 @@ struct ChangedFilesPanel: View {
     }
 
     private var paths: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            if !list.written.isEmpty { group("Written", paths: list.written) }
-            if !list.removed.isEmpty { group("Deleted", paths: list.removed) }
+        let page = ListPage(index: pageIndex, total: list.count, size: 8)
+        let written = page.rows.clamped(to: 0..<list.written.count)
+        let deleted = page.rows.clamped(to: list.written.count..<list.count)
+        let offset = list.written.count
+        return VStack(alignment: .leading, spacing: 8) {
+            if !list.written.isEmpty { group("Written", paths: list.written, showing: list.written[written]) }
+            if !list.removed.isEmpty {
+                group("Deleted", paths: list.removed, showing: list.removed[(deleted.lowerBound - offset)..<(deleted.upperBound - offset)])
+            }
+            ListPageControls(page, subject: "changed files") { pageIndex = $0 }
         }.frame(maxWidth: .infinity, alignment: .leading)
+            .onChange(of: page.index) { _, value in pageIndex = value }
     }
 
-    private func group(_ title: String, paths: [String]) -> some View {
+    private func group(_ title: String, paths: [String], showing: ArraySlice<String>) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 4) {
                 Text("\(title) · \(paths.count)")
                 Spacer(minLength: 4)
                 IconActionButton("doc.on.doc", title: "Copy paths", detail: "Copy these paths relative to the displayed folder. Files stay unchanged.") {
-                    copy(list.paths(paths))
+                    copyPaths(paths)
                 }
             }
             LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(paths, id: \.self) { path in
+                ForEach(showing, id: \.self) { path in
                     Text(path).font(Appearance.note).textSelection(.enabled)
-                        .fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading)
+                        .lineLimit(1).truncationMode(.middle).frame(maxWidth: .infinity, alignment: .leading).hoverHint(path)
                 }
             }
         }
     }
 
+    func copyList() { copy(list.text) }
+
+    func copyPaths(_ paths: [String]) { copy(list.paths(paths)) }
+
     private func copy(_ text: String) {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
+        pasteboard.clearContents()
+        pasteboard.setString(text, forType: .string)
     }
 }

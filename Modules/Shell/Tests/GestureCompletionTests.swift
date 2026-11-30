@@ -1,10 +1,12 @@
 import AppKit
 import Document
+import Formats
 import MapsCore
 import Meshing
 import Rendering
 import TestSupport
 import Voxel
+import WorldFiles
 import WorldModel
 import XCTest
 import simd
@@ -80,7 +82,7 @@ import simd
         let source = try XCTUnwrap(column?.entities.first)
         session.input.prefersLook = false
         session.input.active = true
-        session.entityTransform.activate(.move, in: session, entity: source)
+        session.entityTransform.activate(in: session, entity: source)
         try moveEntityPreview(in: session, to: 8.5)
         await session.entityTransform.waitUntilIdle()
         await editing.previewWork.wait()
@@ -104,6 +106,7 @@ import simd
         XCTAssertNil(frame.hover)
         XCTAssertEqual(frame.auras.count, 1)
         XCTAssertEqual(frame.auras.first?.shape.origin, shape.origin)
+        XCTAssertEqual(frame.auras.first?.followsPreview, true)
         XCTAssertEqual(viewport.gizmo.projection?.center, (shape.lower + shape.upper) / 2)
     }
 
@@ -256,12 +259,19 @@ import simd
         let column = try await editing.document.column(.init(x: 0, z: 0))
         let source = try XCTUnwrap(column?.entities.first)
         editing.setApplyImmediately(false)
-        session.entityTransform.activate(.rotate, in: session, entity: source)
+        session.entityTransform.activate(in: session, entity: source)
         var pose = try XCTUnwrap(session.entityTransform.pose(in: session))
         pose.yaw = 45
         session.entityTransform.update(pose, in: session)
         await editing.previewWork.wait()
         XCTAssertNotNil(editing.previewShape)
+        session.entityDrag.begin(fixture.ray(2.1), editing: editing, session: session)
+        session.entityDrag.move(fixture.ray(8.5))
+        await session.entityDrag.waitUntilIdle()
+        session.entityDrag.cancel(restoring: true)
+        await editing.previewWork.wait()
+        XCTAssertEqual(editing.preview?.displayedEntity?.position, source.position)
+        XCTAssertEqual(editing.preview?.displayedEntity?.yaw, 45)
         session.entityDrag.begin(fixture.ray(2.1), editing: editing, session: session)
         session.entityDrag.move(fixture.ray(8.5))
         session.entityDrag.release(fixture.ray(20.375))
@@ -280,6 +290,93 @@ import simd
         await editing.waitForAction()
         let restored = try await editing.document.column(.init(x: 0, z: 0))
         XCTAssertEqual(restored?.entities.map(\.data), fixture.value.entities)
+        let other = try XCTUnwrap(restored?.entities.last)
+        session.pickTarget(fixture.ray(other.position.x), extending: false)
+        await editing.waitForSelection()
+        XCTAssertEqual(editing.selectedEntity, other)
+        XCTAssertEqual(session.entityTransform.pose(in: session)?.position, other.position)
+        await session.shutdown()
+    }
+
+    func testImmediateEntityReleaseMissOrReadFailureKeepsTheLastPreparedMove() async throws {
+        let fixture = try EntityMoveWorldFixture()
+        defer { fixture.remove() }
+        let session = fixture.session
+        let editing = try await fixture.open()
+        let original = try await editing.document.column(.init(x: 0, z: 0))
+        let source = try XCTUnwrap(original?.entities.first)
+        let history = await editing.document.history()
+        let issues = IssueLog(directory: nil, mode: .off)
+        editing.issues = issues
+        editing.setApplyImmediately(true)
+        let miss = BlockRay(origin: SIMD3(8.375, 21, 2.5), direction: SIMD3(0, 1, 0))
+
+        for (ray, reason) in [(miss, "No surface at the release point"), (fixture.ray(1024.5), "unavailable column")] {
+            session.entityDrag.begin(fixture.ray(source.position.x), editing: editing, session: session)
+            session.entityDrag.move(fixture.ray(8.375))
+            await session.entityDrag.waitUntilIdle()
+            await editing.previewWork.wait()
+            let prepared = try XCTUnwrap(editing.presentedPreview)
+            let shown = try XCTUnwrap(prepared.proposal.displayedEntity)
+            XCTAssertEqual(shown.position.x, 8.375, accuracy: 0.00001)
+            let id = editing.previewHistoryID
+
+            session.entityDrag.release(ray)
+            await session.entityDrag.waitUntilIdle()
+            await editing.waitForAction()
+
+            let error = try XCTUnwrap(editing.statusModel.actionError)
+            XCTAssertTrue(error.contains(reason), error)
+            XCTAssertEqual(issues.issues.last?.text, error)
+            XCTAssertEqual(editing.previewHistoryID, id)
+            XCTAssertEqual(editing.presentedPreview?.generation, prepared.generation)
+            XCTAssertEqual(editing.preview?.displayedEntity, shown)
+            XCTAssertTrue(editing.canApplyPreview)
+            let current = try await editing.document.column(.init(x: 0, z: 0))
+            let currentHistory = await editing.document.history()
+            XCTAssertEqual(current?.entities, original?.entities)
+            XCTAssertEqual(currentHistory, history)
+            XCTAssertTrue(session.cancelGhost())
+        }
+        await session.shutdown()
+    }
+
+    func testEntitySnapCentersOnlyTheMovedAxisUntilTheBodyIsDragged() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let column = try await editing.document.column(.init(x: 0, z: 0))
+        let source = try XCTUnwrap(column?.entities.first)
+        editing.setApplyImmediately(false)
+        session.startSelecting()
+        session.input.active = true
+        editing.select(source)
+        var pose = EntityPose(source)
+        pose.position = SIMD3(2.125, 1, 3.25)
+        XCTAssertTrue(session.entityTransform.update(pose, in: session))
+        session.entityTransform.snap = true
+        let viewport = MetalViewport(session: session)
+
+        viewport.gizmo.started?()
+        viewport.gizmo.move?(.y, SIMD3(2.125, 1.625, 3.25))
+        viewport.gizmo.finished?()
+        XCTAssertEqual(editing.preview?.displayedEntity?.position, SIMD3(2.125, 1.625, 3.25))
+
+        viewport.gizmo.started?()
+        viewport.gizmo.move?(.x, SIMD3(7.125, 1.625, 3.25))
+        viewport.gizmo.finished?()
+        await editing.previewWork.wait()
+        XCTAssertEqual(editing.preview?.displayedEntity?.position, SIMD3(7.5, 1.625, 3.25))
+
+        let grab = BlockRay(origin: SIMD3(7.5, 5, 3.25), direction: SIMD3(0, -1, 0))
+        let target = BlockRay(origin: SIMD3(10.375, 5, 4.125), direction: SIMD3(0, -1, 0))
+        session.entityDrag.begin(grab, editing: editing, session: session)
+        session.entityDrag.move(target)
+        session.entityDrag.release(target)
+        await session.entityDrag.waitUntilIdle()
+        XCTAssertEqual(editing.preview?.displayedEntity?.position, SIMD3(10.5, 1, 4.5))
         await session.shutdown()
     }
 
@@ -473,7 +570,7 @@ import simd
         await editing.finish()
     }
 
-    func testDuplicateAllowsUndoAndRedoThroughTheSharedCommands() async throws {
+    func testPasteAllowsUndoAndRedoThroughTheSharedCommands() async throws {
         let fixture = try GestureInputFixture()
         defer { fixture.remove() }
         fixture.paste(stamping: true)
@@ -518,7 +615,8 @@ import simd
         room.copySelection()
         await editing.waitForAction()
         room.pasteClipboard()
-        XCTAssertEqual(room.editorMode, .isolate)
+        XCTAssertEqual(room.editorMode, .paint)
+        XCTAssertTrue(room.isIsolatedWorkspace)
         XCTAssertEqual(room.selectedPointerTool, .paint)
         XCTAssertTrue(editing.isStamping)
         XCTAssertNotNil(editing.paintClipboard)
@@ -552,6 +650,36 @@ import simd
         XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
         await root.shutdown()
     }
+}
+
+@MainActor struct EntityMoveWorldFixture {
+    let world: URL
+    let session: DocumentSession
+    var entityFile: URL { world.appendingPathComponent("entities/r.0.0.mca") }
+
+    init() throws {
+        world = try makeTestWorld()
+        let node: NBT = .compound([
+            "id": .string("minecraft:cow"), "UUID": .ints([1, 2, 3, 4]),
+            "Pos": .list(type: 6, [.double(3.5), .double(16), .double(2.5)]),
+        ])
+        let entities: NBT = .compound([
+            "DataVersion": .int(3955), "Position": .ints([0, 0]), "Entities": .list(type: 10, [node]),
+        ])
+        try AnvilWriter.write([.init(x: 0, z: 0): NBTWriter.encode(entities)], to: world.appendingPathComponent("entities"))
+        let metadata: NBT = .compound(["Data": .compound(["DataVersion": .int(3955), "LevelName": .string("Entity move")])])
+        try Deflater.encode(NBTWriter.encode(metadata), gzip: true).write(to: world.appendingPathComponent("level.dat"))
+        session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", world.appendingPathComponent("logs").path]))
+    }
+
+    func open() async throws -> EditingSession {
+        session.open(world, preparedMaterials: try TestResources.java1211Materials())
+        await session.waitForOpening()
+        return try XCTUnwrap(session.editing, session.details)
+    }
+
+    func ray(_ x: Double) -> BlockRay { BlockRay(origin: SIMD3(x, 21, 2.5), direction: SIMD3(0, -1, 0)) }
+    func remove() { try? FileManager.default.removeItem(at: world) }
 }
 
 @MainActor private final class GestureViewportFixture {

@@ -6,11 +6,13 @@ import Voxel
 @MainActor final class WindowDialogs: DialogPresenter {
     typealias Completion = @MainActor (NSApplication.ModalResponse) -> Void
     typealias Presenter = @MainActor (NSWindow, @escaping Completion) -> Void
+    typealias FileSelection = @MainActor (NSSavePanel) -> URL?
 
     weak var window: NSWindow?
     private(set) var generation: UInt64 = 0
     typealias ParentPresenter = @MainActor (NSWindow?, NSWindow, @escaping Completion) -> Void
     private let presenter: ParentPresenter?
+    private var fileSelection: FileSelection?
     private var pending: Pending?
 
     private final class Pending {
@@ -31,10 +33,21 @@ import Voxel
 
     init(parentPresenter: @escaping ParentPresenter) { presenter = parentPresenter }
 
+    convenience init(fileSelection: @escaping FileSelection, presenter: @escaping Presenter) {
+        self.init(presenter: presenter)
+        self.fileSelection = fileSelection
+    }
+
     func child() -> WindowDialogs {
         let result = presenter.map { WindowDialogs(parentPresenter: $0) } ?? WindowDialogs()
         result.window = window
+        result.fileSelection = fileSelection
         return result
+    }
+
+    func selectedFile(in panel: NSSavePanel) -> URL? {
+        if let fileSelection { return fileSelection(panel) }
+        return panel.url
     }
 
     static func waitForDismissedSheets(in windows: [NSWindow], timeout: Duration = .seconds(3)) async throws -> Bool {
@@ -70,7 +83,7 @@ import Voxel
         finish(pending.id, response: .cancel)
     }
 
-    private func present(_ sheet: NSWindow, allowingAttachedSheet: Bool = false, begin: Presenter) async -> NSApplication.ModalResponse {
+    private func present(_ sheet: NSWindow, allowingAttachedSheet: Bool, begin: Presenter) async -> NSApplication.ModalResponse {
         let id = UUID()
         return await withTaskCancellationHandler {
             await withCheckedContinuation { continuation in

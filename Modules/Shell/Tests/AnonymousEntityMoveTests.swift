@@ -66,7 +66,8 @@ import XCTest
     func testXYZAndNBTEditorPreviewAndImmediateKeepAnonymousSelectionAcrossChunks() async throws {
         for raw in [false, true] {
             for immediate in [false, true] {
-                let fixture = try Fixture(mode: 0)
+                let rotation: NBT? = immediate ? .list(type: 5, [.float(270), .float(10)]) : nil
+                let fixture = try Fixture(mode: 0, cowRotation: rotation)
                 defer { fixture.remove() }
                 let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", fixture.directory.appendingPathComponent("logs").path]))
                 session.open(fixture.file, preparedMaterials: try TestResources.java1211Materials())
@@ -85,7 +86,7 @@ import XCTest
                     await editing.waitForAction()
                     await editing.previewWork.wait()
                 } else {
-                    session.entityTransform.activate(.move, in: session)
+                    session.entityTransform.activate(in: session)
                     var pose = EntityPose(entity)
                     pose.position.x = 17.5
                     session.entityTransform.update(pose, in: session)
@@ -106,6 +107,7 @@ import XCTest
                 let cow = try XCTUnwrap(moved.first { $0["id"]?.text == "minecraft:cow" })
                 XCTAssertNil(cow["UUID"])
                 XCTAssertNil(cow["Passengers"]?.items.first?["UUID"])
+                XCTAssertEqual(cow["Rotation"], rotation)
                 XCTAssertEqual(cow["Foreign"], fixture.cow["Foreign"])
                 XCTAssertEqual(moved.filter { $0["id"]?.text == "minecraft:horse" }, [fixture.horse])
                 editing.undo()
@@ -119,6 +121,16 @@ import XCTest
                 _ = try await editing.document.save()
                 let disk = try StructureFormat.read(fixture.file)
                 XCTAssertEqual(disk.entities?.filter { $0["id"]?.text == "minecraft:cow" }, [cow])
+                if !raw {
+                    var pose = try XCTUnwrap(session.entityTransform.pose(in: session))
+                    pose.yaw = 450
+                    XCTAssertTrue(session.entityTransform.update(pose, in: session))
+                    await editing.previewWork.wait()
+                    editing.apply()
+                    await editing.waitForAction()
+                    XCTAssertEqual(editing.selectedEntity?.data["Rotation"], .list(type: 5, [.float(90), .float(immediate ? 10 : 0)]))
+                    XCTAssertEqual(editing.selectedEntity?.position, pose.position)
+                }
                 await session.shutdown()
             }
         }
@@ -169,12 +181,12 @@ import XCTest
         let cow: NBT
         let horse: NBT
 
-        init(mode: Int, failure: String? = nil) throws {
+        init(mode: Int, failure: String? = nil, cowRotation: NBT? = .list(type: 5, [.float(0), .float(0)])) throws {
             directory = FileManager.default.temporaryDirectory.appendingPathComponent("anonymous-move-" + UUID().uuidString)
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
             file = directory.appendingPathComponent("entities.nbt")
             let passenger = Self.node("pig", x: 1.75, uuid: mode >= 2 ? 2 : nil)
-            cow = Self.node("cow", x: 1.5, uuid: mode == 0 ? nil : 1, passengers: [passenger])
+            cow = Self.node("cow", x: 1.5, uuid: mode == 0 ? nil : 1, passengers: [passenger], rotation: cowRotation)
             horse = Self.node(
                 "horse", x: 18.5, uuid: mode == 3 ? 3 : nil,
                 passengers: mode == 3 || failure == "collision" ? [Self.node("chicken", x: 18.75, uuid: failure == "collision" ? 2 : nil)] : [])
@@ -196,12 +208,14 @@ import XCTest
 
         func remove() { try? FileManager.default.removeItem(at: directory) }
 
-        private static func node(_ id: String, x: Double, uuid: Int32? = nil, passengers: [NBT] = []) -> NBT {
+        private static func node(
+            _ id: String, x: Double, uuid: Int32? = nil, passengers: [NBT] = [], rotation: NBT? = .list(type: 5, [.float(0), .float(0)])
+        ) -> NBT {
             var fields = NBTCompound([
                 "id": .string("minecraft:" + id), "Pos": .list(type: 6, [.double(x), .double(1), .double(0.5)]),
-                "Rotation": .list(type: 5, [.float(0), .float(0)]),
                 "Foreign": .compound(["exact": .long(9_007_199_254_740_993), "empty": .list(type: 4, []), "name": .string("e\u{301}")]),
             ])
+            fields["Rotation"] = rotation
             if let uuid { fields["UUID"] = .ints([0, 0, 0, uuid]) }
             if !passengers.isEmpty { fields["Passengers"] = .list(type: 10, passengers) }
             return .compound(fields)

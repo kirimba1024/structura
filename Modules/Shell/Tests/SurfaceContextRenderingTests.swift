@@ -353,7 +353,7 @@ import simd
                 maximumY: packet.maximumY, sourceFingerprint: packet.sourceFingerprint, approximateStates: packet.approximateStates,
                 objects: packet.objects, entityRanges: packet.entityRanges, overlays: packet.overlays.map(replace), issues: packet.issues)
             result.weather = packet.weather
-            result.motions = packet.motions
+            result.billboards = packet.billboards
             result.effects = packet.effects
             return result
         }

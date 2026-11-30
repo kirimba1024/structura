@@ -20,7 +20,7 @@ Structura редактирует мир Minecraft и самостоятельн�
 Подготовку выполняет автоматизация; Envelope, Cavern и основание
 помогают естественной посадке в мир. Это один из ключевых сценариев продукта.
 
-[Isolate](data-and-individual.md) — самостоятельная структура с локальным началом,
+[Isolate](structures.md) — самостоятельная структура с локальным началом,
 своими Save/Undo и явным переносом в мир; без каталога черновиков и скрытых копий.
 
 | Задача | Действующий контракт | Владельцы / план |
@@ -31,7 +31,9 @@ Structura редактирует мир Minecraft и самостоятельн�
 | Выбрать блок/сущность, осмотреть | [Выбор](selection-and-inspection.md) | Inspection, Rendering, Shell |
 | Читать Wiki и рецепты | [Локальная Wiki](local-wiki.md) | Assets, DataUI, Shell |
 | Move, Rotate, Expand, кисть, Preview, Apply, Undo | [Редактирование](editing.md) | Editing, Document |
-| Select: Properties, NBT, инвентари и игроки; структуры в Isolate | [Данные](data-and-individual.md), [0359](../decisions/0359-select-and-isolate-workspaces.md) | DataEditing, DataUI, Formats |
+| Properties, NBT, инвентари, игроки и шаблоны | [Данные](data-and-individual.md) | DataEditing, DataUI, Formats |
+| New/Open структуры, Isolate выделения, возврат и размещение | [Структуры](structures.md) | Workshop, Editing, Document, Shell |
+| Сохранённые позы и геометрия существ | [Модели существ](entity-models.md) | Assets, Meshing, Rendering |
 | Save, конфликты, Export, batch | [Запись](save-and-export.md) | WorldFiles, Formats, Batch |
 | Открыть Jigsaw-пак, осмотреть и броском кубика получить вариант | [Просмотр и план JIG08](jigsaw-structure-packs.md) | Jigsaw, JigsawCore, Shell |
 | Сгенерировать грунт и компактный купол вокруг структуры | [Грунт и bubble, GEO07](terrain-and-bubble.md) | реализовано, [0488](../decisions/0488-ground-and-fitted-dome.md) |

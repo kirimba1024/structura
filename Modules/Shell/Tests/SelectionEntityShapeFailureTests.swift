@@ -1,9 +1,11 @@
+import Diagnostics
 import Document
 import Editing
 import Formats
 import Foundation
 import Inspection
 import Streaming
+import Synchronization
 import TestSupport
 import Voxel
 import WorldModel
@@ -80,6 +82,42 @@ import XCTest
         XCTAssertNil(model.informationFailure)
         XCTAssertTrue(log.issues.isEmpty)
         model.stop()
+    }
+
+    func testRejectedResourcesLetTheCurrentOutlineFinishAndRejectAnObsoleteOutline() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let client = fixture.root.appendingPathComponent("missing.jar")
+        let first = try entity()
+        let second = try entity(sleeping: false)
+        for changedSelection in [false, true] {
+            let started = expectation(description: "Selection outline is waiting for bed data")
+            let reader = HeldBed(started: started)
+            let cache = EntityShapeCache()
+            await cache.connect(nil) { _ in try await reader.read() }
+            editing.entityShapes = cache
+            editing.select(first)
+            let outline = editing.selectionModel.information.task
+            await fulfillment(of: [started], timeout: 5)
+            let updated = await session.changeResources(client: client, packs: [])
+            XCTAssertFalse(updated)
+            XCTAssertTrue(editing.selectionModel.preparingEntityShape)
+            XCTAssertTrue(editing.selectionModel.information.running)
+            if changedSelection { editing.select(second) }
+            await reader.release()
+            await outline?.value
+            await editing.waitForSelection()
+            XCTAssertFalse(editing.selectionModel.preparingEntityShape)
+            XCTAssertEqual(editing.selectedEntity, changedSelection ? second : first)
+            XCTAssertEqual(editing.selectionModel.entityShapeFailure, changedSelection ? nil : "Late previous bed failure")
+            XCTAssertNotNil(editing.sceneEntityBox)
+            editing.clear()
+        }
+        XCTAssertEqual(session.issues.issues.filter { $0.text.contains("Late previous bed failure") }.map(\.occurrences), [1])
+        await session.shutdown()
     }
 
     func testCancelledShapeAndMissingResourcesFinishWithoutAnError() async throws {
@@ -175,7 +213,44 @@ import XCTest
         }
     }
 
-    func testSearchPropertiesOpenBeforeOutlinePreparationFinishes() async throws {
+    func testAnObsoleteEntityPickCannotChangeSelectionOrReportAReadFailure() async throws {
+        let target = try entity()
+        let point = try EntityTree.block(target.data)
+        let column = ChunkColumn(address: point.column, dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: [target])
+        for byCell in [true, false] {
+            for fails in [true, false] {
+                let started = expectation(description: "Entity read started")
+                let read = ExecutionGate()
+                let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/obsolete-entity-pick")) { _ in
+                    started.fulfill()
+                    await read.wait()
+                    if fails { throw WorldError.invalid("Broken entity source") }
+                    return DocumentSource(column: column, digest: Data([1]))
+                }
+                let editing = EditingSession(document: document) { _ in }
+                let issues = IssueLog(directory: nil)
+                editing.issues = issues
+                let message = editing.statusModel.message
+                let current = Mutex(true)
+                let onSelect: @MainActor (WorldEntity) -> Void = { _ in XCTFail("An obsolete pick selected an entity") }
+                if byCell {
+                    editing.selectCreature(at: point, onSelect: onSelect, accepting: { current.withLock { $0 } })
+                } else {
+                    editing.selectCreature(target, onSelect: onSelect, accepting: { current.withLock { $0 } })
+                }
+                await fulfillment(of: [started], timeout: 5)
+                current.withLock { $0 = false }
+                await read.release()
+                await editing.waitForSelection()
+                XCTAssertNil(editing.selectionRequest)
+                XCTAssertEqual(editing.statusModel.message, message)
+                XCTAssertTrue(issues.issues.isEmpty)
+                await editing.finish()
+            }
+        }
+    }
+
+    func testSearchAndReportPropertiesOpenBeforeOutlinePreparationFinishes() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         let source = fixture.value
@@ -227,6 +302,30 @@ import XCTest
         XCTAssertNil(session.dataEditor)
         XCTAssertTrue(editing.isSelected(try XCTUnwrap(match.entity)))
         XCTAssertEqual(editing.statusModel.message, "The entity is no longer here")
+        editing.clear()
+        session.openTools(.diagnostics)
+        let report = session.crashReport
+        report.text = "-- Entity --\nEntity type: minecraft:cow\nEntity's block location: (2,1,2)\n"
+        report.useCurrentDimension = true
+        report.parse(in: session)
+        await report.wait()
+        let hint = try XCTUnwrap(report.hints.first)
+        let reportStarted = expectation(description: "Reported entity outline started")
+        let reportOpened = expectation(description: "Report Properties opened independently")
+        let reportReader = HeldBed(started: reportStarted)
+        await cache.connect(nil) { _ in try await reportReader.read() }
+        report.inspect(hint, in: session, editing: editing)
+        let inspecting = Task {
+            await report.wait()
+            reportOpened.fulfill()
+        }
+        await fulfillment(of: [reportStarted, reportOpened], timeout: 5)
+        XCTAssertEqual(session.dataEditor?.target, .entities)
+        XCTAssertEqual(session.dataEditor?.id, report.returnContext)
+        XCTAssertEqual(report.inspectedHint, hint.id)
+        await reportReader.release()
+        await inspecting.value
+        await editing.waitForSelection()
         XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
         await session.shutdown()
     }

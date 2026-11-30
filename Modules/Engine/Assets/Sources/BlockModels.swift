@@ -174,6 +174,7 @@ package struct RenderBlock: Sendable {
     package let occlusion: [FaceMask]
     package let boundary: [FaceMask]
     package let doubleSidedBoundary: [FaceMask]
+    package let emitsBackFaces: Bool
     package let kind: MaterialKind
     package let tint: UInt32
     package let water: Bool
@@ -193,7 +194,7 @@ package struct RenderBlock: Sendable {
         groups: [], occlusion: Array(repeating: FaceMask(), count: 6),
         boundary: Array(repeating: FaceMask(), count: 6), kind: .opaque, tint: 0xffff_ffff, water: false, fallback: nil, approximate: false)
 
-    package init(state: BlockState, materials: MaterialLibrary) {
+    package init(state: BlockState, materials: MaterialLibrary, leafBackFaces: Bool = false) {
         let display = LegacyBlockContext.displayState(state)
         let state = display ?? state
         let properties = state.isAir ? (solid: false, luminance: UInt8(0), motionBlocking: Optional(false)) : materials.surfaceRules?.renderProperties(state)
@@ -224,6 +225,8 @@ package struct RenderBlock: Sendable {
         let rule = materials.surfaceRules?.rules[state.name]
         surfaceRule = rule
         surface = material.surface
+        let emitsBackFaces = rule == nil || (leafBackFaces && material.surface == .cutoutMipped && BlockTraits(state, guide: materials.guide).leaves)
+        self.emitsBackFaces = emitsBackFaces
         joinDirections = rule?.joinDirections(state) ?? (material.kind == .translucent ? 63 : 0)
         kind = material.kind
         tint = state.name == "minecraft:grass_block" ? MaterialLibrary.grassTint : material.tint
@@ -254,8 +257,9 @@ package struct RenderBlock: Sendable {
             for group in groups {
                 for side in 0..<6 {
                     let guaranteed = group.choices.reduce(FaceMask.full) { mask, choice in
-                        let coverage = choice.model.faces.filter { rule == nil && $0.doubleSided && $0.cull == side }
-                            .reduce(FaceMask()) { $0.union($1.coverage) }
+                        let coverage = choice.model.faces.filter {
+                            emitsBackFaces && $0.doubleSided && $0.cull == side && (rule == nil || !$0.forceTranslucent)
+                        }.reduce(FaceMask()) { $0.union($1.coverage) }
                         return mask.intersection(coverage)
                     }
                     backs[side] = backs[side].union(guaranteed)
@@ -269,7 +273,7 @@ package struct RenderBlock: Sendable {
             contained = true
             occlusion = Array(repeating: (rule?.canOcclude ?? material.isOpaque) && FluidKind.of(state) == 0 ? .full : FaceMask(), count: 6)
             boundary = Array(repeating: material.isCross ? FaceMask() : .full, count: 6)
-            doubleSidedBoundary = Array(repeating: rule == nil && kind == .cutout && !material.isCross ? .full : FaceMask(), count: 6)
+            doubleSidedBoundary = Array(repeating: emitsBackFaces && kind == .cutout && !material.isCross ? .full : FaceMask(), count: 6)
             approximate = display != nil || !water && state.name != "minecraft:lava"
         }
     }
@@ -279,6 +283,7 @@ package struct RenderBlock: Sendable {
         water: Bool, fallback: BlockMaterial?, approximate: Bool
     ) {
         self.doubleSidedBoundary = Array(repeating: FaceMask(), count: 6)
+        self.emitsBackFaces = true
         self.surfaceRule = nil
         self.surface = .legacy(kind)
         self.joinDirections = 0

@@ -8,62 +8,79 @@ import WorldModel
 package struct BlockStateFields: View {
     @Binding package var identifier: String
     package let materials: MaterialLibrary?
-    @State private var state: BlockState?
-    @State private var properties: [String: [String]] = [:]
-    @State private var source = ""
-    @State private var failure: String?
+    @State private var definition: Definition?
     private struct Request: Hashable {
-        let identifier: NBTString
+        let name: String
         let materials: Data?
     }
 
+    private struct Definition {
+        let request: Request
+        let properties: [String: [String]]
+        var failure: String? = nil
+    }
+
     package var body: some View {
-        VStack(alignment: .leading, spacing: Appearance.grid) {
-            if source.utf8.elementsEqual(identifier.utf8), let state {
-                if properties.isEmpty { PanelNote("This block has no saved properties.") }
-                ForEach(properties.keys.sorted(), id: \.self) { key in
-                    HStack(spacing: Appearance.grid) {
-                        Text(key).font(Appearance.note).frame(maxWidth: .infinity, alignment: .leading)
-                        PixelPicker(
-                            title: key,
-                            selection: Binding(
-                                get: { state.properties[key] ?? "" },
-                                set: { value in
-                                    guard identifier.utf8.elementsEqual(source.utf8) else { return }
-                                    var next = state.properties
-                                    next[key] = value.isEmpty ? nil : value
-                                    identifier = BlockState(name: state.name, properties: next).identifier
-                                }), values: [""] + (properties[key] ?? []), label: { $0.isEmpty ? "Automatic" : $0 }
-                        )
-                        .hoverHint(
-                            "Block property · " + key
-                                + "\nAutomatic uses the operation's defaults or compatible source properties. Choosing a value makes it explicit.")
+        let parsed = Result { try BlockState(identifier: identifier) }
+        let request = (try? parsed.get()).map { Request(name: $0.name, materials: materials?.fingerprint) }
+        Group {
+            switch parsed {
+            case .failure(let error):
+                PanelNote(error.localizedDescription).foregroundStyle(.red)
+            case .success(let state):
+                if let definition, definition.request == request {
+                    if let failure = definition.failure {
+                        PanelNote(failure).foregroundStyle(.red)
+                    } else if definition.properties.isEmpty {
+                        PanelNote("This block has no saved properties.")
+                    } else {
+                        fields(for: state, properties: definition.properties)
                     }
+                } else {
+                    PanelNote("Reading block properties…")
                 }
             }
-            if source.utf8.elementsEqual(identifier.utf8), let failure { PanelNote(failure).foregroundStyle(.red) }
-        }.task(id: Request(identifier: NBTString(identifier), materials: materials?.fingerprint)) {
-            let input = identifier
+        }.task(id: request) {
+            guard let request else { return }
             let materials = materials
             do {
-                let result = try await WorkPool.inventory.runCancellable { check in
+                let properties = try await WorkPool.inventory.runCancellable { check in
                     try check()
-                    let state = try BlockState(identifier: input)
                     let catalog = try materials?.blockCatalog.get() ?? BlockCatalog.shared.get()
-                    guard let definition = catalog.blocks[state.name] else { throw WorldError.invalid("Block properties are unavailable for " + state.name) }
-                    return (state, definition.properties)
+                    guard let definition = catalog.blocks[request.name] else {
+                        throw WorldError.invalid("Block properties are unavailable for " + request.name)
+                    }
+                    return definition.properties
                 }
-                guard !Task.isCancelled, identifier.utf8.elementsEqual(input.utf8) else { return }
-                state = result.0
-                properties = result.1
-                source = input
-                failure = nil
+                guard !Task.isCancelled else { return }
+                definition = Definition(request: request, properties: properties)
             } catch {
-                guard !Task.isCancelled, identifier.utf8.elementsEqual(input.utf8) else { return }
-                state = nil
-                properties = [:]
-                source = input
-                failure = error.localizedDescription
+                guard !Task.isCancelled else { return }
+                definition = Definition(request: request, properties: [:], failure: error.localizedDescription)
+            }
+        }
+    }
+
+    private func fields(for state: BlockState, properties: [String: [String]]) -> some View {
+        VStack(alignment: .leading, spacing: Appearance.grid) {
+            ForEach(properties.keys.sorted(), id: \.self) { key in
+                HStack(spacing: Appearance.grid) {
+                    Text(key).font(Appearance.note).frame(maxWidth: .infinity, alignment: .leading)
+                    PixelPicker(
+                        title: key,
+                        selection: Binding(
+                            get: { state.properties[key] ?? "" },
+                            set: { value in
+                                guard let current = try? BlockState(identifier: identifier), current.name == state.name else { return }
+                                var next = current.properties
+                                next[key] = value.isEmpty ? nil : value
+                                identifier = BlockState(name: current.name, properties: next).identifier
+                            }), values: [""] + (properties[key] ?? []), label: { $0.isEmpty ? "Automatic" : $0 }
+                    )
+                    .hoverHint(
+                        "Block property · " + key
+                            + "\nAutomatic uses the operation's defaults or compatible source properties. Choosing a value makes it explicit.")
+                }
             }
         }
     }

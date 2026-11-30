@@ -31,7 +31,6 @@ import simd
         session.viewOptions.animatedTextures = false
         session.viewOptions.weatherMode = .clear
         session.viewOptions.clouds = false
-        session.modelPlayback.select(.still)
         let viewport = MetalViewport(session: session)
         let window = OrbitInputWindow(contentRect: CGRect(x: 0, y: 0, width: 240, height: 180), styleMask: [.borderless], backing: .buffered, defer: false)
         window.isReleasedWhenClosed = false

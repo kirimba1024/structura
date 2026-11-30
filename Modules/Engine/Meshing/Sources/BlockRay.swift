@@ -23,6 +23,7 @@ package struct BlockRay: Sendable {
     package var skipsContainingSolid = false
     package var isOpaqueVolume: (@Sendable (BlockState) -> Bool)?
     package var entityVisible: (@Sendable (WorldEntity) -> Bool)?
+    package var entityFilter: (@Sendable (WorldEntity) -> Bool)?
     package var placementLook: SIMD3<Double>?
     package var placementNames: Set<String> = []
 
@@ -92,9 +93,13 @@ package struct BlockRay: Sendable {
         guard (0..<3).allSatisfy({ origin[$0].isFinite && direction[$0].isFinite && lower[$0].isFinite && upper[$0].isFinite }),
             simd_length_squared(direction).isFinite, simd_length_squared(direction) > 0
         else { return nil }
-        let d = simd_normalize(direction)
+        return boxIntersection(lower: lower, upper: upper, along: simd_normalize(direction)).map { max(0, $0.near) }
+    }
+
+    func boxIntersection(lower: SIMD3<Double>, upper: SIMD3<Double>, along d: SIMD3<Double>) -> (near: Double, far: Double, normal: SIMD3<Int>)? {
         var near = -Double.infinity
         var far = Double.infinity
+        var normal = SIMD3<Int>.zero
         for axis in 0..<3 {
             if d[axis] == 0 {
                 guard origin[axis] >= lower[axis], origin[axis] <= upper[axis] else { return nil }
@@ -102,11 +107,15 @@ package struct BlockRay: Sendable {
             }
             let a = (lower[axis] - origin[axis]) / d[axis]
             let b = (upper[axis] - origin[axis]) / d[axis]
-            near = max(near, min(a, b))
+            if min(a, b) > near {
+                near = min(a, b)
+                normal = .zero
+                normal[axis] = d[axis] > 0 ? -1 : 1
+            }
             far = min(far, max(a, b))
         }
         guard far >= max(0, near) else { return nil }
-        return max(0, near)
+        return (near, far, normal)
     }
 
     private final class Trace: Sendable {

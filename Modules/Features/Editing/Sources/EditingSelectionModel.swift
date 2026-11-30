@@ -12,6 +12,10 @@ import WorldModel
 @Observable @MainActor package final class EditingSelectionModel {
     package init() {}
 
+    package var connectedPlanar = false
+    package var connectedPlaneAxis = BlockAxis.y
+    package var surfaceAbove = false
+
     package struct Snapshot: Equatable {
         package let selected: EditingSelectionState
         package let shape: SelectionShape
@@ -78,6 +82,7 @@ import WorldModel
     @ObservationIgnored package var changed: @MainActor () -> Void = {}
     @ObservationIgnored package let picking = LatestTask()
     @ObservationIgnored package let information = LatestTask()
+    @ObservationIgnored private var maskedCount: (version: UInt64, count: Int)?
 
     package var request: SelectionRequest? {
         selected.a.map {
@@ -85,6 +90,15 @@ import WorldModel
                 selection: BlockSelection($0, selected.b ?? $0), shape: shape,
                 cells: selected.cells, thickness: thickness, entity: selected.entity)
         }
+    }
+
+    package var maskedCellCount: Int? {
+        guard let request, let cells = request.cells else { return nil }
+        let version = targetVersion
+        if let maskedCount, maskedCount.version == version { return maskedCount.count }
+        let count = cells.lazy.filter { request.shape.contains($0, in: request.selection, thickness: request.thickness) }.count
+        maskedCount = (version, count)
+        return count
     }
 
     package func updateInformation(document: WorldDocument, shapes: EntityShapeCache?) {

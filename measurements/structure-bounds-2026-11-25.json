@@ -1,0 +1,74 @@
+{
+  "block": "ISOLATE25",
+  "result": "passed",
+  "head": "a816051e234b1d6d3ddd544ff68142ed60e39de9",
+  "command": "test StructureBoundsTests StructureResizeSaveTests LitematicGrowthHistoryTests/testSavedExplicitAndAutomaticGrowthCanBeUndoneRestoredAndRedoneOnEveryAxis LitematicGrowthHistoryTests/testNamedRegionUndoAfterSaveKeepsTheUnselectedRegionUntouched StructureBoundsWorkflowTests SelectionBoundsHandleTests SelectionHandlePriorityTests SchematicBoundsTests IsolateWorkspaceTests IsolateCameraTests",
+  "pid": 31171,
+  "source_sha256": "1f8f89290e492c4134f7dcc01d7b779c49764e4277447cdb19e56942cf6f6a5b",
+  "seconds": 38.129,
+  "tests": {
+    "package-tests": {
+      "result": "Passed",
+      "totalTestCount": 11,
+      "passedTests": 11,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "assertionFailures": 0,
+      "testFailures": []
+    },
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 31,
+      "passedTests": 31,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    }
+  },
+  "checks": [
+    "git diff --check",
+    "python3 tools/agent-map.py --check"
+  ],
+  "coverage": [
+    "safe resize and explicit trim through all six faces",
+    "200 native drag events without document mutation before release",
+    "gesture cancellation and context ownership",
+    "successive keyboard resizing",
+    "Save/Undo/Save/Redo and regrowth in NBT, Sponge and Litematic",
+    "named negative Litematic region, untouched neighbor and typed pending ticks",
+    "offscreen scene and light/dark form review"
+  ],
+  "limits": [
+    "No live window/input-to-present measurement",
+    "Combined Litematic requires choosing a named region for Bounds"
+  ],
+  "snapshot": {
+    "path": "measurements/structure-bounds-2026-11-25.patch",
+    "bytes": 126319,
+    "sha256": "e4936d66dedb523b7e034fdbe11908c365f6684a23acc10ee2615b98775b8de3",
+    "note": "Diff of the affected paths against the recorded HEAD; preserves existing working-tree changes in those paths."
+  },
+  "files": {
+    "Modules/Engine/Document/Sources/StructureBounds.swift": "a65de5bf905bd931647227258307afe4c0ca87ad772dc34bf23531436e9293f9",
+    "Modules/Engine/Document/Sources/WorldDocument.swift": "7f91c14858cb7c7a0d10c7b501a095c03ef811b7d18eac7b7c1904bb6ac00562",
+    "Modules/Engine/Document/Tests/StructureBoundsTests.swift": "884f0b14fb9d234042607244e4e62549f35032ecef534dc10beb8d3588206d8b",
+    "Modules/Engine/Formats/Sources/LitematicFormat.swift": "0278d277ba2a9f9b0479442ebb380508ee62d1ff0e9beb923c6b42a1902ad9cb",
+    "Modules/Engine/Formats/Sources/LitematicLayout.swift": "beef4f02057475771c7b24ac511eeb677b81e559e5132a15335d3a9daa2e4016",
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "f6768099da466c8deac34a807b4e3637bf98b5011d5af1cf82da45f3fe792f0b",
+    "Modules/Engine/WorldFiles/Tests/StructureResizeSaveTests.swift": "92d7f97d070b88ba1433cb672fcd1299c863dd2b9d4674e651d13b0a8754772c",
+    "Modules/Features/Editing/Sources/EditingStructureBounds.swift": "9fcae108f7a276eee5fe4afed5dc5b3a7269902f5c6a1467834214340f0acb2e",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "fa6dbbbff3ec18d1f52a1fb23eb5b64d03a70ebaca156fca70161953d0815573",
+    "Modules/Features/Editing/Composition/StructureBoundsPanel.swift": "b8e985c2492d384fcad2a29f22ebff180b2263258c4d541af7696b0a74185c7f",
+    "Modules/Features/Editing/Composition/SelectionBoundsHandles.swift": "d1de225e9708774c5984889510191abd4779b6fa2a1033983c6756d0afb99a64",
+    "Modules/Features/Editing/Composition/ToolWorkspace.swift": "118f17bd6be5af12dae1b8ee39f6cb9fec9361304cff22c53e5bcda1e59ee68d",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "510f183411e1b2908a0e68f66beebc446bf7869a63e923617284872778e65e91",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "a96a852486d62d6b10510b61143930a46f6946d735b55676023d21cc61dfb3e7",
+    "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "c76e5bdedddcf2d01db393ce053cce934a2c4ff31f419bf19e3844baeca87d9e",
+    "Modules/Shell/Sources/App/WorkspaceOverlays.swift": "73ef3e749ed55fa975541ba547c8a52dc5936aaeed23256376588b2aa2a6c946",
+    "Modules/Engine/Rendering/Sources/GuideLines.swift": "42790bc124cf4152d77a466f44c3a92dfd8b4e9ad21ea8e4745e5c2a9cd9ce6e",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "fe128cc0097bcdb302e5c96940bf010263930edaab5956d3f5b5eb6c02c296ec",
+    "Modules/Engine/Rendering/Sources/Terrain.metal": "dbe565336a5cf8d0d49d660e24834210a50a748ac3a6ad4a7cf659ec46b81af0",
+    "Modules/Shell/Tests/StructureBoundsWorkflowTests.swift": "6de5e149792c752bcb8c1822556fb41d6c13265031774ebced3cff7d5e995b74",
+    "Modules/Engine/Voxel/Tests/QuarantineCaptureTests.swift": "1b12bc97b94c54c4fea708582ef7eadf56eb746479e162454ae9016e6f9b1953"
+  }
+}

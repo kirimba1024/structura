@@ -16,7 +16,7 @@ final class RenderVolumes {
     private struct Style {
         var origin: SIMD4<Float>
         var tint: SIMD4<Float>
-        var appearance: SIMD4<Float>
+        var opacity: Float
     }
 
     private let device: any MTLDevice
@@ -117,7 +117,7 @@ final class RenderVolumes {
 
     func draw(
         _ overlay: VolumeOverlay, command: any MTLCommandBuffer, target: any MTLTexture, sceneDepth: any MTLTexture,
-        camera: CameraSnapshot, uniforms: any MTLBuffer, contours: Bool, visibleArea: SIMD4<Int>?
+        camera: CameraSnapshot, uniforms: any MTLBuffer, visibleArea: SIMD4<Int>?
     ) throws -> (calls: Int, quads: Int) {
         guard let geometry, geometry.id == overlay.id else { return (0, 0) }
         let origin = SIMD4(SIMD3<Float>(overlay.origin.vector - camera.position), Float(0))
@@ -142,52 +142,36 @@ final class RenderVolumes {
         guard !surfaces.isEmpty else { return (calls, quads) }
         try resize(width: target.width, height: target.height)
         guard let normals, let nearestDepth else { return (calls, quads) }
-        var style = Style(origin: origin, tint: .zero, appearance: .zero)
         for part in surfaces {
-            for back in contours && part.kind != UInt32(RenderVolumeGround) ? [false, true] : [false] {
-                let pass = MTLRenderPassDescriptor()
-                pass.colorAttachments[0].texture = normals
-                pass.colorAttachments[0].loadAction = .clear
-                pass.colorAttachments[0].storeAction = .store
-                pass.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 0)
-                pass.depthAttachment.texture = nearestDepth
-                pass.depthAttachment.loadAction = .clear
-                pass.depthAttachment.storeAction = .store
-                pass.depthAttachment.clearDepth = 0
-                guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { throw WorldError.invalid("Unable to encode 3D volume surfaces") }
-                encoder.setRenderPipelineState(surface)
-                encoder.setDepthStencilState(depthWrite)
-                encoder.setFrontFacing(.counterClockwise)
-                encoder.setCullMode(back ? .front : .none)
-                encoder.setVertexBuffer(part.buffer, offset: 0, index: 0)
-                encoder.setVertexBuffer(uniforms, offset: 0, index: 1)
-                encoder.setVertexBytes(&style.origin, length: MemoryLayout<SIMD4<Float>>.stride, index: 3)
-                encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: part.count)
-                encoder.endEncoding()
-                let compositeEncoder = try compositeEncoder()
-                let strength: Float
-                if geometry.parts.count == 1 || part.kind == UInt32(RenderVolumeEnvelope) {
-                    strength = 1
-                } else if part.kind == UInt32(RenderVolumeGround) {
-                    strength = 0.8
-                } else if part.kind == UInt32(RenderVolumeAura) {
-                    strength = 0.65
-                } else {
-                    strength = 0.42
-                }
-                style.tint = part.color
-                style.appearance = SIMD4(
-                    part.kind == UInt32(RenderVolumeGround) ? 0.045 : part.color.w, contours ? 0.7 * strength : 0,
-                    contours ? 0.12 * strength : 0, back ? -strength : strength)
-                compositeEncoder.setRenderPipelineState(composite)
-                compositeEncoder.setFragmentTexture(normals, index: 0)
-                compositeEncoder.setFragmentTexture(nearestDepth, index: 1)
-                compositeEncoder.setFragmentBytes(&style, length: MemoryLayout<Style>.stride, index: 2)
-                compositeEncoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-                compositeEncoder.endEncoding()
-                calls += 2
-                quads += part.count / 6
-            }
+            var style = Style(origin: origin, tint: part.color, opacity: part.kind == UInt32(RenderVolumeGround) ? 0.045 : part.color.w)
+            let pass = MTLRenderPassDescriptor()
+            pass.colorAttachments[0].texture = normals
+            pass.colorAttachments[0].loadAction = .clear
+            pass.colorAttachments[0].storeAction = .store
+            pass.colorAttachments[0].clearColor = MTLClearColorMake(0, 0, 0, 0)
+            pass.depthAttachment.texture = nearestDepth
+            pass.depthAttachment.loadAction = .clear
+            pass.depthAttachment.storeAction = .store
+            pass.depthAttachment.clearDepth = 0
+            guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else { throw WorldError.invalid("Unable to encode 3D volume surfaces") }
+            encoder.setRenderPipelineState(surface)
+            encoder.setDepthStencilState(depthWrite)
+            encoder.setFrontFacing(.counterClockwise)
+            encoder.setCullMode(.none)
+            encoder.setVertexBuffer(part.buffer, offset: 0, index: 0)
+            encoder.setVertexBuffer(uniforms, offset: 0, index: 1)
+            encoder.setVertexBytes(&style.origin, length: MemoryLayout<SIMD4<Float>>.stride, index: 3)
+            encoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: part.count)
+            encoder.endEncoding()
+            let compositeEncoder = try compositeEncoder()
+            compositeEncoder.setRenderPipelineState(composite)
+            compositeEncoder.setFragmentTexture(normals, index: 0)
+            compositeEncoder.setFragmentTexture(nearestDepth, index: 1)
+            compositeEncoder.setFragmentBytes(&style, length: MemoryLayout<Style>.stride, index: 2)
+            compositeEncoder.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+            compositeEncoder.endEncoding()
+            calls += 2
+            quads += part.count / 6
         }
         return (calls, quads)
     }

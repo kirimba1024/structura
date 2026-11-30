@@ -28,7 +28,7 @@ struct EntityGroupPanel: View {
                         .onSubmit { if isCurrent { editing.finishEntityGroupMove() } }
                     }
                     Text("blocks").font(Appearance.note)
-                }
+                }.disabled(reason: editing.groupMoveUnavailable)
                 PixelActionGroup {
                     IconActionButton(CommandIcon.frameSelection.symbol, title: "Frame entity group", detail: "Move the camera to see the selected group.") {
                         session.frameSelection()

@@ -64,11 +64,7 @@ final class SavedLookPoseTests: XCTestCase {
             let root = try XCTUnwrap(models.parts[try XCTUnwrap(models.creatures[profile.kind]).layer])
             func actual(_ path: String) throws -> simd_float4x4 {
                 let name = path.split(separator: "/").last.map(String.init) ?? ""
-                let anchor = try XCTUnwrap(ArticulatedModel.anchor(root, name: name, data: data, riding: true, headYaw: appearance.headYaw))
-                let motion = ArticulatedModel.motion(
-                    root, name: name, data: data, animations: models.animations[profile.kind] ?? [:], riding: true, headYaw: appearance.headYaw)
-                let clip: EntityAnimationID = EntityAnimationClips.available(entity, models: models).contains(.idle) ? .idle : .still
-                return (motion.map { EntityMotion.sample($0, at: 0, clip: clip).matrix } ?? matrix_identity_float4x4) * anchor
+                return try XCTUnwrap(ArticulatedModel.anchor(root, name: name, data: data, riding: true, headYaw: appearance.headYaw))
             }
             for (path, values) in sample.parts {
                 var local = try actual(path)
@@ -107,15 +103,11 @@ final class SavedLookPoseTests: XCTestCase {
                 let column = ChunkColumn(address: .init(x: 0, z: 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: [entity])
                 let source = TerrainPacket(
                     address: column.address, opaque: [], translucent: [], minimumY: 0, maximumY: 0, sourceFingerprint: 0, approximateStates: [])
-                let packet = try ObjectMesher(library: models, materials: materials).attach(to: source, column: column, animate: true)
+                let packet = try ObjectMesher(library: models, materials: materials).attach(to: source, column: column)
                 let mesh = try SurfaceMesh.build(entity: entity, materials: materials)
-                XCTAssertEqual(packet.objects.count, mesh.faces.count + mesh.animationFaces.count, name)
-                func visible(_ object: ObjectQuad) -> Bool { object.motionIndex == 0 || packet.motions[Int(object.motionIndex) - 1].visibleAtRest }
-                for (objects, faces) in [(packet.objects.filter { visible($0) }, mesh.faces), (packet.objects.filter { !visible($0) }, mesh.animationFaces)] {
-                    XCTAssertEqual(objects.count, faces.count, name)
-                    for (object, face) in zip(objects, faces) {
-                        for (a, b) in zip(object.points, face.points) { XCTAssertLessThan(simd_length(SIMD3(a.x, a.y, a.z) - b), 0.00001, name) }
-                    }
+                XCTAssertEqual(packet.objects.count, mesh.faces.count, name)
+                for (object, face) in zip(packet.objects, mesh.faces) {
+                    for (a, b) in zip(object.points, face.points) { XCTAssertLessThan(simd_length(SIMD3(a.x, a.y, a.z) - b), 0.00001, name) }
                 }
                 let preview = try EntityPreview.build(before: entity, after: entity, materials: materials)
                 let shape = try XCTUnwrap(EntityShape.build(entity, materials: materials))

@@ -1,0 +1,249 @@
+{
+  "scope": "Local Surface and orthographic maps. Offscreen UI and Metal, request delivery, raster/cache and point selection, plus a read-only saved-world flight.",
+  "fresh_debug_build": {
+    "runRecord": "build/dev/runs/20261128T084046.810715Z-9ac055/run.json",
+    "log": "<PROJECT>/build/dev/runs/20261128T084046.810715Z-9ac055/tests.log",
+    "startSourceSha256": "539f933956a574c6dbb8b1d55908201f3a574bda1d466124746eab52ef7c8e17",
+    "overallStatus": "changed",
+    "stepStatus": "passed",
+    "buildAndTestsStarted": true,
+    "testCounts": {
+      "passedTests": 14,
+      "failedTests": 0,
+      "skippedTests": 0
+    },
+    "mapSourcesCompared": {
+      "files": 171,
+      "changed": []
+    },
+    "sourceAudit": {
+      "files": 171,
+      "changedCurrent": [],
+      "freshRunChangedFileCount": 1,
+      "freshRunChangedMapFiles": []
+    },
+    "qualification": "This sibling run rebuilt the Debug application and test bundle, then ran its own UI tests. The 186 map tests were executed in the separate verification run listed below."
+  },
+  "verified_run": {
+    "runRecord": "build/dev/runs/20261128T083655.106054Z-069462/run.json",
+    "status": "passed",
+    "sourceSnapshotAtRun": "539f933956a574c6dbb8b1d55908201f3a574bda1d466124746eab52ef7c8e17",
+    "sourceUnchangedInRun": true,
+    "pid": 69480,
+    "steps": [
+      {
+        "name": "tests",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261128T083655.106054Z-069462/debug.xcresult",
+          "-only-testing:StructuraTests/MapCartographyTests",
+          "-only-testing:StructuraTests/MapContinuityTests",
+          "-only-testing:StructuraTests/MapCoverageTests",
+          "-only-testing:StructuraTests/MapFilterTests",
+          "-only-testing:StructuraTests/MapHitBoundaryTests",
+          "-only-testing:StructuraTests/MapIssueDeliveryTests",
+          "-only-testing:StructuraTests/MapLocalTests/testCompleteTerrainAndCreatureMarkersArePublishedTogether",
+          "-only-testing:StructuraTests/MapLocalTests/testLocalMapResumesImmediatelyAfterCancellingARequest",
+          "-only-testing:StructuraTests/MapLocalTests/testZoomPanAndOpeningMUseAllPreparedLocalMapsWithoutRebuildingOrReading",
+          "-only-testing:StructuraTests/MapMiniViewportTests",
+          "-only-testing:StructuraTests/MapNavigationTests",
+          "-only-testing:StructuraTests/MapPlaneDeliveryTests",
+          "-only-testing:StructuraTests/MapPlaneRegressionTests",
+          "-only-testing:StructuraTests/MapPresentationTests",
+          "-only-testing:StructuraTests/MapProjectionContinuityTests",
+          "-only-testing:StructuraTests/MapScrollTests",
+          "-only-testing:StructuraTests/MapSessionTests",
+          "-only-testing:StructuraTests/MapSlicePresentationTests",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testAtlasCapacityResetsBeforeReusingSlots",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testBackgroundUploadPreparationPreservesTheDisplayedImageUntilInstallAndRejectsStaleWork",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testCameraOverlayUpdatesDoNotRedrawAnUnchangedMapBackground",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testCancellationBeforeCommitPreservesThePreviousAtlas",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testCancellationDoesNotReserveUnuploadedAtlasSlots",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testCancellingStagingCopyLeavesTextureAndDisplayedRevisionUntouched",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testChangingProjectionOrModeHidesThePreviousImageUntilTheNewOneIsReady",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testCoverageOnlyChangesReachTheGPUWithoutAnotherTextureOrColorUpload",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testFailedPreparationLeavesAtlasAndRevisionAvailableForRetry",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testGPUPatchesPreserveNeighborsAndClearRemovedCoverage",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testGraphicsPreparationLeavesTheMainActorFreeAndPublishesTheLatestFrame",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testIncrementalAssemblyFeedsPartialGPUUploadsAndPreservesEveryOtherTile",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testInvalidGPUPatchesPreserveDisplayedPixelsAndAllowRetry",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testInvalidImageSizesAndRasterTileBoundsThrowBeforeBufferAccess",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testOneChangedChunkUploadsOnlyItsColorsAndIndices",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testOnlyTheLatestPreparedFramePublishesItsMarkersAndPickingData",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testPartialEdgeAndScaledPixelsKeepTheirExactExtent",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testPipelineFailureIsReportedWithoutPublishingAnImage",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testQueuedGPUUpdatesMatchFreshUploadAfterAtlasGrowthAndResize",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testReorderedMaterialsAndMarkerChangesNeedNoUpload",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testStaleUploadCannotReplaceANewerGPUFrame",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testTileUpdatesFollowWorldChunksWhenTheMapStartsInsideAChunk",
+          "-only-testing:StructuraTests/MapTextureUpdateTests/testViewCanRetryTheSameFrameAfterPreparationFails",
+          "-only-testing:StructuraTests/MapTileDependencyTests",
+          "-only-testing:StructuraTests/MapViewportTests",
+          "test-without-building"
+        ],
+        "log": "<PROJECT>/build/dev/runs/20261128T083655.106054Z-069462/tests.log",
+        "pid": 69497,
+        "status": "passed",
+        "seconds": 59.896,
+        "passed": 117,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "name": "read-only-world-flight",
+        "command": [
+          "xcodebuild",
+          "-jobs",
+          "2",
+          "-quiet",
+          "-project",
+          "<PROJECT>/Structura.xcodeproj",
+          "-scheme",
+          "Structura",
+          "-destination",
+          "platform=macOS,arch=arm64",
+          "-configuration",
+          "Debug",
+          "-derivedDataPath",
+          "<PROJECT>/build/dev/derived/debug",
+          "CODE_SIGNING_ALLOWED=NO",
+          "-resultBundlePath",
+          "<PROJECT>/build/dev/runs/20261128T083655.106054Z-069462/flight.xcresult",
+          "-only-testing:StructuraTests/MapFlightMeasurementsTests",
+          "test-without-building"
+        ],
+        "log": "<PROJECT>/build/dev/runs/20261128T083655.106054Z-069462/read-only-world-flight.log",
+        "pid": 69567,
+        "status": "passed",
+        "seconds": 19.543,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      {
+        "name": "package-tests",
+        "command": [
+          "swift",
+          "test",
+          "--jobs",
+          "2",
+          "--package-path",
+          "<PROJECT>/Modules",
+          "--scratch-path",
+          "<PROJECT>/build/dev/derived/swift-debug",
+          "--configuration",
+          "debug",
+          "--filter",
+          "MapsCoreTests\\.MapCatalogTests|MapsCoreTests\\.MapHistoryRasterTests|MapsCoreTests\\.MapPaletteMeasurementsTests/testPreparedPalettePreservesBiomeColorsAndFallbackAcrossSignedCoordinates|MapsCoreTests\\.MapRasterAssemblyTests/testAdjacentPatchesCoalesceWithoutBridgingUnchangedTiles|MapsCoreTests\\.MapRasterAssemblyTests/testClippedHeightRowsAndShortHeightSourcesPreserveTheirExactCells|MapsCoreTests\\.MapRasterAssemblyTests/testColorOnlyChangesKeepUnchangedDepthHeightAndKnowledgeStorage|MapsCoreTests\\.MapRasterAssemblyTests/testDerivedPixelsInvalidateTileVersionsAndCancellationKeepsTheSeed|MapsCoreTests\\.MapRasterAssemblyTests/testLocalAssemblyPreservesAndClearsUnknownDepthIntervals|MapsCoreTests\\.MapRasterAssemblyTests/testLocalTileAssemblyMatchesFullResultForEveryDirectionAndMode|MapsCoreTests\\.MapRasterAssemblyTests/testMissingHeightDataClearsTheOldTileAndCancelledReuseDoesNotSucceed|MapsCoreTests\\.MapRasterAssemblyTests/testPanAndChangedTileCoverageFallBackToCompleteAssembly|MapsCoreTests\\.MapSliceRasterTests|MapsCoreTests\\.MapSurfaceKnowledgeTests|MapsCoreTests\\.MapSurfaceRasterTests|MapsCoreTests\\.MapSurfaceSamplesTests|MapsCoreTests\\.MapTextureLayersTests|MapsCoreTests\\.MapTextureNBTTests|MapsCoreTests\\.MapTexturePaletteTests|MapsCoreTests\\.MapTileCacheTests|MapsCoreTests\\.MapTileKeyTests|MapsCoreTests\\.MapTransparencyTests|StreamingTests\\.MapCachedTerrainTests|StreamingTests\\.MapHistoryKnowledgeTests|StreamingTests\\.MapIssueTests|StreamingTests\\.MapNoticeTests|StreamingTests\\.MapProjectionCacheBudgetTests|StreamingTests\\.MapProjectionDependencyTests|StreamingTests\\.MapSurfaceMaterialTests",
+          "--build-system",
+          "native",
+          "--skip-build"
+        ],
+        "log": "<PROJECT>/build/dev/runs/20261128T083655.106054Z-069462/package-tests.log",
+        "pid": 69592,
+        "status": "passed",
+        "seconds": 19.234,
+        "passed": 68,
+        "failed": 0,
+        "skipped": 0
+      }
+    ],
+    "world": {
+      "files": 799,
+      "sha256Before": "6484c54220bbafef2db183f02dc3abc11ddd5063d259e5a12b984ab3c35e06f8",
+      "sha256After": "6484c54220bbafef2db183f02dc3abc11ddd5063d259e5a12b984ab3c35e06f8",
+      "flightPositions": 12,
+      "newReads": 0,
+      "newDecodes": 0,
+      "finalXY": -360,
+      "finalZY": -360
+    }
+  },
+  "debug_builds": {
+    "app_bundle_executable_sha256": "62514ff49a04dcd2672ec8450579e62d350498f4d7a6a7ed5ef2b9497c6948b3",
+    "native_package_executable_sha256": "47e8e5d7e506583683a3f0567ebee4777810df9980654bf5001a234567875ea9",
+    "scope_files_checked": 171,
+    "scope_check": "All map sources, their tests and the two Shell integration files predate the reusable Debug application build. The source snapshot in the run record is the tree at test execution time.",
+    "reason_for_reuse": "Concurrent changes to the scene guide renderer blocked compilation during the preceding attempt."
+  },
+  "map_entity_selection_follow_up": {
+    "commit": "ff98753aa72c13f1759f080a042d225fe55f597a",
+    "preCommit": "build/dev/runs/20261128T092725.036882Z-d70700/run.json",
+    "command": "./dev test GoToFramingTests MapSessionTests/testMapEntitySelectionSupersedesAPendingBlockPick MapSessionTests/testChangingMapModeRejectsThePendingPointRead MapNavigationTests/testTeleportRequiresTerrainAndKeepsTheMapOpen SearchWorkspaceTests/testSearchTabAndMenuUseTheExistingSearchAndKeepItsSettingsAndResults SearchWorkspaceTests/testNewPlayerGoRejectsEarlierFramingWhileTheProfileLoads UserConvenienceTests/testANewSearchCannotAdoptAnEarlierPendingNavigationOrSelection PlayerSupportWorkflowTests/testGoToDeathOpensTheSavedDimensionWithoutChangingTheProfile",
+    "runRecord": "build/dev/runs/20261128T091122.714263Z-fbcac1/run.json",
+    "log": "build/dev/runs/20261128T091122.714263Z-fbcac1/tests.log",
+    "runnerPid": 92641,
+    "xcodebuildPid": 92649,
+    "sourceSnapshotAtRun": "ebd4216e4f7d831c4de6da3d0f1cf14a6ade39af4b8d2c49c991c25b7426b91d",
+    "mapScopeFilesCompared": 171,
+    "changedMapFiles": [],
+    "buildAndTestsStarted": true,
+    "overallStatus": "interrupted",
+    "interruptedAt": "SearchWorkspaceTests/testNewPlayerGoRejectsEarlierFramingWhileTheProfileLoads",
+    "mapTestsPassed": {
+      "MapNavigationTests/testTeleportRequiresTerrainAndKeepsTheMapOpen": 5.584,
+      "MapSessionTests/testChangingMapModeRejectsThePendingPointRead": 0.003,
+      "MapSessionTests/testMapEntitySelectionSupersedesAPendingBlockPick": 0.445
+    },
+    "qualification": "The three map tests passed in the fresh Debug build before the shared run was interrupted. They use synthetic fixtures and are separate from the earlier 186 checks."
+  },
+  "map_shift_click_follow_up": {
+    "commit": "c9f9a56d3e72135a6f050ae233861da5ff3c03fc",
+    "preCommit": "build/dev/runs/20261128T102854.526906Z-fe45cf/run.json",
+    "additionalCommitPaths": [
+      "Modules/Shell/Tests/BlockRotationWorkflowTests.swift",
+      "docs/decisions/0624-native-layout-with-explicit-readiness.md"
+    ],
+    "command": "./dev test MapSessionTests/testShiftClickKeepsItsModifierUntilMapPointResolves MapSessionTests/testMapEntitySelectionSupersedesAPendingBlockPick MapHitBoundaryTests/testCanvasIgnoresUnknownEmptyOutsideAndOverlayPointsWithoutMovingCameraOrSelection",
+    "runRecord": "build/dev/runs/20261128T101749.048141Z-ba1947/run.json",
+    "log": "build/dev/runs/20261128T101749.048141Z-ba1947/tests.log",
+    "runnerPid": 30517,
+    "xcodebuildPid": 30523,
+    "head": "5533335acad31cd2c168e956eafdd370d87bc58b",
+    "sourceSnapshotAtRun": "e5a6c80723663f911bb5a6c8ec41639e56c1f1f0964a98e86bb9c768fa1d33fb",
+    "overallStatus": "changed",
+    "testStepStatus": "passed",
+    "testCounts": {
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    "mapScopeFilesCompared": 171,
+    "changedMapFiles": [],
+    "changedSources": [
+      "Modules/Features/Workshop/Composition/StructureCollectionPanel.swift",
+      "Modules/Shell/Tests/StructureCollectionWorkflowTests.swift"
+    ],
+    "filesAtRunSha256": {
+      "Modules/Features/Maps/Composition/MapCanvas.swift": "a9d2f696e43c438c4733d95ac458b3923379b6937b25250824fe34df3dcc9fe2",
+      "Modules/Features/Maps/Sources/MapScrollInput.swift": "a5f6cad05a12273f19a447ee8dd6072dcdbf61e702b5b0386d487e0b0f360b6b",
+      "Modules/Shell/Sources/App/DocumentSession.swift": "3d17b9d2f3a9d7a761a7bf01f4ee05668da7a4664151469828c674a0f3438dd8",
+      "Modules/Shell/Tests/MapSessionTests.swift": "56da1147af2896c1b0861b858961b2948b4633f90a188374790bc70a348f292b",
+      "Modules/Shell/Tests/MapHitBoundaryTests.swift": "1d05bfd39e9157380c1067c65ab6886e27155c2b9e1e422fb2a5608bf971b6da"
+    },
+    "passedTestsSeconds": {
+      "MapHitBoundaryTests/testCanvasIgnoresUnknownEmptyOutsideAndOverlayPointsWithoutMovingCameraOrSelection": 5.768,
+      "MapSessionTests/testMapEntitySelectionSupersedesAPendingBlockPick": 0.453,
+      "MapSessionTests/testShiftClickKeepsItsModifierUntilMapPointResolves": 0.708
+    }
+  },
+  "verification_adjustments": [
+    "The world A flight used a separate XCTest invocation so the pixel fixture opened its deterministic synthetic world.",
+    "The slice presentation test checks viewport stability under incoming terrain and renders the terrain after explicit navigation."
+  ]
+}

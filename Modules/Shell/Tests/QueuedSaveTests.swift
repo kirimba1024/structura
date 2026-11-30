@@ -18,6 +18,7 @@ import XCTest
         defer { fixture.remove() }
         let gate = QueuedSaveGate()
         let started = expectation(description: "Preview is rendering")
+        started.assertForOverFulfill = false
         let editing = EditingSession(
             document: fixture.document(),
             showPreview: { geometry in
@@ -54,7 +55,8 @@ import XCTest
         XCTAssertFalse(editing.busy)
         XCTAssertFalse(editing.fileBusy)
         XCTAssertTrue(editing.statusModel.fileMessage.contains("choose Save again"))
-        XCTAssertNil(editing.statusModel.saveProgress)
+        XCTAssertEqual(editing.statusModel.saveProgress?.snapshot.outcome, .failed)
+        XCTAssertEqual(EditorSaveFeedback(editing: editing).notice, editing.statusModel.fileMessage)
         let state = await editing.document.status()
         let history = await editing.document.history()
         XCTAssertEqual(state.revision, 0)
@@ -62,6 +64,9 @@ import XCTest
         XCTAssertTrue(history.entries.isEmpty)
         XCTAssertEqual(try fixture.root(), fixture.original[SaveWorldFixture.first])
         XCTAssertNotNil(editing.preview)
+        XCTAssertFalse(editing.canApplyPreview)
+        editing.resumePreviewPreparation()
+        await editing.previewWork.wait()
         XCTAssertTrue(editing.canApplyPreview)
         editing.apply()
         editing.save()
@@ -93,8 +98,13 @@ import XCTest
         XCTAssertTrue(editing.fileBusy)
         XCTAssertTrue(editing.hasAcceptedWrites)
         XCTAssertEqual(editing.statusModel.fileMessage, "Save queued · Waiting for the current edit…")
+        let progress = try XCTUnwrap(EditorSaveFeedback(editing: editing).progress)
+        XCTAssertEqual(progress.snapshot.step.title, "Waiting for the current edit…")
+        XCTAssertNil(progress.snapshot.step.fraction)
+        XCTAssertNil(progress.snapshot.outcome)
         XCTAssertFalse(EditorCommand.save.enabled(in: editing))
         for _ in 0..<5 { editing.save() }
+        XCTAssertTrue(editing.statusModel.saveProgress === progress)
         XCTAssertEqual(try fixture.root(), fixture.original[SaveWorldFixture.first])
         await gate.release()
         await editing.waitForAcceptedWrites()
@@ -102,7 +112,11 @@ import XCTest
         XCTAssertEqual(try AnvilReader(world: fixture.world).read(SaveWorldFixture.first)?.sections[0]?.state(1, 1, 1), glass)
         XCTAssertFalse(editing.fileBusy)
         XCTAssertFalse(editing.hasAcceptedWrites)
-        XCTAssertEqual(editing.statusModel.saveProgress?.snapshot.outcome, .completed)
+        XCTAssertTrue(editing.statusModel.saveProgress === progress)
+        XCTAssertEqual(progress.snapshot.outcome, .completed)
+        XCTAssertEqual(Array(progress.snapshot.stages.map(\.title).prefix(2)), ["Waiting for the current edit…", "Preparing save"])
+        XCTAssertEqual(progress.snapshot.stages.filter { $0.title == "Writing changed files" }.count, 1)
+        XCTAssertEqual(EditorSaveFeedback(editing: editing).result, "Saved")
         let state = await editing.document.status()
         XCTAssertEqual(state.revision, 2)
         XCTAssertFalse(state.isDirty)
@@ -145,7 +159,10 @@ import XCTest
             await editing.waitForAction()
             XCTAssertFalse(editing.fileBusy)
             XCTAssertTrue(editing.statusModel.fileMessage.contains("choose Save again"))
-            XCTAssertNil(editing.statusModel.saveProgress)
+            let progress = try XCTUnwrap(EditorSaveFeedback(editing: editing).progress)
+            XCTAssertEqual(progress.snapshot.outcome, .failed)
+            XCTAssertEqual(progress.snapshot.stages.map(\.title), ["Waiting for the current edit…"])
+            XCTAssertEqual(EditorSaveFeedback(editing: editing).notice, editing.statusModel.fileMessage)
             if cancelled { XCTAssertTrue(editing.statusModel.message.contains("Cancelled")) }
             XCTAssertEqual(try fixture.root(), fixture.original[SaveWorldFixture.first])
             let state = await editing.document.status()
@@ -217,6 +234,7 @@ import XCTest
         let state = await editing.document.status()
         XCTAssertFalse(state.isDirty)
         XCTAssertFalse(editing.hasAcceptedWrites)
+        XCTAssertEqual(editing.statusModel.saveProgress?.snapshot.outcome, .completed)
         await editing.finish()
     }
 
@@ -235,13 +253,15 @@ import XCTest
         }
         await fulfillment(of: [started], timeout: 5)
         editing.save()
-        _ = editing.objectModel.drafts.install(.block(point), revision: 0, text: "{}", reload: false)
-        editing.objectModel.drafts.blockText = "{Foreign:9L}"
+        _ = editing.objectModel.dataInput.install(.block(point), revision: 0, text: "{}", reload: false)
+        editing.objectModel.dataInput.blockText = "{Foreign:9L}"
         await gate.release()
         await editing.waitForAcceptedWrites()
         await editing.waitForAction()
-        XCTAssertTrue(editing.statusModel.fileMessage.contains("NBT drafts"))
-        XCTAssertEqual(editing.objectModel.drafts.blockText, "{Foreign:9L}")
+        XCTAssertTrue(editing.statusModel.fileMessage.contains("Apply or cancel the current data operation"), editing.statusModel.fileMessage)
+        XCTAssertEqual(editing.statusModel.saveProgress?.snapshot.outcome, .failed)
+        XCTAssertEqual(EditorSaveFeedback(editing: editing).notice, editing.statusModel.fileMessage)
+        XCTAssertEqual(editing.objectModel.dataInput.blockText, "{Foreign:9L}")
         XCTAssertEqual(try fixture.root(), fixture.original[SaveWorldFixture.first])
         let state = await editing.document.status()
         XCTAssertTrue(state.isDirty)
@@ -304,7 +324,7 @@ import XCTest
         XCTAssertTrue(editing.hasAcceptedWrites)
         var terminations = 0
         session.exit.terminate = { terminations += 1 }
-        session.exit.quit(save: false)
+        session.exit.quit()
         XCTAssertTrue(session.exit.busy)
         XCTAssertEqual(terminations, 0)
         await gate.release()
@@ -312,6 +332,102 @@ import XCTest
         XCTAssertEqual(terminations, 1)
         XCTAssertEqual(try StructureFormat.read(fixture.file).state(point), glass)
         await session.shutdown()
+    }
+
+    func testExitSaveWaitsForApplyAndIncludesEarlierEdits() async throws {
+        let materials = try TestResources.materials()
+        for (dirty, queued) in [(false, false), (true, false), (true, true)] {
+            let fixture = try SaveWorldFixture()
+            defer { fixture.remove() }
+            let session = try await openWorld(fixture, materials: materials)
+            let editing = try XCTUnwrap(session.editing, session.details)
+            let oldPoint = BlockPosition(x: 3, y: 1, z: 1)
+            let glass = glass
+            if dirty {
+                _ = try await editing.document.fill(BlockSelection(oldPoint, oldPoint), with: glass, id: UUID())
+                await editing.refreshStatus()
+            }
+            let point = point
+            let gate = QueuedSaveGate()
+            defer { Task { await gate.release() } }
+            let entered = expectation(description: "Apply is waiting for its input")
+            editing.perform(label: "Apply Fill") { document, id in
+                entered.fulfill()
+                await gate.wait()
+                try Task.checkCancellation()
+                return try await document.fill(BlockSelection(point, point), with: glass, id: id)
+            }
+            await fulfillment(of: [entered], timeout: 5)
+            if queued {
+                editing.save()
+                XCTAssertTrue(editing.hasAcceptedWrites)
+            }
+            session.exit.request()
+            XCTAssertEqual(session.application.pendingChanges.map(\.detail), ["Applying changes…"])
+            XCTAssertTrue(session.exit.hasUnsavedDocumentChanges)
+            session.exit.saveFiles()
+            XCTAssertEqual(session.sheet, .exit)
+            XCTAssertEqual(session.exit.progress, "Waiting for the current edit…")
+            XCTAssertEqual(try fixture.root(), fixture.original[SaveWorldFixture.first])
+
+            await gate.release()
+            await session.exit.waitForSaving()
+            await editing.waitForAction()
+            XCTAssertEqual(session.sheet, .exit)
+            XCTAssertTrue(session.exit.error.isEmpty, session.exit.error)
+            XCTAssertFalse(session.exit.hasUnsavedDocumentChanges)
+            let column = try XCTUnwrap(AnvilReader(world: fixture.world).read(SaveWorldFixture.first))
+            XCTAssertEqual(column.sections[0]?.state(point.x, point.y, point.z), glass)
+            XCTAssertEqual(column.sections[0]?.state(oldPoint.x, oldPoint.y, oldPoint.z).name, dirty ? glass.name : "minecraft:stone")
+            let state = await editing.document.status()
+            XCTAssertEqual(state.revision, dirty ? 3 : 2)
+            await session.shutdown()
+        }
+    }
+
+    func testExitSaveReportsFailedAndCancelledApplyBeforeWritingEarlierEdits() async throws {
+        let materials = try TestResources.materials()
+        for cancel in [false, true] {
+            let fixture = try SaveWorldFixture()
+            defer { fixture.remove() }
+            let session = try await openWorld(fixture, materials: materials)
+            let editing = try XCTUnwrap(session.editing, session.details)
+            _ = try await editing.document.fill(BlockSelection(point, point), with: glass, id: UUID())
+            await editing.refreshStatus()
+            let gate = QueuedSaveGate()
+            defer { Task { await gate.release() } }
+            let entered = expectation(description: "Apply is waiting before failure")
+            editing.perform(label: "Apply Fill") { _, _ in
+                entered.fulfill()
+                await gate.wait()
+                try Task.checkCancellation()
+                throw WorldError.invalid("Injected Apply failure")
+            }
+            await fulfillment(of: [entered], timeout: 5)
+            session.exit.request()
+            session.exit.saveFiles()
+            if cancel { _ = await editing.operations.cancel(try XCTUnwrap(editing.operations.active?.id)) }
+            await gate.release()
+            await session.exit.waitForSaving()
+            await editing.waitForAction()
+            XCTAssertEqual(session.sheet, .exit)
+            XCTAssertTrue(session.exit.error.contains("choose Save again"), session.exit.error)
+            XCTAssertTrue(session.exit.hasUnsavedDocumentChanges)
+            XCTAssertNil(editing.statusModel.saveProgress)
+            XCTAssertEqual(try fixture.root(), fixture.original[SaveWorldFixture.first])
+            let history = await editing.document.history()
+            XCTAssertEqual(history.entries.count, 1)
+            await session.shutdown()
+        }
+    }
+
+    private func openWorld(_ fixture: SaveWorldFixture, materials: MaterialLibrary) async throws -> DocumentSession {
+        let metadata: NBT = .compound(["Data": .compound(["DataVersion": .int(3955)])])
+        try Deflater.encode(NBTWriter.encode(metadata), gzip: true).write(to: fixture.world.appendingPathComponent("level.dat"))
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache"]))
+        session.open(fixture.world, preparedMaterials: materials)
+        await session.waitForOpening()
+        return session
     }
 }
 

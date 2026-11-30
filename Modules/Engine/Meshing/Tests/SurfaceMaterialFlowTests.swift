@@ -64,12 +64,12 @@ final class SurfaceMaterialFlowTests: XCTestCase {
             let item = try XCTUnwrap(EntityItems(library: objects, materials: materials).quads(display), name)
             XCTAssertTrue(item.allSatisfy { $0.surface == surface.material && $0.texture != nil && $0.valid }, name)
             for quad in item {
-                let moved = quad.creature().lit(0xf4).motion(3).layered(6).translated(.init(2, 3, 4)).rotated(degrees: 90)
+                let moved = quad.creature().lit(0xf4).billboard(3).layered(6).translated(.init(2, 3, 4)).rotated(degrees: 90)
                 let face = SurfaceMesh.unpack(moved, offset: .zero)
                 XCTAssertEqual(face.material, surface.material, name)
                 XCTAssertEqual(face.layer, 6, name)
                 XCTAssertEqual(face.texture, quad.texture, name)
-                XCTAssertEqual(moved.motionIndex, 3)
+                XCTAssertEqual(moved.billboardIndex, 3)
                 XCTAssertTrue(moved.isCreature)
             }
         }

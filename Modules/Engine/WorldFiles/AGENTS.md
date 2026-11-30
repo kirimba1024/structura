@@ -7,6 +7,7 @@ DocumentPersistence.checkSources проверяет весь stored-файл с�
 AnvilReader читает готовность света по родному LightPopulated/isLightOn через native byte boolean; отсутствие не доверяет массивам и не создаёт известные тёмные секции.
 WorldSavePlan удерживает исходный digest или отсутствие POI затронутой колонки; проверяет после подготовки файлов и до установки, даже без POI FileWrite. Повтор Save читает актуальные POI.
 AnvilWriter сохраняет применимый scheduled tick по нынешнему Block/Fluid ID; свойства не сбрасывают ожидание. WorldSaveUpdates добавляет отсутствующие fluid ticks с тем же FluidKind.tickIdentifier.
+WorldSavePlan проверяет digest прочитанного POI, включая отсутствие, после подготовки и перед установкой файлов; повтор Save заново рассчитывает изменения по актуальным POI.
 AnvilReader и подготовка AnvilWriter отличают отсутствие региона от ошибки открытия;
 оборванная ссылка и отказ доступа не создают пустой исходник. AnvilRegion читает
 общий заголовок 8 KiB для columns и mapCatalog; ненулевой усечённый файл даёт ошибку,
@@ -20,6 +21,7 @@ SaveLease принимает отсутствие session.lock, но откло�
 Доступ package, зависимости заданы в Package.swift; внешний вход только Launcher.
 StructureSource сохраняет исходный тип пустого blocks при нативной записи/экспорте; появившиеся записи используют compound. Strict SNBT проверяет фактическую потерю типа до публикации.
 StructureSource.capture собирает весь принятый документ для Save и native batch, включая внешние деревья сущностей; выделение не заменяет этот путь. storageFile удерживает физическую цель Open для чтения, digest, lease и публикации; file сохраняет логическое имя и формат.
+Ключи сохранённых baselines входят в capture: Undo после Trim/Save возвращает колонки, отсутствующие в уменьшенном файле, и повторный Save сохраняет их.
 StructureSource и StructureConversion используют общий StructureContainer; чужое имя поля не меняет контейнер или обёртку записи.
 Расширение разбирается в StructureFileFormat на входе операции; нативное сохранение и конверсия проверяют прочитанный контейнер, регион, палитру и версию отдельно от кодека.
 Native-конверсия Java NBT передаёт компактные blocks в общий writer без восстановления полного дерева. SNBT проверяет потери типов до публикации; остальные форматы используют прежний fullRoot.
@@ -32,4 +34,7 @@ Native-копия Litematic проверяет содержимое каждог
 
 WorldLocations разрешает ярлыки через WorldDirectory/profileRoot и возвращает нормализованный порядок недавних миров; DIM и split-папки не создают дубли владельца. Поиск владельца заканчивается у корня пути, без ограничения глубины custom dimensions.
 
-FileCatalog перечисляет прямые входы лениво с отменой; общий бюджет native/legacy — 20 000, включая посторонние имена. FragmentLibrary.catalog проверяет JSON и format/name/tags через bounded map без декодирования clipboard/NBT; load сохраняет полную проверку payload/anchor. Теги каталога относятся к сохранённой записи.
+FragmentLibrary хранит точные clipboard/anchor/tags и legacy без миграции при чтении. FileCatalog перечисляет прямые входы лениво с отменой; общий бюджет native/legacy — 20 000, включая посторонние имена. Каталог проверяет только JSON и format/name/tags через bounded map без декодирования clipboard/NBT; запись ≤64 МиБ. Полная проверка payload/anchor остаётся у load/readStructure и востребованного preview.
+readStructure сохраняет anchor записи; обычному файлу задаёт центр нижней грани, entity-only — ноль. Размещение и его свежесть принадлежат Editing/Shell.
+
+PlayerStorage использует адрес каталога как ID документа, сохраняя UUID в NBT отдельно; Save проверяет неизменный фактический DataVersion. PlayerBackup ищет подтверждённый UUID в обеих раскладках, отличающиеся подходящие записи требуют выбора точного файла (SEM34).

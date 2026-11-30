@@ -145,7 +145,7 @@ import simd
             let ready = try await renderer.prepareModel(model)
             let frame = ModelFrame(
                 texture: texture, eye: .init(0.5, 0.5, -16), center: .init(0.5, 0.5, 0), aspect: 1,
-                animatedTextures: animated, animatedEntities: false, time: 0)
+                animatedTextures: animated, time: 0)
             await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
                 Task { await renderer.drawModel(frame, model: ready, onFailure: { XCTFail($0) }) { done.resume() } }
             }

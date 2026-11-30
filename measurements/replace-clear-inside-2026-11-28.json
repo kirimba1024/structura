@@ -1,0 +1,85 @@
+{
+  "date": "2026-11-28",
+  "scope": [
+    "With a prepared Exact state preview, changing to Material hides Clear inside and refreshes the proposal. Apply changes the Shell exterior. The interior retains its stone and the chest with the original typed data.",
+    "Switching back restores the Clear inside setting. General RegionEdit validation still rejects an explicit incompatible material request. Shell Save/Undo/Redo and Material/Air previews remain covered."
+  ],
+  "verification": [
+    {
+      "command": "./dev test MaterialFillTests/testMaterialConstructionRejectsConflictingInputsAndKeepsTheOriginalEdit MaterialFillTests/testMaterialConstructionPreservesExplicitTargetAndRechecksLaterRefinements ReplacementFormInterfaceTests/testMaterialReplacementHidesClearInsideAndPreservesTheShellInterior UnifiedLibraryAndShellTests/testShellKeepsOrClearsTheInnerContainerAndUndoRestoresItsExactDataAfterSave ReplacementPreviewContinuityTests/testMaterialAndAirReplacementKeepTheirResultThroughPartialMeshesAndUndoRedo --package-build-system native",
+      "pid": 72637,
+      "head": "691c3e145f91406c49d5c3b7da4c7895986bf08b",
+      "status": "failed",
+      "seconds": 53.239,
+      "source_sha256": "55aa9c027583032496ecebf8ea94fd3d60864f59d12f48f0ab0a220ea35e1702",
+      "sources_unchanged": true,
+      "files_at_start_sha256": {
+        "Modules/Features/Editing/Sources/EditingSession.swift": "145a8838c543fceba132c59641f79e270ef2b3c9fe5078d4eb1cf3f5b6fb2d43",
+        "Modules/Features/Editing/Composition/ReplaceSelectionPanel.swift": "b3f4376b8338b75a8deb3766b6420ac31e85c0703676f8513b913566425443ff",
+        "Modules/Shell/Tests/ReplacementFormInterfaceTests.swift": "8307456323e2a6c27197174d0f71df25172b7892c771ffcb545962a3f3fbade5"
+      },
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "pid": 72648,
+          "seconds": 19.938,
+          "log": "build/dev/runs/20261128T154317.935954Z-ccb2b8/package-tests.log",
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "tests": [
+            "-[VoxelTests.MaterialFillTests testMaterialConstructionPreservesExplicitTargetAndRechecksLaterRefinements]",
+            "-[VoxelTests.MaterialFillTests testMaterialConstructionRejectsConflictingInputsAndKeepsTheOriginalEdit]"
+          ]
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 72825,
+          "seconds": 32.848,
+          "log": "build/dev/runs/20261128T154317.935954Z-ccb2b8/tests.log",
+          "reason": "UserScenarioRepairTests used WindowDialogs with an ambiguous trailing closure. Xcode stopped before executing the selected tests."
+        }
+      ]
+    },
+    {
+      "command": "./dev test ReplacementFormInterfaceTests/testMaterialReplacementHidesClearInsideAndPreservesTheShellInterior UnifiedLibraryAndShellTests/testShellKeepsOrClearsTheInnerContainerAndUndoRestoresItsExactDataAfterSave ReplacementPreviewContinuityTests/testMaterialAndAirReplacementKeepTheirResultThroughPartialMeshesAndUndoRedo",
+      "pid": 73307,
+      "head": "691c3e145f91406c49d5c3b7da4c7895986bf08b",
+      "status": "passed",
+      "seconds": 71.242,
+      "source_sha256": "45379e94c0f3b9d91823b3f296d40a55910a74137f9d2cee34ccc10b3b19d179",
+      "sources_unchanged": true,
+      "files_at_start_sha256": {
+        "Modules/Features/Editing/Sources/EditingSession.swift": "145a8838c543fceba132c59641f79e270ef2b3c9fe5078d4eb1cf3f5b6fb2d43",
+        "Modules/Features/Editing/Composition/ReplaceSelectionPanel.swift": "b3f4376b8338b75a8deb3766b6420ac31e85c0703676f8513b913566425443ff",
+        "Modules/Shell/Tests/ReplacementFormInterfaceTests.swift": "8307456323e2a6c27197174d0f71df25172b7892c771ffcb545962a3f3fbade5"
+      },
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 73328,
+          "seconds": 70.792,
+          "log": "build/dev/runs/20261128T154512.456320Z-be97cc/tests.log",
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "tests": [
+            "ReplacementFormInterfaceTests/testMaterialReplacementHidesClearInsideAndPreservesTheShellInterior()",
+            "ReplacementPreviewContinuityTests/testMaterialAndAirReplacementKeepTheirResultThroughPartialMeshesAndUndoRedo()",
+            "UnifiedLibraryAndShellTests/testShellKeepsOrClearsTheInnerContainerAndUndoRestoresItsExactDataAfterSave()"
+          ]
+        }
+      ],
+      "changed_paths_since_build_failure": [
+        "Modules/Features/Workshop/Composition/StructureWorkshop.swift",
+        "Modules/Shell/Sources/App/WindowDialogs.swift",
+        "Modules/Shell/Tests/OpenReplacementTests.swift",
+        "Modules/Shell/Tests/UserScenarioRepairTests.swift"
+      ]
+    }
+  ],
+  "limits": "Native SwiftPM Debug and Xcode Debug offscreen with temporary fixtures. No live window or full world A test."
+}

@@ -7,12 +7,17 @@ package struct GroundLayer: Sendable {
     package let changed: Int
     package let protected: Int
 
+    package static func heightRange(minimum: Int, maximum: Int) throws -> ClosedRange<Int> {
+        guard minimum <= maximum else { throw WorldError.invalid("Layer minimum Y must not exceed maximum Y") }
+        return minimum...maximum
+    }
+
     package static func build(
         _ source: BlockClipboard, origin: BlockPosition, minimum: Int, maximum: Int, filter: String,
         replacement: BlockState?, check: () throws -> Void = {}
     ) throws -> Self {
         try source.validate()
-        guard minimum <= maximum else { throw WorldError.invalid("Layer minimum Y must not exceed maximum Y") }
+        let heights = try heightRange(minimum: minimum, maximum: maximum)
         let rule = try BlockExpression.predicate(filter)
         var palette = source.palette
         var indices = source.indices
@@ -34,7 +39,7 @@ package struct GroundLayer: Sendable {
             let local = BlockPosition(x: i % source.size.x, y: i / (source.size.x * source.size.z), z: (i / source.size.x) % source.size.z)
             let point = origin + local
             let existing = source.palette[Int(source.indices[i])]
-            guard !existing.isAir, (minimum...maximum).contains(point.y), rule.matches(existing, at: point, object: nil), existing != state else { continue }
+            guard !existing.isAir, heights.contains(point.y), rule.matches(existing, at: point, object: nil), existing != state else { continue }
             if protected.contains(local) {
                 skipped += 1
                 continue

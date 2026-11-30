@@ -1,6 +1,7 @@
 import Assets
 import Concurrency
 import Document
+import Formats
 import Minecraft
 import PixelUI
 import SwiftUI
@@ -11,6 +12,7 @@ package struct ResourcePicker: View {
         let identifier: NBTString
         let kind: String?
         let materials: UUID?
+        let blockMaterial: BlockMaterialRequirement?
     }
     @Binding package var identifier: String
     package let materials: MaterialLibrary?
@@ -20,6 +22,7 @@ package struct ResourcePicker: View {
     package var labelOverride: String?
     @Binding package var browsing: Bool
     package var labelPrefix = ""
+    private let blockMaterial: BlockMaterialRequirement?
     private enum Focus: Hashable { case identifier, browse }
     @FocusState private var focus: Focus?
     @State private var suggestions = ResourceSuggestions()
@@ -28,7 +31,7 @@ package struct ResourcePicker: View {
     @State private var returnTo: Focus?
     @State private var searchInput = ResourceSearchInput()
     private static let worker = WorkPool(name: "Resource identifier resolution", count: 1, priority: .maintenance)
-    private var query: Query { Query(identifier: NBTString(identifier), kind: kind, materials: materials?.identity) }
+    private var query: Query { Query(identifier: NBTString(identifier), kind: kind, materials: materials?.identity, blockMaterial: blockMaterial) }
     private var selectedName: String? { resolved?.query == query ? resolved?.name : nil }
 
     package var body: some View {
@@ -46,6 +49,9 @@ package struct ResourcePicker: View {
                     searchField
                 }
             }
+            if blockMaterial != nil, let resolved, resolved.query == query, let problem = resolved.problem {
+                PanelNote(problem)
+            }
         }.font(Appearance.note).task(id: query) { await update() }
             .onChange(of: browsing, initial: true) { _, shown in
                 if shown { openBrowser() } else { closeBrowser() }
@@ -54,6 +60,7 @@ package struct ResourcePicker: View {
                 closeBrowser(restoringFocus: false)
             }
             .onChange(of: materials?.identity) { _, _ in closeBrowser(restoringFocus: false) }
+            .onChange(of: blockMaterial) { _, _ in closeBrowser(restoringFocus: false) }
             .onChange(of: NBTString(identifier)) { _, _ in
                 if browser != nil { closeBrowser(restoringFocus: false) }
             }
@@ -123,7 +130,11 @@ package struct ResourcePicker: View {
         suggestions.cancelSubmission()
         if browser == nil { returnTo = focus ?? .browse }
         focus = nil
-        if browser == nil { browser = ResourceBrowserSession(materials: materials, kind: kind) }
+        if browser == nil {
+            let blockMaterial = blockMaterial
+            browser = ResourceBrowserSession(
+                materials: materials, kind: kind, accepts: { entry in blockMaterial?.accepts(entry.id) ?? true })
+        }
         browsing = true
     }
 
@@ -161,19 +172,21 @@ package struct ResourcePicker: View {
         let text = identifier
         let kind = kind
         let materials = materials
+        let blockMaterial = blockMaterial
         let debounce = searchInput.receive(text, typing: focus == .identifier)
         do {
             if debounce { try await Task.sleep(for: RequestTiming.resourceSearch) }
             let ready = try await Self.worker.runCancellable { check in
                 let guide = try materials?.guide ?? ResourceGuide.catalog.get()
                 let term = kind == "block" ? text.split(separator: "[", maxSplits: 1).first.map(String.init) ?? "" : text
-                let entries = guide.search(term, kind: kind, limit: 6)
+                let entries = guide.search(term, kind: kind, limit: 6) { entry in blockMaterial?.accepts(entry.id) ?? true }
+                let problem = text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? nil : blockMaterial?.unavailableReason(for: text)
                 try check()
-                return (entries, guide.entry(term)?.name)
+                return (entries, guide.entry(term)?.name, problem)
             }
             guard !Task.isCancelled, query == request else { return }
             if let first = suggestions.receive(ready.0, for: text, current: identifier), browser == nil { choose(first) }
-            resolved = (request, ready.1, nil)
+            resolved = (request, ready.1, ready.2)
         } catch is CancellationError {} catch {
             guard !Task.isCancelled, query == request else { return }
             resolved = (request, nil, error.localizedDescription)
@@ -182,7 +195,7 @@ package struct ResourcePicker: View {
     package init(
         identifier: Binding<String>, materials: MaterialLibrary?, kind: String? = "item", catalogFirst: Bool = false,
         browsing: Binding<Bool> = .constant(false),
-        labelPrefix: String = "", showsIdentifier: Bool = true, labelOverride: String? = nil
+        labelPrefix: String = "", showsIdentifier: Bool = true, labelOverride: String? = nil, blockMaterial: BlockMaterialRequirement? = nil
     ) {
         self._identifier = identifier
         self.materials = materials
@@ -192,5 +205,6 @@ package struct ResourcePicker: View {
         self.labelPrefix = labelPrefix
         self.showsIdentifier = showsIdentifier
         self.labelOverride = labelOverride
+        self.blockMaterial = blockMaterial
     }
 }

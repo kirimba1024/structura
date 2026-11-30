@@ -21,7 +21,7 @@ import XCTest
         let point = BlockPosition(x: 5, y: 1, z: 5)
         editing.choose(point, extending: false)
         await editing.waitForSelection()
-        session.openIndividual()
+        SelectionActions(editing: editing, session: session).command(.properties).perform()
         await editing.waitForDataChange()
         let context = try XCTUnwrap(session.activeDataContext)
         let before = try XCTUnwrap(editing.selectionModel.selectionState)
@@ -59,23 +59,13 @@ import XCTest
         await session.shutdown()
     }
 
-    func testSelectedBlockCanBecomeTheExactPaintMaterialAndIsolateOpensWithoutASelection() async throws {
+    func testIsolateOpensWithoutASelection() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
-        let point = BlockPosition(x: 5, y: 1, z: 5)
-        editing.choose(point, extending: false)
-        await editing.waitForSelection()
-        let state = try XCTUnwrap(editing.selectionModel.selectionState)
         let bytes = try Data(contentsOf: fixture.file)
-        session.useSelectedBlockForPainting()
-        XCTAssertEqual(session.selectedPointerTool, .paint)
-        XCTAssertEqual(session.paletteTab, .blocks)
-        XCTAssertEqual(editing.materialModel.blockIdentifier, state.identifier)
-        XCTAssertTrue(editing.brushModel.placeBlocks)
-        editing.clear()
         let viewport = MetalViewport(session: session)
         let key = try XCTUnwrap(
             NSEvent.keyEvent(
@@ -119,7 +109,8 @@ import XCTest
             let copy = try XCTUnwrap(room.editing)
             XCTAssertEqual(copy.structure?.clipboard.dataVersion, version)
             XCTAssertEqual(copy.clipboard?.dataVersion, version)
-            room.pasteClipboard(usingOptions: true)
+            room.pasteClipboard()
+            copy.setPlacementCoordinate(.x, to: 0)
             XCTAssertEqual(copy.preview?.placement?.clipboard.dataVersion, version)
             let point = BlockPosition(x: 1, y: 1, z: 1)
             XCTAssertTrue(copy.movePreview(to: point))

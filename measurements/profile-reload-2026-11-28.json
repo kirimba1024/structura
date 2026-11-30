@@ -1,0 +1,492 @@
+{
+  "scope": "Reload players keeps active Raw, Properties and Inventory input and applied edits. Revert is explicit, scoped to changed profiles and publishes after successful reads. Unchanged history stays intact. External source changes invalidate only the affected player history.",
+  "preflight": [
+    "swift-format lint --strict on the ten scoped files passed",
+    "git diff --check on the scoped changes passed"
+  ],
+  "runner_environment": {
+    "runner": "tools/dev_runs.py with the common build/dev/runner.lock",
+    "outer_execution": "exec_command sandbox_permissions=require_escalated, approved for this local test run",
+    "CLANG_MODULE_CACHE_PATH": "<PROJECT>/build/dev/derived/swift-debug/out/ModuleCache.noindex",
+    "SWIFTPM_MODULECACHE_OVERRIDE": "<PROJECT>/build/dev/derived/swift-debug/out/ModuleCache.noindex",
+    "SDKROOT": "xcrun --sdk macosx --show-sdk-path",
+    "SwiftPM_build_system": "native using the existing swift-debug scratch path",
+    "reason_for_retry": "SwiftPM rejected its nested sandbox while running from the Codex sandbox before any test or compilation. The existing module cache paths avoid attempts to create a user cache."
+  },
+  "runs": [
+    {
+      "command": "SEM38 Reload, Revert, and exit Save continuity",
+      "pid": 1861,
+      "head": "e692daad5911ac33db5ff450de1fb59b5cab91b2",
+      "status": "failed",
+      "directory": "<PROJECT>/build/dev/runs/20261128T092711.802797Z-f46b0c",
+      "seconds": 1.991,
+      "source_sha256": "72f06613af1859be404cf041af3dafe4a287205425f4ceb3f73fa94e05c83eef",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests\\.PlayerReadFailureTests|DataEditingTests\\.PlayerReloadInputTests",
+            "--build-system",
+            "native"
+          ],
+          "status": "failed",
+          "pid": 2200,
+          "seconds": 1.568,
+          "log": "<PROJECT>/build/dev/runs/20261128T092711.802797Z-f46b0c/package-tests.log",
+          "tests": null
+        }
+      ]
+    },
+    {
+      "command": "SEM38 Reload, Revert, and exit Save continuity",
+      "pid": 3244,
+      "head": "ff98753aa72c13f1759f080a042d225fe55f597a",
+      "status": "failed",
+      "directory": "<PROJECT>/build/dev/runs/20261128T092800.244512Z-a63f43",
+      "seconds": 117.85,
+      "source_sha256": "72f06613af1859be404cf041af3dafe4a287205425f4ceb3f73fa94e05c83eef",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Features/Workshop/Composition/StructureCollectionPanel.swift"
+      ],
+      "steps": [
+        {
+          "name": "package-tests",
+          "command": [
+            "swift",
+            "test",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "DataEditingTests\\.PlayerReadFailureTests|DataEditingTests\\.PlayerReloadInputTests",
+            "--build-system",
+            "native"
+          ],
+          "status": "passed",
+          "pid": 3619,
+          "seconds": 94.677,
+          "log": "<PROJECT>/build/dev/runs/20261128T092800.244512Z-a63f43/package-tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 9,
+            "passedTests": 9,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "slowestTests": [
+              {
+                "test": "-[DataEditingTests.PlayerReloadInputTests testAnAlreadyCancelledReloadKeepsInputAndDoesNotStartAnotherRead]",
+                "seconds": 0.021,
+                "result": "passed"
+              },
+              {
+                "test": "-[DataEditingTests.PlayerReloadInputTests testBusyReloadKeepsTheNextInputWhileAnEarlierSaveFinishes]",
+                "seconds": 0.019,
+                "result": "passed"
+              },
+              {
+                "test": "-[DataEditingTests.PlayerReadFailureTests testCancelledProfileReadsRestoreThePreviousStatusForLateErrorsAndSuccess]",
+                "seconds": 0.008,
+                "result": "passed"
+              },
+              {
+                "test": "-[DataEditingTests.PlayerReadFailureTests testAStaleCatalogueFailureCannotReachTheNextWorldOrIssues]",
+                "seconds": 0.006,
+                "result": "passed"
+              },
+              {
+                "test": "-[DataEditingTests.PlayerReloadInputTests testRefreshDiscoversAnotherProfileAndRevertWaitsForAReadableSavedProfile]",
+                "seconds": 0.006,
+                "result": "passed"
+              },
+              {
+                "test": "-[DataEditingTests.PlayerReadFailureTests testCurrentProfileReadFailureKeepsThePreviousProfileAndReportsItsFile]",
+                "seconds": 0.003,
+                "result": "passed"
+              },
+              {
+                "test": "-[DataEditingTests.PlayerReadFailureTests testCancelledCatalogueReadDoesNotPublishALateIOFailure]",
+                "seconds": 0.002,
+                "result": "passed"
+              },
+              {
+                "test": "-[DataEditingTests.PlayerReadFailureTests testCatalogueFailureReachesIssuesAndRetryKeepsTheExactProfile]",
+                "seconds": 0.002,
+                "result": "passed"
+              },
+              {
+                "test": "-[DataEditingTests.PlayerReadFailureTests testChoosingACachedProfileEndsThePreviousReadAndRejectsItsLateFailure]",
+                "seconds": 0.002,
+                "result": "passed"
+              }
+            ],
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261128T092800.244512Z-a63f43/debug.xcresult",
+            "-only-testing:StructuraTests/ApplicationExitTests/testExitCanSaveOnlyTheOpenPlayerInputAndKeepsItAfterInvalidRaw",
+            "-only-testing:StructuraTests/DataEntryBoundaryTests/testPlayerListRoutesToTheSharedFormWithPendingSlotAndSeparateSave",
+            "-only-testing:StructuraTests/EditorInteractionHistoryTests/testPlayerDraftInputBlocksDataTravelWithoutBecomingAnUndoStep",
+            "-only-testing:StructuraTests/UserScenarioRepairTests/testDiscardReloadKeepsAppliedChangesWhoseProfileCannotBeRead",
+            "-only-testing:StructuraTests/UserScenarioRepairTests/testHistoryChecksPlayerDraftBeforeUndoingALaterBlock",
+            "-only-testing:StructuraTests/UserScenarioRepairTests/testPlayerReloadPreservesAppliedChangesAndExplicitDiscardCanBeCancelled",
+            "test"
+          ],
+          "status": "failed",
+          "pid": 4737,
+          "seconds": 22.706,
+          "log": "<PROJECT>/build/dev/runs/20261128T092800.244512Z-a63f43/tests.log",
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 6,
+            "passedTests": 5,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertEqual failed: (\"3\") is not equal to (\"2\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 5,
+                "testIdentifierString": "UserScenarioRepairTests/testHistoryChecksPlayerDraftBeforeUndoingALaterBlock()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/UserScenarioRepairTests/testHistoryChecksPlayerDraftBeforeUndoingALaterBlock",
+                "testName": "testHistoryChecksPlayerDraftBeforeUndoingALaterBlock()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "SEM38 unchanged player history after Reload",
+      "pid": 8215,
+      "head": "63420f30b65ae78c5f01b125532979effd186548",
+      "status": "passed",
+      "directory": "<PROJECT>/build/dev/runs/20261128T093240.414419Z-e9ad51",
+      "seconds": 16.136,
+      "source_sha256": "e092dd99f3ec0c7c736e7b9e5e0b8d3aa203aac1d0dae9674984a24268202332",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261128T093240.414419Z-e9ad51/debug.xcresult",
+            "-only-testing:StructuraTests/UserScenarioRepairTests/testHistoryChecksPlayerDraftBeforeUndoingALaterBlock",
+            "test"
+          ],
+          "status": "passed",
+          "pid": 8422,
+          "seconds": 15.676,
+          "log": "<PROJECT>/build/dev/runs/20261128T093240.414419Z-e9ad51/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 1,
+            "passedTests": 1,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": [],
+            "slowestTests": [
+              {
+                "test": "UserScenarioRepairTests/testHistoryChecksPlayerDraftBeforeUndoingALaterBlock()",
+                "seconds": 5.770756006240845,
+                "result": "Passed"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "SEM38 Revert confirmation inside Players",
+      "pid": 9945,
+      "head": "be64583e354f9a4d15f6dbc42e7768fbf844044d",
+      "status": "passed",
+      "directory": "<PROJECT>/build/dev/runs/20261128T093705.630382Z-9fe53c",
+      "seconds": 33.708,
+      "source_sha256": "562a885e46c7c13afe4ad9359768e4ed0642bdc79ba3d482844e259ca965504c",
+      "sources_unchanged": true,
+      "changed_sources": null,
+      "steps": [
+        {
+          "name": "tests",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261128T093705.630382Z-9fe53c/debug.xcresult",
+            "-only-testing:StructuraTests/ResourceReferenceTextureTests/testReferenceDialogAllowsOneAttachedSheetAndKeepsCancellationAndLateReplyOwnership",
+            "-only-testing:StructuraTests/UserScenarioRepairTests/testPlayerReloadPreservesAppliedChangesAndExplicitDiscardCanBeCancelled",
+            "-only-testing:StructuraTests/WindowDialogsTests/testMissingWindowCancelsWithoutStartingAModalLoop",
+            "test"
+          ],
+          "status": "passed",
+          "pid": 10837,
+          "seconds": 33.236,
+          "log": "<PROJECT>/build/dev/runs/20261128T093705.630382Z-9fe53c/tests.log",
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 3,
+            "passedTests": 3,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": [],
+            "slowestTests": [
+              {
+                "test": "UserScenarioRepairTests/testPlayerReloadPreservesAppliedChangesAndExplicitDiscardCanBeCancelled()",
+                "seconds": 5.816604971885681,
+                "result": "Passed"
+              },
+              {
+                "test": "ResourceReferenceTextureTests/testReferenceDialogAllowsOneAttachedSheetAndKeepsCancellationAndLateReplyOwnership()",
+                "seconds": 1.1423159837722778,
+                "result": "Passed"
+              },
+              {
+                "test": "WindowDialogsTests/testMissingWindowCancelsWithoutStartingAModalLoop()",
+                "seconds": 0.00931406021118164,
+                "result": "Passed"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "scoped_snapshot": {
+    "Modules/Features/DataEditing/Sources/PlayerSession.swift": {
+      "tested_sha256": "443f6cb15a3b44d6746590dbfa6c5683265e6a485f9c10ee41dc572736898ef3",
+      "matches_before_the_assertion_fix": true,
+      "verified_after_assertion_fix_sha256": "443f6cb15a3b44d6746590dbfa6c5683265e6a485f9c10ee41dc572736898ef3",
+      "verified_after_confirmation_fix_sha256": "443f6cb15a3b44d6746590dbfa6c5683265e6a485f9c10ee41dc572736898ef3"
+    },
+    "Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift": {
+      "tested_sha256": "f99671fec9efe85c16dfd965aeac87b2548bab7b625b66f75a464f2749c3682c",
+      "matches_before_the_assertion_fix": true,
+      "verified_after_assertion_fix_sha256": "f99671fec9efe85c16dfd965aeac87b2548bab7b625b66f75a464f2749c3682c",
+      "verified_after_confirmation_fix_sha256": "f99671fec9efe85c16dfd965aeac87b2548bab7b625b66f75a464f2749c3682c"
+    },
+    "Modules/Features/DataEditing/Composition/PlayerEditing.swift": {
+      "tested_sha256": "c428a55053e4f2ee9bbb70bf9f08c543d43d3e5223b26661ab3861fd769900f0",
+      "matches_before_the_assertion_fix": true,
+      "verified_after_assertion_fix_sha256": "c428a55053e4f2ee9bbb70bf9f08c543d43d3e5223b26661ab3861fd769900f0",
+      "verified_after_confirmation_fix_sha256": "1369cabd0f62f2fb9f8fd53a73551aed08f67076d6e6447cd12c201d07f80695"
+    },
+    "Modules/Features/DataEditing/Composition/PlayersPanel.swift": {
+      "tested_sha256": "8d5db7e3e721ebae5edb3a1b6672bb5230764b331b1ad391e938999b9333936d",
+      "matches_before_the_assertion_fix": true,
+      "verified_after_assertion_fix_sha256": "8d5db7e3e721ebae5edb3a1b6672bb5230764b331b1ad391e938999b9333936d",
+      "verified_after_confirmation_fix_sha256": "8d5db7e3e721ebae5edb3a1b6672bb5230764b331b1ad391e938999b9333936d"
+    },
+    "Modules/Features/Editing/Sources/EditingHistory.swift": {
+      "tested_sha256": "98194b53b5f210c516136695557b97f98d18857dd687a4ed34363216f0fce901",
+      "matches_before_the_assertion_fix": true,
+      "verified_after_assertion_fix_sha256": "98194b53b5f210c516136695557b97f98d18857dd687a4ed34363216f0fce901",
+      "verified_after_confirmation_fix_sha256": "98194b53b5f210c516136695557b97f98d18857dd687a4ed34363216f0fce901"
+    },
+    "Modules/Features/DataEditing/Tests/PlayerReloadInputTests.swift": {
+      "tested_sha256": "762509982451a4bc54ced501f0869f5c78eda86f94efd78fd1a238c332e4cfdf",
+      "matches_before_the_assertion_fix": true,
+      "verified_after_assertion_fix_sha256": "762509982451a4bc54ced501f0869f5c78eda86f94efd78fd1a238c332e4cfdf",
+      "verified_after_confirmation_fix_sha256": "762509982451a4bc54ced501f0869f5c78eda86f94efd78fd1a238c332e4cfdf"
+    },
+    "Modules/Shell/Tests/UserScenarioRepairTests.swift": {
+      "tested_sha256": "bd3da9702025dfd97caa881a081b6de205f2e5bf796d47a2c244980a68ffff9f",
+      "matches_before_the_assertion_fix": true,
+      "verified_after_assertion_fix_sha256": "daf204797027b6ba3157eb8f50a66f15c5e298b2680647746c2515f65299d820",
+      "verified_after_confirmation_fix_sha256": "a3db0191bba6bc4f1a2f910d96f4e1eefddbdd5318c39859c75a3607a2d65200"
+    },
+    "Modules/Shell/Tests/PlayerDraftTests.swift": {
+      "tested_sha256": "c51b5f41e258d68326b88152bf91c9967144b2a27e35488d0c9dfe2511bc13b8",
+      "matches_before_the_assertion_fix": true,
+      "verified_after_assertion_fix_sha256": "c51b5f41e258d68326b88152bf91c9967144b2a27e35488d0c9dfe2511bc13b8",
+      "verified_after_confirmation_fix_sha256": "c51b5f41e258d68326b88152bf91c9967144b2a27e35488d0c9dfe2511bc13b8"
+    },
+    "Modules/Shell/Tests/EditorInteractionHistoryTests.swift": {
+      "tested_sha256": "140caebc549a85b998478273ec5379388ab32cc5b7de5748756b07df108f5b64",
+      "matches_before_the_assertion_fix": true,
+      "verified_after_assertion_fix_sha256": "140caebc549a85b998478273ec5379388ab32cc5b7de5748756b07df108f5b64",
+      "verified_after_confirmation_fix_sha256": "140caebc549a85b998478273ec5379388ab32cc5b7de5748756b07df108f5b64"
+    },
+    "Modules/Shell/Tests/DataEntryBoundaryTests.swift": {
+      "tested_sha256": "5b6044c92df209f8c54276bcdd3e64ea2fe009dc71c62f5d63f53f37a8d1c007",
+      "matches_before_the_assertion_fix": true,
+      "verified_after_assertion_fix_sha256": "5b6044c92df209f8c54276bcdd3e64ea2fe009dc71c62f5d63f53f37a8d1c007",
+      "verified_after_confirmation_fix_sha256": "5b6044c92df209f8c54276bcdd3e64ea2fe009dc71c62f5d63f53f37a8d1c007"
+    },
+    "Modules/Shell/Sources/App/WindowDialogs.swift": {
+      "verified_after_confirmation_fix_sha256": "94f7c476bdbe7f925e5e8791b481fc35ec110573e598d4845fe989eb28fca6dd"
+    }
+  },
+  "assertion_to_correct": "Save accepts the current Raw input as a normal undoable change. The test expected two entries after Save instead of checking that the actual history stays identical on Reload. The other Xcode scenarios and all nine package tests passed.",
+  "result": {
+    "package_tests_passed": 9,
+    "application_tests_passed": 8,
+    "unchanged_snapshot_for_targeted_repeat": true,
+    "initial_unrelated_source_change": "Modules/Features/Workshop/Composition/StructureCollectionPanel.swift",
+    "only_scoped_change_for_repeat": "Modules/Shell/Tests/UserScenarioRepairTests.swift",
+    "scope_of_test_change": "The one history assertion now compares the exact entries, cursor and counters before and after a same-file Reload. The production code and the other test bodies match the initial run.",
+    "commit": null,
+    "integration_dependency": "The tested PlayerDocument, shared NBT preparation, and current profile and form callers are still in the working tree. The actual Git index is untouched.",
+    "confirmation_check": {
+      "files_changed_for_confirmation": [
+        "Modules/Features/DataEditing/Composition/PlayerEditing.swift",
+        "Modules/Shell/Sources/App/WindowDialogs.swift",
+        "Modules/Shell/Tests/UserScenarioRepairTests.swift"
+      ],
+      "scope": "An existing Players sheet is the parent of the confirmation in the offscreen presenter. Other alerts retain their parent policy. The single changed profile is identified as Bea, and Cancel preserves the exact Raw input and Players sheet.",
+      "three_targeted_tests_passed_on_unchanged_snapshot": true
+    }
+  },
+  "integration_patch": {
+    "order": "Apply after the current-player model migration and the separate Save change.",
+    "HEAD_checked": "fcfe8095080319e422559335aa954173676ae488",
+    "baseline_sha256": {
+      "Modules/Features/DataEditing/Composition/PlayerEditing.swift": "214697f59707202ae5922b118002eec86570737932cd2258abe58ecc724882e1",
+      "Modules/Features/DataEditing/Composition/PlayersPanel.swift": "28fb193e28be63b1956d2b4d8af956a16b6a3b5d8796e0040d7931eef63f4ce2",
+      "Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift": "0dcb527778b1354bfa2c9742c7339d91dda88633d65a0b8c16d2fc0e18f79b46",
+      "Modules/Features/DataEditing/Sources/PlayerSession.swift": "52ba51281d9571777490a7a4af3852490aa378f1398b66755bbe26a91c514872",
+      "Modules/Features/DataEditing/Tests/PlayerReloadInputTests.swift": "18e98f5b27e8d78d68e23905511c1afaae5548ba66f378129cc28ef71c934227",
+      "Modules/Features/Editing/Sources/EditingHistory.swift": "9fca72613441235a90cf7657fd66144079740dae6f7153a3bae8be03e82d655f",
+      "Modules/Shell/Sources/App/WindowDialogs.swift": "aa33daaf05f5bd1e4619c9466b6133b3adc8e85a63383e75676d2f60335139f3",
+      "Modules/Shell/Tests/DataEntryBoundaryTests.swift": "14533bd16deefd509d911e59c86355efddf20b8716be0f19dde7731f19a14b91",
+      "Modules/Shell/Tests/EditorInteractionHistoryTests.swift": "84da168f340c9bd2f827183d7f960c9c2e223faab4d19d745c454d48eae752fb",
+      "Modules/Shell/Tests/PlayerDraftTests.swift": "7f1828ee308111c864647e7686d678d2c7e5f17a614b41625b2b9f11badc56c9",
+      "Modules/Shell/Tests/UserScenarioRepairTests.swift": "1a3bd50cfc57208bbe144cc97732e59276eecd2a142d525c8bffffd737c8bb7e"
+    },
+    "verified_result_sha256": {
+      "Modules/Features/DataEditing/Composition/PlayerEditing.swift": "1369cabd0f62f2fb9f8fd53a73551aed08f67076d6e6447cd12c201d07f80695",
+      "Modules/Features/DataEditing/Composition/PlayersPanel.swift": "8d5db7e3e721ebae5edb3a1b6672bb5230764b331b1ad391e938999b9333936d",
+      "Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift": "f99671fec9efe85c16dfd965aeac87b2548bab7b625b66f75a464f2749c3682c",
+      "Modules/Features/DataEditing/Sources/PlayerSession.swift": "443f6cb15a3b44d6746590dbfa6c5683265e6a485f9c10ee41dc572736898ef3",
+      "Modules/Features/DataEditing/Tests/PlayerReloadInputTests.swift": "762509982451a4bc54ced501f0869f5c78eda86f94efd78fd1a238c332e4cfdf",
+      "Modules/Features/Editing/Sources/EditingHistory.swift": "98194b53b5f210c516136695557b97f98d18857dd687a4ed34363216f0fce901",
+      "Modules/Shell/Sources/App/WindowDialogs.swift": "94f7c476bdbe7f925e5e8791b481fc35ec110573e598d4845fe989eb28fca6dd",
+      "Modules/Shell/Tests/DataEntryBoundaryTests.swift": "5b6044c92df209f8c54276bcdd3e64ea2fe009dc71c62f5d63f53f37a8d1c007",
+      "Modules/Shell/Tests/EditorInteractionHistoryTests.swift": "140caebc549a85b998478273ec5379388ab32cc5b7de5748756b07df108f5b64",
+      "Modules/Shell/Tests/PlayerDraftTests.swift": "c51b5f41e258d68326b88152bf91c9967144b2a27e35488d0c9dfe2511bc13b8",
+      "Modules/Shell/Tests/UserScenarioRepairTests.swift": "a3db0191bba6bc4f1a2f910d96f4e1eefddbdd5318c39859c75a3607a2d65200"
+    },
+    "source_checks": "Current endpoints match the final Reload report. The two core pre-Reload hashes match the combined Save run. The unmodified WindowDialogs and PlayerReloadInputTests bases match HEAD. The exact reverse patch passes git apply --check in the current tree.",
+    "index_check": {
+      "save": [
+        "error: patch failed: Modules/Features/DataEditing/Sources/PlayerSession.swift:165",
+        "error: Modules/Features/DataEditing/Sources/PlayerSession.swift: patch does not apply",
+        "error: patch failed: Modules/Shell/Sources/App/WorkspaceChanges.swift:29",
+        "error: Modules/Shell/Sources/App/WorkspaceChanges.swift: patch does not apply"
+      ],
+      "reload": [
+        "error: patch failed: Modules/Features/DataEditing/Composition/PlayerEditing.swift:258",
+        "error: Modules/Features/DataEditing/Composition/PlayerEditing.swift: patch does not apply",
+        "error: patch failed: Modules/Features/DataEditing/Composition/PlayersPanel.swift:97",
+        "error: Modules/Features/DataEditing/Composition/PlayersPanel.swift: patch does not apply",
+        "error: patch failed: Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift:4",
+        "error: Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift: patch does not apply",
+        "error: patch failed: Modules/Features/DataEditing/Sources/PlayerSession.swift:383",
+        "error: Modules/Features/DataEditing/Sources/PlayerSession.swift: patch does not apply",
+        "error: patch failed: Modules/Features/Editing/Sources/EditingHistory.swift:207",
+        "error: Modules/Features/Editing/Sources/EditingHistory.swift: patch does not apply",
+        "error: patch failed: Modules/Shell/Tests/DataEntryBoundaryTests.swift:223",
+        "error: Modules/Shell/Tests/DataEntryBoundaryTests.swift: patch does not apply",
+        "error: patch failed: Modules/Shell/Tests/EditorInteractionHistoryTests.swift:210",
+        "error: Modules/Shell/Tests/EditorInteractionHistoryTests.swift: patch does not apply",
+        "error: patch failed: Modules/Shell/Tests/PlayerDraftTests.swift:164",
+        "error: Modules/Shell/Tests/PlayerDraftTests.swift: patch does not apply",
+        "error: patch failed: Modules/Shell/Tests/UserScenarioRepairTests.swift:371",
+        "error: Modules/Shell/Tests/UserScenarioRepairTests.swift: patch does not apply"
+      ]
+    },
+    "swift_diff": "--- a/Modules/Features/DataEditing/Composition/PlayerEditing.swift\n+++ b/Modules/Features/DataEditing/Composition/PlayerEditing.swift\n@@ -258,33 +258,49 @@\n         }\n     }\n \n-    func reloadPlayersRevertingChanges() async {\n+    func reloadPlayers() async { await refreshPlayers(revertingChanges: false) }\n+\n+    func revertPlayerChanges() async {\n+        let names = players.profilesForSaveAll.map(\\.name)\n+        guard let first = names.first else { return }\n         let revision = players.revision\n         let editing = editing\n-        if players.hasUnsavedChanges {\n-            let alert = NSAlert()\n-            alert.messageText = \"Revert unsaved player changes?\"\n-            alert.informativeText = \"Reload will discard unsaved changes for \\(players.dirtyCount) players. Saved files will be read again.\"\n-            alert.addButton(withTitle: \"Discard and reload\")\n-            alert.addButton(withTitle: \"Cancel\")\n-            guard await dialogs.response(to: alert) == .alertFirstButtonReturn else { return }\n-        }\n+        let alert = NSAlert()\n+        if names.count == 1 {\n+            alert.messageText = \"Revert changes for “\\(first)”?\"\n+            alert.informativeText = \"Restore the saved profile and discard its unsaved edits and open input.\"\n+        } else {\n+            alert.messageText = \"Revert player changes?\"\n+            alert.informativeText = \"Restore saved data for \\(names.count) changed profiles and discard their unsaved edits and open input.\"\n+        }\n+        alert.addButton(withTitle: \"Revert\")\n+        alert.addButton(withTitle: \"Cancel\")\n+        guard await dialogs.response(to: alert, allowingAttachedSheet: true) == .alertFirstButtonReturn else { return }\n         guard self.editing === editing, !closing, players.revision == revision else { return }\n+        await refreshPlayers(revertingChanges: true)\n+    }\n+\n+    private func refreshPlayers(revertingChanges: Bool) async {\n+        guard !closing, editing?.busy == false, !dataWork.accepting, !players.busy else { return }\n+        let scope = players.scopeID\n         let owners = application.documentSessions.filter { $0.players === players }\n         let contexts = owners.compactMap(\\.historyContext)\n         for context in contexts { context.beginSourceRead() }\n         defer { for context in contexts { context.endSourceRead() } }\n-        let loaded = await players.reload(revertingChanges: true)\n-        guard loaded, self.editing === editing, !closing else { return }\n-        if !players.hasUnsavedChanges {\n-            for owner in owners {\n-                owner.editing?.editHistory.discardPlayerActions()\n-                owner.editing?.updateHistoryStatus()\n-            }\n-        }\n-        if let displayed = scenePlayer.displayed, let current = players.players.first(where: { $0.id == displayed.id }), !players.hasUnsavedChanges {\n-            showPlayer(current)\n-            await waitForPlayerGeometry()\n+        guard let changed = await players.refreshCatalog(revertingChanges: revertingChanges), players.scopeID == scope, !changed.isEmpty else { return }\n+        for owner in owners {\n+            if let selected = owner.scenePlayer.selected, changed.contains(selected.id), owner.entityTransform.hasPlayerPreview {\n+                owner.entityTransform.cancel(in: owner)\n+            }\n+            owner.editing?.editHistory.discardPlayerActions(for: changed)\n+            owner.editing?.updateHistoryStatus()\n+        }\n+        if !closing, let displayed = scenePlayer.displayed, changed.contains(displayed.id) {\n+            if let current = players.acceptedData(for: displayed.id)?.player {\n+                await updatePlayerDisplay(current)\n+            } else {\n+                await hidePlayer()\n+            }\n         }\n     }\n \n@@ -304,7 +320,7 @@\n             try players.discardChanges(for: id, expectedRevision: revision)\n             for owner in application.documentSessions where owner.players === players {\n                 if owner.scenePlayer.selected?.id == id, owner.entityTransform.hasPlayerPreview { owner.entityTransform.cancel(in: owner) }\n-                owner.editing?.editHistory.discardPlayerActions(for: id)\n+                owner.editing?.editHistory.discardPlayerActions(for: [id])\n                 owner.editing?.updateHistoryStatus()\n                 if let displayed = owner.scenePlayer.displayed, displayed.id == id, let current = players.players.first(where: { $0.id == id }) {\n                     await owner.updatePlayerDisplay(current)\n--- a/Modules/Features/DataEditing/Composition/PlayersPanel.swift\n+++ b/Modules/Features/DataEditing/Composition/PlayersPanel.swift\n@@ -97,12 +97,16 @@\n             HStack {\n                 Text(players.status).font(Appearance.note).lineLimit(1).hoverHint(players.status)\n                 Spacer()\n+                TextActionButton(\n+                    \"Revert player changes…\",\n+                    detail: \"Restore saved data for changed profiles after confirmation.\",\n+                    disabledReason: players.profilesForSaveAll.isEmpty ? \"There are no player changes to revert\" : nil\n+                ) { Task { await session.revertPlayerChanges() } }\n                 IconActionButton(\n                     CommandIcon.refresh.symbol, title: \"Reload players\",\n-                    detail: \"Reload saved profiles. Unsaved player edits require confirmation before reverting.\",\n-                    enabled: !players.busy && session.editing?.busy != true\n-                ) { Task { await session.reloadPlayersRevertingChanges() } }.frame(width: Appearance.controlHeight)\n-            }.frame(height: Appearance.controlHeight)\n+                    detail: \"Refresh the saved profile list and keep edits and open input.\"\n+                ) { Task { await session.reloadPlayers() } }.frame(width: Appearance.controlHeight)\n+            }.frame(height: Appearance.controlHeight).disabled(players.busy || session.editing?.busy == true || session.dataWork.accepting)\n         }.padding(16).frame(width: 600).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)\n             .task { await players.loadIfNeeded() }\n             .task(id: ProfileRequest(id: selectedID, scope: players.scopeID, revision: players.dataRevision)) { await inspect() }\n--- a/Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift\n+++ b/Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift\n@@ -4,8 +4,8 @@\n import WorldModel\n \n extension PlayerSession {\n-    package func cancelFieldInput(discardingText: Bool = true) {\n-        if discardingText { cancelUnacceptedText() }\n+    package func cancelFieldInput() {\n+        cancelUnacceptedText()\n         for input in inventoryInputs.values { input.discard() }\n         for input in propertyInputs.values { input.discard() }\n         for input in treeInputs.values {\n--- a/Modules/Features/DataEditing/Sources/PlayerSession.swift\n+++ b/Modules/Features/DataEditing/Sources/PlayerSession.swift\n@@ -383,24 +383,30 @@\n \n     package func loadIfNeeded() async { if !loaded { await reload() } }\n \n-    @discardableResult package func reload(revertingChanges: Bool = false) async -> Bool {\n-        guard !busy, !Task.isCancelled, let world else { return false }\n-        cancelFieldInput(discardingText: revertingChanges)\n-        let activity = issues?.beginActivity(command: \"Read players\", screen: \"Players\", revision: revision)\n+    @discardableResult package func reload() async -> Bool { await refreshCatalog() != nil }\n+\n+    @discardableResult package func refreshCatalog(revertingChanges: Bool = false) async -> Set<String>? {\n+        guard !busy, !Task.isCancelled, let world else { return nil }\n+        let requestedRevision = revision\n+        let activity = issues?.beginActivity(command: revertingChanges ? \"Revert player changes\" : \"Read players\", screen: \"Players\", revision: revision)\n         defer { issues?.endActivity(activity) }\n         generation &+= 1\n         let ticket = generation\n         busy = true\n         defer { if generation == ticket { busy = false } }\n         do {\n-            install(try await read(world, ticket: ticket), revertingChanges: revertingChanges)\n-            return true\n+            let catalog = try await read(world, ticket: ticket)\n+            if revertingChanges, revision != requestedRevision {\n+                status = \"Player data changed while the saved files were being read. Your changes are kept.\"\n+                return nil\n+            }\n+            return install(catalog, revertingChanges: revertingChanges)\n         } catch {\n-            guard generation == ticket, !Task.isCancelled, !(error is CancellationError) else { return false }\n+            guard generation == ticket, !Task.isCancelled, !(error is CancellationError) else { return nil }\n             status = error.localizedDescription\n             issues?.report(\"Unable to read saved players in \\(world.lastPathComponent): \" + status, code: \"player.read\", operation: nil)\n         }\n-        return false\n+        return nil\n     }\n \n     private func read(_ world: URL, ticket: UInt64) async throws -> PlayerCatalog {\n@@ -418,28 +424,21 @@\n         return catalog\n     }\n \n-    private func install(_ catalog: PlayerCatalog, revertingChanges: Bool = false) {\n+    @discardableResult private func install(_ catalog: PlayerCatalog, revertingChanges: Bool = false) -> Set<String> {\n         var updated = catalog.documents\n-        if revertingChanges {\n-            for (id, previous) in documents where (previous.isDirty || hasUnacceptedInput(for: id)) && updated[id] == nil { updated[id] = previous }\n-            for (id, input) in inventoryInputs where catalog.documents[id] != nil {\n-                input.discard()\n-                inventoryInputs[id] = nil\n-            }\n-            for (id, input) in propertyInputs where catalog.documents[id] != nil {\n-                input.discard()\n-                propertyInputs[id] = nil\n-            }\n-            for (id, input) in treeInputs where catalog.documents[id] != nil {\n-                input.discard()\n-                treeInputs[id] = nil\n-            }\n-        }\n-        if !revertingChanges {\n-            for (id, previous) in documents where previous.isDirty || hasUnacceptedInput(for: id) {\n+        var changedProfiles = Set<String>()\n+        let unreadable = Set(catalog.files.issues.map(\\.file))\n+        for (id, previous) in documents {\n+            let fresh = catalog.documents[id]\n+            let hasChanges = previous.isDirty || hasUnacceptedInput(for: id)\n+            let keepChanges = hasChanges && (!revertingChanges || fresh == nil)\n+            if keepChanges || (fresh == nil && unreadable.contains(previous.source.file)) {\n                 updated[id] = previous\n-            }\n-        }\n+            } else if hasChanges || fresh?.source.digest != previous.source.digest {\n+                changedProfiles.insert(id)\n+            }\n+        }\n+        if revertingChanges, let chosen, hasUnacceptedInput, catalog.documents[chosen] != nil { cancelFieldInput() }\n         if loaded { dataRevision &+= 1 }\n         documents = updated\n         loaded = true\n@@ -455,9 +454,13 @@\n         for value in documents.values where !indexedIDs.contains(value.source.id) { profiles.append(PlayerReference(value.source)) }\n         selectCached(chosen.flatMap { documents[$0] == nil ? nil : $0 } ?? players.first?.id)\n         status = \"\\(profiles.count) saved players\"\n-        if revertingChanges, hasUnsavedChanges { status += \" · \\(dirtyCount) documents kept because their profiles could not be read\" }\n+        if revertingChanges {\n+            let kept = profilesForSaveAll.count\n+            if kept > 0 { status += \" · \\(kept) documents kept because their profiles could not be read\" }\n+        }\n         if !readIssues.isEmpty { status += \" · \\(readIssues.count) issues\" }\n         for issue in readIssues { issues?.report(\"Unable to read player data: \" + issue.description) }\n+        return changedProfiles\n     }\n \n     private func acceptSave(_ player: PlayerData, text: String) {\n--- a/Modules/Features/DataEditing/Tests/PlayerReloadInputTests.swift\n+++ b/Modules/Features/DataEditing/Tests/PlayerReloadInputTests.swift\n@@ -92,6 +92,52 @@\n         }\n     }\n \n+    func testRefreshDiscoversAnotherProfileAndRevertWaitsForAReadableSavedProfile() async throws {\n+        let scenario = try PlayerSaveScenario(nested: false, rich: true)\n+        defer { scenario.remove() }\n+        let players = PlayerSession()\n+        players.world = scenario.world\n+        await players.reload()\n+        let id = scenario.player.id\n+        let acceptedText = players.text\n+        let edits = try await editFields(in: players, scenario: scenario)\n+        players.text = acceptedText + \" \"\n+        let currentText = players.text\n+        let second = \"local-id-71274a2e2c86\"\n+        let secondFile = scenario.file.deletingLastPathComponent().appendingPathComponent(second + \".dat\")\n+        try scenario.original.write(to: secondFile)\n+        XCTAssertFalse(players.hasUnsavedChanges)\n+\n+        let refreshed = await players.reload()\n+        XCTAssertTrue(refreshed, players.status)\n+        XCTAssertEqual(Set(players.profiles.map(\\.id)), [id, second])\n+        XCTAssertEqual(players.chosen, id)\n+        XCTAssertEqual(players.text, currentText)\n+        XCTAssertTrue(players.inventoryInput(for: id) === edits.inventory)\n+        XCTAssertTrue(players.propertyInput(for: id) === edits.properties)\n+        XCTAssertEqual(edits.slot.countText, \"5\")\n+        XCTAssertTrue(edits.properties.hasChanges)\n+\n+        try Data([0]).write(to: scenario.file)\n+        let failed = await players.refreshCatalog(revertingChanges: true)\n+        XCTAssertEqual(failed, Set<String>())\n+        XCTAssertTrue(players.readIssues.contains { $0.file.resolvingSymlinksInPath() == scenario.file.resolvingSymlinksInPath() })\n+        XCTAssertTrue(players.hasUnacceptedInput)\n+        XCTAssertEqual(players.text, currentText)\n+        XCTAssertEqual(edits.slot.countText, \"5\")\n+        XCTAssertTrue(edits.properties.hasChanges)\n+\n+        try scenario.original.write(to: scenario.file)\n+        let reverted = await players.refreshCatalog(revertingChanges: true)\n+        XCTAssertEqual(reverted, [id])\n+        XCTAssertFalse(players.hasUnacceptedInput)\n+        XCTAssertEqual(players.text, acceptedText)\n+        XCTAssertFalse(edits.inventory.hasChanges)\n+        XCTAssertFalse(edits.properties.hasChanges)\n+        XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)\n+        XCTAssertEqual(try Data(contentsOf: secondFile), scenario.original)\n+    }\n+\n     private func editFields(in players: PlayerSession, scenario: PlayerSaveScenario) async throws -> (\n         inventory: InventoryInputSession, slot: InventorySlotSession, properties: NBTPropertiesInputSession\n     ) {\n--- a/Modules/Features/Editing/Sources/EditingHistory.swift\n+++ b/Modules/Features/Editing/Sources/EditingHistory.swift\n@@ -207,11 +207,11 @@\n         releaseUnreachableStates()\n     }\n \n-    package func discardPlayerActions(for identity: String? = nil) {\n+    package func discardPlayerActions(for identities: Set<String>? = nil) {\n         let previous = cursor\n         cursor = 0\n         actions = actions.enumerated().compactMap { index, action in\n-            if case .player(let player) = action, identity == nil || player.identity == identity { return nil }\n+            if case .player(let player) = action, identities?.contains(player.identity) ?? true { return nil }\n             if index < previous { cursor += 1 }\n             return action\n         }\n--- a/Modules/Shell/Sources/App/WindowDialogs.swift\n+++ b/Modules/Shell/Sources/App/WindowDialogs.swift\n@@ -44,7 +44,11 @@\n     }\n \n     func response(to alert: NSAlert) async -> NSApplication.ModalResponse {\n-        await present(alert.window) { window, completion in\n+        await response(to: alert, allowingAttachedSheet: false)\n+    }\n+\n+    func response(to alert: NSAlert, allowingAttachedSheet: Bool) async -> NSApplication.ModalResponse {\n+        await present(alert.window, allowingAttachedSheet: allowingAttachedSheet) { window, completion in\n             alert.beginSheetModal(for: window, completionHandler: completion)\n         }\n     }\n@@ -66,7 +70,7 @@\n         finish(pending.id, response: .cancel)\n     }\n \n-    private func present(_ sheet: NSWindow, allowingAttachedSheet: Bool = false, begin: Presenter) async -> NSApplication.ModalResponse {\n+    private func present(_ sheet: NSWindow, allowingAttachedSheet: Bool, begin: Presenter) async -> NSApplication.ModalResponse {\n         let id = UUID()\n         return await withTaskCancellationHandler {\n             await withCheckedContinuation { continuation in\n--- a/Modules/Shell/Tests/DataEntryBoundaryTests.swift\n+++ b/Modules/Shell/Tests/DataEntryBoundaryTests.swift\n@@ -223,7 +223,7 @@\n         let list = try await layout(\n             PlayersPanel(session: session, players: session.players), size: CGSize(width: 600, height: 560), name: \"players-shared-entry-icons\")\n         for title in [\n-            \"Properties\", \"Go to player\", \"Save player\", \"Reload players\", \"Discard drafts and reload\", \"Close players · Esc\",\n+            \"Properties\", \"Go to player\", \"Save player\", \"Reload players\", \"Revert player changes…\", \"Close players · Esc\",\n         ] { try assertAction(title, in: list) }\n         let move = try await layout(\n             PlayerSupportPanel(session: session, players: session.players, id: profile.player.id).controls.padding(8).frame(width: 304, height: 160).background(\n--- a/Modules/Shell/Tests/EditorInteractionHistoryTests.swift\n+++ b/Modules/Shell/Tests/EditorInteractionHistoryTests.swift\n@@ -210,8 +210,9 @@\n         context.beginSourceRead()\n         XCTAssertFalse(editing.canNavigateHistory)\n         editing.brushModel.brushWidth = 9\n-        _ = await players.reload(revertingChanges: true)\n-        editing.editHistory.discardPlayerActions()\n+        let refreshed = await players.refreshCatalog(revertingChanges: true)\n+        let changedProfiles = try XCTUnwrap(refreshed)\n+        editing.editHistory.discardPlayerActions(for: changedProfiles)\n         editing.updateHistoryStatus()\n         context.endSourceRead()\n         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)\n--- a/Modules/Shell/Tests/PlayerDraftTests.swift\n+++ b/Modules/Shell/Tests/PlayerDraftTests.swift\n@@ -164,7 +164,7 @@\n         await session.choose(second.id)\n         XCTAssertEqual(session.text, secondText)\n         XCTAssertTrue(session.hasUnsavedChanges)\n-        await session.reload(revertingChanges: true)\n+        await session.refreshCatalog(revertingChanges: true)\n         XCTAssertFalse(session.hasUnsavedChanges)\n         XCTAssertEqual(try SNBT.decode(session.text), second.player)\n     }\n--- a/Modules/Shell/Tests/UserScenarioRepairTests.swift\n+++ b/Modules/Shell/Tests/UserScenarioRepairTests.swift\n@@ -15,6 +15,11 @@\n @testable import WorldModel\n \n @MainActor final class UserScenarioRepairTests: XCTestCase {\n+    private final class PlayersHostWindow: NSWindow {\n+        var playersSheet: NSWindow?\n+        override var attachedSheet: NSWindow? { playersSheet }\n+    }\n+\n     private final class ReloadAnswer {\n         var value = NSApplication.ModalResponse.alertSecondButtonReturn\n         var presentations = 0\n@@ -371,14 +376,27 @@\n         let scenario = try PlayerSaveScenario(nested: false)\n         defer { scenario.remove() }\n         let secondFile = scenario.file.deletingLastPathComponent().appendingPathComponent(\"local-id-71274a2e2c86.dat\")\n-        try scenario.original.write(to: secondFile)\n+        var secondRoot = try SaveWorldFixture.fields(scenario.player.root)\n+        secondRoot[\"Name\"] = .string(\"Bea\")\n+        try Deflater.encode(NBTWriter.encode(.compound(secondRoot)), gzip: true).write(to: secondFile)\n         let answer = ReloadAnswer()\n-        let dialogs = WindowDialogs { _, reply in\n+        let host = PlayersHostWindow(contentRect: .zero, styleMask: [], backing: .buffered, defer: true)\n+        let playersSheet = NSWindow(contentRect: .zero, styleMask: [], backing: .buffered, defer: true)\n+        host.playersSheet = playersSheet\n+        var labels = [String]()\n+        func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }\n+        let dialogs = WindowDialogs(parentPresenter: { parent, alert, reply in\n+            XCTAssertTrue(parent === playersSheet)\n+            labels = alert.contentView.map { descendants($0).compactMap { $0 as? NSTextField }.map(\\.stringValue) } ?? []\n             answer.presentations += 1\n             reply(answer.value)\n-        }\n+        })\n         let session = try await playerSession(scenario, dialogs: dialogs)\n         let players = session.players\n+        dialogs.window = host\n+        session.sheet = .players\n+        let blocked = await dialogs.response(to: NSAlert())\n+        XCTAssertEqual(blocked, .cancel)\n         let second = try XCTUnwrap(players.profiles.first { $0.id != scenario.player.id })\n         players.text = try SNBT.encode(scenario.updated)\n         try await players.acceptInventoryInput(for: scenario.player.id)\n@@ -386,16 +404,32 @@\n         players.text = players.text.replacingOccurrences(of: \"42L\", with: \"43L\")\n         let secondDraft = players.text\n         try await players.acceptInventoryInput(for: second.id)\n-        await players.reload()\n+        await session.reloadPlayers()\n         XCTAssertEqual(players.dirtyCount, 2)\n         XCTAssertEqual(players.text, secondDraft)\n-        await session.reloadPlayersRevertingChanges()\n+        XCTAssertEqual(answer.presentations, 0)\n+        await session.revertPlayerChanges()\n         XCTAssertEqual(answer.presentations, 1)\n         XCTAssertEqual(players.dirtyCount, 2)\n         answer.value = .alertFirstButtonReturn\n-        await session.reloadPlayersRevertingChanges()\n+        await session.revertPlayerChanges()\n         XCTAssertEqual(answer.presentations, 2)\n         XCTAssertFalse(players.hasUnsavedChanges)\n+        let restored = players.text\n+        players.text = restored + \" \"\n+        answer.value = .alertSecondButtonReturn\n+        await session.revertPlayerChanges()\n+        XCTAssertEqual(answer.presentations, 3)\n+        XCTAssertTrue(labels.contains(\"Revert changes for “Bea”?\"), labels.joined(separator: \"\\n\"))\n+        XCTAssertEqual(players.text, restored + \" \")\n+        XCTAssertEqual(session.sheet, .players)\n+        XCTAssertTrue(host.attachedSheet === playersSheet)\n+        XCTAssertFalse(host.isVisible)\n+        XCTAssertFalse(playersSheet.isVisible)\n+        answer.value = .alertFirstButtonReturn\n+        await session.revertPlayerChanges()\n+        XCTAssertEqual(answer.presentations, 4)\n+        XCTAssertEqual(players.text, restored)\n         XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)\n         await session.shutdown()\n     }\n@@ -422,12 +456,16 @@\n         XCTAssertTrue(editing.statusModel.message.contains(\"player data changed\"))\n         await session.savePlayerData()\n         XCTAssertFalse(session.players.hasUnsavedChanges)\n-        await session.reloadPlayersRevertingChanges()\n+        let savedHistory = editing.statusModel.history\n+        await session.reloadPlayers()\n+        XCTAssertEqual(editing.statusModel.history, savedHistory)\n+        try scenario.original.write(to: scenario.file)\n+        await session.reloadPlayers()\n         XCTAssertEqual(editing.statusModel.history.entries.count, 1)\n         editing.undo()\n         await editing.waitForAction()\n         XCTAssertFalse(editing.statusModel.canUndo)\n-        XCTAssertEqual(session.players.text, draft)\n+        XCTAssertEqual(try SNBT.decode(session.players.text), scenario.player.player)\n         await session.shutdown()\n     }\n \n@@ -441,7 +479,8 @@\n         try await players.acceptInventoryInput(for: scenario.player.id)\n         let draft = players.text\n         try Data([0]).write(to: scenario.file)\n-        await players.reload(revertingChanges: true)\n+        let changed = await players.refreshCatalog(revertingChanges: true)\n+        XCTAssertEqual(changed, Set<String>())\n         XCTAssertEqual(players.text, draft)\n         XCTAssertTrue(players.hasUnsavedChanges)\n         XCTAssertEqual(players.readIssues.count, 1)\n",
+    "patch_chain_check": {
+      "ordered_patches": [
+        "Save at exit",
+        "Reload and Revert"
+      ],
+      "number_of_Swift_files": 13,
+      "pre_Save_sha256": {
+        "Modules/Features/DataEditing/Composition/PlayerEditing.swift": "214697f59707202ae5922b118002eec86570737932cd2258abe58ecc724882e1",
+        "Modules/Features/DataEditing/Composition/PlayersPanel.swift": "28fb193e28be63b1956d2b4d8af956a16b6a3b5d8796e0040d7931eef63f4ce2",
+        "Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift": "0dcb527778b1354bfa2c9742c7339d91dda88633d65a0b8c16d2fc0e18f79b46",
+        "Modules/Features/DataEditing/Sources/PlayerSession.swift": "8aba14d1f8bb59c23ba528b46b1a325e4126d637602f5e19c0c670fb38354222",
+        "Modules/Features/DataEditing/Tests/PlayerReloadInputTests.swift": "18e98f5b27e8d78d68e23905511c1afaae5548ba66f378129cc28ef71c934227",
+        "Modules/Features/Editing/Sources/EditingHistory.swift": "9fca72613441235a90cf7657fd66144079740dae6f7153a3bae8be03e82d655f",
+        "Modules/Shell/Sources/App/WindowDialogs.swift": "aa33daaf05f5bd1e4619c9466b6133b3adc8e85a63383e75676d2f60335139f3",
+        "Modules/Shell/Sources/App/WorkspaceChanges.swift": "03987b1c9cf9cc69d2a45e06886925f763ce8201ef14e737a6781355b3dcb700",
+        "Modules/Shell/Tests/ApplicationExitTests.swift": "946909d66e88aaacff9fa4ab63e60d425a52dca302dbdb509cc7e6b2ad93c6e4",
+        "Modules/Shell/Tests/DataEntryBoundaryTests.swift": "14533bd16deefd509d911e59c86355efddf20b8716be0f19dde7731f19a14b91",
+        "Modules/Shell/Tests/EditorInteractionHistoryTests.swift": "84da168f340c9bd2f827183d7f960c9c2e223faab4d19d745c454d48eae752fb",
+        "Modules/Shell/Tests/PlayerDraftTests.swift": "7f1828ee308111c864647e7686d678d2c7e5f17a614b41625b2b9f11badc56c9",
+        "Modules/Shell/Tests/UserScenarioRepairTests.swift": "1a3bd50cfc57208bbe144cc97732e59276eecd2a142d525c8bffffd737c8bb7e"
+      },
+      "result": "Both exact Swift patches applied sequentially to their recovered working base and recreated the checked Swift files byte-for-byte. Scratch contained only the listed source files and was removed. No build, second checkout, or staging was performed.",
+      "remaining_boundary": "The recovered PlayerSession matches 0781. Restoring only the earlier profile selection methods did not yield the verified 0777 hash. Use a separately checked migration snapshot before publishing either commit."
+    }
+  }
+}

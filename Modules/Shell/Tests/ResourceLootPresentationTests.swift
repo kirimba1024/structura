@@ -11,7 +11,7 @@ import XCTest
 @testable import Shell
 
 @MainActor final class ResourceLootPresentationTests: XCTestCase {
-    func testWikiAndReferenceShowTheSameConditionalRawAndCookedItemsAtCompactWidths() async throws {
+    func testWikiShowsConditionalRawAndCookedItemsAtCompactWidths() async throws {
         let materials = try TestResources.java1211Materials()
         let guide = try XCTUnwrap(materials.guide)
         let source = try XCTUnwrap(guide.recipes)
@@ -23,62 +23,47 @@ import XCTest
             })
         XCTAssertEqual(expected.count, 3)
         for width in [CGFloat(304), 416] {
-            var actual: [[String: String]] = []
-            var actualAmounts: [[String]] = []
-            for reference in [false, true] {
-                let content: AnyView
-                if reference {
-                    content = AnyView(
-                        ResourceReference(
-                            entry: try XCTUnwrap(guide.entry("minecraft:cow")), materials: materials,
-                            failed: { XCTFail($0.localizedDescription) }, kind: "entity", openResource: { _ in }))
-                } else {
-                    content = AnyView(
-                        WikiResourceFacts(
-                            resource: .init(resourceID: "minecraft:cow", kind: .entity), library: library, materials: materials,
-                            open: { _ in }, failed: { XCTFail($0) }))
-                }
-                let host = host(content, width: width)
-                await waitForLayout(
-                    host,
-                    when: {
-                        self.conditions(host).count == expected.count
-                            && !self.hints(host).contains { $0.accessibilityHelp()?.contains("Type symbol.") == true }
-                    })
-                host.frame.size.height = ceil(host.fittingSize.height)
-                await waitForLayout(host)
-                let conditions = conditions(host)
-                XCTAssertEqual(conditions, expected)
-                actual.append(conditions)
-                let amounts = hints(host).compactMap { $0.accessibilityHelp() }.filter { $0.hasPrefix("Loot amount · ") }.sorted()
-                XCTAssertEqual(amounts.count, 3)
-                XCTAssertTrue(amounts.contains { $0.hasPrefix("Loot amount · minecraft:beef\nBase amount: 1–3\nWith Looting I: 1–4; II: 1–5; III: 1–6") })
-                XCTAssertTrue(
-                    amounts.contains { $0.hasPrefix("Loot amount · minecraft:cooked_beef\nBase amount: 1–3\nWith Looting I: 1–4; II: 1–5; III: 1–6") })
-                XCTAssertTrue(amounts.contains { $0.hasPrefix("Loot amount · minecraft:leather\nBase amount: 0–2\nWith Looting I: 0–3; II: 0–4; III: 0–5") })
-                actualAmounts.append(amounts)
-                let rows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot conditions · ") == true }
-                let amountRows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot amount · ") == true }
-                let buttons = hints(host).filter { $0.accessibilityHelp()?.hasSuffix("\nOpen the exact local item article.") == true }
-                XCTAssertEqual(buttons.count, expected.count)
-                for target in rows + amountRows + buttons {
-                    let rect = target.convert(target.bounds, to: host)
-                    XCTAssertGreaterThan(rect.width, 0)
-                    XCTAssertGreaterThan(rect.height, 0)
-                    XCTAssertGreaterThanOrEqual(rect.minX, -0.5)
-                    XCTAssertLessThanOrEqual(rect.maxX, width + 0.5)
-                    XCTAssertGreaterThanOrEqual(rect.minY, -0.5)
-                    XCTAssertLessThanOrEqual(rect.maxY, host.bounds.height + 0.5)
-                }
-                if let folder = ProcessInfo.processInfo.environment["STRUCTURA_LOOT_CARD_OUTPUT"] {
-                    let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-                    host.cacheDisplay(in: host.bounds, to: bitmap)
-                    try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
-                        to: URL(fileURLWithPath: folder).appendingPathComponent("loot-\(reference ? "reference" : "wiki")-\(Int(width)).png"))
-                }
+            let content = AnyView(
+                WikiResourceFacts(
+                    resource: .init(resourceID: "minecraft:cow", kind: .entity), library: library, materials: materials,
+                    open: { _ in }, failed: { XCTFail($0) }))
+            let host = host(content, width: width)
+            await waitForLayout(
+                host,
+                when: {
+                    self.conditions(host).count == expected.count
+                        && !self.hints(host).contains { $0.accessibilityHelp()?.contains("Type symbol.") == true }
+                })
+            host.frame.size.height = ceil(host.fittingSize.height)
+            await waitForLayout(host)
+            let conditions = conditions(host)
+            XCTAssertEqual(conditions, expected)
+            let amounts = hints(host).compactMap { $0.accessibilityHelp() }.filter { $0.hasPrefix("Loot amount · ") }.sorted()
+            XCTAssertEqual(amounts.count, 3)
+            XCTAssertTrue(amounts.contains { $0.hasPrefix("Loot amount · minecraft:beef\nBase amount: 1–3\nWith Looting I: 1–4; II: 1–5; III: 1–6") })
+            XCTAssertTrue(
+                amounts.contains { $0.hasPrefix("Loot amount · minecraft:cooked_beef\nBase amount: 1–3\nWith Looting I: 1–4; II: 1–5; III: 1–6") })
+            XCTAssertTrue(amounts.contains { $0.hasPrefix("Loot amount · minecraft:leather\nBase amount: 0–2\nWith Looting I: 0–3; II: 0–4; III: 0–5") })
+            let rows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot conditions · ") == true }
+            let amountRows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot amount · ") == true }
+            let buttons = hints(host).filter { $0.accessibilityHelp()?.hasSuffix("\nOpen the exact local item article.") == true }
+            XCTAssertEqual(buttons.count, expected.count)
+            for target in rows + amountRows + buttons {
+                let rect = target.convert(target.bounds, to: host)
+                XCTAssertGreaterThan(rect.width, 0)
+                XCTAssertGreaterThan(rect.height, 0)
+                XCTAssertGreaterThanOrEqual(rect.minX, -0.5)
+                XCTAssertLessThanOrEqual(rect.maxX, width + 0.5)
+                XCTAssertGreaterThanOrEqual(rect.minY, -0.5)
+                XCTAssertLessThanOrEqual(rect.maxY, host.bounds.height + 0.5)
             }
-            XCTAssertEqual(actual[0], actual[1])
-            XCTAssertEqual(actualAmounts[0], actualAmounts[1])
+            if let folder = ProcessInfo.processInfo.environment["STRUCTURA_LOOT_CARD_OUTPUT"] {
+                let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                host.cacheDisplay(in: host.bounds, to: bitmap)
+                try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
+                    to: URL(fileURLWithPath: folder).appendingPathComponent("loot-wiki-\(Int(width)).png"))
+            }
+
         }
     }
 
@@ -202,6 +187,7 @@ import XCTest
             let drop = try XCTUnwrap(
                 loot.drops.first { $0.identifier == "minecraft:" + item && $0.conditions.contains { $0.hasPrefix("Condition chance without Looting:") } })
             XCTAssertTrue(drop.conditions.contains(expected))
+            XCTAssertNotNil(drop.outcome)
             drops.append(drop)
         }
         let loot = ResourceRecipes.Loot(found: true, drops: drops, unresolved: [])
@@ -213,8 +199,11 @@ import XCTest
             await waitForLayout(host)
             let rules = conditions(host)
             for (_, item, expected) in examples { XCTAssertTrue(try XCTUnwrap(rules["minecraft:" + item]).contains(expected)) }
-            let targets = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot conditions · ") == true }
-            XCTAssertEqual(targets.count, 4)
+            let targets = hints(host).filter {
+                let help = $0.accessibilityHelp() ?? ""
+                return help.hasPrefix("Loot conditions · ") || help.hasPrefix("Chance for this loot path · ")
+            }
+            XCTAssertEqual(targets.count, 8)
             for target in targets {
                 let rect = target.convert(target.bounds, to: host)
                 XCTAssertGreaterThan(rect.width, 0)
@@ -285,7 +274,7 @@ import XCTest
         }
     }
 
-    func testWikiAndReferenceShowTheSameSourceDependentItemDataRulesAtCompactWidths() async throws {
+    func testWikiShowsSourceDependentItemDataRulesAtCompactWidths() async throws {
         let materials = try TestResources.java1211Materials()
         let guide = try XCTUnwrap(materials.guide)
         let source = try XCTUnwrap(guide.recipes)
@@ -298,50 +287,38 @@ import XCTest
             }.sorted()
             XCTAssertFalse(expected.isEmpty)
             for width in [CGFloat(304), 416] {
-                var shown: [[String]] = []
-                for reference in [false, true] {
-                    let content: AnyView
-                    if reference {
-                        content = AnyView(
-                            ResourceReference(
-                                entry: try XCTUnwrap(guide.entry(id)), materials: materials, failed: { XCTFail($0.localizedDescription) },
-                                kind: entity ? "entity" : "block", openResource: { _ in }))
-                    } else {
-                        content = AnyView(
-                            WikiResourceFacts(
-                                resource: .init(resourceID: id, kind: entity ? .entity : .block), library: library, materials: materials,
-                                open: { _ in }, failed: { XCTFail($0) }))
-                    }
-                    let host = host(content, width: width)
-                    await waitForLayout(
-                        host,
-                        when: {
-                            let rules = self.hints(host).compactMap { $0.accessibilityHelp() }.filter { $0.hasPrefix("Loot item data · ") }.sorted()
-                            return rules == expected && !self.hints(host).contains { $0.accessibilityHelp()?.contains("Type symbol.") == true }
-                        })
-                    host.frame.size.height = ceil(host.fittingSize.height)
-                    await waitForLayout(host)
-                    let rows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot item data · ") == true }
-                    let rules = rows.compactMap { $0.accessibilityHelp() }.sorted()
-                    XCTAssertEqual(rules, expected)
-                    shown.append(rules)
-                    for row in rows {
-                        let rect = row.convert(row.bounds, to: host)
-                        XCTAssertGreaterThan(rect.width, 0)
-                        XCTAssertGreaterThan(rect.height, 10)
-                        XCTAssertGreaterThanOrEqual(rect.minX, -0.5)
-                        XCTAssertLessThanOrEqual(rect.maxX, width + 0.5)
-                        XCTAssertGreaterThanOrEqual(rect.minY, -0.5)
-                        XCTAssertLessThanOrEqual(rect.maxY, host.bounds.height + 0.5)
-                    }
-                    if !reference, let folder = ProcessInfo.processInfo.environment["STRUCTURA_LOOT_ITEM_DATA_OUTPUT"] {
-                        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-                        host.cacheDisplay(in: host.bounds, to: bitmap)
-                        try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
-                            to: URL(fileURLWithPath: folder).appendingPathComponent("item-data-\(name)-\(Int(width)).png"))
-                    }
+                let content = AnyView(
+                    WikiResourceFacts(
+                        resource: .init(resourceID: id, kind: entity ? .entity : .block), library: library, materials: materials,
+                        open: { _ in }, failed: { XCTFail($0) }))
+                let host = host(content, width: width)
+                await waitForLayout(
+                    host,
+                    when: {
+                        let rules = self.hints(host).compactMap { $0.accessibilityHelp() }.filter { $0.hasPrefix("Loot item data · ") }.sorted()
+                        return rules == expected && !self.hints(host).contains { $0.accessibilityHelp()?.contains("Type symbol.") == true }
+                    })
+                host.frame.size.height = ceil(host.fittingSize.height)
+                await waitForLayout(host)
+                let rows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot item data · ") == true }
+                let rules = rows.compactMap { $0.accessibilityHelp() }.sorted()
+                XCTAssertEqual(rules, expected)
+                for row in rows {
+                    let rect = row.convert(row.bounds, to: host)
+                    XCTAssertGreaterThan(rect.width, 0)
+                    XCTAssertGreaterThan(rect.height, 10)
+                    XCTAssertGreaterThanOrEqual(rect.minX, -0.5)
+                    XCTAssertLessThanOrEqual(rect.maxX, width + 0.5)
+                    XCTAssertGreaterThanOrEqual(rect.minY, -0.5)
+                    XCTAssertLessThanOrEqual(rect.maxY, host.bounds.height + 0.5)
                 }
-                XCTAssertEqual(shown[0], shown[1])
+                if let folder = ProcessInfo.processInfo.environment["STRUCTURA_LOOT_ITEM_DATA_OUTPUT"] {
+                    let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                    host.cacheDisplay(in: host.bounds, to: bitmap)
+                    try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
+                        to: URL(fileURLWithPath: folder).appendingPathComponent("item-data-\(name)-\(Int(width)).png"))
+                }
+
             }
         }
         let unsupported = ResourceRecipes.Loot(
@@ -353,7 +330,7 @@ import XCTest
         XCTAssertTrue(hints(host).contains { $0.accessibilityHelp()?.contains("Unknown item data change: minecraft:set_components") == true })
     }
 
-    func testWikiAndReferenceShowNativeCaptainSizeFrogAndLightningConditionsAtCompactWidths() async throws {
+    func testWikiShowsNativeCaptainSizeFrogAndLightningConditionsAtCompactWidths() async throws {
         let materials = try TestResources.java1211Materials()
         let guide = try XCTUnwrap(materials.guide)
         let source = try XCTUnwrap(guide.recipes)
@@ -372,50 +349,38 @@ import XCTest
             }
             if name == "turtle" { XCTAssertTrue(expected.contains { $0.contains("Damage type tag: Lightning") }) }
             for width in [CGFloat(304), 416] {
-                var shown: [[String]] = []
-                for reference in [false, true] {
-                    let content: AnyView
-                    if reference {
-                        content = AnyView(
-                            ResourceReference(
-                                entry: try XCTUnwrap(guide.entry(id)), materials: materials, failed: { XCTFail($0.localizedDescription) },
-                                kind: "entity", openResource: { _ in }))
-                    } else {
-                        content = AnyView(
-                            WikiResourceFacts(
-                                resource: .init(resourceID: id, kind: .entity), library: library, materials: materials,
-                                open: { _ in }, failed: { XCTFail($0) }))
-                    }
-                    let host = host(content, width: width)
-                    await waitForLayout(
-                        host,
-                        when: {
-                            let rules = self.hints(host).compactMap { $0.accessibilityHelp() }.filter { $0.hasPrefix("Loot conditions · ") }.sorted()
-                            return rules == expected && !self.hints(host).contains { $0.accessibilityHelp()?.contains("Type symbol.") == true }
-                        })
-                    host.frame.size.height = ceil(host.fittingSize.height)
-                    await waitForLayout(host)
-                    let rows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot conditions · ") == true }
-                    let rules = rows.compactMap { $0.accessibilityHelp() }.sorted()
-                    XCTAssertEqual(rules, expected)
-                    shown.append(rules)
-                    for row in rows {
-                        let rect = row.convert(row.bounds, to: host)
-                        XCTAssertGreaterThan(rect.width, 0)
-                        XCTAssertGreaterThan(rect.height, 10)
-                        XCTAssertGreaterThanOrEqual(rect.minX, -0.5)
-                        XCTAssertLessThanOrEqual(rect.maxX, width + 0.5)
-                        XCTAssertGreaterThanOrEqual(rect.minY, -0.5)
-                        XCTAssertLessThanOrEqual(rect.maxY, host.bounds.height + 0.5)
-                    }
-                    if !reference, let folder = ProcessInfo.processInfo.environment["STRUCTURA_LOOT_ENTITY_CONDITIONS_OUTPUT"] {
-                        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-                        host.cacheDisplay(in: host.bounds, to: bitmap)
-                        try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
-                            to: URL(fileURLWithPath: folder).appendingPathComponent("entity-conditions-\(name)-\(Int(width)).png"))
-                    }
+                let content = AnyView(
+                    WikiResourceFacts(
+                        resource: .init(resourceID: id, kind: .entity), library: library, materials: materials,
+                        open: { _ in }, failed: { XCTFail($0) }))
+                let host = host(content, width: width)
+                await waitForLayout(
+                    host,
+                    when: {
+                        let rules = self.hints(host).compactMap { $0.accessibilityHelp() }.filter { $0.hasPrefix("Loot conditions · ") }.sorted()
+                        return rules == expected && !self.hints(host).contains { $0.accessibilityHelp()?.contains("Type symbol.") == true }
+                    })
+                host.frame.size.height = ceil(host.fittingSize.height)
+                await waitForLayout(host)
+                let rows = hints(host).filter { $0.accessibilityHelp()?.hasPrefix("Loot conditions · ") == true }
+                let rules = rows.compactMap { $0.accessibilityHelp() }.sorted()
+                XCTAssertEqual(rules, expected)
+                for row in rows {
+                    let rect = row.convert(row.bounds, to: host)
+                    XCTAssertGreaterThan(rect.width, 0)
+                    XCTAssertGreaterThan(rect.height, 10)
+                    XCTAssertGreaterThanOrEqual(rect.minX, -0.5)
+                    XCTAssertLessThanOrEqual(rect.maxX, width + 0.5)
+                    XCTAssertGreaterThanOrEqual(rect.minY, -0.5)
+                    XCTAssertLessThanOrEqual(rect.maxY, host.bounds.height + 0.5)
                 }
-                XCTAssertEqual(shown[0], shown[1])
+                if let folder = ProcessInfo.processInfo.environment["STRUCTURA_LOOT_ENTITY_CONDITIONS_OUTPUT"] {
+                    let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+                    host.cacheDisplay(in: host.bounds, to: bitmap)
+                    try XCTUnwrap(bitmap.representation(using: .png, properties: [:])).write(
+                        to: URL(fileURLWithPath: folder).appendingPathComponent("entity-conditions-\(name)-\(Int(width)).png"))
+                }
+
             }
         }
     }
@@ -432,7 +397,7 @@ import XCTest
         XCTAssertTrue(conditions(host).isEmpty)
     }
 
-    func testReferenceRefreshesLootWhenRecipeResourcesChangeWithoutChangingTextures() async throws {
+    func testWikiRefreshesLootWhenRecipeResourcesChangeWithoutChangingTextures() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: root) }
@@ -470,15 +435,15 @@ import XCTest
         let cooked = try materials(cooked: true)
         XCTAssertEqual(raw.fingerprint, cooked.fingerprint)
         XCTAssertNotEqual(raw.identity, cooked.identity)
-        let state = LootReferenceMaterials(raw)
-        let host = host(AnyView(LootReferenceHarness(state: state, entry: entries[0])), width: 416)
+        let state = LootFactsMaterials(raw)
+        let host = host(AnyView(LootFactsHarness(state: state, library: try XCTUnwrap(WikiLibrary.bundled(clientVersion: "1.21.1")))), width: 416)
         await waitForLayout(host, when: { self.conditions(host).keys.contains("minecraft:beef") })
         state.materials = cooked
         await waitForLayout(host, when: { self.conditions(host).keys.contains("minecraft:cooked_beef") })
         XCTAssertEqual(Set(conditions(host).keys), ["minecraft:cooked_beef"])
     }
 
-    func testReferenceItemOpensTheExactWikiTargetAndRejectsAStaleSheetAction() async throws {
+    func testItemOpensTheExactWikiTargetAndRespectsAnUnrelatedSheet() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -486,14 +451,14 @@ import XCTest
         let editing = try XCTUnwrap(session.editing)
         let bytes = try Data(contentsOf: fixture.file)
         let revision = await editing.document.revision
-        session.sheet = .reference
-        XCTAssertFalse(session.canChangeEditorMode)
-        session.openReferenceResource(.init(resourceID: "minecraft:beef", kind: .item))
+        session.sheet = nil
+        XCTAssertTrue(session.canChangeEditorMode)
+        session.openWiki(.init(resourceID: "minecraft:beef", kind: .item))
         XCTAssertNil(session.sheet)
         XCTAssertEqual(session.wiki.entryID, "minecraft:beef")
         XCTAssertEqual(session.wiki.entryKind, "item")
         session.sheet = .issues
-        session.openReferenceResource(.init(resourceID: "minecraft:cooked_beef", kind: .item))
+        session.openWiki(.init(resourceID: "minecraft:cooked_beef", kind: .item))
         XCTAssertEqual(session.sheet, .issues)
         XCTAssertEqual(session.wiki.entryID, "minecraft:beef")
         let history = await editing.document.history()
@@ -530,15 +495,17 @@ import XCTest
     }
 }
 
-@MainActor @Observable private final class LootReferenceMaterials {
+@MainActor @Observable private final class LootFactsMaterials {
     var materials: MaterialLibrary
     init(_ materials: MaterialLibrary) { self.materials = materials }
 }
 
-@MainActor private struct LootReferenceHarness: View {
-    let state: LootReferenceMaterials
-    let entry: ResourceGuide.Entry
+@MainActor private struct LootFactsHarness: View {
+    let state: LootFactsMaterials
+    let library: WikiLibrary
     var body: some View {
-        ResourceReference(entry: entry, materials: state.materials, failed: { XCTFail($0.localizedDescription) }, kind: "entity", openResource: { _ in })
+        WikiResourceFacts(
+            resource: .init(resourceID: "minecraft:cow", kind: .entity), library: library, materials: state.materials,
+            open: { _ in }, failed: { XCTFail($0) })
     }
 }

@@ -49,8 +49,8 @@ import XCTest
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
         let original = try await editing.document.readSelection(bounds)
-        editing.groundModel.morphologyRadius = 1
-        editing.groundModel.shapeMaterial = "gold_block"
+        editing.shapeModel.radius = 1
+        editing.shapeModel.material = "gold_block"
         for immediate in [false, true] {
             for cleanup in Cleanup.allCases {
                 editing.setApplyImmediately(immediate)
@@ -139,8 +139,8 @@ import XCTest
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
         editing.select(bounds)
-        editing.groundModel.morphologyRadius = 1
-        editing.groundModel.shapeMaterial = "gold_block"
+        editing.shapeModel.radius = 1
+        editing.shapeModel.material = "gold_block"
         let origin = BlockPosition(x: 40, y: 5, z: 40)
         for cleanup in Cleanup.allCases {
             editing.showVirtual(fixture.value, name: "Separate copy", origin: origin)

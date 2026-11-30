@@ -13,6 +13,47 @@ import simd
 @testable import Rendering
 
 @MainActor final class SurfaceOrderRenderingTests: XCTestCase {
+    func testMixedBlendPlanMatchesIndependentFaceSortingAcrossColumnsAndEqualDepths() throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let buffer = try XCTUnwrap(device.makeBuffer(length: 4, options: .storageModeShared))
+        let addresses = [ColumnAddress(x: -2, z: 1), .init(x: 0, z: -1), .init(x: 1, z: 2)]
+        for sourceCount in [1, 3, 9] {
+            let inputs = (0..<sourceCount).map { source -> BlendPlan.Input in
+                var depths: [Float] = []
+                var batches: [(column: ColumnAddress, range: Range<Int>)] = []
+                for (column, address) in addresses.enumerated() {
+                    let first = depths.count
+                    let count = 257 + source * 3 + column
+                    depths.append(contentsOf: (0..<count).map { Float(4096 - ($0 * sourceCount + source) / 5) })
+                    batches.append((address, first..<depths.count))
+                }
+                let draw = BlendDraw(
+                    buffer: buffer, count: depths.count, cpuMilliseconds: 0, depths: depths, batches: batches)
+                return .init(draw: draw, rank: source % 3, owner: .init(x: source % 2, z: -source))
+            }
+            for parallel in [false, true] {
+                let columns = BlendColumnOrder(eye: .init(-17, 12, 23), forward: .init(0.6, -0.2, -0.7), parallel: parallel)
+                let expected = inputs.enumerated().flatMap { source, input in
+                    input.draw.batches.flatMap { batch in batch.range.map { (source: source, index: $0, column: batch.column) } }
+                }.sorted { a, b in
+                    if a.column != b.column { return columns.precedes(a.column, b.column) }
+                    let first = inputs[a.source]
+                    let second = inputs[b.source]
+                    if first.draw.depths[a.index] != second.draw.depths[b.index] { return first.draw.depths[a.index] > second.draw.depths[b.index] }
+                    if first.rank != second.rank { return first.rank < second.rank }
+                    if first.owner != second.owner { return first.owner < second.owner }
+                    if a.source != b.source { return a.source < b.source }
+                    return a.index < b.index
+                }
+                let actual = BlendPlan.ordered(inputs, columns: columns).flatMap { segment in
+                    segment.range.map { SIMD2(segment.source, $0) }
+                }
+                XCTAssertEqual(actual, expected.map { SIMD2($0.source, $0.index) })
+                XCTAssertTrue(BlendPlan.ordered([], columns: columns).isEmpty)
+            }
+        }
+    }
+
     func testOffscreenFacesCannotReverseTransparentColumnOrder() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let renderer = try MetalRenderer(device: device, materials: library(), openedAt: 0)
@@ -86,6 +127,38 @@ import simd
         let final = await pixels(renderer, scene)
         XCTAssertEqual(changed(reviewed, final), 0)
         await renderer.finish()
+    }
+
+    func testStationaryMixedTerrainMatchesFreshFramesAcrossSmallCameraMoves() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let materials = library()
+        let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
+        let reference = try MetalRenderer(device: device, materials: materials, openedAt: 0)
+        let target = try target(device)
+        let world = packet(opaque: [], blend: [quad(texture: 0, z: 0)])
+        let terrain = try await renderer.prepareIsolation([world])
+        let base = face(texture: 3, z: 0)
+        let shifted = SurfaceFace(
+            points: base.points.map { $0 + SIMD3(0.25, 0, 0) }, uv: Array(base.uv), texture: base.texture,
+            color: base.color, material: base.material)
+        let selection = try SelectionModel.build(.init(faces: [shifted], limitations: []), materials: materials)
+        let geometry = PreviewGeometry(vertices: selection.translucent, origin: .zero, changedCells: 1)
+        let preview = try await renderer.preparePreview(geometry)
+        let referencePreview = try await reference.preparePreview(geometry)
+        var distinct: [[UInt8]] = []
+        for x in [0.5, 0.5, 0.5, 0.75, 0.75, 0.5] {
+            var scene = frame(target, terrain: terrain, eye: .init(x, 0.5, -2), center: .init(0.625, 0.5, 0))
+            scene.preview = preview
+            let actual = await pixels(renderer, scene)
+            scene.isolatedTerrain = try await reference.prepareIsolation([world])
+            scene.preview = referencePreview
+            let expected = await pixels(reference, scene)
+            XCTAssertEqual(changed(actual, expected), 0)
+            if distinct.isEmpty || distinct.last != actual { distinct.append(actual) }
+        }
+        XCTAssertGreaterThan(distinct.count, 1)
+        await renderer.finish()
+        await reference.finish()
     }
 
     func testReplacementMaskExcludesCoveredTerrainFromTheSubmittedBlendWork() async throws {
@@ -294,12 +367,11 @@ import simd
         await renderer.finish()
     }
 
-    func testFrameSlotsKeepIndependentOrdersAndAnimatedCentersFollowTheRenderedMotion() async throws {
+    func testFrameSlotsKeepIndependentOrdersAndCameraSideReversesBlendOrder() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let materials = library()
         let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
-        var red = face(texture: 0, z: 1)
-        red.motion = EntityPartMotion(pivot: .init(-20, 0, 0), axis: .init(0, 1, 0), amplitude: 0.1)
+        let red = face(texture: 0, z: 1)
         let selection = try SelectionModel.build(.init(faces: [red, face(texture: 1, z: 0)], limitations: []), materials: materials)
         let model = try await renderer.prepareModel(selection)
         let order = try XCTUnwrap(model.blendOrder)
@@ -315,12 +387,12 @@ import simd
         let other = Array(UnsafeBufferPointer(start: second.buffer.contents().assumingMemoryBound(to: UInt32.self), count: second.count))
         XCTAssertEqual(before, after)
         XCTAssertEqual(before, Array(other.reversed()))
-        for (index, time) in [0, Double.pi / (2 * 1.34)].enumerated() {
+        for (index, z) in [Float(-4), 5].enumerated() {
             let image = await modelPixels(
                 renderer,
                 .init(
-                    texture: target, eye: .init(0.5, 0.5, -4), center: .init(0.5, 0.5, 0.5), aspect: 4 / 3,
-                    animatedTextures: false, animatedEntities: true, time: time), model: model)
+                    texture: target, eye: .init(0.5, 0.5, z), center: .init(0.5, 0.5, 0.5), aspect: 4 / 3,
+                    animatedTextures: false, time: 0), model: model)
             let center = (target.width / 2 + target.height / 2 * target.width) * 4
             XCTAssertGreaterThan(Int(image[center + (index == 0 ? 0 : 2)]), Int(image[center + (index == 0 ? 2 : 0)]) + 10)
         }

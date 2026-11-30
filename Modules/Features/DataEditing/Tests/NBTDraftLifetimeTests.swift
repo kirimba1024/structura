@@ -5,30 +5,30 @@ import WorldModel
 import XCTest
 
 @MainActor final class NBTDraftLifetimeTests: XCTestCase {
-    func testHistoryKeepsValuesWithoutRetainingFinishedInputControllers() throws {
-        let drafts = NBTDraftSession()
-        let target = NBTDraftSession.Target.block(.zero)
-        var live: NBTDraftSession.Draft? = drafts.install(target, revision: 0, text: "{Health:20f}", reload: false)
+    func testClosingInputReleasesControllersAndDoesNotRestoreCapturedValues() throws {
+        let drafts = NBTEditInput()
+        let target = NBTEditInput.Target.block(.zero)
+        var live: NBTEditInput.Value? = drafts.install(target, revision: 0, text: "{Health:20f}", reload: false)
         weak let inventory = live?.inventory
         weak let tree = live?.tree
         drafts.blockText = "{Health:7f}"
         let snapshot = try XCTUnwrap(drafts.capture(target))
-        let history = drafts.historyState
         live = nil
         drafts.discard()
         XCTAssertNil(inventory)
         XCTAssertNil(tree)
         XCTAssertEqual(snapshot.text, "{Health:7f}")
         XCTAssertTrue(snapshot.isDirty)
-        drafts.restoreHistory(history, revision: 1)
-        XCTAssertEqual(drafts.current(target)?.text, snapshot.text)
-        XCTAssertTrue(drafts.isDirty)
-        XCTAssertNotNil(drafts.current(target)?.inventory)
+        XCTAssertNil(drafts.current(target))
+        XCTAssertFalse(drafts.isDirty)
+        let next = drafts.install(target, revision: 1, text: "{Health:20f}", reload: false)
+        XCTAssertEqual(next.text, "{Health:20f}")
+        XCTAssertFalse(next.isDirty)
     }
 
     func testCapturedPropertyInputDoesNotBecomeCleanWhenTheLiveFieldIsDiscarded() async throws {
-        let drafts = NBTDraftSession()
-        let target = NBTDraftSession.Target.block(.zero)
+        let drafts = NBTEditInput()
+        let target = NBTEditInput.Target.block(.zero)
         let source = "{id:'minecraft:cow',Pos:[0d,0d,0d],Health:20f}"
         let draft = drafts.install(target, revision: 0, text: source, reload: false)
         await draft.properties.refresh(source, dataVersion: 3955)
@@ -45,8 +45,8 @@ import XCTest
     }
 
     func testCapturedTreeInputDoesNotFollowTheLiveFieldAfterDiscard() throws {
-        let drafts = NBTDraftSession()
-        let target = NBTDraftSession.Target.block(.zero)
+        let drafts = NBTEditInput()
+        let target = NBTEditInput.Target.block(.zero)
         let source = "{Health:20f,Foreign:9007199254740993L}"
         let draft = drafts.install(target, revision: 0, text: source, reload: false)
         let clean = try XCTUnwrap(drafts.capture(target))
@@ -64,8 +64,8 @@ import XCTest
     }
 
     func testCapturedInventoryInputRemainsIndependentOfLiveChangesAndDiscard() throws {
-        let drafts = NBTDraftSession()
-        let target = NBTDraftSession.Target.block(.zero)
+        let drafts = NBTEditInput()
+        let target = NBTEditInput.Target.block(.zero)
         let draft = drafts.install(target, revision: 0, text: "{Items:[]}", reload: false)
         let clean = try XCTUnwrap(drafts.capture(target))
         let editor = draft.inventory.editor(key: "Items", path: [], dataVersion: 3955)
@@ -84,8 +84,8 @@ import XCTest
 
     func testLateAcceptanceCannotChangeAReplacementDraftAtTheSameTarget() throws {
         for reload in [false, true] {
-            let drafts = NBTDraftSession()
-            let target = NBTDraftSession.Target.block(.zero)
+            let drafts = NBTEditInput()
+            let target = NBTEditInput.Target.block(.zero)
             _ = drafts.install(target, revision: 0, text: "{Value:1L}", reload: false)
             drafts.blockText = "{Value:2L}"
             let accepted = try XCTUnwrap(drafts.capture(target))
@@ -103,8 +103,8 @@ import XCTest
     }
 
     func testAcceptanceUpdatesOnlyTheBaselineWhenTheSameOwnerHasNewerInput() throws {
-        let drafts = NBTDraftSession()
-        let target = NBTDraftSession.Target.block(.zero)
+        let drafts = NBTEditInput()
+        let target = NBTEditInput.Target.block(.zero)
         _ = drafts.install(target, revision: 0, text: "{Value:1L}", reload: false)
         drafts.blockText = "{Value:2L}"
         let accepted = try XCTUnwrap(drafts.capture(target))

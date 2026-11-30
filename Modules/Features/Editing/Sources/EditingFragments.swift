@@ -1,13 +1,15 @@
 import DataEditing
 import Diagnostics
+import Document
 import Formats
 import Foundation
+import Meshing
 import Minecraft
 import WorldFiles
 import WorldModel
 
 extension EditingSession {
-    package func upgradeClipboard() {
+    package func upgradeClipboard(accepting: @escaping @MainActor () -> Bool = { true }) {
         guard let clipboard else { return }
         if let restriction = JavaTranslation.upgradeRestriction(clipboard) {
             statusModel.fileMessage = restriction
@@ -18,68 +20,39 @@ extension EditingSession {
         let origin = clipboardOrigin
         let anchor = clipboardAnchor
         let options = pasteOptions
+        let input = pasteOptionsInput(for: .clipboard)
+        let hasPreparedOptions = preparedClipboardPaste != nil
+        let allowed = allowedStates
+        let materials = exportMaterials?.identity
         fileAction("Upgrading clipboard to Java \(MinecraftTarget.name)…", kind: .preparation) {
-            let upgraded = try await self.files.runCancellable { check in
+            let (upgraded, prepared) = try await self.files.runCancellable { check in
                 try check()
-                return try JavaTranslation.upgrade(clipboard)
+                let upgraded = try JavaTranslation.upgrade(clipboard).value
+                let prepared: PreparedClipboardPaste?
+                if hasPreparedOptions {
+                    let result = try input.prepare(
+                        PlacementPlan(clipboard: upgraded, origin: .zero - anchor), anchor: anchor, followsCursor: true,
+                        preservingEntityPosition: false, allowed: allowed, check: check)
+                    prepared = PreparedClipboardPaste(content: result.plan.content, anchor: result.anchor, input: input)
+                } else {
+                    prepared = nil
+                }
+                return (upgraded, prepared)
             }
-            guard !self.retired, !Task.isCancelled else { throw CancellationError() }
+            guard !self.retired, !Task.isCancelled, accepting() else { throw CancellationError() }
             guard self.clipboardTicket == ticket else {
                 throw WorldError.invalid("The clipboard changed while upgrading. Its newer contents were kept; use Upgrade again if needed.")
             }
-            self.retainClipboard(upgraded.value, origin: origin)
+            guard self.pasteOptionsInput(for: .clipboard) == input else {
+                throw WorldError.invalid("Paste options changed while upgrading. Your newer settings were kept; use Upgrade again if needed.")
+            }
+            guard !hasPreparedOptions || self.exportMaterials?.identity == materials else { throw CancellationError() }
+            self.retainClipboard(upgraded, origin: origin)
             self.clipboardAnchor = anchor
             self.pasteOptions = options
-            self.clipboardCopied?(upgraded.value)
+            self.preparedClipboardPaste = prepared
+            self.clipboardCopied?(upgraded, nil)
             self.statusModel.fileMessage = "Clipboard upgraded to Java \(MinecraftTarget.name)"
         }
-    }
-
-    package func refreshFragments(at directory: URL = FragmentLibrary.directory, legacy: URL = FragmentLibrary.legacyDirectory) {
-        fileAction("Reading fragments…", kind: .preparation) {
-            let catalog = try await self.files.runCancellable { check in try FragmentLibrary.catalog(at: directory, legacy: legacy, check: check) }
-            guard !self.retired, !Task.isCancelled else { throw CancellationError() }
-            self.installFragments(catalog, message: "\(catalog.items.count) saved fragments, including compatible legacy fragments")
-        }
-    }
-
-    package func saveFragment() {
-        guard let clipboard else { return }
-        let record = FragmentRecord(
-            name: fragmentName, tags: fragmentTags.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }, anchor: clipboardAnchor,
-            clipboard: clipboard)
-        fileAction("Saving fragment…") {
-            _ = try await self.files.run { try FragmentLibrary.save(record) }
-            guard !self.retired, !Task.isCancelled else { throw CancellationError() }
-            let catalog = try await self.files.runCancellable { check in try FragmentLibrary.catalog(check: check) }
-            guard !self.retired, !Task.isCancelled else { throw CancellationError() }
-            self.installFragments(catalog, message: "Fragment saved with its entities, inventory and anchor")
-        }
-    }
-
-    package func loadFragment(_ item: FragmentItem) {
-        clipboardWillCopy?()
-        let ticket = clipboardTicket
-        fileAction("Loading fragment…", kind: .preparation) {
-            let record = try await self.files.runCancellable { check in
-                try check()
-                return try FragmentLibrary.load(item)
-            }
-            guard !self.retired, !Task.isCancelled else { throw CancellationError() }
-            guard self.clipboardTicket == ticket else {
-                throw WorldError.invalid("The clipboard changed while loading the fragment. Its newer contents were kept; load the fragment again if needed.")
-            }
-            self.retainClipboard(record.clipboard)
-            self.clipboardAnchor = record.anchor
-            self.clipboardCopied?(record.clipboard)
-            self.statusModel.fileMessage = "Fragment loaded; select its anchor destination, then Paste"
-        }
-    }
-
-    private func installFragments(_ catalog: FileCatalog<FragmentItem>, message: String) {
-        fragments = catalog.items
-        statusModel.fileMessage = message
-        if !catalog.issues.isEmpty { statusModel.fileMessage += " · \(catalog.issues.count) unreadable files" }
-        for issue in catalog.issues { issues?.report("Unable to read fragment: " + issue.file.path + ": " + issue.message) }
     }
 }

@@ -103,20 +103,17 @@ final class WolfPoseTests: XCTestCase {
                     let empty = TerrainPacket(
                         address: column.address, opaque: [], translucent: [], minimumY: 0, maximumY: 16, sourceFingerprint: 0, approximateStates: [])
                     let world = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column)
-                    let animated = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column, animate: true)
                     let mesh = try SurfaceMesh.build(entity: entity, materials: materials)
                     let shape = try XCTUnwrap(EntityShape.build(entity, materials: materials))
                     let preview = try EntityPreview.build(before: entity, after: entity, materials: materials)
                     let points = world.objects.map { $0.points.map { SIMD3($0.x, $0.y, $0.z) } }
-                    XCTAssertEqual(points, animated.objects.map { $0.points.map { SIMD3($0.x, $0.y, $0.z) } })
                     XCTAssertEqual(points, mesh.faces.map { Array($0.points) })
                     XCTAssertEqual(points, shape.faces)
                     XCTAssertEqual(points, preview.shape?.faces)
                     XCTAssertEqual(mesh.faces.count, 132)
                     XCTAssertTrue(world.issues.isEmpty)
                     XCTAssertTrue(mesh.limitations.isEmpty)
-                    XCTAssertTrue(world.motions.isEmpty)
-                    XCTAssertTrue(animated.motions.isEmpty)
+                    XCTAssertTrue(world.billboards.isEmpty)
                     XCTAssertEqual(preview.geometry.vertices.count, mesh.faces.count * 6)
                     for (index, face) in points.enumerated() {
                         for (corner, vertex) in [0, 1, 2, 0, 2, 3].enumerated() {

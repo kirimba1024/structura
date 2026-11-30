@@ -1,7 +1,11 @@
+import CryptoKit
+import FileIO
+import Formats
 import Foundation
-import WorldFiles
 import WorldModel
 import XCTest
+
+@testable import WorldFiles
 
 final class FragmentCatalogTests: XCTestCase {
     private func folder() throws -> URL {
@@ -32,6 +36,41 @@ final class FragmentCatalogTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: file), original)
     }
 
+    func testLegacyDecodesTheSameBytesItChecksOnceForEachFile() throws {
+        let root = try folder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let fragment = root.appendingPathComponent("fragment.nbt")
+        let footprint = root.appendingPathComponent("footprint.json")
+        let object = BlockEntity(
+            position: .zero,
+            data: .compound(["id": .string("minecraft:chest"), "Typed": .long(9_007_199_254_740_993), "Empty": .list(type: 4, [])]))
+        let value = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(2, 1, 1), palette: [.init(name: "minecraft:chest", properties: [:]), .air], indices: [0, 1], objects: [object])
+        try StructureFormat.write(value, to: fragment)
+        let mask: [[Any]] = [[[0, 0, 0], "80" + String(repeating: "00", count: 511)]]
+        try JSONSerialization.data(withJSONObject: mask).write(to: footprint)
+        var hashes: [String: String] = [:]
+        for file in [fragment, footprint] {
+            hashes[file.lastPathComponent] = SHA256.hash(data: try Data(contentsOf: file)).map { String(format: "%02x", $0) }.joined()
+        }
+        let metadata = root.appendingPathComponent("record.json")
+        try write(["schema": 1, "files": hashes, "anchor": [0, 0, 0]], to: metadata)
+        let item = FragmentItem(file: root, name: "Legacy", legacy: true)
+        var reads: [String: Int] = [:]
+        let record = try FragmentLibrary.loadLegacy(item) { file in
+            reads[file.lastPathComponent, default: 0] += 1
+            return try Data(contentsOf: file)
+        }
+        XCTAssertEqual(reads, ["record.json": 1, "fragment.nbt": 1, "footprint.json": 1])
+        XCTAssertEqual(record.clipboard.state(.zero), value.state(.zero))
+        XCTAssertEqual(record.clipboard.indices.last, BlockClipboard.omitted)
+        XCTAssertEqual(record.clipboard.objects.first?.data["Typed"], object.data["Typed"])
+        XCTAssertEqual(record.clipboard.objects.first?.data["Empty"], object.data["Empty"])
+        hashes[footprint.lastPathComponent] = nil
+        try write(["schema": 1, "files": hashes, "anchor": [0, 0, 0]], to: metadata)
+        XCTAssertThrowsError(try FragmentLibrary.load(item)) { XCTAssertTrue($0.localizedDescription.contains("checksum")) }
+    }
+
     func testInvalidMetadataAndBrokenJSONRemainIndividualIssues() throws {
         let root = try folder()
         defer { try? FileManager.default.removeItem(at: root) }
@@ -52,6 +91,61 @@ final class FragmentCatalogTests: XCTestCase {
         XCTAssertEqual(catalog.items.map(\.name), ["Valid"])
         XCTAssertEqual(catalog.issues.count, invalid.count + 1)
         XCTAssertEqual(Set(catalog.issues.map(\.file)).count, catalog.issues.count)
+    }
+
+    func testNativeCatalogOnlyDecodesNewOrChangedRecords() throws {
+        let root = try folder()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let legacy = root.appendingPathComponent("absent")
+        let stable = root.appendingPathComponent("Stable.json")
+        let changed = root.appendingPathComponent("Changed.json")
+        let removed = root.appendingPathComponent("Removed.json")
+        let damaged = root.appendingPathComponent("Damaged.json")
+        for file in [stable, changed, removed, damaged] {
+            try write(["format": 1, "name": "Old", "tags": ["One"]], to: file)
+        }
+        let date = Date(timeIntervalSince1970: 1_700_000_000)
+        try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: changed.path)
+        let originalSize = try Data(contentsOf: changed).count
+        var reads: [URL] = []
+        func scan(reusing previous: [FragmentItem] = []) throws -> FileCatalog<FragmentItem> {
+            reads.removeAll()
+            return try FragmentLibrary.catalog(
+                at: root, legacy: legacy, reusing: previous,
+                readNative: { file in
+                    reads.append(file)
+                    return try BoundedFile.map(file, limit: IOLimits.structureBytes, reason: "Oversized fragment")
+                })
+        }
+        let first = try scan()
+        XCTAssertEqual(first.items.count, 4)
+        XCTAssertEqual(Set(reads.map(\.path)), Set([stable, changed, removed, damaged].map(\.path)))
+        let unchanged = try scan(reusing: first.items)
+        XCTAssertEqual(unchanged.items.sorted { $0.id < $1.id }, first.items.sorted { $0.id < $1.id })
+        XCTAssertTrue(reads.isEmpty)
+
+        let replacement = try JSONSerialization.data(withJSONObject: ["format": 1, "name": "New", "tags": ["Two"]], options: .sortedKeys)
+        XCTAssertEqual(replacement.count, originalSize)
+        try replacement.write(to: changed, options: .atomic)
+        try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: changed.path)
+        try FileManager.default.removeItem(at: removed)
+        let updated = try scan(reusing: unchanged.items)
+        XCTAssertEqual(reads.map(\.path), [changed.path])
+        XCTAssertEqual(updated.items.count, 3)
+        XCTAssertTrue(updated.issues.isEmpty)
+        let updatedItem = try XCTUnwrap(updated.items.first { $0.file.path == changed.path })
+        XCTAssertEqual(updatedItem.name, "New")
+        XCTAssertEqual(updatedItem.tags, ["Two"])
+        XCTAssertEqual(updatedItem.attributes?.modified, date)
+        XCTAssertEqual(updatedItem.attributes?.size, originalSize)
+        XCTAssertFalse(updated.items.contains { $0.file.path == removed.path })
+
+        try Data("broken".utf8).write(to: damaged, options: .atomic)
+        let partial = try scan(reusing: updated.items)
+        XCTAssertEqual(reads.map(\.path), [damaged.path])
+        XCTAssertEqual(partial.issues.map { $0.file.path }, [damaged.path])
+        XCTAssertEqual(partial.items.count, 2)
+        XCTAssertFalse(partial.items.contains { $0.file.path == damaged.path })
     }
 
     func testCatalogueRejectsOversizedFilesAndCancellationWithoutReadingPayload() throws {

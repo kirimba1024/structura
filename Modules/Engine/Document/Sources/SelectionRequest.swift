@@ -78,17 +78,21 @@ package final class CapturedEntities: Sendable {
 }
 
 extension WorldDocument {
-    package func readSelection(_ request: SelectionRequest, includingEntities: Bool = true) async throws -> CapturedSelection {
-        try await captureSelection(request, operation: nil, includingEntities: includingEntities)
+    package func readSelection(
+        _ request: SelectionRequest, includingEntities: Bool = true, retainingSource: Bool = true
+    ) async throws -> CapturedSelection {
+        try await captureSelection(request, operation: nil, includingEntities: includingEntities, retainingSource: retainingSource)
     }
 
-    package func copy(_ request: SelectionRequest, id: UUID) async throws -> CapturedSelection {
+    package func copy(_ request: SelectionRequest, id: UUID, retainingSource: Bool = true) async throws -> CapturedSelection {
         try begin(id)
         defer { finishOperation(id) }
-        return try await captureSelection(request, operation: id, includingEntities: true)
+        return try await captureSelection(request, operation: id, includingEntities: true, retainingSource: retainingSource)
     }
 
-    private func captureSelection(_ request: SelectionRequest, operation id: UUID?, includingEntities: Bool) async throws -> CapturedSelection {
+    private func captureSelection(
+        _ request: SelectionRequest, operation id: UUID?, includingEntities: Bool, retainingSource: Bool = true
+    ) async throws -> CapturedSelection {
         try request.selection.validateEdit()
         let revision = view.revision
         let dependencies = view.dependencies(in: request.dependencyBounds)
@@ -111,7 +115,7 @@ extension WorldDocument {
             let result = try await compute.runCancellable { check in
                 let value = try raw.filtered(in: request.selection, shape: request.shape, cells: request.cells, thickness: request.thickness, check: check)
                 try check()
-                return (value, value.sparsePositions(at: request.selection.lower))
+                return (value, retainingSource ? try value.sparsePositions(at: request.selection.lower, check: check) : nil)
             }
             value = result.0
             sourceRequest.cells = result.1
@@ -121,6 +125,8 @@ extension WorldDocument {
         try Task.checkCancellation()
         if let id { try check(id) }
         guard matches(dependencies, in: request.dependencyBounds) else { throw CancellationError() }
-        return CapturedSelection(revision: revision, value: value, dependencies: dependencies, request: sourceRequest, sourceRequirement: sourceRequirement)
+        return CapturedSelection(
+            revision: revision, value: value, dependencies: dependencies, request: retainingSource ? sourceRequest : nil,
+            sourceRequirement: retainingSource ? sourceRequirement : nil)
     }
 }

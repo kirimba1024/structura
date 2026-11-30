@@ -279,8 +279,8 @@ private enum CleanupContinuityOperation: String, CaseIterable { case largest, sm
         }
         editing.exportMaterials = materials
         editing.setApplyImmediately(false)
-        editing.groundModel.morphologyRadius = 1
-        editing.groundModel.shapeMaterial = "gold_block"
+        editing.shapeModel.radius = 1
+        editing.shapeModel.material = "gold_block"
         await editing.refreshStatus()
         editing.select(Self.selection)
         editing.selectionModel.shape = .floor

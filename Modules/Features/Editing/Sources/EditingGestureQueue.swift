@@ -10,12 +10,7 @@ struct BrushGestureContext: Equatable {
     let settings: BrushSettings
     let input: BrushEditInput
     let plane: Int?
-    let operation: TerrainOperation?
-    let amount: Int
-    let target: Int
-    let level: TerrainLevelMode
-    let fill: String
-    let moveWithTerrain: Bool
+    let terrain: TerrainBrushInput?
     let immediate: Bool
     let content: UUID
     let spacing: Int
@@ -51,8 +46,7 @@ extension EditingSession {
     private var brushGestureContext: BrushGestureContext {
         BrushGestureContext(
             tool: brushModel.pointerTool, settings: brushSettings, input: brushEditInput(for: brushModel.pointerTool), plane: brushModel.planeY,
-            operation: usesTerrainBrush ? brushModel.terrainOperation : nil, amount: brushModel.terrainAmount, target: brushModel.terrainTargetY,
-            level: brushModel.terrainLevelMode, fill: brushModel.terrainFill, moveWithTerrain: brushModel.moveWithTerrain,
+            terrain: terrainHoverInput,
             immediate: brushModel.applyImmediately, content: placement.contentID, spacing: placement.spacing,
             blocks: placement.blocks, creatures: placement.creatures)
     }

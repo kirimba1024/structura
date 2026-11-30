@@ -121,27 +121,46 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
 
     package func connect(
         store: WorldStore, materials: MaterialLibrary, height: WorldHeight, document: WorldDocument, bounds: BlockSelection?,
-        reportIssue: @escaping @MainActor @Sendable (MapIssue) -> Void = { _ in }
+        preservingView: Bool = false, reportIssue: @escaping @MainActor @Sendable (MapIssue) -> Void = { _ in }
     ) async {
+        if worldMap != nil {
+            epoch &+= 1
+            requests.cancel()
+            imageRenderer.reset()
+            let previous = worldMap
+            let local = local.retire()
+            await previous?.finish()
+            await local.value
+            contents = [:]
+            miniContent = nil
+            displayedContent = nil
+            icons = [:]
+            mapCenter = nil
+            mapHeight = nil
+        }
         cancelPicking()
         self.document = document
         self.store = store
-        mode = .surface
-        projection = .top
-        slice = nil
-        entityFilter = MapEntityFilter()
+        if !preservingView {
+            mode = .surface
+            projection = .top
+            slice = nil
+            entityFilter = MapEntityFilter()
+            pinnedCenter = bounds.map { ($0.lower.vector + $0.upper.vector) / 2 }
+        }
         worldHeight = height
         structureBounds = bounds
-        pinnedCenter = bounds.map { ($0.lower.vector + $0.upper.vector) / 2 }
         let epoch = epoch
         let view = await document.snapshot()
         guard self.epoch == epoch else { return }
         documentRevision = view.revision
         let projections = MapProjectionCache()
         let map = WorldMap(store: store, materials: materials, height: height, localPresentation: true, projections: projections) { [weak self] value in
-            guard let self, self.epoch == epoch, value.revision <= self.mapTicket, value.documentRevision == self.documentRevision else { return }
+            guard let self, self.shown, self.epoch == epoch, value.revision <= self.mapTicket, value.documentRevision == self.documentRevision else { return }
             self.imageRenderer.render(value, key: value.geometry?.projection ?? .top, height: self.mapHeightRange) { [weak self] frame, image, pixels in
-                guard let self, self.epoch == epoch, frame.revision <= self.mapTicket, frame.documentRevision == self.documentRevision else { return }
+                guard let self, self.shown, self.epoch == epoch, frame.revision <= self.mapTicket, frame.documentRevision == self.documentRevision else {
+                    return
+                }
                 self.receive(frame, image: image, pixels: pixels)
             }
         }
@@ -259,15 +278,26 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
                 } ?? ""
             return "Loading \(title)\(count)\(previous)"
         }
+        if mode == .slice, let frame, frame.geometry?.depthRange(isCave: false).isEmpty != true {
+            let covered = frame.coveredCellCount
+            if covered == 0 { return "\(title) · No map data on this plane" }
+            if covered < frame.width * frame.height { return "\(title) · Part of this plane has no map data" }
+        }
         if mode != .surface, let frame, frame.depths?.contains(where: { $0 >= 0 }) == false {
             return "\(title) · \(mode == .slice ? "No blocks on this plane" : "No blocks in this area")"
         }
         return nil
     }
 
+    package func acceptsPicking(in frame: MapFrame) -> Bool {
+        guard frame.documentRevision == documentRevision else { return false }
+        if shown { return frame.revision <= mapTicket }
+        if let plane = crossSections.first(where: { $0.projection == frame.geometry?.projection }) { return plane.accepts(frame) }
+        return frame.renderID == miniContent?.frame.renderID
+    }
+
     package func exactPosition(in frame: MapFrame, x: Double, z: Double) -> BlockPosition? {
-        let plane = !shown ? crossSections.first { $0.projection == frame.geometry?.projection } : nil
-        guard plane.map({ $0.accepts(frame) }) ?? (frame.revision <= mapTicket), frame.documentRevision == documentRevision else { return nil }
+        guard acceptsPicking(in: frame) else { return nil }
         return frame.exactPosition(x: x, z: z)
     }
 
@@ -284,32 +314,54 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
     package func waitForPicking() async { await picking.wait() }
 
     @discardableResult
-    package
-        func resolvePoint(_ point: BlockPosition, projection: OrthographicProjection, completion: @escaping @MainActor (Result<BlockPosition?, Error>) -> Void)
-        -> Bool
-    {
+    package func resolvePoint(
+        _ point: BlockPosition, projection: OrthographicProjection, geometry: MapGeometry? = nil,
+        completion: @escaping @MainActor (Result<BlockPosition?, Error>) -> Void
+    ) -> Bool {
         guard let document else { return false }
         if pointFailure != nil { pointFailure = nil }
-        let mode: MapMode = shown ? mode : projection == .top ? .surface : .slice
-        let center = shown ? pinnedCenter ?? cameraPosition : cameraPosition
-        let plane = shown ? effectivePlane : Int(floor(center[projection.depthAxis]))
-        let height = structureBounds.map { WorldHeight(minimum: $0.lower.y, height: $0.dimensions.y) } ?? worldHeight
-        let query = MapPointQuery(point: point, projection: projection, mode: mode, plane: plane, height: height)
+        let query: MapPointQuery
+        if let geometry {
+            guard let fromFrame = MapPointQuery(point: point, frame: geometry) else {
+                completion(.success(nil))
+                return true
+            }
+            query = fromFrame
+        } else {
+            let mode: MapMode = shown ? mode : projection == .top ? .surface : .slice
+            let center = shown ? pinnedCenter ?? cameraPosition : cameraPosition
+            let plane = shown ? effectivePlane : Int(floor(center[projection.depthAxis]))
+            let height = structureBounds.map { WorldHeight(minimum: $0.lower.y, height: $0.dimensions.y) } ?? worldHeight
+            query = MapPointQuery(point: point, projection: projection, mode: mode, plane: plane, height: height)
+        }
         let epoch = epoch
         let pool = pointPool
+        let bounds = query.geometry.rasterDependencies
         picking.start { [weak self] ticket in
             guard let self else { return }
             let view = await document.snapshot()
-            let dependencies = view.dependencies(in: query.geometry.bounds)
+            let dependencies = view.dependencies(in: bounds)
+            var address = bounds.lower.column
             do {
-                let column = try await document.column(query.geometry.bounds.lower.column)
-                let result = try await pool.run { try column.flatMap { try query.resolve($0) } }
-                guard await document.matches(dependencies, in: query.geometry.bounds), self.epoch == epoch, picking.accepts(ticket) else { return }
-                completion(.success(result))
+                var point: BlockPosition?
+                for segment in query.segments {
+                    try Task.checkCancellation()
+                    guard let current = segment.geometry.columns.first else { break }
+                    address = current
+                    guard let column = try await document.column(address, view: view) else { break }
+                    let sample = try await pool.run { try segment.sample(column) }
+                    guard sample.known else { break }
+                    if let hit = sample.point {
+                        point = hit
+                        break
+                    }
+                }
+                guard await document.matches(dependencies, in: bounds), self.epoch == epoch, picking.accepts(ticket) else { return }
+                completion(.success(point))
             } catch is CancellationError {
             } catch {
-                guard await document.matches(dependencies, in: query.geometry.bounds), self.epoch == epoch, picking.accepts(ticket) else { return }
-                pointFailure = MapIssue(error, at: query.geometry.bounds.lower.column)?.description ?? error.localizedDescription
+                guard await document.matches(dependencies, in: bounds), self.epoch == epoch, picking.accepts(ticket) else { return }
+                pointFailure = MapIssue(error, at: address)?.description ?? error.localizedDescription
                 completion(.failure(error))
             }
         }
@@ -611,7 +663,12 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
     }
 
     package func visibleEntities(_ frame: MapFrame, including extra: MapEntity? = nil) -> [MapEntity] {
-        let entities = extra.map { [$0] + frame.entities } ?? frame.entities
+        let entities: [MapEntity]
+        if let extra, frame.geometry?.containsMarker(at: extra.position) ?? true {
+            entities = [extra] + frame.entities
+        } else {
+            entities = frame.entities
+        }
         guard shown, !entityFilter.isAll else { return entities }
         return entities.filter { entityFilter.matches($0.entity?.id) }
     }

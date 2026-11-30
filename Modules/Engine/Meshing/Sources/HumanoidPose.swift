@@ -11,7 +11,7 @@ enum HumanoidPose {
 
     static func itemArm(_ data: NBT, left: Bool) -> Bool {
         let id = data["id"]?.text ?? ""
-        if id.hasPrefix("minecraft:"), id != "minecraft:player", !EntityModelParts.isIllager(data), EntityWalkMotion.humanoids.contains(id.minecraftPath) {
+        if id.hasPrefix("minecraft:"), id != "minecraft:player", !EntityModelParts.isIllager(data), EntityModelParts.humanoids.contains(id.minecraftPath) {
             return false
         }
         let hands = EntityEquipment(data).hands

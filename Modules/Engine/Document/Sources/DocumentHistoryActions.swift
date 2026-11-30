@@ -16,25 +16,28 @@ package struct DocumentHistoryInspection: Sendable {
 extension WorldDocument {
     package func inspectHistory(_ identifier: UUID) async throws -> DocumentHistoryInspection {
         let revision = view.revision
-        let states = try await historyViews(identifier)
-        if states.command.columns.count > 64 || states.command.selection.columnCount > 64 || states.command.selection.volume > 131_072
-            || states.command.created?.isEmpty == false || states.command.extent != nil || states.command.quarantine != nil
+        let index = try historyIndex(identifier)
+        let command = archive.commands[index]
+        let columns = command.columns
+        if columns.count > 64 || command.selection.columnCount > 64 || command.selection.volume > 131_072
+            || command.created?.isEmpty == false || command.extent != nil || command.quarantine != nil
         {
-            var bounds = states.command.selection
-            for change in states.command.pages {
+            var bounds = command.selection
+            for change in command.pages {
                 let p = BlockPosition(x: change.address.column.x * 16, y: change.address.y * 16, z: change.address.column.z * 16)
                 bounds = bounds.union(BlockSelection(p, p + SIMD3(repeating: 15)))
             }
             try requireHistory(identifier, revision: revision)
             return DocumentHistoryInspection(
-                commandID: identifier, revision: revision, label: states.command.label, bounds: bounds, before: nil, after: nil,
-                detail: states.command.quarantine != nil
+                commandID: identifier, revision: revision, label: command.label, bounds: bounds, before: nil, after: nil,
+                detail: command.quarantine != nil
                     ? "Bounds only · this action edits quarantined records"
-                    : states.command.created?.isEmpty == false || states.command.extent != nil
+                    : command.created?.isEmpty == false || command.extent != nil
                         ? "Bounds only · this action creates chunks or changes structure bounds"
                         : "Bounds only · detailed history preview supports 131,072 cells in 64 chunks")
         }
-        var inputs = try await historyInputs(states.command.columns, revision: revision, identifier: identifier)
+        let states = try await historyViews(at: index)
+        var inputs = try await historyInputs(columns, revision: revision, identifier: identifier)
         let loaded = inputs
         let bounds = try await compute.runCancellable { check in
             var bounds = states.command.selection
@@ -53,11 +56,15 @@ extension WorldDocument {
                 detail: states.command.quarantine == nil
                     ? "Bounds only · detailed history preview supports 131,072 cells" : "Bounds only · this action edits quarantined records")
         }
-        inputs.merge(try await historyInputs(Set(bounds.columns).subtracting(inputs.keys), revision: revision, identifier: identifier)) { _, new in new }
+        inputs.merge(
+            try await historyInputs(Set(bounds.columns).subtracting(inputs.keys), revision: revision, identifier: identifier, omittingUnavailableColumns: true)
+        ) { _, new in new }
         let captured = inputs
         let result = try await compute.runCancellable { check in
-            let before = try ClipboardCapture.read(bounds, columns: captured.mapValues { states.before.column($0) }, check: check)
-            let after = try ClipboardCapture.read(bounds, columns: captured.mapValues { states.after.column($0) }, check: check)
+            let before = try ClipboardCapture.read(
+                bounds, columns: captured.mapValues { states.before.column($0) }, omittingUnavailableColumns: true, check: check)
+            let after = try ClipboardCapture.read(
+                bounds, columns: captured.mapValues { states.after.column($0) }, omittingUnavailableColumns: true, check: check)
             return DocumentHistoryInspection(
                 commandID: identifier, revision: revision, label: states.command.label, bounds: bounds, before: before, after: after,
                 detail: "Read-only operation preview · red marks removal · Esc closes")
@@ -67,30 +74,42 @@ extension WorldDocument {
     }
 
     package func undoOnly(_ identifier: UUID, revision: UInt64, id: UUID) async throws -> DocumentChange {
+        try await changeOnly(identifier, direction: .undo, revision: revision, id: id)
+    }
+
+    package func changeOnly(_ identifier: UUID, direction: HistoryCompensation.Direction, revision: UInt64, id: UUID) async throws -> DocumentChange {
         try begin(id)
         defer {
             finishOperation(id)
             committing = false
         }
         guard view.revision == revision else { throw WorldError.invalid("History changed; choose the action again") }
-        let states = try await historyViews(identifier)
-        guard states.index < archive.cursor else { throw WorldError.invalid("This action is already undone") }
-        guard states.command.changedBlocks <= 131_072, states.command.columns.count <= 64 else {
-            throw WorldError.invalid("Undo only supports 131,072 changes in 64 chunks. Use ordinary Undo or Restore to this state for this large action")
+        let index = try historyIndex(identifier)
+        guard index < archive.cursor else { throw WorldError.invalid("Choose an action in the current history state") }
+        let original = archive.commands[index]
+        guard original.compensation == nil else { throw WorldError.invalid("Choose the original action for selective Undo or Redo") }
+        let related = archive.commands[(index + 1)..<archive.cursor].lastIndex { $0.compensation?.actionID == identifier }
+        let effectIndex = related ?? index
+        let effect = archive.commands[effectIndex]
+        guard direction == (effect.compensation?.direction.opposite ?? .undo) else {
+            throw WorldError.invalid("The action’s selective state changed. Choose the action again")
         }
-        guard states.command.created?.isEmpty != false, states.command.extent == nil, states.command.quarantine == nil else {
-            throw WorldError.invalid("This action creates chunks, changes structure bounds or edits quarantined records. Use Restore to this state instead")
-        }
-        guard !states.command.columns.contains(where: { view.quarantine[$0] != nil || states.before.quarantine[$0] != nil }) else {
+        if let restriction = effect.selectiveRestriction { throw WorldError.invalid(restriction.message(for: direction)) }
+        let states = try await historyViews(at: effectIndex)
+        guard !effect.columns.contains(where: { view.quarantine[$0] != nil || states.before.quarantine[$0] != nil }) else {
             throw WorldError.invalid("This action shares a chunk with quarantined-record changes. Use ordinary Undo or Restore to this state")
         }
-        let inputs = try await historyInputs(states.command.columns, revision: revision, identifier: identifier)
+        let inputs = try await historyInputs(effect.columns, revision: revision, identifier: identifier)
         for column in inputs.values { try checkWriteVersion(column) }
         let current = view
-        let later = Array(archive.commands[(states.index + 1)..<archive.cursor])
+        let later = Array(archive.commands[(effectIndex + 1)..<archive.cursor])
+        let label = direction.label(for: original.label)
         var command = try await compute.runCancellable { check in
-            try HistoryDelta.inverse(states.command, later: later, current: current, before: states.before, after: states.after, inputs: inputs, check: check)
+            try HistoryDelta.inverse(
+                effect, label: label, direction: direction, later: later, current: current, before: states.before, after: states.after, inputs: inputs,
+                check: check)
         }
+        command.compensation = HistoryCompensation(actionID: identifier, direction: direction)
         try check(id)
         try requireHistory(identifier, revision: revision)
         var sources: [ColumnAddress: DocumentSource] = [:]
@@ -109,10 +128,14 @@ extension WorldDocument {
         return change
     }
 
-    private func historyViews(_ identifier: UUID) async throws -> (command: DocumentCommand, index: Int, before: DocumentView, after: DocumentView) {
+    private func historyIndex(_ identifier: UUID) throws -> Int {
         guard let index = archive.commands.firstIndex(where: { $0.identifier == identifier }) else {
             throw WorldError.invalid("This history action no longer exists")
         }
+        return index
+    }
+
+    private func historyViews(at index: Int) async throws -> (command: DocumentCommand, before: DocumentView, after: DocumentView) {
         let commands = archive.commands
         let cursor = archive.cursor
         let current = view
@@ -131,16 +154,22 @@ extension WorldDocument {
             }
             var after = before
             try after.apply(commands[index], forward: true)
-            return (commands[index], index, before, after)
+            return (commands[index], before, after)
         }
     }
 
-    private func historyInputs(_ addresses: Set<ColumnAddress>, revision: UInt64, identifier: UUID) async throws -> [ColumnAddress: ChunkColumn] {
+    private func historyInputs(
+        _ addresses: Set<ColumnAddress>, revision: UInt64, identifier: UUID, omittingUnavailableColumns: Bool = false
+    ) async throws -> [ColumnAddress: ChunkColumn] {
         var result: [ColumnAddress: ChunkColumn] = [:]
         for address in addresses.sorted() {
             try requireHistory(identifier, revision: revision)
-            guard let source = try await source(address) else { throw WorldError.invalid("History preview source is unavailable; no data were changed") }
+            let source = try await source(address, fullyGeneratedOnly: omittingUnavailableColumns)
             try requireHistory(identifier, revision: revision)
+            guard let source else {
+                guard omittingUnavailableColumns else { throw WorldError.invalid("History preview source is unavailable; no data were changed") }
+                continue
+            }
             if let expected = archive.sources[address], expected != source.digest {
                 throw WorldError.invalid("The source world changed; reopen it before using this history action")
             }
@@ -184,7 +213,8 @@ private enum HistoryDelta {
     }
 
     static func inverse(
-        _ command: DocumentCommand, later: [DocumentCommand], current: DocumentView, before: DocumentView, after: DocumentView,
+        _ command: DocumentCommand, label: String, direction: HistoryCompensation.Direction, later: [DocumentCommand], current: DocumentView,
+        before: DocumentView, after: DocumentView,
         inputs: [ColumnAddress: ChunkColumn], check: @Sendable () throws -> Void
     ) throws -> DocumentCommand {
         let bases = inputs.mapValues { current.baselines[$0.address] ?? $0 }
@@ -192,16 +222,16 @@ private enum HistoryDelta {
         let dependencies = command.pages.reduce(into: Set<ColumnAddress>()) { $0.formUnion($1.after.sourceDependencies ?? []) }
         for action in later {
             try check()
-            if let quarantine = action.quarantine, command.columns.contains(quarantine.column) { throw conflict(action.label) }
+            if let quarantine = action.quarantine, command.columns.contains(quarantine.column) { throw conflict(action.label, direction: direction) }
             if let extent = action.extent, touched.values.contains(where: { $0.contains { !extent.after.contains($0) } }) {
-                throw conflict(action.label)
+                throw conflict(action.label, direction: direction)
             }
             for page in action.pages {
                 if !dependencies.isDisjoint(with: [page.address.column]) || !(page.after.sourceDependencies ?? []).isDisjoint(with: command.columns) {
-                    throw conflict(action.label)
+                    throw conflict(action.label, direction: direction)
                 }
                 guard let points = touched[page.address], let base = bases[page.address.column] else { continue }
-                if !points.isDisjoint(with: cells(page, base: base)) { throw conflict(action.label) }
+                if !points.isDisjoint(with: cells(page, base: base)) { throw conflict(action.label, direction: direction) }
             }
         }
         var pages: [PageChange] = []
@@ -227,7 +257,7 @@ private enum HistoryDelta {
                 let point = BlockPosition(x: address.x * 16 + x, y: y * 16 + dy, z: address.z * 16 + z)
                 let state = (points.contains(point) ? prior.sections[y] : now.sections[y])?.state(x, dy, z) ?? .air
                 if points.contains(point), (now.sections[y]?.state(x, dy, z) ?? .air) != (expected.sections[y]?.state(x, dy, z) ?? .air) {
-                    throw conflict("a later block edit")
+                    throw conflict("a later block edit", direction: direction)
                 }
                 if lookup[state] == nil {
                     lookup[state] = UInt16(palette.count)
@@ -239,7 +269,7 @@ private enum HistoryDelta {
             let expectedObjects = Dictionary(uniqueKeysWithValues: expected.blockEntities.map { ($0.position, $0) })
             var desired = Dictionary(uniqueKeysWithValues: now.blockEntities.filter { $0.position.section == y }.map { ($0.position, $0) })
             for point in points {
-                guard desired[point] == expectedObjects[point] else { throw conflict("a later NBT edit") }
+                guard desired[point] == expectedObjects[point] else { throw conflict("a later NBT edit", direction: direction) }
                 desired[point] = oldObjects[point]
             }
             let originals = Dictionary(uniqueKeysWithValues: base.blockEntities.filter { $0.position.section == y }.map { ($0.position, $0) })
@@ -265,23 +295,23 @@ private enum HistoryDelta {
             for action in later {
                 try check()
                 if let extent = action.extent, try difference.removed.contains(where: { !extent.after.contains(try EntityTree.block($0)) }) {
-                    throw conflict(action.label)
+                    throw conflict(action.label, direction: direction)
                 }
                 for laterChange in action.entities ?? [] where laterChange.column == address {
                     let delta = try EntityTree.difference(from: EntityTree.roots(laterChange.before ?? base.entities), to: EntityTree.roots(laterChange.after))
-                    if !identities.isDisjoint(with: try self.identities(delta.added + delta.removed)) { throw conflict(action.label) }
+                    if !identities.isDisjoint(with: try self.identities(delta.added + delta.removed)) { throw conflict(action.label, direction: direction) }
                 }
             }
             let roots = try EntityTree.roots(current.entities[address] ?? base.entities)
             let restored = try EntityPatch(before: difference.added, after: difference.removed, scoped: true).applying(to: roots)
-            entityChanges.append(
-                EntityChange(
-                    column: address, before: current.entities[address], after: try WorldEntity.read(.list(type: 10, restored), dataVersion: base.dataVersion)))
+            let version = EntityVersion(base.entityDataVersion)
+            let entities = try WorldEntity.read(.list(type: 10, restored), dataVersion: version.value).map { $0.withVersion(version) }
+            entityChanges.append(EntityChange(column: address, before: current.entities[address], after: entities))
             count += max(difference.added.count, difference.removed.count)
         }
         guard count > 0 else { throw WorldError.invalid("This action has no reversible content changes") }
         return DocumentCommand(
-            label: "Undo \(command.label) only", selection: command.selection, changedBlocks: count, pages: pages,
+            label: label, selection: command.selection, changedBlocks: count, pages: pages,
             entities: entityChanges.isEmpty ? nil : entityChanges)
     }
 
@@ -290,9 +320,9 @@ private enum HistoryDelta {
         guard values.count == nodes.count else { throw WorldError.invalid("An entity in this action has no stable identity; use Restore to this state") }
         return Set(values)
     }
-    private static func conflict(_ label: String) -> WorldError {
+    private static func conflict(_ label: String, direction: HistoryCompensation.Direction) -> WorldError {
         WorldError.invalid(
-            "Cannot undo only this action: \(label) changes the same cells, NBT, entities, structure bounds or connection dependencies. Nothing was changed; undo the dependent action first or use Restore to this state"
+            "Cannot \(direction.rawValue.lowercased()) only this action. \(label) affects the same cells, NBT, entities, structure bounds or connection dependencies. Nothing was changed. Undo the dependent action first or use Restore to this state"
         )
     }
 }

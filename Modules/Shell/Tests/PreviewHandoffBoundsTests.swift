@@ -91,4 +91,15 @@ final class PreviewHandoffBoundsTests: XCTestCase {
         XCTAssertTrue(handoffs.bounds().isEmpty)
     }
 
+    func testAnUnmarkedChangeSupersedesTheSameRemovalAndAdvancesTheRevision() {
+        var handoffs = PreviewHandoffs(showsChangeBounds: false)
+        XCTAssertTrue(handoffs.append([box(0)], revision: 1, addresses: [a], retained: [a], installed: [:], tone: .removal))
+        XCTAssertEqual(handoffs.bounds(tone: .removal), [box(0)])
+        XCTAssertTrue(handoffs.append([box(0)], revision: 3, addresses: [a], retained: [a, b], installed: [:]))
+        XCTAssertTrue(handoffs.bounds().isEmpty)
+        XCTAssertEqual(handoffs.dependencyCount, 0)
+        XCTAssertFalse(handoffs.append([box(16)], revision: 2, addresses: [b], retained: [a, b], installed: [:], tone: .removal))
+        XCTAssertEqual(handoffs.latestRevision, 3)
+    }
+
 }

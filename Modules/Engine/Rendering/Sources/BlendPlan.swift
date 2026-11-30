@@ -72,19 +72,21 @@ enum BlendPlan {
             } else {
                 var offsets = batches[begin..<end].map(\.range.lowerBound)
                 while true {
-                    let active = offsets.indices.filter { offsets[$0] < batches[begin + $0].range.upperBound }
-                    guard
-                        let best = active.min(by: {
-                            precedes(batches[begin + $0].source, offsets[$0], batches[begin + $1].source, offsets[$1])
-                        })
-                    else { break }
+                    var best = -1
+                    var next = -1
+                    for candidate in offsets.indices where offsets[candidate] < batches[begin + candidate].range.upperBound {
+                        if best < 0 || precedes(batches[begin + candidate].source, offsets[candidate], batches[begin + best].source, offsets[best]) {
+                            next = best
+                            best = candidate
+                        } else if next < 0 || precedes(batches[begin + candidate].source, offsets[candidate], batches[begin + next].source, offsets[next]) {
+                            next = candidate
+                        }
+                    }
+                    guard best >= 0 else { break }
                     let batch = batches[begin + best]
-                    let next = active.filter { $0 != best }.min(by: {
-                        precedes(batches[begin + $0].source, offsets[$0], batches[begin + $1].source, offsets[$1])
-                    })
                     var lower = offsets[best] + 1
                     var upper = batch.range.upperBound
-                    if let next {
+                    if next >= 0 {
                         let other = batches[begin + next].source
                         while lower < upper {
                             let middle = lower + (upper - lower) / 2

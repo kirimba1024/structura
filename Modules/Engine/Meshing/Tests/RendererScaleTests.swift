@@ -45,14 +45,15 @@ final class RendererScaleTests: XCTestCase {
                     let coordinates = appearance.placement(yaw: yaw)
                     var transform = matrix_identity_float4x4
                     transform.columns.3 = SIMD4(appearance.offset, 1)
-                    let expected = rotation(180 - yaw) * flip * stage * lift * unit
+                    let rootYaw: Float = kind == "shulker" ? 0 : 180 - yaw
+                    let expected = rotation(rootYaw) * flip * stage * lift * unit
                     for vertex: SIMD3<Float> in [SIMD3(-4, 0, 2), SIMD3(2, 12, -7), SIMD3(3, 24, 4)] {
                         let changed = transform * SIMD4(vertex, 1)
                         let actual = coordinates.point(SIMD3(changed.x, changed.y, changed.z))
                         let point = expected * SIMD4(vertex, 1)
-                        let normalized = SIMD3(-point.x, point.y, -point.z)
+                        let nativePoint = SIMD3(point.x, point.y, point.z)
                         let tolerance = 0.00002 * max(1, abs(stage.columns.1.y))
-                        if (0..<3).contains(where: { abs(actual[$0] - normalized[$0]) > tolerance }) { matches = false }
+                        if (0..<3).contains(where: { abs(actual[$0] - nativePoint[$0]) > tolerance }) { matches = false }
                     }
                 }
                 if !matches { mismatched.append("\(kind) \(variant)") }
@@ -81,7 +82,7 @@ final class RendererScaleTests: XCTestCase {
             XCTAssertFalse(worldPoints.isEmpty, kind)
             XCTAssertEqual(faces(worldPoints), faces(surfacePoints), kind)
             XCTAssertEqual(shape.faces, surfacePoints, kind)
-            XCTAssertEqual(preview.shape?.faces, shape.faces, kind)
+            XCTAssertEqual(faces(try XCTUnwrap(preview.shape).faces), faces(shape.faces), kind)
             let export = try SurfaceMesh.build(
                 BlockClipboard(dataVersion: 3955, size: SIMD3(1, 1, 1), palette: [.air], indices: [0], objects: [], entities: [saved.data]),
                 materials: materials)

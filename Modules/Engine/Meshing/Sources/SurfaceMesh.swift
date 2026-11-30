@@ -31,7 +31,7 @@ package struct Corners<Element: Sendable>: RandomAccessCollection, Sendable {
 }
 
 package struct SurfaceFace: Sendable {
-    package let points: Corners<SIMD3<Float>>
+    package var points: Corners<SIMD3<Float>>
     package let uv: Corners<SIMD2<Float>>
     package var texture: Int
     package var savedLight: UInt8?
@@ -54,7 +54,7 @@ package struct SurfaceFace: Sendable {
         set { material.flags = newValue ? material.flags | RenderSurfaceLowAlphaCutoff : material.flags & ~RenderSurfaceLowAlphaCutoff }
     }
     package var alphaCutoff: Float { material.cutoff }
-    package var motion: EntityPartMotion?
+    package var billboard: EntityBillboard?
     package var previewFlags: Float {
         Float(material.flags | UInt32(layer) << RenderPreviewLayerShift)
     }
@@ -85,7 +85,7 @@ package struct SurfaceMesh: Sendable {
     package static let faceLimit = 8_000_000
     package let faces: [SurfaceFace]
     package let limitations: [String]
-    package let animationFaces: [SurfaceFace]
+    private var entityRanges: [EntityMeshRange] = []
     package var bounds: (lower: SIMD3<Float>, upper: SIMD3<Float>)? {
         guard let first = faces.first?.points.first else { return nil }
         var lower = first
@@ -99,9 +99,14 @@ package struct SurfaceMesh: Sendable {
         return (lower, upper)
     }
 
+    func faces(of entity: WorldEntity) throws -> Range<Int> {
+        let key = try EntityTree.renderKey(entity)
+        return entityRanges.first { $0.key == key }?.quads ?? 0..<0
+    }
+
     package static func build(
         _ value: BlockClipboard, materials: MaterialLibrary, biome: String? = nil, maximumFaces: Int = SurfaceMesh.faceLimit,
-        entities: [WorldEntity]? = nil, check: @Sendable () throws -> Void = {}
+        entities: [WorldEntity]? = nil, leafBackFaces: Bool = false, check: @Sendable () throws -> Void = {}
     ) throws -> Self {
         try check()
         guard maximumFaces >= 0, maximumFaces <= faceLimit else { throw WorldError.invalid("Invalid mesh face budget") }
@@ -115,9 +120,8 @@ package struct SurfaceMesh: Sendable {
             }
         }
         var faces: [SurfaceFace] = []
-        var animationFaces: [SurfaceFace] = []
         var limitations = Set<String>()
-        let blocks = columns.count > 1 ? RenderBlockCache(materials: materials) : nil
+        let blocks = columns.count > 1 || leafBackFaces ? RenderBlockCache(materials: materials, leafBackFaces: leafBackFaces) : nil
         for address in columns.keys.sorted() {
             try check()
             let column = columns[address]!
@@ -125,10 +129,10 @@ package struct SurfaceMesh: Sendable {
             var packet = try TerrainMesher.build(column, neighbors: neighbors, materials: materials, blocks: blocks, check: check)
             if let objects = materials.objects {
                 packet = try ObjectMesher(library: objects, materials: materials).attach(
-                    to: packet, column: column, neighbors: neighbors, animate: value.isEntityOnly, check: check)
+                    to: packet, column: column, neighbors: neighbors, check: check)
             }
             let added = packet.opaque.count + packet.translucent.count + packet.overlays.count + packet.objects.count
-            guard added <= maximumFaces - faces.count - animationFaces.count else {
+            guard added <= maximumFaces - faces.count else {
                 throw WorldError.invalid("Geometry exceeds \(maximumFaces.formatted()) faces; open or select a smaller structure")
             }
             limitations.formUnion(packet.approximateStates.union(packet.issues))
@@ -140,12 +144,11 @@ package struct SurfaceMesh: Sendable {
                 faces.append(face)
             }
             for object in packet.objects {
-                let face = unpack(object, offset: offset, motions: packet.motions)
-                if face.motion?.visibleAtRest == false { animationFaces.append(face) } else { faces.append(face) }
+                faces.append(unpack(object, offset: offset, billboards: packet.billboards))
             }
             guard faces.count <= maximumFaces else { throw WorldError.invalid("Export exceeds \(maximumFaces.formatted()) faces; select a smaller region") }
         }
-        return Self(faces: faces, limitations: limitations.sorted(), animationFaces: animationFaces)
+        return Self(faces: faces, limitations: limitations.sorted())
     }
 
     package static func build(
@@ -172,15 +175,15 @@ package struct SurfaceMesh: Sendable {
         let neighbors = Dictionary(uniqueKeysWithValues: address.neighbors.compactMap { point in columns[point].map { (point, $0) } })
         let empty = TerrainPacket(address: address, opaque: [], translucent: [], minimumY: 0, maximumY: 0, sourceFingerprint: 0, approximateStates: [])
         let packet = try ObjectMesher(library: models, materials: materials).attach(
-            to: empty, column: column, neighbors: neighbors, cells: [], animate: true, check: check)
+            to: empty, column: column, neighbors: neighbors, cells: [], check: check)
         let offset = SIMD3<Float>(Float(address.x * 16 - origin.x), -Float(origin.y), Float(address.z * 16 - origin.z))
         let faces = try packet.objects.map { object in
             try check()
-            return unpack(object, offset: offset, motions: packet.motions)
+            return unpack(object, offset: offset, billboards: packet.billboards)
         }
-        return Self(
-            faces: faces.filter { $0.motion?.visibleAtRest != false }, limitations: packet.approximateStates.union(packet.issues).sorted(),
-            animationFaces: faces.filter { $0.motion?.visibleAtRest == false })
+        var result = Self(faces: faces, limitations: packet.approximateStates.union(packet.issues).sorted())
+        result.entityRanges = packet.entityRanges
+        return result
     }
 
     package static func unpack(_ quad: TerrainQuad, offset: SIMD3<Float>, models: [ModelQuad]) throws -> SurfaceFace {
@@ -255,7 +258,7 @@ package struct SurfaceMesh: Sendable {
             shade: shade)
     }
 
-    package static func unpack(_ object: ObjectQuad, offset: SIMD3<Float>, motions: [EntityPartMotion] = []) -> SurfaceFace {
+    package static func unpack(_ object: ObjectQuad, offset: SIMD3<Float>, billboards: [EntityBillboard] = []) -> SurfaceFace {
         let g = object.geometry
         var face = SurfaceFace(
             points: object.points.map { SIMD3($0.x, $0.y, $0.z) + offset }, uv: [g.uv0, g.uv1, g.uv2, g.uv3],
@@ -263,8 +266,8 @@ package struct SurfaceMesh: Sendable {
             material: object.surface, shade: object.surface.shaded ? g.p0.w : 1)
         face.layer = object.surfaceLayer
         if object.material.z & RenderObjectSavedLight != 0 { face.savedLight = UInt8(object.material.x >> 24) }
-        if object.motionIndex > 0, motions.indices.contains(Int(object.motionIndex) - 1) {
-            face.motion = motions[Int(object.motionIndex) - 1].translated(offset)
+        if object.billboardIndex > 0, billboards.indices.contains(Int(object.billboardIndex) - 1) {
+            face.billboard = billboards[Int(object.billboardIndex) - 1].translated(offset)
         }
         return face
     }
@@ -272,9 +275,8 @@ package struct SurfaceMesh: Sendable {
     private static func color(_ tint: UInt32, shade: Float, alpha: Float) -> SIMD4<Float> {
         SIMD4(Float(tint & 255) / 255 * shade, Float(tint >> 8 & 255) / 255 * shade, Float(tint >> 16 & 255) / 255 * shade, alpha)
     }
-    package init(faces: [SurfaceFace], limitations: [String], animationFaces: [SurfaceFace] = []) {
+    package init(faces: [SurfaceFace], limitations: [String]) {
         self.faces = faces
         self.limitations = limitations
-        self.animationFaces = animationFaces
     }
 }

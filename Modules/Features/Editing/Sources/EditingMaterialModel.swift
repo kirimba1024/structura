@@ -54,9 +54,11 @@ package struct ReplacementInput: Equatable, Sendable {
     let source: String
     let all: Bool
     let match: ReplaceMatchMode
+    let clearInside: Bool?
 
     package static func == (lhs: Self, rhs: Self) -> Bool {
         lhs.material == rhs.material && lhs.source.utf8.elementsEqual(rhs.source.utf8) && lhs.all == rhs.all && lhs.match == rhs.match
+            && lhs.clearInside == rhs.clearInside
     }
 }
 
@@ -122,6 +124,7 @@ package struct ReplacementFeedback {
     package init() {}
     package var blockIdentifier = EditingMaterialModel.defaultIdentifier
     package var filterExpression = ""
+    package var clearInside = false
 
     var editInput: MaterialEditInput {
         MaterialEditInput(

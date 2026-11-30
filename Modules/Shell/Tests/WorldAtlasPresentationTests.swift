@@ -68,7 +68,7 @@ import XCTest
     func testPointerUpdatesDoNotInvalidateTheMapWorkspace() {
         let session = DocumentSession(options: try! LaunchOptions(["--no-cache", "--diagnostics", "off"]))
         let pointer = WorldAtlasPointer()
-        let workspace = WorldAtlasWorkspace(session: session, embedded: true, pointer: pointer)
+        let workspace = WorldAtlasWorkspace(session: session, pointer: pointer)
         let changes = Mutex(0)
         withObservationTracking {
             _ = workspace.body
@@ -166,7 +166,7 @@ import XCTest
         session.atlas.cancel()
         await WorldAtlasProcess.waitUntilIdle()
         session.atlas.viewport = WorldAtlasViewport(center: SIMD2(31.5, 31.5), blocksPerPoint: 0.25)
-        let host = NSHostingView(rootView: WorldAtlasWorkspace(session: session, embedded: true).preferredColorScheme(.light))
+        let host = NSHostingView(rootView: WorldAtlasWorkspace(session: session).preferredColorScheme(.light))
         host.frame = CGRect(x: 0, y: 0, width: 304, height: 304)
         host.appearance = NSAppearance(named: .aqua)
         host.layoutSubtreeIfNeeded()

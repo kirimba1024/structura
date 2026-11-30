@@ -60,14 +60,11 @@ public final class ExtractEntityLayers {
         for(String f:new String[]{"cg","ch","ci","cj"})field(frog,f).set(entity,animation.getConstructor().newInstance());
         field(Class.forName("bsr"),"aj").setBoolean(entity,true);
         JsonObject poses=new JsonObject();
-        for(boolean croaking:new boolean[]{false,true}){
-            if(croaking)animation.getMethod("a",int.class).invoke(field(frog,"ch").get(entity),0);
-            Object r=root("af"),fm=frogModel.getConstructor(part).newInstance(r);
-            frogModel.getMethod("a",frog,float.class,float.class,float.class,float.class,float.class).invoke(fm,entity,0f,0f,0f,0f,0f);
-            Object croakingPart=field(frogModel,"p").get(fm);
-            JsonObject pose=capture(r,frogModel.getMethod("a",location).invoke(fm,texture("entity/frog/temperate_frog")));
-            pose.addProperty("croaking_visible",field(part,"k").getBoolean(croakingPart));pose.addProperty("water",true);pose.addProperty("limb_motion",0);poses.add(croaking?"croaking_animation_started":"neutral",pose);
-        }
+        Object r=root("af"),fm=frogModel.getConstructor(part).newInstance(r);
+        frogModel.getMethod("a",frog,float.class,float.class,float.class,float.class,float.class).invoke(fm,entity,0f,0f,0f,0f,0f);
+        Object croakingPart=field(frogModel,"p").get(fm);
+        JsonObject pose=capture(r,frogModel.getMethod("a",location).invoke(fm,texture("entity/frog/temperate_frog")));
+        pose.addProperty("croaking_visible",field(part,"k").getBoolean(croakingPart));pose.addProperty("water",true);pose.addProperty("limb_motion",0);poses.add("neutral",pose);
         out.add("frog",poses);Class.forName("akt").getMethod("a",String.class).invoke(null,"STRUCTURA_LAYERS="+out);
     }
 }

@@ -33,7 +33,7 @@ final class EditorSceneResources: Sendable {
     }
 
     func store(_ render: IsolatedTerrain) -> PreparedIsolation {
-        let ready = PreparedIsolation(byteCount: render.byteCount, hasAnimatedEntities: render.hasAnimatedEntities)
+        let ready = PreparedIsolation(byteCount: render.byteCount)
         state.withLock {
             $0.prune()
             $0.isolations[ObjectIdentifier(ready)] = Isolation(reference: ready, render: render)

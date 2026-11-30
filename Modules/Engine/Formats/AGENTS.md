@@ -1,7 +1,7 @@
 # Formats
 
 NBT/SNBT, ZIP/LZ4 и самостоятельные форматы. Собственные таблицы версий/блоков и лицензия. Чтение мира и Save остаются в WorldFiles. ZIP получает bounded mapping обычного файла через FileIO до проверки своего формата; прежний предел <1 GiB и codec остаются у Formats.
-StructureFileFormat задаёт шесть файловых вариантов и выбор кодека; контейнер внутри SNBT определяется по данным. load/decode/encodedRoot получают один формат вместо пары флагов.
+StructureFileFormat задаёт шесть файловых вариантов и выбор кодека; контейнер внутри SNBT определяется по данным. load/decode/encodedRoot получают один формат вместо пары флагов. LitematicLayout сохраняет исходные typed pending ticks для Resize/Trim и Undo после Save; отдельный/именованный регион меняет рамку без потери знака и metadata. Составной документ сохраняет прежний путь расширения.
 
 Исходники — [Modules/Engine/Formats/Sources](Sources).
 Доступ package; зависимости — Package.swift, внешний вход — Launcher. Ресурсы — Bundle.module своего target; hosted-тесты используют bundle владельца.
@@ -30,7 +30,7 @@ JavaStairConnections задаёт native inner/outer углы по facing/half �
 JavaCircuitConnections/JavaRailConnections задают native side/up/none, концы/кривые/подъёмы и развилки по сохранённому сигналу для 3700/3837/3955; power/powered сохраняются, неизвестный контекст даёт отказ.
 JavaChestConnections задаёт native placement/update обычного и trapped сундука для тех же трёх версий, сохраняя чужие свойства и воду.
 Material Replace использует эти же схемы; MaterialBlockEntity проверяет перенос sign/hanging_sign/shulker_box/banner без изменения исходного NBT.
-StructureContainer задаёт общий заголовок для Read/Save/конверсии и отвергает неоднозначность. StructureConversionLoss владеет нормализацией и путями потерь всех Java-контейнеров; StructureFormat.validateSelection — применимостью явных региона/палитры к данным;
+StructureContainer задаёт общий заголовок для Read/Save/конверсии и отвергает неоднозначность. StructureConversionLoss владеет путями потерь Java-контейнеров; StructureFormat.validateSelection — явными регионом/палитрой; StructureReferenceScope сохраняет исходное измерение ссылок до чтения рамки Litematic;
 Strict проверяется до записи, нативная копия сохраняет чужой typed NBT — [0250](../../../docs/decisions/0250-exact-geometry-and-conversion-contracts.md).
 StructureBlocks сохраняет тег пустого blocks для fullRoot; непустые записи всегда compound. Общий и быстрый reader принимают одинаковые теги 0…12. Сравнение блоков legacy-потребителей принадлежит WorldModel.BlockClipboard.hasSameBlocks, прежнего отдельного sameBlocks нет.
 NBTWriter может писать компактные StructureBlocks по одной записи через прежний payload и один рабочий стек операции; порядок полей, общий лимит узлов, байтов и глубины сохраняются. Прямой путь StructureFormat.writeRoot относится только к Java NBT.

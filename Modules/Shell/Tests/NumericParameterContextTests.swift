@@ -43,7 +43,8 @@ import XCTest
                 TerrainBrushPanel(editing: editing), name: operation.rawValue,
                 titles: ["Brush size", operation == .level ? "Target height" : "Height change"], count: 2)
         }
-        editing.selectionModel.shape = .hollow
+        editing.selectionModel.shape = .shell
+        editing.materialModel.replacement.clearInside = true
         _ = try await verify(SelectionMaskPanel(editing: editing), name: "selection", titles: ["Selection layers"], count: 1)
         let history = await editing.document.history()
         XCTAssertTrue(history.entries.isEmpty)

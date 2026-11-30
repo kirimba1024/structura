@@ -10,27 +10,12 @@ extension DocumentSession {
     func documentContextTitle(for editing: EditingSession) -> String {
         return (editing.structure == nil ? "World · " : "Structure · ") + (documentName ?? editing.structure?.file.lastPathComponent ?? "Untitled")
     }
-    var returnDocumentTitle: String {
-        "Return to "
-            + ((workshop.isJigsawRoom
-                ? workshop.jigsawReturnDocument?.documentName
-                : isIsolatedWorkspace
-                    ? workshop.isolationReturnDocument?.documentName : editing?.isolation != nil ? documentName : applicationRoot.documentName) ?? "document")
-    }
-    var returnDocumentDetail: String {
-        workshop.isJigsawRoom
-            ? "Return to the previous document. The pack and its current view stay unchanged."
-            : isIsolatedWorkspace
-                ? "Return to the source document. This independent structure keeps its own changes."
-                : "Return to the document view. Accepted changes and history stay with their source. Unfinished placement is cancelled."
-    }
 }
 
 struct WorkspaceDocumentContext: View {
     static let height: CGFloat = 32
     let session: DocumentSession
     let editing: EditingSession
-    var showsReturn = true
     var compact = false
     var acceptsAction: () -> Bool = { true }
     @State private var shown = false
@@ -64,14 +49,12 @@ struct WorkspaceDocumentContext: View {
 
     var body: some View {
         HStack(spacing: 4) {
-            if session.isWorkshop, showsReturn {
-                IconActionButton("arrow.left", title: session.returnDocumentTitle, detail: session.returnDocumentDetail) { session.showWorld() }.frame(
-                    width: 28)
-            }
             if compact {
-                IconActionButton("info.circle", title: "Document details", detail: title + "\n" + explanation) { if acceptsAction() { shown.toggle() } }
-                    .frame(width: Appearance.controlHeight)
-                    .hintPopover(isPresented: $shown) { details }
+                IconActionButton(CommandIcon.info.symbol, title: "Document details", detail: title + "\n" + explanation) {
+                    if acceptsAction() { shown.toggle() }
+                }
+                .frame(width: Appearance.controlHeight)
+                .hintPopover(isPresented: $shown) { details }
             } else {
                 Button {
                     if acceptsAction() { shown.toggle() }
@@ -97,7 +80,7 @@ struct WorkspaceDocumentContext: View {
             Text(explanation).fixedSize(horizontal: false, vertical: true)
             Text(EditorSaveFeedback(editing: editing).detail)
             if editing.preview != nil { Text("Preview pending · Apply or Cancel") }
-            if editing.isNewStructure, editing.objectModel.drafts.isDirty { Text("Unapplied field changes · Review changes before saving") }
+            if editing.isNewStructure, editing.objectModel.dataInput.isDirty { Text("Apply or cancel the current data operation before saving") }
             if let version = editing.worldDataVersion ?? editing.structure?.clipboard.dataVersion {
                 Text("Document DataVersion: " + String(version))
             }

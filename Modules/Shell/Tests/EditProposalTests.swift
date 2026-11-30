@@ -134,15 +134,15 @@ import XCTest
     func testStructureGrowthUsesDocumentLimitsAndOneUndo() async throws {
         let fixture = try ProposalFixture(structure: true)
         defer { fixture.remove() }
+        await fixture.editing.refreshStatus()
         let initial = try XCTUnwrap(fixture.source?.bounds)
         let extent = BlockSelection(BlockPosition(x: -1, y: -1, z: -1), BlockPosition(x: 1025, y: 2, z: 2))
         XCTAssertThrowsError(try extent.validateEdit())
         fixture.editing.select(extent)
-        fixture.editing.growStructure()
-        XCTAssertEqual(fixture.editing.preview?.selection, extent)
-        await fixture.editing.previewWork.wait()
-        XCTAssertEqual(fixture.editing.projections.status, "Grow structure to selection · bounds preview")
-        fixture.editing.apply()
+        fixture.editing.prepareStructureBounds()
+        await fixture.editing.waitForAction()
+        XCTAssertNil(fixture.editing.expandBoundsToSelectionUnavailable)
+        fixture.editing.expandStructureBoundsToSelection()
         await fixture.editing.waitForAction()
         let grown = await fixture.document.bounds
         XCTAssertEqual(grown, extent)

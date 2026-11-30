@@ -26,7 +26,7 @@ import XCTest
             try await document.fill(.init(point, point), with: .init(name: "minecraft:glass", properties: [:]), id: id)
         }
         await first.waitForAction()
-        _ = first.objectModel.drafts.install(.block(point), revision: first.documentRevision, text: "{}", reload: false)
+        _ = first.objectModel.dataInput.install(.block(point), revision: first.documentRevision, text: "{}", reload: false)
         first.objectModel.objectNBT = "{Owner:1}"
         assertIndependentModels(first, second)
         first.setApplyImmediately(true)
@@ -95,10 +95,10 @@ import XCTest
         XCTAssertEqual(first.materialModel.replacement.filterExpression, "minecraft:dirt")
         XCTAssertEqual(first.pasteOptions.filter, "minecraft:sand")
         XCTAssertEqual(first.objectModel.objectNBT, "{Owner:1}")
-        XCTAssertTrue(first.objectModel.drafts.isDirty)
+        XCTAssertTrue(first.objectModel.dataInput.isDirty)
         XCTAssertNotNil(first.selection)
         XCTAssertNil(second.selection)
-        XCTAssertFalse(second.objectModel.drafts.isDirty)
+        XCTAssertFalse(second.objectModel.dataInput.isDirty)
         XCTAssertTrue(second.materialModel.filterExpression.isEmpty)
         XCTAssertTrue(second.materialModel.replacement.filterExpression.isEmpty)
         XCTAssertTrue(second.pasteOptions.filter.isEmpty)
@@ -115,6 +115,6 @@ import XCTest
         XCTAssertEqual(first.brushSettings.height, 1)
         XCTAssertEqual(first.brushModel.brushWidth, 9)
         XCTAssertEqual(first.objectModel.objectNBT, "{Owner:1}")
-        XCTAssertTrue(first.objectModel.drafts.isDirty)
+        XCTAssertTrue(first.objectModel.dataInput.isDirty)
     }
 }

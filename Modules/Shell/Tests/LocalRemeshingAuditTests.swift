@@ -110,22 +110,111 @@ import XCTest
         }
     }
 
-    private nonisolated static func populate(_ world: URL) throws {
+    func testSingleEditCountsSectionsAtTwoWorldHeights() async throws {
+        try ScenarioBenchmark.requireReleaseProfile()
+        var records: [[String: Any]] = []
+        let cases: [(String, BlockPosition)] = [
+            ("center", BlockPosition(x: -8, y: 8, z: -8)),
+            ("face", BlockPosition(x: -1, y: 8, z: -8)),
+            ("corner", BlockPosition(x: -1, y: 15, z: -1)),
+        ]
+        for height in [24, 64] {
+            let world = try makeTestWorld()
+            defer { try? FileManager.default.removeItem(at: world) }
+            try await Task.detached { try Self.populate(world, height: height, columns: -2...0) }.value
+            let store = WorldStore(world: world)
+            let document = WorldDocument(world: world) { try await store.documentSource($0) }
+            let scene = RecordingTerrainDestination()
+            let (updates, publication) = AsyncStream<StreamingStatus>.makeStream(bufferingPolicy: .bufferingNewest(1))
+            let coordinator = TerrainCoordinator(
+                world: world, materials: MaterialLibrary(textures: [], layers: ["stone": 1]), renderer: scene,
+                radius: 32, store: store, publish: { publication.yield($0) })
+            do {
+                await coordinator.update(position: SIMD3(-8, 24, -8))
+                var baseline = try await ScenePerformanceTests.waitForTerrain(coordinator, updates: updates)
+                XCTAssertEqual(baseline.loaded, 9)
+                XCTAssertEqual(baseline.products.meshSections, 9 * height)
+                for (location, point) in cases {
+                    let began = ProcessInfo.processInfo.systemUptime
+                    let cpu = ScenarioBenchmark.cpuTime()
+                    let erase = try await document.fill(BlockSelection(point, point), with: .air, id: UUID())
+                    let accepted = (ProcessInfo.processInfo.systemUptime - began) * 1000
+                    await coordinator.invalidate(erase)
+                    let ready = try await ScenePerformanceTests.waitForTerrain(coordinator, updates: updates)
+                    let completed = (ProcessInfo.processInfo.systemUptime - began) * 1000
+                    let cpuMilliseconds = ScenarioBenchmark.cpuTime() - cpu
+                    let rebuiltColumns = ready.products.meshBuilds - baseline.products.meshBuilds
+                    let evaluatedSections = ready.products.meshSections - baseline.products.meshSections
+                    let reads = ready.products.sourceReads - baseline.products.sourceReads
+                    let decodes = ready.products.decodes - baseline.products.decodes
+                    XCTAssertEqual(erase.affected.count, 9)
+                    XCTAssertEqual(rebuiltColumns, 9)
+                    XCTAssertEqual(evaluatedSections, 9 * height)
+                    XCTAssertEqual(reads, 0)
+                    XCTAssertEqual(decodes, 0)
+                    for address in erase.affected {
+                        let packet = await scene.packet(address)
+                        XCTAssertEqual(packet?.revision, erase.revision)
+                    }
+                    let edited = try await document.column(point.column)
+                    XCTAssertEqual(edited?.sections[point.section]?.state(point.x & 15, point.y & 15, point.z & 15), .air)
+
+                    let undo = try await document.undo(id: UUID())
+                    await coordinator.invalidate(undo)
+                    let restored = try await ScenePerformanceTests.waitForTerrain(coordinator, updates: updates)
+                    let undoSections = restored.products.meshSections - ready.products.meshSections
+                    XCTAssertEqual(undoSections, 9 * height)
+                    XCTAssertEqual(restored.loaded, baseline.loaded)
+                    XCTAssertTrue(restored.errors.isEmpty)
+                    let restoredColumn = try await document.column(point.column)
+                    XCTAssertEqual(restoredColumn?.sections[point.section]?.state(point.x & 15, point.y & 15, point.z & 15).name, "minecraft:stone")
+                    records.append([
+                        "sections_per_column": height, "edit_location": location, "rebuilt_columns": rebuiltColumns, "meshed_sections": evaluatedSections,
+                        "undo_meshed_sections": undoSections, "reads": reads, "decodes": decodes,
+                        "accepted_ms": accepted, "ready_ms": completed, "process_cpu_ms": cpuMilliseconds,
+                    ])
+                    baseline = restored
+                }
+                await coordinator.finish()
+                publication.finish()
+            } catch {
+                await coordinator.finish()
+                publication.finish()
+                throw error
+            }
+        }
+        if let path = ProcessInfo.processInfo.environment["STRUCTURA_PERFORMANCE_OUTPUT"] {
+            let output = URL(fileURLWithPath: path)
+            try FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+            let report: [String: Any] = [
+                "scope": "Release; temporary Anvil fixture with nine solid columns; CPU terrain meshing with a recording destination",
+                "counter": "Non-air sections evaluated by the terrain mesher, including sections rejected after the halo occlusion check",
+                "pid": ProcessInfo.processInfo.processIdentifier, "cases": records,
+            ]
+            try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
+                .write(to: output.appendingPathComponent("remeshing-sections.json"), options: .atomic)
+        }
+    }
+
+    private nonisolated static func populate(_ world: URL, height: Int = 1, columns: ClosedRange<Int> = -6...4) throws {
         let original = try XCTUnwrap(AnvilReader(world: world).source(.init(x: 0, z: 0)))
         var reader = NBTReader(try AnvilReader.payload(original))
         let root = try reader.read()
         guard case .compound(let fields) = root, case .compound(let section) = fields["sections"]?.items.first else {
             throw WorldError.invalid("Missing remeshing fixture section")
         }
+        let pages: [NBT] = (0..<height).map { y in
+            var page = section
+            page["Y"] = .byte(Int8(y))
+            return .compound(page)
+        }
         var changes: [ColumnAddress: Data] = [:]
-        for z in -6...4 {
-            for x in -6...4 {
+        for z in columns {
+            for x in columns {
                 var value = fields
                 value["xPos"] = .int(Int32(x))
                 value["zPos"] = .int(Int32(z))
-                var page = section
-                page["Y"] = .byte(0)
-                value["sections"] = .list(type: 10, [.compound(page)])
+                value["sections"] = .list(type: 10, pages)
                 changes[.init(x: x, z: z)] = try NBTWriter.encode(.compound(value))
             }
         }

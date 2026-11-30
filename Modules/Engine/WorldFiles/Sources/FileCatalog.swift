@@ -11,6 +11,23 @@ package struct FileReadIssue: Sendable, Equatable {
     }
 }
 
+package struct CatalogFileAttributes: Sendable, Equatable {
+    package static let keys: Set<URLResourceKey> = [.fileSizeKey, .contentModificationDateKey, .attributeModificationDateKey, .fileIdentifierKey]
+    package let size: Int?
+    package let modified: Date?
+    package let attributesModified: Date?
+    package let fileIdentifier: UInt64?
+
+    package init(_ values: URLResourceValues) {
+        size = values.fileSize
+        modified = values.contentModificationDate
+        attributesModified = values.attributeModificationDate
+        fileIdentifier = values.fileIdentifier
+    }
+
+    var canReuse: Bool { size != nil && modified != nil && attributesModified != nil && fileIdentifier != nil }
+}
+
 package struct FileCatalog<Item: Sendable>: Sendable {
     package var items: [Item] = []
     package var issues: [FileReadIssue] = []

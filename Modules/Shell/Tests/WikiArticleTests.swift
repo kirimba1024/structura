@@ -52,14 +52,29 @@ import XCTest
         await session.shutdown()
     }
 
-    func testUnknownLocalArticlesAlsoReturnOneLevelAndIndexClearsTheirHistory() {
+    func testUnknownLocalArticlesShowTheFinishedLookupAndKeepTheirBackDestination() async {
         let wiki = WikiSession()
+        wiki.open(WikiSchema.Resource(resourceID: "minecraft:stone", kind: .block))
+        await wiki.load(materials: nil)
+        XCTAssertEqual(wiki.article?.resource?.resourceID, "minecraft:stone")
         wiki.open(title: "Unprepared page", guide: nil)
+        XCTAssertTrue(wiki.loading)
+        await wiki.load(materials: nil)
+        XCTAssertFalse(wiki.loading)
+        XCTAssertTrue(wiki.failure.isEmpty)
+        XCTAssertTrue(wiki.alternatives.isEmpty)
+        XCTAssertNil(wiki.article)
+        XCTAssertEqual(wiki.missingArticleDescription, "No local Wiki article is available for Unprepared page.")
         wiki.open(title: "Another page", guide: nil)
         XCTAssertTrue(wiki.goBack())
+        await wiki.load(materials: nil)
         XCTAssertEqual(wiki.selectedTitle, "Unprepared page")
+        XCTAssertTrue(wiki.goBack())
+        await wiki.load(materials: nil)
+        XCTAssertEqual(wiki.article?.resource?.resourceID, "minecraft:stone")
         wiki.showIndex()
         XCTAssertNil(wiki.selectedTitle)
+        XCTAssertFalse(wiki.loading)
         XCTAssertFalse(wiki.goBack())
     }
 

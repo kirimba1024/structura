@@ -9,43 +9,61 @@ import Voxel
 import WorldModel
 
 extension EditingSession {
-    package func proposeNBTBatch() {
-        guard let request = selectionRequest else { return }
-        guard selectedGroup == nil else {
-            fail(WorldError.invalid("Select one entity or a block region to change NBT values"), "Change NBT values", selection: request.selection)
+    package func proposeNBTBatch(scope: NBTEditing.Scope = .all, acceptPreview: @escaping @MainActor () -> Bool = { true }) {
+        guard acceptPreview(), let request = entityDataRequest else { return }
+        guard !request.isEntityTarget || scope != .blocks else {
+            let reason = request.group != nil ? "A selected entity group has no block data" : "The selected entity has no block data"
+            fail(WorldError.invalid(reason), "Change NBT values", selection: request.selection)
             return
         }
         let path = objectModel.nbtPath
         let value = objectModel.nbtValue
         let files = files
         prepareAction("Editing selected NBT values", selection: request.selection) { document, _ in
-            let captured = try await document.readSelection(request)
+            if scope == .entities || request.isEntityTarget {
+                let captured = try await document.readEntities(request)
+                let proposal = try await files.runCancellable { check -> EditProposal in
+                    let original =
+                        request.isEntityTarget
+                        ? try EntityTree.translated(
+                            captured.entities, by: request.selection.lower.vector, dataVersion: captured.dataVersion, scope: .entity)
+                        : captured.entities
+                    let changed = try NBTEditing.replacingEntities(
+                        original, path: path, literal: value, includingPassengers: !request.isEntityTarget, check: check)
+                    if request.group != nil {
+                        return try EntityNBTEdit(original: captured, request: request, roots: changed, check: check).proposal
+                    }
+                    if let entity = request.entity {
+                        guard changed.count == 1, let after = try WorldEntity.read(.list(type: 10, changed), dataVersion: captured.dataVersion).first
+                        else { throw WorldError.invalid("The selected entity changed; select it again") }
+                        return .entity(EntityTransformPlan(before: entity, after: after, label: "Change NBT values"))
+                    }
+                    let roots = try EntityTree.translated(
+                        changed, by: request.selection.lower.vector, dataVersion: captured.dataVersion, scope: captured.anchorScope)
+                    let edit = RegionEdit(
+                        selection: request.selection, replacingEntities: RegionEntityReplacement(dataVersion: captured.dataVersion, roots: roots),
+                        shape: request.shape, cells: request.cells, thickness: request.thickness)
+                    return .edit(edit, label: "Change NBT values")
+                }
+                guard await document.matches(captured.dependencies, in: request.dependencyBounds) else { throw CancellationError() }
+                return proposal
+            }
+            let captured = try await document.readSelection(request, includingEntities: scope == .all, retainingSource: false)
             let proposal = try await files.runCancellable { check -> EditProposal in
-                var source = captured.value
-                if request.entity != nil {
-                    source = BlockClipboard(
-                        dataVersion: source.dataVersion, size: source.size, palette: source.palette, indices: source.indices, objects: [],
-                        entities: try EntityTree.translated(
-                            source.entities ?? [], by: request.selection.lower.vector, dataVersion: source.dataVersion, scope: .entity),
-                        entityScope: .entity)
-                }
-                let result = try NBTEditing.replacing(
-                    source, path: path, literal: value, includingPassengers: request.entity == nil, check: check)
-                if let entity = request.entity {
-                    guard let nodes = result.entities, nodes.count == 1,
-                        let after = try WorldEntity.read(.list(type: 10, nodes), dataVersion: result.dataVersion).first
-                    else { throw WorldError.invalid("The selected entity changed; select it again") }
-                    return .entity(EntityTransformPlan(before: entity, after: after, label: "Change NBT values"))
-                }
+                let result = try NBTEditing.replacing(captured.value, path: path, literal: value, scope: scope, check: check)
                 let edit = RegionEdit(
-                    selection: request.selection, pasting: result, shape: request.shape, cells: request.cells, removeEntities: true, preserveEntityIDs: true,
-                    thickness: request.thickness)
+                    selection: request.selection, pasting: result, shape: request.shape, cells: request.cells,
+                    removeEntities: scope == .all, preserveEntityIDs: true, thickness: request.thickness)
                 return .edit(edit, label: "Change NBT values")
             }
             guard await document.matches(captured.dependencies, in: request.dependencyBounds) else { throw CancellationError() }
             return proposal
         } receive: { [self] proposal in
-            guard !retired, selectionRequest == request, objectModel.nbtPath == path, objectModel.nbtValue == value else { throw CancellationError() }
+            guard !retired, acceptPreview(), (request.group == nil ? selectionRequest : entityDataRequest) == request, objectModel.nbtPath == path,
+                objectModel.nbtValue == value
+            else {
+                throw CancellationError()
+            }
             acceptProposal(proposal)
         }
     }
@@ -73,7 +91,7 @@ extension EditingSession {
                 throw WorldError.invalid("The document changed; find creatures again")
             }
             guard !self.retired, !Task.isCancelled, self.entityDataRequest == request else { throw CancellationError() }
-            _ = self.objectModel.drafts.install(.entities(request), revision: revision, text: text, reload: reload)
+            _ = self.objectModel.dataInput.install(.entities(request), revision: revision, text: text, reload: reload)
             self.entityInspection = (request, revision)
             self.objectModel.inspectedDataVersion = value.dataVersion
             self.objectModel.entitySummary =
@@ -108,7 +126,7 @@ extension EditingSession {
         }
     }
 
-    private func acceptEntityNBT(_ prepared: EntityNBTEdit, draft: NBTDraftSession.Snapshot?, immediately: Bool) {
+    private func acceptEntityNBT(_ prepared: EntityNBTEdit, draft: NBTEditInput.Snapshot?, immediately: Bool) {
         guard submit(prepared.proposal, immediately: immediately, accepting: draft) else { return }
         placement.freezeStamping()
     }

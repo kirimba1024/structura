@@ -3,14 +3,17 @@ import Minecraft
 import WorldModel
 
 package struct CrashReportHint: Identifiable, Equatable, Sendable {
+    package enum Target: String, Sendable { case unknown, block, entity, player }
     package let id: Int
+    package let target: Target
     package let position: BlockPosition
     package let dimension: String?
     package let identity: String?
     package let uuid: UUID?
     package let excerpt: String
-    package init(id: Int, position: BlockPosition, dimension: String?, identity: String?, uuid: UUID?, excerpt: String) {
+    package init(id: Int, position: BlockPosition, dimension: String?, identity: String?, uuid: UUID?, excerpt: String, target: Target = .unknown) {
         self.id = id
+        self.target = identity == "minecraft:player" ? .player : target
         self.position = position
         self.dimension = dimension
         self.identity = identity
@@ -20,6 +23,7 @@ package struct CrashReportHint: Identifiable, Equatable, Sendable {
 }
 
 package enum CrashReportHints {
+    package static let byteLimit = 1 << 20
     private static let identifier = try! NSRegularExpression(pattern: #"[a-z0-9_.-]+:[a-z0-9_./-]+"#)
     private static let uuid = try! NSRegularExpression(pattern: #"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}"#)
     private static let locationFields: Set<String> = ["entity's exact location", "entity's block location", "block location", "block", "location"]
@@ -30,6 +34,7 @@ package enum CrashReportHints {
         let point: BlockPosition
         let dimension: String?
         let kind: String?
+        let target: CrashReportHint.Target
         let uuid: UUID?
     }
 
@@ -46,7 +51,7 @@ package enum CrashReportHints {
     }
 
     package static func parse(_ text: String, check: () throws -> Void = {}) throws -> [CrashReportHint] {
-        guard text.utf8.count <= 1 << 20 else { throw WorldError.invalid("Crash report text supports up to 1 MiB") }
+        guard text.utf8.count <= byteLimit else { throw WorldError.invalid("Crash report text supports up to 1 MiB") }
         let lines = text.components(separatedBy: .newlines)
         let reportDimension = try commonDimension(in: lines, check: check)
         var result: [CrashReportHint] = []
@@ -55,15 +60,18 @@ package enum CrashReportHints {
         var locations: [(line: Int, point: BlockPosition)] = []
         var dimension = Dimension()
         var kind: String?
+        var target = CrashReportHint.Target.unknown
         var identity: UUID?
         func appendSection(endingAt end: Int) {
             let dimension = dimension.resolving(reportDimension)
             for location in locations where result.count < 256 {
-                let key = Identity(point: location.point, dimension: dimension, kind: kind, uuid: identity)
+                let key = Identity(
+                    point: location.point, dimension: dimension, kind: kind, target: kind == "minecraft:player" ? .player : target, uuid: identity)
                 guard seen.insert(key).inserted else { continue }
                 let excerpt = lines[max(start, location.line - 4)..<min(end, location.line + 5)].joined(separator: "\n")
                 result.append(
-                    CrashReportHint(id: result.count, position: location.point, dimension: dimension, identity: kind, uuid: identity, excerpt: excerpt))
+                    CrashReportHint(
+                        id: result.count, position: location.point, dimension: dimension, identity: kind, uuid: identity, excerpt: excerpt, target: target))
             }
         }
         for i in lines.indices {
@@ -76,6 +84,14 @@ package enum CrashReportHints {
                 locations = []
                 dimension = Dimension()
                 kind = nil
+                let heading = line.lowercased()
+                if heading.contains("block entity") {
+                    target = .block
+                } else if heading.contains("entity") {
+                    target = .entity
+                } else {
+                    target = heading.contains("block") ? .block : .unknown
+                }
                 identity = nil
             }
             let fields = line.split(separator: ":", maxSplits: 1, omittingEmptySubsequences: false)
@@ -88,6 +104,8 @@ package enum CrashReportHints {
                 dimension.include(dimensionValue(value))
             } else if kind == nil, identityFields.contains(name) {
                 kind = first(identifier, in: value)
+                if name == "entity type" { target = .entity }
+                if name == "block type" || name == "block entity type" { target = .block }
             } else if identity == nil, ["entity uuid", "uuid"].contains(name) {
                 identity = first(uuid, in: value).flatMap(UUID.init(uuidString:))
             }

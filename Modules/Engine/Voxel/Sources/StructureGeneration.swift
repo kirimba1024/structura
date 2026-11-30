@@ -10,9 +10,21 @@ package struct StructureGeneration: Sendable {
     package let protected: [Bool]
     package let heights: [Float]
     private let baseHeights: [Float]
+    private let outsidePassengers: Set<BlockPosition>
     package let footprint: [Bool]
     package var size: SIMD3<Int> { bounds.dimensions }
     package var sourceOffset: BlockPosition { .zero - bounds.lower }
+
+    package static func contextBounds(for sourceSize: SIMD3<Int>, profile: GenerationProfile) throws -> BlockSelection {
+        try profile.validate()
+        let margin = profile.margin
+        let size = sourceSize &+ SIMD3(margin * 2, profile.depth * 2 + margin + 7, margin * 2)
+        guard sourceSize.min() > 0, sourceSize.max() <= cellLimit,
+            size.y <= 4096, size.x <= cellLimit / size.z / size.y
+        else { throw WorldError.invalid("Generation supports up to 2,097,152 context cells; select a smaller structure or reduce the profile") }
+        let lower = BlockPosition(x: -margin, y: -profile.depth * 2 - 2, z: -margin)
+        return BlockSelection(lower, lower + (size &- SIMD3(repeating: 1)))
+    }
 
     package static func prepare(
         _ source: BlockClipboard, profile: GenerationProfile = GenerationProfile(), protectedCells: [Bool]? = nil,
@@ -20,28 +32,25 @@ package struct StructureGeneration: Sendable {
     ) throws -> Self {
         try check()
         try source.validate()
-        try profile.validate()
+        let bounds = try contextBounds(for: source.size, profile: profile)
+        guard protectedCells == nil || protectedCells?.count == source.indices.count else {
+            throw WorldError.invalid("Generation protection does not match the structure")
+        }
         let margin = profile.margin
-        let size = source.size &+ SIMD3(margin * 2, profile.depth * 2 + margin + 7, margin * 2)
-        guard size.y <= 4096, size.x <= cellLimit / size.z / size.y,
-            protectedCells == nil || protectedCells?.count == source.indices.count
-        else { throw WorldError.invalid("Generation supports up to 2,097,152 context cells; select a smaller structure or reduce the profile") }
-        let lower = BlockPosition(x: -margin, y: -profile.depth * 2 - 2, z: -margin)
-        let bounds = BlockSelection(lower, lower + (size &- SIMD3(repeating: 1)))
-        guard let envelope = try StructureEnvelope.compute(source, check: check) else {
+        let size = bounds.dimensions
+        guard let envelope = try StructureEnvelope.envelopeMask(source, check: check) else {
             throw WorldError.invalid("Generation needs a structure with occupied blocks")
         }
         let plane = size.x * size.z
-        let offset = BlockPosition.zero - lower
-        let envelopeOffset = BlockPosition(x: envelope.offset.x, y: envelope.offset.y, z: envelope.offset.z)
+        let offset = BlockPosition.zero - bounds.lower
         var protection = [Bool](repeating: false, count: plane * size.y)
         var footprint = [Bool](repeating: false, count: plane)
         var bases = [Float](repeating: .infinity, count: plane)
         func index(_ point: BlockPosition) -> Int { point.x + point.z * size.x + point.y * plane }
-        for i in envelope.envelope.indices {
+        for (i, included) in envelope.cells.enumerated() {
             if i & 4095 == 0 { try check() }
-            guard envelope.envelope[i] else { continue }
-            let p = position(i, size: envelope.size) - envelopeOffset + offset
+            guard included else { continue }
+            let p = position(i, size: envelope.size) - envelope.offset + offset
             protection[index(p)] = true
         }
         for i in source.indices.indices {
@@ -55,10 +64,22 @@ package struct StructureGeneration: Sendable {
             bases[column] = min(bases[column], Float(p.y - 1))
             footprint[column] = true
         }
-        let anchors = source.objects.map(\.position) + (try (source.entities ?? []).map(EntityTree.block))
-        for anchor in anchors {
+        for anchor in source.objects.map(\.position) {
             guard BlockVolumeIndex.index(anchor, size: source.size) != nil else { throw WorldError.invalid("An object lies outside the selected structure") }
             protection[index(anchor + offset)] = true
+        }
+        let entities = try WorldEntity.read(.list(type: 10, source.entities ?? []), dataVersion: source.dataVersion)
+        var outsidePassengers = Set<BlockPosition>()
+        for entity in entities {
+            try check()
+            let anchor = entityBlock(entity)
+            let position = anchor + offset
+            if BlockVolumeIndex.index(anchor, size: source.size) != nil {
+                protection[index(position)] = true
+            } else {
+                guard entity.vehicle != nil else { throw WorldError.invalid("An object lies outside the selected structure") }
+                if bounds.contains(anchor) { outsidePassengers.insert(position) }
+            }
         }
         for i in protection.indices where protection[i] { footprint[i % plane] = true }
         let samples = bases.map(\.isFinite)
@@ -69,7 +90,9 @@ package struct StructureGeneration: Sendable {
             let surface = field.map { $0[column] - Float(margin) + Float(offset.y) } ?? fallback
             return min(surface, fallback)
         }
-        return Self(source: source, profile: profile, bounds: bounds, protected: protection, heights: heights, baseHeights: bases, footprint: footprint)
+        return Self(
+            source: source, profile: profile, bounds: bounds, protected: protection, heights: heights, baseHeights: bases,
+            outsidePassengers: outsidePassengers, footprint: footprint)
     }
 
     package func build(
@@ -104,7 +127,12 @@ package struct StructureGeneration: Sendable {
         ]
         var indices = [UInt32](repeating: BlockClipboard.omitted, count: protected.count)
         let objectPositions = Set(context?.objects.map(\.position) ?? [])
-        let entityPositions = Set(try (context?.entities ?? []).map(EntityTree.block))
+        let entities = try WorldEntity.read(.list(type: 10, context?.entities ?? []), dataVersion: context?.dataVersion)
+        var entityPositions = outsidePassengers
+        for entity in entities {
+            try check()
+            entityPositions.insert(Self.entityBlock(entity))
+        }
         var added = 0
         var removed = 0
         var waterRemoved = 0
@@ -192,6 +220,11 @@ package struct StructureGeneration: Sendable {
         BlockPosition(x: index % size.x, y: index / (size.x * size.z), z: index / size.x % size.z)
     }
 
+    private static func entityBlock(_ entity: WorldEntity) -> BlockPosition {
+        let point = entity.position
+        return BlockPosition(x: Int(floor(point.x)), y: Int(floor(point.y)), z: Int(floor(point.z)))
+    }
+
     package func environment(
         containing value: BlockClipboard, at offset: BlockPosition, exteriorIsAir: Bool,
         check: @Sendable () throws -> Void = {}
@@ -205,8 +238,7 @@ package struct StructureGeneration: Sendable {
             if i & 4095 == 0 { try check() }
             let p = Self.position(i, size: value.size) + offset
             guard let target = BlockVolumeIndex.index(p, size: size) else { throw WorldError.invalid("Generation context lies outside the requested region") }
-            let state = value.indices[i]
-            indices[target] = exteriorIsAir && state == BlockClipboard.omitted ? air : state
+            indices[target] = value.indices[i]
         }
         let objects = try value.objects.map { try $0.translated(by: offset, dataVersion: value.dataVersion) }
         let entities = try value.entities.map { try EntityTree.translated($0, by: offset.vector, dataVersion: value.dataVersion, scope: value.anchorScope) }

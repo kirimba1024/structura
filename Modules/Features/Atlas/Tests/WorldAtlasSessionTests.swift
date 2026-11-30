@@ -69,6 +69,83 @@ import XCTest
         await WorldAtlasProcess.waitUntilIdle()
     }
 
+    func testFailedClearKeepsTheReadyOverviewAndSuccessfulRetryClearsIt() async throws {
+        let world = try makeTestWorld()
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer {
+            try? FileManager.default.removeItem(at: root)
+            try? FileManager.default.removeItem(at: world)
+        }
+        let request = WorldAtlasRequest(
+            world: world, client: root.appendingPathComponent("client.jar"), cache: root.appendingPathComponent("cache"), interactive: true)
+        let events = Mutex<[WorldAtlasEvent]>([])
+        let manifest = try await WorldAtlasWorker.build(request, materials: MaterialLibrary(textures: [], layers: [:])) { event in
+            events.withLock { $0.append(event) }
+        }
+        let session = WorldAtlasSession()
+        defer { session.retire() }
+        session.open(request, executable: try workerScript(events.withLock { $0 }, root: root))
+        await session.wait()
+        XCTAssertNil(session.failure)
+        XCTAssertTrue(session.canNavigate)
+        session.zoom(0.5)
+        session.pan(.init(4, -3))
+        await session.wait()
+        let viewport = session.viewport
+        let index = try XCTUnwrap(session.index)
+        let footprint = try XCTUnwrap(session.footprint)
+        let overviews = session.overviews
+        XCTAssertFalse(overviews.isEmpty)
+        let images = session.images.mapValues(\.id)
+        XCTAssertFalse(images.isEmpty)
+        let revision = session.imageRevision
+        let tile = request.cache.appendingPathComponent(manifest.sourceKey).appendingPathComponent(try XCTUnwrap(manifest.tiles.first).name + ".atlas")
+        let bytes = try Data(contentsOf: tile)
+        let link = request.cache.appendingPathComponent("foreign-link")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: world)
+        var reported: [String] = []
+        session.issue = { reported.append($0) }
+
+        session.clearCache()
+        XCTAssertTrue(session.clearingCache)
+        XCTAssertFalse(session.canNavigate)
+        XCTAssertEqual(session.images.mapValues(\.id), images)
+        await session.wait()
+        let failure = try XCTUnwrap(session.failure)
+        XCTAssertTrue(failure.contains("symbolic link"), failure)
+        XCTAssertEqual(session.status, failure)
+        XCTAssertEqual(reported, [failure])
+        XCTAssertFalse(session.clearingCache)
+        XCTAssertTrue(session.canNavigate)
+        XCTAssertEqual(session.viewport, viewport)
+        XCTAssertEqual(session.index?.sourceKey, index.sourceKey)
+        XCTAssertEqual(session.index?.bounds, index.bounds)
+        XCTAssertEqual(session.footprint, footprint)
+        XCTAssertEqual(session.overviews, overviews)
+        XCTAssertEqual(session.manifest?.created, manifest.created)
+        XCTAssertEqual(session.images.mapValues(\.id), images)
+        XCTAssertEqual(session.imageRevision, revision)
+        XCTAssertEqual(try Data(contentsOf: tile), bytes)
+        session.resume()
+        XCTAssertFalse(session.running)
+
+        try FileManager.default.removeItem(at: link)
+        try WorldAtlasCache.clear(root: request.cache, world: world)
+        XCTAssertEqual(try Data(contentsOf: tile), bytes)
+        session.clearCache()
+        await session.wait()
+        XCTAssertFalse(session.clearingCache)
+        XCTAssertNil(session.failure)
+        XCTAssertFalse(session.canNavigate)
+        XCTAssertTrue(session.images.isEmpty)
+        XCTAssertTrue(session.overviews.isEmpty)
+        XCTAssertNil(session.index)
+        XCTAssertNil(session.footprint)
+        XCTAssertNil(session.manifest)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: tile.path))
+        XCTAssertNil(try WorldAtlasCache.latest(root: request.cache, world: world))
+    }
+
     func testProvisionalFootprintAllowsPointVerificationWithoutClaimingTerrainAndStopCancelsIt() async throws {
         let world = try makeTestWorld()
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -109,32 +186,82 @@ import XCTest
         XCTAssertNil(session.footprint)
     }
 
-    func testPublishedSameKeyTileReplacesItsCachedImage() async throws {
-        let world = try makeTestWorld()
+    func testTileEventsUpdateAvailableLevelsAndReplaceImagesAcrossSources() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
-        defer {
-            try? FileManager.default.removeItem(at: root)
-            try? FileManager.default.removeItem(at: world)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let world = root.appendingPathComponent("world")
+        let request = WorldAtlasRequest(world: world, client: root.appendingPathComponent("client.jar"), cache: root.appendingPathComponent("cache"))
+        let firstSource = String(repeating: "a", count: 64)
+        let nextSource = String(repeating: "b", count: 64)
+        let bounds = [0, 0, 2047, 1023]
+        let firstIndex = WorldAtlasIndex(sourceKey: firstSource, level: 2, bounds: bounds, columns: 2, totalTiles: 2)
+        let nextIndex = WorldAtlasIndex(sourceKey: nextSource, level: 2, bounds: bounds, columns: 1, totalTiles: 1)
+        let first = try AtlasTileKey(x: 0, z: 0, level: 2, side: 256)
+        let neighbor = try AtlasTileKey(x: 1, z: 0, level: 2, side: 256)
+        let coarse = try AtlasTileKey(x: 0, z: 0, level: 3, side: 256)
+        let next = WorldAtlasManifest(
+            world: world, sourceFingerprint: nextSource, sourceKey: nextSource, level: 2, bounds: bounds, tiles: [neighbor], columns: 1)
+        func store(for source: String) throws -> AtlasTileStore {
+            _ = try WorldAtlasCache(root: request.cache, world: world, limit: request.quotaBytes, sourceKey: source)
+            return try AtlasTileStore(directory: request.cache, sourceKey: source, world: world)
         }
-        let key = try AtlasTileKey(x: 0, z: 0, level: 2, side: 128)
-        let store = try AtlasTileStore(directory: root, sourceKey: "images", world: world)
-        var accumulator = AtlasTileAccumulator(key: key)
+        let firstStore = try store(for: firstSource)
+        var accumulator = AtlasTileAccumulator(key: first)
         var surface = AtlasSurface()
         surface.colors = .init(repeating: .init(1, 0, 0, 1), count: 256)
         try accumulator.add(surface, at: .init(x: 0, z: 0))
-        try store.write(accumulator.finish(sourceKey: "images", columns: 1))
-        let images = WorldAtlasImages()
-        let initial = try await images.load([key], root: root, source: "images", world: world)
-        let first = try XCTUnwrap(initial[key])
+        try firstStore.write(accumulator.finish(sourceKey: firstSource, columns: 1))
+        try firstStore.write(AtlasTileAccumulator(key: neighbor).finish(sourceKey: firstSource, columns: 1))
+        try firstStore.write(AtlasTileAccumulator(key: coarse).finish(sourceKey: firstSource, columns: 2))
+        let moreTiles = root.appendingPathComponent("more-tiles")
+        let replacement = root.appendingPathComponent("replacement")
+        let removal = root.appendingPathComponent("removal")
+        let sourceChange = root.appendingPathComponent("source-change")
+        let completion = root.appendingPathComponent("completion")
+        let events: [WorldAtlasEvent] = [
+            .indexed(firstIndex), .tile(first), .tile(neighbor), .tile(coarse), .tile(first), .removed([coarse]), .indexed(nextIndex), .tile(neighbor),
+            .completed(next),
+        ]
+        let executable = try workerScript(events, root: root, waitingBefore: [2: moreTiles, 4: replacement, 5: removal, 6: sourceChange, 8: completion])
+        let session = WorldAtlasSession()
+        defer { session.retire() }
+        session.open(request, executable: executable)
+        func waitForImages(_ ready: () -> Bool) async throws {
+            for _ in 0..<200 {
+                if ready() { return }
+                try await Task.sleep(for: .milliseconds(10))
+            }
+            XCTFail(session.status)
+        }
+        try await waitForImages { Set(session.images.keys) == [first] }
+        let initial = try XCTUnwrap(session.images[first])
+        try Data().write(to: moreTiles)
+        try await waitForImages { Set(session.images.keys) == [first, neighbor, coarse] }
+        let retained = try XCTUnwrap(session.images[neighbor]).id
+        XCTAssertEqual(session.images[first]?.id, initial.id)
         surface.colors = .init(repeating: .init(0, 1, 0, 1), count: 256)
         try accumulator.add(surface, at: .init(x: 1, z: 0))
-        try store.write(accumulator.finish(sourceKey: "images", columns: 2))
-        await images.invalidate(key, source: "images")
-        let updated = try await images.load([key], root: root, source: "images", world: world)
-        let second = try XCTUnwrap(updated[key])
-        XCTAssertNotEqual(second.id, first.id)
-        XCTAssertNotEqual(second.rgba, first.rgba)
-        XCTAssertEqual(second.known.filter { $0 > 0 }.count, 2 * 16)
+        try firstStore.write(accumulator.finish(sourceKey: firstSource, columns: 2))
+        try Data().write(to: replacement)
+        try await waitForImages { session.images[first].map { $0.id != initial.id } == true }
+        let updated = try XCTUnwrap(session.images[first])
+        XCTAssertNotEqual(updated.rgba, initial.rgba)
+        XCTAssertEqual(updated.known.filter { $0 > 0 }.count, 2 * 16)
+        XCTAssertEqual(session.images[neighbor]?.id, retained)
+
+        try Data().write(to: removal)
+        try await waitForImages { Set(session.images.keys) == [first, neighbor] }
+        try store(for: nextSource).write(AtlasTileAccumulator(key: neighbor).finish(sourceKey: nextSource, columns: 1))
+        try Data().write(to: sourceChange)
+        try await waitForImages { Set(session.images.keys) == [neighbor] && session.images[neighbor]?.id != retained }
+        XCTAssertEqual(session.index?.sourceKey, nextSource)
+        XCTAssertNil(session.manifest)
+        XCTAssertNil(session.failure)
+        try Data().write(to: completion)
+        await session.wait()
+        XCTAssertEqual(session.manifest?.sourceKey, nextSource)
+        XCTAssertEqual(Set(session.images.keys), [neighbor])
+        await WorldAtlasProcess.waitUntilIdle()
     }
 
     func testRefiningOverviewKeepsIntermediateCoverageUntilRetirement() async throws {
@@ -231,11 +358,28 @@ import XCTest
             sourceKey: manifest.sourceKey, level: manifest.level, bounds: manifest.bounds, columns: manifest.columns, totalTiles: manifest.tiles.count)
         let events: [WorldAtlasEvent] =
             finalOnly ? [.completed(manifest)] : [.indexed(index)] + manifest.tiles.map(WorldAtlasEvent.tile) + [.completed(manifest)]
-        var text = "#!/usr/bin/env python3\nimport base64, time\n"
-        for event in events {
+        return try workerScript(events, root: root, delayAfterIndex: delay)
+    }
+
+    private func workerScript(
+        _ events: [WorldAtlasEvent], root: URL, delayAfterIndex: Double = 0, waitingBefore: [Int: URL] = [:]
+    ) throws -> URL {
+        var text = "#!/usr/bin/env python3\nimport base64, os, time\n"
+        for (number, event) in events.enumerated() {
+            if let gate = waitingBefore[number] {
+                let path = Data(gate.path.utf8).base64EncodedString()
+                text += """
+                    gate = base64.b64decode('\(path)').decode()
+                    for _ in range(500):
+                        if os.path.exists(gate): break
+                        time.sleep(0.01)
+                    else: raise TimeoutError(gate)
+
+                    """
+            }
             let data = Data("STRUCTURA_ATLAS ".utf8) + (try JSONEncoder().encode(event))
             text += "print(base64.b64decode('" + data.base64EncodedString() + "').decode(), flush=True)\n"
-            if case .indexed = event { text += "time.sleep(\(delay))\n" }
+            if case .indexed = event, delayAfterIndex > 0 { text += "time.sleep(\(delayAfterIndex))\n" }
         }
         let file = root.appendingPathComponent(UUID().uuidString + ".py")
         try text.write(to: file, atomically: true, encoding: .utf8)

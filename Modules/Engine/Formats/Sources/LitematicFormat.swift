@@ -3,6 +3,12 @@ import Minecraft
 import WorldModel
 
 package enum LitematicFormat {
+    package struct RegionChoiceRequired: LocalizedError, Sendable {
+        package let names: [String]
+        let reason: String
+        package var errorDescription: String? { reason }
+    }
+
     package struct Region {
         package let name: String
         package let root: NBT
@@ -44,7 +50,13 @@ package enum LitematicFormat {
             return SIMD3(max(a.x, p.x), max(a.y, p.y), max(a.z, p.z))
         }
         let size = high &- low
-        let count = try StructureFormat.volume(size)
+        let count: Int
+        do {
+            count = try StructureFormat.volume(size)
+        } catch {
+            guard regions.count > 1 else { throw error }
+            throw RegionChoiceRequired(names: regions.map(\.name), reason: error.localizedDescription)
+        }
         var indices = [UInt32](repeating: BlockClipboard.omitted, count: count)
         var palette: [BlockState] = []
         var lookup: [BlockState: UInt32] = [:]
@@ -71,7 +83,9 @@ package enum LitematicFormat {
                 guard states.indices.contains(id) else { throw WorldError.invalid("Litematic palette index is out of range") }
                 let p = SIMD3(i % region.size.x, i / (region.size.x * region.size.z), i / region.size.x % region.size.z) &+ delta
                 let target = p.x + p.z * size.x + p.y * size.x * size.z
-                guard indices[target] == BlockClipboard.omitted else { throw WorldError.invalid("Litematic regions overlap; choose a named region") }
+                guard indices[target] == BlockClipboard.omitted else {
+                    throw RegionChoiceRequired(names: regions.map(\.name), reason: "Litematic regions overlap. Choose a named region.")
+                }
                 indices[target] = remap[id]
             }
             for node in try region.root["TileEntities"]?.compounds("TileEntities") ?? [] {
@@ -115,11 +129,12 @@ package enum LitematicFormat {
         _ original: NBT, with clipboard: BlockClipboard, region named: String? = nil, offset: SIMD3<Int> = .zero, layout: LitematicLayout? = nil
     ) throws -> NBT {
         try clipboard.validate()
-        guard (0..<3).allSatisfy({ offset[$0] <= 0 && offset[$0] >= -clipboard.size[$0] }) else {
-            throw WorldError.invalid("Growth must contain all existing regions")
-        }
         let currentRegions = try regions(original, named: named)
         let regions = try layout?.regions(in: original, named: named) ?? currentRegions
+        let resizable = regions.count == 1 || named != nil
+        guard (0..<3).allSatisfy({ Int32(exactly: offset[$0]) != nil && (resizable || offset[$0] <= 0 && offset[$0] >= -clipboard.size[$0]) }) else {
+            throw WorldError.invalid("Growth must contain all existing regions")
+        }
         let origin = minimum(regions)
         guard case .compound(var root) = original, case .compound(var fields)? = root["Regions"] else { throw WorldError.invalid("Invalid Litematic root") }
         let oldHigh = regions.reduce(SIMD3<Int>.zero) { a, r in
@@ -128,7 +143,10 @@ package enum LitematicFormat {
         }
         let oldLow = SIMD3<Int>.zero &- offset
         let high = oldHigh &- offset
-        guard oldLow.x >= 0, oldLow.y >= 0, oldLow.z >= 0, high.x <= clipboard.size.x, high.y <= clipboard.size.y, high.z <= clipboard.size.z else {
+        guard
+            resizable
+                || oldLow.x >= 0 && oldLow.y >= 0 && oldLow.z >= 0 && high.x <= clipboard.size.x && high.y <= clipboard.size.y && high.z <= clipboard.size.z
+        else {
             throw WorldError.invalid("Growth must contain all existing regions")
         }
         func extract(_ low: SIMD3<Int>, _ size: SIMD3<Int>, entities: [NBT]) throws -> BlockClipboard {
@@ -161,17 +179,20 @@ package enum LitematicFormat {
                 region.signedSize.y < 0 ? -clipboard.size.y : clipboard.size.y,
                 region.signedSize.z < 0 ? -clipboard.size.z : clipboard.size.z)
             let anchor = low &+ SIMD3(signed.x < 0 ? clipboard.size.x - 1 : 0, signed.y < 0 ? clipboard.size.y - 1 : 0, signed.z < 0 ? clipboard.size.z - 1 : 0)
+            guard (0..<3).allSatisfy({ Int32(exactly: low[$0]) != nil && Int32(exactly: low[$0] + clipboard.size[$0] - 1) != nil }) else {
+                throw WorldError.invalid("Litematic bounds exceed its coordinate range")
+            }
             var local = clipboard
             local.entities = try EntityTree.translated(
                 clipboard.entities ?? [], by: SIMD3<Double>(low &- anchor), dataVersion: clipboard.dataVersion, scope: clipboard.anchorScope)
-            guard case .compound(var value) = region.root, case .compound(let generated) = try regionRoot(local, preserving: region.root),
-                let current = currentRegions.first(where: { $0.name == region.name })
+            guard case .compound(var value) = region.root, case .compound(let generated) = try regionRoot(local, preserving: region.root)
             else { throw WorldError.invalid("Invalid Litematic region") }
             for (key, item) in generated { value[key] = item }
-            let translation = current.minimum &- low
-            if translation != .zero {
+            let translation = region.minimum &- low
+            let cropped = (0..<3).contains { low[$0] > region.minimum[$0] || low[$0] + clipboard.size[$0] < region.minimum[$0] + region.size[$0] }
+            if translation != .zero || cropped {
                 for key in ["PendingBlockTicks", "PendingFluidTicks"] {
-                    if let ticks = value[key] { value[key] = try translatedTicks(ticks, by: translation, name: key) }
+                    if let ticks = value[key] { value[key] = try translatedTicks(ticks, by: translation, name: key, size: cropped ? clipboard.size : nil) }
                 }
             }
             value["Position"] = position(anchor)
@@ -294,13 +315,20 @@ package enum LitematicFormat {
         }
     }
 
-    private static func translatedTicks(_ ticks: NBT, by delta: SIMD3<Int>, name: String) throws -> NBT {
+    private static func translatedTicks(_ ticks: NBT, by delta: SIMD3<Int>, name: String, size: SIMD3<Int>? = nil) throws -> NBT {
         let nodes = try ticks.compounds(name)
         guard !nodes.isEmpty else { return ticks }
         return .list(
             type: 10,
-            try nodes.map { node in
+            try nodes.compactMap { node -> NBT? in
                 guard case .compound(var fields) = node else { throw WorldError.invalid("Invalid Litematic tick") }
+                if let size {
+                    for (axis, key) in ["x", "y", "z"].enumerated() {
+                        guard let number = fields[key]?.integer else { throw WorldError.invalid("Cannot trim a Litematic tick without complete coordinates") }
+                        let point = number.addingReportingOverflow(delta[axis])
+                        if point.overflow || point.partialValue < 0 || point.partialValue >= size[axis] { return nil }
+                    }
+                }
                 for (axis, key) in ["x", "y", "z"].enumerated() where delta[axis] != 0 {
                     guard let original = fields[key] else { continue }
                     guard let number = original.integer else { throw WorldError.invalid("Invalid Litematic tick coordinate") }

@@ -1,0 +1,63 @@
+{
+  "head": "a71c7df87b52c330aea95709899be9b6a4bbcb1d",
+  "date": "2026-11-25",
+  "method": "Headless Swift probe linked against the existing Debug static library; no full rebuild, GUI or user-world writes.",
+  "source_sha256": {
+    "Modules/Engine/FileIO/Sources/DurableFile.swift": "0f9716a310cb87bb55a9869c5d13c85a91bd9045c24e21f5dcab426a00b0cb96",
+    "Modules/Engine/WorldFiles/Sources/DocumentWrite.swift": "3377bf67010f455791f1ae143bfdd9bc4052d3daff7786a9a90ed6a499d8796a",
+    "Modules/Engine/WorldFiles/Sources/StructureSource.swift": "f1a55d9ffed2466bd27fb533775fdf316eb8c046cc951c6dd9e3d544d81a89fb",
+    "Modules/Engine/WorldFiles/Sources/AnvilReader.swift": "7fb6159e877c884ac05ab4a8bad40c1f51189d45aa72ecac95986274c1533fd1",
+    "Modules/Engine/WorldFiles/Sources/PlayerStorage.swift": "a6fc9323f8e46534273f30aff996e38f3cf76fe50520c4441a7d38c9bbc09bab",
+    "Modules/Engine/Meshing/Sources/SurfaceMesh.swift": "f32be9808d7aa122d42b2bb6a3341d8303e183cc84147263d5ea54d7a2e6194c",
+    "Modules/Features/Analysis/Sources/SceneExport.swift": "7cd794db1f90bc34d64d220eb0cad0bd729f0a76edc842508ec7207ffa6f61db",
+    "Modules/Features/Inspection/Sources/InventorySearch.swift": "901ace67fb9ce5453c9080d564fd6338f5bf462733d1663a4a2a0f62680e8c8b",
+    "Modules/Features/Inspection/Sources/ObjectSearchSession.swift": "65d934a949409bff73e8bb0e1da606a7694e945178658a4d973e0477b9c1f27e",
+    "Modules/Engine/Document/Sources/EntitySelection.swift": "c86c296ab1ff65fbcdd02ce360bdcbb83f816da53880b507d10d1009c1017038"
+  },
+  "probe_sha256": "13d408ebe8cb9784fad941428374c4712edd028e645c845544ec823d0c6899fa",
+  "command": "/tmp/structura-quality-probe [heightmap-normal|heightmap-overflow]",
+  "results": {
+    "QUALITY25-01": {
+      "original": [
+        1
+      ],
+      "through_link": [
+        2
+      ],
+      "remains_symlink": false
+    },
+    "QUALITY25-02": {
+      "ambient": [
+        0.2,
+        0.4,
+        0.8,
+        1
+      ],
+      "usda_identical_to_no_ambient": true
+    },
+    "QUALITY25-03": {
+      "long_max_yPos_process_returncode": -5,
+      "normal_yPos": -4,
+      "normal_returncode": 0
+    },
+    "QUALITY25-04": {
+      "search_rows": 2,
+      "can_mark_page": true,
+      "marked_rows": 2,
+      "unique_entities": 1,
+      "group_error": "Group selection needs distinct entity UUIDs"
+    },
+    "withdrawn_player_uuid_finding": {
+      "public_load_preserves_reference_id": true
+    }
+  },
+  "limits": [
+    "The source tree contains concurrent changes. This is a focused reproduction, not verification of a complete immutable project snapshot.",
+    "Full Open/Edit/Save via symlink and viewer-rendered USDZ were not exercised."
+  ],
+  "later_source_changes": {
+    "Modules/Engine/WorldFiles/Sources/DocumentWrite.swift": "90cca8ebe6a83ecbaca922cdf6732944f1891838d6948e6313dc8230476fee2d",
+    "Modules/Engine/WorldFiles/Sources/AnvilReader.swift": "6e4d1d85114e93900e93a8cb525af7227e61efb98cb02ae6cd61461d8f52072c"
+  },
+  "heightmap_fix_status": "A concurrent working-tree change added yPos/range checks and motionBlockingIssue after the reproduced crash. That correction has not been tested by this review."
+}

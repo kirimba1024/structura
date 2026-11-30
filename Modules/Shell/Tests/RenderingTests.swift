@@ -66,9 +66,9 @@ final class RenderingTests: XCTestCase {
         frame.time = 0
         let clear = try await image(renderer, frame: frame)
         let bounds = BlockSelection(.zero, .init(x: 7, y: 7, z: 7))
+        let volume = try VolumeOverlay.surface(.init(repeating: true, count: 512), size: SIMD3(repeating: 8))
         frame.volumeOverlay = VolumeOverlay(
-            origin: .zero, parts: [.init(points: [], color: SIMD4(0.8, 0.2, 0.9, 0.3), kind: UInt32(ProjectionLayers.envelope.rawValue))],
-            field: .init(size: SIMD3(repeating: 8), cells: .init(repeating: UInt8(ProjectionLayers.envelope.rawValue), count: 512)))
+            origin: .zero, parts: [.init(points: volume, color: SIMD4(0.8, 0.2, 0.9, 0.3), kind: UInt32(ProjectionLayers.envelope.rawValue))])
         frame.selection = SelectionOverlay(selection: bounds, preview: false, erase: false)
         frame.guides = GuideLines(chunks: true, sections: true, height: 0...15, buildPlane: bounds, planeY: 0)
         let whole = try await image(renderer, frame: frame)
@@ -84,6 +84,55 @@ final class RenderingTests: XCTestCase {
             }
         }
         XCTAssertGreaterThan(changed, 20)
+        await renderer.finish()
+    }
+
+    func testIsolateFloorGridIsOccludedByOpaqueBlocks() async throws {
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let materials = MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: [UInt8](repeating: 255, count: 1024))], layers: ["stone": 0])
+        let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: 128, height: 96, mipmapped: false)
+        descriptor.storageMode = .shared
+        descriptor.usage = [.renderTarget, .shaderRead]
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        let camera = CameraSnapshot(
+            position: SIMD3(8, 12, -3), forward: simd_normalize(SIMD3(0, -1, 1)), aspect: 128.0 / 96, inputAt: nil, orthographicSpan: 12)
+        var frame = DrawableFrame(texture: texture, camera: camera)
+        frame.isolation = BlockSelection(.zero, .init(x: 15, y: 15, z: 15))
+        frame.view.animatedTextures = false
+        frame.time = 0
+        let floor = GuideLines(chunks: false, sections: false, height: 0...15, buildPlane: .init(.init(x: 1, y: 0, z: 1), .init(x: 15, y: 0, z: 15)), planeY: 0)
+        let empty = try await image(renderer, frame: frame)
+        frame.guides = floor
+        let openGrid = try await image(renderer, frame: frame)
+
+        let cells = (0..<4096).map { index -> UInt16 in
+            (5...10).contains(index % 16) && (5...10).contains((index / 16) % 16) && index / 256 < 4 ? 1 : 0
+        }
+        let column = ChunkColumn(
+            address: .init(x: 0, z: 0), dataVersion: 3955,
+            sections: [0: SectionPage(y: 0, palette: [.air, try BlockCatalog.resolve("stone")], indices: cells)], sourceBytes: 0, fingerprint: 0)
+        frame.isolatedTerrain = try await renderer.prepareIsolation([TerrainMesher.build(column, neighbors: [:], materials: materials)])
+        frame.guides = nil
+        let blocks = try await image(renderer, frame: frame)
+        frame.guides = floor
+        let combined = try await image(renderer, frame: frame)
+
+        var occluded = 0
+        var visible = 0
+        var leaks = 0
+        for first in stride(from: 0, to: combined.count, by: 4) {
+            let pixel = first..<(first + 4)
+            if blocks[pixel] != empty[pixel] {
+                if openGrid[pixel] != empty[pixel] { occluded += 1 }
+                if combined[pixel] != blocks[pixel] { leaks += 1 }
+            } else if combined[pixel] != empty[pixel] {
+                visible += 1
+            }
+        }
+        XCTAssertGreaterThan(occluded, 20)
+        XCTAssertGreaterThan(visible, 20)
+        XCTAssertEqual(leaks, 0)
         await renderer.finish()
     }
 

@@ -25,10 +25,6 @@ struct IndividualTemplatePanel: View {
                             HStack(spacing: 8) {
                                 Text("Quantity").font(Appearance.note)
                                 IndividualQuantityField(draft: draft, individual: individual, session: session, editing: editing)
-                                IconActionButton(
-                                    "checkmark", title: "Update quantity",
-                                    detail: "Validate this amount and refresh the template preview. Place adds the stack to the destination document."
-                                ) { individual.refresh(in: session) }.frame(width: Appearance.controlHeight)
                                 Spacer(minLength: 0)
                             }
                         }
@@ -36,7 +32,7 @@ struct IndividualTemplatePanel: View {
                             PanelNote("No block data")
                             IconActionButton(
                                 "plus", title: "Add block data",
-                                detail: "Create an NBT draft for this block template. It stays in the template until a copy is placed."
+                                detail: "Add block data to this copy before placing it."
                             ) { individual.addBlockData(in: session) }.frame(width: Appearance.controlHeight)
                             Spacer(minLength: 0)
                         } else if tab == .properties {
@@ -44,7 +40,7 @@ struct IndividualTemplatePanel: View {
                         } else {
                             NBTTreePanel(
                                 text: $draft.value.text, expanded: true, fillsSpace: true, showsHeader: false, paths: nil,
-                                worker: editing.files, input: draft.tree
+                                worker: editing.files, input: draft.tree, properties: draft.properties, inventory: draft.inventory
                             )
                             .id(ObjectIdentifier(draft.tree))
                         }

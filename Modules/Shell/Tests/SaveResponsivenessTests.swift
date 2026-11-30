@@ -65,13 +65,16 @@ final class SaveResponsivenessTests: XCTestCase {
         XCTAssertNotNil(cached[other.address])
     }
 
-    @MainActor func testQuitBypassesPendingSaveAndQuitImmediately() async throws {
+    @MainActor func testQuitFinishesAPendingExitSaveWithoutStartingAnother() async throws {
         let session = DocumentSession(options: try LaunchOptions([]))
         var calls = 0
         session.exit.terminate = { calls += 1 }
-        session.exit.quit(save: true)
+        session.exit.request()
+        session.exit.saveFiles()
         XCTAssertTrue(session.exit.busy)
-        session.exit.quit(save: false)
+        session.exit.quit()
+        XCTAssertEqual(calls, 0)
+        await session.exit.waitForSaving()
         XCTAssertEqual(calls, 1)
         XCTAssertTrue(session.closing)
         XCTAssertTrue(session.exit.closed)

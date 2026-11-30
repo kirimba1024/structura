@@ -70,7 +70,6 @@ import simd
         XCTAssertEqual(plan.structureGrowth, outside)
         XCTAssertEqual(EditProposal.stamps(plan).structureGrowth, outside)
         XCTAssertNil(EditProposal.stamps(try StampStrokePlan([unchanged])).structureGrowth)
-        XCTAssertEqual(EditProposal.growStructure(outside).structureGrowth, outside)
         XCTAssertNil(EditProposal.createColumns(outside).structureGrowth)
     }
 
@@ -279,6 +278,11 @@ import simd
         frame.guides = GuideLines(chunks: false, sections: false, height: 0...15, structureBounds: bounds, expansion: .init(.zero, .init(x: 5, y: 4, z: 5)))
         let expansion = try await draw("expansion")
         XCTAssertNotEqual(current, baseline)
+        let boundaryPixels = stride(from: 0, to: current.count, by: 4).filter { index in
+            (0..<3).contains { current[index + $0] != baseline[index + $0] }
+        }
+        XCTAssertGreaterThan(boundaryPixels.filter { min(current[$0], current[$0 + 1], current[$0 + 2]) >= 220 }.count, 30)
+        XCTAssertGreaterThan(boundaryPixels.filter { max(current[$0], current[$0 + 1], current[$0 + 2]) <= 120 }.count, 30)
         XCTAssertNotEqual(expansion, current)
         frame.guides = nil
         frame.selection = SelectionOverlay(selection: bounds, preview: false, erase: false, brush: false)

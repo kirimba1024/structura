@@ -1,0 +1,253 @@
+{
+  "head": "8ef84182437fd2447367b83aa587b48d178f09ea",
+  "scope": [
+    "Readable system command symbols and the P/S, center and zoom controls without an idle outline",
+    "Uniform white XY and ZY background, including beneath the first Metal frame",
+    "Model lighting warnings shown separately from terrain and saved record errors"
+  ],
+  "verification": [
+    {
+      "check": "Command geometry, appearance and tool rail",
+      "command": "test PixelActionGlyphTests PixelActionCoverageTests DesktopAppearanceTests ClientArtworkTests/testFileAndEditorArtworkDoesNotRequireAMinecraftClient WorkspaceToolDockTests/testCustomToolArtworkFitsTheRailBesideItsContext",
+      "pid": 34265,
+      "test_pid": 34701,
+      "runner_status": "changed",
+      "tests": "Passed",
+      "passed": 12,
+      "failed": 0,
+      "seconds": 181.168,
+      "source_sha256": "b9e19f4c5349263b548639fe2f18cc12d3cfeb377094747f735e4914840097b1",
+      "changed_sources": [
+        "Modules/Shell/Tests/SurfaceOrderRenderingTests.swift",
+        "Modules/Shell/Tests/ViewportAuraShapeTests.swift"
+      ],
+      "files_at_start_sha256": {
+        "Modules/Shell/Tests/DesktopAppearanceTests.swift": "ad0e9cd6052493fe9df3f4884f76081f2e65a332ad4a02eab79045f1ffbc8074",
+        "Modules/Shell/Tests/PixelActionCoverageTests.swift": "f2de079261c5295a591a467455158444d7ea73d6e1037eded86adb9f6b08bcae",
+        "Modules/Shell/Tests/PixelActionGlyphTests.swift": "7904363cb688878953d71d72b6b2102c2884670dab11ad2f4462583dc2f380e3",
+        "Modules/UI/PixelUI/Sources/Appearance.swift": "3ff3dbee17565f7c39d0af117d09b4473132c65ba3c2aed81188578c2cd0a1e9",
+        "Modules/UI/PixelUI/Sources/IconActionButton.swift": "6191053f721300b8764ed370156534fe910abd875d0e4ce3b192b00d09791ac4",
+        "Modules/UI/PixelUI/Sources/PixelActionGroup.swift": "2196cb06c8ef62e1ed79044b6b451f205143989c49c42d76734a8b27e3d086c4"
+      },
+      "log": "<PROJECT>/build/dev/runs/20261128T073310.757691Z-442dd4/tests.log"
+    },
+    {
+      "check": "Metal and Canvas map colors, coverage and exact selection",
+      "command": "test LoadedPreviewFrameMeasurementsTests MapCoverageTests MapProjectionContinuityTests/testUnknownForegroundNeverDisplaysDistantTerrainAsAResolvedSurface MapTextureUpdateTests/testCoverageOnlyChangesReachTheGPUWithoutAnotherTextureOrColorUpload --configuration Release",
+      "pid": 35786,
+      "runner_status": "changed",
+      "tests": "Passed",
+      "passed": 8,
+      "failed": 0,
+      "seconds": 278.615,
+      "source_sha256": "bfc0a7fa7e3ab49bb7babadbf38d55fd2ccad96b060300cfcd548cf551805801",
+      "changed_sources": [
+        "Modules/Shell/Tests/PixelActionCoverageTests.swift",
+        "Modules/Shell/Tests/PixelActionGlyphTests.swift",
+        "Modules/UI/PixelUI/Sources/IconActionButton.swift",
+        "tools/minecraft/ExtractSpawnerSpin.java",
+        "tools/minecraft/extract-spawner-spin.py"
+      ],
+      "files_at_start_sha256": {
+        "Modules/Features/Maps/Sources/Map.metal": "1024a30631e754d6df527191697006fe3da8ad318c0af5e008d10fb9a589b212",
+        "Modules/Features/Maps/Sources/MapPresentation.swift": "4df84377cce77ec0363fe53935606b77afa56bb0a4bf49424f1a70994e34f3f6",
+        "Modules/Features/Maps/Sources/MapMetalLayer.swift": "a01e1e136d2e8d042ae3d61deb91e9464ce6d2a67e86bd8c0e8774f75e02a000",
+        "Modules/Features/Maps/Sources/MapMetalRenderer.swift": "dcf2529efa3db3a6676d98e904df2498cf6a081a336dcc4ab49be28ed893c098",
+        "Modules/Features/Maps/Composition/MapCanvas.swift": "67b839b80d62aed68a50518fb0d73280d3b31e011fef5aeac23625c7ab364e1c",
+        "Modules/Shell/Tests/MapCoverageTests.swift": "6e3a7121a3969bf9fc18e8082dec8e0ba76273d3aa5282841e3af2cc4c6a6203",
+        "Modules/Shell/Tests/MapProjectionContinuityTests.swift": "f56f018309396b5d3f2019259d27e331f1048a20d3319599d83b119f1d9ece55"
+      },
+      "log": "<PROJECT>/build/dev/runs/20261128T073616.883120Z-003a91/tests.log"
+    },
+    {
+      "check": "Nine model lighting warnings, read failures, issue grouping and mini-map control hit regions",
+      "command": "test LoadingStatusBarTests IssueGroupingTests SelectionPreviewRegressionTests/testFirstIssueAndLargeCountsDoNotMoveTheNextToolbarControl WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales MapMiniViewportTests/testEverySidebarCenterButtonFitsAndExcludesUnderlyingMapClicksOffscreen",
+      "pid": 39163,
+      "test_pid": 39171,
+      "runner_status": "changed",
+      "tests": "Passed",
+      "passed": 9,
+      "failed": 0,
+      "seconds": 192.921,
+      "source_sha256": "fba1778f007e5fbc3679357990086b26611db3173ff211c34ea9c839f79551fd",
+      "changed_sources": [
+        "Modules/Features/Editing/Composition/GizmoProjection.swift",
+        "Modules/Features/Editing/Composition/PlacementGizmo.swift",
+        "Modules/Features/Editing/Composition/PlacementGizmoDrawing.swift",
+        "Modules/Features/Inspection/Composition/SceneTargetLabels.swift",
+        "Modules/Shell/Tests/PixelActionGlyphTests.swift",
+        "Modules/UI/DataUI/Sources/EntityStatusCard.swift"
+      ],
+      "files_at_start_sha256": {
+        "Modules/Engine/Diagnostics/Sources/DiagnosticLogging.swift": "f650d17351e3a4430979f315cbb6546a8dc3de116a56915e65f4914b75bf4229",
+        "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "68a5c001d922cb170b0e4eef2e98650f6e74a0bf2b09234ef7438d833173eea1",
+        "Modules/Shell/Sources/App/DocumentSession.swift": "0d14bb53f97c1424470d9f77184db9def9a8154bedea2c9ff9eefc639ea00c3d",
+        "Modules/Shell/Sources/App/IssueLog.swift": "fe3acb1a8d723b569b9d1a0a047395a3615abca55f7524796a1ab21150deb947",
+        "Modules/Shell/Sources/App/WelcomeScreen.swift": "b5ceb7ef22aeceb7cbf46146f34385cd39c88167d3d06217b83cd25d069d6e19",
+        "Modules/Shell/Tests/IssueGroupingTests.swift": "051903c7774591ab81db0486469de07b8e505dbd235bf3d6d046119c11a206f5",
+        "Modules/Shell/Tests/LoadingStatusBarTests.swift": "ad21c8dfe2c1ed28ffb1d4c27871c28addec0b112fadbc37d4ab0381b358ae4c",
+        "Modules/Shell/Tests/SelectionPreviewRegressionTests.swift": "fa1bc14508bd511f1079416b65f6215a2569bef49a2bfd9c9ee2d44cd696e9a9",
+        "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "96ce3deb5c2fe92aa1b731b5c71e9e2b79599c012d6c158a3dd476ea3b49c700",
+        "Modules/Shell/Tests/MapMiniViewportTests.swift": "a94a2210cdbde73a23a2c2b3e6b9cf9840112b7305a755bf44604676d24702b6",
+        "Modules/Shell/Sources/App/WorkspaceOverlays.swift": "a48b2c7b580356ac46fe6e06adfd2e2bdaba1cd15f81f989e389df7864386c34"
+      },
+      "log": "<PROJECT>/build/dev/runs/20261128T074212.840465Z-504860/tests.log"
+    },
+    {
+      "check": "Map backdrop before Metal, command symbols, map labels and editor appearance at 1x and 2x",
+      "command": "test MapCoverageTests/testCanvasUsesTheProjectionBackgroundAndKeepsItBehindMetal WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales PixelActionGlyphTests/testCoreToolsUseMonochromeSystemGlyphsInsideTheirIconAreaAtBothScales PixelActionCoverageTests/testEveryKnownCommandHasASpecificNativeSystemSymbol MapEntityNamesTests",
+      "pid": 43830,
+      "test_pid": 44531,
+      "runner_status": "changed",
+      "tests": "Passed",
+      "passed": 7,
+      "failed": 0,
+      "seconds": 81.405,
+      "source_sha256": "83773445818dbd638ec97efe485f26b530aac97bdc3c87b70fea419dc86a033b",
+      "changed_sources": [
+        "Modules/Engine/Streaming/Sources/Delivery/WorldMap.swift",
+        "Modules/Features/Maps/Composition/MapCanvas.swift",
+        "Modules/Features/Maps/Composition/MapPanel.swift",
+        "Modules/Shell/Sources/App/WorkspaceOverlays.swift",
+        "Modules/Shell/Tests/CreaturePlaneScenario.swift",
+        "Modules/Shell/Tests/MapPlaneDeliveryTests.swift"
+      ],
+      "files_at_start_sha256": {
+        "Modules/Features/Maps/Composition/MapCanvas.swift": "74f380c2126a80e82b94fb2e66d67ceb00ca05c984b0c49176b372119502a51f",
+        "Modules/Features/Maps/Sources/MapPresentation.swift": "4df84377cce77ec0363fe53935606b77afa56bb0a4bf49424f1a70994e34f3f6",
+        "Modules/Shell/Sources/App/WorkspaceOverlays.swift": "a48b2c7b580356ac46fe6e06adfd2e2bdaba1cd15f81f989e389df7864386c34",
+        "Modules/UI/PixelUI/Sources/Appearance.swift": "3ff3dbee17565f7c39d0af117d09b4473132c65ba3c2aed81188578c2cd0a1e9",
+        "Modules/UI/PixelUI/Sources/IconActionButton.swift": "3ee214362212212650b7c579693f29b32d0cad6cb21b2462082a393ee9d99870",
+        "Modules/UI/PixelUI/Sources/PixelActionGroup.swift": "2196cb06c8ef62e1ed79044b6b451f205143989c49c42d76734a8b27e3d086c4",
+        "Modules/Shell/Tests/MapCoverageTests.swift": "9185f6b012266444b0683d0328520841a51a11154e84c5cd751110f42b4c03b4",
+        "Modules/Shell/Tests/MapEntityNamesTests.swift": "bb5ed6cfbb8451d3db836d019d7bcd1b9dcbd788392749d5073c6fe53dd83ba0",
+        "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "96ce3deb5c2fe92aa1b731b5c71e9e2b79599c012d6c158a3dd476ea3b49c700",
+        "Modules/Shell/Tests/PixelActionGlyphTests.swift": "9f42f75283dd8eb9569d449c682e698747f57d70a24017a809598f5cde0376b8",
+        "Modules/Shell/Tests/PixelActionCoverageTests.swift": "bccdd8a76da15a1a99debfeb164c6f0b718db9b45b3dd9a6a717afd6bb42bcc5"
+      },
+      "log": "<PROJECT>/build/dev/runs/20261128T075357.120130Z-4b195e/tests.log"
+    }
+  ],
+  "concurrent_changes": "Each listed test step passed. The runner marked the snapshots changed when shared files moved during execution. The map backdrop and the P/S and navigation controls were also inspected in the latest offscreen images.",
+  "compile_blockers": [
+    {
+      "command": "test LoadingStatusBarTests IssueGroupingTests SelectionPreviewRegressionTests/testFirstIssueAndLargeCountsDoNotMoveTheNextToolbarControl WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales MapCoverageTests MapProjectionContinuityTests/testUnknownForegroundNeverDisplaysDistantTerrainAsAResolvedSurface PixelActionGlyphTests/testActionGroupsCaptureSystemSymbols PixelActionGlyphTests/testBundledCustomToolsKeepTheirColorsAndCompactButtonStates",
+      "pid": 31602,
+      "status": "failed",
+      "source_sha256": "3c6a2b34612a1efce11e4ec08e03a125a2d64ec9392142d54d38c02817726ce6",
+      "log": "build/dev/runs/20261128T072036.269707Z-adfd1e/tests.log",
+      "reason": "Compilation stopped at a removed SurfaceMesh argument in EntityPreviewColumns.swift."
+    },
+    {
+      "command": "test LoadingStatusBarTests IssueGroupingTests SelectionPreviewRegressionTests/testFirstIssueAndLargeCountsDoNotMoveTheNextToolbarControl WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales MapCoverageTests MapProjectionContinuityTests/testUnknownForegroundNeverDisplaysDistantTerrainAsAResolvedSurface PixelActionGlyphTests/testActionGroupsCaptureSystemSymbols PixelActionGlyphTests/testBundledCustomToolsKeepTheirColorsAndCompactButtonStates",
+      "pid": 31996,
+      "status": "failed",
+      "source_sha256": "3c427a0dde197b3f0eb82df1e8f0280bdebb0db2325c7d5c26fddfef49182d1a",
+      "log": "build/dev/runs/20261128T072156.338622Z-7cef26/tests.log",
+      "reason": "Compilation stopped at a removed ModelFrame argument in DisplayRenderingTests.swift."
+    },
+    {
+      "command": "test LoadingStatusBarTests IssueGroupingTests SelectionPreviewRegressionTests/testFirstIssueAndLargeCountsDoNotMoveTheNextToolbarControl WorkspaceToolDockTests/testCompactContextsFitTheRealSceneAtBothWindowSizesAndPixelScales MapCoverageTests MapProjectionContinuityTests/testUnknownForegroundNeverDisplaysDistantTerrainAsAResolvedSurface MapMiniViewportTests/testEverySidebarCenterButtonFitsAndExcludesUnderlyingMapClicksOffscreen PixelActionGlyphTests/testActionGroupsCaptureSystemSymbols PixelActionGlyphTests/testBundledCustomToolsKeepTheirColorsAndCompactButtonStates",
+      "pid": 33678,
+      "status": "failed",
+      "source_sha256": "e0a5b854e8682ab8cfff30995275167a747d7e81fb0470e424ef028d4814a9bf",
+      "log": "build/dev/runs/20261128T072830.864964Z-bcae07/tests.log",
+      "reason": "RenderStyle.h changed during compilation of its cached Clang module."
+    },
+    "Updated MapEntityNamesTests for the anchored label contract in 0785 and restored the Analysis import in CreaturePlaneScenario."
+  ],
+  "offscreen_preview": "<LOCAL>/attachment-2176ac21a9b9",
+  "rail_and_selection_actions": {
+    "first_test_run": {
+      "command": "test WorkspaceToolDockTests/testToolRailKeepsEvenGapsAndFitsBesideItsContext WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataKeepsPendingInput SelectionActionsTests SelectionActionsPresentationTests",
+      "pid": 52960,
+      "test_pid": 52965,
+      "passed": 8,
+      "failed": 1,
+      "note": "The equal-gap and right-click tests passed. The failure was the former pending-input assertion. The runner rotated the original log."
+    },
+    "verified_source_files_sha256": {
+      "Modules/Features/Editing/Composition/PointerTools.swift": "ecfe917d0a1e07ab3b1d143df87e9cb74a84ea50b085ac270ddf07b971205a4a",
+      "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "45d4276c3fa04e0aff1b9a392580e221b96d3ee062a5284cf179dc3ef0a1d347",
+      "Modules/Shell/Sources/App/WorkspaceSelectionActions.swift": "19297d40d3b2de0f02e70baf2e8e1d1e4c739e1c87a708e51a7e0333bd4da113",
+      "Modules/Shell/Tests/SelectionActionsTests.swift": "403d7425277130f2c2f7e4203f150ba5e61799989f9f1d3a5e752bd22a070bbe"
+    },
+    "follow_up_test_changes": [
+      "The dock test expects the documented cancellation of unaccepted form text, and checks that the document revision is preserved.",
+      "The stale Search test now captures the navigation token before starting the next search."
+    ],
+    "compile_failures": [
+      {
+        "command": "test WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataDiscardsPendingInput",
+        "pid": 54047,
+        "test_pid": 54646,
+        "source_sha256": "5e15319b024cfb0549ea0852db31c959c4929ed9b9a2ceae9b470435a3bbcd70",
+        "log": "<PROJECT>/build/dev/runs/20261128T080813.709087Z-6e8f07/tests.log",
+        "reason": "The old Search test called a removed generation parameter."
+      },
+      {
+        "command": "test WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataDiscardsPendingInput UserConvenienceTests/testANewSearchCannotAdoptAnEarlierPendingNavigationOrSelection",
+        "pid": 55777,
+        "test_pid": 56496,
+        "source_sha256": "549651ab73965340bed97fde1961994cc74f2d4620ba0a46c21af44e155034cc",
+        "log": "<PROJECT>/build/dev/runs/20261128T081156.755755Z-44bddc/tests.log",
+        "reason": "MapSession.acceptsPicking was unavailable in the concurrent map snapshot."
+      },
+      {
+        "command": "test WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataDiscardsPendingInput UserConvenienceTests/testANewSearchCannotAdoptAnEarlierPendingNavigationOrSelection",
+        "pid": 57690,
+        "test_pid": 57698,
+        "source_sha256": "a3ad7a09a016f944c1f5fe08b62b6d6bf7e71968c0838440e0b2b6242595a35e",
+        "log": "<PROJECT>/build/dev/runs/20261128T081328.251735Z-357aa1/tests.log",
+        "reason": "MapPresentationTests still calls the removed pointer-relative MapCursorReadout API."
+      }
+    ],
+    "resumed_verification": [
+      {
+        "scenarios": [
+          "MapPresentationTests/testCursorReadoutStaysInTheLowerRightCornerOfTheMap",
+          "UserConvenienceTests/testANewSearchCannotAdoptAnEarlierPendingNavigationOrSelection"
+        ],
+        "command": "test SearchWorkspaceTests GoToFramingTests UserConvenienceTests/testANewSearchCannotAdoptAnEarlierPendingNavigationOrSelection WorkspaceToolDockTests/testFlyAndTabKeepTheCurrentPaintPreviewButAnotherToolCancelsIt WorkspaceToolDockTests/testSelectionPreviewOwnsItsControlsAndTabKeepsItTurning JigsawStartTests/testViewerCommandsKeepNamedVariationAndCompactViewControlsAtSmallAndLargeSizes MapViewportTests/testMapControlsOverlayTheWholeViewportWithoutHeaderFooterOrBackButton MapPresentationTests/testCursorReadoutStaysInTheLowerRightCornerOfTheMap MapNavigationTests/testTeleportRequiresTerrainAndKeepsTheMapOpen CurrentInteractionTests/testIsometricIgnoresSingleClicksAndTeleportsToTerrainWithoutSelectingTheAnimal CurrentInteractionTests/testMapEntityTeleportUsesSavedDepthWithoutSurfaceResolution MapHitBoundaryTests WorldAtlasWorkflowTests InterfaceTests/testReplaceStaysInItsOwnCompactFormWithDirectMaterialsAndOptionalExpressions InterfaceTests/testInventoryFieldsFollowANewInputOwnerWithTheSameStoredText InterfaceTests/testPlacementAxisMenusRespectTheInspectorPaddingAtMinimumWidth PasteWorkflowTests",
+        "pid": 63741,
+        "test_pid": 63750,
+        "runner_status": "changed",
+        "test_status": "passed",
+        "passed": 50,
+        "source_sha256": "da588a97af7c4829fb564d2d453f33811fa44e5edbd262435509e1f3b2876893",
+        "files_at_start_sha256": {
+          "Modules/Features/Maps/Composition/MapCursorReadout.swift": "7586b3b66e135924b1712d1efbbaf74f8455ac65b0c32282334386196bc479b6",
+          "Modules/Shell/Tests/MapPresentationTests.swift": "2678be71de3c3412624be669f73ae725084d209f868474ecc213b0b24dc9b49f",
+          "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift": "6db0857c72c592927c3c50c2b1be5a79a3bf154c9683bff9932f27bf40d2d34b",
+          "Modules/Shell/Tests/UserConvenienceTests.swift": "efe43c48e62a93ef2b240dec850d132be48f19b4ba3bcd0732c33c782d14ba4d"
+        },
+        "changed_sources": [
+          "Modules/Shell/Tests/CompactPaintContextTests.swift",
+          "Modules/Shell/Tests/InterfaceTests.swift",
+          "Modules/Shell/Tests/SearchWorkspaceTests.swift",
+          "Modules/Shell/Tests/WorkspaceToolDockTests.swift"
+        ],
+        "log": "<PROJECT>/build/dev/runs/20261128T082438.796705Z-c6374d/tests.log"
+      },
+      {
+        "scenarios": [
+          "WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataDiscardsPendingInput"
+        ],
+        "command": "test WorkspaceToolDockTests/testTransparentGapsReachTheViewportAndClosingDataDiscardsPendingInput",
+        "pid": 64550,
+        "test_pid": 64584,
+        "runner_status": "passed",
+        "test_status": "passed",
+        "passed": 1,
+        "source_sha256": "5fce15f72ccbfde7a52143a582d92726517fc6683ae10d194f34c41d3c040b00",
+        "files_at_start_sha256": {
+          "Modules/Shell/Sources/App/WorkspaceToolDock.swift": "b8d57e6e431bce3a1beafaf9f885ef1d41b6bd9d8013f7c402f28fd0340eaaa5",
+          "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "2fe57d3a522d74f0af819bdd1bf0a2cdbced7cf393e1f72c108c2727377f431c",
+          "Modules/Shell/Tests/WorkspaceToolDockTests.swift": "c705e99b020de8f754f2291f06acb0568a22222551056887f1aa1a4815c50d82"
+        },
+        "changed_sources": null,
+        "log": "<PROJECT>/build/dev/runs/20261128T082618.779393Z-716862/tests.log"
+      }
+    ]
+  }
+}

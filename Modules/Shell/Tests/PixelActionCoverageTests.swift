@@ -87,7 +87,7 @@ import XCTest
             XCTAssertEqual(Set(images).count, group.count, group.joined(separator: ", "))
         }
         XCTAssertEqual(PixelActionSymbols.systemSymbol("camera.viewfinder"), PixelActionSymbols.systemSymbol("viewfinder"))
-        XCTAssertEqual(PixelActionSymbols.systemSymbol("arrow.clockwise"), PixelActionSymbols.systemSymbol("rotate.right"))
+        XCTAssertNotEqual(PixelActionSymbols.systemSymbol("arrow.clockwise"), PixelActionSymbols.systemSymbol("rotate.right"))
         XCTAssertEqual(PixelActionSymbols.systemSymbol("arrow.backward"), PixelActionSymbols.systemSymbol("arrow.left"))
     }
 
@@ -95,12 +95,11 @@ import XCTest
         let outside = "folder.fill"
         XCTAssertNil(PixelActionSymbols.definition(outside))
         XCTAssertEqual(PixelActionSymbols.systemSymbol(outside), outside)
-        let actual = ImageRenderer(content: ActionIcon(outside, size: 20))
-        let expected = ImageRenderer(
-            content: Image(systemName: outside).font(.system(size: 16, weight: .medium)).symbolRenderingMode(.monochrome).frame(width: 20, height: 20))
+        let actual = ImageRenderer(content: ActionIcon(outside, size: 24))
+        let fallback = ImageRenderer(content: ActionIcon("unmapped.command", size: 24))
         XCTAssertNotNil(actual.cgImage)
-        XCTAssertNotNil(expected.cgImage)
-        XCTAssertEqual(actual.cgImage.flatMap(TexturePixel.rgba), expected.cgImage.flatMap(TexturePixel.rgba))
+        XCTAssertNotNil(fallback.cgImage)
+        XCTAssertNotEqual(actual.cgImage.flatMap(TexturePixel.rgba), fallback.cgImage.flatMap(TexturePixel.rgba))
         for name in PixelActionSymbols.names.sorted() {
             let system = PixelActionSymbols.systemSymbol(name)
             XCTAssertNotNil(NSImage(systemSymbolName: system, accessibilityDescription: nil), name + ": " + system)

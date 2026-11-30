@@ -13,7 +13,7 @@ final class EntityColumnIndexTests: XCTestCase {
         index.remember(packet(address, from: -80, to: 80))
         let data: NBT = .compound(["id": .string("example:wide"), "Pos": .list(type: 6, [.double(0.5), .double(0), .double(0.5)])])
         let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, [data])).first)
-        let shape = EntityShape(origin: .zero, lower: SIMD3(-80, 0, 0.5), upper: SIMD3(80, 1, 0.5), faces: [points(from: -80, to: 80)], lines: [])
+        let shape = EntityShape(origin: .zero, lower: SIMD3(-80, 0, 0.5), upper: SIMD3(80, 1, 0.5), faces: [points(from: -80, to: 80)])
         var ray = BlockRay(origin: SIMD3(70, 0.5, -4), direction: SIMD3(0, 0, 1), entityShape: { _ in shape })
         ray.maximumDistance = 16
         ray.entityColumns = { index.columns(for: $0, limit: $1) }

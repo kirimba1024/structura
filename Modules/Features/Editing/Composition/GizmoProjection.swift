@@ -51,9 +51,10 @@ package enum GizmoMetrics {
     package static let hitRadius = arrowHeadWidth / 2 + Appearance.grid
     package static let expansionRadius: CGFloat = 7
     package static let expansionGap = expansionRadius + Appearance.grid
+    package static let expansionOffsets = 1...3
     package static let margin = Appearance.grid * 3
     package static let cell = Appearance.controlHeight
-    package static let headSize = CGSize(width: 96, height: cell)
+    package static let headSize = CGSize(width: cell, height: cell)
     package static let headDegreesPerPoint = 0.5
 }
 
@@ -91,6 +92,7 @@ package struct GizmoProjection {
     package struct Look {
         package let anchor: CGPoint
         package let point: CGPoint
+        package let pitchSign: Double
         package var rect: CGRect {
             CGRect(
                 x: point.x - GizmoMetrics.headSize.width / 2, y: point.y - GizmoMetrics.headSize.height / 2, width: GizmoMetrics.headSize.width,
@@ -101,7 +103,7 @@ package struct GizmoProjection {
 
     package init?(
         camera: CameraSnapshot, bounds: CGRect, center: SIMD3<Double>, extent: Double, pose: EntityPose?, pitch: Bool, axes: Set<BlockAxis> = BlockAxis.all,
-        lookOrigin: SIMD3<Double>? = nil, discrete: Bool = false, controlBounds: CGRect? = nil, handleReach: CGFloat = GizmoMetrics.arrowLength
+        head: EntityHeadPose.Guide? = nil, discrete: Bool = false, controlBounds: CGRect? = nil
     ) {
         self.camera = camera
         self.bounds = bounds
@@ -142,16 +144,31 @@ package struct GizmoProjection {
                 value: value)
         }
         if let pose, pitch, !discrete {
-            let origin = lookOrigin ?? pose.position + SIMD3(0, 0.6, 0)
-            if let anchor = Self.project(origin, camera: camera, bounds: bounds) {
-                let area = (controlBounds ?? bounds).insetBy(dx: GizmoMetrics.margin, dy: GizmoMetrics.margin)
-                let size = GizmoMetrics.headSize
-                let right = projected.x + handleReach + GizmoMetrics.margin
-                let x = right + size.width <= area.maxX ? right : projected.x - handleReach - GizmoMetrics.margin - size.width
+            let origin = head?.origin ?? pose.position + SIMD3(0, 0.6, 0)
+            let area = controls.insetBy(dx: GizmoMetrics.margin, dy: GizmoMetrics.margin)
+            let size = GizmoMetrics.headSize
+            if area.width >= size.width, area.height >= size.height, let anchor = Self.project(origin, camera: camera, bounds: bounds) {
+                var y = anchor.y
+                var pitchSign = -1.0
+                if let head, simd_length_squared(head.forward) > 0, simd_length_squared(head.positivePitch) > 0 {
+                    let tip = origin + simd_normalize(head.forward) * (Double(size.height) * 1.5 * units)
+                    if let projectedTip = Self.project(tip, camera: camera, bounds: bounds) {
+                        y = projectedTip.y
+                        let next = tip + simd_normalize(head.positivePitch) * units
+                        if let projectedNext = Self.project(next, camera: camera, bounds: bounds), abs(projectedNext.y - y) > 0.01 {
+                            pitchSign = projectedNext.y > y ? 1 : -1
+                        }
+                    }
+                }
+                let reach = GizmoMetrics.arrowLength + GizmoMetrics.expansionGap * CGFloat(GizmoMetrics.expansionOffsets.upperBound)
+                let clearance = reach + GizmoMetrics.expansionRadius + GizmoMetrics.margin + size.width / 2
+                let right = max(anchor.x + size.width, projected.x + clearance)
+                let left = min(anchor.x - size.width, projected.x - clearance)
+                let x = right + size.width / 2 <= area.maxX ? right : left
                 let point = CGPoint(
-                    x: max(area.minX, min(area.maxX - size.width, x)) + size.width / 2,
-                    y: max(area.minY + size.height / 2, min(area.maxY - size.height / 2, anchor.y + size.height)))
-                look = Look(anchor: anchor, point: point)
+                    x: max(area.minX + size.width / 2, min(area.maxX - size.width / 2, x)),
+                    y: max(area.minY + size.height / 2, min(area.maxY - size.height / 2, y)))
+                look = Look(anchor: anchor, point: point, pitchSign: pitchSign)
             } else {
                 look = nil
             }

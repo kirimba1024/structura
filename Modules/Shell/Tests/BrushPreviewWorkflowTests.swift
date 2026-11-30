@@ -43,14 +43,18 @@ private actor StairPreviewCapture {
         let choice = try SurfacePlacement.choice("rail")
         let edit = RegionEdit(
             selection: BlockSelection(origin, origin), state: choice.state, pattern: BlockPattern(choice), cells: [origin])
-        editing.replacePreview(.edit(edit, brush: true), accepting: editing.pendingNBTDraft)
+        editing.replacePreview(.edit(edit, brush: true), accepting: editing.previewDataInput)
         await editing.previewWork.wait()
         XCTAssertNil(editing.previewFailure, editing.previewDetail)
         XCTAssertTrue(editing.presentedPreview?.edit?.summary.contains("2 blocks") == true, editing.previewDetail)
         let captured = await capture.geometry
         let geometry = try XCTUnwrap(captured)
         XCTAssertTrue(Set(geometry.replacedBlocks).isSuperset(of: [origin, first, second]))
-        XCTAssertTrue(geometry.vertices.contains { $0.position.x >= 2 && $0.position.x <= 3 && $0.position.z >= 0 && $0.position.z <= 1 })
+        XCTAssertTrue(
+            geometry.vertices.indices.contains {
+                let point = geometry.position(at: $0) - geometry.origin.vector
+                return point.x >= 2 && point.x <= 3 && point.z >= 0 && point.z <= 1
+            })
         let clean = await document.status()
         XCTAssertFalse(clean.isDirty)
         editing.apply()
@@ -96,15 +100,15 @@ private actor StairPreviewCapture {
         let choice = try SurfacePlacement.choice("brick_stairs[facing=west]")
         let edit = RegionEdit(
             selection: BlockSelection(target, target), state: choice.state, pattern: BlockPattern(choice), cells: [target])
-        editing.replacePreview(.edit(edit, brush: true), accepting: editing.pendingNBTDraft)
+        editing.replacePreview(.edit(edit, brush: true), accepting: editing.previewDataInput)
         await editing.previewWork.wait()
         XCTAssertNil(editing.previewFailure, editing.previewDetail)
         XCTAssertTrue(editing.presentedPreview?.edit?.summary.contains("3 blocks") == true, editing.previewDetail)
         let captured = await capture.geometry
         let geometry = try XCTUnwrap(captured)
         XCTAssertTrue(Set(geometry.replacedBlocks).isSuperset(of: [origin, stair, target]))
-        let arm = geometry.vertices.contains { vertex in
-            let point = vertex.position
+        let arm = geometry.vertices.indices.contains { index in
+            let point = geometry.position(at: index) - geometry.origin.vector
             return abs(point.x) < 0.000001 && abs(point.z + 0.4375) < 0.000001 && abs(point.y - 0.375) < 0.000001
         }
         XCTAssertTrue(arm, "The connected east rail must be visible before Apply")

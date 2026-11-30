@@ -174,6 +174,54 @@ import simd
         await fixture.finish()
     }
 
+    func testLosingFocusDiscardsUnreleasedPaintAndEraseButKeepsACompletedPreview() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        editing.setApplyImmediately(false)
+        editing.chooseMaterial("minecraft:dirt")
+        editing.brushModel.placeBlocks = false
+        let ray = fixture.ray(12.5)
+        let point = BlockPosition(x: 12, y: 0, z: 2)
+        let area = BlockSelection(point, point)
+        for tool in [PointerTool.paint, .erase] {
+            session.choosePointerTool(tool)
+            editing.beginStroke(ray)
+            await editing.waitForStroke()
+            await editing.previewWork.wait()
+            XCTAssertTrue(editing.brushModel.strokeActive)
+            XCTAssertNotNil(editing.presentedPreview?.render)
+            XCTAssertFalse(editing.canApplyPreview)
+
+            session.releaseInput()
+            editing.releaseStroke(ray)
+            await editing.waitForStroke()
+            await editing.previewWork.wait()
+            XCTAssertFalse(editing.brushModel.strokeActive)
+            XCTAssertNil(editing.preview)
+            XCTAssertNil(editing.presentedPreview)
+            XCTAssertFalse(editing.canApplyPreview)
+            let history = await editing.document.history()
+            XCTAssertTrue(history.entries.isEmpty)
+            let value = try await editing.document.readSelection(area)
+            XCTAssertEqual(value.state(.zero)?.name, "minecraft:stone")
+
+            editing.beginStroke(ray)
+            editing.releaseStroke(ray)
+            await editing.waitForStroke()
+            await editing.previewWork.wait()
+            let completed = try XCTUnwrap(editing.presentedPreview?.edit?.identifier)
+            session.releaseInput()
+            await editing.previewWork.wait()
+            XCTAssertTrue(editing.canApplyPreview)
+            XCTAssertEqual(editing.presentedPreview?.edit?.identifier, completed)
+            editing.cancel()
+        }
+        await session.shutdown()
+    }
+
     func testMissDropsTheHeldHoverWithoutCreatingAStrokeOrHistoryEntry() async throws {
         let fixture = try await BrushFrameFixture(tool: .paint, immediate: true)
         let editing = fixture.editing

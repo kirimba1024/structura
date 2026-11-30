@@ -58,18 +58,20 @@ extension EditingSession {
                 title: placementName, kind: "Placement preview",
                 detail: "\(value.size.x) × \(value.size.y) × \(value.size.z) blocks. Apply accepts this placement; Esc discards it.")
         }
-        guard let selection else { return nil }
-        if let source = structure, selection == documentBounds {
+        guard let request = selectionRequest else { return nil }
+        let selection = request.selection
+        let wholeBox = request.shape == .box && request.cells == nil
+        if wholeBox, let source = structure, selection == documentBounds {
             return SelectionIdentity(
                 title: source.file.lastPathComponent, kind: "Structure",
                 detail: selection.description + ". The whole loaded structure is selected, including its saved block and entity data.")
         }
-        if selection.volume > 1 {
+        if selection.volume > 1 || !wholeBox {
             let size = selection.dimensions
-            let count = selectedCells.map { "\($0.count.formatted()) selected cells" } ?? "\(selection.volume.formatted()) cells in bounds"
+            let scope = selectionModel.maskedCellCount.map { "\($0.formatted()) selected cells" } ?? "\(selection.volume.formatted()) cells in bounds"
             return SelectionIdentity(
                 title: "Selected region", kind: structure == nil ? "World region" : "Structure region",
-                detail: "\(size.x) × \(size.y) × \(size.z) · \(count). Blocks, air and entities inside this area are included.")
+                detail: "\(size.x) × \(size.y) × \(size.z) · \(request.shape.rawValue) · \(scope)")
         }
         var identity = blockIdentity(state: inspectionState, at: selection.lower, unavailable: selectionModel.informationUnavailable)
         if inspectionState == nil, preview == nil, placement.hint == nil, let reason = selectionModel.informationFailure {
@@ -95,7 +97,7 @@ extension EditingSession {
             title: name, kind: "Block",
             detail: (state.isAir
                 ? "An empty terrain cell. Painting with air removes solid blocks and reveals their neighbours."
-                : "One terrain block. Inspect its states and saved data, or move, duplicate and replace it."))
+                : "One terrain block. Inspect its states and saved data, or copy, move and replace it."))
     }
 
     package var selectionName: String {

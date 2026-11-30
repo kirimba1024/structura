@@ -32,7 +32,7 @@ import XCTest
     }
 
     func testViewingDefaultPropertiesAndReturningAToggleToOffKeepTheDraftClean() async throws {
-        let drafts = NBTDraftSession()
+        let drafts = NBTEditInput()
         let source = "{id:'minecraft:cow',Pos:[0d,0d,0d],Foreign:99L}"
         let draft = drafts.install(.block(.zero), revision: 0, text: source, reload: false)
         await draft.properties.refresh(draft.text, dataVersion: 3955)
@@ -65,7 +65,7 @@ import XCTest
         var text = "{id:'minecraft:chest',Items:[{Slot:0b,id:'minecraft:apple',count:3},{Slot:1b,id:'minecraft:stone',count:7}],Foreign:99L}"
         let original = try SNBT.decode(text)
         await input.refresh(text, dataVersion: 3955, focusPath: [.key("Items"), .index(0)])
-        let name = try XCTUnwrap(input.fields.first { $0.title == "Item name" })
+        let name = try XCTUnwrap(input.fields.first { $0.title == "Custom name" })
         input.edit("Lunch", property: name)
         await input.refresh(text, dataVersion: 3955)
         try await input.acceptAll(current: { text }, accept: { text = $0 })
@@ -76,8 +76,8 @@ import XCTest
     }
 
     func testUnacceptedPropertiesAreDirtyAndAnOlderDiscardCannotEraseNewInput() async throws {
-        let drafts = NBTDraftSession()
-        let target = NBTDraftSession.Target.block(.zero)
+        let drafts = NBTEditInput()
+        let target = NBTEditInput.Target.block(.zero)
         let draft = drafts.install(target, revision: 0, text: "{Health:20f,Foreign:99L}", reload: false)
         await draft.properties.refresh(draft.text, dataVersion: 3955)
         let health = try XCTUnwrap(draft.properties.fields.first)

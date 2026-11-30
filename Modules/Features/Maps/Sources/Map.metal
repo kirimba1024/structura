@@ -21,7 +21,7 @@ fragment float4 mapFragment(MapVertex v [[stage_in]], constant MapUniforms &u [[
     float2 cell = v.uv * float2(indices.get_width(), indices.get_height());
     uint tile = indices.read(uint2(cell)).r;
     if (tile == RenderMapUnknownIndex)
-        return float4(float3(RenderMapUnknownShade), 1);
+        return float4(0);
     float4 color;
     if (u.textured && tile && u.pixelsPerBlock >= 1) {
         uint index = tile - 1;

@@ -17,10 +17,10 @@ import XCTest
 @testable import Shell
 
 @MainActor final class EntityGroupWorkflowTests: XCTestCase {
-    private func entity(_ id: Int, x: Double, z: Double = 2.5, kind: String = "sheep", passengers: [NBT] = []) throws -> WorldEntity {
+    private func entity(_ id: Int, x: Double, y: Double = 2.25, z: Double = 2.5, kind: String = "sheep", passengers: [NBT] = []) throws -> WorldEntity {
         var fields: [String: NBT] = [
             "id": .string("minecraft:" + kind), "UUID": .ints([0, 0, 0, Int32(id)]),
-            "Pos": .list(type: 6, [.double(x), .double(2.25), .double(z)]),
+            "Pos": .list(type: 6, [.double(x), .double(y), .double(z)]),
             "Rotation": .list(type: 5, [.float(27), .float(9)]), "Health": .float(13),
             "Foreign": .compound(["Long": .long(7), "Short": .short(3), "Empty": .list(type: 10, [])]),
         ]
@@ -154,7 +154,13 @@ import XCTest
         XCTAssertEqual(editing.selectedGroup?.entities, [first])
         try await editing.toggleEntitySelection(second)
         editing.brushModel.applyImmediately = true
-        editing.moveEntityGroup(to: group.value.bounds.lower + SIMD3(16, 0, 0))
+        let firstPosition = group.value.bounds.lower + SIMD3(16, 0, 0)
+        editing.moveEntityGroup(to: firstPosition)
+        let generation = editing.groupMoveWork.generation
+        editing.moveEntityGroup(to: firstPosition)
+        await editing.groupMoveWork.wait()
+        editing.moveEntityGroup(to: firstPosition)
+        XCTAssertEqual(editing.groupMoveWork.generation, generation)
         editing.moveEntityGroup(to: try XCTUnwrap(editing.groupMovePosition) + SIMD3(0, 2, 0))
         editing.moveEntityGroup(to: try XCTUnwrap(editing.groupMovePosition) + SIMD3(0, 0, 3))
         editing.finishEntityGroupMove()
@@ -168,6 +174,108 @@ import XCTest
         editing.undo()
         await editing.waitForAction()
         XCTAssertEqual(editing.selectedGroup, group.value)
+        await editing.finish()
+    }
+
+    func testInvalidGroupCoordinateKeepsTheLastPreviewAndNeverAcceptsItOnRelease() async throws {
+        for immediate in [false, true] {
+            let first = try entity(1, x: 1.5, y: 1)
+            let second = try entity(2, x: 3.5, y: 3)
+            let fixture = try ScenarioFixture(size: SIMD3(16, 8, 8), entities: [first.data, second.data])
+            defer { fixture.remove() }
+            let document = try await fixture.document()
+            let editing = EditingSession(document: document) { _ in }
+            try await editing.selectEntities([first, second])
+            let original = try XCTUnwrap(editing.selectedGroup)
+            let before = await document.snapshot()
+            let history = await document.history()
+            let up = SIMD3(0, 1, 0)
+            let shown = try original.moved(by: up)
+            editing.setApplyImmediately(immediate)
+            editing.moveEntityGroup(to: shown.bounds.lower)
+            await editing.waitForAction()
+            await editing.previewWork.wait()
+            let id = editing.previewHistoryID
+            let generation = editing.presentedPreview?.generation
+            XCTAssertEqual(editing.displayedGroup, shown)
+            XCTAssertNotNil(editing.presentedPreview?.edit)
+
+            editing.moveEntityGroup(to: shown.bounds.lower.replacing(.y, with: CoordinateLimits.height.upperBound - 1))
+            editing.finishEntityGroupMove()
+            await editing.waitForAction()
+            await editing.previewWork.wait()
+
+            XCTAssertEqual(editing.previewHistoryID, id)
+            XCTAssertEqual(editing.presentedPreview?.generation, generation)
+            XCTAssertEqual(editing.displayedGroup, shown)
+            XCTAssertNil(editing.groupMovePosition)
+            XCTAssertTrue(editing.canApplyPreview)
+            XCTAssertNotNil(editing.statusModel.actionError)
+            let rejected = await document.snapshot()
+            let rejectedHistory = await document.history()
+            XCTAssertEqual(rejected.revision, before.revision)
+            XCTAssertEqual(rejected.entities, before.entities)
+            XCTAssertEqual(rejectedHistory, history)
+
+            let accepted: EntitySelection
+            if immediate {
+                accepted = try original.moved(by: SIMD3(0, 2, 0))
+                editing.moveEntityGroup(to: accepted.bounds.lower)
+                editing.finishEntityGroupMove()
+            } else {
+                accepted = shown
+                editing.apply()
+            }
+            await editing.waitForAction()
+            XCTAssertEqual(editing.selectedGroup, accepted)
+            XCTAssertEqual(editing.statusModel.history.entries.count, 1)
+            editing.undo()
+            await editing.waitForAction()
+            XCTAssertEqual(editing.selectedGroup, original)
+            await editing.finish()
+        }
+    }
+
+    func testGroupMoveCannotReplaceDeleteOrAnEditOfTheSameGroupData() async throws {
+        let first = try entity(1, x: 1.5)
+        let second = try entity(2, x: 3.5)
+        let fixture = try ScenarioFixture(size: SIMD3(16, 8, 8), entities: [first.data, second.data])
+        defer { fixture.remove() }
+        let document = try await fixture.document()
+        let editing = EditingSession(document: document) { _ in }
+        try await editing.selectEntities([first, second])
+        let group = try XCTUnwrap(editing.selectedGroup)
+        let moved = try group.moved(by: SIMD3(2, 0, 0))
+        editing.setApplyImmediately(false)
+        for deleting in [true, false] {
+            if deleting {
+                editing.deleteSelection()
+            } else {
+                editing.replacePreview(.entityGroup(EntityGroupEdit(before: group, editingData: moved)), accepting: nil)
+            }
+            await editing.previewWork.wait()
+            let id = editing.previewHistoryID
+            let label = editing.preview?.label
+            XCTAssertEqual(editing.groupMoveUnavailable, "Apply or cancel the current preview first")
+            editing.moveEntityGroup(to: moved.bounds.lower)
+            editing.finishEntityGroupMove()
+            await editing.waitForAction()
+            XCTAssertEqual(editing.previewHistoryID, id)
+            XCTAssertEqual(editing.preview?.label, label)
+            XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+            editing.cancel()
+        }
+
+        XCTAssertNil(editing.groupMoveUnavailable)
+        editing.setApplyImmediately(true)
+        editing.moveEntityGroup(to: moved.bounds.lower)
+        editing.finishEntityGroupMove()
+        await editing.waitForAction()
+        XCTAssertEqual(editing.selectedGroup, moved)
+        XCTAssertEqual(editing.statusModel.history.entries.count, 1)
+        editing.undo()
+        await editing.waitForAction()
+        XCTAssertEqual(editing.selectedGroup, group)
         await editing.finish()
     }
 
@@ -204,6 +312,30 @@ import XCTest
         XCTAssertEqual(after.revision, before.revision)
         XCTAssertEqual(after.entities, before.entities)
         XCTAssertEqual(afterHistory.entries, history.entries)
+    }
+
+    func testFrameRejectsAGroupOutsideTheSceneRadiusBeforeReadingAndFramesANearGroup() async throws {
+        let fixture = try EditorFeedbackFixture(size: SIMD3(16, 8, 16))
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let origin = session.cameraPresentation
+        let first = try entity(1, x: 0.5)
+        let distant = try entity(2, x: 16_000_000.5)
+        editing.selectionModel.selected = .init(group: try EntitySelection([first, distant]))
+        session.frameSelection()
+        XCTAssertNil(session.framing.task)
+        XCTAssertEqual(session.cameraPresentation, origin)
+        XCTAssertEqual(session.framingMessage, "The selected entities are too far apart to frame together.")
+        let nearby = try entity(3, x: 3.5)
+        editing.selectionModel.selected = .init(group: try EntitySelection([first, nearby]))
+        session.frameSelection()
+        XCTAssertNotNil(session.framing.task)
+        await session.waitForFraming()
+        XCTAssertNotEqual(session.camera.position, origin.position)
+        XCTAssertNil(session.framingMessage)
+        await session.shutdown()
     }
 
     func testGroupLimitAmbiguousPassengersAndCancelledMoveCannotChangeTheDocument() async throws {

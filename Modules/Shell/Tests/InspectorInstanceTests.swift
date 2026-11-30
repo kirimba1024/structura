@@ -14,6 +14,60 @@ import XCTest
 @testable import Shell
 
 @MainActor final class InspectorInstanceTests: XCTestCase {
+    func testCompactIdentityShowsDroppedItemUnderTheNameOfTheSelectedStack() throws {
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/compact-item-header")) { _ in nil }
+        let editing = EditingSession(document: document) { _ in }
+        defer { editing.retire() }
+        let name = "minecraft:oak_wood"
+        let data = try EntityCreation(kind: .item, identifier: name, count: 1).build(at: SIMD3(1, 1, 1), dataVersion: 3955)
+        let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, [data])).first)
+        XCTAssertTrue(editing.select(entity))
+        let item = try XCTUnwrap(editing.selectionIdentity)
+        let block = editing.blockIdentity(state: BlockState(name: name, properties: [:]), at: .zero)
+        XCTAssertEqual(item.title, block.title)
+
+        let width: CGFloat = 148
+        let iconColumn = Appearance.controlHeight + Appearance.grid * 2
+        func textMask(_ content: some View, excludingLeading leading: CGFloat = 0) throws -> [Bool] {
+            let host = NSHostingView(rootView: content.foregroundStyle(Color.black).background(Color.white))
+            let size = host.fittingSize
+            host.frame = CGRect(origin: .zero, size: size)
+            host.layoutSubtreeIfNeeded()
+            let scale: CGFloat = 2
+            let bitmap = try XCTUnwrap(
+                NSBitmapImageRep(
+                    bitmapDataPlanes: nil, pixelsWide: Int(size.width * scale), pixelsHigh: Int(size.height * scale), bitsPerSample: 8,
+                    samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0))
+            bitmap.size = size
+            host.cacheDisplay(in: host.bounds, to: bitmap)
+            let inset = Int(leading * scale)
+            let ink = (0..<bitmap.pixelsHigh).flatMap { y in
+                (inset..<bitmap.pixelsWide).map { x in
+                    guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { return false }
+                    return color.alphaComponent > 0.5 && color.redComponent < 0.5
+                }
+            }
+            XCTAssertTrue(ink.contains(true))
+            return ink
+        }
+
+        func expectedText(_ subtitle: String?) -> some View {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Oak Wood").font(Appearance.body).lineLimit(1)
+                if let subtitle { Text(subtitle).font(Appearance.note).lineLimit(1) }
+            }.frame(width: width - iconColumn, height: Appearance.controlHeight + (subtitle == nil ? 0 : 14), alignment: .leading)
+        }
+
+        let itemHeader = ObjectIdentityHeader(identity: item, compact: true, activate: { _ in }).frame(width: width)
+        let blockHeader = ObjectIdentityHeader(identity: block, compact: true, activate: { _ in }).frame(width: width)
+        XCTAssertTrue(
+            try textMask(itemHeader, excludingLeading: iconColumn) == textMask(expectedText("Dropped item")),
+            "The compact item header should draw its name once with Dropped item below.")
+        XCTAssertTrue(
+            try textMask(blockHeader, excludingLeading: iconColumn) == textMask(expectedText(nil)),
+            "The compact block header should draw its name on one line.")
+    }
+
     func testIconAndNameShareImmediateSingleDoubleAndAccessibleActions() throws {
         for compact in [true, false] {
             var frames: [Bool] = []

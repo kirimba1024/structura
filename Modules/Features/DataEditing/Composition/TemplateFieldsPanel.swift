@@ -17,14 +17,7 @@ struct TemplateFieldsPanel: View {
                         Text(draft.name).font(Appearance.body).lineLimit(1)
                         Text(draft.source).font(Appearance.note).lineLimit(1).truncationMode(.middle).hoverHint(draft.source)
                     }.frame(maxWidth: .infinity, alignment: .leading)
-                    IconActionButton(
-                        "trash", title: "Discard item copy", detail: "Discard this copy and its pending fields. Placed objects and the source stay unchanged.",
-                        enabled: !individual.busy
-                    ) {
-                        individual.discardTemplate(in: session)
-                        if individual.draft == nil { session.templateFieldsShown = false }
-                    }
-                    IconActionButton("xmark", title: "Close item copy", detail: "Keep this copy's pending fields and return to the selected inventory.") {
+                    IconActionButton("xmark", title: "Close item copy", detail: "Cancel this unplaced copy and return to the selected inventory.") {
                         session.templateFieldsShown = false
                     }
                 }.padding(8)

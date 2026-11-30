@@ -43,8 +43,9 @@ extension View {
 
 extension DocumentSession {
     var activeToolControlsContext: String {
+        if toolWorkspace == .history { return ToolSection.history.rawValue }
         if replacementShown { return "Replace" }
-        if copyOptionsShown { return "Copy options" }
+        if pasteOptionsShown { return "Paste options" }
         if let context = dataEditor { return "data.\(context.id)" }
         if commandContext == .jigsaw { return "Jigsaw" }
         if let section = toolWorkspace { return section.rawValue }
@@ -57,19 +58,30 @@ extension DocumentSession {
         toolControlsShown = true
     }
 
-    func toggleToolControls() { toolControlsShown.toggle() }
+    func toggleToolControls() {
+        let show = !sidePanelsShown || !toolControlsShown
+        if show { revealSidePanels() }
+        setToolControlsShown(show)
+    }
+
+    func setToolControlsShown(_ show: Bool) {
+        toolControlsContext = activeToolControlsContext
+        toolControlsShown = show
+    }
 
     func closeToolControls() {
-        if replacementShown {
+        if toolWorkspace == .history {
+            closeTools()
+        } else if replacementShown {
             replacementShown = false
-        } else if copyOptionsShown {
-            copyOptionsShown = false
+        } else if pasteOptionsShown {
+            pasteOptionsShown = false
         } else if dataEditor != nil {
             closeDataEditor()
         } else if toolWorkspace != nil {
             closeTools()
         } else {
-            toolControlsShown = false
+            setToolControlsShown(false)
         }
     }
 }
@@ -97,8 +109,10 @@ struct WorkspaceSceneNavigation: View {
 }
 
 struct WorkspaceToolDock: View {
-    static let railWidth: CGFloat = 36
-    static let gap: CGFloat = 4
+    static func panelX(anchorX: CGFloat, width: CGFloat, availableWidth: CGFloat) -> CGFloat {
+        min(max(8, anchorX), max(8, availableWidth - width - 8))
+    }
+
     nonisolated static func visibleFrames(_ frames: [String: CGRect]) -> [String: CGRect] {
         let clips = frames.filter { $0.key.hasPrefix("layout.context") }
         return frames.reduce(into: [:]) { result, item in
@@ -112,49 +126,81 @@ struct WorkspaceToolDock: View {
 
     @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
-    var top: CGFloat = 52
     var externalModel = false
     var selectionOverlay = false
-    var selectionArea: CGRect? = nil
     @State private var frames: [String: CGRect] = [:]
+    @State private var dataPanelOrigin: CGPoint?
+    @State private var diagnosticsPanelOrigin: CGPoint?
+    @State private var projectionPanelOrigin: CGPoint?
 
+    private let top: CGFloat = 8
     private var jigsaw: Bool { session.commandContext == .jigsaw }
+    private var showsReplacement: Bool { session.replacementShown && session.toolWorkspace != .history }
     private var sceneTool: Bool {
-        !session.replacementShown && !session.copyOptionsShown && session.toolWorkspace == nil && session.dataEditor == nil && !jigsaw && !session.isFlying
+        !session.replacementShown && !session.pasteOptionsShown && session.toolWorkspace == nil && session.dataEditor == nil && !jigsaw
     }
     private var compactTool: Bool { sceneTool && (session.selectedPointerTool == .erase || editing.usesTerrainBrush) }
     private var key: String { session.activeToolControlsContext }
+    private var anchor: String {
+        if session.toolWorkspace == .history { return "anchor.History" }
+        if showsReplacement || session.dataEditor != nil { return "anchor.Select" }
+        if session.pasteOptionsShown { return "anchor.Paint" }
+        switch session.toolWorkspace {
+        case .changedFiles:
+            return "overlay.tools"
+        case .search, .wiki, .bounds:
+            return "anchor." + key
+        case nil:
+            return "anchor." + (session.selectedPointerTool?.rawValue ?? "Select")
+        default:
+            return "anchor.Select"
+        }
+    }
     private var title: String {
         if session.dataEditor != nil { return "Data" }
         return key == "Select" ? "Selection" : key
     }
     private var hitFrames: [CGRect] {
-        Self.visibleFrames(frames).filter { $0.key.hasPrefix("anchor.") || $0.key.hasPrefix("control.") || $0.key.hasPrefix("overlay.context") }.map(\.value)
+        Self.visibleFrames(frames).filter { $0.key == "overlay.tools" || $0.key.hasPrefix("overlay.context") }.map(\.value)
+    }
+
+    private var floatingOrigin: Binding<CGPoint?>? {
+        if session.dataEditor != nil { return $dataPanelOrigin }
+        if session.toolWorkspace == .diagnostics { return $diagnosticsPanelOrigin }
+        if session.toolWorkspace == .projections { return $projectionPanelOrigin }
+        return nil
     }
 
     var body: some View {
         GeometryReader { geometry in
-            let available = max(80, geometry.size.height - top - 8)
-            let contextX = 8 + Self.railWidth + Self.gap
-            let panelY = top
+            let native = session.nativeToolAnchors
+            let anchorX = if let native { native[anchor] ?? native["toolbar"] } else { frames[anchor]?.minX }
+            let panelWidth = min(Appearance.panelWidth, max(1, geometry.size.width - 16))
+            let panelY = native == nil ? (frames["overlay.tools"]?.maxY ?? top + Appearance.controlHeight + 8) + 4 : top
             let panelAvailable = max(80, geometry.size.height - panelY - 8)
-            let fillsHeight = session.toolWorkspace == .history || session.dataEditor?.tab.fitsContent == false
-            let panelHeight =
-                fillsHeight || sceneTool && session.paintCatalogShown
-                ? panelAvailable : min(440, sceneTool && session.selectedPointerTool == .select ? panelAvailable : available)
+            let panelHeight = sceneTool && session.paintCatalogShown ? panelAvailable : min(440, panelAvailable)
             ZStack(alignment: .topLeading) {
-                ContentSizedScrollView(maximumHeight: available) { rail }
-                    .scrollIndicators(.hidden).frame(width: Self.railWidth)
-                    .workspaceToolFrame("overlay.tools").offset(x: 8, y: top)
-                if session.toolControlsShown && !session.isFlying && !(sceneTool && session.selectedPointerTool == .select) {
-                    panel(height: panelHeight)
-                        .frame(width: compactTool ? nil : Appearance.panelWidth).fixedSize(horizontal: compactTool, vertical: true)
-                        .background(Appearance.paper).border(Appearance.muted).contentShape(Rectangle())
-                        .workspaceToolFrame("overlay.context")
-                        .workspaceToolFrame(sceneTool ? "layout.context" : nil)
-                        .offset(
-                            x: contextX,
-                            y: panelY)
+                if native == nil { fallbackToolbar.offset(x: 8, y: top) }
+                if session.sidePanelsShown && session.toolControlsShown && !(sceneTool && session.selectedPointerTool == .select) {
+                    if let floatingOrigin {
+                        WorkspaceFloatingPanel(
+                            title: title, frameName: "overlay.context", viewport: geometry.size, preferredWidth: panelWidth,
+                            maximumHeight: session.dataEditor?.tab.fitsContent == false ? nil : 440,
+                            origin: floatingOrigin
+                        ) {
+                            closeButton
+                        } content: { size in
+                            panelContents(height: size.height)
+                        }.environment(\.pixelOverlayControls, false)
+                    } else if let anchorX {
+                        let x = Self.panelX(anchorX: anchorX, width: panelWidth, availableWidth: geometry.size.width)
+                        panel(height: panelHeight)
+                            .frame(width: compactTool ? nil : panelWidth).fixedSize(horizontal: compactTool, vertical: true)
+                            .background(Appearance.paper).border(Appearance.muted).contentShape(Rectangle())
+                            .workspaceToolFrame("overlay.context")
+                            .workspaceToolFrame(sceneTool ? "layout.context" : nil)
+                            .offset(x: x, y: panelY)
+                    }
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
@@ -164,53 +210,20 @@ struct WorkspaceToolDock: View {
         .onChange(of: key, initial: true) { _, value in session.prepareToolControls(context: value) }
     }
 
-    private var rail: some View {
-        VStack(spacing: Self.gap * 2) {
-            IconActionButton(
-                CommandIcon.fly.symbol, title: "Fly · Tab",
-                detail:
-                    "Explore the scene with the mouse and WASD; E and Q move up and down. Tab returns to editing. Selection, camera and pending edits stay with their tool.",
-                selected: session.isFlying, disabledReason: session.flyUnavailable
-            ) {
-                session.chooseFly()
-            }.accessibilityLabel("Fly").accessibilityAddTraits(session.isFlying ? .isSelected : [])
-                .workspaceToolFrame("anchor.Fly")
-            PointerTools(editing: editing, session: session, columns: 1, activated: { session.toolControlsShown = true }, includesNavigation: false).buttons
-                .environment(\.workspaceToolRailActive, false)
-            VStack(spacing: Self.gap) {
-                PointerTools(editing: editing, session: session, columns: 1, activated: { session.toolControlsShown = true }).navigationButtons
-                PixelActionGroup(columns: 1) {
-                    IconActionButton(
-                        CommandIcon.history.symbol, title: "History", detail: "Review the document's accepted actions and Undo or Redo.",
-                        enabled: session.canNavigateWorkspace, selected: session.toolWorkspace == .history
-                    ) {
-                        session.openTools(.history)
-                        session.toolControlsShown = true
-                    }.workspaceToolFrame("anchor.History")
-                    IconActionButton(
-                        CommandIcon.files.symbol, title: "Files", detail: "Inspect the document's files and available exports.",
-                        enabled: session.canNavigateWorkspace, selected: session.toolWorkspace == .files
-                    ) {
-                        session.openTools(.files)
-                        session.toolControlsShown = true
-                    }.workspaceToolFrame("anchor.Files")
-                    if jigsaw {
-                        IconActionButton(
-                            CommandIcon.jigsaw.symbol, title: "Jigsaw project", detail: "Inspect this pack and configure its local generator.",
-                            selected: session.toolControlsShown
-                        ) {
-                            session.toolControlsShown = true
-                        }.workspaceToolFrame("anchor.Jigsaw")
-                    }
-                }
-            }
-        }.buttonStyle(PixelButtonStyle(expands: true))
+    private var fallbackToolbar: some View {
+        let toolbar = WorkspaceToolbar(session: session, editing: editing)
+        return HStack(spacing: 8) {
+            toolbar.control(.tools)
+            toolbar.control(.sections)
+        }
+        .padding(4).background(Appearance.paper).border(Appearance.muted)
+        .environment(\.pixelOverlayControls, false).workspaceToolFrame("overlay.tools")
     }
 
     private var closeButton: some View {
         IconActionButton(
             CommandIcon.cancel.symbol, title: "Close " + title.lowercased() + " controls",
-            detail: "Return space to the scene. Accepted changes and pending input stay with their document."
+            detail: key == "Paste options" ? "Discard unapplied options." : "Return space to the scene."
         ) {
             session.closeToolControls()
         }
@@ -222,25 +235,28 @@ struct WorkspaceToolDock: View {
                 .environment(\.pixelOverlayControls, true).environment(\.workspaceToolFrameScope, "overlay.context.")
         } else {
             VStack(spacing: 0) {
-                if !session.replacementShown && session.toolWorkspace != .wiki {
+                let customHeader = showsReplacement || session.toolWorkspace == .wiki
+                if !customHeader {
                     HStack(spacing: 4) {
                         Text(title).font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                         if session.toolWorkspace == .history {
-                            HistoryActionCount(count: editing.statusModel.history.entries.count)
+                            HistoryActionCount(count: editing.statusModel.history.recordedActions.count)
                         }
                         closeButton
                     }.padding(Appearance.panelPadding)
                 }
-                panelContents(height: session.replacementShown || session.toolWorkspace == .wiki ? height : max(44, height - 44))
+                panelContents(height: customHeader ? height : max(44, height - 44))
             }.environment(\.pixelOverlayControls, false).environment(\.workspaceToolRailActive, true)
         }
     }
 
     @ViewBuilder private func panelContents(height: CGFloat) -> some View {
-        if session.replacementShown {
+        if session.toolWorkspace == .history {
+            ToolWorkspace(session: session, editing: editing, section: .history, maximumHeight: height).frame(maxHeight: height)
+        } else if showsReplacement {
             ReplaceSelectionPanel(session: session, editing: editing, maximumHeight: height)
-        } else if session.copyOptionsShown {
-            CopyPlacementOptionsPanel(session: session, editing: editing, maximumHeight: height)
+        } else if session.pasteOptionsShown {
+            PasteOptionsPanel(session: session, editing: editing, maximumHeight: height)
         } else if let context = session.dataEditor {
             DataWorkspace(session: session, editing: editing, players: session.players, context: context, maximumHeight: height)
                 .id(context.id).frame(maxHeight: height)

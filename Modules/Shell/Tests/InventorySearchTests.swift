@@ -47,7 +47,7 @@ final class InventorySearchTests: XCTestCase {
         XCTAssertTrue(matches.contains { $0.identity == "mod:diamond_tool" })
     }
 
-    func testPassengerInventoryIsFoundOnceAndPointsToItsRootOwner() throws {
+    func testPassengerInventoryIsFoundOnceAndPointsToThePassenger() throws {
         let passenger = NBT.compound([
             "id": .string("minecraft:zombie"), "UUID": .ints([5, 6, 7, 8]),
             "Pos": .list(type: 6, [.double(2), .double(1), .double(2)]), "HandItems": .list(type: 10, [item()]),
@@ -63,8 +63,8 @@ final class InventorySearchTests: XCTestCase {
             address: point.column, dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: entities, blockEntities: [object])
         let result = try ObjectSearch.search([column], text: "diamond", kind: .inventory)
         XCTAssertEqual(result.total, 2)
-        XCTAssertEqual(result.matches.last?.entity?.data, root)
-        XCTAssertEqual(result.matches.last?.item?.pathText, "Passengers[0].HandItems[0]")
+        XCTAssertEqual(result.matches.last?.entity?.data, passenger)
+        XCTAssertEqual(result.matches.last?.item?.pathText, "HandItems[0]")
         let excluded = try ObjectSearch.search([column], text: "diamond", kind: .inventory, region: BlockSelection(point, point), cells: [])
         XCTAssertEqual(excluded.total, 0)
     }

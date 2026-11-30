@@ -67,11 +67,11 @@ final class DefaultBlockEntityFillTests: XCTestCase {
         }
     }
 
-    func testHollowAndPerCellFillsDoNotAttachBlockDataToAirOrOrdinaryBlocks() throws {
+    func testShellClearingAndPerCellFillsDoNotAttachBlockDataToAirOrOrdinaryBlocks() throws {
         let chest = try BlockCatalog.resolve("chest")
         let stone = try BlockCatalog.resolve("stone")
         let selection = BlockSelection(.init(x: -3, y: -3, z: -3), point)
-        let hollow = RegionEdit(selection: selection, state: chest, shape: .hollow)
+        let hollow = RegionEdit(selection: selection, state: chest, shape: .shell, clearInside: true)
         let changes = try BlockFill.changes(in: column(), edit: hollow)
         XCTAssertEqual(objects(changes).count, 26)
         XCTAssertNil(objects(changes)[.init(x: -2, y: -2, z: -2)])

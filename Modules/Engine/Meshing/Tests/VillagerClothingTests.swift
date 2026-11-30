@@ -36,17 +36,15 @@ final class VillagerClothingTests: XCTestCase {
                                 address: .init(x: 0, z: 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: [entity])
                             let empty = TerrainPacket(
                                 address: column.address, opaque: [], translucent: [], minimumY: 0, maximumY: 16, sourceFingerprint: 0, approximateStates: [])
-                            for animated in [false, true] {
-                                let packet = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column, animate: animated)
-                                let actual = Set(
-                                    packet.objects.compactMap { quad in
-                                        Self.texture(
-                                            (quad.geometry.uv0 + quad.geometry.uv1 + quad.geometry.uv2 + quad.geometry.uv3) / 4, models: models,
-                                            choices: expected)
-                                    })
-                                XCTAssertEqual(actual, expected, context + ", animated=\(animated)")
-                                XCTAssertTrue(packet.issues.isEmpty, context)
-                            }
+                            let packet = try ObjectMesher(library: models, materials: materials).attach(to: empty, column: column)
+                            let worldTextures = Set(
+                                packet.objects.compactMap { quad in
+                                    Self.texture(
+                                        (quad.geometry.uv0 + quad.geometry.uv1 + quad.geometry.uv2 + quad.geometry.uv3) / 4, models: models,
+                                        choices: expected)
+                                })
+                            XCTAssertEqual(worldTextures, expected, context)
+                            XCTAssertTrue(packet.issues.isEmpty, context)
                             let mesh = try SurfaceMesh.build(entity: entity, materials: materials)
                             let actual = Set(mesh.faces.compactMap { Self.texture($0.uv.reduce(.zero, +) / 4, models: models, choices: expected) })
                             XCTAssertEqual(actual, expected, context)

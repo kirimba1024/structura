@@ -33,10 +33,10 @@ public final class ExtractSavedLook {
         out.writeInt(code.length); out.write(code); out.writeShort(0); out.writeShort(0);
     }
     static void value(Object entity, String field, float value) throws Exception {
-        ExtractEntityLocomotion.field(entity.getClass(), field).setFloat(entity, value);
+        NativePoseEntity.field(entity.getClass(), field).setFloat(entity, value);
     }
     static void start(Object entity, String field, int tick) throws Exception {
-        Object state = ExtractEntityLocomotion.field(entity.getClass(), field).get(entity);
+        Object state = NativePoseEntity.field(entity.getClass(), field).get(entity);
         Class.forName("bsm").getMethod("a", int.class).invoke(state, tick);
     }
     static void saved(Object entity, Object model, Pose pose) throws Exception {
@@ -64,7 +64,7 @@ public final class ExtractSavedLook {
             case "camel" -> {
                 type.getMethod("a", long.class).invoke(entity, flags == 1 ? -1234L : 1234L);
                 if ((Boolean)type.getMethod("gn").invoke(entity) != (flags == 1)) throw new IllegalStateException("Camel flag mismatch");
-                start(entity, "cl", 0); if (flags == 1) start(entity, "cj", -64);
+                if (flags == 1) start(entity, "cj", -64);
             }
             case "armadillo" -> {
                 String state = new String[]{"idle", "scared", "rolling", "unrolling"}[flags];
@@ -80,17 +80,17 @@ public final class ExtractSavedLook {
                 Object custom = rotation.getConstructor(float.class, float.class, float.class).newInstance(20f, 30f, 40f);
                 String[] fields = {"ch", "ci", "cj", "ck", "cl", "cm"}, defaults = {"bQ", "bR", "bS", "bT", "bU", "bV"};
                 for (int i = 0; i < fields.length; i++) {
-                    Object value = flags == 1 && (i == 0 || i == 2 || i == 5) ? custom : ExtractEntityLocomotion.field(type, defaults[i]).get(null);
-                    ExtractEntityLocomotion.field(type, fields[i]).set(entity, value);
+                    Object value = flags == 1 && (i == 0 || i == 2 || i == 5) ? custom : NativePoseEntity.field(type, defaults[i]).get(null);
+                    NativePoseEntity.field(type, fields[i]).set(entity, value);
                 }
             }
         }
     }
     public static void main(String[] args) throws Exception {
         Class.forName("ab").getMethod("a").invoke(null); Class.forName("akt").getMethod("a").invoke(null);
-        ExtractEntityIdle.part = Class.forName("fyk"); ExtractEntityIdle.definitions = (Map<?, ?>)Class.forName("fyh").getMethod("a").invoke(null);
+        NativeModelParts.part = Class.forName("fyk"); NativeModelParts.definitions = (Map<?, ?>)Class.forName("fyh").getMethod("a").invoke(null);
         Field access = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe"); access.setAccessible(true);
-        ExtractEntityLocomotion.memory = access.get(null); ExtractEntityLocomotion.allocate = ExtractEntityLocomotion.memory.getClass().getMethod("allocateInstance", Class.class);
+        NativePoseEntity.memory = access.get(null); NativePoseEntity.allocate = NativePoseEntity.memory.getClass().getMethod("allocateInstance", Class.class);
         Class<?> wolf = wolfType();
         List<Pose> poses = new ArrayList<>();
         for (String kind : new String[]{"horse", "donkey", "mule", "skeleton_horse", "zombie_horse"}) poses.add(new Pose(kind, kind.equals("donkey") || kind.equals("mule") ? "fuy" : "fvv", 0));
@@ -101,34 +101,34 @@ public final class ExtractSavedLook {
         Set<String> selected = Set.of("head", "head_parts", "real_head", "hat", "left_ear", "right_ear", "body", "root", "nose", "upper_beak", "lower_beak", "feather");
         for (Pose pose : poses) for (boolean baby : new boolean[]{false, true}) for (float yaw : new float[]{-120, 0, 120}) for (boolean inverted : new boolean[]{false, true}) {
             String name = pose.kind() + "_" + pose.flags() + "_baby_" + baby + "_yaw_" + (int)yaw + "_inverted_" + inverted;
-            ExtractEquippedIdle.Kind kind = ExtractEquippedIdle.kind(pose.kind()); Class<?> type = Class.forName(pose.model());
-            Object root = ExtractEntityIdle.root(pose.kind()), model = type.getConstructor(ExtractEntityIdle.part).newInstance(root);
+            NativeEntityEquipment.Kind kind = NativeEntityEquipment.kind(pose.kind()); Class<?> type = Class.forName(pose.model());
+            Object root = NativeModelParts.root(pose.kind()), model = type.getConstructor(NativeModelParts.part).newInstance(root);
             type.getField("e").setBoolean(model, baby);
-            Object entity = pose.kind().equals("wolf") ? ExtractEntityLocomotion.allocate.invoke(ExtractEntityLocomotion.memory, wolf) : ExtractEntityLocomotion.entity(kind.entity(), pose.kind(), 0, false);
+            Object entity = pose.kind().equals("wolf") ? NativePoseEntity.allocate.invoke(NativePoseEntity.memory, wolf) : NativePoseEntity.entity(kind.entity());
             Class<?> entityType = Class.forName("bsr");
             for (Field field : entityType.getDeclaredFields()) if (!Modifier.isStatic(field.getModifiers()) && field.getType() == Class.forName("bsx")) {
                 field.setAccessible(true); field.set(entity, kind.value());
             }
             if (entityType.getMethod("am").invoke(entity) != kind.value()) throw new IllegalStateException("EntityType mismatch");
-            Object vehicle = ExtractEntityLocomotion.allocate.invoke(ExtractEntityLocomotion.memory, ExtractEquippedIdle.kind("horse").entity());
-            ExtractEntityLocomotion.field(entityType, "q").set(entity, vehicle);
+            Object vehicle = NativePoseEntity.allocate.invoke(NativePoseEntity.memory, NativeEntityEquipment.kind("horse").entity());
+            NativePoseEntity.field(entityType, "q").set(entity, vehicle);
             boolean riding = (Boolean)entityType.getMethod("bS").invoke(entity);
             if (!riding || entityType.getMethod("dc").invoke(entity) != vehicle) throw new IllegalStateException("Passenger mismatch");
             type.getField("d").setBoolean(model, riding);
-            ExtractEntityLocomotion.field(entityType, "aG").setBoolean(entity, true);
+            NativePoseEntity.field(entityType, "aG").setBoolean(entity, true);
             float savedBody = pose.kind().equals("shulker") ? 0 : yaw;
-            for (String field : new String[]{"aY", "aZ"}) ExtractEntityLocomotion.field(Class.forName("btn"), field).setFloat(entity, savedBody);
-            for (String field : new String[]{"ba", "bb"}) ExtractEntityLocomotion.field(Class.forName("btn"), field).setFloat(entity, yaw);
-            for (String field : new String[]{"P", "aE"}) ExtractEntityLocomotion.field(entityType, field).setFloat(entity, 30);
+            for (String field : new String[]{"aY", "aZ"}) NativePoseEntity.field(Class.forName("btn"), field).setFloat(entity, savedBody);
+            for (String field : new String[]{"ba", "bb"}) NativePoseEntity.field(Class.forName("btn"), field).setFloat(entity, yaw);
+            for (String field : new String[]{"P", "aE"}) NativePoseEntity.field(entityType, field).setFloat(entity, 30);
             if ((Float)entityType.getMethod("dG").invoke(entity) != 30f) throw new IllegalStateException("Pitch field mismatch");
             saved(entity, model, pose);
             float bodyYaw = ExtractRidingPose.body(yaw, 0), headYaw = yaw - bodyYaw;
-            ExtractEntityLocomotion.method(type, 4).invoke(model, entity, 0f, 0f, 0f);
-            ExtractEntityLocomotion.method(type, 6).invoke(model, entity, 0f, 0f, 0f, inverted ? -headYaw : headYaw, inverted ? -30f : 30f);
+            NativePoseEntity.method(type, 4).invoke(model, entity, 0f, 0f, 0f);
+            NativePoseEntity.method(type, 6).invoke(model, entity, 0f, 0f, 0f, inverted ? -headYaw : headYaw, inverted ? -30f : 30f);
             JsonObject profile = new JsonObject(); profile.addProperty("kind", pose.kind()); profile.addProperty("model", pose.model()); profile.addProperty("flags", pose.flags());
             profile.addProperty("baby", baby); profile.addProperty("yaw", yaw); profile.addProperty("pitch", 30); profile.addProperty("bodyYaw", bodyYaw);
             profile.addProperty("headYaw", headYaw); profile.addProperty("inverted", inverted); profiles.add(name, profile);
-            JsonObject all = new JsonObject(), parts = new JsonObject(); ExtractEntityIdle.capture(root, "", all);
+            JsonObject all = new JsonObject(), parts = new JsonObject(); NativeModelParts.capture(root, "", all);
             for (Map.Entry<String, JsonElement> entry : all.entrySet()) {
                 String[] path = entry.getKey().split("/");
                 if (entry.getKey().isEmpty() || selected.contains(path[path.length - 1])) parts.add(entry.getKey(), entry.getValue());

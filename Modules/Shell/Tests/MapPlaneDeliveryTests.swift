@@ -74,6 +74,32 @@ import XCTest
         XCTAssertNil(fixture.plane.content)
         await fixture.finish()
     }
+
+    func testLateInvalidationPreservesTheNewerPendingPlane() async throws {
+        let fixture = try MapPlaneDeliveryFixture()
+        defer { fixture.remove() }
+        try await fixture.prepare()
+        var frames: [MapFrame] = []
+        let materials = MaterialLibrary(textures: [], layers: [:])
+        let map = WorldMap(store: fixture.store, materials: materials, localPresentation: true) { frames.append($0) }
+        let view = await fixture.document.snapshot()
+        let began = expectation(description: "Decoding worker occupied")
+        let blocked = fixture.blockDecoding(began)
+        defer { fixture.release.signal() }
+        await fulfillment(of: [began], timeout: 3)
+        await map.update(geometry: fixture.geometry(8), view: view, revision: 1, includeMarkers: false)
+        try await fixture.waitForQueuedRestore()
+        await map.update(geometry: fixture.geometry(14), view: view, revision: 3, includeMarkers: false)
+        await map.invalidate(revision: 2)
+        fixture.release.signal()
+        try await blocked.value
+        await map.waitUntilIdle()
+        XCTAssertEqual(frames.map(\.revision), [3])
+        XCTAssertEqual(frames.last?.geometry?.plane, 14)
+        XCTAssertTrue(frames.last?.isComplete == true)
+        await map.finish()
+        await fixture.finish()
+    }
 }
 
 @MainActor private final class MapPlaneDeliveryFixture {
@@ -115,12 +141,13 @@ import XCTest
         }
     }
 
-    func start(_ coordinate: Int, mode: MapMode = .projection) {
-        let geometry = MapGeometry(
+    func geometry(_ coordinate: Int, mode: MapMode = .projection) -> MapGeometry {
+        MapGeometry(
             bounds: BlockSelection(.zero, .init(x: 15, y: 15, z: 15)),
             projection: .north, mode: mode, plane: coordinate, startsAtPlane: mode == .projection)
-        plane.update(geometry, force: true)
     }
+
+    func start(_ coordinate: Int, mode: MapMode = .projection) { plane.update(geometry(coordinate, mode: mode), force: true) }
 
     func waitForQueuedRestore() async throws {
         let deadline = Date(timeIntervalSinceNow: 3)

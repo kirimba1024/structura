@@ -1,0 +1,530 @@
+{
+  "format": 1,
+  "kind": "static-semantic-boundaries-audit",
+  "date": "2026-11-22",
+  "head": "4a13e5b73c7fc6951e077222aac7675564daa7c8",
+  "snapshot": {
+    "sha256": "4fd3cbb7f994e808ebe4325199b2b458c1b1e6fcfcd1f83642209d82d64b8e1e",
+    "definition": "SHA-256 of UTF-8 sorted records: relative path + NUL + file SHA-256 + LF",
+    "roots": [
+      "Modules",
+      "App",
+      "tools",
+      "Structura.xcodeproj"
+    ],
+    "extra_files": [
+      "dev"
+    ],
+    "extensions": [
+      ".swift",
+      ".metal",
+      ".h",
+      ".c",
+      ".m",
+      ".mm",
+      ".cpp",
+      ".py",
+      ".sh",
+      ".java",
+      ".pbxproj"
+    ],
+    "excluded_path_parts": [
+      ".build",
+      "__pycache__"
+    ],
+    "code_diff_sha256": "6e15b8e44767c4931feb3a5bed809887f76eabb4916a94cdce03771f35e8c647",
+    "changed_during_audit_and_reviewed": [
+      "Modules/Engine/Rendering/Sources/MetalRenderer.swift",
+      "Modules/Shell/Tests/AtmosphereRenderingTests.swift"
+    ]
+  },
+  "scope": {
+    "code_and_configuration_files": 1903,
+    "owners": 32,
+    "package_test_targets": 22,
+    "production_swift_files": 818,
+    "production_swift_lines": 106558,
+    "package_test_swift_files": 435,
+    "xcode_test_swift_files": 494,
+    "test_support_swift_files": 14
+  },
+  "coverage": [
+    {
+      "owner": "Analysis",
+      "swift_files": 15,
+      "swift_lines": 2086
+    },
+    {
+      "owner": "Assets",
+      "swift_files": 52,
+      "swift_lines": 7218
+    },
+    {
+      "owner": "Atlas",
+      "swift_files": 11,
+      "swift_lines": 2241
+    },
+    {
+      "owner": "AtlasCore",
+      "swift_files": 7,
+      "swift_lines": 1302
+    },
+    {
+      "owner": "AtlasPrototype",
+      "swift_files": 3,
+      "swift_lines": 366
+    },
+    {
+      "owner": "Batch",
+      "swift_files": 2,
+      "swift_lines": 353
+    },
+    {
+      "owner": "Concurrency",
+      "swift_files": 9,
+      "swift_lines": 850
+    },
+    {
+      "owner": "DataEditing",
+      "swift_files": 16,
+      "swift_lines": 2067
+    },
+    {
+      "owner": "DataUI",
+      "swift_files": 32,
+      "swift_lines": 4776
+    },
+    {
+      "owner": "Diagnostics",
+      "swift_files": 9,
+      "swift_lines": 1050
+    },
+    {
+      "owner": "Document",
+      "swift_files": 37,
+      "swift_lines": 4044
+    },
+    {
+      "owner": "Editing",
+      "swift_files": 54,
+      "swift_lines": 7618
+    },
+    {
+      "owner": "FileIO",
+      "swift_files": 6,
+      "swift_lines": 388
+    },
+    {
+      "owner": "Formats",
+      "swift_files": 45,
+      "swift_lines": 4943
+    },
+    {
+      "owner": "Inspection",
+      "swift_files": 6,
+      "swift_lines": 1215
+    },
+    {
+      "owner": "Jigsaw",
+      "swift_files": 6,
+      "swift_lines": 1359
+    },
+    {
+      "owner": "JigsawCore",
+      "swift_files": 14,
+      "swift_lines": 1969
+    },
+    {
+      "owner": "Maps",
+      "swift_files": 15,
+      "swift_lines": 1810
+    },
+    {
+      "owner": "MapsCore",
+      "swift_files": 27,
+      "swift_lines": 2745
+    },
+    {
+      "owner": "Meshing",
+      "swift_files": 84,
+      "swift_lines": 8618
+    },
+    {
+      "owner": "Minecraft",
+      "swift_files": 11,
+      "swift_lines": 247
+    },
+    {
+      "owner": "PixelUI",
+      "swift_files": 22,
+      "swift_lines": 1696
+    },
+    {
+      "owner": "RenderStyle",
+      "swift_files": 0,
+      "swift_lines": 0
+    },
+    {
+      "owner": "Rendering",
+      "swift_files": 20,
+      "swift_lines": 3890
+    },
+    {
+      "owner": "Shell",
+      "swift_files": 153,
+      "swift_lines": 25992
+    },
+    {
+      "owner": "Streaming",
+      "swift_files": 26,
+      "swift_lines": 3839
+    },
+    {
+      "owner": "TestSupport",
+      "swift_files": 14,
+      "swift_lines": 822
+    },
+    {
+      "owner": "Voxel",
+      "swift_files": 59,
+      "swift_lines": 6867
+    },
+    {
+      "owner": "Workshop",
+      "swift_files": 4,
+      "swift_lines": 666
+    },
+    {
+      "owner": "WorldFiles",
+      "swift_files": 33,
+      "swift_lines": 3603
+    },
+    {
+      "owner": "WorldModel",
+      "swift_files": 36,
+      "swift_lines": 2317
+    },
+    {
+      "owner": "WorldOracle",
+      "swift_files": 4,
+      "swift_lines": 423
+    }
+  ],
+  "confirmed_findings": [
+    "BOUND22-01",
+    "BOUND22-02",
+    "BOUND22-03",
+    "BOUND22-04",
+    "BOUND22-05",
+    "BOUND22-06",
+    "BOUND22-07",
+    "BOUND22-08",
+    "BOUND22-09"
+  ],
+  "candidates": [
+    "C01",
+    "C02"
+  ],
+  "report": "docs/proposals/2026-11-22-semantic-boundaries.md",
+  "method": [
+    "all-code inventory and SHA-256",
+    "all-target dependency and import/declaration scan",
+    "manual implementation tracing across owner boundaries",
+    "both product routes and GUI/batch source comparison",
+    "test/tool ownership review"
+  ],
+  "execution": {
+    "application_launched": false,
+    "swift_tests_run": false,
+    "gpu_run": false,
+    "worlds_modified": false,
+    "downloads": false
+  },
+  "checks": [
+    {
+      "command": [
+        "python3",
+        "tools/check-architecture.py"
+      ],
+      "pid": 22611,
+      "exit_code": 0,
+      "seconds": 6.783,
+      "output": "Architecture boundaries passed for 818 Swift files; 0 known references, 0 cyclic groups"
+    },
+    {
+      "command": [
+        "python3",
+        "tools/agent-map.py",
+        "--check"
+      ],
+      "pid": 22612,
+      "exit_code": 0,
+      "seconds": 0.267,
+      "output": ""
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--check",
+        "--",
+        "docs/plan.md",
+        "docs/proposals/README.md",
+        "docs/proposals/2026-11-22-semantic-boundaries.md",
+        "docs/decisions/0674-semantic-boundaries-and-minimalism.md",
+        "docs/decisions/README.md",
+        "measurements/semantic-boundaries-audit-2026-11-22.json"
+      ],
+      "pid": 22613,
+      "exit_code": 0,
+      "seconds": 0.01,
+      "output": ""
+    },
+    {
+      "command": [
+        "documentation-links-and-audit-consistency"
+      ],
+      "pid": 22610,
+      "exit_code": 0,
+      "output": "818 local links checked; all 32 owners and 9 finding IDs checked; passed"
+    },
+    {
+      "command": [
+        "python-ast-scan",
+        "tools/**/*.py"
+      ],
+      "pid": 22610,
+      "exit_code": 0,
+      "output": "90 Python files parsed; no production imports of test modules found in the audit pass"
+    }
+  ],
+  "snapshot_pid": 22582,
+  "verification_pid": 22610,
+  "source_snapshot_unchanged_during_verification": true,
+  "documentation_sha256": {
+    "docs/plan.md": "541d4e42e40ea745639f94405c8b2f8126964a97c0d6e19fdf2d7077dd4abb2f",
+    "docs/proposals/README.md": "84531bc21e22dd77ba422abfbe6758de15a1dfc44cda834831e34dedef96a968",
+    "docs/proposals/2026-11-22-semantic-boundaries.md": "2baf9cfed3b4b086ffeaff80d32f7607dba618ee2ca0ef2ac4584d48dbb23061",
+    "docs/decisions/0674-semantic-boundaries-and-minimalism.md": "d1f51380dc1c8c49e9fb44653061dd57a569011cec017ff7f19ce4988ba7d681",
+    "docs/decisions/README.md": "86e36cc5a470bb5e5eda46daba7e15fc094afa2a7b95830c6416c81285b27ea4"
+  },
+  "local_implementation": {
+    "date": "2026-11-22",
+    "scope": [
+      "BOUND22-01: shared selection Properties label, block and region menu routing",
+      "macOS menu order: View before custom menus",
+      "documentation: numerical analysis in values, form/template sessions in interface"
+    ],
+    "head": "c1d14fbfb861e3a5ba743a64c6e6c313b610bd74",
+    "code_files_sha256": {
+      "Modules/Shell/Sources/App/ApplicationMenu.swift": "3601ff16d6f783e02008103169b2be86ff50e84b58a2aed725ac195e977287d6",
+      "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "5a6548cd332b1076b289d9158602f217f55c6567687a7302b35df0f393935e83",
+      "Modules/Shell/Tests/WorkspaceNavigationTests.swift": "c44a975fe8abeea3bebd43ac0ffb34ce4e4a195f23f603de03a11148fe4efd2b",
+      "Modules/Shell/Tests/WorkbenchRegressionTests.swift": "8068ee167340b684cb98e71bf5ee1a12a88f5584f4d05fa0661c499bd143b0aa"
+    },
+    "code_diff_sha256": "31da53c702edb96ba5130c6e2db783d5663acde9d99da73d3a14d746c97095f7",
+    "command": "./dev test WorkspaceNavigationTests WorkbenchRegressionTests/testNativeMenuHasAllWorkspaceCommandsWithoutAnInnerFileMenu SelectionInformationAndDataTests/testSingleRegionAndGroupUseOneDataScopeAcrossAllTabsAndBulkInventoryHasNoEntityPicker",
+    "runner_pid": 25572,
+    "test_pid": 25587,
+    "run_report": "build/dev/runs/20261122T115840.405074Z-103064/run.json",
+    "log": "build/dev/runs/20261122T115840.405074Z-103064/tests.log",
+    "result": "passed",
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 9,
+      "passedTests": 9,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "seconds": 21.903,
+    "source_sha256": "a303c488de6851a5fadb12ee68014938d450568ab0a7eaa2fa10531f5f6bcfc7",
+    "sources_unchanged": true,
+    "successful_xcresult_removed": true,
+    "environment_retry": {
+      "first_report": "build/dev/runs/20261122T115816.489065Z-e2a3b4/run.json",
+      "reason": "sandbox prevented Swift/Xcode cache writes before compilation; same command rerun with required access; no separate cache"
+    },
+    "static_checks": {
+      "git_diff_check": "passed",
+      "agent_map_check": "passed",
+      "local_links": 156,
+      "missing_links_or_anchors": 0,
+      "plan_lines": 60,
+      "plan_bytes": 12226,
+      "swift_format_lint": "passed",
+      "architecture_text_preserved": true,
+      "tested_code_hashes_unchanged": true
+    },
+    "limits": [
+      "No GUI windows, live input, native Minecraft, ASan or Release run in this local block",
+      "Large responsibility transfers remain open in BOUND22 plan"
+    ]
+  },
+  "followup": {
+    "date": "2026-11-22",
+    "scope": "targeted concept/ownership followup; full inventory not repeated",
+    "findings": [
+      "BOUND22-10",
+      "BOUND22-11",
+      "BOUND22-12"
+    ],
+    "head": "c1d14fbfb861e3a5ba743a64c6e6c313b610bd74",
+    "code_files_sha256": {
+      "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "a098eca161c4a3282dfb582acb0144ea731897820d33c915e23eb844f87304d7",
+      "Modules/Features/Editing/Composition/PointerTools.swift": "1a444767c700a546b429e135fa67d272304e3821d74f7024dc87d6481a585c15",
+      "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "989bcb0580bde070fbc67eac58fa0fcff745441d3696dc3fccfbb5b1d4ea1c6e",
+      "Modules/Shell/Tests/WorkspaceEditorModeTests.swift": "9627eac4cbbcea1b7d40917d8e13504f172df7ed2f9c5de7e9a34f1ecaa65c41",
+      "Modules/Shell/Tests/WorkspaceContextTests.swift": "6ea8e8b20f9632996490679ed70f998b3f205d3918f01e249f68b8675018738c",
+      "Modules/Shell/Tests/PlacementIsolationTests.swift": "27e6216877821a231cba4211658a5929e51bc305fd3d403c850d85e636361461",
+      "Modules/Shell/Tests/GestureCompletionTests.swift": "75fe28a5f7fef5ef2476e58ccab81525fb57f3ba3c6b096dc73fbbec9ea0edad",
+      "Modules/Shell/Tests/SceneEditingRegressionTests.swift": "2676e57be3e8c07d21f52d5a8c63ff9b74ac5aab6a74a87e32a514eacea35c97",
+      "Modules/Shell/Tests/InterfaceTests.swift": "2e382b9bb6a425998358b4c160e476a94717f0c7f3f70a0b3dc199818596a87a",
+      "Modules/Shell/Tests/IsolateWorkspaceTests.swift": "7458d62dec625e00ce804dafb5bbf6e8f99578973eaeffbf2ca1ac44b58525e6",
+      "Modules/Shell/Tests/WeekendReviewTests.swift": "c155cef5b1f1e77f02691b860913fd89398d64c476eda89accc72b760bc4ba57",
+      "Modules/Shell/Tests/RenderingTests.swift": "f45635b91f6c8a9f9f02fe43ba3df1413e0116eab4f43e55dfc5c33257c6c5aa"
+    },
+    "code_diff_sha256": "7ee7d26d485b5ee6dc57d75793fa73c6608407dd4767adacf18c9bef4071c44c",
+    "command": "./dev test WorkspaceEditorModeTests/testEveryWorldToolTransitionHasOneActiveToolAndOneInputRoute WorkspaceEditorModeTests/testIsolateToolTransitionsKeepTheDocumentRoleAndReturnState WorkspaceEditorModeTests/testExplicitToolSearchAndFlightTransitionsKeepExactlyOneMode WorkspaceEditorModeTests/testIsolatedLateMouseUpCannotSelectAfterSwitchingAwayAndBack WorkspaceEditorModeTests/testJigsawToWikiAndSearchKeepTabFlightAndPickingWithoutClosingTheSidebar WorkspaceContextTests PlacementIsolationTests/testLateStructurePlacementCannotExitANewerSourceModeOrDiscardTheWorldsPreview GestureCompletionTests/testCopiedStructurePaintsContinuouslyInIsolateAndGrowsWithOneUndo SceneEditingRegressionTests/testEntityIsolationKeepsItsIdentityCoordinatesAndSource InterfaceTests/testIsolatedSelectionAndPaintPaletteKeepTheirOwnToolHighlighted IsolateWorkspaceTests/testIsolatedEntityOrbitsAndBuildsBesideItsSourceWithOneUndo WeekendReviewTests/testIsolateKeepsTheSourceAndHistoryOnReturn RenderingTests/testVolumeContinuationKeepsViewportClippingForFogAndGuides",
+    "runner_pid": 29969,
+    "test_pid": 29978,
+    "run_report": "build/dev/runs/20261122T124257.130546Z-1ee9af/run.json",
+    "log": "build/dev/runs/20261122T124257.130546Z-1ee9af/tests.log",
+    "result": "passed",
+    "tests": {
+      "result": "Passed",
+      "totalTestCount": 15,
+      "passedTests": 15,
+      "failedTests": 0,
+      "skippedTests": 0,
+      "testFailures": []
+    },
+    "seconds": 17.069,
+    "source_sha256": "a3acc352579a64db6f3c89be462b691924481017aa57e39be1bb3b868a58c658",
+    "sources_unchanged": true,
+    "successful_xcresult_removed": true,
+    "storage": {
+      "free_bytes": 213909217280,
+      "build_bytes": 13194977280,
+      "minimum_free_bytes": 32212254720,
+      "maximum_build_bytes": 21474836480
+    },
+    "attempts": [
+      {
+        "report": "build/dev/runs/20261122T122416.817393Z-e32beb/run.json",
+        "pid": 26920,
+        "status": "failed",
+        "source_sha256": "ae1c4197ec668a47f9e3cd29a65b88ef36100ed1bc35f1ce2af2834a610305b1",
+        "sources_unchanged": false,
+        "tests": {
+          "result": "unknown",
+          "totalTestCount": 0,
+          "passedTests": 0,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "reason_for_repeat": "compile: remaining test assertions used removed editorMode.isolate; migrated all consumers"
+      },
+      {
+        "report": "build/dev/runs/20261122T122817.196277Z-6649ca/run.json",
+        "pid": 27727,
+        "status": "failed",
+        "source_sha256": "e628324d76b30870afa4e1f4438899a371ad558e49ebfcc5fa32e12714f125a7",
+        "sources_unchanged": true,
+        "tests": {
+          "result": "unknown",
+          "totalTestCount": 0,
+          "passedTests": 0,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        },
+        "reason_for_repeat": "compile: stale VolumeOverlay.field call after concurrent 0676; retained clipping test with surface mesh"
+      },
+      {
+        "report": "build/dev/runs/20261122T123037.180054Z-00d3b7/run.json",
+        "pid": 27958,
+        "status": "failed",
+        "source_sha256": "a08f9cfc9bac967f666906fc32d26bc74ff3533a5c66db1039ace4edd15d10b1",
+        "sources_unchanged": true,
+        "tests": {
+          "result": "Failed",
+          "totalTestCount": 15,
+          "passedTests": 10,
+          "failedTests": 5,
+          "skippedTests": 0,
+          "testFailures": [
+            {
+              "failureText": "XCTAssertEqual failed: (\"Optional(WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 0, y: 0, z: 0), upper: WorldModel.BlockPosition(x: 7, y: 7, z: 7)))\") is not equal to (\"Optional(WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 0, y: 0, z: 0), upper: WorldModel.BlockPosition(x: 0, y: 0, z: 0)))\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 8,
+              "testIdentifierString": "WorkspaceContextTests/testEscapeClosesTheCurrentStepBeforeLeavingIsolation()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceContextTests/testEscapeClosesTheCurrentStepBeforeLeavingIsolation",
+              "testName": "testEscapeClosesTheCurrentStepBeforeLeavingIsolation()"
+            },
+            {
+              "failureText": "XCTAssertNil failed: \"Shell.DocumentSession\"",
+              "targetName": "StructuraTests",
+              "testIdentifier": 2,
+              "testIdentifierString": "InterfaceTests/testIsolatedSelectionAndPaintPaletteKeepTheirOwnToolHighlighted()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceTests/testIsolatedSelectionAndPaintPaletteKeepTheirOwnToolHighlighted",
+              "testName": "testIsolatedSelectionAndPaintPaletteKeepTheirOwnToolHighlighted()"
+            },
+            {
+              "failureText": "XCTAssertNil failed: \"Shell.DocumentSession\"",
+              "targetName": "StructuraTests",
+              "testIdentifier": 7,
+              "testIdentifierString": "WeekendReviewTests/testIsolateKeepsTheSourceAndHistoryOnReturn()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WeekendReviewTests/testIsolateKeepsTheSourceAndHistoryOnReturn",
+              "testName": "testIsolateKeepsTheSourceAndHistoryOnReturn()"
+            },
+            {
+              "failureText": "XCTAssertEqual failed: (\"Optional(WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 0, y: 0, z: 0), upper: WorldModel.BlockPosition(x: 7, y: 7, z: 7)))\") is not equal to (\"Optional(WorldModel.BlockSelection(lower: WorldModel.BlockPosition(x: 0, y: 0, z: 0), upper: WorldModel.BlockPosition(x: 0, y: 0, z: 0)))\")",
+              "targetName": "StructuraTests",
+              "testIdentifier": 9,
+              "testIdentifierString": "WorkspaceContextTests/testIsolationKeepsItsSourceContextThroughSaveReturnAndReopen()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceContextTests/testIsolationKeepsItsSourceContextThroughSaveReturnAndReopen",
+              "testName": "testIsolationKeepsItsSourceContextThroughSaveReturnAndReopen()"
+            },
+            {
+              "failureText": "XCTAssertTrue failed",
+              "targetName": "StructuraTests",
+              "testIdentifier": 10,
+              "testIdentifierString": "WorkspaceContextTests/testOpeningForEditingRequiresExplicitPlacementToCreateAGhostInTheSourceDocument()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceContextTests/testOpeningForEditingRequiresExplicitPlacementToCreateAGhostInTheSourceDocument",
+              "testName": "testOpeningForEditingRequiresExplicitPlacementToCreateAGhostInTheSourceDocument()"
+            }
+          ]
+        },
+        "reason_for_repeat": "runtime: working-volume/selection confusion reproduced; updated minimum-size, Escape/Paste and data-read scenarios against accepted contracts"
+      }
+    ],
+    "documentation": {
+      "data_contract_lines_before": 522,
+      "data_contract_lines_after": 281,
+      "new_contracts": [
+        "docs/product/structures.md",
+        "docs/product/models-and-animation.md"
+      ],
+      "preservation": "Original capture, working-space, New/Open/Save, brush and clipboard paragraphs retained; 134 model lines retained except two explicitly superseded by 0672; catalog groups reconciled with 0451; duplicate card dimensions/coordinates retained at UI owner"
+    },
+    "static_checks": {
+      "git_diff_check": "passed",
+      "swift_format_lint": "passed",
+      "agent_map_check": "passed",
+      "local_links": 513,
+      "missing_links_or_anchors": 0,
+      "plan_lines": 60,
+      "plan_bytes": 12244,
+      "tested_files_unchanged_after_run": true
+    },
+    "limits": [
+      "No new performance or usability measurements",
+      "No full code inventory rerun in followup",
+      "No full Debug, ASan, Release or live-input matrix",
+      "Other accepted renderer changes were preserved; only one stale test call migrated to unblock validation",
+      "Large transfers 02-09 remain in the plan; no new runtime module, cache, event bus or format added"
+    ]
+  }
+}

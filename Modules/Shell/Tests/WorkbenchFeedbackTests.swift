@@ -117,7 +117,7 @@ final class WorkbenchFeedbackTests: XCTestCase {
         let session = DocumentSession(options: try LaunchOptions([]))
         let terminated = expectation(description: "Quit")
         session.exit.terminate = { terminated.fulfill() }
-        session.exit.quit(save: false)
+        session.exit.quit()
         XCTAssertTrue(session.exit.closed)
         XCTAssertFalse(session.exit.busy)
         await fulfillment(of: [terminated], timeout: 2)

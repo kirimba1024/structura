@@ -37,6 +37,17 @@ import WorldModel
         }
     }
 
+    package static func setField(
+        current: @escaping @MainActor () -> String, update: @escaping @MainActor (String) -> Void,
+        tree: NBTTreeInput, properties: NBTPropertiesInputSession, inventory: InventoryInputSession, worker: WorkPool, player: Bool = false
+    ) async throws {
+        guard let field = tree.field else { return }
+        let prepared = try await prepare(current: current, tree: tree, properties: properties, inventory: inventory, worker: worker, player: player)
+        try Task.checkCancellation()
+        guard tree.field == field else { throw CancellationError() }
+        try prepared.accept(current: current, update: update)
+    }
+
     package static func prepare(
         current: @escaping @MainActor () -> String, tree: NBTTreeInput, properties: NBTPropertiesInputSession,
         inventory: InventoryInputSession, worker: WorkPool, player: Bool = false, typeBaseline: NBT? = nil

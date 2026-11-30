@@ -150,8 +150,8 @@ import XCTest
     }
 
     func testInvalidInputIsCountedAsADraftAndCannotBeDiscardedByAnOldConfirmation() async throws {
-        let drafts = NBTDraftSession()
-        let target = NBTDraftSession.Target.block(.zero)
+        let drafts = NBTEditInput()
+        let target = NBTEditInput.Target.block(.zero)
         let text = try SNBT.encode(.compound(["Items": .list(type: 10, [stack])]))
         let draft = drafts.install(target, revision: 0, text: text, reload: false)
         let editor = draft.inventory.editor(key: "Items", path: [], dataVersion: 3955)
@@ -288,7 +288,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testPlayerInputsSurviveProfileAndListChangesThenSaveAllIncludesThem() async throws {
+    func testProfileChangesCancelLocalInputAndSaveAllWritesOnlyAcceptedData() async throws {
         let scenario = try PlayerSaveScenario(nested: false)
         defer { scenario.remove() }
         let otherFile = scenario.file.deletingLastPathComponent().appendingPathComponent("22345678-1234-1234-1234-123456789abc.dat")
@@ -305,16 +305,16 @@ import XCTest
         inventory.countText = "9"
         ender.choose(4, entries: [4: root["EnderItems"]!.items[0]])
         ender.countText = "10"
+        try await players.acceptInventoryInput(for: scenario.player.id)
         let other = try XCTUnwrap(players.profiles.first { $0.id != scenario.player.id })
         await players.choose(other.id)
         let second = players.inventoryInput(for: other.id).editor(key: "Inventory", path: [], dataVersion: 3955)
         second.choose(3, entries: [3: root["Inventory"]!.items[0]])
         second.countText = "6"
-        XCTAssertEqual(players.dirtyCount, 2)
+        XCTAssertEqual(players.dirtyCount, 1)
         await players.reload()
-        XCTAssertTrue(players.inventoryInput(for: scenario.player.id) === first)
-        XCTAssertEqual(inventory.countText, "9")
-        XCTAssertEqual(second.countText, "6")
+        XCTAssertNil(players.inventoryInputs[scenario.player.id])
+        XCTAssertFalse(players.inventoryInput(for: other.id).hasChanges)
         var choices: [String?] = []
         let observation = players.$chosen.sink { choices.append($0) }
         defer { observation.cancel() }
@@ -327,7 +327,7 @@ import XCTest
         XCTAssertEqual(saved.player["Inventory"]?.items.first?["count"], .int(9))
         XCTAssertEqual(saved.player["EnderItems"]?.items.first?["count"], .int(10))
         XCTAssertEqual(saved.player["Inventory"]?.items.first?["components"]?["mod:custom"], .long(123))
-        XCTAssertEqual(records.first { $0.id == other.id }?.player["Inventory"]?.items.first?["count"], .int(6))
+        XCTAssertEqual(records.first { $0.id == other.id }?.player["Inventory"]?.items.first?["count"], .int(7))
     }
 
     func testUnsupportedProfileIsDisclosedAndCannotReachTheWriter() async throws {
@@ -353,7 +353,7 @@ import XCTest
         let count = await writes.count
         XCTAssertFalse(saved)
         XCTAssertEqual(count, 0)
-        XCTAssertTrue(players.status.contains("Draft editing only"))
+        XCTAssertTrue(players.status.contains("Read only"))
         XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
     }
 
@@ -382,7 +382,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testFailedAndCancelledOpenRetainTheDocumentDraftsAndViewUntilSuccessfulReplacement() async throws {
+    func testFailedAndCancelledOpenKeepTheActiveOperationUntilSuccessfulReplacement() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -395,8 +395,9 @@ import XCTest
         editing.choose(point, extending: false)
         editing.inspectBlock(reload: false)
         await editing.waitForAction()
-        editing.objectModel.objectNBT = editing.objectModel.objectNBT.replacingOccurrences(of: "99L", with: "101L")
         session.openDataEditor()
+        await editing.waitForAction()
+        editing.objectModel.objectNBT = editing.objectModel.objectNBT.replacingOccurrences(of: "99L", with: "101L")
         let context = session.dataEditor?.id
         _ = try await editing.document.fill(BlockSelection(.zero, .zero), with: BlockState(name: "minecraft:gold_block", properties: [:]), id: UUID())
         await editing.refreshStatus()
@@ -417,7 +418,7 @@ import XCTest
         XCTAssertTrue(session.editing === editing)
         XCTAssertTrue(session.maps === maps)
         XCTAssertEqual(session.title, title)
-        XCTAssertEqual(editing.objectModel.drafts.dirtyCount, 1)
+        XCTAssertEqual(editing.objectModel.dataInput.dirtyCount, 1)
         session.open(next, preparedMaterials: editing.exportMaterials)
         await session.waitForOpening()
         XCTAssertFalse(session.editing === editing)
@@ -446,8 +447,8 @@ private actor QualityWriteCounter {
     var session: DocumentSession { fixture.session }
     private let point = BlockPosition(x: 5, y: 1, z: 5)
     private var editing: EditingSession!
-    private var draft: NBTDraftSession.Draft!
-    private var pending: NBTDraftSession.Snapshot!
+    private var draft: NBTEditInput.Value!
+    private var pending: NBTEditInput.Snapshot!
     private var slot: InventorySlotSession!
 
     init() throws { fixture = try EditorFeedbackFixture() }
@@ -458,25 +459,28 @@ private actor QualityWriteCounter {
         editing.choose(point, extending: false)
         editing.inspectBlock(reload: false)
         await editing.waitForAction()
-        draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
+        draft = try XCTUnwrap(editing.objectModel.dataInput.current(.block(point)))
         slot = draft.inventory.editor(key: "Items", path: [], dataVersion: 3955)
         slot.choose(0, entries: [:])
         slot.item = "minecraft:diamond"
         slot.countText = "9"
-        XCTAssertTrue(editing.hasUnsavedChanges)
-        pending = try XCTUnwrap(editing.objectModel.drafts.pending.first)
+        XCTAssertFalse(editing.hasUnsavedChanges)
+        pending = try XCTUnwrap(editing.objectModel.dataInput.pending.first)
     }
 
     func reviewAndPreview() async throws {
         editing.choose(.zero, extending: false)
         editing.inspectBlock(reload: false)
         await editing.waitForAction()
-        editing.save()
-        XCTAssertEqual(session.sheet, .drafts)
-        session.reviewNBTDraft(pending)
+        XCTAssertNil(editing.objectModel.dataInput.current(.block(point)))
+        editing.choose(point, extending: false)
+        editing.inspectBlock(reload: false)
         await editing.waitForAction()
-        XCTAssertTrue(editing.blockInventoryInput === draft.inventory)
-        XCTAssertEqual(slot.countText, "9")
+        draft = try XCTUnwrap(editing.objectModel.dataInput.current(.block(point)))
+        slot = draft.inventory.editor(key: "Items", path: [], dataVersion: 3955)
+        slot.choose(0, entries: [:])
+        slot.item = "minecraft:diamond"
+        slot.countText = "9"
         editing.setApplyImmediately(true)
         editing.proposeNBT(immediately: false)
         await editing.waitForAction()
@@ -494,7 +498,7 @@ private actor QualityWriteCounter {
     private func verifyApplied(_ saved: CapturedSelection) {
         XCTAssertEqual(saved.value.objects.first?.data["Items"]?.items.first?["count"], .int(9))
         XCTAssertEqual(saved.value.objects.first?.data["CustomChest"], .long(99))
-        XCTAssertFalse(editing.objectModel.drafts.isDirty)
+        XCTAssertFalse(editing.objectModel.dataInput.isDirty)
     }
 
     func undo() async throws {

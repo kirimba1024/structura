@@ -60,9 +60,8 @@ extension DocumentSession {
         let selection = editing.selectionModel.targetVersion
         var playerRevision = owner.scenePlayer.revision
         let initialCamera = cameraPresentation
-        framing.cancel()
-        owner.framing.cancel()
-        framingMessage = nil
+        cancelFraming()
+        owner.cancelFraming()
         instanceNavigation.start { [weak self, weak owner, weak editing] ticket in
             guard let self, let owner, let editing else { return }
             @MainActor func current() -> Bool {

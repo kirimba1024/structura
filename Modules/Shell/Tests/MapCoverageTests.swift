@@ -16,7 +16,7 @@ import XCTest
 @testable import WorldModel
 
 final class MapCoverageTests: XCTestCase {
-    func testGPUSeparatesUnknownFromEmptyAndKeepsPartialKnownPixelsInEveryProjection() throws {
+    func testGPUUsesTheProjectionBackgroundAndKeepsPartialKnownPixels() throws {
         let renderer = try MapMetalRenderer(device: XCTUnwrap(MTLCreateSystemDefaultDevice()))
         let redPixel: [UInt8] = [220, 30, 20, 255]
         let red = Array(repeating: redPixel, count: 256).flatMap { $0 }
@@ -32,17 +32,20 @@ final class MapCoverageTests: XCTestCase {
                     let frame = MapFrame(
                         origin: .init(x: 0, z: 0), width: 4, pixels: pixels, loaded: 1, total: 2, geometry: geometry,
                         depths: [0, -1, 0] + Array(repeating: -1, count: 13), textures: textured ? grid : nil, known: known)
-                    let image = try renderer.snapshot(frame: frame, region: frame.region, width: 32, height: 32)
+                    let region = MapViewRegion(center: frame.region.center, span: 8, projection: projection, verticalSpan: 4)
+                    let image = try renderer.snapshot(frame: frame, region: region, width: 64, height: 32)
                     func pixel(_ x: Int) -> [UInt8] {
                         let start = (x + 4 * image.width) * 4
                         return Array(image.pixels[start..<(start + 4)])
                     }
-                    let unknown = pixel(4)
-                    let empty = pixel(12)
-                    let partial = pixel(20)
+                    let unknown = pixel(20)
+                    let empty = pixel(28)
+                    let partial = pixel(36)
+                    XCTAssertEqual(pixel(4), unknown)
                     XCTAssertEqual(unknown[0], unknown[1])
                     XCTAssertEqual(unknown[1], unknown[2])
-                    XCTAssertTrue((170...205).contains(unknown[0]))
+                    let shade = projection.depthAxis == 1 ? 188.0 : 255.0
+                    XCTAssertEqual(Double(unknown[0]), shade, accuracy: 1)
                     XCTAssertEqual(unknown[3], 255)
                     XCTAssertEqual(empty, [255, 255, 255, 255])
                     XCTAssertGreaterThan(partial[0], 200)
@@ -55,34 +58,42 @@ final class MapCoverageTests: XCTestCase {
         }
     }
 
-    @MainActor func testFallbackCanvasSeparatesUnknownFromEmptyAndRejectsStaleColor() async throws {
+    @MainActor func testCanvasUsesTheProjectionBackgroundAndKeepsItBehindMetal() async throws {
         let session = DocumentSession(options: try LaunchOptions(["--diagnostics", "off", "--no-cache"]))
         session.maps.shown = true
         session.maps.radius = 0.5
-        session.maps.pinnedCenter = SIMD3(16, 0, 16)
+        session.maps.pinnedCenter = SIMD3(repeating: 16)
         session.maps.creatures = .off
         session.maps.chunkGrid = false
-        let geometry = MapGeometry(bounds: .init(.zero, .init(x: 31, y: 0, z: 31)), projection: .top, mode: .surface, plane: 0)
         let known = Data((0..<1024).map { UInt8($0 % 32 < 16 ? 0 : 255) })
         let stale: [UInt8] = [220, 30, 20, 255]
         let transparent: [UInt8] = [0, 0, 0, 0]
         let pixels = Data((0..<1024).flatMap { $0 % 32 < 16 ? stale : transparent })
-        let frame = MapFrame(origin: .init(x: 0, z: 0), width: 32, pixels: pixels, loaded: 1, total: 2, geometry: geometry, known: known)
         let image = try XCTUnwrap(PixelImage.rgba(pixels, width: 32, height: 32))
-        let host = NSHostingView(
-            rootView: MapCanvas(session: session, frame: frame, image: image, projection: .top, usesMetal: false).frame(width: 128, height: 128))
-        host.frame = CGRect(x: 0, y: 0, width: 128, height: 128)
-        await waitForLayout(host)
-        let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
-        host.cacheDisplay(in: host.bounds, to: bitmap)
-        let unknown = try XCTUnwrap(bitmap.colorAt(x: bitmap.pixelsWide / 4, y: bitmap.pixelsHigh / 2)?.usingColorSpace(.sRGB))
-        let empty = try XCTUnwrap(bitmap.colorAt(x: bitmap.pixelsWide * 3 / 4, y: bitmap.pixelsHigh / 2)?.usingColorSpace(.sRGB))
-        XCTAssertEqual(unknown.redComponent, unknown.greenComponent, accuracy: 0.01)
-        XCTAssertEqual(unknown.greenComponent, unknown.blueComponent, accuracy: 0.01)
-        XCTAssertTrue((0.67...0.81).contains(unknown.redComponent))
-        XCTAssertGreaterThan(empty.redComponent, 0.98)
-        XCTAssertGreaterThan(empty.greenComponent, 0.98)
-        XCTAssertGreaterThan(empty.blueComponent, 0.98)
+        let presentations: [(OrthographicProjection, MapMode, CGFloat, Bool)] = [
+            (.top, .surface, 188, false), (.east, .projection, 255, false), (.north, .slice, 255, true),
+        ]
+        for (projection, mode, shade, usesMetal) in presentations {
+            session.maps.projection = projection
+            session.maps.mode = mode
+            let geometry = MapGeometry(
+                bounds: .init(.zero, .init(x: 31, y: 31, z: 31)), projection: projection, mode: mode, plane: 0)
+            let frame = MapFrame(origin: .init(x: 0, z: 0), width: 32, pixels: pixels, loaded: 1, total: 2, geometry: geometry, known: known)
+            let host = NSHostingView(
+                rootView: MapCanvas(session: session, frame: frame, image: image, projection: projection, usesMetal: usesMetal).frame(width: 128, height: 128))
+            host.frame = CGRect(x: 0, y: 0, width: 128, height: 128)
+            await waitForLayout(host)
+            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds, to: bitmap)
+            let unknown = try XCTUnwrap(bitmap.colorAt(x: bitmap.pixelsWide / 4, y: bitmap.pixelsHigh / 2)?.usingColorSpace(.sRGB))
+            let empty = try XCTUnwrap(bitmap.colorAt(x: bitmap.pixelsWide * 3 / 4, y: bitmap.pixelsHigh / 2)?.usingColorSpace(.sRGB))
+            XCTAssertEqual(unknown.redComponent, unknown.greenComponent, accuracy: 0.01)
+            XCTAssertEqual(unknown.greenComponent, unknown.blueComponent, accuracy: 0.01)
+            XCTAssertEqual(unknown.redComponent * 255, shade, accuracy: 2)
+            XCTAssertGreaterThan(empty.redComponent, 0.98)
+            XCTAssertGreaterThan(empty.greenComponent, 0.98)
+            XCTAssertGreaterThan(empty.blueComponent, 0.98)
+        }
         await session.shutdown()
     }
 

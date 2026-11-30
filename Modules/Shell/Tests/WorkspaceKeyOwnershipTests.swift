@@ -20,7 +20,8 @@ import XCTest
         let editing = try XCTUnwrap(session.editing)
         session.choosePointerTool(.paint)
         editing.retainClipboard(fixture.value)
-        session.pasteClipboard(usingOptions: true)
+        session.pasteClipboard()
+        editing.setPlacementCoordinate(.x, to: 0)
         await editing.previewWork.wait()
         let viewport = MetalViewport(session: session)
         let preview = editing.previewHistoryState

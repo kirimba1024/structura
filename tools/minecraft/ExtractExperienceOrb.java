@@ -35,20 +35,18 @@ public final class ExtractExperienceOrb {
         Field camera = dispatcher.getClass().getDeclaredField("k"); camera.setAccessible(true); camera.set(dispatcher, new Quaternionf());
         Field dispatch = Class.forName("gki").getDeclaredField("d"); dispatch.setAccessible(true); dispatch.set(renderer, dispatcher);
         Field value = entityType.getDeclaredField("i"); value.setAccessible(true);
-        Field age = Class.forName("bsr").getDeclaredField("ai"); age.setAccessible(true);
         Object output = Proxy.newProxyInstance(consumer.getClassLoader(), new Class<?>[]{consumer}, ExtractExperienceOrb::consume);
         Object source = Proxy.newProxyInstance(buffers.getClassLoader(), new Class<?>[]{buffers}, (proxy, method, inputs) -> output);
         Method render = rendererType.getMethod("a", entityType, float.class, float.class, pose, buffers, int.class);
         JsonArray samples = new JsonArray();
-        for (int xp : new int[]{-32768,0,1,2,3,6,7,16,17,36,37,72,73,148,149,306,307,616,617,1236,1237,2476,2477,32767})
-            for (int ticks : new int[]{0,1,5,20,200}) for (float partial : new float[]{0,0.25f,0.75f}) {
-                value.setInt(entity, xp); age.setInt(entity, ticks); vertices = new JsonArray();
-                try { render.invoke(renderer, entity, 0f, partial, pose.getConstructor().newInstance(), source, 0xf000f0); }
-                catch (InvocationTargetException error) { if (!(error.getCause() instanceof Captured)) throw error; }
-                if (vertices.size() != 4) throw new IllegalStateException("Incomplete native quad");
-                JsonObject sample = new JsonObject(); sample.addProperty("value", xp); sample.addProperty("ticks", ticks); sample.addProperty("partial", partial);
-                sample.addProperty("icon", (Integer)entityType.getMethod("s").invoke(entity)); sample.add("vertices", vertices); samples.add(sample);
-            }
+        for (int xp : new int[]{-32768,0,1,2,3,6,7,16,17,36,37,72,73,148,149,306,307,616,617,1236,1237,2476,2477,32767}) {
+            value.setInt(entity, xp); vertices = new JsonArray();
+            try { render.invoke(renderer, entity, 0f, 0f, pose.getConstructor().newInstance(), source, 0xf000f0); }
+            catch (InvocationTargetException error) { if (!(error.getCause() instanceof Captured)) throw error; }
+            if (vertices.size() != 4) throw new IllegalStateException("Incomplete native quad");
+            JsonObject sample = new JsonObject(); sample.addProperty("value", xp);
+            sample.addProperty("icon", (Integer)entityType.getMethod("s").invoke(entity)); sample.add("vertices", vertices); samples.add(sample);
+        }
         JsonObject result = new JsonObject(); result.addProperty("version", "1.21.1"); result.add("samples", samples);
         System.out.println("STRUCTURA_EXPERIENCE_ORB=" + result);
     }

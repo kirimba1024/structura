@@ -1,0 +1,1767 @@
+{
+  "task": "Аудит мерцаний, запоздалого показа и нестабильных переходов интерфейса",
+  "date": "2026-11-23",
+  "head": "d4a214d7ed4d8b8f9cce0ab3ae75b9fcadc38833",
+  "changes": "Первые три блока — аудит без изменения приложения. В reliability_followup исправлены FLICKER-08 и два выявленных при ревью пути отложенной навигации (13/14); прежние исходники probe и SHA сохранены в соответствующих разделах. Новый complexity_followup — аудит без изменения приложения: две воспроизведённые проблемы и пять привязанных к механизму кандидатов упрощения. Продолжение active goal: новый FLICKER-17 воспроизведён offscreen; прежние FLICKER-04/05/06 подтверждены управляемыми headless/Metal-проверками. FLICKER-18: воспроизведена порча reuse-порядка прозрачности после Preview/Cancel; локальная инвалидация BlendOrder и две постоянные регрессии исправляют её. Итог 5/5 на неизменном снимке. 25.11: FLICKER-03 подтверждён headless и исправлен; один атомарный CPU-допуск и явный GPU retry возвращают актуальный кадр. Итог 6/6 на неизменном снимке. 25.11: FLICKER-07 исправлен общей доставкой явных удалений с заменами; Undo/Redo роста проверены по GPU-пикселям, поздние результаты и отказ подготовки не нарушают атомарность. Итог 21/21 на неизменном снимке. 25.11: FLICKER-09 исправлен общей свежестью и возобновлением Preview; новый FLICKER-19 закрывает прямую приёмку после ошибки показа. Grow/Create columns публикуют собственный снимок. Текущий путь 21/21; более широкий совместный набор 32/32 до смены порядка подготовки геометрии. 25.11: FLICKER-12 реализован; 21/21 целевая проверка, включая 18 GPU-кадров, пройдены. Общий снимок изменён соседними тестами; итоговая проверка текущего дерева остаётся открытой. 25.11: новый FLICKER-20 воспроизведён на неизменном снимке: бюджет всей колонки скрывает свинью, individual/relit Preview рисуют её 42 грани. Это общий разрыв terrain/EntityPreview, включая новый путь F12; исправление и GPU-переходы открыты. 25.11: FLICKER-21 подтверждён восемью offscreen-кадрами на неизменном снимке: удаление кровати не обновляет неизменённого спящего villager в exact/accepted Preview (659 px), контроль с новой моделью и установленный terrain — 0 px. Общая причина связана с отдельными решениями о геометрии/зависимостях F12/20. 25.11: FLICKER-12/21 исправлены общим EntityContext у ObjectMesher: физический свет и блок кровати определяют построение и свежесть Preview. Соседний владелец, пассажиры, смерть/сон, exact/accepted/partial/install/Cancel/Undo/Redo — 44/44 на неизменном снимке. Бюджет всей колонки FLICKER-20 остаётся открытым. 25.11: FLICKER-01/02 fixed: ready hover survives the first same-target stamp and cold pin upload; confirmed miss clears the old target, and an old response cannot erase transformed content. Seven new regression methods; final selected suite 42/42 on an unchanged snapshot. F10/11/20 remain open. 25.11: FLICKER-20 extended by two Document/Metal transitions (22 frames, unchanged sources): changing one text_display makes the unchanged pig appear/disappear at terrain installation. Exact and accepted differ by 495 pixels in both directions; explicit neighbor correction and all other controls are zero. The repair needs whole-column admission dependencies, not only the edited root. 25.11: FLICKER-20 geometry repair shares prepared whole-column admission for single/group/block Preview and bounded transient text quads. 77/77 Debug and 77/77 ASan pass; 22 corrected frames per run. Dense Debug preparation improves about 3.7x to 0.37 s but remains costly. Shared unrelated source edits prevent certifying an unchanged final tree; F20 remains partial/open. 25.11: F20 repeated-pose repair retains exact input/admission values within 16 MiB, without mesh retention. The dense 32-pose sample builds admission once and performs no full after-column rebuild: 4.19 ms median versus 418.68 ms full reference, 162756 accounted bytes. Current-plus-latest drops stale publication; Cancel/retirement and changed-cost/motion/passenger/duplicate paths are tested. 89 Debug + 89 ASan + 89 final Debug passed, with 33 new frames each. Unrelated shared source changes still leave the whole-tree gate open.",
+  "verification": {
+    "command": "test PlacementVisualContinuityAuditTests",
+    "pid": 66391,
+    "seconds": 10.433,
+    "report": "build/dev/runs/20261123T085732.771032Z-484d4d/run.json",
+    "log": "<PROJECT>/build/dev/runs/20261123T085732.771032Z-484d4d/package-tests.log",
+    "tests": {
+      "result": "Failed",
+      "totalTestCount": 2,
+      "passedTests": 0,
+      "failedTests": 2,
+      "skippedTests": 0,
+      "assertionFailures": 4,
+      "testFailures": [
+        {
+          "testIdentifierString": "-[EditingTests.PlacementVisualContinuityAuditTests testReadyCopyPreviewSurvivesMouseDownUntilItsReplacementIsReady]",
+          "failureText": "Test case failed; see full log"
+        },
+        {
+          "testIdentifierString": "-[EditingTests.PlacementVisualContinuityAuditTests testStampHoverMissInvalidatesThePreviousSurfacePreview]",
+          "failureText": "Test case failed; see full log"
+        }
+      ]
+    },
+    "source_sha256_at_run": "ed9cf742c35d36a2dc7e5aa0afd22ea62951f7bb5678a3ea6051d068b691b812",
+    "sources_unchanged": false,
+    "changed_sources_during_run": [
+      "Modules/Shell/Tests/PlacementBugHuntTests.swift"
+    ],
+    "snapshot_note": "Во время прогона другой процесс изменил Shell/Tests/PlacementBugHuntTests.swift. Затронутые здесь Editing-исходники и файл probe в changed_sources отсутствуют. Это воспроизведение двух дефектов, не итоговая зелёная проверка всего рабочего дерева.",
+    "initial_attempt": {
+      "report": "build/dev/runs/20261123T085700.300121Z-22fb2b/run.json",
+      "result": "Остановлен до компиляции: sandbox запретил запись в общий clang ModuleCache. Единственный повтор выполнен с доступом к общему кэшу."
+    },
+    "scope": "Только два package/XCTest-сценария Editing; без окна, GPU, приложения и записи миров."
+  },
+  "source_hashes_sha256": {
+    "Modules/Features/Editing/Sources/EditingStampStroke.swift": "2b911089b6601c82c2e7f569d79b7e4c1b09bdb8760d8402aa35f08631cad35c",
+    "Modules/Features/Editing/Sources/PlacementSession.swift": "e3c0fd904a037db3650d19dbc4588b9e53b1174e8c1215bc65a871c60ca04c4f",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "197fc5714576646e9305fbe4e6a7b717eb767149156dea72cf9bf97cc4509526",
+    "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+    "Modules/Shell/Sources/App/MetalViewport.swift": "0fe6ae7666dd7561570adb9e2885d6e2f19ea53dc98830358112908dc894df9d",
+    "Modules/UI/PixelUI/Sources/MetalSurface.swift": "424da38d02e2b22dc070d2d90bc7784c81a3fc1e2cd9131791c895c01629fe3d",
+    "Modules/Shell/Sources/App/CameraEnvironment.swift": "ac10de8a2a2929c9cd08d4915ab1a1623b7124a5c202817884e9093242c0ebb7",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "e48e9b557a2e8bd72639db06b615335b50ed87f55c11d15d339dcb6f0bacce04",
+    "Modules/Shell/Sources/App/EffectPlayback.swift": "33e838e35309ba05bbd00d1a4831dcce8b6eca566369e98da7eb5f25a563d208",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "a098eca161c4a3282dfb582acb0144ea731897820d33c915e23eb844f87304d7",
+    "Modules/Shell/Sources/App/ScenePalette.swift": "1074f31fa803d60cf35b99db6e1bc92ace7784934247b62f629bf2a0b6545a5d",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "226223155a9f6b7e38cef34b48af06b522faa1ba4b7b76cf9692e98c5c2d382c"
+  },
+  "findings": [
+    {
+      "id": "FLICKER-01",
+      "status": "fixed_regression_verified",
+      "severity": "P2",
+      "title": "Готовый призрак копии снимается в начале мазка",
+      "source": "Modules/Features/Editing/Sources/EditingStampStroke.swift:33",
+      "related_source": "Modules/Features/Editing/Sources/PlacementSession.swift:309",
+      "trigger": "Paste/Duplicate/Import/размещение из каталога: готовое наведение, затем mouse-down.",
+      "effect": "Призрак исчезает, затем появляются границы/маркеры и позднее точное тело. Длительность разрыва зависит от чтения и подготовки.",
+      "test": "testReadyCopyPreviewSurvivesMouseDownUntilItsReplacementIsReady",
+      "mechanism_before_fix": "beginStructureStroke вызывает freezeStamping, очищает hint и replacePreview(nil) до подготовки замены. presentedPreview становится nil синхронно.",
+      "observed_before_fix": "Две ожидаемые проверки непрерывности упали: presentedPreview=nil; identifier готовой команды потерян.",
+      "fix": {
+        "report": "measurements/render-state-audit-2026-11-23.json",
+        "section": "stamp_preview_followup",
+        "regressions": "Modules/Features/Editing/Tests/StampPreviewContinuityTests.swift"
+      },
+      "verification": "42/42 selected methods, no skips, sources_unchanged=true; seven new regression methods. Live window timing was not measured."
+    },
+    {
+      "id": "FLICKER-02",
+      "status": "fixed_regression_verified",
+      "severity": "P2",
+      "title": "Промах наведения оставляет призрак на прежней поверхности",
+      "source": "Modules/Features/Editing/Sources/PlacementSession.swift:180",
+      "trigger": "Подготовить stamp над поверхностью, затем направить луч вверх в небо.",
+      "effect": "Призрак перестаёт соответствовать курсору, а после следующего попадания перескакивает.",
+      "test": "testStampHoverMissInvalidatesThePreviousSurfacePreview",
+      "mechanism_before_fix": "trackStamp возвращается при hit=nil без очистки hint, hintPoint и stampSurface. Старый presentedPreview остаётся опубликован.",
+      "observed_before_fix": "Обе проверки сброса упали: hint и presentedPreview всё ещё указывают на (0,16,0).",
+      "fix": {
+        "report": "measurements/render-state-audit-2026-11-23.json",
+        "section": "stamp_preview_followup",
+        "regressions": "Modules/Features/Editing/Tests/StampPreviewContinuityTests.swift"
+      },
+      "verification": "42/42 selected methods, no skips, sources_unchanged=true; seven new regression methods. Live window timing was not measured."
+    },
+    {
+      "id": "FLICKER-03",
+      "status": "fixed_regression_verified",
+      "severity": "P2",
+      "title": "Последний кадр может теряться при занятом рендерере",
+      "source": "Modules/Shell/Sources/App/MetalViewport.swift:389",
+      "related_sources": [
+        "Modules/UI/PixelUI/Sources/MetalSurface.swift:42",
+        "Modules/Shell/Sources/App/MetalViewport.swift:389",
+        "Modules/Shell/Sources/App/MetalViewport.swift:421",
+        "Modules/Shell/Sources/App/MetalViewport.swift:459",
+        "Modules/Engine/Rendering/Sources/MetalRenderer.swift:1851"
+      ],
+      "trigger": "Последний кадр при занятом CPU-кодировании либо исчерпании GPU frame slots; отдельно воспроизведён фон формы Data с заранее запомненным SceneBackdropState.",
+      "effect": "До исправления непринятый фон не выдавался повторно даже после освобождения всех GPU-слотов; свежий viewport успешно рисовал тот же контекст. Теперь временная занятость сохраняет доставку текущего состояния.",
+      "limitation": "Проверены offscreen Metal, реальный отказ четвёртого draw, повтор backdrop и атомарные переходы CPU admission. Живые CAMetalDisplayLink/окно/input-to-present/FPS и crash-матрица не выполнялись.",
+      "mechanism_before_fix": "MetalSurface снимал dirty до draw; CPU busy не сохранял ожидание. При GPU busy encoded освобождал semaphore, но непринятый backdrop оставался в кэше как уже показанный.",
+      "observed_before_fix": {
+        "earlier_frames_completed": 3,
+        "fresh_view_frame_accepted": true,
+        "refused": "Renderer unavailable",
+        "retry_after_slots_free": false,
+        "source_unchanged": true
+      },
+      "fix": {
+        "sources": [
+          "Modules/UI/PixelUI/Sources/MetalSurface.swift:42",
+          "Modules/Shell/Sources/App/MetalViewport.swift:389",
+          "Modules/Shell/Sources/App/MetalViewport.swift:421",
+          "Modules/Shell/Sources/App/MetalViewport.swift:459",
+          "Modules/Engine/Rendering/Sources/MetalRenderer.swift:1851"
+        ],
+        "mechanism": "MetalFrameGate заменяет semaphore атомарным допуском одного CPU-кодирования с одним объединённым ожиданием. encoded завершает допуск и запрашивает следующий кадр лишь при накопленном ожидании. При временной нехватке GPU-слота Renderer вызывает retry; viewport снимает непринятый backdrop и инвалидирует текущий показ, проверив renderer/closing.",
+        "review": "Отдельный флаг рядом с semaphore мог бы потерять пробуждение между отказом begin и encoded. Оба перехода принадлежат одному Mutex; новая очередь, timer и сохранение старого DrawableFrame не добавлены. Во время занятого CPU нет нового опроса redraw.",
+        "regressions": "Modules/Shell/Tests/FrameDeliveryContinuityTests.swift",
+        "production_diff_sha256": "efeea6c38d686af0ea8b6e84c4214a71fe8f3a5a398131c411e11073b2e00889"
+      },
+      "verification": "Один red-сценарий воспроизвёл потерю кадра, все контроли прошли; итоговый headless Debug-набор 6/6, без пропусков, sources_unchanged=true. Исходники текущего исправления совпадают с зелёным manifest.",
+      "evidence": "measurements/render-state-audit-2026-11-23.json"
+    },
+    {
+      "id": "FLICKER-04",
+      "status": "fixed_regression_verified",
+      "severity": "P2",
+      "title": "Любая новая ревизия документа временно выключает туман воды/лавы",
+      "source": "Modules/Shell/Sources/App/CameraEnvironment.swift:38",
+      "trigger": "Камера в готовой воде; fill удаляет блок в другой колонке, x=40. Ревизия 0→1, секции воды не изменились.",
+      "mechanism": "При смене глобальной ревизии columns и sample очищаются; текущий вызов возвращает zero до асинхронного чтения. Результат чтения не наблюдаем MetalSurface и не вызывает invalidate.",
+      "effect": "Минимум один кадр без тумана; при onDemand восстановление может ждать следующего события.",
+      "limitation": "Измерено состояние fog: 1/60 → 0 → 1/60. Пиксели и длительность вспышки не измерялись; восстановление в onDemand пока проверено только по источнику.",
+      "observed": {
+        "density_after": 0.01666666753590107,
+        "density_before": 0.01666666753590107,
+        "density_during": 0,
+        "document_revision": 1,
+        "water_sections_unchanged": true
+      },
+      "controls": "После ожидания чтения fog снова точно равен прежнему. Все секции водной колонки сохранены.",
+      "evidence": "measurements/render-state-audit-2026-11-23.json",
+      "repair": "Keep per-column revision with the ready fluid sample until replacement; invalidate the sample at the same cell on accepted data. Observable readiness wakes frameActivity and is part of the cached backdrop key. Reconnect/cancel rejects old world or revision replies.",
+      "verification": {
+        "report": "measurements/camera-environment-continuity-2026-11-27.json",
+        "debug_passed": 15,
+        "asan_passed": 15,
+        "sources_unchanged": true,
+        "skipped": 0
+      }
+    },
+    {
+      "id": "FLICKER-05",
+      "status": "fixed_regression_verified",
+      "severity": "P2",
+      "title": "Гизма, ручки и координатные подписи не перепроецируются во время busy",
+      "source": "Modules/Shell/Sources/App/MetalViewport.swift:460",
+      "related_sources": [
+        "Modules/Shell/Sources/App/MetalViewport.swift:738",
+        "Modules/Shell/Sources/App/DocumentSession.swift:1265"
+      ],
+      "trigger": "Готовая гизма структуры; активная preparation у EditingOperations. Ширина viewport меняется 1000→1400 при неизменной цели.",
+      "mechanism": "updateGizmo возвращается до обновления всех трёх native overlays, хотя камера и 3D-кадр продолжают меняться.",
+      "effect": "Контролы остаются в прежних экранных координатах и прыгают к объекту после завершения операции.",
+      "limitation": "Реальные NSView bounds/GizmoProjection без NSWindow: скачок 200 pt. Живой pinch/scroll и пиксели native-показа не проверялись. Использована управляемая preparation того же владельца busy, не полный Copy/Apply.",
+      "observed": {
+        "projection_aspect_after": 2,
+        "projection_aspect_during": 1.4285714626312256,
+        "projection_width_after": 1400,
+        "projection_width_before": 1000,
+        "projection_width_during": 1000,
+        "recovery_displacement_points": 200,
+        "viewport_width": 1400
+      },
+      "controls": "После завершения preparation проекция принимает ширину 1400 и aspect=2. Мировая цель и файл не изменились.",
+      "evidence": "measurements/render-state-audit-2026-11-23.json",
+      "repair": "Project the retained world target through the current camera and viewport while preparation is busy. Keep visible expansion/resize controls and reject input through existing target delegates; A/B remain read-only. No recovery jump after completion.",
+      "verification": {
+        "report": "measurements/busy-scene-controls-2026-11-27.json",
+        "debug_passed": 16,
+        "asan_passed": 16,
+        "sources_unchanged": true,
+        "skipped": 0
+      }
+    },
+    {
+      "id": "FLICKER-06",
+      "status": "fixed_regression_verified",
+      "severity": "P2",
+      "title": "Эффекты замирают без других источников анимации",
+      "source": "Modules/Shell/Sources/App/MetalViewport.swift:371",
+      "related_sources": [
+        "Modules/Shell/Sources/App/MetalViewport.swift:588",
+        "Modules/Shell/Sources/App/ScenePalette.swift:88"
+      ],
+      "trigger": "Выключены Animated textures и Clouds, погода Clear, нет активного клипа сущности; включён показ эффекта.",
+      "mechanism": "frameActivity не учитывает эффекты и effectPlayback. Получение effectTime в sceneFrame не регистрирует наблюдение activity. Play/Restart не инвалидируют поверхность.",
+      "effect": "Эффект стоит при неподвижном курсоре, затем перескакивает по времени при вводе; команды проигрывания визуально запаздывают.",
+      "limitation": "Getter activity и реальный offscreen-эффект проверены; живое засыпание CAMetalDisplayLink и задержка Play/Restart не измерялись.",
+      "observed": {
+        "activity": "On demand",
+        "changed_pixels_at_one_second": 718,
+        "effect_playing": true
+      },
+      "controls": "EffectPlayback играет, Effects включены, textures/clouds выключены, погода Clear. Ручные Metal-кадры effectTime=0/1 различаются на 718 пикселей, хотя viewport.frameActivity возвращает onDemand.",
+      "evidence": "measurements/render-state-audit-2026-11-23.json",
+      "repair": "Renderer feedback from the selected frame sources controls effect cadence; only the current renderer can publish visibility. EffectPlayback revision wakes activity and cached backdrops; pause, disabled/no effects, offscreen terrain and Reduce Motion preserve on-demand.",
+      "verification": {
+        "report": "measurements/scene-effect-continuity-2026-11-27.json",
+        "debug_passed": 14,
+        "asan_passed": 14,
+        "sources_unchanged": true,
+        "skipped": 0
+      }
+    },
+    {
+      "id": "FLICKER-07",
+      "status": "fixed_regression_verified",
+      "severity": "P1",
+      "title": "Undo роста структуры оставляет меш удалённой колонки",
+      "source": "Modules/Engine/Streaming/Sources/Delivery/TerrainCoordinator.swift:234",
+      "related_sources": [
+        "Modules/Engine/Streaming/Sources/Delivery/TerrainProducts.swift:62",
+        "Modules/Engine/Rendering/Sources/MetalRenderer.swift:533"
+      ],
+      "trigger": "В структуре 1×1×1 поставить блок в X=16 с ростом объёма, дождаться установки меша, выполнить Undo.",
+      "mechanism": "После Undo view.created уже не содержит новую колонку; TerrainProducts возвращает nil. rebuildProducts устанавливает только непустые результаты и помечает отсутствующую колонку missing, но не передаёт удаление прежней geometry и новую установленную ревизию renderer.",
+      "effect": "Сцена противоречит документу, пока колонка не вытеснена полётом. Возможна также незавершённая передача принятого Preview, зависящего от этой колонки.",
+      "observed": {
+        "document_column_absent": true,
+        "installed_faces": 6,
+        "active_tasks": 0,
+        "failed_columns": 0,
+        "faces_after_flight_away_and_back": 0
+      },
+      "test": "TerrainRemovalAuditTests/testUndoOfGrowthRemovesTheCreatedColumnsInstalledGeometry",
+      "scope": "Реальные DocumentContent, WorldDocument, TerrainProducts и TerrainCoordinator; записывающий TerrainDestination с тем же контрактом замены. GPU-пиксели не снимались.",
+      "acceptance": "После Undo/Redo роста, Move и переноса сущности в новую колонку данные, установленная геометрия и зависимости Preview совпадают до и после полёта; неизвестная колонка не подменяется air.",
+      "fix": "Явные удаления передаются атомарно с заменами и ревизией; renderer удаляет geometry и учитывает receipt, не принимая запоздалые меши.",
+      "fix_verification": {
+        "report": "measurements/render-state-audit-2026-11-23.json",
+        "section": "terrain_removal_followup",
+        "run": "build/dev/runs/20261125T071736.523953Z-07d3eb/run.json",
+        "passed": 21,
+        "total": 21,
+        "sources_unchanged": true
+      }
+    },
+    {
+      "id": "FLICKER-08",
+      "status": "fixed_regression_verified",
+      "severity": "P2",
+      "title": "Запоздалый Frame переносит камеру после входа в Fly",
+      "source": "Modules/Shell/Sources/App/DocumentSession.swift:1178",
+      "related_sources": [
+        "Modules/Shell/Sources/App/DocumentSession.swift:715",
+        "Modules/Shell/Sources/App/DocumentSession.swift:1202"
+      ],
+      "trigger": "F/Frame selection, затем выбрать Fly до завершения асинхронного поиска камеры, не успев сдвинуть камеру.",
+      "mechanism": "Результат Frame проверяет положение камеры, выбор, ревизию и компоновку, но не sceneInputRevision/workspaceRevision или принадлежность прежнему режиму ввода. startLooking меняет поколение ввода, не отменяя framing.",
+      "effect": "Камера самопроизвольно переносится и меняет угол уже в Fly.",
+      "observed": {
+        "before_position": [
+          90,
+          30,
+          80
+        ],
+        "after_position": [
+          4.5159816694343835,
+          5.93812642091843,
+          4.515981669434384
+        ],
+        "flying": true,
+        "distance_blocks": 116.55182612642905
+      },
+      "test": "InterfaceRaceAuditTests/testPendingFrameDoesNotOverrideEnteringFlight()",
+      "scope": "Offscreen-сеанс, настоящие команды frameSelection/chooseFly, без живой клавиатуры и окна.",
+      "acceptance": "Поздние Frame/Go to отклоняются после смены ввода/режима/документа; явная новая команда остаётся доступна.",
+      "original_status": "reproduced_offscreen",
+      "fix": {
+        "decision": "docs/decisions/0687-current-input-owns-deferred-navigation.md",
+        "report": "measurements/scene-request-reliability-2026-11-23.json",
+        "sources": [
+          "Modules/Shell/Sources/App/DocumentSession.swift:645",
+          "Modules/Shell/Sources/App/DocumentSession.swift:711",
+          "Modules/Shell/Sources/App/DocumentSession.swift:1155",
+          "Modules/Shell/Sources/App/DocumentSession.swift:1257"
+        ],
+        "result": "Frame отменяется при смене Fly/Cursor и ненулевом повороте до очередного кадра. Цель и вид проверяются одним предикатом при результате и ошибке; старое сечение отклоняется. 15/15 целевых Debug-проверок."
+      }
+    },
+    {
+      "id": "FLICKER-09",
+      "status": "fixed_regression_verified",
+      "severity": "P1",
+      "title": "После отмены выхода Apply принимает другую, не опубликованную правку неактивного документа",
+      "source": "Modules/Shell/Sources/App/ApplicationExit.swift:63",
+      "related_sources": [
+        "Modules/Features/Editing/Sources/EditingSession.swift:1429",
+        "Modules/Features/Editing/Sources/EditingPreview.swift:13",
+        "Modules/Shell/Sources/App/EditorCommand.swift:196",
+        "Modules/Features/Editing/Sources/EditingSession.swift:703"
+      ],
+      "trigger": [
+        "В исходном документе подготовить Preview dirt.",
+        "Запросить заменяющий Preview glass и до его публикации перейти в готовый Isolate.",
+        "Открыть выход и выбрать Continue editing в Isolate.",
+        "Вернуться к исходному документу и нажать Apply."
+      ],
+      "mechanism": "request() останавливает подготовку всех документов; continueEditing() запускает её только для активного. Возврат через Workshop не возобновляет Preview исходника. replacingPresentedPreview после cancel=false из-за previewWork.running=false, хотя поколения не совпадают. Общий EditorCommand снова разрешает Apply; отсутствие текущей подготовленной команды ведёт в document.edit для нового proposal.",
+      "effect": "Подтверждение опубликованного старого тела принимает другое содержимое в память; последующий Save способен сохранить эту непоказанную правку.",
+      "observed": {
+        "presented_preview_material": "minecraft:dirt",
+        "unpublished_proposal_material": "minecraft:glass",
+        "apply_enabled": true,
+        "accepted_document_material": "minecraft:glass",
+        "original_source_file_unchanged": true
+      },
+      "test": "InterfaceRaceAuditTests/testExitCancellationResumesTheInactiveDocumentsCurrentPreviewBeforeApply()",
+      "scope": "Два реальных DocumentSession и общий ApplicationExit; временные структуры, Renderer готовит тела без живого окна. Проверено принятое значение блока и неизменность исходного файла до Save.",
+      "acceptance": "Cancel выхода, Save files и возврат между миром/Isolate сохраняют свежесть каждого Preview; Apply разрешён лишь для текущей публикации. Отмена подготовки не маскируется под готовность.",
+      "fix": "Свежесть показанного результата не зависит от worker; прерванная подготовка блокирует приёмку, активация возобновляет только недостающий Preview.",
+      "fix_verification": {
+        "report": "measurements/render-state-audit-2026-11-23.json",
+        "section": "preview_resume_followup",
+        "run": "build/dev/runs/20261125T075638.699924Z-5327ef/run.json",
+        "passed": 21,
+        "total": 21,
+        "sources_unchanged": true
+      }
+    },
+    {
+      "id": "FLICKER-10",
+      "status": "fixed_regression_verified",
+      "severity": "P2",
+      "title": "Ускоренное тело Move/Paste скрывает terrain без открывшихся соседних граней",
+      "source": "Modules/Features/Editing/Sources/EditingPlacementPreview.swift:64",
+      "related_sources": [
+        "Modules/Features/Editing/Sources/EditingPlacementPreview.swift:69",
+        "Modules/Features/Editing/Sources/EditingPlacementPreview.swift:94",
+        "Modules/Engine/Meshing/Sources/PlacementPreview.swift:25",
+        "Modules/Engine/Meshing/Sources/PreviewGeometry.swift:113"
+      ],
+      "trigger": "Move центрального верхнего блока из сплошной платформы 3×2×3 либо Paste воздуха в него. Второй, точный GPU-upload удержан после публикации общего тела.",
+      "mechanism": "Общее размещаемое тело содержит копию и маски source/destination, но не восстановленные поверхности неизменённых соседей. Оно сразу скрывает исходный или замещённый блок. Точный EditPreview позднее добавляет ранее закрытые грани через PreviewBlocks.",
+      "effect": "Сквозная дыра вместо дна и стенок выемки, затем скачок к правильной геометрии. Неподвижность source-mask сама по себе не гарантирует целостность контекста.",
+      "observed": {
+        "pixels": [
+          96,
+          96
+        ],
+        "move_body_vs_final_different_pixels": 576,
+        "paste_air_body_vs_final_different_pixels": 576,
+        "move_exact_vs_final_different_pixels": 0,
+        "paste_air_exact_vs_final_different_pixels": 0
+      },
+      "repair_boundary": "Публиковать маску вместе с готовыми открывшимися поверхностями источника и назначения; переиспользовать неизменяемую копию. Не заменять проблему полной пересборкой тела на каждой позе.",
+      "acceptance": "Плотное окружение, не только отдельно стоящий куб: held-detail, Apply, установка и Cancel должны сохранять согласованный кадр.",
+      "limitation": "Два реальных offscreen-сценария без сохранённого света; белая текстура. В этом probe Apply и длительность живой вспышки не измерены.",
+      "repair": "Provisional reusable placement bodies keep old terrain/entities visible. Complete Preview activates the mask with its opened surfaces; early Apply keeps the provisional mask inactive until terrain installation.",
+      "verification": {
+        "report": "measurements/placement-surface-handoff-2026-11-27.json",
+        "debug_passed": 63,
+        "asan_passed": 63,
+        "snapshot_gate": "passed",
+        "dense_cases_per_configuration": 4,
+        "new_frames_per_configuration": 68
+      }
+    },
+    {
+      "id": "FLICKER-11",
+      "status": "fixed_regression_verified",
+      "severity": "P2",
+      "title": "Точный Preview дальнего Move схлопывает геометрию из-за общего Float-origin",
+      "source": "Modules/Engine/Meshing/Sources/PreviewBlocks.swift:94",
+      "related_sources": [
+        "Modules/Engine/Meshing/Sources/EditPreview.swift:63",
+        "Modules/Engine/Meshing/Sources/PreviewGeometry.swift:151",
+        "Modules/Engine/Meshing/Sources/PreviewGeometry.swift:165"
+      ],
+      "trigger": "Move одного каменного блока из x=-29 999 983 в x=29 999 979 при y=z=0. Обе координаты допустимы; каждая область занимает одну клетку.",
+      "mechanism": "EditPreview выбирает origin первой группы у источника. PreviewBlocks и Builder переводят далёкие части в Float относительно общего origin. При смещении около 60 млн шаг Float больше блока; вершины единичного куба сливаются. Общее тело и terrain используют локальные origin.",
+      "effect": "Правильная быстрая копия заменяется схлопнутым точным мешем; локальный terrain после установки снова имеет правильную форму.",
+      "observed": {
+        "source": [
+          -29999983,
+          0,
+          0
+        ],
+        "destination": [
+          29999979,
+          0,
+          0
+        ],
+        "expected_cube_width": 1,
+        "exact_cube_width": 0,
+        "pixels": [
+          96,
+          96
+        ],
+        "raw_body_vs_final_different_pixels": 0,
+        "exact_vs_final_different_pixels": 968
+      },
+      "repair_boundary": "Сохранить локальные origin пространственно далёких частей до вычитания позиции камеры; не хранить межгрупповое мировое смещение единственным Float-offset.",
+      "acceptance": "Проверить размеры куба и кадры raw/exact/accepted/terrain на обеих дальних границах; одной проверки source-mask недостаточно.",
+      "limitation": "Offscreen stone/glass at both X/Z world boundaries; current immutable worktree gate passed in measurements/placement-surface-handoff-2026-11-27.json. Live input was not tested.",
+      "repair": "Local vertices and motion pivots with integer per-face origins; camera-relative translation shared by Metal and CPU transparency ordering. PreviewVertex remains 48 bytes; placement keeps its GPU resources.",
+      "verification": {
+        "report": "measurements/render-state-audit-2026-11-23.json#distant_preview_followup",
+        "debug_passed": 452,
+        "asan_passed": 452,
+        "new_gpu_frames_per_configuration": 160,
+        "cube_width": 1,
+        "pixel_differences": 0,
+        "snapshot_gate": "passed_current_immutable_worktree",
+        "current_snapshot_report": "measurements/placement-surface-handoff-2026-11-27.json"
+      }
+    },
+    {
+      "id": "FLICKER-12",
+      "status": "fixed_regression_verified",
+      "severity": "P2",
+      "title": "Точный блочный Preview пропускает изменение света неизменённых существ",
+      "source": "Modules/Engine/Meshing/Sources/EditPreview.swift:98",
+      "related_sources": [
+        "Modules/Engine/Meshing/Sources/PreviewBlocks.swift:82",
+        "Modules/Engine/Meshing/Sources/EditPreview.swift:108",
+        "Modules/Engine/Meshing/Sources/ObjectMesher.swift:52",
+        "Modules/Engine/Document/Sources/DocumentLighting.swift:45"
+      ],
+      "trigger": "Удаление факела около стоящей свиньи в известном тёмном окружении. Данные существа неизменны, физическая выборка BlockLight меняется 11→0.",
+      "mechanism": "Document подготавливает новые samples. EditPreview.relitBlocks выбирает только непустые блоки; PreviewBlocks исключает entities. Маска существа добавляется лишь по отличию NBT, поэтому неизменённое существо продолжает рисоваться из прежнего terrain со старым uniform-light.",
+      "effect": "Точный Preview уже затемнил блоки, а существо сохраняет прежнее освещение. Установка terrain переключает его свет скачком.",
+      "observed": {
+        "entity_data_unchanged": true,
+        "physical_sample_before": 11,
+        "physical_sample_after": 0,
+        "pixels": [
+          96,
+          96
+        ],
+        "exact_preview_vs_final_different_pixels": 2525,
+        "installed_terrain_vs_final_different_pixels": 0
+      },
+      "repair_boundary": "Включать объекты с изменившейся физической выборкой света в тот же согласованный Preview и entity-mask. Использовать готовые samples без изменения NBT и пересборки незатронутых существ.",
+      "acceptance": "Добавление/удаление источника света: неизменённые существа имеют одинаковое освещение в exact Preview, accepted-показе, terrain и истории.",
+      "limitation": "Offscreen, один факел, native 1.21.1-материалы. Соответствие всему игровому relighter и живой экран не проверялись.",
+      "fix": "ObjectMesher.EntityContext единожды выбирает физический свет существа и контекст позы. Exact Preview заменяет только модели с изменившимся контекстом; passenger vehicle/storage owner, NBT и changedCells сохраняются.",
+      "fix_verification": {
+        "report": "measurements/render-state-audit-2026-11-23.json",
+        "section": "entity_context_followup",
+        "run": "build/dev/runs/20261125T101234.196267Z-52ba81/run.json",
+        "passed": 44,
+        "total": 44,
+        "sources_unchanged": true,
+        "source_sha256": "6ac2bfad918729f0c1cc2c8b25df233aee7f033996cd835cb63113f71cf6ce09"
+      }
+    },
+    {
+      "id": "FLICKER-13",
+      "status": "fixed_regression_verified",
+      "severity": "P2",
+      "title": "Запоздалый Pick material мог вернуть Paint после входа в Fly",
+      "source": "Modules/Shell/Sources/App/WorkspaceNavigation.swift:379",
+      "trigger": "Начать асинхронный Pick material и до его ответа явно выбрать Fly при прежней цели документа.",
+      "mechanism": "Прежний callback проверял workspace, документ и выделение, но пропускал sceneInputRevision; useMaterialForPainting выбирает Paint и Cursor.",
+      "fix": "Callback теперь проверяет существующее поколение scene input. Данные выбранного вручную материала и текущий режим сохраняются; новый явный Pick действует обычно.",
+      "verification": "SceneRequestContinuityTests/testFlyRejectsLateMaterialPickAndAFreshPickStillChoosesPaint(): операция действительно preparing до перехода, старый ответ не меняет Fly/Select/gold, свежий Pick выбирает Paint/stone.",
+      "evidence_boundary": "До правки — ревью исходного пути; красный прогон старого кода не запускался. Регрессия проверена на итоговом снимке.",
+      "report": "measurements/scene-request-reliability-2026-11-23.json"
+    },
+    {
+      "id": "FLICKER-14",
+      "status": "fixed_regression_verified",
+      "severity": "P2",
+      "title": "Запоздалое чтение игрока могло открыть Data после нового режима",
+      "source": "Modules/Shell/Sources/App/DocumentSession.swift:1455",
+      "trigger": "Открыть свойства выбранного игрока, ещё не выбранного в PlayerSession, и до завершения запроса перейти в Fly.",
+      "mechanism": "playerData проверял identity документа/игрока и разрешение навигации после load/choose, но поколение scene input оставалось вне этих двух guard.",
+      "fix": "Поколение захватывается перед стартом и проверяется после обоих ожиданий. Смена Fly/Cursor отмечает новый ввод в обе стороны; повтор текущего инструмента в Cursor его не перезапускает.",
+      "verification": "SceneRequestContinuityTests/testFlyRejectsLatePlayerDataNavigationAndAFreshRequestStillOpensThePlayer(): старый task handle заканчивается без Data, Fly сохранён, свежий запрос открывает тот же профиль; байты профиля неизменны.",
+      "evidence_boundary": "До правки — ревью исходного пути; красный прогон старого кода не запускался. Регрессия проверена на итоговом снимке.",
+      "report": "measurements/scene-request-reliability-2026-11-23.json"
+    },
+    {
+      "id": "FLICKER-15",
+      "severity": "P2",
+      "status": "reproduced_headless",
+      "title": "Запоздалое действие Search меняет уже выбранный Fly и камеру",
+      "source": "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift:356",
+      "related_sources": [
+        "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift:401",
+        "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift:404",
+        "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift:407"
+      ],
+      "trigger": "Go из Search поставлен в Task так же, как в go(_:). До его выполнения пользователь выбирает Fly; данные поиска и документ не меняются.",
+      "mechanism": "search.validate проверяет поколение поиска и данные. Это не проверка актуальности навигационного намерения. Старый Task проходит её, вызывает closeTools/goToObject и создаёт новый Frame уже после свежего выбора режима. Отмена прежнего Frame из 0687 не отклоняет такой новый, но принадлежащий старому намерению Frame.",
+      "observed": {
+        "camera_unchanged": false,
+        "fly_after_new_choice": true,
+        "fly_after_old_search_task": false,
+        "input_after_new_choice": 7,
+        "input_after_old_search_task": 10,
+        "position_after_old_search_task": [
+          0.5,
+          2.869748360636879,
+          -0.8681748539253769
+        ],
+        "initial_position": [
+          90,
+          30,
+          80
+        ],
+        "camera_displacement_blocks": 123.63641153891605
+      },
+      "controls": "Новый явный Go успешно выбирает Cursor и ракурс без framingMessage. Файлы пользователя не используются.",
+      "repair_boundary": "Захватывать workspace/sceneInputRevision и владельца в момент команды, до Task, и использовать общий проверяемый маршрут Go/Inspect/Select marked. Продолжающийся поиск данных и переход по старому намерению имеют разные сроки актуальности.",
+      "acceptance": "Go/Inspect/Select marked → Fly, другой инструмент, другая цель и другая комната; поздний успех и отказ сохраняют новый контекст. Свежая команда продолжает работать.",
+      "limitation": "Детерминированная очередность MainActor-задач, без реальных событий окна и display link. Измерено выполнение доступного UI-маршрута, а не частота на физическом вводе."
+    },
+    {
+      "id": "FLICKER-16",
+      "severity": "P2",
+      "status": "fixed_regression_verified",
+      "title": "Перенос той же многоблочной копии сбрасывает готовую модель осмотра",
+      "source": "Modules/Features/Analysis/Sources/ProjectionSession.swift:192",
+      "related_sources": [
+        "Modules/Features/Analysis/Sources/ProjectionSession.swift:194",
+        "Modules/Features/Analysis/Sources/ProjectionSession.swift:537",
+        "Modules/Features/Analysis/Composition/ProjectionPanel.swift:27",
+        "Modules/Features/Analysis/Composition/SelectionModelView.swift:202",
+        "Modules/Features/Editing/Sources/EditingSession.swift:96"
+      ],
+      "trigger": "showVirtual того же clipboard 2×1×1 с теми же материалами, изменяется только origin с 0 на 16 по X.",
+      "mechanism": "Ключ совместимого BlockContent существует только для 1×1×1. Для двух блоков clearReadyContent публикует model=nil и увеличивает revision, затем virtualRevision заставляет построить ту же геометрию снова. ProjectionPanel в промежутке не содержит SelectionModelView, canvas отпускает prepared.",
+      "observed": {
+        "cases": [
+          {
+            "model_kept_during_pose_change": true,
+            "revision_after": 1,
+            "revision_before": 1,
+            "revision_during": 1,
+            "same_vertex_buffer_after": true,
+            "width": 1
+          },
+          {
+            "model_kept_during_pose_change": false,
+            "revision_after": 3,
+            "revision_before": 1,
+            "revision_during": 2,
+            "same_vertex_buffer_after": false,
+            "width": 2
+          }
+        ]
+      },
+      "controls": "Для 1×1×1 модель остаётся готовой, revision остаётся 1 и vertex buffer переиспользуется. Для двух блоков все opaque position/texture/color после перестройки совпали с прежними.",
+      "repair_boundary": "Разделить ключ локальной геометрии осмотра и мировую позу. Передавать готовую семантическую идентичность содержимого; сохранять совместимый model до замены, использовать существующий кэш. Крупный fingerprint готовить вне GUI, не сравнивать весь clipboard на каждом кадре.",
+      "acceptance": "Серия поз одной копии сохраняет модель, orbit и её буферы. Изменение блоков/NBT/materials обновляет результат; новая цель не получает несовместимый старый model. Проверить границу nil в промежуточных кадрах.",
+      "limitation": "Проверены состояния CPU-модели и равенство вершин, без снимка физического экрана. Длительность пустого интервала не измерена; видимое мигание зависит от момента кадра и длительности подготовки.",
+      "repair": "The existing model content key holds the immutable local clipboard snapshot and material fingerprint. Full block/NBT/entity/version/scope comparison runs on the existing worker; palette numbering does not change block meaning. Virtual preparation retains ready model/revision/orbit, reuses matching buffers and rejects obsolete results through document dependencies and LatestTask.",
+      "verification": {
+        "report": "measurements/virtual-model-continuity-2026-11-27.json",
+        "debug_passed": 21,
+        "asan_passed": 21,
+        "sources_unchanged": true,
+        "skipped": 0
+      }
+    },
+    {
+      "id": "FLICKER-17",
+      "severity": "P2",
+      "status": "fixed_regression_verified",
+      "title": "Play существа удваивает эффект другого объекта в той же колонке",
+      "source": "Modules/Engine/Rendering/Sources/MetalRenderer.swift:1274",
+      "related_sources": [
+        "Modules/Engine/Rendering/Sources/MetalRenderer.swift:1254",
+        "Modules/Engine/Rendering/Sources/MetalRenderer.swift:1407",
+        "Modules/Shell/Sources/App/SceneEntityAnimation.swift:43"
+      ],
+      "trigger": "В одной колонке area_effect_cloud и свинья. Для свиньи включается Idle через AnimatedSceneEntity; время частиц и исходные данные сохранены.",
+      "mechanism": "visibleGeometry добавляет отдельную запись animated terrain с адресом выбранного существа. drawEffectPreviews для каждой записи снова читает sceneGeometry[address].effects. Исходная колонка уже обработана, поэтому повторяются эффекты чужого объекта.",
+      "observed": {
+        "animated_motions": 5,
+        "animated_packet_effects": 0,
+        "changed_effect_pixels": 365,
+        "effect_pixels_on_unchanged_background": 372,
+        "emitters_before": 1,
+        "emitters_playing": 2,
+        "paused_difference_pixels": 0,
+        "terrain_effects": 1
+      },
+      "effect": "Play/Pause меняет плотность/яркость частиц другого объекта. На неизменном фоне изменилось 365 из 372 пикселей облака; эмиттеров 2 вместо 1. Pause дал точное совпадение исходного кадра.",
+      "controls": "Реальные ObjectMesher и native-модель 1.21.1 свиньи: 5 motions, в animated packet effects нет. Сравнение ограничено пикселями с одинаковым фоном при выключенных Effects; Pause восстановил все исходные пиксели.",
+      "repair_boundary": "Один проход эффектов по фактически выбранным geometry/ключам источников, отдельно от списка draw-записей анимации. Учитывать тот же отбор/замену сущностей, что для объектов; эффект не повторяется из-за второго прохода колонки.",
+      "acceptance": "Play/Pause/Idle/Hurt существа рядом с cloud/lightning/firework, Preview/Isolate и смена выбранного существа. При фиксированном effectTime чужой источник не повторяется и его пиксели не меняются.",
+      "limitation": "Offscreen Metal без окна/display link. 365 пикселей относятся к кадру 256×192; частота сбоя и размер на пользовательском экране не измерялись.",
+      "evidence": "measurements/render-state-audit-2026-11-23.json",
+      "repair": "Read effects from each selected Geometry part; apply animation replacement, visible keys and Preview masks. Deduplicate terrain/animation source keys within the existing frame limit. Preview keeps intentional translated copies even when they share a source key.",
+      "verification": {
+        "report": "measurements/scene-effect-continuity-2026-11-27.json",
+        "debug_passed": 14,
+        "asan_passed": 14,
+        "sources_unchanged": true,
+        "skipped": 0
+      }
+    },
+    {
+      "id": "FLICKER-18",
+      "severity": "P2",
+      "status": "fixed_regression_verified",
+      "title": "Preview/Cancel портит переиспользуемый порядок прозрачных граней",
+      "source": "Modules/Engine/Rendering/Sources/BlendOrder.swift:192",
+      "related_sources": [
+        "Modules/Engine/Rendering/Sources/BlendOrder.swift:125",
+        "Modules/Engine/Rendering/Sources/BlendOrder.swift:134",
+        "Modules/Engine/Rendering/Sources/MetalRenderer.swift:1606"
+      ],
+      "trigger": "Прогретый неподвижный мир с двумя прозрачными гранями → маска удаления дальней грани → Cancel без смены камеры.",
+      "mechanism_before_fix": "Non-reusable/filtered ordered перезаписывает buffers[slot], сохраняя cache.eye, cache.version, cache.slots и cache.latest. Следующий reusable вызов возвращает переписанный буфер с прежним count или копирует его в другой слот. [0,1] становится [1,1].",
+      "observed_before_fix": {
+        "indices": [
+          {
+            "filtered": [
+              1
+            ],
+            "filtered_slot": 0,
+            "initial": [
+              0,
+              1
+            ],
+            "reference": [
+              0,
+              1
+            ],
+            "restored_other_slot": [
+              1,
+              1
+            ],
+            "restored_same_slot": [
+              1,
+              1
+            ],
+            "version_after": 1,
+            "version_before": 1
+          },
+          {
+            "filtered": [
+              1
+            ],
+            "filtered_slot": 1,
+            "initial": [
+              0,
+              1
+            ],
+            "reference": [
+              0,
+              1
+            ],
+            "restored_other_slot": [
+              0,
+              1
+            ],
+            "restored_same_slot": [
+              1,
+              1
+            ],
+            "version_after": 1,
+            "version_before": 1
+          }
+        ],
+        "far_mask_pixels": {
+          "baseline_sha256": "44c29bb8b60b8ce2a03e48fe73682e4e081bc88fa4fda572b5c9814afc159fcc",
+          "cancelled_changed_pixels": 1764,
+          "cancelled_sha256": "d88ca3009d9a51733e58b234f406977b41428034ceedf6c4e1ce97f17493ab7c",
+          "fresh_install_changed_pixels": 0,
+          "fresh_sha256": "44c29bb8b60b8ce2a03e48fe73682e4e081bc88fa4fda572b5c9814afc159fcc",
+          "masked": "far",
+          "recovered_changed_pixels": 0,
+          "recovered_sha256": "44c29bb8b60b8ce2a03e48fe73682e4e081bc88fa4fda572b5c9814afc159fcc",
+          "second_cancelled_changed_pixels": 1764,
+          "temporary_changed_pixels": 484
+        },
+        "resolution": [
+          160,
+          120
+        ],
+        "rgb_difference_threshold": 8
+      },
+      "effect_before_fix": "Дальняя грань пропадает, ближняя рисуется дважды. 1764 пикселя отличаются от исходного мира, повторный неподвижный кадр сохраняет ошибку. Восстановление происходило после перемещения камеры или повторной установки того же mesh packet.",
+      "fix": {
+        "source": "Modules/Engine/Rendering/Sources/BlendOrder.swift:192",
+        "change": "Перед перезаписью frame-slot буфера non-reusable порядком cache.eye становится nil. Следующий reusable запрос пересчитывает порядок и публикует новую версию. Кэш и прежняя погрешность переиспользования при движении сохранены.",
+        "production_added_lines": 1,
+        "production_diff_sha256": "96543ec24c9e3493af70a03e84c135fbbd33eea6ce70763087550c086035b4aa",
+        "regression_tests": "Modules/Shell/Tests/TransparentOrderContinuityTests.swift",
+        "owner_contract": "Modules/Engine/Rendering/AGENTS.md:16"
+      },
+      "controls": "Маски ближней и всех граней корректны ещё до исправления. Точный порядок без reuse остаётся [0,1]; повторная установка того же меша/сдвиг камеры восстанавливают исходные SHA-256. После исправления оба постоянных сценария и три существующих контроля прошли 5/5.",
+      "verification": "red: 2 целевых теста отказали по 5 assertions, 3 прежних контроля прошли; внешний WorldFiles test менялся, весь снимок не принят. green: 5/5, без ошибок/пропусков, sources_unchanged=true, SHA-256 ba5f7fbd5fa83cf04d0d7d64098644c7f3c5f2bdc228f383b2cd0ddd6e639f95.",
+      "limitation": "Headless/offscreen Metal и содержимое буферов. Живые input-to-present/FPS, GPU saturation и весь набор приложения не проверялись; краш этим блоком не воспроизведён.",
+      "evidence": "measurements/render-state-audit-2026-11-23.json"
+    },
+    {
+      "id": "FLICKER-19",
+      "status": "fixed_regression_verified",
+      "severity": "P1",
+      "title": "Прямая приёмка при завершении жеста обходила ошибку подготовки Preview",
+      "source": "Modules/Features/Editing/Sources/EditingSession.swift:653",
+      "related_sources": [
+        "Modules/Features/Editing/Composition/EntityDragSession.swift:211",
+        "Modules/Features/Editing/Composition/EntityDragSession.swift:231",
+        "Modules/Features/Editing/Sources/EditingEntityGroup.swift:81"
+      ],
+      "trigger": "Завершить перенос в Immediate после ошибки подготовки/показа текущего Preview.",
+      "mechanism": "canApplyPreview отвергал previewFailure, но submitPreview вызывался контроллерами жестов прямо и не проверял её. При опубликованной ошибке generation уже текущий, а подготовленная команда сохранена; прежний guard пропускал вход в commit.",
+      "effect": "Отпускание жеста могло принять данные результата, который не удалось показать, несмотря на недоступный общий Apply.",
+      "evidence_kind": "Статически подтверждённый путь и постоянная регрессия после исправления; отдельный red-прогон старой реализации не выполнялся.",
+      "observed_after_fix": {
+        "submit_immediate_after_failure": false,
+        "submit_preview_after_failure": false,
+        "history_unchanged": true,
+        "explicit_successful_repreparation_accepts_current_command": true
+      },
+      "test": "PreviewResumeContinuityTests/testFailedPreviewCannotBeSubmittedByAReleaseAndExplicitPreparationCanRecover",
+      "scope": "Реальные EditingSession/WorldDocument и синтетический отказ showPreview; вызван прямой API контроллеров Release. Живой MouseUp не отправлялся.",
+      "fix": "submitPreview отвергает previewFailure до подтверждения/commit; повторная успешная подготовка восстанавливает приёмку.",
+      "fix_verification": {
+        "report": "measurements/render-state-audit-2026-11-23.json",
+        "section": "preview_resume_followup",
+        "run": "build/dev/runs/20261125T075638.699924Z-5327ef/run.json",
+        "passed": 21,
+        "total": 21,
+        "sources_unchanged": true
+      }
+    },
+    {
+      "id": "FLICKER-20",
+      "status": "fixed_regression_verified",
+      "severity": "P2",
+      "title": "Preview не сохраняет общий бюджет геометрии колонки и зависимых существ",
+      "source": "Modules/Engine/Meshing/Sources/SurfaceMesh.swift:164",
+      "related_sources": [
+        "Modules/Engine/Meshing/Sources/ObjectMesher.swift:51",
+        "Modules/Engine/Meshing/Sources/ObjectMesher.swift:110",
+        "Modules/Engine/Meshing/Sources/EntityPreview.swift:19",
+        "Modules/Engine/Meshing/Sources/EditPreview.swift:142"
+      ],
+      "trigger": "Одна колонка: десять native text_display с 4 096 символами, bold и shadow, затем свинья. Общий terrain исчерпывает бюджет на десятом display и сохраняет первые девять. Изменяется только физический sample света свиньи либо её отдельный NBT Preview. Проверено также изменение десятого text_display 1↔4096 символов: данные соседней свиньи не меняются, но она проходит либо перестаёт проходить общий лимит.",
+      "mechanism": "ObjectMesher ограничивает сумму quads/motions всей колонки 16 MiB и прекращает показ последующих существ. SurfaceMesh.build(entity:) заменяет column.entities одним корнем и заново вызывает ObjectMesher с полным новым лимитом, не учитывая уже потраченный бюджет колонки. EntityPreview строит существо, исключённое полным terrain. Новый relit-путь наследует то же расхождение.",
+      "effect": "Скрытое из-за бюджета существо появляется в точном Preview; итоговый меш колонки снова его исключает. Пересборка колонки меняет видимый состав при неизменных данных этого существа. При изменении стоимости более раннего объекта Preview/Apply пропускают изменение видимости другого, неизменённого существа до установки нового меша.",
+      "observed": {
+        "saved_entities": 11,
+        "terrain_entities": 9,
+        "terrain_object_quads": 147465,
+        "terrain_object_bytes": 16516080,
+        "terrain_budget_bytes": 16777216,
+        "relit_pig_faces": 42,
+        "individual_nbt_preview_pig_faces": 42,
+        "pig_present_in_terrain": false,
+        "pig_present_in_both_previews": true,
+        "nbt_records_preserved": true
+      },
+      "test": "EntityBudgetContinuityAuditTests/testEntityPreviewKeepsTheWholeColumnVisibilityBudget",
+      "repair_boundary": "Владелец общего meshing передаёт единое решение о видимых существах и остаточном бюджете. Relit/NBT Preview используют ту же геометрию или готовую допустимость; пользовательские данные и лимит памяти сохраняются. Не вычислять всю колонку повторно на каждое движение гизмы.",
+      "acceptance": "Колонка на границе бюджета: световая правка и NBT Preview → Cancel/Apply → partial/full install → Undo/Redo сохраняют состав видимых существ. Проверить перенос между владельцами и изменение порядка записей; вся NBT остаётся доступна для инспекции.",
+      "limitation": "Первый native headless-сценарий дополнен двумя реальными Document.prepareEdit/Apply переходами с 22 offscreen Metal-кадрами. В обоих направлениях четыре целевых нарушения; все контрольные сравнения прошли. Живое окно, FPS и частота краша не измерены; исправление открыто.",
+      "transition_observed": {
+        "report": "measurements/render-state-audit-2026-11-23.json",
+        "section": "entity_budget_transition_followup",
+        "gpu_frames": 22,
+        "exact_and_accepted_difference_pixels": 495,
+        "corrected_preview_and_accepted_control_pixels": 0,
+        "cancel_install_undo_redo_pixels": 0,
+        "source_unchanged": true
+      },
+      "fix": {
+        "report": "measurements/render-state-audit-2026-11-23.json",
+        "section": "entity_pose_reuse_followup",
+        "regressions": [
+          "Modules/Engine/Meshing/Tests/EntityColumnPreviewTests.swift",
+          "Modules/Features/Editing/Tests/EntityColumnPreviewWorkflowTests.swift",
+          "Modules/Shell/Tests/EntityBudgetPreviewContinuityTests.swift",
+          "Modules/Engine/Meshing/Tests/EntityPreviewReuseTests.swift"
+        ]
+      },
+      "geometry_verification": "89/89 Debug, 89/89 Debug+ASan and 89/89 final Debug; 33 new frames per run. Own repair files are unchanged; the whole-tree gate remains open because unrelated shared files changed. Current immutable worktree: 63 Debug and 63 ASan passed; snapshot gate closed in measurements/placement-surface-handoff-2026-11-27.json.",
+      "remaining": "Cold dense-column latency and live/Release measurements are separate from the completed geometry/pose snapshot gate.",
+      "performance_repair": {
+        "repeated_pose_median_ms": 4.188708320725709,
+        "full_reference_mean_ms": 418.6769374937285,
+        "source_builds_for_32_poses": 1,
+        "full_after_builds": 0,
+        "retained_accounted_bytes": 162756
+      }
+    },
+    {
+      "id": "FLICKER-21",
+      "status": "fixed_regression_verified",
+      "severity": "P2",
+      "title": "Точный блочный Preview сохраняет прежнюю позу неизменённого спящего существа после удаления кровати",
+      "source": "Modules/Engine/Meshing/Sources/EditPreview.swift:132",
+      "related_sources": [
+        "Modules/Engine/Meshing/Sources/ObjectMesher.swift:193",
+        "Modules/Engine/Meshing/Sources/LivingRootPose.swift:55",
+        "Modules/Engine/Meshing/Sources/EntityPreview.swift:19",
+        "Modules/Features/Editing/Sources/EditingPreview.swift:194"
+      ],
+      "trigger": "Спящий villager с сохранёнными SleepingX/Y/Z находится на целой двухчастной кровати. Одной подготовленной правкой удаляются обе части; NBT существа и физическая выборка света остаются прежними (0→0).",
+      "mechanism": "ObjectMesher строит модель с LivingRootPose и фактическим bed state из колонки. EditPreview заменяет существа при изменении NBT либо физического света. Изменение блока, от которого зависит поза/сдвиг существа, не входит в эту проверку; прежняя модель продолжает рисоваться из terrain.",
+      "effect": "Кровать уже удалена в exact Preview, а житель сохраняет прежний разворот и сдвиг. После Apply он остаётся прежним до установки нового terrain, затем меняет положение скачком.",
+      "observed": {
+        "entity_data_unchanged": true,
+        "saved_light_before": 0,
+        "saved_light_after": 0,
+        "removed_bed_parts": 2,
+        "pixels": [
+          96,
+          96
+        ],
+        "rgb_tolerance": 8,
+        "preview_entity_masks": 0,
+        "exact_vs_final_different_pixels": 659,
+        "accepted_vs_corrected_accepted_different_pixels": 659,
+        "corrected_exact_vs_final_different_pixels": 0,
+        "installed_vs_final_different_pixels": 0,
+        "cancel_vs_original_different_pixels": 0,
+        "gpu_frames": 8
+      },
+      "test": "EntityEnvironmentPreviewAuditTests/testRemovingBedUpdatesTheUnchangedSleepersModelBeforeTerrainInstallation",
+      "repair_boundary": "Определять зависимую геометрию существ по готовым состояниям колонок до/после, включая bed context, свет и общий budget. Preview и итоговый meshing получают одно решение о видимом результате; новое условие только для кровати не закрывает общий разрыв.",
+      "acceptance": "Удаление/поворот кровати при неизменном NBT: exact Preview, accepted-показ, partial/full install, Cancel и история сохраняют соответствующую позу и свет. Проверить владельца хранения и физическую колонку отдельно.",
+      "limitation": "Один native 1.21.1 villager, реальный Document.prepareEdit/Apply и Metal offscreen. Восемь кадров с тремя renderer; одинаковые отметки удаления в accepted-контроле. Undo/Redo, partial install, другие зависящие от блоков модели и живой экран этим новым probe не проверены.",
+      "fix": "Построение и сравнение Preview используют один EntityContext со светом и bed state, включая соседнюю колонку кровати. Изменение кровати обновляет неизменённое существо уже до установки terrain.",
+      "fix_verification": {
+        "report": "measurements/render-state-audit-2026-11-23.json",
+        "section": "entity_context_followup",
+        "run": "build/dev/runs/20261125T101234.196267Z-52ba81/run.json",
+        "passed": 44,
+        "total": 44,
+        "sources_unchanged": true,
+        "source_sha256": "6ac2bfad918729f0c1cc2c8b25df233aee7f033996cd835cb63113f71cf6ce09"
+      }
+    }
+  ],
+  "reproducer": {
+    "path_when_run": "Modules/Features/Editing/Tests/PlacementVisualContinuityAuditTests.swift",
+    "sha256": "e975d257333d15ab1b2728fae5f18f872bfe4f6848a3aa34c975a48e66a1554a",
+    "source": "import Document\nimport Editing\nimport Foundation\nimport Meshing\nimport Voxel\nimport WorldModel\nimport XCTest\n\n@MainActor final class PlacementVisualContinuityAuditTests: XCTestCase {\n    private func fixture() -> EditingSession {\n        let address = ColumnAddress(x: 0, z: 0)\n        let stone = BlockState(name: \"minecraft:stone\", properties: [:])\n        let column = ChunkColumn(\n            address: address, dataVersion: 3955,\n            sections: [0: SectionPage(y: 0, palette: [stone], indices: Array(repeating: 0, count: 4096))],\n            sourceBytes: 0, fingerprint: 0)\n        let source = DocumentSource(column: column, digest: Data([1]))\n        let document = WorldDocument(world: URL(fileURLWithPath: \"/in-memory/placement-visual-audit\")) { $0 == address ? source : nil }\n        let editing = EditingSession(document: document) { _ in }\n        editing.retainClipboard(\n            BlockClipboard(\n                dataVersion: 3955, size: SIMD3(repeating: 1), palette: [BlockState(name: \"minecraft:dirt\", properties: [:])], indices: [0], objects: []))\n        editing.paste(stamping: true)\n        return editing\n    }\n\n    private var surface: BlockRay { BlockRay(origin: SIMD3(0.5, 32, 0.5), direction: SIMD3(0, -1, 0)) }\n\n    private func prepareHover(_ editing: EditingSession) async throws {\n        editing.trackPlacement(surface)\n        await editing.placement.waitForTracking()\n        await editing.previewWork.wait()\n        XCTAssertNotNil(editing.placement.hint)\n        XCTAssertNotNil(editing.presentedPreview?.edit, editing.previewDetail)\n    }\n\n    func testReadyCopyPreviewSurvivesMouseDownUntilItsReplacementIsReady() async throws {\n        let editing = fixture()\n        try await prepareHover(editing)\n        let prepared = try XCTUnwrap(editing.presentedPreview?.edit?.identifier)\n        XCTAssertTrue(editing.beginStructureStroke(surface))\n        XCTAssertNotNil(editing.presentedPreview, \"Mouse-down cleared the already published copy preview before preparing a replacement\")\n        XCTAssertEqual(editing.presentedPreview?.edit?.identifier, prepared, \"The ready command was detached at gesture start\")\n        editing.cancelStroke()\n        await editing.finish()\n    }\n\n    func testStampHoverMissInvalidatesThePreviousSurfacePreview() async throws {\n        let editing = fixture()\n        try await prepareHover(editing)\n        let miss = BlockRay(origin: SIMD3(0.5, 32, 0.5), direction: SIMD3(0, 1, 0))\n        editing.trackPlacement(miss)\n        await editing.placement.waitForTracking()\n        await editing.previewWork.wait()\n        XCTAssertNil(editing.placement.hint, \"A ray pointing into the sky kept the previous surface target\")\n        XCTAssertNil(editing.presentedPreview, \"The old copy preview remained published after a confirmed miss\")\n        await editing.finish()\n    }\n}\n"
+  },
+  "followup": {
+    "request": "Добавить прежние находки в план и продолжить поиск более серьёзных гонок.",
+    "runs": [
+      {
+        "command": "test TerrainRemovalAuditTests",
+        "pid": 72380,
+        "head": "14cc718957fbf61cc4e19396f604f56e3b133f61",
+        "source_sha256": "c2062666b3ce3be4c4ab597cb6d89bdb988534d97ff68a84b215bd7895746d58",
+        "status": "failed",
+        "seconds": 8.967,
+        "sources_unchanged": true,
+        "changed_sources": null,
+        "report": "build/dev/runs/20261123T095642.884598Z-9a7c9b/run.json",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 72388,
+            "log": "<PROJECT>/build/dev/runs/20261123T095642.884598Z-9a7c9b/package-tests.log",
+            "status": "failed",
+            "seconds": 8.621,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 1,
+              "passedTests": 0,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "assertionFailures": 1,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[StreamingTests.TerrainRemovalAuditTests testUndoOfGrowthRemovesTheCreatedColumnsInstalledGeometry]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "command": "test InterfaceRaceAuditTests",
+        "pid": 73739,
+        "head": "14cc718957fbf61cc4e19396f604f56e3b133f61",
+        "source_sha256": "e50cd2af6534ba1cf7eebb2fcf1bb373700a50ba50efe6f786074e806150c414",
+        "status": "failed",
+        "seconds": 25.282,
+        "sources_unchanged": false,
+        "changed_sources": [
+          "Modules/Shell/Tests/PlayerHistoryCacheBugTests.swift"
+        ],
+        "report": "build/dev/runs/20261123T100047.053852Z-faa4ec/run.json",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 73747,
+            "log": "<PROJECT>/build/dev/runs/20261123T100047.053852Z-faa4ec/tests.log",
+            "status": "failed",
+            "seconds": 24.703,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 2,
+              "passedTests": 0,
+              "failedTests": 2,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertFalse failed - Closing Exit reopened Apply for an old displayed body and a different unpublished command",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "InterfaceRaceAuditTests/testExitCancellationResumesTheInactiveDocumentsCurrentPreviewBeforeApply()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceRaceAuditTests/testExitCancellationResumesTheInactiveDocumentsCurrentPreviewBeforeApply",
+                  "testName": "testExitCancellationResumesTheInactiveDocumentsCurrentPreviewBeforeApply()"
+                },
+                {
+                  "failureText": "XCTAssertEqual failed: (\"CameraPresentation(position: SIMD3<Double>(4.5159816694343835, 5.93812642091843, 4.515981669434384), yaw: 135.00000000000003, pitch: 59.99999999999999)\") is not equal to (\"CameraPresentation(position: SIMD3<Double>(90.0, 30.0, 80.0), yaw: 135.0, pitch: 35.0)\") - An obsolete Frame moved the camera after the user had entered Fly",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 2,
+                  "testIdentifierString": "InterfaceRaceAuditTests/testPendingFrameDoesNotOverrideEnteringFlight()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/InterfaceRaceAuditTests/testPendingFrameDoesNotOverrideEnteringFlight",
+                  "testName": "testPendingFrameDoesNotOverrideEnteringFlight()"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "earlier_attempts": [
+      {
+        "command": "test TerrainRemovalAuditTests",
+        "pid": 72272,
+        "head": "14cc718957fbf61cc4e19396f604f56e3b133f61",
+        "source_sha256": "b6aeebd734744c7a910fc6a20b9924becf9b8d91daffe62db916704542ba0a33",
+        "status": "failed",
+        "seconds": 4.869,
+        "sources_unchanged": true,
+        "changed_sources": null,
+        "report": "build/dev/runs/20261123T095549.374289Z-0e8350/run.json",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 72281,
+            "log": "<PROJECT>/build/dev/runs/20261123T095549.374289Z-0e8350/package-tests.log",
+            "status": "failed",
+            "seconds": 4.512,
+            "tests": null
+          }
+        ]
+      },
+      {
+        "command": "test TerrainRemovalAuditTests",
+        "pid": 72380,
+        "head": "14cc718957fbf61cc4e19396f604f56e3b133f61",
+        "source_sha256": "c2062666b3ce3be4c4ab597cb6d89bdb988534d97ff68a84b215bd7895746d58",
+        "status": "failed",
+        "seconds": 8.967,
+        "sources_unchanged": true,
+        "changed_sources": null,
+        "report": "build/dev/runs/20261123T095642.884598Z-9a7c9b/run.json",
+        "steps": [
+          {
+            "name": "package-tests",
+            "pid": 72388,
+            "log": "<PROJECT>/build/dev/runs/20261123T095642.884598Z-9a7c9b/package-tests.log",
+            "status": "failed",
+            "seconds": 8.621,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 1,
+              "passedTests": 0,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "assertionFailures": 1,
+              "testFailures": [
+                {
+                  "testIdentifierString": "-[StreamingTests.TerrainRemovalAuditTests testUndoOfGrowthRemovesTheCreatedColumnsInstalledGeometry]",
+                  "failureText": "Test case failed; see full log"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "command": "test InterfaceRaceAuditTests",
+        "pid": 72530,
+        "head": "14cc718957fbf61cc4e19396f604f56e3b133f61",
+        "source_sha256": "c2062666b3ce3be4c4ab597cb6d89bdb988534d97ff68a84b215bd7895746d58",
+        "status": "failed",
+        "seconds": 50.08,
+        "sources_unchanged": false,
+        "changed_sources": [
+          "Modules/Engine/Document/Sources/PlacementPlan.swift",
+          "Modules/Features/Editing/Sources/TrackpadRotationSession.swift"
+        ],
+        "report": "build/dev/runs/20261123T095702.643417Z-d44de5/run.json",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 72538,
+            "log": "<PROJECT>/build/dev/runs/20261123T095702.643417Z-d44de5/tests.log",
+            "status": "failed",
+            "seconds": 49.448,
+            "tests": {
+              "result": "unknown",
+              "totalTestCount": 0,
+              "passedTests": 0,
+              "failedTests": 0,
+              "skippedTests": 0,
+              "testFailures": []
+            }
+          }
+        ]
+      }
+    ],
+    "detailed_assertions": {
+      "InterfaceRaceAuditTests/testExitCancellationResumesTheInactiveDocumentsCurrentPreviewBeforeApply()": {
+        "duration_seconds": 7.394254922866821,
+        "failures": [
+          {
+            "message": "XCTAssertFalse failed - Closing Exit reopened Apply for an old displayed body and a different unpublished command",
+            "source": {
+              "filePath": "<PROJECT>/Modules/Shell/Tests/InterfaceRaceAuditTests.swift",
+              "lineNumber": 70
+            }
+          },
+          {
+            "message": "XCTAssertEqual failed: (\"Optional(\"minecraft:glass\")\") is not equal to (\"Optional(\"minecraft:stone\")\") - Apply accepted glass although the displayed preview was dirt",
+            "source": {
+              "filePath": "<PROJECT>/Modules/Shell/Tests/InterfaceRaceAuditTests.swift",
+              "lineNumber": 77
+            }
+          }
+        ]
+      },
+      "InterfaceRaceAuditTests/testPendingFrameDoesNotOverrideEnteringFlight()": {
+        "duration_seconds": 0.29905903339385986,
+        "failures": [
+          {
+            "message": "XCTAssertEqual failed: (\"CameraPresentation(position: SIMD3<Double>(4.5159816694343835, 5.93812642091843, 4.515981669434384), yaw: 135.00000000000003, pitch: 59.99999999999999)\") is not equal to (\"CameraPresentation(position: SIMD3<Double>(90.0, 30.0, 80.0), yaw: 135.0, pitch: 35.0)\") - An obsolete Frame moved the camera after the user had entered Fly",
+            "source": {
+              "filePath": "<PROJECT>/Modules/Shell/Tests/InterfaceRaceAuditTests.swift",
+              "lineNumber": 30
+            }
+          }
+        ]
+      }
+    },
+    "outcome": "Три новых воспроизведения, четыре нарушенных проверки, без неожиданных исключений. Это подтверждение дефектов, не зелёная проверка приложения.",
+    "snapshot_note": "Прогон Streaming имел sources_unchanged=true. Во время Shell-прогона другой процесс изменил только Modules/Shell/Tests/PlayerHistoryCacheBugTests.swift; проверяемые исходники и файл InterfaceRaceAuditTests в changed_sources отсутствуют. Полное дерево стабильным/проверенным не объявляется.",
+    "boundaries": "Без живого окна, Computer Use, скачиваний, Release/ASan, полных копий проекта и записи пользовательских миров.",
+    "rejected_hypothesis": "Обычный UI Apply во время активной замены Preview защищён EditorCommand.replacingPresentedPreview; сам по себе canApplyPreview=true не доказывает обход. FLICKER-09 воспроизводит отдельный разрыв после отмены подготовки у неактивного документа.",
+    "source_hashes_sha256": {
+      "Modules/Engine/Streaming/Sources/Delivery/TerrainCoordinator.swift": "31b0f9f8ec3376c5b3944f3eda02416a3b3372abdbd16e9841eed0873b14bd74",
+      "Modules/Engine/Streaming/Sources/Delivery/TerrainProducts.swift": "4a51830c63506d9559ccc0209261d0f9099f25dfa38ea08572bf066d5f272a6a",
+      "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "e48e9b557a2e8bd72639db06b615335b50ed87f55c11d15d339dcb6f0bacce04",
+      "Modules/Engine/Document/Sources/WorldGrowth.swift": "5fd7b78e25642b7d769ae259f535395f64739c9479a5949a2f2ca0a0305cb8d7",
+      "Modules/Engine/Document/Sources/DocumentState.swift": "da9ef3c79c8dc5ebc3d436e05c84166407686a8015487457fc78a32dd4f7946d",
+      "Modules/Shell/Sources/App/DocumentSession.swift": "226223155a9f6b7e38cef34b48af06b522faa1ba4b7b76cf9692e98c5c2d382c",
+      "Modules/Shell/Sources/App/ApplicationExit.swift": "4f734b145ba4109cb0b237c8a0e75a346e3dd52b3a0576b4075eb6f5ae2c6985",
+      "Modules/Shell/Sources/App/EditorCommand.swift": "b33efc8c11fde26fbfb4430f0bdec4aab5f2ea377deb20ddee491d04e8d19c74",
+      "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "989bcb0580bde070fbc67eac58fa0fcff745441d3696dc3fccfbb5b1d4ea1c6e",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "24d5381f4fc115ea825086012f5f38324952dc6b0d49dbcae9ab3d5ecceac322",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78"
+    },
+    "reproducers": [
+      {
+        "path_when_run": "Modules/Engine/Streaming/Tests/TerrainRemovalAuditTests.swift",
+        "sha256": "68693f09348695703cfe148b9699d6fc6f6c1ffe43fc57d8020f83a40e6cba70",
+        "source": "import Assets\nimport Document\nimport Foundation\nimport Meshing\nimport Streaming\nimport Voxel\nimport WorldFiles\nimport WorldModel\nimport XCTest\n\nfinal class TerrainRemovalAuditTests: XCTestCase {\n    func testUndoOfGrowthRemovesTheCreatedColumnsInstalledGeometry() async throws {\n        let stone = BlockState(name: \"minecraft:stone\", properties: [:])\n        let value = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [stone], indices: [0], objects: [])\n        let source = try StructureSource(value: value, file: URL(fileURLWithPath: \"/in-memory/terrain-removal/source.nbt\"))\n        let content = DocumentContent(world: source.file, structure: source, context: TerrainRemovalContext(url: source.file))\n        let document = content.document\n        let destination = TerrainRemovalDestination()\n        let coordinator = TerrainCoordinator(\n            world: source.file, materials: MaterialLibrary(textures: [], layers: [\"stone\": 0]), renderer: destination,\n            radius: 16, store: content.store\n        ) { _ in }\n        await coordinator.update(position: SIMD3(8, 20, 8))\n        _ = try await settled(coordinator)\n        let point = BlockPosition(x: 16, y: 0, z: 0)\n        let edit = try RegionEdit(selection: BlockSelection(point, point), state: stone).expandingStructure(true)\n        let placed = try await document.edit([edit], label: \"Place outside structure\", id: UUID())\n        await coordinator.invalidate(placed)\n        _ = try await settled(coordinator)\n        let placedFaces = await destination.faces(point.column)\n        XCTAssertGreaterThan(placedFaces, 0)\n        let undone = try await document.undo(id: UUID())\n        await coordinator.invalidate(undone)\n        let state = try await settled(coordinator)\n        let removed = try await document.column(point.column)\n        let remainingFaces = await destination.faces(point.column)\n        XCTAssertNil(removed)\n        XCTAssertTrue(state.errors.isEmpty)\n        print(\"FLICKER-07 documentColumnAbsent=\\(removed == nil) installedFaces=\\(remainingFaces) active=\\(state.active) failed=\\(state.failed)\")\n        XCTAssertEqual(remainingFaces, 0, \"Undo removed the created column from the document, but its installed mesh stayed visible\")\n        await coordinator.update(position: SIMD3(256, 20, 8))\n        _ = try await settled(coordinator)\n        await coordinator.update(position: SIMD3(8, 20, 8))\n        _ = try await settled(coordinator)\n        let afterFlight = await destination.faces(point.column)\n        XCTAssertEqual(afterFlight, 0)\n        await coordinator.finish()\n    }\n\n    private func settled(_ coordinator: TerrainCoordinator) async throws -> StreamingStatus {\n        let deadline = ContinuousClock.now.advanced(by: .seconds(5))\n        while ContinuousClock.now < deadline {\n            let state = await coordinator.statistics()\n            if state.active == 0 { return state }\n            try await Task.sleep(for: .milliseconds(5))\n        }\n        throw WorldError.invalid(\"Audit terrain preparation did not settle\")\n    }\n}\n\nprivate struct TerrainRemovalContext: DocumentContext {\n    let url: URL\n    let isWorld = false\n    let structureVersion: Int? = 3955\n    func growthInfo() throws -> DocumentGrowthInfo { DocumentGrowthInfo(version: 3955, height: .overworld) }\n    func editingHeight() throws -> WorldHeight? { nil }\n}\n\nprivate actor TerrainRemovalDestination: TerrainDestination {\n    private var retained = Set<ColumnAddress>()\n    private var demand: UInt64 = 0\n    private var required: [ColumnAddress: UInt64] = [:]\n    private var installed: [ColumnAddress: (revision: UInt64, faces: Int)] = [:]\n\n    func faces(_ address: ColumnAddress) -> Int { installed[address]?.faces ?? 0 }\n\n    func install(_ packets: [TerrainPacket], documentRevision: UInt64) -> UInt64? {\n        let packets = packets.filter { retained.contains($0.address) }\n        guard packets.allSatisfy({ documentRevision >= required[$0.address, default: 0] }) else { return nil }\n        for packet in packets {\n            installed[packet.address] = (documentRevision, packet.opaque.count + packet.translucent.count + packet.objects.count)\n        }\n        return demand\n    }\n\n    func invalidate(_ addresses: Set<ColumnAddress>, documentRevision: UInt64) {\n        for address in addresses { required[address] = max(required[address, default: 0], documentRevision) }\n    }\n\n    func retain(_ addresses: Set<ColumnAddress>, revision: UInt64) -> Set<ColumnAddress> {\n        retained = addresses\n        demand = revision\n        installed = installed.filter { addresses.contains($0.key) }\n        return Set(installed.keys.filter { installed[$0]!.revision >= required[$0, default: 0] })\n    }\n}\n"
+      },
+      {
+        "path_when_run": "Modules/Shell/Tests/InterfaceRaceAuditTests.swift",
+        "sha256": "92e35a6091b3127bbc4864a70f84cdbcab7211657d028ad6737d98a5ebc3f866",
+        "source": "import Assets\nimport Document\nimport Editing\nimport Foundation\nimport Voxel\nimport WorldModel\nimport XCTest\n\n@testable import Shell\n\n@MainActor final class InterfaceRaceAuditTests: XCTestCase {\n    func testPendingFrameDoesNotOverrideEnteringFlight() async throws {\n        let fixture = try EditorFeedbackFixture()\n        defer { fixture.remove() }\n        await fixture.open()\n        let session = fixture.session\n        let editing = try XCTUnwrap(session.editing)\n        session.startSelecting()\n        if session.sidePanelsShown { session.toggleSidePanels() }\n        editing.select(BlockSelection(.init(x: 1, y: 0, z: 1), .init(x: 3, y: 1, z: 3)))\n        session.camera.position = SIMD3(90, 30, 80)\n        let before = session.cameraPresentation\n        let input = session.sceneInputRevision\n        session.frameSelection()\n        session.chooseFly()\n        XCTAssertTrue(session.isFlying)\n        XCTAssertGreaterThan(session.sceneInputRevision, input)\n        await session.waitForFraming()\n        print(\"FLICKER-08 before=\\(before.position) after=\\(session.camera.position) flying=\\(session.isFlying)\")\n        XCTAssertEqual(session.cameraPresentation, before, \"An obsolete Frame moved the camera after the user had entered Fly\")\n        await session.shutdown()\n    }\n\n    func testExitCancellationResumesTheInactiveDocumentsCurrentPreviewBeforeApply() async throws {\n        let fixture = try EditorFeedbackFixture()\n        defer { fixture.remove() }\n        await fixture.open()\n        let session = fixture.session\n        let editing = try XCTUnwrap(session.editing)\n        session.workshop.createEmptyIsolation(from: session)\n        await session.workshop.waitUntilReady()\n        let room = try XCTUnwrap(session.workshop.activeEditor)\n        XCTAssertTrue(room.isIsolatedWorkspace)\n        XCTAssertTrue(session.workshop.returnToDocument() === session)\n        session.startSelecting()\n        let point = BlockPosition(x: 1, y: 0, z: 1)\n        let selection = BlockSelection(point, point)\n        editing.select(selection)\n        let originalFile = try Data(contentsOf: fixture.file)\n        editing.replacePreview(\n            .edit(RegionEdit(selection: selection, state: .init(name: \"minecraft:dirt\", properties: [:])), label: \"Previous shown preview\"), accepting: nil)\n        await editing.previewWork.wait()\n        XCTAssertNotNil(editing.presentedPreview?.render, editing.previewDetail)\n        XCTAssertEqual(editing.presentedPreview?.proposal.label, \"Previous shown preview\")\n        editing.replacePreview(\n            .edit(RegionEdit(selection: selection, state: .init(name: \"minecraft:glass\", properties: [:])), label: \"Current unpublished preview\"),\n            accepting: nil)\n        XCTAssertTrue(editing.replacingPresentedPreview)\n        session.showIsolate()\n        XCTAssertTrue(session.workshop.activeEditor === room)\n        session.exit.request()\n        XCTAssertFalse(editing.previewWork.running)\n        session.exit.continueEditing()\n        XCTAssertTrue(session.workshop.returnToDocument() === session)\n        let currentWasShown = editing.presentedPreview?.proposal.label == \"Current unpublished preview\"\n        let enabled = EditorCommand.apply.enabled(in: session)\n        print(\n            \"FLICKER-09 presented=\\(editing.presentedPreview?.proposal.label ?? \"nil\") proposal=\\(editing.preview?.label ?? \"nil\") running=\\(editing.previewWork.running) applyEnabled=\\(enabled)\"\n        )\n        XCTAssertFalse(enabled && !currentWasShown, \"Closing Exit reopened Apply for an old displayed body and a different unpublished command\")\n        EditorCommand.apply.perform(in: session)\n        await editing.waitForAction()\n        let column = try await editing.document.column(point.column)\n        let actual = column?.sections[point.section]?.state(point.x & 15, point.y & 15, point.z & 15).name\n        print(\"FLICKER-09 acceptedBlock=\\(actual ?? \"nil\")\")\n        if !currentWasShown {\n            XCTAssertEqual(actual, \"minecraft:stone\", \"Apply accepted glass although the displayed preview was dirt\")\n        }\n        XCTAssertEqual(try Data(contentsOf: fixture.file), originalFile)\n        await session.shutdown()\n    }\n}\n"
+      }
+    ],
+    "cleanup": "Временные тестовые файлы удалены из Modules после сохранения; полные собственные xcresult удалены после извлечения утверждений. Общий полезный кэш сохранён."
+  },
+  "mesh_followup": {
+    "request": "Продолжить глубокий поиск причин нестабильных перестроек мешей и геометрии, сохранить предсказуемость, корректность и переиспользование.",
+    "scope": "Четыре уникальных offscreen/XCTest-сценария, настоящий MetalRenderer, 96×96. Move/Paste идут через EditingSession; местный свет — через Document→EditPreview. Код приложения в этом блоке не менялся.",
+    "runs": [
+      {
+        "command": "test MeshContinuityAuditTests",
+        "pid": 80062,
+        "status": "failed",
+        "seconds": 18.397,
+        "started_utc": null,
+        "head": null,
+        "source_sha256": "9e654b7217096afb463c93cf3781e31e375b7436cf1650088000a4aca42d6ffb",
+        "sources_unchanged": true,
+        "exit_code": 65,
+        "report": "build/dev/runs/20261123T110113.707128Z-a0757c/run.json",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 80070,
+            "status": "failed",
+            "seconds": 17.824,
+            "tests": {
+              "totalTestCount": 2,
+              "failedTests": 2,
+              "skippedTests": 0,
+              "assertionFailures": 2
+            }
+          }
+        ],
+        "probe_hashes_sha256": {
+          "Modules/Shell/Tests/MeshContinuityAuditTests.swift": "9d2f14c5c21bc0f320e3f9128dd010fbabc5a67a56c9f8cca6661b83ce016322"
+        },
+        "capture_note": "Команда, PID, время, SHA и два отказа сохранены из вывода инструментов до автоматической ротации пяти run-каталогов. sources.json восстановлен по точно совпавшему полному SHA из следующего запуска; дерево исходников не копировалось.",
+        "classification": "Два ожидаемых отказа body/terrain по 576 пикселей; контрольные exact/terrain прошли."
+      },
+      {
+        "command": "test DistantMeshAuditTests RelitEntityMeshAuditTests",
+        "pid": 81567,
+        "status": "failed",
+        "seconds": 24.31,
+        "started_utc": "20261123T110545.838409Z",
+        "head": "d165b5ed9bf3e3c7032251241cf97b8813ceae54",
+        "source_sha256": "5daf8e70fd72e81bda7d52fd3d29e40839617827a6f77cbe64c613d48cd9d577",
+        "sources_unchanged": true,
+        "exit_code": 65,
+        "report": "build/dev/runs/20261123T110545.838409Z-99ba63/run.json",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 81575,
+            "status": "failed",
+            "seconds": 23.915,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 2,
+              "passedTests": 0,
+              "failedTests": 2,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTUnwrap failed: expected non-nil value of type \"ChunkColumn\"",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "DistantMeshAuditTests/testExactMovePreviewKeepsAUnitCubeAtDistantValidWorldCoordinates()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/DistantMeshAuditTests/testExactMovePreviewKeepsAUnitCubeAtDistantValidWorldCoordinates",
+                  "testName": "testExactMovePreviewKeepsAUnitCubeAtDistantValidWorldCoordinates()"
+                },
+                {
+                  "failureText": "XCTAssertEqual failed: (\"2525\") is not equal to (\"0\") - The exact block Preview leaves the creature under its previous saved light",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 2,
+                  "testIdentifierString": "RelitEntityMeshAuditTests/testUnchangedCreatureReceivesThePreparedLightBeforeTerrainReplacement()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/RelitEntityMeshAuditTests/testUnchangedCreatureReceivesThePreparedLightBeforeTerrainReplacement",
+                  "testName": "testUnchangedCreatureReceivesThePreparedLightBeforeTerrainReplacement()"
+                }
+              ]
+            }
+          }
+        ],
+        "probe_hashes_sha256": {
+          "Modules/Shell/Tests/MeshContinuityAuditTests.swift": "9d2f14c5c21bc0f320e3f9128dd010fbabc5a67a56c9f8cca6661b83ce016322",
+          "Modules/Shell/Tests/DistantMeshAuditTests.swift": "714ad143376415d0c4853d9872075f0afa0bfdebbf985ca32e488840ea4c2f36",
+          "Modules/Shell/Tests/RelitEntityMeshAuditTests.swift": "f94f7e331516bfe5bc19de0e80e852dc54389b6825267fc7313cf349bdde58bb"
+        },
+        "classification": "RelitEntity воспроизвёл дефект; Distant остановился до геометрической проверки: prepareEdit(context:nil) не захватывает after. Это ошибка стенда."
+      },
+      {
+        "command": "test DistantMeshAuditTests",
+        "pid": 81695,
+        "status": "failed",
+        "seconds": 15.586,
+        "started_utc": "20261123T110712.647931Z",
+        "head": "d165b5ed9bf3e3c7032251241cf97b8813ceae54",
+        "source_sha256": "f97e129a8423b8e1d2e926bb9442272787710c40e67519af1ef8b0327137b895",
+        "sources_unchanged": true,
+        "exit_code": 65,
+        "report": "build/dev/runs/20261123T110712.647931Z-25d946/run.json",
+        "steps": [
+          {
+            "name": "tests",
+            "pid": 81703,
+            "status": "failed",
+            "seconds": 15.21,
+            "tests": {
+              "result": "Failed",
+              "totalTestCount": 1,
+              "passedTests": 0,
+              "failedTests": 1,
+              "skippedTests": 0,
+              "testFailures": [
+                {
+                  "failureText": "XCTAssertEqual failed: (\"0.0\") is not equal to (\"1.0\")",
+                  "targetName": "StructuraTests",
+                  "testIdentifier": 1,
+                  "testIdentifierString": "DistantMeshAuditTests/testExactMovePreviewKeepsAUnitCubeAtDistantValidWorldCoordinates()",
+                  "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/DistantMeshAuditTests/testExactMovePreviewKeepsAUnitCubeAtDistantValidWorldCoordinates",
+                  "testName": "testExactMovePreviewKeepsAUnitCubeAtDistantValidWorldCoordinates()"
+                }
+              ]
+            }
+          }
+        ],
+        "probe_hashes_sha256": {
+          "Modules/Shell/Tests/MeshContinuityAuditTests.swift": "9d2f14c5c21bc0f320e3f9128dd010fbabc5a67a56c9f8cca6661b83ce016322",
+          "Modules/Shell/Tests/DistantMeshAuditTests.swift": "a86abc8fb1a960362ed61978f7a15cae52fc9e7218c9bc11516482207a9e7e36",
+          "Modules/Shell/Tests/RelitEntityMeshAuditTests.swift": "f94f7e331516bfe5bc19de0e80e852dc54389b6825267fc7313cf349bdde58bb"
+        },
+        "classification": "В Distant после context:addresses прошли origin и raw/terrain. Отказали ширина 0 вместо 1 и exact/terrain: 968 пикселей вместо 0."
+      }
+    ],
+    "detailed_assertions": [
+      {
+        "identifier": "MeshContinuityAuditTests/testMovingABlockOutOfSolidTerrainKeepsTheExposedNeighborsDuringExactUpload()",
+        "result": "Failed",
+        "failures": [
+          {
+            "name": "XCTAssertEqual failed: (\"576\") is not equal to (\"0\") - Published body masks terrain before the newly exposed neighboring faces are available",
+            "sourceLocation": {
+              "filePath": "<PROJECT>/Modules/Shell/Tests/MeshContinuityAuditTests.swift",
+              "lineNumber": 81
+            }
+          }
+        ],
+        "report": "build/dev/runs/20261123T110113.707128Z-a0757c/run.json"
+      },
+      {
+        "identifier": "MeshContinuityAuditTests/testPastingAirIntoSolidTerrainKeepsTheExposedNeighborsDuringExactUpload()",
+        "result": "Failed",
+        "failures": [
+          {
+            "name": "XCTAssertEqual failed: (\"576\") is not equal to (\"0\") - Published body masks terrain before the newly exposed neighboring faces are available",
+            "sourceLocation": {
+              "filePath": "<PROJECT>/Modules/Shell/Tests/MeshContinuityAuditTests.swift",
+              "lineNumber": 81
+            }
+          }
+        ],
+        "report": "build/dev/runs/20261123T110113.707128Z-a0757c/run.json"
+      },
+      {
+        "identifier": "RelitEntityMeshAuditTests/testUnchangedCreatureReceivesThePreparedLightBeforeTerrainReplacement()",
+        "seconds": 5.874173045158386,
+        "result": "Failed",
+        "failures": [
+          {
+            "name": "XCTAssertEqual failed: (\"2525\") is not equal to (\"0\") - The exact block Preview leaves the creature under its previous saved light",
+            "sourceLocation": {
+              "filePath": "<PROJECT>/Modules/Shell/Tests/RelitEntityMeshAuditTests.swift",
+              "lineNumber": 72
+            },
+            "result": "Failed"
+          }
+        ],
+        "report": "build/dev/runs/20261123T110545.838409Z-99ba63/run.json"
+      },
+      {
+        "identifier": "DistantMeshAuditTests/testExactMovePreviewKeepsAUnitCubeAtDistantValidWorldCoordinates()",
+        "seconds": 1.8121659755706787,
+        "result": "Failed",
+        "failures": [
+          {
+            "name": "XCTUnwrap failed: expected non-nil value of type \"ChunkColumn\"",
+            "sourceLocation": {
+              "filePath": "<PROJECT>/Modules/Shell/Tests/DistantMeshAuditTests.swift",
+              "lineNumber": 42
+            },
+            "result": "Failed"
+          }
+        ],
+        "report": "build/dev/runs/20261123T110545.838409Z-99ba63/run.json"
+      },
+      {
+        "identifier": "DistantMeshAuditTests/testExactMovePreviewKeepsAUnitCubeAtDistantValidWorldCoordinates()",
+        "seconds": 1.6762120723724365,
+        "result": "Failed",
+        "failures": [
+          {
+            "name": "XCTAssertEqual failed: (\"0.0\") is not equal to (\"1.0\")",
+            "sourceLocation": {
+              "filePath": "<PROJECT>/Modules/Shell/Tests/DistantMeshAuditTests.swift",
+              "lineNumber": 66
+            },
+            "result": "Failed"
+          },
+          {
+            "name": "XCTAssertEqual failed: (\"968\") is not equal to (\"0\")",
+            "sourceLocation": {
+              "filePath": "<PROJECT>/Modules/Shell/Tests/DistantMeshAuditTests.swift",
+              "lineNumber": 67
+            },
+            "result": "Failed"
+          }
+        ],
+        "report": "build/dev/runs/20261123T110712.647931Z-25d946/run.json"
+      }
+    ],
+    "outcome": "Три новых воспроизведённых дефекта: FLICKER-10 (два сценария), 11 и 12. Пять целевых сравнений отказали из-за дефектов. Один ранний отказ Distant принадлежит стенду; только он повторён после исправления. Контрольные сравнения с готовым terrain прошли.",
+    "pixel_comparison": {
+      "format": "bgra8Unorm_srgb",
+      "size": [
+        96,
+        96
+      ],
+      "criterion": "Любой RGB-канал отличается больше чем на 8/255; альфа не сравнивается."
+    },
+    "source_hashes_sha256": {
+      "Modules/Features/Editing/Sources/EditingPlacementPreview.swift": "c409509a2469d2a24ab3c9435541995884df69a157239fc9a2059f5a6c4ed115",
+      "Modules/Features/Editing/Sources/EditingPreview.swift": "b1280c268a1cc11532fabfa3995f80e2e792757e2b5ea08166b6b744f7b0ec78",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "24d5381f4fc115ea825086012f5f38324952dc6b0d49dbcae9ab3d5ecceac322",
+      "Modules/Features/Editing/Sources/BlockTransformSession.swift": "d8858903616615742e0e7ce59b00ded432925e2cdfdf6cbbbb9b6b92006b4fa3",
+      "Modules/Engine/Meshing/Sources/PlacementPreview.swift": "5c67b590622f64771b89ef9b39dedc3160ef872e5656f0bfc26a65fb2f5cbff6",
+      "Modules/Engine/Meshing/Sources/PreviewGeometry.swift": "657da88d019ddb8a5b45e6a79be6d965b4204626077accb34ad349372a84b98f",
+      "Modules/Engine/Meshing/Sources/PreviewBlocks.swift": "4c3e8c36fac65d0e883419af3d56cef6bb93f316b4637d8894d0b802a9be6222",
+      "Modules/Engine/Meshing/Sources/EditPreview.swift": "bc47cfcb513d4fdc12a5d7a283ec09305d8c68d8acaf7c4bc92f1046f1c0decf",
+      "Modules/Engine/Meshing/Sources/TerrainMesher.swift": "8d6fa764f5e80275cc2cbb4fd3231b17ebb33e267fecebf3e526460421c2a14f",
+      "Modules/Engine/Meshing/Sources/ObjectMesher.swift": "07fac65231d19b9959dabb23240a6f52ba6ae338a289067be025c5eb5620fe2a",
+      "Modules/Engine/Meshing/Sources/EntityPreview.swift": "c2bd055fdfbf588e241e83b2302da4b7698270b7c7869a3adfeff89261b146f6",
+      "Modules/Engine/Document/Sources/DocumentLighting.swift": "1711128870a3a12b36810094af806201bb26f16412650fe1e3d6a53862ad2334",
+      "Modules/Engine/Rendering/Sources/RenderPreview.swift": "6eb5792954488740f32440169af94c1423748b4a8c1112399fa996c5d34ac7b0",
+      "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "e48e9b557a2e8bd72639db06b615335b50ed87f55c11d15d339dcb6f0bacce04",
+      "Modules/Shell/Tests/PlacementBodyMeasurementsTests.swift": "3df871e57e00eed060126cad12c7eae5bfc457c924212124560b81754af8ebf5",
+      "Modules/TestSupport/MeshColumnsFixture.swift": "b7006d296ada21b7abc94aff1f60938ad827aa891deb0e609f28793d1fd4a363"
+    },
+    "source_drift_against_run_manifests": [
+      {
+        "run": "20261123T110113.707128Z-a0757c",
+        "files": []
+      },
+      {
+        "run": "20261123T110545.838409Z-99ba63",
+        "files": []
+      },
+      {
+        "run": "20261123T110712.647931Z-25d946",
+        "files": []
+      }
+    ],
+    "reproducers": [
+      {
+        "path": "Modules/Shell/Tests/MeshContinuityAuditTests.swift",
+        "sha256": "9d2f14c5c21bc0f320e3f9128dd010fbabc5a67a56c9f8cca6661b83ce016322",
+        "source": "import Assets\nimport Document\nimport Editing\nimport Formats\nimport Meshing\nimport Metal\nimport Rendering\nimport Voxel\nimport WorldModel\nimport XCTest\nimport simd\n\n@MainActor final class MeshContinuityAuditTests: XCTestCase {\n    func testMovingABlockOutOfSolidTerrainKeepsTheExposedNeighborsDuringExactUpload() async throws {\n        try await checkBody(move: true)\n    }\n\n    func testPastingAirIntoSolidTerrainKeepsTheExposedNeighborsDuringExactUpload() async throws {\n        try await checkBody(move: false)\n    }\n\n    private func checkBody(move: Bool) async throws {\n        let uploading = expectation(description: \"Exact geometry upload is held\")\n        let gate = PlacementBodyReadGate(uploading)\n        defer { Task { await gate.release() } }\n        let fixture = try PlacementBodyFixture(size: SIMD3(repeating: 1), uploadGate: gate, heldUpload: 2)\n        let editing = fixture.editing\n        let renderer = fixture.renderer\n        let materials = try XCTUnwrap(editing.exportMaterials)\n        let rock = BlockState(name: \"minecraft:stone\", properties: [:])\n        let slab = BlockClipboard(dataVersion: 3955, size: SIMD3(3, 2, 3), palette: [rock], indices: Array(repeating: 0, count: 18), objects: [])\n        _ = try await editing.document.edit([RegionEdit(selection: slab.selection(at: .zero), pasting: slab)], label: \"Setup\", id: UUID())\n        await editing.refreshStatus()\n        let address = ColumnAddress(x: 0, z: 0)\n        let originalColumn = try await editing.document.column(address)\n        let original = try XCTUnwrap(originalColumn)\n        _ = await renderer.retain([address], revision: 1)\n        _ = try await renderer.install([TerrainMesher.build(original, neighbors: [:], materials: materials)], documentRevision: 1)\n        let point = BlockPosition(x: 1, y: 1, z: 1)\n        editing.select(BlockSelection(point, point))\n        await editing.waitForSelection()\n        if move {\n            editing.blockTransform.move(.init(x: 6, y: 1, z: 1), in: editing)\n        } else {\n            editing.retainClipboard(BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air], indices: [0], objects: []))\n            editing.paste()\n            editing.movePreview(to: point)\n        }\n        await fulfillment(of: [uploading], timeout: 5)\n        let presentation = try XCTUnwrap(editing.presentedPreview)\n        XCTAssertTrue(presentation.isPlacementBody)\n        let body = try XCTUnwrap(renderer.resolvePreview(presentation.render))\n        let edits = try XCTUnwrap(editing.preview).validatedEdits()\n        let prepared = try await editing.document.prepareEdit(edits, label: move ? \"Move\" : \"Paste\", context: [address])\n        let after = try XCTUnwrap(prepared.after[address])\n        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())\n        let reference = try MetalRenderer(device: device, materials: materials, openedAt: 0)\n        _ = await reference.retain([address], revision: 1)\n        _ = try await reference.install([TerrainMesher.build(after, neighbors: prepared.after, materials: materials)], documentRevision: 1)\n        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: 96, height: 96, mipmapped: false)\n        descriptor.storageMode = .shared\n        descriptor.usage = [.renderTarget, .shaderRead]\n        let target = try XCTUnwrap(device.makeTexture(descriptor: descriptor))\n        let focus = point.vector + SIMD3(repeating: 0.5)\n        let eye = focus + SIMD3(0, 6, 0.125)\n        let camera = CameraSnapshot(position: eye, forward: simd_normalize(SIMD3<Float>(focus - eye)), aspect: 1, inputAt: nil, orthographicSpan: 4)\n        let expected = await pixels(reference, texture: target, camera: camera)\n        let initial = await pixels(renderer, texture: target, camera: camera)\n        let pending = await pixels(renderer, texture: target, camera: camera, preview: body)\n        let beforeDifference = difference(pending, expected)\n        let changedPixels = difference(initial, pending)\n        await gate.release()\n        await editing.previewWork.wait()\n        let exact = try XCTUnwrap(renderer.resolvePreview(editing.presentedPreview?.render))\n        XCTAssertFalse(editing.presentedPreview?.isPlacementBody == true)\n        let ready = await pixels(renderer, texture: target, camera: camera, preview: exact)\n        let afterDifference = difference(ready, expected)\n        print(\"MESH_CONTINUITY_AUDIT move=\\(move) body/reference=\\(beforeDifference) exact/reference=\\(afterDifference) original/body=\\(changedPixels)\")\n        XCTAssertGreaterThan(changedPixels, 8)\n        XCTAssertEqual(afterDifference, 0)\n        XCTAssertEqual(beforeDifference, 0, \"Published body masks terrain before the newly exposed neighboring faces are available\")\n        await editing.finish()\n        await renderer.finish()\n        await reference.finish()\n    }\n\n    private func pixels(_ renderer: MetalRenderer, texture: any MTLTexture, camera: CameraSnapshot, preview: RenderPreview? = nil) async -> [UInt8] {\n        var frame = DrawableFrame(texture: texture, camera: camera, preview: preview)\n        frame.time = 0\n        frame.view.animatedTextures = false\n        frame.view.weatherMode = .clear\n        frame.view.clouds = false\n        frame.view.distanceFog = false\n        let submission = frame\n        let error = await withCheckedContinuation { (done: CheckedContinuation<String?, Never>) in\n            Task { await renderer.draw(submission) { _, error in done.resume(returning: error) } }\n        }\n        XCTAssertNil(error)\n        var bytes = [UInt8](repeating: 0, count: texture.width * texture.height * 4)\n        texture.getBytes(&bytes, bytesPerRow: texture.width * 4, from: MTLRegionMake2D(0, 0, texture.width, texture.height), mipmapLevel: 0)\n        return bytes\n    }\n\n    private func difference(_ a: [UInt8], _ b: [UInt8]) -> Int {\n        stride(from: 0, to: min(a.count, b.count), by: 4).reduce(0) { count, offset in\n            count + ((0..<3).contains { abs(Int(a[offset + $0]) - Int(b[offset + $0])) > 8 } ? 1 : 0)\n        }\n    }\n}\n"
+      },
+      {
+        "path": "Modules/Shell/Tests/DistantMeshAuditTests.swift",
+        "sha256": "a86abc8fb1a960362ed61978f7a15cae52fc9e7218c9bc11516482207a9e7e36",
+        "source": "import Assets\nimport Document\nimport Editing\nimport Formats\nimport Meshing\nimport Metal\nimport Rendering\nimport Voxel\nimport WorldModel\nimport XCTest\nimport simd\n\n@MainActor final class DistantMeshAuditTests: XCTestCase {\n    func testExactMovePreviewKeepsAUnitCubeAtDistantValidWorldCoordinates() async throws {\n        let fixture = try PlacementBodyFixture(size: SIMD3(repeating: 1))\n        let editing = fixture.editing\n        let renderer = fixture.renderer\n        let materials = try XCTUnwrap(editing.exportMaterials)\n        let source = BlockPosition(x: -29_999_983, y: 0, z: 0)\n        let destination = BlockPosition(x: 29_999_979, y: 0, z: 0)\n        let value = BlockClipboard(\n            dataVersion: 3955, size: SIMD3(repeating: 1), palette: [BlockState(name: \"minecraft:stone\", properties: [:])], indices: [0], objects: [])\n        _ = try await editing.document.edit([RegionEdit(selection: value.selection(at: source), pasting: value)], label: \"Setup\", id: UUID())\n        await editing.refreshStatus()\n        editing.select(value.selection(at: source))\n        await editing.waitForSelection()\n        editing.blockTransform.move(destination, in: editing)\n        await editing.blockTransform.waitUntilIdle()\n        await editing.previewWork.wait()\n        let presentation = try XCTUnwrap(editing.presentedPreview)\n        XCTAssertFalse(presentation.isPlacementBody)\n        XCTAssertEqual(presentation.proposal.placement?.origin, destination)\n        let exact = try XCTUnwrap(renderer.resolvePreview(presentation.render))\n        let addresses: Set<ColumnAddress> = [source.column, destination.column]\n        let prepared = try await editing.document.prepareEdit(\n            try XCTUnwrap(editing.preview).validatedEdits(), label: \"Move\", context: addresses)\n        let originals = try await editing.document.column(source.column)\n        let original = try XCTUnwrap(originals)\n        _ = await renderer.retain(addresses, revision: 1)\n        _ = try await renderer.install([TerrainMesher.build(original, neighbors: [:], materials: materials)], documentRevision: 1)\n        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())\n        let reference = try MetalRenderer(device: device, materials: materials, openedAt: 0)\n        _ = await reference.retain(addresses, revision: 1)\n        let finalColumn = try XCTUnwrap(prepared.after[destination.column])\n        _ = try await reference.install([TerrainMesher.build(finalColumn, neighbors: prepared.after, materials: materials)], documentRevision: 1)\n        let raw = try PlacementPreview.build(value, includeAir: true, creatures: true, source: value.selection(at: source), materials: materials)\n        let uploaded = try await renderer.preparePreview(raw.geometry)\n        let body = RenderPlacementBody(try XCTUnwrap(uploaded), size: value.size).placed(at: destination)\n        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: 96, height: 96, mipmapped: false)\n        descriptor.storageMode = .shared\n        descriptor.usage = [.renderTarget, .shaderRead]\n        let target = try XCTUnwrap(device.makeTexture(descriptor: descriptor))\n        let focus = destination.vector + SIMD3(repeating: 0.5)\n        let eye = focus + SIMD3(3, 2, 4)\n        let camera = CameraSnapshot(position: eye, forward: simd_normalize(SIMD3<Float>(focus - eye)), aspect: 1, inputAt: nil, orthographicSpan: 4)\n        let expected = await pixels(reference, texture: target, camera: camera)\n        let rawPixels = await pixels(renderer, texture: target, camera: camera, preview: body)\n        let exactPixels = await pixels(renderer, texture: target, camera: camera, preview: exact)\n        let rawDifference = difference(rawPixels, expected)\n        let exactDifference = difference(exactPixels, expected)\n        let geometry = try EditPreview.geometry(try EditPreview.groups(try XCTUnwrap(editing.preview).validatedEdits()), before: prepared.before, after: prepared.after, materials: materials).destinationOnly()\n        let xs = geometry.vertices.map { $0.position.x }\n        let width = (xs.max() ?? 0) - (xs.min() ?? 0)\n        print(\"DISTANT_MESH_AUDIT raw/reference=\\(rawDifference) exact/reference=\\(exactDifference) exactCubeWidth=\\(width) previewOrigin=\\(geometry.origin)\")\n        XCTAssertEqual(rawDifference, 0)\n        XCTAssertEqual(width, 1)\n        XCTAssertEqual(exactDifference, 0)\n        await editing.finish()\n        await renderer.finish()\n        await reference.finish()\n    }\n\n    private func pixels(_ renderer: MetalRenderer, texture: any MTLTexture, camera: CameraSnapshot, preview: RenderPreview? = nil) async -> [UInt8] {\n        var frame = DrawableFrame(texture: texture, camera: camera, preview: preview)\n        frame.time = 0\n        frame.view.animatedTextures = false\n        frame.view.weatherMode = .clear\n        frame.view.clouds = false\n        frame.view.distanceFog = false\n        let submission = frame\n        let error = await withCheckedContinuation { (done: CheckedContinuation<String?, Never>) in\n            Task { await renderer.draw(submission) { _, error in done.resume(returning: error) } }\n        }\n        XCTAssertNil(error)\n        var bytes = [UInt8](repeating: 0, count: texture.width * texture.height * 4)\n        texture.getBytes(&bytes, bytesPerRow: texture.width * 4, from: MTLRegionMake2D(0, 0, texture.width, texture.height), mipmapLevel: 0)\n        return bytes\n    }\n\n    private func difference(_ a: [UInt8], _ b: [UInt8]) -> Int {\n        stride(from: 0, to: min(a.count, b.count), by: 4).reduce(0) { count, offset in\n            count + ((0..<3).contains { abs(Int(a[offset + $0]) - Int(b[offset + $0])) > 8 } ? 1 : 0)\n        }\n    }\n}\n"
+      },
+      {
+        "path": "Modules/Shell/Tests/RelitEntityMeshAuditTests.swift",
+        "sha256": "f94f7e331516bfe5bc19de0e80e852dc54389b6825267fc7313cf349bdde58bb",
+        "source": "import Assets\nimport Document\nimport Formats\nimport Meshing\nimport Metal\nimport Rendering\nimport TestSupport\nimport Voxel\nimport WorldModel\nimport XCTest\nimport simd\n\n@MainActor final class RelitEntityMeshAuditTests: XCTestCase {\n    func testUnchangedCreatureReceivesThePreparedLightBeforeTerrainReplacement() async throws {\n        let materials = try TestResources.java1211Materials()\n        let objects = try XCTUnwrap(materials.objects)\n        let point = BlockPosition(x: 8, y: 4, z: 8)\n        let stone = BlockState(name: \"minecraft:stone\", properties: [:])\n        var states: [BlockPosition: BlockState] = [point: .init(name: \"minecraft:torch\", properties: [:])]\n        for address in [point.column] + point.column.neighbors {\n            for z in 0..<16 {\n                for x in 0..<16 { states[.init(x: address.x * 16 + x, y: 3, z: address.z * 16 + z)] = stone }\n            }\n        }\n        var columns = MeshColumnsFixture.columns(states, around: point) { cell in\n            guard cell.y > 3 else { return 0 }\n            return UInt8(max(0, 14 - abs(cell.x - point.x) - abs(cell.y - point.y) - abs(cell.z - point.z)))\n        }\n        let pig = try EntityCreation(identifier: \"minecraft:pig\", nbt: \"{}\").build(at: SIMD3(10.5, 4, 8.5), dataVersion: 3955)\n        columns[point.column]?.entities = try WorldEntity.read(.list(type: 10, [pig]))\n        let inputs = columns\n        let document = WorldDocument(world: URL(fileURLWithPath: \"/in-memory/relit-entity-audit-\" + UUID().uuidString)) { address in\n            inputs[address].map { DocumentSource(column: $0, digest: Data([1])) }\n        }\n        let edit = RegionEdit(selection: BlockSelection(point, point), state: .air)\n        let prepared = try await document.prepareEdit([edit], label: \"Erase torch\", context: Set(columns.keys))\n        let original = try XCTUnwrap(prepared.before[point.column])\n        let after = try XCTUnwrap(prepared.after[point.column])\n        XCTAssertEqual(original.entities, after.entities)\n        let beforeLight = try XCTUnwrap(original.savedLight(x: 10, y: 5, z: 8))\n        let afterLight = try XCTUnwrap(after.savedLight(x: 10, y: 5, z: 8))\n        XCTAssertEqual(beforeLight, 11)\n        XCTAssertEqual(afterLight, 0)\n        let beforePacket = try ObjectMesher(library: objects, materials: materials).attach(\n            to: TerrainMesher.build(original, neighbors: prepared.before, materials: materials), column: original, neighbors: prepared.before)\n        let afterPacket = try ObjectMesher(library: objects, materials: materials).attach(\n            to: TerrainMesher.build(after, neighbors: prepared.after, materials: materials), column: after, neighbors: prepared.after)\n        let geometry = try EditPreview.geometry(try EditPreview.groups([edit]), before: prepared.before, after: prepared.after, materials: materials).destinationOnly()\n        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())\n        let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)\n        let reference = try MetalRenderer(device: device, materials: materials, openedAt: 0)\n        _ = await renderer.retain([point.column], revision: 1)\n        _ = await reference.retain([point.column], revision: 1)\n        _ = try await renderer.install([beforePacket], documentRevision: 0)\n        _ = try await reference.install([afterPacket], documentRevision: 1)\n        let preview = try await renderer.preparePreview(geometry)\n        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: 96, height: 96, mipmapped: false)\n        descriptor.storageMode = .shared\n        descriptor.usage = [.renderTarget, .shaderRead]\n        let target = try XCTUnwrap(device.makeTexture(descriptor: descriptor))\n        let focus = SIMD3<Double>(10.5, 4.6, 8.5)\n        let eye = focus + SIMD3(5, 1, 0.2)\n        let camera = CameraSnapshot(position: eye, forward: simd_normalize(SIMD3<Float>(focus - eye)), aspect: 1, inputAt: nil, orthographicSpan: 2)\n        let expected = await pixels(reference, texture: target, camera: camera)\n        let shown = await pixels(renderer, texture: target, camera: camera, preview: preview)\n        _ = try await renderer.install([afterPacket], documentRevision: 1)\n        let installed = await pixels(renderer, texture: target, camera: camera)\n        let previewDifference = difference(shown, expected)\n        let installedDifference = difference(installed, expected)\n        print(\"RELIT_ENTITY_MESH_AUDIT preview/reference=\\(previewDifference) installed/reference=\\(installedDifference) sample=\\(beforeLight)->\\(afterLight) entityMasks=\\(geometry.replacedEntities.count)\")\n        XCTAssertEqual(installedDifference, 0)\n        XCTAssertEqual(previewDifference, 0, \"The exact block Preview leaves the creature under its previous saved light\")\n        await renderer.finish()\n        await reference.finish()\n    }\n\n    private func pixels(_ renderer: MetalRenderer, texture: any MTLTexture, camera: CameraSnapshot, preview: RenderPreview? = nil) async -> [UInt8] {\n        var frame = DrawableFrame(texture: texture, camera: camera, preview: preview)\n        frame.time = 0\n        frame.view.savedLighting = true\n        frame.view.animatedTextures = false\n        frame.view.weatherMode = .clear\n        frame.view.clouds = false\n        frame.view.distanceFog = false\n        let submission = frame\n        let error = await withCheckedContinuation { (done: CheckedContinuation<String?, Never>) in\n            Task { await renderer.draw(submission) { _, error in done.resume(returning: error) } }\n        }\n        XCTAssertNil(error)\n        var bytes = [UInt8](repeating: 0, count: texture.width * texture.height * 4)\n        texture.getBytes(&bytes, bytesPerRow: texture.width * 4, from: MTLRegionMake2D(0, 0, texture.width, texture.height), mipmapLevel: 0)\n        return bytes\n    }\n\n    private func difference(_ a: [UInt8], _ b: [UInt8]) -> Int {\n        stride(from: 0, to: min(a.count, b.count), by: 4).reduce(0) { count, offset in\n            count + ((0..<3).contains { abs(Int(a[offset + $0]) - Int(b[offset + $0])) > 8 } ? 1 : 0)\n        }\n    }\n}\n"
+      }
+    ],
+    "review_basis": [
+      "docs/product/editing.md:418",
+      "docs/product/editing.md:440",
+      "docs/ui/presentation.md:125",
+      "docs/decisions/0649-transform-body-and-placement-continuity.md",
+      "docs/decisions/0677-local-light-after-geometry-edits.md"
+    ],
+    "recommended_order": [
+      "FLICKER-09: Apply только для опубликованной правки после lifecycle-отмены.",
+      "FLICKER-07: отсутствие колонки доставляется как удаление меша с актуальной ревизией.",
+      "FLICKER-10: маска публикуется вместе с открывшимися поверхностями, без утраты reuse тела.",
+      "FLICKER-12: свет неизменённых существ входит в зависимости Preview.",
+      "FLICKER-11: локальные origin геометрических частей сохраняются до кадра."
+    ],
+    "boundaries": [
+      "Ускорение CPU/GPU не заявляется: измеряется корректность геометрии и кадров.",
+      "Без окон, Computer Use, скачиваний, Play/Xcode пользователя, мира A и записи исходных файлов.",
+      "Полная матрица, ASan, Release и живой input-to-present не запускались.",
+      "Чужие изменения рабочего дерева не исправлялись и не откатывались."
+    ],
+    "resources": {
+      "free_disk_gib_before": 190,
+      "build_kib_before": 12919184,
+      "build_kib_after_tests": 13007160,
+      "runner": "Один общий ./dev; чужая ASan-проверка ожидалась, блокировка не обходилась."
+    },
+    "cleanup": {
+      "status": "complete",
+      "temporary_tests_removed": [
+        "Modules/Shell/Tests/MeshContinuityAuditTests.swift",
+        "Modules/Shell/Tests/DistantMeshAuditTests.swift",
+        "Modules/Shell/Tests/RelitEntityMeshAuditTests.swift"
+      ],
+      "xcresults_removed_after_extracting_assertions": [
+        "build/dev/runs/20261123T110545.838409Z-99ba63/debug.xcresult",
+        "build/dev/runs/20261123T110712.647931Z-25d946/debug.xcresult"
+      ],
+      "xcresults_already_absent_after_runner_rotation": [
+        "build/dev/runs/20261123T110113.707128Z-a0757c/debug.xcresult"
+      ],
+      "preserved": "Точные probe-исходники, SHA-256, команды/PID, результаты и assertions сохранены в этом отчёте. Общий полезный кэш и чужие материалы не очищались."
+    }
+  },
+  "reliability_followup": {
+    "request": "Упростить причины случайных рывков и переключений и сделать интерфейс надёжнее.",
+    "decision": "docs/decisions/0687-current-input-owns-deferred-navigation.md",
+    "report": "measurements/scene-request-reliability-2026-11-23.json",
+    "resolved": [
+      "FLICKER-08",
+      "FLICKER-13",
+      "FLICKER-14"
+    ],
+    "mechanism": "Одна отмена Frame и одна проверка его цели/вида; существующее поколение ввода связывает отложенные переходы. Новая ручная команда имеет приоритет перед старым ответом.",
+    "verification": "Итоговый снимок: 15 Debug-проверок, 0 отказов/пропусков; sources_unchanged=true. Первый набор 14/14 повторён после конкретной правки обратного перехода Fly→Cursor.",
+    "remaining": "Открыты FLICKER-01…07, 09…12. Приоритет 09/07, затем целостность маски и мешей 10, свет существ 12 и точность 11. 03…06 требуют воспроизведения.",
+    "limitation": "Без окон и живого display-link timing; общий аудит устойчивости не закрыт."
+  },
+  "complexity_followup": {
+    "request": "Найти проблемные места, переусложнения и конкретные улучшения сложных сценариев.",
+    "report": "measurements/complex-workflow-audit-2026-11-23.json",
+    "new_findings": [
+      "FLICKER-15",
+      "FLICKER-16"
+    ],
+    "verification": "Один headless Debug-набор: 3 теста, 1 прошёл (замер/корректность merge), 2 отказали по трём целевым assertions; sources_unchanged=true. Свежий Go, одноблочный reuse и равенство вершин после повторной сборки прошли.",
+    "measured_hotspot": "ObjectSearchSession.accept синхронно повторно сортирует и объединяет 10 000 уже упорядоченных строк на MainActor; медиана 5,808 мс, максимум 6,172 мс, восемь порций Debug. FPS и Release не измерялись.",
+    "simplification_order": [
+      "COMPLEX-01 / FLICKER-09: одна готовность Apply по опубликованному снимку, независимо от running worker.",
+      "COMPLEX-05 / FLICKER-07: явная доставка удаления меша с актуальной ревизией.",
+      "COMPLEX-02 / FLICKER-15: общий вход навигационного намерения с контекстом, захваченным до Task.",
+      "COMPLEX-03 / FLICKER-16: ключ локальной модели отдельно от мировой позы, существующий кэш переиспользуется.",
+      "COMPLEX-04: объединение Search в существующем worker, готовый порядок сохраняется."
+    ],
+    "post_run_note": "После неизменного прогона другой поток изменил подтверждение замены/Open в DocumentSession. Это сохранено; goToObject, current-input/Frame и первичные файлы новых находок не изменились. Полный изменённый снимок заново не проверялся.",
+    "scope_note": "Доказанные причины и предложения с проверкой границ; новые дефекты пока открыты."
+  },
+  "render_state_followup": {
+    "report": "measurements/render-state-audit-2026-11-23.json",
+    "new_findings": [
+      "FLICKER-17"
+    ],
+    "confirmed_previous": [
+      "FLICKER-04",
+      "FLICKER-05",
+      "FLICKER-06"
+    ],
+    "verification": "После устранения compile-only препятствия один исполнившийся Debug-набор: 4 теста, все 4 дали целевые отказы; sources_unchanged=true. Первый отказ до исполнения тестов сохранён отдельно.",
+    "observed": "Эмиттеры 1→2 и 365 изменённых пикселей чужого эффекта; гизма при resize отстаёт на 200 pt; fog 1/60→0→1/60 после удалённой правки; играющий эффект получает onDemand, ручной шаг времени меняет 718 пикселей.",
+    "scope": "Production-дефекты остаются открыты. Краш не воспроизведён; активная цель продолжается."
+  },
+  "blend_cache_followup": {
+    "report": "measurements/render-state-audit-2026-11-23.json",
+    "section": "blend_cache_followup",
+    "finding": "FLICKER-18",
+    "status": "fixed_regression_verified",
+    "verification": {
+      "report": "build/dev/runs/20261123T130748.620267Z-a11ba7/run.json",
+      "total": 5,
+      "passed": 5,
+      "skipped": 0,
+      "sources_unchanged": true,
+      "source_sha256": "ba5f7fbd5fa83cf04d0d7d64098644c7f3c5f2bdc228f383b2cd0ddd6e639f95"
+    },
+    "boundary": "Остальные открытые находки и цель поиска визуальных сбоев/крашей сохраняются."
+  },
+  "frame_delivery_followup": {
+    "report": "measurements/render-state-audit-2026-11-23.json",
+    "section": "frame_delivery_followup",
+    "finding": "FLICKER-03",
+    "status": "fixed_regression_verified",
+    "verification": {
+      "report": "build/dev/runs/20261125T065337.635775Z-f6beb7/run.json",
+      "total": 6,
+      "passed": 6,
+      "skipped": 0,
+      "sources_unchanged": true,
+      "source_sha256": "cdf65c0da8049656f3fb3d70b1e3b93ea2a73787cf150263dd61fd2aa907012f"
+    },
+    "scope": "Остальные открытые находки и активный поиск визуальных сбоев/крашей сохраняются."
+  },
+  "terrain_removal_followup": {
+    "report": "measurements/render-state-audit-2026-11-23.json",
+    "section": "terrain_removal_followup",
+    "finding": "FLICKER-07",
+    "status": "fixed_regression_verified",
+    "verification": {
+      "report": "build/dev/runs/20261125T071736.523953Z-07d3eb/run.json",
+      "total": 21,
+      "passed": 21,
+      "skipped": 0,
+      "sources_unchanged": true,
+      "source_sha256": "f1cf213b7573c3b15a1f460c112c02491b1fb33395835a373657e93aeb616ec5"
+    },
+    "scope": "Исправлен общий путь удаления мешей; 12 открытых находок, сложные сценарии и поиск причин возможных крашей сохраняются."
+  },
+  "preview_resume_followup": {
+    "report": "measurements/render-state-audit-2026-11-23.json",
+    "section": "preview_resume_followup",
+    "findings": [
+      "FLICKER-09",
+      "FLICKER-19"
+    ],
+    "status": "fixed_regression_verified",
+    "verification": {
+      "report": "build/dev/runs/20261125T075638.699924Z-5327ef/run.json",
+      "total": 21,
+      "passed": 21,
+      "skipped": 0,
+      "sources_unchanged": true,
+      "source_sha256": "ca5bd23bd257cbee3e500dc97da6fe149f6b7d90187f7eff44f7ebcb3b796020"
+    },
+    "scope": "Пять новых методов и 16 текущих контролей; прежде 32/32 для совместного Copy/Paste. Одиннадцать известных открытых находок и общий поиск остаются."
+  },
+  "relit_entity_followup": {
+    "report": "measurements/render-state-audit-2026-11-23.json",
+    "section": "relit_entity_followup",
+    "finding": "FLICKER-12",
+    "status": "superseded_by_entity_context_followup",
+    "verification": {
+      "selected_tests": {
+        "total": 21,
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      },
+      "current_snapshot_ready": false,
+      "reason": "Последний общий runner вернул changed: во время проверки изменились два невыбранных теста StructureResizeSaveTests.swift и PackAnimalInventoryBugTests.swift. Production-код и выбранные F12-тесты в changed_sources отсутствуют. Это успешные целевые проверки, а не итоговый неизменный снимок всего дерева.",
+      "no_automatic_retry": "После трёх успешных прогонов 21/21 с изменениями общего дерева повтор без стабилизации исходников не запускается.",
+      "sanitizer": "ASan/TSan не запускались: локальное дополнение световой выборки и маски, без структурного переноса. Живой AppKit input-to-present не измерен.",
+      "user_data": "Новые сцены в памяти. Контроль сохранения Enderman пишет только временную fixture. Пользовательские исходники и мир A не менялись."
+    },
+    "scope": "Добавление/удаление факела, пассажиры и границы колонок/регионов. Общий поиск остаётся активным; плотные колонки исследуются отдельно.",
+    "superseded_by": "entity_context_followup"
+  },
+  "entity_budget_followup": {
+    "report": "measurements/render-state-audit-2026-11-23.json",
+    "section": "entity_budget_followup",
+    "finding": "FLICKER-20",
+    "status": "reproduced_headless",
+    "verification": {
+      "command": "test EntityBudgetContinuityAuditTests",
+      "status": "failed",
+      "pid": 27161,
+      "head": "5e5505344f2a35543af42d7c74d1a1d2eb70be52",
+      "source_sha256": "47c78ea4c914280a507242420861f40b995f4cc639442534e0e4c2bcaf5e7ac4",
+      "sources_unchanged": true,
+      "seconds": 14.626,
+      "report": "build/dev/runs/20261125T092027.178202Z-51b6f0/run.json",
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "pid": 27170,
+          "seconds": 14.275,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 1,
+            "passedTests": 0,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "assertionFailures": 2,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[MeshingTests.EntityBudgetContinuityAuditTests testEntityPreviewKeepsTheWholeColumnVisibilityBudget]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          },
+          "storage": {
+            "free_bytes": 207467433984,
+            "build_bytes": 13910265856,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T092027.178202Z-51b6f0/package-tests.log"
+        }
+      ]
+    },
+    "complexity": {
+      "problem": "Полный terrain и индивидуальный SurfaceMesh независимо решают, какую геометрию можно показать. У них одинаковая функция ObjectMesher, но разный состав входа и начальный бюджет.",
+      "user_benefit": "Один согласованный состав сцены через Preview и перестройку; исчезают ложные появления объектов и повторная подготовка тех же моделей.",
+      "boundary": "Общий результат meshing/допустимости принадлежит Meshing. Editing получает готовый результат. Не добавлять второй независимый лимит, глобальный флаг или отдельную очередь.",
+      "unmeasured": "Выигрыш CPU/RAM не измерен; объединение вычисления и повторное использование результата — направление исправления, не готовая оптимизация."
+    }
+  },
+  "entity_environment_followup": {
+    "report": "measurements/render-state-audit-2026-11-23.json",
+    "section": "entity_environment_followup",
+    "finding": "FLICKER-21",
+    "status": "reproduced_offscreen",
+    "verification": {
+      "command": "test EntityEnvironmentPreviewAuditTests",
+      "status": "failed",
+      "pid": 31735,
+      "head": "a816051e234b1d6d3ddd544ff68142ed60e39de9",
+      "source_sha256": "ba19abadc5e4702c19ef9d05fce9751c0afee5725764ab40300e5a5e33ae0689",
+      "sources_unchanged": true,
+      "seconds": 21.201,
+      "report": "build/dev/runs/20261125T093229.524109Z-c1128a/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 31744,
+          "seconds": 20.827,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 1,
+            "passedTests": 0,
+            "failedTests": 1,
+            "skippedTests": 0,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed - The unchanged sleeper depends on the edited bed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 1,
+                "testIdentifierString": "EntityEnvironmentPreviewAuditTests/testRemovingBedUpdatesTheUnchangedSleepersModelBeforeTerrainInstallation()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/EntityEnvironmentPreviewAuditTests/testRemovingBedUpdatesTheUnchangedSleepersModelBeforeTerrainInstallation",
+                "testName": "testRemovingBedUpdatesTheUnchangedSleepersModelBeforeTerrainInstallation()"
+              }
+            ]
+          },
+          "storage": {
+            "free_bytes": 207084589056,
+            "build_bytes": 13984518144,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "log": "<PROJECT>/build/dev/runs/20261125T093229.524109Z-c1128a/tests.log"
+        }
+      ],
+      "assertions_from_xcresult_activities": [
+        "XCTAssertTrue failed - The unchanged sleeper depends on the edited bed",
+        "XCTAssertEqual failed: (\"659\") is not equal to (\"0\") - Exact block Preview must include the new bed-dependent entity model",
+        "XCTAssertEqual failed: (\"659\") is not equal to (\"0\") - Accepted Preview must keep the final entity model until terrain installation"
+      ],
+      "assertion_failures": 3
+    },
+    "complexity": {
+      "cause": "EditPreview вручную перечисляет причины замены существа, а ObjectMesher вычисляет реальную модель по всему контексту. Проверка свежести отстаёт от набора зависимостей модели.",
+      "connection": [
+        "FLICKER-12",
+        "FLICKER-20",
+        "FLICKER-21"
+      ],
+      "direction": "Единый подготовленный результат геометрии/допустимости у Meshing: одинаковый контекст блоков, света и бюджета. Изменения передаются явно в Preview и terrain; не добавлять разрозненные исключения в Editing.",
+      "bounds": "Стоимость сравнения и подготовки должна быть ограничена затронутыми владельцами, с отменой и сохранением данных. Выигрыш скорости/памяти пока не измерен; новая очередь или persistent-кэш не обоснованы."
+    }
+  },
+  "entity_context_followup": {
+    "report": "measurements/render-state-audit-2026-11-23.json",
+    "section": "entity_context_followup",
+    "findings": [
+      "FLICKER-12",
+      "FLICKER-21"
+    ],
+    "status": "fixed_regression_verified",
+    "verification": {
+      "report": "build/dev/runs/20261125T101234.196267Z-52ba81/run.json",
+      "total": 44,
+      "passed": 44,
+      "skipped": 0,
+      "sources_unchanged": true,
+      "source_sha256": "6ac2bfad918729f0c1cc2c8b25df233aee7f033996cd835cb63113f71cf6ce09"
+    },
+    "scope": "Light and block-dependent pose; 45 new/followup offscreen frames in the five torch/bed methods. Column budget FLICKER-20 and the broader goal remain open."
+  },
+  "stamp_preview_followup": {
+    "report": "measurements/render-state-audit-2026-11-23.json",
+    "section": "stamp_preview_followup",
+    "findings": [
+      "FLICKER-01",
+      "FLICKER-02"
+    ],
+    "status": "fixed_regression_verified",
+    "verification": {
+      "report": "build/dev/runs/20261125T104339.672142Z-d410fd/run.json",
+      "total": 42,
+      "passed": 42,
+      "skipped": 0,
+      "sources_unchanged": true,
+      "source_sha256": "67ed0469e6e7fc5c7b48b75fdd98085cff638f45f0569e9bc1335d6194886e89"
+    },
+    "scope": "Ready-hover handoff, confirmed miss, transformed-request freshness and cold pin publication. Other open geometry findings and the broad search remain active."
+  },
+  "entity_budget_transition_followup": {
+    "report": "measurements/render-state-audit-2026-11-23.json",
+    "section": "entity_budget_transition_followup",
+    "finding": "FLICKER-20",
+    "status": "reproduced_offscreen",
+    "verification": {
+      "report": "build/dev/runs/20261125T105643.836358Z-976fc5/run.json",
+      "methods": 2,
+      "target_assertions": 4,
+      "gpu_frames": 22,
+      "sources_unchanged": true,
+      "source_sha256": "c5a42a4d58d58434b3eed546c5626940a4ce2ac7523f69e48b3c2e5fe2e5a707"
+    },
+    "scope": "Earlier object geometry cost changes another unchanged entity admission. Exact and accepted 495 pixels; corrected control, Cancel, partial/full install and Undo/Redo zero. No application fix."
+  },
+  "entity_column_followup": {
+    "report": "measurements/render-state-audit-2026-11-23.json",
+    "section": "entity_column_followup",
+    "finding": "FLICKER-20",
+    "status": "geometry_verified_performance_and_snapshot_open",
+    "debug_passed": 77,
+    "asan_passed": 77,
+    "new_gpu_frames_per_run": 22,
+    "current_snapshot_ready": false,
+    "geometry_discrepancy_pixels": 0,
+    "debug_preparation_microseconds": {
+      "grow": 376603,
+      "shrink": 368385
+    },
+    "remaining": "Dense Debug preparation about 0.37 s; pose-only whole-column rebuilding and a final immutable current snapshot remain open."
+  },
+  "entity_pose_reuse_followup": {
+    "report": "measurements/render-state-audit-2026-11-23.json",
+    "section": "entity_pose_reuse_followup",
+    "finding": "FLICKER-20",
+    "status": "geometry_and_pose_reuse_verified_snapshot_open",
+    "debug_passed": 89,
+    "asan_passed": 89,
+    "latest_debug_passed": 89,
+    "current_snapshot_ready": false,
+    "new_gpu_frames_per_run": 33,
+    "performance": {
+      "repeated_pose_median_ms": 4.188708320725709,
+      "full_reference_mean_ms": 418.6769374937285,
+      "source_builds_for_32_poses": 1,
+      "full_after_builds": 0,
+      "retained_accounted_bytes": 162756
+    }
+  },
+  "distant_preview_followup": {
+    "status": "coordinate_repair_verified_snapshot_gate_open",
+    "report": "measurements/render-state-audit-2026-11-23.json#distant_preview_followup",
+    "debug_passed": 452,
+    "asan_passed": 452,
+    "explicit_performance_skips_per_configuration": 5,
+    "new_gpu_frames_per_configuration": 160,
+    "pixel_differences": 0,
+    "snapshot_gate": "open_shared_tree_changed",
+    "source_files_unchanged": 28
+  },
+  "surface_handoff_followup": {
+    "report": "measurements/placement-surface-handoff-2026-11-27.json",
+    "ids": [
+      "FLICKER-10",
+      "FLICKER-11",
+      "FLICKER-20"
+    ],
+    "debug_passed": 63,
+    "asan_passed": 63,
+    "sources_unchanged": true
+  }
+}

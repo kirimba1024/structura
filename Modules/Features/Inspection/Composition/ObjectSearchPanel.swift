@@ -23,6 +23,7 @@ struct ObjectSearchPanel: View {
     @State private var expanded: Bool
     @State private var catalog: ResourceBrowserSession?
     @State private var catalogKind = ResourceCatalogKind.block
+    @FocusState private var queryFocused: Bool
 
     init(
         search: ObjectSearchSession, editing: EditingSession, session: DocumentSession, expanded: Bool = false, fillsSpace: Bool = false,
@@ -61,6 +62,12 @@ struct ObjectSearchPanel: View {
                 .onGeometryChange(for: CGFloat.self, of: { $0.size.height }) { controlsHeight = $0 }
             results(search.result ?? ObjectSearchResult())
         }.frame(maxHeight: maximumHeight, alignment: .top)
+            .onChange(of: session.searchFocusRequest, initial: true) { _, _ in
+                guard standalone, session.toolWorkspace == .search else { return }
+                catalog = nil
+                queryFocused = true
+            }
+            .onChange(of: session.players.dataRevision) { _, _ in search.playerDataChanged() }
     }
 
     private var controls: some View {
@@ -68,7 +75,7 @@ struct ObjectSearchPanel: View {
             HStack {
                 TextField(session.players.world == nil ? "Name, ID or UUID" : "Name, ID or player UUID", text: $search.text).modifier(
                     PixelTextFieldAppearance()
-                ).onSubmit(find)
+                ).focused($queryFocused).onSubmit(find)
                     .hoverHint("Search query\nEnter a name, ID or UUID, or choose a target by picture. Find starts the search.")
                 IconActionButton(
                     "square.grid.2x2", title: "Choose search target",
@@ -101,7 +108,9 @@ struct ObjectSearchPanel: View {
                         symbol(kind), title: kind.rawValue,
                         detail: kind == .players && session.players.world == nil
                             ? "Open a world to search saved player profiles. You can turn off this category here."
-                            : "Toggle this category. Other search categories stay selected.",
+                            : kind == .creatures
+                                ? "Toggle creatures, vehicles, decorations and other world entities. Dropped items and saved player profiles have separate categories."
+                                : "Toggle this category. Other search categories stay selected.",
                         selected: selected,
                         disabledReason: kind == .players && session.players.world == nil && !selected ? "Open a world to search saved player profiles." : nil
                     ) {
@@ -134,8 +143,8 @@ struct ObjectSearchPanel: View {
     }
 
     private var currentArea: String {
-        if search.kinds == [.players] { return "Saved player profiles" }
         if search.inSelection { return editing.selection.map { "Selection · " + $0.description } ?? "Select an area before searching" }
+        if search.kinds == [.players] { return "Saved player profiles" }
         if editing.structure != nil { return "This structure" }
         return search.scope == .wholeWorld ? "Saved chunks · current dimension" : "Within 8 chunks of the camera"
     }
@@ -150,6 +159,7 @@ struct ObjectSearchPanel: View {
         catalog = ResourceBrowserSession(
             materials: editing.exportMaterials, kind: kind == .worldEffect ? "entity" : kind.rawValue,
             accepts: { entry in
+                if kind == .block, (try? BlockState(identifier: entry.id).isAir) == true { return false }
                 if kind == .worldEffect { return EntityEffect.supports(entry.id) }
                 if kind == .entity { return entry.id != "minecraft:player" && !EntityEffect.supports(entry.id) }
                 return true
@@ -203,19 +213,8 @@ struct ObjectSearchPanel: View {
                     Text("\(search.marked.count) marked").font(Appearance.note)
                 }
             }
-            if search.pageCount > 1 {
-                HStack {
-                    IconActionButton(
-                        CommandIcon.chevronLeft.symbol, title: "Previous results", detail: "Show the previous page of up to 64 matches.",
-                        disabledReason: search.page == 0 ? "This is the first page." : nil
-                    ) { search.turnPage(-1) }
-                    let first = search.page * ObjectSearchSession.pageSize
-                    Text("\((first+1).formatted())–\((first+search.rows.count).formatted()) of \(result.matches.count.formatted())")
-                    IconActionButton(
-                        CommandIcon.chevronRight.symbol, title: "Next results", detail: "Show the next page of up to 64 matches.",
-                        disabledReason: search.page + 1 >= search.pageCount ? "This is the last page." : nil
-                    ) { search.turnPage(1) }
-                }
+            ListPageControls(ListPage(index: search.page, total: result.matches.count, size: ObjectSearchSession.pageSize), subject: "results") {
+                search.turnPage($0 - search.page)
             }
         }
     }
@@ -227,8 +226,8 @@ struct ObjectSearchPanel: View {
                 IconActionButton(
                     CommandIcon.goTo.symbol, title: "Go to result",
                     detail: "Move the camera to this result. A saved player opens its dimension; document data stays unchanged.",
-                    disabledReason: match == nil ? "Choose a result first." : search.stale ? "Search again for current results." : nil
-                ) { if let match { go(match) } }
+                    disabledReason: session.searchGoUnavailable(for: match, editing: editing)
+                ) { if let match = search.chosen { go(match) } }
                 IconActionButton(
                     CommandIcon.select.symbol, title: "Select result", detail: "Select this object in the active document without changing its data.",
                     disabledReason: match == nil
@@ -236,23 +235,13 @@ struct ObjectSearchPanel: View {
                         : search.stale
                             ? "Search again for current results."
                             : match?.playerID != nil
-                                ? "Use Inspect result to open this saved player profile."
+                                ? "Use Properties to open this saved player profile."
                                 : editing.busy ? "Wait for the current operation." : editing.preview != nil ? "Apply or cancel the current preview first." : nil
                 ) {
-                    guard let match else { return }
-                    let generation = search.generation
-                    Task { _ = await session.selectSearchResult(match, editing: editing, generation: generation) }
+                    guard let match = search.chosen else { return }
+                    let navigation = session.beginSearchNavigation(editing)
+                    Task { _ = await session.selectSearchResult(match, editing: editing, navigation: navigation) }
                 }
-                IconActionButton(
-                    CommandIcon.properties.symbol, title: "Inspect result",
-                    detail: "Open the shared data editor for this object or saved player. An inventory match opens its exact item field.",
-                    disabledReason: match == nil
-                        ? "Choose a result first."
-                        : search.stale
-                            ? "Search again for current results."
-                            : editing.busy || editing.fileBusy
-                                ? "Wait for the current operation." : editing.preview != nil ? "Apply or cancel the current preview first." : nil
-                ) { if let match { inspect(match) } }
             }
             Text(match?.identity ?? "Choose a result").font(Appearance.note).lineLimit(1).frame(height: 16).textSelection(.enabled).hoverHint(
                 [match?.identity, match?.dimension, match?.item.map { $0.pathText + ($0.slot.map { " · Slot \($0)" } ?? "") }].compactMap { $0 }.joined(
@@ -283,7 +272,11 @@ struct ObjectSearchPanel: View {
                     }
                     Text(match.name).lineLimit(1).truncationMode(.tail)
                     Spacer(minLength: 4)
-                    PositionCoordinates(position: SIMD3<Double>(Double(match.block.x), Double(match.block.y), Double(match.block.z)), integral: true)
+                    if let block = match.block {
+                        PositionCoordinates(position: block.vector, integral: true)
+                    } else {
+                        Text("No saved position").font(Appearance.note)
+                    }
                 }
                 .padding(.vertical, 2).padding(.horizontal, 4)
                 .background(search.chosen == match ? Appearance.highlight : .clear)
@@ -296,8 +289,25 @@ struct ObjectSearchPanel: View {
                     go(match)
                 }
             )
-            .hoverHint("Double-click to go to \(match.name) · \(match.identity)")
+            .hoverHint(rowNavigationHint(for: match))
+            IconActionButton(
+                CommandIcon.properties.symbol, title: "Properties",
+                detail: "Open \(match.name) in the data editor. An inventory match opens its exact item field.",
+                disabledReason: session.searchPropertiesUnavailable(editing: editing)
+            ) {
+                search.chosen = match
+                let navigation = session.beginSearchNavigation(editing)
+                Task { await session.openSearchResultProperties(match, editing: editing, navigation: navigation) }
+            }.accessibilityLabel("Properties of " + match.name)
         }
+    }
+
+    func rowNavigationHint(for match: ObjectMatch) -> String {
+        let label = "\(match.name) · \(match.identity)"
+        if let reason = session.searchGoUnavailable(for: match, editing: editing) {
+            return "\(label)\n\(reason)"
+        }
+        return "Double-click to go to \(label)"
     }
 
     private var groupSelectionUnavailable: String? {
@@ -311,57 +321,109 @@ struct ObjectSearchPanel: View {
     }
 
     private func selectMarkedEntities() {
-        let generation = search.generation
+        let navigation = session.beginSearchNavigation(editing, tracksChosenResult: false)
         let entities = search.markedEntities
         let marks = search.marked
         Task {
-            guard await search.validate(generation: generation), session.editing === editing, session.canNavigateWorkspace else { return }
+            @MainActor func currentOrigin() -> Bool {
+                navigation.isCurrentOrigin(in: session, editing: editing) && search.marked == marks
+            }
+            guard await navigation.validate(in: session, editing: editing), currentOrigin() else { return }
             do {
-                try await editing.selectEntities(
-                    entities,
-                    current: {
-                        search.generation == generation && search.marked == marks && !search.stale && session.editing === editing
-                            && session.canNavigateWorkspace
-                    })
+                try await editing.selectEntities(entities, current: currentOrigin)
+                guard navigation.isCurrent(in: session, editing: editing), search.marked == marks else { return }
                 session.scenePlayer.clear()
                 session.entityTransform.reset()
-                session.closeTools()
                 session.startSelecting()
-            } catch is CancellationError {} catch { editing.fail(error, "Select marked entities") }
+            } catch is CancellationError {} catch {
+                if currentOrigin() { editing.fail(error, "Select marked entities") }
+            }
         }
     }
 
     private func find() {
         search.find(
             selection: editing.selection, cells: editing.selectedCells, center: session.camera.position, playersWorld: session.players.world,
-            dimension: session.dimensionID, documentRevision: editing.documentRevision)
-    }
-
-    private func inspect(_ match: ObjectMatch) {
-        let generation = search.generation
-        Task {
-            guard await search.validate(generation: generation), session.editing === editing else { return }
-            if let playerID = match.playerID {
-                await session.players.loadIfNeeded()
-                guard session.editing === editing else { return }
-                let loaded = await session.players.choose(playerID)
-                guard loaded, await search.validate(generation: generation), session.editing === editing else { return }
-                session.openPlayerDataEditor(focusPath: match.item.map { $0.path + [.key($0.countKey)] }, tab: match.item == nil ? .properties : .fields)
-                return
-            }
-            guard await session.selectSearchResult(match, editing: editing, generation: generation) else { return }
-            let path = match.item.map { (match.isCreature ? [.key("Entities"), .index(0)] : []) + $0.path + [.key($0.countKey)] }
-            session.openDataEditor(focusPath: path)
-        }
+            dimension: session.dimensionID, documentRevision: editing.documentRevision, shape: editing.selectionModel.shape,
+            thickness: editing.selectionModel.thickness, profiles: session.players.searchProfiles,
+            profileRevision: { [weak players = session.players] in players?.dataRevision ?? 0 })
     }
 
     private func go(_ match: ObjectMatch) {
-        let generation = search.generation
-        Task { await session.goToSearchResult(match, editing: editing, generation: generation) }
+        guard session.searchGoUnavailable(for: match, editing: editing) == nil else { return }
+        let navigation = session.beginSearchNavigation(editing)
+        Task { await session.goToSearchResult(match, editing: editing, navigation: navigation) }
+    }
+}
+
+@MainActor struct SearchResultNavigation {
+    fileprivate let id = UUID()
+    private let generation: UInt64
+    private let chosenRevision: UInt64?
+    private let workspaceRevision: UInt64
+    private let inputRevision: UInt64
+    private let selectionVersion: UInt64
+
+    fileprivate init(session: DocumentSession, editing: EditingSession, tracksChosenResult: Bool) {
+        generation = editing.search.generation
+        chosenRevision = tracksChosenResult ? editing.search.chosenRevision : nil
+        workspaceRevision = session.workspaceRevision
+        inputRevision = session.sceneInputRevision
+        selectionVersion = editing.selectionModel.targetVersion
+    }
+
+    func isCurrentOrigin(in session: DocumentSession, editing: EditingSession) -> Bool {
+        isCurrent(in: session, editing: editing) && editing.selectionModel.targetVersion == selectionVersion
+    }
+
+    func isCurrent(in session: DocumentSession, editing: EditingSession) -> Bool {
+        session.sceneInputRevision == inputRevision && isCurrentResult(in: session, editing: editing)
+    }
+
+    func isCurrentResult(in session: DocumentSession, editing: EditingSession) -> Bool {
+        !Task.isCancelled && session.searchNavigationID == id && session.editing === editing && session.canNavigateWorkspace && session.sheet == nil
+            && session.workspaceRevision == workspaceRevision
+            && editing.search.generation == generation && !editing.search.stale
+            && (chosenRevision == nil || chosenRevision == editing.search.chosenRevision)
+            && session.workshop.documentCommandRestriction == nil
+            && (session.workshop.activeEditor ?? session.applicationRoot) === session
+    }
+
+    func validate(in session: DocumentSession, editing: EditingSession) async -> Bool {
+        guard isCurrent(in: session, editing: editing), await editing.search.validate(generation: generation) else { return false }
+        return isCurrent(in: session, editing: editing)
     }
 }
 
 extension DocumentSession {
+    func beginSearchNavigation(_ editing: EditingSession, tracksChosenResult: Bool = true) -> SearchResultNavigation {
+        let navigation = SearchResultNavigation(session: self, editing: editing, tracksChosenResult: tracksChosenResult)
+        searchNavigationID = navigation.id
+        return navigation
+    }
+
+    func openSearchResultProperties(_ match: ObjectMatch, editing: EditingSession, navigation: SearchResultNavigation? = nil) async {
+        let navigation = navigation ?? beginSearchNavigation(editing)
+        guard await navigation.validate(in: self, editing: editing), navigation.isCurrentOrigin(in: self, editing: editing),
+            searchPropertiesUnavailable(editing: editing) == nil
+        else { return }
+        if let playerID = match.playerID {
+            guard await loadSearchPlayer(playerID, item: match.item, editing: editing, navigation: navigation) != nil else { return }
+            openPlayerDataEditor(focusPath: match.item.map { $0.path + [.key($0.countKey)] }, tab: match.item == nil ? .properties : .fields)
+            return
+        }
+        guard await selectSearchResult(match, editing: editing, navigation: navigation) else { return }
+        let path = match.item.map { (match.isCreature ? [.key("Entities"), .index(0)] : []) + $0.path + [.key($0.countKey)] }
+        openDataEditor(focusPath: path)
+    }
+
+    func searchPropertiesUnavailable(editing: EditingSession) -> String? {
+        if editing.busy || editing.fileBusy { return "Wait for the current operation." }
+        if editing.search.stale { return "Search again for current results." }
+        if editing.brushModel.strokeActive { return "Finish or cancel the current stroke first." }
+        return editing.preview != nil ? "Apply or cancel the current preview first." : nil
+    }
+
     @discardableResult func chooseSearchTarget(_ choice: CatalogChoice, editing: EditingSession) -> Bool {
         guard self.editing === editing, case .resource(let entry, let kind) = choice else { return false }
         let search = editing.search
@@ -369,6 +431,7 @@ extension DocumentSession {
         let kinds: Set<ObjectSearchKind>
         switch kind {
         case "block":
+            guard (try? BlockState(identifier: entry.id).isAir) != true else { return false }
             kinds = !items.isEmpty && search.kinds.isSubset(of: [.items, .inventory]) && entry.kinds.contains("item") ? items : [.blocks]
         case "item": kinds = items.isEmpty ? [.items] : items
         case "entity": kinds = [entry.id == "minecraft:item" ? .items : .creatures]
@@ -381,45 +444,73 @@ extension DocumentSession {
         return true
     }
 
-    func selectSearchResult(_ match: ObjectMatch, editing: EditingSession, generation: UInt64? = nil) async -> Bool {
-        let search = editing.search
-        let request = generation ?? editing.search.generation
-        guard await search.validate(generation: request), self.editing === editing, canNavigateWorkspace,
+    func selectSearchResult(_ match: ObjectMatch, editing: EditingSession, navigation: SearchResultNavigation? = nil) async -> Bool {
+        let navigation = navigation ?? beginSearchNavigation(editing)
+        guard await navigation.validate(in: self, editing: editing), navigation.isCurrentOrigin(in: self, editing: editing),
             !editing.busy, editing.preview == nil, !editing.brushModel.strokeActive, match.playerID == nil
         else { return false }
+        guard let block = match.block else { return false }
         var pickedEntity: WorldEntity?
+        @MainActor func current() -> Bool { navigation.isCurrentOrigin(in: self, editing: editing) }
         if let entity = match.entity {
-            editing.selectCreature(entity) { pickedEntity = $0 }
+            editing.selectCreature(entity, onSelect: { pickedEntity = $0 }, accepting: current)
         } else if match.isCreature {
-            editing.selectCreature(at: match.block) { pickedEntity = $0 }
+            editing.selectCreature(at: block, onSelect: { pickedEntity = $0 }, accepting: current)
         } else {
-            editing.choose(match.block, extending: false)
+            editing.choose(block, extending: false)
         }
         await editing.waitForSelection(includingEntityShape: false)
-        guard await search.validate(generation: request), self.editing === editing, canNavigateWorkspace else { return false }
+        guard await navigation.validate(in: self, editing: editing) else { return false }
         if match.entity != nil || match.isCreature {
             guard let pickedEntity, editing.isSelected(pickedEntity) else { return false }
         } else {
-            guard editing.selectedEntity == nil, editing.selection == BlockSelection(match.block, match.block) else { return false }
+            guard editing.selectedEntity == nil, editing.selection == BlockSelection(block, block) else { return false }
         }
         return true
     }
 
-    func goToSearchResult(_ match: ObjectMatch, editing: EditingSession, generation: UInt64? = nil) async {
-        let search = editing.search
-        let request = generation ?? search.generation
-        guard await search.validate(generation: request), self.editing === editing, canNavigateWorkspace else { return }
+    func searchGoUnavailable(for match: ObjectMatch?, editing: EditingSession) -> String? {
+        guard let match else { return "Choose a result first." }
+        if match.position == nil {
+            let nextStep = searchPropertiesUnavailable(editing: editing) ?? "Open Properties to inspect it."
+            return "This profile has no valid saved position. " + nextStep
+        }
+        if editing.search.stale { return "Search again for current results." }
+        if editing.preview != nil, match.playerID != nil, let dimension = match.dimension, dimension != dimensionID {
+            return "Apply or cancel the current preview before changing dimensions."
+        }
+        return nil
+    }
+
+    func goToSearchResult(_ match: ObjectMatch, editing: EditingSession, navigation: SearchResultNavigation? = nil) async {
+        let navigation = navigation ?? beginSearchNavigation(editing)
+        guard await navigation.validate(in: self, editing: editing), navigation.isCurrentOrigin(in: self, editing: editing),
+            searchGoUnavailable(for: match, editing: editing) == nil, let position = match.position
+        else { return }
         guard let playerID = match.playerID else {
-            closeTools()
-            await goToObject(match.position, entity: match.entity)?.value
+            await goToObject(position, entity: match.entity, searchNavigation: navigation)?.value
             return
         }
+        guard let player = await loadSearchPlayer(playerID, editing: editing, navigation: navigation),
+            player.dimension == dimensionID || editing.preview == nil
+        else { return }
+        await goToPlayer(player, searchNavigation: navigation, accepting: { navigation.isCurrentOrigin(in: self, editing: editing) })?.value
+    }
+
+    private func loadSearchPlayer(
+        _ playerID: String, item: InventoryMatch? = nil, editing: EditingSession, navigation: SearchResultNavigation
+    ) async -> PlayerData? {
+        @MainActor func current() -> Bool { navigation.isCurrentOrigin(in: self, editing: editing) }
+        @MainActor func validate(_ profile: PlayerData) -> Bool {
+            guard let item, !item.matches(in: profile.player) else { return true }
+            editing.search.invalidateResults("This player's inventory changed. Run Find again to open the item.")
+            return false
+        }
         await players.loadIfNeeded()
-        guard self.editing === editing else { return }
-        let chosen = await players.choose(playerID)
-        guard chosen, await search.validate(generation: request), self.editing === editing, let player = players.selected else { return }
-        closeTools()
-        await goToPlayer(player)?.value
+        guard current(), await players.choose(playerID, validating: validate, accepting: current),
+            await navigation.validate(in: self, editing: editing), current(), players.chosen == playerID
+        else { return nil }
+        return players.selected
     }
 }
 

@@ -1,0 +1,91 @@
+{
+  "date": "2026-11-28",
+  "scope": "Workflow review items 34–38 on the shared Debug worktree",
+  "worktree_patch_sha256": "ed55f6af9d2b718b83c3a753fdbfc533737571de4587be7e271cda0c6a252955",
+  "runs": [
+    {
+      "command": "test ResourceRecipePresentationTests/testIngredientSelectionKeepsTheMenuUntilReadingTheExactLocalArticle WikiArticleTests/testUnknownLocalArticlesShowTheFinishedLookupAndKeepTheirBackDestination WikiEditorialTests/testChangingClientWithTheSameSurfaceFingerprintDropsTheOldArticleAndCatalog WikiEditorialTests/testBackRestoresTheNativeScrollAfterDelayedLootOrFinalMissingTable WikiEditorialTests/testRenderedBackRestoresTheActualScrollPosition WikiEditorialTests/testAmbiguousBookVariantsKeepTheirTypedAddressAndReturnToTheSameChoices WikiEditorialTests/testBookAmbiguityAndKindNamesDoNotBorrowAnotherRegistryArticle StructureBoundsWorkflowTests/testTrimGestureColorsOnlyDiscardedContentsAndKeepsASafeSelection",
+      "status": "failed",
+      "pid": 2501,
+      "source_sha256": "b611330eafa9f97ad46545b53d8615e14a857c8fda087da7e742d0242e373e2d",
+      "sources_unchanged": true,
+      "seconds": 38.877,
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "directory": "build/dev/runs/20261128T174304.692642Z-cc92f3",
+      "step_pid": 2511,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "build_blocker": "Unrelated ResourcePicker call needed the explicit accepts argument; fixed by its owner."
+    },
+    {
+      "command": "test ResourceRecipePresentationTests/testIngredientSelectionKeepsTheMenuUntilReadingTheExactLocalArticle WikiArticleTests/testUnknownLocalArticlesShowTheFinishedLookupAndKeepTheirBackDestination WikiEditorialTests/testChangingClientWithTheSameSurfaceFingerprintDropsTheOldArticleAndCatalog WikiEditorialTests/testBackRestoresTheNativeScrollAfterDelayedLootOrFinalMissingTable WikiEditorialTests/testRenderedBackRestoresTheActualScrollPosition WikiEditorialTests/testAmbiguousBookVariantsKeepTheirTypedAddressAndReturnToTheSameChoices WikiEditorialTests/testBookAmbiguityAndKindNamesDoNotBorrowAnotherRegistryArticle StructureBoundsWorkflowTests/testTrimGestureColorsOnlyDiscardedContentsAndKeepsASafeSelection",
+      "status": "failed",
+      "pid": 3211,
+      "source_sha256": "6f5fb65f8bfed7b314130635dd875fcb75ad6bcfeabcd6999071cb0c14b2358c",
+      "sources_unchanged": true,
+      "seconds": 22.12,
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "directory": "build/dev/runs/20261128T174511.803188Z-523237",
+      "step_pid": 3221,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "build_blocker": "Unrelated EditingCleanup needed the WorldModel import; fixed by its owner."
+    },
+    {
+      "command": "test ResourceRecipePresentationTests/testIngredientSelectionKeepsTheMenuUntilReadingTheExactLocalArticle WikiArticleTests/testUnknownLocalArticlesShowTheFinishedLookupAndKeepTheirBackDestination WikiEditorialTests/testChangingClientWithTheSameSurfaceFingerprintDropsTheOldArticleAndCatalog WikiEditorialTests/testBackRestoresTheNativeScrollAfterDelayedLootOrFinalMissingTable WikiEditorialTests/testRenderedBackRestoresTheActualScrollPosition WikiEditorialTests/testAmbiguousBookVariantsKeepTheirTypedAddressAndReturnToTheSameChoices WikiEditorialTests/testBookAmbiguityAndKindNamesDoNotBorrowAnotherRegistryArticle StructureBoundsWorkflowTests/testTrimGestureColorsOnlyDiscardedContentsAndKeepsASafeSelection",
+      "status": "failed",
+      "pid": 3577,
+      "source_sha256": "2d8969e0b376901c2bec80eb0baccfa841a3610fadd785e442a91eddb8114589",
+      "sources_unchanged": true,
+      "seconds": 66.489,
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "directory": "build/dev/runs/20261128T174627.858296Z-165931",
+      "step_pid": 3588,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "build_blocker": "The Bounds test bitmap needed an explicit isPlanar value."
+    },
+    {
+      "command": "test ResourceRecipePresentationTests/testIngredientSelectionKeepsTheMenuUntilReadingTheExactLocalArticle WikiArticleTests/testUnknownLocalArticlesShowTheFinishedLookupAndKeepTheirBackDestination WikiEditorialTests/testChangingClientWithTheSameSurfaceFingerprintDropsTheOldArticleAndCatalog WikiEditorialTests/testBackRestoresTheNativeScrollAfterDelayedLootOrFinalMissingTable WikiEditorialTests/testRenderedBackRestoresTheActualScrollPosition WikiEditorialTests/testAmbiguousBookVariantsKeepTheirTypedAddressAndReturnToTheSameChoices WikiEditorialTests/testBookAmbiguityAndKindNamesDoNotBorrowAnotherRegistryArticle StructureBoundsWorkflowTests/testTrimGestureColorsOnlyDiscardedContentsAndKeepsASafeSelection",
+      "status": "failed",
+      "pid": 3979,
+      "source_sha256": "115098a525513dbe476c6ac034c2e6d7c80bda8442121d888bd18b919653f0da",
+      "sources_unchanged": true,
+      "seconds": 19.982,
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "directory": "build/dev/runs/20261128T174811.096758Z-54c5c5",
+      "step_pid": 3989,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "build_blocker": "The Wiki test material layers needed an empty dictionary."
+    },
+    {
+      "command": "test ResourceRecipePresentationTests/testIngredientSelectionKeepsTheMenuUntilReadingTheExactLocalArticle WikiArticleTests/testUnknownLocalArticlesShowTheFinishedLookupAndKeepTheirBackDestination WikiEditorialTests/testChangingClientWithTheSameSurfaceFingerprintDropsTheOldArticleAndCatalog WikiEditorialTests/testBackRestoresTheNativeScrollAfterDelayedLootOrFinalMissingTable WikiEditorialTests/testRenderedBackRestoresTheActualScrollPosition WikiEditorialTests/testAmbiguousBookVariantsKeepTheirTypedAddressAndReturnToTheSameChoices WikiEditorialTests/testBookAmbiguityAndKindNamesDoNotBorrowAnotherRegistryArticle StructureBoundsWorkflowTests/testTrimGestureColorsOnlyDiscardedContentsAndKeepsASafeSelection",
+      "status": "passed",
+      "pid": 4226,
+      "source_sha256": "4344b54cb160c3eb8fdb9db763cce402dd7bfa6d69f3e0b817f64cb4388dece0",
+      "sources_unchanged": true,
+      "seconds": 57.078,
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "directory": "build/dev/runs/20261128T174856.892496Z-fe3acf",
+      "step_pid": 4237,
+      "passed": 8,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        "StructureBoundsWorkflowTests/testTrimGestureColorsOnlyDiscardedContentsAndKeepsASafeSelection()",
+        "WikiEditorialTests/testBackRestoresTheNativeScrollAfterDelayedLootOrFinalMissingTable()",
+        "WikiEditorialTests/testRenderedBackRestoresTheActualScrollPosition()",
+        "WikiEditorialTests/testChangingClientWithTheSameSurfaceFingerprintDropsTheOldArticleAndCatalog()",
+        "ResourceRecipePresentationTests/testIngredientSelectionKeepsTheMenuUntilReadingTheExactLocalArticle()",
+        "WikiEditorialTests/testBookAmbiguityAndKindNamesDoNotBorrowAnotherRegistryArticle()",
+        "WikiEditorialTests/testAmbiguousBookVariantsKeepTheirTypedAddressAndReturnToTheSameChoices()",
+        "WikiArticleTests/testUnknownLocalArticlesShowTheFinishedLookupAndKeepTheirBackDestination()"
+      ]
+    }
+  ]
+}

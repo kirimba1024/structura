@@ -240,6 +240,27 @@ SHA-256 файла теста
 SHA-256 проверенного файла после повтора
 `65101319640853f97842890ad9151ff8546ed2ab403bf18b14affcd41dda86d1`.
 
+Продолжение ST3 от 28.11.2026. Тест мини-инспектора ждёт видимые подсказки
+трёх предметов экипировки и готовый слот портрета с тестовой подсказкой.
+Позиции предметов сравниваются до и после готовности. Тест Issues ждёт каждое
+число в подсказке (0, 1, 32). Ширина Issues составляет 48 pt, следующая кнопка
+сохраняет свой прямоугольник. Убраны паузы по 150 ms.
+
+`TOOLCHAINS=com.apple.dt.toolchain.Metal.32023.922.4 ./dev test SelectionPreviewRegressionTests/testPreparingAndReadyHoverReserveTheSameEquipmentRow SelectionPreviewRegressionTests/testFirstIssueAndLargeCountsDoNotMoveTheNextToolbarControl`
+дал 2/2 offscreen в Debug без пропусков. Прогон `20261128T124036.629449Z-1ccb90`,
+PID 37690, журнал `tests.log`, SHA-256 неизменного снимка
+`c23bf94e42a406e0e32b1de731e5d0889414624ae0623687b1e6810dff50f764`.
+SHA-256 файла тестов
+`08ef60ffb58c53e84081ee298697d867a9deb04af2db1511734dc61408c9dee5`.
+
+Три обычных прогона остановились до тестов на соседних изменениях Shell.
+В первых двух потребовались файл `WorkspaceFloatingPanel.swift` и
+обновлённый вызов `WorkspaceSelectionDetails`. В третьем компиляцию
+остановил `suppliedWindow` в `WorkspaceToolDockTests.swift`.
+Финальный запуск использовал временный `XCODE_XCCONFIG_FILE` с
+`EXCLUDED_SOURCE_FILE_NAMES = $(inherited) WorkspaceToolDockTests.swift`.
+Оба выбранных сценария вошли в сборку и выполнились.
+
 ## Готовность контролов и инспектора 29.11
 
 Раскрытие секций, доступность группы, редактор копии и группы значков ждут

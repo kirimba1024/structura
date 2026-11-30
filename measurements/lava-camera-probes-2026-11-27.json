@@ -229,5 +229,58 @@
     "Offscreen application verification and existing native 1.21.1 bytecode evidence; a visible native client capture remains unperformed"
   ],
   "source_hashes_unchanged": true,
-  "integration_source_hashes_unchanged": true
+  "integration_source_hashes_unchanged": true,
+  "unavailable_column_followup": {
+    "date": "2026-11-29",
+    "run": "build/dev/runs/20261128T220711.575875Z-a7c013/run.json",
+    "command": "test LavaCameraEnvironmentTests (selected offscreen test sources)",
+    "pid": 61851,
+    "test_pid": 61857,
+    "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+    "source_sha256": "77cc5c3034f4347c2e0ab6e2d0e8bb3e3a98e667e348e9d808aed14019d712f3",
+    "sources_unchanged": true,
+    "log": "build/dev/runs/20261128T220711.575875Z-a7c013/tests.log",
+    "seconds": 11.289,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "test": "LavaCameraEnvironmentTests/testViewportUsesCameraDirectionAndDrawsTheBoundaryFogOffscreen()",
+        "seconds": 5.609356999397278,
+        "result": "Passed"
+      },
+      {
+        "test": "LavaCameraEnvironmentTests/testNeighborLavaRefreshRetainsTheReadyResultAndRotationStillLeavesItImmediately()",
+        "seconds": 0.023538947105407715,
+        "result": "Passed"
+      },
+      {
+        "test": "LavaCameraEnvironmentTests/testCornersTriggerLavaButWaterUsesOnlyTheEyeAndKeepsPriority()",
+        "seconds": 0.01188802719116211,
+        "result": "Passed"
+      },
+      {
+        "test": "LavaCameraEnvironmentTests/testRotationAtTheSameEyeEntersAndLeavesLavaAcrossChunkAndSectionEdges()",
+        "seconds": 0.003715991973876953,
+        "result": "Passed"
+      },
+      {
+        "test": "LavaCameraEnvironmentTests/testUnavailableCenterColumnDoesNotBlockLavaAtANearPlaneCorner()",
+        "seconds": 0.002716064453125,
+        "result": "Passed"
+      }
+    ],
+    "offscreen_test_source_files": [
+      "EditorFeedbackTests.swift",
+      "LavaCameraEnvironmentTests.swift",
+      "SceneCapture.swift"
+    ],
+    "files_sha256": {
+      "Modules/Engine/Meshing/Sources/FluidImmersion.swift": "77491ada73268ea9a7dea505e17fb0849e23080a0c1997a91f16032dee5fd938",
+      "Modules/Shell/Sources/App/CameraEnvironment.swift": "beb95f38e5ba163c298bb48a36052bbb33a04deb1d722dcc02e2fa5d71d61d75",
+      "Modules/Shell/Tests/LavaCameraEnvironmentTests.swift": "4e5b89e64bee22c9079a763589f5b70100838806d74334bd406927488b9cfe37",
+      "Modules/Shell/Tests/SceneCapture.swift": "3e1157eb3a72cc015b2d707cd5eef147281c743d5852df3504fe8312d5089ea1"
+    }
+  }
 }

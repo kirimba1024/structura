@@ -6,52 +6,51 @@ import WorldModel
 
 struct GroundLayerPanel: View {
     @Bindable var editing: EditingSession
-    var showsActions = true
     var replacing = true
 
     var body: some View {
+        let coordinates = heightCoordinates
         Section("Material layers") {
             VStack(alignment: .leading, spacing: 4) {
                 HStack(spacing: Appearance.grid) {
-                    Text("Height").font(Appearance.note)
+                    Text(coordinates.title).font(Appearance.note)
                     PixelIntegerField(
-                        "Minimum height", value: $editing[dynamicMember: \.groundModel.layerMinimum],
+                        "Minimum height", value: $editing[dynamicMember: \.layerModel.minimum],
                         range: CoordinateLimits.height.lowerBound...(CoordinateLimits.height.upperBound - 1), axis: 1,
-                        detail: "Lower inclusive height in source blocks; a virtual copy without an origin uses local height.")
+                        detail: "Inclusive lower limit. " + coordinates.detail)
                     ActionIcon("arrow.right").accessibilityHidden(true)
                     PixelIntegerField(
-                        "Maximum height", value: $editing[dynamicMember: \.groundModel.layerMaximum],
+                        "Maximum height", value: $editing[dynamicMember: \.layerModel.maximum],
                         range: CoordinateLimits.height.lowerBound...(CoordinateLimits.height.upperBound - 1), axis: 1,
-                        detail: "Upper inclusive height in source blocks; a virtual copy without an origin uses local height.")
+                        detail: "Inclusive upper limit. " + coordinates.detail)
                     Text("blocks").font(Appearance.note)
                 }
                 MaterialChoices(
-                    title: "Materials to change", expression: $editing[dynamicMember: \.groundModel.layerFilter], materials: editing.exportMaterials)
+                    title: "Materials to change", expression: $editing[dynamicMember: \.layerModel.filter], materials: editing.exportMaterials)
                 if replacing {
                     HStack {
                         ActionIcon("arrow.right").frame(width: 28, height: 28).hoverHint(
                             "Replacement material\nUse this block for matching cells inside the height range.")
-                        ResourcePicker(identifier: $editing[dynamicMember: \.groundModel.layerReplacement], materials: editing.exportMaterials, kind: "block")
+                        ResourcePicker(
+                            identifier: $editing[dynamicMember: \.layerModel.replacement], materials: editing.exportMaterials, kind: "block",
+                            blockMaterial: .block)
                     }
                 }
-                if showsActions {
-                    PixelActionGroup {
-                        IconActionButton(
-                            "paintbrush.pointed", title: "Replace layer",
-                            detail:
-                                "Replace matching materials inside the selection and height range. Blocks with data and entity positions stay unchanged; Apply accepts the preview."
-                        ) { editing.changeGroundLayer(erase: false) }
-                        IconActionButton(
-                            "eraser", title: "Erase layer",
-                            detail:
-                                "Erase matching materials inside the selection and height range. Blocks with data and entity positions stay unchanged; Apply accepts the preview."
-                        ) { editing.changeGroundLayer(erase: true) }
-                    }.buttonStyle(PixelButtonStyle(expands: true))
-                        .hoverHint(
-                            "Material layers\nChange matching materials inside the selection and Y range, keeping blocks with data and entity positions. Use source coordinates; a virtual copy without an origin uses local Y."
-                        )
-                }
+
             }
         }
+    }
+
+    private var heightCoordinates: (title: String, detail: String) {
+        if let copy = editing.virtualStructure {
+            if let origin = copy.origin {
+                return ("Source Y", "Y at the copy's original position. The copy starts at Y=\(origin.y).")
+            }
+            return ("Copy Y", "Y in this copy, starting at Y=0.")
+        }
+        if editing.structure != nil {
+            return ("Structure Y", "Y in this structure. A selection opened in Isolate starts at Y=0.")
+        }
+        return ("World Y", "Y in the current world.")
     }
 }

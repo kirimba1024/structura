@@ -34,15 +34,16 @@ struct WorkspaceOverlays: View {
 struct WorkspaceSceneControls: View {
     @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
+    @State private var selectionDetailsOrigin: CGPoint?
 
     var body: some View {
         GeometryReader { geometry in
             let compassSize = WorkspaceOverlays.compassSize
             let hasSelection = WorkspaceSelectionOverlay.hasSelection(in: session, editing: editing)
-            let selectionAvailable = hasSelection && session.sidePanelsShown && session.showsScene && !session.maps.shown && !session.atlasShown
+            let selectionAvailable =
+                hasSelection && session.sidePanelsShown && session.showsScene && !session.maps.shown && !session.atlasShown && session.toolWorkspace != .bounds
             let selectionShown = selectionAvailable && !session.paintCatalogShown
             let layout = WorkspaceSelectionLayout(size: geometry.size, rightInset: 0, compactGroup: editing.selectedGroup != nil)
-            let selectionArea = selectionShown ? layout.model : nil
             ZStack {
                 if session.lookMode, !session.isLocalWorkspace { Crosshair().allowsHitTesting(false) }
                 SceneTargetLabels(session: session, editing: editing)
@@ -60,17 +61,14 @@ struct WorkspaceSceneControls: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                         .offset(x: layout.model.minX, y: layout.model.minY)
                 }
-                if session.sidePanelsShown {
-                    WorkspaceToolDock(session: session, editing: editing, top: 8, selectionOverlay: hasSelection, selectionArea: selectionArea)
-                        .hoverHintsEnabled(!session.maps.shown && !session.atlasShown)
-                }
+                WorkspaceToolDock(session: session, editing: editing, selectionOverlay: hasSelection)
+                    .hoverHintsEnabled(!session.maps.shown && !session.atlasShown)
                 WorkspaceSelectionActions(session: session, editing: editing)
-                if selectionAvailable, !session.isFlying, session.selectionInspectorPage != .model {
+                if selectionAvailable, session.selectionInspectorPage != .model {
                     WorkspaceSelectionDetails(
-                        session: session, editing: editing,
-                        maximumSize: CGSize(width: max(1, geometry.size.width - 16), height: max(1, geometry.size.height - 16))
+                        session: session, editing: editing, viewport: geometry.size, origin: $selectionDetailsOrigin
                     )
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                    .allowsHitTesting(!session.isFlying)
                 }
                 if let message = session.framingMessage {
                     Text(message).font(Appearance.note).padding(6).background(Appearance.paper)
@@ -124,17 +122,17 @@ struct MapCrossSection: View {
         MapCanvas(
             session: session, frame: plane.frame, image: plane.image, projection: plane.projection,
             labelExclusions: controlFrames.keys.sorted().compactMap { controlFrames[$0] },
-            navigationControls: { region in AnyView(controls(region: region)) }
+            navigationControls: { region, frame in AnyView(controls(region: region, frame: frame)) }
         )
         .frame(height: imageHeight)
         .frame(width: width).coordinateSpace(name: coordinateSpace)
     }
 
-    private func controls(region: MapViewRegion) -> some View {
+    private func controls(region: MapViewRegion, frame: MapFrame?) -> some View {
         HStack(spacing: 4) {
             let direction = plane.projection
             let current = Int(floor(session.camera.position[direction.depthAxis]))
-            let coordinate = plane.frame?.geometry?.plane ?? current
+            let coordinate = frame?.geometry?.plane ?? current
             control("coordinate") {
                 Text("\(direction == .north ? "XY · Z" : "ZY · X") \(coordinate)")
                     .font(.system(size: 13, weight: .bold, design: .monospaced)).foregroundStyle(.white).modifier(SceneOutline())
@@ -145,8 +143,9 @@ struct MapCrossSection: View {
                 Button {
                     session.maps.projectCrossSection(direction, enabled: !plane.projects, region: region)
                 } label: {
-                    Text(plane.projects ? "P" : "S").frame(width: 20, height: 20)
-                }.buttonStyle(PixelButtonStyle(horizontalPadding: 4)).frame(width: Appearance.controlHeight, height: Appearance.controlHeight)
+                    Text(plane.projects ? "P" : "S").font(Appearance.font(Appearance.inlineIconSize))
+                }.buttonStyle(PixelButtonStyle(expands: true, horizontalPadding: 0, bordered: false))
+                    .frame(width: Appearance.controlHeight, height: Appearance.controlHeight)
                     .hoverHint(
                         plane.projects
                             ? "Projection · P\nShow the first surface toward \(direction == .north ? "+Z" : "−X"). Click for a one-block slice."

@@ -1,0 +1,89 @@
+{
+  "date": "2026-11-28",
+  "workflow_review": [
+    107,
+    108,
+    110
+  ],
+  "status": "passed",
+  "runs": [
+    {
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "command": "test OperationLifecycleTests QueuedSaveTests ApplicationExitTests MainMenuTests/testMainMenuWaitsForAnAcceptedSaveBehindAnEdit MainMenuTests/testExitOffersMainMenuAsAnIndependentCompactAction StructureCollectionWorkflowTests/testQuitAndMainMenuFinishAcceptedMarksAndRecordWriteFailure StructureCollectionWorkflowTests/testSaveClipboardInStructuresDoesNotRequireAnEditorAndShutdownWaitsForIt --package-build-system native",
+      "pid": 15623,
+      "source_sha256": "b96bb01622aef35cf91e200abb4aab2834c4640e680da5fe3ebaa6e4c410cdfa",
+      "sources_unchanged": true,
+      "seconds": 73.071,
+      "step": "package-tests",
+      "status": "passed",
+      "log": "build/dev/runs/20261128T191233.581085Z-7c6bd2/package-tests.log",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "command": "test QueuedSaveTests ApplicationExitTests MainMenuTests/testMainMenuWaitsForAnAcceptedSaveBehindAnEdit MainMenuTests/testExitOffersMainMenuAsAnIndependentCompactAction StructureCollectionWorkflowTests/testQuitAndMainMenuFinishAcceptedMarksAndRecordWriteFailure StructureCollectionWorkflowTests/testSaveClipboardInStructuresDoesNotRequireAnEditorAndShutdownWaitsForIt WorkspaceSaveFailureTests FirstSaveWorkflowTests",
+      "pid": 16699,
+      "source_sha256": "a653b7a85ba8470633d895f1b86276a3b2571b808ffcd1bc19b82c2fd67571d2",
+      "sources_unchanged": true,
+      "seconds": 90.111,
+      "step": "tests",
+      "status": "failed",
+      "log": "build/dev/runs/20261128T191623.587792Z-7635fb/tests.log",
+      "passed": 35,
+      "failed": 5,
+      "skipped": 0
+    },
+    {
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "command": "test QueuedSaveTests/testCancelWhileApplyWaitsForPreviewStopsQueuedSaveBeforeRenderingReturns QueuedSaveTests/testExitSaveReportsFailedAndCancelledApplyBeforeWritingEarlierEdits QueuedSaveTests/testExitSaveWaitsForApplyAndIncludesEarlierEdits QueuedSaveTests/testNewDraftInputBeforeTheQueuedSaveIsKeptForReview WorkspaceSaveFailureTests/testEverySaveAllFailureKeepsWholeFilesUUIDsAndDirtyStateAndRetryConverges",
+      "pid": 17267,
+      "source_sha256": "6a88bc73cf7aeb1e862e71e02215f22667ab9f77309050c63f554d54df4543ed",
+      "sources_unchanged": false,
+      "seconds": 66.878,
+      "step": "tests",
+      "status": "failed",
+      "log": "build/dev/runs/20261128T192017.001095Z-3b98a0/tests.log",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "command": "test QueuedSaveTests/testCancelWhileApplyWaitsForPreviewStopsQueuedSaveBeforeRenderingReturns QueuedSaveTests/testExitSaveReportsFailedAndCancelledApplyBeforeWritingEarlierEdits QueuedSaveTests/testExitSaveWaitsForApplyAndIncludesEarlierEdits QueuedSaveTests/testNewDraftInputBeforeTheQueuedSaveIsKeptForReview WorkspaceSaveFailureTests/testEverySaveAllFailureKeepsWholeFilesUUIDsAndDirtyStateAndRetryConverges StructureCollectionWorkflowTests/testQuitAndMainMenuFinishAcceptedMarksAndRecordWriteFailure ApplicationExitTests/testCancellingFirstSaveReturnsToQuitWithoutCancellationError ApplicationExitTests/testWorkshopQuitFinishesTheAcceptedSaveAndSkipsFurtherSaves ApplicationExitTests/testFailedWorkshopSaveKeepsBothDocumentsAndAllowsRetry",
+      "pid": 17843,
+      "source_sha256": "5d2d6cbdcee56995d40ca53af8873731f733da0a313099d45108264ed8102f59",
+      "sources_unchanged": true,
+      "seconds": 20.319,
+      "step": "tests",
+      "status": "failed",
+      "log": "build/dev/runs/20261128T192357.854149Z-376fd1/tests.log",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "compile_blocker": "DocumentReadTests still calls EditingSession.selectMapPoint, which was removed during parallel map work."
+    }
+  ],
+  "verified_offscreen": [
+    "Quit and Main menu wait for accepted Structures marks. Reopening sees the saved mark or the externally changed mark on conflict.",
+    "The exit sheet remains visible during a held Save. The first destination chooser temporarily replaces it, then returns to it on Cancel and on success.",
+    "The final offscreen run verified waiting for Apply from Exit Save, sharing a queued Save, and preserving earlier unsaved changes when Apply fails or is cancelled."
+  ],
+  "offscreen_tested_files_sha256": {
+    "Modules/Features/Editing/Sources/EditingOperations.swift": "2963e970f6008a3d64aef47d5930bf5885ab95c0612fb509e779e1e3d0dfbc4b",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "c3cf9e1b2bd47beec607ee8ffc15cdb171ff816522268a0c45e6e376cf709d5b",
+    "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "310bacb623b603f04570f5d60db3902157df4ed5f506cb85f83d47a0c358536a",
+    "Modules/Features/Workshop/Sources/StructureCollection.swift": "535b64fbde3385dac6f64c4efb5785cc594411f63d7984dc3cb32a9fa71c3f41",
+    "Modules/Shell/Sources/App/ApplicationExit.swift": "431b8fa28d46c34596aa5ed091ca8e9ba88cc94d2584325ce7b56794495a08bf",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "44420338380977ec135b4deb15028006e7125292b0a8d61d80c58af0cc5aca6b",
+    "Modules/Shell/Sources/App/WorkspaceChanges.swift": "d1386e6af8a0d0902f3476b1b378898249623a0b8cc18bc8d66503e402686161",
+    "Modules/Shell/Sources/App/WorkspaceSave.swift": "0a9fac538702003bdb171afcfdf54e6434f27835258170dc3aa5ec93a98e46b5",
+    "Modules/Shell/Tests/ApplicationExitTests.swift": "0e92ba921b9cbf17e65fb5364682f30d6e975f201cfd1be41b1799332fb2c413",
+    "Modules/Shell/Tests/QueuedSaveTests.swift": "fef51231f057dadfd7649279d5aa177ef88f50c6a4b7ac190d772ae8ba577cf7",
+    "Modules/Shell/Tests/StructureCollectionWorkflowTests.swift": "6555b888c6099cde4b52c4debc6cb9766ccdbb0f14dc04b0b2c7d20d3162deed",
+    "Modules/Shell/Tests/WorkspaceSaveFailureTests.swift": "bc038286d3f8cfae8c3b6587aa9447c4b97365e9a5ca9ea34f4ca67600e66c0c"
+  },
+  "earlier_failures": "The original offscreen run passed 35; the two new Apply-then-Save exit tests needed level.dat in the temporary worlds. Three previous expectations were updated for preview resumption, conflict wording and saved-light invalidation. The shared app test target first failed to compile obsolete icons: calls in HoverStatusTests during changes to the shared snapshot. Those calls were updated. The next unchanged snapshot failed to compile two obsolete selectMapPoint calls in DocumentReadTests.",
+  "followup_run": "save-queue-and-late-verification-2026-11-28.json"
+}

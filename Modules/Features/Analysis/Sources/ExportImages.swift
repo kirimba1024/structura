@@ -21,8 +21,7 @@ package enum ExportImages {
                 face.texture = -2 - ((source.texture + 1) * 4 + mode)
                 face.material = SurfaceMaterial(
                     alpha: source.material.alpha, cutoff: 0, mipmapped: source.material.mipmapped, singleSided: source.singleSided,
-                    emissive: source.material.emissive, shaded: source.material.shaded, fadesToBlack: source.material.fadesToBlack,
-                    hurtOverlay: source.material.usesHurtOverlay)
+                    emissive: source.material.emissive, shaded: source.material.shaded, fadesToBlack: source.material.fadesToBlack)
                 return face
             }, limitations: mesh.limitations)
     }

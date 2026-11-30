@@ -22,7 +22,7 @@ extension WorldDocument {
         let demand = Set(changed.keys.flatMap { [$0] + $0.neighbors })
         for address in demand.subtracting(sources.keys).sorted() {
             try checkPreparation(operation, revision: snapshot.revision)
-            guard let value = try await source(address) else { continue }
+            guard let value = try await source(address, fullyGeneratedOnly: true) else { continue }
             if let expected = archive.sources[address], expected != value.digest {
                 throw WorldError.invalid("The source world changed during local lighting; no blocks were changed")
             }

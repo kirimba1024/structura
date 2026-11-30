@@ -47,17 +47,20 @@ package struct BlockTransform: Sendable {
 }
 
 extension BlockClipboard {
-    package func supportedRotationAxes(allowed: [String: [String: Set<String>]], allowLoss: Bool = false, check: @Sendable () throws -> Void = {}) throws
+    package func supportedRotationAxes(
+        allowed: [String: [String: Set<String>]], allowLoss: Bool = false, blocks: Bool = true, creatures: Bool = true,
+        check: @Sendable () throws -> Void = {}
+    ) throws
         -> Set<BlockAxis>
     {
         try check()
-        try validate(check: check)
+        try (creatures ? self : withoutEntities).validate(check: check)
         var supported: Set<BlockAxis> = []
         for axis in BlockAxis.allCases {
             let transform = BlockTransform(axis: axis, mirror: false, allowLoss: allowLoss)
-            var states = palette
-            var objects = objects
-            var entities = entities ?? []
+            var states = blocks ? palette : []
+            var objects = blocks ? objects : []
+            var entities = creatures ? entities ?? [] : []
             var size = size
             do {
                 for _ in 0..<4 {
@@ -82,44 +85,50 @@ extension BlockClipboard {
         return supported
     }
 
-    package func transformed(_ transform: BlockTransform, allowed: [String: [String: Set<String>]] = [:], check: @Sendable () throws -> Void = {}) throws
+    package func transformed(
+        _ transform: BlockTransform, allowed: [String: [String: Set<String>]] = [:], blocks: Bool = true, creatures: Bool = true,
+        check: @Sendable () throws -> Void = {}
+    ) throws
         -> Self
     {
         try check()
         if transform.orientation == .identity { return self }
-        try validate(check: check)
+        try (creatures ? self : withoutEntities).validate(check: check)
         let v = transform.vector(size)
         let dimensions = SIMD3(abs(v.x), abs(v.y), abs(v.z))
         var mapped: [BlockState] = []
         var paletteMap: [UInt32] = []
         var lookup: [BlockState: UInt32] = [:]
-        for state in palette {
-            try check()
-            let next = try transform.state(state, allowed: allowed[state.name] ?? [:])
-            if lookup[next] == nil {
-                lookup[next] = UInt32(mapped.count)
-                mapped.append(next)
-            }
-            paletteMap.append(lookup[next]!)
-        }
         var output = [UInt32](repeating: Self.omitted, count: indices.count)
-        for (i, index) in indices.enumerated() {
-            if i % 4096 == 0 { try check() }
-            guard index != Self.omitted else { continue }
-            let p = BlockPosition(x: i % size.x, y: i / (size.x * size.z), z: i / size.x % size.z)
-            let target = transform.point(p, size: size)
-            output[target.x + target.z * dimensions.x + target.y * dimensions.x * dimensions.z] = paletteMap[Int(index)]
+        if blocks {
+            for state in palette {
+                try check()
+                let next = try transform.state(state, allowed: allowed[state.name] ?? [:])
+                if lookup[next] == nil {
+                    lookup[next] = UInt32(mapped.count)
+                    mapped.append(next)
+                }
+                paletteMap.append(lookup[next]!)
+            }
+            for (i, index) in indices.enumerated() {
+                if i % 4096 == 0 { try check() }
+                guard index != Self.omitted else { continue }
+                let p = BlockPosition(x: i % size.x, y: i / (size.x * size.z), z: i / size.x % size.z)
+                let target = transform.point(p, size: size)
+                output[target.x + target.z * dimensions.x + target.y * dimensions.x * dimensions.z] = paletteMap[Int(index)]
+            }
         }
-        let transformed = try objects.map {
+        let transformed = try (blocks ? objects : []).map {
             try check()
             return try transform.blockEntity($0, size: size, dataVersion: dataVersion, allowed: allowed)
         }
-        let nodes = try entities?.map {
+        let nodes = try (creatures ? entities : nil)?.map {
             try check()
             return try transform.entity($0, size: size, dataVersion: dataVersion, scope: anchorScope)
         }
         let result = Self(
-            dataVersion: dataVersion, size: dimensions, palette: mapped, indices: output, objects: transformed, entities: nodes, entityScope: anchorScope)
+            dataVersion: dataVersion, size: dimensions, palette: blocks ? mapped : [.air], indices: output, objects: transformed, entities: nodes,
+            entityScope: anchorScope)
         try result.validate(check: check)
         return result
     }

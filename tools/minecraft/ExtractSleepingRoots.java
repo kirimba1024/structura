@@ -25,13 +25,13 @@ public final class ExtractSleepingRoots {
         out.writeInt(code.length); out.write(code); out.writeShort(0); out.writeShort(0); out.writeShort(0);
         return MethodHandles.privateLookupIn(parent, MethodHandles.lookup()).defineHiddenClass(bytes.toByteArray(), true).lookupClass();
     }
-    static void value(Object entity, Class<?> owner, String name, Object value) throws Exception { ExtractEntityLocomotion.field(owner, name).set(entity, value); }
+    static void value(Object entity, Class<?> owner, String name, Object value) throws Exception { NativePoseEntity.field(owner, name).set(entity, value); }
     public static void main(String[] args) throws Exception {
         Class.forName("ab").getMethod("a").invoke(null); Class.forName("akt").getMethod("a").invoke(null);
         Class<?> base = Class.forName("bsr"), living = Class.forName("btn"), pose = Class.forName("fbi"), poses = Class.forName("bua");
         ExtractSpecialRoots.entityType = base; ExtractSpecialRoots.living = living; ExtractSpecialRoots.pose = pose; ExtractSpecialRoots.vertex = Class.forName("fbm");
         Field access = Class.forName("sun.misc.Unsafe").getDeclaredField("theUnsafe"); access.setAccessible(true);
-        ExtractEntityLocomotion.memory = access.get(null); ExtractEntityLocomotion.allocate = ExtractEntityLocomotion.memory.getClass().getMethod("allocateInstance", Class.class);
+        NativePoseEntity.memory = access.get(null); NativePoseEntity.allocate = NativePoseEntity.memory.getClass().getMethod("allocateInstance", Class.class);
         List<State> states = new ArrayList<>();
         for (boolean baby : new boolean[]{false, true}) for (boolean sitting : new boolean[]{false, true}) states.add(new State("camel", 0, baby, sitting, 0));
         for (String kind : new String[]{"pufferfish", "slime", "magma_cube", "phantom", "wither"}) {
@@ -42,13 +42,13 @@ public final class ExtractSleepingRoots {
         for (int face = 0; face < 6; face++) states.add(new State("shulker", 0, false, false, face));
         Set<String> kinds = new HashSet<>(); for (State state : states) kinds.add(state.kind());
         Map<String, Object> renderers = NativeRendererContext.renderers(kinds); Map<String, Class<?>> sleepers = new HashMap<>();
-        for (String kind : kinds) sleepers.put(kind, sleeper(ExtractEquippedIdle.kind(kind).entity()));
+        for (String kind : kinds) sleepers.put(kind, sleeper(NativeEntityEquipment.kind(kind).entity()));
         Method dimensions = living.getDeclaredMethod("e", poses); dimensions.setAccessible(true);
         JsonObject profiles = new JsonObject(); JsonArray samples = new JsonArray();
         for (State state : states) for (boolean named : new boolean[]{false, true}) for (boolean rider : new boolean[]{false, true})
             for (String facing : state.face() == 0 ? new String[]{"none", "north", "east", "south", "west"} : new String[]{"north"}) {
-            var registered = ExtractEquippedIdle.kind(state.kind()); Class<?> input = sleepers.get(state.kind());
-            Object entity = ExtractEntityLocomotion.entity(input, state.kind(), 0, false);
+            var registered = NativeEntityEquipment.kind(state.kind()); Class<?> input = sleepers.get(state.kind());
+            Object entity = NativePoseEntity.entity(input);
             for (Field field : base.getDeclaredFields()) if (!Modifier.isStatic(field.getModifiers()) && field.getType() == Class.forName("bsx")) { field.setAccessible(true); field.set(entity, registered.value()); }
             if (state.kind().equals("camel")) {
                 value(entity, Class.forName("bsl"), "c", state.baby() ? -100 : 0);
@@ -68,7 +68,7 @@ public final class ExtractSleepingRoots {
             if (living.getMethod("fJ").invoke(entity) != direction) throw new IllegalStateException("Native bed input mismatch");
             if (named) ExtractDeathRoots.stored(entity, base, "aQ", Optional.of(Class.forName("wz").getMethod("b", String.class).invoke(null, "Dinnerbone")));
             if ((Boolean)Class.forName("glk").getMethod("e", living).invoke(null, entity) != named) throw new IllegalStateException("Native name mismatch");
-            Object vehicle = rider ? ExtractEntityLocomotion.allocate.invoke(ExtractEntityLocomotion.memory, ExtractEquippedIdle.kind("horse").entity()) : null;
+            Object vehicle = rider ? NativePoseEntity.allocate.invoke(NativePoseEntity.memory, NativeEntityEquipment.kind("horse").entity()) : null;
             value(entity, base, "q", vehicle);
             if ((Boolean)base.getMethod("bS").invoke(entity) != rider) throw new IllegalStateException("Native passenger mismatch");
             boolean sleeping = nativePose == poses.getField("c").get(null);

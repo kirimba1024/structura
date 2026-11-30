@@ -1,6 +1,8 @@
+import Assets
 import Concurrency
 import Document
 import Formats
+import Jigsaw
 import MapsCore
 import Meshing
 import TestSupport
@@ -27,11 +29,18 @@ import XCTest
         XCTAssertEqual(editing.brushModel.pointerTool, .select)
         XCTAssertEqual(editing.selectedEntity?.data, expected)
         let region = MapViewRegion(center: SIMD3(2, 0, 2), span: 16, projection: .top)
-        let marker = MapEntity(name: "Cow", position: BlockPosition(x: 2, y: 1, z: 2), entity: entity)
-        XCTAssertEqual(
-            MapMarkerLayout.hit(CGPoint(x: 171, y: 171), entities: [marker], region: region, size: CGSize(width: 320, height: 320), icons: true)?.entity, entity
-        )
-        XCTAssertNil(MapMarkerLayout.hit(CGPoint(x: 200, y: 200), entities: [marker], region: region, size: CGSize(width: 320, height: 320), icons: true))
+        let marker = MapEntity(name: "Cow", position: BlockPosition(x: 2, y: 1, z: 2), icon: "cow", entity: entity)
+        let size = CGSize(width: 320, height: 320)
+        let image = try XCTUnwrap(PixelImage.rgba(Data(repeating: 255, count: 32), width: 2, height: 4))
+        let images = ["cow": image]
+        for icons in [false, true] {
+            let fallback = MapMarkerLayout.visible([marker], region: region, size: size, icons: icons)
+            XCTAssertEqual(MapMarkerLayout.hit(CGPoint(x: 166, y: 160), markers: fallback)?.entity, entity)
+            XCTAssertNil(MapMarkerLayout.hit(CGPoint(x: 160, y: 170), markers: fallback))
+        }
+        let markers = MapMarkerLayout.visible([marker], region: region, size: size, icons: true, images: images)
+        XCTAssertEqual(MapMarkerLayout.hit(CGPoint(x: 160, y: 171), markers: markers)?.entity, entity)
+        XCTAssertNil(MapMarkerLayout.hit(CGPoint(x: 171, y: 160), markers: markers))
         await fixture.session.shutdown()
     }
 
@@ -115,7 +124,7 @@ import XCTest
         parent.replacePreview(
             try .edit(
                 RegionEdit(selection: BlockSelection(point, point), state: BlockState(name: "minecraft:gold_block", properties: [:])), label: "Parent change"),
-            accepting: parent.pendingNBTDraft)
+            accepting: parent.previewDataInput)
         parent.apply()
         await parent.waitForAction()
         let revision = await parent.document.status().revision
@@ -131,7 +140,7 @@ import XCTest
         source.replacePreview(
             try .edit(
                 RegionEdit(selection: BlockSelection(point, point), state: BlockState(name: "minecraft:diamond_block", properties: [:])), label: "Child change"),
-            accepting: source.pendingNBTDraft)
+            accepting: source.previewDataInput)
         source.apply()
         await source.waitForAction()
         try await source.saveAccepted()
@@ -293,7 +302,10 @@ import XCTest
     let value: BlockClipboard
     let file: URL
 
-    init(mode: DiagnosticMode = .normal, entityID: String = "minecraft:cow", size: SIMD3<Int> = SIMD3(32, 8, 8), floorHeight: Int = 1) throws {
+    init(
+        mode: DiagnosticMode = .normal, entityID: String = "minecraft:cow", size: SIMD3<Int> = SIMD3(32, 8, 8), floorHeight: Int = 1,
+        jigsawGenerator: JigsawWorkspace.Generator? = nil
+    ) throws {
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
         file = root.appendingPathComponent("source.nbt")
         var indices = [UInt32](repeating: 0, count: size.x * size.y * size.z)
@@ -318,8 +330,9 @@ import XCTest
                     ]))
             ], entities: entities)
         try StructureFormat.write(value, to: file)
-        session = DocumentSession(
-            options: try LaunchOptions(["--no-cache", "--logs", root.appendingPathComponent("drafts").path, "--diagnostics", mode.rawValue]))
+        let options = try LaunchOptions(["--no-cache", "--logs", root.appendingPathComponent("drafts").path, "--diagnostics", mode.rawValue])
+        let application = AppSession(options: options, preferences: WorkspacePreferences(), issues: nil, jigsawGenerator: jigsawGenerator)
+        session = DocumentSession(options: options, application: application)
     }
 
     func open() async {

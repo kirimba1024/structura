@@ -8,13 +8,18 @@ import WorldModel
 @Observable @MainActor package final class BlockTransformSession {
     package init() {}
 
-    fileprivate struct Expansion: Sendable {
+    fileprivate struct Expansion: Equatable, Sendable {
         let axis: BlockAxis
         let distance: Int
     }
+    private struct Contents: Sendable {
+        let blocks: Bool
+        let creatures: Bool
+    }
     private struct Request: Sendable {
         let transform: GridTransform
-        var expansion: Expansion?
+        let expansion: Expansion?
+        let contents: Contents?
     }
     private let input = InputQueue<Request>()
     private var original: PlacementPlan?
@@ -28,6 +33,7 @@ import WorldModel
     private var candidate: PlacementPlan?
     private var rendered: GridTransform?
     private var requested = GridTransform.identity
+    private var requestedContents: Contents?
     private var steps = 0
     private var lastStep = GridTransform.identity
     private var failed = false
@@ -106,26 +112,39 @@ import WorldModel
 
     package func setContents(blocks: Bool, creatures: Bool) {
         freeze()
-        original?.blocks = blocks
-        original?.creatures = creatures
-        initial?.blocks = blocks
-        initial?.creatures = creatures
+        rememberContents(Contents(blocks: blocks, creatures: creatures))
         candidate?.blocks = blocks
         candidate?.creatures = creatures
         failed = false
     }
 
+    func prepareContents(blocks: Bool, creatures: Bool, in editing: EditingSession) -> Bool {
+        guard !editing.busy, active, original != nil else { return false }
+        freeze()
+        requested = rendered ?? requested
+        requestedContents = Contents(blocks: blocks, creatures: creatures)
+        render(requested, in: editing)
+        return true
+    }
+
+    private func rememberContents(_ contents: Contents) {
+        original?.blocks = contents.blocks
+        original?.creatures = contents.creatures
+        initial?.blocks = contents.blocks
+        initial?.creatures = contents.creatures
+    }
+
     package func move(_ position: BlockPosition, in editing: EditingSession) {
         guard begin(in: editing), let reference else { return }
         let current = requested.origin(of: reference)
+        guard position != current else { return }
         render(requested.moved(by: SIMD3(position.x - current.x, position.y - current.y, position.z - current.z)), in: editing)
     }
 
     package func rotate(_ turns: Int, in editing: EditingSession) {
-        guard begin(in: editing), let reference else { return }
-        let origin = requested.origin(of: reference)
-        rotate(to: .identity.rotated(around: .y, quarters: turns), in: editing)
-        move(origin, in: editing)
+        guard begin(in: editing) else { return }
+        let orientation = GridOrientation.identity.rotated(around: .y, quarters: turns)
+        change(orientation.composed(with: requested.orientation.inverse), keepingOrigin: source != nil, in: editing)
         self.turns = turns
     }
 
@@ -135,41 +154,54 @@ import WorldModel
 
     package func rotate(to orientation: GridOrientation, in editing: EditingSession) {
         guard begin(in: editing) else { return }
-        change(orientation.composed(with: requested.orientation.inverse), around: pivot, in: editing)
+        change(orientation.composed(with: requested.orientation.inverse), in: editing)
     }
 
     package func turn(around axis: BlockAxis, quarters: Int, pivot: SIMD3<Double>? = nil, in editing: EditingSession) {
         guard begin(in: editing) else { return }
-        change(.identity.rotated(around: axis, quarters: quarters), around: pivot ?? self.pivot, in: editing)
+        change(.identity.rotated(around: axis, quarters: quarters), around: pivot, in: editing)
     }
 
     package func mirror(around axis: BlockAxis, in editing: EditingSession) {
-        guard begin(in: editing), let reference else { return }
-        let center = requested.point(reference.lower.vector + SIMD3<Double>(reference.dimensions) / 2)
-        change(.identity.mirrored(around: axis), around: center, in: editing)
+        guard begin(in: editing) else { return }
+        change(.identity.mirrored(around: axis), in: editing)
     }
 
     package func transform(around axis: BlockAxis, mirror: Bool, quarters: Int, in editing: EditingSession) {
-        guard begin(in: editing), let reference else { return }
-        let origin = requested.origin(of: reference)
-        if source == nil, editing.placement.followsCursor {
-            let pivot = requested.point(reference.lower.vector + anchor.vector + SIMD3(repeating: 0.5))
-            let orientation = mirror ? GridOrientation.identity.mirrored(around: axis) : .identity.rotated(around: axis, quarters: quarters)
-            change(orientation, around: pivot, in: editing)
+        if mirror { self.mirror(around: axis, in: editing) } else { turn(around: axis, quarters: quarters, in: editing) }
+    }
+
+    private func change(
+        _ orientation: GridOrientation, around edge: SIMD3<Double>? = nil, keepingOrigin: Bool = false, in editing: EditingSession
+    ) {
+        guard let reference, orientation != .identity else { return }
+        let pivot: SIMD3<Double>
+        if let edge {
+            pivot = edge
+        } else if source == nil {
+            pivot = requested.point(reference.lower.vector + anchor.vector + SIMD3(repeating: 0.5))
         } else {
-            if mirror { self.mirror(around: axis, in: editing) } else { turn(around: axis, quarters: quarters, in: editing) }
-            if source == nil { move(origin, in: editing) }
+            let local = orientation.reflected ? SIMD3<Double>(reference.dimensions) / 2 : GridOrientation.identity.pivot(size: reference.dimensions)
+            pivot = requested.point(reference.lower.vector + local)
+        }
+        do {
+            var result = try requested.applying(orientation, around: pivot)
+            if keepingOrigin || edge == nil && source == nil && !editing.placement.followsCursor {
+                let delta = requested.origin(of: reference) - result.origin(of: reference)
+                result = result.moved(by: SIMD3(delta.x, delta.y, delta.z))
+            }
+            render(result, in: editing)
+        } catch {
+            editing.statusModel.showActionError(error.localizedDescription)
         }
     }
 
-    private func change(_ orientation: GridOrientation, around pivot: SIMD3<Double>?, in editing: EditingSession) {
-        guard let pivot else { return }
-        do { render(try requested.applying(orientation, around: pivot), in: editing) } catch { editing.statusModel.showActionError(error.localizedDescription) }
-    }
-
     package func expand(along axis: BlockAxis, by distance: Int, in editing: EditingSession) {
-        guard expansion != nil || editing.preview == nil && reference == nil, begin(in: editing, expanding: true), !editing.fileBusy else { return }
-        expansion = Expansion(axis: axis, distance: distance)
+        let next = Expansion(axis: axis, distance: distance)
+        guard !editing.fileBusy, next != expansion, expansion != nil || distance != 0 && editing.preview == nil && reference == nil,
+            begin(in: editing, expanding: true)
+        else { return }
+        expansion = next
         render(requested, in: editing)
     }
 
@@ -212,8 +244,14 @@ import WorldModel
     }
 
     private func render(_ value: GridTransform, in editing: EditingSession) {
-        let label = expansion != nil ? "Expand" : value.orientation.reflected ? "Mirror" : value.orientation == .identity ? "Move" : "Rotate"
-        editing.beginPreviewHistoryChange(label)
+        let contents = requestedContents
+        let label: String
+        if contents != nil {
+            label = "Placement contents"
+        } else {
+            label = expansion != nil ? "Expand" : value.orientation.reflected ? "Mirror" : value.orientation == .identity ? "Move" : "Rotate"
+            editing.beginPreviewHistoryChange(label)
+        }
         requested = value
         failed = false
         let expectedRevision = revision
@@ -221,8 +259,8 @@ import WorldModel
         let initial = initial
         let source = source
         let virtual = editing.virtualStructure
-        editing.statusModel.message = expansion == nil ? "Preparing transform…" : "Preparing expansion…"
-        input.send(Request(transform: value, expansion: expansion)) { [self, weak editing] request, _, ticket in
+        editing.statusModel.message = contents != nil ? "Preparing placement contents…" : expansion == nil ? "Preparing transform…" : "Preparing expansion…"
+        input.send(Request(transform: value, expansion: expansion, contents: contents)) { [self, weak editing] request, _, ticket in
             guard let editing, !editing.retired, !editing.busy else { return }
             do {
                 guard await editing.document.revision == expectedRevision else {
@@ -249,34 +287,38 @@ import WorldModel
                     original = captured
                 }
                 guard let original, let reference else { return }
-                let allowed = editing.allowedStates
-                let cached = rendered?.orientation == request.transform.orientation ? candidate : nil
-                let placed = try await editing.previewPool.runCancellable { check -> PlacementPlan? in
-                    try check()
-                    if let expansion = request.expansion {
-                        return try PatternExpansion.placement(from: original, along: expansion.axis, by: expansion.distance, check: check)
+                let orientation = request.transform.orientation
+                var placed: PlacementPlan?
+                if let expansion = request.expansion {
+                    placed = try await editing.previewPool.runCancellable { check in
+                        try PatternExpansion.placement(from: original, along: expansion.axis, by: expansion.distance, check: check)
                     }
+                } else {
+                    let cached = request.contents == nil && rendered?.orientation == orientation ? candidate : nil
                     var plan = cached ?? original
-                    if cached == nil, request.transform.orientation != .identity {
-                        plan = try plan.transformed(
-                            BlockTransform(orientation: request.transform.orientation, allowLoss: !request.transform.orientation.reflected), allowed: allowed,
-                            check: check)
+                    if let contents = request.contents {
+                        plan.blocks = contents.blocks
+                        plan.creatures = contents.creatures
+                    }
+                    if cached == nil, orientation != .identity || plan.needsContents {
+                        let allowed = editing.allowedStates
+                        let input = plan
+                        plan = try await editing.previewPool.runCancellable { check in
+                            try input.transformed(
+                                BlockTransform(orientation: orientation, allowLoss: !orientation.reflected), allowed: allowed, check: check)
+                        }
                     }
                     plan.origin = request.transform.origin(of: reference)
                     if original.source != nil {
-                        let moved = plan.origin != original.origin + request.transform.orientation.originOffset(size: original.clipboard.size)
-                        plan.actionLabel =
-                            request.transform.orientation.reflected
-                            ? "Mirror" : request.transform.orientation == .identity ? "Move" : moved ? "Move and rotate" : "Rotate"
+                        let moved = plan.origin != original.origin + orientation.originOffset(size: original.clipboard.size)
+                        plan.actionLabel = orientation.reflected ? "Mirror" : orientation == .identity ? "Move" : moved ? "Move and rotate" : "Rotate"
                     }
-                    return plan
+                    placed = plan
                 }
                 guard input.accepts(ticket), !editing.retired, !editing.busy, editing.selectionModel.targetVersion == version,
                     await editing.document.revision == expectedRevision
                 else { return }
-                if let proposal = placed.map(EditProposal.placement) { _ = try proposal.validatedEdits() }
-                candidate = placed
-                rendered = request.transform
+                if request.expansion == nil, let placed { _ = try EditProposal.placement(placed).validatedEdits() }
                 let followsCursor = editing.placement.followsCursor
                 let cursor = editing.placement.pendingCursor
                 editing.placement.freezePlacement()
@@ -284,18 +326,31 @@ import WorldModel
                     editing.placement.followsCursor = followsCursor
                     if let placed {
                         let transformedAnchor = BlockTransform(orientation: request.transform.orientation).point(anchor, size: original.clipboard.size)
-                        try editing.placement.transformStamp(clipboard: placed.clipboard, anchor: transformedAnchor)
-                        editing.clipboardAnchor = transformedAnchor
+                        try editing.placement.transformStamp(
+                            content: placed.content, anchor: transformedAnchor, blocks: request.contents?.blocks, creatures: request.contents?.creatures)
+                        editing.placement.anchor = transformedAnchor
                     }
                 }
+                if let contents = request.contents {
+                    if original.source != nil { _ = editing.placement.setContents(blocks: contents.blocks, creatures: contents.creatures) }
+                    rememberContents(contents)
+                    requestedContents = nil
+                }
+                candidate = placed
+                rendered = request.transform
                 publishing = true
-                editing.replacePreview(placed.map(EditProposal.placement), accepting: editing.pendingNBTDraft)
+                editing.replacePreview(placed.map(EditProposal.placement), accepting: editing.previewDataInput)
                 publishing = false
                 if original.source == nil, followsCursor, let cursor { editing.trackPlacement(cursor.ray) }
-                editing.statusModel.message = request.expansion == nil ? "Transform preview · Apply to accept · Undo steps back" : "Expand · Release to finish"
+                editing.statusModel.message = request.expansion == nil ? "Transform preview · Apply or Cancel" : "Expand · Release to finish"
             } catch {
                 if input.accepts(ticket), !(error is CancellationError) {
-                    failed = true
+                    if request.contents != nil {
+                        requestedContents = nil
+                        requested = rendered ?? .identity
+                    } else {
+                        failed = true
+                    }
                     editing.fail(WorldError.invalid(label + ": " + error.localizedDescription))
                 }
             }
@@ -308,7 +363,7 @@ import WorldModel
             recordStep()
             return
         }
-        if !input.running {
+        if !input.running, !editing.waitsForMovedStructurePreview {
             accept(in: editing, immediately: immediate)
             return
         }
@@ -316,6 +371,10 @@ import WorldModel
         finishing = Task { [weak editing] in
             await input.waitUntilIdle()
             guard !Task.isCancelled, let editing, !editing.retired else { return }
+            if immediate, editing.waitsForMovedStructurePreview {
+                try? await editing.previewWork.waitCancellable()
+            }
+            guard !Task.isCancelled, !editing.retired else { return }
             accept(in: editing, immediately: immediate)
             finishing = nil
         }
@@ -323,12 +382,22 @@ import WorldModel
 
     private func accept(in editing: EditingSession, immediately: Bool) {
         released = false
-        guard !failed else { return }
         if expansion != nil {
-            if immediately, candidate?.isExpansion == true { editing.apply() }
+            if failed {
+                editing.replacePreview(nil, accepting: nil)
+                return
+            }
+            if candidate == nil {
+                editing.statusModel.message = "Expansion is unchanged"
+            } else if immediately {
+                editing.apply()
+            } else {
+                editing.statusModel.message = "Expand preview · Apply or Cancel"
+            }
             cancel()
             return
         }
+        guard !failed else { return }
         recordStep()
         if immediately, original?.source != nil {
             editing.apply()
@@ -349,6 +418,7 @@ import WorldModel
         finishing = nil
         input.cancel()
         released = false
+        requestedContents = nil
         if pending { requested = rendered ?? .identity }
     }
 

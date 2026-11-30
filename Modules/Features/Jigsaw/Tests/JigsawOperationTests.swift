@@ -105,6 +105,82 @@ import XCTest
         XCTAssertEqual(retained.connections, previousScene.connections)
     }
 
+    func testStopCancelsPresentationAfterTheGeneratorReturns() async throws {
+        let example = try JigsawExample.preparedProject(id: "structura:example")
+        let baseline = try XCTUnwrap(example.assembly)
+        let workspace = JigsawWorkspace(generator: { _, configuration, _, _ in
+            var assembly = baseline
+            assembly.seed = configuration.seed
+            return (assembly, "Runtime: fixture")
+        })
+        try await workspace.openExample().value
+        configure(workspace)
+        let previous = workspace.project
+        workspace.present = { [weak workspace] _, _, _, _, _, accept in
+            workspace?.cancel()
+            try Task.checkCancellation()
+            accept()
+        }
+        do {
+            try await workspace.generateAssembly(seed: 42).value
+            XCTFail("Stop must prevent accepting the prepared assembly")
+        } catch is CancellationError {} catch { XCTFail(error.localizedDescription) }
+        XCTAssertEqual(workspace.project, previous)
+        XCTAssertTrue(workspace.generationDetails.isEmpty)
+        XCTAssertFalse(workspace.busy)
+    }
+
+    func testKnownRecipeErrorsBlockGenerationWhileThePreparedSceneAndWarningsStayAvailable() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let valid = try JigsawExample.preparedProject(id: "structura:example")
+        let baseline = try XCTUnwrap(valid.assembly)
+        let requests = Mutex<[Int64]>([])
+        let workspace = JigsawWorkspace(generator: { _, config, check, _ in
+            try check()
+            requests.withLock { $0.append(config.seed) }
+            var assembly = baseline
+            assembly.seed = config.seed
+            return (assembly, "Runtime: fixture")
+        })
+        configure(workspace)
+        func open(_ project: JigsawProject, name: String) async throws {
+            let source = root.appendingPathComponent(name + ".structurajigsaw")
+            _ = try JigsawProjectFiles.save(project, to: source, expected: nil)
+            try await workspace.open(source).value
+            let scene = try await workspace.prepareScene()
+            XCTAssertFalse(scene.blocks.indices.isEmpty)
+        }
+
+        var invalid = valid
+        invalid.generation.startPool = "structura:missing"
+        try await open(invalid, name: "invalid")
+        let reason = try XCTUnwrap(workspace.findings.first(where: { $0.location == "Start pool" && $0.severity == "error" })?.message)
+        XCTAssertEqual(workspace.generationUnavailable, reason)
+        let previous = workspace.variationDetails
+        for seed in [nil, Int64(42)] {
+            do {
+                try await workspace.generateAssembly(seed: seed).value
+                XCTFail("A known recipe error must prevent a runtime request")
+            } catch { XCTAssertEqual(error.localizedDescription, reason) }
+        }
+        XCTAssertTrue(requests.withLock { $0.isEmpty })
+        XCTAssertEqual(workspace.variationDetails, previous)
+        XCTAssertEqual(workspace.project?.assembly, baseline)
+
+        var warning = valid
+        warning.extraResources["data/structura/tags/function/fixture.json"] = Data("{\"values\":[]}".utf8)
+        try await open(warning, name: "warning")
+        XCTAssertTrue(workspace.findings.contains { $0.location == "Imported resources" && $0.severity == "warning" })
+        XCTAssertNil(workspace.generationUnavailable)
+        try await workspace.generateAssembly(seed: 42).value
+        try await open(valid, name: "valid")
+        XCTAssertNil(workspace.generationUnavailable)
+        try await workspace.generateAssembly(seed: 99).value
+        XCTAssertEqual(requests.withLock { $0 }, [42, 99])
+    }
+
     func testMissingRuntimeNeverPreventsOpeningAPreparedAssembly() async throws {
         let workspace = JigsawWorkspace()
         try await workspace.openExample().value

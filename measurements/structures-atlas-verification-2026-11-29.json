@@ -1,0 +1,168 @@
+{
+  "date": "2026-11-29",
+  "workflow_review": "2026-11-28",
+  "status": "passed",
+  "run": "build/dev/runs/20261128T220334.546280Z-6e4dc3/run.json",
+  "command": "test WorldAtlasSessionTests/testFailedClearKeepsTheReadyOverviewAndSuccessfulRetryClearsIt WorldAtlasSessionTests/testTileEventsUpdateAvailableLevelsAndReplaceImagesAcrossSources WorldAtlasWorkflowTests/testClearAtlasCacheCancelsPendingNavigationAndRefreshRestoresIt StructureCollectionWorkflowTests/testCollectionRoutesOneOfHundredAndThousandFilesThroughEditUndoRedoAndSave UnifiedLibraryAndShellTests/testOneLibraryPastesBothKindsAtTheirAnchorsAndOpensSavedCopiesWithoutChangingSources --package-build-system native (selected offscreen test sources)",
+  "configuration": "Debug",
+  "pid": 61317,
+  "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+  "source_sha256": "77cc5c3034f4347c2e0ab6e2d0e8bb3e3a98e667e348e9d808aed14019d712f3",
+  "sources_unchanged": true,
+  "seconds": 107.75,
+  "steps": [
+    {
+      "name": "package-tests",
+      "pid": 61324,
+      "log": "build/dev/runs/20261128T220334.546280Z-6e4dc3/package-tests.log",
+      "seconds": 91.731,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "test": "-[AtlasTests.WorldAtlasSessionTests testTileEventsUpdateAvailableLevelsAndReplaceImagesAcrossSources]",
+          "seconds": 0.646,
+          "result": "passed"
+        },
+        {
+          "test": "-[AtlasTests.WorldAtlasSessionTests testFailedClearKeepsTheReadyOverviewAndSuccessfulRetryClearsIt]",
+          "seconds": 0.401,
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "name": "tests",
+      "pid": 61732,
+      "log": "build/dev/runs/20261128T220334.546280Z-6e4dc3/tests.log",
+      "seconds": 15.543,
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "test": "StructureCollectionWorkflowTests/testCollectionRoutesOneOfHundredAndThousandFilesThroughEditUndoRedoAndSave()",
+          "seconds": 6.9996559619903564,
+          "result": "Passed"
+        },
+        {
+          "test": "WorldAtlasWorkflowTests/testClearAtlasCacheCancelsPendingNavigationAndRefreshRestoresIt()",
+          "seconds": 0.7028470039367676,
+          "result": "Passed"
+        },
+        {
+          "test": "UnifiedLibraryAndShellTests/testOneLibraryPastesBothKindsAtTheirAnchorsAndOpensSavedCopiesWithoutChangingSources()",
+          "seconds": 0.45677006244659424,
+          "result": "Passed"
+        }
+      ]
+    }
+  ],
+  "offscreen_test_source_files": [
+    "AsyncTestCheckpoint.swift",
+    "BrushPathTests.swift",
+    "EditorFeedbackTests.swift",
+    "StructureCollectionWorkflowTests.swift",
+    "UILayoutWait.swift",
+    "UnifiedLibraryAndShellTests.swift",
+    "WorldAtlasWorkflowTests.swift"
+  ],
+  "verified": {
+    "5": [
+      "StructureCollectionWorkflowTests/testCollectionRoutesOneOfHundredAndThousandFilesThroughEditUndoRedoAndSave",
+      "UnifiedLibraryAndShellTests/testOneLibraryPastesBothKindsAtTheirAnchorsAndOpensSavedCopiesWithoutChangingSources"
+    ],
+    "82": [
+      "WorldAtlasWorkflowTests/testClearAtlasCacheCancelsPendingNavigationAndRefreshRestoresIt"
+    ],
+    "83": [
+      "WorldAtlasSessionTests/testFailedClearKeepsTheReadyOverviewAndSuccessfulRetryClearsIt"
+    ],
+    "85": [
+      "WorldAtlasSessionTests/testTileEventsUpdateAvailableLevelsAndReplaceImagesAcrossSources"
+    ]
+  },
+  "files_sha256": {
+    "Modules/Features/Atlas/Sources/WorldAtlasSession.swift": "e4c3b9d619c684aebab33d56f4cfda059378b57252673dd5c1847c7651b70109",
+    "Modules/Features/Atlas/Tests/WorldAtlasSessionTests.swift": "4ef8ccd3604214070c9893d11a4a62d7a47a92b4c11276f3e81903b4bce734e0",
+    "Modules/Features/Workshop/Sources/StructureCollection.swift": "7fdc851c165a6076e5374979157aed14735b8ccb2a60625dc1d1bf8499385842",
+    "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "f7e3c326f34793f26bf15547a925a4a5a81854b520ac6feebd3a2f1183a73b48",
+    "Modules/Shell/Sources/App/DocumentAtlas.swift": "379edd81abb96c1282f81e22a141f7c8acb4587f0e10f273f7654014ffeb3d2c",
+    "Modules/Shell/Tests/StructureCollectionWorkflowTests.swift": "d97ef5531b21376597f861aebe8621f06901ba9b2865bd3d2daa98434010f720",
+    "Modules/Shell/Tests/UnifiedLibraryAndShellTests.swift": "c2ec97bc4f2ccaa2b756437f786a8ea1a64f1478fdb2d715ae0c13570746f44a",
+    "Modules/Shell/Tests/WorldAtlasWorkflowTests.swift": "a03773e95d969b9f340a814d46b29b655dc102d9b5d3afaaecd3d368f26e99a0"
+  },
+  "lease_recovery_followup": {
+    "date": "2026-11-29",
+    "run": "build/dev/runs/20261128T222344.641101Z-89b18c/run.json",
+    "command": "test WorldAtlasSessionTests/testFailedClearKeepsTheReadyOverviewAndSuccessfulRetryClearsIt WorldAtlasSessionTests/testPanInsideReadyTilesDoesNotPublishOrReloadTheSameImages WorldAtlasSessionTests/testProgressiveImagesPublishTheFirstTileAndCancellationStopsTheRemainingReads WorldAtlasSessionTests/testTileEventsUpdateAvailableLevelsAndReplaceImagesAcrossSources WorldAtlasCacheTests/testClearKeepsAnotherSessionsGenerationAndForeignEntries WorldAtlasCacheTests/testClearRefusesSymlinksBeforeRemovingAnyGeneration WorldAtlasWorkflowTests/testClearAtlasCacheCancelsPendingNavigationAndRefreshRestoresIt --package-build-system native (selected offscreen test sources)",
+    "source_sha256": "daf343d6acbfb821a65a03072ff6b0e17850ea843fda94bce9334172535b0125",
+    "sources_unchanged": true,
+    "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+    "pid": 63062,
+    "steps": [
+      {
+        "name": "package-tests",
+        "pid": 63069,
+        "seconds": 7.703,
+        "log": "build/dev/runs/20261128T222344.641101Z-89b18c/package-tests.log",
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "test": "-[AtlasTests.WorldAtlasSessionTests testTileEventsUpdateAvailableLevelsAndReplaceImagesAcrossSources]",
+            "seconds": 0.63,
+            "result": "passed"
+          },
+          {
+            "test": "-[AtlasTests.WorldAtlasCacheTests testClearKeepsAnotherSessionsGenerationAndForeignEntries]",
+            "seconds": 0.304,
+            "result": "passed"
+          },
+          {
+            "test": "-[AtlasTests.WorldAtlasSessionTests testFailedClearKeepsTheReadyOverviewAndSuccessfulRetryClearsIt]",
+            "seconds": 0.28,
+            "result": "passed"
+          },
+          {
+            "test": "-[AtlasTests.WorldAtlasSessionTests testPanInsideReadyTilesDoesNotPublishOrReloadTheSameImages]",
+            "seconds": 0.258,
+            "result": "passed"
+          },
+          {
+            "test": "-[AtlasTests.WorldAtlasSessionTests testProgressiveImagesPublishTheFirstTileAndCancellationStopsTheRemainingReads]",
+            "seconds": 0.107,
+            "result": "passed"
+          },
+          {
+            "test": "-[AtlasTests.WorldAtlasCacheTests testClearRefusesSymlinksBeforeRemovingAnyGeneration]",
+            "seconds": 0.021,
+            "result": "passed"
+          }
+        ]
+      },
+      {
+        "name": "tests",
+        "pid": 63146,
+        "seconds": 10.11,
+        "log": "build/dev/runs/20261128T222344.641101Z-89b18c/tests.log",
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "test": "WorldAtlasWorkflowTests/testClearAtlasCacheCancelsPendingNavigationAndRefreshRestoresIt()",
+            "seconds": 0.6746280193328857,
+            "result": "Passed"
+          }
+        ]
+      }
+    ],
+    "files_sha256": {
+      "Modules/Features/Atlas/Sources/WorldAtlasImages.swift": "4424b69457381f0a438a34910eb9e65ff660c98d91ede1a28f01b19a96cbd907",
+      "Modules/Features/Atlas/Sources/WorldAtlasSession.swift": "27d62a1c47b19d525919468cacf8c9bf5ecc1a16470fa6e652e1e0d15363fea4"
+    }
+  }
+}

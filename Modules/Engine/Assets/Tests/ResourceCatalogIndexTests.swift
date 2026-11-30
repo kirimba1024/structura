@@ -5,6 +5,25 @@ import XCTest
 @testable import Assets
 
 final class ResourceCatalogIndexTests: XCTestCase {
+    func testMaterialChoicesUseTheEditCatalogWithNewerClientResources() throws {
+        let client = MinecraftClient.jar("26.3")
+        guard FileManager.default.fileExists(atPath: client.path) else { throw XCTSkip("Installed client 26.3 is unavailable") }
+        let guide = try ResourceGuide.load(ZipArchive(url: client))
+        let paleOak = "minecraft:pale_oak_planks"
+        XCTAssertTrue(guide.search(paleOak, kind: "block").contains { $0.id == paleOak })
+
+        for requirement in [BlockMaterialRequirement.block, .solid] {
+            let browser = ResourceCatalogIndex(guide: guide, kind: "block", catalog: nil, accepts: { requirement.accepts($0.id) })
+            XCTAssertFalse(browser.search("").entries.contains { $0.id == paleOak })
+            XCTAssertTrue(browser.search("stone").entries.contains { $0.id == "minecraft:stone" })
+            XCTAssertFalse(guide.search(paleOak, kind: "block", accepts: { requirement.accepts($0.id) }).contains { $0.id == paleOak })
+            XCTAssertEqual(
+                requirement.unavailableReason(for: paleOak), "Unknown block in the Minecraft 1.21.1 catalog: minecraft:pale_oak_planks")
+        }
+        XCTAssertFalse(BlockMaterialRequirement.solid.accepts("minecraft:air"))
+        XCTAssertTrue(BlockMaterialRequirement.block.accepts("minecraft:air"))
+    }
+
     func testPlacedVariantsFollowTheirNativeItemsInOneCompleteBlockCatalog() throws {
         let guide = try XCTUnwrap(TestResources.java1211Materials().guide)
         let profile = try XCTUnwrap(CreativeCatalog.bundled(version: "1.21.1"))

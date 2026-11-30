@@ -5,23 +5,33 @@ import Observation
 import WorldModel
 
 @Observable @MainActor package final class EditingOperations {
-    @MainActor private final class ChangeResult {
-        private var result: Result<Void, Error>?
-        private var waiter: CheckedContinuation<Void, Error>?
+    @Observable @MainActor package final class ChangeResult {
+        private var result: Result<UInt64?, Error>?
+        @ObservationIgnored private var waiters: [CheckedContinuation<Void, Error>] = []
 
-        func wait() async throws {
-            if let result {
-                try result.get()
-                return
-            }
-            try await withCheckedThrowingContinuation { waiter = $0 }
+        package var isApplying: Bool { result == nil }
+        package var acceptedRevision: UInt64? {
+            if case .success(let revision)? = result { return revision }
+            return nil
         }
 
-        func finish<Value>(_ value: Result<Value, Error>) {
-            let result = value.map { _ in () }
+        package func waitForSave() async throws {
+            do {
+                if let result {
+                    _ = try result.get()
+                } else {
+                    try await withCheckedThrowingContinuation { waiters.append($0) }
+                }
+            } catch {
+                throw WorldError.invalid("Save was not started because the edit did not complete. Review the edit and choose Save again.")
+            }
+        }
+
+        fileprivate func finish(_ result: Result<UInt64?, Error>) {
             self.result = result
-            waiter?.resume(with: result)
-            waiter = nil
+            let pending = waiters
+            waiters = []
+            for waiter in pending { waiter.resume(with: result.map { _ in () }) }
         }
     }
 
@@ -62,6 +72,7 @@ import WorldModel
     package var preparing: Bool { active?.kind == .preparation }
     package var preparingFile: Bool { file?.kind == .preparation }
     package var hasAcceptedWrites: Bool { file?.kind == .write || saves > 0 }
+    package var currentChange: ChangeResult? { changeResult }
 
     package func beginSave() { saves += 1 }
 
@@ -81,6 +92,7 @@ import WorldModel
     package func start<Value: Sendable>(
         kind: Kind, command: String = "Edit", screen: String = "World", revision: UInt64? = nil,
         work: @escaping @Sendable (WorldDocument, UUID) async throws -> Value,
+        recordChange: @escaping @MainActor (Value) -> UInt64? = { _ in nil },
         completed: @escaping @MainActor (Result<Value, Error>) async -> Void
     ) {
         guard !busy else { return }
@@ -110,7 +122,9 @@ import WorldModel
                 if kind == .preparation { try Task.checkCancellation() }
                 result = .success(value)
             } catch { result = .failure(error) }
-            change?.finish(result)
+            if let change {
+                change.finish(result.map { !retired && active?.id == id ? recordChange($0) : nil })
+            }
             guard !retired, active?.id == id else { return }
             if kind != .change { active = nil }
             await completed(result)
@@ -132,11 +146,7 @@ import WorldModel
                 file = nil
             }
             do {
-                if let preceding {
-                    do { try await preceding.wait() } catch {
-                        throw WorldError.invalid("Save was not started because the edit did not complete. Review the edit and choose Save again.")
-                    }
-                }
+                try await preceding?.waitForSave()
                 try Task.checkCancellation()
                 try await work()
                 if kind == .preparation { try Task.checkCancellation() }
@@ -179,9 +189,9 @@ import WorldModel
         await file?.task.value
     }
 
-    package func settleAcceptedChanges() async {
+    package func settleAcceptedChanges(preservingChange: Bool = false) async {
         if active?.kind == .history { await action?.value }
-        if let active { _ = await cancel(active.id) }
+        if let active, !preservingChange || active.kind != .change { _ = await cancel(active.id) }
         await document.waitForOperation()
         await waitForAcceptedWrites()
     }

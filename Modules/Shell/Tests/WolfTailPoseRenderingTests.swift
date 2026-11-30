@@ -44,7 +44,7 @@ import simd
                             let ready = try await renderer.prepareModel(model)
                             let frame = ModelFrame(
                                 texture: texture, eye: center + simd_normalize(direction) * radius * 3, center: center, aspect: 1, animatedTextures: false,
-                                animatedEntities: false, time: 0)
+                                time: 0)
                             let start = DispatchTime.now().uptimeNanoseconds
                             let bytes = await pixels(renderer, model: ready, frame: frame, texture: texture, size: size)
                             measurements.append([

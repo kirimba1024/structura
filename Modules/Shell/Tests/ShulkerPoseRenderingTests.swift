@@ -56,7 +56,7 @@ import simd
             let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, [.compound(fields)])).first)
             let model = try SelectionModel.build(SurfaceMesh.build(entity: entity, materials: materials), materials: materials)
             XCTAssertEqual(model.faces, 18)
-            XCTAssertTrue(model.motions.isEmpty)
+            XCTAssertTrue(model.billboards.isEmpty)
             return model
         }
         let directions = [SIMD3<Float>(0.7, 0.3, -1), SIMD3<Float>(1, 0.7, 0.3)]
@@ -67,7 +67,7 @@ import simd
             directions.map { direction in
                 ModelFrame(
                     texture: target, eye: center + simd_normalize(direction) * distance, center: center, aspect: 1,
-                    animatedTextures: false, animatedEntities: false, time: 0)
+                    animatedTextures: false, time: 0)
             }
         }
     }

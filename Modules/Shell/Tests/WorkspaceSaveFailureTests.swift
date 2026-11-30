@@ -123,7 +123,7 @@ import XCTest
         XCTAssertEqual(
             try reader.documentSource(world.target)?.column.entities.map(\.data), try WorldEntity.read(.list(type: 10, [world.moved])).map(\.data), label)
         XCTAssertEqual(try PlayerStorage.list(world.base.world).first?.player, updated, label)
-        XCTAssertEqual(try AnvilReader.payload(XCTUnwrap(reader.source(SaveWorldFixture.neighbor))), world.base.neighborPayload, label)
+        XCTAssertEqual(try world.base.root(SaveWorldFixture.neighbor), try world.base.relitNeighbor(), label)
         let enumerator = FileManager.default.enumerator(at: world.base.world, includingPropertiesForKeys: nil)
         while let file = enumerator?.nextObject() as? URL { XCTAssertFalse(file.lastPathComponent.hasPrefix(".structura-write-"), label) }
     }

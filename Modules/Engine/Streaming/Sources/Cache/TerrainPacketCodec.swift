@@ -15,7 +15,7 @@ package enum TerrainPacketCodec {
     private static let maximumHeaderBytes = 1 << 20
     private static let quadStride = MemoryLayout<TerrainQuad>.stride
     private struct Billboard: Codable {
-        let value: EntityPartMotion.Billboard
+        let value: EntityBillboard.Orientation
         let placement: EntityPartTransform
     }
     private struct Header: Codable {
@@ -37,8 +37,8 @@ package enum TerrainPacketCodec {
 
     package static func encode(_ packet: TerrainPacket) throws -> Data? {
         guard packet.byteCount < maximumBytes, packet.minimumY >= -4096, packet.maximumY <= 4096,
-            packet.motions.allSatisfy({ $0.billboard != nil && $0.joints.isEmpty && $0.valid }),
-            packet.objects.allSatisfy({ Int($0.motionIndex) <= packet.motions.count })
+            packet.billboards.allSatisfy(\.valid),
+            packet.objects.allSatisfy({ Int($0.billboardIndex) <= packet.billboards.count })
         else { return nil }
         let header = try JSONEncoder().encode(
             Header(
@@ -47,7 +47,7 @@ package enum TerrainPacketCodec {
                 objects: packet.objects.count, fingerprint: packet.sourceFingerprint, approximations: packet.approximateStates.sorted(),
                 entityRanges: packet.entityRanges, overlays: packet.overlays.count, issues: packet.issues.isEmpty ? nil : packet.issues.sorted(),
                 weather: packet.weather.isEmpty ? nil : packet.weather, effects: packet.effects.isEmpty ? nil : packet.effects,
-                billboards: packet.motions.isEmpty ? nil : packet.motions.map { Billboard(value: $0.billboard!, placement: $0.placement) }))
+                billboards: packet.billboards.isEmpty ? nil : packet.billboards.map { Billboard(value: $0.orientation, placement: $0.placement) }))
         guard header.count <= maximumHeaderBytes else { return nil }
         var raw = Data()
         append(UInt32(header.count), to: &raw)
@@ -111,9 +111,9 @@ package enum TerrainPacketCodec {
         let h = try JSONDecoder().decode(Header.self, from: raw.subdata(in: 4..<(4 + headerSize)))
         guard (h.weather?.count ?? 0) <= 256, h.weather?.allSatisfy(\.valid) != false else { throw invalid() }
         guard (h.effects?.count ?? 0) <= EntityEffect.columnLimit, h.effects?.allSatisfy(\.valid) != false else { throw invalid() }
-        guard (h.billboards?.count ?? 0) <= Int(RenderMotionLimit) else { throw invalid() }
-        let motions = (h.billboards ?? []).map { EntityPartMotion(joints: [], placement: $0.placement.matrix, billboard: $0.value) }
-        guard motions.allSatisfy(\.valid) else { throw invalid() }
+        guard (h.billboards?.count ?? 0) <= Int(RenderBillboardLimit) else { throw invalid() }
+        let billboards = (h.billboards ?? []).map { EntityBillboard(orientation: $0.value, placement: $0.placement.matrix) }
+        guard billboards.allSatisfy(\.valid) else { throw invalid() }
         var previousEnd = 0
         for entity in h.entityRanges {
             guard entity.key.count == 32, !entity.quads.isEmpty, entity.quads.lowerBound >= previousEnd,
@@ -173,7 +173,9 @@ package enum TerrainPacketCodec {
             }
             initialized = h.objects
         }
-        guard objects.allSatisfy({ $0.valid && Int($0.motionIndex) <= motions.count && ($0.texture.map { $0 < layerCount } ?? true) }) else { throw invalid() }
+        guard objects.allSatisfy({ $0.valid && Int($0.billboardIndex) <= billboards.count && ($0.texture.map { $0 < layerCount } ?? true) }) else {
+            throw invalid()
+        }
         var packet = try TerrainPacket(
             address: address, opaque: quads(4 + headerSize, h.opaque),
             translucent: quads(4 + headerSize + h.opaque * quadStride, h.translucent), minimumY: h.minimumY, maximumY: h.maximumY,
@@ -182,7 +184,7 @@ package enum TerrainPacketCodec {
             issues: Set(h.issues ?? []))
         packet.weather = h.weather ?? []
         packet.effects = h.effects ?? []
-        packet.motions = motions
+        packet.billboards = billboards
         return packet
     }
 

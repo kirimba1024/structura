@@ -19,4 +19,14 @@ package struct PlayerChange: Sendable {
     package let before: String
     package let after: String
     package let beforeValue: NBT
+    package let acceptedForSave: Bool
+    package var hasChanges: Bool { !before.utf8.elementsEqual(after.utf8) || beforeValue != player.player }
+
+    init(player: PlayerData, before: String, after: String, beforeValue: NBT, acceptedForSave: Bool = false) {
+        self.player = player
+        self.before = before
+        self.after = after
+        self.beforeValue = beforeValue
+        self.acceptedForSave = acceptedForSave
+    }
 }

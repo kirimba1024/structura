@@ -35,7 +35,7 @@ import XCTest
         let entity = try XCTUnwrap(column?.entities.first)
         editing.select(entity)
         editing.setApplyImmediately(false)
-        session.entityTransform.activate(.rotate, in: session)
+        session.entityTransform.activate(in: session)
         session.entityTransform.turn(.x, quarters: 1, in: session)
         let turned = try XCTUnwrap(editing.preview?.displayedEntity)
         XCTAssertEqual(turned.data["Facing"], .byte(5))

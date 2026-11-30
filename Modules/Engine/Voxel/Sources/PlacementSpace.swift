@@ -7,10 +7,10 @@ package enum PlacementSpace: String, CaseIterable, Sendable {
     case aura = "Aura"
     case cavern = "Cavern"
 
-    package func prepare(_ source: BlockClipboard, check: @Sendable () throws -> Void = {}) throws -> TrimmedClipboard {
+    package func prepare(_ source: BlockClipboard, using cached: StructureEnvelope? = nil, check: @Sendable () throws -> Void = {}) throws -> TrimmedClipboard {
         try check()
-        try source.validate()
-        guard let volumes = try StructureEnvelope.compute(source, check: check) else {
+        try source.validate(check: check)
+        guard let volumes = try cached ?? StructureEnvelope.compute(source, check: check) else {
             throw WorldError.invalid("Protected space needs a structure with occupied blocks")
         }
         var palette = source.palette

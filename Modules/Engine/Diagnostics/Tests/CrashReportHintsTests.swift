@@ -138,6 +138,7 @@ final class CrashReportHintsTests: XCTestCase {
             """
         let hints = try CrashReportHints.parse(report)
         XCTAssertEqual(hints.count, 2)
+        XCTAssertEqual(hints.map(\.target), [.entity, .block])
         XCTAssertEqual(hints[0].position, .init(x: -3, y: 64, z: 7))
         XCTAssertEqual(hints[0].dimension, "mod:moon")
         XCTAssertEqual(hints[0].identity, "mod:cart")

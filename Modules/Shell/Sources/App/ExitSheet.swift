@@ -15,7 +15,6 @@ struct ExitSheet: View {
 
     var body: some View {
         let pending = session.application.pendingChanges
-        let templates = !session.exit.modifiedTemplates.isEmpty
         VStack(alignment: .leading, spacing: 12) {
             HStack(spacing: 12) {
                 Text("Quit Structura?").font(Appearance.title)
@@ -59,7 +58,7 @@ struct ExitSheet: View {
                         .hidden()
                 }
                 Button(role: pending.isEmpty ? nil : .destructive) {
-                    session.exit.quit(save: false, discardTemplates: templates)
+                    session.exit.quit()
                 } label: {
                     ActionLabel("Quit", symbol: CommandIcon.quit.symbol)
                 }
@@ -68,17 +67,6 @@ struct ExitSheet: View {
                     pending.isEmpty
                         ? "Quit\nClose Structura."
                         : "Quit\nDiscard the listed pending changes and close Structura. Accepted writes finish first.")
-                Button(role: pending.isEmpty ? nil : .destructive) {
-                    session.exit.mainMenu(discardTemplates: templates)
-                } label: {
-                    ActionLabel("Main menu", symbol: CommandIcon.mainMenu.symbol)
-                }
-                .disabled(session.exit.busy || !session.exit.canReturnToMainMenu)
-                .hoverHint(
-                    pending.isEmpty
-                        ? "Main menu\nClose the open documents and return to the start screen. Structura stays open."
-                        : "Main menu\nDiscard the listed pending changes and return to the start screen. Accepted writes finish first; Structura stays open."
-                )
                 Spacer(minLength: 0)
             }.buttonStyle(.bordered).controlSize(.regular)
         }.padding(16).frame(width: 360).font(Appearance.body).foregroundStyle(Appearance.ink)

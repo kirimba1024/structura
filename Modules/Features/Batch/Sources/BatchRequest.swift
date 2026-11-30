@@ -105,7 +105,7 @@ package struct BatchRequest: Sendable {
         if command == .setNBT && (nbtPath == nil || nbtValue == nil) { throw WorldError.invalid("set-nbt requires --nbt-path and --nbt-value (typed SNBT)") }
         self.strict = strict
         state = try BlockCatalog.resolve(fields["--block"] ?? "minecraft:stone")
-        matching = try fields["--from"].map { try BlockState(identifier: $0) }
+        matching = try fields["--from"].map { try BlockCatalog.resolve($0) }
         if command == .replace && matching == nil { throw WorldError.invalid("Replace requires --from STATE") }
         guard let radius = Int(fields["--radius"] ?? "1"), (1...32).contains(radius), let palette = Int(fields["--palette"] ?? "0"), palette >= 0 else {
             throw WorldError.invalid("Invalid radius or palette index")

@@ -83,7 +83,7 @@ final class WorkbenchRegressionTests: XCTestCase {
         let session = DocumentSession(options: try LaunchOptions([]))
         let menus = ApplicationMenu(session: session)
         XCTAssertEqual(
-            menus.root.items.map(\.title), ["Structura", "File", "Edit", "Tools", "Selection", "World", "View", "Resources", "Window", "Help"])
+            menus.root.items.map(\.title), ["Structura", "File", "Edit", "View", "Tools", "Selection", "World", "Resources", "Window", "Help"])
         let file = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu)
         XCTAssertTrue(file.items.contains { $0.title == "Open world…" && $0.keyEquivalent == "o" })
         for title in ["Open structure…", "Open Jigsaw…", "New structure"] { XCTAssertNotNil(file.item(withTitle: title)) }
@@ -93,7 +93,7 @@ final class WorkbenchRegressionTests: XCTestCase {
         let edit = try XCTUnwrap(menus.root.item(withTitle: "Edit")?.submenu)
         for title in ["Find objects…", "Document history…", "Apply immediately"] { XCTAssertNotNil(edit.item(withTitle: title)) }
         let selection = try XCTUnwrap(menus.root.item(withTitle: "Selection")?.submenu)
-        for title in ["Replace selected blocks…", "Copy to Isolate…", WorkspaceCommand.editData.title] { XCTAssertNotNil(selection.item(withTitle: title)) }
+        for title in ["Replace selected blocks…", "Isolate", WorkspaceCommand.editData.title] { XCTAssertNotNil(selection.item(withTitle: title)) }
         XCTAssertNil(tools.item(withTitle: "Apply immediately"))
     }
 
@@ -119,7 +119,7 @@ final class WorkbenchRegressionTests: XCTestCase {
         let edit = try XCTUnwrap(menu.root.item(withTitle: "Edit")?.submenu)
         let before = try await editing.document.readSelection(selection)
         let cursor = editing.statusModel.history.cursor
-        editing.replacePreview(.edit(RegionEdit(selection: selection, state: .air), label: "Remove"), accepting: editing.pendingNBTDraft)
+        editing.replacePreview(.edit(RegionEdit(selection: selection, state: .air), label: "Remove"), accepting: editing.previewDataInput)
         for undo in [true, false] {
             menu.refresh(edit)
             let command: EditorCommand = undo ? .undo : .redo

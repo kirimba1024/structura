@@ -22,7 +22,7 @@ import XCTest
         editing.select(fixture.value.selection(at: .zero))
         let history = await editing.document.history()
         for space in PlacementSpace.allCases {
-            editing.copyProtectedSpace(space)
+            editing.prepareProtectedSpace(space)
             await editing.waitForAction()
             let copied = try XCTUnwrap(editing.clipboard, editing.statusModel.message)
             XCTAssertEqual(copied.objects.first?.data["CustomChest"], .long(99))
@@ -92,11 +92,12 @@ import XCTest
             let value = try IndividualTemplate.create(kind: choice.1, identifier: choice.0, dataVersion: 3955).clipboard()
             session.choosePaletteTab(.blocks)
             editing.retainClipboard(value)
-            session.pasteClipboard(usingOptions: true)
+            session.pasteClipboard()
+            editing.setPlacementCoordinate(.x, to: 0)
             XCTAssertEqual(session.paletteTab, choice.2)
             XCTAssertEqual(session.editorMode, .paint)
             XCTAssertFalse(session.canBrushScene)
-            XCTAssertTrue(editing.placement.followsCursor)
+            XCTAssertFalse(editing.placement.followsCursor)
             let position = SIMD3(10.5 + Double(index) * 2, 1, 2.5)
             XCTAssertTrue(editing.moveEntityPreview(to: position))
             editing.apply()
@@ -138,7 +139,7 @@ import XCTest
         let file = fixture.root.appendingPathComponent("item.nbt")
         let value = try IndividualTemplate.create(kind: .item, identifier: "minecraft:diamond", dataVersion: 3955).clipboard()
         try StructureFormat.write(value, to: file)
-        session.importClipboard(from: file)
+        session.pasteStructure(from: file)
         await editing.settleCurrentAction()
         XCTAssertEqual(session.paletteTab, .items)
         XCTAssertNil(editing.preview)
@@ -157,7 +158,7 @@ import XCTest
             }
         }
         await fulfillment(of: [started], timeout: 5)
-        session.importClipboard(from: fixture.file)
+        session.pasteStructure(from: fixture.file)
         XCTAssertFalse(session.canBrushScene)
         session.openMap(.north)
         session.toggleMap()
@@ -260,11 +261,13 @@ import XCTest
                 XCTFail("A changed workspace must reject the late transfer")
             } catch { XCTAssertTrue(error is CancellationError) }
             XCTAssertTrue(session.workshop.activeEditor === child)
-            XCTAssertEqual(child.editorMode, .isolate)
+            XCTAssertEqual(child.editorMode, .select)
+            XCTAssertTrue(child.isIsolatedWorkspace)
             XCTAssertNil(parent.preview)
         }
         parent.retainClipboard(fixture.value)
-        session.pasteClipboard(usingOptions: true)
+        session.pasteClipboard()
+        parent.setPlacementCoordinate(.x, to: 0)
         let preview = parent.preview?.placement?.origin
         do {
             try await session.workshop.placeInDocument()

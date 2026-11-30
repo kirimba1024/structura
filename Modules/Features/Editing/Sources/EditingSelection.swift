@@ -58,29 +58,33 @@ extension EditingSession {
         submit(.edit(edit, label: "Delete selection"), immediately: brushModel.applyImmediately)
     }
 
-    package func selectCreature(at point: BlockPosition, onSelect: (@MainActor (WorldEntity) -> Void)? = nil) {
-        guard !busy, preview == nil, !brushModel.strokeActive else { return }
+    package func selectCreature(
+        at point: BlockPosition, onSelect: (@MainActor (WorldEntity) -> Void)? = nil, accepting: @escaping @MainActor () -> Bool = { true }
+    ) {
+        guard !busy, preview == nil, !brushModel.strokeActive, accepting() else { return }
         let document = document
         selectionModel.picking.start { [self] ticket in
             do {
                 let column = try await document.column(point.column)
-                guard selectionModel.picking.accepts(ticket), preview == nil, !brushModel.strokeActive else { return }
+                guard selectionModel.picking.accepts(ticket), preview == nil, !brushModel.strokeActive, accepting() else { return }
                 guard let entity = column?.entities.first(where: { (try? EntityTree.block($0.data)) == point }) else {
                     statusModel.message = "The entity is no longer here"
                     return
                 }
                 if select(entity) { onSelect?(entity) }
             } catch is CancellationError {
-            } catch { if selectionModel.picking.accepts(ticket) { fail(error) } }
+            } catch { if selectionModel.picking.accepts(ticket), accepting() { fail(error) } }
         }
     }
 
-    package func selectCreature(_ expected: WorldEntity, onSelect: (@MainActor (WorldEntity) -> Void)? = nil) {
-        guard !busy, preview == nil, !brushModel.strokeActive else { return }
+    package func selectCreature(
+        _ expected: WorldEntity, onSelect: (@MainActor (WorldEntity) -> Void)? = nil, accepting: @escaping @MainActor () -> Bool = { true }
+    ) {
+        guard !busy, preview == nil, !brushModel.strokeActive, accepting() else { return }
         selectionModel.picking.start { [self] ticket in
             do {
                 let column = try await document.column(try expected.containerColumn ?? EntityTree.block(expected.data).column)
-                guard selectionModel.picking.accepts(ticket), preview == nil, !brushModel.strokeActive else { return }
+                guard selectionModel.picking.accepts(ticket), preview == nil, !brushModel.strokeActive, accepting() else { return }
                 guard
                     let entity = column?.entities.first(where: { candidate in
                         EntityIdentity(expected.data).map { EntityIdentity(candidate.data) == $0 } == true
@@ -94,14 +98,15 @@ extension EditingSession {
                     return
                 }
                 if select(entity) { onSelect?(entity) }
-            } catch { if selectionModel.picking.accepts(ticket), !(error is CancellationError) { fail(error) } }
+            } catch is CancellationError {
+            } catch { if selectionModel.picking.accepts(ticket), accepting() { fail(error) } }
         }
     }
 
-    package func setCorner(_ point: BlockPosition, second: Bool) {
-        if setSelection(a: second ? cornerA : point, b: second ? point : cornerB) {
-            statusModel.message = "Selection stays in world coordinates while you fly"
-        }
+    @discardableResult package func setCorner(_ point: BlockPosition, second: Bool) -> Bool {
+        guard setSelection(a: second ? cornerA : point, b: second ? point : cornerB) else { return false }
+        statusModel.message = "Selection stays in world coordinates while you fly"
+        return true
     }
 
     package func resizeSelection(a: BlockPosition, b: BlockPosition) {
@@ -113,13 +118,15 @@ extension EditingSession {
     }
 
     package func pick(_ ray: BlockRay, extending: Bool, onSelection: (@MainActor () -> Void)? = nil) {
-        guard !busy, brushModel.pointerTool == .select, preview == nil, !brushModel.strokeActive else { return }
+        guard !busy, brushModel.pointerTool == .select, preview == nil, !playerPreview, !brushModel.strokeActive else { return }
         let document = document
         statusModel.message = "Reading the selected target…"
         selectionModel.picking.start { [self] ticket in
             do {
                 let target = try await ray.target { try await document.buildingColumn($0) }
-                guard selectionModel.picking.accepts(ticket), brushModel.pointerTool == .select, preview == nil, !brushModel.strokeActive else { return }
+                guard selectionModel.picking.accepts(ticket), brushModel.pointerTool == .select, preview == nil, !playerPreview, !brushModel.strokeActive else {
+                    return
+                }
                 switch target {
                 case .block(let hit): choose(hit.position, extending: extending)
                 case .entity(let entity):
@@ -129,7 +136,9 @@ extension EditingSession {
                         choose(try EntityTree.block(entity.data), extending: extending)
                     } else {
                         let shape = try await ray.entityShape?(entity)
-                        guard selectionModel.picking.accepts(ticket), brushModel.pointerTool == .select, preview == nil, !brushModel.strokeActive else {
+                        guard selectionModel.picking.accepts(ticket), brushModel.pointerTool == .select, preview == nil, !playerPreview,
+                            !brushModel.strokeActive
+                        else {
                             return
                         }
                         select(entity, shape: shape)
@@ -144,28 +153,7 @@ extension EditingSession {
                 }
                 onSelection?()
             } catch is CancellationError {
-            } catch { if selectionModel.picking.accepts(ticket) { fail(error) } }
-        }
-    }
-
-    package func selectMapPoint(_ point: BlockPosition, exact: Bool, extending: Bool) {
-        guard !busy else { return }
-        guard !exact else {
-            choose(point, extending: extending)
-            return
-        }
-        let document = document
-        selectionModel.picking.start { [self] ticket in
-            do {
-                let column = try await document.column(point.column)
-                guard selectionModel.picking.accepts(ticket) else { return }
-                guard let top = column?.surface(x: point.x, z: point.z) else {
-                    statusModel.fileMessage = "This map point has no loaded blocks to select"
-                    return
-                }
-                choose(BlockPosition(x: point.x, y: top, z: point.z), extending: extending)
-            } catch is CancellationError {
-            } catch { if selectionModel.picking.accepts(ticket) { fail(error) } }
+            } catch { if selectionModel.picking.accepts(ticket), !playerPreview { fail(error) } }
         }
     }
 
@@ -210,16 +198,16 @@ extension EditingSession {
         }
     }
 
-    package func choose(_ point: BlockPosition, extending: Bool) {
-        guard !busy else { return }
+    @discardableResult package func choose(_ point: BlockPosition, extending: Bool) -> Bool {
+        guard !busy else { return false }
         if let second = selectionModel.pickingCorner {
             selectionModel.pickingCorner = nil
-            setCorner(point, second: second)
-        } else if extending, cornerA != nil {
-            setCorner(point, second: true)
-        } else if setSelection(a: point, b: point) {
-            statusModel.message = "Selection stays in world coordinates while you fly"
+            return setCorner(point, second: second)
         }
+        if extending, cornerA != nil { return setCorner(point, second: true) }
+        guard setSelection(a: point, b: point) else { return false }
+        statusModel.message = "Selection stays in world coordinates while you fly"
+        return true
     }
 
     private func setSelection(a: BlockPosition?, b: BlockPosition?, entity: WorldEntity? = nil, preservingRegion: Bool = false) -> Bool {

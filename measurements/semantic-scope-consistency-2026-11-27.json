@@ -1,0 +1,462 @@
+{
+  "block": "SEM34",
+  "status": "complete",
+  "source_snapshot": {
+    "files": {
+      "Modules/Engine/Diagnostics/Sources/CrashReportHints.swift": "45f50b7d3002db29bb1a39b20c5196c3591f14c3b5e9ff432c83191c96ba751b",
+      "Modules/Engine/Document/Sources/EditPreparation.swift": "88607f4dedcb0cc3b297add0ca8d371ab7cca074c46c98e0278a54eb101852e6",
+      "Modules/Engine/Document/Sources/NBTProperties.swift": "2350839ab48ec8ad941df2229346a4f41d284c6401891840683c86bc0913c48a",
+      "Modules/Engine/Document/Sources/ObjectNames.swift": "0fcbe1870d25bf9f23fb0c3b68f4a31390b747e5fcd75df0ebd52291e0835530",
+      "Modules/Engine/Document/Tests/BlockEditKernelTests.swift": "a42c7ff64c8feb85f0e12c42ca09bb59da99d968d7a1e4b5a7c81b8f188c985b",
+      "Modules/Engine/Document/Tests/ClipboardPreflightTests.swift": "0800ff18b1ebca9c2956ed6b46e11c92adb61db5d132cbefe656f0328136a75d",
+      "Modules/Engine/Document/Tests/NBTPropertiesTests.swift": "295d8991ee69068d8b9ad4b5ef17d5e6c5730cf5440076e9e02ad912756e13d3",
+      "Modules/Engine/WorldFiles/Sources/PlayerBackup.swift": "bdefe8554b5c3ef6844f57aa6cf874f54144f65d7ed1062a670659394f7717d2",
+      "Modules/Engine/WorldFiles/Sources/PlayerStorage.swift": "2fdce109b3d9b30c29139723f63e55a6a65cd69ccb2e0f50dcb7a7c1fb4db00d",
+      "Modules/Engine/WorldFiles/Tests/EmptyChunkListTypesTests.swift": "177b7142d382c7c661590cbea692846b409bb5ce9032dc77333c896c5fd4356c",
+      "Modules/Engine/WorldFiles/Tests/PlayerBackupTests.swift": "57c0867530f24c1627bbefa6eb37ffcf89c8b01552e8722dd067cd765bbbfe72",
+      "Modules/Engine/WorldFiles/Tests/PlayerStorageTests.swift": "bb0e0fdfc053c7f0be3a76c09dc007fa7524eb03469d7e015851194d547796f8",
+      "Modules/Features/Batch/Sources/BatchRequest.swift": "f9ae2fcc1b7ee11e9147a2ee14b55fd561a8581f87197075424b8aa897b8e279",
+      "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "f2bb04c0d5bf8f405bbd1d329d601d961c94c549a47decc39fb28b5bc1c251e9",
+      "Modules/Features/DataEditing/Composition/PlayerEditing.swift": "d907f31793c251671d2b7bc154bfe67989e6408ce1c64e478cfbc32bc7fec7bf",
+      "Modules/Features/DataEditing/Composition/PlayerSupportPanel.swift": "4c5a8970d4a514348a76657d6e6bd55fb4aae45d233f40515bdc39b8bb9d1b84",
+      "Modules/Features/DataEditing/Composition/SelectedNBTChangesPanel.swift": "b8b90b81b6ab964f124e88d19288d303277b74e986062a728eaf9ac47adb333c",
+      "Modules/Features/DataEditing/Sources/IndividualInput.swift": "5d97c927c2e52fb1e96f30a6c9a00ef901b8a7ffb994598a4527f82c343a3ba9",
+      "Modules/Features/DataEditing/Sources/InventoryInputSession.swift": "8b67ae2c92ae79c9ada52b4edd8771f93c7e59075de4562f7208371c047d64dc",
+      "Modules/Features/DataEditing/Sources/NBTFieldSession.swift": "6325a922ad55d0b529de7051d06d43f0ca60e016667d5679666c526fb6fe3938",
+      "Modules/Features/DataEditing/Sources/NBTInputPreparation.swift": "19ecdfa053ef1301c5d382cc4368a5e21d28d6b2a9d0147df9472e30dabe0a27",
+      "Modules/Features/DataEditing/Sources/NBTPropertiesInputSession.swift": "446046703ddf950c9a93f2624de58a75a7dd185e4a6ff57ebb6f5f68080239c5",
+      "Modules/Features/DataEditing/Sources/NBTRootSession.swift": "668449e5adc8130778d1b7fc3a82283534a21359980d9c8898a6931256e0d402",
+      "Modules/Features/DataEditing/Sources/PlayerDocument.swift": "656d14b4baac4ea9fa4c2aa70612eb291f9a09f3a4398112ce52517d62fd42cb",
+      "Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift": "0dcb527778b1354bfa2c9742c7339d91dda88633d65a0b8c16d2fc0e18f79b46",
+      "Modules/Features/DataEditing/Sources/PlayerSession.swift": "41511ea0dc3fe70a38903a5a74c50e2829f2b2d0e200fde7fc96b8f2176ce5f5",
+      "Modules/Features/DataEditing/Tests/LatestProfileContractTests.swift": "53c07e8bab250bcd3d8ec28fdf974d5198dac18400a0672069a159a360dc3b4b",
+      "Modules/Features/DataEditing/Tests/NBTInputPreparationTests.swift": "6b7e6e98d4ec7e446e62723a56797cf2e36e30bc5f78e9c70a3115d6d31a5847",
+      "Modules/Features/DataEditing/Tests/NBTPropertiesInputTests.swift": "c8832391395dca9f319f54ec48c6b26d3ecdd6eb2069a5fd09b51a3f430e0160",
+      "Modules/Features/DataEditing/Tests/PlayerSaveRecoveryTests.swift": "bd5748f496e751a5eaad3a4565a3872ff367a30ab1d2097a74780b7de6ec5c43",
+      "Modules/Features/Editing/Composition/EntityTransformSession.swift": "17f7e7fea565e1ffbf2cff023ab883b2e409f2a060a5d5d576fb8ad7d71464c2",
+      "Modules/Features/Editing/Composition/PointerTools.swift": "10510ffe12438e1ce341c1608514b959a8d25ebcf3cb838b8d6f58dad471e64a",
+      "Modules/Features/Editing/Composition/SelectionEditor.swift": "3c957d50c087154b6a78ac6d3fe444ebad3e47311b8e8403943fcc0809d2d1a4",
+      "Modules/Features/Editing/Composition/ToolWorkspace.swift": "da797a1c07150b24cc30930f063a7e368ef6a51cba9f6ecc4839130b99c7a89c",
+      "Modules/Features/Editing/Sources/EditingBrush.swift": "8c2050153ca4b2f23f68083d6b56e6292956d9e8c438171d70d708cb11188fb2",
+      "Modules/Features/Editing/Sources/EditingHistoryInspection.swift": "d38897956600499d38bf67c1dac6f2beb06df6d499e8b51d732b97af95b422f1",
+      "Modules/Features/Editing/Sources/EditingInventoryInput.swift": "8ee193e436cb19842605c2e98efd9a097ba61f8c376d67388f0a3cae984591c5",
+      "Modules/Features/Editing/Sources/EditingObjectModel.swift": "5d136df8c1a149adaae07c2881c91eac5b1f2f94957450e74af6fc8c27ecb12f",
+      "Modules/Features/Editing/Sources/EditingSession.swift": "21128b8c7fa8d1aa4b3dbb00325eca4c90c1f19fe8a115d5b8a037031c9f4bff",
+      "Modules/Features/Editing/Sources/ReplacementSource.swift": "f493ed2d6ff5dafe95898658ec5e69acf0f9ce3029968cbcbf69ce05457c80c0",
+      "Modules/Features/Editing/Tests/CopyContentOwnershipTests.swift": "d6850d698d94ac4ff968753c7ecdbf02ab77169dc83967d151bd687209c3a64c",
+      "Modules/Features/Editing/Tests/TypedPlayerHistoryTests.swift": "ccc3ef4a59dbac5a226a0779636dd303fd1a0a8192a3660b76f0fe461d639465",
+      "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift": "8086c9254092b80b2c4824cfdea7c02a88a5aae248beee2a416a514ce53419b4",
+      "Modules/Features/Inspection/Sources/InventorySearch.swift": "a8b78d652c12e02226bf9eef0b201e853404e2d221cd419b1bd2f2c3a2b018a4",
+      "Modules/Features/Inspection/Sources/ObjectSearch.swift": "a74a755fb74852885a1cef69c189a39d183c175cfe93582c576fd084ee3a7480",
+      "Modules/Features/Inspection/Sources/ObjectSearchSession.swift": "a7ae4f27289a8144043c029306fd8e8ba1b96d69b7af4638265ec96195378e9b",
+      "Modules/Features/Jigsaw/Composition/JigsawActions.swift": "ce17e97db4784a666c1c128686baca82b99a281c1d4e2ad5b07e8c96ed659ee8",
+      "Modules/Features/Jigsaw/Composition/JigsawSceneActions.swift": "097512b17239e5661ab8ced3ea14e791c8a70d1f2eea20019610e0dd29a61db4",
+      "Modules/Features/Jigsaw/Sources/JigsawWorkspace.swift": "52592ebd67277494423dcad2e0858f8eab69c4f9dadc93d29ef4120a14905388",
+      "Modules/Features/Jigsaw/Tests/JigsawWorkspaceTests.swift": "80361b5fcdb7dec9bdd69c216afadba10acf87ad944a011e3fd95f940e51952f",
+      "Modules/Features/Workshop/Composition/StructureCollectionPanel.swift": "e5f9946cb7511d86b099bff31dccd5416ab5be569b6a891aada9908e6c0182b3",
+      "Modules/Features/Workshop/Composition/StructureWorkshop.swift": "1b465838e0aab2b72609444da7caebcd9e844b754c02763062005e528c56e32f",
+      "Modules/Shell/Sources/App/ApplicationExit.swift": "69244a13fa90c4e793c8701ac76f1a6e84cd0e5c6cb1022a7bf28a199925210f",
+      "Modules/Shell/Sources/App/ApplicationMenu.swift": "b0787359c143fbe11192cf96ddfc148a0a2776d4a50f9e5825d4c0e934c00a47",
+      "Modules/Shell/Sources/App/CrashReportPanel.swift": "0284d671483d7c86041e5d3e4ab0a0921322463ad4f4b68881c17325adf51083",
+      "Modules/Shell/Sources/App/DocumentSession.swift": "3032dfa75b66ed55338a5a3c3648c7c87d3bab0f294cff595b95673a2f2a6522",
+      "Modules/Shell/Sources/App/EditorCommand.swift": "707f69a0caec39b61ff9a11e4e3669dbe3e37148301e2d1e9093390a5695495a",
+      "Modules/Shell/Sources/App/QuarantineRecordsPanel.swift": "1977b93640b73a6826c5df49e81193d5e40071fde61cf3a61be77590d7173599",
+      "Modules/Shell/Sources/App/SceneLightingControls.swift": "ca30809f46a88451a1c6d14e290e1514a4aa34c840a47929545fd1dc9edf30d3",
+      "Modules/Shell/Sources/App/WelcomeScreen.swift": "ba0f583223fee277cee51fac4a43f76b6ba0a12e9c115bb30b9b10b376674a8e",
+      "Modules/Shell/Sources/App/WikiWorkspace.swift": "189a7955c33ae14f52285663bdeda5ae7d9b31ede788f0fafa826ee34cf402fa",
+      "Modules/Shell/Sources/App/WorkspaceEditing.swift": "d4ef432a9cbc835507a6444f22c4b53512515d0ea5232a7f241c6a646193f00e",
+      "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "32482c687ad72b1961c20d8bdddd9a49eeff131c393fceb40f0e877f7e319d0e",
+      "Modules/Shell/Sources/App/WorkspaceSave.swift": "cdf8d6c04be0361c8ea3f896a67fafc3e7bd3a4d26923233df9219bb4b4e8cd7",
+      "Modules/Shell/Sources/App/WorkspaceSheets.swift": "8b800788568ff3775e790dae07e0995e317527ea2cbf9ba34ff54e92ff2262d6",
+      "Modules/Shell/Sources/App/WorkspaceView.swift": "547602deaeb3892ad5a9ec1a42dc0d468fe212ba4239583d5081d66d6e257675",
+      "Modules/Shell/Tests/ApplicationExitTests.swift": "946909d66e88aaacff9fa4ab63e60d425a52dca302dbdb509cc7e6b2ad93c6e4",
+      "Modules/Shell/Tests/BatchOptionTests.swift": "fb72913d456ec7e49afe9e84d5747cf671f7d16007b2abed46b24e81e59de380",
+      "Modules/Shell/Tests/IndividualWorkflowTests.swift": "81de1beef99b60cb09d0da089c6a418c39507f0e50d265a10507ec0e3b56558b",
+      "Modules/Shell/Tests/InventoryItemWorkflowTests.swift": "270e632980bda2774ea891d4109fc5b5bcae7c70a1a8076945a268a2e547a1e6",
+      "Modules/Shell/Tests/InventorySearchTests.swift": "16712c4ede9d9190db0cb3fbd1a1affdbba6871b2be3abbb4e0014541a6d6217",
+      "Modules/Shell/Tests/LazyPlayerProfileTests.swift": "c959b7f5e83f8d5fa1413a09567e2c9926c27ea09732843724eb1adf6fac5063",
+      "Modules/Shell/Tests/ObjectSearchTests.swift": "aa1779ded00b218153748926e74f48056692c2c4b775cd830cde04c7d409044d",
+      "Modules/Shell/Tests/PlayerCloseTests.swift": "f84c3b6e6ccaf7252938ee9fdffbb0e71dc0673a7007095fc694ca89aae4f277",
+      "Modules/Shell/Tests/PlayerDraftTests.swift": "7f1828ee308111c864647e7686d678d2c7e5f17a614b41625b2b9f11badc56c9",
+      "Modules/Shell/Tests/PlayerProfileWorkflowTests.swift": "c0c1bf197cb083369c199ea328948aaf1f0963f81f370038406e5ef633dae320",
+      "Modules/Shell/Tests/PlayerSupportWorkflowTests.swift": "1b860fd4cf525082646d69a225956b8e08193d442a7efb8d4d3186d3830f9698",
+      "Modules/Shell/Tests/ResourceBrowserFailureTests.swift": "01d195300d2627895ec228260c9d884a6f5d1813653d85aa16402fbe03dc0945",
+      "Modules/Shell/Tests/SaveOwnerRoutingTests.swift": "809dbacd21efca936adb659d3834d8b070e3d3afc0488ff712c5c60ceadb5945",
+      "Modules/Shell/Tests/SearchAlgorithmTests.swift": "04fe1b012c9960f12e35ab3c05795c112dfb5b1b81c814a1833fd2312a4f3526",
+      "Modules/Shell/Tests/SearchCancellationTests.swift": "424c3f156c40f6ec0bfd62da7f480573c3ad6f157f722094a65c2bf1dae9878d",
+      "Modules/Shell/Tests/SemanticSearchBoundariesTests.swift": "f6dc5dfa45b4021ada4dc9e2140fbc394627654419ff5a2f65c23c47a1de294f",
+      "Modules/Shell/Tests/StructureCollectionWorkflowTests.swift": "410fb11ac0196dd04b350bebfcf2a17996f01ddd4c49fa4dddb1af11643f86c3",
+      "Modules/Shell/Tests/UserScenarioRepairTests.swift": "1a3bd50cfc57208bbe144cc97732e59276eecd2a142d525c8bffffd737c8bb7e",
+      "Modules/Shell/Tests/WorkspaceContextTests.swift": "51acb7cf4d4e85e27aa6c75c6dded53fb422df62e255bf18d7c126c39dc1800c",
+      "Modules/Shell/Tests/WorkspaceNavigationTests.swift": "0a15b320a9dc964c30ec12980cbc147d5c7b9efa0b73be07e0131af63238f509",
+      "Modules/UI/DataUI/Sources/FormatSavePanel.swift": "80d4d9f54f7ab7cc36c66dd8a006b926bb600b4afc310428ea29d5c095474e9a",
+      "Modules/UI/DataUI/Sources/MaterialChoices.swift": "4d09d560d65908faec3dd0f3ba72f921769b740ef488060a6b65ecc114de7fc6",
+      "Modules/UI/DataUI/Sources/NBTPropertiesPanel.swift": "472630d5186b13af3a94484a7e11c24a20e81953dc42e21a8cfe455e12df7358",
+      "Modules/UI/DataUI/Sources/ResourceBrowserSession.swift": "68c3da8801c6531a2985ba7aa9818250721467ef789656a85d4f5eed0cedb208"
+    },
+    "sha256": "c88ac22c579b9c87c8a0636423c3992445e5d377cb491bb65b9e28e4bad9ce15"
+  },
+  "runs": [
+    {
+      "command": "test DataEditing JigsawWorkspaceTests search players WorkspaceContextTests StructureCollectionWorkflowTests BatchOptionTests SemanticSearchBoundariesTests QuarantineWorkflowTests SaveOwnerRoutingTests CurrentEraseTests SelectionActionsTests SearchAlgorithmTests SemanticWorkflowContinuityTests DataEditorWorkLifetimeTests",
+      "pid": 40784,
+      "started_utc": "20261127T202833.919051Z",
+      "source_sha256": "2d8168b7b582f9c7ce4b45cd9a17486f7ba8945bf2f0e982149bfa269d84be85",
+      "status": "failed",
+      "seconds": 48.138,
+      "changed_sources": null,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "failed",
+          "seconds": 47.802,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 163,
+            "passedTests": 161,
+            "failedTests": 1,
+            "skippedTests": 1,
+            "assertionFailures": 2,
+            "testFailures": [
+              {
+                "testIdentifierString": "-[DataEditingTests.PlayerSaveRecoveryTests testAmbiguousInventoryRefusesRawSaveAndKeepsTheDraftAndOriginalProfile]",
+                "failureText": "Test case failed; see full log"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test PlayerSaveRecoveryTests search players WorkspaceContextTests StructureCollectionWorkflowTests BatchOptionTests SemanticSearchBoundariesTests QuarantineWorkflowTests SaveOwnerRoutingTests CurrentEraseTests SelectionActionsTests SearchAlgorithmTests SemanticWorkflowContinuityTests DataEditorWorkLifetimeTests",
+      "pid": 41108,
+      "started_utc": "20261127T203438.021656Z",
+      "source_sha256": "7299c1b56929b8ffbf6c71e25da28630b9e597795423c497d5d7e67147ad86e7",
+      "status": "failed",
+      "seconds": 108.292,
+      "changed_sources": null,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "seconds": 8.883,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 39,
+            "passedTests": 39,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "seconds": 98.999,
+          "tests": {
+            "result": "Failed",
+            "totalTestCount": 202,
+            "passedTests": 193,
+            "failedTests": 8,
+            "skippedTests": 1,
+            "testFailures": [
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 161,
+                "testIdentifierString": "UserScenarioRepairTests/testCurrentInputMustBeAppliedBeforeSaveAndDoesNotReturnAfterChangingTargets()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/UserScenarioRepairTests/testCurrentInputMustBeAppliedBeforeSaveAndDoesNotReturnAfterChangingTargets",
+                "testName": "testCurrentInputMustBeAppliedBeforeSaveAndDoesNotReturnAfterChangingTargets()"
+              },
+              {
+                "failureText": "Asynchronous wait failed: Exceeded timeout of 5 seconds, with unfulfilled expectations: \"Player close confirmation\".",
+                "targetName": "StructuraTests",
+                "testIdentifier": 68,
+                "testIdentifierString": "PlayerCloseTests/testDontSaveDiscardsPlayerDraftButAChangedDraftRejectsTheOldAnswer()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PlayerCloseTests/testDontSaveDiscardsPlayerDraftButAChangedDraftRejectsTheOldAnswer",
+                "testName": "testDontSaveDiscardsPlayerDraftButAChangedDraftRejectsTheOldAnswer()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"compound(WorldModel.NBTCompound(storage: [WorldModel.NBTString(value: \"Dimension\"): WorldModel.NBT.string(\"minecraft:overworld\"), WorldModel.NBTString(value: \"EnderItems\"): WorldModel.NBT.list(type: 10, [WorldModel.NBT.compound(WorldModel.NBTCompound(storage: [WorldModel.NBTString(value: \"id\"): WorldModel.NBT.string(\"minecraft:diamond\"), WorldModel.NBTString(value: \"count\"): WorldModel.NBT.int(11), WorldModel.NBTString(value: \"Slot\"): WorldModel.NBT.byte(4)]))]), WorldModel.NBTString(value: \"CustomPlayer\"): WorldModel.NBT.long(42), WorldModel.NBTString(value: \"Pos\"): WorldModel.NBT.list(type: 6, [WorldModel.NBT.double(8.25), WorldModel.NBT.double(70.5), WorldModel.NBT.double(-9.75)]), WorldModel.NBTString(value: \"Inventory\"): WorldModel.NBT.list(type: 10, [WorldModel.NBT.compound(WorldModel.NBTCompound(storage: [WorldModel.NBTString(value: \"Slot\"): WorldModel.NBT.byte(3), WorldModel.NBTString(value: \"components\"): WorldModel.NBT.compound(WorldModel.NBTCompound(storage: [WorldModel.NBTString(value: \"mod:custom\"): WorldModel.NBT.long(123)])), WorldModel.NBTString(value: \"count\"): WorldModel.NBT.int(12), WorldModel.NBTString(value: \"id\"): WorldModel.NBT.string(\"minecraft:diamond\")]))]), WorldModel.NBTString(value: \"Name\"): WorldModel.NBT.string(\"Alex\"), WorldModel.NBTString(value: \"DataVersion\"): WorldModel.NBT.int(3955)]))\") is not equal to (\"compound(WorldModel.NBTCompound(storage: [WorldModel.NBTString(value: \"Inventory\"): WorldModel.NBT.list(type: 10, [WorldModel.NBT.compound(WorldModel.NBTCompound(storage: [WorldModel.NBTString(value: \"components\"): WorldModel.NBT.compound(WorldModel.NBTCompound(storage: [WorldModel.NBTString(value: \"mod:custom\"): WorldModel.NBT.long(123)])), WorldModel.NBTString(value: \"id\"): WorldModel.NBT.string(\"minecraft:stone\"), WorldModel.NBTString(value: \"Slot\"): WorldModel.NBT.byte(3), WorldModel.NBTString(value: \"count\"): WorldModel.NBT.int(7)]))]), WorldModel.NBTString(value: \"Pos\"): WorldModel.NBT.list(type: 6, [WorldModel.NBT.double(8.25), WorldModel.NBT.double(70.5), WorldModel.NBT.double(-9.75)]), WorldModel.NBTString(value: \"DataVersion\"): WorldModel.NBT.int(3955), WorldModel.NBTString(value: \"Name\"): WorldModel.NBT.string(\"Alex\"), WorldModel.NBTString(value: \"EnderItems\"): WorldModel.NBT.list(type: 10, [WorldModel.NBT.compound(WorldModel.NBTCompound(storage: [WorldModel.NBTString(value: \"count\"): WorldModel.NBT.int(11), WorldModel.NBTString(value: \"id\"): WorldModel.NBT.string(\"minecraft:diamond\"), WorldModel.NBTString(value: \"Slot\"): WorldModel.NBT.byte(4)]))]), WorldModel.NBTString(value: \"CustomPlayer\"): WorldModel.NBT.long(42), WorldModel.NBTString(value: \"Dimension\"): WorldModel.NBT.string(\"minecraft:overworld\")]))\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 69,
+                "testIdentifierString": "PlayerCloseTests/testDontSaveDiscardsPlayerDraftWithoutWritingTheProfile()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/PlayerCloseTests/testDontSaveDiscardsPlayerDraftWithoutWritingTheProfile",
+                "testName": "testDontSaveDiscardsPlayerDraftWithoutWritingTheProfile()"
+              },
+              {
+                "failureText": "XCTAssertNotNil failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 198,
+                "testIdentifierString": "WorkspaceNavigationTests/testMapDataAndToolsCancelUnacceptedFieldsAndPreserveAnExplicitPreview()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/WorkspaceNavigationTests/testMapDataAndToolsCancelUnacceptedFieldsAndPreserveAnExplicitPreview",
+                "testName": "testMapDataAndToolsCancelUnacceptedFieldsAndPreserveAnExplicitPreview()"
+              },
+              {
+                "failureText": "XCTAssertEqual failed: (\"1\") is not equal to (\"0\")",
+                "targetName": "StructuraTests",
+                "testIdentifier": 7,
+                "testIdentifierString": "ApplicationExitTests/testPlayerInputAfterItsSaveKeepsTheApplicationOpenUntilRetry()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ApplicationExitTests/testPlayerInputAfterItsSaveKeepsTheApplicationOpenUntilRetry",
+                "testName": "testPlayerInputAfterItsSaveKeepsTheApplicationOpenUntilRetry()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 56,
+                "testIdentifierString": "LazyPlayerProfileTests/testReturningToACachedProfileRejectsALateSelectionAndKeepsNewInput()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/LazyPlayerProfileTests/testReturningToACachedProfileRejectsALateSelectionAndKeepsNewInput",
+                "testName": "testReturningToACachedProfileRejectsALateSelectionAndKeepsNewInput()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 11,
+                "testIdentifierString": "ApplicationExitTests/testSaveAllAfterClearHistoryKeepsWorldStructureAndRichPlayerDataInBothLayouts()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ApplicationExitTests/testSaveAllAfterClearHistoryKeepsWorldStructureAndRichPlayerDataInBothLayouts",
+                "testName": "testSaveAllAfterClearHistoryKeepsWorldStructureAndRichPlayerDataInBothLayouts()"
+              },
+              {
+                "failureText": "XCTAssertTrue failed",
+                "targetName": "StructuraTests",
+                "testIdentifier": 16,
+                "testIdentifierString": "ApplicationExitTests/testWindowCloseOffersSavingAndCancelKeepsEveryUnsavedOwner()",
+                "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ApplicationExitTests/testWindowCloseOffersSavingAndCancelKeepsEveryUnsavedOwner",
+                "testName": "testWindowCloseOffersSavingAndCancelKeepsEveryUnsavedOwner()"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "command": "test ApplicationExitTests PlayerCloseTests UserScenarioRepairTests WorkspaceNavigationTests LazyPlayerProfileTests WorkspaceContextTests SemanticWorkflowContinuityTests",
+      "pid": 41901,
+      "started_utc": "20261127T205516.250339Z",
+      "source_sha256": "b283503f2a175876097e2c66737e5973cdd85394526e980581e5339ecf502444",
+      "status": "failed",
+      "seconds": 28.996,
+      "changed_sources": null,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "seconds": 28.065,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test ApplicationExitTests PlayerCloseTests UserScenarioRepairTests WorkspaceNavigationTests LazyPlayerProfileTests WorkspaceContextTests SemanticWorkflowContinuityTests",
+      "pid": 42343,
+      "started_utc": "20261127T210213.926275Z",
+      "source_sha256": "12df233036687d7e8b84fd6acd3705429c37c5ab23db1eef771cd7b772e15897",
+      "status": "changed",
+      "seconds": 94.644,
+      "changed_sources": [
+        "Modules/Shell/Tests/ResourceBrowserFailureTests.swift",
+        "Modules/UI/DataUI/Sources/ResourceBrowserSession.swift"
+      ],
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 93.495,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 60,
+            "passedTests": 60,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test DataEditing PlayerSupportTests PlayerBackupTests PlayerStorageTests NBTPropertiesTests BlockEditKernelTests ClipboardPreflightTests CopyContentOwnershipTests TypedPlayerHistoryTests CrashReportHintsTests JigsawWorkspaceTests SemanticSearchBoundariesTests SemanticWorkflowContinuityTests ApplicationExitTests PlayerCloseTests InventoryItemWorkflowTests PlayerProfileWorkflowTests SaveOwnerRoutingTests StructureCollectionWorkflowTests UserScenarioRepairTests WorkspaceNavigationTests LazyPlayerProfileTests WorkspaceContextTests --asan",
+      "pid": 42700,
+      "started_utc": "20261127T211047.689408Z",
+      "source_sha256": "5cdcc5a2abb0822e2b296dc605bc77f478a889e78a968f998c71f64671859a87",
+      "status": "failed",
+      "seconds": 117.907,
+      "changed_sources": null,
+      "steps": [
+        {
+          "name": "package-tests",
+          "status": "passed",
+          "seconds": 79.484,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 207,
+            "passedTests": 206,
+            "failedTests": 0,
+            "skippedTests": 1,
+            "assertionFailures": 0,
+            "testFailures": []
+          }
+        },
+        {
+          "name": "tests",
+          "status": "failed",
+          "seconds": 37.495,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test SemanticSearchBoundariesTests SemanticWorkflowContinuityTests ApplicationExitTests PlayerCloseTests InventoryItemWorkflowTests PlayerProfileWorkflowTests SaveOwnerRoutingTests StructureCollectionWorkflowTests UserScenarioRepairTests WorkspaceNavigationTests LazyPlayerProfileTests WorkspaceContextTests --asan",
+      "pid": 45137,
+      "started_utc": "20261127T211551.030516Z",
+      "source_sha256": "5cdcc5a2abb0822e2b296dc605bc77f478a889e78a968f998c71f64671859a87",
+      "status": "failed",
+      "seconds": 13.123,
+      "changed_sources": null,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "seconds": 12.196,
+          "tests": {
+            "result": "unknown",
+            "totalTestCount": 0,
+            "passedTests": 0,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test SemanticSearchBoundariesTests SemanticWorkflowContinuityTests ApplicationExitTests PlayerCloseTests InventoryItemWorkflowTests PlayerProfileWorkflowTests SaveOwnerRoutingTests StructureCollectionWorkflowTests UserScenarioRepairTests WorkspaceNavigationTests LazyPlayerProfileTests WorkspaceContextTests --asan",
+      "pid": 45893,
+      "started_utc": "20261127T211845.220699Z",
+      "source_sha256": "6d8ddeed5b3cd93861a7d330136371e6d66cd5d43a54cc91bf5ec479a597ebb0",
+      "status": "passed",
+      "seconds": 229.924,
+      "changed_sources": null,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 228.45,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 84,
+            "passedTests": 84,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "test ApplicationExitTests PlayerCloseTests UserScenarioRepairTests WorkspaceNavigationTests LazyPlayerProfileTests WorkspaceContextTests SemanticWorkflowContinuityTests",
+      "pid": 46427,
+      "started_utc": "20261127T212427.630734Z",
+      "source_sha256": "6d8ddeed5b3cd93861a7d330136371e6d66cd5d43a54cc91bf5ec479a597ebb0",
+      "status": "passed",
+      "seconds": 54.282,
+      "changed_sources": null,
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "seconds": 53.212,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 60,
+            "passedTests": 60,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 46602,
+      "started_utc": "20261127T212725.988970Z",
+      "source_sha256": "6d8ddeed5b3cd93861a7d330136371e6d66cd5d43a54cc91bf5ec479a597ebb0",
+      "status": "passed",
+      "seconds": 47.224,
+      "changed_sources": null,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "seconds": 0.033,
+          "tests": null
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "seconds": 11.325,
+          "tests": null
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "seconds": 7.795,
+          "tests": null
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "seconds": 0.329,
+          "tests": null
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "seconds": 27.245,
+          "tests": null
+        }
+      ]
+    }
+  ],
+  "verification": {
+    "debug_workflows": {
+      "passed": 60,
+      "failed": 0
+    },
+    "asan_package": {
+      "passed": 206,
+      "skipped": 1,
+      "failed": 0
+    },
+    "asan_workflows": {
+      "passed": 84,
+      "failed": 0
+    },
+    "quick": "passed",
+    "skipped": "IndividualPreparationMeasurementTests requires explicit opt-in; no performance claim",
+    "source_drift": []
+  },
+  "completed_date": "2026-11-28",
+  "limitations": [
+    "Offscreen/headless checks; no live window/input or Minecraft run",
+    "The standalone individual preparation benchmark was not requested or run"
+  ],
+  "base_commit": "64b83a8657a890fea22b0e6fa3eafa3585884cff",
+  "tracked_diff_sha256": "c638b33cd49e3be22e3ab12a2f654b5704e1819fee755b8c2655c7e937e29ff7",
+  "tracked_diff_bytes": 474202
+}

@@ -11,7 +11,7 @@ import XCTest
 
 @MainActor final class ImportWorkflowTests: XCTestCase {
     private enum Previous { case select, stamp, preview, files }
-    private enum Failure { case read, size, filter }
+    private enum Failure { case read, size }
     private let oldCopy = BlockClipboard(
         dataVersion: 3955, size: SIMD3(repeating: 1), palette: [BlockState(name: "minecraft:gold_block", properties: [:])], indices: [0], objects: [])
 
@@ -22,17 +22,17 @@ import XCTest
         editing.showVirtual(oldCopy, name: "Previous copy", origin: .init(x: 7, y: 1, z: 7))
         if previous == .stamp { editing.paste(stamping: true) }
         if previous == .preview { editing.paste(followCursor: false) }
-        if previous == .files { session.openTools(.files) }
+        if previous == .files { session.openTools(.changedFiles) }
         return editing
     }
 
     func testFailedReadAndUnplaceableImportKeepThePreviousWorkspaceAndContents() async throws {
-        let cases: [(Previous, Failure)] = [(.select, .read), (.stamp, .read), (.preview, .read), (.files, .read), (.preview, .size), (.preview, .filter)]
+        let cases: [(Previous, Failure)] = [(.select, .read), (.stamp, .read), (.preview, .read), (.files, .read), (.preview, .size)]
         for (previous, failure) in cases {
             let fixture = try EditorFeedbackFixture(size: SIMD3(24, 6, 24), floorHeight: 0)
             defer { fixture.remove() }
             let original = try Data(contentsOf: fixture.file)
-            let input = failure == .filter ? fixture.file : fixture.root.appendingPathComponent("unavailable.nbt")
+            let input = fixture.root.appendingPathComponent("unavailable.nbt")
             if failure == .size {
                 try StructureFormat.write(
                     BlockClipboard(
@@ -50,14 +50,13 @@ import XCTest
                 XCTAssertTrue(session.canPickScene)
                 await editing.settleCurrentAction()
             }
-            if failure == .filter { editing.pasteOptions.filter = "stone[" }
             let mode = session.editorMode
             let destination = session.destination
             let virtual = editing.virtualStructure?.id
             let preview = editing.preview?.placement?.contentID
             let origin = editing.clipboardOrigin
             let stamping = editing.isStamping
-            session.importClipboard(from: input)
+            session.pasteStructure(from: input)
             XCTAssertEqual(session.editorMode, mode)
             XCTAssertEqual(session.destination, destination)
             XCTAssertTrue(editing.preparingFile)
@@ -104,7 +103,7 @@ import XCTest
                 }
             }
             await fulfillment(of: [started], timeout: 5)
-            session.importClipboard(from: fixture.file)
+            session.pasteStructure(from: fixture.file)
             let newer = BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.air], indices: [0], objects: [])
             if change == "cancel" {
                 editing.cancel()
@@ -137,7 +136,7 @@ import XCTest
         let preview = editing.preview?.placement?.contentID
         let virtual = editing.virtualStructure?.id
         var offered = 0
-        editing.importStructure(from: fixture.file) { value in
+        editing.pasteStructure(from: fixture.file) { value in
             offered += 1
             XCTAssertFalse(editing.fileBusy)
             XCTAssertEqual(value.objects.first?.data["CustomChest"], .long(99))
@@ -171,10 +170,11 @@ import XCTest
             session.setApplyImmediately(immediate)
             let editing = try prepare(.preview, in: session)
             let options = PasteOptions(includeAir: false, copies: 3, step: SIMD3(2, 0, 0))
-            try editing.updatePasteOptions(options)
+            try await acceptPasteOptions(options, for: .placement, in: editing)
+            editing.pasteOptions.filter = "stone["
             _ = editing.placement.setContents(blocks: immediate, creatures: !immediate)
             let oldPreview = editing.preview?.placement?.contentID
-            session.importClipboard(from: input)
+            session.pasteStructure(from: input)
             XCTAssertEqual(editing.preview?.placement?.contentID, oldPreview)
             XCTAssertFalse(editing.canPaintStructure)
             await editing.settleCurrentAction()
@@ -184,7 +184,7 @@ import XCTest
             XCTAssertTrue(editing.canPaintStructure)
             XCTAssertEqual(editing.brushModel.applyImmediately, immediate)
             XCTAssertNil(editing.preview)
-            XCTAssertEqual(editing.pasteOptions, options)
+            XCTAssertEqual(editing.pasteOptions, PasteOptions())
             XCTAssertTrue(editing.placement.blocks)
             XCTAssertTrue(editing.placement.creatures)
             XCTAssertEqual(editing.clipboardAnchor, .init(x: 2, y: 0, z: 2))

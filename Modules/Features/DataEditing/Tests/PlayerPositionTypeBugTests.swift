@@ -37,15 +37,19 @@ import XCTest
         session.text = text
         let accepted = await session.save()
         let label = kind + (nested ? "-nested" : "-flat")
-        if !accepted {
-            XCTAssertNotEqual(kind, "double", session.status)
+        if kind != "double" {
+            XCTAssertFalse(accepted, session.status)
+            XCTAssertTrue(session.status.contains("Player Pos must contain three Double values"))
             XCTAssertEqual(try Data(contentsOf: fixture.file), before)
             XCTAssertEqual(session.text, text)
-            XCTAssertTrue(session.hasUnsavedChanges)
+            XCTAssertEqual(session.acceptedData(for: player.id)?.player.player, player.player)
+            XCTAssertTrue(session.hasUnacceptedInput)
+            XCTAssertFalse(session.hasUnsavedChanges)
             XCTAssertTrue(session.savedFiles.isEmpty)
             try emit(fixture.file, name: label)
             return
         }
+        XCTAssertTrue(accepted, session.status)
         XCTAssertFalse(session.hasUnsavedChanges, session.status)
         XCTAssertEqual(session.savedFiles.count, 1)
         let saved = try XCTUnwrap(PlayerStorage.list(fixture.world).first)

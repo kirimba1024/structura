@@ -1,4 +1,6 @@
 import Analysis
+import Assets
+import Document
 import Editing
 import PixelUI
 import SwiftUI
@@ -47,13 +49,18 @@ struct WorkspaceSelectionOverlay: View {
             .environment(\.pixelOverlayControls, true).environment(\.workspaceToolFrameScope, "overlay.selection.controls.")
     }
 
+    private var updatingModel: Bool {
+        guard editing.replacingPresentedPreview else { return false }
+        return editing.preview?.displayedEntity.map { !projections.hasReadyModel(for: $0) } ?? true
+    }
+
     private var model: some View {
         ZStack {
             if projections.model != nil {
                 SelectionModelView(session: session, presentation: projections.presentation, transparentBackground: true)
-                    .opacity(editing.replacingPresentedPreview ? 0.35 : 1)
+                    .opacity(updatingModel ? 0.35 : 1)
             }
-            if editing.replacingPresentedPreview {
+            if updatingModel {
                 ViewThatFits(in: .horizontal) {
                     VStack(spacing: Appearance.grid) {
                         ProgressView().controlSize(.small)
@@ -71,7 +78,7 @@ struct WorkspaceSelectionOverlay: View {
             .modifier(HUDSurface()).accessibilityLabel("Selected object model")
             .workspaceToolFrame("overlay.selection.model")
             .hoverHint(
-                editing.replacingPresentedPreview
+                updatingModel
                     ? "Updating preview\nThe previous result is still being replaced. Wait for the current result before applying." : projections.status
             )
             .overlay(alignment: .topTrailing) {
@@ -109,35 +116,80 @@ struct WorkspaceSelectionOverlay: View {
 struct WorkspaceSelectionDetails: View {
     @Bindable var session: DocumentSession
     @Bindable var editing: EditingSession
-    let maximumSize: CGSize
+    let viewport: CGSize
+    @Binding var origin: CGPoint?
+    @State private var choosingWiki = false
 
-    private var width: CGFloat {
-        let preferred: CGFloat
-        switch session.selectionInspectorPage {
-        case .textures: preferred = 800
-        case .info:
-            preferred =
-                editing.selectedEntity == nil && editing.selectedGroup == nil && session.scenePlayer.selected == nil
-                    && (editing.virtualStructure != nil || (editing.selection?.volume ?? 0) > 1) ? 640 : Appearance.panelWidth
-        default: preferred = Appearance.panelWidth
+    private var wikiResources: [WikiSchema.Resource] {
+        if session.scenePlayer.selected != nil {
+            return SelectionInstanceInformation.wikiResource(nil, player: true).map { [$0] } ?? []
         }
-        return min(preferred, maximumSize.width)
+        if let entity = editing.selectedEntity {
+            return SelectionInstanceInformation.wikiResource(entity.data, entity: true).map { [$0] } ?? []
+        }
+        if editing.selectedGroup != nil { return [] }
+        if editing.virtualStructure != nil || (editing.selection?.volume ?? 0) > 1 {
+            let composition = editing.currentAnalysis?.composition ?? editing.currentSelectionComposition?.value
+            return (composition?.materials ?? []).map { .init(resourceID: $0.id, kind: .block) }
+        }
+        return SelectionInstanceInformation.wikiResource(nil, state: editing.inspectionState).map { [$0] } ?? []
+    }
+
+    private var preferredWidth: CGFloat {
+        switch session.selectionInspectorPage {
+        case .textures: 800
+        case .info:
+            editing.selectedEntity == nil && editing.selectedGroup == nil && session.scenePlayer.selected == nil
+                && (editing.virtualStructure != nil || (editing.selection?.volume ?? 0) > 1) ? 640 : Appearance.panelWidth
+        default: Appearance.panelWidth
+        }
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack(spacing: Appearance.grid) {
-                Text(session.selectionInspectorPage.title).font(Appearance.note).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
+        WorkspaceFloatingPanel(
+            title: session.selectionInspectorPage.title, frameName: "overlay.selection.details", viewport: viewport,
+            preferredWidth: preferredWidth, origin: $origin
+        ) {
+            if session.selectionInspectorPage == .info {
+                let target = SelectionInspectorTarget(editing: editing, player: session.scenePlayer.selected?.id)
+                let resources = wikiResources
                 IconActionButton(
-                    CommandIcon.cancel.symbol, title: "Close selection details · Esc", detail: "Close these details and keep the selected tool and object."
-                ) { session.closeSelectionInspector() }
-            }.padding(Appearance.panelPadding)
+                    CommandIcon.wiki.symbol, title: "Read Wiki", detail: "Open an article for the selected object or one of its materials.",
+                    disabledReason: session.wikiUnavailable ?? (resources.isEmpty ? "No resource article is available for this selection." : nil)
+                ) {
+                    guard stillSelected(target) else { return }
+                    if resources.count == 1, let resource = resources.first { session.openWiki(resource) }
+                    if resources.count > 1 { choosingWiki.toggle() }
+                }.hintPopover(isPresented: $choosingWiki) {
+                    PagedRows(count: resources.count, pageSize: 8, subject: "materials") { index in
+                        let resource = resources[index]
+                        TextActionButton(ObjectNames.display(resource.resourceID), detail: "Open this material’s Wiki article.", expands: true) {
+                            guard stillSelected(target) else { return }
+                            choosingWiki = false
+                            session.openWiki(resource)
+                        }
+                    }.padding(Appearance.panelPadding).frame(width: 248).background(Appearance.paper)
+                }
+                IconActionButton(
+                    "gearshape", title: "Properties…", detail: "Open the data editor for this selection.",
+                    disabledReason: WorkspaceCommand.editData.disabledReason(in: session)
+                ) {
+                    guard stillSelected(target) else { return }
+                    WorkspaceCommand.editData.perform(in: session)
+                }
+            }
+            IconActionButton(
+                CommandIcon.cancel.symbol, title: "Close selection details · Esc", detail: "Close these details and keep the selected tool and object."
+            ) { session.closeSelectionInspector() }
+        } content: { size in
             WorkspaceInspector(
-                session: session, editing: editing, height: max(1, maximumSize.height - 44), showsDocumentContext: false,
-                externalModel: true, selectionOverlay: true, selectionDetailsOnly: true, contentWidth: max(1, width - 2 * Appearance.panelPadding))
-        }.frame(width: width).fixedSize(horizontal: false, vertical: true)
-            .background(Appearance.paper).border(Appearance.muted).contentShape(Rectangle())
-            .workspaceToolFrame("overlay.selection.details")
-            .environment(\.pixelOverlayControls, false)
+                session: session, editing: editing, height: size.height, showsDocumentContext: false,
+                externalModel: true, selectionOverlay: true, selectionDetailsOnly: true, contentWidth: max(1, size.width - 2 * Appearance.panelPadding))
+        }.environment(\.pixelOverlayControls, false)
+    }
+
+    private func stillSelected(_ target: SelectionInspectorTarget) -> Bool {
+        session.editing === editing && session.selectionInspectorPage == .info
+            && target == SelectionInspectorTarget(editing: editing, player: session.scenePlayer.selected?.id)
     }
 }

@@ -3,6 +3,7 @@ import Document
 import Editing
 import Formats
 import TestSupport
+import WorldFiles
 import WorldModel
 import XCTest
 
@@ -12,6 +13,70 @@ import XCTest
     private enum Replacement { case save, discard, cancel, cancelSave, navigation, unrelatedData, selectedData }
     private let area = BlockSelection(.zero, .init(x: 11, y: 3, z: 9))
     private let gold = BlockState(name: "minecraft:gold_block", properties: [:])
+
+    func testEmptyAndUntouchedIsolatesReplaceWithoutPromptAndExplicitSaveWritesTheTurtle() async throws {
+        let fixture = try SaveWorldFixture()
+        defer { fixture.remove() }
+        var turtle = try SaveWorldFixture.fields(fixture.parent)
+        turtle["id"] = .string("minecraft:turtle")
+        turtle["Passengers"] = nil
+        var entities = try SaveWorldFixture.fields(fixture.root(folder: "entities"))
+        entities["Entities"] = .list(type: 10, [.compound(turtle)])
+        let entitiesFolder = fixture.world.appendingPathComponent("entities")
+        try AnvilWriter.write([SaveWorldFixture.first: try NBTWriter.encode(.compound(entities))], to: entitiesFolder)
+        let entityFile = entitiesFolder.appendingPathComponent("r.0.0.mca")
+        let terrainFile = fixture.world.appendingPathComponent("region/r.0.0.mca")
+        let entityBytes = try Data(contentsOf: entityFile)
+        let terrainBytes = try Data(contentsOf: terrainFile)
+
+        let probe = DialogProbe()
+        probe.response = .alertThirdButtonReturn
+        let root = try await open(fixture.world, dialogs: probe.dialogs())
+        let source = try XCTUnwrap(root.editing)
+        let column = try await source.document.column(SaveWorldFixture.first)
+        let entity = try XCTUnwrap(column?.entities.first)
+        root.showIsolate()
+        await root.workshop.waitUntilReady()
+        var previous = try XCTUnwrap(root.workshop.activeEditor)
+        for _ in 0..<2 {
+            let prior = try XCTUnwrap(previous.editing)
+            let temporaryPath = try XCTUnwrap(prior.structure?.file)
+            XCTAssertTrue(prior.isNewStructure)
+            XCTAssertFalse(prior.hasUnsavedChanges)
+            let needsSaving = await prior.needsSaving()
+            XCTAssertFalse(needsSaving)
+            XCTAssertTrue(root.application.pendingChanges.isEmpty)
+            previous.showWorld()
+            source.select(entity)
+            await source.waitForSelection()
+            root.isolateSelection()
+            await root.workshop.waitUntilReady()
+            let next = try XCTUnwrap(root.workshop.activeEditor, probe.messages.description)
+            XCTAssertFalse(next === previous)
+            XCTAssertTrue(previous.closing)
+            XCTAssertFalse(FileManager.default.fileExists(atPath: temporaryPath.path))
+            XCTAssertEqual(next.editing?.selectedEntity?.id, "minecraft:turtle")
+            previous = next
+        }
+        XCTAssertTrue(probe.messages.isEmpty, probe.messages.description)
+
+        let isolated = try XCTUnwrap(previous.editing)
+        let destination = fixture.world.appendingPathComponent("Isolated turtle.nbt")
+        XCTAssertFalse(isolated.hasUnsavedChanges)
+        XCTAssertEqual(EditorCommand.save.title(in: previous), "Save structure")
+        XCTAssertTrue(EditorCommand.save.enabled(in: previous))
+        try await isolated.saveAccepted(refreshView: false, destination: destination)
+        let saved = try StructureFormat.read(destination)
+        XCTAssertEqual(saved.entities?.count, 1)
+        XCTAssertEqual(saved.entities?.first?["id"], .string("minecraft:turtle"))
+        XCTAssertEqual(saved.entities?.first?["test:entity"], SaveWorldFixture.typed)
+        XCTAssertEqual(isolated.structure?.file, destination)
+        XCTAssertFalse(isolated.isNewStructure)
+        XCTAssertTrue(root.editing === source)
+        XCTAssertEqual(try Data(contentsOf: entityFile), entityBytes)
+        XCTAssertEqual(try Data(contentsOf: terrainFile), terrainBytes)
+        await root.shutdown()
+    }
 
     func testDirtyWorldCopiesItsFullLargeSelectionWithoutASavePrompt() async throws {
         let fixture = try SaveWorldFixture()
@@ -50,6 +115,66 @@ import XCTest
     func testNavigationDuringConfirmationDoesNotInvalidateTheCapturedData() async throws { try await replacement(.navigation) }
     func testUnrelatedSourceColumnChangesDoNotInvalidateTheCapturedData() async throws { try await replacement(.unrelatedData) }
     func testSelectedDataChangesRefuseReplacementWithoutDiscardingThePreviousRoom() async throws { try await replacement(.selectedData) }
+
+    func testReopenOfTheSameIsolateReadsAfterSaveAndKeepsThePreviousRoomOnCancel() async throws {
+        for linked in [false, true] {
+            let fixture = try SaveWorldFixture()
+            defer { fixture.remove() }
+            let path = fixture.world.appendingPathComponent("Room.nbt")
+            let stone = BlockState(name: "minecraft:stone", properties: [:])
+            let glass = BlockState(name: "minecraft:glass", properties: [:])
+            try StructureFormat.write(
+                BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [stone], indices: [0], objects: []), to: path)
+            let choice = linked ? fixture.world.appendingPathComponent("Link.nbt") : path
+            if linked { try FileManager.default.createSymbolicLink(at: choice, withDestinationURL: path) }
+            let probe = DialogProbe()
+            let root = try await open(fixture.world, dialogs: probe.dialogs())
+            let source = try XCTUnwrap(root.editing)
+            try await root.workshop.openForEditing(path)
+            let previous = try XCTUnwrap(root.workshop.activeEditor)
+            let room = try XCTUnwrap(previous.editing)
+            room.perform { document, id in try await document.fill(.init(.zero, .zero), with: glass, id: id) }
+            await room.waitForAction()
+            let history = await room.document.history()
+
+            probe.response = .alertThirdButtonReturn
+            try await root.workshop.openForEditing(choice)
+            XCTAssertTrue(root.workshop.activeEditor === previous)
+            XCTAssertTrue(room.hasUnsavedChanges)
+            let historyAfterCancel = await room.document.history()
+            XCTAssertEqual(historyAfterCancel, history)
+            XCTAssertEqual(try StructureFormat.read(path).state(.zero), stone)
+
+            probe.response = .alertFirstButtonReturn
+            try await root.workshop.openForEditing(choice)
+            let reopened = try XCTUnwrap(root.workshop.activeEditor)
+            let current = try XCTUnwrap(reopened.editing)
+            XCTAssertFalse(reopened === previous)
+            let saved = try await current.document.readSelection(BlockSelection(.zero, .zero))
+            XCTAssertEqual(saved.state(.zero), glass)
+            XCTAssertEqual(try StructureFormat.read(path).state(.zero), glass)
+            let gold = self.gold
+            current.perform { document, id in try await document.fill(.init(.zero, .zero), with: gold, id: id) }
+            await current.waitForAction()
+            try await current.saveAccepted(refreshView: false)
+            XCTAssertEqual(try StructureFormat.read(path).state(.zero), gold)
+
+            current.perform { document, id in try await document.fill(.init(.zero, .zero), with: stone, id: id) }
+            await current.waitForAction()
+            probe.response = .alertSecondButtonReturn
+            try await root.workshop.openForEditing(path)
+            let diskRoom = try XCTUnwrap(root.workshop.activeEditor?.editing)
+            XCTAssertFalse(diskRoom === current)
+            let diskContents = try await diskRoom.document.readSelection(BlockSelection(.zero, .zero))
+            XCTAssertEqual(diskContents.state(.zero), gold)
+            XCTAssertEqual(try StructureFormat.read(path).state(.zero), gold)
+            XCTAssertTrue(root.editing === source)
+            XCTAssertFalse(source.hasUnsavedChanges)
+            XCTAssertEqual(probe.messages.count, 3)
+            if linked { XCTAssertEqual(try choice.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink, true) }
+            await root.shutdown()
+        }
+    }
 
     private func replacement(_ action: Replacement) async throws {
         let fixture = try SaveWorldFixture()

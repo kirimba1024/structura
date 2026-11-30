@@ -93,6 +93,7 @@ import WorldModel
     }
 
     func pick(_ ray: BlockRay, editing: EditingSession, extending: Bool, onSelection: (@MainActor () -> Void)? = nil) {
+        guard !editing.playerPreview else { return }
         let selection = editing.selectionModel.targetVersion
         picking.start { [weak self] ticket in
             guard let self else { return }
@@ -101,7 +102,7 @@ import WorldModel
                 let shape: EntityShape?
                 if case .entity(let found) = target { shape = try await ray.entityShape?(found) } else { shape = nil }
                 guard picking.accepts(ticket), editing.selectionModel.targetVersion == selection,
-                    editing.brushModel.pointerTool == .select, editing.preview == nil, !editing.brushModel.strokeActive
+                    editing.brushModel.pointerTool == .select, editing.preview == nil, !editing.playerPreview, !editing.brushModel.strokeActive
                 else {
                     return
                 }
@@ -128,7 +129,7 @@ import WorldModel
             } catch is CancellationError {
             } catch {
                 guard picking.accepts(ticket), !editing.retired, editing.brushModel.pointerTool == .select, editing.preview == nil,
-                    !editing.brushModel.strokeActive
+                    !editing.playerPreview, !editing.brushModel.strokeActive
                 else { return }
                 editing.fail(error, "Unable to select target")
             }
@@ -136,7 +137,7 @@ import WorldModel
     }
 
     func selectDisplayed(editing: EditingSession) {
-        guard let displayed, let entity else { return }
+        guard editing.preview == nil, !editing.playerPreview, let displayed, let entity else { return }
         editing.clear()
         selected = displayed
         editing.projections.showEntity(entity)

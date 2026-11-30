@@ -26,3 +26,42 @@ retirement, новый NBT-ввод, отказ записи/retry и Quit с о
 Снимок: `fa2d22ad5e03efea0d0cf9c2a61d00ffb7b56ccff07f3013988983fd63c8fe03`.
 Прогоны: `20261015T102229.105480Z-ede8b0`, `20261015T102757.752729Z-ab54dc`.
 `./dev check --quick` пройден: `20261015T103227.939101Z-b0894a`.
+
+## Preview при первом Save structure
+
+Кнопка и меню читают ту же причину, которую первый Save проверяет до выбора
+файла и после него. Прямой запуск отдаёт её до файловой операции. Apply и
+Cancel снова делают первый Save доступным. После привязки файла Save пишет принятые
+изменения, сохраняя обычный Preview.
+Выбор пути первого Save использует общий ответ WindowDialogs.
+
+`./dev test FirstSavePreviewTests CopyContentOwnershipTests/testPasteAtOriginalPositionAllowsFirstSaveAndLeavesTheNextStampReady StructureSourceCheckTests/testMemoryAndFirstSaveSourcesKeepTheirExistingSnapshotWithoutReadingAFile --package-build-system native`
+прошёл 3/3 без пропусков, PID 9627, лог `package-tests.log`, запуск
+`20261128T181947.202004Z-2c8e38`, неизменный снимок
+`fc2a532f8dbd55c4a73bbc128b53f2522a9687db77d6ce018ce862c36e449dc2`.
+Первые две попытки выявили пропущенный импорт Voxel и тестовый reader, который
+удерживал исходную структуру после Save. Тест теперь использует штатный
+DocumentContent и проверяет принятую правку перед второй записью.
+В обоих вариантах до Apply или Cancel запрос пути отсутствовал. Первая запись
+прошла с одним выбором файла. Повторный Save записал принятый блок, оставив Preview.
+
+`FirstSaveWorkflowTests/testFirstSaveToolbarAndFileMenuShareThePreviewRestriction`
+подтвердил причину в кнопке и меню, заблокированное ⌘S и первый выбор после Cancel.
+[Внеэкранный прогон](../../measurements/open-bounds-layers-first-save-2026-11-28.json).
+
+## Save из подтверждения выхода
+
+Строка документа появляется с началом Apply. Save запоминает тот же исход правки,
+которого ждёт обычная запись. При отмене или ошибке запись не начинается, прежние
+несохранённые правки остаются в открытом документе. При принятии данных Save
+продолжается независимо от доставки кадра. Подтверждение показывает ожидание и
+ход записи. Системный лист для первого файла временно занимает его место.
+[Проверки](../../measurements/exit-apply-and-collection-marks-2026-11-28.json).
+
+## Статус на кнопке Save
+
+Принятый запрос во время Apply сразу показывает шкалу в кнопке Save. Та же шкала
+переходит к записи после приёмки правки. Подсказка и VoiceOver получают текущий этап,
+подтверждение записи или причину отказа. Files продолжает показывать свой журнал
+записи и изменения файлов. Положение и имя кнопки постоянны.
+[Целевой прогон](../../measurements/save-queue-and-late-verification-2026-11-28.json).

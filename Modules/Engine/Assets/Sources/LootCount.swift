@@ -103,6 +103,51 @@ package struct LootCount: Hashable, Sendable {
         return try Number.read(raw, budget: &budget, check: check).integers()
     }
 
+    static func uniformIntegers(_ raw: Any, check: () throws -> Void) throws -> ClosedRange<Int>? {
+        var budget = 256
+        return try Number.read(raw, budget: &budget, check: check).uniformIntegers()
+    }
+
+    static func noItemChances(_ effects: [[String: Any]], check: () throws -> Void) throws -> [Double]? {
+        var counts = 1...1
+        var increase: Number?
+        var budget = 256
+        for effect in effects {
+            try check()
+            let condition = try LootCondition.read(effect, check: check)
+            if condition.isNever { continue }
+            switch effect["function"] as? String {
+            case "minecraft:set_count":
+                guard case .constant(true) = condition, effect["add"] as? Bool != true, let raw = effect["count"],
+                    let range = try Number.read(raw, budget: &budget, check: check).uniformIntegers()
+                else { return nil }
+                counts = range
+                increase = nil
+            case "minecraft:enchanted_count_increase", "minecraft:looting_enchant":
+                guard case .constant(true) = condition, increase == nil,
+                    (effect["enchantment"] as? String ?? "minecraft:looting") == "minecraft:looting", let raw = effect["count"]
+                else { return nil }
+                increase = try Number.read(raw, budget: &budget, check: check)
+            case "minecraft:furnace_smelt":
+                guard !condition.hasRandomChance, counts.lowerBound > 0 else { return nil }
+            case "minecraft:set_potion", "minecraft:set_ominous_bottle_amplifier", "minecraft:copy_components", "minecraft:copy_state":
+                break
+            default:
+                return nil
+            }
+        }
+        let zeroCount = max(0, min(0, counts.upperBound) - counts.lowerBound + 1)
+        let base = Double(zeroCount) / Double(counts.count)
+        guard let increase, base > 0 else { return Array(repeating: base, count: 4) }
+        guard let bounds = try increase.floats(), bounds.lowerBound >= 0, bounds.upperBound <= Float(Int32.max) / 4 else { return nil }
+        var chances = [base]
+        for level in 1...3 {
+            guard let zeroBonus = try increase.zeroBonusChance(level: level, check: check) else { return nil }
+            chances.append(base * zeroBonus)
+        }
+        return chances
+    }
+
     func nonempty() -> Self {
         var result = self
         result.range = range.flatMap { $0.upperBound > 0 ? max(1, $0.lowerBound)...$0.upperBound : nil }
@@ -362,6 +407,37 @@ package struct LootCount: Hashable, Sendable {
                 return lower.lowerBound...highest
             case .binomial(let trials, let probability): return try Self.binomialBounds(trials.integers(), probability.floats())
             case .unknown: return nil
+            }
+        }
+
+        func uniformIntegers() throws -> ClosedRange<Int>? {
+            switch self {
+            case .constant, .uniform(.constant, .constant): try integers()
+            default: nil
+            }
+        }
+
+        func zeroBonusChance(level: Int, check: () throws -> Void) throws -> Double? {
+            switch self {
+            case .constant(let value): return Self.round(value * Float(level)) == 0 ? 1 : 0
+            case .uniform(.constant(let lower), .constant(let upper)):
+                if lower >= upper { return Self.round(lower * Float(level)) == 0 ? 1 : 0 }
+                let steps = 1 << 24
+                var start = 0
+                var end = steps
+                while start < end {
+                    try check()
+                    let middle = (start + end) / 2
+                    let fraction = Float(middle) / Float(steps)
+                    let value = lower + fraction * (upper - lower)
+                    if Self.round(value * Float(level)) == 0 {
+                        start = middle + 1
+                    } else {
+                        end = middle
+                    }
+                }
+                return Double(start) / Double(steps)
+            default: return nil
             }
         }
 

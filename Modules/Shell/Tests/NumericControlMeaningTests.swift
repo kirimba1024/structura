@@ -37,7 +37,7 @@ import XCTest
         editing.select(BlockSelection(.zero, .init(x: 2, y: 1, z: 2)))
         await editing.waitForSelection()
         for width in [CGFloat(172), 236] {
-            let host = NSHostingView(rootView: BlockRotationPanel(editing: editing, compact: true))
+            let host = NSHostingView(rootView: BlockRotationPanel(editing: editing))
             host.frame.size = CGSize(width: width, height: 160)
             await waitForLayout(host)
             let hints = descendants(host).compactMap { $0 as? HoverHintTarget }

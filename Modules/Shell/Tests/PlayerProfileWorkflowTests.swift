@@ -20,7 +20,8 @@ import XCTest
         let value = try XCTUnwrap(scenario.player.player["Health"])
         input.choose(NBTOutline.row(value, path: [.key("Health")]), value: value, source: session.text)
         input.field?.draft = "-1"
-        XCTAssertTrue(session.hasUnsavedChanges)
+        XCTAssertFalse(session.hasUnsavedChanges)
+        XCTAssertTrue(session.hasUnacceptedInput(for: scenario.player.id))
         let refused = await session.save()
         XCTAssertFalse(refused)
         XCTAssertEqual(input.field?.draft, "-1")

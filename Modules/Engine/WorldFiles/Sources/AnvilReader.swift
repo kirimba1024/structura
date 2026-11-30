@@ -21,6 +21,26 @@ package struct AnvilReader: Sendable {
 
     package func source(_ address: ColumnAddress, folder: String = "region") throws -> ChunkSource? {
         let regions = world.appendingPathComponent(folder)
+        return try Self.withChunkRecord(address, in: regions) { file, size, encoding in
+            let external = encoding & 128 != 0
+            let compressed =
+                try external
+                ? BoundedFile.read(
+                    regions.appendingPathComponent("c.\(address.x).\(address.z).mcc"), limit: 64 << 20, reason: "External chunk exceeds read limit")
+                : Self.exact(file, size - 1)
+            let compression = encoding & 127
+            guard (1...4).contains(compression) else { throw WorldError.invalid("Chunk compression \(compression) is not supported yet") }
+            return ChunkSource(compression: compression, payload: compressed, external: external)
+        }
+    }
+
+    static func referencesExternalChunk(_ address: ColumnAddress, in regions: URL) throws -> Bool {
+        try withChunkRecord(address, in: regions) { _, _, encoding in encoding & 128 != 0 } ?? false
+    }
+
+    private static func withChunkRecord<Value>(
+        _ address: ColumnAddress, in regions: URL, read: (FileHandle, Int, UInt8) throws -> Value
+    ) throws -> Value? {
         let rx = floorDiv(address.x, 32)
         let rz = floorDiv(address.z, 32)
         let path = regions.appendingPathComponent(Self.regionFileName(address))
@@ -45,19 +65,11 @@ package struct AnvilReader: Sendable {
         let size = Int(try length.u32())
         let encoding = try length.u8()
         guard size >= 1, size <= count * 4096 - 4, Int64(sector * 4096 + 4 + size) <= fileSize else { throw WorldError.invalid("Invalid chunk length") }
-        let compressed: Data
-        if encoding & 128 != 0 {
-            guard size == 1 else { throw WorldError.invalid("Invalid external chunk reference") }
-            compressed = try BoundedFile.read(
-                regions.appendingPathComponent("c.\(address.x).\(address.z).mcc"), limit: 64 << 20, reason: "External chunk exceeds read limit")
-        } else {
-            compressed = try exact(file, size - 1)
-        }
+        guard encoding & 128 == 0 || size == 1 else { throw WorldError.invalid("Invalid external chunk reference") }
+        let result = try read(file, size, encoding)
         try file.seek(toOffset: UInt64(index * 4))
         guard try exact(file, 4) == stamp else { throw WorldError.invalid("World changed while reading; reopen this world") }
-        let compression = encoding & 127
-        guard (1...4).contains(compression) else { throw WorldError.invalid("Chunk compression \(compression) is not supported yet") }
-        return ChunkSource(compression: compression, payload: compressed, external: encoding & 128 != 0)
+        return result
     }
 
     package static func payload(_ source: ChunkSource) throws -> Data {
@@ -98,9 +110,15 @@ package struct AnvilReader: Sendable {
     }
 
     package static func decode(_ source: ChunkSource, address: ColumnAddress) throws -> ChunkColumn {
+        try decodedTerrain(source, address: address).column
+    }
+
+    static func decodedTerrain(_ source: ChunkSource, address: ColumnAddress) throws -> (column: ChunkColumn, root: NBT, payload: Data) {
         let data = try payload(source)
         var nbt = NBTReader(data)
-        return try column(nbt.read(), address: address, sourceBytes: source.payload.count, fingerprint: Inflater.checksum(data), raw: data)
+        let root = try nbt.read()
+        let column = try Self.column(root, address: address, sourceBytes: source.payload.count, fingerprint: Inflater.checksum(data), raw: data)
+        return (column, root, data)
     }
 
     package static func column(_ root: NBT, address: ColumnAddress, sourceBytes: Int, fingerprint: UInt32, raw: Data? = nil) throws -> ChunkColumn {
@@ -267,7 +285,7 @@ package struct AnvilReader: Sendable {
         return result
     }
 
-    private func exact(_ file: FileHandle, _ count: Int) throws -> Data {
+    private static func exact(_ file: FileHandle, _ count: Int) throws -> Data {
         let data = try file.read(upToCount: count) ?? Data()
         guard data.count == count else { throw WorldError.invalid("Truncated chunk payload") }
         return data

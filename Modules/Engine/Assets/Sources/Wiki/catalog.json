@@ -4,88 +4,88 @@
   "clientSHA256": "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99",
   "files": {
     "articles/001-exemplars.json": {
-      "bytes": 89961,
-      "sha256": "51b6eecf9c295b17b26ce4e20031ebb2605421e0165c69e110b20f2f4781227e"
+      "bytes": 90517,
+      "sha256": "db9b4b8c5d6a05fed13ac86103946132eb1b57d22429fb5a91ee4c0e22ee0c80"
     },
     "articles/002-reference.json": {
-      "bytes": 462496,
-      "sha256": "1a4ada4eea2790c092acc233c02da5aa20677ca656e49d6c14efba4cfe41d4fa"
+      "bytes": 521810,
+      "sha256": "ed06c70909ba6a441cd5df72190739491f487993a6e47a3e4316a6f4c1663511"
     },
     "articles/003-reference.json": {
-      "bytes": 514343,
-      "sha256": "654235d2d5058cc734dd139d3f2a5e28b1b336d702c65165dee549ab7bcbdc2d"
+      "bytes": 508552,
+      "sha256": "6d75caf3c1ce4d26e2e80b3464afbc904a0d05cb907fea96e0af21d056ebd532"
     },
     "articles/004-reference.json": {
-      "bytes": 311025,
-      "sha256": "775c3c53f2c2fbf68b7a6fbcb0a04328d9076a66c2c5af1409a6e2ca5f855893"
+      "bytes": 521300,
+      "sha256": "8ee8a80c9a7e1fccbe4da3ab8ffc8b84be9d139f3e0c1e810215ae3b935016c1"
     },
     "articles/005-reference.json": {
-      "bytes": 179448,
-      "sha256": "488eccaf035b9481b296aef395f97f0cec9c87f51e7649548e1d446130e83f71"
+      "bytes": 447737,
+      "sha256": "de97228525ad92a4751285b4e504bf3618066e7656908579c3e31e02d73550cd"
     },
     "articles/006-reference.json": {
-      "bytes": 87609,
-      "sha256": "f123de97ebe354748f922c01512ed53f6c9895e7ce62f60b77bd3c366f0871e6"
+      "bytes": 89093,
+      "sha256": "3d08a630103e69b2b485f0e6539acfebfa83bccb848bb87a28e0657440bda4b9"
     },
     "articles/007-reference.json": {
-      "bytes": 82140,
-      "sha256": "5a328eb6c9580abc52abb9375fcceb0e9cef93a76512a524fbcf96b5e32ad4c0"
+      "bytes": 82270,
+      "sha256": "0f44f91655a46cfed945ffc650194127e12406aeaddef1072d2f70aa90ea3a58"
     },
     "articles/008-reference.json": {
-      "bytes": 120001,
-      "sha256": "f1a08c4c541e4b499c06c096c977db4e7dafbab17984d09c4664daf81ab00102"
+      "bytes": 174624,
+      "sha256": "20ee0fb1817fde249c7ea9213cf2dba0b96df0e8029724f1baa5cd628d4e4e45"
     },
     "articles/009-reference.json": {
-      "bytes": 406234,
-      "sha256": "49880583b943144f33da4ccd73b2fd1e2a73c696503acdc43f3b308d843b7aa9"
+      "bytes": 405052,
+      "sha256": "4b61ab8fc2e83cd34593e646b824c7513cd4c0c7a0209d73efabc310fddb7d0b"
     },
     "articles/010-reference.json": {
-      "bytes": 128276,
-      "sha256": "0b29dba1ccaf5b37dfa573a7f97115572dff6d019e7db2b426bd03cf90b2473c"
+      "bytes": 140701,
+      "sha256": "df302067da030f1fda5b1ccfb4a9c1523cde1be27c95579fb1ef82b7445787b2"
     },
     "articles/011-reference.json": {
-      "bytes": 196277,
-      "sha256": "4817369b82f4bbf08bbd395b1756eef4e61dd93deee610fc9ad0423b3756244b"
+      "bytes": 250067,
+      "sha256": "8cc96440611b4c331d8c5406275cec14ad9ceae4fde6fd661ab8e369206dc06c"
     },
     "articles/012-reference.json": {
-      "bytes": 96517,
-      "sha256": "b18295b9d141c7f3f2a3bf812fcdf2adc77ae4cf88060d623524b6b58e72e873"
+      "bytes": 96327,
+      "sha256": "f7dd8ab3fac36e9f115a62059e6f38b0984a94c6c7f5b15a5ed4b49cb40d749c"
     },
     "articles/013-reference.json": {
-      "bytes": 84027,
-      "sha256": "8c019b6dcbba974f0cf5052ca0d46c863dfd7a8b67ce55d6999431ca016d285d"
+      "bytes": 88954,
+      "sha256": "c6af3a105a358d6a3a730b5b65af6ac948018e1ddd3c60b8595ff2c585639356"
     },
     "articles/014-reference.json": {
-      "bytes": 78788,
-      "sha256": "2bff68bc9ebc51200ac9a9bfd5c672a9ad41b9652226ae09acd2d59e49c6862f"
+      "bytes": 81647,
+      "sha256": "3a9f9ba85d6ad648f695687521af35848c27191d08a315d386712b2b7a5ca78e"
     },
     "articles/015-reference.json": {
-      "bytes": 69550,
-      "sha256": "e4743e89d7ec29d821feee9487dda1723bdce6b0164bef240b10344b354f6864"
+      "bytes": 70340,
+      "sha256": "a8328c4f073ebe8250bb7c302f6c6690f2a302489e8bf4a6bff162c8e40ff93f"
     },
     "articles/016-reference.json": {
-      "bytes": 63557,
-      "sha256": "098027aaee01b1e2b4b5307e6a16027478c8b9865ac9abe6e9d96dc45349a3b7"
+      "bytes": 75359,
+      "sha256": "0b10f1828aba18d63e0675193d65e377668ec4a3b86df700ce908188f8c56406"
     },
     "articles/017-reference.json": {
-      "bytes": 63385,
-      "sha256": "bb32bf5bde1d60c4590316e3bddabd6b298d714057c3f19d1f94e776dc22ed61"
+      "bytes": 76011,
+      "sha256": "35910f4ce3ec24eb7c0e711572b56af4da85ac51fa4f2c161fdd6632b810c834"
     },
     "articles/018-reference.json": {
-      "bytes": 63213,
-      "sha256": "4c933757a272fa808d17c6f63743f2521a93a977a48d040863819db52796dab1"
+      "bytes": 74727,
+      "sha256": "0ef8e3b2bfc28fc4422faf443028d1017bc0814ff3027c704554fc8724095bf3"
     },
     "articles/019-reference.json": {
-      "bytes": 58932,
-      "sha256": "454b7db376d6dc6eec51d3c2615af4bb0a261c0c13dc70eefa7a5b97c47da33d"
+      "bytes": 62062,
+      "sha256": "380bcefdddcdc94ee0d2a4fb89624beeb55dff1d49d499528ee0c5db489de353"
     },
     "articles/020-reference.json": {
-      "bytes": 61150,
-      "sha256": "b9911beb728583920613d2ca87cc3229fd80cff9302df51f36412e4c9e1efd3a"
+      "bytes": 63440,
+      "sha256": "4f031d5530ef4ae7d269eb0b50eab6f13dda8fb0b005251496adcd2dfabda8a6"
     },
     "articles/021-reference.json": {
-      "bytes": 30354,
-      "sha256": "2f6b4f638f434e837998cbd911999872c89f66fcb5c3a3c2848b8d4b39ca7ee5"
+      "bytes": 29674,
+      "sha256": "56bf1d5a6d3fd4e366247cc5589a20cd20efc9df19cfefcf62622743121787b0"
     }
   },
   "articles": {
@@ -98,7 +98,7 @@
     "minecraft:topic/wood_slabs": "articles/009-reference.json",
     "minecraft:topic/stone_slabs": "articles/002-reference.json",
     "minecraft:topic/wood_stairs": "articles/009-reference.json",
-    "minecraft:topic/stone_stairs": "articles/002-reference.json",
+    "minecraft:topic/stone_stairs": "articles/005-reference.json",
     "minecraft:topic/walls": "articles/002-reference.json",
     "minecraft:topic/wood_fences": "articles/002-reference.json",
     "minecraft:topic/signs": "articles/009-reference.json",
@@ -110,19 +110,19 @@
     "minecraft:topic/wood_pressure_plates": "articles/003-reference.json",
     "minecraft:topic/stone_pressure_plates": "articles/003-reference.json",
     "minecraft:topic/weighted_pressure_plates": "articles/003-reference.json",
-    "minecraft:topic/wool": "articles/003-reference.json",
+    "minecraft:topic/wool": "articles/005-reference.json",
     "minecraft:topic/carpet": "articles/003-reference.json",
     "minecraft:topic/concrete": "articles/003-reference.json",
     "minecraft:topic/concrete_powder": "articles/003-reference.json",
     "minecraft:topic/stained_glass": "articles/003-reference.json",
-    "minecraft:topic/stained_glass_pane": "articles/003-reference.json",
+    "minecraft:topic/stained_glass_pane": "articles/002-reference.json",
     "minecraft:topic/terracotta": "articles/003-reference.json",
     "minecraft:topic/glazed_terracotta": "articles/003-reference.json",
-    "minecraft:topic/bed": "articles/003-reference.json",
-    "minecraft:topic/banners": "articles/003-reference.json",
+    "minecraft:topic/bed": "articles/005-reference.json",
+    "minecraft:topic/banners": "articles/004-reference.json",
     "minecraft:topic/candles": "articles/003-reference.json",
     "minecraft:topic/candle_cakes": "articles/003-reference.json",
-    "minecraft:topic/shulker_boxes": "articles/003-reference.json",
+    "minecraft:topic/shulker_boxes": "articles/004-reference.json",
     "minecraft:topic/copper_blocks": "articles/003-reference.json",
     "minecraft:topic/cut_copper": "articles/003-reference.json",
     "minecraft:topic/chiseled_copper": "articles/003-reference.json",

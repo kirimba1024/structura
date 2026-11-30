@@ -212,7 +212,7 @@ private actor HeldEditTerrainDestination: TerrainDestination {
 
     func release() { continuation.finish() }
 
-    func install(_ packets: [TerrainPacket], documentRevision: UInt64) async throws -> UInt64? {
+    func install(_ packets: [TerrainPacket], removing: Set<ColumnAddress>, documentRevision: UInt64) async throws -> UInt64? {
         if documentRevision > 0, holdsEdit {
             holdsEdit = false
             started.fulfill()
@@ -220,7 +220,7 @@ private actor HeldEditTerrainDestination: TerrainDestination {
             wasCancelled = Task.isCancelled
             try Task.checkCancellation()
         }
-        return await scene.install(packets, documentRevision: documentRevision)
+        return await scene.install(packets, removing: removing, documentRevision: documentRevision)
     }
 
     func invalidate(_ addresses: Set<ColumnAddress>, documentRevision: UInt64) async {

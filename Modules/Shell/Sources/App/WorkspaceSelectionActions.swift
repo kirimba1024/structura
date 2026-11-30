@@ -50,7 +50,7 @@ extension DocumentSession {
     }
 
     var selectionActionsTarget: SelectionInspectorTarget? {
-        guard acceptsSceneInput, canPickScene, !isFlying, dataEditor == nil, toolWorkspace == nil, hasSelection, let editing else { return nil }
+        guard acceptsSceneInput, canPickScene, dataEditor == nil, toolWorkspace == nil, hasSelection, let editing else { return nil }
         return SelectionInspectorTarget(editing: editing, player: scenePlayer.selected?.id)
     }
 
@@ -86,6 +86,7 @@ extension DocumentSession {
             closeSelectionActions()
             return
         }
+        guard !isFlying else { return }
         guard let target = selectionActionsTarget else {
             editing?.statusModel.message = "Select a block, region or entity, then right-click or press I for selection actions."
             return
@@ -107,29 +108,12 @@ struct WorkspaceSelectionActions: View {
 
     var body: some View {
         GeometryReader { geometry in
-            let bounds = session.sceneControlBounds(CGRect(origin: .zero, size: geometry.size))
-            let selection = session.selectionActionsTarget
-            let target = selection == nil ? nil : session.selectionActionsProjection(size: geometry.size)
-            if selection != nil, let target {
-                let button = SelectionActionsLayout.frame(
-                    near: target, size: CGSize(width: 28, height: 28), in: bounds,
-                    excluding: session.sceneOverlayFrames.filter { $0.key != "overlay.selection-actions.button" }.map(\.value))
-                Button {
-                    session.toggleSelectionActions()
-                } label: {
-                    ActionIcon("list.bullet").font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(.white).shadow(color: .black, radius: 1)
-                        .frame(width: 28, height: 28).contentShape(Rectangle())
-                }.buttonStyle(.plain).accessibilityLabel("Selection actions").accessibilityValue(session.currentSelectionActions == nil ? "Closed" : "Open")
-                    .hoverHint("Selection actions · I\nOpen actions and exact values for this selection. Right-click opens the same menu.")
-                    .workspaceToolFrame("overlay.selection-actions.button")
-                    .position(x: button.midX, y: button.midY)
-            }
             if let context = session.currentSelectionActions, context.showsTransform {
+                let bounds = session.sceneControlBounds(CGRect(origin: .zero, size: geometry.size))
                 let availableHeight = max(44, bounds.maxY - max(bounds.minY, context.origin.y))
                 let frame = SelectionActionsLayout.fitted(
                     CGRect(origin: context.origin, size: CGSize(width: session.selectionActionsWidth, height: min(panelHeight, availableHeight))), in: bounds)
-                if let target {
+                if let target = session.selectionActionsProjection(size: geometry.size) {
                     let end = CGPoint(x: max(frame.minX, min(target.midX, frame.maxX)), y: max(frame.minY, min(target.midY, frame.maxY)))
                     let start = CGPoint(x: max(target.minX, min(end.x, target.maxX)), y: max(target.minY, min(end.y, target.maxY)))
                     Path { path in
@@ -143,6 +127,7 @@ struct WorkspaceSelectionActions: View {
                     .background(Appearance.paper).border(Appearance.muted).contentShape(Rectangle())
                     .workspaceToolFrame("overlay.selection-actions.panel")
                     .position(x: frame.midX, y: frame.midY)
+                    .allowsHitTesting(!session.isFlying)
             } else if let context = session.currentSelectionActions {
                 SelectionMenuPresenter(session: session, context: context)
                     .frame(width: 1, height: 1).position(context.origin).allowsHitTesting(false)

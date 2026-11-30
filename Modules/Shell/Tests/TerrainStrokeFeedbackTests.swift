@@ -191,6 +191,7 @@ import simd
             let noOpHistory = await editing.document.history()
             XCTAssertTrue(noOpHistory.entries.isEmpty)
         }
+        editing.brushModel.terrainAutomaticSubsoil = false
         editing.brushModel.terrainFill = "stone["
         editing.beginStroke(ray(13, 3))
         await editing.waitForStroke()
@@ -198,6 +199,72 @@ import simd
         XCTAssertFalse(editing.brushModel.strokeActive)
         let invalidHistory = await editing.document.history()
         XCTAssertTrue(invalidHistory.entries.isEmpty)
+        await session.shutdown()
+    }
+
+    func testTerrainSubsoilKeepsManualMaterialAndLoweringAcceptsAnOldInvalidInput() async throws {
+        let fixture = try EditorFeedbackFixture(size: SIMD3(8, 8, 8), floorHeight: 3)
+        defer { fixture.remove() }
+        let dirt = BlockState(name: "minecraft:dirt", properties: [:])
+        let stone = BlockState(name: "minecraft:stone", properties: [:])
+        let original = fixture.value
+        try StructureFormat.write(
+            BlockClipboard(
+                dataVersion: original.dataVersion, size: original.size, palette: [.air, dirt, original.palette[2]], indices: original.indices,
+                objects: original.objects, entities: original.entities), to: fixture.file)
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        configure(session)
+        editing.brushModel.brushWidth = 1
+        editing.chooseMaterial("minecraft:glass")
+        editing.brushModel.terrainAutomaticSubsoil = false
+        editing.brushModel.terrainFill = "stone["
+        editing.brushModel.terrainTargetY = 1
+        editing.brushModel.terrainLevelMode = .cut
+
+        func stroke() async {
+            editing.beginStroke(ray(6, 2))
+            await editing.waitForStroke()
+            editing.releaseStroke()
+            await editing.waitForAction()
+            await editing.previewWork.wait()
+        }
+
+        func applyAndUndo(y: Int, state: BlockState) async throws {
+            XCTAssertTrue(editing.canApplyPreview, editing.statusModel.message)
+            editing.apply()
+            await editing.waitForAction()
+            let column = try await editing.document.column(.init(x: 0, z: 0))
+            XCTAssertEqual(column?.sections[0]?.state(6, y, 2), state)
+            let history = await editing.document.history()
+            XCTAssertEqual(history.entries.count, 1)
+            editing.undo()
+            await editing.waitForAction()
+            let restored = try await editing.document.column(.init(x: 0, z: 0))
+            XCTAssertEqual(restored?.sections[0]?.state(6, 2, 2), dirt)
+            XCTAssertEqual(restored?.sections[0]?.state(6, 3, 2), .air)
+        }
+
+        for operation in [TerrainOperation.lower, .level] {
+            editing.brushModel.terrainOperation = operation
+            await stroke()
+            try await applyAndUndo(y: 2, state: .air)
+        }
+        editing.brushModel.terrainOperation = .raise
+        await stroke()
+        XCTAssertNotNil(editing.statusModel.actionError)
+        XCTAssertNil(editing.preview)
+        XCTAssertFalse(editing.statusModel.canUndo)
+
+        editing.brushModel.terrainFill = "minecraft:stone"
+        for (automatic, material) in [(false, stone), (true, dirt), (false, stone)] {
+            editing.brushModel.terrainAutomaticSubsoil = automatic
+            await stroke()
+            try await applyAndUndo(y: 2, state: material)
+            XCTAssertEqual(editing.brushModel.terrainFill, "minecraft:stone")
+            XCTAssertEqual(editing.materialModel.blockIdentifier, "minecraft:glass")
+        }
         await session.shutdown()
     }
 
@@ -274,6 +341,142 @@ import simd
         await session.shutdown()
     }
 
+    func testTerrainHoverShowsProjectedHeightsAndUploadsEachGeometryOnce() async throws {
+        let fixture = try groundFixture(hoverVariation: true)
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let renderer = try XCTUnwrap(session.renderer)
+        let materials = try XCTUnwrap(editing.exportMaterials)
+        configure(session, shape: .square)
+        var columns: [ColumnAddress: ChunkColumn] = [:]
+        for x in 0...1 {
+            let address = ColumnAddress(x: x, z: 0)
+            let column = try await editing.document.column(address)
+            columns[address] = try XCTUnwrap(column)
+        }
+        _ = await renderer.retain(Set(columns.keys), revision: 1)
+        _ = try await renderer.install(columns.values.map { TerrainMesher.build($0, neighbors: columns, materials: materials) }, documentRevision: 1)
+        await renderer.prepareBrush(editing.brushSettings)
+        let viewport = MetalViewport(session: session)
+        viewport.frame = CGRect(x: 0, y: 0, width: 192, height: 192)
+        let camera = CameraSnapshot(position: SIMD3(16.5, 5, 24), forward: SIMD3(0, 0, -1), aspect: 1, inputAt: nil, orthographicSpan: 14)
+
+        func frame(_ scale: Int = 1) throws -> DrawableFrame {
+            var value = viewport.sceneFrame(texture: try SceneCapture.texture(in: session, width: 192 * scale, height: 192 * scale), camera: camera)
+            value.selection = nil
+            value.hover = nil
+            value.bounds = nil
+            value.guides = nil
+            value.auras = []
+            value.view.clouds = false
+            value.view.distanceFog = false
+            value.view.fluidFog = false
+            value.view.animatedTextures = false
+            value.time = 0
+            return value
+        }
+        func hover(_ x: Int) async {
+            session.hover(ray(x, 8))
+            await session.inspection.waitUntilIdle()
+            await editing.brushHoverWork.wait()
+        }
+
+        let cases: [(TerrainOperation, Int, Int)] = [(.raise, 7, 3), (.lower, 5, 1), (.level, 4, 4), (.smooth, 5, 3)]
+        for (operation, peak, pit) in cases {
+            editing.brushModel.terrainOperation = operation
+            await hover(16)
+            let outline = try terrainForecast(in: frame())
+            let uploads = await renderer.terrainHoverUploads
+            for scale in [1, 2] {
+                let shown = try frame(scale)
+                let sample = try await SceneCapture.pixels(shown, in: session)
+                try assertTerrainGuide(sample, frame: shown, at: SIMD3(15.5, Double(peak + 1), 8), lowering: peak < 6, scale: scale)
+                try assertTerrainGuide(sample, frame: shown, at: SIMD3(17.5, Double(pit + 1), 8), lowering: pit < 2, scale: scale)
+                let repeated = try await SceneCapture.pixels(shown, in: session)
+                let uploaded = await renderer.terrainHoverUploads
+                XCTAssertEqual(sample, repeated)
+                XCTAssertEqual(uploaded, uploads + 1)
+            }
+            await hover(16)
+            let same = try frame()
+            XCTAssertEqual(try terrainForecast(in: same).id, outline.id)
+            _ = try await SceneCapture.pixels(same, in: session)
+            let idle = await renderer.terrainHoverUploads
+            XCTAssertEqual(idle, uploads + 1)
+
+            if operation == .raise {
+                await hover(21)
+                let moved = try frame()
+                XCTAssertNotEqual(try terrainForecast(in: moved).id, outline.id)
+                _ = try await SceneCapture.pixels(moved, in: session)
+                _ = try await SceneCapture.pixels(moved, in: session)
+                let movedUploads = await renderer.terrainHoverUploads
+                XCTAssertEqual(movedUploads, idle + 1)
+                await hover(16)
+            }
+
+            editing.beginStroke(ray(16, 8))
+            await editing.waitForStroke()
+            XCTAssertNil(editing.terrainHoverOutline)
+            editing.releaseStroke()
+            await editing.waitForStroke()
+            await editing.waitForAction()
+            await editing.previewWork.wait()
+            guard case .edit(let edit, _, _)? = editing.preview else {
+                throw WorldError.invalid("The terrain stroke did not prepare a preview")
+            }
+            let value = try XCTUnwrap(edit.clipboard)
+            func result(at point: BlockPosition) -> BlockState {
+                if edit.selection.contains(point), let edited = value.state(point - edit.selection.lower) { return edited }
+                return columns[point.column]?.sections[point.section]?.state(point.x & 15, point.y & 15, point.z & 15) ?? .air
+            }
+            for (x, y) in [(15, peak), (17, pit)] {
+                XCTAssertEqual(result(at: .init(x: x, y: y, z: 8)).name, "minecraft:stone")
+                XCTAssertTrue(result(at: .init(x: x, y: y + 1, z: 8)).isAir)
+            }
+            editing.cancel()
+        }
+
+        editing.brushModel.terrainOperation = .level
+        await hover(26)
+        let fallback = try frame()
+        guard case .footprint? = fallback.brush?.terrain else {
+            throw WorldError.invalid("Terrain without height changes did not keep its cursor")
+        }
+        session.clearHover()
+        let cleared = try frame()
+        XCTAssertNil(cleared.brush)
+        _ = try await SceneCapture.pixels(cleared, in: session)
+        let bytes = await renderer.terrainHoverBytes
+        XCTAssertEqual(bytes, 0)
+        await session.shutdown()
+    }
+
+    private func terrainForecast(in frame: DrawableFrame) throws -> TerrainHeightOutline {
+        guard case .forecast(let outline)? = frame.brush?.terrain else { throw WorldError.invalid("The terrain cursor did not show projected heights") }
+        return outline
+    }
+
+    private func assertTerrainGuide(
+        _ pixels: [UInt8], frame: DrawableFrame, at point: SIMD3<Double>, lowering: Bool, scale: Int
+    ) throws {
+        let projected = try XCTUnwrap(frame.camera.project(point))
+        let x = Int((projected.x + 1) * Float(frame.texture.width) / 2)
+        let y = Int((1 - projected.y) * Float(frame.texture.height) / 2)
+        let radius = 2 * scale
+        var matching = 0
+        for row in max(0, y - radius)...min(frame.texture.height - 1, y + radius) {
+            for column in max(0, x - radius)...min(frame.texture.width - 1, x + radius) {
+                let offset = (row * frame.texture.width + column) * 4
+                let (b, g, r) = (Int(pixels[offset]), Int(pixels[offset + 1]), Int(pixels[offset + 2]))
+                if lowering ? r > b + 40 && r > g + 40 : b > r + 40 && g > r + 40 { matching += 1 }
+            }
+        }
+        XCTAssertGreaterThan(matching, 0, "The terrain guide must reach the projected surface at \(point)")
+    }
+
     private func configure(_ session: DocumentSession, shape: BrushShape = .disk, operation: TerrainOperation = .raise) {
         session.startSelecting()
         session.editing?.clear()
@@ -294,13 +497,18 @@ import simd
         return ray
     }
 
-    private func groundFixture() throws -> EditorFeedbackFixture {
+    private func groundFixture(hoverVariation: Bool = false) throws -> EditorFeedbackFixture {
         let fixture = try EditorFeedbackFixture(size: SIMD3(32, 12, 16))
         let size = SIMD3(32, 12, 16)
         var indices = [UInt32](repeating: 0, count: size.x * size.y * size.z)
         for z in 0..<size.z {
             for x in 0..<size.x {
-                let top = x == 19 && z == 8 ? 5 : 3
+                let top: Int
+                if hoverVariation {
+                    if z == 8, x == 15 { top = 6 } else if z == 8, x == 17 { top = 2 } else { top = 4 }
+                } else {
+                    top = x == 19 && z == 8 ? 5 : 3
+                }
                 for y in 0...top { indices[x + z * size.x + y * size.x * size.z] = 1 }
             }
         }

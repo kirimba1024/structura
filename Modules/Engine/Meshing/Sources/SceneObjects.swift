@@ -12,6 +12,7 @@ package struct SceneObjects: Sendable {
 
     package func validate() throws {
         guard !quads.isEmpty else { throw WorldError.invalid("The player model has no renderable faces") }
+        guard quads.allSatisfy({ $0.billboardIndex == 0 }) else { throw WorldError.invalid("Scene objects require fixed geometry") }
         guard quads.count <= Self.faceLimit else {
             throw WorldError.invalid("The player model has \(quads.count.formatted()) faces; the scene supports up to \(Self.faceLimit.formatted())")
         }
@@ -30,7 +31,7 @@ package struct SceneObjects: Sendable {
                 to: TerrainPacket(address: address, opaque: [], translucent: [], minimumY: 0, maximumY: 0, sourceFingerprint: 0, approximateStates: []),
                 column: column)
             let offset = SIMD3<Float>(Float(address.x * 16 - origin.x), 0, Float(address.z * 16 - origin.z))
-            quads += packet.objects.map { $0.translated(offset) }
+            quads += packet.objects.map { $0.translated(offset).billboard(0) }
         }
         return Self(origin: origin, quads: quads)
     }

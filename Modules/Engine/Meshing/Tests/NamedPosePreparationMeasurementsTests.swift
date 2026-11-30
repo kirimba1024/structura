@@ -45,12 +45,12 @@ final class NamedPosePreparationMeasurementsTests: XCTestCase {
                 samples.append((ProcessInfo.processInfo.systemUptime - start) * 1000 / 8)
             }
             XCTAssertTrue(result.issues.isEmpty)
-            XCTAssertTrue(result.motions.isEmpty)
+            XCTAssertTrue(result.billboards.isEmpty)
             XCTAssertEqual(result.objects.count, 64 * (kind.hasPrefix("cow") ? 54 : 42))
             measurements.append([
                 "kind": kind, "entities": entities.count, "preparation_ms": samples,
                 "quads": result.objects.count, "quad_bytes": result.objects.count * MemoryLayout<ObjectQuad>.stride,
-                "motion_bytes": result.motions.count * MemoryLayout<EntityPartMotion>.stride, "checksum": checksum,
+                "billboard_bytes": result.billboards.count * MemoryLayout<EntityBillboard>.stride, "checksum": checksum,
             ])
         }
         var usage = rusage()

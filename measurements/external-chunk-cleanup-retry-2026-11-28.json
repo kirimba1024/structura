@@ -1,0 +1,33 @@
+{
+  "command": "test AnvilWriterTests AnvilPublicationTests MultiFileSaveFailureTests FileWriteTests LocalSaveTests/testPartialSaveThenUndoToTheSavedCheckpointStillRestoresTheInstalledColumn --package-build-system native",
+  "pid": 14583,
+  "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+  "status": "passed",
+  "seconds": 42.541,
+  "source_sha256": "d8a6d54c35d101d1bf807f36853d43f21d5e64518bf1de07136b1a926bf85d01",
+  "sources_unchanged": true,
+  "date": "2026-11-28",
+  "workflow_review": 112,
+  "counts": {
+    "passed": 24,
+    "failed": 0,
+    "skipped": 0
+  },
+  "log": "build/dev/runs/20261128T185900.680133Z-4bfaef/package-tests.log",
+  "scope": [
+    "WorldDocument.save retries a failed external entity cleanup after the entity region has already been installed.",
+    "A changed sidecar is preserved and reported as a conflict. Retry with the original sidecar produces Deleted and leaves region and neighboring entity data intact.",
+    "An unchanged-digest sidecar is protected when the region still references it.",
+    "A new external payload replaces a pending cleanup after the region is published. An interrupted publication remains eligible for cleanup using the new payload digest."
+  ],
+  "files_sha256": {
+    "Modules/Engine/WorldFiles/Sources/AnvilReader.swift": "c0977bffa71432dad53a472260d4eb7fc91d08aed886fb58218da4901f3f766b",
+    "Modules/Engine/WorldFiles/Sources/AnvilWriter.swift": "1e1a0f1b69e77ec1d1a213159bf0a25e4241dc278022ecbc0f1f55aa98e2045b",
+    "Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift": "cff1ae7e3a8a369a9bf17983f768da95d4915cc38059cbe3bb2795f29e11ea39",
+    "Modules/Engine/WorldFiles/Sources/DocumentWrite.swift": "72c33b5b2e90749e41101ff7f8f66f5e5928a50da0cd61083b74284c2f2e26c4",
+    "Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift": "cf2c54e85ffc8c603bc13c773dc121325947de7e628fa7a57c5502a2701d452b",
+    "Modules/Engine/WorldFiles/Tests/AnvilPublicationTests.swift": "08e3b92ee20a4b854fd5cf60944f8449071f974c5800e78bcab2837a9bac1340",
+    "Modules/Engine/WorldFiles/Tests/AnvilWriterTests.swift": "0248e26c22f38dd3bad97d95db70924aa3305796f50ac8b3ac755f9c61092118",
+    "Modules/Engine/WorldFiles/Tests/MultiFileSaveFailureTests.swift": "6d002d6e6862623f648f2d652045ea8854f172a968eaed5929b8f3d740df7a37"
+  }
+}

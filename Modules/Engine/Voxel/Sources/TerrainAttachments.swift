@@ -15,6 +15,35 @@ package struct TerrainAttachments {
     package var entityBounds: [BlockPosition] = []
     package var rejected = Set<SIMD2<Int>>()
 
+    private static func restsOnTerrain(y: Int, top: Int) -> Bool { (1...2).contains(y - top) }
+
+    static func unconfirmedSupports(
+        _ source: BlockClipboard, profile: TerrainProfile, deltas: [SIMD2<Int>: Int], check: @Sendable () throws -> Void
+    ) throws -> Set<SIMD2<Int>> {
+        var supports = Set<SIMD2<Int>>()
+        for root in source.entities ?? [] {
+            try check()
+            let point = try EntityTree.block(root)
+            let column = SIMD2(point.x, point.z)
+            if deltas[column] != nil, let top = profile.top(point.x, point.z), restsOnTerrain(y: point.y, top: top) {
+                supports.insert(column)
+            }
+        }
+        for (column, delta) in deltas where !supports.contains(column) {
+            try check()
+            guard let top = profile.top(column.x, column.y) else { continue }
+            let end = min(source.size.y - 1, top + max(1, delta))
+            guard end > top else { continue }
+            for y in (top + 1)...end {
+                guard let state = source.state(.init(x: column.x, y: y, z: column.y)), state.isAir || FluidKind.isPure(state) else {
+                    supports.insert(column)
+                    break
+                }
+            }
+        }
+        return supports
+    }
+
     package static func prepare(
         _ source: BlockClipboard, region: BlockSelection, profile: TerrainProfile, deltas: [SIMD2<Int>: Int], ground: [Bool], plants: [Bool],
         canopy: TerrainCanopy,
@@ -72,9 +101,13 @@ package struct TerrainAttachments {
                         guard occupied(next) else { continue }
                         if terrain(next) { continue }
                         if let owner = canopy.owners[p], let other = canopy.owners[next], owner != other { continue }
-                        let nextID = id(next)
-                        if nextID != BlockClipboard.omitted, plants[Int(value)] != plants[Int(nextID)] { continue }
                         if plants[Int(value)], offset.y == 0 { continue }
+                        let nextID = id(next)
+                        guard nextID != BlockClipboard.omitted else {
+                            complete = false
+                            continue
+                        }
+                        if plants[Int(value)] != plants[Int(nextID)] { continue }
                         if visited.insert(next).inserted { queue.append(next) }
                     }
                 }
@@ -126,7 +159,7 @@ package struct TerrainAttachments {
                 let below = point + SIMD3(0, -distance, 0)
                 return contains(below) ? attached[below] : nil
             }.first
-            let delta = support?.delta ?? (point.y >= top + 1 && point.y <= top + 2 ? deltas[key] : nil)
+            let delta = support?.delta ?? (restsOnTerrain(y: point.y, top: top) ? deltas[key] : nil)
             guard let delta else { continue }
             let supportKey = support?.supports.sorted(by: { ($0.y, $0.x) < ($1.y, $1.x) }).first ?? key
             guard EntityIdentity.indexed([root]) != nil else {

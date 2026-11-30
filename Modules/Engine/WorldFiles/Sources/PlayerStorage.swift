@@ -19,8 +19,7 @@ package enum PlayerStorage {
             try check()
             do {
                 let player = try load(reference, check: check)
-                let identity = EntityIdentity(player.player)?.uuid.uuidString.lowercased() ?? player.id
-                if identities.insert(identity).inserted { catalog.items.append(player) }
+                if identities.insert(player.id).inserted { catalog.items.append(player) }
             } catch is CancellationError { throw CancellationError() } catch {
                 catalog.issues.append(FileReadIssue(file: reference.file, message: error.localizedDescription))
             }
@@ -124,7 +123,7 @@ package enum PlayerStorage {
         }
         let uuid = EntityIdentity(player)?.uuid.uuidString.lowercased()
         if reference.id == reference.localID, uuid != reference.localID { throw WorldError.invalid("The local player UUID does not match its profile") }
-        let id = uuid ?? reference.id
+        let id = reference.id
         let name = reference.cachedName ?? player["Name"]?.text ?? (reference.nested || reference.id == reference.localID ? "Local player" : id)
         try check()
         return PlayerData(
@@ -137,18 +136,42 @@ package enum PlayerStorage {
         let name: String
     }
 
+    package static func rootForEdit(_ value: PlayerData, _ updated: NBT) throws -> NBT {
+        guard case .compound = updated else { throw WorldError.invalid("Player NBT must remain a compound") }
+        var saved = updated
+        if value.nested {
+            guard case .compound(var fields) = value.root, case .compound(var data)? = fields["Data"] else {
+                throw WorldError.invalid("Invalid level.dat player")
+            }
+            data["Player"] = updated
+            fields["Data"] = .compound(data)
+            saved = .compound(fields)
+        }
+        guard (saved["DataVersion"] ?? saved["Data"]?["DataVersion"]) == (value.root["DataVersion"] ?? value.root["Data"]?["DataVersion"]) else {
+            throw WorldError.invalid("Keep the profile's original DataVersion. Editing its header does not convert the player data.")
+        }
+        guard value.replacing(updated).position != nil else {
+            throw WorldError.invalid("Player Pos must contain three Double values, for example [100d, 70d, 200d]")
+        }
+        return saved
+    }
+
+    package static func validatedRoot(_ value: PlayerData, _ updated: NBT) throws -> NBT {
+        guard JavaWriteSupport.playerVersions.contains(value.dataVersion) else {
+            throw WorldError.invalid("Player saving supports confirmed Java versions through \(MinecraftTarget.name); an unknown or newer profile is read-only")
+        }
+        let saved = try rootForEdit(value, updated)
+        guard (saved["DataVersion"] ?? saved["Data"]?["DataVersion"])?.integer == value.dataVersion else {
+            throw WorldError.invalid("The saved profile must keep its confirmed DataVersion")
+        }
+        return saved
+    }
+
     @discardableResult package static func save(
         _ value: PlayerData, _ updated: NBT,
         installFile: (FileWrite) throws -> Void = { try $0.install() }
     ) throws -> PlayerData {
-        guard JavaWriteSupport.playerVersions.contains(value.dataVersion) else {
-            throw WorldError.invalid("Player saving supports confirmed Java versions through \(MinecraftTarget.name); an unknown or newer profile is read-only")
-        }
-        guard case .compound = updated else { throw WorldError.invalid("Player NBT must remain a compound") }
-        let candidate = PlayerData(
-            id: value.id, name: value.name, file: value.file, world: value.world, nested: value.nested, root: value.root, player: updated, digest: value.digest,
-            dataVersion: value.dataVersion)
-        guard candidate.position != nil else { throw WorldError.invalid("Player Pos must contain three Double values, for example [100d, 70d, 200d]") }
+        let saved = try validatedRoot(value, updated)
         let root = value.world.resolvingSymlinksInPath().standardizedFileURL
         let file = value.file.standardizedFileURL
         let prefixes = [value.world.standardizedFileURL.path + "/", root.path + "/"]
@@ -160,15 +183,6 @@ package enum PlayerStorage {
         guard try DurableFile.digest(value.file) == value.digest else {
             throw WorldError.invalid("Player data changed outside Structura. Reload before saving.")
         }
-        var saved = updated
-        if value.nested {
-            guard case .compound(var fields) = value.root, case .compound(var data)? = fields["Data"] else {
-                throw WorldError.invalid("Invalid level.dat player")
-            }
-            data["Player"] = updated
-            fields["Data"] = .compound(data)
-            saved = .compound(fields)
-        }
         let bytes = try Deflater.encode(NBTWriter.encode(saved), gzip: true)
         try DurableFile.removeAbandonedWrites(in: value.file.deletingLastPathComponent())
         let savedPlayer = PlayerData(
@@ -176,7 +190,7 @@ package enum PlayerStorage {
             root: saved, player: updated, digest: Data(SHA256.hash(data: bytes)), dataVersion: value.dataVersion)
         let write = FileWrite(file: value.file, data: bytes, expected: value.digest)
         do { try installFile(write) } catch {
-            if (try? write.wasInstalled()) == true { throw PlayerSaveInstallationFailure(player: savedPlayer, cause: error) }
+            if (try? write.wasInstalled(after: error)) == true { throw PlayerSaveInstallationFailure(player: savedPlayer, cause: error) }
             throw error
         }
         return savedPlayer

@@ -13,13 +13,21 @@ import WorldModel
 
     let name: String
     let loading: LoadingProgress
+    let displayedOver: ObjectIdentifier?
     private var state = State.preparing("Reading world…")
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var retrying: Task<Void, Never>?
 
-    init(name: String) {
+    init(name: String, displayedOver: ObjectIdentifier? = nil) {
         self.name = name
+        self.displayedOver = displayedOver
         loading = LoadingProgress(name: name, step: LoadingStep(title: "Reading world"))
+    }
+
+    convenience init(failure: DocumentOpenFailure) {
+        self.init(name: failure.name)
+        state = .failed(failure)
+        loading.finish(.failed)
     }
 
     var stage: String? {
@@ -91,16 +99,26 @@ import WorldModel
     func waitForRetry() async { await retrying?.value }
 }
 
-struct DocumentOpenFailure {
+struct DocumentOpenFailure: LocalizedError {
+    enum Recovery: Sendable {
+        case document(replacingRecentWorld: URL?)
+        case structure
+    }
+
     let id = UUID()
     let name: String
     let message: String
     let details: String
-    let retry: @MainActor () -> Void
+    var recovery: Recovery
+    var retry: @MainActor @Sendable () -> Void
+    var errorDescription: String? { message }
 
-    init(name: String, error: Error, retry: @escaping @MainActor () -> Void) {
+    init(
+        name: String, error: Error, recovery: Recovery = .document(replacingRecentWorld: nil), retry: @escaping @MainActor @Sendable () -> Void
+    ) {
         self.name = name
         self.details = error.localizedDescription
+        self.recovery = recovery
         self.retry = retry
         if let error = error as? CocoaError {
             switch error.code {

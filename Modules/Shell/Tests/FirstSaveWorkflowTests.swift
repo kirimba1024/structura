@@ -1,8 +1,11 @@
+import AppKit
 import DataEditing
 import Document
 import Editing
 import Formats
 import Foundation
+import SwiftUI
+import TestSupport
 import Voxel
 import WorldFiles
 import WorldModel
@@ -124,23 +127,92 @@ import XCTest
             defer { choice.finish(fixture.destination) }
             await fulfillment(of: [shown], timeout: 5)
             if preview {
-                editing.replacePreview(.edit(RegionEdit(selection: BlockSelection(.zero, .zero), state: dirt)), accepting: editing.pendingNBTDraft)
+                editing.replacePreview(.edit(RegionEdit(selection: BlockSelection(.zero, .zero), state: dirt)), accepting: editing.previewDataInput)
             } else {
-                _ = editing.objectModel.drafts.install(.block(.zero), revision: 0, text: "{}", reload: false)
-                editing.objectModel.drafts.blockText = "{Custom:9L}"
+                _ = editing.objectModel.dataInput.install(.block(.zero), revision: 0, text: "{}", reload: false)
+                editing.objectModel.dataInput.blockText = "{Custom:9L}"
             }
             choice.finish(fixture.destination)
             do {
                 try await saving.value
                 XCTFail("Saved unreviewed input")
-            } catch { XCTAssertTrue(error.localizedDescription.contains(preview ? "preview" : "NBT drafts"), error.localizedDescription) }
+            } catch { XCTAssertTrue(error.localizedDescription.contains(preview ? "preview" : "current data operation"), error.localizedDescription) }
             XCTAssertTrue(editing.isNewStructure)
-            XCTAssertTrue(editing.hasUnsavedChanges)
+            XCTAssertFalse(editing.hasUnsavedChanges)
             XCTAssertFalse(editing.hasAcceptedWrites)
             XCTAssertFalse(FileManager.default.fileExists(atPath: fixture.destination.path))
-            if preview { XCTAssertNotNil(editing.preview) } else { XCTAssertEqual(editing.objectModel.drafts.blockText, "{Custom:9L}") }
+            if preview { XCTAssertNotNil(editing.preview) } else { XCTAssertEqual(editing.objectModel.dataInput.blockText, "{Custom:9L}") }
             await editing.finish()
         }
+    }
+
+    func testFirstSaveToolbarAndFileMenuShareThePreviewRestriction() async throws {
+        _ = NSApplication.shared
+        let fixture = try FirstSaveFixture()
+        defer { fixture.remove() }
+        var choices = 0
+        let dialogs = WindowDialogs(fileSelection: { _ in fixture.destination }) { panel, finish in
+            if panel is NSSavePanel {
+                choices += 1
+                finish(.OK)
+            } else {
+                XCTFail("Unexpected dialog during first Save")
+                finish(.cancel)
+            }
+        }
+        let source = fixture.root.appendingPathComponent("Source.nbt")
+        try StructureFormat.write(fixture.source.clipboard, to: source)
+        let root = DocumentSession(options: try LaunchOptions(["--no-cache"]), dialogs: dialogs)
+        root.open(source, preparedMaterials: try TestResources.materials())
+        await root.waitForOpening()
+        root.workshop.createEmpty()
+        await root.workshop.waitUntilReady()
+        let session = try XCTUnwrap(root.workshop.activeEditor)
+        let editing = try XCTUnwrap(session.editing)
+        XCTAssertTrue(editing.isNewStructure)
+        session.setApplyImmediately(false)
+        let preview = try EditProposal.edit(RegionEdit(selection: BlockSelection(.zero, .zero), state: dirt), label: "Paint dirt")
+        XCTAssertTrue(editing.submit(preview, immediately: false))
+        await editing.previewWork.wait()
+        XCTAssertTrue(editing.canApplyPreview, editing.statusModel.message)
+
+        let restriction = "Apply or cancel the preview before saving this new structure."
+        let host = NSHostingView(rootView: AnyView(ActionBar(session: session)))
+        host.frame = CGRect(x: 0, y: 0, width: ActionBar.width, height: 36)
+        await waitForLayout(host, when: { self.saveToolbarHint(in: host)?.contains(restriction) == true })
+        XCTAssertTrue(saveToolbarHint(in: host)?.contains("Unavailable: " + restriction) == true)
+        host.rootView = AnyView(EmptyView())
+
+        let menus = ApplicationMenu(session: root)
+        let file = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu)
+        let save = try XCTUnwrap(file.item(withTitle: "Save structure") as? CommandMenuItem)
+        let shortcut = try XCTUnwrap(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0, windowNumber: 0,
+                context: nil, characters: "s", charactersIgnoringModifiers: "s", isARepeat: false, keyCode: 1))
+        XCTAssertFalse(save.validateMenuItem(save))
+        XCTAssertEqual(save.toolTip, restriction)
+        _ = save.perform(try XCTUnwrap(save.action), with: save)
+        _ = file.performKeyEquivalent(with: shortcut)
+        await editing.waitForAcceptedWrites()
+        XCTAssertEqual(choices, 0)
+        XCTAssertTrue(editing.isNewStructure)
+
+        EditorCommand.cancel.perform(in: session)
+        await editing.waitForAction()
+        XCTAssertNil(editing.preview)
+        XCTAssertTrue(EditorCommand.save.enabled(in: session))
+        file.update()
+        XCTAssertTrue(file.performKeyEquivalent(with: shortcut))
+        await editing.waitForAcceptedWrites()
+        XCTAssertEqual(choices, 1, editing.statusModel.fileMessage)
+        XCTAssertEqual(try StructureFormat.read(fixture.destination).state(.zero), .air)
+        await root.shutdown()
+    }
+
+    private func saveToolbarHint(in view: NSView) -> String? {
+        if let hint = view.accessibilityHelp(), hint.hasPrefix("Save structure · ⌘S") { return hint }
+        return view.subviews.lazy.compactMap { self.saveToolbarHint(in: $0) }.first
     }
 }
 

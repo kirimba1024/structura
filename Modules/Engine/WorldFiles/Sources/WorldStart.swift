@@ -10,14 +10,17 @@ package struct WorldStart: Sendable {
     package var dayTime: Int? { environment.dayTime }
 
     package init(world: URL) throws {
-        let directoryInfo = try WorldDirectory(world)
-        let regions = world.appendingPathComponent("region")
+        let directory = try WorldDirectory(world)
+        try self.init(directory: directory, level: WorldMetadata.read(directory.root.appendingPathComponent("level.dat")))
+    }
+
+    init(directory directoryInfo: WorldDirectory, level readLevel: @autoclosure () throws -> NBT) throws {
+        let regions = directoryInfo.dimension.storage.appendingPathComponent("region")
         var directory: ObjCBool = false
         guard FileManager.default.fileExists(atPath: regions.path, isDirectory: &directory), directory.boolValue else {
             throw WorldError.invalid("Choose a generated Java dimension with a region folder")
         }
-        let file = directoryInfo.root.appendingPathComponent("level.dat")
-        let root = try WorldMetadata.read(file)
+        let root = try readLevel()
         guard let data = root["Data"], case .compound = data else { throw WorldError.invalid("level.dat has no Data compound") }
         let (environment, environmentIssues) = WorldEnvironmentReader.read(directoryInfo, data: data)
         self.environment = environment

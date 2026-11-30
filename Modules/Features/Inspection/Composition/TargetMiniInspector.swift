@@ -104,11 +104,6 @@ struct TargetInspectorContent: View {
             if showsPortrait, let model {
                 model.frame(width: TargetMiniInspector.modelSide, height: TargetMiniInspector.modelSide).background {
                     Circle().fill(HUDSurface.fill)
-                        .mask(
-                            RadialGradient(
-                                stops: [.init(color: .white, location: 0.82), .init(color: .clear, location: 1)],
-                                center: .center, startRadius: 0, endRadius: TargetMiniInspector.modelSide / 2)
-                        )
                         .allowsHitTesting(false).accessibilityHidden(true)
                 }.accessibilityLabel("Rotating target model")
             } else if showsPortrait, let image {

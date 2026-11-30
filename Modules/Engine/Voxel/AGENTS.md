@@ -35,3 +35,5 @@ TerrainProfile с anchor выбирает поверхность в простр
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Voxel`; тесты — `./dev test Voxel`.
 Подробности и открытые находки: [долг](../../../docs/debt.md).
+
+Shell — одна форма; RegionEdit.clearInside задаёт очистку внутренности при заполнении, affectedShape — весь затрагиваемый объём для проверки/изменения. Clear inside не сочетается с материалом, clipboard и автоматическими парами; клеточные маски и условия сохраняются ([0708](../../../docs/decisions/0708-one-copy-shell-and-structure-library.md)).

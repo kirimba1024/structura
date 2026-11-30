@@ -227,22 +227,18 @@ import simd
         }
         let model = AsyncTestCheckpoint(
             try SelectionModel.build(SurfaceMesh.build(entity: fixture.entity, materials: fixture.materials), materials: fixture.materials))
-        XCTAssertFalse(model.value.motions.isEmpty)
+        XCTAssertTrue(model.value.billboards.isEmpty)
         let ready = try await renderer.prepareModel(model.value)
-        for time in [0.0, 0.75] {
-            let eye = model.value.center + SIMD3<Float>(3, 2, -4) * model.value.radius
-            await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
-                Task {
-                    await renderer.drawModel(
-                        ModelFrame(
-                            texture: fixture.texture, eye: eye, center: model.value.center, aspect: 1.6, animatedEntities: true, time: time, hurtProgress: 0.4),
-                        model: ready, onFailure: { XCTFail($0) }
-                    ) { done.resume() }
-                }
+        let eye = model.value.center + SIMD3<Float>(3, 2, -4) * model.value.radius
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            Task {
+                await renderer.drawModel(
+                    ModelFrame(texture: fixture.texture, eye: eye, center: model.value.center, aspect: 1.6, animatedTextures: false, time: 0),
+                    model: ready, onFailure: { XCTFail($0) }
+                ) { done.resume() }
             }
-            try save(time == 0 ? "model-animation-0" : "model-animation-075")
         }
-        XCTAssertNotEqual(hashes["model-animation-0"], hashes["model-animation-075"])
+        try save("entity-model")
         XCTAssertNotEqual(hashes["isolate"], hashes["terrain-ao-water-cutout-clipped-face"])
         XCTAssertNotEqual(hashes["surface-grid"], hashes["terrain-ao-water-cutout-clipped-face"])
         for name in [
@@ -285,7 +281,7 @@ import simd
         XCTAssertTrue(packet.approximateStates.isEmpty)
         XCTAssertTrue(packet.issues.isEmpty)
         XCTAssertTrue(packet.entityRanges.isEmpty)
-        XCTAssertTrue(packet.motions.isEmpty)
+        XCTAssertTrue(packet.billboards.isEmpty)
         XCTAssertTrue(packet.effects.isEmpty)
     }
 

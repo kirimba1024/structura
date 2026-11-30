@@ -80,6 +80,8 @@ import XCTest
         XCTAssertTrue(root.workshop.isJigsawRoom)
         XCTAssertNil(root.application.jigsaw.selectedInstance)
         scene.escapeWorkspace()
+        XCTAssertTrue(root.workshop.activeEditor === scene)
+        scene.showIsolate()
         XCTAssertTrue(root.workshop.activeEditor === isolated)
         XCTAssertEqual(root.application.jigsaw.project, pack)
         let after = await editing.document.snapshot()

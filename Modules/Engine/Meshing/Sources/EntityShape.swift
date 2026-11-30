@@ -6,26 +6,35 @@ import WorldModel
 import simd
 
 package final class EntityShape: Sendable {
-    private static let edgePrecision: Float = 4096
     package let origin: SIMD3<Double>
     package let lower: SIMD3<Double>
     package let upper: SIMD3<Double>
-    package let faces: [[SIMD3<Float>]]
-    package let lines: [SIMD4<Float>]
-    package let billboard: EntityPartMotion?
     package let labelAnchor: EntityLabelAnchor?
+    private let surface: [SurfaceFace]
+    private let outlineRange: Range<Int>
+    private let unposed: EntityShape?
+    package let hasBillboards: Bool
+    package var faces: [[SIMD3<Float>]] { surface.map { Array($0.points) } }
+    package var outlineSource: EntityShape { unposed ?? self }
+    package var outlineFaces: ArraySlice<SurfaceFace> { surface[outlineRange] }
 
-    package init(
-        origin: SIMD3<Double>, lower: SIMD3<Double>, upper: SIMD3<Double>, faces: [[SIMD3<Float>]], lines: [SIMD4<Float>], billboard: EntityPartMotion? = nil,
-        labelAnchor: EntityLabelAnchor? = nil
+    private init(
+        origin: SIMD3<Double>, lower: SIMD3<Double>, upper: SIMD3<Double>, surface: [SurfaceFace], outlineRange: Range<Int>,
+        labelAnchor: EntityLabelAnchor?, unposed: EntityShape? = nil
     ) {
         self.origin = origin
         self.lower = lower
         self.upper = upper
-        self.faces = faces
-        self.lines = lines
-        self.billboard = billboard
+        self.surface = surface
+        self.outlineRange = outlineRange
+        self.unposed = unposed
         self.labelAnchor = labelAnchor
+        hasBillboards = surface.contains { $0.billboard != nil }
+    }
+
+    package convenience init(origin: SIMD3<Double>, lower: SIMD3<Double>, upper: SIMD3<Double>, faces: [[SIMD3<Float>]]) {
+        let surface = faces.map { SurfaceFace(points: $0, uv: Array(repeating: .zero, count: 4), texture: -1, color: SIMD4(repeating: 1)) }
+        self.init(origin: origin, lower: lower, upper: upper, surface: surface, outlineRange: surface.indices, labelAnchor: nil)
     }
 
     package static func build(_ entity: WorldEntity, materials: MaterialLibrary, bed: BlockState? = nil) throws -> Self? {
@@ -33,65 +42,57 @@ package final class EntityShape: Sendable {
         let point = try EntityTree.block(entity.data)
         let mesh = try SurfaceMesh.build(entity: entity, materials: materials, bed: bed)
         guard !mesh.limitations.contains(MeshApproximation.entity(entity.id)) else { return nil }
-        return build(mesh, origin: point.vector, labelAnchor: EntityLabelAnchor(entity, models: materials.objects, origin: point.vector, bed: bed))
+        return build(
+            mesh, origin: point.vector, labelAnchor: EntityLabelAnchor(entity, models: materials.objects, origin: point.vector, bed: bed),
+            outlineRange: try mesh.faces(of: entity))
     }
 
-    package static func build(_ mesh: SurfaceMesh, origin: SIMD3<Double>, labelAnchor: EntityLabelAnchor? = nil) -> Self? {
-        guard !mesh.faces.isEmpty, mesh.faces.count <= SceneObjects.faceLimit else { return nil }
-        let faces = mesh.faces.map { Array($0.points) }
-        var lower = SIMD3<Float>(repeating: .infinity)
-        var upper = SIMD3<Float>(repeating: -.infinity)
-        var unique = Set<[Int]>()
-        var lines: [SIMD4<Float>] = []
-        for face in faces {
-            for vertex in face {
-                lower = min(lower, vertex)
-                upper = max(upper, vertex)
-            }
-            for i in 0..<4 {
-                let a = face[i]
-                let b = face[(i + 1) % 4]
-                let qa = [a.x, a.y, a.z].map { Int(($0 * edgePrecision).rounded()) }
-                let qb = [b.x, b.y, b.z].map { Int(($0 * edgePrecision).rounded()) }
-                let key = qa.lexicographicallyPrecedes(qb) ? qa + qb : qb + qa
-                if unique.insert(key).inserted { lines += [SIMD4(a, 0), SIMD4(b, 0)] }
-            }
-        }
+    package static func build(
+        _ mesh: SurfaceMesh, origin: SIMD3<Double>, labelAnchor: EntityLabelAnchor? = nil, outlineRange: Range<Int>? = nil
+    ) -> Self? {
+        guard mesh.faces.count <= SceneObjects.faceLimit, let bounds = mesh.bounds else { return nil }
         return Self(
-            origin: origin, lower: origin + SIMD3<Double>(lower), upper: origin + SIMD3<Double>(upper), faces: faces, lines: lines,
-            billboard: mesh.faces.first(where: { $0.motion?.billboard != nil })?.motion, labelAnchor: labelAnchor)
+            origin: origin, lower: origin + SIMD3<Double>(bounds.lower), upper: origin + SIMD3<Double>(bounds.upper),
+            surface: mesh.faces, outlineRange: outlineRange ?? mesh.faces.indices, labelAnchor: labelAnchor)
     }
 
     package func facing(_ forward: SIMD3<Float>) -> EntityShape {
-        guard let billboard else { return self }
-        let transform = EntityMotion.sample(billboard, at: 0, forward: forward)
-        let faces = faces.map { $0.map(transform.point) }
-        let lines = lines.map { SIMD4(transform.point(SIMD3($0.x, $0.y, $0.z)), $0.w) }
-        var lower = SIMD3<Float>(repeating: .infinity)
-        var upper = SIMD3<Float>(repeating: -.infinity)
-        for face in faces {
-            for point in face {
-                lower = min(lower, point)
-                upper = max(upper, point)
-            }
+        guard hasBillboards else { return self }
+        var transforms: [EntityBillboard: EntityPartTransform] = [:]
+        let posed = surface.map { face -> SurfaceFace in
+            guard let billboard = face.billboard else { return face }
+            let transform = transforms[billboard] ?? billboard.transform(toward: forward)
+            transforms[billboard] = transform
+            var result = face
+            result.points = Corners(face.points.map(transform.point))
+            result.billboard = nil
+            return result
         }
+        guard let bounds = SurfaceMesh(faces: posed, limitations: []).bounds else { return self }
         return EntityShape(
-            origin: origin, lower: origin + SIMD3<Double>(lower), upper: origin + SIMD3<Double>(upper), faces: faces, lines: lines, labelAnchor: labelAnchor)
+            origin: origin, lower: origin + SIMD3<Double>(bounds.lower), upper: origin + SIMD3<Double>(bounds.upper),
+            surface: posed, outlineRange: outlineRange, labelAnchor: labelAnchor, unposed: outlineSource)
     }
 
-    package func labelPosition(at time: Double = 0, clip: EntityAnimationID = .still, clipTime: Double? = nil) -> SIMD3<Double> {
-        labelAnchor?.position(at: time, clip: clip, clipTime: clipTime) ?? SIMD3((lower.x + upper.x) / 2, upper.y, (lower.z + upper.z) / 2)
+    package func translated(by offset: SIMD3<Double>) -> EntityShape {
+        EntityShape(
+            origin: origin + offset, lower: lower + offset, upper: upper + offset, surface: surface, outlineRange: outlineRange,
+            labelAnchor: labelAnchor.map { EntityLabelAnchor(position: $0.position + offset) }, unposed: outlineSource)
+    }
+
+    package func labelPosition() -> SIMD3<Double> {
+        labelAnchor?.position ?? SIMD3((lower.x + upper.x) / 2, upper.y, (lower.z + upper.z) / 2)
     }
 
     package func intersection(origin rayOrigin: SIMD3<Double>, direction: SIMD3<Double>) -> Double? {
         let ray = rayOrigin - origin
         let direction = simd_normalize(direction)
         var nearest = Double.infinity
-        for face in faces {
+        for face in surface {
             for indices in [[0, 1, 2], [0, 2, 3]] {
-                let a = SIMD3<Double>(face[indices[0]])
-                let b = SIMD3<Double>(face[indices[1]])
-                let c = SIMD3<Double>(face[indices[2]])
+                let a = SIMD3<Double>(face.points[indices[0]])
+                let b = SIMD3<Double>(face.points[indices[1]])
+                let c = SIMD3<Double>(face.points[indices[2]])
                 let edge = b - a
                 let other = c - a
                 let p = simd_cross(direction, other)

@@ -20,6 +20,9 @@ package struct NBTTreePanel: View {
     @FocusState private var valueFocused: Bool
     package let player: Bool
     package let paths: [[NBTPath.Component]]?
+    private let worker: WorkPool
+    private let properties: NBTPropertiesInputSession?
+    private let inventory: InventoryInputSession?
     private struct Request: Hashable {
         let text: NBTString
         let search: String
@@ -29,7 +32,8 @@ package struct NBTTreePanel: View {
 
     package init(
         text: Binding<String>, expanded: Bool = false, fillsSpace: Bool = false, showsHeader: Bool = true, focusPath: [NBTPath.Component]? = nil,
-        player: Bool = false, paths: [[NBTPath.Component]]? = nil, worker: WorkPool, input: NBTTreeInput? = nil
+        player: Bool = false, paths: [[NBTPath.Component]]? = nil, worker: WorkPool, input: NBTTreeInput? = nil,
+        properties: NBTPropertiesInputSession? = nil, inventory: InventoryInputSession? = nil
     ) {
         _text = text
         let input = input ?? NBTTreeInput()
@@ -41,6 +45,9 @@ package struct NBTTreePanel: View {
         self.focusPath = focusPath
         self.player = player
         self.paths = paths
+        self.worker = worker
+        self.properties = properties
+        self.inventory = inventory
     }
 
     package var body: some View {
@@ -93,8 +100,9 @@ package struct NBTTreePanel: View {
         if row.editable {
             PixelActionGroup {
                 valueEditor(row)
-                IconActionButton("checkmark", title: "Set field", detail: "Validate this value and update the current draft.") { set(row, id: id) }.disabled(
-                    writing != nil)
+                IconActionButton("checkmark", title: "Set field", detail: "Validate this value and update the current operation.") { set(row, id: id) }
+                    .disabled(
+                        writing != nil)
                 IconActionButton(
                     "xmark", title: "Cancel field", detail: "Discard this field's unfinished value and keep the current NBT text."
                 ) {
@@ -153,10 +161,15 @@ package struct NBTTreePanel: View {
         writing = Task {
             defer { if writeID == id { writing = nil } }
             do {
-                guard let updated = try await input.replacing(field, using: fields, player: player), !Task.isCancelled, text.utf8.elementsEqual(source.utf8)
-                else { return }
-                text = updated
-                input.accept(field, source: updated)
+                if let properties, let inventory {
+                    try await NBTInputPreparation.setField(
+                        current: { text }, update: { text = $0 }, tree: input, properties: properties, inventory: inventory, worker: worker, player: player)
+                } else {
+                    guard let updated = try await input.replacing(field, using: fields, player: player), !Task.isCancelled, text.utf8.elementsEqual(source.utf8)
+                    else { return }
+                    text = updated
+                    input.accept(field, source: updated)
+                }
                 valueFocused = false
             } catch is CancellationError {} catch { if !Task.isCancelled, input.field?.id == field.id { input.field?.feedback = error.localizedDescription } }
         }

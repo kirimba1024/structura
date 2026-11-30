@@ -38,11 +38,11 @@ final class EndCrystalModelTests: XCTestCase {
         let root = try XCTUnwrap(library.parts["END_CRYSTAL"])
         XCTAssertEqual(native.minecraft, "1.21.1")
         XCTAssertEqual(native.clientSha1, "30c73b1c5da787909b2f73340419fdf13b9def88")
-        let captures = native.captures
-        XCTAssertEqual(captures.count, 4)
+        let captures = native.captures.filter { $0.age == 0 }
+        XCTAssertEqual(captures.count, 2)
         for capture in captures {
             let data: NBT = .compound(["ShowBottom": .byte(capture.showBottom ? 1 : 0)])
-            let actual = try XCTUnwrap(EndCrystalModel.geometry(root, data: data, age: Float(capture.age))).flatMap { $0 }
+            let actual = try XCTUnwrap(EndCrystalModel.geometry(root, data: data)).flatMap { $0 }
             XCTAssertEqual(actual.count, capture.showBottom ? 96 : 72)
             for (a, b) in zip(actual, capture.vertices) {
                 for axis in 0..<5 { XCTAssertEqual(a[axis], b[axis], accuracy: 0.00001) }
@@ -65,7 +65,7 @@ final class EndCrystalModelTests: XCTestCase {
         }
     }
 
-    func testAllShellsAreSeparatePlanesAndSavedRotationDoesNotInventAnAnimationPhase() throws {
+    func testAllShellsAreSeparatePlanesAtEverySavedRotation() throws {
         let materials = try TestResources.java1211Materials()
         let baseline = try SurfaceMesh.build(entity: entity(), materials: materials)
         for angles: (Float, Float) in [(0, 0), (90, 45), (-170, -90)] {

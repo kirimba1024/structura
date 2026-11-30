@@ -32,21 +32,23 @@ package struct StructureStampStroke: Sendable {
         let previous = lastSample ?? point
         let delta = point - previous
         let distance = max(abs(delta.x), max(abs(delta.y), abs(delta.z)))
-        guard distance.isFinite, distance <= Double(EditLimits.copies * max(1, spacing)) else {
-            throw WorldError.invalid("Keep one structure stroke within \(EditLimits.copies) copies")
+        guard distance.isFinite, distance <= Double(EditLimits.gestureCopies * max(1, spacing)) else {
+            throw WorldError.invalid("Keep one structure stroke within \(EditLimits.gestureCopies) copies")
         }
         let steps = max(1, Int(ceil(distance)))
         for index in (lastSample == nil ? 0 : 1)...steps {
             if index & 31 == 0 { try check() }
             let value = previous + delta * (Double(index) / Double(steps))
             let cell = try BlockPosition.containing(value)
-            let target = stamp.clipboard.isEntityOnly ? value : cell.vector
+            let target = stamp.isEntityOnly ? value : cell.vector
             if visited.contains(cell) { continue }
             if let lastPlacement {
                 let offset = target - lastPlacement
                 if max(abs(offset.x), max(abs(offset.y), abs(offset.z))) < Double(max(1, spacing)) { continue }
             }
-            guard edits.count < EditLimits.copies else { throw WorldError.invalid("One structure stroke supports up to \(EditLimits.copies) copies") }
+            guard edits.count < EditLimits.gestureCopies else {
+                throw WorldError.invalid("One structure stroke supports up to \(EditLimits.gestureCopies) copies")
+            }
             let edit = try stamp.edit(at: target, blocks: blocks, creatures: creatures)
             _ = try EditLimits.validate(edits + [edit])
             edits.append(edit)

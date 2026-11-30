@@ -182,11 +182,13 @@ final class WallPlacementDocumentTests: XCTestCase {
 
     func testUnknownOrDynamicCapRefusesBeforeChangingTheDocument() async throws {
         let point = BlockPosition(x: 1, y: 0, z: 5)
+        let cap = point + BlockDirection.up.vector
+        let ceiling = try BlockCatalog.resolve("stone")
         for above in [
             BlockState.omitted, BlockState(name: "test:cap", properties: [:]), try BlockCatalog.resolve("shulker_box"),
-            try BlockCatalog.resolve("pointed_dripstone"),
+            try BlockCatalog.resolve("pointed_dripstone[vertical_direction=down]"),
         ] {
-            let doc = document([point + BlockDirection.up.vector: above])
+            let doc = document([cap: above, cap + BlockDirection.up.vector: ceiling])
             do {
                 _ = try await doc.prepareEdit(paint("cobblestone_wall", at: point), label: "Unknown cap", context: [])
                 XCTFail("Unknown wall cap was guessed: \(above.name)")

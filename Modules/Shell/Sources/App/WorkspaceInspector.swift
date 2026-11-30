@@ -50,7 +50,7 @@ struct WorkspaceInspector: View {
 
     private var inspectorBody: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if showsDocumentContext { WorkspaceDocumentContext(session: session, editing: editing, showsReturn: !externalModel) }
+            if showsDocumentContext { WorkspaceDocumentContext(session: session, editing: editing) }
             if !toolRailActive {
                 PointerTools(editing: editing, session: session).buttons
                     .padding(.horizontal, Appearance.panelPadding).padding(.top, 4).padding(.bottom, 4)
@@ -61,7 +61,7 @@ struct WorkspaceInspector: View {
                 PaintWorkspace(session: session, editing: editing, height: height)
             } else {
                 if editing.selectionModel.region != nil || session.canOrbitScene && !externalModel && !toolRailActive
-                    || !toolRailActive && hasEquipment
+
                 {
                     PixelActionGroup {
                         if let region = editing.selectionModel.region, let a = region.selected.a {
@@ -75,7 +75,6 @@ struct WorkspaceInspector: View {
                         if session.canOrbitScene, !externalModel, !toolRailActive {
                             WorkspaceSceneNavigation(session: session, showsFrame: !hasFrameInContent)
                         }
-                        if !toolRailActive, hasEquipment { equipmentAction }
                     }.padding(.horizontal, Appearance.panelPadding).padding(.vertical, 4)
                 }
                 if showsTransforms, !compactSelection {
@@ -129,7 +128,7 @@ struct WorkspaceInspector: View {
                 if editing.structure != nil {
                     IconActionButton(
                         "square.dashed", title: "Select whole structure", detail: "Select the entire structure. This changes only the selection."
-                    ) { editing.selectDocument() }
+                    ) { session.selectWholeStructure() }.disabled(!session.canSelectWholeStructure)
                 }
                 inspectorSurface("clipboard") { ClipboardPanel(editing: editing, session: session) }
                 if session.cursorMode, !session.inspection.name.isEmpty {
@@ -148,7 +147,7 @@ struct WorkspaceInspector: View {
 
     private var showsTransforms: Bool {
         editing.virtualStructure == nil && !editing.isStamping
-            && (session.scenePlayer.selected != nil || editing.selectedEntity != nil && editing.preview?.placement?.clipboard.isEntityOnly != false)
+            && (session.scenePlayer.selected != nil || editing.selectedEntity != nil && editing.preview?.placement?.isEntityOnly != false)
     }
 
     private var regionSelected: Bool {
@@ -188,17 +187,13 @@ struct WorkspaceInspector: View {
             projections: editing.projections, session: session, panelWidth: Appearance.panelContentWidth, previewHeight: previewHeight, allowsExpansion: false,
             compact: true, showsHeader: false, caption: caption, maximumHeight: maximum)
         return VStack(alignment: .leading, spacing: 8) {
-            if !selectionOverlay || !selectionDetailsOnly && toolRailActive && hasEquipment {
+            if !selectionOverlay {
                 PixelActionGroup {
-                    if !selectionOverlay {
-                        ForEach(availablePages, id: \.self) { value in
-                            IconActionButton(value.symbol, title: value.title, detail: value.detail, selected: activePage == value) {
-                                session.inspectorPage = value
-                            }.frame(width: 28)
-                        }
+                    ForEach(availablePages, id: \.self) { value in
+                        IconActionButton(value.symbol, title: value.title, detail: value.detail, selected: activePage == value) {
+                            session.inspectorPage = value
+                        }.frame(width: 28)
                     }
-                    if !selectionDetailsOnly, toolRailActive, hasEquipment { equipmentAction }
-
                 }
             }
             if !externalModel, !regionSelected, activePage != .model, let identity = session.selectionIdentity {
@@ -232,20 +227,6 @@ struct WorkspaceInspector: View {
         }
     }
 
-    private var hasEquipment: Bool {
-        session.selectedPointerTool == .select && editing.selectedEntity.map { EntityEquipmentEditing.supports($0.data) } == true
-    }
-
-    private var equipmentAction: some View {
-        Button {
-            session.openDataEditor(entities: true, tab: .inventory)
-        } label: {
-            ActionIcon("tshirt")
-        }
-        .frame(width: Appearance.controlHeight).disabled(!WorkspaceCommand.editEntities.enabled(in: session))
-        .accessibilityLabel("Equipment").hoverHint("Equipment\nInspect and change this entity's held items and armor.")
-    }
-
     private var previewCaption: AnyView? {
         guard !externalModel, !regionSelected, let identity = session.selectionIdentity else { return nil }
         let target = SelectionInspectorTarget(editing: editing, player: session.scenePlayer.selected?.id)
@@ -268,14 +249,15 @@ struct WorkspaceInspector: View {
     private var playerActions: some View {
         PixelActionGroup {
             IconActionButton(
-                "camera.viewfinder", title: "Frame player · F", detail: "Move the camera to inspect this player without changing the saved position."
+                CommandIcon.frameSelection.symbol, title: "Frame player · F",
+                detail: "Move the camera to inspect this player without changing the saved position."
             ) { session.frameSelection() }
-            IconActionButton("slider.horizontal.3", title: "Player properties", detail: "Open this player's saved properties and data.") {
-                session.editSelectedPlayer()
+            IconActionButton(
+                CommandIcon.properties.symbol, title: "Properties", detail: "Edit this player's properties, inventory, fields and Raw NBT in one editor."
+            ) {
+                WorkspaceCommand.editData.perform(in: session)
             }
-            IconActionButton("shippingbox", title: "Player inventory", detail: "Inspect and change this player's held and stored items.") {
-                session.editSelectedPlayer(tab: .inventory)
-            }
+
         }
     }
 
@@ -333,7 +315,7 @@ struct SelectionActions: View {
     enum Segment { case all, operations, exports }
     var segment = Segment.all
     enum Action: CaseIterable, Hashable {
-        case move, copy, copyTrimmed, sample, isolate, inventory, fill, selection, extrude, duplicate, paste, frame, nbt, exportStructure, exportModel, delete
+        case move, copy, isolate, properties, fill, selection, paste, frame, exportStructure, exportModel, delete
     }
 
     var body: some View {
@@ -350,7 +332,7 @@ struct SelectionActions: View {
 
     var actions: [Action] {
         let values = contextual ? contextActions : Action.allCases
-        let ending: Set<Action> = [.nbt, .exportStructure, .exportModel, .delete]
+        let ending: Set<Action> = [.exportStructure, .exportModel, .delete]
         switch segment {
         case .all: return values
         case .operations: return values.filter { !ending.contains($0) }
@@ -359,28 +341,21 @@ struct SelectionActions: View {
     }
 
     private var contextActions: [Action] {
-        var result: [Action] = [.move, .copy, .duplicate, .isolate, .frame]
+        var result: [Action] = [.move, .copy, .paste, .isolate, .frame]
         if editing.selectedEntity == nil, editing.virtualStructure == nil {
-            result.append(contentsOf: editing.selection?.volume == 1 ? [.sample, .fill, .selection, .extrude] : [.fill, .selection, .extrude, .copyTrimmed])
-            if editing.selectionHasInventory { result.append(.inventory) }
+            result.append(contentsOf: [.fill, .selection])
         }
-        return result + [.nbt, .exportStructure, .exportModel, .delete]
+        return result + [.properties, .exportStructure, .exportModel, .delete]
     }
 
     func command(_ action: Action) -> SelectionActionCommand {
         switch action {
         case .selection:
             button(
-                CommandIcon.selectionOptions.symbol, title: "Selection shape and connectivity",
-                detail: "Choose which blocks inside this region are affected. Selection options do not change document contents.",
+                CommandIcon.selectionOptions.symbol, title: "Selection options",
+                detail: "Choose affected blocks and connected selections. Opening options does not change the document.",
                 reason: editing.selectedEntity != nil || editing.virtualStructure != nil ? "Select existing blocks or a region first" : nil
             ) { session.openTools(.selection) }
-        case .extrude:
-            button(
-                "square.3.layers.3d", title: "Extend layer",
-                detail: "Repeat a one-block-thick layer in a chosen direction. The original stays; one Undo restores the blocks and selection.",
-                reason: editing.selectedEntity != nil || editing.virtualStructure != nil ? "Select existing blocks or a region first" : nil
-            ) { session.openTools(.extrusion) }
         case .fill:
             button(
                 CommandIcon.replaceBlocks.symbol, title: "Replace blocks",
@@ -396,74 +371,49 @@ struct SelectionActions: View {
             ) {
                 session.frameSelection()
             }
-        case .inventory:
+        case .properties:
             button(
-                "shippingbox", title: "Inventory", detail: "Inspect and edit this object's stored items. The actions in the data editor accept the changes.",
-                reason: inventoryUnavailable
-            ) { session.openDataEditor(tab: .inventory) }
+                CommandIcon.properties.symbol, title: "Properties", detail: "Edit this selection's properties, inventory, fields and Raw NBT in one editor.",
+                reason: WorkspaceCommand.editData.disabledReason(in: session)
+            ) { WorkspaceCommand.editData.perform(in: session) }
         case .move:
             button(
                 CommandIcon.move.symbol, title: "Move",
                 detail: "Move this selection with the scene handles or coordinates. Apply accepts the preview; Esc cancels it.",
                 reason: editing.virtualStructure == nil
-                    ? editing.selectionCaptureUnavailable : "A virtual structure has no source blocks to move; use Duplicate to place copies"
+                    ? editing.selectionCaptureUnavailable : "A virtual structure has no source blocks to move; use Copy and Paste to place copies"
             ) {
-                if editing.selectedEntity != nil { session.entityTransform.activate(.move, in: session) } else { session.copySelection(.move) }
+                if editing.selectedEntity != nil { session.entityTransform.activate(in: session) } else { session.copySelection(.move) }
             }
         case .copy:
             button(
                 CommandIcon.copy.symbol, title: "Copy · ⌘C",
-                detail: "Keep a reusable copy on the clipboard. The original stays in place; Paste can reuse it elsewhere.",
-                reason: editing.selectionCaptureUnavailable
+                detail: "Keep a reusable copy on the clipboard. The original stays in place; Paste can reuse it elsewhere."
+                    + (editing.trimCopyMargins && editing.selectedEntity == nil ? " Empty margins are trimmed." : ""),
+                reason: editing.copyUnavailable
             ) { session.copySelection() }
-        case .copyTrimmed:
-            button(
-                "crop", title: "Copy trimmed",
-                detail: "Copy the selected build without empty margins. The source stays unchanged; Paste places the trimmed copy.",
-                reason: editing.selectedEntity != nil || editing.virtualStructure != nil
-                    ? "Select existing blocks or a region first" : editing.selectionCaptureUnavailable
-            ) { editing.preparePlacementClipboard(trimOnly: true) }
         case .isolate:
             button(
-                CommandIcon.copyToIsolate.symbol, title: "Copy to Isolate",
-                detail: "Open an independent copy of this selection. The source stays unchanged; existing room changes are reviewed before replacement.",
+                CommandIcon.copyToIsolate.symbol, title: DocumentSession.isolateSelectionTitle, detail: DocumentSession.isolateSelectionDetail,
                 reason: session.isolateSelectionUnavailable, allowsPreview: true
-            ) { SelectionCopyToIsolateButton(session: session).perform() }
-        case .sample:
-            button(
-                "eyedropper", title: "Use this block for painting",
-                detail: "Choose this block and its exact states as the paint material. This does not change the selected block.",
-                reason: editing.selectedEntity != nil || editing.selection?.volume != 1 || editing.selectionModel.selectionState == nil
-                    ? "Select one known block first" : editing.preview != nil ? "Finish or cancel the current preview first" : nil
-            ) { session.useSelectedBlockForPainting() }
-        case .duplicate:
-            button(
-                "plus.square.on.square", title: "Duplicate",
-                detail: "Use this selection as the Paint content. Click for one copy or drag for a stroke. Choose any resource or tool to continue editing.",
-                reason: editing.selectionCaptureUnavailable
-            ) { session.copySelection(.duplicate) }
+            ) { session.isolateSelection() }
         case .paste:
             button(
                 CommandIcon.paste.symbol, title: "Paste · ⌘V",
                 detail: "Place the clipboard contents with a cursor preview. The same copy can be pasted more than once.",
                 reason: session.availableClipboard == nil ? "Copy a selection or import a structure first" : nil
             ) { session.pasteClipboard() }
-        case .nbt:
-            button(
-                "curlybraces", title: contextual ? "Raw NBT" : "NBT",
-                detail:
-                    "Open the complete saved data, including fields without a dedicated form. Changes wait for acceptance. For a block region, this edits only corner A.",
-                reason: WorkspaceCommand.editData.disabledReason(in: session)
-            ) { session.openDataEditor(tab: .nbt) }
         case .exportStructure:
             button(
                 CommandIcon.exportStructure.symbol, title: "Export structure",
-                detail: "Write this selection to a new Minecraft structure file. Export does not change the source document."
+                detail: "Write this selection to a new Minecraft structure file. Export does not change the source document.",
+                reason: editing.selectionExportUnavailable
             ) { editing.exportSelection() }
         case .exportModel:
             button(
                 CommandIcon.exportModel.symbol, title: "Export 3D model",
-                detail: "Export the visible geometry and textures of this selection for use in another 3D application."
+                detail: "Export the accepted geometry and textures of this selection for use in another 3D application.",
+                reason: editing.selectionExportUnavailable
             ) { editing.exportModel() }
         case .delete:
             button(
@@ -494,11 +444,7 @@ struct SelectionActions: View {
         if editing.preview != nil || editing.brushModel.strokeActive || session.entityTransform.hasPlayerPreview {
             return "Finish or cancel the current preview or stroke first"
         }
-        return editing.selection == nil && editing.virtualStructure == nil ? "Select an object or region first" : nil
-    }
-
-    var inventoryUnavailable: String? {
-        if let reason = WorkspaceCommand.editData.disabledReason(in: session) { return reason }
-        return editing.selectionHasInventory ? nil : "This selection has no supported container inventory. Equipment is available through the armor icon."
+        return editing.selection == nil && editing.selectedGroup == nil && editing.virtualStructure == nil && session.scenePlayer.selected == nil
+            ? "Select an object or region first" : nil
     }
 }

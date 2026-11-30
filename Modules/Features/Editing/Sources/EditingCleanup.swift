@@ -3,6 +3,7 @@ import Formats
 import Foundation
 import Meshing
 import Voxel
+import WorldModel
 
 extension EditingSession {
     package func removeFoliage() {
@@ -27,17 +28,33 @@ extension EditingSession {
         }
     }
 
+    package var layerHeightProblem: String? {
+        do {
+            _ = try GroundLayer.heightRange(minimum: layerModel.minimum, maximum: layerModel.maximum)
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+
     package func changeGroundLayer(erase: Bool) {
         guard !busy, preview == nil, selectedEntity == nil else { return }
-        let minimum = groundModel.layerMinimum
-        let maximum = groundModel.layerMaximum
-        let filter = groundModel.layerFilter
-        let replacement = groundModel.layerReplacement
+        let minimum = layerModel.minimum
+        let maximum = layerModel.maximum
+        let filter = layerModel.filter
+        let replacement = layerModel.replacement
         let label = erase ? "Erase material layer" : "Replace material layer"
-        prepareTarget(label) { source, origin, check in
+        let files = files
+        prepareTarget(
+            label,
+            preflight: { () async throws -> BlockState? in
+                _ = try GroundLayer.heightRange(minimum: minimum, maximum: maximum)
+                guard !erase else { return nil }
+                return try await files.run { try BlockMaterialRequirement.block.resolve(replacement) }
+            }
+        ) { source, origin, state, _, check in
             try GroundLayer.build(
-                source, origin: origin, minimum: minimum, maximum: maximum, filter: filter,
-                replacement: erase ? nil : BlockCatalog.resolve(replacement), check: check)
+                source, origin: origin, minimum: minimum, maximum: maximum, filter: filter, replacement: state, check: check)
         } receive: { result, target in
             switch target {
             case .virtual:

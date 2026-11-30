@@ -1,0 +1,73 @@
+{
+  "date": "2026-11-28",
+  "scope": {
+    "workflow_review": [
+      63,
+      64
+    ],
+    "scenarios": [
+      "Two chests retain their block-entity ids. Nested item ids can be edited and undone.",
+      "Two entity roots and explicit passenger paths retain their UUIDs. Health can be edited and undone. Legacy UUID fields and array elements are protected.",
+      "Batch set-nbt rejects the same changes without creating an output or changing the input."
+    ]
+  },
+  "status": "verified",
+  "verification": [
+    {
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "command": "test BulkNBTWorkflowTests EntityNBTTargetTests SelectedEntityDataTests NBTEditingTests/testInspectorNBTApplyUndoAndStaleInspection --package-build-system native",
+      "pid": 13284,
+      "source_sha256": "d9c981357ff446e47a15d856904c4e482abb8d8d4f73ca356abb0ab9f6264326",
+      "sources_unchanged": true,
+      "status": "failed",
+      "seconds": 39.08,
+      "directory": "build/dev/runs/20261128T184023.620730Z-06b6e5",
+      "steps": [
+        {
+          "name": "package-tests",
+          "passed": 5,
+          "failed": 0,
+          "skipped": 0,
+          "log": "build/dev/runs/20261128T184023.620730Z-06b6e5/package-tests.log"
+        },
+        {
+          "name": "tests",
+          "passed": 21,
+          "failed": 1,
+          "skipped": 0,
+          "log": "build/dev/runs/20261128T184023.620730Z-06b6e5/tests.log"
+        }
+      ]
+    },
+    {
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "command": "test NBTEditingTests/testInspectorNBTApplyUndoAndStaleInspection",
+      "pid": 13594,
+      "source_sha256": "2a5ac85a8aa7a74fe3f708217afec33cd1d7c5e2948ab4f895cd6cc8c9f98f5b",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 10.65,
+      "directory": "build/dev/runs/20261128T184149.914863Z-1d5d7a",
+      "steps": [
+        {
+          "name": "tests",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0,
+          "log": "build/dev/runs/20261128T184149.914863Z-1d5d7a/tests.log"
+        }
+      ]
+    }
+  ],
+  "between_runs": "The old single-object regression expected obsolete conflict wording. Only its assertion changed before the targeted repeat.",
+  "passed_distinct": {
+    "package": 5,
+    "offscreen": 22
+  },
+  "files_sha256": {
+    "Modules/Engine/Document/Sources/BlockNBTEdit.swift": "655d723f6de0b0b2a6f0852dfa79c511149d8edb816c654ce5c9a3551f239bc5",
+    "Modules/Engine/Document/Sources/NBTEditing.swift": "39a52e1c8cf823d08df0480937e0e7f13993dd090a59787ac4f52801de1fe909",
+    "Modules/Shell/Tests/BulkNBTWorkflowTests.swift": "dc64289677308955ab9c9c786a4872fa3ff52bdd74446402b36053e49dfa22af",
+    "Modules/Shell/Tests/NBTEditingTests.swift": "b4f89ce05a40673f51506a3592eb84ea5a4a784ae37cbf16681b88afee423563"
+  }
+}

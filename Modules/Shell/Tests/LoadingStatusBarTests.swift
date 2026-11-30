@@ -66,11 +66,36 @@ import XCTest
         XCTAssertTrue(failed.messages.contains { $0.contains("2 unavailable") })
     }
 
-    private func terrain(loaded: Int, failed: Int = 0) -> StreamingStatus {
+    func testModelLightingWarningsAndTerrainReadFailuresKeepSeparateCounts() async throws {
+        let session = DocumentSession(options: try LaunchOptions(["--diagnostics", "off"]))
+        let models = [
+            "flowering_azalea", "big_dripleaf", "big_dripleaf_stem", "small_dripleaf", "spore_blossom", "pointed_dripstone", "azalea", "chain", "candle",
+        ]
+        let warnings = models.map { TerrainPacket.approximateModelLightingIssue(for: "minecraft:" + $0) }
+        session.show(terrain(loaded: 100, issues: warnings))
+        session.show(terrain(loaded: 100, issues: warnings))
+        XCTAssertEqual(SceneLoadingState(session: session).title, "Terrain ready")
+        XCTAssertEqual(session.issues.errorCount, 0)
+        XCTAssertEqual(session.issues.warningCount, 9)
+        XCTAssertTrue(session.issues.issues.allSatisfy { $0.occurrences == 1 })
+        XCTAssertTrue(session.issues.details.contains("· Warning\n" + warnings[0]))
+
+        let record = "Chunk 0, 0: 1 saved record is quarantined."
+        session.show(terrain(loaded: 99, failed: 1, issues: warnings + [record]))
+        XCTAssertEqual(SceneLoadingState(session: session).title, "Terrain incomplete")
+        XCTAssertEqual(session.issues.errorCount, 2)
+        XCTAssertEqual(session.issues.warningCount, 9)
+        XCTAssertEqual(session.issues.countDescription, "2 errors, 9 warnings")
+        XCTAssertTrue(session.issues.details.contains("· Error\n" + record))
+        XCTAssertTrue(session.issues.details.contains("· Error\nTerrain load error: Unreadable test chunk"))
+        await session.shutdown()
+    }
+
+    private func terrain(loaded: Int, failed: Int = 0, issues: [String] = []) -> StreamingStatus {
         StreamingStatus(
             loaded: loaded, requested: 100, missing: 0, active: loaded + failed < 100 ? 1 : 0,
             readCount: loaded, reuseCount: 0, meshMilliseconds: 0, cpuBytes: 0, approximateStates: [],
             products: TerrainProductStatistics(sourceReads: loaded, sourceReuse: 0, decodes: 0, sourceBytes: 0, meshBuilds: 0, cache: nil),
-            completeRadiusMilliseconds: nil, errors: failed > 0 ? ["Unreadable test chunk"] : [], failed: failed)
+            completeRadiusMilliseconds: nil, errors: failed > 0 ? ["Unreadable test chunk"] : [], issues: issues, failed: failed)
     }
 }

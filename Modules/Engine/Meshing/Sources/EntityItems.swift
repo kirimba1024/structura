@@ -129,7 +129,7 @@ package struct EntityItems {
             guard let item = entity.data["Item"] ?? entity.data["item"] else { return [] }
             guard let quads = stack(item) else { return nil }
             let ground = library.itemVisuals[item["id"]?.text ?? ""]?.first?.transforms["ground"] ?? ItemGUITransform()
-            let rest = EntityPartTransform(EntityPartTransform.local(EntityObjectMotion.itemRest(entity.data)))
+            let rest = Self.droppedItemPose(entity.data)
             return quads.map { quad in
                 let points = quad.points.map { p in
                     let value = ground.rotate((SIMD3(p.x, p.y, p.z) - SIMD3(0, 0.5, 0)) * ground.scale) + ground.translation / 16
@@ -140,6 +140,30 @@ package struct EntityItems {
         }
         return nil
     }
+    static func spriteBillboard(_ entity: WorldEntity) -> EntityBillboard? {
+        guard
+            [
+                "minecraft:experience_orb", "minecraft:dragon_fireball", "minecraft:fishing_bobber", "minecraft:egg", "minecraft:snowball",
+                "minecraft:ender_pearl", "minecraft:eye_of_ender", "minecraft:experience_bottle", "minecraft:potion", "minecraft:fireball",
+                "minecraft:small_fireball",
+            ].contains(entity.id)
+        else { return nil }
+        return EntityBillboard(orientation: .init(mode: .center, yaw: entity.yaw, pitch: Float(entity.data["Rotation"]?.items.dropFirst().first?.number ?? 0)))
+    }
+
+    private static func droppedItemPose(_ data: NBT) -> EntityPartTransform {
+        var phase: Float = 0
+        if let identity = EntityIdentity(data) {
+            var hash: UInt64 = 14_695_981_039_346_656_037
+            for word in identity.words { hash = (hash ^ UInt64(UInt32(bitPattern: word))) &* 1_099_511_628_211 }
+            phase = Float(Double(hash % 1_000_003) / 1000).truncatingRemainder(dividingBy: 2 * .pi)
+        }
+        let age = Float(max(-32768, min(32767, data["Age"]?.integer ?? 0)))
+        let height = 0.1 + 0.1 * Float(sin(Double(phase + age * 0.1)))
+        let yaw = (phase + age * 0.05).truncatingRemainder(dividingBy: 2 * .pi)
+        return EntityPartTransform(EntityPartTransform.local(translation: SIMD3(0, height, 0), rotation: SIMD3(0, yaw, 0), scale: SIMD3(repeating: 1)))
+    }
+
     package init(library: ObjectModels, materials: MaterialLibrary?) {
         self.library = library
         self.materials = materials

@@ -36,11 +36,12 @@ final class PlacementLightingContextTests: XCTestCase {
                     XCTAssertEqual(actual.replacedEntities, expected.replacedEntities)
                     XCTAssertEqual(Set(actual.vertices.map { RenderPreviewHasLight(UInt32($0.position.w)) }), [missing ? 0 : 1])
                     XCTAssertEqual(Set(actual.vertices.map { RenderPreviewLightSample(UInt32($0.texture.w)) }), missing ? [0] : [0, 0xa7])
-                    for (vertex, reference) in zip(actual.vertices, expected.vertices) {
+                    for (index, pair) in zip(actual.vertices, expected.vertices).enumerated() {
+                        let (vertex, reference) = pair
                         XCTAssertEqual(RenderPreviewMode(UInt32(vertex.texture.w)), removing ? RenderPreviewRemoved : 0)
                         XCTAssertEqual(RenderPreviewLightSample(UInt32(vertex.texture.w)), RenderPreviewLightSample(UInt32(reference.texture.w)))
-                        let point = SIMD3(vertex.position.x, vertex.position.y, vertex.position.z) + SIMD3<Float>(actual.origin.vector)
-                        let referencePoint = SIMD3(reference.position.x, reference.position.y, reference.position.z) + SIMD3<Float>(expected.origin.vector)
+                        let point = actual.position(at: index)
+                        let referencePoint = expected.position(at: index)
                         for axis in 0..<3 { XCTAssertEqual(point[axis], referencePoint[axis], accuracy: 0.00001) }
                     }
                     for address in columns.keys { XCTAssertEqual(columns[address]?.light, lights[address] ?? nil) }
@@ -65,12 +66,13 @@ final class PlacementLightingContextTests: XCTestCase {
                 XCTAssertEqual(geometry.origin, point)
                 XCTAssertEqual(geometry.replacedBlocks, [point])
                 XCTAssertEqual(geometry.vertices.count, 36)
-                for vertex in geometry.vertices {
+                for (index, vertex) in geometry.vertices.enumerated() {
                     let flags = UInt32(vertex.position.w)
                     XCTAssertEqual(RenderPreviewHasLight(flags), level == nil ? 0 : 1)
                     XCTAssertEqual(RenderPreviewLightSample(UInt32(vertex.texture.w)), UInt32(level ?? 0))
                     XCTAssertEqual(RenderPreviewMode(UInt32(vertex.texture.w)), 0)
-                    for axis in 0..<3 { XCTAssertTrue((0...1).contains(vertex.position[axis])) }
+                    let local = geometry.position(at: index) - point.vector
+                    for axis in 0..<3 { XCTAssertTrue((0...1).contains(local[axis])) }
                 }
                 for address in columns.keys { XCTAssertEqual(columns[address]?.light, lights[address] ?? nil) }
             }

@@ -32,9 +32,10 @@ package enum WorldLocations {
     private static func shortcuts(_ urls: [URL], keepingUnavailable: Bool) -> [WorldShortcut] {
         var seen = Set<String>()
         return urls.compactMap { url in
-            let world = root(url)
+            let owner = FileManager.default.fileExists(atPath: url.path) ? (try? WorldDirectory(url).profileRoot) : nil
+            let world = (owner ?? url).standardizedFileURL
             guard seen.insert(world.path).inserted else { return nil }
-            let available = FileManager.default.fileExists(atPath: world.appendingPathComponent("level.dat").path)
+            let available = owner != nil || WorldDirectory.hasLevelFile(world)
             return available || keepingUnavailable ? WorldShortcut(url: world, available: available) : nil
         }
     }
@@ -53,10 +54,5 @@ package enum WorldLocations {
         guard error.code == .fileReadNoSuchFile || error.code == .fileNoSuchFile else { return false }
         guard let cause = error.userInfo[NSUnderlyingErrorKey] as? NSError, cause.domain == NSPOSIXErrorDomain else { return true }
         return cause.code == Int(POSIXErrorCode.ENOENT.rawValue)
-    }
-
-    private static func root(_ input: URL) -> URL {
-        let folder = input.lastPathComponent == "level.dat" ? input.deletingLastPathComponent() : input
-        return (try? WorldDirectory(folder).profileRoot) ?? folder.standardizedFileURL
     }
 }

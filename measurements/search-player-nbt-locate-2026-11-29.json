@@ -1,0 +1,179 @@
+{
+  "date": "2026-11-29",
+  "workflow_review": [
+    12,
+    15,
+    16,
+    17,
+    18,
+    62,
+    65
+  ],
+  "status": "passed",
+  "runs": [
+    {
+      "command": "test PlayerSaveRecoveryTests InventoryChoiceTests ClipboardVersionTests SelectedEntityDataTests OpenReplacementTests/testBrowseAfterFailedLocateRetainsTheOriginalRecentWorld OpenReplacementTests/testFailedOpenStructureRetriesAndBrowsesFromTheRetainedIsolate SearchWorkspaceTests InventorySearchTests PendingInventorySaveTests SaveOwnerRoutingTests/testPlayerFieldsUseTheSharedSaveAndRefreshTheModelAfterWriting SaveOwnerRoutingTests/testCleanSelectedPlayerKeepsItsSaveTargetAndWorldSaveRemainsExplicit BulkNBTWorkflowTests --package-build-system native (selected offscreen test sources)",
+      "pid": 57241,
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "source_sha256": "aa9969c4c6d4020595fcd5bf21900740789748a1ce602d111c4b6ed0bd3a6719",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Engine/Document/Sources/EditPreparation.swift",
+        "Modules/Features/Editing/Sources/EditingBrush.swift",
+        "Modules/Shell/Sources/App/MetalViewport.swift",
+        "Modules/Shell/Tests/BrushPathTests.swift"
+      ],
+      "steps": [
+        {
+          "pid": 57669,
+          "status": "passed",
+          "seconds": 49.547,
+          "log": "build/dev/runs/20261128T214305.359490Z-f4008d/package-tests.log",
+          "passed": 26,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "pid": 58042,
+          "status": "failed",
+          "seconds": 51.576,
+          "log": "build/dev/runs/20261128T214305.359490Z-f4008d/tests.log",
+          "passed": 41,
+          "failed": 4,
+          "skipped": 0
+        }
+      ],
+      "passed_offscreen": [
+        "testBrowseAfterFailedLocateRetainsTheOriginalRecentWorld",
+        "testUnloadedPlayerInventoryPropertiesRequireTheOriginalStackAtItsPath",
+        "testSwitchingToEnderChestKeepsARequestedRemovalForSavePlayer",
+        "testPlayerFieldsUseTheSharedSaveAndRefreshTheModelAfterWriting"
+      ],
+      "follow_up": [
+        "The pending-update save regression exposed a missing dirty indication before a registered removal finishes.",
+        "The bulk fixture initialized Marker as Int while the scenario supplied Long. The type-preservation guard rejected the edit.",
+        "The replacement player used in the successful framing check was outside the populated terrain column.",
+        "The mixed-version test fixture needed same-type Marker values before the independent NBT routes could be verified."
+      ]
+    },
+    {
+      "command": "test PlayerSaveRecoveryTests InventoryPendingUpdateTests BlockTopologySelectionTests/testConnectedSurfaceAndExposedUseBlockVersionsWhenEntityDataDiffers OpenReplacementTests/testBrowseAfterFailedLocateRetainsTheOriginalRecentWorld OpenReplacementTests/testFailedOpenStructureRetriesAndBrowsesFromTheRetainedIsolate SearchWorkspaceTests/testChangingSearchRowOrPageRejectsThePendingPlayerAction SearchWorkspaceTests/testUnloadedPlayerInventoryPropertiesRequireTheOriginalStackAtItsPath SearchWorkspaceTests/testNewPlayerGoRejectsEarlierFramingWhileTheProfileLoads PendingInventorySaveTests SaveOwnerRoutingTests/testPlayerFieldsUseTheSharedSaveAndRefreshTheModelAfterWriting SaveOwnerRoutingTests/testCleanSelectedPlayerKeepsItsSaveTargetAndWorldSaveRemainsExplicit BulkNBTWorkflowTests/testBulkFieldsKeepTheDisplayedValuesUntilApplyOrCancel BulkNBTWorkflowTests/testScopedAndSingleBlockNBTKeepIndependentStoredVersionsThroughSave BulkNBTWorkflowTests/testEditorKeepsRootAndPassengerUUIDsWhileHealthCanBeAppliedAndUndone --package-build-system native (selected offscreen test sources)",
+      "pid": 58978,
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "source_sha256": "5143b57e928104f2c70cc2bc3a5ed6426904417eaf91ae1b4a77b1ca72f97b0b",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "pid": 59032,
+          "status": "passed",
+          "seconds": 95.182,
+          "log": "build/dev/runs/20261128T214904.887539Z-dd7e47/package-tests.log",
+          "passed": 18,
+          "failed": 0,
+          "skipped": 0
+        },
+        {
+          "pid": 59570,
+          "status": "failed",
+          "seconds": 41.756,
+          "log": "build/dev/runs/20261128T214904.887539Z-dd7e47/tests.log",
+          "passed": 11,
+          "failed": 2,
+          "skipped": 0
+        }
+      ],
+      "passed_offscreen": [
+        "testBrowseAfterFailedLocateRetainsTheOriginalRecentWorld",
+        "testChangingSearchRowOrPageRejectsThePendingPlayerAction",
+        "testPlayerFieldsUseTheSharedSaveAndRefreshTheModelAfterWriting",
+        "testPlayerSaveAndSaveAllWaitForRemovalAndPreserveTheRichProfile",
+        "testSwitchingToEnderChestKeepsARequestedRemovalForSavePlayer",
+        "testUnloadedPlayerInventoryPropertiesRequireTheOriginalStackAtItsPath"
+      ],
+      "follow_up": [
+        "The NBT fixtures had a Marker type mismatch. The scope and field availability are checked again with stored Long values."
+      ]
+    },
+    {
+      "command": "test BulkNBTWorkflowTests/testBulkFieldsKeepTheDisplayedValuesUntilApplyOrCancel BulkNBTWorkflowTests/testScopedAndSingleBlockNBTKeepIndependentStoredVersionsThroughSave (selected offscreen test sources)",
+      "pid": 60335,
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "source_sha256": "a449a151fbc25ff70022fe01c5fb911a3baf132b682e0df9c8c24278c90657d2",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "pid": 60340,
+          "status": "failed",
+          "seconds": 18.281,
+          "log": "build/dev/runs/20261128T215434.631911Z-a8b922/tests.log",
+          "passed": 1,
+          "failed": 1,
+          "skipped": 0
+        }
+      ],
+      "passed_offscreen": [
+        "testScopedAndSingleBlockNBTKeepIndependentStoredVersionsThroughSave"
+      ],
+      "follow_up": "The bulk test observed Cancel before the data editor acceptance task ran."
+    },
+    {
+      "command": "test BulkNBTWorkflowTests/testBulkFieldsKeepTheDisplayedValuesUntilApplyOrCancel (selected offscreen test sources)",
+      "pid": 60559,
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "source_sha256": "52c19ec312c64896bfec3502f179a6b686b04972ab83b9de59a9062bb26ffc4b",
+      "sources_unchanged": true,
+      "steps": [
+        {
+          "pid": 60597,
+          "status": "passed",
+          "seconds": 12.023,
+          "log": "build/dev/runs/20261128T215615.402089Z-4fcc40/tests.log",
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        }
+      ],
+      "passed_offscreen": [
+        "testBulkFieldsKeepTheDisplayedValuesUntilApplyOrCancel"
+      ]
+    }
+  ],
+  "verified": {
+    "12": "testBrowseAfterFailedLocateRetainsTheOriginalRecentWorld",
+    "15": "testChangingSearchRowOrPageRejectsThePendingPlayerAction",
+    "16": "testUnloadedPlayerInventoryPropertiesRequireTheOriginalStackAtItsPath",
+    "17": "testSwitchingToEnderChestKeepsARequestedRemovalForSavePlayer",
+    "18": "testPlayerFieldsUseTheSharedSaveAndRefreshTheModelAfterWriting",
+    "65": "testScopedAndSingleBlockNBTKeepIndependentStoredVersionsThroughSave",
+    "62": "testBulkFieldsKeepTheDisplayedValuesUntilApplyOrCancel"
+  },
+  "search_player_locate_files_sha256": {
+    "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift": "a2b3cda4dceb1f14b3d397891633ba0a421fadd92b7c15095e869163e4a5113f",
+    "Modules/Features/Inspection/Sources/InventorySearch.swift": "22fedb95517c06aeb03ff99ef2c60eae7fb459cb3711cf7f3abc17f42d100d3a",
+    "Modules/Features/Inspection/Sources/ObjectSearchSession.swift": "92088b97f1baaa4ca207fdc277656184028d99f6369b71b6c5202974ff42f607",
+    "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "5c307e9b8e356a71c40fea5eeeb3729be0ab2ad203b452ffc906b1052507fe58",
+    "Modules/Features/DataEditing/Composition/PlayerEditing.swift": "67e13125e311ad5cc9c794c27272cdab3539dc9136799c009106925d1de0a775",
+    "Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift": "7af13cfa18dc7f4949b0921e84f5e82aefc9c1d5ddf5536e6bd9a3ca969e94a7",
+    "Modules/Features/DataEditing/Sources/PlayerSession.swift": "f41c0cf1405ecc47784a3792238c32c17be9eb52ef58f1f51ae4aaa9ccba4e21",
+    "Modules/Features/DataEditing/Sources/PlayerSupportAction.swift": "baf17c2d8ba64dcc1259509368d2410bc69f6d648e8aef26b955d0780081eed7",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "9a82bcf3dd25d2de2e49a0035e341478262a6f34e051ea6c4703e6a64d631a2b",
+    "Modules/UI/DataUI/Sources/InventoryGridPanel.swift": "2823df3158befc2ed2fb258cc24a00c10dd98a3e027a320215a2fe8769841b92",
+    "Modules/Shell/Tests/OpenReplacementTests.swift": "04021fa721af1239046e8ebc30e5e60b281fcc9de6af0933b20012102275a981",
+    "Modules/Shell/Tests/SearchWorkspaceTests.swift": "46d4c71377b2dd91bea6cd6405e13e613c281de2fe3ed232b398f2e0ae6fd4b0",
+    "Modules/Shell/Tests/PendingInventorySaveTests.swift": "9dcbc3495753e3d28e7b00693a3d91d449fe2345ab0317e5a8e0ba7fa6f7840c",
+    "Modules/Shell/Tests/SaveOwnerRoutingTests.swift": "50b3c7a50d08f988acc2947ebcc9c6e41f8e47aa05cceb19fd5cd5d6a9ea9608"
+  },
+  "scoped_nbt_files_sha256": {
+    "Modules/Features/Editing/Sources/EditingNBT.swift": "885ac816143e2765eadeeb7aa4984523796b0d4c4f43d55d650c3025f18ca960",
+    "Modules/Features/Editing/Sources/EditingEntities.swift": "2f41e9a6189f08fde8b500b8c177f7fdf22fa4978584d2974e45c093856129b0",
+    "Modules/Shell/Tests/BulkNBTWorkflowTests.swift": "5096d747d2f872d1d2f55fa16cb2bf9bbc175bf1f3d21f6fd2d73763345613de"
+  },
+  "supporting_check": "The preceding package run passed mixed-version Copy protection in BlockTopologySelectionTests.",
+  "nbt_files_sha256": {
+    "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "b093470887c0af9b454b956551bf61662327128e6faa7aadbc1e41f12f26b598",
+    "Modules/Features/DataEditing/Composition/SelectedNBTChangesPanel.swift": "739eee0d6044277cf4ba366fbc487d6b829f5db8ab33bffd8a2edb6463d417e0",
+    "Modules/Features/Editing/Sources/EditingEntities.swift": "2f41e9a6189f08fde8b500b8c177f7fdf22fa4978584d2974e45c093856129b0",
+    "Modules/Features/Editing/Sources/EditingNBT.swift": "885ac816143e2765eadeeb7aa4984523796b0d4c4f43d55d650c3025f18ca960",
+    "Modules/Shell/Tests/BulkNBTWorkflowTests.swift": "c7de2a4b8ab36ccbd4894904bf45aa7e3cd14f39a35e18e9532955494538ef59"
+  }
+}

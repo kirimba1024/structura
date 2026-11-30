@@ -39,7 +39,7 @@ enum InspectorPage: CaseIterable {
         case .info: "Read this selection’s current data, material counts and analysis. Open Wiki for information about its type."
         case .generation: "Choose ground or a dome, set its parameters and review the generated result before Apply."
         case .cleanup:
-            "Process this isolated structure: remove unwanted parts, prepare a clean copy or reshape its occupied blocks. Review the preview before Apply."
+            "Clean this isolated structure: remove ground, foliage or unwanted parts, or prepare a cleaned copy. Review changes before Apply."
         }
     }
 }

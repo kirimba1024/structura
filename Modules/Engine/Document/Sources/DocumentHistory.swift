@@ -2,6 +2,40 @@ import Foundation
 import Voxel
 import WorldModel
 
+package struct HistoryCompensation: Codable, Equatable, Sendable {
+    package enum Direction: String, Codable, Sendable {
+        case undo = "Undo"
+        case redo = "Redo"
+
+        package var title: String { "\(rawValue) this action only" }
+        package var opposite: Self { self == .undo ? .redo : .undo }
+        package func label(for action: String) -> String { "\(rawValue) \(action) only" }
+    }
+
+    package let actionID: UUID
+    package let direction: Direction
+
+    package init(actionID: UUID, direction: Direction) {
+        self.actionID = actionID
+        self.direction = direction
+    }
+}
+
+package enum HistorySelectiveRestriction: Equatable, Sendable {
+    case changeLimit, chunkCreation, structureBounds, quarantine
+
+    package func message(for direction: HistoryCompensation.Direction) -> String {
+        let reason: String
+        switch self {
+        case .changeLimit: reason = "\(direction.title) supports 131,072 changes in 64 chunks"
+        case .chunkCreation: reason = "This action creates chunks"
+        case .structureBounds: reason = "This action changes structure bounds"
+        case .quarantine: reason = "This action edits quarantined records"
+        }
+        return reason + ". Use ordinary Undo or choose a history state to restore."
+    }
+}
+
 package struct HistoryEntry: Identifiable, Equatable, Sendable {
     package let index: Int
     package let label: String
@@ -9,14 +43,21 @@ package struct HistoryEntry: Identifiable, Equatable, Sendable {
     package let countsBlocks: Bool
     package let commandID: UUID?
     package let canInspect: Bool
+    package let compensation: HistoryCompensation?
+    package let selectiveRestriction: HistorySelectiveRestriction?
     package var id: Int { index }
-    package init(index: Int, label: String, changedBlocks: Int, commandID: UUID? = nil, countsBlocks: Bool = true, canInspect: Bool? = nil) {
+    package init(
+        index: Int, label: String, changedBlocks: Int, commandID: UUID? = nil, countsBlocks: Bool = true, canInspect: Bool? = nil,
+        compensation: HistoryCompensation? = nil, selectiveRestriction: HistorySelectiveRestriction? = nil
+    ) {
         self.index = index
         self.label = label
         self.changedBlocks = changedBlocks
         self.countsBlocks = countsBlocks
         self.commandID = commandID
         self.canInspect = canInspect ?? (commandID != nil)
+        self.compensation = compensation
+        self.selectiveRestriction = selectiveRestriction
     }
     package static func countDescription(_ entries: [Self]) -> String? {
         guard !entries.isEmpty, entries.allSatisfy(\.countsBlocks) else { return nil }
@@ -33,6 +74,19 @@ package struct DocumentHistory: Equatable, Sendable {
     package var cursor = 0
     package var savedCursor: Int?
     package var worldActions: Int
+    package var recordedActions: [HistoryEntry] { entries.filter { $0.compensation == nil } }
+    package var activeCompensations: [UUID: HistoryEntry] {
+        var result: [UUID: HistoryEntry] = [:]
+        for entry in entries.prefix(cursor) {
+            if let compensation = entry.compensation { result[compensation.actionID] = entry }
+        }
+        return result
+    }
+    package var selectivelyUndoneActionIDs: Set<UUID> {
+        let compensations = activeCompensations
+        guard !compensations.isEmpty else { return [] }
+        return Set(entries.prefix(cursor).compactMap(\.commandID).filter { compensations[$0]?.compensation?.direction == .undo })
+    }
     package var capacityWarning: String? {
         guard worldActions >= (Self.maximumWorldActions * 9 + 9) / 10 else { return nil }
         return
@@ -58,6 +112,20 @@ extension WorldDocument {
         archive.cursor = 0
         if archive.savedDigest == nil { archive.savedDigest = DocumentView().stateDigest }
         archive.savedCursor = dirty ? nil : 0
+        return history()
+    }
+
+    package func discardRedo() async -> DocumentHistory {
+        while operation != nil || saveBarrier {
+            if operation != nil {
+                await waitForOperation()
+            } else {
+                await withCheckedContinuation { saveBarrierWaiters.append($0) }
+            }
+        }
+        guard archive.cursor < archive.commands.count else { return history() }
+        if let savingCursor, savingCursor > archive.cursor { self.savingCursor = nil }
+        archive.discardRedo()
         return history()
     }
 
@@ -92,9 +160,18 @@ extension WorldDocument {
 }
 
 extension DocumentCommand {
+    var selectiveRestriction: HistorySelectiveRestriction? {
+        let columnUpperBound = pages.count + (entities?.count ?? 0) + (created?.count ?? 0) + (quarantine == nil ? 0 : 1)
+        if changedBlocks > 131_072 || columnUpperBound > 64 && columns.count > 64 { return .changeLimit }
+        if created?.isEmpty == false { return .chunkCreation }
+        if extent != nil { return .structureBounds }
+        if quarantine != nil { return .quarantine }
+        return nil
+    }
+
     func historyEntry(index: Int) -> HistoryEntry {
         HistoryEntry(
             index: index, label: label, changedBlocks: changedBlocks, commandID: identifier,
-            countsBlocks: countsBlocks)
+            countsBlocks: countsBlocks, compensation: compensation, selectiveRestriction: selectiveRestriction)
     }
 }

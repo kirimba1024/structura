@@ -9,14 +9,14 @@ struct SelectionTransformHeader: View {
 
     var body: some View {
         Group {
-            if editing.preview?.placement?.clipboard.isEntityOnly != true, session.scenePlayer.selected != nil || editing.selectedEntity != nil {
+            if editing.preview?.placement?.isEntityOnly != true, session.scenePlayer.selected != nil || editing.selectedEntity != nil {
                 EntityTransformPanel(session: session, compact: true)
             } else {
                 VStack(alignment: .leading, spacing: 4) {
                     if editing.preview?.placement.map({ $0.source == nil }) == true {
                         HStack(spacing: 4) {
                             ForEach(BlockAxis.allCases, id: \.self) { axis in
-                                if editing.preview?.placement?.clipboard.isEntityOnly == true {
+                                if editing.preview?.placement?.isEntityOnly == true {
                                     EditingCoordinateField(
                                         title: "Placement destination", value: entityCoordinate(axis), axis: axis,
                                         detail:
@@ -36,7 +36,7 @@ struct SelectionTransformHeader: View {
                     } else {
                         SelectionBoundsPanel(editing: editing, pick: { session.startSelecting() }, compact: true)
                     }
-                    BlockRotationPanel(editing: editing, compact: true)
+                    BlockRotationPanel(editing: editing)
                 }
             }
         }.frame(minHeight: Appearance.controlHeight * 2 + Appearance.grid, alignment: .topLeading)

@@ -20,11 +20,15 @@ package struct BrushEditInput: Equatable, Sendable {
         return (try? BlockState(identifier: material.identifier)).map { Set([$0.name]) } ?? []
     }
 
+    package func targetsEntity(_ entity: WorldEntity) -> Bool {
+        erase && RegionEdit.matchesEraseCategory(entity.id, creatures: eraseCreatures, items: eraseItems)
+    }
+
     package func point(from target: BlockRay.Target?) throws -> BlockPosition? {
         switch target {
         case .block(let hit): return hit.position
         case .entity(let entity):
-            guard targetsEntities, entity.id != "minecraft:player" else { return nil }
+            guard targetsEntity(entity) else { return nil }
             return try EntityTree.block(entity.data)
         case nil: return nil
         }
@@ -60,7 +64,7 @@ package struct BrushHoverKey: Equatable, Sendable {
     let revision: UInt64
     let materials: UUID?
     let mask: IsolationMask?
-    let terrain: Bool
+    let terrain: TerrainBrushInput?
     let plane: Int?
 }
 
@@ -76,7 +80,7 @@ extension EditingSession {
         input.surface = input.place && !input.erase && !usesTerrainBrush ? surface : nil
         return BrushHoverKey(
             point: point, settings: brushSettings, bounds: brushBounds, input: input, revision: currentView.revision,
-            materials: exportMaterials?.identity, mask: usesTerrainBrush || input.clipsToIsolation ? isolationMask : nil, terrain: usesTerrainBrush,
+            materials: exportMaterials?.identity, mask: usesTerrainBrush || input.clipsToIsolation ? isolationMask : nil, terrain: terrainHoverInput,
             plane: brushModel.pointerTool == .paint ? buildPlaneY : nil)
     }
 
@@ -100,6 +104,7 @@ extension EditingSession {
             brushModel.pointerTool != .select, let point
         else {
             brushHoverWork.cancel()
+            if terrainHover != nil { terrainHover = nil }
             if brushHoverKey != nil {
                 brushHoverKey = nil
                 if !isStamping { placement.hint = nil }
@@ -107,12 +112,13 @@ extension EditingSession {
             return
         }
         let key = brushHoverRequest(at: point, surface: surface)
-        brushHoverKey = key
-        if usesTerrainBrush {
-            brushHoverWork.cancel()
+        if key != previous { brushHoverKey = key }
+        if let terrain = key.terrain {
             if placement.hint?.brush == true { placement.hint = nil }
+            if key != previous { prepareTerrainHover(key, input: terrain) }
             return
         }
+        if terrainHover != nil { terrainHover = nil }
         guard key != previous else { return }
         let height = height
         let pool = previewPool

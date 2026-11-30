@@ -26,10 +26,12 @@ struct TerrainBrushPanel: View {
                         "Width in blocks: 1…33. Each arrow changes it by one; even sizes are kept exactly. Height change is separate."
                 )
                 if editing.brushModel.terrainOperation == .level {
+                    let range = editing.terrainTargetRange
                     number(
-                        "Target height", value: $editing[dynamicMember: \.brushModel.terrainTargetY],
-                        range: editing.height.minimum...editing.height.maximum - 1, axis: 1,
-                        detail: "World Y of the ground surface after Level. Brush size controls the horizontal area.")
+                        "Target height", value: $editing.terrainTargetY, range: range, axis: 1,
+                        units: "\(range.lowerBound)…\(range.upperBound) blocks",
+                        detail: "Y of the ground surface after Level. Brush size controls the horizontal area.")
+                    if let problem = editing.terrainTargetProblem { PanelNote(problem).foregroundStyle(.red) }
                 } else {
                     number(
                         "Height change", value: $editing[dynamicMember: \.brushModel.terrainAmount], range: 1...16,
@@ -39,13 +41,11 @@ struct TerrainBrushPanel: View {
                 }
             }
             VStack(alignment: .leading, spacing: Appearance.grid) {
-                Toggle(
-                    "Automatic subsoil",
-                    isOn: Binding(
-                        get: { editing.brushModel.terrainFill.isEmpty }, set: { editing.brushModel.terrainFill = $0 ? "" : "minecraft:dirt" })
-                )
-                .toggleStyle(PixelToggleStyle())
-                .hoverHint("Automatic subsoil\nChoose fill material from the terrain. Turn off to specify a block.")
+                if editing.brushModel.terrainUsesSubsoil {
+                    Toggle("Automatic subsoil", isOn: $editing[dynamicMember: \.brushModel.terrainAutomaticSubsoil])
+                        .toggleStyle(PixelToggleStyle())
+                        .hoverHint("Automatic subsoil\nChoose fill material from the terrain. Turn off to specify a block.")
+                }
                 Toggle("Move with terrain", isOn: $editing[dynamicMember: \.brushModel.moveWithTerrain])
                     .toggleStyle(PixelToggleStyle())
                     .hoverHint(
@@ -56,7 +56,7 @@ struct TerrainBrushPanel: View {
                         title: "Level behavior", selection: $editing[dynamicMember: \.brushModel.terrainLevelMode],
                         values: [TerrainLevelMode.both, .cut, .fill], label: { $0.rawValue })
                 }
-                if !editing.brushModel.terrainFill.isEmpty {
+                if editing.brushModel.terrainUsesSubsoil && !editing.brushModel.terrainAutomaticSubsoil {
                     ResourcePicker(identifier: $editing[dynamicMember: \.brushModel.terrainFill], materials: editing.exportMaterials, kind: "block")
                 }
             }
@@ -69,11 +69,13 @@ struct TerrainBrushPanel: View {
         return editing.preview != nil ? "Apply or cancel the current preview first" : nil
     }
 
-    private func number(_ title: String, value: Binding<Int>, range: ClosedRange<Int>, axis: Int? = nil, detail: String) -> some View {
+    private func number(
+        _ title: String, value: Binding<Int>, range: ClosedRange<Int>, axis: Int? = nil, units: String = "blocks", detail: String
+    ) -> some View {
         HStack(spacing: Appearance.grid * 2) {
             Text(title).font(Appearance.note).frame(width: 104, alignment: .leading)
             PixelIntegerStepper(title, value: value, range: range, axis: axis, detail: detail)
-            Text("blocks").font(Appearance.note)
+            Text(units).font(Appearance.note)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
 }

@@ -35,3 +35,18 @@ Native StructureTemplate 1.21.1 загружает сохранённые фай
 Save/Undo/Redo. Три остановки компиляции исправляли только новые тесты; уже
 пройденный Debug-пакет не повторялся после правки Shell-теста. Код Document
 не менялся между попытками; границы и команды сохранены в отчёте.
+
+28.11. При Paste только сущностей исходная рамка сохраняет привязку.
+Раньше её верхняя грань могла остановить допустимую вставку, а лишние
+колонки попадали в Preview и рост Isolate. Document теперь использует
+позиции корней для проверки высоты и роста. Preview собирает окружение
+в местах размещения этих деревьев.
+
+Пакетный набор прошёл 43/43 на неизменном снимке. Проверены Preview, Apply и Undo
+на Y=318, у границы Isolate и при росте за неё, а также колонки чтения,
+координаты и typed NBT корня и пассажира. PID 86142, SHA-256 снимка
+`25baea80e5d92b2546ce770e108ec8b276177ba0c671077d21c6008ba6d15af9`.
+
+```sh
+./dev test EntityColumnPreviewWorkflowTests ExternalEntityPlacementLimitsTests EntityStructureGrowthTests BlockEditKernelTests CopyContentOwnershipTests PreparedPlacementCommandTests StampPreviewContinuityTests ExternalEntityPlacementBugTests/testInsideAndExplicitBlocksOnlyControlsKeepTheSameSaveHistory --package-build-system native
+```

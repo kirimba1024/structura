@@ -68,22 +68,37 @@ struct PaintWorkspace: View {
     private var paintMaterial: some View {
         HStack(spacing: Appearance.grid) {
             let identifier = editing.materialModel.blockIdentifier
+            let expression = editing.materialModel.filterExpression
             ResourceIcon(identifier, kind: "block", materials: editing.exportMaterials, side: Appearance.controlHeight)
             Text(ObjectNames.display(identifier.components(separatedBy: "[")[0])).font(Appearance.note).lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading).hoverHint("Paint material\n" + identifier)
-            if !editing.materialModel.filterExpression.isEmpty {
+            if !expression.isEmpty {
+                let summary = conditionSummary(expression)
+                Text(summary).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1)
+                    .hoverHint("Paint destination condition\n" + summary)
                 IconActionButton(
                     "xmark", title: "Clear Paint conditions",
-                    detail: "Current condition: " + editing.materialModel.filterExpression + "\nClick to allow every destination block.", selected: true,
+                    detail: "Current condition: " + expression + "\nClick to allow every destination block.", selected: true,
                     disabledReason: editing.busy || editing.preview != nil || editing.brushModel.strokeActive ? "Finish the current edit first" : nil
                 ) { editing.materialModel.filterExpression = "" }
             }
         }.frame(height: Appearance.controlHeight)
     }
 
+    private func conditionSummary(_ expression: String) -> String {
+        guard expression.utf8.prefix(257).count <= 256 else { return "Conditions active" }
+        return switch try? BlockExpression.predicate(expression) {
+        case .name(let name): "Only " + ObjectNames.display(name)
+        case .air: "Air only"
+        case .solid: "Non-air only"
+        case .some(.any): "Any block"
+        case nil: "Check conditions"
+        default: "Conditions active"
+        }
+    }
+
     private var paintSettings: some View {
         VStack(alignment: .leading, spacing: Appearance.grid * 2) {
-            BlockStateFields(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier], materials: editing.exportMaterials)
             HStack(spacing: Appearance.grid) {
                 Text("Build plane Y").font(Appearance.note)
                 PixelIntegerField(
@@ -96,6 +111,7 @@ struct PaintWorkspace: View {
                 expression: $editing[dynamicMember: \.materialModel.filterExpression], materials: editing.exportMaterials,
                 reference: editing.materialModel.blockIdentifier, title: "Paint destination blocks"
             )
+            BlockStateFields(identifier: $editing[dynamicMember: \.materialModel.blockIdentifier], materials: editing.exportMaterials)
         }.disabled(
             reason: editing.busy || editing.fileBusy
                 ? "Wait for the current operation to finish"

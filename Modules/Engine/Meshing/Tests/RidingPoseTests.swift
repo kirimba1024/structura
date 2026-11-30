@@ -51,8 +51,6 @@ final class RidingPoseTests: XCTestCase {
         }
         struct Sample: Decodable {
             let profile: String
-            let seconds: Double
-            let walk: Bool
             let parts: [String: [Float]]
         }
         let version: String
@@ -65,20 +63,19 @@ final class RidingPoseTests: XCTestCase {
         }
     }
 
-    func testPassengerIdleAndWalkMatchNativeModelsAndLivingVehicleYaw() throws {
+    func testPassengerHeadAndBodyMatchNativeLivingVehicleYaw() throws {
         let capture = try JSONDecoder().decode(
             Capture.self, from: Data(contentsOf: TestResources.repositoryURL("Modules/Engine/Meshing/Tests/Fixtures/NativeRidingPose.json")))
         XCTAssertEqual(capture.version, "1.21.1")
         XCTAssertEqual(capture.clientSHA256, "499f6897d1837516680f3114072d8106e11c9adcd933fe5cf051b551089b0c99")
         XCTAssertEqual(capture.profiles.count, 84)
-        XCTAssertEqual(capture.samples.count, 672)
+        XCTAssertEqual(capture.samples.count, 84)
         let models = try XCTUnwrap(TestResources.java1211Materials().objects)
         var maximumAngle = 0.0
         var maximumPosition: Float = 0
         var comparisons = 0
         for (name, profile) in capture.profiles {
-            let samples = capture.samples.filter { $0.profile == name }
-            for walk in [false, true] { XCTAssertEqual(Set(samples.filter { $0.walk == walk }.map(\.seconds)), [0, 0.25, 1, 5]) }
+            let sample = try XCTUnwrap(capture.samples.first { $0.profile == name })
             let root = try XCTUnwrap(models.parts[try XCTUnwrap(models.creatures[profile.kind]).layer])
             let data = profile.data
             let encoded = try NBTWriter.encode(data)
@@ -88,41 +85,34 @@ final class RidingPoseTests: XCTestCase {
             let appearance = try XCTUnwrap(EntityAppearance(entity, models: models))
             XCTAssertEqual(appearance.bodyYaw, profile.bodyYaw, accuracy: 0.0001, name)
             XCTAssertEqual(appearance.headYaw, profile.headYaw, accuracy: 0.0001, name)
-            XCTAssertEqual(EntityAnimationClips.available(entity, models: models).contains(.walk), !EntityModelParts.isIllager(data), name)
             if profile.kind == "piglin", profile.off, profile.count > 0 {
-                XCTAssertEqual(EntityHeadPose.read(entity, models: models), .unavailable(.nativeAnimation))
+                XCTAssertEqual(EntityHeadPose.read(entity, models: models), .unavailable(.modelPose))
             } else {
                 XCTAssertNotNil(EntityHeadPose.read(entity, models: models).range, name)
             }
-            for sample in samples {
-                func actual(_ path: String) throws -> simd_float4x4 {
-                    let key = path.split(separator: "/").last.map(String.init) ?? ""
-                    let anchor = try XCTUnwrap(ArticulatedModel.anchor(root, name: key, data: data, riding: true, headYaw: appearance.headYaw))
-                    let motion = ArticulatedModel.motion(root, name: key, data: data, riding: true, headYaw: appearance.headYaw)
-                    if let motion { XCTAssertEqual(EntityMotion.sample(motion, at: sample.seconds, clip: .still), .identity) }
-                    return (motion.map { EntityMotion.sample($0, at: sample.seconds, clip: sample.walk ? .walk : .idle).matrix } ?? matrix_identity_float4x4)
-                        * anchor
+            func actual(_ path: String) throws -> simd_float4x4 {
+                let key = path.split(separator: "/").last.map(String.init) ?? ""
+                return try XCTUnwrap(ArticulatedModel.anchor(root, name: key, data: data, riding: true, headYaw: appearance.headYaw))
+            }
+            for (path, values) in sample.parts {
+                var local = try actual(path)
+                if !path.isEmpty { local = try actual(path.split(separator: "/").dropLast().joined(separator: "/")).inverse * local }
+                let expected = EntityPartTransform.local(values)
+                let delta = rotation(local) * rotation(expected).inverse
+                let angle = 2 * atan2(simd_length(delta.imag), abs(delta.real))
+                XCTAssertLessThanOrEqual(angle, 0.001, "\(name)/\(path)")
+                maximumAngle = max(maximumAngle, angle)
+                for axis in 0..<3 {
+                    let error = abs(local.columns.3[axis] - expected.columns.3[axis])
+                    XCTAssertLessThanOrEqual(error, 0.003, "\(name)/\(path)")
+                    maximumPosition = max(maximumPosition, error)
                 }
-                for (path, values) in sample.parts {
-                    var local = try actual(path)
-                    if !path.isEmpty { local = try actual(path.split(separator: "/").dropLast().joined(separator: "/")).inverse * local }
-                    let expected = EntityPartTransform.local(values)
-                    let delta = rotation(local) * rotation(expected).inverse
-                    let angle = 2 * atan2(simd_length(delta.imag), abs(delta.real))
-                    XCTAssertLessThanOrEqual(angle, 0.001, "\(name)/\(path) at \(sample.seconds), walk \(sample.walk)")
-                    maximumAngle = max(maximumAngle, angle)
-                    for axis in 0..<3 {
-                        let error = abs(local.columns.3[axis] - expected.columns.3[axis])
-                        XCTAssertLessThanOrEqual(error, 0.003, "\(name)/\(path)")
-                        maximumPosition = max(maximumPosition, error)
-                    }
-                    comparisons += 1
-                }
+                comparisons += 1
             }
             XCTAssertEqual(try NBTWriter.encode(entity.data), encoded)
         }
         print(
-            "STRUCTURA_RIDING_POSE=profiles=84,samples=672,comparisons=\(comparisons),maximum_angle_rad=\(maximumAngle),maximum_position=\(maximumPosition)")
+            "STRUCTURA_RIDING_POSE=profiles=84,samples=84,comparisons=\(comparisons),maximum_angle_rad=\(maximumAngle),maximum_position=\(maximumPosition)")
     }
 
     func testWorldPreviewPickingAndDetachedCopyUseTheSameSavedPassengerPosition() throws {
@@ -137,7 +127,7 @@ final class RidingPoseTests: XCTestCase {
         XCTAssertNotEqual(key, try EntityTree.renderKey(detached))
         let column = ChunkColumn(address: .init(x: 0, z: 0), dataVersion: 3955, sections: [:], sourceBytes: 0, fingerprint: 0, entities: [rider])
         let source = TerrainPacket(address: column.address, opaque: [], translucent: [], minimumY: 0, maximumY: 0, sourceFingerprint: 0, approximateStates: [])
-        let packet = try ObjectMesher(library: XCTUnwrap(materials.objects), materials: materials).attach(to: source, column: column, animate: true)
+        let packet = try ObjectMesher(library: XCTUnwrap(materials.objects), materials: materials).attach(to: source, column: column)
         let mesh = try SurfaceMesh.build(entity: rider, materials: materials)
         XCTAssertEqual(packet.objects.count, mesh.faces.count)
         for (object, face) in zip(packet.objects, mesh.faces) {
@@ -152,7 +142,7 @@ final class RidingPoseTests: XCTestCase {
         XCTAssertNotNil(shape.intersection(origin: center + SIMD3(0, 0, -5), direction: SIMD3(0, 0, 1)))
         let label = try XCTUnwrap(shape.labelAnchor)
         let shownLabel = try XCTUnwrap(preview.shape?.labelAnchor)
-        XCTAssertEqual(label.position(at: 5, clip: .walk), shownLabel.position(at: 5, clip: .walk))
+        XCTAssertEqual(label.position, shownLabel.position)
         let standing = try SurfaceMesh.build(entity: detached, materials: materials)
         XCTAssertNotEqual(mesh.faces.map { Array($0.points) }, standing.faces.map { Array($0.points) })
         let encoded = try NBTWriter.encode(child)
@@ -201,11 +191,6 @@ final class RidingPoseTests: XCTestCase {
             XCTAssertEqual(RidingPose.bodyYaw(entity, livingVehicle: false), Float(yaw), accuracy: 0.0001)
         }
         let models = try XCTUnwrap(materials.objects)
-        let carrying = NBT.compound(["id": .string("minecraft:enderman"), "carriedBlockState": .compound(["Name": .string("minecraft:stone")])])
-        let seated = WorldEntity(id: "minecraft:enderman", position: .zero, yaw: 0, data: carrying, vehicle: .init(id: "minecraft:horse", yaw: 0))
-        XCTAssertFalse(EntityAnimationClips.available(seated, models: models).contains(.walk))
-        let standing = WorldEntity(id: seated.id, position: .zero, yaw: 0, data: carrying)
-        XCTAssertTrue(EntityAnimationClips.available(standing, models: models).contains(.walk))
         let root = try XCTUnwrap(models.parts["ARMOR_STAND"])
         let pose = NBT.list(type: 5, [.float(20), .float(30), .float(40)])
         let data = NBT.compound(["id": .string("minecraft:armor_stand"), "Pose": .compound(["Head": pose, "RightLeg": pose, "LeftArm": pose])])

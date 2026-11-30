@@ -159,13 +159,12 @@ import XCTest
 }
 
 @MainActor final class StructureCollectionDemandTests: XCTestCase {
-    func testResourceWarningsAreReportedOnceAndNewReasonsReuseReadyPictures() async throws {
+    func testChangingResourceWarningsReusesReadyPictures() async throws {
         let fixture = try CollectionFixture(count: 1)
         defer { fixture.remove() }
         let probe = PreviewProbe()
-        var issues: [String] = []
         let collection = StructureCollection(
-            store: CollectionNotesStore(directory: fixture.notes), work: .inventory, report: { issues.append($0) }, loader: probe.render)
+            store: CollectionNotesStore(directory: fixture.notes), work: .inventory, loader: probe.render)
         collection.load(fixture.folder)
         await collection.waitUntilIdle()
         let first = warningMaterials(["Missing texture uses a fallback", "Missing texture uses a fallback"])
@@ -175,7 +174,6 @@ import XCTest
         await collection.waitUntilIdle()
         let thumbnail = try XCTUnwrap(collection.previews[entry.id])
         XCTAssertNotNil(thumbnail.image)
-        XCTAssertEqual(issues, ["Collection textures: Missing texture uses a fallback"])
         XCTAssertEqual(probe.calls, 1)
         collection.setMaterials(first)
         let updated = warningMaterials(["Missing texture uses a fallback", "Native surface rules are unavailable"])
@@ -184,31 +182,8 @@ import XCTest
         collection.setMaterials(updated)
         collection.show(entry.id)
         await collection.waitUntilIdle()
-        XCTAssertEqual(issues, ["Collection textures: Missing texture uses a fallback", "Collection textures: Native surface rules are unavailable"])
         XCTAssertEqual(probe.calls, 1)
         XCTAssertEqual(collection.previews[entry.id]?.id, thumbnail.id)
-        collection.suspend()
-    }
-
-    func testResourceWarningsAreBoundedWithoutSuppressingSuccessfulPictures() async throws {
-        let fixture = try CollectionFixture(count: 1)
-        defer { fixture.remove() }
-        var issues: [String] = []
-        let probe = PreviewProbe()
-        let collection = StructureCollection(
-            store: CollectionNotesStore(directory: fixture.notes), work: .inventory, report: { issues.append($0) }, loader: probe.render)
-        collection.load(fixture.folder)
-        await collection.waitUntilIdle()
-        let materials = warningMaterials((0..<200).map { "Resource warning \($0)" })
-        collection.setMaterials(materials)
-        collection.setMaterials(materials)
-        collection.show(try XCTUnwrap(collection.pageEntries.first?.id))
-        await collection.waitUntilIdle()
-        XCTAssertEqual(issues.count, 128)
-        XCTAssertEqual(issues.first, "Collection textures: Resource warning 0")
-        XCTAssertEqual(issues.last, "Collection textures: Resource warning 127")
-        XCTAssertEqual(probe.calls, 1)
-        XCTAssertNotNil(collection.previews.values.first?.image)
         collection.suspend()
     }
 
@@ -222,7 +197,7 @@ import XCTest
             loader: { entry, _, _ in
                 calls.withLock { $0.append(entry.id) }
                 if calls.withLock({ $0.count }) == 1 { _ = gate.wait(timeout: .now() + 3) }
-                return CollectionThumbnail(image: nil, size: SIMD3(1, 1, 1), message: "")
+                return CollectionThumbnail(image: nil, size: SIMD3(1, 1, 1))
             })
         collection.setMaterials(try TestResources.materials())
         collection.load(fixture.folder)
@@ -285,6 +260,8 @@ import XCTest
         await collection.waitUntilIdle()
         XCTAssertFalse(collection.saving)
         XCTAssertTrue(collection.canMark)
+        XCTAssertTrue(collection.marksAvailable)
+        XCTAssertTrue(collection.canFilterByReview)
         XCTAssertFalse(collection.notesFailure.isEmpty)
         XCTAssertTrue(collection.notes.isEmpty)
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
@@ -346,6 +323,78 @@ import XCTest
         collection.suspend()
     }
 
+    func testReturningToTheSamePageRerendersOnlyChangedFilesAndResources() async throws {
+        let fixture = try CollectionFixture(count: 123)
+        defer { fixture.remove() }
+        let file = fixture.files[60]
+        let root = try StructureFormat.root(CollectionFixture.value, spongeVersion: nil)
+        guard case .compound(var changedRoot) = root else { throw WorldError.invalid("Invalid collection test structure") }
+        let changedVersion = CollectionFixture.value.dataVersion + 1
+        changedRoot["DataVersion"] = .int(Int32(changedVersion))
+        let original = try NBTWriter.encode(root)
+        let replacement = try NBTWriter.encode(.compound(changedRoot))
+        XCTAssertEqual(original.count, replacement.count)
+        let date = Date(timeIntervalSince1970: 1_760_000_000)
+        try original.write(to: file)
+        try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: file.path)
+        let calls = Mutex<[String]>([])
+        let collection = StructureCollection(
+            store: CollectionNotesStore(directory: fixture.notes), work: .inventory,
+            loader: { entry, materials, check in
+                calls.withLock { $0.append(entry.id) }
+                return try StructureCollectionPreview.render(entry, materials, check)
+            })
+        defer { collection.suspend() }
+        collection.setMaterials(try TestResources.materials())
+        collection.load(fixture.folder)
+        await collection.waitUntilIdle()
+        collection.page(1)
+        let page = Array(collection.pageEntries.prefix(3))
+        let changed = try XCTUnwrap(page.first)
+        let retained = try XCTUnwrap(page.dropFirst().first)
+        let removed = try XCTUnwrap(page.last)
+        XCTAssertEqual(changed.file, file)
+        for entry in page { collection.show(entry.id) }
+        await collection.waitUntilIdle()
+        let firstPictures = collection.previews.mapValues(\.id)
+        XCTAssertEqual(calls.withLock { $0 }, page.map(\.id))
+        XCTAssertNotNil(collection.previews[changed.id]?.image)
+        let revision = collection.revision
+
+        collection.suspend()
+        collection.load(fixture.folder)
+        XCTAssertEqual(collection.previews.mapValues(\.id), firstPictures)
+        for entry in page { collection.show(entry.id) }
+        await collection.waitUntilIdle()
+        XCTAssertEqual(collection.pageIndex, 1)
+        XCTAssertEqual(collection.previews.mapValues(\.id), firstPictures)
+        XCTAssertEqual(calls.withLock { $0 }, page.map(\.id))
+        XCTAssertFalse(collection.accepts(changed, revision: revision))
+        XCTAssertTrue(collection.accepts(changed, revision: collection.revision))
+
+        try replacement.write(to: file, options: .atomic)
+        try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: file.path)
+        try FileManager.default.removeItem(at: removed.file)
+        collection.refresh()
+        await collection.waitUntilIdle()
+        let current = try XCTUnwrap(collection.pageEntries.first)
+        XCTAssertEqual(current.id, changed.id)
+        XCTAssertEqual(current.bytes, changed.bytes)
+        XCTAssertEqual(current.modified, changed.modified)
+        XCTAssertFalse(collection.accepts(changed, revision: collection.revision))
+        XCTAssertTrue(collection.accepts(current, revision: collection.revision))
+        XCTAssertEqual(collection.previews[changed.id]?.sourceDataVersion, changedVersion)
+        XCTAssertNotEqual(collection.previews[changed.id]?.id, firstPictures[changed.id])
+        XCTAssertEqual(collection.previews[retained.id]?.id, firstPictures[retained.id])
+        XCTAssertNil(collection.previews[removed.id])
+        XCTAssertEqual(calls.withLock { $0 }, page.map(\.id) + [changed.id])
+
+        collection.setMaterials(warningMaterials([]))
+        await collection.waitUntilIdle()
+        XCTAssertNotEqual(collection.previews[retained.id]?.id, firstPictures[retained.id])
+        XCTAssertEqual(calls.withLock { $0 }, page.map(\.id) + [changed.id, changed.id, retained.id])
+    }
+
     func testSwitchingFoldersRejectsLateThumbnailsAndRefreshKeepsFiltersAndPage() async throws {
         let first = try CollectionFixture(count: 121)
         let second = try CollectionFixture(count: 121)
@@ -361,7 +410,7 @@ import XCTest
             loader: { entry, _, _ in
                 calls.withLock { $0.append(entry.file.path) }
                 if entry.file.path.hasPrefix(firstRoot + "/") { _ = gate.wait(timeout: .now() + 3) }
-                return CollectionThumbnail(image: nil, size: SIMD3(1, 1, 1), message: entry.file.path)
+                return CollectionThumbnail(image: nil, size: SIMD3(1, 1, 1), note: entry.file.path)
             })
         collection.setMaterials(try TestResources.materials())
         collection.load(first.folder)
@@ -380,7 +429,11 @@ import XCTest
         collection.query = "structure"
         collection.page(1)
         let revision = collection.revision
+        let page = collection.pageEntries
         collection.refresh()
+        XCTAssertTrue(collection.loading)
+        XCTAssertEqual(collection.pageEntries, page)
+        XCTAssertFalse(collection.accepts(try XCTUnwrap(page.first), revision: collection.revision))
         await collection.waitUntilIdle()
         XCTAssertEqual(collection.query, "structure")
         XCTAssertEqual(collection.pageIndex, 1)
@@ -403,6 +456,8 @@ import XCTest
         await collection.waitUntilIdle()
         XCTAssertEqual(collection.matches.count, 1)
         XCTAssertFalse(collection.canMark)
+        XCTAssertFalse(collection.marksAvailable)
+        XCTAssertFalse(collection.canFilterByReview)
         XCTAssertFalse(collection.notesFailure.isEmpty)
         collection.mark(CollectionNote(review: .good), for: try XCTUnwrap(collection.matches.first).id)
         await collection.waitUntilIdle()

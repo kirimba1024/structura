@@ -43,7 +43,7 @@ package final class EntityColumnIndex: Sendable {
         var upper = SIMD3<Float>(repeating: -.infinity)
         for range in packet.entityRanges {
             for quad in packet.objects[range.quads] {
-                let bounds = EntityDisplay.bounds(quad, motions: packet.motions)
+                let bounds = EntityDisplay.bounds(quad, billboards: packet.billboards)
                 lower = min(lower, bounds.lower)
                 upper = max(upper, bounds.upper)
             }

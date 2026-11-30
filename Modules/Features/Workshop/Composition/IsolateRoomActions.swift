@@ -15,9 +15,7 @@ struct IsolateRoomActions: View {
                 CommandIcon.openStructure.symbol, title: "Open structure in Isolate",
                 detail: "Open a structure file in this room. Existing unsaved work is resolved before replacement."
             ) { session.workshop.openFile() }
-            IconActionButton(
-                CommandIcon.structures.symbol, title: "Structure collection", detail: "Browse your structure folder and open a chosen file in Isolate."
-            ) {
+            IconActionButton(CommandIcon.structures.symbol, title: "Structures", detail: "Browse your structure folder and open a chosen file in Isolate.") {
                 session.workshop.browseCollection()
             }
         }.disabled(session.workshop.busy)

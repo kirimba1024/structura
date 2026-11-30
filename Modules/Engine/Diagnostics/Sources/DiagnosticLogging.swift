@@ -13,7 +13,8 @@ package enum DiagnosticLogging {
         return operation()
     }
 
-    package static func issue(_ message: String, code: String) {
-        logger.error("Operation issue [\(code,privacy: .public)]: \(message,privacy: .private)")
+    package static func issue(_ message: String, code: String, warning: Bool = false) {
+        let kind = warning ? "warning" : "issue"
+        logger.log(level: warning ? .default : .error, "Operation \(kind,privacy: .public) [\(code,privacy: .public)]: \(message,privacy: .private)")
     }
 }

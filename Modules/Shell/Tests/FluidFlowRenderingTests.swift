@@ -103,7 +103,7 @@ final class FluidFlowRenderingTests: XCTestCase {
             let ready = try await renderer.prepareModel(model)
             let focus = SIMD3<Float>(8.5, 8.5, 8.5)
             let frame = ModelFrame(
-                texture: texture, eye: SIMD3<Float>(camera.position), center: focus, aspect: 1, animatedTextures: false, animatedEntities: false, time: 0)
+                texture: texture, eye: SIMD3<Float>(camera.position), center: focus, aspect: 1, animatedTextures: false, time: 0)
             await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
                 Task { await renderer.drawModel(frame, model: ready, onFailure: { XCTFail($0) }) { done.resume() } }
             }

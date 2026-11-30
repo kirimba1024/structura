@@ -1,10 +1,14 @@
 import AppKit
 import Assets
+import DataEditing
 import Document
 import Editing
 import Formats
 import Jigsaw
 import JigsawCore
+import PixelUI
+import SwiftUI
+import Synchronization
 import TestSupport
 import WorldFiles
 import WorldModel
@@ -77,6 +81,88 @@ import XCTest
         }
     }
 
+    func testPlayerFieldsUseTheSharedSaveAndRefreshTheModelAfterWriting() async throws {
+        let scenario = try PlayerSaveScenario(nested: false, rich: true)
+        defer { scenario.remove() }
+        let attempts = Mutex(0)
+        let players = PlayerSession(write: { player, _ in
+            let attempt = attempts.withLock { count in
+                count += 1
+                return count
+            }
+            if attempt == 1 { throw WorldError.invalid("The test profile write was refused") }
+            return try PlayerStorage.save(player, player.player)
+        })
+        let session = DocumentSession(
+            options: try LaunchOptions(["--no-cache", "--logs", scenario.world.appendingPathComponent("logs").path]), players: players)
+        session.open(scenario.world, preparedMaterials: try TestResources.java1211Materials())
+        await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing, session.details)
+        await players.loadIfNeeded()
+        session.openPlayerDataEditor(tab: .nbt)
+        let context = try XCTUnwrap(session.activeDataContext)
+        session.showPlayer(scenario.player)
+        await session.waitForPlayerGeometry()
+        XCTAssertEqual(session.scenePlayer.displayed?.player["CustomPlayer"], .long(42))
+
+        let panel = NSHostingView(rootView: DataWorkspace(session: session, editing: editing, players: players, context: context))
+        panel.frame = CGRect(x: 0, y: 0, width: 476, height: 450)
+        let toolbar = NSHostingView(rootView: ActionBar(session: session))
+        toolbar.frame = CGRect(x: 0, y: 0, width: ActionBar.width, height: 36)
+        func hints(_ view: NSView) -> [String] {
+            if let hint = (view as? HoverHintTarget)?.accessibilityHelp() { return [hint] }
+            return view.subviews.flatMap(hints)
+        }
+        let saveTitle = "Save player · ⌘S\n"
+        await waitForLayout(panel, when: { hints(panel).contains { $0.hasPrefix("Update player preview\n") } })
+        XCTAssertFalse(hints(panel).contains { $0.hasPrefix(saveTitle) })
+        await waitForLayout(toolbar, when: { hints(toolbar).contains { $0.hasPrefix(saveTitle) } })
+
+        let path = try NBTPath("CustomPlayer")
+        let changed = try path.replacing(in: scenario.player.player, with: .long(43))
+        let input = try SNBT.encode(changed)
+        players.text = input
+        let previewGeneration = session.playerData.generation
+        EditorCommand.save.perform(in: session)
+        await session.waitForDataAcceptance()
+        XCTAssertEqual(attempts.withLock { $0 }, 1)
+        XCTAssertTrue(players.status.contains("test profile write was refused"), players.status)
+        XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
+        XCTAssertEqual(players.text, input)
+        XCTAssertEqual(players.acceptedData(for: scenario.player.id)?.player.player, changed)
+        XCTAssertEqual(session.activeDataContext?.id, context.id)
+        XCTAssertEqual(session.activeDataContext?.tab, .nbt)
+        XCTAssertEqual(session.playerData.generation, previewGeneration)
+        XCTAssertEqual(session.scenePlayer.displayed?.player["CustomPlayer"], .long(42))
+
+        let menus = ApplicationMenu(session: session)
+        let file = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu)
+        let shortcut = try XCTUnwrap(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0, windowNumber: 0,
+                context: nil, characters: "s", charactersIgnoringModifiers: "s", isARepeat: false, keyCode: 1))
+        file.update()
+        XCTAssertTrue(file.performKeyEquivalent(with: shortcut))
+        await session.waitForDataAcceptance()
+        XCTAssertEqual(attempts.withLock { $0 }, 2)
+        XCTAssertEqual(try PlayerStorage.list(scenario.world).first?.player, changed)
+        XCTAssertEqual(session.scenePlayer.displayed?.player["CustomPlayer"], .long(43))
+
+        let next = try path.replacing(in: changed, with: .long(44))
+        players.text = try SNBT.encode(next)
+        file.update()
+        let save = try XCTUnwrap(file.item(withTitle: "Save player"))
+        _ = save.target?.perform(try XCTUnwrap(save.action), with: save)
+        await session.waitForDataAcceptance()
+        XCTAssertEqual(attempts.withLock { $0 }, 3)
+        XCTAssertEqual(try PlayerStorage.list(scenario.world).first?.player, next)
+        XCTAssertEqual(session.scenePlayer.displayed?.player["CustomPlayer"], .long(44))
+        XCTAssertEqual(session.activeDataContext?.id, context.id)
+        XCTAssertEqual(session.activeDataContext?.tab, .nbt)
+        XCTAssertEqual(session.playerData.generation, previewGeneration)
+        await session.shutdown()
+    }
+
     func testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument() async throws {
         for pendingInput in [false, true] {
             let profile = try PlayerSaveScenario(nested: false, rich: true)
@@ -118,6 +204,7 @@ import XCTest
             XCTAssertFalse(editing.hasUnsavedChanges)
             XCTAssertEqual(try Data(contentsOf: profile.file), profile.original)
             XCTAssertEqual(session.players.text, playerText)
+            XCTAssertFalse(session.players.hasUnsavedChanges(for: profile.player.id))
             XCTAssertTrue(session.players.hasUnacceptedInput(for: profile.player.id))
             XCTAssertEqual(session.players.hasPendingInput(for: profile.player.id), pendingInput)
             let savedBytes = try Data(contentsOf: fixture.file)

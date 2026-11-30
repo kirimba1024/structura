@@ -2,31 +2,46 @@ import DataEditing
 import DataUI
 import Document
 import Formats
+import Observation
 import PixelUI
 import SwiftUI
 import WorldModel
+
+@Observable @MainActor final class PlayerMoveInput {
+    var expanded = false
+    var coordinates = ["", "", ""]
+    var dimension = "minecraft:overworld"
+    var entered = false
+    var message = ""
+    var owner: PlayerSupportRequest?
+
+    func reset(from player: PlayerData?) {
+        coordinates = player?.position.map { [String($0.x), String($0.y), String($0.z)] } ?? ["", "", ""]
+        dimension = player?.dimension ?? "minecraft:overworld"
+        entered = false
+        message = ""
+    }
+}
 
 struct PlayerSupportPanel: View {
     @Bindable var session: DocumentSession
     @ObservedObject var players: PlayerSession
     let id: String
-    @State private var expanded = false
-    @State private var coordinates = ["", "", ""]
-    @State private var dimension = "minecraft:overworld"
-    @State private var entered = false
+    @State private var input: PlayerMoveInput
     @State private var death: PlayerDestination?
     @State private var deathNote = "Reading the last death location…"
-    @State private var message = ""
-    @State private var inputOwner: PlayerSupportRequest?
 
-    init(session: DocumentSession, players: PlayerSession, id: String) {
+    init(session: DocumentSession, players: PlayerSession, id: String, input: PlayerMoveInput? = nil) {
         self.session = session
         self.players = players
         self.id = id
-        _inputOwner = State(initialValue: players.supportRequest(for: id))
-        if let player = players.documentData(for: id), let position = player.position {
-            _coordinates = State(initialValue: [position.x, position.y, position.z].map { String($0) })
-            _dimension = State(initialValue: player.dimension)
+        if let input {
+            _input = State(initialValue: input)
+        } else {
+            let input = PlayerMoveInput()
+            input.owner = players.supportRequest(for: id)
+            input.reset(from: players.documentData(for: id))
+            _input = State(initialValue: input)
         }
     }
 
@@ -37,29 +52,27 @@ struct PlayerSupportPanel: View {
     }
     private var readOnly: Bool { players.documentData(for: id)?.canSave != true }
     private var dimensions: [String] {
-        Array(Set(session.dimensions.map(\.id) + ["minecraft:overworld", "minecraft:the_nether", "minecraft:the_end", dimension])).sorted()
+        Array(Set(session.dimensions.map(\.id) + ["minecraft:overworld", "minecraft:the_nether", "minecraft:the_end", input.dimension])).sorted()
     }
 
     var body: some View {
-        PixelActionGroup {
-            IconActionButton(
-                "move.3d", title: "Move player",
-                detail: "Choose a destination in a fixed form, then accept it in this profile's memory. Save player writes the profile.", enabled: !readOnly
-            ) { expanded.toggle() }.frame(width: Appearance.controlHeight)
-                .hintPopover(isPresented: $expanded) { controls.padding(8).frame(width: 304).background(Appearance.paper).font(Appearance.note) }
-            IconActionButton(
-                CommandIcon.goTo.symbol, title: "Go to last death", detail: "Move the camera to the saved death location and open its dimension.\n" + deathNote,
-                disabledReason: death == nil ? deathNote : nil
-            ) { Task { await session.goToLastDeath(id: id) } }.frame(width: Appearance.controlHeight)
-            IconActionButton(
-                "clock.arrow.circlepath", title: "Restore items from backup",
-                detail:
-                    "Choose a player file, world folder or ZIP with the same DataVersion. Replaces these items in the draft; Undo is available. Save player writes the profile.",
-                enabled: !readOnly
-            ) {
-                session.restorePlayerInventory(id: id)
-            }.frame(width: Appearance.controlHeight)
-
+        VStack(alignment: .leading, spacing: Appearance.grid) {
+            PixelActionGroup {
+                TextActionButton(
+                    "Move player", symbol: "move.3d",
+                    detail: "Open or close the destination fields here. Apply move accepts the destination. Save player writes the profile.",
+                    disabledReason: readOnly ? "This profile is read only" : nil
+                ) {
+                    input.expanded.toggle()
+                    if !input.expanded { input.reset(from: players.documentData(for: id)) }
+                }
+                IconActionButton(
+                    CommandIcon.goTo.symbol, title: "Go to last death",
+                    detail: "Frame the saved death location. A different dimension opens its terrain.\n" + deathNote,
+                    disabledReason: death == nil ? deathNote : nil
+                ) { Task { await session.goToLastDeath(id: id) } }.frame(width: Appearance.controlHeight)
+            }
+            if input.expanded { movementControls }
         }.font(Appearance.note).frame(maxWidth: .infinity, alignment: .leading).disabled(unavailable)
             .task(id: request) { await refresh() }
     }
@@ -71,9 +84,9 @@ struct PlayerSupportPanel: View {
             PixelPicker(
                 title: "Destination dimension",
                 selection: Binding(
-                    get: { dimension },
+                    get: { input.dimension },
                     set: {
-                        dimension = $0
+                        input.dimension = $0
                         markEntered()
                     }), values: dimensions, label: { $0.hasPrefix("minecraft:") ? ObjectNames.display($0) : $0 }
             ).hoverHint("Destination dimension\nChoose the dimension for this move. Apply move accepts the destination in the profile; Save player writes it.")
@@ -81,9 +94,9 @@ struct PlayerSupportPanel: View {
                 title: "Destination",
                 values: { axis in
                     Binding(
-                        get: { coordinates[axis] },
+                        get: { input.coordinates[axis] },
                         set: {
-                            coordinates[axis] = $0
+                            input.coordinates[axis] = $0
                             markEntered()
                         })
                 },
@@ -102,25 +115,25 @@ struct PlayerSupportPanel: View {
                     detail: "Fill the destination from this player's saved last death location. The player stays unchanged until Apply move.",
                     disabledReason: death == nil ? deathNote : nil
                 ) { if let death { setDestination(death) } }.frame(width: Appearance.controlHeight)
-                IconActionButton(
-                    "checkmark", title: "Apply move",
-                    detail: "Change the profile's position and dimension in memory. Undo is available; Save player writes it.", enabled: !readOnly
-                ) { move() }.frame(width: Appearance.controlHeight)
+                TextActionButton(
+                    "Apply move", symbol: "checkmark",
+                    detail: "Change the profile's position and dimension in memory. Undo is available; Save player writes it.",
+                    disabledReason: readOnly ? "This profile is read only" : nil
+                ) { move() }
             }
-            if !message.isEmpty { Text(message).font(Appearance.note).lineLimit(2).hoverHint(message).frame(maxWidth: .infinity, alignment: .topLeading) }
+            if !input.message.isEmpty {
+                Text(input.message).font(Appearance.note).lineLimit(2).hoverHint(input.message).frame(maxWidth: .infinity, alignment: .topLeading)
+            }
         }.font(Appearance.body).frame(maxWidth: .infinity, alignment: .leading).disabled(unavailable)
     }
 
     private func refresh() async {
         guard !Task.isCancelled else { return }
         let request = self.request
-        if inputOwner?.scope != request.scope || inputOwner?.playerID != request.playerID {
-            entered = false
-            message = ""
-            inputOwner = request
-            let player = players.documentData(for: id)
-            coordinates = player?.position.map { [$0.x, $0.y, $0.z].map { String($0) } } ?? ["", "", ""]
-            dimension = player?.dimension ?? "minecraft:overworld"
+        if input.owner?.scope != request.scope || input.owner?.playerID != request.playerID {
+            input.expanded = false
+            input.owner = request
+            input.reset(from: players.documentData(for: id))
         }
         death = nil
         deathNote = "Reading the last death location…"
@@ -132,9 +145,9 @@ struct PlayerSupportPanel: View {
                 snapshot.death.map {
                     "Last death · \(ObjectNames.display($0.dimension)) · \(Int($0.position.x)), \(Int($0.position.y)), \(Int($0.position.z))"
                 } ?? snapshot.deathIssue ?? "No last death location is saved in this profile"
-            if !entered, let position = snapshot.position, let currentDimension = snapshot.dimension {
-                coordinates = [position.x, position.y, position.z].map { String($0) }
-                dimension = currentDimension
+            if !input.entered, let position = snapshot.position, let currentDimension = snapshot.dimension {
+                input.coordinates = [position.x, position.y, position.z].map { String($0) }
+                input.dimension = currentDimension
             }
         } catch is CancellationError {} catch {
             guard !Task.isCancelled, players.chosen == id, self.request == request else { return }
@@ -144,23 +157,26 @@ struct PlayerSupportPanel: View {
     }
 
     private func setDestination(_ destination: PlayerDestination) {
-        coordinates = [destination.position.x, destination.position.y, destination.position.z].map { String($0) }
-        dimension = destination.dimension
+        input.coordinates = [destination.position.x, destination.position.y, destination.position.z].map { String($0) }
+        input.dimension = destination.dimension
         markEntered()
     }
 
     private func markEntered() {
-        inputOwner = request
-        entered = true
+        input.owner = request
+        input.entered = true
     }
 
     private func move() {
         do {
-            let target = try PlayerSupport.destination(x: coordinates[0], y: coordinates[1], z: coordinates[2], dimension: dimension)
-            message = ""
+            let target = try PlayerSupport.destination(
+                x: input.coordinates[0], y: input.coordinates[1], z: input.coordinates[2], dimension: input.dimension)
+            input.message = ""
+            let owner = input.owner
             session.requestPlayerSupport(.move(target), id: id) { applied in
-                if applied { entered = false } else { message = players.status }
+                guard input.owner == owner else { return }
+                if applied { input.entered = false } else { input.message = players.status }
             }
-        } catch { message = error.localizedDescription }
+        } catch { input.message = error.localizedDescription }
     }
 }

@@ -3,8 +3,28 @@ import Foundation
 import WorldModel
 
 struct LootChance {
+    enum Probability {
+        case contextual
+        case conditional(Double)
+        case random(Double)
+        case unknown
+
+        var whenEligible: Double? {
+            switch self {
+            case .contextual: 1
+            case .conditional(let value), .random(let value): value
+            case .unknown: nil
+            }
+        }
+    }
+
     let values: [Float?]
     let fixed: Bool?
+
+    static func threshold(_ value: Float) -> Double {
+        let steps = 16_777_216.0
+        return ceil(Double(min(1, max(0, value))) * steps) / steps
+    }
     static func constant(_ raw: Any?, check: () throws -> Void) throws -> Float? {
         try check()
         if raw is NSNumber { return try scalar(raw, check: check) }

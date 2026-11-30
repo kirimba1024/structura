@@ -4,6 +4,10 @@ import Voxel
 import WorldModel
 
 package enum EntityModelParts {
+    static let humanoids: Set<String> = [
+        "enderman", "zombie", "husk", "drowned", "zombie_villager", "giant", "skeleton", "stray", "bogged", "wither_skeleton",
+        "piglin", "piglin_brute", "zombified_piglin", "player", "villager", "wandering_trader", "witch", "evoker", "vindicator", "pillager", "illusioner",
+    ]
     package static let horses: Set<String> = ["horse", "donkey", "mule", "skeleton_horse", "zombie_horse"]
     package static func followsHeadPose(_ name: String, data: NBT) -> Bool {
         if name == "hat" { return true }

@@ -20,17 +20,19 @@ package struct FragmentRecord: Codable, Sendable {
     }
 }
 
-package struct FragmentItem: Identifiable, Sendable {
+package struct FragmentItem: Identifiable, Sendable, Equatable {
     package let file: URL
     package let name: String
     package let legacy: Bool
     package let tags: [String]
+    package let attributes: CatalogFileAttributes?
     package var id: String { file.path }
-    package init(file: URL, name: String, legacy: Bool, tags: [String] = []) {
+    package init(file: URL, name: String, legacy: Bool, tags: [String] = [], attributes: CatalogFileAttributes? = nil) {
         self.file = file
         self.name = name
         self.legacy = legacy
         self.tags = tags
+        self.attributes = attributes
     }
 }
 
@@ -48,6 +50,7 @@ package enum FragmentLibrary {
     }
 
     package static let itemLimit = 20_000
+    private static let nativeKeys = CatalogFileAttributes.keys.union([.isRegularFileKey, .isSymbolicLinkKey])
     package static var directory: URL {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/Structura/Fragments")
     }
@@ -57,8 +60,20 @@ package enum FragmentLibrary {
         try catalog(at: directory, legacy: legacy).items
     }
 
-    package static func catalog(at directory: URL = directory, legacy: URL = legacyDirectory, check: () throws -> Void = {}) throws -> FileCatalog<FragmentItem>
-    {
+    package static func catalog(
+        at directory: URL = directory, legacy: URL = legacyDirectory, reusing previous: [FragmentItem] = [],
+        check: () throws -> Void = {}
+    ) throws -> FileCatalog<FragmentItem> {
+        try catalog(
+            at: directory, legacy: legacy, reusing: previous,
+            readNative: { try BoundedFile.map($0, limit: IOLimits.structureBytes, reason: "Fragment record exceeds 64 MiB") },
+            check: check)
+    }
+
+    static func catalog(
+        at directory: URL, legacy: URL, reusing previous: [FragmentItem], readNative: (URL) throws -> Data, check: () throws -> Void = {}
+    ) throws -> FileCatalog<FragmentItem> {
+        let previousByPath = Dictionary(previous.lazy.filter { !$0.legacy }.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var result = FileCatalog<FragmentItem>()
         let native = try FileCatalog<URL>.directory(directory, limit: itemLimit, check: check)
         result.issues += native.issues
@@ -66,10 +81,17 @@ package enum FragmentLibrary {
         for file in native.items where file.pathExtension == "json" {
             try check()
             do {
-                let bytes = try BoundedFile.map(file, limit: IOLimits.structureBytes, reason: "Fragment record exceeds 64 MiB")
-                let metadata = try JSONDecoder().decode(Metadata.self, from: bytes)
-                try metadata.validate()
-                result.items.append(FragmentItem(file: file, name: metadata.name, legacy: false, tags: metadata.tags))
+                let values = try file.resourceValues(forKeys: nativeKeys)
+                let attributes = CatalogFileAttributes(values)
+                if values.isRegularFile == true, values.isSymbolicLink == false, attributes.canReuse,
+                    let item = previousByPath[file.path], item.attributes == attributes
+                {
+                    result.items.append(item)
+                } else {
+                    let metadata = try JSONDecoder().decode(Metadata.self, from: readNative(file))
+                    try metadata.validate()
+                    result.items.append(FragmentItem(file: file, name: metadata.name, legacy: false, tags: metadata.tags, attributes: attributes))
+                }
             } catch { result.issues.append(FileReadIssue(file: file, message: error.localizedDescription)) }
             try check()
         }
@@ -113,28 +135,58 @@ package enum FragmentLibrary {
         return file
     }
 
-    package static func load(_ file: URL) throws -> FragmentRecord {
-        let record = try JSONDecoder().decode(FragmentRecord.self, from: bounded(file))
+    package static func load(_ file: URL, check: () throws -> Void = {}) throws -> FragmentRecord {
+        let bytes = try bounded(file, check: check)
+        try check()
+        return try decode(bytes)
+    }
+
+    package static func decode(_ data: Data) throws -> FragmentRecord {
+        guard data.count <= IOLimits.structureBytes else { throw WorldError.invalid("Saved structure exceeds 64 MiB") }
+        let record = try JSONDecoder().decode(FragmentRecord.self, from: data)
         try validate(record)
         return record
     }
 
-    package static func load(_ item: FragmentItem) throws -> FragmentRecord {
-        if !item.legacy { return try load(item.file) }
-        let metadata = try json(item.file.appendingPathComponent("record.json"))
-        guard metadata["schema"] as? Int == 1, let files = metadata["files"] as? [String: String], let anchor = metadata["anchor"] as? [Int], anchor.count == 3
+    package static func readStructure(_ file: URL, saved: FragmentItem? = nil, check: () throws -> Void = {}) throws -> FragmentRecord {
+        if let saved { return try load(saved, check: check) }
+        let value = try StructureFormat.read(file)
+        let anchor = value.isEntityOnly ? BlockPosition.zero : BlockPosition(x: value.size.x / 2, y: 0, z: value.size.z / 2)
+        return FragmentRecord(name: file.deletingPathExtension().lastPathComponent, tags: [], anchor: anchor, clipboard: value)
+    }
+
+    package static func load(_ item: FragmentItem, check: () throws -> Void = {}) throws -> FragmentRecord {
+        if !item.legacy { return try load(item.file, check: check) }
+        return try loadLegacy(item, check: check) { try bounded($0, check: check) }
+    }
+
+    static func loadLegacy(_ item: FragmentItem, check: () throws -> Void = {}, read: (URL) throws -> Data) throws -> FragmentRecord {
+        guard let metadata = try JSONSerialization.jsonObject(with: read(item.file.appendingPathComponent("record.json"))) as? [String: Any],
+            metadata["schema"] as? Int == 1, let files = metadata["files"] as? [String: String], let anchor = metadata["anchor"] as? [Int], anchor.count == 3
         else { throw WorldError.invalid("Invalid legacy fragment record") }
+        var fragment: BlockClipboard?
+        var footprint: Any?
         for (name, digest) in files {
             guard !name.contains("/"), name != ".", name != ".." else { throw WorldError.invalid("Invalid legacy fragment path") }
-            let hash = SHA256.hash(data: try bounded(item.file.appendingPathComponent(name))).map { String(format: "%02x", $0) }.joined()
+            let bytes = try read(item.file.appendingPathComponent(name))
+            try check()
+            let hash = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
             guard hash == digest else { throw WorldError.invalid("Legacy fragment checksum mismatch") }
+            switch name {
+            case "fragment.nbt":
+                let loaded = try StructureFormat.load(bytes, format: .nbt)
+                fragment = try StructureFormat.read(loaded.root, blocks: loaded.blocks)
+            case "footprint.json":
+                footprint = try JSONSerialization.jsonObject(with: bytes, options: .fragmentsAllowed)
+            default: break
+            }
         }
-        let value = try StructureFormat.read(item.file.appendingPathComponent("fragment.nbt"))
-        let masks = try JSONSerialization.jsonObject(with: bounded(item.file.appendingPathComponent("footprint.json")), options: .fragmentsAllowed)
+        guard let value = fragment, let masks = footprint else { throw WorldError.invalid("Missing legacy fragment or footprint checksum") }
         var indices = value.indices
         if let entries = masks as? [[Any]] {
             var sections: [SIMD3<Int>: [UInt8]] = [:]
             for entry in entries {
+                try check()
                 guard entry.count == 2, let key = entry[0] as? [Int], key.count == 3, let hex = entry[1] as? String, hex.count == 1024 else {
                     throw WorldError.invalid("Invalid legacy footprint")
                 }
@@ -147,6 +199,7 @@ package enum FragmentLibrary {
                 sections[SIMD3(key[0], key[1], key[2])] = bytes
             }
             for i in indices.indices {
+                if i & 4095 == 0 { try check() }
                 let x = i % value.size.x
                 let y = i / (value.size.x * value.size.z)
                 let z = i / value.size.x % value.size.z
@@ -172,8 +225,8 @@ package enum FragmentLibrary {
         try record.clipboard.validate()
         guard record.clipboard.selection(at: BlockPosition.zero).contains(record.anchor) else { throw WorldError.invalid("Invalid fragment anchor") }
     }
-    private static func bounded(_ file: URL) throws -> Data {
-        try BoundedFile.read(file, limit: IOLimits.structureBytes, reason: "Fragment record exceeds 64 MiB")
+    private static func bounded(_ file: URL, check: () throws -> Void = {}) throws -> Data {
+        try BoundedFile.read(file, limit: IOLimits.structureBytes, reason: "Fragment record exceeds 64 MiB", check: check)
     }
     private static func json(_ file: URL) throws -> [String: Any] {
         guard let value = try JSONSerialization.jsonObject(with: bounded(file)) as? [String: Any] else { throw WorldError.invalid("Invalid fragment metadata") }

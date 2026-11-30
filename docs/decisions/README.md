@@ -412,7 +412,7 @@
 | 0410 | [Здоровье новых существ и исходная поза паука](0410-new-creature-health-and-spider-rest-pose.md) | — |
 | 0411 | [Действующие правила и целевые проверки](0411-current-rules-and-targeted-checks.md) | — |
 | 0412 | [Общий режим применения рядом с Save](0412-editor-wide-apply-mode.md) | — |
-| 0413 | [Анимация выбранного существа в общей 3D-сцене](0413-selected-entity-animation-in-scene.md) | — |
+| 0413 | [Анимация выбранного существа в общей 3D-сцене](0413-selected-entity-animation-in-scene.md) | заменено решением 0784. |
 | 0414 | [Порядок BLEND рельефа: расстояние и повторное использование](0414-terrain-blend-order-reuse.md) | — |
 | 0415 | [Один владелец масштаба карты](0415-one-map-zoom-owner.md) | принято 04.11.2026 по MAP04-01; заменяет предел отдаления из 0367. |
 | 0416 | [Одно место для временного состояния карты](0416-one-place-for-map-status.md) | принято 04.11.2026 по MAP04-04 и MAP04-06. |
@@ -454,7 +454,7 @@
 | 0452 | [Устойчивая камера боковых карт](0452-stable-map-navigation.md) | — |
 | 0453 | [Тройной клик в сцене и крупное превью наведения](0453-scene-triple-click-and-hover-preview.md) | — |
 | 0454 | [Общая обвязка задач History](0454-shared-history-task.md) | — |
-| 0455 | [Игровые клипы существ и общий проигрыватель](0455-native-creature-animation-clips.md) | — |
+| 0455 | [Игровые клипы существ и общий проигрыватель](0455-native-creature-animation-clips.md) | проигрыватель и клипы удалены решением 0784. |
 | 0456 | [Воксельные слои в основной сцене](0456-spatial-volume-layers.md) | — |
 | 0457 | [Пространственные маркеры и отмена незавершённого жеста](0457-entity-markers-and-cancellable-gestures.md) | — |
 | 0458 | [Полное NBT-дерево и явные результаты подготовки иконок](0458-native-nbt-outline-and-icon-admission.md) | — |
@@ -492,7 +492,7 @@
 | 0491 | [Apply без ожидания GPU-preview и следующие мазки](0491-apply-independent-of-preview-and-queued-gestures.md) | принято 09.11.2026 — R1 закрыт в автоматическом headless/offscreen-охвате. |
 | 0492 | [NBT принадлежит сеансу, постоянные разделы — Section](0492-session-owned-nbt-and-native-sections.md) | — |
 | 0494 | [Понятный отказ открытия и различимые команды](0494-readable-open-failures-and-command-symbols.md) | — |
-| 0495 | [Свет соседей, тики жидкости и движение выбранных объектов](0495-game-updates-and-object-motion.md) | — |
+| 0495 | [Свет соседей, тики жидкости и движение выбранных объектов](0495-game-updates-and-object-motion.md) | воспроизведение движения в редакторе закрыто решением 0784. |
 | 0496 | [Граница точного разбиения прозрачных поверхностей](0496-bounded-transparent-partition-experiment.md) | — |
 | 0497 | [Устойчивые ссылки на файлы в настройках](0497-persistent-file-bookmarks.md) | — |
 | 0498 | [Согласованные колонки у DocumentView](0498-document-column-state-owner.md) | — |
@@ -567,6 +567,7 @@
 | 0568 | [Проверенный ключ атласа и границы коллекции](0568-atlas-key-and-collection-boundaries.md) | принято; AUD11-46–48 закрыты. \[Проверка\](../../measurements/atlas-collection-boundaries-2026-11-11.json), 11.11.2026. |
 | 0570 | [Разрешение ссылок при импорте Jigsaw](0570-jigsaw-import-resource-references.md) | принято; AUD11-52 закрыт. Исправлено 11.11, проверено 12.11.2026. |
 | 0571 | [Читаемые формы операций](0571-readable-operation-forms.md) | реализовано; целевые offscreen-проверки пройдены. |
+| 0572 | [Устойчивые контролы инструмента и актуальные подсказки](0572-stable-tool-controls-and-current-hints.md) | код готов; тесты и сборка не запускались по просьбе пользователя. |
 | 0573 | [Прямая запись компактных блоков Java NBT](0573-compact-java-structure-writing.md) | принято; AUD11-45 закрыт в сценарии native-конверсии Java NBT. \[Проверка\](../../measurements/structure-encoding-2026-11-12.json), 12.11.2026. |
 | 0574 | [Общий NBT предмета для Quantity, Preview и Place](0574-shared-item-preparation.md) | принято; AUD11-41 закрыт. \[Проверки и замер\](../../measurements/individual-preparation-2026-11-12.json), 12.11.2026. |
 | 0575 | [Локальная геометрия Isolate и замеры подготовки](0575-local-isolation-reuse-and-preparation-measurements.md) | принято; AUD11-09–11 закрыты в указанных сценариях. \[Результаты\](../../measurements/local-preparation-2026-11-12.json), 12.11.2026. |
@@ -665,8 +666,9 @@
 | 0669 | [Собственный источник копирования и экспорта виртуальной структуры](0669-virtual-copy-and-export-source.md) | принято; 14 Debug/ASan-сценариев без окон и пропусков. |
 | 0670 | [Подготовленный импорт сохраняет прежнее рабочее место](0670-prepared-import-keeps-current-workspace.md) | принято; 41 уникальный Debug/ASan-сценарий без окон и пропусков. |
 | 0671 | [Постепенный переход на авторские пиксельные значки](0671-gradual-author-pixel-command-icons.md) | принято; подготовка 256 → 16/32 px и компактные кнопки проверены. |
-| 0672 | [Прямой вход в управление анимацией существа](0672-direct-scene-animation-controls.md) | принято; проверено offscreen без изменения сохранённых данных. |
+| 0672 | [Прямой вход в управление анимацией существа](0672-direct-scene-animation-controls.md) | заменено решением 0784. |
 | 0673 | [Envelope защищает помещение, а не захваченный ландшафт](0673-building-envelope-without-captured-landscape.md) | принято; расчёт и общие потребители маски проверены без окон. |
+| 0674 | [Смысловые границы и соразмерный минимализм](0674-semantic-boundaries-and-minimalism.md) | принято по просьбе пользователя 22.11.2026; BOUND22-01–12 и VERIFY27 завершены и проверены. |
 | 0675 | [Параметры атмосферы после прозрачной геометрии](0675-atmosphere-bindings-after-blended-geometry.md) | конфликт привязки исправлен; 16 Debug/offscreen-проверок без ошибок и пропусков. |
 | 0676 | [Полупрозрачные меши клеток Envelope, Aura и Cavern](0676-translucent-voxel-volume-meshes.md) | принято; 21 уникальный Debug-сценарий пройден без окон и пропусков. |
 | 0677 | [Местный свет после изменения геометрии](0677-local-light-after-geometry-edits.md) | принято 23.11.2026; 39 Debug и те же 39 ASan-проверок без ошибок и пропусков. |
@@ -679,6 +681,7 @@
 | 0684 | [Поворот статичного Isolate поддерживает кадры](0684-static-isolate-orbit-keeps-frames-active.md) | принято; 18 целевых Debug-проверок без ошибок и пропусков. |
 | 0685 | [Собственный состав преобразования и луч перетаскивания](0685-owned-transform-contents-and-finite-drag-rays.md) | принято; 19 целевых Debug-проверок без ошибок и пропусков. |
 | 0686 | [Сущности целой структуры и принадлежность регионам](0686-whole-structure-entities-and-region-ownership.md) | принято; 28 Debug и 28 ASan проверок прошли; общий ASan-прогон — changed из-за посторонних тестов. |
+| 0687 | [Текущий ввод владеет отложенной навигацией](0687-current-input-owns-deferred-navigation.md) | принято; 15 целевых Debug-проверок без ошибок и пропусков. |
 | 0688 | [Сохранность данных альтернативных Java-палитр](0688-java-alternate-palette-data-preservation.md) | принято; 42 Debug и 42 ASan проверки без ошибок и пропусков. |
 | 0689 | [Неудачная замена сохраняет текущую работу](0689-open-replacement-keeps-current-work.md) | принято; 31 Debug проверка без ошибок и пропусков, quick прошёл. |
 | 0690 | [Явные предметы заменяют отложенную добычу](0690-explicit-inventory-replaces-deferred-loot.md) | принято; 53 Debug и 36 нативных проверок без ошибок и пропусков, quick прошёл. |
@@ -688,21 +691,31 @@
 | 0694 | [Scoped-правки сущностей допускают отсутствующие UUID](0694-scoped-entity-patches-allow-missing-uuids.md) | принято; 28 Debug и 28 ASan проверок без ошибок и пропусков. |
 | 0695 | [История расширения Litematic сохраняется после Save](0695-litematic-growth-history-survives-save.md) | принято; 28 Debug и 28 ASan проверок без ошибок и пропусков. |
 | 0696 | [Первый Save сохраняет условие создания нового файла](0696-first-save-keeps-exclusive-publication.md) | принято; 19 Debug и 19 ASan проверок без ошибок и пропусков. |
+| 0697 | [Один маршрут повторного использования блока](0697-one-copy-workflow.md) | принято; PICK25 выполнен. Прежний отказ инспектора закрыт в \[0699\](0699-unified-editing-commands.md). |
 | 0698 | [Повреждённая карта высот не завершает чтение колонки](0698-validate-saved-heightmap-origins.md) | принято; 17 Debug и 17 ASan проверок без ошибок и пропусков. |
+| 0699 | [Единые команды копирования, вставки и данных](0699-unified-editing-commands.md) | принято; UNIFY25 выполнен, 53/53 Debug-проверки без ошибок и пропусков. |
 | 0700 | [Биомы Sponge следуют рамке структуры](0700-sponge-biomes-follow-structure-frame.md) | принято; 17 Debug и 17 ASan проверок без ошибок и пропусков. |
+| 0701 | [Явные границы самостоятельной структуры](0701-explicit-structure-bounds.md) | принято пользователем 25.11.2026; ISOLATE25 реализован, Debug/offscreen проверен. |
+| 0702 | [Paste и Properties без параллельных команд](0702-paste-and-properties-entrypoints.md) | — |
 | 0703 | [Неполные данные не становятся готовой копией](0703-quarantine-aware-selection-capture.md) | принято; 27 Debug и 27 ASan проверок без ошибок и пропусков. |
 | 0704 | [Версия захваченного источника до Move](0704-captured-source-version-before-move.md) | принято; 38 Debug и 38 ASan проверок без ошибок и пропусков. |
 | 0705 | [Фактическая версия сущностей при переносе](0705-native-entity-versions-in-transfer.md) | принято; 95 Debug и 95 ASan проверок, 21 native-контейнер без потери количества. |
 | 0706 | [Источники соседей после Save](0706-refresh-saved-neighbor-sources.md) | принято; 62 Debug и 62 ASan проверки без ошибок и пропусков. |
 | 0707 | [Предметы Inventory принадлежат игре назначения](0707-inventory-items-follow-destination-game.md) | реализовано и проверено для установленных версий; BUG23-29 открыт для старых реестров. |
+| 0708 | [Единые Copy, Shell и библиотека Structures](0708-one-copy-shell-and-structure-library.md) | — |
+| 0709 | [Локальные координаты составного Preview](0709-local-preview-coordinate-spaces.md) | принято; 452 успешные проверки Debug и 452 с ASan, по пять явных |
 | 0710 | [Inventory использует настоящие слоты груза животного](0710-pack-animal-inventory-slots.md) | реализовано; 97 Debug, 97 ASan, 180 native-профилей и 225 сохранённых состояний прошли. |
 | 0711 | [Выборочная Undo учитывает позднюю рамку структуры](0711-selective-undo-respects-later-bounds.md) | реализовано; 43 Debug и 43 ASan прошли на неизменном рабочем дереве. |
 | 0712 | [Версия POI между планом и записью Save](0712-poi-source-version-during-save.md) | реализовано; 38 Debug и 38 ASan прошли без ошибок и пропусков. |
 | 0713 | [Ожидающий тик сохраняется по типу блока или жидкости](0713-native-scheduled-tick-identity.md) | реализовано; 30 Debug и 30 ASan прошли без ошибок и пропусков. |
+| 0714 | [Общие вставка структур, границы, выбор и Properties](0714-one-structure-paste-bounds-selection-and-properties.md) | — |
 | 0715 | [Массовый NBT учитывает владельца и принимает одно значение](0715-bulk-nbt-owner-and-one-value.md) | реализовано; 23 Debug и 23 ASan прошли без ошибок и пропусков. |
 | 0716 | [Явные селекторы структуры и проверка нативной копии Litematic](0716-explicit-structure-selectors-and-litematic-validation.md) | реализовано; 33 Debug и 33 ASan прошли без ошибок и пропусков. |
+| 0717 | [Envelope, Aura и Cavern не являются вариантами Copy](0717-space-modes-are-independent-of-copy.md) | — |
 | 0718 | [Однозначная печать и разбор пути NBT](0718-unambiguous-nbt-paths.md) | реализовано; 30 Debug и 30 ASan прошли без ошибок и пропусков. |
 | 0719 | [Привязки жителя сохраняют систему координат и измерение](0719-dimension-qualified-villager-references.md) | принято; BUG23-30 исправлен. |
+| 0720 | [Раздельные области данных, настроек и подготовки структуры](0720-separate-data-selection-and-structure-tasks.md) | — |
+| 0721 | [Copy, ввод Paste и адресаты Save сохраняют свои границы](0721-independent-copy-paste-input-and-save-targets.md) | — |
 | 0722 | [Вложенное состояние движущегося поршня следует преобразованию](0722-moving-piston-state-transform.md) | принято; BUG23-31 исправлен. |
 | 0723 | [Позиция игрока читается по нативному NBT-типу](0723-native-player-position-type.md) | принято; BUG23-32 исправлен. |
 | 0724 | [Save структуры удерживает физическую цель Open](0724-structure-save-keeps-opened-file-target.md) | принято; QUALITY25-01 исправлен. |
@@ -723,6 +736,7 @@
 | 0739 | [Порядок тайлов сохраняется до смены вида атласа](0739-atlas-order-follows-viewport-revision.md) | принято; ATLAS25-B выполнен. |
 | 0740 | [Apply использует готовую команду до загрузки контекста тела](0740-ready-placement-command-before-context-upload.md) | принято; PREVIEW23 выполнен. |
 | 0741 | [Бюджет Preview учитывает показываемые блочные грани](0741-preview-budget-counts-displayed-block-faces.md) | принято; MESH23 выполнен. |
+| 0742 | [Одна проверка шаблона и явные параметры операций](0742-one-template-validation-and-explicit-operation-inputs.md) | — |
 | 0743 | [Генерация повторно использует совпавший исходный снимок](0743-reuse-matching-generation-source-capture.md) | принято; REUSE23 выполнен. |
 | 0744 | [Один кэш описаний блоков на расчёт геометрии](0744-task-local-render-block-reuse.md) | принято; BLOCK25 выполнен. |
 | 0745 | [Маска размещения ждёт готовых открывшихся поверхностей](0745-placement-masks-wait-for-complete-surfaces.md) | принято; FLICKER-10 выполнен, текущий снимок FLICKER-11/20 проверен. |
@@ -740,22 +754,61 @@
 | 0757 | [Разбиение поверхности не меняет туман](0757-fog-is-independent-of-surface-subdivision.md) | принято; RENDER25-08, туман terrain и объектов исправлен. |
 | 0758 | [Стыки и цвет прозрачных CPU-поверхностей](0758-cpu-surface-transparency-and-linear-color.md) | принято; RENDER25-09, растеризация геометрии. |
 | 0759 | [Готовые тайлы карты смешиваются в линейном цвете](0759-linear-map-tile-composition.md) | принято; RENDER25-10, смешивание тайлов. |
+| 0760 | [Move, библиотечная запись, From и фильтр карты](0760-independent-move-library-save-and-source-conditions.md) | — |
 | 0761 | [Сетка границ не закрашивает стену](0761-surface-grid-does-not-fill-walls.md) | принято; RENDER25-11, surface grid. |
 | 0762 | [Пунктир следует экранной длине ребра](0762-dashes-follow-screen-edge-length.md) | принято; RENDER25-12, пунктир контуров и направляющих. |
+| 0763 | [Воспроизводимый смысловой аудит](0763-repeatable-semantic-audit.md) | — |
 | 0764 | [Подписи показывают полный literal CustomName](0764-complete-literal-entity-labels.md) | принято; BOUND22-08, исправление подписей. |
 | 0765 | [Проверенный файловый вход архивов и атласа](0765-verified-file-input-for-archives-and-atlas.md) | принято; BOUND22-09 выполнен. |
+| 0766 | [Независимые ресурсы, данные и продолжаемая диагностика](0766-independent-resources-data-and-diagnostics.md) | — |
 | 0767 | [Общий обход текста сохраняет политику native-имён](0767-one-text-walk-with-owned-native-name-policy.md) | принято; BOUND22-08 выполнен. |
+| 0768 | [текущие данные и Preview без отдельных черновиков](0768-no-separate-drafts.md) | принято пользователем и реализовано 27.11.2026; Debug, ASan и общий контроль пройдены. |
 | 0769 | [Явный Terrain и вычисление грунта в Voxel](0769-explicit-terrain-tool-and-voxel-operation.md) | принято; BOUND22-02 выполнен. |
 | 0770 | [Общая подготовка ресурса принадлежит Analysis](0770-resource-preview-preparation-in-analysis.md) | принято; BOUND22-03 выполнен. |
 | 0771 | [Готовая модель без фиктивного документа](0771-ready-model-presentation-without-a-document.md) | принято; BOUND22-04 и VERIFY27 выполнены. |
 | 0772 | [Состояние самостоятельного шаблона принадлежит DataEditing](0772-independent-template-input-in-data-editing.md) | принято; BOUND22-07 выполнен. |
 | 0773 | [Каталог сохранённых структур читает метаданные](0773-saved-structure-catalog-reads-metadata.md) | принято; BOUND22-06 выполнен. |
 | 0774 | [Общая сцена Jigsaw без редакторского сеанса](0774-read-only-jigsaw-scene-without-editing-session.md) | принято; BOUND22-05 выполнен. |
+| 0775 | [Спокойные подложки и читаемые сведения](0775-quiet-surfaces-and-readable-metadata.md) | принято. |
+| 0776 | [Общие операции и явные области без массового объединения](0776-owned-operations-and-explicit-scopes.md) | — |
+| 0777 | [Справка, единый ввод данных и явная цель Paste options](0777-wiki-fields-and-paste-option-ownership.md) | SEM35 и доведение clipboard выполнены. |
+| 0778 | [Локальная подготовка кадра без повторных выделений](0778-local-frame-preparation-cost.md) | — |
+| 0779 | [Единый Clipboard, параметры вставки и полный состав Isolate](0779-single-clipboard-and-whole-room-projections.md) | SEM36 выполнен. |
+| 0780 | [Удаление неиспользуемых интерфейсов и артефактов](0780-remove-unused-interfaces-and-artifacts.md) | принято; 28 Debug-сценариев и quick пройдены. |
+| 0781 | [Выбор профиля, приостановка ввода и варианты структуры](0781-owned-profile-selection-and-auxiliary-actions.md) | — |
 | 0782 | [Размер и подсветка кнопок с иконками](0782-readable-command-icons-and-hover.md) | — |
 | 0783 | [Монохромные контурные значки команд](0783-monochrome-command-symbols.md) | — |
+| 0784 | [Сохранённые позы существ в редакторе](0784-static-creature-models-in-editor.md) | принято пользователем 28.11.2026. |
+| 0785 | [Ручка наклона и закреплённые подписи](0785-stable-scene-and-map-labels.md) | — |
+| 0786 | [Стабильное положение и явное закрытие разделов](0786-stable-workspace-sections.md) | — |
+| 0787 | [Поиск и свойства у текущей цели](0787-direct-search-and-properties-actions.md) | принято пользователем 28.11.2026. |
 | 0788 | [Пространственные подсказки поверх сцены](0788-depth-independent-scene-guides.md) | — |
 | 0789 | [Устойчивые строки и ввод в рабочих формах](0789-stable-history-and-inline-editing.md) | — |
+| 0790 | [Актуальные действия карты и Search](0790-current-map-and-search-requests.md) | — |
+| 0791 | [Закреплённая вставка переживает Search](0791-pinned-placement-through-search.md) | принято пользователем 28.11.2026. |
+| 0792 | [Инструменты под общей верхней панелью](0792-toolbar-anchored-workspace-controls.md) | — |
+| 0793 | [Первое размещение копии в Isolate](0793-place-in-new-isolate.md) | — |
 | 0794 | [Границы открытого измерения при отсутствии level.dat](0794-opened-dimension-edit-height.md) | — |
+| 0795 | [Вставка файла, отметки и обновление Structures](0795-structures-paste-marks-and-refresh.md) | — |
+| 0796 | [Ошибки миниатюр и выбор по готовому кадру карты](0796-structures-issues-and-map-hits.md) | — |
+| 0797 | [Приёмка профиля и проверка бэкапа игрока](0797-player-input-and-restore.md) | — |
+| 0798 | [Очистка кэша Atlas и обновление тайлов](0798-atlas-cache-clearing-and-tile-updates.md) | — |
+| 0800 | [Подслой, доступность опор и высота Level](0800-terrain-subsoil-coverage-and-level-bounds.md) | — |
+| 0801 | [Нечитаемые записи и импорт crash reports](0801-issues-records-and-crash-reports.md) | — |
+| 0802 | [Перемещение сущностей и групп](0802-entity-and-group-movement.md) | — |
+| 0803 | [Trim, маски Space и запросы Structures](0803-structure-trim-space-and-library-requests.md) | — |
+| 0808 | [Open, Resources, камера и выход](0808-open-resources-camera-and-exit.md) | — |
+| 0814 | [Точный выбор и подготовка преобразований](0814-selection-and-transform-scope.md) | — |
+| 0815 | [Общие контролы Atlas и принятые ресурсы](0815-shared-atlas-controls-and-accepted-resources.md) | — |
+| 0816 | [Пробы кисти и прогноз Terrain](0816-brush-samples-and-terrain-forecast.md) | — |
+| 0817 | [Старт в редакторе и явный выбор рабочей области](0817-editor-first-and-explicit-workspaces.md) | принято пользователем 29.11.2026. |
+| 0818 | [Ограниченный поиск миров, структур и Jigsaw](0818-local-file-discovery.md) | принят 29.11.2026. Реализация использует File и системный индекс Spotlight. |
+| 0819 | [Игровая форма опоры для перемещения сущностей](0819-minecraft-collision-support-for-entities.md) | принято поведение. Реализация в плане 29.11.2026. |
+| 0820 | [Глубина сетки пола Isolate](0820-isolate-floor-uses-scene-depth.md) | — |
+| 0821 | [Подсветка по силуэту сущности](0821-entity-selection-silhouette.md) | — |
+| 0822 | [Страницы длинных списков и исходные действия History](0822-paged-lists-and-original-history-actions.md) | — |
+| 0823 | [Компактные панели редактора](0823-compact-editor-panels.md) | — |
+| 0824 | [Рабочая сцена Jigsaw и устойчивый показ выделения](0824-stable-jigsaw-and-selection-views.md) | — |
 | 0825 | [Боковые срезы восстанавливают известные колонки после Save](0825-saved-columns-recover-before-slice-publication.md) | — |
 | 0826 | [Туман непрерывен при установке меша](0826-fog-through-preview-handoff.md) | — |
 | 0827 | [Atlas разрешает путь после создания каталога кэша](0827-atlas-cache-resolves-existing-root.md) | — |

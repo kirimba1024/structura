@@ -24,7 +24,9 @@ package struct PlayerData: Identifiable, Sendable {
         Self(id: id, name: name, file: file, world: world, nested: nested, root: root, player: data, digest: digest, dataVersion: dataVersion)
     }
 
-    package var dimension: String {
+    package var dimension: String { Self.dimension(in: player) }
+
+    package static func dimension(in player: NBT) -> String {
         if let name = player["Dimension"]?.text { return name }
         switch player["Dimension"]?.integer {
         case -1: return "minecraft:the_nether"

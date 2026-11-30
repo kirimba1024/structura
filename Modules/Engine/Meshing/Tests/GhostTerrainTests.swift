@@ -25,7 +25,7 @@ final class GhostTerrainTests: XCTestCase {
             for i in stride(from: 0, to: geometry.vertices.count, by: 6) {
                 let face = Array(geometry.vertices[i..<i + 6])
                 guard face.allSatisfy({ Int($0.texture.w) & 3 == 2 }) else { continue }
-                let points = face.map { SIMD3($0.position.x, $0.position.y, $0.position.z) - SIMD3<Float>(center.vector) }
+                let points = (i..<i + 6).map { geometry.position(at: $0) - center.vector }
                 guard points.allSatisfy({ $0.min() >= 0 && $0.max() <= 1 }) else { continue }
                 for axis in 0..<3 where points.allSatisfy({ $0[axis] == points[0][axis] }) { faces.insert("\(axis):\(Int(points[0][axis]))") }
             }

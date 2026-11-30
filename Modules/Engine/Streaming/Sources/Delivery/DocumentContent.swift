@@ -19,11 +19,11 @@ package struct DocumentContent: Sendable {
 
     package static func open(
         _ input: URL, region: String? = nil, paletteIndex: Int = 0, structure: StructureSource? = nil,
-        using pool: WorkPool
+        kind: DocumentOpening.InputKind = .automatic, using pool: WorkPool
     ) async throws -> (source: DocumentOpening, content: DocumentContent) {
         let source = try await pool.runCancellable { check in
             try check()
-            let source = try DocumentOpening(input, region: region, paletteIndex: paletteIndex, structure: structure)
+            let source = try DocumentOpening(input, region: region, paletteIndex: paletteIndex, structure: structure, kind: kind)
             try check()
             return source
         }

@@ -12,6 +12,104 @@ import XCTest
 @testable import Shell
 
 @MainActor final class IsolateProjectionTests: XCTestCase {
+    func testLayerChangesKeepCoordinatesAndZoomInAllSixViews() throws {
+        let size = SIMD3(8, 8, 8)
+        let point = BlockPosition(x: 3, y: 1, z: 4)
+        var indices = [UInt32](repeating: 0, count: 512)
+        indices[point.x + point.z * size.x + point.y * size.x * size.z] = 1
+        let value = BlockClipboard(dataVersion: 3955, size: size, palette: [.air, try BlockCatalog.resolve("stone")], indices: indices, objects: [])
+        let plain = try SelectionProjections.render(value, origin: .zero, materials: nil, coloring: .blocks, layers: [], scope: .structure)
+        let sizeOnScreen = SIMD2<Double>(86, 110)
+        for layer in [ProjectionLayers.envelope, .cavern, .aura, .ground, [.envelope, .aura, .cavern, .ground]] {
+            let changed = try SelectionProjections.render(value, origin: .zero, materials: nil, coloring: .blocks, layers: layer, scope: .structure)
+            for (before, after) in zip(plain.views, changed.views) {
+                XCTAssertEqual(before.contentGeometry, after.contentGeometry)
+                var viewport = ProjectionViewport()
+                let original = try XCTUnwrap(viewport.point(point, view: before, in: sizeOnScreen))
+                let withLayer = try XCTUnwrap(viewport.point(point, view: after, in: sizeOnScreen))
+                XCTAssertEqual(original.x, withLayer.x, accuracy: 0.000001)
+                XCTAssertEqual(original.y, withLayer.y, accuracy: 0.000001)
+                viewport.magnify(by: 3, image: viewport.frameSize(for: before), in: sizeOnScreen, at: SIMD2(31, 52))
+                let initial = try XCTUnwrap(viewport.point(point, view: before, in: sizeOnScreen))
+                let layered = try XCTUnwrap(viewport.point(point, view: after, in: sizeOnScreen))
+                XCTAssertEqual(initial.x, layered.x, accuracy: 0.000001)
+                XCTAssertEqual(initial.y, layered.y, accuracy: 0.000001)
+                viewport.fit(after)
+                let fitted = viewport.imageRect(for: after, in: sizeOnScreen)
+                XCTAssertLessThanOrEqual(fitted.size.x, sizeOnScreen.x)
+                XCTAssertLessThanOrEqual(fitted.size.y, sizeOnScreen.y)
+            }
+        }
+    }
+
+    func testProtectedCopyUsesTheShownMasksOnlyForTheirExactCapture() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let parent = fixture.session
+        let size = SIMD3(9, 8, 9)
+        var indices = [UInt32](repeating: 0, count: size.x * size.y * size.z)
+        for y in 0...4 {
+            for z in 2...6 {
+                for x in 2...6 where y == 0 || y == 4 || x == 2 || x == 6 || z == 2 || z == 6 {
+                    indices[x + z * size.x + y * size.x * size.z] = 1
+                }
+            }
+        }
+        let protrusion = BlockPosition(x: 7, y: 2, z: 1)
+        indices[protrusion.x + protrusion.z * size.x + protrusion.y * size.x * size.z] = 1
+        let stone = try BlockCatalog.resolve("stone")
+        let value = BlockClipboard(dataVersion: 3955, size: size, palette: [.air, stone], indices: indices, objects: [])
+        try await parent.workshop.create(value, to: fixture.root.appendingPathComponent("Protected.nbt"))
+        let editing = try XCTUnwrap(parent.workshop.activeEditor?.editing)
+        editing.selectDocument()
+        let full = try XCTUnwrap(editing.selectionRequest)
+        let projections = try XCTUnwrap(editing.roomProjectionSession())
+        projections.layers = [.envelope]
+        projections.shown = true
+        await projections.waitUntilIdle()
+        XCTAssertNotNil(projections.volumeOverlay)
+        let projected = try XCTUnwrap(projections.projectedSpace(for: full))
+
+        func checkCopy(_ request: SelectionRequest) async throws -> BlockClipboard {
+            let captured = try await editing.document.readSelection(request)
+            let cold = try PlacementSpace.envelope.prepare(captured.value)
+            editing.prepareProtectedSpace(.envelope)
+            await editing.waitForAction()
+            let copy = try XCTUnwrap(editing.clipboard)
+            XCTAssertTrue(copy.hasSameBlocks(as: cold.value))
+            XCTAssertEqual(copy.objects, cold.value.objects)
+            XCTAssertEqual(copy.entities, cold.value.entities)
+            XCTAssertEqual(editing.clipboardOrigin, request.selection.lower + cold.offset)
+            return copy
+        }
+
+        let captured = try await editing.document.readSelection(full)
+        XCTAssertNotNil(projected.matching(captured.value, revision: captured.revision))
+        let wholeCopy = try await checkCopy(full)
+        XCTAssertTrue(wholeCopy.indices.contains(BlockClipboard.omitted))
+        XCTAssertTrue(wholeCopy.palette.indices.contains { wholeCopy.palette[$0].isAir && wholeCopy.indices.contains(UInt32($0)) })
+
+        editing.select(BlockSelection(.init(x: 2, y: 0, z: 2), .init(x: 6, y: 4, z: 6)))
+        let smaller = try XCTUnwrap(editing.selectionRequest)
+        XCTAssertNil(projections.projectedSpace(for: smaller))
+        let smallerCopy = try await checkCopy(smaller)
+        XCTAssertLessThan(smallerCopy.size.x, wholeCopy.size.x)
+
+        projections.layers = []
+        projections.shown = false
+        editing.perform { document, id in try await document.fill(BlockSelection(protrusion, protrusion), with: .air, id: id) }
+        await editing.waitForAction()
+        editing.selectDocument()
+        let changed = try await editing.document.readSelection(full)
+        XCTAssertNotEqual(changed.revision, captured.revision)
+        XCTAssertNil(projections.projectedSpace(for: full))
+        XCTAssertNil(projected.matching(changed.value, revision: changed.revision))
+        let editedCopy = try await checkCopy(full)
+        XCTAssertFalse(editedCopy.hasSameBlocks(as: wholeCopy))
+        await parent.shutdown()
+    }
+
     func testWholeRoomFollowsApplyUndoRedoAndBoundsWithoutFollowingSelection() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

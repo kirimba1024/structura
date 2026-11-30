@@ -5,7 +5,8 @@ package enum EditLimits {
     package static let cells = 4_194_304
     package static let selectionColumns = 64
     package static let commandColumns = 128
-    package static let copies = 64
+    package static let copies = 129
+    package static let gestureCopies = 64
     package static let commandParts = copies + 1
 
     package static func validate(_ edits: [RegionEdit], created: Set<ColumnAddress> = []) throws -> [ColumnAddress] {
@@ -16,11 +17,16 @@ package enum EditLimits {
         var count = 0
         for edit in edits {
             try edit.validateInput()
-            guard edit.selection.volume <= cells - count else {
+            guard let selection = edit.affectedSelection else { continue }
+            guard selection.volume <= cells - count else {
                 throw WorldError.invalid("One action supports up to \(cells.formatted()) blocks")
             }
-            count += edit.selection.volume
-            columns.formUnion(edit.selection.columns)
+            count += selection.volume
+            if let writes = edit.clipboardWriteColumns {
+                columns.formUnion(writes)
+            } else {
+                columns.formUnion(selection.columns)
+            }
         }
         guard columns.count <= commandColumns else {
             throw WorldError.invalid("One action supports up to \(commandColumns) chunk columns, including source and destination")

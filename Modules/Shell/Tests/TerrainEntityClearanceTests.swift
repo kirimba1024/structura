@@ -1,9 +1,11 @@
 import Assets
 import Document
+import Editing
 import Formats
 import Foundation
 import Meshing
 import Streaming
+import Synchronization
 import TestSupport
 import Voxel
 import WorldFiles
@@ -11,6 +13,41 @@ import WorldModel
 import XCTest
 
 final class TerrainEntityClearanceTests: XCTestCase {
+    @MainActor func testCachedHoverKeepsTheFootprintUnderACowAndShowsTheFreeColumn() async throws {
+        let source = room(ceiling: 3)
+        let bounds = source.selection(at: .zero)
+        let cached = try ClipboardColumns.build(source)
+        let reads = Mutex(0)
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/terrain-hover"), bounds: bounds) { address in
+            reads.withLock { $0 += 1 }
+            return cached[address].map { DocumentSource(column: $0, digest: Data([1])) }
+        }
+        let editing = EditingSession(document: document, terrainCachedColumns: { _ in cached }) { _ in }
+        await editing.refreshStatus()
+        editing.choosePointerTool(.terrain)
+        let supported = BlockPosition(x: 3, y: 0, z: 3)
+        let free = BlockPosition(x: 4, y: 0, z: 3)
+
+        editing.hoverBrush(at: supported)
+        await editing.brushHoverWork.wait()
+        XCTAssertEqual(editing.brushCursorTarget, supported)
+        XCTAssertNil(editing.terrainHoverOutline)
+        editing.hoverBrush(at: free)
+        await editing.brushHoverWork.wait()
+        XCTAssertEqual(editing.brushCursorTarget, free)
+        let outline = try XCTUnwrap(editing.terrainHoverOutline)
+        XCTAssertEqual(outline.origin, free + SIMD3(0, 1, 0))
+        XCTAssertEqual(Set(outline.raised.map(\.y)), [0, 1])
+        XCTAssertEqual(reads.withLock { $0 }, 0)
+
+        let result = try build(source, footprint: [SIMD2(supported.x, supported.z), SIMD2(free.x, free.z)])
+        XCTAssertEqual(result.columns, 1)
+        XCTAssertEqual(result.skipped, 1)
+        XCTAssertTrue(result.entityPatches.isEmpty)
+        XCTAssertEqual(result.origin, free + SIMD3(0, 1, 0))
+        await editing.finish()
+    }
+
     func testRaiseAndLevelRejectFeetAndHeadCollisionsWithoutStoppingTheOtherColumn() throws {
         for operation in [TerrainOperation.raise, .level] {
             for amount in [1, 2] {

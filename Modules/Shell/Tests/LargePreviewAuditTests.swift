@@ -114,8 +114,7 @@ import simd
                     let tolerance = Float(max(size.x, size.y, size.z)) * Float.ulpOfOne * 4
                     for index in stride(from: 0, to: prepared.geometry.vertices.count, by: 3) {
                         let triangle = (0..<3).map { offset -> SIMD3<Float> in
-                            let point = prepared.geometry.vertices[index + offset].position
-                            return .init(point.x, point.y, point.z)
+                            SIMD3<Float>(prepared.geometry.position(at: index + offset) - prepared.geometry.origin.vector)
                         }
                         let exterior = (0..<3).contains { axis in
                             [Float(0), Float(size[axis])].contains { plane in triangle.allSatisfy { abs($0[axis] - plane) <= tolerance } }

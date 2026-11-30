@@ -10,9 +10,11 @@ let package = Package(
         .executable(name: "structura-atlas-prototype", targets: ["AtlasPrototype"]),
     ],
     targets: [
-        .target(name: "Workshop", dependencies: ["Assets", "Concurrency", "FileIO", "Formats", "Meshing", "WorldModel"], path: "Features/Workshop/Sources"),
+        .target(
+            name: "Workshop", dependencies: ["Assets", "Concurrency", "FileIO", "Formats", "Meshing", "WorldFiles", "WorldModel"],
+            path: "Features/Workshop/Sources"),
         .testTarget(
-            name: "WorkshopTests", dependencies: ["Workshop", "Assets", "Concurrency", "Formats", "Meshing", "TestSupport", "WorldModel"],
+            name: "WorkshopTests", dependencies: ["Workshop", "Assets", "Concurrency", "Formats", "Meshing", "TestSupport", "WorldFiles", "WorldModel"],
             path: "Features/Workshop/Tests"),
         .target(name: "JigsawCore", dependencies: ["FileIO", "Formats", "Minecraft", "WorldModel"], path: "Engine/JigsawCore/Sources"),
         .testTarget(
@@ -91,7 +93,7 @@ let package = Package(
             resources: [
                 .process("BlockStates.json"), .process("JavaBlockEntityDefaults.nbt.gz"), .process("JavaHorizontalConnections.json.gz"),
                 .process("JavaCircuitConnections.json.gz"), .process("JavaBlockSupport.json.gz"), .process("JavaBlockLight.json.gz"),
-                .process("JavaBlockSchemas.json.gz"),
+                .process("JavaBlockSchemas.json.gz"), .process("JavaBlockCollision.json.gz"),
                 .process("JavaItemRegistries.json.gz"),
                 .process("LegacyStates.json"),
                 .process("LegacyEntityNames.json"), .process("LegacyContext.json"), .process("BedrockStates.json.gz"), .process("BedrockHistorical.json.gz"),
@@ -103,7 +105,7 @@ let package = Package(
         .target(
             name: "Assets", dependencies: ["Minecraft", "WorldModel", "Formats", "Concurrency", "RenderStyle"], path: "Engine/Assets/Sources",
             resources: [
-                .process("ObjectModels.json"), .process("EntityAnimations.json"), .process("EntityPoseTraits.json"), .process("NativePot.json"),
+                .process("ObjectModels.json"), .process("EntityPoseTraits.json"), .process("NativePot.json"),
                 .process("ResourceNotes.json"),
                 .process("ResourceArticles.json"), .process("CreativeCatalogs.json"), .process("BlockRenderRules.json"), .copy("Wiki"),
             ]),
@@ -156,6 +158,9 @@ let package = Package(
             dependencies: [
                 "FileIO", "Minecraft", "WorldModel", "Formats", "Assets", "Voxel", "Meshing", "Document", "WorldFiles", "Streaming", "Concurrency", "Analysis",
             ], path: "Features/Batch/Sources"),
+        .testTarget(
+            name: "BatchTests", dependencies: ["Batch", "Concurrency", "Document", "Formats", "Streaming", "TestSupport", "Voxel", "WorldFiles", "WorldModel"],
+            path: "Features/Batch/Tests"),
         .target(
             name: "Shell",
             dependencies: [

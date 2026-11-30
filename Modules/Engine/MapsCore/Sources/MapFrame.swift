@@ -25,11 +25,12 @@ package struct MapFrame: Sendable {
     package var textures: MapTextureGrid? = nil { didSet { rasterLayout = nil } }
     package var region: MapViewRegion {
         if let geometry {
+            let dimensions = geometry.bounds.dimensions
+            let width = dimensions[geometry.projection.horizontalAxis]
+            let height = dimensions[geometry.projection.verticalAxis]
             return MapViewRegion(
                 center: (geometry.bounds.lower.vector + geometry.bounds.upper.vector + SIMD3(repeating: 1)) / 2,
-                span: Double(geometry.bounds.dimensions[geometry.projection.horizontalAxis]),
-                projection: geometry.projection,
-                verticalSpan: geometry.width == geometry.height ? nil : Double(geometry.bounds.dimensions[geometry.projection.verticalAxis]))
+                span: Double(width), projection: geometry.projection, verticalSpan: width == height ? nil : Double(height))
         }
         return MapViewRegion(
             center: SIMD3(Double(origin.x * 16) + Double(width) / 2, 0, Double(origin.z * 16) + Double(height) / 2),
@@ -43,6 +44,9 @@ package struct MapFrame: Sendable {
         }
     }
     package var coverage: [MapPixelRect] = []
+    package var coveredCellCount: Int {
+        known == nil ? width * height : coverage.reduce(0) { $0 + $1.width * $1.height }
+    }
     package var documentRevision: UInt64? = nil
     package var dependencies: DocumentDependencies? = nil
     package var imageWidth: Int { width * pixelScale }
@@ -64,7 +68,7 @@ package struct MapFrame: Sendable {
     package func occupiedHeight(around position: SIMD3<Double>, span: Double) -> WorldHeight? {
         heightProfile?.height(around: position, span: span, region: region) ?? occupiedHeight
     }
-    package func containsTerrain(x: Double, z: Double) -> Bool {
+    package func containsTerrain(x: Double, z: Double, texturePixelsPerCell: Double? = nil) -> Bool {
         guard x.isFinite, z.isFinite, x >= 0, x < 1, z >= 0, z < 1, width > 0, height > 0 else { return false }
         let column = Int(x * Double(width))
         let row = Int(z * Double(height))
@@ -73,6 +77,12 @@ package struct MapFrame: Sendable {
         if let depths {
             guard depths.indices.contains(index), depths[index] >= 0 else { return false }
             if let geometry, depths[index] >= geometry.depth { return false }
+        }
+        if let texturePixelsPerCell, texturePixelsPerCell >= 1,
+            let covered = textures?.covers(
+                index, at: SIMD2(x * Double(width) - Double(column), z * Double(height) - Double(row)), pixelsPerCell: texturePixelsPerCell)
+        {
+            return covered
         }
         let pixel = (Int(x * Double(imageWidth)) + Int(z * Double(imageHeight)) * imageWidth) * 4 + 3
         return pixels.indices.contains(pixel) && pixels[pixel] != 0

@@ -15,6 +15,10 @@ package struct WikiManifest: Sendable {
         package let recipeRefs: [String]
         package let relatedIDs: [String]
         package let review: WikiSchema.Review
+
+        package var bookResource: WikiSchema.Resource {
+            WikiSchema.Resource(resourceID: resourceID, kind: kinds.contains(.block) ? .block : kinds[0])
+        }
     }
     package struct Topic: Codable, Sendable {
         package let articleID: String

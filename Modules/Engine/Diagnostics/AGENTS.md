@@ -12,3 +12,5 @@ RuntimeFrame сохраняет подготовленный Preview и реви
 Перед изменением: [контракт](../../../docs/product/README.md), [проверки](../../../docs/dev.md).
 Из корня: `./dev map Diagnostics`; тесты — `./dev test Diagnostics`.
 Подробности и открытые находки: [долг](../../../docs/debt.md).
+
+CrashReportHint сохраняет класс player/entity/block отдельно от resource ID; Shell направляет профиль в Players, не в колонку (SEM34).

@@ -57,12 +57,12 @@ package struct ObjectQuad: Sendable {
         values.z |= RenderObjectSavedLight
         return Self(geometry: geometry, material: values)
     }
-    package var motionIndex: UInt32 { RenderObjectMotionIndex(material.y) }
-    package func motion(_ index: UInt32) -> Self {
+    package var billboardIndex: UInt32 { RenderObjectBillboardIndex(material.y) }
+    package func billboard(_ index: UInt32) -> Self {
         var values = material
         values.y =
-            (material.y & (RenderObjectSingleSided | RenderObjectSurfaceExtraMask << RenderObjectSurfaceExtraShift)) | min(index, RenderObjectMotionMask)
-            << RenderObjectMotionShift
+            (material.y & (RenderObjectSingleSided | RenderObjectSurfaceExtraMask << RenderObjectSurfaceExtraShift)) | min(index, RenderObjectBillboardMask)
+            << RenderObjectBillboardShift
         return Self(geometry: geometry, material: values)
     }
     package func block(at point: SIMD3<Int>) -> Self {

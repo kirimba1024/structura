@@ -3,6 +3,8 @@ import Concurrency
 import DataEditing
 import Document
 import Formats
+import PixelUI
+import SwiftUI
 import TestSupport
 import WorldFiles
 import WorldModel
@@ -27,8 +29,8 @@ import XCTest
                     editor.cancel()
                 }
                 removeSlot(editor, players: players, id: scenario.player.id)
-                XCTAssertTrue(players.hasUnacceptedInput)
-                XCTAssertEqual(players.dirtyCount, 0)
+                XCTAssertTrue(players.hasUnsavedChanges)
+                XCTAssertEqual(players.dirtyCount, 1)
                 XCTAssertFalse(editor.hasInputChanges)
                 let began = expectation(description: "Player save requested")
                 var finished = false
@@ -58,6 +60,53 @@ import XCTest
                 XCTAssertEqual(players.savedFiles.map(\.file.path), [scenario.file.path])
             }
         }
+    }
+
+    func testSwitchingToEnderChestKeepsARequestedRemovalForSavePlayer() async throws {
+        let scenario = try PlayerSaveScenario(nested: false, rich: true)
+        defer { scenario.remove() }
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", scenario.world.appendingPathComponent("logs").path]))
+        session.open(scenario.world, preparedMaterials: try TestResources.java1211Materials())
+        await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing, session.details)
+        await session.players.loadIfNeeded()
+        session.openPlayerDataEditor(tab: .inventory)
+        let context = try XCTUnwrap(session.activeDataContext)
+        let editor = try inventoryEditor(session.players, scenario: scenario)
+        let host = NSHostingView(rootView: DataWorkspace(session: session, editing: editing, players: session.players, context: context))
+        host.frame = CGRect(x: 0, y: 0, width: 476, height: 540)
+
+        func hint(_ title: String, in view: NSView) -> Bool {
+            if let target = view as? HoverHintTarget, target.accessibilityHelp()?.hasPrefix(title + "\n") == true { return true }
+            return view.subviews.contains { hint(title, in: $0) }
+        }
+        await waitForLayout(host, when: { hint("Remove item", in: host) })
+        let (gate, holding) = await holdWorker()
+        defer {
+            gate.signal()
+            editor.cancel()
+        }
+        removeSlot(editor, players: session.players, id: scenario.player.id)
+        XCTAssertTrue(editor.hasPendingUpdate)
+        session.updateDataContext(inventoryKey: "EnderItems")
+        await waitForLayout(host, when: { hint("Restore Ender chest from backup", in: host) })
+        XCTAssertTrue(editor.hasPendingUpdate)
+        XCTAssertEqual(session.activeDataContext?.id, context.id)
+        XCTAssertEqual(session.activeDataContext?.inventoryKey, "EnderItems")
+        XCTAssertEqual(session.saveOwner, .player(scenario.player.id))
+        XCTAssertTrue(EditorCommand.save.enabled(in: session))
+        EditorCommand.save.perform(in: session)
+        XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
+
+        gate.signal()
+        try await holding.value
+        await session.waitForDataAcceptance()
+        let stored = try XCTUnwrap(PlayerStorage.list(scenario.world).first)
+        XCTAssertEqual(stored.player, try withoutSlot(scenario.player.player))
+        XCTAssertEqual(stored.player["EnderItems"], scenario.player.player["EnderItems"])
+        XCTAssertEqual(session.activeDataContext?.inventoryKey, "EnderItems")
+        XCTAssertFalse(session.players.hasUnsavedChanges, session.players.status)
+        await session.shutdown()
     }
 
     func testSaveAndCloseRecognizesAndWaitsForPendingRemoval() async throws {

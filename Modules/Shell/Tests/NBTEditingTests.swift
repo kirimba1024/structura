@@ -166,7 +166,7 @@ final class NBTEditingTests: XCTestCase {
         editing.proposeNBT()
         await editing.waitForAction()
         XCTAssertNil(editing.preview)
-        XCTAssertTrue(editing.statusModel.message.contains("inspect the block again"))
+        XCTAssertTrue(editing.statusModel.message.contains("inspect the current block before applying"))
         editing.inspectBlock()
         await editing.waitForAction()
         editing.proposeNBT(remove: true)

@@ -1,4 +1,5 @@
 import Analysis
+import AppKit
 import Document
 import Editing
 import Formats
@@ -6,6 +7,7 @@ import Jigsaw
 import JigsawCore
 import Meshing
 import Rendering
+import Synchronization
 import WorldModel
 import XCTest
 import simd
@@ -73,6 +75,80 @@ import simd
         await root.shutdown()
     }
 
+    func testOpenAndVariationCopyTheAcceptedDetailsAcrossRefusalAndStop() async throws {
+        let started = expectation(description: "Cancellable variation started")
+        let release = DispatchSemaphore(value: 0)
+        defer { release.signal() }
+        var project = try JigsawExample.preparedProject(id: "demo:composition")
+        project.assembly?.seed = 17
+        project.assembly?.runtime = "Minecraft 1.21.1 (prepared)"
+        let prepared = try XCTUnwrap(project.assembly)
+        let runtime = "Runtime: Minecraft 1.21.1 test\nServer SHA-256: known-server\nJava: 21\nMode: natural\nOrigin: 0, 80, 0\nRecipe SHA-256: known-recipe"
+        let fixture = try EditorFeedbackFixture(jigsawGenerator: { _, config, check, _ in
+            if config.seed == 99 { throw WorldError.invalid("Runtime refused") }
+            if config.seed == 100 {
+                started.fulfill()
+                _ = release.wait(timeout: .now() + 5)
+                try check()
+            }
+            var assembly = prepared
+            assembly.seed = config.seed
+            return (assembly, runtime)
+        })
+        defer { fixture.remove() }
+        await fixture.open()
+        let root = fixture.session
+        let workspace = root.application.jigsaw
+        let file = fixture.root.appendingPathComponent("Accepted.structurajigsaw")
+        _ = try JigsawProjectFiles.save(project, to: file, expected: nil)
+        let pasteboard = NSPasteboard.withUniqueName()
+        defer { pasteboard.releaseGlobally() }
+        let panel = JigsawPanel(session: root)
+        func copiedDetails() -> String? {
+            panel.copyResultDetails(to: pasteboard)
+            return pasteboard.string(forType: .string)
+        }
+
+        root.openJigsawFile(file)
+        await root.application.jigsawCommandTask?.value
+        let opened = try XCTUnwrap(root.workshop.activeEditor?.jigsawScene)
+        let fingerprint = workspace.sourceSHA256
+        XCTAssertEqual(fingerprint.count, 64)
+        let prefix = "Structure: demo:composition\nSource SHA-256: \(fingerprint)"
+        XCTAssertEqual(opened.details, prefix + "\nSeed: 17\nRuntime: Minecraft 1.21.1 (prepared)")
+        XCTAssertEqual(copiedDetails(), opened.details)
+
+        workspace.runtimeJava = fixture.root.appendingPathComponent("java")
+        workspace.runtimeServer = fixture.root.appendingPathComponent("server.jar")
+        workspace.runtimeEula = fixture.root.appendingPathComponent("eula.txt")
+        root.generateJigsawAssembly(seed: 42)
+        await root.application.jigsawCommandTask?.value
+        workspace.runtimeSeed = "99"
+        let current = try XCTUnwrap(root.workshop.activeEditor)
+        let accepted = prefix + "\nSeed: 42\n" + runtime
+        XCTAssertEqual(current.jigsawScene?.details, accepted)
+        XCTAssertEqual(workspace.variationDetails, accepted)
+        XCTAssertEqual(copiedDetails(), accepted)
+
+        root.generateJigsawAssembly(seed: 99)
+        await root.application.jigsawCommandTask?.value
+        XCTAssertEqual(workspace.error, "Runtime refused")
+        XCTAssertTrue(root.workshop.activeEditor === current)
+        XCTAssertEqual(copiedDetails(), accepted)
+
+        root.generateJigsawAssembly(seed: 100)
+        let pending = try XCTUnwrap(root.application.jigsawCommandTask)
+        await fulfillment(of: [started], timeout: 5)
+        workspace.cancel()
+        pending.cancel()
+        release.signal()
+        await pending.value
+        XCTAssertTrue(root.workshop.activeEditor === current)
+        XCTAssertEqual(workspace.variationDetails, accepted)
+        XCTAssertEqual(copiedDetails(), accepted)
+        await root.shutdown()
+    }
+
     func testViewPresetsFocusAndConnectionsShareTheSameImmutableAssembly() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -110,6 +186,88 @@ import simd
         XCTAssertEqual(root.application.jigsaw.selectedInstance, "hall")
         XCTAssertEqual(root.application.jigsaw.project, original)
         XCTAssertTrue(root.application.pendingChanges.isEmpty)
+        await root.shutdown()
+    }
+
+    func testCameraCommandsStayAvailableDuringGenerationAndKeepThePresentedView() async throws {
+        let stopStarted = expectation(description: "First variation started")
+        let resultStarted = expectation(description: "Second variation started")
+        let stopRelease = DispatchSemaphore(value: 0)
+        let resultRelease = DispatchSemaphore(value: 0)
+        defer {
+            stopRelease.signal()
+            resultRelease.signal()
+        }
+        let requests = Mutex<[Int64]>([])
+        let project = try JigsawExample.preparedProject(id: "structura:example")
+        let baseline = try XCTUnwrap(project.assembly)
+        let fixture = try EditorFeedbackFixture(jigsawGenerator: { _, config, check, _ in
+            requests.withLock { $0.append(config.seed) }
+            if config.seed == 42 {
+                stopStarted.fulfill()
+                _ = stopRelease.wait(timeout: .now() + 5)
+            } else if config.seed == 43 {
+                resultStarted.fulfill()
+                _ = resultRelease.wait(timeout: .now() + 5)
+            }
+            try check()
+            var result = baseline
+            result.seed = config.seed
+            return (result, "Runtime: fixture")
+        })
+        defer { fixture.remove() }
+        await fixture.open()
+        let root = fixture.session
+        let workspace = root.application.jigsaw
+        let room = JigsawRoomView(session: root)
+        XCTAssertFalse(room.canInspectAssembly)
+        root.openJigsawExample()
+        await root.application.jigsawCommandTask?.value
+        workspace.runtimeJava = fixture.root.appendingPathComponent("java")
+        workspace.runtimeServer = fixture.root.appendingPathComponent("server.jar")
+        workspace.runtimeEula = fixture.root.appendingPathComponent("eula.txt")
+        let scene = try XCTUnwrap(root.workshop.activeEditor)
+        scene.sceneViewportSize = CGSize(width: 1040, height: 650)
+
+        root.generateJigsawAssembly(seed: 42)
+        let stopping = try XCTUnwrap(root.application.jigsawCommandTask)
+        await fulfillment(of: [stopStarted], timeout: 5)
+        XCTAssertTrue(workspace.busy)
+        XCTAssertTrue(room.canInspectAssembly)
+        scene.chooseJigsawView(.top)
+        XCTAssertEqual(scene.camera.pitch, 90)
+        scene.chooseJigsawView(.isometric)
+        let beforeZoom = scene.camera.position
+        scene.zoomStructure(factor: 0.5, time: 1)
+        let zoomed = scene.camera.position
+        XCTAssertNotEqual(zoomed, beforeZoom)
+        scene.fitJigsawAssembly()
+        let fitted = scene.cameraPresentation
+        XCTAssertNotEqual(fitted.position, zoomed)
+        root.generateJigsawAssembly(seed: 99)
+        XCTAssertEqual(requests.withLock { $0 }, [42])
+        workspace.cancel()
+        stopping.cancel()
+        stopRelease.signal()
+        await stopping.value
+        XCTAssertTrue(root.workshop.activeEditor === scene)
+        XCTAssertEqual(workspace.view, .isometric)
+        XCTAssertEqual(scene.cameraPresentation, fitted)
+        XCTAssertNil(scene.jigsawScene?.seed)
+
+        root.generateJigsawAssembly(seed: 43)
+        let accepting = try XCTUnwrap(root.application.jigsawCommandTask)
+        await fulfillment(of: [resultStarted], timeout: 5)
+        XCTAssertTrue(room.canInspectAssembly)
+        scene.chooseJigsawView(.top)
+        resultRelease.signal()
+        await accepting.value
+        let replacement = try XCTUnwrap(root.workshop.activeEditor)
+        XCTAssertFalse(replacement === scene)
+        XCTAssertEqual(replacement.jigsawScene?.seed, 43)
+        XCTAssertEqual(workspace.view, .top)
+        XCTAssertEqual(replacement.camera.pitch, 90)
+        XCTAssertEqual(requests.withLock { $0 }, [42, 43])
         await root.shutdown()
     }
 

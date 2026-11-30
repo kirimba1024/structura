@@ -42,7 +42,7 @@ import XCTest
             let feedback = try XCTUnwrap(hints(in: form).first { $0.accessibilityHelp() == reason })
             XCTAssertGreaterThan(feedback.visibleRect.height, 10)
             XCTAssertEqual(session.players.text, invalid)
-            XCTAssertTrue(session.players.hasUnacceptedInput)
+            XCTAssertTrue(session.players.hasUnsavedChanges)
             XCTAssertTrue(session.players.savedFiles.isEmpty)
             XCTAssertEqual(try Data(contentsOf: profile.file), profile.original)
             session.closeDataEditor()
@@ -85,7 +85,8 @@ import XCTest
             try FileManager.default.createDirectory(at: other.deletingLastPathComponent(), withIntermediateDirectories: true)
             guard case .compound(var fields) = profile.player.player else { return XCTFail("Player compound") }
             fields["DataVersion"] = .int(3955)
-            try Deflater.encode(NBTWriter.encode(.compound(fields)), gzip: true).write(to: other)
+            let otherBytes = try Deflater.encode(NBTWriter.encode(.compound(fields)), gzip: true)
+            try otherBytes.write(to: other)
             await fixture.open()
             let session = fixture.session
             let editing = try XCTUnwrap(session.editing)
@@ -101,9 +102,12 @@ import XCTest
             for phase in 0..<2 {
                 if phase == 1 {
                     await players.choose(otherID)
+                    let otherText = players.text
                     players.text = players.text.replacingOccurrences(of: "42L", with: "43L")
-                    try await players.acceptInventoryInput(for: otherID)
+                    XCTAssertTrue(players.hasUnacceptedInput(for: otherID))
                     await players.choose(profile.player.id)
+                    XCTAssertFalse(players.hasUnacceptedInput(for: otherID))
+                    XCTAssertEqual(players.documentText(for: otherID), otherText)
                 }
                 XCTAssertEqual(EditorCommand.save.disabledReason(in: session), "All player changes are saved")
                 XCTAssertFalse(validator.validateMenuItem(save))
@@ -143,7 +147,8 @@ import XCTest
             XCTAssertFalse(validator.validateMenuItem(save))
             XCTAssertEqual(save.toolTip, "All player changes are saved")
             XCTAssertNil(session.requestPlayerSaveData())
-            XCTAssertTrue(players.hasUnsavedChanges)
+            XCTAssertFalse(players.hasUnsavedChanges)
+            XCTAssertEqual(try Data(contentsOf: other), otherBytes)
             XCTAssertEqual(try PlayerStorage.list(profile.world).first { $0.id == profile.player.id }?.player["Health"], .float(9.25))
             await session.shutdown()
         }
@@ -224,7 +229,7 @@ import XCTest
         let list = try await layout(
             PlayersPanel(session: session, players: session.players), size: CGSize(width: 600, height: 560), name: "players-shared-entry-icons")
         for title in [
-            "Player properties", "Player inventory", "Go to player", "Save player", "Reload players", "Discard drafts and reload", "Close players · Esc",
+            "Properties", "Go to player", "Save player", "Reload players", "Revert player changes…", "Close players · Esc",
         ] { try assertAction(title, in: list) }
         let move = try await layout(
             PlayerSupportPanel(session: session, players: session.players, id: profile.player.id).controls.padding(8).frame(width: 304, height: 160).background(
@@ -254,7 +259,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testInspectorAndObjectToolsOpenTheSameInventoryDraftWithoutAcceptingInput() async throws {
+    func testInspectorAndPropertiesKeepTheSameInventoryDraftWithoutAcceptingInput() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         let original = try Data(contentsOf: fixture.file)
@@ -268,11 +273,11 @@ import XCTest
         let inspector = try await layout(
             WorkspaceInspector(session: session, editing: editing, height: 480, initialPage: .info), size: CGSize(width: 320, height: 480),
             name: "inspector-shared-inventory")
-        try assertAction("Inventory", in: inspector)
+        try assertAction("Properties", in: inspector)
         session.openDataEditor(tab: .inventory)
         await editing.waitForDataChange()
         XCTAssertEqual(session.dataEditor?.tab, .inventory)
-        let draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
+        let draft = try XCTUnwrap(editing.objectModel.dataInput.current(.block(point)))
         let input = draft.inventory.editor(key: "Items", path: [], dataVersion: 3955)
         input.choose(17, entries: [:])
         input.item = "minecraft:diamond"
@@ -280,14 +285,16 @@ import XCTest
         editing.objectModel.objectNBT = try SNBT.encode(try NBTPath("CustomChest").replacing(in: SNBT.decode(editing.objectModel.objectNBT), with: .long(123)))
         let text = editing.objectModel.objectNBT
         session.closeDataEditor()
-        session.openTools(.objects)
-        let tools = try await layout(
-            EditingPanel(editing: editing, session: session, section: .objects), size: CGSize(width: 320, height: 480), name: "objects-shared-inventory")
-        try assertAction("Inventory", in: tools)
+        session.openDataEditor(tab: .fields)
+        await editing.waitForDataChange()
+        let fieldsContext = try XCTUnwrap(session.dataEditor)
+        _ = try await layout(
+            DataWorkspace(session: session, editing: editing, players: session.players, context: fieldsContext),
+            size: CGSize(width: 320, height: 480), name: "properties-shared-inventory")
         session.openDataEditor(tab: .inventory)
         await editing.waitForDataChange()
         XCTAssertEqual(session.dataEditor?.tab, .inventory)
-        XCTAssertEqual(editing.objectModel.drafts.current(.block(point))?.id, draft.id)
+        XCTAssertEqual(editing.objectModel.dataInput.current(.block(point))?.id, draft.id)
         XCTAssertTrue(draft.inventory.editor(key: "Items", path: [], dataVersion: 3955) === input)
         XCTAssertEqual(input.selected, 17)
         XCTAssertEqual(input.countText, "bad")

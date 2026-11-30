@@ -9,14 +9,16 @@ package struct TerrainProfile {
     private let heights: [Int?]
 
     package init(
-        _ source: BlockClipboard, ground: [Bool], foliage: [Bool], moving: Bool, anchor: BlockPosition? = nil,
+        _ source: BlockClipboard, ground: [Bool], foliage: [Bool], moving: Bool, anchor: BlockPosition? = nil, layer: Layer? = nil,
         check: @Sendable () throws -> Void = {}
     ) rethrows {
         try check()
         width = source.size.x
         depth = source.size.z
-        if let anchor {
-            heights = try Self.localHeights(source, ground: ground, moving: moving, anchor: anchor, check: check)
+        if anchor != nil || layer != nil {
+            let scan = LayerScan(source, ground: ground, moving: moving)
+            let reference = try layer ?? anchor.flatMap { try scan.layer(at: $0, check: check) }
+            heights = try reference.map { try scan.heights(matching: $0, check: check) } ?? [Int?](repeating: nil, count: width * depth)
             return
         }
         var heights = [Int?](repeating: nil, count: width * depth)
@@ -90,14 +92,60 @@ package struct TerrainProfile {
         let covered: Bool
     }
 
-    private static func localHeights(
-        _ source: BlockClipboard, ground: [Bool], moving: Bool, anchor: BlockPosition, check: @Sendable () throws -> Void
-    ) rethrows -> [Int?] {
-        let width = source.size.x
-        let depth = source.size.z
-        var heights = [Int?](repeating: nil, count: width * depth)
-        guard anchor.x >= 0, anchor.x < width, anchor.z >= 0, anchor.z < depth else { return heights }
-        func surfaces(_ x: Int, _ z: Int, check: () throws -> Void) rethrows -> [Surface] {
+    package struct Layer: Sendable {
+        fileprivate let space: ClosedRange<Int>
+        fileprivate let height: Int
+    }
+
+    package static func layer(
+        in source: BlockClipboard, ground: [Bool], moving: Bool, at anchor: BlockPosition, check: @Sendable () throws -> Void
+    ) rethrows -> Layer? {
+        try LayerScan(source, ground: ground, moving: moving).layer(at: anchor, check: check)
+    }
+
+    private struct LayerScan {
+        let source: BlockClipboard
+        let ground: [Bool]
+        let moving: Bool
+        let omitted: [Bool]
+        let coveredBy: [Bool]
+        let surfaceCover: [Bool]
+
+        init(_ source: BlockClipboard, ground: [Bool], moving: Bool) {
+            self.source = source
+            self.ground = ground
+            self.moving = moving
+            omitted = source.palette.map(\.isOmitted)
+            coveredBy = source.palette.map { !$0.isAir && !FluidKind.isPure($0) }
+            surfaceCover = source.palette.map { TerrainProfile.surfaceCover.contains($0.name) }
+        }
+
+        func layer(at anchor: BlockPosition, check: @Sendable () throws -> Void) rethrows -> Layer? {
+            guard (0..<source.size.x).contains(anchor.x), (0..<source.size.z).contains(anchor.z) else { return nil }
+            let surface = try surfaces(anchor.x, anchor.z, check: check).first { $0.ground.contains(anchor.y) || $0.space.contains(anchor.y) }
+            return surface.map { Layer(space: $0.space, height: $0.height) }
+        }
+
+        func heights(matching layer: Layer, check: @Sendable () throws -> Void) rethrows -> [Int?] {
+            let width = source.size.x
+            let depth = source.size.z
+            var heights = [Int?](repeating: nil, count: width * depth)
+            for z in 0..<depth {
+                for x in 0..<width {
+                    try check()
+                    let candidates = try surfaces(x, z, check: check).filter { $0.space.overlaps(layer.space) && (moving || !$0.covered) }
+                    heights[x + z * width] =
+                        candidates.min {
+                            (abs($0.height - layer.height), $0.height) < (abs($1.height - layer.height), $1.height)
+                        }?.height
+                }
+            }
+            return heights
+        }
+
+        private func surfaces(_ x: Int, _ z: Int, check: () throws -> Void) rethrows -> [Surface] {
+            let width = source.size.x
+            let depth = source.size.z
             var result: [Surface] = []
             func value(_ y: Int) -> UInt32 { source.indices[x + z * width + y * width * depth] }
             func isGround(_ y: Int) -> Bool {
@@ -116,7 +164,7 @@ package struct TerrainProfile {
                 let top = y
                 var surface = top
                 if moving {
-                    for level in stride(from: top, through: bottom, by: -1) where surfaceCover.contains(source.palette[Int(value(level))].name) {
+                    for level in stride(from: top, through: bottom, by: -1) where surfaceCover[Int(value(level))] {
                         surface = level
                         break
                     }
@@ -128,9 +176,9 @@ package struct TerrainProfile {
                     if y & 255 == 0 { try check() }
                     let id = value(y)
                     guard id != BlockClipboard.omitted else { break }
-                    let state = source.palette[Int(id)]
-                    guard !ground[Int(id)], !state.isOmitted else { break }
-                    covered = covered || !state.isAir && !FluidKind.isPure(state)
+                    let index = Int(id)
+                    guard !ground[index], !omitted[index] else { break }
+                    covered = covered || coveredBy[index]
                     y += 1
                 }
                 let last = y == source.size.y ? y : y - 1
@@ -140,21 +188,6 @@ package struct TerrainProfile {
             }
             return result
         }
-        guard let reference = try surfaces(anchor.x, anchor.z, check: check).first(where: { $0.ground.contains(anchor.y) || $0.space.contains(anchor.y) })
-        else {
-            return heights
-        }
-        for z in 0..<depth {
-            for x in 0..<width {
-                try check()
-                let candidates = try surfaces(x, z, check: check).filter { $0.space.overlaps(reference.space) && (moving || !$0.covered) }
-                heights[x + z * width] =
-                    candidates.min {
-                        (abs($0.height - reference.height), $0.height) < (abs($1.height - reference.height), $1.height)
-                    }?.height
-            }
-        }
-        return heights
     }
 
     package func top(_ x: Int, _ z: Int) -> Int? {

@@ -139,16 +139,17 @@ extension PlacementGizmo {
         }
         guard let turn = hoveredTurn, let box = bodyBox else { return }
         let pivot = turn.pivot ?? projection.center
+        let orientation = GridOrientation.identity.rotated(around: turn.axis, quarters: turn.quarters)
+        let offset: SIMD3<Double>
+        if turn.pivot == nil, keepsPlacementOrigin {
+            let end = orientation.vector(box.upper - box.lower)
+            offset = box.lower - orientation.vector(box.lower - pivot) - pivot - SIMD3(min(0, end.x), min(0, end.y), min(0, end.z))
+        } else {
+            offset = .zero
+        }
         let path = NSBezierPath()
         func rotated(_ p: SIMD3<Double>) -> SIMD3<Double> {
-            let d = p - pivot
-            let result: SIMD3<Double>
-            switch turn.axis {
-            case .x: result = turn.quarters > 0 ? SIMD3(d.x, -d.z, d.y) : SIMD3(d.x, d.z, -d.y)
-            case .y: result = turn.quarters > 0 ? SIMD3(-d.z, d.y, d.x) : SIMD3(d.z, d.y, -d.x)
-            case .z: result = turn.quarters > 0 ? SIMD3(-d.y, d.x, d.z) : SIMD3(d.y, -d.x, d.z)
-            }
-            return result + pivot
+            orientation.vector(p - pivot) + pivot + offset
         }
         for axis in 0..<3 {
             for s in [0, 1] {
@@ -207,42 +208,23 @@ extension PlacementGizmo {
 
     private func drawLook(_ projection: GizmoProjection) {
         guard let look = projection.look else { return }
-        let active = lookHovered || lookDrag != nil
-        let color: NSColor = active ? .systemYellow : .white
-        let rect = look.rect
-        let edge = CGPoint(x: look.anchor.x < rect.midX ? rect.minX : rect.maxX, y: rect.midY)
-        let leader = NSBezierPath()
-        leader.move(to: look.anchor)
-        leader.line(to: edge)
+        let color: NSColor = lookHovered || lookDrag != nil ? .systemYellow : .white
+        let stem = NSBezierPath()
+        stem.move(to: look.anchor)
+        stem.line(to: look.point)
+        stem.lineCapStyle = .round
+        NSColor.black.withAlphaComponent(0.8).setStroke()
+        stem.lineWidth = 3
+        stem.stroke()
+        color.setStroke()
+        stem.lineWidth = 1
+        stem.stroke()
+        let knob = NSBezierPath(ovalIn: CGRect(x: look.point.x - 6, y: look.point.y - 6, width: 12, height: 12))
+        color.setFill()
+        knob.fill()
         NSColor.black.setStroke()
-        leader.lineWidth = 3
-        leader.stroke()
-        NSColor.white.setStroke()
-        leader.lineWidth = 1
-        leader.stroke()
-        NSColor(calibratedWhite: 0.08, alpha: 1).setFill()
-        NSBezierPath(rect: rect).fill()
-        color.setStroke()
-        NSBezierPath(rect: rect.insetBy(dx: 0.5, dy: 0.5)).stroke()
-        let text = lookDrag.map { String(format: "Head %.0f°", $0.angles.y) } ?? "Head tilt"
-        let attributes: [NSAttributedString.Key: Any] = [.font: NSFont.monospacedSystemFont(ofSize: 11, weight: .medium), .foregroundColor: color]
-        let size = (text as NSString).size(withAttributes: attributes)
-        (text as NSString).draw(at: CGPoint(x: rect.minX + 22, y: rect.midY - size.height / 2), withAttributes: attributes)
-        let x = rect.minX + 11
-        let top = rect.maxY - 6
-        let bottom = rect.minY + 6
-        let icon = NSBezierPath()
-        icon.move(to: CGPoint(x: x - 3, y: top - 3))
-        icon.line(to: CGPoint(x: x, y: top))
-        icon.line(to: CGPoint(x: x + 3, y: top - 3))
-        icon.move(to: CGPoint(x: x, y: top))
-        icon.line(to: CGPoint(x: x, y: bottom))
-        icon.move(to: CGPoint(x: x - 3, y: bottom + 3))
-        icon.line(to: CGPoint(x: x, y: bottom))
-        icon.line(to: CGPoint(x: x + 3, y: bottom + 3))
-        color.setStroke()
-        icon.lineWidth = 1.5
-        icon.stroke()
+        knob.lineWidth = 2
+        knob.stroke()
     }
 
     private func drawArrow(at end: CGPoint, from start: CGPoint, color: NSColor) {

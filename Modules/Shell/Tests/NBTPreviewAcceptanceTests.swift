@@ -10,7 +10,7 @@ import XCTest
 @MainActor final class NBTPreviewAcceptanceTests: XCTestCase {
     private let chest = BlockPosition(x: 2, y: 1, z: 2)
 
-    func testReplacingANBTPreviewDoesNotBindItsUnsavedInputToAnotherCommand() async throws {
+    func testStartingAnotherOperationCancelsUnappliedDataInput() async throws {
         for entities in [false, true] {
             let fixture = try SaveWorldFixture()
             defer { fixture.remove() }
@@ -21,7 +21,6 @@ import XCTest
             await editing.waitForDataChange()
             await editing.previewWork.wait()
             try update(target, in: editing, to: 92)
-            let text = try XCTUnwrap(editing.objectModel.drafts.current(target)?.text)
             XCTAssertFalse(editing.canApplyPreview)
             XCTAssertTrue(editing.submit(.edit(RegionEdit(selection: BlockSelection(.zero, .zero), state: .air)), immediately: false))
             await editing.previewWork.wait()
@@ -32,8 +31,8 @@ import XCTest
             XCTAssertEqual(column?.sections[0]?.state(0, 0, 0), .air)
             XCTAssertNil(column?.blockEntities.first { $0.position == chest }?.data["test:accepted"])
             XCTAssertTrue(column?.entities.allSatisfy { $0.data["test:accepted"] == nil } == true)
-            XCTAssertEqual(editing.objectModel.drafts.current(target)?.text, text)
-            XCTAssertTrue(editing.objectModel.drafts.current(target)?.isDirty == true)
+            XCTAssertNil(editing.objectModel.dataInput.current(target))
+            XCTAssertFalse(editing.objectModel.dataInput.isDirty)
             let history = await editing.document.history()
             XCTAssertEqual(history.entries.count, 1)
             await editing.finish()
@@ -60,7 +59,7 @@ import XCTest
             editing.cancel()
             await editing.waitForAction()
             XCTAssertNotNil(editing.preview)
-            XCTAssertTrue(editing.objectModel.drafts.current(target)?.isDirty == true)
+            XCTAssertTrue(editing.objectModel.dataInput.current(target)?.isDirty == true)
             let cancelled = await editing.document.status()
             let empty = await editing.document.history()
             XCTAssertEqual(cancelled.revision, 0)
@@ -71,7 +70,7 @@ import XCTest
             XCTAssertTrue(editing.canApplyPreview)
             editing.apply()
             await editing.waitForAction()
-            XCTAssertFalse(editing.objectModel.drafts.isDirty)
+            XCTAssertFalse(editing.objectModel.dataInput.isDirty)
             XCTAssertNil(editing.preview)
             XCTAssertEqual(try fixture.root(folder: entities ? "entities" : "region"), original)
             let history = await editing.document.history()
@@ -84,7 +83,7 @@ import XCTest
         }
     }
 
-    func testNewerInputAfterCancelRejectsTheOldPreviewAndReturnsToItsOwner() async throws {
+    func testCancelledOldPreviewCannotRestoreInputAfterChangingTargets() async throws {
         for entities in [false, true] {
             let fixture = try SaveWorldFixture()
             defer { fixture.remove() }
@@ -115,12 +114,11 @@ import XCTest
             XCTAssertTrue(empty.entries.isEmpty)
             editing.cancel()
             XCTAssertNil(editing.preview)
-            let savedInput = try XCTUnwrap(editing.objectModel.drafts.current(target))
+            let savedInput = try XCTUnwrap(editing.objectModel.dataInput.current(target))
             editing.choose(BlockPosition(x: 514, y: 1, z: 2), extending: false)
             editing.inspectBlock()
             await editing.waitForDataChange()
-            XCTAssertTrue(editing.objectModel.drafts.current(target)?.isDirty == true)
-            XCTAssertEqual(editing.objectModel.drafts.current(target)?.text, savedInput.text)
+            XCTAssertNil(editing.objectModel.dataInput.current(target))
             if entities {
                 let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, [fixture.parent])).first)
                 editing.select(entity)
@@ -130,7 +128,9 @@ import XCTest
                 editing.inspectBlock(reload: false)
             }
             await editing.waitForDataChange()
-            XCTAssertEqual(editing.objectModel.drafts.current(target)?.id, savedInput.id)
+            XCTAssertNotEqual(editing.objectModel.dataInput.current(target)?.id, savedInput.id)
+            XCTAssertFalse(editing.objectModel.dataInput.isDirty)
+            try update(target, in: editing, to: 92)
             preview(in: editing, entities: entities)
             await editing.waitForDataChange()
             await editing.previewWork.wait()
@@ -141,13 +141,13 @@ import XCTest
             await editing.waitForAcceptedWrites()
             let accepted = await editing.document.history()
             XCTAssertEqual(accepted.entries.count, 1)
-            XCTAssertFalse(editing.objectModel.drafts.isDirty)
+            XCTAssertFalse(editing.objectModel.dataInput.isDirty)
             try assertSaved(fixture, entities: entities, value: 92)
             await editing.finish()
         }
     }
 
-    private func editor(_ fixture: SaveWorldFixture, entities: Bool, gate: NBTPreviewGate) async throws -> (EditingSession, NBTDraftSession.Target) {
+    private func editor(_ fixture: SaveWorldFixture, entities: Bool, gate: NBTPreviewGate) async throws -> (EditingSession, NBTEditInput.Target) {
         let editing = EditingSession(
             document: fixture.document(),
             showPreview: { _ in
@@ -155,7 +155,7 @@ import XCTest
                 return nil
             }
         ) { _ in }
-        let target: NBTDraftSession.Target
+        let target: NBTEditInput.Target
         if entities {
             let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, [fixture.parent])).first)
             editing.select(entity)
@@ -168,12 +168,12 @@ import XCTest
         }
         await editing.waitForDataChange()
         await editing.previewWork.wait()
-        _ = try XCTUnwrap(editing.objectModel.drafts.current(target))
+        _ = try XCTUnwrap(editing.objectModel.dataInput.current(target))
         return (editing, target)
     }
 
-    private func update(_ target: NBTDraftSession.Target, in editing: EditingSession, to value: Int64) throws {
-        let draft = try XCTUnwrap(editing.objectModel.drafts.current(target))
+    private func update(_ target: NBTEditInput.Target, in editing: EditingSession, to value: Int64) throws {
+        let draft = try XCTUnwrap(editing.objectModel.dataInput.current(target))
         let root = try SNBT.decode(draft.text)
         switch target {
         case .block:

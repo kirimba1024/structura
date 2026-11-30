@@ -1,0 +1,80 @@
+{
+  "date": "2026-11-28",
+  "scope": [
+    "A linked structure is changed by another writer after staging. Save preserves the exact external bytes and the link, emits no receipt for the path, and leaves dirty state and Undo intact.",
+    "After an earlier region is published, an external change to the next region stops Save. Only the first region and its new column digest appear in the receipts. The changed region retains its external bytes and the untouched POI and entity files keep their bytes.",
+    "The entity-directory exchange checks the source before publication and preserves unchanged entries and atomic cyclic transfers. A player file written outside Structura with exactly the prepared bytes causes a conflict and produces zero receipts.",
+    "A first Save competes after the last absence check using the actual exclusive publication. Existing Save retry tests preserve receipts after a successful replacement followed by failure."
+  ],
+  "verification": {
+    "command": "./dev test DurableFilePublicationTests DirectoryStageTests FileWriteTests StructureLinkSaveTests FirstSavePublicationTests MultiFileSaveFailureTests/testLateRegionConflictReceiptsIncludeOnlyThePublishedRegion MultiFileSaveFailureTests/testStructureFailureBeforeOrAfterReplacementKeepsReceiptsAndAllowsRetryOrUndo MultiFileSaveFailureTests/testCyclicTransfersPublishBothEntityRegionsTogetherAndRetryEveryFailure PlayerStorageTests/testAnIdenticalExternalPlayerWriteDoesNotBecomeAReceipt SaveRetryTests/testFailureAfterReplacementKeepsTheReceiptWithoutClaimingSaveSuccess SaveRetryTests/testPartialSaveKeepsEditsAndUndoAndCanBeRetried --package-build-system native",
+    "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+    "pid": 82969,
+    "source_sha256": "555fb18d628b834f7ce992984d86f94050b82612bd30be48a923048d6d1f4e6b",
+    "sources_unchanged": true,
+    "seconds": 70.119,
+    "files_at_start_sha256": {
+      "Modules/Engine/FileIO/Sources/DirectoryStage.swift": "d00448632a5514bead0ddae9be075f3de1cf683a328167ce6b51021897aa5789",
+      "Modules/Engine/FileIO/Sources/DurableFile.swift": "fabc32bd16506d7ec63341956965729d4f27beffd140f600929c8d20620fd5b8",
+      "Modules/Engine/FileIO/Tests/DirectoryStageTests.swift": "6800a606e44d025384adb3e70d5aea23f6f14c80a81e4cd6a842268cd422af5f",
+      "Modules/Engine/WorldFiles/Sources/DocumentWrite.swift": "bb6a41b00e38b115d981ea55df98d6f7e4226fd21860ce3ce9dc3dffd813127b",
+      "Modules/Engine/WorldFiles/Sources/PlayerStorage.swift": "1e43a25a126354214f9e8c15e4743440416f621b47e0d56bf49b3aac8e41b4fc",
+      "Modules/Engine/WorldFiles/Sources/WorldSavePlan.swift": "e6d0c83f665088187f7e817f47ace9a908fe61faf56b1979e158a9a97f3da1bf",
+      "Modules/Engine/WorldFiles/Tests/FirstSavePublicationTests.swift": "05a83dae85dcf90af872d68c6f3fbc716eddaf19e0fa7b5c48576a1a230e65ca",
+      "Modules/Engine/WorldFiles/Tests/MultiFileSaveFailureTests.swift": "4b992ab543122e1bba8634c5aa4e921cf4f850308c3c35685ec57b01c22f6a5b",
+      "Modules/Engine/WorldFiles/Tests/PlayerStorageTests.swift": "96005484b10d89c18b2947a7d36f4e27a12a776f6cf00b201e37b973bfb9f43f",
+      "Modules/Engine/WorldFiles/Tests/StructureLinkSaveTests.swift": "b06a36f1bed4f9483e3fa1c5ab7e6fd1f51a9c69f77ef5280f87cac8cab2948c"
+    },
+    "steps": [
+      {
+        "name": "package-tests",
+        "pid": 82979,
+        "seconds": 5.956,
+        "passed": 24,
+        "failed": 0,
+        "skipped": 0,
+        "passed_tests": [
+          "-[FileIOTests.DirectoryStageTests testExchangePreservesUnchangedFilesLinksAndTheOriginalUntilPublication]",
+          "-[FileIOTests.DirectoryStageTests testExternalReplacementRejectsExchangeAndKeepsTheExternalFile]",
+          "-[FileIOTests.DirectoryStageTests testValidationCanRefuseThePreparedDirectoryBeforeExchange]",
+          "-[FileIOTests.DurableFilePublicationTests testConcurrentCreatorsHaveOneWinnerAndCleanTheirTemporaryFiles]",
+          "-[FileIOTests.DurableFilePublicationTests testCreateRefusesAFileLinkOrDirectoryThatArrivedAfterPreparation]",
+          "-[FileIOTests.DurableFilePublicationTests testDanglingLinkIsPreservedAndDefaultReplacementStillReplacesAFile]",
+          "-[FileIOTests.DurableFilePublicationTests testDigestDistinguishesMissingEmptyAndUnreadableInputs]",
+          "-[WorldFilesTests.FileWriteTests testChangedSourceRefusesReplacementAndRemoval]",
+          "-[WorldFilesTests.FileWriteTests testNewFileThenCheckedReplacementAndRemoval]",
+          "-[WorldFilesTests.FileWriteTests testNewWritePreservesEveryOccupiedDestination]",
+          "-[WorldFilesTests.FirstSavePublicationTests testDestinationOccupiedBeforeOrAfterPreparationKeepsTheFileHistoryAndRetry]",
+          "-[WorldFilesTests.FirstSavePublicationTests testIdenticalLateFileDoesNotBecomeAnAcceptedPartialSave]",
+          "-[WorldFilesTests.FirstSavePublicationTests testNewDestinationFromStoredSourcesCannotAdoptAnotherFileAndCanRetry]",
+          "-[WorldFilesTests.FirstSavePublicationTests testUnsavedMemoryBackingDoesNotAdoptAnOccupiedSourcePath]",
+          "-[WorldFilesTests.MultiFileSaveFailureTests testCyclicTransfersPublishBothEntityRegionsTogetherAndRetryEveryFailure]",
+          "-[WorldFilesTests.MultiFileSaveFailureTests testLateRegionConflictReceiptsIncludeOnlyThePublishedRegion]",
+          "-[WorldFilesTests.MultiFileSaveFailureTests testStructureFailureBeforeOrAfterReplacementKeepsReceiptsAndAllowsRetryOrUndo]",
+          "-[WorldFilesTests.PlayerStorageTests testAnIdenticalExternalPlayerWriteDoesNotBecomeAReceipt]",
+          "-[WorldFilesTests.StructureLinkSaveTests testExportCannotOverwriteTheCapturedSourceThroughAnotherLink]",
+          "-[WorldFilesTests.StructureLinkSaveTests testExternalTargetChangeAfterStagingKeepsTheFileAndUnsavedHistory]",
+          "-[WorldFilesTests.StructureLinkSaveTests testExternalTargetChangeBeforeOrAfterPreparationKeepsTheFileAndUnsavedHistory]",
+          "-[WorldFilesTests.StructureLinkSaveTests testNativeSaveUndoRedoKeepsTheLinkAndWritesTheOpenedTarget]",
+          "-[WorldFilesTests.StructureLinkSaveTests testParentDirectoryLinkAndSaveLeaseUseTheCapturedTarget]",
+          "-[WorldFilesTests.StructureLinkSaveTests testRetargetedMissingOrDanglingLinkCannotRedirectSaveOrUndo]"
+        ],
+        "log": "build/dev/runs/20261128T161526.763622Z-f518dc/package-tests.log"
+      },
+      {
+        "name": "tests",
+        "pid": 83047,
+        "seconds": 63.679,
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "passed_tests": [
+          "SaveRetryTests/testFailureAfterReplacementKeepsTheReceiptWithoutClaimingSaveSuccess()",
+          "SaveRetryTests/testPartialSaveKeepsEditsAndUndoAndCanBeRetried()"
+        ],
+        "log": "build/dev/runs/20261128T161526.763622Z-f518dc/tests.log"
+      }
+    ]
+  },
+  "limits": "Native SwiftPM Debug and Xcode Debug offscreen. All writes use temporary roots. Late validation precedes the rename or directory exchange."
+}

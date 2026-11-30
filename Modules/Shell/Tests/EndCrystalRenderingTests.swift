@@ -35,7 +35,7 @@ import simd
                 for (name, direction) in views {
                     let eye = model.center + simd_normalize(direction) * model.radius * 3
                     let frame = ModelFrame(
-                        texture: target, eye: eye, center: model.center, aspect: 4 / 3, animatedTextures: false, animatedEntities: false, time: 0)
+                        texture: target, eye: eye, center: model.center, aspect: 4 / 3, animatedTextures: false, time: 0)
                     let ready = try await renderer.prepareModel(model)
                     let start = ProcessInfo.processInfo.systemUptime
                     let card = await pixels(renderer, frame: frame, model: ready)

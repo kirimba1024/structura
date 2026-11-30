@@ -1,0 +1,3190 @@
+{
+  "scope": "20 independent processes per variant, alternating A/B; eight terrain orders per frame, three native Metal index-buffer slots, 3 warmup and 20 measured frames per case. Current and captured pre-change BlendOrder implementations; unused preview builder omitted. Existing WorldModel values and real RenderStyle ABI/Metal buffers. No windows or presented FPS claim.",
+  "head": "64b83a8657a890fea22b0e6fa3eafa3585884cff",
+  "compile_command": [
+    "xcrun",
+    "swiftc",
+    "-O",
+    "-swift-version",
+    "6",
+    "-warnings-as-errors",
+    "-package-name",
+    "modules",
+    "-target",
+    "arm64-apple-macos15.0",
+    "-module-cache-path",
+    "<PROJECT>/build/dev/derived/swift-release/ModuleCache.noindex",
+    "-I",
+    "<PROJECT>/build/dev/derived/debug/Build/Products/Debug",
+    "-Xcc",
+    "-fmodule-map-file=<PROJECT>/Modules/Engine/RenderStyle/include/module.modulemap",
+    "/private/tmp/structura-stationary-order-33dogr2q/Compare.swift",
+    "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/WorldModel.o",
+    "<PROJECT>/build/dev/derived/debug/Build/Products/Debug/Minecraft.o",
+    "-o",
+    "/private/tmp/structura-stationary-order-33dogr2q/compare"
+  ],
+  "compile_pid": 38333,
+  "compiler_log": "",
+  "baseline_sha256": "af095b38fd08d5e1324fc49c002a5e2d3645c1a28fab5da5deb80b0c81e70226",
+  "source_sha256": "ed48cd3a7325c15cde34da54cb6464e79efad286212dcad095a6fc3bebab592d",
+  "benchmark_sha256": "df96bb4544284f9d0c43898e4b4f8b319a7d5e76a001d8b223a11c5bedee3132",
+  "elapsed_seconds": 17.828,
+  "summary": {
+    "stationary-8192": {
+      "before": {
+        "accounted_bytes": 3144704.0,
+        "cached_depth_bytes": 0.0,
+        "columns": 8.0,
+        "faces_per_column": 8192.0,
+        "index_buffer_bytes": 786432.0,
+        "median_sort_cpu_ms": 1.300501,
+        "reserved_depth_bytes": 392960.0
+      },
+      "after": {
+        "accounted_bytes": 3144704.0,
+        "cached_depth_bytes": 392960.0,
+        "columns": 8.0,
+        "faces_per_column": 8192.0,
+        "index_buffer_bytes": 786432.0,
+        "median_sort_cpu_ms": 0.000833,
+        "reserved_depth_bytes": 392960.0
+      },
+      "identical_indices_and_depths": true
+    },
+    "moving-8192": {
+      "before": {
+        "accounted_bytes": 3144704.0,
+        "cached_depth_bytes": 0.0,
+        "columns": 8.0,
+        "faces_per_column": 8192.0,
+        "index_buffer_bytes": 786432.0,
+        "median_sort_cpu_ms": 1.2973955,
+        "reserved_depth_bytes": 392960.0
+      },
+      "after": {
+        "accounted_bytes": 3144704.0,
+        "cached_depth_bytes": 392960.0,
+        "columns": 8.0,
+        "faces_per_column": 8192.0,
+        "index_buffer_bytes": 786432.0,
+        "median_sort_cpu_ms": 1.3002289999999999,
+        "reserved_depth_bytes": 392960.0
+      },
+      "identical_indices_and_depths": true
+    },
+    "terrain-8192": {
+      "before": {
+        "accounted_bytes": 3144704.0,
+        "cached_depth_bytes": 392960.0,
+        "columns": 8.0,
+        "faces_per_column": 8192.0,
+        "index_buffer_bytes": 786432.0,
+        "median_sort_cpu_ms": 0.0008335,
+        "reserved_depth_bytes": 392960.0
+      },
+      "after": {
+        "accounted_bytes": 3144704.0,
+        "cached_depth_bytes": 392960.0,
+        "columns": 8.0,
+        "faces_per_column": 8192.0,
+        "index_buffer_bytes": 786432.0,
+        "median_sort_cpu_ms": 0.000833,
+        "reserved_depth_bytes": 392960.0
+      },
+      "identical_indices_and_depths": true
+    },
+    "stationary-32768": {
+      "before": {
+        "accounted_bytes": 11009024.0,
+        "cached_depth_bytes": 0.0,
+        "columns": 8.0,
+        "faces_per_column": 32768.0,
+        "index_buffer_bytes": 3145728.0,
+        "median_sort_cpu_ms": 4.798458,
+        "reserved_depth_bytes": 1179392.0
+      },
+      "after": {
+        "accounted_bytes": 11009024.0,
+        "cached_depth_bytes": 1179392.0,
+        "columns": 8.0,
+        "faces_per_column": 32768.0,
+        "index_buffer_bytes": 3145728.0,
+        "median_sort_cpu_ms": 0.0008339999999999999,
+        "reserved_depth_bytes": 1179392.0
+      },
+      "identical_indices_and_depths": true
+    },
+    "moving-32768": {
+      "before": {
+        "accounted_bytes": 11009024.0,
+        "cached_depth_bytes": 0.0,
+        "columns": 8.0,
+        "faces_per_column": 32768.0,
+        "index_buffer_bytes": 3145728.0,
+        "median_sort_cpu_ms": 4.745793000000001,
+        "reserved_depth_bytes": 1179392.0
+      },
+      "after": {
+        "accounted_bytes": 11009024.0,
+        "cached_depth_bytes": 1179392.0,
+        "columns": 8.0,
+        "faces_per_column": 32768.0,
+        "index_buffer_bytes": 3145728.0,
+        "median_sort_cpu_ms": 4.7614155,
+        "reserved_depth_bytes": 1179392.0
+      },
+      "identical_indices_and_depths": true
+    },
+    "terrain-32768": {
+      "before": {
+        "accounted_bytes": 11009024.0,
+        "cached_depth_bytes": 1179392.0,
+        "columns": 8.0,
+        "faces_per_column": 32768.0,
+        "index_buffer_bytes": 3145728.0,
+        "median_sort_cpu_ms": 0.0008334999999999999,
+        "reserved_depth_bytes": 1179392.0
+      },
+      "after": {
+        "accounted_bytes": 11009024.0,
+        "cached_depth_bytes": 1179392.0,
+        "columns": 8.0,
+        "faces_per_column": 32768.0,
+        "index_buffer_bytes": 3145728.0,
+        "median_sort_cpu_ms": 0.000834,
+        "reserved_depth_bytes": 1179392.0
+      },
+      "identical_indices_and_depths": true
+    }
+  },
+  "runs": [
+    {
+      "pair": 0,
+      "pid": 38340,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.5645829999999998,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.450709,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0007499999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.977501,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 5.4331689999999995,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000958,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 0,
+      "pid": 38341,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000832,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.494544,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000835,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008749999999999999,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.727748999999999,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008759999999999999,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 1,
+      "pid": 38342,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000832,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.2745000000000002,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0008349999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0009159999999999999,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.784248000000001,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000833,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 1,
+      "pid": 38343,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.2764569999999997,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.290497,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000794,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.775083,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.855708,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008339999999999999,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 2,
+      "pid": 38344,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.3281250000000002,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.288167,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0008329999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.849041999999999,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.795083,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000832,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 2,
+      "pid": 38345,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0008320000000000001,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.303208,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0008349999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008349999999999999,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.7095,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000833,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 3,
+      "pid": 38346,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000834,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.3104159999999998,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000833,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008339999999999999,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.897042,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008339999999999999,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 3,
+      "pid": 38347,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.341041,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.3056649999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0008739999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.801791000000001,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.741793,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008329999999999999,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 4,
+      "pid": 38350,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.3302930000000002,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.31071,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0008740000000000001,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.8257069999999995,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.739624,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008339999999999999,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 4,
+      "pid": 38351,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0009159999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.2822950000000002,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0009159999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000874,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.85071,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000832,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 5,
+      "pid": 38352,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0007499999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.306916,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0007489999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000791,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.403167,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000708,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 5,
+      "pid": 38354,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.145458,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.382791,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000832,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.764251,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.834293,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008339999999999999,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 6,
+      "pid": 38355,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.182041,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.1504150000000002,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000875,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.787833,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.802916,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008349999999999999,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 6,
+      "pid": 38356,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000835,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.2747499999999998,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000834,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000833,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.785292,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0009989999999999999,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 7,
+      "pid": 38357,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000875,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.29725,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000834,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000958,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.738582999999999,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000874,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 7,
+      "pid": 38358,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.277249,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.279126,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0008330000000000001,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.787917,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.738626000000001,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0007499999999999999,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 8,
+      "pid": 38359,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.212835,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.2459149999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000791,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.740793,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.889417,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000874,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 8,
+      "pid": 38360,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000833,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.348958,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000833,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008339999999999999,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 5.153376,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.00075,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 9,
+      "pid": 38361,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0007489999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.557335,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0007099999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000793,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 5.442874000000001,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008749999999999999,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 9,
+      "pid": 38362,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.603292,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.4156659999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000793,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.658581999999999,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.520123,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0007519999999999998,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 10,
+      "pid": 38363,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.550959,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.285542,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000834,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.8992510000000005,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.763958,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0007499999999999999,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 10,
+      "pid": 38364,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000833,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.294459,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000832,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008339999999999999,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.689292,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000834,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 11,
+      "pid": 38365,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0008329999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.322125,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000794,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008339999999999999,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.923876,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000834,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 11,
+      "pid": 38366,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.288125,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.3017489999999998,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0008339999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.997667,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.822457999999999,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008749999999999999,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 12,
+      "pid": 38367,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.189833,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.2229590000000001,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000753,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.563083000000001,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.657875,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000794,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 12,
+      "pid": 38368,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0007509999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.237417,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000833,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000833,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.881417,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000874,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 13,
+      "pid": 38369,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000834,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.217625,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0008349999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008339999999999999,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.708167,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008749999999999999,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 13,
+      "pid": 38370,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.320876,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.3329589999999998,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000874,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.796209,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.618042,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000792,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 14,
+      "pid": 38371,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.2789590000000002,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.2930420000000002,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0008739999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.800707,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.688625,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0007099999999999999,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 14,
+      "pid": 38372,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0008339999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.155042,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000832,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000793,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.6772100000000005,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0007099999999999999,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 15,
+      "pid": 38373,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0007089999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.4026680000000002,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0007099999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008759999999999999,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 5.272959,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000834,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 15,
+      "pid": 38374,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.472668,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.4879999999999998,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000874,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 5.327293,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 5.362083,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008759999999999999,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 16,
+      "pid": 38375,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.478416,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.488585,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000793,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.768792,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.714875,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000875,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 16,
+      "pid": 38376,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000834,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.309083,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0008349999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000833,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.849876,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000793,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 17,
+      "pid": 38377,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000833,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.271585,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000834,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000832,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.728376,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000834,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 17,
+      "pid": 38378,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.309043,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.320376,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0008339999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.790249,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.749793,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0008339999999999999,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 18,
+      "pid": 38380,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.288376,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.286623,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000832,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.81379,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.561793000000001,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.0007499999999999999,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    },
+    {
+      "pair": 18,
+      "pid": 38382,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0009989999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.17475,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0007919999999999998,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000874,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.631374999999999,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000832,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 19,
+      "pid": 38383,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0007499999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.3893760000000002,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.0007909999999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000833,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.652165999999999,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000917,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "after"
+    },
+    {
+      "pair": 19,
+      "pid": 38384,
+      "results": [
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "stationary-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.2919589999999999,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 0,
+          "case": "moving-8192",
+          "columns": 8,
+          "digest": "11797687291099885101",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 1.2902930000000001,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 3144704,
+          "cached_depth_bytes": 392960,
+          "case": "terrain-8192",
+          "columns": 8,
+          "digest": "5840610254720882461",
+          "faces_per_column": 8192,
+          "index_buffer_bytes": 786432,
+          "median_sort_cpu_ms": 0.000834,
+          "reserved_depth_bytes": 392960
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "stationary-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.8202490000000004,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 0,
+          "case": "moving-32768",
+          "columns": 8,
+          "digest": "1061355201335502453",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 4.569418,
+          "reserved_depth_bytes": 1179392
+        },
+        {
+          "accounted_bytes": 11009024,
+          "cached_depth_bytes": 1179392,
+          "case": "terrain-32768",
+          "columns": 8,
+          "digest": "17396263278760598893",
+          "faces_per_column": 32768,
+          "index_buffer_bytes": 3145728,
+          "median_sort_cpu_ms": 0.000833,
+          "reserved_depth_bytes": 1179392
+        }
+      ],
+      "thermal": 0,
+      "variant": "before"
+    }
+  ],
+  "implementation_sha256": {
+    "Modules/Engine/Rendering/Sources/BlendOrder.swift": "ed48cd3a7325c15cde34da54cb6464e79efad286212dcad095a6fc3bebab592d",
+    "Modules/Engine/Rendering/Sources/MetalRenderer.swift": "520d9b9c3e008e0dda45d4e05c0749ca9901774acdb6c359867b5c047b729eab",
+    "Modules/Shell/Tests/BlendOrderRadixTests.swift": "ab66ab7e401f8d25ff3cdf44ead2dd4fc010461f9e9157de2f06dfd721c9fb25",
+    "Modules/Shell/Tests/SurfaceOrderRenderingTests.swift": "e5a4d7899b845b13edacb95d7da732de897645679d67b36b33c0fd8fdbc20b2a",
+    "Modules/Shell/Tests/TransparentOrderContinuityTests.swift": "135ffde02bfaa1f5ae7a8e5b6708232d4c4ee269112fef3bd95649643a7ba728"
+  },
+  "verification": {
+    "tests": {
+      "command": "test SurfaceOrderRenderingTests BlendOrderRadixTests TransparentOrderContinuityTests ProjectionTransparencyRenderingTests DisplayRenderingTests",
+      "pid": 37946,
+      "status": "passed",
+      "summary": {
+        "result": "Passed",
+        "totalTestCount": 23,
+        "passedTests": 23,
+        "failedTests": 0,
+        "skippedTests": 0,
+        "testFailures": []
+      },
+      "source_sha256": "3a47d545d8aac796279f53fb609132233692075caed63c72368b18faf24e07ed",
+      "log": "<PROJECT>/build/dev/runs/20261127T200339.759454Z-4087fd/tests.log"
+    },
+    "performance": {
+      "command": "Repeat stationary terrain A/B after unrelated test changed; include reserved depth capacity",
+      "pid": 38321,
+      "status": "passed",
+      "source_sha256": "4ff213e709b4b76a8579de34f3bf77485f6b1b741c799c09461106f58adb5f8c",
+      "log": "<PROJECT>/build/dev/runs/20261127T200739.610256Z-230990/release-comparison.log"
+    },
+    "changed_since_tests": [],
+    "repeat_reason": "First comparison runner was marked changed because Modules/Shell/Tests/IndividualWorkflowTests.swift changed externally; none of the optimization inputs changed. Final comparison passed on an unchanged snapshot.",
+    "limits": [
+      "No presented FPS or live input-to-present measurement",
+      "Sort timings cover warm prepared terrain orders only; objects, previews and the global BlendPlan still run",
+      "Existing Debug WorldModel objects supply value types; the measured Swift algorithms are compiled with -O",
+      "Cached depth capacity is logical retained bytes, not measured peak process RSS"
+    ],
+    "static_checks": [
+      "Changed Swift files formatted with Xcode swift-format",
+      "git diff --check passed",
+      "tools/agent-map.py --check passed"
+    ],
+    "final_source_stability": [],
+    "documentation_only_cleanup": "Joined two existing command/reference lines in the Editing module card to preserve its 40-line limit; no text removed and no behavior changed."
+  },
+  "assessment": {
+    "decision": "Retain the local change: exact stationary reuse removes repeated terrain sorting without changing indices, depths, draw calls or GPU index-buffer allocation. Moving-camera work is comparable in these cases.",
+    "memory": "Mixed terrain now uses the existing reserved depth-cache capacity, previously empty on that path. Retained depth bytes and reserved depth bytes are recorded per case. No new cache, module or GPU buffer pool.",
+    "guards": "Only terrain without masks, hurt, transforms, motion, preview spaces or orthographic projection is reusable. Stationary mode requires exact origin equality; the existing normal-terrain movement allowance is unchanged."
+  },
+  "tradeoffs": {
+    "8192": {
+      "sort_cpu_saved_ms": 1.2996679999999998,
+      "moving_cpu_delta_ms": 0.0028334999999999333,
+      "additional_retained_depth_bytes": 392960.0,
+      "within_existing_depth_reservation": true,
+      "same_gpu_index_buffer_bytes": true
+    },
+    "32768": {
+      "sort_cpu_saved_ms": 4.797624,
+      "moving_cpu_delta_ms": 0.015622499999999206,
+      "additional_retained_depth_bytes": 1179392.0,
+      "within_existing_depth_reservation": true,
+      "same_gpu_index_buffer_bytes": true
+    }
+  }
+}

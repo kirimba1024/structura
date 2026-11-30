@@ -2,7 +2,27 @@ import Assets
 import Concurrency
 import Foundation
 import Observation
+import WorldFiles
 import WorldModel
+
+package struct LibraryCopyInput: Sendable {
+    package let clipboard: BlockClipboard
+    package var name: String
+    package var tags: String
+    package var anchor: BlockPosition
+
+    package init(clipboard: BlockClipboard, name: String, tags: String, anchor: BlockPosition) {
+        self.clipboard = clipboard
+        self.name = name
+        self.tags = tags
+        self.anchor = anchor
+    }
+
+    package var record: FragmentRecord {
+        FragmentRecord(
+            name: name, tags: tags.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }, anchor: anchor, clipboard: clipboard)
+    }
+}
 
 @Observable @MainActor package final class StructureCollection {
     package typealias PreviewLoader = @Sendable (CollectionEntry, MaterialLibrary, @Sendable () throws -> Void) throws -> CollectionThumbnail
@@ -19,6 +39,7 @@ import WorldModel
     package private(set) var notesFailure = ""
     package private(set) var inFlight: String?
     package private(set) var revision = UUID()
+    package private(set) var contextRevision = UUID()
     package private(set) var pageIndex = 0
     package var query = "" { didSet { if query != oldValue { refilter() } } }
     package var filter = CollectionFilter.all { didSet { if filter != oldValue { refilter() } } }
@@ -28,10 +49,13 @@ import WorldModel
     private let report: @MainActor (String) -> Void
     private let loader: PreviewLoader
     private let files: WorkPool
+    package private(set) var savedDirectory: URL?
+    private var legacyDirectory: URL?
     private let scan = LatestTask()
     private let marks = LatestTask()
     private var snapshot = CollectionNotesSnapshot(notes: [:], digest: nil)
     private var marksBusy = false
+    private var refreshPending = false
     private var materials: MaterialLibrary?
     private var visible: [String] = []
     private var recent: [String] = []
@@ -59,45 +83,69 @@ import WorldModel
     package var cachedPixelBytes: Int { previews.values.reduce(0) { $0 + ($1.image?.pixels.count ?? 0) } }
     package var persistentMarks: Bool { store.directory != nil }
     package var isReady: Bool { listing != nil && !loading && failure.isEmpty }
-    package var canMark: Bool { isReady && !saving && (notesFailure.isEmpty || marksBusy) }
+    package var marksAvailable: Bool { notesFailure.isEmpty || marksBusy }
+    package var canMark: Bool { isReady && !saving && marksAvailable }
+    package var canFilterByReview: Bool { marksAvailable && format != CollectionEntry.savedFormat }
+
+    package func configureSavedCopies(directory: URL?, legacy: URL? = nil) {
+        guard !saving else { return }
+        savedDirectory = directory
+        legacyDirectory = legacy
+        refresh()
+    }
 
     package func accepts(_ entry: CollectionEntry, revision: UUID) -> Bool {
         self.revision == revision && isReady && listing?.entries.contains(where: { $0 == entry }) == true
     }
 
-    package func load(_ folder: URL) {
+    package func load(_ folder: URL, retryUnavailablePreviews: Bool = false) {
         guard !saving else { return }
-        let previousFolder = listing?.root
+        let previous = listing
+        let previousFolder = previous?.root
+        let retainListing =
+            previousFolder != nil
+            && (requestedFolder?.standardizedFileURL == folder.standardizedFileURL || previousFolder == folder.standardizedFileURL)
+        if requestedFolder?.standardizedFileURL.path != folder.standardizedFileURL.path { contextRevision = UUID() }
         requestedFolder = folder
         loading = true
         failure = ""
         revision = UUID()
-        listing = nil
-        matches = []
-        notes = [:]
-        notesFailure = ""
         marksBusy = false
         stopPreviews()
-        visible = []
-        previews = [:]
-        recent = []
+        if !retainListing {
+            listing = nil
+            matches = []
+            notes = [:]
+            notesFailure = ""
+            visible = []
+            clearPreviews()
+        }
         let store = store
         let files = files
+        let savedDirectory = savedDirectory
+        let legacyDirectory = legacyDirectory
         scan.start { [self] ticket in
             do {
                 let result = try await files.runCancellable { check in
-                    let listing = try StructureCollectionIndex.scan(folder, check: check)
+                    let listing = try StructureCollectionIndex.scan(
+                        folder, savedDirectory: savedDirectory, legacyDirectory: legacyDirectory, reusing: previous, check: check)
                     do { return (listing, try store.load(listing.root), String?.none) } catch {
                         return (listing, CollectionNotesSnapshot(notes: [:], digest: nil), Optional(error.localizedDescription))
                     }
                 }
                 guard scan.accepts(ticket) else { return }
                 let changedFolder = previousFolder != result.0.root
+                if changedFolder {
+                    visible = []
+                    clearPreviews()
+                } else {
+                    retainPreviews(for: result.0.entries, retryUnavailable: retryUnavailablePreviews)
+                }
                 listing = result.0
                 snapshot = result.1
                 notes = snapshot.notes
                 notesFailure = result.2 ?? ""
-                reported = []
+                if let error = result.0.folderFailure { report("Collection folder unavailable: " + result.0.root.path + ": " + error) }
                 if let error = result.2 { report("Collection marks unavailable: " + error) }
                 for issue in result.0.issues { report("Collection: " + issue) }
                 if result.0.limited { report("Collection scan reached its limit. Choose a smaller folder to see the remaining files.") }
@@ -114,27 +162,25 @@ import WorldModel
         }
     }
 
-    package func refresh() { if let requestedFolder { load(requestedFolder) } }
+    package func refresh() {
+        guard let requestedFolder else { return }
+        refreshPending = saving
+        if !saving { load(requestedFolder, retryUnavailablePreviews: true) }
+    }
 
     package func setMaterials(_ materials: MaterialLibrary?) {
         let previous = self.materials
         self.materials = materials
-        var seen = Set((previous?.resourceIssues ?? []).prefix(128))
-        for issue in (materials?.resourceIssues ?? []).prefix(128) where seen.insert(issue).inserted {
-            report("Collection textures: " + issue)
-        }
         guard previous?.fingerprint != materials?.fingerprint else { return }
         stopPreviews()
-        previews = [:]
-        recent = []
-        reported = []
+        clearPreviews()
         pump()
     }
 
     package func note(for id: String) -> CollectionNote { notes[id] ?? CollectionNote() }
 
     package func mark(_ note: CollectionNote, for id: String) {
-        guard canMark, let listing, listing.entries.contains(where: { $0.id == id }), note != self.note(for: id) else { return }
+        guard canMark, let listing, listing.entries.contains(where: { $0.id == id && $0.supportsReview }), note != self.note(for: id) else { return }
         var updated = notes
         if note == CollectionNote() { updated[id] = nil } else { updated[id] = note }
         let next = updated
@@ -145,7 +191,12 @@ import WorldModel
         notesFailure = ""
         marksBusy = false
         marks.start { [self] ticket in
-            defer { if marks.accepts(ticket) { saving = false } }
+            defer {
+                if marks.accepts(ticket) {
+                    saving = false
+                    if refreshPending { refresh() }
+                }
+            }
             do {
                 let saved = try await files.run { try store.save(next, root: listing.root, expected: expected) }
                 guard marks.accepts(ticket) else { return }
@@ -185,24 +236,23 @@ import WorldModel
 
     package func suspend() {
         scan.cancel()
+        contextRevision = UUID()
+        refreshPending = false
         loading = false
         visible = []
         stopPreviews()
     }
 
-    package func resume() {
-        revision = UUID()
-        pump()
-    }
-
     package func waitUntilIdle() async {
+        await waitForAcceptedWrites()
         await scan.wait()
-        await marks.wait()
         await worker?.value
     }
 
+    package func waitForAcceptedWrites() async { await marks.wait() }
+
     private func refilter(resetPage: Bool = true) {
-        matches = listing?.matching(query: query, filter: notesFailure.isEmpty || marksBusy ? filter : .all, format: format, order: order, notes: notes) ?? []
+        matches = listing?.matching(query: query, filter: marksAvailable ? filter : .all, format: format, order: order, notes: notes) ?? []
         pageIndex = resetPage ? 0 : min(pageIndex, pageCount - 1)
         retainVisiblePage()
     }
@@ -221,6 +271,27 @@ import WorldModel
         inFlight = nil
     }
 
+    private func clearPreviews() {
+        previews.removeAll()
+        recent.removeAll()
+        reported.removeAll()
+    }
+
+    private func retainPreviews(for entries: [CollectionEntry], retryUnavailable: Bool) {
+        guard let listing, !previews.isEmpty else { return }
+        let previous = Dictionary(
+            listing.entries.lazy.compactMap { entry -> (String, CollectionEntry)? in
+                guard let preview = self.previews[entry.id], entry.modified != nil,
+                    !retryUnavailable || preview.image != nil || entry.savedCopy?.legacy == true
+                else { return nil }
+                return (entry.id, entry)
+            }, uniquingKeysWith: { first, _ in first })
+        let retained = Set(entries.lazy.filter { previous[$0.id] == $0 }.map(\.id))
+        previews = previews.filter { retained.contains($0.key) }
+        recent.removeAll { !retained.contains($0) }
+        reported.formIntersection(retained)
+    }
+
     private func touch(_ id: String) {
         recent.removeAll { $0 == id }
         recent.append(id)
@@ -228,7 +299,7 @@ import WorldModel
     }
 
     private func pump() {
-        guard worker == nil, !loading, let materials else { return }
+        guard worker == nil, isReady, let materials else { return }
         let ticket = UUID()
         workerID = ticket
         let graphics = files
@@ -247,12 +318,12 @@ import WorldModel
                 inFlight = id
                 let result: CollectionThumbnail
                 do { result = try await graphics.runCancellable { check in try loader(entry, materials, check) } } catch is CancellationError { return } catch {
-                    result = CollectionThumbnail(image: nil, size: nil, message: error.localizedDescription)
+                    result = CollectionThumbnail(image: nil, size: nil, issue: error.localizedDescription)
                 }
                 guard workerID == ticket, !Task.isCancelled, visible.contains(id) else { return }
                 previews[id] = result
                 touch(id)
-                if !result.message.isEmpty, reported.insert(id).inserted { report(entry.id + ": " + result.message) }
+                if let issue = result.issue, reported.insert(id).inserted { report(entry.id + ": " + issue) }
             }
         }
     }

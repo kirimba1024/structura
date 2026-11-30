@@ -67,7 +67,7 @@ import XCTest
     func testFocusLossRejectsThePendingWorldPick() async throws { try await pendingPick(additional: false, transition: { $0.releaseInput() }) }
     func testLookingRejectsThePendingWorldPick() async throws { try await pendingPick(additional: false, transition: { $0.startLooking() }) }
     func testTabRejectsThePendingWorldPick() async throws { try await pendingPick(additional: false, transition: { $0.toggleLook() }) }
-    func testToolsRejectsThePendingPlayerAwarePick() async throws { try await pendingPick(additional: true, transition: { $0.openTools(.files) }) }
+    func testToolsRejectsThePendingPlayerAwarePick() async throws { try await pendingPick(additional: true, transition: { $0.openTools(.changedFiles) }) }
     func testReplacementRejectsThePendingPlayerAwarePick() async throws { try await pendingPick(additional: true, transition: { $0.openReplacement() }) }
     func testReplacementRejectsThePendingWorldPick() async throws { try await pendingPick(additional: false, transition: { $0.openReplacement() }) }
 

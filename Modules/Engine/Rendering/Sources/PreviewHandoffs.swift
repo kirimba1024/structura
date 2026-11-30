@@ -11,11 +11,14 @@ package struct PreviewHandoffs {
         let tone: Tone
         var required: [ColumnAddress: UInt64]
     }
+    private let showsChangeBounds: Bool
     private var entries: [Entry] = []
     package private(set) var latestRevision: UInt64 = 0
     package var count: Int { entries.count }
     package var dependencyCount: Int { entries.reduce(0) { $0 + $1.required.count } }
-    package init() {}
+    package init(showsChangeBounds: Bool = true) {
+        self.showsChangeBounds = showsChangeBounds
+    }
 
     @discardableResult package mutating func append(
         _ bounds: [BlockSelection], revision: UInt64, addresses: Set<ColumnAddress>, retained: Set<ColumnAddress>, installed: [ColumnAddress: UInt64],
@@ -23,11 +26,17 @@ package struct PreviewHandoffs {
     ) -> Bool {
         guard revision > latestRevision else { return false }
         latestRevision = revision
+        guard !bounds.isEmpty else { return true }
+        let previous = entries.firstIndex { $0.bounds == bounds }
+        if tone == .change, !showsChangeBounds {
+            if let previous { entries.remove(at: previous) }
+            return true
+        }
         var required = Dictionary(uniqueKeysWithValues: addresses.intersection(retained).filter { installed[$0, default: 0] < revision }.map { ($0, revision) })
-        if let previous = entries.firstIndex(where: { $0.bounds == bounds }) {
+        if let previous {
             required = entries.remove(at: previous).required.merging(required, uniquingKeysWith: max)
         }
-        if !required.isEmpty, !bounds.isEmpty { entries.append(Entry(newestRevision: revision, bounds: bounds, tone: tone, required: required)) }
+        if !required.isEmpty { entries.append(Entry(newestRevision: revision, bounds: bounds, tone: tone, required: required)) }
         while entries.count > Self.capacity {
             let first = entries.removeFirst()
             let second = entries.removeFirst()

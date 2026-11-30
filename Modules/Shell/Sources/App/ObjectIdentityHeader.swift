@@ -45,15 +45,19 @@ struct ObjectIdentityHeader: View {
 
     @ViewBuilder private var content: some View {
         if compact {
+            let visibleSource = showsSource ? source : nil
+            let itemKind = identity.kind == "Dropped item" && visibleSource == nil ? identity.kind : nil
             HStack(spacing: Appearance.grid * 2) {
                 icon
                 VStack(alignment: .leading, spacing: 2) {
                     Text(identity.title).font(Appearance.body).lineLimit(1).truncationMode(.tail)
-                    if showsSource, let source {
-                        Text(source).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1).truncationMode(.middle)
+                    if let visibleSource {
+                        Text(visibleSource).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(1).truncationMode(.middle)
+                    } else if let itemKind {
+                        Text(itemKind).font(Appearance.note).lineLimit(1)
                     }
                 }.frame(maxWidth: .infinity, alignment: .leading)
-            }.frame(height: showsSource && source != nil ? Appearance.controlHeight + 14 : Appearance.controlHeight)
+            }.frame(height: itemKind != nil || visibleSource != nil ? Appearance.controlHeight + 14 : Appearance.controlHeight)
         } else {
             HStack(spacing: 8) {
                 icon

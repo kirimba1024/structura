@@ -148,6 +148,7 @@ final class StampPlacementTests: XCTestCase {
         let editing = fixture.editing
         editing.brushModel.pointerTool = .paint
         editing.brushModel.brushRadius = 0
+        editing.brushModel.placeBlocks = false
         editing.materialModel.blockIdentifier = "minecraft:glass"
         editing.brushModel.applyImmediately = true
         editing.beginStroke(fixture.ray(2))
@@ -178,6 +179,7 @@ final class StampPlacementTests: XCTestCase {
         let editing = fixture.editing
         editing.brushModel.pointerTool = .paint
         editing.brushModel.brushRadius = 0
+        editing.brushModel.placeBlocks = false
         editing.beginStroke(fixture.ray(2))
         let pending = Task { await editing.waitForStroke() }
         await fulfillment(of: [began], timeout: 2)

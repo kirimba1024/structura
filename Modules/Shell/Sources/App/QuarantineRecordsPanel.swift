@@ -1,4 +1,3 @@
-import AppKit
 import DataUI
 import Document
 import Editing
@@ -9,32 +8,35 @@ import WorldModel
 struct QuarantineRecordsPanel: View {
     let editing: EditingSession
     let center: ColumnAddress
+    let review: QuarantineReview
+    let log: IssueLog
     let preview: () -> Void
-    @State private var review: QuarantineReview
     @State private var copying = false
-
-    init(editing: EditingSession, center: ColumnAddress, preview: @escaping () -> Void) {
-        self.editing = editing
-        self.center = center
-        self.preview = preview
-        _review = State(initialValue: QuarantineReview(worker: editing.files))
-    }
 
     var body: some View {
         let pageBusyReason: String? = review.loading ? "Reading nearby records…" : nil
+        let showPages = review.offset > 0 || review.query.map { $0.entries.count < $0.total } == true
         VStack(alignment: .leading, spacing: 8) {
             Text(summary).font(Appearance.note)
-            if review.offset > 0 || review.query.map({ $0.entries.count < $0.total }) == true {
+            if showPages || review.hasLoadProblem {
                 PixelActionGroup {
-                    IconActionButton(
-                        CommandIcon.chevronLeft.symbol, title: "Previous records",
-                        detail: "Show the previous page of unreadable records. World data stays unchanged.",
-                        disabledReason: review.canGoBack ? nil : pageBusyReason ?? "This is the first page"
-                    ) { review.previousPage() }
-                    IconActionButton(
-                        CommandIcon.chevronRight.symbol, title: "Next records", detail: "Show the next page of unreadable records. World data stays unchanged.",
-                        disabledReason: review.canGoForward ? nil : pageBusyReason ?? "This is the last page"
-                    ) { review.nextPage() }
+                    if showPages {
+                        IconActionButton(
+                            CommandIcon.chevronLeft.symbol, title: "Previous records",
+                            detail: "Show the previous page of unreadable records. World data stays unchanged.",
+                            disabledReason: review.canGoBack ? nil : pageBusyReason ?? "This is the first page"
+                        ) { review.previousPage() }
+                        IconActionButton(
+                            CommandIcon.chevronRight.symbol, title: "Next records",
+                            detail: "Show the next page of unreadable records. World data stays unchanged.",
+                            disabledReason: review.canGoForward ? nil : pageBusyReason ?? "This is the last page"
+                        ) { review.nextPage() }
+                    }
+                    if review.hasLoadProblem {
+                        TextActionButton("Retry", symbol: "arrow.clockwise", detail: "Read nearby saved records again.", disabledReason: pageBusyReason) {
+                            review.retry()
+                        }
+                    }
                 }
             }
             HStack(alignment: .top, spacing: 8) {
@@ -43,7 +45,6 @@ struct QuarantineRecordsPanel: View {
                         ForEach(review.query?.entries ?? []) { entry in
                             Button {
                                 review.chosen = entry
-                                review.expanded = []
                             } label: {
                                 Text(entry.id).font(Appearance.note).lineLimit(1).truncationMode(.middle)
                                     .frame(maxWidth: .infinity, alignment: .leading).padding(4)
@@ -81,28 +82,29 @@ struct QuarantineRecordsPanel: View {
                                 Text(review.inspecting ? "Reading record…" : review.raw).font(.system(size: 12, design: .monospaced)).textSelection(.enabled)
                                     .frame(maxWidth: .infinity, alignment: .leading)
                             }.frame(height: 96)
-                            if entry.record.payload.count > 65536 { Text("Showing the first 64 KiB; Copy raw NBT includes every byte.").font(Appearance.note) }
+                            if entry.record.payload.count > QuarantineReview.rawPreviewByteLimit {
+                                Text("Showing the first 64 KiB. Copy raw NBT includes every byte.").font(Appearance.note)
+                            }
                             IconActionButton(
                                 "doc.on.doc", title: "Copy raw NBT as Base64",
                                 detail: "Copy the preserved raw NBT bytes as Base64. The source record stays unchanged."
                             ) {
+                                let record = entry.record
                                 copying = true
-                                Task {
-                                    defer { copying = false }
-                                    if let text = try? await review.rawBase64() {
-                                        NSPasteboard.general.clearContents()
-                                        NSPasteboard.general.setString(text, forType: .string)
-                                    }
-                                }
+                                log.copyPrepared(prepare: { try await review.rawBase64(for: record) }, finished: { copying = false })
                             }.disabled(reason: copying ? "Wait for the current copy to finish" : nil)
                         }
                         Text(entry.record.removalDescription).font(Appearance.note)
+                        IconActionButton(
+                            "doc.on.doc", title: "Copy record details",
+                            detail: "Copy this record's address, decoding error and preserved byte count. The issue log stays separate."
+                        ) { IssueLog.copy(review.recordDetails) }
                         IconActionButton(
                             "trash", title: "Preview removal",
                             detail:
                                 "Preview removing this unreadable record. Apply accepts the removal in memory; Save writes the document. Copy the raw NBT before accepting if you need it separately."
                         ) {
-                            editing.acceptProposal(.quarantineRemoval(entry))
+                            _ = editing.submit(.quarantineRemoval(entry), immediately: false)
                             preview()
                         }.disabled(reason: removalUnavailable)
                     }.frame(maxWidth: .infinity, alignment: .leading)
@@ -112,15 +114,13 @@ struct QuarantineRecordsPanel: View {
             }.frame(height: 320)
             if !review.problem.isEmpty { Text(review.problem).font(Appearance.note).lineLimit(2).hoverHint(review.problem) }
         }
-        .task(id: review.requestedOffset) { await review.load(document: editing.document, center: center) }
-        .task(id: InspectionRequest(record: review.chosen?.record, expanded: review.expanded)) { await review.inspect() }
+        .task(id: review.chosen?.record) { await review.inspect() }
     }
 
     private var summary: String {
-        guard let query = review.query else { return "Reading 9 columns around chunk \(center.x), \(center.z)…" }
+        guard let query = review.query, let total = review.recordCountDescription else { return "9 columns around chunk \(center.x), \(center.z)" }
         let first = query.entries.isEmpty ? 0 : review.offset + 1
         let last = query.entries.isEmpty ? 0 : review.offset + query.entries.count
-        let total = query.errors.isEmpty ? query.total.formatted() : "at least \(query.total.formatted())"
         return
             "Showing \(first)–\(last) of \(total) records in \(query.columns) nearby columns. Move to another chunk and reopen Issues to review that area."
     }
@@ -129,10 +129,5 @@ struct QuarantineRecordsPanel: View {
         if editing.busy || editing.fileBusy { return "Wait for the current edit or file operation to finish" }
         if editing.preview != nil || editing.playerPreview { return "Apply or cancel the current preview first" }
         return editing.brushModel.strokeActive ? "Finish or cancel the brush stroke first" : nil
-    }
-
-    private struct InspectionRequest: Equatable {
-        let record: QuarantinedRecord?
-        let expanded: Set<[NBTPath.Component]>
     }
 }

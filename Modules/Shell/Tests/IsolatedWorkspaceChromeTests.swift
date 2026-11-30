@@ -42,15 +42,17 @@ import XCTest
                 for tool in [PointerTool.select, .paint] {
                     child.chooseIsolateTool(tool)
                     try await layout(child, size: size, name: "isolated-\(entityOnly ? "entity" : "region")-\(Int(size.width))-\(tool)") { host in
-                        XCTAssertEqual(host.window?.toolbar?.items.first { $0.itemIdentifier.rawValue == "returnToSource" }?.label, child.returnDocumentTitle)
+                        XCTAssertFalse(host.window?.toolbar?.items.contains { $0.itemIdentifier.rawValue == "returnToSource" } == true)
+                        XCTAssertTrue(host.window?.toolbar?.items.contains { $0.itemIdentifier.rawValue == "rooms" } == true)
                         let controls = self.descendants(host)
                         let hints = self.hints(host)
                         XCTAssertFalse(controls.contains { $0 is MapScrollInput.Control || $0 is MapMetalView })
+                        XCTAssertFalse(controls.contains { $0 is IsolateProjectionCanvas })
                         XCTAssertTrue(hints.contains { $0.hasPrefix("Fly · Tab\n") })
                         for prefix in ["Camera ", "Dimension\n", "Lighting\n", "World lighting\n"] {
                             XCTAssertFalse(hints.contains { $0.hasPrefix(prefix) }, prefix)
                         }
-                        for prefix in ["Save structure", "Undo", "Select\n", "Paint\n", "Erase\n", "Isolate\n", "Jigsaw\n"] {
+                        for prefix in ["Save structure", "Undo", "Select\n", "Paint\n", "Erase\n", "World\n", "Isolate\n", "Jigsaw\n"] {
                             let matches = controls.compactMap { $0 as? HoverHintTarget }.filter { $0.accessibilityHelp()?.hasPrefix(prefix) == true }
                             XCTAssertFalse(matches.isEmpty, prefix)
                             for target in matches {
@@ -64,6 +66,19 @@ import XCTest
                     XCTAssertFalse(child.maps.shown)
                     XCTAssertTrue(parent.editing === source)
                 }
+            }
+            if !entityOnly {
+                WorkspaceToolCommand.projections.perform(in: child)
+                XCTAssertEqual(child.toolWorkspace, .projections)
+                try await layout(child, size: CGSize(width: 1040, height: 480), name: "isolate-floating-projections") { host in
+                    let panel = try XCTUnwrap(child.sceneOverlayFrames["overlay.context"])
+                    XCTAssertEqual(panel.origin, CGPoint(x: 8, y: 8))
+                    XCTAssertTrue(self.descendants(host).contains { $0 is WorkspacePanelDragHandle })
+                    XCTAssertTrue(self.hints(host).contains { $0.hasPrefix("Close projections controls\n") })
+                }
+                WorkspaceToolCommand.projections.perform(in: child)
+                XCTAssertNil(child.toolWorkspace)
+                XCTAssertFalse(child.toolControlsShown)
             }
             await parent.shutdown()
         }
@@ -136,7 +151,7 @@ import XCTest
         for title in ["Open map (M)", "Go to coordinates…", "Lighting…", "Water and lava fog", "Chunk columns", "Section grid"] {
             XCTAssertNil(view.item(withTitle: title), title)
         }
-        XCTAssertEqual(world.items.map(\.title), [child.returnDocumentTitle, "Place in source"])
+        XCTAssertEqual(world.items.map(\.title), ["Place in source"])
         XCTAssertNotNil(view.item(withTitle: "Frame selection (F)"))
         let paint = try XCTUnwrap(blocks.item(withTitle: PointerTool.paint.rawValue))
         let paintAction = try XCTUnwrap(paint.action)
@@ -144,6 +159,21 @@ import XCTest
         _ = paint.target?.perform(paintAction, with: paint)
         XCTAssertTrue(parent.workshop.activeEditor === child)
         XCTAssertEqual(child.selectedPointerTool, .paint)
+        let editing = try XCTUnwrap(child.editing)
+        editing.selectionModel.shape = .shell
+        let edit = NSMenu()
+        menus.edit(edit, textEditor: nil)
+        let all = try XCTUnwrap(edit.item(withTitle: "Select all"))
+        XCTAssertEqual(all.keyEquivalent, "a")
+        XCTAssertEqual(all.keyEquivalentModifierMask, .command)
+        _ = all.target?.perform(try XCTUnwrap(all.action), with: all)
+        XCTAssertEqual(child.selectedPointerTool, .select)
+        XCTAssertEqual(editing.selectionRequest?.selection, editing.documentBounds)
+        XCTAssertEqual(editing.selectionRequest?.shape, .box)
+        XCTAssertNil(editing.selectionRequest?.cells)
+        let textEdit = NSMenu()
+        menus.edit(textEdit, textEditor: NSTextView())
+        XCTAssertEqual(textEdit.item(withTitle: "Select all")?.action, NSSelectorFromString("selectAll:"))
         XCTAssertTrue(parent.editing === source)
         XCTAssertNil(source.preview)
         await parent.shutdown()
@@ -173,7 +203,8 @@ import XCTest
             window.contentView?.superview ?? host,
             when: {
                 if session.isIsolatedWorkspace {
-                    return window.toolbar?.items.contains { $0.itemIdentifier.rawValue == "returnToSource" } == true
+                    return window.toolbar?.items.contains { $0.itemIdentifier.rawValue == "rooms" } == true
+                        && (session.toolWorkspace != .projections || session.sceneOverlayFrames["overlay.context"] != nil)
                 }
                 return self.descendants(host).contains { $0 is MapScrollInput.Control }
             })

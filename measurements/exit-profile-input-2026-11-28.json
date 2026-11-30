@@ -1,0 +1,604 @@
+{
+  "scope": "SEM38, Save current open player input from the application exit dialog on a clean document",
+  "status": "The profile changes are committed. All package tests and all six profile offscreen tests passed on the recorded unchanged shared-tree snapshots. One unrelated Isolate scenario failed.",
+  "behavior": "Save and Command-S use the pending owner list. The current profile appears once with unapplied input. Save all accepts and validates that input through PlayerSession.",
+  "checks": "Invalid Raw stays in its editor and preserves bytes. Continue editing retains the operation. Valid Save writes the full typed profile and keeps the exit dialog open. Quit discards later raw input. The region bytes match.",
+  "runs": [
+    {
+      "command": "SEM38 exit: save the current profile input on a clean world",
+      "pid": 76524,
+      "head": "172817368d358fd9c0a24b98618466d32acfc243",
+      "status": "changed",
+      "source_sha256": "8c30aaefcf59c62134a594a92a9512373e82115c63e8773621d02d1e9f4473fb",
+      "sources_unchanged": false,
+      "directory": "<PROJECT>/build/dev/runs/20261128T084932.307309Z-fbe156",
+      "seconds": 178.64,
+      "steps": [
+        {
+          "name": "exit-profile-input",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261128T084932.307309Z-fbe156/debug.xcresult",
+            "-only-testing:StructuraTests/ApplicationExitTests/testExitCanSaveOnlyTheOpenPlayerInputAndKeepsItAfterInvalidRaw",
+            "-only-testing:StructuraTests/ApplicationExitTests/testSaveAllAfterClearHistoryKeepsWorldStructureAndRichPlayerDataInBothLayouts",
+            "-only-testing:StructuraTests/ApplicationExitTests/testPlayerInputAfterItsSaveKeepsTheApplicationOpenUntilRetry",
+            "-only-testing:StructuraTests/PlayerCloseTests/testDontSaveDiscardsCurrentPlayerInputWithoutWritingTheProfile",
+            "-only-testing:StructuraTests/SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument",
+            "-only-testing:StructuraTests/NoSeparateDraftWorkflowTests/testClosingPropertiesCancelsUnappliedInputWithoutMakingASavedOwner",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261128T084932.307309Z-fbe156/exit-profile-input.log",
+          "storage": {
+            "free_bytes": 199342235648,
+            "build_bytes": 16811954176,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 76534,
+          "seconds": 178.316,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 6,
+            "passedTests": 6,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": [],
+            "slowestTests": [
+              {
+                "test": "SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument()",
+                "seconds": 12.133733034133911,
+                "result": "Passed"
+              },
+              {
+                "test": "ApplicationExitTests/testExitCanSaveOnlyTheOpenPlayerInputAndKeepsItAfterInvalidRaw()",
+                "seconds": 5.756975054740906,
+                "result": "Passed"
+              },
+              {
+                "test": "PlayerCloseTests/testDontSaveDiscardsCurrentPlayerInputWithoutWritingTheProfile()",
+                "seconds": 0.6634399890899658,
+                "result": "Passed"
+              },
+              {
+                "test": "NoSeparateDraftWorkflowTests/testClosingPropertiesCancelsUnappliedInputWithoutMakingASavedOwner()",
+                "seconds": 0.4019169807434082,
+                "result": "Passed"
+              },
+              {
+                "test": "ApplicationExitTests/testSaveAllAfterClearHistoryKeepsWorldStructureAndRichPlayerDataInBothLayouts()",
+                "seconds": 0.19651997089385986,
+                "result": "Passed"
+              },
+              {
+                "test": "ApplicationExitTests/testPlayerInputAfterItsSaveKeepsTheApplicationOpenUntilRetry()",
+                "seconds": 0.12301397323608398,
+                "result": "Passed"
+              }
+            ]
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261128T084932.307309Z-fbe156/debug.xcresult"
+        }
+      ],
+      "changed_sources": [
+        "Modules/Features/DataEditing/Composition/DataWorkspace.swift",
+        "Modules/Features/DataEditing/Composition/IndividualTemplateActions.swift",
+        "Modules/Features/DataEditing/Composition/PlayerEditing.swift",
+        "Modules/Features/DataEditing/Composition/PlayerSupportPanel.swift",
+        "Modules/Features/Editing/Composition/HistoryPanel.swift",
+        "Modules/Shell/Sources/App/ApplicationMenu.swift",
+        "Modules/Shell/Sources/App/ExitSheet.swift",
+        "Modules/Shell/Sources/App/IssueLog.swift",
+        "Modules/Shell/Sources/App/PerformanceMonitor.swift",
+        "Modules/Shell/Sources/App/SceneLightingControls.swift",
+        "Modules/Shell/Sources/App/WelcomeScreen.swift",
+        "Modules/Shell/Sources/App/WorkspaceInspector.swift"
+      ]
+    },
+    {
+      "command": "SEM38 exit: save the current profile input on a clean world",
+      "pid": 78753,
+      "head": "172817368d358fd9c0a24b98618466d32acfc243",
+      "status": "changed",
+      "source_sha256": "91721c2341e655aab5cc6920cf07da8117932ed7e07bcd4e2c901af64d481712",
+      "sources_unchanged": false,
+      "directory": "<PROJECT>/build/dev/runs/20261128T085334.847612Z-9aea98",
+      "seconds": 71.894,
+      "steps": [
+        {
+          "name": "exit-profile-input",
+          "command": [
+            "xcodebuild",
+            "-jobs",
+            "2",
+            "-quiet",
+            "-project",
+            "<PROJECT>/Structura.xcodeproj",
+            "-scheme",
+            "Structura",
+            "-destination",
+            "platform=macOS,arch=arm64",
+            "-configuration",
+            "Debug",
+            "-derivedDataPath",
+            "<PROJECT>/build/dev/derived/debug",
+            "CODE_SIGNING_ALLOWED=NO",
+            "-resultBundlePath",
+            "<PROJECT>/build/dev/runs/20261128T085334.847612Z-9aea98/debug.xcresult",
+            "-only-testing:StructuraTests/ApplicationExitTests/testExitCanSaveOnlyTheOpenPlayerInputAndKeepsItAfterInvalidRaw",
+            "-only-testing:StructuraTests/ApplicationExitTests/testSaveAllAfterClearHistoryKeepsWorldStructureAndRichPlayerDataInBothLayouts",
+            "-only-testing:StructuraTests/ApplicationExitTests/testPlayerInputAfterItsSaveKeepsTheApplicationOpenUntilRetry",
+            "-only-testing:StructuraTests/PlayerCloseTests/testDontSaveDiscardsCurrentPlayerInputWithoutWritingTheProfile",
+            "-only-testing:StructuraTests/SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument",
+            "-only-testing:StructuraTests/NoSeparateDraftWorkflowTests/testClosingPropertiesCancelsUnappliedInputWithoutMakingASavedOwner",
+            "-only-testing:StructuraTests/MainMenuTests/testExitOffersMainMenuAsAnIndependentCompactAction",
+            "test"
+          ],
+          "status": "passed",
+          "log": "<PROJECT>/build/dev/runs/20261128T085334.847612Z-9aea98/exit-profile-input.log",
+          "storage": {
+            "free_bytes": 199329902592,
+            "build_bytes": 16818499584,
+            "minimum_free_bytes": 32212254720,
+            "maximum_build_bytes": 21474836480
+          },
+          "pid": 78758,
+          "seconds": 71.566,
+          "exit_code": 0,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": [],
+            "slowestTests": [
+              {
+                "test": "SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument()",
+                "seconds": 12.104066967964172,
+                "result": "Passed"
+              },
+              {
+                "test": "ApplicationExitTests/testExitCanSaveOnlyTheOpenPlayerInputAndKeepsItAfterInvalidRaw()",
+                "seconds": 5.6649709939956665,
+                "result": "Passed"
+              },
+              {
+                "test": "MainMenuTests/testExitOffersMainMenuAsAnIndependentCompactAction()",
+                "seconds": 0.7787579298019409,
+                "result": "Passed"
+              },
+              {
+                "test": "PlayerCloseTests/testDontSaveDiscardsCurrentPlayerInputWithoutWritingTheProfile()",
+                "seconds": 0.39483094215393066,
+                "result": "Passed"
+              },
+              {
+                "test": "NoSeparateDraftWorkflowTests/testClosingPropertiesCancelsUnappliedInputWithoutMakingASavedOwner()",
+                "seconds": 0.3867579698562622,
+                "result": "Passed"
+              },
+              {
+                "test": "ApplicationExitTests/testSaveAllAfterClearHistoryKeepsWorldStructureAndRichPlayerDataInBothLayouts()",
+                "seconds": 0.20100998878479004,
+                "result": "Passed"
+              },
+              {
+                "test": "ApplicationExitTests/testPlayerInputAfterItsSaveKeepsTheApplicationOpenUntilRetry()",
+                "seconds": 0.1224290132522583,
+                "result": "Passed"
+              }
+            ]
+          },
+          "result_bundle_removed": "<PROJECT>/build/dev/runs/20261128T085334.847612Z-9aea98/debug.xcresult"
+        }
+      ],
+      "changed_sources": [
+        "Modules/Features/Workshop/Composition/StructureCollectionPanel.swift",
+        "Modules/Features/Workshop/Sources/StructureCollection.swift",
+        "Modules/Shell/Tests/PixelActionGlyphTests.swift",
+        "Modules/UI/PixelUI/Sources/CommandIcon.swift"
+      ]
+    }
+  ],
+  "source_verification": {
+    "unchanged_current_exit_sources": {
+      "Modules/Shell/Sources/App/AppSession.swift": "e1ddbca307f6cac01d3fc80262f84bcbeccfcba1b8dcdbe54a0adb85d57a3b66",
+      "Modules/Shell/Sources/App/DocumentSession.swift": "909b284cb7611dbcfe92a943cf820b929f5c4629cdb5f5c290f3b79fbaa6da3c",
+      "Modules/Shell/Sources/App/ApplicationExit.swift": "69244a13fa90c4e793c8701ac76f1a6e84cd0e5c6cb1022a7bf28a199925210f",
+      "Modules/Shell/Sources/App/WorkspaceChanges.swift": "825bd2ad4d30a334f7ceeb38678a5e3658c4a9c5a4a4a86fe30aeea68e655bca",
+      "Modules/Shell/Sources/App/WorkspaceSave.swift": "cdf8d6c04be0361c8ea3f896a67fafc3e7bd3a4d26923233df9219bb4b4e8cd7",
+      "Modules/Features/DataEditing/Sources/PlayerSession.swift": "52ba51281d9571777490a7a4af3852490aa378f1398b66755bbe26a91c514872",
+      "Modules/Features/DataEditing/Sources/PlayerDocument.swift": "656d14b4baac4ea9fa4c2aa70612eb291f9a09f3a4398112ce52517d62fd42cb",
+      "Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift": "0dcb527778b1354bfa2c9742c7339d91dda88633d65a0b8c16d2fc0e18f79b46",
+      "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "6e996bff2d68ba1a3c40efd53c86ea82b5ed63bf1dfaee8e692db93f2d7ed059",
+      "Modules/Features/DataEditing/Composition/PlayerEditing.swift": "214697f59707202ae5922b118002eec86570737932cd2258abe58ecc724882e1",
+      "Modules/Shell/Tests/ApplicationExitTests.swift": "481ebdae79ab4146025d319f1544f7ca2e328e2509d9d197ef2dde26274901d5",
+      "Modules/Shell/Tests/PlayerCloseTests.swift": "f84c3b6e6ccaf7252938ee9fdffbb0e71dc0673a7007095fc694ca89aae4f277",
+      "Modules/Shell/Tests/MainMenuTests.swift": "7740884c26cfffaeebf180df02e87080652dfab428da9d97a4a47a08e6a394b5",
+      "Modules/Shell/Tests/NoSeparateDraftWorkflowTests.swift": "e0df5b8b6cae1b7a9b8e980675f08d26a73ec414be068b8442b2e7326769e1c5",
+      "Modules/Shell/Tests/SaveOwnerRoutingTests.swift": "809dbacd21efca936adb659d3834d8b070e3d3afc0488ff712c5c60ceadb5945",
+      "Modules/TestSupport/PlayerSaveScenario.swift": "2e9715c1dba219eb928c11cb1d9fbe96d35dd288d9546edf4a1dc7e342cbd0bb"
+    },
+    "updated_after_second_run": {
+      "Modules/Shell/Sources/App/ExitSheet.swift": {
+        "tested": "858cb22f4a9eff8aa75dded9fe39770647d3efc2f9ad2412846a8f248d5097e1",
+        "current": "5c6c4f870efa4fe8cad94f090e7773659ed5a427328f36aa78d5a07a15ab62f8",
+        "matches_tested_after_restoring_save_button_indentation": true
+      }
+    },
+    "current_save_and_keyboard_bindings_reviewed": true,
+    "scope": "Exit, acceptance, selected tests and fixture paths. Both full source snapshots changed during concurrent work.",
+    "later_documentation_change": {
+      "path": "docs/ui/workspace.md",
+      "sha256_after_exit_edit": "83f47b9e18df91f06f472dc1b30700974d7edad7524a930de1cc961a4f6f49ad",
+      "sha256_after_history_wording_edit": "c1bd7ef9391d0c05e5376787c2096c3cd3703a8692897ee778e63f5ad8626b2f",
+      "scope": "The History scroll paragraph changed. The exit dialog wording is identical."
+    }
+  },
+  "working_changes_sha256": {
+    "Modules/Features/DataEditing/Sources/PlayerSession.swift": "52ba51281d9571777490a7a4af3852490aa378f1398b66755bbe26a91c514872",
+    "Modules/Shell/Sources/App/WorkspaceChanges.swift": "825bd2ad4d30a334f7ceeb38678a5e3658c4a9c5a4a4a86fe30aeea68e655bca",
+    "Modules/Shell/Tests/ApplicationExitTests.swift": "481ebdae79ab4146025d319f1544f7ca2e328e2509d9d197ef2dde26274901d5",
+    "docs/product/save-and-export.md": "732730f9fd2bd2b6c346e3f9c5ebadf58881cdb5248034d4ed56eed9e73ad4a6",
+    "docs/ui/workspace.md": "83f47b9e18df91f06f472dc1b30700974d7edad7524a930de1cc961a4f6f49ad"
+  },
+  "integration": {
+    "head": "172817368d358fd9c0a24b98618466d32acfc243",
+    "depends_on": "The connected migration preserves the accepted input preparation in ec41ae50 and Save scope in e10563f4 after the separate profile-directory fix in 9c31934e.",
+    "commit_status": "Profile-directory normalization and the linked PlayerDocument changes are committed separately, each with a passing pre-commit check.",
+    "prerequisite_audit": {
+      "player_base": {
+        "before_save_and_reload_sha256": "8aba14d1f8bb59c23ba528b46b1a325e4126d637602f5e19c0c670fb38354222",
+        "matching_decision": "0781, whose final verification was explicitly stopped",
+        "older_verified_0777_sha256": "d3bef5c538947797737ba44358b09841d903fc4cdecf8812fe820a1bd700e0a9",
+        "reconstruction": "Reversing only the Reload ranges reproduced the Save-only PlayerSession hash from the combined run. Reversing the original Save range then reproduced the reported 0781 hash exactly.",
+        "0768_and_0777_current_matches": {
+          "0768": {
+            "reported_source_count": 117,
+            "matching_in_worktree": 66
+          },
+          "0777": {
+            "reported_source_count": 17,
+            "matching_in_worktree": 4
+          }
+        },
+        "0777_player_tests": {
+          "debug_tests": 8,
+          "asan_tests": 8,
+          "status": "passed",
+          "sources_unchanged": true
+        }
+      },
+      "required_integration": [
+        {
+          "files": [
+            "Modules/Features/DataEditing/Sources/PlayerDocument.swift",
+            "Modules/Features/DataEditing/Sources/PlayerDraft.swift",
+            "Modules/Features/DataEditing/Sources/PlayerSession.swift",
+            "Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift"
+          ],
+          "work": "Make the accepted-versus-current input migration atomic. The current PlayerDocument is untracked and PlayerDraft is still present in HEAD. Exclude the later independent Reload changes and separate the 0781 profile-inspection and activation changes from the accepted base."
+        },
+        {
+          "files": [
+            "Modules/Features/DataEditing/Sources/NBTInputPreparation.swift",
+            "Modules/Features/DataEditing/Sources/NBTFieldSession.swift",
+            "Modules/Features/DataEditing/Sources/NBTPropertiesInputSession.swift",
+            "Modules/Features/DataEditing/Sources/InventoryInputSession.swift",
+            "Modules/Features/DataEditing/Sources/InventorySlotSession.swift"
+          ],
+          "work": "Include the common staged field and inventory acceptance and its wait-for-input APIs. The standalone player sources call NBTInputPreparation, which is absent from HEAD."
+        },
+        {
+          "files": [
+            "Modules/Features/DataEditing/Composition/PlayerEditing.swift",
+            "Modules/Features/DataEditing/Composition/DataWorkspace.swift",
+            "Modules/Features/DataEditing/Composition/PlayerSupportPanel.swift",
+            "Modules/Features/DataEditing/Sources/PlayerSupportAction.swift",
+            "Modules/Features/DataEditing/Sources/PlayerSupportSnapshot.swift",
+            "Modules/Features/Editing/Composition/EntityTransformSession.swift",
+            "Modules/Shell/Sources/App/DocumentSession.swift",
+            "Modules/Shell/Sources/App/WorkspaceChanges.swift"
+          ],
+          "work": "Migrate the document data/history callers together and wire acceptedChange exactly once. DataWorkspace includes the shared current form; select its matching hunks, retain unrelated Search, Maps, and transform presentation hunks in the worktree. Then stage the small Save-only patch and verify the accepted, unapplied, and failed-read behaviors on the integration snapshot."
+        }
+      ],
+      "status": "The new model and common preparation match 0777, but the live player integration is later than the eight clean Debug and ASan scenarios each. Direct indexing of the two replacement files would leave old caller references to PlayerDraft APIs, a missing NBTInputPreparation symbol, and mismatched history entry points. The actual index was left unchanged.",
+      "verified_follow_up": {
+        "base_commit": "ec41ae503b79b1c378802b3de29864d44ed99f09",
+        "preserved_read_fixes": [
+          "7c4e6708",
+          "f51c2e0d"
+        ],
+        "historical_0777_player_session_sha256": "d3bef5c538947797737ba44358b09841d903fc4cdecf8812fe820a1bd700e0a9",
+        "ported_0777_player_session_sha256": "6d4a0e4fc7d3952d11b27e40c2d3170c6eb81d2dcbef3c3be6c5a4ed5ca484cd",
+        "port_diff_sha256": "097746ea390be84b66d7dc0b217c90ae8a6e20927764c41425b679cabdc3104a",
+        "port_verification": "Applied to the exact 0777 witness. Swift parse and strict formatting passed. This port does not include the Shell integration or 0781.",
+        "working_tree_run": {
+          "report": "build/dev/runs/20261128T104034.798100Z-e0660e/run.json",
+          "pid": 46379,
+          "command": [
+            "swift",
+            "test",
+            "--build-system",
+            "native",
+            "--jobs",
+            "2",
+            "--package-path",
+            "<PROJECT>/Modules",
+            "--scratch-path",
+            "<PROJECT>/build/dev/derived/swift-debug",
+            "--configuration",
+            "debug",
+            "--filter",
+            "NBTExactDraftTests/testSwitchingPlayersDiscardsCanonicalUnicodeOnlyRawInput|NBTExactDraftTests/testPlayerHistoryRestoresTypedInputWithoutReplacingTheCurrentFileBaseline|PlayerSaveRecoveryTests/testSaveWritesAcceptedDataAndKeepsRawChangedDuringAcceptance|PlayerSaveRecoveryTests/testSaveAllKeepsASuccessfulWriteWhenCatalogReloadFails|PlayerSaveRecoveryTests/testNewInputSurvivesReloadFailureAfterItsEarlierVersionWasSaved"
+          ],
+          "log": "<PROJECT>/build/dev/runs/20261128T104034.798100Z-e0660e/package-tests.log",
+          "head": "2d1dc9af8a4e57e2b8635401ac0e6545e3f70f96",
+          "source_sha256": "ca34485c55d09e053fb35f04930a8d2fa3ecaeda4bcd406495e5824959ade803",
+          "scoped_source_sha256": {
+            "Modules/Features/DataEditing/Sources/PlayerDocument.swift": "656d14b4baac4ea9fa4c2aa70612eb291f9a09f3a4398112ce52517d62fd42cb",
+            "Modules/Features/DataEditing/Sources/PlayerSession.swift": "7c18e65cd9e9882bcce5fe297e88456139e35805f4423fa73413b1d9bab4349d",
+            "Modules/Features/DataEditing/Tests/NBTExactDraftTests.swift": "6c21289c71350e02ad9d6955b6bdf6de6eacc19cda1542ac3777b7406dc3009f",
+            "Modules/Features/DataEditing/Tests/PlayerSaveRecoveryTests.swift": "23ec60491578e8b6d26f2939c786df07930a5aa186a925c8993cb3f370ab7adf"
+          },
+          "sources_unchanged": true,
+          "passed_tests": 5,
+          "failed_tests": 0
+        },
+        "difference_from_working_snapshot": {
+          "shared": [
+            "PlayerDocument matches the 0777 witness byte for byte.",
+            "PlayerSession.cancelUnacceptedText compares UTF-8 in both places, and saveDocument passes the accepted player and text to write in both versions.",
+            "The existing refusal and cancellation checks and player.read diagnostics are preserved."
+          ],
+          "save_all": "The working snapshot adds profilesForSaveAll and chosen hasUnacceptedInput, accepts the chosen profile once, writes accepted state, and rejects success while later input is pending. The 0777 port alone still saves accepted edits only; the following model-only patch adds those Save All changes.",
+          "reload_and_revert": "The working refreshCatalog keeps the open form on Reload. Revert publishes after reading, rejects later edits by revision, retains unreadable profiles, and returns changed profile IDs for history. The 0777 port still has reload(revertingChanges:) and clears field input at the start after its guard.",
+          "profile_selection": "The working snapshot also contains 0781 inspectProfile and choose(accepting:) with the origin checks. The port uses choose(_:) with the committed read protections.",
+          "coverage": "SwiftPM ran against the working snapshot. Both historical patches were apply-checked and parsed. The Shell Save/Reload integration was not part of that run."
+        },
+        "following_save_all_model_patch": {
+          "sha256": "b138768eba58f7a361f73f002e869f85dd3bdbb5325d560a5b3fac1bcfab1539",
+          "result_player_session_sha256": "0f323906955da276f1f4095caa279abed7ece8a2c2242ed5ded29cff542277bf"
+        }
+      }
+    },
+    "linked_save_reload_patch": {
+      "base_commit": "e10563f465643c4fc9890d73784e052141a1fda5",
+      "sha256": "cce9c58c0e47b98c7b9c1fa937164d41d44f3e95aebae6de52bdac8fe28def88",
+      "scoped_candidate_sha256": {
+        "Modules/Features/DataEditing/Sources/PlayerSession.swift": "94c3a66d61e9f5361f791a6f9cd36d8c05a4aa599fee73e27c804eae5db753e5",
+        "Modules/Features/DataEditing/Sources/PlayerDocument.swift": "656d14b4baac4ea9fa4c2aa70612eb291f9a09f3a4398112ce52517d62fd42cb",
+        "Modules/Features/DataEditing/Sources/PlayerSupportAction.swift": "a56a5acd66170e529d425528babdd2dc014d64d821bdb50c617465ac107fc0bd",
+        "Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift": "2c5617f6aa3c572775cd18ccd2e8bc1e1f8abc6aac50c5d18f888d8c002a653e",
+        "Modules/Features/DataEditing/Sources/PlayerSupportSnapshot.swift": "43f293d12311aa743d261919657a9899492079b7a119e692f937669f6850aa23",
+        "Modules/Features/DataEditing/Composition/DataWorkspace.swift": "3e8f781408040e7cbb146913db7970129826d621de4a4cd041a8e3b98bbcd26e",
+        "Modules/Features/DataEditing/Composition/PlayerSupportPanel.swift": "083be105a837da547c8098d4ae087ce869d4e9ce7dab339f07eee96e06a93595",
+        "Modules/Features/DataEditing/Composition/PendingNBTDraftsPanel.swift": "aa95c585f233d35a1142df4047f25f475e7a36e37d83f9a4df7b1f3ff7680350",
+        "Modules/Features/DataEditing/Composition/PlayerEditing.swift": "77101a25e16bb78ad0a3a92c4eff037b57da795445251f13ac7f20cfc82d4447",
+        "Modules/Features/DataEditing/Composition/PlayersPanel.swift": "15242389afaedd942fc505ccb5abd933b7fc21ed54434289e08a739dfa09b7ee",
+        "Modules/Features/Editing/Composition/EntityTransformSession.swift": "498e7b029f5b2bc9e9e5f00f7129aa656aab23bcc4870f10fefeb8c306754bad",
+        "Modules/Features/Editing/Sources/EditingHistory.swift": "b728e9f1ac098ec1de92802bd2b1709c0d6873f5d60149cea31108bca40c75f8",
+        "Modules/Shell/Sources/App/WindowDialogs.swift": "ede71b069dd0a49c3983c17cbbb49ff65eca819315757b02f98a996e1bff3587",
+        "Modules/Shell/Sources/App/WorkspaceChanges.swift": "5684bb2cc62fa7362030b5f8661b7fa0a6514d7b11f468ca50eae12a2015913a",
+        "Modules/Shell/Sources/App/WorkspaceSave.swift": "9f97d9419a2576a69f295d0293e04e9d91514a878cef822b7e6b68ab751d2b54",
+        "Modules/Shell/Sources/App/DocumentSession.swift": "d9eb20cd5ab9ffb398a905e1f2dbbe7b26661594470d130323570f337298324c",
+        "Modules/Shell/Sources/App/ApplicationMenu.swift": "024820610171f74e8fbf2897cad71511e7d009b9f87d127ddf1e55d45bae22d8",
+        "Modules/Shell/Sources/App/EditorCommand.swift": "7717e2771769c5cf3632ee115b60522ae43e1f3510b98ee191e986c5ffe8d35a",
+        "Modules/Features/DataEditing/Tests/PlayerSaveRecoveryTests.swift": "7ff1adacfed93e815497893246c6c4cfe18637b3ce602be8f946ccc0e671ca04",
+        "Modules/Features/DataEditing/Tests/PlayerReloadInputTests.swift": "762509982451a4bc54ced501f0869f5c78eda86f94efd78fd1a238c332e4cfdf",
+        "Modules/Features/DataEditing/Tests/PlayerHistoryReadTests.swift": "0b77ff48e1d0a96f77d9ca3f5ff20971afc74678a7652016d5e957403626890a",
+        "Modules/Features/DataEditing/Tests/PlayerSupportSnapshotTests.swift": "1281f223fb61a795de2fbe7e16399daa13f8cddc7eadf33f6e3ee09f3d3c5923",
+        "Modules/Features/DataEditing/Tests/NBTExactDraftTests.swift": "4c918eb61941517e162faa6520772b68f19605a52ea12af69609df8a00ecd873",
+        "Modules/Shell/Tests/ApplicationExitTests.swift": "fda0deddc0260e6b3e5f1c968e4e22a6f46ac968575f756740ad515ec75b66b8",
+        "Modules/Shell/Tests/UserScenarioRepairTests.swift": "a96968094ba7b9570dd993bcfeeb4b76f9a089b42b8c684d190cd190203c3d87",
+        "Modules/Shell/Tests/PlayerDraftTests.swift": "c51b5f41e258d68326b88152bf91c9967144b2a27e35488d0c9dfe2511bc13b8",
+        "Modules/Shell/Tests/PlayerCloseTests.swift": "f84c3b6e6ccaf7252938ee9fdffbb0e71dc0673a7007095fc694ca89aae4f277",
+        "Modules/Shell/Tests/LazyPlayerProfileTests.swift": "c959b7f5e83f8d5fa1413a09567e2c9926c27ea09732843724eb1adf6fac5063",
+        "Modules/Shell/Tests/EditorInteractionHistoryTests.swift": "141f40ecf439c6bbf60082aab9649992b8364b29f720d824d0501860792e926e",
+        "Modules/Shell/Tests/DataEntryBoundaryTests.swift": "c44aa17972d58d2ae65f295931a21b0f66fd961b9148012f161b44e2dda44e2d",
+        "Modules/Shell/Tests/EditorSaveFeedbackTests.swift": "20e866fdee80c3ff6ab7c9fe243745b7b1f61e3bd787b36974f9494c7ea4f3c0",
+        "Modules/Shell/Tests/OpenReplacementTests.swift": "498415ac5a48a6af733eecef569af79147712d94488d875438f8baa7e82ba110",
+        "Modules/Shell/Tests/InventoryItemWorkflowTests.swift": "e039766975e259c5adcf6158f4df2b42c4de93c7a17c4640d8244a7d01122023",
+        "Modules/Shell/Tests/IndividualWorkflowTests.swift": "feaaf257dabeaa0b7f27e2a9cbc792c50632eb8e826fad79b7541a60136136c0",
+        "Modules/Shell/Tests/WorkspaceCommandFeedbackTests.swift": "3e9dbaf2213a150a83d9c208f85511d5a450c8beb6c76271e8a210829943a23e",
+        "Modules/Shell/Tests/DirectEditingExperienceTests.swift": "d2ebb225073caa1f902b96d412f1b4693d2b39c4f0950323ba6c614ad760a203",
+        "Modules/Shell/Tests/PendingInventorySaveTests.swift": "58d8e87013dafaa13eb7cc1a24c0a86b2ef0171722a5ece85386de0afa890c39",
+        "Modules/Shell/Tests/InventoryChoiceWorkflowTests.swift": "be030b0dfca48fd6649fa06ef531b2708506ffee27b05abbef041d6b4f4baf4b",
+        "Modules/Shell/Tests/SaveOwnerRoutingTests.swift": "3a76966642cd228887b6e5ef1e809f1a0d7c7a13a88d9d78ca628ed2204e1439",
+        "Modules/Shell/Tests/EvictedPlayerHistoryTests.swift": "df9d43a9bc6a3b359d5ee455999d59650470f74c1594c89834c2a117979efe22"
+      },
+      "static_verification": [
+        "git apply --cached --check --whitespace=error against the temporary index populated from the base",
+        "swift-format and swiftc -frontend -parse on all touched Swift files"
+      ],
+      "boundary": "The 0777 migration preserves the committed read guards, ec41ae50 preparation and the separate SaveOwner change e10563f4. It wires Save, Reload and applied player history and excludes 0781 and the independent profile-directory change.",
+      "preliminary_candidate_tests": "Five of six model cases passed. The exact Raw test found a history snapshot retaining unaccepted text. A retained history snapshot now copies the accepted text and typed NBT.",
+      "undo_diagnosis": "The Apply and Undo scenario opens an ordinary temporary world with the profile's stored directory URL. It asserts one Edit player data entry, ready history, restoration of the original text and an unchanged profile file.",
+      "shell_selectors": [
+        "ApplicationExitTests/testReloadKeepsOpenRawUntilExitSaveWritesOnlyThatProfile",
+        "EditorSaveFeedbackTests/testPlayerFeedbackDoesNotBorrowDocumentSaveProgressOrWarning",
+        "UserScenarioRepairTests/testPlayerReloadPreservesAppliedChangesAndExplicitDiscardCanBeCancelled",
+        "UserScenarioRepairTests/testHistoryChecksPlayerDraftBeforeUndoingALaterBlock"
+      ],
+      "shell_runtime_verification": "All six profile cases passed on the unchanged shared working-tree snapshot. The exact standalone linked commit was verified by the staged-content check and pre-commit checks.",
+      "final_candidate_model_check": {
+        "status": "passed on the updated shared-tree snapshot",
+        "source_sha256": "22c66e78f75b8e446363fbecd0ad4e07a706824d755a3fd635978488cedb39ad",
+        "includes": [
+          "NBTExactDraftTests",
+          "PlayerSaveRecoveryTests",
+          "PlayerReloadInputTests",
+          "PlayerHistoryReadTests"
+        ]
+      },
+      "first_pre_commit_attempt": {
+        "command": "./dev check --quick",
+        "pid": 88449,
+        "status": "changed",
+        "source_sha256": "044f92847131d888275514e7468de978075b070f94c7411066cd9bf517c01cb0",
+        "all_checks_passed": true,
+        "changed_sources": [
+          "Modules/Shell/Sources/App/ObjectIdentityHeader.swift",
+          "Modules/Shell/Tests/InspectorInstanceTests.swift"
+        ]
+      },
+      "commit": "55b5eb213cf66b5b886c0ad21b0d45eb15383d81",
+      "staged_patch_sha256": "52ced532fe21c48998ed228987e3d130aad35dbace32b6f933e67ae46af89b51",
+      "pre_commit": {
+        "command": "./dev check --quick",
+        "pid": 6175,
+        "status": "passed",
+        "sources_unchanged": true,
+        "source_sha256": "45e15552c96041c1c7ae9db86485958cdc281c1ae179fa3a0f71d41180d08c3c"
+      }
+    },
+    "profile_directory_url_patch": {
+      "base_commit": "e10563f465643c4fc9890d73784e052141a1fda5",
+      "sha256": "391f89ee9aa8979ead896f10e5adecafcc771f5e410d3ffe120c451e681f88f6",
+      "scenario": "The ordinary world folder has the same path in both URLs. One URL is built without the directory flag, while the profile catalog uses a directory URL. The regression checks that DocumentOpening.profileWorld and PlayerStorage.index return the same directory address and the file is unchanged.",
+      "owner": "WorldDirectory.resolvedProfileRoot supplies the profile address to background document opening and profile indexing.",
+      "verification": "Foundation reproduced the input URL mismatch on one ordinary temporary directory and confirmed equality after normalization. Both independent patches apply together to the base. Swift parse and strict formatting passed. The WorldFiles XCTest has not run.",
+      "commit": "9c31934ebb187ab8aba4fa5f6fac22750d8ca75d",
+      "staged_patch_sha256": "c8668e1dfa37ec611c9cead6b40d3e4976dc0d08b36a9b656f906e3938b300f4",
+      "pre_commit": {
+        "command": "./dev check --quick",
+        "pid": 87231,
+        "status": "passed",
+        "sources_unchanged": true,
+        "source_sha256": "9a5c660e4ffeca5e3389ec93cbbcc7c03d41e306343574bd6c96609d5d79bbee"
+      }
+    },
+    "combined_live_verification": {
+      "initial": {
+        "command": "./dev test --package-build-system native DataEditingTests.NBTExactDraftTests DataEditingTests.PlayerSaveRecoveryTests DataEditingTests.PlayerReloadInputTests DataEditingTests.PlayerHistoryReadTests WorldFilesTests.PlayerStorageTests WorldFilesTests.ServerWorldTests DataEditingTests.IndividualInputTests StructuraTests/ApplicationExitTests/testReloadKeepsOpenRawUntilExitSaveWritesOnlyThatProfile StructuraTests/ApplicationExitTests/testPlayerInputAfterItsSaveKeepsTheApplicationOpenUntilRetry StructuraTests/EditorSaveFeedbackTests/testPlayerFeedbackDoesNotBorrowDocumentSaveProgressOrWarning StructuraTests/UserScenarioRepairTests/testPlayerReloadPreservesAppliedChangesAndExplicitDiscardCanBeCancelled StructuraTests/UserScenarioRepairTests/testHistoryChecksPlayerDraftBeforeUndoingALaterBlock StructuraTests/UserScenarioRepairTests/testDiscardReloadKeepsAppliedChangesWhoseProfileCannotBeRead StructuraTests/IndividualWorkflowTests/testWorldIndividualEntersANewStructureWithoutAFileDialogAndReturnsWithACopy StructuraTests/IndividualWorkflowTests/testNewIsolatePlacementKeepsTheOpenCopyOnCancelAndValidationFailure StructuraTests/IndividualWorkflowTests/testChangingWorkspaceClosesTheTemplateAndPlacementUsesFreshInput StructuraTests/StartupWorkflowTests/testWorldCatalogKeepsShortcutsWhenSavesCannotBeReadAndRecoversOnRefresh StructuraTests/StartupWorkflowTests/testCatalogMigratesDimensionBookmarksWithoutInventingAdditionalWorlds StructuraTests/PreferencesTests/testFilePreferencesFollowMovedParentAndRefreshForAnotherRestart",
+        "pid": 75964,
+        "head": "df64275e2757acc99d0150dbdc50b82743ef8235",
+        "source_sha256": "22c66e78f75b8e446363fbecd0ad4e07a706824d755a3fd635978488cedb39ad",
+        "sources_unchanged": true,
+        "run_report": "build/dev/runs/20261128T112756.926147Z-f5e837/run.json",
+        "package": {
+          "pid": 75984,
+          "passed": 50,
+          "failed": 0
+        },
+        "offscreen": {
+          "pid": 76118,
+          "executed": 0,
+          "outcome": "Build error before XCTest: redundant try in the Isolate ClipboardSnapshot fixture."
+        }
+      },
+      "matching_live_sections": [
+        "PlayerSession.reload / refreshCatalog",
+        "PlayerSession.cancelUnacceptedText",
+        "PlayerSession.saveAll and accepted write",
+        "PlayerEditing.recordPlayerChange",
+        "PlayerEditing.reloadPlayers / revertPlayerChanges",
+        "PlayerInventoryInput.prepareInput"
+      ],
+      "hosted_retry": {
+        "command": "./dev test StructuraTests/ApplicationExitTests/testReloadKeepsOpenRawUntilExitSaveWritesOnlyThatProfile StructuraTests/ApplicationExitTests/testPlayerInputAfterItsSaveKeepsTheApplicationOpenUntilRetry StructuraTests/EditorSaveFeedbackTests/testPlayerFeedbackDoesNotBorrowDocumentSaveProgressOrWarning StructuraTests/UserScenarioRepairTests/testPlayerReloadPreservesAppliedChangesAndExplicitDiscardCanBeCancelled StructuraTests/UserScenarioRepairTests/testHistoryChecksPlayerDraftBeforeUndoingALaterBlock StructuraTests/UserScenarioRepairTests/testDiscardReloadKeepsAppliedChangesWhoseProfileCannotBeRead StructuraTests/IndividualWorkflowTests/testWorldIndividualEntersANewStructureWithoutAFileDialogAndReturnsWithACopy StructuraTests/IndividualWorkflowTests/testNewIsolatePlacementKeepsTheOpenCopyOnCancelAndValidationFailure StructuraTests/IndividualWorkflowTests/testChangingWorkspaceClosesTheTemplateAndPlacementUsesFreshInput StructuraTests/StartupWorkflowTests/testWorldCatalogKeepsShortcutsWhenSavesCannotBeReadAndRecoversOnRefresh StructuraTests/StartupWorkflowTests/testCatalogMigratesDimensionBookmarksWithoutInventingAdditionalWorlds StructuraTests/PreferencesTests/testFilePreferencesFollowMovedParentAndRefreshForAnotherRestart",
+        "runner_pid": 80939,
+        "xcode_pid": 80949,
+        "head": "1cd2095dbccd15f8a212de7efa760ce9a88daf52",
+        "source_sha256": "9327902d25dc0406f8560410bcff16d89e08b5adfb3aed9f1cc55745deb57007",
+        "sources_unchanged": true,
+        "seconds": 88.693,
+        "run_id": "20261128T113603.529836Z-de3668",
+        "exit_code": 65,
+        "tests": {
+          "passed": 11,
+          "failed": 1
+        },
+        "profiles": {
+          "passed": 6,
+          "failed": 0
+        },
+        "startup": {
+          "passed": 3,
+          "failed": 0
+        },
+        "isolate": {
+          "passed": 2,
+          "failed": 1
+        },
+        "failure": "IndividualWorkflowTests/testWorldIndividualEntersANewStructureWithoutAFileDialogAndReturnsWithACopy: XCTUnwrap failed: expected non-nil value of type \"NBT\"."
+      }
+    }
+  },
+  "remaining_verification": "First placement in a new Isolate failed at an NBT unwrap. The exact separately committed snapshots received staged-content and pre-commit verification.",
+  "combined_verification": {
+    "earlier_observation": {
+      "directory": "<PROJECT>/build/dev/runs/20261128T085555.860007Z-731d58",
+      "pid": 79646,
+      "status": "changed",
+      "passed_tests": 24,
+      "failed_tests": 0,
+      "scope": "Observed in run.json before runner retention removed it. No extra snapshot comparison was performed."
+    },
+    "later_retry": {
+      "command": "test CornerPresentationTests SelectionHandlePriorityTests RenderingTests/testSelectionOutlineKeepsTheSamePixelsAcrossAndBehindAWorldFace RenderingTests/testVolumeContinuationKeepsViewportClippingForFogAndGuides RenderContractCaptureTests/testOffscreenFrameCorpus PixelActionGlyphTests/testAuthorCommandsUseDistinctTintedVectorsAtBothSizesAndScales ApplicationExitTests/testExitCanSaveOnlyTheOpenPlayerInputAndKeepsItAfterInvalidRaw ApplicationExitTests/testSaveAllAfterClearHistoryKeepsWorldStructureAndRichPlayerDataInBothLayouts ApplicationExitTests/testPlayerInputAfterItsSaveKeepsTheApplicationOpenUntilRetry PlayerCloseTests/testDontSaveDiscardsCurrentPlayerInputWithoutWritingTheProfile SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument NoSeparateDraftWorkflowTests/testClosingPropertiesCancelsUnappliedInputWithoutMakingASavedOwner WorkspaceToolDockTests/testCaptureSelectedBlockRegionForReview",
+      "pid": 93303,
+      "head": "172817368d358fd9c0a24b98618466d32acfc243",
+      "status": "changed",
+      "source_sha256": "82f2fb80e123fd97fdac2058c6bc61c3f3febff1162ef8862c6ee4cf574a44c4",
+      "sources_unchanged": false,
+      "directory": "<PROJECT>/build/dev/runs/20261128T091950.736109Z-6716aa",
+      "changed_sources": [
+        "Modules/Features/DataEditing/Sources/PlayerSession.swift",
+        "Modules/Features/DataEditing/Tests/PlayerReloadInputTests.swift",
+        "Modules/Shell/Tests/UserScenarioRepairTests.swift"
+      ],
+      "test_pid": 97180,
+      "passed_tests": 16,
+      "failed_tests": 0
+    },
+    "earlier_mixed_snapshot": {
+      "command": "test ApplicationExitTests/testExitCanSaveOnlyTheOpenPlayerInputAndKeepsItAfterInvalidRaw ApplicationExitTests/testPlayerInputAfterItsSaveKeepsTheApplicationOpenUntilRetry ApplicationExitTests/testSaveAllAfterClearHistoryKeepsWorldStructureAndRichPlayerDataInBothLayouts CommandAvailabilityTests/testNativeMainCommandsExplainTheirMissingDocument CommandAvailabilityTests/testNativeMenuKeepsItsHintAndRestoresItAfterADisabledReason ControlContractTests/testNativeToggleStatesKeepTheirSizeAndVisibleLabels NoSeparateDraftWorkflowTests/testClosingPropertiesCancelsUnappliedInputWithoutMakingASavedOwner PixelActionGlyphTests PlayerCloseTests/testDontSaveDiscardsCurrentPlayerInputWithoutWritingTheProfile RenderContractCaptureTests/testOffscreenFrameCorpus RenderingTests/testRejectedVolumeReturnsEveryFrameSlotAndSignalsEncodingOnce RenderingTests/testSelectionOutlineKeepsTheSamePixelsAcrossAndBehindAWorldFace RenderingTests/testVolumeContinuationKeepsViewportClippingForFogAndGuides RotationGizmoTests/testOnlyTheChosenAxisExposesBackgroundFreeActionsInsideTheScene SaveOwnerRoutingTests/testExplicitDocumentSaveKeepsDirtyOrPendingPlayerInputAndRejectsAReplacedDocument SelectionFlightTests/testSelectedPendingAndHoverOutlinesBehindFlightNeverReachTheFrame SelectionFlightTests/testSelectedPendingAndHoverOutlinesBelowFlightCannotReachTheUpperSky SurfacePolicyRenderingTests/testOpaqueFrameAlphaSurvivesGridAndHoverSelectionSequences StructureCollectionWorkflowTests/testCollectionLayoutRendersOffscreenWithReadyPreviewsAtCompactAndWideSizes",
+      "pid": 82302,
+      "head": "172817368d358fd9c0a24b98618466d32acfc243",
+      "status": "changed",
+      "source_sha256": "848542052793d581c68e8f63ef0b681fb2223dd8b9f42dc4bd4bbd7f39e152a3",
+      "sources_unchanged": false,
+      "changed_sources": [
+        "Modules/Features/Editing/Composition/ToolWorkspace.swift",
+        "Modules/Features/Inspection/Composition/ObjectSearchPanel.swift",
+        "Modules/Shell/Sources/App/DocumentSession.swift",
+        "Modules/Shell/Sources/App/WorkspaceNavigation.swift",
+        "Modules/Shell/Tests/InterfaceTests.swift",
+        "Modules/Shell/Tests/MapSessionTests.swift"
+      ],
+      "directory": "<PROJECT>/build/dev/runs/20261128T090321.496240Z-951d11",
+      "seconds": 187.862,
+      "test_pid": 85038,
+      "passed_tests": 24,
+      "failed_tests": 0,
+      "scoped_sources": {
+        "Modules/Features/DataEditing/Sources/PlayerSession.swift": "52ba51281d9571777490a7a4af3852490aa378f1398b66755bbe26a91c514872",
+        "Modules/Features/DataEditing/Sources/PlayerDocument.swift": "656d14b4baac4ea9fa4c2aa70612eb291f9a09f3a4398112ce52517d62fd42cb",
+        "Modules/Features/DataEditing/Sources/PlayerInventoryInput.swift": "0dcb527778b1354bfa2c9742c7339d91dda88633d65a0b8c16d2fc0e18f79b46",
+        "Modules/Shell/Sources/App/WorkspaceChanges.swift": "825bd2ad4d30a334f7ceeb38678a5e3658c4a9c5a4a4a86fe30aeea68e655bca",
+        "Modules/Shell/Sources/App/ExitSheet.swift": "5c6c4f870efa4fe8cad94f090e7773659ed5a427328f36aa78d5a07a15ab62f8",
+        "Modules/Shell/Tests/ApplicationExitTests.swift": "481ebdae79ab4146025d319f1544f7ca2e328e2509d9d197ef2dde26274901d5"
+      },
+      "scope": "The six Save and player sources match the prepared working changes and the later ExitSheet indentation. The subsequent Reload work changes two files. The reverse check of the Save-only patch succeeded."
+    }
+  }
+}

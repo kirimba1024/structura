@@ -126,21 +126,24 @@ package enum NBTProperties {
                 depth == 0 && !player && (entities || node["Pos"]?.items.count == 3) && (creature || armorStand)
                 && (1519...MinecraftTarget.dataVersion).contains(dataVersion)
             for key in ["CustomName", "Name", "minecraft:custom_name", "minecraft:item_name"] {
-                append(node, path, key, "Name", group, dataVersion >= 1519 ? .component : .text)
+                append(
+                    node, path, key, key == "minecraft:item_name" ? "Item name" : key == "Name" ? "Name" : "Custom name", group,
+                    dataVersion >= 1519 ? .component : .text)
             }
             if depth == 0, !player, dataVersion <= MinecraftTarget.dataVersion, node["CustomName"] == nil, node["id"]?.text?.hasPrefix("minecraft:") == true,
                 (entities || node["Pos"]?.items.count == 3) && node["Item"] == nil && node["item"] == nil || InventoryEditing.containsInventory(node)
             {
                 result.append(
                     NBTProperty(
-                        path: path + [.key("CustomName")], title: "Name", group: group, control: dataVersion >= 1519 ? .component : .text, original: nil))
+                        path: path + [.key("CustomName")], title: "Custom name", group: group, control: dataVersion >= 1519 ? .component : .text, original: nil)
+                )
             }
             if node["id"]?.text != nil, (node["Count"]?.integer ?? node["count"]?.integer) != nil, dataVersion <= MinecraftTarget.dataVersion {
                 let suffix: [NBTPath.Component] =
                     dataVersion >= 3837 ? [.key("components"), .key("minecraft:custom_name")] : [.key("tag"), .key("display"), .key("Name")]
                 if NBTPath(components: suffix).value(in: node) == nil {
                     result.append(
-                        NBTProperty(path: path + suffix, title: "Item name", group: "Item", control: dataVersion >= 1519 ? .component : .text, original: nil))
+                        NBTProperty(path: path + suffix, title: "Custom name", group: "Item", control: dataVersion >= 1519 ? .component : .text, original: nil))
                 }
             }
             for (key, title) in flags {
@@ -162,9 +165,16 @@ package enum NBTProperties {
                 append(node, path, "playerGameType", "Game mode", group, .choice(modes))
                 append(node, path, "SelectedItemSlot", "Selected hotbar slot", group, .number)
             }
-            for key in ["Color", "CollarColor"] where node[key] != nil && node["id"]?.text?.hasPrefix("minecraft:") == true {
+            if entityID == "minecraft:area_effect_cloud", node["Color"] != nil {
+                append(node, path, "Color", "Effect color (RGB)", group, .number, minimum: 0, maximum: 16_777_215)
+            }
+            let dyeKeys =
+                entityID == "minecraft:sheep" || entityID == "minecraft:shulker"
+                ? ["Color"]
+                : entityID == "minecraft:wolf" || entityID == "minecraft:cat" ? ["CollarColor"] : []
+            for key in dyeKeys where node[key] != nil {
                 let choices = dyes.enumerated().map { NBTProperty.Choice(value: String($0.offset), title: $0.element) }
-                append(node, path, key, key == "Color" ? "Color" : "Collar color", group, .choice(choices))
+                append(node, path, key, key == "Color" ? "Wool / shell color" : "Collar color", group, .choice(choices))
             }
             if let positions = node["Pos"]?.items, positions.count == 3 {
                 for (axis, value) in positions.enumerated() where value.number != nil {

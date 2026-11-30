@@ -100,7 +100,7 @@ import simd
             let card = await modelPixels(
                 renderer, model: ready,
                 .init(
-                    texture: target, eye: SIMD3<Float>(eye), center: selection.center, aspect: 4 / 3, animatedTextures: false, animatedEntities: false, time: 0)
+                    texture: target, eye: SIMD3<Float>(eye), center: selection.center, aspect: 4 / 3, animatedTextures: false, time: 0)
             )
             let changed = stride(from: 0, to: world.count, by: 4).filter { i in (0..<3).contains { abs(Int(world[i + $0]) - Int(card[i + $0])) > 8 } }
             let detail = changed.prefix(3).map { "\($0/4%target.width),\($0/4/target.width):\(Array(world[$0..<$0+4]))/\(Array(card[$0..<$0+4]))" }.joined(

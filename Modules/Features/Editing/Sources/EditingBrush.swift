@@ -18,6 +18,7 @@ struct EditingStrokeState {
     var surface: SurfacePlacement.Surface?
     var tool = PointerTool.paint
     var terrain: TerrainBrushSettings?
+    var resolvingSamples = false
     var previewDirty = false
 }
 
@@ -82,18 +83,18 @@ extension EditingSession {
             fail(WorldError.invalid("The brush input queue is full; the stroke was cancelled without changing blocks"))
             return
         }
-        strokeState.previewDirty = strokeState.previewDirty || strokePreviewWork.running || previewWork.running
-        strokePreviewWork.cancel()
-        previewWork.cancel()
         guard !strokeInput.running else { return }
+        strokeState.resolvingSamples = true
         strokeInput.start { [self] ticket in
             do {
                 while strokeInput.accepts(ticket), let rays = strokeSamples.take() {
                     try await sampleStroke(rays, ticket: ticket)
                 }
                 guard strokeInput.accepts(ticket) else { return }
+                strokeState.resolvingSamples = false
                 updateStrokePreview()
             } catch is CancellationError {
+                if strokeInput.accepts(ticket) { cancelStroke() }
             } catch {
                 guard strokeInput.accepts(ticket) else { return }
                 cancelStroke()
@@ -121,6 +122,7 @@ extension EditingSession {
             let point: BlockPosition?
             var surface: SurfacePlacement.Surface?
             if input.targetsEntities {
+                ray.entityFilter = { input.targetsEntity($0) }
                 let target = try await ray.target { try await document.buildingColumn($0) }
                 point = try input.point(from: target)
             } else if strokeState.tool == .paint {
@@ -143,7 +145,7 @@ extension EditingSession {
         let outlineShape: BrushStrokeOutline.Shape = strokeState.terrain == nil ? .volume : .surface
         let erasing = strokeState.tool == .erase || strokeState.terrain?.operation == .lower
         let samples = hits
-        let result = try await previewPool.runCancellable { check in
+        let (brush, states, surface, outline, changed) = try await previewPool.runCancellable { check in
             var next = current
             var states = previousStates
             var surface = previousSurface
@@ -171,16 +173,20 @@ extension EditingSession {
             return (next, states, surface, outline, changed)
         }
         guard strokeInput.accepts(ticket) else { return }
-        if let bounds, let painted = result.0.bounds,
+        if let bounds, let painted = brush.bounds,
             !bounds.contains(painted.lower) || !bounds.contains(painted.upper)
         {
             throw WorldError.invalid("Keep the brush inside the structure")
         }
-        strokeState.brush = result.0
-        strokeState.states = result.1
-        strokeState.surface = result.2
-        strokeState.previewDirty = strokeState.previewDirty || result.4
-        if let outline = result.3 { strokeOutline = outline }
+        strokeState.brush = brush
+        strokeState.states = states
+        strokeState.surface = surface
+        if changed {
+            strokePreviewWork.cancel()
+            previewWork.cancel()
+            strokeState.previewDirty = strokeState.terrain == nil
+            strokeOutline = outline
+        }
     }
 
     private func updateStrokePreview() {
@@ -193,11 +199,10 @@ extension EditingSession {
             return
         }
         guard strokeState.previewDirty else {
-            if strokeState.released { finishStrokePreview() }
+            if strokeState.released, !strokePreviewWork.running { finishStrokePreview() }
             return
         }
         strokeState.previewDirty = false
-        let generation = strokeInput.generation
         let overrides = strokeState.states
         let input = brushEditInput(for: strokeState.tool)
         let mask = isolationMask
@@ -205,16 +210,20 @@ extension EditingSession {
         strokePreviewWork.start { [self] ticket in
             do {
                 let edit = try await prepareStrokePreview(stroke, overrides: overrides, input: input, limit: limit, mask: mask)
-                guard strokePreviewWork.accepts(ticket), strokeInput.generation == generation, brushModel.strokeActive else { return }
+                guard strokePreviewWork.accepts(ticket) else { return }
                 replacePreview(
-                    edit.map { .edit($0, label: strokeState.tool == .erase ? "Erase stroke" : "Paint stroke", brush: true) }, accepting: pendingNBTDraft)
+                    edit.map { .edit($0, label: strokeState.tool == .erase ? "Erase stroke" : "Paint stroke", brush: true) }, accepting: previewDataInput)
                 let coverage = strokeOutline?.simplified == true ? " · bounds outline" : ""
                 statusModel.message =
                     "\(strokeState.tool == .erase ? "Erase" : "Paint") preview · \(edit?.cells?.count.formatted() ?? "0") blocks\(coverage) · Release to finish"
-                if strokeState.released { finishStrokePreview() }
+                if strokeState.release == .immediate, presentedPreview?.render == nil {
+                    finishPreparedStroke()
+                } else if strokeState.released {
+                    finishStrokePreview()
+                }
             } catch is CancellationError {
             } catch {
-                guard strokePreviewWork.accepts(ticket), strokeInput.generation == generation else { return }
+                guard strokePreviewWork.accepts(ticket) else { return }
                 cancelStroke()
                 fail(error)
             }
@@ -282,8 +291,8 @@ extension EditingSession {
     }
 
     private func finishStrokePreview() {
-        let immediately = strokeState.release == .immediate
-        if strokeState.terrain == nil, previewWork.running, !immediately || presentedPreview?.render != nil {
+        guard !strokeState.resolvingSamples else { return }
+        if strokeState.terrain == nil, previewWork.running, previewNeedsPreparation {
             statusModel.message = "Preparing \(strokeState.tool.rawValue) preview…"
             return
         }
@@ -291,6 +300,7 @@ extension EditingSession {
     }
 
     func finishPreparedStroke() {
+        guard strokeState.released, !strokeState.resolvingSamples, !strokeState.previewDirty else { return }
         let current = strokeState
         strokeSamples = BrushStrokeSamples()
         strokeState = EditingStrokeState()
@@ -299,93 +309,61 @@ extension EditingSession {
             prepareTerrainStroke(stroke, settings: settings)
             return
         }
+        if previewHasNoChanges {
+            replacePreview(nil, accepting: nil)
+            statusModel.message = "No blocks or entities changed"
+            if gestureQueue.pending { drainBrushGestures() }
+            return
+        }
         if let failure = previewFailure {
             statusModel.message = "\(current.tool.rawValue) preview unavailable · " + failure
         } else {
-            statusModel.message = preview == nil ? "No blocks under the brush" : "\(current.tool == .erase ? "Erase" : "Paint") preview · Apply or Cancel"
+            let outline = strokeOutline != nil && presentedPreview?.edit?.hasChanges == true ? " · bounds outline" : ""
+            statusModel.message =
+                preview == nil ? "No blocks under the brush" : "\(current.tool == .erase ? "Erase" : "Paint") preview\(outline) · Apply or Cancel"
         }
         if current.release == .immediate { apply() }
     }
 
-    package func prepareExtrusion() {
-        guard let selection, selection.dimensions[brushModel.extrudeAxis.index] != 1,
-            let axis = BlockAxis.allCases.first(where: { selection.dimensions[$0.index] == 1 })
-        else { return }
-        switch axis {
-        case .x: brushModel.extrudeDirection = .east
-        case .y: brushModel.extrudeDirection = .up
-        case .z: brushModel.extrudeDirection = .south
-        }
-    }
-
-    package var extrusionTarget: BlockSelection? {
-        guard let selection, selection.dimensions[brushModel.extrudeAxis.index] == 1,
-            (1...128).contains(brushModel.extrudeDistance)
-        else { return nil }
-        let delta = brushModel.extrudeDirection.vector &* SIMD3(repeating: brushModel.extrudeDistance)
-        return selection.union(BlockSelection(selection.lower + delta, selection.upper + delta))
-    }
-
-    package var extrusionUnavailable: String? {
-        if busy || fileBusy { return "Wait for the current operation to finish" }
-        if preview != nil { return "Apply or cancel the current preview first" }
-        if selection == nil || selectedEntity != nil || selectedGroup != nil || virtualStructure != nil { return "Select a layer of existing blocks first" }
-        if !(1...128).contains(brushModel.extrudeDistance) { return "Choose an extension distance of 1–128 blocks" }
-        guard let target = extrusionTarget else { return "Select a one-block-thick layer perpendicular to this direction" }
-        do { try target.validateEdit() } catch { return error.localizedDescription }
-        return nil
-    }
-
-    package func proposeExtrude() {
-        guard extrusionUnavailable == nil, let selection else { return }
-        let axis = brushModel.extrudeAxis
-        let distance = brushModel.extrudeDistance * brushModel.extrudeDirection.vector[axis.index]
-        let shape = selectionModel.shape
-        let cells = selectedCells
-        let thickness = selectionModel.thickness
-        prepareProposal("Extend layer") { value, check in
-            let filtered = try value.filtered(in: selection, shape: shape, cells: cells, thickness: thickness, check: check)
-            let result = try filtered.extruded(axis: axis, distance: distance, check: check)
-            var origin = SIMD3(selection.lower.x, selection.lower.y, selection.lower.z)
-            origin[axis.index] += min(0, distance)
-            let target = result.selection(at: BlockPosition(x: origin.x, y: origin.y, z: origin.z))
-            try target.validateEdit()
-            return .placement(PlacementPlan(clipboard: result, origin: target.lower, label: "Extend layer"))
-        }
-    }
-
-    package func selectSurface(above: Bool = false) {
+    package func selectSurface() {
         guard !busy, let selection else { return }
-        prepareClipboard(above ? "Above surface" : "Surface") { value, check in
+        let above = selectionModel.surfaceAbove
+        prepareClipboard(above ? "Above surface" : "Surface", includingEntities: false) { value, check in
             let cells = try value.surfaceCells(in: selection, above: above, check: check)
             guard !cells.isEmpty else {
                 throw WorldError.invalid(above ? "No empty cell above the surface fits inside the selection" : "The selection has no surface blocks")
             }
             return cells
         } receive: { cells in
+            self.selectionModel.shape = .box
+            self.selectionModel.thickness = 1
             self.selectedCells = cells
             self.replacePreview(nil, accepting: nil)
             let count = cells.count.formatted()
             self.statusModel.message =
-                above ? "Selected \(count) cells above the surface · Choose Fill to cover it" : "Selected \(count) surface blocks · Choose Fill or Erase"
+                above
+                ? "Selected \(count) cells above the surface · Use Replace selected blocks to fill them"
+                : "Selected \(count) surface blocks · Use Replace selected blocks to change or clear them"
         }
     }
 
     package func selectExposed() {
         guard !busy, let selection else { return }
-        let low = selection.lower
-        let high = selection.upper
-        let grown = BlockSelection(BlockPosition(x: low.x - 1, y: low.y - 1, z: low.z - 1), BlockPosition(x: high.x + 1, y: high.y + 1, z: high.z + 1))
-        let region = (try? grown.validateEdit()) == nil ? selection : grown
-        let margin = region == grown ? SIMD3(1, 1, 1) : SIMD3<Int>.zero
-        prepareClipboard("Exposed", region: region) { value, check in
-            let cells = try value.exposedCells(in: selection, margin: margin, check: check)
-            guard !cells.isEmpty else { throw WorldError.invalid("The selection has no blocks next to air") }
-            return cells
-        } receive: { cells in
+        prepareAction("Exposed") { document, id in
+            let result = try await document.exposedBlocks(in: selection, id: id)
+            let coverage = result.limited ? " · Some neighboring faces exceeded the selection budget" : ""
+            guard !result.cells.isEmpty else {
+                let message = result.limited ? "No blocks next to air in the checked area" : "The selection has no blocks next to air"
+                throw WorldError.invalid(message + coverage)
+            }
+            return (result.cells, coverage)
+        } receive: { cells, coverage in
+            self.selectionModel.shape = .box
+            self.selectionModel.thickness = 1
             self.selectedCells = cells
             self.replacePreview(nil, accepting: nil)
-            self.statusModel.message = "Selected \(cells.count.formatted()) blocks next to air · Choose Fill, Erase or Replace"
+            let detail = coverage.isEmpty ? " · Use Replace selected blocks to change or clear them" : coverage
+            self.statusModel.message = "Selected \(cells.count.formatted()) blocks next to air" + detail
         }
     }
 }

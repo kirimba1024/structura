@@ -15,16 +15,18 @@ enum EditorSaveOwner: Equatable {
     let detail: String
     let progress: LoadingProgress?
     let notice: String?
+    let result: String?
 
     init(editing: EditingSession?) {
         unsaved = editing?.hasUnsavedChanges == true
         progress = editing?.statusModel.saveProgress
         notice = editing?.saveNotice
-        if editing?.isNewStructure == true {
-            detail = "New structure in memory. Save chooses its first file."
-        } else if editing?.objectModel.drafts.isDirty == true {
-            detail = "Unsaved object changes. Apply or discard object drafts before saving the document."
-        } else if editing?.statusModel.isDirty == true {
+        result = editing?.statusModel.savedMessage
+        if editing?.objectModel.dataInput.isDirty == true {
+            detail = "Apply or cancel the current data operation before saving the document."
+        } else if editing?.isNewStructure == true {
+            detail = unsaved ? "Unsaved structure changes. Save chooses its first file." : "New structure in memory. Save chooses its first file."
+        } else if unsaved {
             detail = "Unsaved document changes, accepted in memory. Save writes them to the file."
         } else if editing != nil {
             detail = "No unsaved document changes. Apply accepts a preview in memory."
@@ -41,6 +43,7 @@ enum EditorSaveOwner: Equatable {
             unsaved = id.map { session.players.hasUnsavedChanges(for: $0) } ?? false
             progress = nil
             notice = nil
+            result = nil
             if id == nil {
                 detail = "Choose a saved player first."
             } else if session.entityTransform.hasPlayerPreview, session.scenePlayer.selected?.id == id {
@@ -67,6 +70,7 @@ extension DocumentSession {
         if showsScene, selectedPointerTool == .select, let player = scenePlayer.selected { return .player(player.id) }
         return .document
     }
+
 }
 
 enum EditorCommand: CaseIterable, Hashable {
@@ -113,6 +117,7 @@ enum EditorCommand: CaseIterable, Hashable {
     }
 
     @MainActor func title(in session: DocumentSession) -> String {
+        if self == .apply, session.playerSaveContext != nil { return "Apply player changes" }
         if self == .save {
             switch session.saveOwner {
             case .player: return "Save player"
@@ -127,7 +132,7 @@ enum EditorCommand: CaseIterable, Hashable {
         guard self == .undo || self == .redo else { return nil }
         let history = editing.statusModel.history
         let index = history.cursor + (self == .redo ? 1 : 0)
-        return history.entries.first { $0.index == index }
+        return history.entries.first { $0.index == index && $0.compensation == nil }
     }
 
     @MainActor func hint(in editing: EditingSession?) -> String {
@@ -143,6 +148,16 @@ enum EditorCommand: CaseIterable, Hashable {
     }
 
     @MainActor func hint(in session: DocumentSession) -> String {
+        if session.playerSaveContext != nil {
+            if self == .apply {
+                return
+                    "Apply player changes\nAccept the current properties, fields and inventory together in memory. Undo reverses this action; Save player writes the profile."
+            }
+            if self == .cancel {
+                return
+                    "Cancel player input\nDiscard unaccepted player fields and restore the last accepted profile data. Previously accepted changes stay in memory."
+            }
+        }
         if self == .save {
             switch session.saveOwner {
             case .player: return "Save player · ⌘S\nValidate and save this player's fields, inventory and position."
@@ -153,7 +168,7 @@ enum EditorCommand: CaseIterable, Hashable {
             return "Apply\nAccept this data change as one undoable edit. Save writes accepted changes to the document."
         }
         if self == .apply, session.entityTransform.hasPlayerPreview {
-            return "Apply player preview · Return\nAccept the displayed position and rotation in the player draft. Save player writes the profile."
+            return "Apply player preview · Return\nAccept the displayed position and rotation in the current profile. Save player writes it."
         }
         return hint(in: session.editing)
     }
@@ -172,8 +187,9 @@ enum EditorCommand: CaseIterable, Hashable {
             if editing.pendingBrushGestures > 0 { return "Finish or cancel the pending brush strokes before saving" }
             if let restriction = editing.saveRestriction { return restriction }
             if editing.fileBusy { return "Wait for the current file operation to finish" }
-            if editing.objectModel.drafts.isDirty { return "Apply or discard object drafts before saving the document" }
-            if !editing.statusModel.isDirty && !editing.isNewStructure && !editing.busy {
+            if editing.objectModel.dataInput.isDirty { return "Apply or cancel the current data operation before saving the document" }
+            if let restriction = editing.firstSavePreviewRestriction { return restriction }
+            if !editing.hasUnsavedChanges && !editing.isNewStructure && !editing.busy {
                 return "All changes are saved"
             }
             if editing.canQueueSave { return nil }
@@ -208,26 +224,30 @@ enum EditorCommand: CaseIterable, Hashable {
     }
 
     @MainActor func disabledReason(in session: DocumentSession, saving owner: EditorSaveOwner? = nil) -> String? {
+        if session.application.resourcesChanging { return "Wait for textures and models to finish updating" }
         if session.commandContext == .jigsaw { return "Jigsaw is view only" }
         if let restriction = session.workshop.documentCommandRestriction { return restriction }
         if self == .save || self == .apply, session.dataWork.accepting { return "Wait for the current data operation to finish" }
         if session.closing { return "This document is closing" }
         if session.openingStage != nil { return "Wait for the document to finish opening" }
-        if session.exit.busy || session.sheet == .exit { return "Finish the pending close or save decision first" }
+        if session.exit.busy || session.exit.confirmationShown { return "Finish the pending close or save decision first" }
         if session.templateFieldsShown {
             if self == .apply { return "Validate this item copy, or close it before applying source changes" }
             if self == .cancel { return nil }
         }
         if self == .save { return saveDisabledReason(in: session, owner: owner ?? session.saveOwner) }
-        if self == .apply, let id = session.playerSaveContext?.playerID {
+        if self == .apply, let context = session.playerSaveContext {
+            guard let id = context.playerID, session.players.chosen == id, let player = session.players.selected else { return "Choose a saved player first" }
             if session.players.busy { return "Wait for the current player operation to finish" }
+            if let restriction = playerSaveRestriction(for: player) { return restriction }
             return session.players.hasUnacceptedInput(for: id) ? nil : "There are no player changes to apply"
         }
-        if self == .cancel, let id = session.playerSaveContext?.playerID, session.players.hasUnacceptedInput(for: id) { return nil }
         if self == .apply, let context = session.activeDataContext, context.target != .player, let editing = session.editing, editing.preview == nil {
             if editing.retired { return "This document is no longer active" }
             if editing.busy || editing.fileBusy { return "Wait for the current edit or file operation to finish" }
-            guard let draft = context.draft(in: editing), !draft.text.isEmpty else { return "This object has no stored NBT data to apply" }
+            guard let draft = context.draft(in: editing), !draft.text.isEmpty || draft.blockState != draft.baselineState else {
+                return "This object has no stored data changes to apply"
+            }
             return draft.isDirty ? nil : "There are no object field changes to apply"
         }
         if self == .apply, session.entityTransform.hasPlayerPreview {
@@ -236,12 +256,15 @@ enum EditorCommand: CaseIterable, Hashable {
             if editing.retired { return "This document is no longer active" }
             return editing.busy ? "Wait for the current edit to finish" : nil
         }
+        if self == .cancel, let id = session.playerSaveContext?.playerID, session.players.hasUnacceptedInput(for: id) { return nil }
         if self == .cancel, let context = session.activeDataContext, context.target != .player,
-            let editing = session.editing, context.draft(in: editing)?.isDirty == true
+            let editing = session.editing, context.draft(in: editing)?.isDirty == true || context.offersBatchNBT && editing.objectModel.hasBatchNBTInput
         {
             return nil
         }
-        if self == .delete, let tool = session.selectedPointerTool, tool != .select { return "Switch to Select to delete the selection" }
+        if self == .delete, session.toolWorkspace == .search || session.selectedPointerTool.map({ $0 != .select }) == true {
+            return "Switch to Select to delete the selection"
+        }
         return disabledReason(in: session.editing)
     }
 
@@ -251,7 +274,6 @@ enum EditorCommand: CaseIterable, Hashable {
             if editing.retired { return "This document is no longer active" }
             if editing.busy { return "Wait for the current edit to finish" }
             if session.players.busy { return "Wait for the current player operation to finish" }
-            if editing.preview != nil { return "Apply or cancel the document preview before saving this player" }
             if session.playerSaveContext != nil {
                 if id == nil { return "Choose a saved player first" }
                 if session.players.chosen != id { return "Return to this player before saving its changes" }
@@ -273,6 +295,7 @@ enum EditorCommand: CaseIterable, Hashable {
         let owner = requestedOwner ?? session.saveOwner
         guard disabledReason(in: session, saving: owner) == nil else { return }
         if self == .cancel, session.templateFieldsShown {
+            if session.individual.cancelNewIsolatePlacement() { return }
             session.templateFieldsShown = false
             session.individual.cancel()
             return
@@ -284,20 +307,23 @@ enum EditorCommand: CaseIterable, Hashable {
             }
             return
         }
-        if self == .apply, session.playerSaveContext != nil {
-            session.applyPlayerDataChanges()
-            return
-        }
-        if self == .cancel, let id = session.playerSaveContext?.playerID, session.players.hasUnacceptedInput(for: id) {
-            session.players.cancelFieldInput()
-            return
-        }
         if self == .apply, let context = session.activeDataContext, context.target != .player, session.editing?.preview == nil {
             session.applyDataEditorChanges(context)
             return
         }
+        if self == .apply, session.playerSaveContext != nil {
+            session.applyPlayerDataChanges()
+            return
+        }
         if self == .cancel, let context = session.activeDataContext, context.target != .player {
             session.rejectDataEditorChanges(context)
+            return
+        }
+        if self == .cancel, let context = session.playerSaveContext, let id = context.playerID, session.players.hasUnacceptedInput(for: id) {
+            session.dataWork.cancel()
+            session.playerData.cancel()
+            session.players.cancelFieldInput()
+            session.refreshPlayerDataPreview(context)
             return
         }
         if self == .cancel, session.cancelGhost() { return }

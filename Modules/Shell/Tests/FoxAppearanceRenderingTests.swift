@@ -33,7 +33,7 @@ import simd
                     let direction = sleeping ? SIMD3<Float>(-1, 0.3, 0.7) : SIMD3<Float>(0.7, 0.3, -1)
                     let frame = ModelFrame(
                         texture: texture, eye: model.center + simd_normalize(direction) * model.radius * 3,
-                        center: model.center, aspect: 1, animatedTextures: false, animatedEntities: false, time: 0)
+                        center: model.center, aspect: 1, animatedTextures: false, time: 0)
                     func pixels() async -> [UInt8] {
                         await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
                             Task { await renderer.drawModel(frame, model: ready, completion: { done.resume() }) }

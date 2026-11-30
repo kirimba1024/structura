@@ -68,17 +68,18 @@ import XCTest
         await fixture.session.shutdown()
     }
 
-    func testImmediateDuplicateDoesNotWaitForAnUnfinishedCursorHint() async throws {
+    func testImmediatePasteDoesNotWaitForAnUnfinishedCursorHint() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
         editing.select(BlockSelection(.init(x: 5, y: 1, z: 5), .init(x: 5, y: 1, z: 5)))
-        editing.copy(.duplicate)
+        editing.copy()
         await editing.waitForAction()
+        editing.paste(stamping: true)
         editing.brushModel.applyImmediately = true
         let started = expectation(description: "Preview worker held")
-        let applied = expectation(description: "Duplicate applied before hint finished")
+        let applied = expectation(description: "Paste applied before hint finished")
         let gate = DispatchSemaphore(value: 0)
         let hold = Task {
             try await editing.previewPool.run {
@@ -89,7 +90,7 @@ import XCTest
         await fulfillment(of: [started], timeout: 5)
         let destination = BlockPosition(x: 10, y: 1, z: 5)
         let edit = try XCTUnwrap(editing.placement.stamp).edit(at: destination, blocks: true, creatures: true)
-        editing.placement.hint = .edit(edit, label: "Duplicate")
+        editing.placement.hint = .edit(edit, label: "Paste")
         try editing.stamp(at: destination)
         let completion = Task {
             await editing.waitForAction()

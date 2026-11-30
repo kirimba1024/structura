@@ -16,7 +16,7 @@ import simd
 @testable import Shell
 
 @MainActor final class VolumeOverlayRenderingTests: XCTestCase {
-    func testVoxelMeshesSectionAndOptionalContoursKeepTheStructureReadable() async throws {
+    func testVoxelMeshesKeepTheStructureReadable() async throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let materials = try TestResources.java1211Materials()
         let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
@@ -74,37 +74,12 @@ import simd
         XCTAssertEqual(reusedCount, uploadCount)
         let bytes = await renderer.volumeOverlayBytes
         XCTAssertLessThanOrEqual(bytes, (16 << 20) + (12 << 20))
-        frame.volumeOverlay = try SelectionProjections.render(
-            value, origin: .zero, materials: nil, coloring: .blocks, layers: [.envelope], scope: .structure
-        ).volumeOverlay
-        XCTAssertFalse(frame.volumeContours)
-        let plain = try await draw("mesh-without-contours")
-        XCTAssertNotEqual(plain, baseline)
-        let meshUploads = await renderer.volumeOverlayUploads
-        frame.volumeContours = true
-        let outlined = try await draw("optional-contours")
-        XCTAssertNotEqual(outlined, plain)
-        let uploadsAfterContours = await renderer.volumeOverlayUploads
-        XCTAssertEqual(uploadsAfterContours, meshUploads)
-        frame.volumeContours = false
-        let reused = try await draw("mesh-reused")
-        XCTAssertEqual(reused, plain)
-        let section = VolumeSection(axis: 1, position: 3)
-        frame.volumeSection = section
-        frame.volumeContours = false
-        frame.volumeOverlay = try SelectionProjections.render(
-            value, origin: .zero, materials: nil, coloring: .blocks, layers: [.envelope, .aura, .cavern, .ground],
-            scope: .structure, section: section
-        ).volumeOverlay
-        let sliced = try await draw("section")
-        XCTAssertNotEqual(Data(sliced), images.last)
         let difference =
             zip(envelopeImage, baseline).enumerated().filter { $0.offset % 4 != 3 }.reduce(0.0) {
                 $0 + abs(Double($1.element.0) - Double($1.element.1))
             } / Double(texture.width * texture.height * 3)
         XCTAssertLessThan(difference, 20)
         frame.volumeOverlay = nil
-        frame.volumeSection = nil
         let restored = try await draw("restored")
         XCTAssertEqual(restored, baseline)
         let releasedBytes = await renderer.volumeOverlayBytes
@@ -140,14 +115,12 @@ import simd
         await renderer.finish()
     }
 
-    func testSectionControlsAndSixViewsFitWithoutAWindow() async throws {
+    func testVolumeLayerControlsAndSixViewsFitWithoutAWindow() async throws {
         let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/volume-panel")) { _ in nil }
         let projections = ProjectionSession(document: document, scope: .structure)
-        XCTAssertFalse(projections.volumeContours)
         projections.mode = .sides
         projections.layers = [.envelope, .aura, .cavern, .ground]
         projections.showVirtual(courtyard())
-        projections.section = .init(axis: 1, position: 3)
         await projections.waitUntilIdle()
         XCTAssertNil(projections.failure, projections.status)
         func descendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(descendants) }
@@ -163,18 +136,20 @@ import simd
                 XCTAssertTrue(host.bounds.insetBy(dx: -1, dy: -1).contains(canvas.convert(canvas.bounds, to: host)))
             }
             let hints = children.compactMap { ($0 as? HoverHintTarget)?.accessibilityHelp() }
-            XCTAssertTrue(hints.contains { $0.hasPrefix("3D cutaway") })
-            XCTAssertTrue(hints.contains { $0.hasPrefix("Volume contours") })
+            XCTAssertFalse(hints.contains { $0.hasPrefix("3D cutaway") || $0.hasPrefix("Volume contours") })
+            for layer in ["Envelope", "Aura", "Cavern", "Ground guide"] {
+                XCTAssertTrue(hints.contains { $0.hasPrefix(layer + "\n") }, layer)
+            }
             XCTAssertFalse(hints.contains { $0.hasPrefix("Volume fog") })
             XCTAssertFalse(children.contains { $0 is NSSlider })
             XCTAssertTrue(hints.contains { $0.hasPrefix("Envelope\n") && $0.contains("interior air") && $0.contains("block mesh") })
-            XCTAssertTrue(hints.contains { $0.hasPrefix("Cutaway boundary · Y\n") && $0.contains("Keep Y < 3") })
+            XCTAssertTrue(hints.contains { $0.hasPrefix("Ground guide\n") && $0.contains("does not generate or change blocks") })
             if let path = ProcessInfo.processInfo.environment["STRUCTURA_VOLUME_CAPTURE"] {
                 try FileManager.default.createDirectory(atPath: path, withIntermediateDirectories: true)
                 let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
                 host.cacheDisplay(in: host.bounds, to: bitmap)
                 let png = try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
-                try png.write(to: URL(fileURLWithPath: path).appendingPathComponent("panel-section-\(Int(height)).png"))
+                try png.write(to: URL(fileURLWithPath: path).appendingPathComponent("panel-layers-\(Int(height)).png"))
             }
         }
     }
@@ -189,64 +164,14 @@ import simd
             await projections.waitUntilIdle()
             let host = NSHostingView(rootView: IsolateProjectionPanel(projections: projections, height: 480).font(Appearance.body))
             host.frame = CGRect(x: 0, y: 0, width: Appearance.panelWidth, height: 480)
-            await waitForLayout(host)
+            await waitForLayout(host, when: { self.controlHints(host).contains { $0.hasPrefix("Envelope\n") } })
             let hints = controlHints(host)
-            let contours = try XCTUnwrap(hints.first { $0.hasPrefix("Volume contours\n") })
-            let cutaway = try XCTUnwrap(hints.first { $0.hasPrefix("3D cutaway\n") })
-            XCTAssertTrue(contours.contains("Unavailable:"))
-            XCTAssertTrue(cutaway.contains(state.isAir ? "has no blocks" : "at least two block layers"))
-            XCTAssertFalse(hints.contains { $0.hasPrefix("Cutaway boundary") })
-            if state.isAir {
-                for layer in ["Envelope", "Aura", "Cavern", "Ground guide"] {
-                    XCTAssertTrue(hints.contains { $0.hasPrefix(layer + "\n") && $0.contains("Unavailable:") && $0.contains("has no blocks") }, layer)
-                }
-            } else {
-                XCTAssertTrue(contours.contains("Enable Envelope, Aura or Cavern first"))
+            for layer in ["Envelope", "Aura", "Cavern", "Ground guide"] {
+                let hint = try XCTUnwrap(hints.first { $0.hasPrefix(layer + "\n") }, layer)
+                XCTAssertEqual(hint.contains("Unavailable:"), state.isAir, layer)
+                if state.isAir { XCTAssertTrue(hint.contains("has no blocks"), layer) }
             }
-            XCTAssertNil(projections.section)
         }
-    }
-
-    func testCutawayAxisMenuUsesInternalBoundariesAndKeepsTheVisibleSide() async throws {
-        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/volume-cutaway")) { _ in nil }
-        let projections = ProjectionSession(document: document, scope: .structure)
-        projections.mode = .sides
-        projections.layers = [.envelope]
-        projections.showVirtual(courtyard())
-        projections.section = .init(axis: 1, position: 3, reversed: true)
-        await projections.waitUntilIdle()
-        let host = NSHostingView(rootView: IsolateProjectionPanel(projections: projections, height: 480).font(Appearance.body))
-        host.frame = CGRect(x: 0, y: 0, width: Appearance.panelWidth, height: 480)
-        await waitForLayout(host, when: { self.controlHints(host).contains { $0.hasPrefix("Cutaway boundary · Y\n") && $0.contains("Keep Y ≥ 3") } })
-        let menu = try XCTUnwrap(controlDescendants(host).compactMap { $0 as? NSPopUpButton }.first)
-        XCTAssertEqual(menu.itemTitles, ["X", "Y", "Z"])
-        XCTAssertGreaterThanOrEqual(menu.bounds.width + 0.5, try XCTUnwrap(menu.cell).cellSize.width)
-        XCTAssertTrue(host.bounds.contains(menu.convert(menu.bounds, to: host)))
-        menu.selectItem(withTitle: "X")
-        _ = menu.sendAction(menu.action, to: menu.target)
-        XCTAssertEqual(projections.section?.axis, 0)
-        XCTAssertEqual(projections.section?.position, 7)
-        XCTAssertTrue(projections.section?.reversed == true)
-        await projections.waitUntilIdle()
-        let previousImages = projections.images
-        let overlay = projections.volumeOverlay?.id
-        projections.volumeContours = true
-        XCTAssertEqual(projections.volumeOverlay?.id, overlay)
-        XCTAssertFalse(projections.running)
-        XCTAssertEqual(projections.images.map(ObjectIdentifier.init), previousImages.map(ObjectIdentifier.init))
-        let flat = BlockClipboard(
-            dataVersion: 3955, size: SIMD3(1, 1, 2), palette: [.init(name: "minecraft:stone", properties: [:])], indices: [0, 0], objects: [])
-        projections.showVirtual(flat)
-        await projections.waitUntilIdle()
-        await waitForLayout(
-            host,
-            until: { _ in projections.section?.axis == 2 && self.controlHints(host).contains { $0.hasPrefix("Visible side of the 3D cutaway\nKeep Z ≥ 1") } })
-        XCTAssertEqual(projections.section?.axis, 2)
-        XCTAssertEqual(projections.section?.position, 1)
-        XCTAssertTrue(projections.section?.reversed == true)
-        XCTAssertTrue(controlHints(host).contains { $0.hasPrefix("Cutaway boundary · Z\n") && $0.contains("Range: 1…1.") })
-        XCTAssertEqual(try XCTUnwrap(controlDescendants(host).compactMap { $0 as? NSPopUpButton }.first).itemTitles, ["Z"])
-        await projections.waitUntilIdle()
     }
 
     private func controlDescendants(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(controlDescendants) }

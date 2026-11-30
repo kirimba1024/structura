@@ -75,47 +75,6 @@ import XCTest
         }
     }
 
-    func testSceneCaptionsAvoidTheWholeProjectedModelAndTheNeighboringCaption() throws {
-        let size = CGSize(width: 1040, height: 480)
-        let bounds = CGRect(origin: .zero, size: size)
-        let camera = CameraSnapshot(position: SIMD3(0, 1, -7), forward: SIMD3(0, 0, 1), aspect: Float(size.width / size.height), inputAt: nil)
-        let box = OutlineBox(lower: SIMD3(-0.5, 0, -0.5), upper: SIMD3(0.5, 2, 0.5))
-        let target = try XCTUnwrap(SceneTargetLabelLayout.project(box, camera: camera, size: size))
-        let status = try XCTUnwrap(samples(guide: nil).dropFirst().first)
-        let controls = CGRect(x: 792, y: 0, width: 240, height: 232)
-        let first = try XCTUnwrap(EntityStatusPlacement.frame(target: target, status: status, in: bounds, excluding: [controls]))
-        let neighbor = target.offsetBy(dx: 90, dy: 10)
-        let second = try XCTUnwrap(EntityStatusPlacement.frame(target: neighbor, status: status, in: bounds, excluding: [controls, target, first]))
-        for rect in [first, second] {
-            XCTAssertTrue(bounds.contains(rect))
-            XCTAssertFalse(rect.intersects(controls))
-            XCTAssertFalse(rect.intersects(target))
-        }
-        XCTAssertFalse(second.intersects(neighbor))
-        XCTAssertFalse(first.intersects(second))
-    }
-
-    func testMapNamesReserveMarkersControlsAndEarlierNamesInsteadOfDrawingThroughThem() throws {
-        let size = CGSize(width: 320, height: 240)
-        let bounds = CGRect(origin: .zero, size: size)
-        let controls = CGRect(x: 220, y: 0, width: 100, height: 40)
-        let markers = [CGRect(x: 122, y: 102, width: 28, height: 28), CGRect(x: 162, y: 122, width: 28, height: 28)]
-        var layout = MapMarkerLayout.NameLayout(size: size)
-        for rect in [controls] + markers { layout.reserve(rect) }
-        var names: [CGRect] = []
-        for marker in markers {
-            if let rect = layout.place(at: CGPoint(x: marker.midX, y: marker.midY), textSize: CGSize(width: 96, height: 14)) {
-                XCTAssertTrue(bounds.contains(rect))
-                XCTAssertFalse(([controls] + markers + names).contains { $0.intersects(rect) })
-                names.append(rect)
-            }
-        }
-        XCTAssertEqual(names.count, 2)
-        var blocked = MapMarkerLayout.NameLayout(size: size)
-        blocked.reserve(bounds)
-        XCTAssertNil(blocked.place(at: CGPoint(x: 160, y: 120), textSize: CGSize(width: 96, height: 14)))
-    }
-
     func testHoverSwitchesSavedFactsAndClearsTheOldEffectWithoutWorldReadsOrHistoryChanges() async throws {
         let a = entity(
             "skeleton", x: 2.5,
@@ -175,9 +134,9 @@ import XCTest
         XCTAssertNil(session.preparedEntityStatus(entity, surface: unknown).belowSurface)
         let point = CGPoint(x: 80, y: 80)
         let marker = MapMarkerLayout.Marker(entity: .init(name: "Skeleton", position: .init(x: 0, y: 1, z: 2), entity: entity), point: point)
-        XCTAssertEqual(MapMarkerLayout.hit(point, markers: [marker], icons: true)?.entity, entity)
-        XCTAssertNil(MapMarkerLayout.hit(point, markers: [], icons: true))
-        XCTAssertNil(MapMarkerLayout.hit(CGPoint(x: 120, y: 80), markers: [marker], icons: true))
+        XCTAssertEqual(MapMarkerLayout.hit(point, markers: [marker])?.entity, entity)
+        XCTAssertNil(MapMarkerLayout.hit(point, markers: []))
+        XCTAssertNil(MapMarkerLayout.hit(CGPoint(x: 120, y: 80), markers: [marker]))
     }
 
     func testPendingAndClearedPreviewReleaseTheAttachedModelBeforeAnotherTargetIsReady() async throws {

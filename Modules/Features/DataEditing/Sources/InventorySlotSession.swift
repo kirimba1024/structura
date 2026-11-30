@@ -94,6 +94,7 @@ import WorldModel
     }
     package var hasInputChanges: Bool { item != loadedItem || countText != String(loadedCount) }
     package var hasChanges: Bool { hasInputChanges || pendingUpdate != nil }
+    package var hasPendingUpdate: Bool { pendingUpdate != nil }
     package var snapshot: Snapshot { Snapshot(input: input, update: pendingUpdate?.id) }
     package struct HistoryState: Equatable, Sendable {
         let selected: Int
@@ -241,7 +242,7 @@ import WorldModel
                 }
                 guard work.accepts(ticket) else { return }
                 guard current().utf8.elementsEqual(source.utf8) else {
-                    throw WorldError.invalid("The NBT draft changed. Review this slot and use Set slot again.")
+                    throw WorldError.invalid("The NBT changed. Review this slot and use Set slot again.")
                 }
                 accept(updated.0)
                 guard current().utf8.elementsEqual(updated.0.utf8) else {
@@ -407,7 +408,7 @@ import WorldModel
                 }
                 guard work.accepts(ticket) else { return }
                 guard current().utf8.elementsEqual(source.utf8) else {
-                    message = "The NBT draft changed. Review this slot and use Edit item copy again."
+                    message = "The NBT changed. Review this slot and use Edit item copy again."
                     return
                 }
                 guard pending ? self.input == input : !hasInputChanges else {

@@ -593,7 +593,7 @@ import XCTest
         let camera = AsyncTestCheckpoint(session.cameraPresentation)
         guard current.statusModel.isDirty, history.value.cursor > 0 else { throw WorldError.invalid("The cancelled Open needs unsaved history") }
         let entry = try XCTUnwrap(current.statusModel.history.entries.first { $0.commandID == history.value.entries.last?.commandID })
-        current.replacePreview(.edit(RegionEdit(selection: area, state: .air), label: "R2 retained preview"), accepting: current.pendingNBTDraft)
+        current.replacePreview(.edit(RegionEdit(selection: area, state: .air), label: "R2 retained preview"), accepting: current.previewDataInput)
         session.open(second, preparedMaterials: materials)
         session.cancelOpening()
         await session.waitForOpening()

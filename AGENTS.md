@@ -44,11 +44,14 @@ Swift + Metal. [Очередь](docs/plan.md), [владельцы](docs/archite
 
 Навыки по запросу: `$slop-review`, `$gc-sweep`, `$new-feature`, `$new-format`.
 Источник — `.agents/skills`; Claude читает ссылки из `.claude/skills`.
+«Проведи смысловой аудит» → [метод в каноне](docs/product/core.md#смысловой-аудит): поиск дублей, расслоений и смешения задач; не ограничен текущим diff.
 
 - Проверять пользу: опыт человека → сценарий с числами → механизм → код. Каждая сущность, проверка и сохраняемый материал оправдывает цену: [0019](docs/decisions/0019-optimization-complexity.md).
+- [Смысловые границы и минимализм](docs/product/core.md#смысловые-границы-и-минимализм): самостоятельные темы и явные связи; общий механизм/буфер не доказывает одну задачу. Объединение сверять по цели, результату, адресату и гарантиям; сокращение интерфейса не оправдывает смешение областей.
 - [0342](docs/decisions/0342-context-and-judgment.md): соседство просьб не доказывает связь. Различать намерение, решение, факт, гипотезу и чужой совет; объяснять реальные противоречия. Очевидное обратимое решать самостоятельно, существенную неоднозначность уточнять.
 - Очевидно лишний код можно удалить. Перед спорным удалением с риском потери полезной функции кратко спросить пользователя; совет аудита не заменяет его одобрение.
 - Принятое уточнение поведения или вкуса в том же блоке внести в действующий UI-канон/продуктовый контракт; причину и явную замену — коротко в docs/decisions. Чата или исследования недостаточно; архитектуру отчётами не повторять.
+- [Без черновиков](docs/product/core.md#работа-без-черновиков): нет отдельных сохранения, восстановления и удержания незавершённых форм; общий Preview/Apply/Cancel сохранён пользователем.
 - Код понятный и компактный; комментарии в код не добавлять.
 - Внутренние модули одного локального Swift-пакета разрешены; внешние библиотеки и репозитории не добавлять. Любые скачивания файлов, модов, инструментов и зависимостей — только после явного разрешения пользователя.
 - Модуль выделять по обязанности и направлению зависимости, не числу файлов. Данные/форматы/вычисления не зависят от GUI и Metal; готовые результаты передавать явно.
@@ -84,7 +87,6 @@ Swift + Metal. [Очередь](docs/plan.md), [владельцы](docs/archite
 | Meshing | [Modules/Engine/Meshing](Modules/Engine/Meshing/AGENTS.md) |
 | MapsCore | [Modules/Engine/MapsCore](Modules/Engine/MapsCore/AGENTS.md) |
 | Rendering | [Modules/Engine/Rendering](Modules/Engine/Rendering/AGENTS.md) |
-| Workshop | [Modules/Features/Workshop](Modules/Features/Workshop/AGENTS.md) |
 | WorldFiles | [Modules/Engine/WorldFiles](Modules/Engine/WorldFiles/AGENTS.md) |
 | Analysis | [Modules/Features/Analysis](Modules/Features/Analysis/AGENTS.md) |
 | AtlasCore | [Modules/Engine/AtlasCore](Modules/Engine/AtlasCore/AGENTS.md) |
@@ -93,6 +95,7 @@ Swift + Metal. [Очередь](docs/plan.md), [владельцы](docs/archite
 | Jigsaw | [Modules/Features/Jigsaw](Modules/Features/Jigsaw/AGENTS.md) |
 | Streaming | [Modules/Engine/Streaming](Modules/Engine/Streaming/AGENTS.md) |
 | TestSupport | [Modules/TestSupport](Modules/TestSupport/AGENTS.md) |
+| Workshop | [Modules/Features/Workshop](Modules/Features/Workshop/AGENTS.md) |
 | WorldOracle | [Modules/Tools/WorldOracle](Modules/Tools/WorldOracle/AGENTS.md) |
 | Atlas | [Modules/Features/Atlas](Modules/Features/Atlas/AGENTS.md) |
 | AtlasPrototype | [Modules/Tools/AtlasPrototype](Modules/Tools/AtlasPrototype/AGENTS.md) |

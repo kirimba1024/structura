@@ -45,6 +45,10 @@ import WorldModel
         self.roots = roots
     }
     package var hasChanges: Bool { !edits.isEmpty }
+    package func hasChanges(in path: [NBTPath.Component]?) -> Bool {
+        guard let path else { return hasChanges }
+        return edits.values.contains { $0.property.path.starts(with: path) }
+    }
     package var snapshot: Snapshot { Snapshot(baseline: baseline, edits: edits) }
     package func waitForInput() async {
         while busy { await withCheckedContinuation { waiters.append($0) } }
@@ -144,6 +148,17 @@ import WorldModel
     package func discard() {
         edits = [:]
         baseline = nil
+        message = ""
+        changed?()
+    }
+
+    package func discard(in path: [NBTPath.Component]?) {
+        guard let path else {
+            discard()
+            return
+        }
+        edits = edits.filter { !$0.value.property.path.starts(with: path) }
+        if edits.isEmpty { baseline = nil }
         message = ""
         changed?()
     }

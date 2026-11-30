@@ -1,6 +1,7 @@
 import AppKit
 import Document
 import Editing
+import Formats
 import MapsCore
 import Meshing
 import Metal
@@ -15,6 +16,174 @@ import simd
 @testable import WorldModel
 
 @MainActor final class CurrentPlacementTests: XCTestCase {
+    func testPinnedQuarterTurnsKeepToInTheSceneAndOnTheKeyboardWhileAnEdgeCanMoveIt() async throws {
+        let fixture = try EditorFeedbackFixture(size: SIMD3(32, 8, 16))
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        editing.setApplyImmediately(false)
+        let stone = try BlockCatalog.resolve("stone")
+        let copy = BlockClipboard(dataVersion: 3955, size: SIMD3(3, 1, 1), palette: [stone], indices: [0, 0, 0], objects: [])
+        let to = BlockPosition(x: 10, y: 5, z: 10)
+        let camera = CameraSnapshot(
+            position: SIMD3(20, 15, -5), forward: simd_normalize(SIMD3<Float>(-10, -10, 15)), aspect: 1.6, inputAt: nil, orthographicSpan: 20)
+        let viewport = MetalViewport(session: session)
+        viewport.frame = CGRect(x: 0, y: 0, width: 1040, height: 650)
+        viewport.layout()
+        func paste() async {
+            session.pasteClipboard()
+            for axis in BlockAxis.allCases { editing.setPlacementCoordinate(axis, to: Double(to[axis])) }
+            session.input.prefersLook = false
+            session.input.active = true
+            await editing.previewWork.wait()
+            await editing.rotationWork.wait()
+        }
+        func sceneTurn(_ quarters: Int, pivot: SIMD3<Double>? = nil) async throws {
+            viewport.updateGizmo(camera: camera)
+            let gizmo = viewport.gizmo
+            gizmo.selectAxis(.y, pivot: pivot)
+            let turn = try XCTUnwrap(gizmo.quarterTurns.first { $0.quarters == quarters })
+            func mouse(_ type: NSEvent.EventType) throws -> NSEvent {
+                try XCTUnwrap(
+                    NSEvent.mouseEvent(
+                        with: type, location: turn.point, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil, eventNumber: 0, clickCount: 1,
+                        pressure: 0))
+            }
+            gizmo.mouseDown(with: try mouse(.leftMouseDown))
+            gizmo.mouseUp(with: try mouse(.leftMouseUp))
+            await editing.waitForAction()
+            await editing.previewWork.wait()
+            await editing.rotationWork.wait()
+        }
+        let before = await editing.document.snapshot().stateDigest
+        editing.retainClipboard(copy)
+        await paste()
+        let edge = to.vector + SIMD3(0, 0.5, 0)
+        try await sceneTurn(1, pivot: edge)
+        XCTAssertEqual(editing.preview?.placement?.origin, to + SIMD3(-1, 0, 0))
+        try await sceneTurn(-1, pivot: edge)
+        XCTAssertEqual(editing.preview?.placement?.origin, to)
+        for quarters in [1, -1] {
+            try await sceneTurn(quarters)
+            XCTAssertEqual(editing.preview?.placement?.origin, to)
+            XCTAssertEqual(editing.preview?.placement?.clipboard.size, SIMD3(1, 1, 3))
+            let flags: NSEvent.ModifierFlags = quarters == 1 ? .shift : []
+            let event = try XCTUnwrap(
+                NSEvent.keyEvent(
+                    with: .keyDown, location: .zero, modifierFlags: flags, timestamp: 0, windowNumber: 0, context: nil,
+                    characters: quarters == 1 ? "R" : "r", charactersIgnoringModifiers: "r", isARepeat: false, keyCode: ViewportKey.rotate))
+            viewport.keyDown(with: event)
+            await editing.waitForAction()
+            await editing.previewWork.wait()
+            await editing.rotationWork.wait()
+            XCTAssertEqual(editing.preview?.placement?.origin, to)
+            XCTAssertEqual(editing.preview?.placement?.clipboard.size, copy.size)
+        }
+        try await sceneTurn(1)
+        XCTAssertFalse(EditorCommand.undo.enabled(in: session))
+        XCTAssertEqual(editing.statusModel.message, "Transform preview · Apply or Cancel")
+        editing.apply()
+        await editing.waitForAction()
+        let accepted = await editing.document.history()
+        XCTAssertEqual(accepted.entries.count, 1)
+        let pasted = try await editing.document.readSelection(BlockSelection(to, to + SIMD3(0, 0, 2)))
+        XCTAssertEqual((0..<3).map { pasted.state(.init(x: 0, y: 0, z: $0)) }, [stone, stone, stone])
+        editing.undo()
+        await editing.waitForAction()
+        let restored = await editing.document.snapshot().stateDigest
+        XCTAssertEqual(restored, before)
+
+        await session.shutdown()
+    }
+
+    func testMirrorUsesOnlyEnabledPasteContentsAndRechecksBlocksWhenEnabledAgain() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        editing.setApplyImmediately(false)
+        let sign = try BlockCatalog.resolve("oak_sign[rotation=0]")
+        let pig = try EntityCreation(identifier: "minecraft:pig").build(at: SIMD3(0.25, 0.25, 0.5), dataVersion: 3955)
+        editing.retainClipboard(
+            BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [sign], indices: [0], objects: [], entities: [pig]))
+        session.pasteClipboard()
+        let to = BlockPosition(x: 12, y: 2, z: 3)
+        for axis in BlockAxis.allCases { editing.setPlacementCoordinate(axis, to: Double(to[axis])) }
+        var options = editing.pasteOptionsInput(for: .placement)
+        options.blocks = false
+        try editing.preparePasteOptions(options, target: editing.pasteOptionsTarget(for: .placement))
+        await editing.waitForAction()
+        editing.mirrorAxis = .y
+        editing.transform(mirror: true)
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        let mirrored = try XCTUnwrap(editing.preview?.placement)
+        XCTAssertNil(editing.statusModel.actionError)
+        XCTAssertEqual(mirrored.origin, to)
+        XCTAssertFalse(mirrored.blocks)
+        XCTAssertNil(mirrored.clipboard.state(.zero))
+        let mirroredPig = try XCTUnwrap(mirrored.clipboard.entities?.first)
+        XCTAssertEqual(try EntityTree.position(mirroredPig), SIMD3(0.25, 0.75, 0.5))
+        XCTAssertEqual(editing.pasteOptionsClipboard(for: .placement)?.state(.zero), sign)
+        XCTAssertTrue(EditorCommand.apply.enabled(in: session))
+
+        options = editing.pasteOptionsInput(for: .placement)
+        options.blocks = true
+        try editing.preparePasteOptions(options, target: editing.pasteOptionsTarget(for: .placement))
+        await editing.waitForAction()
+        XCTAssertTrue(editing.statusModel.actionError?.contains("No supported orientation for minecraft:oak_sign") == true, editing.statusModel.message)
+        XCTAssertEqual(editing.preview?.placement?.contentID, mirrored.contentID)
+        XCTAssertTrue(EditorCommand.apply.enabled(in: session))
+        editing.apply()
+        await editing.waitForAction()
+        let destination = try await editing.document.readSelection(BlockSelection(to, to))
+        XCTAssertEqual(destination.state(.zero), .air)
+        XCTAssertEqual(destination.entities?.compactMap { $0["id"]?.text }, ["minecraft:pig"])
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count, 1)
+        editing.undo()
+        await editing.waitForAction()
+        let undone = try await editing.document.readSelection(BlockSelection(to, to))
+        XCTAssertTrue(undone.entities?.isEmpty != false)
+        await session.shutdown()
+    }
+
+    func testTransformPreviewKeepsPriorPaintInHistoryUntilOneApplyAndUndo() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        session.choosePointerTool(.select)
+        let first = BlockPosition(x: 5, y: 0, z: 5)
+        let second = first + SIMD3(1, 0, 0)
+        let glass = try BlockCatalog.resolve("glass")
+        editing.setApplyImmediately(true)
+        editing.acceptProposal(.edit(RegionEdit(selection: BlockSelection(first, first), state: glass), label: "Paint", brush: true))
+        await editing.waitForAction()
+        let paint = await editing.document.snapshot().stateDigest
+        editing.setApplyImmediately(false)
+        editing.select(BlockSelection(first, second))
+        editing.blockTransform.mirror(around: .x, in: editing)
+        editing.blockTransform.finish(in: editing)
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        XCTAssertEqual(editing.statusModel.message, "Transform preview · Apply or Cancel")
+        XCTAssertEqual(editing.statusModel.history.entries.map(\.label), ["Paint"])
+        XCTAssertTrue(EditorCommand.undo.enabled(in: session))
+        editing.apply()
+        await editing.waitForAction()
+        XCTAssertEqual(editing.statusModel.history.entries.map(\.label), ["Paint", "Mirror"])
+        editing.undo()
+        await editing.waitForAction()
+        let undone = await editing.document.snapshot().stateDigest
+        XCTAssertEqual(undone, paint)
+        XCTAssertEqual(editing.editHistory.currentWorldCursor, 1)
+        await session.shutdown()
+    }
+
     func testMirrorDefaultsToHorizontalAndKeepsTheRotationAxisIndependent() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -71,8 +240,8 @@ import simd
         editing.retainClipboard(value)
         editing.paste(followCursor: false)
         editing.movePreview(to: target)
-        editing.mirrorAxis = .y
         for cancel in [true, false] {
+            editing.mirrorAxis = .y
             editing.transform(mirror: true)
             await editing.waitForAction()
             await editing.previewWork.wait()
@@ -126,14 +295,14 @@ import simd
         editing.paste(followCursor: true)
         editing.movePreview(to: .init(x: -18, y: 2, z: -20))
         let initial = try XCTUnwrap(editing.preview?.placement)
-        let anchor = editing.clipboardAnchor
+        let anchor = editing.placementAnchor
         let fixed = initial.origin + anchor
         editing.transformAxis = .y
         for _ in 0..<4 {
             editing.transform(mirror: false)
             await editing.waitForAction()
             let plan = try XCTUnwrap(editing.preview?.placement)
-            XCTAssertEqual(plan.origin + editing.clipboardAnchor, fixed)
+            XCTAssertEqual(plan.origin + editing.placementAnchor, fixed)
             XCTAssertTrue(editing.placement.followsCursor)
             XCTAssertEqual(plan.source, initial.source)
         }
@@ -141,13 +310,14 @@ import simd
             editing.transform(mirror: true)
             await editing.waitForAction()
             let plan = try XCTUnwrap(editing.preview?.placement)
-            XCTAssertEqual(plan.origin + editing.clipboardAnchor, fixed)
+            XCTAssertEqual(plan.origin + editing.placementAnchor, fixed)
             XCTAssertTrue(editing.placement.followsCursor)
         }
         let restored = try XCTUnwrap(editing.preview?.placement)
         XCTAssertEqual(restored.origin, initial.origin)
         XCTAssertEqual(restored.clipboard.indices, value.indices)
         XCTAssertEqual(restored.clipboard.objects, value.objects)
+        XCTAssertEqual(editing.placementAnchor, anchor)
         XCTAssertEqual(editing.clipboardAnchor, anchor)
         let before = await editing.document.history()
         XCTAssertTrue(before.entries.isEmpty)

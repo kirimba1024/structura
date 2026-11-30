@@ -5,8 +5,10 @@ import Foundation
 import Meshing
 import Metal
 import Rendering
+import Streaming
 import TestSupport
 import Voxel
+import WorldFiles
 import WorldModel
 import XCTest
 import simd
@@ -48,6 +50,180 @@ import simd
         XCTAssertEqual(a.mask.origin, point)
         XCTAssertEqual(a.sourceMaskOrigin, .init(x: -17, y: 0, z: 0))
         await renderer.finish()
+    }
+
+    func testIsolateWetSandMovePublishesOneCoherentFramePerCell() async throws {
+        let materials = try await Task.detached { try TestResources.java1211Materials() }.value
+        let sandLayer = try XCTUnwrap(materials.layers["sand"])
+        let sand = BlockState(name: "minecraft:sand", properties: [:])
+        let water = BlockState(name: "minecraft:water", properties: ["level": "0"])
+        let stone = BlockState(name: "minecraft:stone", properties: [:])
+        let size = SIMD3(17, 8, 8)
+        let source = BlockPosition(x: 13, y: 3, z: 3)
+        let first = source + SIMD3(1, 0, 0)
+        let superseded = source + SIMD3(2, 0, 0)
+        let destination = source + SIMD3(3, 0, 0)
+        func index(_ point: BlockPosition) -> Int { point.x + point.z * size.x + point.y * size.x * size.z }
+        var indices = [UInt32](repeating: 0, count: size.x * size.y * size.z)
+        for x in 11..<size.x {
+            for z in 2...4 {
+                indices[index(.init(x: x, y: 2, z: z))] = 1
+                indices[index(.init(x: x, y: 3, z: z))] = 2
+                indices[index(.init(x: x, y: 4, z: z))] = 2
+            }
+        }
+        indices[index(source)] = 3
+        let value = BlockClipboard(dataVersion: 3955, size: size, palette: [.air, stone, water, sand], indices: indices, objects: [])
+        let file = URL(fileURLWithPath: "/in-memory/isolate-wet-sand.nbt")
+        let structure = try StructureSource(value: value, file: file)
+        let document = DocumentContent(world: file, structure: structure).document
+        let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
+        let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)
+        let firstExact = expectation(description: "First exact upload held")
+        let uploads = IsolateMoveUploads()
+        await uploads.holdNext(after: 1, for: firstExact)
+        let editing = EditingSession(
+            document: document, structure: structure,
+            showPreview: { geometry in
+                guard let geometry else { return nil }
+                let attempt = await uploads.begin(geometry)
+                try Task.checkCancellation()
+                let ready = try await renderer.prepareEditorPreview(geometry)
+                if let ready { await uploads.uploaded(ready, attempt: attempt) }
+                return ready
+            },
+            acceptPreview: { ready, change, erasing in
+                await renderer.invalidate(change.affected, documentRevision: change.revision)
+                await renderer.commitPreview(ready, revision: change.revision, addresses: change.affected, erasing: erasing)
+                await uploads.accepted(ready, change: change)
+            }
+        ) { _ in }
+        addTeardownBlock {
+            await uploads.releaseAll()
+            await editing.finish()
+            await renderer.finish()
+        }
+        editing.exportMaterials = materials
+        editing.setApplyImmediately(false)
+        editing.select(BlockSelection(source, source))
+        await editing.waitForSelection()
+        let initialGeneration = editing.previewGeneration
+        _ = await renderer.retain(Set(structure.columns.keys), revision: 1)
+        _ = try await renderer.install(packets(structure.columns, materials: materials), documentRevision: 0)
+        let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: 96, height: 96, mipmapped: false)
+        descriptor.storageMode = .shared
+        descriptor.usage = [.renderTarget, .shaderRead]
+        let texture = try XCTUnwrap(device.makeTexture(descriptor: descriptor))
+        let focus = SIMD3(14.5, 3.6, 3.5)
+        let eye = focus + SIMD3(2.125, 4.25, 7.375)
+        let camera = CameraSnapshot(position: eye, forward: simd_normalize(SIMD3<Float>(focus - eye)), aspect: 1, inputAt: nil, orthographicSpan: 7)
+        let original = try await pixels(renderer, texture: texture, camera: camera)
+
+        editing.blockTransform.move(first, in: editing)
+        await fulfillment(of: [firstExact], timeout: 10)
+        let quick = try XCTUnwrap(renderer.resolvePreview(editing.presentedPreview?.render))
+        XCTAssertEqual(quick.origin, first)
+        XCTAssertEqual(quick.mask.count, 0)
+        XCTAssertTrue(quick.maskedColumns.isEmpty)
+        let firstAttempts = await uploads.attempts
+        let fastUV = try sandTopUV(XCTUnwrap(firstAttempts.first), at: first, layer: sandLayer)
+        let exactUV = try sandTopUV(XCTUnwrap(firstAttempts.last), at: first, layer: sandLayer)
+        XCTAssertEqual(fastUV.count, 4)
+        XCTAssertEqual(exactUV, fastUV)
+        await uploads.release(2)
+        await editing.previewWork.wait()
+        let exact = try XCTUnwrap(renderer.resolvePreview(editing.presentedPreview?.render))
+        XCTAssertGreaterThan(exact.mask.count, 0)
+        let exactFrame = try await pixels(renderer, texture: texture, camera: camera, preview: exact)
+        XCTAssertGreaterThan(difference(original, exactFrame), 0)
+        let exactIdentity = try XCTUnwrap(editing.presentedPreview?.render?.identity)
+        let repeatedGeneration = editing.previewGeneration
+        for _ in 0..<8 {
+            editing.blockTransform.move(first, in: editing)
+            await editing.blockTransform.waitUntilIdle()
+            await editing.previewWork.wait()
+        }
+        let repeatedAttempts = await uploads.attempts.count
+        XCTAssertEqual(editing.previewGeneration, repeatedGeneration)
+        XCTAssertEqual(repeatedAttempts, 2)
+        XCTAssertEqual(editing.presentedPreview?.render?.identity, exactIdentity)
+
+        let older = expectation(description: "Superseded upload held")
+        await uploads.holdNext(for: older)
+        editing.blockTransform.move(superseded, in: editing)
+        await fulfillment(of: [older], timeout: 10)
+        let olderTask = try XCTUnwrap(editing.previewWork.task)
+        XCTAssertEqual(editing.preview?.placement?.origin, superseded)
+        XCTAssertEqual(editing.presentedPreview?.render?.identity, exactIdentity)
+        XCTAssertFalse(editing.canApplyPreview)
+        let held = try XCTUnwrap(renderer.resolvePreview(editing.presentedPreview?.render))
+        let heldFrame = try await pixels(renderer, texture: texture, camera: camera, preview: held)
+        XCTAssertEqual(difference(heldFrame, exactFrame), 0)
+
+        let latest = expectation(description: "New cell reaches preparation while the old upload is held")
+        await uploads.holdNext(for: latest)
+        editing.blockTransform.move(destination, in: editing)
+        await fulfillment(of: [latest], timeout: 10)
+        XCTAssertEqual(editing.preview?.placement?.origin, destination)
+        XCTAssertEqual(editing.presentedPreview?.render?.identity, exactIdentity)
+        let attempts = await uploads.attempts
+        XCTAssertEqual(attempts.count, 4)
+        let destinationUV = try sandTopUV(XCTUnwrap(attempts.last), at: destination, layer: sandLayer)
+        XCTAssertEqual(destinationUV.count, 4)
+        XCTAssertNotEqual(destinationUV, exactUV)
+        let requests = editing.previewGeneration - initialGeneration
+        XCTAssertEqual(requests, 3)
+        editing.blockTransform.finish(in: editing, immediately: true)
+        let heldRevision = await document.revision
+        XCTAssertEqual(heldRevision, 0)
+        XCTAssertEqual(editing.presentedPreview?.render?.identity, exactIdentity)
+        await uploads.release(attempts.count)
+        await editing.blockTransform.waitUntilIdle()
+        await editing.waitForAction()
+        await uploads.release(repeatedAttempts + 1)
+        await olderTask.value
+
+        let prepared = await uploads.completed
+        XCTAssertEqual(prepared.keys.sorted(), [1, 2, 4])
+        print("ISOLATE_WET_MOVE requests=\(requests) preparations=\(attempts.count) uploads=\(prepared.count)")
+        let current = try XCTUnwrap(prepared[4])
+        let receipt = await uploads.receipt
+        XCTAssertEqual(receipt?.preview.identity, current.identity)
+        let command = try XCTUnwrap(receipt?.command)
+        let history = await document.history()
+        XCTAssertEqual(history.entries.count, 1)
+        XCTAssertEqual(history.entries.first?.commandID, command)
+        let final = try XCTUnwrap(renderer.resolvePreview(current))
+        let finalFrame = try await pixels(renderer, texture: texture, camera: camera, preview: final)
+        XCTAssertGreaterThan(difference(finalFrame, exactFrame), 0)
+        let captured = try structure.capture(await document.snapshot())
+        indices[index(source)] = 0
+        indices[index(destination)] = 3
+        let expected = BlockClipboard(dataVersion: value.dataVersion, size: size, palette: value.palette, indices: indices, objects: [])
+        XCTAssertTrue(captured.hasSameBlocks(as: expected), "Apply changed the source, target or neighboring water incorrectly")
+        let accepted = try await pixels(renderer, texture: texture, camera: camera)
+        XCTAssertEqual(difference(accepted, finalFrame), 0)
+        let installed = try packets(ClipboardColumns.build(expected), materials: materials)
+        _ = try await renderer.install(installed, documentRevision: editing.documentRevision)
+        let terrain = try await pixels(renderer, texture: texture, camera: camera)
+        XCTAssertEqual(difference(terrain, finalFrame), 0, "Preview must agree with the final water and sand surfaces")
+    }
+
+    private func sandTopUV(_ geometry: PreviewGeometry, at point: BlockPosition, layer: UInt16) throws -> [SIMD4<Float>] {
+        for start in stride(from: 0, to: geometry.vertices.count, by: 6) where geometry.vertices[start].texture.z == Float(layer) {
+            var corners: [SIMD4<Float>] = []
+            for index in start..<start + 6 {
+                let position = geometry.position(at: index) - point.vector
+                guard abs(position.y - 1) < 0.0001, abs(position.x - position.x.rounded()) < 0.0001,
+                    abs(position.z - position.z.rounded()) < 0.0001, (0...1).contains(position.x.rounded()), (0...1).contains(position.z.rounded())
+                else { break }
+                let uv = geometry.vertices[index].texture
+                let corner = SIMD4(Float(position.x.rounded()), Float(position.z.rounded()), uv.x, uv.y)
+                if !corners.contains(corner) { corners.append(corner) }
+            }
+            if corners.count == 4 { return corners.sorted { ($0.x, $0.y) < ($1.x, $1.y) } }
+        }
+        throw WorldError.invalid("The moving sand has no top face at the requested coordinate")
     }
 
     private func verify(moving: Bool, offset: BlockPosition, materials: MaterialLibrary) async throws {
@@ -238,5 +414,44 @@ private actor PlacementSurfaceUploadGate {
         released = true
         waiter?.resume()
         waiter = nil
+    }
+}
+
+private actor IsolateMoveUploads {
+    private(set) var attempts: [PreviewGeometry] = []
+    private(set) var completed: [Int: PreparedPreview] = [:]
+    private(set) var receipt: (preview: PreparedPreview, command: UUID?)?
+    private var gates: [Int: XCTestExpectation] = [:]
+    private var waiters: [Int: CheckedContinuation<Void, Never>] = [:]
+
+    func holdNext(after additionalAttempts: Int = 0, for expectation: XCTestExpectation) {
+        gates[attempts.count + 1 + additionalAttempts] = expectation
+    }
+
+    func begin(_ geometry: PreviewGeometry) async -> Int {
+        attempts.append(geometry)
+        let attempt = attempts.count
+        if let gate = gates.removeValue(forKey: attempt) {
+            gate.fulfill()
+            await withCheckedContinuation { waiters[attempt] = $0 }
+        }
+        return attempt
+    }
+
+    func uploaded(_ preview: PreparedPreview, attempt: Int) { completed[attempt] = preview }
+
+    func accepted(_ preview: PreparedPreview, change: DocumentChange) {
+        receipt = (preview, change.commandID)
+    }
+
+    func release(_ attempt: Int) {
+        gates.removeValue(forKey: attempt)
+        waiters.removeValue(forKey: attempt)?.resume()
+    }
+
+    func releaseAll() {
+        gates.removeAll()
+        for waiter in waiters.values { waiter.resume() }
+        waiters.removeAll()
     }
 }

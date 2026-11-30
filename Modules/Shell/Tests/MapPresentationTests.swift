@@ -162,14 +162,14 @@ import XCTest
         await session.shutdown()
     }
 
-    func testCursorReadoutFollowsThePointerAndStaysInsideTheMap() throws {
-        let size = CGSize(width: 320, height: 200)
-        let text = "X -1234  Y 64  Z 5678"
-        let middle = try XCTUnwrap(MapCursorReadout.rect(for: text, at: CGPoint(x: 100, y: 80), in: size))
-        XCTAssertEqual(middle.origin, CGPoint(x: 108, y: 94))
-        let corner = try XCTUnwrap(MapCursorReadout.rect(for: text, at: CGPoint(x: 318, y: 198), in: size))
-        XCTAssertTrue(CGRect(origin: .zero, size: size).insetBy(dx: 4, dy: 4).contains(corner))
-        XCTAssertNil(MapCursorReadout.rect(for: text, at: .zero, in: CGSize(width: 320, height: 20)))
+    func testCursorReadoutStaysInTheLowerRightCornerOfTheMap() throws {
+        for size in [CGSize(width: 320, height: 200), CGSize(width: 160, height: 64)] {
+            let rect = try XCTUnwrap(MapCursorReadout.rect(in: size))
+            XCTAssertEqual(rect.maxX, size.width - 4)
+            XCTAssertEqual(rect.maxY, size.height - 4)
+            XCTAssertTrue(CGRect(origin: .zero, size: size).insetBy(dx: 4, dy: 4).contains(rect))
+        }
+        XCTAssertNil(MapCursorReadout.rect(in: CGSize(width: 320, height: 20)))
     }
 
     func testAnAlreadyOpenMapDisplaysArrivingTerrainAtLocalAndOverviewZoom() async throws {

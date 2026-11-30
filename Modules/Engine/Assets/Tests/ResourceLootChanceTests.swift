@@ -121,6 +121,48 @@ final class ResourceLootChanceTests: XCTestCase {
         for (item, expected) in examples { XCTAssertTrue(leaves.drops.contains { $0.identifier == item && $0.conditions.contains(expected) }, item) }
     }
 
+    func testNativeItemChancesCombineWeightsEmptyStacksAndRepeatedRolls() throws {
+        let jar = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Library/Application Support/minecraft/versions/1.21.1/1.21.1.jar")
+        let source = ResourceRecipes(archives: [jar], paths: [])
+        func result(_ entity: String, _ item: String, condition: (ResourceRecipes.Drop) -> Bool = { _ in true }) throws -> ResourceRecipes.Outcome {
+            let loot = try XCTUnwrap(source.loot(for: "minecraft:" + entity, entity: true))
+            return try XCTUnwrap(loot.drops.first { $0.identifier == "minecraft:" + item && condition($0) }?.outcome)
+        }
+        let iron = try result("zombie", "iron_ingot")
+        for (actual, expected) in zip(iron.chances, [0.025, 0.035, 0.045, 0.055]) {
+            XCTAssertEqual(actual, expected / 3, accuracy: 1e-7)
+        }
+        let gunpowder = try result("creeper", "gunpowder")
+        for (actual, expected) in zip(gunpowder.chances, [2.0 / 3, 5.0 / 6, 11.0 / 12, 17.0 / 18]) {
+            XCTAssertEqual(actual, expected, accuracy: 1e-7)
+        }
+        XCTAssertEqual(try result("creeper", "music_disc_13").chances[0], 1.0 / 12, accuracy: 1e-7)
+        XCTAssertEqual(try result("elder_guardian", "tide_armor_trim_smithing_template").chances[0], 0.2, accuracy: 1e-7)
+        let cod = try result("guardian", "cod") { $0.conditions.contains("Killed by a player") }
+        XCTAssertEqual(cod.chances[0], 0.025 * 0.60, accuracy: 1e-7)
+        XCTAssertEqual(try result("polar_bear", "salmon").chances[0], 0.25 * 2.0 / 3, accuracy: 1e-7)
+        let sticks = try result("witch", "stick")
+        let miss = 1 - (2.0 / 7) * (2.0 / 3)
+        XCTAssertEqual(sticks.chances[0], 1 - (miss + miss * miss + miss * miss * miss) / 3, accuracy: 1e-7)
+        XCTAssertEqual(sticks.repeatedBaseAmount, 0...6)
+    }
+
+    func testUnresolvedCompetitionAndMixedNegationKeepItemOddsUnknown() throws {
+        let player: [String: Any] = ["condition": "minecraft:killed_by_player"]
+        let entries = [item("only_if_player", conditions: [player]), item("unconditional")]
+        let contested: [String: Any] = ["type": "minecraft:entity", "pools": [["rolls": 1, "entries": entries]]]
+        XCTAssertTrue(try ResourceRecipes.loot(contested).drops.allSatisfy { $0.outcome == nil })
+
+        let mixed: [String: Any] = [
+            "condition": "minecraft:inverted",
+            "term": ["condition": "minecraft:all_of", "terms": [player, chance(0.25)]],
+        ]
+        let table: [String: Any] = [
+            "type": "minecraft:entity", "pools": [["rolls": 1, "entries": [item("conditional", conditions: [mixed])]]],
+        ]
+        XCTAssertNil(try ResourceRecipes.loot(table).drops.first?.outcome)
+    }
+
     private func chance(_ value: Any) -> [String: Any] { ["condition": "minecraft:random_chance", "chance": value] }
     private func tableChance(_ values: Any) -> [String: Any] { ["condition": "minecraft:table_bonus", "enchantment": "minecraft:fortune", "chances": values] }
     private func enchanted(_ base: Double, _ value: Any) -> [String: Any] {

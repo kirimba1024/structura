@@ -3,12 +3,167 @@ import Editing
 import Formats
 import Foundation
 import Meshing
+import TestSupport
 import Voxel
 import WorldFiles
 import WorldModel
 import XCTest
 
 @MainActor final class GenerationCaptureReuseTests: XCTestCase {
+    func testOversizedGenerationDoesNotCaptureAndReducingDepthPreviewsTheSameSelection() async throws {
+        let size = SIMD3(128, 32, 128)
+        let support = BlockPosition(x: 64, y: 8, z: 64)
+        var indices = [UInt32](repeating: 0, count: size.x * size.y * size.z)
+        indices[try XCTUnwrap(BlockVolumeIndex.index(support, size: size))] = 1
+        let value = BlockClipboard(
+            dataVersion: 3955, size: size, palette: [.air, try BlockCatalog.resolve("stone")], indices: indices, objects: [])
+        let (editing, reader) = try generationEditor(value)
+        await editing.refreshStatus()
+        let bounds = value.selection(at: .zero)
+        editing.select(bounds)
+        await editing.waitForSelection()
+        await editing.rotationWork.wait()
+        await editing.projections.waitUntilIdle()
+        await reader.reset()
+
+        editing.generateStructure(.ground)
+        await editing.waitForAction()
+        let refusedReads = await reader.reads
+        XCTAssertEqual(refusedReads, 0)
+        XCTAssertTrue(editing.statusModel.message.contains("2,097,152"), editing.statusModel.message)
+        XCTAssertFalse(editing.hasGenerationPreview)
+        XCTAssertFalse(editing.preparingGeneration)
+        XCTAssertFalse(editing.busy)
+
+        editing.generationModel.profile.depth = 4
+        editing.generateStructure(.ground)
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        let resumedReads = await reader.reads
+        XCTAssertGreaterThan(resumedReads, 0)
+        XCTAssertEqual(editing.selectionRequest?.selection, bounds)
+        XCTAssertTrue(editing.canApplyPreview, editing.statusModel.message)
+        await editing.finish()
+    }
+
+    func testIsolatedGenerationRejectsOmissionsInsideTheRoomAndGrowsThroughKnownAir() async throws {
+        for generator in StructureGenerator.allCases {
+            let fixture = try SparseGenerationFixture(generator)
+            for omitted in [true, false] {
+                let value = try fixture.value(omittingTarget: omitted)
+                let editing = try await generationRoom(fixture, value: value)
+                let document = editing.document
+                editing.generateStructure(generator)
+                await editing.waitForAction()
+                await editing.previewWork.wait()
+                if omitted {
+                    XCTAssertFalse(editing.hasGenerationPreview, generator.rawValue)
+                    XCTAssertTrue(editing.statusModel.message.contains("unknown surroundings"), editing.statusModel.message)
+                    let stored = try await document.readSelection(fixture.bounds)
+                    XCTAssertNil(stored.state(fixture.target))
+                } else {
+                    XCTAssertTrue(editing.canApplyPreview, editing.statusModel.message)
+                    editing.apply()
+                    await editing.waitForAction()
+                    let grown = await document.bounds
+                    XCTAssertNotEqual(grown, fixture.bounds)
+                    let stored = try await document.readSelection(BlockSelection(fixture.target, fixture.target))
+                    XCTAssertEqual(stored.state(.zero), fixture.material)
+                    editing.undo()
+                    await editing.waitForAction()
+                }
+                let restored = try await document.readSelection(fixture.bounds)
+                let bounds = await document.bounds
+                let status = await document.status()
+                XCTAssertTrue(restored.hasSameBlocks(as: value))
+                XCTAssertEqual(bounds, fixture.bounds)
+                XCTAssertFalse(status.isDirty)
+                await editing.finish()
+            }
+        }
+    }
+
+    func testGroundAndDomeRejectAStoredPassengerAtTheSurfaceAndPreserveTheNearbyTree() async throws {
+        for generator in StructureGenerator.allCases {
+            let fixture = try SparseGenerationFixture(generator)
+            for intersects in [true, false] {
+                let root = fixture.bounds.upper
+                let rider = intersects ? fixture.target : root + SIMD3(0, 0, -1)
+                var value = try fixture.value(omittingTarget: false)
+                value.entities = [vehicle(at: root, passengerAt: rider)]
+                let editing = try await generationRoom(fixture, value: value)
+                editing.generateStructure(generator)
+                await editing.waitForAction()
+                await editing.previewWork.wait()
+                if intersects {
+                    XCTAssertFalse(editing.hasGenerationPreview, generator.rawValue)
+                    XCTAssertTrue(editing.statusModel.message.contains("intersects an object with data"), editing.statusModel.message)
+                } else {
+                    XCTAssertTrue(editing.canApplyPreview, editing.statusModel.message)
+                    editing.apply()
+                    await editing.waitForAction()
+                }
+                let status = await editing.document.status()
+                let restored = try await editing.document.readSelection(fixture.bounds)
+                XCTAssertEqual(restored.entities, value.entities)
+                XCTAssertEqual(restored.state(fixture.target), intersects ? .air : fixture.material)
+                XCTAssertEqual(status.isDirty, !intersects)
+                await editing.finish()
+            }
+        }
+    }
+
+    func testPassengerOfSelectedRootAlsoProtectsItsPositionOutsideTheSelection() throws {
+        for generator in StructureGenerator.allCases {
+            let fixture = try SparseGenerationFixture(generator)
+            var source = fixture.source
+            source.entities = [vehicle(at: .zero, passengerAt: fixture.target - fixture.selection.lower)]
+            let layout = try StructureGeneration.prepare(source, profile: fixture.profile.applicable(to: generator))
+            XCTAssertThrowsError(try layout.build(generator, seed: fixture.seed)) {
+                XCTAssertTrue($0.localizedDescription.contains("intersects an object with data"), $0.localizedDescription)
+            }
+        }
+    }
+
+    private func generationRoom(_ fixture: SparseGenerationFixture, value: BlockClipboard) async throws -> EditingSession {
+        let (editing, _) = try generationEditor(value)
+        await editing.refreshStatus()
+        editing.select(fixture.selection)
+        await editing.waitForSelection()
+        editing.generationModel.profile = fixture.profile
+        editing.generationModel.domeTerrainReach = fixture.profile.depth
+        editing.generationModel.seed = fixture.seed
+        return editing
+    }
+
+    private func generationEditor(_ value: BlockClipboard) throws -> (EditingSession, GenerationCaptureReader) {
+        let source = try StructureSource(value: value, file: URL(fileURLWithPath: "/in-memory/sparse-generation.nbt"))
+        let reader = GenerationCaptureReader(source.columns)
+        let document = WorldDocument(world: source.file, bounds: source.bounds, context: DocumentPersistence.structure(source)) {
+            await reader.read($0)
+        }
+        let editing = EditingSession(
+            document: document, structure: source, showPreview: { $0.map { PreparedPreview(origin: $0.origin) } }, changed: { _ in })
+        return (editing, reader)
+    }
+
+    private func vehicle(at point: BlockPosition, passengerAt rider: BlockPosition) -> NBT {
+        func position(_ p: BlockPosition) -> NBT {
+            .list(type: 6, [.double(Double(p.x) + 0.25), .double(Double(p.y) + 0.5), .double(Double(p.z) + 0.75)])
+        }
+        return .compound([
+            "id": .string("minecraft:boat"), "UUID": .ints([0, 0, 0, 1]), "Pos": position(point),
+            "Passengers": .list(
+                type: 10,
+                [
+                    .compound([
+                        "id": .string("minecraft:pig"), "UUID": .ints([0, 0, 0, 2]), "Pos": position(rider),
+                        "Foreign": .compound(["Long": .long(9_007_199_254_740_993), "Empty": .list(type: 4, []), "Short": .short(7)]),
+                    ])
+                ]),
+        ])
+    }
+
     func testWholeCaptureAvoidsOneReadWhileDifferentRequestsKeepFullContextAndExactData() async throws {
         var counts: [String: Int] = [:]
         var whole: BlockClipboard?

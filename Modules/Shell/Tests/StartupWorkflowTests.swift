@@ -14,13 +14,14 @@ import XCTest
 @testable import Shell
 
 @MainActor final class StartupWorkflowTests: XCTestCase {
-    func testNewStructureStartsAtWelcomeAndItsFirstSaveKeepsUndoRedoAndReopening() async throws {
+    func testStartupEntersIsolateAndFirstSaveKeepsUndoRedoAndReopening() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         let root = fixture.session
         let original = try Data(contentsOf: fixture.file)
         XCTAssertNil(root.editing)
-        root.workshop.createEmpty()
+        let delegate = ApplicationDelegate(session: root)
+        delegate.startWorkspace()
         await root.workshop.waitUntilReady()
         let child = try XCTUnwrap(root.workshop.activeEditor)
         let editing = try XCTUnwrap(child.editing, child.details)
@@ -64,7 +65,7 @@ import XCTest
         await root.shutdown()
     }
 
-    func testCancelledNewStructureLeavesWelcomeAndCanBeRetried() async throws {
+    func testCancelledNewStructureCanBeRetried() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         let root = fixture.session
@@ -82,7 +83,7 @@ import XCTest
         await root.shutdown()
     }
 
-    func testFailedNewStructureLeavesWelcomeAndCanRecover() async throws {
+    func testFailedNewStructureCanRecover() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         let root = fixture.session
@@ -115,6 +116,50 @@ import XCTest
         XCTAssertEqual(session.catalog.worldShortcuts.first?.url.path, world.path)
         XCTAssertTrue(session.catalog.worldShortcuts.first?.available == true)
         await session.shutdown()
+    }
+
+    func testFileFindCommandsUseTypedSearchAndKeepTheDirectScanInsideItsFolder() throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let session = fixture.session
+        let menus = ApplicationMenu(session: session)
+        let fileMenu = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu)
+        for kind in RecentDocument.Kind.allCases {
+            let command = try XCTUnwrap(fileMenu.item(withTitle: kind.findTitle + "…"))
+            fileMenu.performActionForItem(at: fileMenu.index(of: command))
+            XCTAssertEqual(session.sheet, .findFiles)
+            XCTAssertEqual(session.fileDiscoveryKind, kind)
+            session.sheet = nil
+        }
+        let folder = fixture.root.appendingPathComponent("Search samples")
+        let world = folder.appendingPathComponent("A world")
+        let pack = folder.appendingPathComponent("Data pack")
+        let hidden = fixture.root.appendingPathComponent("Outside the search")
+        let lookalikes = folder.appendingPathComponent("Directories with file names")
+        let manager = FileManager.default
+        try manager.createDirectory(at: world, withIntermediateDirectories: true)
+        try manager.createDirectory(at: pack, withIntermediateDirectories: true)
+        try manager.createDirectory(at: hidden, withIntermediateDirectories: true)
+        for name in ["level.dat", "pack.mcmeta", "Tower.nbt", "Possible pack.zip"] {
+            try manager.createDirectory(at: lookalikes.appendingPathComponent(name), withIntermediateDirectories: true)
+        }
+        try Data([0]).write(to: world.appendingPathComponent("level.dat"))
+        try Data([0]).write(to: folder.appendingPathComponent("Tower.nbt"))
+        try Data([0]).write(to: folder.appendingPathComponent("Possible pack.zip"))
+        try Data([0]).write(to: folder.appendingPathComponent("Ready layout.structurajigsaw"))
+        try Data([0]).write(to: pack.appendingPathComponent("pack.mcmeta"))
+        try Data([0]).write(to: hidden.appendingPathComponent("Outside.nbt"))
+        try manager.createSymbolicLink(at: folder.appendingPathComponent("Linked folder"), withDestinationURL: hidden)
+        let worlds = try FileDiscovery.scan(folder, kind: .world, check: {})
+        XCTAssertEqual(worlds.matches.map { $0.url.lastPathComponent }, ["A world"])
+        let structures = try FileDiscovery.scan(folder, kind: .structure, check: {})
+        XCTAssertEqual(structures.matches.map { $0.url.lastPathComponent }, ["Tower.nbt"])
+        let packs = try FileDiscovery.scan(folder, kind: .jigsaw, check: {})
+        XCTAssertEqual(
+            Dictionary(uniqueKeysWithValues: packs.matches.map { ($0.url.lastPathComponent, $0.candidate) }),
+            ["Data pack": true, "Possible pack.zip": true, "Ready layout.structurajigsaw": false])
+        XCTAssertNil(FileDiscovery.scope(manager.homeDirectoryForCurrentUser))
+        XCTAssertThrowsError(try FileDiscovery.scan(folder, kind: .structure, check: { throw CancellationError() }))
     }
 
     func testWorldCatalogKeepsShortcutsWhenSavesCannotBeReadAndRecoversOnRefresh() async throws {

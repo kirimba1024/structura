@@ -1,0 +1,379 @@
+{
+  "block": "SEM36",
+  "status": "complete",
+  "head": "8ef84182437fd2447367b83aa587b48d178f09ea",
+  "scope": [
+    "single current clipboard for display, export, upgrade and paste; stale input rejection",
+    "complete accepted paste axes and own spacing defaults",
+    "whole room capture including outside entities; revision-owned projections"
+  ],
+  "source_sha256": {
+    "Modules/Features/Editing/Composition/ClipboardPanel.swift": "9ce096f9c6664c0ccaac62d580056ad561cab5dc6c5939edf53a4f854a5a7aa3",
+    "Modules/Features/Editing/Composition/PlacementSettings.swift": "2bfbcb199684f4a4f520be58bec5e70fd1a02b83aa0e1f1496a1bc260463f355",
+    "Modules/Shell/Sources/App/DocumentSession.swift": "3408db1e58bd885c99b1f2a82eb365b1cc1699cad46e63be1c362188c31de946",
+    "Modules/Features/Editing/Sources/EditingFileOperations.swift": "138bf8d1cb0942dae65112711cccc571937574c150917da0ed666d67d2218e92",
+    "Modules/Features/Editing/Sources/EditingFragments.swift": "464ebe319bab30e07ceb0585c1d37dc78e19e6a67af6a3a3dd5891180a507c43",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "e2e1493864520328d8bf9adba2a233c99a7c3f874232c539137a2239dbb7cb71",
+    "Modules/Features/Editing/Sources/IsolateProjections.swift": "3a9ada86839ff6a47d09cb306782878ba9d550eebfcb39da3a30375d878384d1",
+    "Modules/Features/Analysis/Sources/ProjectionSession.swift": "1273877b20e6ef30d92ff49c84250c464e96029847f05b1f1f36feea873d701c",
+    "Modules/Shell/Tests/ClipboardAndRoomOwnershipTests.swift": "3725adf204ced689debdb1131033e65828ee6a02d9475e4d88eac170e0771574"
+  },
+  "diff_sha256": "444eedebf6045bc0903bace58849afc92c0ee6e76afee7379550c8c30ce287ae",
+  "planned_checks": {
+    "debug": [
+      "ClipboardAndRoomOwnershipTests",
+      "ClipboardLifetimeTests",
+      "IndependentCommandInputsTests",
+      "IndependentEditingDomainsTests",
+      "IsolateProjectionTests",
+      "ProjectionTests",
+      "IsolateCameraTests",
+      "EditingFileWorkflowTests",
+      "PasteWorkflowTests"
+    ],
+    "asan": [
+      "ClipboardAndRoomOwnershipTests",
+      "ClipboardLifetimeTests",
+      "IndependentCommandInputsTests",
+      "IndependentEditingDomainsTests",
+      "IsolateProjectionTests",
+      "ProjectionTests",
+      "IsolateCameraTests",
+      "EditingFileWorkflowTests",
+      "PasteWorkflowTests"
+    ],
+    "quick": true
+  },
+  "runs": [
+    {
+      "command": "test ClipboardAndRoomOwnershipTests ClipboardLifetimeTests IndependentCommandInputsTests IndependentEditingDomainsTests IsolateProjectionTests ProjectionTests IsolateCameraTests EditingFileWorkflowTests PasteWorkflowTests",
+      "pid": 6696,
+      "status": "failed",
+      "source_sha256": "a17484974aa76a37e18ce8958f1b25362e03322ba64f52e2eebb2471ed1a462d",
+      "head": "5854069129a30a8c9b61463df35cd30b69f99486",
+      "changed_sources": null,
+      "report": "build/dev/runs/20261128T062721.287099Z-41f8d9/run.json",
+      "reason": "Compilation stopped by an unrelated syntax error in ResourceLootPresentationTests.swift:439 before running tests.",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "seconds": 48.936,
+          "pid": 6704,
+          "log": "<PROJECT>/build/dev/runs/20261128T062721.287099Z-41f8d9/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test ClipboardAndRoomOwnershipTests ClipboardLifetimeTests IndependentCommandInputsTests IndependentEditingDomainsTests IsolateProjectionTests ProjectionTests IsolateCameraTests EditingFileWorkflowTests PasteWorkflowTests",
+      "pid": 7154,
+      "status": "failed",
+      "source_sha256": "c1590ecfa9f3b03ce42195d339a7046db0719a6bb5d23bbb96f8fdd9f8405dcc",
+      "head": "5854069129a30a8c9b61463df35cd30b69f99486",
+      "changed_sources": null,
+      "report": "build/dev/runs/20261128T062905.028547Z-426a2a/run.json",
+      "reason": "The same unrelated test file retained four writes to removed, unread accumulation arrays. Removed those obsolete writes; per-width content and layout assertions remain unchanged.",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "seconds": 15.536,
+          "pid": 7168,
+          "log": "<PROJECT>/build/dev/runs/20261128T062905.028547Z-426a2a/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test ClipboardAndRoomOwnershipTests ClipboardLifetimeTests IndependentCommandInputsTests IndependentEditingDomainsTests IsolateProjectionTests ProjectionTests IsolateCameraTests EditingFileWorkflowTests PasteWorkflowTests",
+      "pid": 7332,
+      "status": "failed",
+      "head": "5854069129a30a8c9b61463df35cd30b69f99486",
+      "source_sha256": "58e2e644721261bcfd3a7bf94b47bbd57cfba58cdf303c7d8a0a4b1dc678a812",
+      "changed_sources": null,
+      "report": "build/dev/runs/20261128T063004.750270Z-39ee47/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 7342,
+          "seconds": 83.403,
+          "log": "<PROJECT>/build/dev/runs/20261128T063004.750270Z-39ee47/tests.log",
+          "tests": {
+            "totalTestCount": 67,
+            "passedTests": 66,
+            "failedTests": 1,
+            "skippedTests": 0
+          },
+          "failures": [
+            {
+              "failureText": "XCTAssertTrue failed - The edit extends beyond this structure. Keep the selection inside the document bounds",
+              "targetName": "StructuraTests",
+              "testIdentifier": 6,
+              "testIdentifierString": "ClipboardAndRoomOwnershipTests/testWholeRoomViewsIncludeExternalEntitiesAndRefreshTheirRemovalAndUndo()",
+              "testIdentifierURL": "test://com.apple.xcode/Structura/StructuraTests/ClipboardAndRoomOwnershipTests/testWholeRoomViewsIncludeExternalEntitiesAndRefreshTheirRemovalAndUndo",
+              "testName": "testWholeRoomViewsIncludeExternalEntitiesAndRefreshTheirRemovalAndUndo()"
+            }
+          ]
+        }
+      ],
+      "reason": "The new room test attempted to delete an entity outside fixed structure bounds. Preserve that rejection and test accepted edit/Undo inside bounds; separately verify full-source invalidation on an unconstrained document with unchanged request dependencies."
+    },
+    {
+      "command": "test ClipboardAndRoomOwnershipTests",
+      "pid": 8454,
+      "status": "failed",
+      "head": "5854069129a30a8c9b61463df35cd30b69f99486",
+      "source_sha256": "4fab276b928aa593ae776b1a8fbf20d4c2acb449ca4cc13caaeed334bc7c4a60",
+      "changed_sources": [
+        "Modules/Features/DataEditing/Composition/PlayersPanel.swift",
+        "Modules/Shell/Sources/App/DocumentSession.swift"
+      ],
+      "report": "build/dev/runs/20261128T063516.330123Z-221cca/run.json",
+      "reason": "Concurrent PlayerData move to WorldModel left PlayersPanel without its direct import. Added that import; final Debug repeats the full target set because shared dependencies changed.",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "failed",
+          "pid": 8466,
+          "seconds": 12.9,
+          "log": "<PROJECT>/build/dev/runs/20261128T063516.330123Z-221cca/tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test ClipboardAndRoomOwnershipTests ClipboardLifetimeTests IndependentCommandInputsTests IndependentEditingDomainsTests IsolateProjectionTests ProjectionTests IsolateCameraTests EditingFileWorkflowTests PasteWorkflowTests",
+      "pid": 8895,
+      "source_sha256": "0bd1d573ab22e4e8a676d29fdab4503f2d8ee39744eacae58b3d7498825dc25b",
+      "head": "5854069129a30a8c9b61463df35cd30b69f99486",
+      "changed_sources": null,
+      "status": "interrupted",
+      "stored_status": "running",
+      "report": "build/dev/runs/20261128T063649.329382Z-073d0b/run.json",
+      "reason": "User interrupted the turn; both runner PID 8895 and xcodebuild PID 8904 are absent. No completed result was retained. User explicitly resumed with Дальше; current shared DocumentSession has concurrent changes, own clipboard methods were reviewed and preserved.",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "running",
+          "pid": 8904,
+          "seconds": null,
+          "log": "<PROJECT>/build/dev/runs/20261128T063649.329382Z-073d0b/tests.log",
+          "log_text": "Writing result bundle at path:\n\t<PROJECT>/build/dev/runs/20261128T063649.329382Z-073d0b/debug.xcresult\n\n2026-11-28 09:38:33.768 xcodebuild[8904:70944]  DVTAssertions: Warning in IDEFrameworks/IDEFoundation/Execution/LaunchSystem/IDELaunchSession.m:395\nDetails:  setRunnablePIDWithDiagnostics:logSection:andCompletionHandler: called without a completion handler - blocking until diagnostics setup completes. Callers should migrate to using a completion handler for better performance.\nObject:   <IDELaunchSession: 0x78b59bd200>\nMethod:   -setRunnablePIDWithDiagnostics:logSection:andCompletionHandler:\nThread:   <NSThread: 0x78b30b69c0>{number = 22, name = (null)}\nPlease file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.\n2026-11-28 09:38:57.946 xcodebuild[8904:66333] [MT] IDETestOperationsObserverDebug: 24.263 elapsed -- Testing started completed.\n2026-11-28 09:38:57.946 xcodebuild[8904:66333] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start\n2026-11-28 09:38:57.946 xcodebuild[8904:66333] [MT] IDETestOperationsObserverDebug: 24.263 sec, +24.263 sec -- end\nTesting started\n"
+        }
+      ]
+    },
+    {
+      "command": "test ClipboardAndRoomOwnershipTests ClipboardLifetimeTests IndependentCommandInputsTests IndependentEditingDomainsTests IsolateProjectionTests ProjectionTests IsolateCameraTests EditingFileWorkflowTests PasteWorkflowTests",
+      "pid": 10975,
+      "status": "changed",
+      "source_sha256": "e86692ac5556449224b3d497b700f9b7c1d0675b7c5b9e6c420cd7132f371a8b",
+      "head": "5854069129a30a8c9b61463df35cd30b69f99486",
+      "changed_sources": [
+        "AGENTS.md"
+      ],
+      "report": "build/dev/runs/20261128T063956.878932Z-edc204/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 10995,
+          "seconds": 81.062,
+          "log": "<PROJECT>/build/dev/runs/20261128T063956.878932Z-edc204/tests.log",
+          "tests": {
+            "totalTestCount": 68,
+            "passedTests": 68,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    },
+    {
+      "command": "test ClipboardAndRoomOwnershipTests ClipboardLifetimeTests IndependentCommandInputsTests IndependentEditingDomainsTests IsolateProjectionTests ProjectionTests IsolateCameraTests EditingFileWorkflowTests PasteWorkflowTests --asan",
+      "pid": 11560,
+      "status": "changed",
+      "source_sha256": "ff05e9112116fb51eff09093a22e721a336d7d35d215f755b8d1d47da163814e",
+      "head": "5854069129a30a8c9b61463df35cd30b69f99486",
+      "changed_sources": [
+        "Modules/Features/DataEditing/Tests/PlayerCatalogOwnershipTests.swift",
+        "Modules/Shell/Sources/App/DocumentSession.swift",
+        "Modules/Shell/Tests/OwnedAuxiliaryActionsTests.swift"
+      ],
+      "report": "build/dev/runs/20261128T064240.060816Z-0f1dfb/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 11568,
+          "seconds": 193.524,
+          "log": "<PROJECT>/build/dev/runs/20261128T064240.060816Z-0f1dfb/tests.log",
+          "tests": {
+            "totalTestCount": 68,
+            "passedTests": 68,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    },
+    {
+      "command": "check --quick",
+      "pid": 12244,
+      "status": "passed",
+      "head": "5854069129a30a8c9b61463df35cd30b69f99486",
+      "source_sha256": "a65662c48feb37a3e74d663c346f4441eff95ac5e5dbfd167668532adcb3e1c6",
+      "changed_sources": null,
+      "report": "build/dev/runs/20261128T064909.981532Z-35e30e/run.json",
+      "reused_shared": true,
+      "steps": [
+        {
+          "name": "repository-policy",
+          "status": "passed",
+          "pid": 13510,
+          "seconds": 0.034,
+          "log": "<PROJECT>/build/dev/runs/20261128T064909.981532Z-35e30e/repository-policy.log"
+        },
+        {
+          "name": "source-format",
+          "status": "passed",
+          "pid": 13512,
+          "seconds": 11.544,
+          "log": "<PROJECT>/build/dev/runs/20261128T064909.981532Z-35e30e/source-format.log"
+        },
+        {
+          "name": "architecture",
+          "status": "passed",
+          "pid": 13938,
+          "seconds": 7.847,
+          "log": "<PROJECT>/build/dev/runs/20261128T064909.981532Z-35e30e/architecture.log"
+        },
+        {
+          "name": "module-map",
+          "status": "passed",
+          "pid": 13941,
+          "seconds": 0.291,
+          "log": "<PROJECT>/build/dev/runs/20261128T064909.981532Z-35e30e/module-map.log"
+        },
+        {
+          "name": "tool-tests",
+          "status": "passed",
+          "pid": 13944,
+          "seconds": 26.732,
+          "log": "<PROJECT>/build/dev/runs/20261128T064909.981532Z-35e30e/tool-tests.log"
+        }
+      ]
+    },
+    {
+      "command": "test ClipboardAndRoomOwnershipTests",
+      "pid": 16486,
+      "status": "changed",
+      "head": "8ef84182437fd2447367b83aa587b48d178f09ea",
+      "source_sha256": "782ee1b3ebb835d3a73e3ce251c3747cedf8c1fdc0ec6d929208c483a148485d",
+      "changed_sources": [
+        "Modules/Shell/Tests/LoadedPreviewFrameMeasurementsTests.swift"
+      ],
+      "report": "build/dev/runs/20261128T065141.398898Z-8507ec/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 16521,
+          "seconds": 218.831,
+          "log": "<PROJECT>/build/dev/runs/20261128T065141.398898Z-8507ec/tests.log",
+          "tests": {
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "log_text": "Writing result bundle at path:\n\t<PROJECT>/build/dev/runs/20261128T065141.398898Z-8507ec/debug.xcresult\n\n2026-11-28 09:55:11.239 xcodebuild[16521:136441]  DVTAssertions: Warning in IDEFrameworks/IDEFoundation/Execution/LaunchSystem/IDELaunchSession.m:395\nDetails:  setRunnablePIDWithDiagnostics:logSection:andCompletionHandler: called without a completion handler - blocking until diagnostics setup completes. Callers should migrate to using a completion handler for better performance.\nObject:   <IDELaunchSession: 0x7563089200>\nMethod:   -setRunnablePIDWithDiagnostics:logSection:andCompletionHandler:\nThread:   <NSThread: 0x755ed3e180>{number = 23, name = (null)}\nPlease file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.\n2026-11-28 09:55:20.470 xcodebuild[16521:117273] [MT] IDETestOperationsObserverDebug: 9.257 elapsed -- Testing started completed.\n2026-11-28 09:55:20.470 xcodebuild[16521:117273] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start\n2026-11-28 09:55:20.470 xcodebuild[16521:117273] [MT] IDETestOperationsObserverDebug: 9.257 sec, +9.257 sec -- end\nTesting started\n"
+        }
+      ]
+    },
+    {
+      "command": "test ClipboardAndRoomOwnershipTests --asan",
+      "pid": 21149,
+      "status": "passed",
+      "head": "8ef84182437fd2447367b83aa587b48d178f09ea",
+      "source_sha256": "41c83113878748b26cec315db32fed8f08e01de717bf9a75e1583addc24a6f4d",
+      "changed_sources": null,
+      "report": "build/dev/runs/20261128T065653.259492Z-56302a/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 21159,
+          "seconds": 35.408,
+          "log": "<PROJECT>/build/dev/runs/20261128T065653.259492Z-56302a/tests.log",
+          "tests": {
+            "totalTestCount": 7,
+            "passedTests": 7,
+            "failedTests": 0,
+            "skippedTests": 0
+          },
+          "log_text": "Writing result bundle at path:\n\t<PROJECT>/build/dev/runs/20261128T065653.259492Z-56302a/debug-asan.xcresult\n\n2026-11-28 09:57:07.487 xcodebuild[21159:146068]  DVTAssertions: Warning in IDEFrameworks/IDEFoundation/Execution/LaunchSystem/IDELaunchSession.m:395\nDetails:  setRunnablePIDWithDiagnostics:logSection:andCompletionHandler: called without a completion handler - blocking until diagnostics setup completes. Callers should migrate to using a completion handler for better performance.\nObject:   <IDELaunchSession: 0x7493581080>\nMethod:   -setRunnablePIDWithDiagnostics:logSection:andCompletionHandler:\nThread:   <NSThread: 0x7492eec640>{number = 3, name = (null)}\nPlease file a bug at https://feedbackassistant.apple.com with this warning message and any useful information you can provide.\n2026-11-28 09:57:28.862 xcodebuild[21159:146065] [MT] IDETestOperationsObserverDebug: 21.400 elapsed -- Testing started completed.\n2026-11-28 09:57:28.862 xcodebuild[21159:146065] [MT] IDETestOperationsObserverDebug: 0.000 sec, +0.000 sec -- start\n2026-11-28 09:57:28.862 xcodebuild[21159:146065] [MT] IDETestOperationsObserverDebug: 21.400 sec, +21.400 sec -- end\nTesting started\n"
+        }
+      ]
+    }
+  ],
+  "resources": {
+    "build_gib_rounded": 14,
+    "free_gib": 189,
+    "runner": "shared; serialized",
+    "parallel_build_jobs": 2,
+    "project_copies_created": 0,
+    "new_caches_created": 0
+  },
+  "verification_bounds": "headless/offscreen; temporary fixtures only; no user source writes or downloads",
+  "compilation_unblock": {
+    "path": "Modules/Shell/Tests/ResourceLootPresentationTests.swift",
+    "change": "removed one extra parenthesis and four obsolete accumulation writes to nonexistent variables; all assertions preserved",
+    "sha256": "1a03b0d6e00a3c32416b396ab5838e743eaedd1517d8dc14a6c8422b78968836"
+  },
+  "dependency_unblock": {
+    "path": "Modules/Features/DataEditing/Composition/PlayersPanel.swift",
+    "change": "direct WorldModel import for relocated PlayerData",
+    "sha256": "c1a3e49c816659b9158ae5a892b88fbe6703c04af114191845f6193e17bfa9d9"
+  },
+  "verification_notes": [
+    "Debug: 68/68 passed; runner changed only because AGENTS.md changed. Updated instructions were read; implementation stayed unchanged.",
+    "ASan: 68/68 passed; concurrent changes touched PlayerCatalogOwnershipTests, OwnedAuxiliaryActionsTests and shared DocumentSession around player handling. Clipboard callbacks, selection of the current copy and Export/Upgrade wrappers were re-read and are unchanged. The seven ClipboardAndRoomOwnershipTests were subsequently confirmed in Debug and ASan on the current shared session.",
+    "Reused the passed shared quick because all nine frozen source hashes match its sources.json. Do not repeat it or clean its artifacts. Final documentation changes only need map/index and diff checks."
+  ],
+  "verification": {
+    "debug": {
+      "passed": 68,
+      "failed": 0,
+      "current_session_confirmation": 7,
+      "runner_status": "changed: AGENTS.md in the full run; unrelated LoadedPreviewFrameMeasurementsTests.swift in the narrow run"
+    },
+    "asan": {
+      "passed": 68,
+      "failed": 0,
+      "current_session_confirmation": 7,
+      "final_narrow_runner_status": "passed; no source changes"
+    },
+    "quick": "passed shared run; all nine frozen source hashes match; reused without another full quick",
+    "final_static": "agent-map/index check and git diff --check passed after documentation closeout",
+    "scope": "the three SEM36 routes; headless/offscreen; temporary fixtures only"
+  },
+  "contracts_sha256": {
+    "docs/plan.md": "ba1f3ed9adafe25bcfd4991c9cea21b494a4dc381fcddf0d568453b4e6a24b72",
+    "docs/decisions/0779-single-clipboard-and-whole-room-projections.md": "37b8a0c6eaec894e0fd289e190e3592231fc43d6ac77ecf3ca23c8ca9a816385",
+    "docs/product/editing.md": "8eb2b4cdc025810c0e4de81da003c7a521ace03daac9ea5100505e304e36eb94",
+    "docs/product/structures.md": "68bfbac110c490384447bfe6af490202a7c3c7e21d7b6ebf61b5b3e1ffae4d0b",
+    "docs/ui/editing.md": "4c91ad9931e29f7f96384c96f71235e7236a61239a15665d0989a4cf5ac36262",
+    "Modules/Shell/AGENTS.md": "c042033797e67e003bc24577852894e7788304177b35c91b51fa8c7e2b80d47d",
+    "Modules/Features/Editing/AGENTS.md": "17dc2fda4c989435dc76f29111c51ccf497ba9d4d7c11cf09ac16071a99a98fd",
+    "Modules/Features/Analysis/AGENTS.md": "50258a31cb6f8798e6f0a105f5a3e1aecf9eaded2abdc42cb7d378e554b47f3e"
+  },
+  "current_dependency_sha256": {
+    "Modules/Shell/Tests/ResourceLootPresentationTests.swift": "1a03b0d6e00a3c32416b396ab5838e743eaedd1517d8dc14a6c8422b78968836",
+    "Modules/Features/DataEditing/Composition/PlayersPanel.swift": "73d8e2bb8c24c502568ea38a265bf241fc8b71e2a43a02da67161f6cb5d7c484"
+  },
+  "cleanup": {
+    "removed_own_result_bundles": [
+      "build/dev/runs/20261128T063649.329382Z-073d0b/debug.xcresult"
+    ],
+    "shared_quick_artifacts": "untouched"
+  }
+}

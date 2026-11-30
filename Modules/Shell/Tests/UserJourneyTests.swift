@@ -57,11 +57,12 @@ import XCTest
         let session = try XCTUnwrap(fixture.session.workshop.editor)
         let editing = try XCTUnwrap(session.editing)
         let canCloseWithoutDecision = await session.confirmClose()
-        XCTAssertFalse(canCloseWithoutDecision)
-        let destination = fixture.root.appendingPathComponent("Empty.nbt")
-        XCTAssertFalse(FileManager.default.fileExists(atPath: destination.path))
+        XCTAssertTrue(canCloseWithoutDecision)
+        let temporaryPath = try XCTUnwrap(editing.structure?.file)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: temporaryPath.path))
         XCTAssertTrue(editing.isNewStructure)
-        XCTAssertTrue(editing.hasUnsavedChanges)
+        XCTAssertFalse(editing.hasUnsavedChanges)
+        XCTAssertTrue(EditorCommand.save.enabled(in: session))
         let chosen = fixture.root.appendingPathComponent("New empty.nbt")
         try await editing.saveAccepted(refreshView: false, destination: chosen)
         XCTAssertFalse(editing.hasUnsavedChanges)
@@ -105,42 +106,6 @@ import XCTest
         editing.undo()
         await editing.waitForAction()
         XCTAssertFalse(editing.statusModel.isDirty)
-        await session.shutdown()
-    }
-
-    func testCountInputSurvivesTemplateSwitchAndRejectsConflictingRawNBT() async throws {
-        let fixture = try EditorFeedbackFixture()
-        defer { fixture.remove() }
-        await fixture.open()
-        let session = fixture.session
-        let individual = session.individual
-        session.openTemplateFields()
-        individual.choose("minecraft:diamond", kind: .item, in: session)
-        await individual.waitUntilIdle()
-        let draft = try XCTUnwrap(individual.draft)
-        draft.count.edit("9")
-        individual.choose("minecraft:stone", kind: .item, in: session)
-        await individual.waitUntilIdle()
-        individual.resume(draft, in: session)
-        await individual.waitUntilIdle()
-        XCTAssertEqual(draft.count.text, "9")
-        XCTAssertTrue(draft.count.hasChanges)
-        XCTAssertEqual(try SNBT.decode(draft.value.text)["Item"]?["count"], .int(1))
-        individual.refresh(in: session)
-        await individual.waitUntilIdle()
-        XCTAssertEqual(try SNBT.decode(draft.value.text)["Item"]?["count"], .int(9))
-        draft.count.edit("7")
-        draft.value = try draft.value.settingCount(4)
-        individual.place(in: session)
-        await individual.waitUntilIdle()
-        XCTAssertTrue(session.templateFieldsShown)
-        XCTAssertNil(session.editing?.preview)
-        XCTAssertEqual(draft.count.text, "7")
-        XCTAssertTrue(individual.message.contains("also changed in NBT"))
-        draft.count.edit("4")
-        individual.place(in: session)
-        await individual.waitUntilIdle()
-        XCTAssertEqual(session.editing?.placement.stamp?.clipboard.entities?.first?["Item"]?["count"], .int(4))
         await session.shutdown()
     }
 
@@ -221,43 +186,6 @@ import XCTest
         XCTAssertEqual(editing.statusModel.history.worldActions, 1)
         XCTAssertEqual(try StructureFormat.read(fixture.file).objects.first?.data["CustomChest"], .long(99))
         await fixture.session.shutdown()
-    }
-
-    func testSaveOpensPendingDraftsAndReviewReturnsToExactTarget() async throws {
-        let fixture = try EditorFeedbackFixture()
-        defer { fixture.remove() }
-        await fixture.open()
-        let session = fixture.session
-        let editing = try XCTUnwrap(session.editing)
-        let chest = BlockPosition(x: 5, y: 1, z: 5)
-        editing.choose(chest, extending: false)
-        editing.inspectBlock(reload: false)
-        await editing.waitForAction()
-        editing.objectModel.objectNBT = editing.objectModel.objectNBT.replacingOccurrences(of: "99L", with: "101L")
-        let pending = try XCTUnwrap(editing.objectModel.drafts.pending.first)
-        editing.choose(.zero, extending: false)
-        editing.inspectBlock(reload: false)
-        await editing.waitForAction()
-        editing.showVirtual(fixture.value, name: "Inspection copy")
-        XCTAssertNotNil(editing.virtualStructure)
-        editing.save()
-        XCTAssertEqual(session.sheet, .drafts)
-        session.reviewNBTDraft(pending)
-        await editing.waitForAction()
-        XCTAssertNil(editing.virtualStructure)
-        XCTAssertNil(session.sheet)
-        XCTAssertEqual(editing.cornerA, chest)
-        XCTAssertEqual(session.dataEditor?.target, .block)
-        XCTAssertEqual(try SNBT.decode(editing.objectModel.objectNBT)["CustomChest"], .long(101))
-        XCTAssertFalse(
-            editing.objectModel.drafts.discard(
-                NBTDraftSession.Draft(target: pending.target, revision: pending.revision, baseline: pending.baseline, text: pending.text).snapshot()))
-        editing.objectModel.objectNBT = editing.objectModel.objectNBT.replacingOccurrences(of: "101L", with: "102L")
-        XCTAssertFalse(editing.objectModel.drafts.discard(pending))
-        XCTAssertTrue(editing.objectModel.drafts.discard(try XCTUnwrap(editing.objectModel.drafts.pending.first)))
-        XCTAssertFalse(editing.hasUnsavedChanges)
-        XCTAssertEqual(try SNBT.decode(editing.objectModel.objectNBT)["CustomChest"], .long(99))
-        await session.shutdown()
     }
 
     func testPointerToolAlwaysReturnsToSceneAndCursor() async throws {

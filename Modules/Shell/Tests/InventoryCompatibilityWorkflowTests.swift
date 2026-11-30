@@ -23,7 +23,7 @@ import XCTest
         await editing.waitForSelection()
         session.openDataEditor(tab: .inventory)
         await editing.waitForAction()
-        let draft = try XCTUnwrap(editing.objectModel.drafts.current(.block(point)))
+        let draft = try XCTUnwrap(editing.objectModel.dataInput.current(.block(point)))
         let input = draft.inventory.editor(key: "Items", path: [], dataVersion: 3955, gameVersion: 3955)
         input.reconcile(entries: [:])
         input.chooseCatalogItem(choice)

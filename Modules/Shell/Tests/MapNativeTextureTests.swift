@@ -31,6 +31,24 @@ final class MapNativeTextureTests: XCTestCase {
         for i in image.pixels.indices { XCTAssertEqual(Double(image.pixels[i]), Double(tile.pixels[i]), accuracy: 1) }
     }
 
+    func testTerrainCoverageFollowsTheDisplayedTileAtNativeAndMinifiedScales() throws {
+        let renderer = try MapMetalRenderer(device: XCTUnwrap(MTLCreateSystemDefaultDevice()))
+        let geometry = MapGeometry(bounds: .init(.zero, .zero), projection: .west, mode: .slice, plane: 0)
+        let tile = RasterImage(
+            width: 16, height: 16, pixels: (0..<256).flatMap { i in [UInt8(220), 20, 60, i % 16 < 8 ? 0 : 255] })
+        let frame = MapFrame(
+            origin: .init(x: 0, z: 0), width: 1, pixels: Data([70, 100, 160, 255]), loaded: 1, total: 1,
+            geometry: geometry, depths: [0], textures: MapTextureGrid(indices: [1], tiles: [tile]))
+        for size in [2, 16] {
+            let image = try renderer.snapshot(frame: frame, region: frame.region, width: size, height: size)
+            XCTAssertNotEqual(image.pixels[0], image.pixels[(size - 1) * 4])
+            XCTAssertFalse(frame.containsTerrain(x: 0.25, z: 0.5, texturePixelsPerCell: Double(size)))
+            XCTAssertTrue(frame.containsTerrain(x: 0.75, z: 0.5, texturePixelsPerCell: Double(size)))
+        }
+        XCTAssertTrue(frame.containsTerrain(x: 0.25, z: 0.5))
+        XCTAssertTrue(frame.containsTerrain(x: 0.25, z: 0.5, texturePixelsPerCell: 0.5))
+    }
+
     func testStackedWaterFillsTheLowerBlockInsteadOfRepeatingItsSurfaceGap() throws {
         let water = BlockState(name: "minecraft:water", properties: ["level": "0"])
         let materials = MaterialLibrary(

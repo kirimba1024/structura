@@ -1,0 +1,202 @@
+{
+  "head": "e12a3c58aefdad008e7b6ea9016c405e02f6668d",
+  "source_hashes_before": {
+    "Modules/Shell/Sources/App/DocumentSession.swift": "226223155a9f6b7e38cef34b48af06b522faa1ba4b7b76cf9692e98c5c2d382c",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "a098eca161c4a3282dfb582acb0144ea731897820d33c915e23eb844f87304d7",
+    "Modules/Shell/Sources/App/InspectedInstance.swift": "c2051efc34fae028005f55efef4e7ab2a01800827136283d3edb7ae2c63ecbc6",
+    "Modules/Shell/Sources/App/SceneIsolation.swift": "94fa9387829efb61b27e86e07be4977c93df6a289b48e79d303e66077ff8676f"
+  },
+  "request": "Упростить переходы и устранить случайные рывки и переключения; ограниченный блок принадлежности отложенных действий текущему вводу.",
+  "status": "verified",
+  "date": "2026-11-23",
+  "changes": [
+    "Одна отмена Frame вместе с его сообщением у cancelFraming; остановка ввода и ненулевой ручной поворот вызывают её.",
+    "Результат и ошибка Frame используют одну проверку цели и вида; Cut/Layer, проекция, слой, маска и сечение Isolate входят в контекст.",
+    "Pick material и отложенное открытие свойств игрока проверяют существующее поколение sceneInputRevision.",
+    "Пять регрессионных сценариев ждут прежние task handles; свежие повторные команды и нулевое/невалидное движение служат контролем."
+  ],
+  "source_hashes_sha256": {
+    "Modules/Shell/Sources/App/DocumentSession.swift": "ed2352f216406375ef700cde5d245d695a507c6022b952e1161f0ade05b9dafd",
+    "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "d3fa266ba9a0fb51954a109f546edfa1e4de5d3f79ebb279db49a864cf6d8aaf",
+    "Modules/Shell/Sources/App/InspectedInstance.swift": "7be804567f0f3f2194cc0f9e213f16261203f1e11111fcced1bcc63cae254f52",
+    "Modules/Shell/Sources/App/SceneIsolation.swift": "a8181d064f82671175653e945618de2cabf944b672afc5b7b8ef0b463727177a",
+    "Modules/Shell/Tests/SceneRequestContinuityTests.swift": "12a7a272df360ce6eb7ae6bcbb69e81bbf6b802708e4c949c78a1f3f829b3a63"
+  },
+  "verification": {
+    "command": "test SceneRequestContinuityTests GoToFramingTests WorkspaceEditorModeTests/testEveryWorldToolTransitionHasOneActiveToolAndOneInputRoute WorkspaceEditorModeTests/testExplicitToolSearchAndFlightTransitionsKeepExactlyOneMode WorkspaceEditorModeTests/testSwitchingToolsDiscardsOnlyTheUnfinishedPreviewOrStroke InspectorInstanceTests/testSameNamedEntitiesSelectExactUUIDAndDoubleClickMatchesFrameSelection InspectorInstanceTests/testIsolateReferenceResumesItsLocalDocumentAndPreservesBothUnsavedSources ReplacementFormInterfaceTests/testRayAndVisibleSampleChooseTheSameSinglePaintMaterialAndCopyOptionsKeepTheBrush",
+    "pid": 85974,
+    "status": "passed",
+    "seconds": 33.094,
+    "started_utc": "20261123T112901.706900Z",
+    "source_sha256": "2d0d341952d470ce04e1c380d4f45ee666dd4e3e02d6eb111baf6c97a814ecbb",
+    "sources_unchanged": true,
+    "exit_code": 0,
+    "head": "e12a3c58aefdad008e7b6ea9016c405e02f6668d",
+    "report": "build/dev/runs/20261123T112901.706900Z-e421bf/run.json",
+    "steps": [
+      {
+        "name": "tests",
+        "pid": 85982,
+        "status": "passed",
+        "seconds": 32.609,
+        "tests": {
+          "result": "Passed",
+          "totalTestCount": 15,
+          "passedTests": 15,
+          "failedTests": 0,
+          "skippedTests": 0,
+          "testFailures": []
+        }
+      }
+    ],
+    "source_hashes_sha256": {
+      "Modules/Shell/Sources/App/DocumentSession.swift": "ed2352f216406375ef700cde5d245d695a507c6022b952e1161f0ade05b9dafd",
+      "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "d3fa266ba9a0fb51954a109f546edfa1e4de5d3f79ebb279db49a864cf6d8aaf",
+      "Modules/Shell/Sources/App/InspectedInstance.swift": "7be804567f0f3f2194cc0f9e213f16261203f1e11111fcced1bcc63cae254f52",
+      "Modules/Shell/Sources/App/SceneIsolation.swift": "a8181d064f82671175653e945618de2cabf944b672afc5b7b8ef0b463727177a",
+      "Modules/Shell/Tests/SceneRequestContinuityTests.swift": "12a7a272df360ce6eb7ae6bcbb69e81bbf6b802708e4c949c78a1f3f829b3a63"
+    },
+    "audited_source_drift": []
+  },
+  "boundaries": [
+    "Только Shell; алгоритм выбора ракурса, данные, запись, меши и scheduler не меняются.",
+    "Без окон, Computer Use, скачиваний и пользовательских миров. Один общий Debug runner и существующий кэш.",
+    "Чужие изменения WorkspaceNavigation и всего дерева сохраняются. До изменения исходников записаны SHA-256."
+  ],
+  "verification_attempts": [
+    {
+      "command": "test SceneRequestContinuityTests GoToFramingTests WorkspaceEditorModeTests/testExplicitToolSearchAndFlightTransitionsKeepExactlyOneMode WorkspaceEditorModeTests/testSwitchingToolsDiscardsOnlyTheUnfinishedPreviewOrStroke InspectorInstanceTests/testSameNamedEntitiesSelectExactUUIDAndDoubleClickMatchesFrameSelection InspectorInstanceTests/testIsolateReferenceResumesItsLocalDocumentAndPreservesBothUnsavedSources ReplacementFormInterfaceTests/testRayAndVisibleSampleChooseTheSameSinglePaintMaterialAndCopyOptionsKeepTheBrush",
+      "pid": 85418,
+      "status": "passed",
+      "seconds": 72.887,
+      "started_utc": "20261123T112532.102690Z",
+      "source_sha256": "2bb5331858e565b88414ab2b5e28d83d9f6781046184a53366e70864d33b14f4",
+      "sources_unchanged": true,
+      "exit_code": 0,
+      "head": "e12a3c58aefdad008e7b6ea9016c405e02f6668d",
+      "report": "build/dev/runs/20261123T112532.102690Z-79566e/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 85426,
+          "status": "passed",
+          "seconds": 72.232,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 14,
+            "passedTests": 14,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "source_hashes_sha256": {
+        "Modules/Shell/Sources/App/DocumentSession.swift": "bb996465cbc5c7792039e16c60d4fb2e135379e91fb0c4055bc7c070072b07cb",
+        "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "d3fa266ba9a0fb51954a109f546edfa1e4de5d3f79ebb279db49a864cf6d8aaf",
+        "Modules/Shell/Sources/App/InspectedInstance.swift": "7be804567f0f3f2194cc0f9e213f16261203f1e11111fcced1bcc63cae254f52",
+        "Modules/Shell/Sources/App/SceneIsolation.swift": "a8181d064f82671175653e945618de2cabf944b672afc5b7b8ef0b463727177a",
+        "Modules/Shell/Tests/SceneRequestContinuityTests.swift": "bf5dade1fab1b97a91623acd7daeeb8282ed315e626adb5be10d931e14efebea"
+      },
+      "repeat_reason": "После успешного набора изменён общий startSelecting для Fly→Cursor и расширен сценарий обратного перехода. Итоговый набор добавляет 36 переходов инструментов с проверкой неизменного поколения активной вкладки.",
+      "xcresult_cleanup": "Успешный xcresult удалён после извлечения команд/PID, итогов и SHA-256. Компактный tests.log остаётся у общего runner."
+    },
+    {
+      "command": "test SceneRequestContinuityTests GoToFramingTests WorkspaceEditorModeTests/testEveryWorldToolTransitionHasOneActiveToolAndOneInputRoute WorkspaceEditorModeTests/testExplicitToolSearchAndFlightTransitionsKeepExactlyOneMode WorkspaceEditorModeTests/testSwitchingToolsDiscardsOnlyTheUnfinishedPreviewOrStroke InspectorInstanceTests/testSameNamedEntitiesSelectExactUUIDAndDoubleClickMatchesFrameSelection InspectorInstanceTests/testIsolateReferenceResumesItsLocalDocumentAndPreservesBothUnsavedSources ReplacementFormInterfaceTests/testRayAndVisibleSampleChooseTheSameSinglePaintMaterialAndCopyOptionsKeepTheBrush",
+      "pid": 85974,
+      "status": "passed",
+      "seconds": 33.094,
+      "started_utc": "20261123T112901.706900Z",
+      "source_sha256": "2d0d341952d470ce04e1c380d4f45ee666dd4e3e02d6eb111baf6c97a814ecbb",
+      "sources_unchanged": true,
+      "exit_code": 0,
+      "head": "e12a3c58aefdad008e7b6ea9016c405e02f6668d",
+      "report": "build/dev/runs/20261123T112901.706900Z-e421bf/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 85982,
+          "status": "passed",
+          "seconds": 32.609,
+          "tests": {
+            "result": "Passed",
+            "totalTestCount": 15,
+            "passedTests": 15,
+            "failedTests": 0,
+            "skippedTests": 0,
+            "testFailures": []
+          }
+        }
+      ],
+      "source_hashes_sha256": {
+        "Modules/Shell/Sources/App/DocumentSession.swift": "ed2352f216406375ef700cde5d245d695a507c6022b952e1161f0ade05b9dafd",
+        "Modules/Shell/Sources/App/WorkspaceNavigation.swift": "d3fa266ba9a0fb51954a109f546edfa1e4de5d3f79ebb279db49a864cf6d8aaf",
+        "Modules/Shell/Sources/App/InspectedInstance.swift": "7be804567f0f3f2194cc0f9e213f16261203f1e11111fcced1bcc63cae254f52",
+        "Modules/Shell/Sources/App/SceneIsolation.swift": "a8181d064f82671175653e945618de2cabf944b672afc5b7b8ef0b463727177a",
+        "Modules/Shell/Tests/SceneRequestContinuityTests.swift": "12a7a272df360ce6eb7ae6bcbb69e81bbf6b802708e4c949c78a1f3f829b3a63"
+      },
+      "audited_source_drift": []
+    }
+  ],
+  "review_followup": "Первый набор прошёл. При дополнительном ревью найден обратный Fly→Cursor: startSelecting не менял поколение ввода. Следующий снимок проверит обе стороны переключения и сохранит неизменность поколения при повторном выборе уже активного инструмента.",
+  "outcome": "На итоговом снимке прошли 15 целевых Debug-проверок без ошибок и пропусков. Первый снимок дал 14/14; повтор связан с конкретной правкой обратного перехода Fly→Cursor. Снято запаздывающее применение Frame, Pick material и навигации к данным игрока после смены ввода; свежие команды работают.",
+  "scenarios": [
+    {
+      "test": "SceneRequestContinuityTests/testFlyCancelsPendingFramingWithoutMovingTheCamera()",
+      "assertions": "Ожидающие старые Frame не меняют камеру после Cursor→Fly и Fly→Cursor. Сообщение снято; ждутся старые task handles."
+    },
+    {
+      "test": "SceneRequestContinuityTests/testQueuedPointerTurnSupersedesThePendingFraming()",
+      "assertions": "Накопленный поворот сохраняется после окончания старого Frame; свежему Frame не мешают нулевое движение и невалидная дельта."
+    },
+    {
+      "test": "SceneRequestContinuityTests/testChangedVisibilityRejectsThePreviousFramingAndAFreshRequestStillWorks()",
+      "assertions": "Смена Layer→Off, slice и projection отклоняет прежний ракурс; новый Frame на актуальном слое успешно двигает камеру."
+    },
+    {
+      "test": "SceneRequestContinuityTests/testFlyRejectsLateMaterialPickAndAFreshPickStillChoosesPaint()",
+      "assertions": "Запрос действительно занят до переключения; Fly и прежний материал сохраняются, новый Pick выбирает Paint и камень."
+    },
+    {
+      "test": "SceneRequestContinuityTests/testFlyRejectsLatePlayerDataNavigationAndAFreshRequestStillOpensThePlayer()",
+      "assertions": "Запоздалый запрос не открывает Data вместо Fly; свежий запрос открывает именно прежний профиль. Байты профиля неизменны."
+    },
+    {
+      "test": "WorkspaceEditorModeTests/testEveryWorldToolTransitionHasOneActiveToolAndOneInputRoute()",
+      "assertions": "36 переходов между шестью инструментами имеют одну цель ввода. Повтор активного инструмента не меняет sceneInputRevision; диалог блокирует переходы."
+    }
+  ],
+  "resolved_findings": [
+    "FLICKER-08",
+    "FLICKER-13",
+    "FLICKER-14"
+  ],
+  "prior_evidence": "FLICKER-08 ранее воспроизведён с переносом камеры примерно на 116 блоков. Для новых защит Pick/player выполнены ревью исходных callbacks и успешные целевые регрессионные проверки; красный прогон прежнего кода не запускался.",
+  "remaining_risks": [
+    "Живые события мыши, физический экран и display-link timing не проверялись.",
+    "FLICKER-09 и 07, проблемы геометрии 10–12 и кодовые риски 03–06 остаются отдельными открытыми пунктами.",
+    "Отмена LatestTask отклоняет публикацию немедленно; завершение I/O зависит от кооперативной отмены нижних владельцев."
+  ],
+  "checks": {
+    "swift_format": "passed",
+    "git_diff_check": "passed_before_verification",
+    "agent_map": "passed_before_verification",
+    "runtime": "15/15; 0 failed; 0 skipped"
+  },
+  "cleanup": {
+    "status": "complete",
+    "xcresults_removed_after_extracting_results": [],
+    "permanent_regression_tests": "Modules/Shell/Tests/SceneRequestContinuityTests.swift",
+    "success_log_bytes": {
+      "build/dev/runs/20261123T112532.102690Z-79566e/tests.log": 1204,
+      "build/dev/runs/20261123T112901.706900Z-e421bf/tests.log": 1205
+    },
+    "preserved": "Общий полезный кэш и чужие материалы сохранены. Временная запись входных SHA удалена; сами SHA находятся в отчёте."
+  },
+  "resources": {
+    "free_disk_gib_before": 192,
+    "build_kib_before": 12872080,
+    "build_kib_after": 12873864,
+    "runner": "Один общий ./dev, без параллельных собственных сборок и отдельных кэшей."
+  }
+}

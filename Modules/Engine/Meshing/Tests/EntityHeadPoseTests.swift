@@ -56,7 +56,7 @@ final class EntityHeadPoseTests: XCTestCase {
             XCTAssertEqual(capability.range != nil, entry.headPitch, entry.id)
             guard let range = capability.range else {
                 XCTAssertNil(capability.origin)
-                if capability == .unavailable(.nativeAnimation) {
+                if capability == .unavailable(.modelPose) {
                     let model = try XCTUnwrap(models.creatures[String(entry.id.dropFirst(10))])
                     let root = try XCTUnwrap(models.parts[model.layer])
                     let expected = try XCTUnwrap(ArticulatedModel.anchor(root, name: "head", data: original.data))

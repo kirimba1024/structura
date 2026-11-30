@@ -14,7 +14,7 @@ import WorldModel
     @ObservationIgnored private var columns: [ColumnAddress: (revision: UInt64, value: ChunkColumn)] = [:]
     @ObservationIgnored private var requested: ColumnAddress?
     @ObservationIgnored private var documentRevision: UInt64 = 0
-    @ObservationIgnored private var retryAt = 0.0
+    @ObservationIgnored private var retryAfter: [ColumnAddress: Double] = [:]
     private let work = LatestTask()
     private(set) var revision: UInt64 = 0
 
@@ -24,7 +24,7 @@ import WorldModel
         self.colors = colors
         columns = [:]
         requested = nil
-        retryAt = 0
+        retryAfter = [:]
         documentRevision = 0
         revision &+= 1
     }
@@ -40,6 +40,7 @@ import WorldModel
         if documentRevision != revision {
             work.cancel()
             requested = nil
+            retryAfter.removeAll()
             documentRevision = revision
         }
         let probes = FluidImmersion.probes(camera).map { probe in
@@ -54,19 +55,29 @@ import WorldModel
         for address in probes.map({ $0.2.column }) + [point.column.offset(dx, 0), point.column.offset(0, dz), point.column.offset(dx, dz)] {
             if !needed.contains(address) { needed.append(address) }
         }
-        if let address = needed.first(where: { columns[$0]?.revision != revision }) {
-            let now = ProcessInfo.processInfo.systemUptime
-            if requested != address || !work.running && now >= retryAt {
-                requested = address
-                columns = columns.filter { needed.contains($0.key) }
-                work.start { [weak self] ticket in
-                    let column = try? await document.column(address)
-                    guard let self, work.accepts(ticket), self.document === document, documentRevision == revision else { return }
-                    if let column {
-                        columns[address] = (revision, column)
+        let nextUnread = needed.first { columns[$0]?.revision != revision && retryAfter[$0] == nil }
+        let next =
+            nextUnread
+            ?? needed.first { address in
+                guard let retry = retryAfter[address] else { return false }
+                return retry <= ProcessInfo.processInfo.systemUptime
+            }
+        if let address = next, requested != address || !work.running {
+            requested = address
+            columns = columns.filter { needed.contains($0.key) }
+            retryAfter = retryAfter.filter { needed.contains($0.key) }
+            work.start { [weak self] ticket in
+                let column = try? await document.column(address)
+                guard let self, work.accepts(ticket), self.document === document, documentRevision == revision else { return }
+                if let column {
+                    columns[address] = (revision, column)
+                    retryAfter[address] = nil
+                    self.revision &+= 1
+                } else {
+                    retryAfter[address] = ProcessInfo.processInfo.systemUptime + 0.25
+                    if needed.contains(where: { columns[$0]?.revision != revision && retryAfter[$0] == nil }) {
                         self.revision &+= 1
                     }
-                    retryAt = ProcessInfo.processInfo.systemUptime + 0.25
                 }
             }
         }

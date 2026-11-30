@@ -2,18 +2,38 @@ import DataEditing
 import DataUI
 import Document
 import Editing
+import Foundation
 import MapsCore
 import Meshing
 import PixelUI
 import SwiftUI
 import Voxel
 import WorldFiles
+import WorldModel
 
 struct PlayersPanel: View {
     @Bindable var session: DocumentSession
     @ObservedObject var players: PlayerSession
     @Environment(\.dismiss) private var dismiss
     @State private var browser = ResourceBrowserSession(materials: nil, kind: "player")
+    @State private var selectedID: String?
+    @State private var profile: PlayerData?
+    @State private var loading = false
+    @State private var problem = ""
+
+    private struct ProfileRequest: Equatable {
+        let id: String?
+        let scope: UUID
+        let revision: UInt64
+    }
+
+    private var displayed: PlayerData? { profile?.id == selectedID ? profile : nil }
+
+    init(session: DocumentSession, players: PlayerSession) {
+        self.session = session
+        self.players = players
+        _selectedID = State(initialValue: players.chosen)
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -21,54 +41,59 @@ struct PlayersPanel: View {
                 Text("Players").font(Appearance.title)
                 Spacer(minLength: 4)
                 IconActionButton(
-                    "xmark", title: "Close players · Esc", detail: "Close this profile list. All unsaved profile drafts and pending input are kept."
+                    "xmark", title: "Close players · Esc", detail: "Close the saved profile list."
                 ) { dismiss() }.keyboardShortcut(.cancelAction)
             }
             HStack(alignment: .top, spacing: 12) {
                 ResourceBrowser(
-                    browser: browser, selected: players.chosen ?? "", showsHeader: false, embedded: true,
+                    browser: browser, selected: selectedID ?? "", showsHeader: false, embedded: true,
                     maximumContentHeight: 240,
                     choose: { value in
-                        if case .player(let profile) = value { Task { await players.choose(profile.id) } }
+                        if case .player(let profile) = value { selectedID = profile.id }
                     }
                 ).frame(width: 260)
                 VStack(alignment: .leading, spacing: 8) {
                     PixelActionGroup {
                         IconActionButton(
-                            CommandIcon.properties.symbol, title: "Player properties",
+                            CommandIcon.properties.symbol, title: "Properties",
                             detail:
                                 "Open this saved profile in the shared data editor. Its properties, movement, backup tools and complete typed NBT stay together.",
-                            enabled: players.selected != nil
-                        ) { session.openPlayerDataEditor() }.frame(width: Appearance.controlHeight)
-                        IconActionButton(
-                            "shippingbox", title: "Player inventory",
-                            detail: "Open this profile's inventory and Ender chest in the shared data editor. Pending slot input is preserved.",
-                            enabled: players.selected != nil
-                        ) { session.openPlayerDataEditor(tab: .inventory) }.frame(width: Appearance.controlHeight)
+                            enabled: displayed != nil && !loading
+                        ) {
+                            if let id = displayed?.id { Task { await session.openPlayerProperties(id) } }
+                        }.frame(width: Appearance.controlHeight)
                         IconActionButton(
                             CommandIcon.goTo.symbol, title: "Go to player",
                             detail: "Move the camera to this player's saved position and dimension. The saved player stays in place.",
-                            enabled: players.selected?.position != nil
-                        ) { if let player = players.selected { session.goToPlayer(player) } }.frame(width: Appearance.controlHeight)
+                            enabled: displayed?.position != nil && !loading
+                        ) { if let player = displayed { session.goToPlayer(player) } }.frame(width: Appearance.controlHeight)
 
                         IconActionButton(
                             EditorCommand.save.symbol, title: "Save player",
                             detail: "Validate and write only the selected profile and its pending inventory. Document edits and other profiles stay separate.",
-                            disabledReason: players.saveRestriction(for: players.selected)
-                        ) { session.requestPlayerSaveData() }.frame(width: Appearance.controlHeight)
+                            disabledReason: loading ? "Wait for this profile to finish loading" : players.saveRestriction(for: displayed)
+                        ) { if let id = displayed?.id { session.requestPlayerSaveData(for: id) } }.frame(width: Appearance.controlHeight)
                     }
                     ContentSizedScrollView(maximumHeight: 320) {
                         VStack(alignment: .leading, spacing: 8) {
-                            if let player = players.selected {
+                            if let player = displayed {
                                 Text(player.name).font(Appearance.body).textSelection(.enabled)
                                 Text(ObjectNames.display(player.dimension)).font(Appearance.note)
                                 if let point = player.position { PositionCoordinates(position: point) }
                                 if let message = playerSaveRestriction(for: player) { PanelNote(message) }
+                            } else if loading {
+                                PanelNote("Reading the selected profile…")
+                            } else if !problem.isEmpty {
+                                PanelNote(problem)
                             } else {
                                 PanelNote(
                                     players.profiles.isEmpty ? "No saved player data was found in this world." : "Choose a saved profile to read its data.")
                             }
-                            if !players.readIssues.isEmpty { PanelNote(players.readIssues.map(\.description).joined(separator: "\n")) }
+                            if !players.readIssues.isEmpty {
+                                PagedRows(count: players.readIssues.count, pageSize: 5, subject: "profile issues") { index in
+                                    PanelNote(players.readIssues[index].description)
+                                }
+                            }
                         }.frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }.frame(maxWidth: .infinity)
@@ -76,21 +101,43 @@ struct PlayersPanel: View {
             HStack {
                 Text(players.status).font(Appearance.note).lineLimit(1).hoverHint(players.status)
                 Spacer()
+                TextActionButton(
+                    "Revert player changes…",
+                    detail: "Restore saved data for changed profiles after confirmation.",
+                    disabledReason: players.profilesForSaveAll.isEmpty ? "There are no player changes to revert" : nil
+                ) { Task { await session.revertPlayerChanges() } }
                 IconActionButton(
                     CommandIcon.refresh.symbol, title: "Reload players",
-                    detail: "Read this world's saved profile list again and keep open player input.",
-                    enabled: !players.busy && session.editing?.busy != true
+                    detail: "Refresh the saved profile list and keep edits and open input."
                 ) { Task { await session.reloadPlayers() } }.frame(width: Appearance.controlHeight)
-                IconActionButton(
-                    "arrow.counterclockwise", title: "Revert player changes",
-                    detail: "Confirm restoring the saved values of changed profiles.",
-                    enabled: !players.busy && session.editing?.busy != true && !players.profilesForSaveAll.isEmpty
-                ) { Task { await session.revertPlayerChanges() } }.frame(width: Appearance.controlHeight)
-            }.frame(height: Appearance.controlHeight)
+            }.frame(height: Appearance.controlHeight).disabled(players.busy || session.editing?.busy == true || session.dataWork.accepting)
         }.padding(16).frame(width: 600).font(Appearance.body).foregroundStyle(Appearance.ink).background(Appearance.paper)
             .task { await players.loadIfNeeded() }
-            .onChange(of: PlayerCatalogSource.profiles(players), initial: true) { _, value in browser.profiles = value }
+            .task(id: ProfileRequest(id: selectedID, scope: players.scopeID, revision: players.dataRevision)) { await inspect() }
+            .onChange(of: PlayerCatalogSource.profiles(players), initial: true) { _, value in
+                browser.profiles = value
+                if selectedID == nil { selectedID = players.chosen ?? value.first?.id }
+            }
             .onChange(of: PlayerCatalogSource.notice(players), initial: true) { _, value in browser.profileNotice = value }
+    }
+
+    private func inspect() async {
+        let id = selectedID
+        let scope = players.scopeID
+        profile = nil
+        problem = ""
+        loading = false
+        guard let id else { return }
+        loading = true
+        defer { if selectedID == id, players.scopeID == scope, !Task.isCancelled { loading = false } }
+        do {
+            let value = try await players.inspectProfile(id)
+            guard selectedID == id, players.scopeID == scope, !Task.isCancelled else { return }
+            profile = value
+        } catch is CancellationError {} catch {
+            guard selectedID == id, players.scopeID == scope, !Task.isCancelled else { return }
+            problem = error.localizedDescription
+        }
     }
 }
 

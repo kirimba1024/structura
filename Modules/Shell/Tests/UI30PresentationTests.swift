@@ -58,7 +58,7 @@ import simd
         let orbit = ModelOrbit()
         let frame = ModelFrame(
             texture: target, eye: orbit.eye(center: model.center, halfExtent: model.halfExtent, aspect: 1, projectionTangent: CameraSnapshot.tangent),
-            center: model.center, aspect: 1, animatedTextures: false, animatedEntities: false, time: 0, transparentBackground: true)
+            center: model.center, aspect: 1, animatedTextures: false, time: 0, transparentBackground: true)
         await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
             Task {
                 let accepted = await renderer.drawModel(frame, model: ready, onFailure: { XCTFail($0) }) { done.resume() }

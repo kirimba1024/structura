@@ -14,7 +14,9 @@ import XCTest
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
-        let original = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
+        let originalData = try XCTUnwrap(fixture.value.entities?.first)
+        let existing = try await [ColumnAddress(x: 0, z: 0)].asyncEntities(in: editing.document)
+        let original = try XCTUnwrap(existing.first { $0.data == originalData })
         editing.select(original)
         await editing.waitForSelection()
         editing.setApplyImmediately(true)
@@ -54,6 +56,43 @@ import XCTest
         XCTAssertEqual(history.entries.count, 4)
         XCTAssertEqual(history.entries.map(\.label), ["Place", "Place", "Place", "Place"])
         XCTAssertEqual(Set(placed.compactMap { EntityIdentity($0.data) }).count, 4)
+        await session.shutdown()
+    }
+
+    func testDroppedItemHoverKeepsItsIdentityThroughPlacement() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        editing.setApplyImmediately(true)
+        session.choosePalette("minecraft:oak_wood", kind: .item)
+        await session.palettePlacement.wait()
+        var hovering: [EntityIdentity] = []
+        for x in [10.5, 11.5, 12.5] {
+            editing.trackPlacement(fixture.ray(x))
+            await editing.placement.waitForTracking()
+            await editing.previewWork.wait()
+            guard case .edit(let hint, _, _) = editing.placement.hint else { return XCTFail("Expected a dropped item at \(x)") }
+            XCTAssertTrue(hint.preserveEntityIDs)
+            let item = try XCTUnwrap(hint.clipboard?.entities?.first)
+            hovering.append(try XCTUnwrap(EntityIdentity(item)))
+        }
+        XCTAssertEqual(Set(hovering).count, 1)
+        let before = await editing.document.history()
+        XCTAssertTrue(before.entries.isEmpty)
+        for x in [12.5, 14.5] {
+            editing.stamp(fixture.ray(x))
+            await editing.placement.waitForStamping()
+            await editing.waitForAction()
+        }
+        let placed = try await [ColumnAddress(x: 0, z: 0)].asyncEntities(in: editing.document).filter {
+            $0.id == "minecraft:item" && $0.data["Item"]?["id"]?.text == "minecraft:oak_wood"
+        }
+        XCTAssertEqual(Set(placed.map(\.position.x)), [12.5, 14.5])
+        let first = try XCTUnwrap(placed.first { $0.position.x == 12.5 })
+        XCTAssertEqual(EntityIdentity(first.data), hovering.first)
+        XCTAssertEqual(Set(placed.compactMap { EntityIdentity($0.data) }).count, 2)
         await session.shutdown()
     }
 

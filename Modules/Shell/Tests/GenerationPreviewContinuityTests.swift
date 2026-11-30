@@ -237,6 +237,7 @@ import XCTest
         }
         editing.exportMaterials = materials
         editing.generationModel.profile.depth = 4
+        editing.generationModel.domeTerrainReach = 4
         editing.generationModel.profile.rim = 0
         editing.generationModel.profile.bulge = 0
         editing.generationModel.profile.soil = 1

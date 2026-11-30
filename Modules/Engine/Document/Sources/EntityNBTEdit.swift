@@ -22,9 +22,15 @@ package final class EntityNBTEdit: Sendable {
             request: request, text: text, baseline: baseline, remove: remove, check: check)
     }
 
+    package convenience init(original: CapturedEntities, request: SelectionRequest, roots: [NBT], check: () throws -> Void = {}) throws {
+        try self.init(
+            entities: original.entities, dataVersion: original.dataVersion, size: request.selection.dimensions, scope: original.anchorScope,
+            request: request, text: "", baseline: nil, remove: false, replacement: .compound(["Entities": .list(type: 10, roots)]), check: check)
+    }
+
     private init(
         entities: [NBT], dataVersion: Int, size: SIMD3<Int>, scope: ObjectAnchors.Scope,
-        request: SelectionRequest, text: String, baseline: String?, remove: Bool, check: () throws -> Void
+        request: SelectionRequest, text: String, baseline: String?, remove: Bool, replacement: NBT? = nil, check: () throws -> Void
     ) throws {
         let selection = request.selection
         let existing =
@@ -35,10 +41,12 @@ package final class EntityNBTEdit: Sendable {
         if let baseline {
             let expected = try SNBT.decode(baseline, check: check).preservingEmptyListTypes(from: previous)
             guard previous == expected else {
-                throw WorldError.invalid("These entities changed after your draft. Keep the draft or explicitly Reload before editing again.")
+                throw WorldError.invalid("These entities changed. Cancel this operation and inspect the current entities before editing again.")
             }
         }
-        let root = remove ? NBT.compound(["Entities": .list(type: 10, [])]) : try SNBT.decode(text, check: check).preservingEmptyListTypes(from: previous)
+        let root =
+            remove
+            ? NBT.compound(["Entities": .list(type: 10, [])]) : try (replacement ?? SNBT.decode(text, check: check)).preservingEmptyListTypes(from: previous)
         guard let list = root["Entities"] else { throw WorldError.invalid("Keep the Entities list in the root compound") }
         let nodes = try list.compounds("Creatures")
         let validated = try WorldEntity.validateRoots(nodes, dataVersion: dataVersion)
@@ -75,7 +83,7 @@ package final class EntityNBTEdit: Sendable {
                         version: value.version
                     )
                 }
-                proposal = .entityGroup(EntityGroupEdit(before: before, after: try EntitySelection(after), label: "Edit selected entity data"))
+                proposal = .entityGroup(EntityGroupEdit(before: before, editingData: try EntitySelection(after)))
             }
         } else if let entity = request.entity {
             guard nodes.count <= 1 else { throw WorldError.invalid("Keep one selected entity; use Add to create another") }

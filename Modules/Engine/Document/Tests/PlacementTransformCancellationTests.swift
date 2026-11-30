@@ -53,7 +53,7 @@ final class PlacementTransformCancellationTests: XCTestCase {
         let base = try checkpoints { _ = try plan.transformed(turn, check: $0) }
         plan.tail = .init(clipboard: clipboard, offset: SIMD3(1, 0, 0))
         let total = try checkpoints { _ = try plan.transformed(turn, check: $0) }
-        XCTAssertEqual(total, 2 * base)
+        XCTAssertEqual(total - base, base - 1)
         let validation = try checkpoints { try clipboard.validate(check: $0) }
         XCTAssertGreaterThanOrEqual(base - 2 * validation, 1 + clipboard.palette.count + 1 + clipboard.objects.count + 1)
         for threshold in [1, base - validation, base + 1, total] {

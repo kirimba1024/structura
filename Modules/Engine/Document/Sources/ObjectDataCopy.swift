@@ -3,7 +3,10 @@ import Voxel
 import WorldModel
 
 package enum ObjectDataCopy {
-    package static func build(original: BlockClipboard, request: SelectionRequest, text: String, baseline: String, check: () throws -> Void = {}) throws
+    package static func build(
+        original: BlockClipboard, request: SelectionRequest, text: String, baseline: String, state: BlockState? = nil,
+        baselineState: BlockState? = nil, check: () throws -> Void = {}
+    ) throws
         -> BlockClipboard
     {
         if request.entity != nil {
@@ -16,7 +19,9 @@ package enum ObjectDataCopy {
             ).clipboard()
         }
         guard request.selection.volume == 1 else { throw WorldError.invalid("Finish the pending data edit before copying this region") }
-        let edit = try BlockNBTEdit(original: original, point: request.selection.lower, text: text, baseline: baseline, remove: false, check: check)
+        let edit = try BlockNBTEdit(
+            original: original, point: request.selection.lower, text: text, baseline: baseline, remove: false,
+            state: state, baselineState: baselineState, check: check)
         guard case .edit(let operation, _, _) = edit.proposal, let value = operation.clipboard else {
             throw WorldError.invalid("The block data copy is unavailable")
         }

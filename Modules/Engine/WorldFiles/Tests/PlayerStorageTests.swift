@@ -1,3 +1,4 @@
+import FileIO
 import Formats
 import Meshing
 import TestSupport
@@ -20,6 +21,44 @@ final class PlayerStorageTests: XCTestCase {
         XCTAssertTrue(openedRoot.hasDirectoryPath)
         XCTAssertEqual(openedRoot, profile.world)
         XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
+    }
+
+    func testSaveRejectsChangedDataVersionBeforeInstallingAnyFile() throws {
+        let scenario = try PlayerSaveScenario(nested: false)
+        defer { scenario.remove() }
+        for value in [NBT.int(4786), .long(3955)] {
+            guard case .compound(var fields) = scenario.updated else { return XCTFail() }
+            fields["DataVersion"] = value
+            let updated = NBT.compound(fields)
+            var installed = false
+            XCTAssertThrowsError(try PlayerStorage.save(scenario.player, updated, installFile: { _ in installed = true })) {
+                XCTAssertTrue($0.localizedDescription.contains("DataVersion"))
+            }
+            XCTAssertFalse(installed)
+            XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
+        }
+    }
+
+    func testAnIdenticalExternalPlayerWriteDoesNotBecomeAReceipt() throws {
+        let scenario = try PlayerSaveScenario(nested: false)
+        defer { scenario.remove() }
+        var external: Data?
+        XCTAssertThrowsError(
+            try PlayerStorage.save(scenario.player, scenario.updated) { write in
+                let bytes = try XCTUnwrap(write.data)
+                try write.install { target in
+                    try bytes.write(to: target, options: .atomic)
+                    external = bytes
+                    return try DurableFile.digest(target)
+                }
+            }
+        ) { error in
+            XCTAssertFalse(error is PlayerSaveInstallationFailure)
+            XCTAssertTrue(error.localizedDescription.contains("changed outside Structura"), error.localizedDescription)
+        }
+        let savedByOtherProcess = try XCTUnwrap(external)
+        XCTAssertNotEqual(savedByOtherProcess, scenario.original)
+        XCTAssertEqual(try Data(contentsOf: scenario.file), savedByOtherProcess)
     }
 
     func testFiveThousandServerProfilesKeepTheFirstAndLastPlayerAvailable() throws {

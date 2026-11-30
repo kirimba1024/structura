@@ -88,7 +88,10 @@ package struct ResourceTexturesPanel: View {
             if entity == nil, entityIdentifier != nil { Text("Default variant").font(Appearance.note).foregroundStyle(Appearance.secondaryInk) }
             if loading { ProgressView().controlSize(.small).accessibilityLabel("Reading original textures") }
             if !message.isEmpty { Text(message).font(Appearance.note).fixedSize(horizontal: false, vertical: true) }
-            ForEach(textures) { texture in TextureInspector(texture: texture, export: export) }
+            PagedRows(count: textures.count, pageSize: 1, subject: "textures") { index in
+                let texture = textures[index]
+                TextureInspector(texture: texture, export: export).id(texture.id)
+            }
         }.frame(maxWidth: .infinity, alignment: .leading)
             .task(
                 id: Request(
@@ -161,7 +164,7 @@ private struct TextureInspector: View {
                     selected: pinned
                 ) { pinned.toggle() }
                 Spacer(minLength: 0)
-                Text("\(texture.image.width) × \(texture.image.height)").font(.system(size: 10, design: .monospaced)).foregroundStyle(Appearance.secondaryInk)
+                Text("\(texture.image.width) × \(texture.image.height)").font(Appearance.note.monospaced()).foregroundStyle(Appearance.secondaryInk)
                     .hoverHint("Original size · pixels")
             }
             Image(decorative: texture.image, scale: 1).resizable().interpolation(.none).scaledToFit()
@@ -213,8 +216,8 @@ private struct TextureInspector: View {
                 } else {
                     Text(copied.isEmpty ? "Hover for pixel color" : copied)
                 }
-            }.font(.system(size: 10, design: .monospaced)).frame(height: 16).foregroundStyle(Appearance.secondaryInk)
-            Text(texture.id).font(.system(size: 10, design: .monospaced)).lineLimit(1).truncationMode(.middle)
+            }.font(Appearance.note.monospaced()).frame(minHeight: 16).foregroundStyle(Appearance.secondaryInk)
+            Text(texture.id).font(Appearance.note.monospaced()).lineLimit(1).truncationMode(.middle)
                 .textSelection(.enabled).hoverHint(texture.id)
         }
     }

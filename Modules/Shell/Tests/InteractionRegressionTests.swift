@@ -17,14 +17,13 @@ import simd
 @testable import WorldModel
 
 @MainActor final class InteractionRegressionTests: XCTestCase {
-    func testUnavailableMoveRaysReportTheFailedGestureWithoutChangingTheStructure() async throws {
+    func testUnavailableMoveRaysReportTheFailedGestureWithoutChangingTheWorld() async throws {
         for starting in [true, false] {
-            let fixture = try EditorFeedbackFixture()
+            let fixture = try EntityMoveWorldFixture()
             defer { fixture.remove() }
-            await fixture.open()
             let session = fixture.session
-            let editing = try XCTUnwrap(session.editing)
-            let source = try Data(contentsOf: fixture.file)
+            let editing = try await fixture.open()
+            let source = try Data(contentsOf: fixture.entityFile)
             let revision = await editing.document.revision
             session.startSelecting()
             let issues = IssueLog(directory: nil, mode: .off)
@@ -36,10 +35,10 @@ import simd
                 XCTAssertTrue(issues.issues.isEmpty)
                 session.entityDrag.move(unavailable)
             } else {
-                let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
+                let column = try await editing.document.column(.init(x: 0, z: 0))
+                let entity = try XCTUnwrap(column?.entities.first)
                 session.entityDrag.begin(fixture.ray(entity.position.x), editing: editing, session: session)
                 session.entityDrag.move(unavailable)
-
             }
             await session.entityDrag.waitUntilIdle()
             if starting {
@@ -53,7 +52,7 @@ import simd
             XCTAssertNil(editing.preview)
             let finalRevision = await editing.document.revision
             XCTAssertEqual(finalRevision, revision)
-            XCTAssertEqual(try Data(contentsOf: fixture.file), source)
+            XCTAssertEqual(try Data(contentsOf: fixture.entityFile), source)
             session.entityDrag.cancel()
             await session.shutdown()
         }
@@ -143,9 +142,10 @@ import simd
         await fixture.open()
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
-        let entities = try WorldEntity.read(.list(type: 10, fixture.value.entities ?? []))
+        let column = try await editing.document.column(.init(x: 0, z: 0))
+        let entities = try XCTUnwrap(column?.entities)
         editing.setApplyImmediately(false)
-        session.entityTransform.activate(.move, in: session, entity: entities[0])
+        session.entityTransform.activate(in: session, entity: entities[0])
         session.entityDrag.begin(fixture.ray(entities[1].position.x), editing: editing, session: session)
         await session.entityDrag.waitUntilIdle()
         XCTAssertEqual(editing.selectedEntity, entities[0])
@@ -163,6 +163,63 @@ import simd
         await session.shutdown()
     }
 
+    func testReadOnlyPlayerRestrictsItsOwnDragAndLetsTheCowMoveInBothModes() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let column = try await editing.document.column(.init(x: 0, z: 0))
+        let cow = try XCTUnwrap(column?.entities.first)
+        let file = fixture.root.appendingPathComponent("player.dat")
+        let data: NBT = .compound([
+            "DataVersion": .int(0), "Pos": .list(type: 6, [.double(6.5), .double(1), .double(2.5)]), "CustomPlayer": .long(9),
+        ])
+        let bytes = try Deflater.encode(NBTWriter.encode(data), gzip: true)
+        try bytes.write(to: file)
+        let profile = PlayerData(
+            id: "reader", name: "Reader", file: file, world: fixture.root, nested: false, root: data, player: data, digest: Data(),
+            dataVersion: 0)
+        let player = try XCTUnwrap(ScenePlayerSession.makeEntity(profile))
+        session.scenePlayer.show(profile, entity: player)
+        XCTAssertFalse(profile.canSave)
+        var playerRay = fixture.ray(player.position.x)
+        playerRay.additionalEntities = [player]
+        var cowRay = fixture.ray(cow.position.x)
+        cowRay.additionalEntities = [player]
+        let target = fixture.ray(8.375)
+
+        for immediate in [false, true] {
+            editing.setApplyImmediately(immediate)
+            session.scenePlayer.selectDisplayed(editing: editing)
+            session.entityDrag.begin(playerRay, editing: editing, session: session)
+            session.entityDrag.move(target)
+            session.entityDrag.release(target)
+            await session.entityDrag.waitUntilIdle()
+            await editing.waitForAction()
+            XCTAssertTrue(editing.statusModel.actionError?.contains("read-only") == true)
+            XCTAssertEqual(session.scenePlayer.selected?.id, profile.id)
+            XCTAssertNil(editing.preview)
+            XCTAssertFalse(editing.playerPreview)
+            XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
+
+            session.entityDrag.begin(cowRay, editing: editing, session: session)
+            session.entityDrag.move(target)
+            session.entityDrag.release(target)
+            await session.entityDrag.waitUntilIdle()
+            await editing.waitForAction()
+            let moved = immediate ? editing.selectedEntity : editing.preview?.displayedEntity
+            XCTAssertEqual(moved?.data["UUID"], cow.data["UUID"])
+            XCTAssertEqual(moved?.position.x, 8.375)
+            XCTAssertNil(session.scenePlayer.selected)
+            XCTAssertEqual(session.scenePlayer.displayed?.player, data)
+            XCTAssertEqual(try Data(contentsOf: file), bytes)
+            XCTAssertEqual(editing.statusModel.history.entries.count, immediate ? 1 : 0)
+            if !immediate { XCTAssertTrue(session.cancelGhost()) }
+        }
+        await session.shutdown()
+    }
+
     private static let resources = Result { try TestResources.materials() }
 
     func testContinuousEntityAndItemTransformPreservesTypesAndUndoAcrossColumns() async throws {
@@ -172,8 +229,9 @@ import simd
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         let transform = session.entityTransform
-        let source = try XCTUnwrap(WorldEntity.read(.list(type: 10, [fixture.value.entities![0]])).first)
-        transform.activate(.move, in: session, entity: source)
+        let original = try await editing.document.column(.init(x: 0, z: 0))
+        let source = try XCTUnwrap(original?.entities.first)
+        transform.activate(in: session, entity: source)
         var pose = try XCTUnwrap(transform.pose(in: session))
         pose.position = SIMD3(20.375, 2.125, 2.625)
         pose.yaw = 450
@@ -185,6 +243,8 @@ import simd
         XCTAssertEqual(expected.data["Rotation"]?.items[1], .float(90))
         XCTAssertEqual(expected.data["CustomCow"], source.data["CustomCow"])
         XCTAssertEqual(expected.data["UUID"], source.data["UUID"])
+        await editing.previewWork.wait()
+        XCTAssertTrue(editing.canApplyPreview, editing.previewDetail)
         editing.apply()
         await editing.waitForAction()
         let column = try await editing.document.column(.init(x: 1, z: 0))
@@ -232,9 +292,23 @@ import simd
         let editing = try XCTUnwrap(session.editing)
         editing.setApplyImmediately(false)
         session.entityDrag.begin(fixture.ray(2.1), editing: editing, session: session)
-        for x in [8.5, 12.125, 20.375] { session.entityDrag.move(fixture.ray(x)) }
+        session.entityDrag.move(fixture.ray(8.5))
+        await session.entityDrag.waitUntilIdle()
+        let first = try XCTUnwrap(editing.presentedPreview?.render)
+        let generation = editing.presentedPreview?.generation
+        for x in [12.125, 20.375] {
+            session.entityDrag.move(fixture.ray(x))
+            await session.entityDrag.waitUntilIdle()
+            XCTAssertEqual(editing.presentedPreview?.render?.identity, first.identity)
+            XCTAssertEqual(editing.presentedPreview?.generation, generation)
+            XCTAssertEqual(editing.entityMotionOffset.x, x - 8.5, accuracy: 0.000001)
+            XCTAssertFalse(editing.replacingPresentedPreview)
+        }
         session.entityDrag.release()
         await session.entityDrag.waitUntilIdle()
+        await editing.previewWork.wait()
+        XCTAssertNotEqual(editing.presentedPreview?.generation, generation)
+        XCTAssertEqual(editing.entityMotionOffset, .zero)
         let candidate = try XCTUnwrap(session.entityTransform.candidate)
         XCTAssertEqual(candidate.position.x, 20.375, accuracy: 0.000001)
         XCTAssertEqual(candidate.position.y, 1, accuracy: 0.000001)
@@ -248,26 +322,20 @@ import simd
         await session.shutdown()
     }
 
-    func testRotationRingInterpolatesBetweenVerticesAndLabelsAvoidTheEdgePointer() throws {
+    func testRotationRingInterpolatesBetweenVertices() throws {
         let points = (0...96).map { i in CGPoint(x: cos(Double(i) * 2 * .pi / 96) * 64, y: sin(Double(i) * 2 * .pi / 96) * 64) }
         let halfway = CGPoint(x: (points[10].x + points[11].x) / 2, y: (points[10].y + points[11].y) / 2)
         let hit = try XCTUnwrap(PlacementGizmo.ringPosition(halfway, points: points))
         XCTAssertEqual(hit.angle, 10.5 * 2 * .pi / 96, accuracy: 0.0000001)
         XCTAssertEqual(hit.distance, 0, accuracy: 0.0000001)
-        for point in [CGPoint(x: 310, y: 18), CGPoint(x: 10, y: 300)] {
-            let rect = MapMarkerLayout.labelRect(at: point, textSize: CGSize(width: 64, height: 14), size: CGSize(width: 320, height: 320), below: point.y < 30)
-            XCTAssertTrue(CGRect(x: 0, y: 0, width: 320, height: 320).contains(rect))
-            XCTAssertFalse(rect.intersects(CGRect(x: point.x - 6, y: point.y - 8, width: 12, height: 16)))
-        }
     }
 
-    func testMapLabelsAvoidOverlayControlsAtEveryEdge() {
-        let size = CGSize(width: 320, height: 320)
-        let controls = [CGRect(x: 284, y: 0, width: 36, height: 36), CGRect(x: 0, y: 0, width: 180, height: 32)]
+    func testCameraHeightLabelStaysWithItsArrowAtTheMapEdges() {
         for point in [CGPoint(x: 310, y: 18), CGPoint(x: 10, y: 18), CGPoint(x: 310, y: 300), CGPoint(x: 10, y: 300)] {
-            let rect = MapMarkerLayout.labelRect(at: point, textSize: CGSize(width: 180, height: 14), size: size, excluding: controls)
-            XCTAssertTrue(CGRect(origin: .zero, size: size).contains(rect))
-            XCTAssertFalse(controls.contains { $0.intersects(rect) })
+            let below = point.y < 30
+            let rect = MapMarkerLayout.labelRect(at: point, textSize: CGSize(width: 180, height: 14), below: below)
+            XCTAssertEqual(rect.midX, point.x)
+            XCTAssertEqual(below ? rect.minY - point.y : point.y - rect.maxY, 16)
         }
     }
 
@@ -472,7 +540,7 @@ import simd
         XCTAssertEqual(session.scenePlayer.entity?.position, SIMD3(7.375, 16, 4.625))
         XCTAssertTrue(session.cancelGhost())
         await session.waitForPlayerGeometry()
-        transform.activate(.move, in: session)
+        transform.activate(in: session)
         var pose = try XCTUnwrap(transform.pose(in: session))
         pose.position = SIMD3(17.375, 16.125, 4.625)
         pose.yaw = 37
@@ -485,7 +553,7 @@ import simd
         XCTAssertTrue(session.cancelGhost())
         await session.waitForPlayerGeometry()
         XCTAssertEqual(session.scenePlayer.entity?.position, saved.position)
-        transform.activate(.move, in: session)
+        transform.activate(in: session)
         editing.brushModel.applyImmediately = true
         for i in 0..<50 {
             var sample = pose

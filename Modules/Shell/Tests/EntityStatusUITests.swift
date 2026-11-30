@@ -46,7 +46,9 @@ import XCTest
         session.camera.pitch = 0
         func caption(_ phase: String) throws -> CGRect {
             let view = SceneTargetLabels(session: session, editing: editing)
-            return try XCTUnwrap(view.captions(size: CGSize(width: 1400, height: 900)).first { $0.selected }, phase).rect
+            let caption = try XCTUnwrap(view.captions(size: CGSize(width: 1400, height: 900)).first { $0.selected }, phase)
+            XCTAssertEqual(caption.presentation, .selectedSceneCaption, phase)
+            return caption.rect
         }
         let original = try caption("Before block hover")
         for point in [SIMD3<Double>(0.5, 8, 0.5), SIMD3(3.5, 8, 3.5), SIMD3(7.5, 8, 7.5)] {
@@ -64,6 +66,55 @@ import XCTest
         XCTAssertEqual(flying, original)
         XCTAssertEqual(editing.selectedEntity?.data, entity.data)
         await session.shutdown()
+    }
+
+    func testSelectedSceneCaptionFitsALargerNameAndHeartInItsMeasuredFrame() async throws {
+        let entity = WorldEntity(
+            id: "minecraft:sheep", position: .zero, yaw: 0,
+            data: .compound([
+                "Health": .float(28),
+                "attributes": .list(type: 10, [.compound(["id": .string("minecraft:max_health"), "base": .double(40)])]),
+            ]))
+        let status = EntityStatus(entity: entity, name: String(repeating: "A very long sheep name ", count: 8))
+        let sprite = try XCTUnwrap(PixelImage.rgba(Data([255, 0, 0, 255]), width: 1, height: 1))
+        var images = ActionIconImages()
+        images.compact["heart.fill"] = sprite
+        images.regular["heart.fill"] = sprite
+        let anchor = CGPoint(x: 62, y: 72)
+
+        func render(_ presentation: EntityStatusCard.Presentation) async throws -> (nameHeight: CGFloat, heartWidth: CGFloat) {
+            let placement = SceneTargetLabelLayout.place(anchor, status: status, width: 144, presentation: presentation)
+            XCTAssertEqual(placement.nameRect.midX, anchor.x)
+            XCTAssertEqual(placement.nameRect.maxY, anchor.y - SceneTargetLabelLayout.gap)
+            let card = EntityStatusCard(status: status, materials: nil, selected: true, availableWidth: placement.rect.width, presentation: presentation)
+            let host = NSHostingView(rootView: card.environment(\.actionIconImages, images).hoverHints().background(.black))
+            host.frame = CGRect(origin: .zero, size: placement.rect.size)
+            await waitForLayout(host, when: { self.targets(host).count == 2 })
+            let hints = targets(host)
+            let name = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Saved entity details\n") == true })
+            let health = try XCTUnwrap(hints.first { $0.accessibilityHelp()?.hasPrefix("Health\n14 hearts · 28 / 40 HP") == true })
+            let nameRect = name.convert(name.bounds, to: host)
+            let healthRect = health.convert(health.bounds, to: host)
+            XCTAssertEqual(nameRect.width, placement.nameRect.width, accuracy: 0.5)
+            XCTAssertLessThanOrEqual(nameRect.maxX, healthRect.minX)
+            XCTAssertTrue(host.bounds.contains(healthRect))
+
+            let bitmap = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
+            host.cacheDisplay(in: host.bounds, to: bitmap)
+            let redColumns = (0..<bitmap.pixelsWide).filter { x in
+                (0..<bitmap.pixelsHigh).contains { y in
+                    guard let color = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { return false }
+                    return color.redComponent > 0.8 && color.greenComponent < 0.2 && color.blueComponent < 0.2
+                }
+            }
+            return (nameRect.height, CGFloat(redColumns.count) * host.bounds.width / CGFloat(bitmap.pixelsWide))
+        }
+
+        let compact = try await render(.caption)
+        let selected = try await render(.selectedSceneCaption)
+        XCTAssertGreaterThan(selected.nameHeight, compact.nameHeight)
+        XCTAssertEqual(compact.heartWidth, 16, accuracy: 1)
+        XCTAssertEqual(selected.heartWidth, 18, accuracy: 1)
     }
 
     func testTheSamePreparedEntityUsesTheSameHealthInSceneAndMapWithoutChangingHistoryOrFile() async throws {
@@ -165,9 +216,9 @@ import XCTest
                         let status = EntityStatus(entity: selected, name: "Saved cow")
                         XCTAssertEqual(status.effects.count, 32)
                         XCTAssertEqual(status.unpreparedEffects, 968)
-                        let target = CGRect(x: 300, y: 300, width: 28, height: 28)
-                        let occupied = markers.map { CGRect(x: $0.point.x - 14, y: $0.point.y - 14, width: 28, height: 28) }
-                        _ = EntityStatusPlacement.frame(target: target, status: status, in: CGRect(origin: .zero, size: size), excluding: occupied)
+                        if let point = markers.first?.point {
+                            _ = EntityStatusPlacement(anchor: MapMarkerLayout.nameAnchor(at: point), status: status, availableWidth: size.width)
+                        }
                     }
                     if enabled, index >= 5 { counts.append(markers.count) }
                     return (ProcessInfo.processInfo.systemUptime - start) * 1000
@@ -264,31 +315,6 @@ import XCTest
             XCTAssertLessThanOrEqual(rect.maxY, EntityStatusCard.height(status, width: 208) + 0.5)
         }
         try snapshot(host, name: "entity-status-long-mod-name")
-    }
-
-    func testPlacementAvoidsTheTargetAndControlsAndFallsBackWhenThereIsNoRoom() {
-        let status = EntityStatus(entity: WorldEntity(id: "minecraft:sheep", position: .zero, yaw: 0, data: .compound(["Health": .float(40)])), name: "Sheep")
-        let bounds = CGRect(x: 0, y: 0, width: 712, height: 652)
-        let target = CGRect(x: 280, y: 260, width: 100, height: 120)
-        let controls = CGRect(x: 0, y: 0, width: 712, height: 120)
-        let frame = EntityStatusPlacement.frame(target: target, status: status, in: bounds, excluding: [controls])
-        XCTAssertNotNil(frame)
-        if let frame {
-            XCTAssertTrue(bounds.contains(frame))
-            XCTAssertFalse(frame.intersects(target))
-            XCTAssertFalse(frame.intersects(controls))
-        }
-        for point in [CGPoint(x: 0, y: 0), CGPoint(x: 700, y: 0), CGPoint(x: 0, y: 640), CGPoint(x: 700, y: 640)] {
-            let edge = EntityStatusPlacement.frame(
-                target: CGRect(origin: point, size: CGSize(width: 12, height: 12)), status: status, in: bounds, excluding: [controls])
-            XCTAssertNotNil(edge)
-            if let edge {
-                XCTAssertTrue(bounds.contains(edge))
-                XCTAssertFalse(edge.intersects(controls))
-            }
-        }
-        XCTAssertNil(EntityStatusPlacement.frame(target: bounds, status: status, in: bounds))
-        XCTAssertNil(EntityStatusPlacement.frame(target: target, status: status, in: CGRect(x: 0, y: 0, width: 160, height: 140)))
     }
 
     private func effect(_ id: String, _ amplifier: Int8) -> NBT {

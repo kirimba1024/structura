@@ -44,13 +44,13 @@ final class EditingCancellationTests: XCTestCase {
         for index in 0..<20 {
             let point = BlockPosition(x: 1 + index % 2, y: 1, z: 1)
             editing.replacePreview(
-                .edit(RegionEdit(selection: BlockSelection(point, point), state: .air), label: "Older request \(index)"), accepting: editing.pendingNBTDraft)
+                .edit(RegionEdit(selection: BlockSelection(point, point), state: .air), label: "Older request \(index)"), accepting: editing.previewDataInput)
             pending.append(try XCTUnwrap(editing.previewWork.task))
             await fulfillment(of: [began[index]], timeout: 5)
         }
         let point = BlockPosition(x: 1, y: 1, z: 1)
         editing.replacePreview(
-            .edit(RegionEdit(selection: BlockSelection(point, point), state: .air), label: "Current request"), accepting: editing.pendingNBTDraft)
+            .edit(RegionEdit(selection: BlockSelection(point, point), state: .air), label: "Current request"), accepting: editing.previewDataInput)
         await editing.previewWork.wait()
         let command = try XCTUnwrap(editing.presentedPreview?.edit?.identifier)
         let detail = editing.previewDetail
@@ -82,7 +82,8 @@ final class EditingCancellationTests: XCTestCase {
         let closing = expectation(description: "Retirement started")
         var value = "B"
         var events: [String] = []
-        editing.editHistory.recordPlayer("Player change", identity: "player", before: "A", after: "B", snapshot: { value }) { forward in
+        await editing.editHistory.recordPlayer("Player change", document: document, identity: "player", before: "A", after: "B", snapshot: { value }) {
+            forward in
             writing.fulfill()
             await gate.wait()
             value = forward ? "B" : "A"

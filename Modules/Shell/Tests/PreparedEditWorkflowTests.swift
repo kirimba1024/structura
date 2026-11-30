@@ -2,6 +2,7 @@ import Assets
 import Formats
 import Meshing
 import Observation
+import TestSupport
 import Voxel
 import WorldModel
 import XCTest
@@ -148,7 +149,7 @@ import XCTest
             let document = try await fixture.document()
             let editing = EditingSession(document: document) { _ in }
             let selection = BlockSelection(point, point)
-            editing.replacePreview(.edit(RegionEdit(selection: selection, state: dirt), label: "Original", brush: true), accepting: editing.pendingNBTDraft)
+            editing.replacePreview(.edit(RegionEdit(selection: selection, state: dirt), label: "Original", brush: true), accepting: editing.previewDataInput)
             await editing.previewWork.wait()
             let presentation = try XCTUnwrap(editing.presentedPreview)
             let prepared = try XCTUnwrap(presentation.edit)
@@ -168,7 +169,7 @@ import XCTest
             case 0: editing.cancel()
             case 1:
                 editing.replacePreview(
-                    .edit(RegionEdit(selection: selection, state: glass), label: "Replacement", brush: true), accepting: editing.pendingNBTDraft)
+                    .edit(RegionEdit(selection: selection, state: glass), label: "Replacement", brush: true), accepting: editing.previewDataInput)
             default: editing.retire()
             }
             await gate.release()
@@ -198,8 +199,8 @@ import XCTest
         let original = try Data(contentsOf: fixture.file)
         let document = try await fixture.document()
         let editing = EditingSession(document: document) { _ in }
-        editing.exportMaterials = materials
-        editing.replacePreview(.placement(PlacementPlan(clipboard: value, origin: point)), accepting: editing.pendingNBTDraft)
+        editing.exportMaterials = try await Task.detached { try TestResources.materials() }.value
+        editing.replacePreview(.placement(PlacementPlan(clipboard: value, origin: point)), accepting: editing.previewDataInput)
         await editing.previewWork.wait()
         let prepared = try XCTUnwrap(editing.presentedPreview?.edit, editing.previewDetail)
         let expected = try XCTUnwrap(prepared.command.entities?.first?.after.first)
@@ -207,6 +208,7 @@ import XCTest
         let before = await document.status()
         XCTAssertFalse(before.canUndo)
         XCTAssertFalse(before.isDirty)
+        XCTAssertTrue(editing.canApplyPreview, editing.previewDetail)
         editing.apply()
         await editing.waitForAction()
         let history = await document.history()
@@ -250,11 +252,11 @@ import XCTest
         ) { _ in }
         editing.exportMaterials = materials
         editing.replacePreview(
-            .edit(RegionEdit(selection: BlockSelection(point, point), state: glass), label: "Old stroke", brush: true), accepting: editing.pendingNBTDraft)
+            .edit(RegionEdit(selection: BlockSelection(point, point), state: glass), label: "Old stroke", brush: true), accepting: editing.previewDataInput)
         await fulfillment(of: [began], timeout: 5)
         let next = BlockPosition(x: 2, y: 1, z: 1)
         editing.replacePreview(
-            .edit(RegionEdit(selection: BlockSelection(point, next), state: dirt), label: "Latest stroke", brush: true), accepting: editing.pendingNBTDraft)
+            .edit(RegionEdit(selection: BlockSelection(point, next), state: dirt), label: "Latest stroke", brush: true), accepting: editing.previewDataInput)
         let generation = editing.previewGeneration
         editing.apply()
         XCTAssertTrue(editing.busy)
@@ -280,7 +282,7 @@ import XCTest
         let document = try await fixture.document()
         let editing = EditingSession(document: document) { _ in }
         editing.exportMaterials = materials
-        editing.replacePreview(.edit(RegionEdit(selection: BlockSelection(point, point), state: glass)), accepting: editing.pendingNBTDraft)
+        editing.replacePreview(.edit(RegionEdit(selection: BlockSelection(point, point), state: glass)), accepting: editing.previewDataInput)
         await editing.previewWork.wait()
         let old = try XCTUnwrap(editing.presentedPreview?.edit)
         let next = BlockPosition(x: 2, y: 1, z: 1)
@@ -300,7 +302,7 @@ import XCTest
         let document = try await fixture.document()
         let editing = EditingSession(document: document) { _ in }
         editing.exportMaterials = materials
-        editing.replacePreview(.edit(RegionEdit(selection: BlockSelection(point, point), state: dirt)), accepting: editing.pendingNBTDraft)
+        editing.replacePreview(.edit(RegionEdit(selection: BlockSelection(point, point), state: dirt)), accepting: editing.previewDataInput)
         await editing.previewWork.wait()
         let old = try XCTUnwrap(editing.presentedPreview?.edit)
         let next = BlockPosition(x: 2, y: 1, z: 1)
@@ -329,7 +331,7 @@ import XCTest
         editing.exportMaterials = materials
         let bounds = await document.bounds
         let selection = try XCTUnwrap(bounds)
-        editing.replacePreview(.edit(RegionEdit(selection: selection, state: dirt)), accepting: editing.pendingNBTDraft)
+        editing.replacePreview(.edit(RegionEdit(selection: selection, state: dirt)), accepting: editing.previewDataInput)
         await editing.previewWork.wait()
         let prepared = try XCTUnwrap(editing.presentedPreview?.edit)
         XCTAssertEqual(prepared.command.changedBlocks, selection.volume)

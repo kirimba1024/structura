@@ -1,0 +1,161 @@
+{
+  "date": "2026-11-28",
+  "scope": "Workflow review items 22–30 on the shared Debug worktree",
+  "runs": [
+    {
+      "command": "test HistoryInspectionTests/testResizeHasASelectiveUndoReasonAndStillSupportsInspectionAndUndo HistoryInspectionTests/testSelectiveActionKeepsTheOriginalRowAndShowsTheConflictInHistory CompletionTests/testNewColumnsStayInMemoryUntilSaveAndUndoInTheSameSession QuarantineWorkflowTests/testApplyAcceptsOnlyTheShownRemovalThenSaveAndUndoRestoreItsExactBytes MapHitBoundaryTests/testCoarseProjectionPicksTheWallFromThePresentedPlane MapHitBoundaryTests/testEmptyDoubleClickSupersedesAnEarlierPendingTerrainRead MapFilterTests/testPlayerOnlyInterceptsTerrainClicksInThePresentedPlane MapFilterTests/testDisplayedPlayerUsesTheSameFilterAndHitTestingAsFrameEntitiesInEveryFlatMode JigsawAssemblyWorkflowTests/testOpenAndVariationCopyTheAcceptedDetailsAcrossRefusalAndStop JigsawStartTests/testDuplicateChoiceNamesShowBothIdentifiersAndCancelKeepsTheCurrentAssembly JigsawAssemblyWorkflowTests/testCameraCommandsStayAvailableDuringGenerationAndKeepThePresentedView PinnedPlacementWorkflowTests/testCopyMenuAndShortcutKeepThePinnedPasteUntilApplyOrCancel",
+      "pid": 99828,
+      "status": "failed",
+      "source_sha256": "a649c930d829048d37ca5c42b352858e43d5015c52d24a4b5a165c332f329eae",
+      "sources_unchanged": true,
+      "seconds": 149.501,
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "directory": "build/dev/runs/20261128T173339.349781Z-e272d2",
+      "steps": [
+        {
+          "name": "tests",
+          "pid": 99839,
+          "passed": 10,
+          "failed": 2,
+          "skipped": 0
+        }
+      ],
+      "cases": [
+        {
+          "name": "testNewColumnsStayInMemoryUntilSaveAndUndoInTheSameSession()",
+          "nodeIdentifier": "CompletionTests/testNewColumnsStayInMemoryUntilSaveAndUndoInTheSameSession()",
+          "result": "Passed",
+          "duration": "0.41s"
+        },
+        {
+          "name": "testResizeHasASelectiveUndoReasonAndStillSupportsInspectionAndUndo()",
+          "nodeIdentifier": "HistoryInspectionTests/testResizeHasASelectiveUndoReasonAndStillSupportsInspectionAndUndo()",
+          "result": "Failed",
+          "duration": "7s"
+        },
+        {
+          "name": "testSelectiveActionKeepsTheOriginalRowAndShowsTheConflictInHistory()",
+          "nodeIdentifier": "HistoryInspectionTests/testSelectiveActionKeepsTheOriginalRowAndShowsTheConflictInHistory()",
+          "result": "Passed",
+          "duration": "0.066s"
+        },
+        {
+          "name": "testCameraCommandsStayAvailableDuringGenerationAndKeepThePresentedView()",
+          "nodeIdentifier": "JigsawAssemblyWorkflowTests/testCameraCommandsStayAvailableDuringGenerationAndKeepThePresentedView()",
+          "result": "Failed",
+          "duration": "0.55s"
+        },
+        {
+          "name": "testOpenAndVariationCopyTheAcceptedDetailsAcrossRefusalAndStop()",
+          "nodeIdentifier": "JigsawAssemblyWorkflowTests/testOpenAndVariationCopyTheAcceptedDetailsAcrossRefusalAndStop()",
+          "result": "Passed",
+          "duration": "0.54s"
+        },
+        {
+          "name": "testDuplicateChoiceNamesShowBothIdentifiersAndCancelKeepsTheCurrentAssembly()",
+          "nodeIdentifier": "JigsawStartTests/testDuplicateChoiceNamesShowBothIdentifiersAndCancelKeepsTheCurrentAssembly()",
+          "result": "Passed",
+          "duration": "0.52s"
+        },
+        {
+          "name": "testDisplayedPlayerUsesTheSameFilterAndHitTestingAsFrameEntitiesInEveryFlatMode()",
+          "nodeIdentifier": "MapFilterTests/testDisplayedPlayerUsesTheSameFilterAndHitTestingAsFrameEntitiesInEveryFlatMode()",
+          "result": "Passed",
+          "duration": "0.38s"
+        },
+        {
+          "name": "testPlayerOnlyInterceptsTerrainClicksInThePresentedPlane()",
+          "nodeIdentifier": "MapFilterTests/testPlayerOnlyInterceptsTerrainClicksInThePresentedPlane()",
+          "result": "Passed",
+          "duration": "0.41s"
+        },
+        {
+          "name": "testCoarseProjectionPicksTheWallFromThePresentedPlane()",
+          "nodeIdentifier": "MapHitBoundaryTests/testCoarseProjectionPicksTheWallFromThePresentedPlane()",
+          "result": "Passed",
+          "duration": "0.54s"
+        },
+        {
+          "name": "testEmptyDoubleClickSupersedesAnEarlierPendingTerrainRead()",
+          "nodeIdentifier": "MapHitBoundaryTests/testEmptyDoubleClickSupersedesAnEarlierPendingTerrainRead()",
+          "result": "Passed",
+          "duration": "0.43s"
+        },
+        {
+          "name": "testCopyMenuAndShortcutKeepThePinnedPasteUntilApplyOrCancel()",
+          "nodeIdentifier": "PinnedPlacementWorkflowTests/testCopyMenuAndShortcutKeepThePinnedPasteUntilApplyOrCancel()",
+          "result": "Passed",
+          "duration": "0.47s"
+        },
+        {
+          "name": "testApplyAcceptsOnlyTheShownRemovalThenSaveAndUndoRestoreItsExactBytes()",
+          "nodeIdentifier": "QuarantineWorkflowTests/testApplyAcceptsOnlyTheShownRemovalThenSaveAndUndoRestoreItsExactBytes()",
+          "result": "Passed",
+          "duration": "0.082s"
+        }
+      ],
+      "retry_reasons": {
+        "HistoryInspectionTests": "The temporary hosted history panel disappeared and closed the inspection. The fixture now retains the panel throughout the action.",
+        "JigsawAssemblyWorkflowTests": "Zoom updates the camera direction. The fixture now checks that Fit moves the zoomed camera and Stop preserves the resulting view."
+      },
+      "failure_references": {
+        "Modules/Shell/Tests/HistoryInspectionTests.swift": [
+          87,
+          88
+        ],
+        "Modules/Shell/Tests/JigsawAssemblyWorkflowTests.swift": [
+          244,
+          253
+        ]
+      }
+    },
+    {
+      "command": "test HistoryActionTests/testLargeHistoryPreviewAndUndoOnlyKeepTheExistingResourceBound MapSliceRasterTests/testPointRefinementUsesThePresentedPlaneAndReadsItsColumnsInRayOrder MapSurfaceRasterTests/testVerticalProjectionRendersAndPicksFromItsSelectedPlane JigsawOperationTests/testKnownRecipeErrorsBlockGenerationWhileThePreparedSceneAndWarningsStayAvailable HistoryInspectionTests/testResizeHasASelectiveUndoReasonAndStillSupportsInspectionAndUndo JigsawAssemblyWorkflowTests/testCameraCommandsStayAvailableDuringGenerationAndKeepThePresentedView --package-build-system native",
+      "pid": 1386,
+      "status": "passed",
+      "source_sha256": "f90c688c4658167adfef4b21de6424eea907db734cdd5e13f636cadd5559e852",
+      "sources_unchanged": true,
+      "seconds": 66.44,
+      "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+      "directory": "build/dev/runs/20261128T173824.292663Z-06c794",
+      "steps": [
+        {
+          "name": "package-tests",
+          "pid": 1396,
+          "seconds": 49.012,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "cases": [
+            "-[DocumentTests.HistoryActionTests testLargeHistoryPreviewAndUndoOnlyKeepTheExistingResourceBound]",
+            "-[JigsawTests.JigsawOperationTests testKnownRecipeErrorsBlockGenerationWhileThePreparedSceneAndWarningsStayAvailable]",
+            "-[MapsCoreTests.MapSurfaceRasterTests testVerticalProjectionRendersAndPicksFromItsSelectedPlane]",
+            "-[MapsCoreTests.MapSliceRasterTests testPointRefinementUsesThePresentedPlaneAndReadsItsColumnsInRayOrder]"
+          ]
+        },
+        {
+          "name": "tests",
+          "pid": 1843,
+          "seconds": 16.875,
+          "passed": 2,
+          "failed": 0,
+          "skipped": 0,
+          "cases": [
+            "HistoryInspectionTests/testResizeHasASelectiveUndoReasonAndStillSupportsInspectionAndUndo()",
+            "JigsawAssemblyWorkflowTests/testCameraCommandsStayAvailableDuringGenerationAndKeepThePresentedView()"
+          ]
+        }
+      ]
+    }
+  ],
+  "changed_between_runs": [
+    "Modules/Shell/Tests/HistoryInspectionTests.swift",
+    "Modules/Shell/Tests/JigsawAssemblyWorkflowTests.swift"
+  ],
+  "verified_distinct": {
+    "package": 4,
+    "offscreen": 12
+  },
+  "runtime_scope": "Jigsaw variation tests use an injected generator and an isolated named pasteboard.",
+  "worktree_patch_sha256": "61756afc121b587c3141b4ed2d88d3ad66721e51b0f2d69a88f2cd7c0dcb0121"
+}

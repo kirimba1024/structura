@@ -1,0 +1,63 @@
+{
+  "date": "2026-11-28",
+  "workflow_review": [
+    51,
+    107,
+    117
+  ],
+  "status": "passed",
+  "head": "71815923d3eb09ad1c2c334696c5e39fce32e78f",
+  "pid": 21091,
+  "seconds": 92.642,
+  "source_sha256": "603f651ac2e520f06791369db9de7ac980b7116674593ce9e14697cf65c8fba5",
+  "sources_unchanged": true,
+  "command": "./dev test AnvilWriterTests AnvilPublicationTests MultiFileSaveFailureTests ColumnCreationSafetyTests SaveBoundaryAuditTests/testExternalChunkStaysReadableIfRegionInstallFailsAfterPayloadReplacement OperationLifecycleTests QueuedSaveTests EditorSaveFeedbackTests WorldSaveFeedbackTests InterfaceTests/testSaveFeedbackKeepsTheMinimumWorkspaceAndDockActionsFixed InterfaceTests/testTerrainFailureCountAndRetryFitTheMinimumWorkspaceWithoutMovingSave WorkspaceSaveFailureTests/testEverySaveAllFailureKeepsWholeFilesUUIDsAndDirtyStateAndRetryConverges FirstSaveWorkflowTests/testFirstSaveToolbarAndFileMenuShareThePreviewRestriction ApplicationExitTests/testCancellingFirstSaveReturnsToQuitWithoutCancellationError ApplicationExitTests/testWorkshopQuitFinishesTheAcceptedSaveAndSkipsFurtherSaves ApplicationExitTests/testFailedWorkshopSaveKeepsBothDocumentsAndAllowsRetry StructureCollectionWorkflowTests/testQuitAndMainMenuFinishAcceptedMarksAndRecordWriteFailure --package-build-system native",
+  "environment": {
+    "CLANG_MODULE_CACHE_PATH": "build/dev/derived/swift-debug/out/ModuleCache.noindex",
+    "SWIFTPM_MODULECACHE_OVERRIDE": "build/dev/derived/swift-debug/out/ModuleCache.noindex"
+  },
+  "steps": [
+    {
+      "name": "package-tests",
+      "status": "passed",
+      "pid": 21100,
+      "seconds": 33.611,
+      "log": "build/dev/runs/20261128T194330.905569Z-e9b64d/package-tests.log",
+      "passed": 36,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "name": "tests",
+      "status": "passed",
+      "pid": 21195,
+      "seconds": 58.377,
+      "log": "build/dev/runs/20261128T194330.905569Z-e9b64d/tests.log",
+      "passed": 23,
+      "failed": 0,
+      "skipped": 0
+    }
+  ],
+  "verified": {
+    "51": "The same progress object moves from waiting for Apply to one write despite repeated Save. The action keeps its position offscreen and exposes progress and refusal in its hint. A refused Apply or newly edited NBT preserves existing edits and writes nothing.",
+    "107": "Exit Save waits for the current Apply in clean and changed worlds. An existing queued Save writes once. Failure or cancellation leaves earlier changes and the open world available for retry.",
+    "117": "Late source validation and receipts use one read each for terrain and entities. External changes and a mismatched empty-column version are refused. Partial publication receipts and retries passed with the same verification."
+  },
+  "files_sha256": {
+    "Modules/Engine/WorldFiles/Sources/DocumentPersistence.swift": "7a77cc1ce6808382b42c71f38eb04c1cbe15f342635e9c5606013feaee61e4e9",
+    "Modules/Engine/WorldFiles/Sources/DocumentWrite.swift": "ef2a54e6ad035a2f0ee1be4a6643f15b9ef068fbeb7d2e6a2ef7f2ea810d5a3a",
+    "Modules/Engine/WorldFiles/Sources/WorldSaveReceipts.swift": "828a808b6166e204314f7033781975951c3d166ef4bbd7f7bf1ab1b038dde1c1",
+    "Modules/Engine/WorldFiles/Tests/AnvilWriterTests.swift": "929174e573c7979ca13c3c3e7dd1153dc8404a0397b45d8dc16437600aeea548",
+    "Modules/Features/Editing/Composition/ActionBar.swift": "302b6357a042d0deb232d5e4a7be740f8bd422bc1b19ea5c74cb04f79c3886f9",
+    "Modules/Features/Editing/Sources/EditingOperations.swift": "2963e970f6008a3d64aef47d5930bf5885ab95c0612fb509e779e1e3d0dfbc4b",
+    "Modules/Features/Editing/Sources/EditingSaving.swift": "be2f1935b41397cc58ea120397b01235c1adc1656a66084499d09b6a729ef407",
+    "Modules/Features/Editing/Sources/EditingSession.swift": "d8a2de209265b493cc92282a1886595c53a37a67cd28404abe0a6353e641e243",
+    "Modules/Shell/Sources/App/ApplicationExit.swift": "431b8fa28d46c34596aa5ed091ca8e9ba88cc94d2584325ce7b56794495a08bf",
+    "Modules/Shell/Sources/App/EditorCommand.swift": "5822c010a4e3c2448ec47fbd37150a06f3d1167577ddc8955919147bcf7a8129",
+    "Modules/Shell/Sources/App/WorkspaceChanges.swift": "d1386e6af8a0d0902f3476b1b378898249623a0b8cc18bc8d66503e402686161",
+    "Modules/Shell/Sources/App/WorkspaceSave.swift": "0a9fac538702003bdb171afcfdf54e6434f27835258170dc3aa5ec93a98e46b5",
+    "Modules/Shell/Tests/InterfaceTests.swift": "c16975817cf290a335dd9797c210b672b22f31c8ef6c43a6fea5da83727c9549",
+    "Modules/Shell/Tests/QueuedSaveTests.swift": "554af3763e84ddcc6880f418af6153556137f5237fbf1e15d7de9c819a14a62b",
+    "Modules/Shell/Tests/WorkspaceSaveFailureTests.swift": "5e74c8a14d2405dd29c71f1660f2abba40b4b5659ff4ab517583720259adebfa"
+  }
+}

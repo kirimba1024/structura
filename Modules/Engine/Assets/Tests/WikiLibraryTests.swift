@@ -26,8 +26,10 @@ final class WikiLibraryTests: XCTestCase {
                 XCTAssertLessThanOrEqual(page.facts.count, 6)
                 XCTAssertTrue(Set(record.recipeRefs).isSubset(of: Set(page.recipes.map(\.recipeRef))))
                 XCTAssertFalse(page.article.summary.isEmpty)
+                XCTAssertNotNil(page.summary, resource.resourceID)
                 XCTAssertFalse(page.obtaining.isEmpty)
                 XCTAssertFalse(page.related.contains { $0.reason == "Explore a related resource." })
+                XCTAssertFalse(page.related.contains { $0.reason == "Open the related ingredient, recipe or interaction." })
                 for link in page.related {
                     if let resource = link.resource { XCTAssertEqual(library.manifest.record(resource)?.articleID, link.articleID) }
                 }
@@ -69,6 +71,9 @@ final class WikiLibraryTests: XCTestCase {
                         continue
                     }
                     XCTAssertEqual(recipe.state, .resolved)
+                    let output = try XCTUnwrap(raw["result"] as? [String: Any])
+                    XCTAssertEqual(recipe.result?.resourceID, output["id"] as? String, recipe.recipeRef)
+                    XCTAssertEqual(recipe.result?.count, output["count"] as? Int ?? 1, recipe.recipeRef)
                     let type = raw["type"] as! String
                     if let pattern = raw["pattern"] as? [String], let keys = raw["key"] as? [String: Any] {
                         XCTAssertEqual(recipe.layout, .grid)
@@ -257,23 +262,26 @@ final class WikiLibraryTests: XCTestCase {
         XCTAssertEqual(try library.page(articleID: id)?.related.count, 3)
     }
 
-    func testAnotherSpawnEggInTheSameArticleDoesNotHideTheCreaturesOwnEgg() throws {
+    func testTwoAuthoredSpawnEggLinksKeepTheirOwnTypedTargets() throws {
         let original = try XCTUnwrap(WikiLibrary.bundled(clientVersion: "1.21.1"))
         let article = try XCTUnwrap(original.article("minecraft:entity/chicken"))
         let other = WikiSchema.Resource(resourceID: "minecraft:zombie_spawn_egg", kind: .item)
         let own = WikiSchema.Resource(resourceID: "minecraft:chicken_spawn_egg", kind: .item)
         let record = try XCTUnwrap(original.manifest.record(other))
-        let links: [[String: Any]] = [
+        let links: [[String: Any]] = [own, other].map { target in
             [
-                "articleID": record.articleID, "resource": ["resourceID": other.resourceID, "kind": other.kind.rawValue],
-                "reason": "A different creature's spawn egg for comparison.",
+                "articleID": record.articleID, "resource": ["resourceID": target.resourceID, "kind": target.kind.rawValue],
+                "reason": "An authored comparison with " + target.resourceID,
             ]
-        ]
+        }
         let library = try relatedFixture(original, article: article, links: links)
         let page = try XCTUnwrap(library.page(resource: .init(resourceID: "minecraft:chicken", kind: .entity)))
         XCTAssertEqual(page.related.compactMap(\.resource), [own, other])
         XCTAssertEqual(Set(page.related.map(\.id)).count, 2)
         XCTAssertEqual(Set(page.related.map(\.articleID)).count, 1)
+        let withoutOwn = try relatedFixture(original, article: article, links: Array(links.dropFirst()))
+        XCTAssertEqual(
+            try withoutOwn.page(resource: .init(resourceID: "minecraft:chicken", kind: .entity))?.related.compactMap(\.resource), [other])
     }
 
     private func relatedFixture(_ original: WikiLibrary, article: WikiSchema.Article, links: [[String: Any]]) throws -> WikiLibrary {

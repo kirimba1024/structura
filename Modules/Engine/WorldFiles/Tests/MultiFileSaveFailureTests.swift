@@ -228,12 +228,130 @@ final class MultiFileSaveFailureTests: XCTestCase {
         }
     }
 
+    func testLateRegionConflictReceiptsIncludeOnlyThePublishedRegion() async throws {
+        let fixture = try SaveWorldFixture()
+        defer { fixture.remove() }
+        let backing = DocumentPersistence.world(fixture.world)
+        let regions = fixture.world.appendingPathComponent("region")
+        let first = regions.appendingPathComponent("r.0.0.mca")
+        let second = regions.appendingPathComponent("r.1.0.mca")
+        let poi = fixture.world.appendingPathComponent("poi/r.0.0.mca")
+        let entities = fixture.world.appendingPathComponent("entities/r.0.0.mca")
+        let untouched = try [poi, entities].map { try Data(contentsOf: $0) }
+        let oldSecond = try XCTUnwrap(backing.source(SaveWorldFixture.second)).digest
+        var foreignRoot = try SaveWorldFixture.fields(fixture.root(SaveWorldFixture.second))
+        foreignRoot["test:external"] = .long(42)
+        let prepared = try AnvilWriter.prepare([SaveWorldFixture.second: NBTWriter.encode(.compound(foreignRoot))], to: regions)
+        let foreign = try XCTUnwrap(prepared.first { $0.file.path == second.path }?.data)
+        let raced = SaveInstallOverride(backing: backing) { write in
+            guard write.file.path == second.path else { return try write.install() }
+            try write.install { target in
+                try foreign.write(to: target, options: .atomic)
+                return try DurableFile.digest(target)
+            }
+        }
+        let document = fixture.document(backing: raced)
+        try await fixture.edit(document)
+        do {
+            _ = try await document.save()
+            XCTFail("Overwrote the conflicting region")
+        } catch {
+            let failure = try XCTUnwrap(error as? SaveInstallationFailure)
+            XCTAssertTrue(failure.cause.localizedDescription.contains("r.1.0.mca changed outside Structura"))
+            XCTAssertEqual(failure.installation.files, [SavedFileChange(file: first)])
+            XCTAssertEqual(failure.installation.sources[SaveWorldFixture.first], try backing.source(SaveWorldFixture.first)?.digest)
+            XCTAssertEqual(failure.installation.sources[SaveWorldFixture.second], oldSecond)
+        }
+        XCTAssertNotEqual(try backing.source(SaveWorldFixture.second)?.digest, oldSecond)
+        XCTAssertEqual(try Data(contentsOf: second), foreign)
+        XCTAssertEqual(try [poi, entities].map { try Data(contentsOf: $0) }, untouched)
+        XCTAssertEqual(try AnvilReader(world: fixture.world).read(SaveWorldFixture.first)?.sections[0]?.state(1, 1, 1), SaveWorldFixture.glass)
+        let receipts = await document.savedFiles
+        let status = await document.status()
+        XCTAssertEqual(receipts, [SavedFileChange(file: first)])
+        XCTAssertTrue(status.isDirty)
+        XCTAssertTrue(status.canUndo)
+    }
+
     func testEveryFailureBeforeAnInstallKeepsWholeFilesAndRetryFinishesPOIAndEntities() async throws {
         try await failures(after: false)
     }
 
     func testEveryFailureAfterAnInstallKeepsReceiptsDirtyHistoryAndRetryFinishesTheSave() async throws {
         try await failures(after: true)
+    }
+
+    func testWorldSaveRetriesExternalEntityCleanupWithoutRewritingTheRegion() async throws {
+        let fixture = try SaveWorldFixture()
+        defer { fixture.remove() }
+        let address = SaveWorldFixture.first
+        let nearby = SaveWorldFixture.neighbor
+        let folder = fixture.world.appendingPathComponent("entities")
+        let region = folder.appendingPathComponent("r.0.0.mca")
+        let external = folder.appendingPathComponent("c.0.0.mcc")
+        let root = try fixture.root(folder: "entities")
+        var neighbor = try SaveWorldFixture.fields(root)
+        neighbor["Position"] = .ints([Int32(nearby.x), Int32(nearby.z)])
+        neighbor["Entities"] = .list(type: 10, try EntityTree.translated([fixture.parent], by: SIMD3(16, 0, 0), copy: true))
+        try AnvilWriter.write([nearby: NBTWriter.encode(.compound(neighbor))], to: folder)
+        let externalBytes = try Deflater.encode(NBTWriter.encode(root))
+        try externalBytes.write(to: external)
+        var regionBytes = try Data(contentsOf: region)
+        let offset = regionBytes.prefix(3).reduce(0) { $0 << 8 | Int($1) } * 4096
+        regionBytes.replaceSubrange(offset..<offset + 5, with: [0, 0, 0, 1, 0x82])
+        try regionBytes.write(to: region)
+
+        let reader = AnvilReader(world: fixture.world)
+        let neighborSource = try XCTUnwrap(reader.source(nearby, folder: "entities"))
+        let backing = DocumentPersistence.world(fixture.world)
+        let fault = SaveFault(index: 1, after: false)
+        let document = fixture.document(backing: FaultBacking(backing: backing, fault: fault))
+        let source = try XCTUnwrap(backing.source(address))
+        let original = try XCTUnwrap(source.column.entities.first)
+        var changed = try SaveWorldFixture.fields(original.data)
+        changed["test:edited"] = .long(7)
+        let values = try WorldEntity.read(.list(type: 10, [.compound(changed)]), dataVersion: 3955)
+        let plan = EntityTransformPlan(before: original, after: try XCTUnwrap(values.first), label: "Edit entity")
+        _ = try await document.edit(plan.edits(), label: plan.label, id: UUID())
+        do {
+            _ = try await document.save()
+            XCTFail("Expected the external cleanup to fail")
+        } catch let error as SaveInstallationFailure {
+            XCTAssertEqual(error.installation.files, [SavedFileChange(file: region)])
+        }
+        XCTAssertEqual(fault.writes.map(\.file), [region, external])
+        let installed = try Data(contentsOf: region)
+        XCTAssertNotEqual(installed, regionBytes)
+        XCTAssertFalse(try XCTUnwrap(reader.source(address, folder: "entities")).external)
+        XCTAssertEqual(try backing.source(address)?.column.entities.first?.data["test:edited"], .long(7))
+        XCTAssertEqual(try Data(contentsOf: external), externalBytes)
+        let history = await document.history()
+
+        let foreign = Data("External writer".utf8)
+        try foreign.write(to: external)
+        do {
+            _ = try await document.save()
+            XCTFail("Expected the retry to detect a changed external file")
+        } catch { XCTAssertTrue(error.localizedDescription.contains(external.lastPathComponent), error.localizedDescription) }
+        XCTAssertEqual(try Data(contentsOf: external), foreign)
+        XCTAssertEqual(try Data(contentsOf: region), installed)
+        let partial = await document.status()
+        let partialFiles = await document.savedFiles
+        XCTAssertTrue(partial.isDirty)
+        XCTAssertEqual(partialFiles, [SavedFileChange(file: region)])
+
+        try externalBytes.write(to: external)
+        _ = try await document.save()
+        let completed = await document.status()
+        let completedHistory = await document.history()
+        let completedFiles = await document.savedFiles
+        XCTAssertFalse(completed.isDirty)
+        XCTAssertEqual(completedHistory.entries, history.entries)
+        XCTAssertEqual(completedFiles.filter(\.removed), [SavedFileChange(file: external, removed: true)])
+        XCTAssertFalse(FileManager.default.fileExists(atPath: external.path))
+        XCTAssertEqual(try Data(contentsOf: region), installed)
+        XCTAssertEqual(try reader.source(nearby, folder: "entities")?.digest, neighborSource.digest)
+        XCTAssertEqual(try backing.source(address)?.column.entities.first?.data["test:edited"], .long(7))
     }
 
     private func failures(after: Bool) async throws {
@@ -330,7 +448,7 @@ private final class SaveFault: Sendable {
     func prepared(_ writes: [FileWrite]) { state.withLock { if $0.writes.isEmpty { $0.writes = writes } } }
     func install(_ write: FileWrite) throws {
         let fails = state.withLock { state in
-            guard !state.fired, state.writes[index].file == write.file else { return false }
+            guard !state.fired, state.writes.indices.contains(index), state.writes[index].file == write.file else { return false }
             state.fired = true
             return true
         }

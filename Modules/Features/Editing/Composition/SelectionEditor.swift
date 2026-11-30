@@ -8,21 +8,34 @@ import WorldModel
 struct SelectionEditor: View {
     @Bindable var editing: EditingSession
     @Bindable var session: DocumentSession
+    var section: ToolSection = .cleanup
     var maximumHeight: CGFloat = 360
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 0) {
+            PixelSegmentedPicker(
+                title: "Structure task", selection: Binding(get: { section }, set: { session.openTools($0) }),
+                values: ToolSection.structureTasks, label: { $0.taskLabel }
+            )
+            .padding(Appearance.panelPadding)
             if session.isIsolatedWorkspace {
-                GroundSeparationPanel(editing: editing, maximumHeight: maximumHeight)
+                switch section {
+                case .shape: StructureShapePanel(editing: editing, maximumHeight: contentHeight)
+                case .layers: MaterialLayersPanel(editing: editing, maximumHeight: contentHeight)
+                case .space: ProtectedSpacePanel(editing: editing, maximumHeight: contentHeight)
+                default: GroundSeparationPanel(editing: editing, maximumHeight: contentHeight)
+                }
             } else {
-                IconActionButton(
-                    "wand.and.stars", title: "Open structure cleanup in Isolate",
-                    detail: "Work on an independent copy of this selection before applying structural cleanup."
-                ) { session.openCleanupCopy() }
+                TextActionButton(
+                    "Open copy in Isolate", detail: "Open an independent copy for " + section.rawValue.lowercased() + ". The source stays unchanged."
+                ) {
+                    session.openStructureTaskCopy(section)
+                }.padding(Appearance.panelPadding)
             }
         }
     }
 
+    private var contentHeight: CGFloat { max(28, maximumHeight - Appearance.controlHeight - Appearance.panelPadding * 2) }
 }
 
 struct SelectionToolsPanel: View {
@@ -34,29 +47,41 @@ struct SelectionToolsPanel: View {
             HStack(spacing: Appearance.grid) {
                 IconActionButton(
                     CommandIcon.connectedBlocks.symbol, title: "Connected blocks",
-                    detail: "Select connected blocks from corner A inside the current region. This changes only the selection."
+                    detail: editing.selectionModel.connectedPlanar
+                        ? "Select face-connected blocks matching corner A's exact block state in this plane, including all properties. Only the selection changes."
+                        : "Select face-connected blocks matching corner A's exact block state inside this region, including all properties. Only the selection changes."
                 ) {
-                    editing.selectConnected(planar: false)
+                    editing.selectConnected()
                 }
-                IconActionButton("square", title: "Connected plane", detail: "Select connected blocks from corner A in the chosen axis plane.") {
-                    editing.selectConnected(planar: true)
-                }
-                PixelPicker(title: "Plane axis", selection: $editing.transformAxis, values: BlockAxis.allCases)
+                PixelSegmentedPicker(
+                    title: "Connected region", selection: $editing[dynamicMember: \.selectionModel.connectedPlanar], values: [false, true],
+                    label: { $0 ? "Plane" : "Volume" })
             }
-            PixelActionGroup {
-                IconActionButton(CommandIcon.surface.symbol, title: "Surface", detail: "Select the highest block in each column inside this region.") {
+            if editing.selectionModel.connectedPlanar {
+                PixelPicker(title: "Plane axis", selection: $editing[dynamicMember: \.selectionModel.connectedPlaneAxis], values: BlockAxis.allCases)
+            }
+            PanelNote("Connected blocks match the material and every saved property at corner A.")
+            HStack(spacing: Appearance.grid) {
+                IconActionButton(
+                    CommandIcon.surface.symbol, title: "Surface",
+                    detail: editing.selectionModel.surfaceAbove
+                        ? "Select known air directly above the highest block of each column inside this region."
+                        : "Select the highest block in each column inside this region."
+                ) {
                     editing.selectSurface()
                 }
+                PixelPicker(
+                    title: "Surface cells", selection: $editing[dynamicMember: \.selectionModel.surfaceAbove], values: [false, true],
+                    label: { $0 ? "Above surface" : "On surface" })
+            }
+            PixelActionGroup {
                 IconActionButton(
-                    "arrow.up.to.line", title: "Above surface", detail: "Select the empty cell above the highest block of each column inside this region."
-                ) { editing.selectSurface(above: true) }
-                IconActionButton(
-                    CommandIcon.exposedBlocks.symbol, title: "Exposed blocks", detail: "Select blocks with at least one side next to air inside this region."
+                    CommandIcon.exposedBlocks.symbol, title: "Exposed blocks", detail: "Select blocks in this region with at least one face next to known air."
                 ) {
                     editing.selectExposed()
                 }
             }
-            if let count = editing.selectedCells?.count { Text("\(count.formatted()) selected cells").font(Appearance.note) }
+            if let count = editing.selectionModel.maskedCellCount { Text("\(count.formatted()) selected cells").font(Appearance.note) }
         }.disabled(reason: unavailable)
     }
 
@@ -64,62 +89,6 @@ struct SelectionToolsPanel: View {
         if editing.busy || editing.fileBusy { return "Wait for the current operation to finish" }
         if editing.preview != nil { return "Apply or cancel the current preview first" }
         return editing.selection == nil || editing.selectedEntity != nil ? "Select blocks or a region first" : nil
-    }
-}
-
-struct ExtrusionPanel: View {
-    @Bindable var editing: EditingSession
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: Appearance.grid * 2) {
-            if let selection = editing.selection {
-                let size = selection.dimensions
-                Text("Selected layer \(size.x) × \(size.y) × \(size.z) blocks").font(Appearance.note)
-            }
-            Text("Repeat the selected blocks. The original layer stays in place.")
-                .font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: Appearance.grid) {
-                Text("Direction").font(Appearance.note)
-                PixelPicker(
-                    title: "Extension direction", selection: $editing[dynamicMember: \.brushModel.extrudeDirection],
-                    values: [.up, .down, .north, .south, .east, .west], label: directionName)
-            }
-            HStack(spacing: Appearance.grid) {
-                Text("Extend by").font(Appearance.note)
-                PixelIntegerField(
-                    "Extension distance", value: $editing[dynamicMember: \.brushModel.extrudeDistance], range: 1...128,
-                    detail: "Number of additional one-block layers. The selected layer is kept."
-                ).frame(width: 72)
-                Text("blocks").font(Appearance.note)
-            }
-            if let target = editing.extrusionTarget {
-                let size = target.dimensions
-                Text("Result \(size.x) × \(size.y) × \(size.z) blocks").font(Appearance.note)
-            } else {
-                Text("Choose a one-block-thick layer perpendicular to the direction.")
-                    .font(Appearance.note).foregroundStyle(Appearance.secondaryInk).fixedSize(horizontal: false, vertical: true)
-            }
-            TextActionButton(
-                editing.brushModel.applyImmediately ? "Extend blocks" : "Preview extension", symbol: "square.3.layers.3d",
-                detail: editing.brushModel.applyImmediately
-                    ? "Extend this layer in memory. Save writes the result; one Undo restores the blocks and selection."
-                    : "Show the repeated layer in the scene. Apply accepts the result; Cancel keeps the original.",
-                disabledReason: editing.extrusionUnavailable
-            ) { editing.proposeExtrude() }
-        }.disabled(
-            reason: editing.busy || editing.fileBusy
-                ? "Wait for the current operation to finish" : editing.preview != nil ? "Apply or cancel the current preview first" : nil)
-    }
-
-    private func directionName(_ direction: BlockDirection) -> String {
-        switch direction {
-        case .up: "Up (+Y)"
-        case .down: "Down (−Y)"
-        case .north: "North (−Z)"
-        case .south: "South (+Z)"
-        case .east: "East (+X)"
-        case .west: "West (−X)"
-        }
     }
 }
 
@@ -144,16 +113,15 @@ struct SelectionMaskPanel: View {
 
     private var purpose: String {
         switch editing.selectionModel.shape {
-        case .box: "Fill every cell inside A/B."
-        case .hollow: "Build the outer layers and clear the space inside."
-        case .shell: "Change only the outer layers; keep the inside unchanged."
-        case .walls: "Change only the side walls; keep the floor and ceiling."
-        case .interior: "Change the inside; keep the outer layers."
-        case .frame: "Change only the twelve edges of the box."
+        case .box: "Select every cell inside A/B."
+        case .shell: "Select only the outer layers; leave the inside outside the mask."
+        case .walls: "Select only the side walls; keep the floor and ceiling."
+        case .interior: "Select the inside; keep the outer layers."
+        case .frame: "Select only the twelve edges of the box."
         case .ellipsoid: "Use a rounded volume fitted inside A/B."
         case .cylinder: "Use a vertical cylinder fitted inside A/B."
-        case .floor: "Change only the bottom layer of the selected area."
-        case .ceiling: "Change only the top layer of the selected area."
+        case .floor: "Select only the bottom layer of the selected area."
+        case .ceiling: "Select only the top layer of the selected area."
         }
     }
 }

@@ -17,13 +17,14 @@ import XCTest
         }
         return EditingSession(document: document) { _ in }
     }
-    private func record(_ editing: EditingSession, _ drafts: Drafts, a: Bool) {
+    private func record(_ editing: EditingSession, _ drafts: Drafts, a: Bool) async {
         let update: @MainActor (Bool) -> Void = { forward in
             if a { drafts.a = forward ? "a1" : "a0" } else { drafts.b = forward ? "b1" : "b0" }
         }
         drafts.shown = a ? "a" : "b"
-        editing.editHistory.recordPlayer(
-            a ? "Move A" : "Move B", identity: a ? "a" : "b", before: a ? "a0" : "b0", after: a ? "a1" : "b1", snapshot: { a ? drafts.a : drafts.b },
+        await editing.editHistory.recordPlayer(
+            a ? "Move A" : "Move B", document: editing.document, identity: a ? "a" : "b", before: a ? "a0" : "b0", after: a ? "a1" : "b1",
+            snapshot: { a ? drafts.a : drafts.b },
             selectiveChange: { update($0) }
         ) { forward in
             update(forward)
@@ -36,28 +37,42 @@ import XCTest
         let editing = session()
         let drafts = Drafts()
         await editing.refreshStatus()
-        record(editing, drafts, a: true)
+        await record(editing, drafts, a: true)
         let first = try XCTUnwrap(editing.statusModel.history.entries.first)
         let point = BlockPosition(x: 1, y: 1, z: 1)
         let glass = BlockState(name: "minecraft:glass", properties: [:])
         _ = try await editing.document.fill(BlockSelection(point, point), with: glass, id: UUID())
         await editing.refreshStatus()
-        record(editing, drafts, a: false)
+        await record(editing, drafts, a: false)
         editing.undoOnlyHistory(first)
         await editing.waitForAction()
         XCTAssertEqual(drafts.a, "a0")
         XCTAssertEqual(drafts.b, "b1")
         XCTAssertEqual(drafts.shown, "b")
         XCTAssertEqual(editing.statusModel.history.entries.map(\.label), ["Move A", "Fill", "Move B", "Undo Move A only"])
+        let original = try XCTUnwrap(first.commandID)
+        XCTAssertEqual(editing.statusModel.history.selectivelyUndoneActionIDs, [original])
         let column = try await editing.document.column(point.column)
         XCTAssertEqual(column?.sections[0]?.state(1, 1, 1), glass)
         editing.undo()
         await editing.waitForAction()
         XCTAssertEqual(drafts.a, "a1")
+        XCTAssertTrue(editing.statusModel.history.selectivelyUndoneActionIDs.isEmpty)
         editing.redo()
         await editing.waitForAction()
         XCTAssertEqual(drafts.a, "a0")
+        XCTAssertEqual(editing.statusModel.history.selectivelyUndoneActionIDs, [original])
+        editing.changeOnlyHistory(first, direction: .redo)
+        await editing.waitForAction()
+        XCTAssertEqual(drafts.a, "a1")
+        XCTAssertTrue(editing.statusModel.history.selectivelyUndoneActionIDs.isEmpty)
+        XCTAssertEqual(editing.statusModel.history.entries.last?.label, "Redo Move A only")
         XCTAssertEqual(drafts.b, "b1")
+        XCTAssertEqual(drafts.shown, "b")
+        editing.undo()
+        await editing.waitForAction()
+        XCTAssertEqual(drafts.a, "a0")
+        XCTAssertEqual(editing.statusModel.history.selectivelyUndoneActionIDs, [original])
         XCTAssertEqual(drafts.shown, "b")
         await editing.finish()
     }
@@ -71,7 +86,7 @@ import XCTest
         _ = try await editing.document.fill(BlockSelection(point, point), with: glass, id: UUID())
         await editing.refreshStatus()
         let first = try XCTUnwrap(editing.statusModel.history.entries.first)
-        record(editing, drafts, a: true)
+        await record(editing, drafts, a: true)
         let player = try XCTUnwrap(editing.statusModel.history.entries.last)
         _ = try await editing.document.fill(BlockSelection(other, other), with: glass, id: UUID())
         await editing.refreshStatus()
@@ -88,7 +103,7 @@ import XCTest
         await editing.waitForAction()
         XCTAssertEqual(drafts.a, "pending")
         XCTAssertEqual(editing.statusModel.history, before)
-        XCTAssertTrue(editing.statusModel.message.contains("Nothing was changed"))
+        XCTAssertTrue(editing.statusModel.historyFailure?.contains("Nothing was changed") == true)
         await editing.finish()
     }
 }
