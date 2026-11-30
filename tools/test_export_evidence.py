@@ -31,6 +31,12 @@ class EvidenceExportTests(unittest.TestCase):
         self.assertEqual(encoded, "file://<LOCAL>%2Fworld")
         self.assertEqual(count, 1)
 
+    def test_redact_device_and_encoded_checkout_directory(self):
+        source = '{"deviceId":"00000000-1234567890ABCDEF","source":"/private/tmp/claude-502/-Users-Alice-project/result.json"}'
+        text, count = redact(source)
+        self.assertEqual(json.loads(text), {"deviceId": "<DEVICE>", "source": "<LOCAL>/result.json"})
+        self.assertEqual(count, 2)
+
     def test_export_keeps_originals_and_reports_every_omitted_attachment(self):
         report = self.source / "report.json"
         report.write_text(json.dumps({"path": "/Users/Alice/world", "passed": 4}))

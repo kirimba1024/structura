@@ -36,6 +36,44 @@ class RepositoryPolicyTests(unittest.TestCase):
         self.stage("measurements/raw.zip", b"small archive")
         self.assertEqual(len(repository_policy.check(self.root)), 1)
 
+    def test_log_paths_are_ignored_and_forced_additions_are_rejected(self):
+        names = [
+            "run.log", "docs/run.log.gz", "measurements/run.out", "tools/run.stderr", "run.stdout",
+            "docs/logs/frames.json", "log/scan.txt", "run.xcresult/data", "render.trace/info",
+            "build.xcactivitylog", "report.crash", "report.ips",
+            "actions.jsonl", "actions.1.jsonl", "performance.json", "tools/.env.local", ".env", "signing.p12",
+            "docs/recovery/a/initial/processes.json", "measurements/git-signatures-before-2026.json",
+        ]
+        (self.root / ".gitignore").write_bytes((Path(__file__).parents[1] / ".gitignore").read_bytes())
+        self.assertEqual(set(self.git("check-ignore", "--", *names).splitlines()), set(names))
+        for name in names:
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("test")
+        self.git("add", "-f", "--", *names)
+        self.stage("docs/logbook.md", b"Summary")
+        self.stage("measurements/catalog.json", b"{}")
+        self.stage(".env.example", b"")
+        self.assertEqual({problem.split(":")[0] for problem in repository_policy.check(self.root)}, set(names))
+        self.git("commit", "-qm", "Log fixtures")
+        self.assertEqual(len(repository_policy.check(self.root, "HEAD")), len(names))
+        self.git("rm", "--cached", "--", *names)
+        self.assertEqual(repository_policy.check(self.root), [])
+        self.assertTrue(all((self.root / name).is_file() for name in names))
+
+    def test_only_staged_report_paths_are_checked_without_echoing_them(self):
+        name = "measurements/report.json"
+        self.stage(name, b'{"path":"/Users/Alice/Project"}')
+        (self.root / name).write_bytes(b"{}")
+        problems = repository_policy.check(self.root)
+        self.assertEqual(len(problems), 1)
+        self.assertNotIn("Alice", problems[0])
+        self.git("commit", "-qm", "Report")
+        self.assertEqual(len(repository_policy.check(self.root, "HEAD")), 1)
+        self.stage(name, b'{"path":"<PROJECT>/build"}')
+        (self.root / name).write_bytes(b'{"path":"%2fhome%2fAlice%2fProject"}')
+        self.assertEqual(repository_policy.check(self.root), [])
+
     def test_staged_blob_is_checked_even_if_working_file_is_small(self):
         self.stage("docs/new.png", b"x" * (repository_policy.LIMIT + 1))
         (self.root / "docs/new.png").write_bytes(b"small")

@@ -16,7 +16,9 @@ HOME_PATTERNS = [
     re.compile(r"\\/(?:Users|home)\\/[^/\s\"'<>:;\\]+"),
     re.compile(r"%2f(?:Users|home)%2f(?:(?!%2f)[^\s\"'<>:;])+", re.IGNORECASE),
     re.compile(r"/(?:private/)?var/folders/[^/\s]+/[^/\s]+/[TC0](?=/)"),
+    re.compile(r"/(?:private/)?tmp/claude-\d+/-Users-[^/\s\"'<>:;\\]+"),
 ]
+DEVICE_ID = re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{16}\b", re.IGNORECASE)
 
 
 def redact(text):
@@ -27,7 +29,8 @@ def redact(text):
     for pattern in HOME_PATTERNS:
         text, matches = pattern.subn("<LOCAL>", text)
         count += matches
-    return text, count
+    text, matches = DEVICE_ID.subn("<DEVICE>", text)
+    return text, count + matches
 
 
 def public_name(name):
