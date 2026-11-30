@@ -45,10 +45,15 @@ import simd
         _ = try await waitForTerrain(XCTUnwrap(scene.coordinator))
         let texture = try SceneCapture.texture(in: scene)
         scene.sceneViewportSize = CGSize(width: 1040, height: 650)
+        scene.viewOptions.animatedTextures = false
+        scene.viewOptions.clouds = false
+        scene.viewOptions.weatherMode = .clear
+        let viewport = MetalViewport(session: scene)
+        XCTAssertEqual(viewport.frameActivity, .onDemand)
         for view in JigsawView.allCases {
             scene.chooseJigsawView(view)
             let camera = CameraSnapshot(position: scene.camera.position, forward: scene.camera.forward, aspect: 1.6, inputAt: nil)
-            var frame = try XCTUnwrap(MetalViewport(session: scene).presentationFrame(texture: texture, camera: camera))
+            var frame = try XCTUnwrap(viewport.presentationFrame(texture: texture, camera: camera))
             frame.time = 0
             frame.view.animatedTextures = false
             frame.view.savedLighting = false
@@ -65,7 +70,24 @@ import simd
                     to: directory.appendingPathComponent("jigsaw-metal-" + view.rawValue + ".png"))
             }
         }
-        scene.pickJigsawAssembly(BlockRay(origin: SIMD3(16, 20, 10), direction: SIMD3(0, -1, 0)))
+        scene.input.active = true
+        scene.input.rightButtonHeld = true
+        XCTAssertEqual(viewport.frameActivity, .interactive)
+        let beforeOrbit = scene.cameraPresentation
+        scene.queueCameraTurn(dx: 8, dy: 5, time: 1)
+        scene.tick(at: 1, delta: 0, fast: false)
+        XCTAssertNotEqual(scene.cameraPresentation, beforeOrbit)
+        scene.input.rightButtonHeld = false
+        XCTAssertEqual(viewport.frameActivity, .onDemand)
+        let beforeZoom = scene.camera.position
+        let wheel = try XCTUnwrap(CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: 1, wheel2: 0, wheel3: 0))
+        viewport.scrollWheel(with: try XCTUnwrap(NSEvent(cgEvent: wheel)))
+        XCTAssertNotEqual(scene.camera.position, beforeZoom)
+        XCTAssertNil(scene.editing)
+        let hall = BlockRay(origin: SIMD3(16, 20, 10), direction: SIMD3(0, -1, 0))
+        scene.hoverJigsawAssembly(hall)
+        XCTAssertEqual(root.application.jigsaw.hoveredInstance, "hall")
+        scene.pickJigsawAssembly(hall)
         XCTAssertEqual(root.application.jigsaw.selectedInstance, "hall")
         scene.pickJigsawAssembly(BlockRay(origin: SIMD3(3, 20, 10), direction: SIMD3(0, -1, 0)))
         XCTAssertEqual(root.application.jigsaw.selectedInstance, "repeat")

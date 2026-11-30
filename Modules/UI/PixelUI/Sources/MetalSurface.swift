@@ -162,6 +162,12 @@ package final class MetalFrameGate: Sendable {
         refresh()
     }
 
+    package func requestFrame() {
+        guard !dirty else { return }
+        dirty = true
+        if currentActivity == .onDemand, targetFPS > 0 { link?.isPaused = false }
+    }
+
     package func interact() {
         interactiveUntil = CACurrentMediaTime() + 0.25
         invalidate()

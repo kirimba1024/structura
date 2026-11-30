@@ -270,15 +270,31 @@ import XCTest
         await session.shutdown()
     }
 
-    func testPreviewKeepsFollowingGesturesUntilEachExplicitApply() async throws {
-        let fixture = try BrushPathFixture()
-        let editing = fixture.editing
+    func testEachReturnPressAppliesOneQueuedPreview() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        session.choosePointerTool(.paint)
+        session.input.active = true
+        session.input.prefersLook = false
+        editing.brushModel.placeBlocks = false
+        editing.materialModel.blockIdentifier = "minecraft:dirt"
         editing.setApplyImmediately(false)
+        let viewport = MetalViewport(session: session)
+        func press(_ key: UInt16, repeated: Bool = false) throws {
+            let event = try XCTUnwrap(
+                NSEvent.keyEvent(
+                    with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0, windowNumber: 0, context: nil,
+                    characters: "\r", charactersIgnoringModifiers: "\r", isARepeat: repeated, keyCode: key))
+            viewport.keyDown(with: event)
+        }
         let gate = holdApply(editing)
         defer { Task { await gate.release() } }
-        for x in [8, 24] {
-            editing.beginStroke(fixture.ray(x, 8))
-            editing.releaseStroke(fixture.ray(x + 2, 8))
+        for x in [8.5, 24.5] {
+            editing.beginStroke(fixture.ray(x))
+            editing.releaseStroke(fixture.ray(x + 2))
         }
         await gate.release()
         await editing.waitForBrushGestures()
@@ -286,18 +302,24 @@ import XCTest
         XCTAssertEqual(history.entries.count, 1)
         XCTAssertNotNil(editing.preview)
         XCTAssertEqual(editing.pendingBrushGestures, 1)
-        editing.apply()
+        try press(ViewportKey.enter)
         await editing.waitForBrushGestures()
         history = await editing.document.history()
         XCTAssertEqual(history.entries.count, 2)
         XCTAssertNotNil(editing.preview)
         XCTAssertEqual(editing.pendingBrushGestures, 0)
-        editing.apply()
+        try press(ViewportKey.enter, repeated: true)
+        try press(ViewportKey.keypadEnter, repeated: true)
+        await editing.waitForBrushGestures()
+        history = await editing.document.history()
+        XCTAssertEqual(history.entries.count, 2)
+        XCTAssertNotNil(editing.preview)
+        try press(ViewportKey.keypadEnter)
         await editing.waitForBrushGestures()
         history = await editing.document.history()
         XCTAssertEqual(history.entries.count, 3)
         XCTAssertNil(editing.preview)
-        await editing.finish()
+        await session.shutdown()
     }
 
     func testNoChangePaintStrokeLetsTheNextQueuedPreviewAppear() async throws {

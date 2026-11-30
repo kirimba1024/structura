@@ -37,7 +37,8 @@ extension MapSession {
     }
 
     package func navigateMini(
-        _ motion: MapScrollMotion, at position: SIMD3<Double>, projection: OrthographicProjection, size: CGSize, anchor: SIMD2<Double>, frame: MapFrame?
+        _ motion: MapScrollMotion, at position: SIMD3<Double>, projection: OrthographicProjection, size: CGSize, anchor: SIMD2<Double>, frame: MapFrame?,
+        dragOffset: SIMD2<Double> = .zero
     ) {
         guard MapInteraction.valid(point: CGPoint(x: anchor.x, y: anchor.y), size: size),
             (0...1).contains(anchor.x), (0...1).contains(anchor.y)
@@ -51,7 +52,7 @@ extension MapSession {
                 SIMD3(repeating: Double(WorldLimits.horizontal.lowerBound)), SIMD3(repeating: Double(WorldLimits.horizontal.upperBound)))
         case .zoom(let scale):
             guard scale.isFinite, scale > 0, scale != 1 else { return }
-            let next = zoomedMiniRegion(at: position, projection: projection, size: size, by: scale, at: anchor, frame: frame)
+            let next = zoomedMiniRegion(at: position, projection: projection, size: size, by: scale, at: anchor - dragOffset, frame: frame)
             guard next.span != miniSpan(projection, frame: frame) else { return }
             miniSpans[projection] = next.span
             miniCenters[projection] = next.center

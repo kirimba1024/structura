@@ -486,12 +486,15 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
         return MapViewRegion(center: base.center, span: base.span * size.width / side, projection: projection, verticalSpan: base.height * size.height / side)
     }
 
-    package func scroll(_ motion: MapScrollMotion, size: CGSize, projection: OrthographicProjection, anchor: SIMD2<Double>, frame: MapFrame? = nil) {
+    package func scroll(
+        _ motion: MapScrollMotion, size: CGSize, projection: OrthographicProjection, anchor: SIMD2<Double>, frame: MapFrame? = nil,
+        dragOffset: SIMD2<Double> = .zero
+    ) {
         guard MapInteraction.valid(point: CGPoint(x: anchor.x, y: anchor.y), size: size),
             (0...1).contains(anchor.x), (0...1).contains(anchor.y)
         else { return }
         if !shown {
-            navigateMini(motion, at: cameraPosition, projection: projection, size: size, anchor: anchor, frame: frame)
+            navigateMini(motion, at: cameraPosition, projection: projection, size: size, anchor: anchor, frame: frame, dragOffset: dragOffset)
             return
         }
         if mode == .isometric {
@@ -518,7 +521,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
                 SIMD3(repeating: Double(WorldLimits.horizontal.lowerBound)), SIMD3(repeating: Double(WorldLimits.horizontal.upperBound)))
         case .zoom(let scale):
             guard scale.isFinite, scale > 0 else { return }
-            let next = zoomedRegion(projection, size: size, by: scale, at: anchor)
+            let next = zoomedRegion(projection, size: size, by: scale, at: anchor - dragOffset)
             guard next.region.span != region.span else { return }
             radius = (next.span / 16 - 1) / 2
             pinnedCenter = next.region.center

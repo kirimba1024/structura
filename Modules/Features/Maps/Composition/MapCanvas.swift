@@ -41,7 +41,8 @@ struct MapCanvas: View {
             let size = geometry.size
             let maps = session.maps
             let camera = session.cameraPresentation
-            let region = visibleRegion(size, camera: camera)
+            let dragOffset = SIMD2<Double>(translation.width / size.width, translation.height / size.height)
+            let region = visibleRegion(size, camera: camera, dragOffset: dragOffset)
             let sourceFrame = frame.flatMap { compatible($0) ? $0 : nil }
             let gpu = usesMetal && sourceFrame != nil
             let background = Self.background(MapPresentation.backgroundShade(for: projection))
@@ -94,7 +95,8 @@ struct MapCanvas: View {
                         }, exclusions: inputExclusions, cursor: hovered == nil ? .crosshair : .pointingHand
                     ) { motion, point, size in
                         session.maps.scroll(
-                            motion, size: size, projection: projection, anchor: SIMD2(point.x / size.width, point.y / size.height), frame: presentedFrame)
+                            motion, size: size, projection: projection, anchor: SIMD2(point.x / size.width, point.y / size.height), frame: presentedFrame,
+                            dragOffset: dragOffset)
                     }
                 )
                 .simultaneousGesture(
@@ -158,14 +160,13 @@ struct MapCanvas: View {
         return MapCursorReadout.rect(in: size).map { (text, $0) }
     }
 
-    private func visibleRegion(_ size: CGSize, camera: CameraPresentation) -> MapViewRegion {
+    private func visibleRegion(_ size: CGSize, camera: CameraPresentation, dragOffset: SIMD2<Double>) -> MapViewRegion {
         let base =
             session.maps.shown
             ? session.maps.region(projection, size: size)
             : session.maps.miniRegion(at: camera.position, projection: projection, size: size, frame: presentedFrame)
         return MapViewRegion(
-            center: base.panned(SIMD2(translation.width / size.width, translation.height / size.height)), span: base.span, projection: projection,
-            verticalSpan: base.verticalSpan)
+            center: base.panned(dragOffset), span: base.span, projection: projection, verticalSpan: base.verticalSpan)
     }
 
     private func draw(_ image: CGImage, frame: MapFrame, region: MapViewRegion, size: CGSize, context: inout GraphicsContext) {

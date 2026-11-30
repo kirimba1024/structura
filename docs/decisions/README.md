@@ -816,3 +816,4 @@
 | 0829 | [Трекпад сохраняет полный показ при повороте](0829-trackpad-retains-complete-placement.md) | — |
 | 0830 | [Ранние цвета Atlas приходят из разных частей мира](0830-atlas-first-colors-from-distributed-columns.md) | — |
 | 0831 | [Живые модели смотрят по сохранённому направлению Java](0831-native-living-entity-orientation.md) | — |
+| 0832 | [Кадр и точный результат при частом вводе](0832-current-scene-and-map-input.md) | — |

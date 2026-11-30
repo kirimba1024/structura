@@ -69,12 +69,19 @@ import simd
         let gesture = TrackpadRotationSession()
         let camera = CameraSnapshot(position: SIMD3(12, 20, -15), forward: simd_normalize(SIMD3<Float>(-8, -16, 19)), aspect: 1.5, inputAt: nil)
         var detents = 0
+        var redraws = 0
         gesture.aligned = { detents += 1 }
+        gesture.invalidated = { redraws += 1 }
         let revision = await editing.document.revision
         XCTAssertTrue(gesture.update(20, camera: camera, in: editing))
+        XCTAssertEqual(redraws, 1)
         await gesture.waitForPreview()
         let buffer = try XCTUnwrap(fixture.session.renderer?.resolvePreview(gesture.preview)?.geometry?.buffer)
+        XCTAssertEqual(redraws, 2)
+        XCTAssertTrue(gesture.update(0, camera: camera, in: editing))
+        XCTAssertEqual(redraws, 2)
         for _ in 0..<100 { XCTAssertTrue(gesture.update(0.7, camera: camera, in: editing)) }
+        XCTAssertEqual(redraws, 102)
         XCTAssertEqual(gesture.degrees, -90, accuracy: 1e-8)
         XCTAssertTrue(fixture.session.renderer?.resolvePreview(gesture.preview)?.geometry?.buffer === buffer)
         XCTAssertNil(editing.preview)
@@ -145,12 +152,17 @@ import simd
         await editing.rotationWork.wait()
         let gesture = TrackpadRotationSession()
         let camera = CameraSnapshot(position: SIMD3(12, 20, -15), forward: simd_normalize(SIMD3<Float>(-8, -16, 19)), aspect: 1.5, inputAt: nil)
+        var redraws = 0
+        gesture.invalidated = { redraws += 1 }
         gesture.motionEnabled = false
         XCTAssertTrue(gesture.update(100, camera: camera, in: editing))
         await gesture.waitForPreview()
         XCTAssertNil(gesture.preview)
         XCTAssertNil(gesture.rotation(in: editing))
+        XCTAssertTrue(gesture.update(10, camera: camera, in: editing))
+        XCTAssertEqual(redraws, 1)
         XCTAssertTrue(gesture.cancel())
+        XCTAssertEqual(redraws, 2)
         gesture.finish(in: editing)
         XCTAssertNil(editing.preview)
         let status = await editing.document.status()

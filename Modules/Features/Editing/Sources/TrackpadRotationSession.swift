@@ -8,10 +8,15 @@ import WorldModel
     package init() {}
     package var invalidated: (() -> Void)?
     package var aligned: (() -> Void)?
-    package var motionEnabled = true
+    package var motionEnabled = true {
+        didSet {
+            if motionEnabled != oldValue, preview != nil { invalidated?() }
+        }
+    }
     package private(set) var preview: PreparedPreview?
     package private(set) var degrees = 0.0
     package private(set) var active = false
+    private var showsMotion: Bool { motionEnabled && preview != nil }
     private var ending = false
     private var sense = 1
     private var snapped = 0
@@ -35,11 +40,12 @@ import WorldModel
             cancel()
             return nil
         }
-        return motionEnabled && preview != nil ? PreviewRotation(center: center, radians: RotationSense.radians(degrees, around: .y)) : nil
+        return showsMotion ? PreviewRotation(center: center, radians: RotationSense.radians(degrees, around: .y)) : nil
     }
 
     @discardableResult package func update(_ delta: Double, camera: CameraSnapshot, counterclockwise: Int? = nil, in editing: EditingSession) -> Bool {
         guard delta.isFinite, abs(delta) <= 3600, !ending else { return false }
+        let wasActive = active
         if !active {
             guard !editing.busy, !editing.retired, !editing.blockTransform.isRunning, editing.selectedEntity == nil,
                 editing.rotationAxes.contains(.y), editing.preview == nil || editing.preview?.isPlacement == true,
@@ -63,13 +69,14 @@ import WorldModel
             cancel()
             return false
         }
-        degrees = max(-360_000, min(360_000, degrees + delta * Double(sense)))
+        let previous = degrees
+        degrees = max(-360_000, min(360_000, previous + delta * Double(sense)))
         let next = Int((abs(degrees) + 1e-8) / 90) * (degrees < 0 ? -1 : 1)
         if next != snapped {
             snapped = next
             aligned?()
         }
-        invalidated?()
+        if !wasActive || showsMotion && degrees != previous { invalidated?() }
         return true
     }
 
@@ -120,7 +127,7 @@ import WorldModel
                     await editing.document.matches(prepared.edit)
                 else { return }
                 preview = render
-                invalidated?()
+                if showsMotion { invalidated?() }
             } catch is CancellationError {
             } catch {
                 if generation == ticket, active, !editing.retired, editing.selectionModel.targetVersion == version,
@@ -146,7 +153,9 @@ import WorldModel
         }
         if turns != snapped { aligned?() }
         ending = true
-        degrees = Double(turns) * 90
+        let target = Double(turns) * 90
+        let redraw = showsMotion && degrees != target
+        degrees = target
         editing.blockTransform.rotate(around: .y, quarters: turns, from: baseline, in: editing)
         editing.blockTransform.finish(in: editing)
         let ticket = generation
@@ -157,7 +166,7 @@ import WorldModel
             await editing.previewWork.wait()
             if generation == ticket { clear() }
         }
-        invalidated?()
+        if redraw { invalidated?() }
     }
 
     @discardableResult package func cancel() -> Bool {
@@ -167,6 +176,7 @@ import WorldModel
     }
 
     private func clear() {
+        let wasActive = active
         generation &+= 1
         preparing?.cancel()
         preparing = nil
@@ -177,7 +187,7 @@ import WorldModel
         ending = false
         degrees = 0
         editing = nil
-        invalidated?()
+        if wasActive { invalidated?() }
     }
 
     package func waitForPreview() async { await preparing?.value }

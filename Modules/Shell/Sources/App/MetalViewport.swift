@@ -254,7 +254,7 @@ private struct SceneBackdropState: Equatable {
             else { return }
             editing.blockTransform.mirror(around: axis, in: editing)
         }
-        trackpadRotation.invalidated = { [weak self] in self?.needsDisplay = true }
+        trackpadRotation.invalidated = { [weak self] in self?.surface.requestFrame() }
         trackpadRotation.aligned = { [weak self] in
             guard self?.window != nil else { return }
             NSHapticFeedbackManager.defaultPerformer.perform(.alignment, performanceTime: .now)
@@ -356,21 +356,23 @@ private struct SceneBackdropState: Equatable {
     }
 
     var frameActivity: MetalFrameActivity {
-        guard !session.closing, !session.maps.shown, !session.atlasShown, let editing = session.editing else { return .paused }
+        guard !session.closing, !session.maps.shown, !session.atlasShown else { return .paused }
+        let editing = session.editing
+        guard editing != nil || session.isJigsawWorkspace && session.renderer != nil else { return .paused }
         if session.isFlying || session.lookMode { return .interactive }
-        _ = editing.documentRevision
-        _ = editing.previewTicket
-        _ = editing.entityMotionOffset
-        _ = editing.presentedPreview?.generation
-        _ = editing.roomVolumeOverlay?.id
-        if editing.usesTerrainBrush {
-            _ = editing.terrainHoverInput
-            _ = editing.brushCursorTarget
-            _ = editing.terrainHoverOutline?.id
+        _ = editing?.documentRevision
+        _ = editing?.previewTicket
+        _ = editing?.entityMotionOffset
+        _ = editing?.presentedPreview?.generation
+        _ = editing?.roomVolumeOverlay?.id
+        if editing?.usesTerrainBrush == true {
+            _ = editing?.terrainHoverInput
+            _ = editing?.brushCursorTarget
+            _ = editing?.terrainHoverOutline?.id
         }
-        _ = editing.selection
-        _ = editing.schematicExpansion
-        _ = editing.structureBoundsEditor.draft
+        _ = editing?.selection
+        _ = editing?.schematicExpansion
+        _ = editing?.structureBoundsEditor.draft
         _ = session.scenePlayer.revision
         _ = session.effectPlayback.revision
         _ = session.sceneEnvironment
@@ -1100,7 +1102,7 @@ private struct SceneBackdropState: Equatable {
         case ViewportKey.faster: session.camera.speed = min(1024, session.camera.speed * 2)
         case ViewportKey.slower: session.camera.speed = max(4, session.camera.speed / 2)
         case ViewportKey.enter, ViewportKey.keypadEnter:
-            if session.input.canSelect {
+            if session.input.canSelect, !event.isARepeat {
                 if session.toolWorkspace == .bounds { session.editing?.applyStructureBounds() } else { EditorCommand.apply.perform(in: session) }
             }
         case ViewportKey.backspace, ViewportKey.delete:

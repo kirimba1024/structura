@@ -145,6 +145,44 @@ import XCTest
         }
     }
 
+    func testWheelAndPinchKeepTheVisibleAnchorThroughDragRelease() throws {
+        let wheel = try XCTUnwrap(MapInteraction.scroll(SIMD2(0, 10), precise: false, zoom: false))
+        let pinch = try XCTUnwrap(MapInteraction.magnify(1))
+        let translation = CGSize(width: 100, height: -50)
+        let dragOffset = SIMD2<Double>(translation.width / size.width, translation.height / size.height)
+        let anchor = SIMD2(0.15, 0.85)
+        let views: [(MapMode, OrthographicProjection)] = [(.surface, .top), (.slice, .north), (.projection, .west)]
+        for shown in [false, true] {
+            for (mode, projection) in views {
+                let maps = MapSession()
+                maps.update(position: camera, sideVisible: !shown)
+                maps.shown = shown
+                maps.mode = mode
+                maps.projection = projection
+                func region() -> MapViewRegion {
+                    shown ? maps.region(projection, size: size) : maps.miniRegion(at: camera, projection: projection, size: size)
+                }
+                func visible() -> MapViewRegion {
+                    let base = region()
+                    return MapViewRegion(center: base.panned(dragOffset), span: base.span, projection: projection, verticalSpan: base.verticalSpan)
+                }
+                let point = visible().position(anchor)
+                for motion in [wheel, pinch, .zoom(1e20)] {
+                    let previousSpan = region().span
+                    maps.scroll(motion, size: size, projection: projection, anchor: anchor, dragOffset: dragOffset)
+                    XCTAssertLessThan(region().span, previousSpan)
+                    for axis in 0..<3 { XCTAssertEqual(visible().position(anchor)[axis], point[axis], accuracy: 1e-8) }
+                }
+                let limit = region()
+                let beforeRelease = visible()
+                maps.scroll(pinch, size: size, projection: projection, anchor: anchor, dragOffset: dragOffset)
+                XCTAssertEqual(region(), limit)
+                maps.pan(translation, size: size, projection: projection)
+                XCTAssertEqual(region(), beforeRelease)
+            }
+        }
+    }
+
     func testRapidOutwardWheelBurstKeepsItsAnchorAndStopsWithoutMovingTheMap() throws {
         let wheel = try XCTUnwrap(MapInteraction.scroll(SIMD2(0, -120), precise: false, zoom: false))
         let anchor = SIMD2(0.93, 0.07)
