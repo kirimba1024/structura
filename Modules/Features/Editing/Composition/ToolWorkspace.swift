@@ -72,9 +72,7 @@ extension DocumentSession {
         guard WorkspaceCommand.findObjects.enabled(in: self), let editing else { return }
         if toolWorkspace == .search {
             revealSidePanels()
-        } else if editing.placement.pinnedCopy, editing.preview?.isPlacement == true, let presented = editing.presentedPreview,
-            presented.generation == editing.previewGeneration, presented.edit != nil, !presented.awaitingSurface
-        {
+        } else if editing.hasReadyPinnedPlacement {
             showWorkspace(.tools(.search), preservingPreview: true)
         } else {
             endEditorMode()

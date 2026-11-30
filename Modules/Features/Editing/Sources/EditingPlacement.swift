@@ -37,6 +37,11 @@ package struct PasteOptions: Equatable, Sendable {
 }
 
 extension EditingSession {
+    package var hasReadyPinnedPlacement: Bool {
+        guard placement.pinnedCopy, preview?.isPlacement == true, let presentedPreview else { return false }
+        return presentedPreview.generation == previewGeneration && presentedPreview.edit != nil && !presentedPreview.awaitingSurface
+    }
+
     func installStamp(_ stamp: StampPlacement) {
         placement.beginStamping(stamp)
         placement.options = PasteOptions(includeAir: stamp.includeAir)

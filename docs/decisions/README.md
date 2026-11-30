@@ -817,3 +817,4 @@
 | 0830 | [Ранние цвета Atlas приходят из разных частей мира](0830-atlas-first-colors-from-distributed-columns.md) | — |
 | 0831 | [Живые модели смотрят по сохранённому направлению Java](0831-native-living-entity-orientation.md) | — |
 | 0832 | [Кадр и точный результат при частом вводе](0832-current-scene-and-map-input.md) | — |
+| 0840 | [Осмотр готовой вставки и зум в кадрированную цель](0840-camera-navigation-keeps-placement-and-framing.md) | — |

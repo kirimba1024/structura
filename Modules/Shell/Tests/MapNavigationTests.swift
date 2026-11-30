@@ -74,6 +74,56 @@ import XCTest
         await session.shutdown()
     }
 
+    func testLocalMapKeepsReadyPinnedPasteThroughSearchAndUndo() async throws {
+        let world = try makeNavigationWorld()
+        defer { try? FileManager.default.removeItem(at: world) }
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", world.appendingPathComponent("draft").path]))
+        session.open(world, preparedMaterials: try TestResources.materials())
+        await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing)
+        let original = await editing.document.snapshot().stateDigest
+        session.setApplyImmediately(false)
+        let source = BlockPosition(x: 5, y: 15, z: 5)
+        editing.select(BlockSelection(source, source))
+        session.copySelection()
+        await editing.waitForAction()
+        session.pasteClipboard()
+        editing.setPlacementCoordinate(.y, to: 16)
+        await editing.previewWork.wait()
+        let preview = try XCTUnwrap(editing.presentedPreview)
+        let render = try XCTUnwrap(preview.render?.identity)
+        let position = try XCTUnwrap(preview.proposal.placement?.origin)
+        XCTAssertEqual(position.y, 16)
+        XCTAssertTrue(editing.hasReadyPinnedPlacement)
+
+        session.toggleMap()
+        XCTAssertEqual(session.destination, .map(nil))
+        XCTAssertTrue(editing.hasReadyPinnedPlacement)
+        session.toggleMap()
+        session.openSearch()
+        XCTAssertEqual(session.toolWorkspace, .search)
+        session.closeTools()
+
+        XCTAssertEqual(session.selectedPointerTool, .paint)
+        XCTAssertTrue(editing.hasReadyPinnedPlacement)
+        XCTAssertEqual(editing.previewGeneration, preview.generation)
+        XCTAssertEqual(editing.presentedPreview?.render?.identity, render)
+        XCTAssertEqual(editing.preview?.placement?.origin, position)
+        XCTAssertFalse(editing.previewWork.running)
+        XCTAssertTrue(EditorCommand.apply.enabled(in: session))
+        XCTAssertTrue(EditorCommand.cancel.enabled(in: session))
+        EditorCommand.apply.perform(in: session)
+        await editing.waitForAction()
+        let applied = await editing.document.snapshot().stateDigest
+        XCTAssertNotEqual(applied, original)
+        XCTAssertEqual(editing.statusModel.history.entries.count, 1)
+        editing.undo()
+        await editing.waitForAction()
+        let undone = await editing.document.snapshot().stateDigest
+        XCTAssertEqual(undone, original)
+        await session.shutdown()
+    }
+
     func testUnreadableTerrainDoesNotBecomeCachedEmptySurface() async throws {
         let fixture = try SurfaceNavigationFixture(useExternalWorld: false)
         defer { fixture.removeTemporaryWorld() }

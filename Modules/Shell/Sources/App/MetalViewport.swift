@@ -765,7 +765,9 @@ private struct SceneBackdropState: Equatable {
         if !input.canSelect {
             gizmo.cancelGesture()
             selectionHandles.cancelGesture()
-            if session.input.canSelect { session.freezePointerInput() }
+            if session.input.canSelect {
+                session.freezePointerInput(preservingPreview: session.editing?.hasReadyPinnedPlacement == true)
+            }
             selectionPress = nil
             session.editing?.cancelStroke()
             session.editing?.placement.freezePlacement()
@@ -1009,7 +1011,7 @@ private struct SceneBackdropState: Equatable {
         surface.interact()
         selectionContextPress = nil
         if cancelTransientInteraction() { return }
-        session.freezePointerInput()
+        session.freezePointerInput(preservingPreview: session.editing?.hasReadyPinnedPlacement == true)
         selectionPress = nil
         window?.makeFirstResponder(self)
         if session.cursorMode, let target = session.selectionActionsTarget {

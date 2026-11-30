@@ -52,9 +52,16 @@ struct FlightCamera {
         inputAt = time
     }
 
-    mutating func zoom(around center: SIMD3<Double>, factor: Double, time: Double) {
+    mutating func zoom(around center: SIMD3<Double>, factor: Double, time: Double, preservingDirection: Bool = false) {
         guard factor.isFinite, factor > 0 else { return }
-        let distance = min(4096, max(0.5, simd_length(position - center) * factor))
+        let offset = position - center
+        let currentDistance = simd_length(offset)
+        let distance = min(4096, max(0.5, currentDistance * factor))
+        if preservingDirection, currentDistance > 0 {
+            if distance != currentDistance { position = center + (offset / currentDistance) * distance }
+            inputAt = time
+            return
+        }
         orbit(around: center, dx: 0, dy: 0, time: time)
         position = center - SIMD3<Double>(forward) * distance
     }

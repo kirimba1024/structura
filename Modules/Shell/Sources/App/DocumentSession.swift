@@ -238,6 +238,15 @@ struct TerrainRequestGate {
         }
     }
     @ObservationIgnored private var pendingCameraTurn: (camera: FlightCamera, orbit: Bool)?
+    @ObservationIgnored private var framedZoom: FramedZoom?
+
+    private struct FramedZoom {
+        let point: SIMD3<Double>
+        let target: SelectionInspectorTarget
+        let previewGeneration: UInt64
+        var camera: CameraPresentation
+    }
+
     @ObservationIgnored private var workspace: DocumentWorkspace?
     var renderer: MetalRenderer? { workspace?.renderer }
     var coordinator: TerrainCoordinator? { workspace?.coordinator }
@@ -1227,7 +1236,8 @@ struct TerrainRequestGate {
         if isLocalWorkspace || workshop.isJigsawRoom, case .map = destination { return }
         if isLocalWorkspace || workshop.isJigsawRoom, case .atlas = destination { return }
         let historyNavigation = destination == .tools(.history) || self.destination == .tools(.history)
-        let keepsPreview = preservingPreview || historyNavigation
+        let keepsPinnedPlacement = if case .map = destination { editing?.hasReadyPinnedPlacement == true } else { false }
+        let keepsPreview = preservingPreview || historyNavigation || keepsPinnedPlacement
         if dataEditor?.id != destination.dataContextID {
             if dataEditor != nil || editing?.objectModel.dataInput.isDirty == true {
                 if !keepsPreview || editing?.canApplyPreview != true { editing?.cancel() }
@@ -1312,11 +1322,11 @@ struct TerrainRequestGate {
             return
         }
         if let player = scenePlayer.selected, let position = player.position {
-            goToObject(position + SIMD3(0, 0.9, 0), entity: scenePlayer.selectedEntity, playerID: player.id)
+            goToObject(position + SIMD3(0, 0.9, 0), entity: scenePlayer.selectedEntity, playerID: player.id, keepingZoomTarget: true)
             return
         }
         if editing.preview == nil, let entity = editing.selectedEntity {
-            goToObject(entity.position, entity: entity)
+            goToObject(entity.position, entity: entity, keepingZoomTarget: true)
             return
         }
         let virtual = editing.virtualStructure.flatMap { value in value.origin.map { value.value.selection(at: $0) } }
@@ -1342,7 +1352,7 @@ struct TerrainRequestGate {
                 ?? (editing.structure == nil ? nil : editing.documentBounds)
                 ?? editing.structure?.bounds
         else { return }
-        frame(box)
+        frame(box, keepingZoomTarget: true)
     }
 
     private func framingCandidates(for box: BlockSelection) -> [SelectionFraming.Candidate] {
@@ -1391,7 +1401,10 @@ struct TerrainRequestGate {
         return (left, right)
     }
 
-    private func frame(_ box: BlockSelection, target: Bool = false, playerID: String? = nil, searchNavigation: SearchResultNavigation? = nil) {
+    private func frame(
+        _ box: BlockSelection, target: Bool = false, playerID: String? = nil, searchNavigation: SearchResultNavigation? = nil,
+        keepingZoomTarget: Bool = false
+    ) {
         guard let editing else { return }
         let initialCamera = cameraPresentation
         let document = editing.document
@@ -1402,6 +1415,10 @@ struct TerrainRequestGate {
         let clipping = (clipMode, maps.projection, maps.slice)
         let revision = editing.documentRevision
         let playerRevision = scenePlayer.revision
+        let zoomTarget =
+            keepingZoomTarget && isIsolatedWorkspace && (hasSelection || editing.preview != nil)
+            ? SelectionInspectorTarget(editing: editing, player: scenePlayer.selected?.id) : nil
+        let previewGeneration = editing.previewGeneration
         let viewport = sceneViewportSize
         let (left, right) = framingInsets
         guard viewport.width - left - right > 0 else {
@@ -1419,6 +1436,7 @@ struct TerrainRequestGate {
                 let insets = framingInsets
                 return framing.accepts(ticket) && self.editing === editing && editing.selectionRequest == request && cameraPresentation == initialCamera
                     && editing.selectionModel.targetVersion == selectionVersion && editing.isolationMask == isolation
+                    && (zoomTarget == nil || editing.previewGeneration == previewGeneration)
                     && (clipMode, maps.projection, maps.slice) == clipping
                     && (playerID == nil || scenePlayer.revision == playerRevision && scenePlayer.selected?.id == playerID)
                     && (searchNavigation?.isCurrentResult(in: self, editing: editing) ?? true) && sceneViewportSize == viewport
@@ -1455,6 +1473,13 @@ struct TerrainRequestGate {
                 camera.yaw = atan2(-forward.x, forward.z) * 180 / Double.pi
                 camera.pitch = asin(-forward.y) * 180 / Double.pi
                 moveCamera(to: result.camera.position)
+                if let zoomTarget, result.cameraClear, result.visibleProbes > 0 {
+                    framedZoom = FramedZoom(
+                        point: (box.lower.vector + box.upper.vector + 1) / 2,
+                        target: zoomTarget, previewGeneration: previewGeneration, camera: cameraPresentation)
+                } else {
+                    framedZoom = nil
+                }
                 framingMessage = !result.cameraClear || result.visibleProbes < 5 ? unavailable : nil
             } catch is CancellationError { if framing.accepts(ticket) { framingMessage = nil } } catch {
                 guard current() else {
@@ -1525,7 +1550,16 @@ struct TerrainRequestGate {
         flushCameraTurn()
         guard factor.isFinite, factor > 0, let center = structureViewCenter else { return }
         cancelFraming()
-        camera.zoom(around: center, factor: factor, time: time)
+        if var zoom = framedZoom, let editing, zoom.camera == cameraPresentation, zoom.previewGeneration == editing.previewGeneration,
+            zoom.target == SelectionInspectorTarget(editing: editing, player: scenePlayer.selected?.id)
+        {
+            camera.zoom(around: zoom.point, factor: factor, time: time, preservingDirection: true)
+            zoom.camera = cameraPresentation
+            framedZoom = zoom
+        } else {
+            framedZoom = nil
+            camera.zoom(around: center, factor: factor, time: time)
+        }
     }
 
     func look(at block: BlockPosition, from projection: OrthographicProjection) {
@@ -1556,7 +1590,8 @@ struct TerrainRequestGate {
     }
 
     @discardableResult func goToObject(
-        _ point: SIMD3<Double>, entity: WorldEntity? = nil, playerID: String? = nil, searchNavigation: SearchResultNavigation? = nil
+        _ point: SIMD3<Double>, entity: WorldEntity? = nil, playerID: String? = nil, searchNavigation: SearchResultNavigation? = nil,
+        keepingZoomTarget: Bool = false
     ) -> Task<Void, Never>? {
         guard let cell = BlockPosition.containingIfValid(point), editing != nil else { return nil }
         sheet = nil
@@ -1568,7 +1603,7 @@ struct TerrainRequestGate {
         {
             bounds = BlockSelection(lower, upper)
         }
-        frame(bounds, target: true, playerID: playerID, searchNavigation: searchNavigation)
+        frame(bounds, target: true, playerID: playerID, searchNavigation: searchNavigation, keepingZoomTarget: keepingZoomTarget)
         return framing.task
     }
 

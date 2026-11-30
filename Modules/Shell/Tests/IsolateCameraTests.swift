@@ -97,6 +97,126 @@ import simd
         await parent.shutdown()
     }
 
+    func testRightDragKeepsTheReadyPinnedPasteThroughSearchAndCancel() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let original = await editing.document.snapshot().stateDigest
+        session.setApplyImmediately(false)
+        let source = BlockPosition(x: 5, y: 1, z: 5)
+        editing.select(BlockSelection(source, source))
+        session.copySelection()
+        await editing.waitForAction()
+        session.pasteClipboard()
+        editing.setPlacementCoordinate(.x, to: 8)
+        await editing.previewWork.wait()
+        let preview = try XCTUnwrap(editing.presentedPreview)
+        let render = try XCTUnwrap(preview.render?.identity)
+        let position = try XCTUnwrap(preview.proposal.placement?.origin)
+        XCTAssertEqual(position.x, 8)
+        XCTAssertTrue(editing.hasReadyPinnedPlacement)
+
+        let viewport = MetalViewport(session: session)
+        let window = OrbitInputWindow(contentRect: CGRect(x: 0, y: 0, width: 240, height: 180), styleMask: [.borderless], backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = viewport
+        window.makeFirstResponder(viewport)
+        defer {
+            window.contentView = nil
+            window.close()
+        }
+        viewport.updateInput(modifiers: [])
+        let camera = session.cameraPresentation
+        viewport.rightMouseDown(with: try mouse(.rightMouseDown, at: CGPoint(x: 100, y: 90), in: window))
+        XCTAssertTrue(session.lookMode)
+        let drag = try XCTUnwrap(
+            CGEvent(mouseEventSource: nil, mouseType: .rightMouseDragged, mouseCursorPosition: CGPoint(x: 140, y: 90), mouseButton: .right))
+        drag.setDoubleValueField(.mouseEventDeltaX, value: 20)
+        viewport.rightMouseDragged(with: try XCTUnwrap(NSEvent(cgEvent: drag)))
+        viewport.rightMouseUp(with: try mouse(.rightMouseUp, at: CGPoint(x: 140, y: 90), in: window))
+        XCTAssertNotEqual(session.cameraPresentation, camera)
+        XCTAssertTrue(editing.hasReadyPinnedPlacement)
+        session.openSearch()
+        XCTAssertEqual(session.toolWorkspace, .search)
+        session.closeTools()
+
+        XCTAssertEqual(session.selectedPointerTool, .paint)
+        XCTAssertTrue(editing.hasReadyPinnedPlacement)
+        XCTAssertEqual(editing.previewGeneration, preview.generation)
+        XCTAssertEqual(editing.presentedPreview?.render?.identity, render)
+        XCTAssertEqual(editing.preview?.placement?.origin, position)
+        XCTAssertFalse(editing.previewWork.running)
+        XCTAssertTrue(EditorCommand.apply.enabled(in: session))
+        XCTAssertTrue(EditorCommand.cancel.enabled(in: session))
+        EditorCommand.cancel.perform(in: session)
+        await editing.waitForAction()
+        let cancelled = await editing.document.snapshot().stateDigest
+        XCTAssertEqual(cancelled, original)
+        XCTAssertNil(editing.preview)
+        await session.shutdown()
+    }
+
+    func testZoomKeepsTheFramedDetailAwayFromTheSelectionPanelInIsolate() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let parent = fixture.session
+        let source = try XCTUnwrap(parent.editing)
+        source.select(fixture.value.selection(at: .zero))
+        parent.isolateSelection()
+        await parent.workshop.waitUntilReady()
+        let session = try XCTUnwrap(parent.workshop.activeEditor)
+        let editing = try XCTUnwrap(session.editing)
+        let bounds = try XCTUnwrap(editing.documentBounds)
+        let roomCenter = (bounds.lower.vector + bounds.upper.vector + 1) / 2
+        let detail = BlockPosition(x: 29, y: 0, z: 4)
+        let detailCenter = detail.vector + 0.5
+        editing.select(BlockSelection(detail, detail))
+        await editing.waitForSelection()
+        let size = CGSize(width: 1040, height: 480)
+        session.sceneViewportSize = size
+        session.sceneOverlayFrames = ["overlay.selection.model": CGRect(x: 780, y: 8, width: 252, height: 130)]
+        session.frameSelection()
+        await session.waitForFraming()
+
+        func projectedDetail() throws -> SIMD2<Float> {
+            let view = CameraSnapshot(position: session.camera.position, forward: session.camera.forward, aspect: Float(size.width / size.height), inputAt: nil)
+            return try XCTUnwrap(view.project(detailCenter))
+        }
+        let framedPoint = try projectedDetail()
+        let framed = session.cameraPresentation
+        let framedDistance = simd_length(framed.position - detailCenter)
+        let original = await editing.document.snapshot().stateDigest
+        XCTAssertLessThan(framedPoint.x, -0.1)
+        let viewport = MetalViewport(session: session)
+        let scroll = try XCTUnwrap(CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: 1, wheel2: 0, wheel3: 0))
+        viewport.scrollWheel(with: try XCTUnwrap(NSEvent(cgEvent: scroll)))
+        let nearDistance = simd_length(session.camera.position - detailCenter)
+        XCTAssertLessThan(nearDistance, framedDistance)
+        let nearPoint = try projectedDetail()
+        XCTAssertEqual(nearPoint.x, framedPoint.x, accuracy: 0.0001)
+        XCTAssertEqual(nearPoint.y, framedPoint.y, accuracy: 0.0001)
+
+        session.zoomStructure(factor: 1.25)
+        XCTAssertGreaterThan(simd_length(session.camera.position - detailCenter), nearDistance)
+        let farPoint = try projectedDetail()
+        XCTAssertEqual(farPoint.x, framedPoint.x, accuracy: 0.0001)
+        XCTAssertEqual(farPoint.y, framedPoint.y, accuracy: 0.0001)
+        XCTAssertEqual(session.camera.yaw, framed.yaw)
+        XCTAssertEqual(session.camera.pitch, framed.pitch)
+        XCTAssertFalse(session.framing.running)
+
+        editing.clear()
+        let roomDistance = simd_length(session.camera.position - roomCenter)
+        session.zoomStructure(factor: 1.25)
+        XCTAssertEqual(simd_length(session.camera.position - roomCenter), roomDistance * 1.25, accuracy: 0.001)
+        let after = await editing.document.snapshot().stateDigest
+        XCTAssertEqual(after, original)
+        await parent.shutdown()
+    }
+
     func testNativeProjectionDragPansAnEnlargedImageAndWheelAndFitStillWork() throws {
         let context = try XCTUnwrap(
             CGContext(
