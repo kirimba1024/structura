@@ -204,7 +204,7 @@ final class NativeOperationsTests: XCTestCase {
         }
         let usdz = try export("Stone.usdz")
         XCTAssertEqual(usdz.files.map(\.lastPathComponent), ["Stone.usdz"])
-        XCTAssertEqual(usdz.warnings, ["Simplified block models: minecraft:stone"])
+        XCTAssertEqual(usdz.warnings, ["Simplified block models: \(TerrainPacket.unverifiedLightingIssue), minecraft:stone"])
         XCTAssertThrowsError(try export("Strict.usdz", strict: true)) { XCTAssertTrue($0.localizedDescription.contains("approximate")) }
         let package = try ZipArchive(url: folder.appendingPathComponent("Stone.usdz"))
         XCTAssertNotNil(try package.read(FileManager.default.isExecutableFile(atPath: "/usr/bin/usdcat") ? "model.usdc" : "model.usda"))

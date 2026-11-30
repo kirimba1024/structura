@@ -540,6 +540,7 @@ import simd
         let point = BlockPosition(x: 1, y: 1, z: 1)
         _ = try await fixture.document.fill(BlockSelection(point, point), with: BlockState(name: "minecraft:gold_block", properties: [:]), id: UUID())
         let editing = fixture.editing
+        await editing.refreshStatus()
         editing.brushModel.pointerTool = .paint
         editing.brushModel.brushRadius = 0
         editing.brushModel.applyImmediately = false
@@ -547,6 +548,7 @@ import simd
         editing.beginStroke(fixture.ray(18))
         let pending = Task { await editing.waitForStroke() }
         await fulfillment(of: [began], timeout: 3)
+        XCTAssertFalse(editing.canNavigateHistory)
         editing.restoreHistory(to: 0)
         await editing.waitForAction()
         let beforeRelease = await fixture.document.status()

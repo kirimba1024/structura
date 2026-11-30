@@ -107,19 +107,124 @@
       }
     ]
   },
-  "previousFailuresAwaitingFollowUp": [
-    {
-      "test": "BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible",
-      "initialLocation": "BlockRotationWorkflowTests.swift:426"
-    },
-    {
-      "test": "CacheTests/testSavedLightAndEntityMarkersKeepTheirPersistentRepresentation",
-      "initialLocation": "CacheTests.swift:226"
-    },
-    {
-      "test": "ChangedFilesTests/testFilesCopiesAcceptedPathsDuringApplyAndRefreshesAfterTheNextSave",
-      "initialLocation": "ChangedFilesTests.swift:146"
-    },
+  "recheckOnPublishedMain": {
+    "id": "20261130T070737.425778Z-7c6bbe",
+    "runnerPID": 24427,
+    "head": "a64e6eba1195c9b20cc070bdfef80e055463fde9",
+    "sourceSHA256": "a463e1e14a6fb782a8634570bba5f164cacef639b15fdbcb0293a7651e088d6d",
+    "command": "./dev test followed by the 78 original identifiers in testContractFollowUp.previousFailuresNowPassing and remainingConfirmedFailures",
+    "passed": 0,
+    "failed": 78,
+    "skipped": 0
+  },
+  "testContractFollowUp": {
+    "id": "20261130T072014.029191Z-10efd1",
+    "runnerPID": 25799,
+    "baseHead": "a64e6eba1195c9b20cc070bdfef80e055463fde9",
+    "sourceSHA256": "f35e2ea4cfc7b524c716e6f504878bd290540e6e4bf368c8cb53767fdc4337db",
+    "command": "./dev test CursorFollowTests FiniteSceneRayTests PlacementSurfaceHandoffTests ShapedTransformTests DashedEdgeRenderingTests MapColumnVolumeTests BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible CacheTests/testSavedLightAndEntityMarkersKeepTheirPersistentRepresentation ChangedFilesTests/testFilesCopiesAcceptedPathsDuringApplyAndRefreshesAfterTheNextSave ExplicitSavingTests/testApplyModeWaitsForAnExistingPreviewAndKeepsAcceptedChangesSeparateFromSaving ExplicitSavingTests/testClosingUnacceptedObjectFieldsKeepsTheAcceptedEditSaveable GeometryPreparationTests/testQueuedPreparationRechecksTheBudgetBeforeAllocating GestureCompletionTests/testHistoryCannotChangeWhileABrushTargetIsPending MapSessionTests/testMiniSurfacePicksItsReadyFrameAndKeepsItAfterClosingTheExpandedMap MirrorPlacementTests/testRejectedMirrorKeepsTheReadyStampAndNewClipboardRejectsALateTransform ModelTests/testMultipartNestedConditionsAndStateVariants NativeOperationsTests/testModelExportWritesTheChosenFormatOnly NativeWorkspaceToolbarTests/testAttachmentFollowsTheHostedWorkspaceAndRemovesItsChrome NativeWorkspaceToolbarTests/testJigsawRemovesEditingCommandsAndRetainedOverflowStaysRetiredAfterReturning PlacementBodyTests/testMoveBodyFollowsTheDestinationWithAFixedSourceAndPreservesTypedDataThroughUndoRedo",
+    "passed": 42,
+    "failed": 0,
+    "skipped": 0,
+    "previousFailuresNowPassing": [
+      {
+        "test": "BlockRotationWorkflowTests/testSingleBlockRingPreviewCancelApplyAndUndoKeepTheBlockVisible",
+        "initialLocation": "BlockRotationWorkflowTests.swift:426"
+      },
+      {
+        "test": "CacheTests/testSavedLightAndEntityMarkersKeepTheirPersistentRepresentation",
+        "initialLocation": "CacheTests.swift:226"
+      },
+      {
+        "test": "ChangedFilesTests/testFilesCopiesAcceptedPathsDuringApplyAndRefreshesAfterTheNextSave",
+        "initialLocation": "ChangedFilesTests.swift:146"
+      },
+      {
+        "test": "CursorFollowTests/testAnExplicitClickKeepsItsRayDespiteLaterPointerMotion",
+        "initialLocation": "CursorFollowTests.swift:85"
+      },
+      {
+        "test": "CursorFollowTests/testTransformRetainsTheUnconfirmedRayAndRejectsTheOldPlane",
+        "initialLocation": "CursorFollowTests.swift:206"
+      },
+      {
+        "test": "DashedEdgeRenderingTests/testDashPeriodSurvivesSlopeAndTranslationAcrossEveryVertexPath",
+        "initialLocation": "DashedEdgeRenderingTests.swift:24",
+        "passingTest": "DashedEdgeRenderingTests/testEdgePatternsSurviveSlopeAndTranslationAcrossEveryVertexPath"
+      },
+      {
+        "test": "DashedEdgeRenderingTests/testPerspectiveClippingAndFilledSelectionRemainValid",
+        "initialLocation": "DashedEdgeRenderingTests.swift:43"
+      },
+      {
+        "test": "ExplicitSavingTests/testApplyModeChangesKeepExistingPreviewAndAcceptedChangesSeparateFromSaving",
+        "initialLocation": "ExplicitSavingTests.swift:72",
+        "passingTest": "ExplicitSavingTests/testApplyModeWaitsForAnExistingPreviewAndKeepsAcceptedChangesSeparateFromSaving"
+      },
+      {
+        "test": "ExplicitSavingTests/testPendingObjectFieldsPreventSaveWithoutLosingAcceptedEditsOrDrafts",
+        "initialLocation": "ExplicitSavingTests.swift:166",
+        "passingTest": "ExplicitSavingTests/testClosingUnacceptedObjectFieldsKeepsTheAcceptedEditSaveable"
+      },
+      {
+        "test": "FiniteSceneRayTests/testIsolateMissesAndRecoveryLeaveTheSourceDocumentUnchanged",
+        "initialLocation": "FiniteSceneRayTests.swift:149"
+      },
+      {
+        "test": "FiniteSceneRayTests/testStandaloneStructureMissesClearSelectionAndHoverWithoutInventingColumns",
+        "initialLocation": "FiniteSceneRayTests.swift:149"
+      },
+      {
+        "test": "GeometryPreparationTests/testQueuedPreparationRechecksTheBudgetBeforeAllocating",
+        "initialLocation": "GeometryPreparationTests.swift:166"
+      },
+      {
+        "test": "GestureCompletionTests/testHistoryCannotChangeWhileABrushTargetIsPending",
+        "initialLocation": "GestureCompletionTests.swift:568"
+      },
+      {
+        "test": "MapColumnVolumeTests/testCartographySurvivesTerrainEvictionWithoutAnvilDecodeAndRejectsOldSource",
+        "initialLocation": "MapColumnVolumeTests.swift:122"
+      },
+      {
+        "test": "MapColumnVolumeTests/testConfiguringCartographyAfterTerrainReadCachesTheBase",
+        "initialLocation": "MapColumnVolumeTests.swift:146"
+      },
+      {
+        "test": "MapSessionTests/testMiniSurfacePicksItsReadyFrameAndKeepsItAfterClosingTheExpandedMap",
+        "initialLocation": "MapSessionTests.swift:44"
+      },
+      {
+        "test": "MirrorPlacementTests/testRejectedMirrorKeepsTheReadyStampAndNewClipboardRejectsALateTransform",
+        "initialLocation": "MirrorPlacementTests.swift:131"
+      },
+      {
+        "test": "ModelTests/testMultipartNestedConditionsAndStateVariants",
+        "initialLocation": "ModelTests.swift:62"
+      },
+      {
+        "test": "NativeOperationsTests/testModelExportWritesTheChosenFormatOnly",
+        "initialLocation": "NativeOperationsTests.swift:207"
+      },
+      {
+        "test": "NativeWorkspaceToolbarTests/testAttachmentFollowsTheHostedWorkspaceAndRemovesItsChrome",
+        "initialLocation": "NativeWorkspaceToolbarTests.swift:152"
+      },
+      {
+        "test": "NativeWorkspaceToolbarTests/testJigsawRemovesEditingCommandsAndRetainedOverflowStaysRetiredAfterReturning",
+        "initialLocation": "NativeWorkspaceToolbarTests.swift:321"
+      },
+      {
+        "test": "PlacementBodyTests/testMoveBodyFollowsTheDestinationWithAFixedSourceAndPreservesTypedDataThroughUndoRedo",
+        "initialLocation": "PlacementBodyTests.swift:250"
+      },
+      {
+        "test": "ShapedTransformTests/testBodyMaskKeepsShapeThicknessAndCellsDuringHeldReadsAndContextRefresh",
+        "initialLocation": "ShapedTransformTests.swift:119"
+      }
+    ]
+  },
+  "remainingConfirmedFailures": [
     {
       "test": "CompactPaintContextTests/testCatalogKeepsItsStartWhenContentChangesWithoutOpeningSelectionOrNumericFields",
       "initialLocation": "CompactPaintContextTests.swift:219"
@@ -127,22 +232,6 @@
     {
       "test": "CompactPaintContextTests/testShapeSettingsAndConditionsChangeOnlyTheSpaceBelowTheCatalog",
       "initialLocation": "CompactPaintContextTests.swift:219"
-    },
-    {
-      "test": "CursorFollowTests/testAnExplicitClickKeepsItsRayDespiteLaterPointerMotion",
-      "initialLocation": "CursorFollowTests.swift:85"
-    },
-    {
-      "test": "CursorFollowTests/testTransformRetainsTheUnconfirmedRayAndRejectsTheOldPlane",
-      "initialLocation": "CursorFollowTests.swift:206"
-    },
-    {
-      "test": "DashedEdgeRenderingTests/testDashPeriodSurvivesSlopeAndTranslationAcrossEveryVertexPath",
-      "initialLocation": "DashedEdgeRenderingTests.swift:24"
-    },
-    {
-      "test": "DashedEdgeRenderingTests/testPerspectiveClippingAndFilledSelectionRemainValid",
-      "initialLocation": "DashedEdgeRenderingTests.swift:43"
     },
     {
       "test": "DataEntryBoundaryTests/testInspectorAndPropertiesKeepTheSameInventoryDraftWithoutAcceptingInput",
@@ -207,30 +296,6 @@
     {
       "test": "EvictedPlayerHistoryTests/testExternalTypedChangeMissingFileAndReadFailureLeaveOtherHistoryUntouched",
       "initialLocation": "EvictedPlayerHistoryTests.swift:164"
-    },
-    {
-      "test": "ExplicitSavingTests/testApplyModeChangesKeepExistingPreviewAndAcceptedChangesSeparateFromSaving",
-      "initialLocation": "ExplicitSavingTests.swift:72"
-    },
-    {
-      "test": "ExplicitSavingTests/testPendingObjectFieldsPreventSaveWithoutLosingAcceptedEditsOrDrafts",
-      "initialLocation": "ExplicitSavingTests.swift:166"
-    },
-    {
-      "test": "FiniteSceneRayTests/testIsolateMissesAndRecoveryLeaveTheSourceDocumentUnchanged",
-      "initialLocation": "FiniteSceneRayTests.swift:149"
-    },
-    {
-      "test": "FiniteSceneRayTests/testStandaloneStructureMissesClearSelectionAndHoverWithoutInventingColumns",
-      "initialLocation": "FiniteSceneRayTests.swift:149"
-    },
-    {
-      "test": "GeometryPreparationTests/testQueuedPreparationRechecksTheBudgetBeforeAllocating",
-      "initialLocation": "GeometryPreparationTests.swift:166"
-    },
-    {
-      "test": "GestureCompletionTests/testHistoryCannotChangeWhileABrushTargetIsPending",
-      "initialLocation": "GestureCompletionTests.swift:568"
     },
     {
       "test": "GrassLayerTests/testGlassOnACutoutBoundaryDoesNotDarkenTheOpaqueTexels",
@@ -333,52 +398,16 @@
       "initialLocation": "IsolatedStructureTests.swift:170"
     },
     {
-      "test": "MapColumnVolumeTests/testCartographySurvivesTerrainEvictionWithoutAnvilDecodeAndRejectsOldSource",
-      "initialLocation": "MapColumnVolumeTests.swift:122"
-    },
-    {
-      "test": "MapColumnVolumeTests/testConfiguringCartographyAfterTerrainReadCachesTheBase",
-      "initialLocation": "MapColumnVolumeTests.swift:146"
-    },
-    {
       "test": "MapFlightMeasurementsTests/testProjectionBlockStepsKeepKnownSurfaceAndReuseReadTerrain",
       "initialLocation": "MapFlightMeasurementsTests.swift:76"
-    },
-    {
-      "test": "MapSessionTests/testMiniSurfacePicksItsReadyFrameAndKeepsItAfterClosingTheExpandedMap",
-      "initialLocation": "MapSessionTests.swift:44"
-    },
-    {
-      "test": "MirrorPlacementTests/testRejectedMirrorKeepsTheReadyStampAndNewClipboardRejectsALateTransform",
-      "initialLocation": "MirrorPlacementTests.swift:131"
-    },
-    {
-      "test": "ModelTests/testMultipartNestedConditionsAndStateVariants",
-      "initialLocation": "ModelTests.swift:62"
     },
     {
       "test": "NBTTreeEditingTests/testPendingFieldSurvivesAnotherTargetAndApplyCreatesOneSavedUndo",
       "initialLocation": "NBTTreeEditingTests.swift:95"
     },
     {
-      "test": "NativeOperationsTests/testModelExportWritesTheChosenFormatOnly",
-      "initialLocation": "NativeOperationsTests.swift:207"
-    },
-    {
-      "test": "NativeWorkspaceToolbarTests/testAttachmentFollowsTheHostedWorkspaceAndRemovesItsChrome",
-      "initialLocation": "NativeWorkspaceToolbarTests.swift:152"
-    },
-    {
-      "test": "NativeWorkspaceToolbarTests/testJigsawRemovesEditingCommandsAndRetainedOverflowStaysRetiredAfterReturning",
-      "initialLocation": "NativeWorkspaceToolbarTests.swift:321"
-    },
-    {
       "test": "OpenReplacementTests/testFailedAndCancelledReplacementKeepUnsavedPlayerDrafts",
       "initialLocation": "OpenReplacementTests.swift:153"
-    },
-    {
-      "test": "PlacementBodyTests/testMoveBodyFollowsTheDestinationWithAFixedSourceAndPreservesTypedDataThroughUndoRedo",
-      "initialLocation": "PlacementBodyTests.swift:250"
     },
     {
       "test": "ReplacementFormInterfaceTests/testReturnToPendingWorkKeepsItsFormAndIsolateEscapeClearsBeforeReturning",
@@ -415,10 +444,6 @@
     {
       "test": "SessionOwnershipTests/testLateNBTPreparationCannotPublishAfterLeavingItsContext",
       "initialLocation": "SessionOwnershipTests.swift:195"
-    },
-    {
-      "test": "ShapedTransformTests/testBodyMaskKeepsShapeThicknessAndCellsDuringHeldReadsAndContextRefresh",
-      "initialLocation": "ShapedTransformTests.swift:119"
     }
   ]
 }

@@ -162,8 +162,8 @@ final class GeometryPreparationTests: XCTestCase {
         do {
             _ = try await queued.value
             XCTFail("Queued preparation must respect the budget after preceding replacements")
-        } catch {
-            XCTAssertTrue(error.localizedDescription.contains("GPU memory budget"))
+        } catch WorldError.invalid(let message) {
+            XCTAssertTrue(message.contains("memory budget"), message)
         }
         XCTAssertEqual(allocations.withLock { $0 }, 0)
         let bytes = await renderer.bytes

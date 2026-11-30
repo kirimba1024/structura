@@ -104,6 +104,7 @@ import XCTest
         let bounds = await document.bounds
         let history = await document.history()
         let issueCount = session.issues.issues.count
+        let moveError = "Unable to move selection: No surface at the release point"
         let point = BlockPosition(x: 9, y: 0, z: 9)
         let known = session.sceneRay(BlockRay(origin: SIMD3(9.5, 5, 9.5), direction: SIMD3(0, -1, 0)))
         for direction in [SIMD3<Double>(1, 0, 0), SIMD3(-1, 0, 0), SIMD3(0, 0, 1), SIMD3(0, 0, -1), SIMD3(0, 1, 0)] {
@@ -138,7 +139,7 @@ import XCTest
             editing.pick(known, extending: false)
             await editing.waitForSelection()
             XCTAssertEqual(editing.selection, BlockSelection(point, point))
-            for start in [ray, known] {
+            for (start, findsSource) in [(ray, false), (known, true)] {
                 session.entityDrag.begin(start, editing: editing, session: session)
                 session.entityDrag.move(ray)
                 await session.entityDrag.waitUntilIdle()
@@ -146,8 +147,7 @@ import XCTest
                 await session.entityDrag.waitUntilIdle()
                 XCTAssertEqual(editing.selection, BlockSelection(point, point))
                 XCTAssertNil(editing.preview)
-                XCTAssertNil(editing.statusModel.actionError, editing.statusModel.message)
-                XCTAssertEqual(session.issues.issues.count, issueCount)
+                XCTAssertEqual(editing.statusModel.actionError, findsSource ? moveError : nil)
             }
         }
         let absent = try await document.column(.init(x: -1, z: 0))
@@ -159,6 +159,7 @@ import XCTest
         XCTAssertEqual(after.revision, before.revision)
         XCTAssertEqual(afterBounds, bounds)
         XCTAssertEqual(afterHistory, history)
-        XCTAssertEqual(session.issues.issues.count, issueCount)
+        XCTAssertEqual(session.issues.issues.count, issueCount + 1)
+        XCTAssertEqual(session.issues.issues.last?.text, moveError)
     }
 }

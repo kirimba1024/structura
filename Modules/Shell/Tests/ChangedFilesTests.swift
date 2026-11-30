@@ -143,7 +143,7 @@ final class ChangedFilesTests: XCTestCase {
         for title in ["Copy list", "Copy paths"] {
             XCTAssertFalse(try XCTUnwrap(hint(title, in: host)).contains("\nUnavailable:"))
         }
-        XCTAssertTrue(try XCTUnwrap(hint("Export 3D model", in: host)).contains("\nUnavailable:"))
+        XCTAssertNil(hint("Export 3D model", in: host))
         XCTAssertTrue(editing.busy)
 
         let prefix = "Folder: \(fixture.world.resolvingSymlinksInPath().path)\n\nWritten files:\n"

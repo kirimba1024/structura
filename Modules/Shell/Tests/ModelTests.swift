@@ -51,7 +51,7 @@ final class ModelTests: XCTestCase {
             {"multipart":[{"apply":{"model":"block/cube"}},
             {"when":{"OR":[{"north":"true"},{"AND":[{"east":"true"},{"waterlogged":"false"}]}]},"apply":{"model":"block/cube","y":90}}]}
             """,
-            "variant": "{\"variants\":{\"\":{\"model\":\"block/cube\"},\"snowy=true\":{\"model\":\"block/snow\"}}}",
+            "variant": "{\"variants\":{\"snowy=false\":{\"model\":\"block/cube\"},\"snowy=true\":{\"model\":\"block/snow\"}}}",
         ]
         let materials = try library(states: states, models: ["cube": cube, "snow": "{\"parent\":\"block/cube\",\"textures\":{\"all\":\"block/snow\"}}"])
         func count(_ props: [String: String]) -> Int? { materials.models?.groups(for: BlockState(name: "minecraft:fence", properties: props))?.count }
@@ -62,6 +62,9 @@ final class ModelTests: XCTestCase {
         let variants = try XCTUnwrap(materials.models?.groups(for: BlockState(name: "minecraft:variant", properties: ["snowy": "true"])))
         XCTAssertEqual(variants.count, 1)
         XCTAssertEqual(variants[0].choices[0].model.faces[0].texture, 2)
+        let clear = try XCTUnwrap(materials.models?.groups(for: BlockState(name: "minecraft:variant", properties: ["snowy": "false"])))
+        XCTAssertEqual(clear.count, 1)
+        XCTAssertEqual(clear[0].choices[0].model.faces[0].texture, 1)
     }
 
     func testHalfBlockDoesNotHideUncoveredNeighborFace() throws {

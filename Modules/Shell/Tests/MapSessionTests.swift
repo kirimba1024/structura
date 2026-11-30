@@ -41,7 +41,7 @@ import XCTest
         await maps.waitUntilIdle()
         let diagnostics = try JSONDecoder().decode(MapDiagnostics.self, from: await maps.diagnostics())
         XCTAssertEqual(diagnostics.expanded?.published, 1)
-        XCTAssertEqual(maps.frame?.revision, mini.revision)
+        XCTAssertEqual(maps.frame?.documentRevision, mini.documentRevision)
         XCTAssertEqual(maps.frame?.renderID, mini.renderID)
         XCTAssertEqual(maps.exactPosition(in: mini, x: unit.x, z: unit.y), point)
         await maps.retire().value

@@ -15,7 +15,7 @@ import XCTest
     let allocations = PlacementBodyProbe()
     let reads = BrushPathPreviewCounter()
 
-    init(gate: BrushPathReadGate? = nil, unavailable: Set<ColumnAddress> = []) throws {
+    init(gate: BrushPathReadGate? = nil, unavailable: Set<ColumnAddress> = [], immediate: Bool = false) throws {
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let allocations = allocations
         let reads = reads
@@ -47,6 +47,7 @@ import XCTest
             }
         ) { _ in }
         editing.exportMaterials = materials
+        editing.setApplyImmediately(immediate)
         editing.retainClipboard(
             BlockClipboard(
                 dataVersion: 3955, size: SIMD3(43, 22, 28), palette: [.air, .init(name: "minecraft:stone", properties: [:])],

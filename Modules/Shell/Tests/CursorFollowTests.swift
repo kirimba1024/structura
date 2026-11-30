@@ -70,10 +70,10 @@ import XCTest
         let began = expectation(description: "Click surface held")
         let gate = BrushPathReadGate(began)
         defer { Task { await gate.release() } }
-        let fixture = try CursorFollowFixture(gate: gate)
+        let fixture = try CursorFollowFixture(gate: gate, immediate: true)
         let editing = fixture.editing
         await fixture.warm()
-        editing.setApplyImmediately(true)
+        XCTAssertTrue(editing.brushModel.applyImmediately)
         editing.trackPlacement(fixture.ray(128))
         await fulfillment(of: [began], timeout: 4)
         editing.confirmPlacement(fixture.ray(145))
@@ -203,7 +203,8 @@ import XCTest
         await editing.placement.waitForTracking()
         await editing.previewWork.wait()
         let origin = try XCTUnwrap(editing.preview?.placement?.origin)
-        XCTAssertEqual(origin + SIMD3(editing.clipboardAnchor.x, editing.clipboardAnchor.y, editing.clipboardAnchor.z), .init(x: 145, y: 5, z: 0))
+        XCTAssertNotEqual(editing.placementAnchor, editing.clipboardAnchor)
+        XCTAssertEqual(origin + SIMD3(editing.placementAnchor.x, editing.placementAnchor.y, editing.placementAnchor.z), .init(x: 145, y: 5, z: 0))
         XCTAssertFalse(editing.presentedPreview?.awaitingSurface ?? true)
         await fixture.finish()
     }

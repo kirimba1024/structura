@@ -424,7 +424,7 @@ import simd
     }
     func apply() async {
         XCTAssertTrue(
-            editing.canApplyPreview || editing.previewFailure?.hasPrefix("No blocks would change") == true,
+            editing.canApplyPreview || editing.previewHasNoChanges,
             editing.statusModel.message + " · " + editing.previewDetail + " · " + (editing.previewFailure ?? ""))
         editing.apply()
         await editing.waitForAction()

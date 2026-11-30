@@ -6,7 +6,7 @@ import XCTest
 import simd
 
 final class DashedEdgeRenderingTests: XCTestCase {
-    func testDashPeriodSurvivesSlopeAndTranslationAcrossEveryVertexPath() throws {
+    func testEdgePatternsSurviveSlopeAndTranslationAcrossEveryVertexPath() throws {
         let canvas = try Canvas()
         for path in ["outlineVertex", "selectionVertex", "guideVertex"] {
             for angle in [0, .pi / 4, -.pi / 4, .pi / 2] as [Float] {
@@ -18,10 +18,7 @@ final class DashedEdgeRenderingTests: XCTestCase {
                     let upper = SIMD3<Float>(0.5, 0, 1) + offset
                     let camera = camera(right: right, up: up)
                     let image = try canvas.draw(path, camera: camera, lower: lower, upper: upper)
-                    let padding: Float = path == "outlineVertex" ? 0.003 : 0
-                    let first = lower - SIMD3(repeating: padding)
-                    let last = upper + SIMD3(padding, -padding, -padding)
-                    assertPattern(image, start: screen(first, camera), end: screen(last, camera), message: "\(path), \(angle), \(shift)")
+                    assertPattern(image, start: screen(lower, camera), end: screen(upper, camera), path: path, message: "\(angle), \(shift)")
                 }
             }
         }
@@ -39,10 +36,7 @@ final class DashedEdgeRenderingTests: XCTestCase {
             let lower = SIMD3<Float>(-0.5, 0, 1)
             let upper = SIMD3<Float>(0.5, 0, 1)
             let image = try canvas.draw(path, camera: perspective, lower: lower, upper: upper)
-            let padding: Float = path == "outlineVertex" ? 0.003 : 0
-            assertPattern(
-                image, start: screen(lower - SIMD3(repeating: padding), perspective),
-                end: screen(upper + SIMD3(padding, -padding, -padding), perspective), message: "perspective \(path)")
+            assertPattern(image, start: screen(lower, perspective), end: screen(upper, perspective), path: path, message: "perspective")
             let clipped = try canvas.draw(path, camera: perspective, lower: .init(-0.5, 0, 0.05), upper: .init(0.5, 0, 0.05))
             XCTAssertGreaterThan(stride(from: 3, to: clipped.count, by: 4).filter { clipped[$0] > 0 }.count, 3, path)
             let hidden = try canvas.draw(path, camera: perspective, lower: .init(-0.5, 0, -1), upper: .init(0.5, 0, -1))
@@ -72,7 +66,9 @@ final class DashedEdgeRenderingTests: XCTestCase {
         return .init(64 + x * camera.projection.x / depth * 64, 64 - y * camera.projection.y / depth * 64)
     }
 
-    private func assertPattern(_ image: [UInt8], start: SIMD2<Float>, end: SIMD2<Float>, message: String, file: StaticString = #filePath, line: UInt = #line) {
+    private func assertPattern(
+        _ image: [UInt8], start: SIMD2<Float>, end: SIMD2<Float>, path: String, message: String, file: StaticString = #filePath, line: UInt = #line
+    ) {
         let distance = simd_length(end - start)
         XCTAssertGreaterThan(distance, 14, message, file: file, line: line)
         let direction = (end - start) / distance
@@ -82,14 +78,21 @@ final class DashedEdgeRenderingTests: XCTestCase {
                 let point = start + direction * step
                 let x = Int(floor(point.x))
                 let y = Int(floor(point.y))
-                let alpha =
+                let blue =
                     (-1...1).flatMap { dy in
                         (-1...1).compactMap { dx -> UInt8? in
                             guard (0..<128).contains(x + dx), (0..<128).contains(y + dy) else { return nil }
-                            return image[(x + dx + (y + dy) * 128) * 4 + 3]
+                            return image[(x + dx + (y + dy) * 128) * 4 + 2]
                         }
                     }.max() ?? 0
-                XCTAssertEqual(alpha > 0, phase == 4, "\(message), distance \(step)", file: file, line: line)
+                let sample = "\(path), \(message), distance \(step)"
+                if path == "outlineVertex" || phase == 4 {
+                    XCTAssertGreaterThan(blue, 128, sample, file: file, line: line)
+                } else if path == "guideVertex" {
+                    XCTAssertTrue((1..<64).contains(blue), sample, file: file, line: line)
+                } else {
+                    XCTAssertEqual(blue, 0, sample, file: file, line: line)
+                }
                 step += 14
             }
         }

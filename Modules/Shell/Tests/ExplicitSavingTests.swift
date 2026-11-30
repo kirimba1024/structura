@@ -54,7 +54,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testApplyModeChangesKeepExistingPreviewAndAcceptedChangesSeparateFromSaving() async throws {
+    func testApplyModeWaitsForAnExistingPreviewAndKeepsAcceptedChangesSeparateFromSaving() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -68,20 +68,18 @@ import XCTest
         editing.replacePreview(proposal, accepting: editing.previewDataInput)
         await editing.previewWork.wait()
         let previewTicket = editing.previewTicket
-        editing.setApplyImmediately(true)
-        XCTAssertTrue(editing.brushModel.applyImmediately)
+        session.setApplyImmediately(true)
+        XCTAssertFalse(editing.brushModel.applyImmediately)
         XCTAssertEqual(editing.previewTicket, previewTicket)
         XCTAssertEqual(try editing.preview?.validatedEdits().map(\.state), [glass])
         XCTAssertFalse(editing.statusModel.isDirty)
         XCTAssertTrue(editing.statusModel.history.entries.isEmpty)
         XCTAssertTrue(EditorCommand.apply.enabled(in: session))
-        editing.setApplyImmediately(false)
-        XCTAssertEqual(editing.previewTicket, previewTicket)
-        XCTAssertEqual(try editing.preview?.validatedEdits().map(\.state), [glass])
-        editing.setApplyImmediately(true)
         EditorCommand.apply.perform(in: session)
         await editing.waitForAction()
         XCTAssertNil(editing.preview)
+        session.setApplyImmediately(true)
+        XCTAssertTrue(editing.brushModel.applyImmediately)
         XCTAssertTrue(editing.statusModel.isDirty)
         XCTAssertEqual(editing.statusModel.history.entries.count, 1)
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
@@ -143,7 +141,7 @@ import XCTest
         await session.shutdown()
     }
 
-    func testPendingObjectFieldsPreventSaveWithoutLosingAcceptedEditsOrDrafts() async throws {
+    func testClosingUnacceptedObjectFieldsKeepsTheAcceptedEditSaveable() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
@@ -157,20 +155,27 @@ import XCTest
         await editing.waitForDataChange()
         let pending = try SNBT.encode(NBTPath("CustomChest").replacing(in: SNBT.decode(editing.objectModel.objectNBT), with: .long(200)))
         editing.objectModel.objectNBT = pending
+        XCTAssertTrue(editing.objectModel.dataInput.isDirty)
         session.closeDataEditor()
         let point = BlockPosition(x: 1, y: 0, z: 1)
         let glass = BlockState(name: "minecraft:glass", properties: [:])
         editing.perform { document, id in try await document.fill(BlockSelection(point, point), with: glass, id: id) }
         await editing.waitForAction()
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
-        XCTAssertEqual(editing.objectModel.objectNBT, pending)
-        XCTAssertTrue(editing.objectModel.dataInput.isDirty)
+        XCTAssertNil(editing.objectModel.dataInput.current(.block(chest)))
+        XCTAssertFalse(editing.objectModel.dataInput.isDirty)
         XCTAssertTrue(editing.statusModel.isDirty)
-        XCTAssertFalse(EditorCommand.save.enabled(in: session))
+        XCTAssertTrue(EditorCommand.save.enabled(in: session))
         editing.undo()
         await editing.waitForAction()
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
-        XCTAssertEqual(editing.objectModel.objectNBT, pending)
+        editing.redo()
+        await editing.waitForAction()
+        EditorCommand.save.perform(in: session)
+        await editing.waitForAcceptedWrites()
+        let saved = try StructureFormat.read(fixture.file)
+        XCTAssertEqual(saved.state(point), glass)
+        XCTAssertEqual(saved.objects.first { $0.position == chest }?.data["CustomChest"], .long(99))
         await session.shutdown()
     }
 
