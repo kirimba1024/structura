@@ -75,7 +75,6 @@ final class EntityRegionReplacementTests: XCTestCase {
         XCTAssertFalse(edit.proposal.erase)
         XCTAssertFalse(edit.proposal.showsRemovals)
         let prepared = try await document.prepareEdit(operations, label: "Edit entity group")
-        XCTAssertTrue(prepared.edit.remeshColumns.isEmpty)
         _ = try await document.apply(prepared.edit, id: UUID())
         let result = try await columns(document)
         XCTAssertEqual(result[0].sections, original[0].sections)

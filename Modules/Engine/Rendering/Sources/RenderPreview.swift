@@ -18,7 +18,6 @@ package struct RenderPreview: @unchecked Sendable {
     package let sourceMaskOrigin: BlockPosition?
     package let sourceMaskedColumns: Set<ColumnAddress>
     package let effects: [EntityEffect]
-    package let remeshColumns: Set<ColumnAddress>
     package var bounds: [BlockSelection] = []
     func replaces(_ quad: TerrainQuad, at column: ColumnAddress) -> Bool {
         guard quad.shape & RenderMergedShape == 0, mask.count > 0 else { return false }
@@ -50,7 +49,7 @@ package struct RenderPreview: @unchecked Sendable {
     package init(
         geometry: (buffer: any MTLBuffer, count: Int)?, overlays: (buffer: any MTLBuffer, count: Int)?, origin: BlockPosition, entities: Set<Data>,
         maskedColumns: Set<ColumnAddress>, mask: (buffer: any MTLBuffer, count: UInt32, origin: BlockPosition), effects: [EntityEffect] = [],
-        remeshColumns: Set<ColumnAddress> = [], sourceMaskOrigin: BlockPosition? = nil, sourceMaskedColumns: Set<ColumnAddress> = []
+        sourceMaskOrigin: BlockPosition? = nil, sourceMaskedColumns: Set<ColumnAddress> = []
     ) {
         self.geometry = geometry
         self.overlays = overlays
@@ -63,7 +62,6 @@ package struct RenderPreview: @unchecked Sendable {
         self.sourceMaskOrigin = sourceMaskOrigin
         self.sourceMaskedColumns = sourceMaskedColumns
         self.effects = effects
-        self.remeshColumns = remeshColumns
     }
 }
 
@@ -77,14 +75,14 @@ package struct RenderPlacementBody: Sendable {
         self.size = size
     }
 
-    package func placed(at origin: BlockPosition, remeshColumns: Set<ColumnAddress> = [], masksTerrain: Bool = true) -> RenderPreview {
+    package func placed(at origin: BlockPosition, masksTerrain: Bool = true) -> RenderPreview {
         let delta = SIMD3(origin.x - preview.origin.x, origin.y - preview.origin.y, origin.z - preview.origin.z)
         let extent = BlockSelection(origin, origin + (size &- SIMD3(repeating: 1)))
         var result = RenderPreview(
             geometry: preview.geometry, overlays: preview.overlays, origin: origin, entities: masksTerrain ? preview.entities : [],
             maskedColumns: masksTerrain ? Set(extent.columns).union(preview.sourceMaskedColumns) : [],
             mask: (preview.mask.buffer, masksTerrain ? preview.mask.count : 0, preview.mask.origin + delta),
-            effects: preview.effects.map { $0.translated(SIMD3<Double>(delta)) }, remeshColumns: remeshColumns,
+            effects: preview.effects.map { $0.translated(SIMD3<Double>(delta)) },
             sourceMaskOrigin: preview.sourceMaskOrigin, sourceMaskedColumns: preview.sourceMaskedColumns)
         result.translucent = preview.translucent
         result.blendOrder = preview.blendOrder

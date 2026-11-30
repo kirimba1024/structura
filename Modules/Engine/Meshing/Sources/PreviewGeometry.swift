@@ -63,7 +63,6 @@ package struct PreviewGeometry: Sendable {
     package var replacedBlocks: [BlockPosition] = []
     package var replacedEntities: Set<Data> = []
     package var effects: [EntityEffect] = []
-    package var remeshColumns: Set<ColumnAddress> = []
     package var sourceMask: SourceMask?
     package var billboards: [EntityBillboard] = []
     package func position(at index: Int) -> SIMD3<Double> {
@@ -101,7 +100,7 @@ package struct PreviewGeometry: Sendable {
         }
         var result = Self(
             vertices: displayed, origin: origin, changedCells: changedCells, faceOrigins: origins,
-            replacedBlocks: replacedBlocks, replacedEntities: replacedEntities, effects: effects, remeshColumns: remeshColumns)
+            replacedBlocks: replacedBlocks, replacedEntities: replacedEntities, effects: effects)
         result.sourceMask = sourceMask
         result.billboards = billboards
         return result
@@ -198,7 +197,6 @@ package struct PreviewGeometry: Sendable {
         package private(set) var replacedBlocks: [BlockPosition] = []
         private var replacedEntities = Set<Data>()
         private var effects: [EntityEffect] = []
-        private var remeshColumns = Set<ColumnAddress>()
         private var billboards: [EntityBillboard] = []
 
         package init(origin: BlockPosition) { self.origin = origin }
@@ -244,7 +242,6 @@ package struct PreviewGeometry: Sendable {
             changedCells += part.changedCells
             replacedEntities.formUnion(part.replacedEntities)
             effects += part.effects.prefix(max(0, EntityEffect.frameLimit - effects.count))
-            remeshColumns.formUnion(part.remeshColumns)
         }
 
         package func geometry(check: @Sendable () throws -> Void = {}) throws -> PreviewGeometry {
@@ -263,8 +260,7 @@ package struct PreviewGeometry: Sendable {
             }
             return PreviewGeometry(
                 vertices: vertices, origin: origin, changedCells: changedCells, faceOrigins: faceOrigins,
-                replacedBlocks: sorted, replacedEntities: replacedEntities, effects: effects,
-                remeshColumns: remeshColumns, billboards: billboards)
+                replacedBlocks: sorted, replacedEntities: replacedEntities, effects: effects, billboards: billboards)
         }
     }
 
@@ -370,7 +366,7 @@ package struct PreviewGeometry: Sendable {
     package init(
         vertices: [PreviewVertex], origin: BlockPosition, changedCells: Int, faceOrigins: [SIMD4<Int32>] = [],
         replacedBlocks: [BlockPosition] = [], replacedEntities: Set<Data> = [],
-        effects: [EntityEffect] = [], remeshColumns: Set<ColumnAddress> = [], billboards: [EntityBillboard] = []
+        effects: [EntityEffect] = [], billboards: [EntityBillboard] = []
     ) {
         self.vertices = vertices
         self.faceOrigins = faceOrigins
@@ -379,7 +375,6 @@ package struct PreviewGeometry: Sendable {
         self.replacedBlocks = replacedBlocks
         self.replacedEntities = replacedEntities
         self.effects = effects
-        self.remeshColumns = remeshColumns
         self.billboards = billboards
     }
 }

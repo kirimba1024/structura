@@ -119,7 +119,7 @@ extension EditingSession {
         }
         let render: PreparedPreview? = placementBody?.body.flatMap {
             guard !anchored || $0.render.origin == plan.origin else { return nil }
-            return $0.render.placed(at: plan.origin, size: $0.size, remeshColumns: edit?.remeshColumns ?? [], masksTerrain: false)
+            return $0.render.placed(at: plan.origin, size: $0.size, masksTerrain: false)
         }
         if render == nil, presentedPreview?.render != nil { return }
         presentPreview(

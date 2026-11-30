@@ -196,9 +196,7 @@ import XCTest
         await fulfillment(of: [uploading], timeout: 5)
         let body = try XCTUnwrap(fixture.renderer.resolvePreview(editing.presentedPreview?.render))
         XCTAssertTrue(editing.presentedPreview?.isPlacementBody == true)
-        let edits = try XCTUnwrap(editing.preview).validatedEdits()
-        let expectedColumns = try await editing.document.prepareEdit(edits, label: "Paste").edit.remeshColumns
-        XCTAssertFalse(expectedColumns.isEmpty)
+        let target = try XCTUnwrap(editing.preview?.placement).selection
         editing.apply()
         await fulfillment(of: [accepted], timeout: 5)
         let state = await editing.document.status()
@@ -206,7 +204,7 @@ import XCTest
         let probe = fixture.probe.snapshot
         XCTAssertEqual(probe.accepted, [try XCTUnwrap(probe.change?.commandID)])
         XCTAssertTrue(probe.acceptedRender?.geometry?.buffer === body.geometry?.buffer)
-        XCTAssertEqual(probe.acceptedRender?.remeshColumns, expectedColumns)
+        XCTAssertTrue(try XCTUnwrap(probe.change).affected.isSuperset(of: target.columns))
         await gate.release()
         await editing.waitForAction()
         await editing.previewWork.wait()
@@ -327,8 +325,9 @@ import XCTest
                 XCTAssertTrue(retained.mask.buffer === body.mask.buffer)
                 XCTAssertEqual(retained.origin, plan.origin)
                 XCTAssertEqual(retained.sourceMaskOrigin, source.lower)
-                XCTAssertTrue(retained.remeshColumns.isSuperset(of: source.columns))
-                XCTAssertTrue(retained.remeshColumns.isSuperset(of: plan.selection.columns))
+                let affected = try XCTUnwrap(probe.change).affected
+                XCTAssertTrue(affected.isSuperset(of: source.columns))
+                XCTAssertTrue(affected.isSuperset(of: plan.selection.columns))
                 await gate.release()
                 await editing.waitForAction()
                 await editing.previewWork.wait()

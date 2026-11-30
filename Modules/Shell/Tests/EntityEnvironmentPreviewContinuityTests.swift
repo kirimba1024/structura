@@ -64,10 +64,9 @@ import simd
         XCTAssertEqual(after.savedLight(x: 8, y: 3, z: 8), 0)
         for cell in cells { XCTAssertEqual(after.sections[0]?.state(cell.x, cell.y, cell.z) ?? .air, afterBed[cell] ?? .air) }
         let built = try await Task.detached {
-            var geometry = try EditPreview.geometry(
+            let geometry = try EditPreview.geometry(
                 EditPreview.groups(edits), before: prepared.before, after: prepared.after, materials: materials
             ).destinationOnly()
-            geometry.remeshColumns = prepared.edit.remeshColumns
             return (
                 try Self.packets(prepared.before, materials: materials), try Self.packets(prepared.after, materials: materials), geometry
             )

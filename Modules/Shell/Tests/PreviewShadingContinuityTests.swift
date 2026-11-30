@@ -21,9 +21,8 @@ final class PreviewShadingContinuityTests: XCTestCase {
         }
         let edit = RegionEdit(selection: BlockSelection(point, point), state: stone)
         let prepared = try await document.prepareEdit([edit], label: "Place stone", context: Set(inputs.keys))
-        var geometry = try EditPreview.geometry(EditPreview.groups([edit]), before: prepared.before, after: prepared.after, materials: materials)
+        let geometry = try EditPreview.geometry(EditPreview.groups([edit]), before: prepared.before, after: prepared.after, materials: materials)
             .destinationOnly()
-        geometry.remeshColumns = prepared.edit.remeshColumns
         XCTAssertTrue(geometry.vertices.contains { $0.shade == 0.75 && $0.ambient > 0 })
         let device = try XCTUnwrap(MTLCreateSystemDefaultDevice())
         let renderer = try MetalRenderer(device: device, materials: materials, openedAt: 0)

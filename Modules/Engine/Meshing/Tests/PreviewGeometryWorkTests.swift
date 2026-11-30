@@ -16,7 +16,7 @@ final class PreviewGeometryWorkTests: XCTestCase {
             replacedBlocks: [origin], replacedEntities: [Data([1])], billboards: [billboard])
         var second = PreviewGeometry(
             vertices: Array(repeating: vertex(mode: RenderPreviewCommitted | RenderPreviewOverlay), count: 6), origin: .zero, changedCells: 2,
-            replacedBlocks: [origin, .zero], replacedEntities: [Data([2])], remeshColumns: [.init(x: 0, z: 0)], billboards: [billboard])
+            replacedBlocks: [origin, .zero], replacedEntities: [Data([2])], billboards: [billboard])
         second.sourceMask = .init(origin: origin, blocks: [origin, .init(x: 1, y: 2, z: 3)])
         var builder = PreviewGeometry.Builder(origin: origin)
         try builder.append(first)
@@ -26,7 +26,6 @@ final class PreviewGeometryWorkTests: XCTestCase {
         XCTAssertEqual(result.vertices.count, 12)
         XCTAssertEqual(result.replacedBlocks, [origin, .zero, .init(x: 1, y: 2, z: 3)])
         XCTAssertEqual(result.replacedEntities, [Data([1]), Data([2])])
-        XCTAssertEqual(result.remeshColumns, [.init(x: 0, z: 0)])
         XCTAssertEqual(result.billboards.count, 2)
         let destination = try result.destinationOnly()
         XCTAssertEqual(destination.vertices.count, 6)

@@ -271,7 +271,6 @@ package actor MetalRenderer: TerrainDestination {
     private let texture: any MTLTexture
     private var depth: (any MTLTexture)?
     private var geometry: [ColumnAddress: Geometry] = [:]
-    private var geometryRevision: UInt64 = 0
     package private(set) var hasVisibleEffects = false
     private var drawOrder = TerrainDrawOrder()
     private var demandRevision: UInt64 = 0
@@ -513,15 +512,18 @@ package actor MetalRenderer: TerrainDestination {
         for (address, var replacement) in replacements {
             replacement.previewObjectRanges = EntityMeshRange.visible(
                 replacement.entityRanges, count: replacement.objects?.count ?? 0, excluding: maskedEntities)
-            bytes += replacement.bytes - (geometry[address]?.bytes ?? 0)
-            geometry[address] = replacement
+            let previous = geometry.updateValue(replacement, forKey: address)
+            bytes += replacement.bytes - (previous?.bytes ?? 0)
+            if previous == nil { drawOrder.invalidate() }
             installedRevision[address] = documentRevision
         }
         for address in removals {
-            if let previous = geometry.removeValue(forKey: address) { bytes -= previous.bytes }
+            if let previous = geometry.removeValue(forKey: address) {
+                bytes -= previous.bytes
+                drawOrder.invalidate()
+            }
             installedRevision[address] = documentRevision
         }
-        if !installed.isEmpty { geometryRevision &+= 1 }
         retireCommittedPreview()
         return demandRevision
     }
@@ -679,7 +681,7 @@ package actor MetalRenderer: TerrainDestination {
         retained = addresses
         for address in Array(geometry.keys) where !addresses.contains(address) {
             bytes -= geometry.removeValue(forKey: address)!.bytes
-            geometryRevision &+= 1
+            drawOrder.invalidate()
         }
         installedRevision = installedRevision.filter { addresses.contains($0.key) }
         retireCommittedPreview()
@@ -1022,7 +1024,7 @@ package actor MetalRenderer: TerrainDestination {
         var result = RenderPreview(
             geometry: body, overlays: overlay, origin: geometry.origin, entities: geometry.replacedEntities,
             maskedColumns: Set(geometry.replacedBlocks.map(\.column)).union(geometry.sourceMask?.blocks.map(\.column) ?? []),
-            mask: (maskBuffer, UInt32(mask.slots.count), mask.origin), effects: geometry.effects, remeshColumns: geometry.remeshColumns,
+            mask: (maskBuffer, UInt32(mask.slots.count), mask.origin), effects: geometry.effects,
             sourceMaskOrigin: mask.sourceOrigin, sourceMaskedColumns: Set(geometry.sourceMask?.blocks.map(\.column) ?? []))
         try check()
         result.translucent = try geometryBuffer(blended)
@@ -1056,10 +1058,10 @@ package actor MetalRenderer: TerrainDestination {
     package func commitPreview(_ preview: RenderPreview, revision: UInt64, addresses: Set<ColumnAddress>, erasing: Bool = false) {
         guard !stopped,
             previewHandoffs.append(
-                preview.bounds, revision: revision, addresses: addresses.union(preview.remeshColumns), retained: retained, installed: installedRevision,
+                preview.bounds, revision: revision, addresses: addresses, retained: retained, installed: installedRevision,
                 tone: erasing ? .removal : .change)
         else { return }
-        committedPreview = (preview, revision, addresses.union(preview.remeshColumns))
+        committedPreview = (preview, revision, addresses)
         retireCommittedPreview()
     }
 
@@ -1236,7 +1238,7 @@ package actor MetalRenderer: TerrainDestination {
         }
         let addresses =
             submission.isolation == nil
-            ? drawOrder.ordered(sceneGeometry.keys, at: camera.position, revision: geometryRevision)
+            ? drawOrder.ordered(sceneGeometry.keys, at: camera.position)
             : sceneGeometry.keys.sorted { distance($0) < distance($1) }
         return addresses.compactMap { address -> VisibleGeometry? in
             guard let part = sceneGeometry[address] else { return nil }

@@ -47,8 +47,7 @@ final class EditorSceneResources: Sendable {
             guard let ready, var preview = value.previews[ready.identity] else { return nil }
             guard let placement = ready.placement else { return preview.render }
             if let placed = preview.placed, placed.origin == ready.origin, placed.placement == placement { return placed.render }
-            let render = RenderPlacementBody(preview.render, size: placement.size).placed(
-                at: ready.origin, remeshColumns: placement.remeshColumns, masksTerrain: placement.masksTerrain)
+            let render = RenderPlacementBody(preview.render, size: placement.size).placed(at: ready.origin, masksTerrain: placement.masksTerrain)
             preview.placed = (ready.origin, placement, render)
             value.previews[ready.identity] = preview
             return render

@@ -150,7 +150,7 @@ import XCTest
         XCTAssertEqual(probe.accepted, [try XCTUnwrap(probe.change?.commandID)])
         let render = try XCTUnwrap(probe.acceptedRender)
         XCTAssertTrue(render.geometry?.buffer === body.geometry?.buffer)
-        XCTAssertFalse(render.remeshColumns.isEmpty)
+        XCTAssertTrue(try XCTUnwrap(probe.change).affected.contains(render.origin.column))
         try await fixture.assertPixels(render, equalTo: dark)
         await upload.release()
         await editing.waitForAction()
@@ -451,7 +451,7 @@ import XCTest
         let address = ColumnAddress(x: 0, z: 0)
         let geometry = PreviewGeometry(
             vertices: [], origin: .zero, changedCells: 1,
-            replacedBlocks: [.init(x: 15, y: 15, z: 15)], remeshColumns: [address])
+            replacedBlocks: [.init(x: 15, y: 15, z: 15)])
         let prepared = try await scene.renderer.preparePreview(geometry)
         let preview = try XCTUnwrap(prepared)
         for reference in [false, true] {

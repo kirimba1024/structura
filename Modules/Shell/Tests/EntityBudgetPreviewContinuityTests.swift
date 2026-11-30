@@ -63,17 +63,15 @@ import simd
                     before: preparation.before, after: warm, origin: .zero, materials: materials, showsRemovals: false, reuse: &reuse)
             }
             let started = ProcessInfo.processInfo.systemUptime
-            var geometry = try EntityPreview.prepared(
+            let geometry = try EntityPreview.prepared(
                 before: preparation.before, after: preparation.after, origin: try EntityTree.block(plan.after.data),
                 materials: materials, inspected: plan.after, showsRemovals: false, reuse: &reuse
             ).geometry.destinationOnly()
             let preparedMicroseconds = Int((ProcessInfo.processInfo.systemUptime - started) * 1_000_000)
-            geometry.remeshColumns = preparation.edit.remeshColumns
             let legacyStarted = ProcessInfo.processInfo.systemUptime
-            var legacy = try EntityPreview.build(before: plan.before, after: plan.after, materials: materials, columns: preparation.after).geometry
+            let legacy = try EntityPreview.build(before: plan.before, after: plan.after, materials: materials, columns: preparation.after).geometry
                 .destinationOnly()
             let legacyMicroseconds = Int((ProcessInfo.processInfo.systemUptime - legacyStarted) * 1_000_000)
-            legacy.remeshColumns = geometry.remeshColumns
             return (
                 try Self.packets(preparation.before, materials: materials), try Self.packets(preparation.after, materials: materials), geometry, legacy,
                 preparedMicroseconds, legacyMicroseconds, reuse.baseBuilds, reuse.columnBuilds, reuse.fastUpdates

@@ -189,10 +189,10 @@ import simd
         let uploaded = (ProcessInfo.processInfo.systemUptime - began) * 1000
         let handle = PreviewAuditResourceReference(ready.resource)
         let origin = BlockPosition(x: -17 + cycle * 16, y: 15 - cycle, z: 16)
-        let moved = ready.placed(at: origin, size: body.size, remeshColumns: [])
+        let moved = ready.placed(at: origin, size: body.size)
         let preview = try XCTUnwrap(renderer.resolvePreview(moved))
         let referencePreparation = try await reference.prepareEditorPreview(body.geometry)
-        let fresh = try XCTUnwrap(referencePreparation).placed(at: origin, size: body.size, remeshColumns: [])
+        let fresh = try XCTUnwrap(referencePreparation).placed(at: origin, size: body.size)
         let expected = try XCTUnwrap(reference.resolvePreview(fresh))
         if kind != "dense" { XCTAssertNotNil(preview.translucent) }
         let width = cycle % 2 == 0 ? 128 : 192

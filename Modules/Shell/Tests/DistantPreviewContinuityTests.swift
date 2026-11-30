@@ -44,9 +44,8 @@ import simd
         ]
         let addresses = Set([source.column, destination.column] + source.column.neighbors + destination.column.neighbors)
         let prepared = try await document.prepareEdit(edits, label: "Move", context: addresses)
-        var geometry = try EditPreview.geometry(EditPreview.groups(edits), before: prepared.before, after: prepared.after, materials: materials)
+        let geometry = try EditPreview.geometry(EditPreview.groups(edits), before: prepared.before, after: prepared.after, materials: materials)
             .destinationOnly()
-        geometry.remeshColumns = prepared.edit.remeshColumns
         let positions = geometry.vertices.indices.map { geometry.position(at: $0) }
         XCTAssertEqual(positions.map { $0[axis] }.max()! - positions.map { $0[axis] }.min()!, 1)
         XCTAssertEqual(positions.map { $0[axis] }.min(), Double(b[axis]))

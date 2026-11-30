@@ -35,8 +35,7 @@ import simd
         let prepared = try await document.prepareEdit([edit], label: "Erase pit", context: Set(originals.keys))
         let rendered: Set<ColumnAddress> = [point.column, point.column.offset(1, 0)]
         let groups = try EditPreview.groups([edit])
-        var geometry = try EditPreview.geometry(groups, before: prepared.before, after: prepared.after, materials: materials).destinationOnly()
-        geometry.remeshColumns = prepared.edit.remeshColumns
+        let geometry = try EditPreview.geometry(groups, before: prepared.before, after: prepared.after, materials: materials).destinationOnly()
         func packets(_ columns: [ColumnAddress: ChunkColumn]) throws -> [TerrainPacket] {
             try rendered.sorted().map { TerrainMesher.build(try XCTUnwrap(columns[$0]), neighbors: columns, materials: materials, merge: false) }
         }
@@ -115,8 +114,7 @@ import simd
         let prepared = try await document.prepareEdit([edit], label: "Erase", context: Set(originals.keys))
         for (address, column) in originals { XCTAssertEqual(prepared.before[address]?.light, column.light) }
         let groups = try EditPreview.groups([edit])
-        var geometry = try EditPreview.geometry(groups, before: prepared.before, after: prepared.after, materials: materials).destinationOnly()
-        geometry.remeshColumns = prepared.edit.remeshColumns
+        let geometry = try EditPreview.geometry(groups, before: prepared.before, after: prepared.after, materials: materials).destinationOnly()
         let beforePackets = try rendered.sorted().map {
             TerrainMesher.build(try XCTUnwrap(originals[$0]), neighbors: originals, materials: materials, merge: false)
         }
@@ -254,9 +252,7 @@ import simd
             }
             let groups = try EditPreview.groups([edit])
             let result = try await Task.detached {
-                var geometry = try EditPreview.geometry(groups, before: prepared.before, after: prepared.after, materials: materials).destinationOnly()
-                geometry.remeshColumns = prepared.edit.remeshColumns
-                return geometry
+                try EditPreview.geometry(groups, before: prepared.before, after: prepared.after, materials: materials).destinationOnly()
             }.value
             let beforePackets = try await Task.detached {
                 try rendered.sorted().map { address in

@@ -44,15 +44,15 @@ import simd
         await fixture.renderer.finish()
     }
 
-    func testAcceptedBodyWaitsForAnUninstalledRemeshColumnAfterOtherColumnsAreReady() async throws {
+    func testAcceptedBodyWaitsForAnUninstalledColumnAfterOtherColumnsAreReady() async throws {
         let point = BlockPosition(x: 16, y: 0, z: 0)
         let fixture = try await HandoffRenderFixture(focus: point.vector + SIMD3(repeating: 0.5))
         let source = ColumnAddress(x: 0, z: 0)
         _ = await fixture.renderer.retain([source, point.column], revision: 2)
         let empty = await fixture.pixels()
-        let preview = fixture.body.placed(at: point, remeshColumns: [point.column])
+        let preview = fixture.body.placed(at: point)
         await fixture.renderer.invalidate([source, point.column], documentRevision: 1)
-        await fixture.renderer.commitPreview(preview, revision: 1, addresses: [source])
+        await fixture.renderer.commitPreview(preview, revision: 1, addresses: [source, point.column])
         let accepted = await fixture.pixels()
         XCTAssertGreaterThan(fixture.difference(empty, accepted), 8)
 

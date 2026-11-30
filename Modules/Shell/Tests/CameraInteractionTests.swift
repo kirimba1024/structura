@@ -76,15 +76,24 @@ import XCTest
         await session.shutdown()
     }
 
-    func testTerrainOrderTracksMovementReplacementsAndRemovalsWhileReusingTurns() {
+    func testTerrainOrderReusesStationaryAddressesUntilTheColumnSetChanges() {
         var order = TerrainDrawOrder()
         let columns = [ColumnAddress(x: -1, z: 0), .init(x: 0, z: 0), .init(x: 1, z: 0)]
-        let first = order.ordered(columns, at: SIMD3(7, 100, 8), revision: 1)
+        var visits = 0
+        let counted = columns.lazy.map { address in
+            visits += 1
+            return address
+        }
+        let first = order.ordered(counted, at: SIMD3(7, 100, 8))
         XCTAssertEqual(first, [columns[1], columns[0], columns[2]])
-        XCTAssertEqual(order.ordered(columns, at: SIMD3(7, 200, 8), revision: 1), first)
-        XCTAssertEqual(order.ordered(columns, at: SIMD3(24, 100, 8), revision: 1), [columns[2], columns[1], columns[0]])
-        XCTAssertEqual(order.ordered([columns[0]], at: SIMD3(24, 100, 8), revision: 2), [columns[0]])
-        XCTAssertTrue(order.ordered([ColumnAddress](), at: .zero, revision: 3).isEmpty)
+        XCTAssertEqual(visits, columns.count)
+        XCTAssertEqual(order.ordered(counted, at: SIMD3(7, 200, 8)), first)
+        XCTAssertEqual(visits, columns.count)
+        XCTAssertEqual(order.ordered(columns, at: SIMD3(24, 100, 8)), [columns[2], columns[1], columns[0]])
+        order.invalidate()
+        XCTAssertEqual(order.ordered([columns[0]], at: SIMD3(24, 100, 8)), [columns[0]])
+        order.invalidate()
+        XCTAssertTrue(order.ordered([ColumnAddress](), at: SIMD3(24, 100, 8)).isEmpty)
     }
 
     func testHUDPitchUsesVerticalDragAndYawKeepsHorizontalDragWithoutMovingTheCamera() async throws {

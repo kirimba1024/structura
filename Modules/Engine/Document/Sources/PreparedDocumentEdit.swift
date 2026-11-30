@@ -13,10 +13,6 @@ package struct PreparedDocumentEdit: Sendable {
     package var hasChanges: Bool { command.changedBlocks > 0 || command.quarantine != nil }
     package var summary: String { command.changedBlocks == 0 ? "No changes" : command.historyEntry(index: 0).summary }
     package var structureGrowth: BlockSelection? { command.extent?.after }
-    package var remeshColumns: Set<ColumnAddress> {
-        let columns = Set(command.pages.filter { $0.after.changedCells != nil }.map(\.address.column) + (command.lighting ?? []).map(\.column))
-        return columns.union(columns.flatMap(\.neighbors))
-    }
 }
 
 package struct DocumentEditPreparation: Sendable {

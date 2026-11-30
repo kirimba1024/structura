@@ -17,7 +17,7 @@ import XCTest
         weak let buffer = renderer.resolvePreview(ready)?.mask.buffer
         XCTAssertNotNil(buffer)
         XCTAssertNil(other.resolvePreview(ready))
-        var moved = ready?.placed(at: .init(x: 16, y: 0, z: 0), size: SIMD3(repeating: 1), remeshColumns: [])
+        var moved = ready?.placed(at: .init(x: 16, y: 0, z: 0), size: SIMD3(repeating: 1))
         ready = nil
         _ = renderer.resolvePreview(nil)
         XCTAssertNotNil(buffer)

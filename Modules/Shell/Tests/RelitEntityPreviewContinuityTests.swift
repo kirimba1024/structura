@@ -53,10 +53,9 @@ import simd
         XCTAssertEqual(before.savedLight(x: 10, y: 5, z: 8), removing ? 11 : 0)
         XCTAssertEqual(after.savedLight(x: 10, y: 5, z: 8), removing ? 0 : 11)
         let built = try await Task.detached {
-            var geometry = try EditPreview.geometry(
+            let geometry = try EditPreview.geometry(
                 EditPreview.groups([edit]), before: prepared.before, after: prepared.after, materials: materials
             ).destinationOnly()
-            geometry.remeshColumns = prepared.edit.remeshColumns
             return (
                 try Self.packets(prepared.before, materials: materials), try Self.packets(prepared.after, materials: materials), geometry
             )

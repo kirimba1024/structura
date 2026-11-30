@@ -39,10 +39,8 @@ import simd
                     return (beforePackets, afterPackets)
                 }.value
                 let geometry = try await Task.detached {
-                    var result = try EditPreview.geometry(try EditPreview.groups([edit]), before: prepared.before, after: prepared.after, materials: materials)
+                    try EditPreview.geometry(try EditPreview.groups([edit]), before: prepared.before, after: prepared.after, materials: materials)
                         .destinationOnly()
-                    result.remeshColumns = prepared.edit.remeshColumns
-                    return result
                 }.value
                 let gpu = try SurfaceRenderFixture(materials: materials)
                 let renderer = gpu.renderer
@@ -200,9 +198,8 @@ import simd
                     address: packet.address, opaque: quads, translucent: packet.translucent, minimumY: packet.minimumY, maximumY: packet.maximumY,
                     sourceFingerprint: packet.sourceFingerprint, approximateStates: packet.approximateStates)
             }
-            var geometry = try EditPreview.geometry(try EditPreview.groups([edit]), before: preparation.before, after: after, materials: materials)
+            let geometry = try EditPreview.geometry(try EditPreview.groups([edit]), before: preparation.before, after: after, materials: materials)
                 .destinationOnly()
-            geometry.remeshColumns = preparation.edit.remeshColumns
             let bounds = BlockSelection(point, point)
             let isolated = try IsolationMesher.prepare(
                 in: bounds, entity: nil, changes: Set(after.keys), columns: after, previous: after, materials: materials, faceLimit: 1000)

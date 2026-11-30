@@ -246,9 +246,8 @@ extension EditingSession {
                         throw PreviewGeometryLimit.changedCells
                     }
                     geometry = try await previewPool.runCancellable { check in
-                        var geometry = try EditPreview.geometry(
+                        let geometry = try EditPreview.geometry(
                             groups, before: prepared.before, after: prepared.after, materials: materials, showsRemovals: proposal.showsRemovals, check: check)
-                        geometry.remeshColumns = prepared.edit.remeshColumns
                         if proposal.showsRemovals { return geometry }
                         return try geometry.destinationOnly(check: check)
                     }

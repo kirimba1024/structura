@@ -48,9 +48,8 @@ import simd
             for address in stale.keys { stale[address]?.light = originals[address]?.light }
             let dark = stale.keys.sorted().map { TerrainMesher.build(stale[$0]!, neighbors: stale, materials: prepared.0) }
             let before = originals.keys.sorted().map { TerrainMesher.build(originals[$0]!, neighbors: originals, materials: prepared.0) }
-            var preview = try EditPreview.geometry(EditPreview.groups([edit]), before: result.before, after: result.after, materials: prepared.0)
+            let preview = try EditPreview.geometry(EditPreview.groups([edit]), before: result.before, after: result.after, materials: prepared.0)
                 .destinationOnly()
-            preview.remeshColumns = result.edit.remeshColumns
             let reference = result.after.keys.sorted().map {
                 TerrainMesher.build(result.after[$0]!, neighbors: result.after, materials: prepared.0, merge: false)
             }
