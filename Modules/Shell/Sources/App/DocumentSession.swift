@@ -789,7 +789,8 @@ struct TerrainRequestGate {
     }
 
     func releaseInput(preservingPreview: Bool = true) {
-        let brushInProgress = editing?.brushModel.strokeActive == true || editing?.placement.drawingStructureStroke == true
+        let brushInProgress =
+            editing?.brushModel.strokeActive == true || editing?.placement.drawingStructureStroke == true || editing?.waitsToApplyBrushPreview == true
         let previewState = preservingPreview && !brushInProgress ? editing?.previewHistoryState : nil
         let previewGeneration = editing?.previewGeneration
         let restore = preservingPreview ? entityTransform.checkpoint(in: self) : nil

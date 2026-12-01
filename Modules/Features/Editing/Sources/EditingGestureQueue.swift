@@ -43,6 +43,11 @@ struct QueuedBrushGesture {
 }
 
 extension EditingSession {
+    private var waitsForIsolatedBrushScene: Bool {
+        guard isolationWork.running, let acceptedIsolationStroke, let isolationPresentation else { return false }
+        return isolationPresentation.revision < acceptedIsolationStroke.revision
+    }
+
     private var brushGestureContext: BrushGestureContext {
         BrushGestureContext(
             tool: brushModel.pointerTool, settings: brushSettings, input: brushEditInput(for: brushModel.pointerTool), plane: brushModel.planeY,
@@ -54,6 +59,7 @@ extension EditingSession {
     var defersBrushGesture: Bool {
         !gestureQueue.replaying && !retired
             && (operations.active?.kind == .change || gestureQueue.pending
+                || waitsToApplyBrushPreview || waitsForIsolatedBrushScene
                 || strokeState.release == .immediate
                 || brushModel.applyImmediately
                     && (placement.releasingStructureStroke || preparing && usesTerrainBrush && strokeOutline != nil))
@@ -104,7 +110,10 @@ extension EditingSession {
             while queue.work.accepts(ticket), queue.pending {
                 await waitForReleasedStroke()
                 await placement.waitForStamping()
-                await operations.waitForAction()
+                await waitForOperationAndBrushPreview()
+                while waitsForIsolatedBrushScene, queue.work.accepts(ticket) {
+                    do { try await isolationWork.waitCancellable() } catch {}
+                }
                 guard queue.work.accepts(ticket), !retired else { return }
                 guard queue.context == brushGestureContext, !busy else {
                     queue.cancel()
@@ -136,6 +145,6 @@ extension EditingSession {
         await gestureQueue.work.wait()
         await waitForReleasedStroke()
         await placement.waitForStamping()
-        await operations.waitForAction()
+        await waitForOperationAndBrushPreview()
     }
 }

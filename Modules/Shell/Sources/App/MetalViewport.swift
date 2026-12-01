@@ -63,6 +63,8 @@ private struct SceneBackdropState: Equatable {
     let presentation: UInt64?
     let volume: UUID?
     let presentationBuffer: ObjectIdentifier?
+    let acceptedPreview: UInt64?
+    let isolationBuffer: ObjectIdentifier?
     let player: UInt64
     let camera: CameraPresentation
     let pixels: SIMD2<Int>
@@ -365,8 +367,9 @@ private struct SceneBackdropState: Equatable {
         _ = editing?.previewTicket
         _ = editing?.entityMotionOffset
         _ = editing?.presentedPreview?.generation
-        _ = editing?.presentedPreviewAcceptedRevision
-        _ = editing?.isolationPresentation?.revision
+        _ = editing?.presentedPreview?.acceptedRevision
+        _ = editing?.isolatedTerrain
+        _ = editing?.isolatedStrokeFeedback
         _ = editing?.roomVolumeOverlay?.id
         if editing?.usesTerrainBrush == true {
             _ = editing?.terrainHoverInput
@@ -484,6 +487,7 @@ private struct SceneBackdropState: Equatable {
                 revision: editing?.documentRevision ?? 0, preview: editing?.previewTicket ?? 0, presentation: editing?.presentedPreview?.generation,
                 volume: editing?.roomVolumeOverlay?.id,
                 presentationBuffer: editing?.presentedPreview?.render?.identity,
+                acceptedPreview: editing?.presentedPreview?.acceptedRevision, isolationBuffer: editing?.isolatedTerrain.map(ObjectIdentifier.init),
                 player: session.scenePlayer.revision, camera: session.cameraPresentation, pixels: SIMD2(texture.width, texture.height),
                 options: session.sceneViewOptions, environment: session.sceneEnvironment, cameraEnvironment: session.environment.revision,
                 effectPlayback: session.effectPlayback.revision,
@@ -577,10 +581,12 @@ private struct SceneBackdropState: Equatable {
     }
 
     func sceneFrame(texture: any MTLTexture, drawable: (any CAMetalDrawable)? = nil, camera: CameraSnapshot) -> DrawableFrame {
+        let editing = session.editing
+        let presentation = editing?.presentedPreview
         let painting = session.selectedPointerTool == .paint
-        let ghost = session.editing?.isStamping == true || session.editing?.preview?.isPlacement == true
-        let brush = painting && session.editing?.presentedPreview?.render != nil ? nil : brushCursor
-        let preview = session.renderer?.resolvePreview(session.editing?.presentedPreview?.render)
+        let ghost = editing?.isStamping == true || editing?.preview?.isPlacement == true
+        let brush = painting && presentation?.render != nil ? nil : brushCursor
+        let preview = session.renderer?.resolvePreview(presentation?.render)
         let planes = session.clipPlanes
         let options = session.sceneViewOptions
         let buildPlane = session.canOrbitScene ? session.editing?.buildingBounds ?? session.sceneBounds : nil
@@ -605,27 +611,28 @@ private struct SceneBackdropState: Equatable {
             fog: session.environment.fog(
                 for: camera, revision: session.editing?.documentRevision ?? 0, enabled: options.fluidFog, water: options.waterFog != false,
                 lava: options.lavaFog != false))
-        frame.strokeOutline = session.editing?.strokeOutline
-        frame.previewTranslation = session.editing?.entityMotionOffset ?? .zero
-        if session.toolWorkspace == .bounds { frame.trimmedBounds = session.editing?.structureBoundsEditor.outside ?? [] }
-        frame.requestedDocumentRevision = session.editing?.documentRevision
-        if frame.preview != nil, let presentation = session.editing?.presentedPreview {
+        let acceptedStroke = editing?.isolatedStrokeFeedback
+        frame.strokeOutline = editing?.strokeOutline ?? acceptedStroke?.outline
+        frame.previewTranslation = editing?.entityMotionOffset ?? .zero
+        if session.toolWorkspace == .bounds { frame.trimmedBounds = editing?.structureBoundsEditor.outside ?? [] }
+        frame.requestedDocumentRevision = editing?.documentRevision
+        if let presentation {
+            frame.previewKind = presentation.isHover && presentation.acceptedRevision == nil ? .hover : presentation.proposal.brush ? .brush : .edit
             frame.previewGeneration = presentation.generation
             frame.previewHasPreparedEdit = presentation.edit != nil && !presentation.awaitingSurface
-            frame.previewAcceptedRevision = session.editing?.presentedPreviewAcceptedRevision
-            frame.previewIsBrush = presentation.proposal.brush
+            frame.previewAcceptedRevision = presentation.acceptedRevision
         }
-        frame.volumeOverlay = session.editing?.roomVolumeOverlay
-        frame.stampBounds = session.editing?.structureStrokeBounds ?? []
-        if painting, ghost, frame.stampBounds.isEmpty,
-            let proposal = session.editing?.preview ?? session.editing?.placement.hint, proposal.showsBlockBounds
-        {
-            frame.stampBounds = [proposal.extent]
+        frame.volumeOverlay = editing?.roomVolumeOverlay
+        let strokeBounds = editing?.structureStrokeBounds ?? []
+        frame.stampBounds = strokeBounds.isEmpty ? acceptedStroke?.stampBounds ?? [] : strokeBounds
+        if painting, ghost, frame.stampBounds.isEmpty, let bounds = editing?.presentedStampBounds {
+            frame.stampBounds = [bounds]
         }
-        frame.entityStroke = session.editing?.entityStrokePreview
-        if let history = session.editing?.historyInspection {
+        frame.entityStroke = editing?.entityStrokePreview ?? acceptedStroke?.entities
+        if let history = editing?.historyInspection {
             frame.previewTranslation = .zero
             frame.volumeOverlay = nil
+            frame.strokeOutline = nil
             frame.stampBounds = []
             frame.entityStroke = nil
             frame.showsPendingEdits = false
@@ -633,19 +640,20 @@ private struct SceneBackdropState: Equatable {
             frame.previewGeneration = nil
             frame.previewHasPreparedEdit = false
             frame.previewAcceptedRevision = nil
-            frame.previewIsBrush = false
+            frame.previewKind = .edit
             frame.selection = nil
             frame.auras = []
             frame.bounds = structureBounds == nil ? history.bounds : nil
         }
-        if let editing = session.editing, let rotation = trackpadRotation.rotation(in: editing), let preview = trackpadRotation.preview {
+        if let editing, let rotation = trackpadRotation.rotation(in: editing), let preview = trackpadRotation.preview {
             frame.preview = session.renderer?.resolvePreview(preview)
             frame.previewGeneration = nil
             frame.previewHasPreparedEdit = false
             frame.previewAcceptedRevision = nil
-            frame.previewIsBrush = false
+            frame.previewKind = .edit
             frame.previewRotation = rotation
             frame.selection = nil
+            frame.stampBounds = []
         }
         let scale = Double(texture.width) / max(1, bounds.width)
         frame.pixelScale = Float(scale)

@@ -22,6 +22,13 @@ struct EditingStrokeState {
     var previewDirty = false
 }
 
+package struct BrushStrokeFeedback {
+    package let outline: BrushStrokeOutline?
+    package let stampBounds: [BlockSelection]
+    package let entities: EntityStrokePreview?
+    var isEmpty: Bool { outline == nil && stampBounds.isEmpty && entities == nil }
+}
+
 extension EditingSession {
     package func restorePointerTool(_ tool: PointerTool) {
         guard !retired else { return }
@@ -239,7 +246,7 @@ extension EditingSession {
     }
 
     @discardableResult package func cancelActiveStroke() -> Bool {
-        guard brushModel.strokeActive || placement.drawingStructureStroke || gestureQueue.pending else { return false }
+        guard brushModel.strokeActive || placement.drawingStructureStroke || waitsToApplyBrushPreview || gestureQueue.pending else { return false }
         cancelStroke()
         return true
     }
@@ -276,6 +283,41 @@ extension EditingSession {
     func waitForReleasedStroke() async {
         await waitForStroke()
         if strokeState.released { await previewWork.wait() }
+    }
+
+    package var waitsToApplyBrushPreview: Bool {
+        guard case .stamps = preview else { return false }
+        return strokePreviewWork.running
+    }
+
+    func applyBrushPreviewWhenReady() {
+        let generation = previewGeneration
+        strokePreviewWork.start { [self] ticket in
+            do { try await previewWork.waitCancellable() } catch {
+                if strokePreviewWork.accepts(ticket) { gestureQueue.cancel() }
+                return
+            }
+            guard strokePreviewWork.accepts(ticket) else { return }
+            guard previewGeneration == generation, presentedPreview?.generation == generation, previewFailure == nil else {
+                gestureQueue.cancel()
+                return
+            }
+            if previewHasNoChanges {
+                replacePreview(nil, accepting: nil)
+                statusModel.message = "No blocks or entities changed"
+                if gestureQueue.pending { drainBrushGestures() }
+            } else {
+                apply()
+            }
+        }
+    }
+
+    func waitForOperationAndBrushPreview() async {
+        await operations.waitForAction()
+        if waitsToApplyBrushPreview {
+            await strokePreviewWork.wait()
+            await operations.waitForAction()
+        }
     }
 
     private func prepareStrokePreview(
@@ -318,7 +360,7 @@ extension EditingSession {
         strokeState = EditingStrokeState()
         brushModel.strokeActive = false
         if let settings = current.terrain, let stroke = current.brush {
-            prepareTerrainStroke(stroke, settings: settings)
+            prepareTerrainStroke(stroke, settings: settings, immediately: current.release == .immediate)
             return
         }
         if preview == nil {

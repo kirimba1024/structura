@@ -15,6 +15,13 @@ extension EditingSession {
         return plan.edits.filter { $0.changesBlocks && $0.clipboard?.isEntityOnly != true }.map(\.selection)
     }
 
+    package var presentedStampBounds: BlockSelection? {
+        guard let presentation = presentedPreview, presentation.acceptedRevision == nil, presentation.proposal.showsBlockBounds else { return nil }
+        let proposal = presentation.proposal
+        if case .stamps = proposal { return nil }
+        return proposal.extent
+    }
+
     package var entityStrokePreview: EntityStrokePreview? {
         guard case .stamps = preview, placement.drawingStructureStroke || presentedPreview?.render == nil else { return nil }
         return placement.strokePreview
@@ -81,6 +88,7 @@ extension EditingSession {
                 replacePreview(.placement(plan), accepting: previewDataInput)
                 statusModel.message = "Copy pinned · Move with XYZ or rotate · Apply to place"
             } else if !stroke.edits.isEmpty {
+                let preservesBody = presentedPreview?.render != nil
                 if preview == nil {
                     do { replacePreview(.stamps(try StampStrokePlan(stroke.edits)), accepting: previewDataInput) } catch {
                         fail(error)
@@ -90,7 +98,11 @@ extension EditingSession {
                     updatePreviewGeometry()
                 }
                 if brushModel.applyImmediately {
-                    submitPreview(immediately: true)
+                    if preservesBody {
+                        applyBrushPreviewWhenReady()
+                    } else {
+                        submitPreview(immediately: true)
+                    }
                 } else {
                     statusModel.message = "Paint structures · Apply to accept, Cancel to keep the original"
                 }

@@ -71,7 +71,10 @@ extension EditingSession {
                 else { return }
                 isolationGeometry = prepared.isReusable ? prepared : nil
                 isolationMask = prepared.mask
-                isolationPresentation = ready.map { ($0, view.revision) }
+                if let ready {
+                    isolationPresentation = (ready, view.revision)
+                    if let acceptedIsolationStroke, view.revision >= acceptedIsolationStroke.revision { self.acceptedIsolationStroke = nil }
+                }
             } catch is CancellationError {
                 guard let expectedRevision, await document.revision == expectedRevision,
                     isolationWork.accepts(ticket), isolation == bounds, exportMaterials?.identity == materials.identity
@@ -79,7 +82,6 @@ extension EditingSession {
                 if retry {
                     updateIsolationGeometry(retry: false)
                 } else {
-                    isolationPresentation = nil
                     isolationGeometry = nil
                     fail(WorldError.invalid("The isolated view could not read a stable source. Return to the world and isolate again"))
                 }
@@ -87,7 +89,6 @@ extension EditingSession {
                 guard let expectedRevision, await document.revision == expectedRevision,
                     isolationWork.accepts(ticket), isolation == bounds, exportMaterials?.identity == materials.identity
                 else { return }
-                isolationPresentation = nil
                 isolationGeometry = nil
                 fail(error)
             }

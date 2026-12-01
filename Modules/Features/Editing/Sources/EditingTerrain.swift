@@ -141,14 +141,13 @@ extension EditingSession {
                 z: min(bounds?.upper.z ?? WorldLimits.horizontal.upperBound, footprintBounds.upper.z + margin)))
     }
 
-    package func prepareTerrainStroke(_ stroke: BrushStroke, settings: TerrainBrushSettings) {
+    func prepareTerrainStroke(_ stroke: BrushStroke, settings: TerrainBrushSettings, immediately: Bool) {
         guard let footprintBounds = stroke.bounds else { return }
         let margin = settings.moveWithTerrain ? 16 : settings.operation == .smooth ? 1 : 0
         let region = terrainRegion(around: footprintBounds, margin: margin)
         let footprint = strokeOutline?.footprint
         let guide = exportMaterials?.guide
         let catalog = exportMaterials?.blockCatalog
-        let immediate = brushModel.applyImmediately
         let anchor = stroke.first
         do { try region.validateEdit() } catch {
             strokeOutline = nil
@@ -182,7 +181,7 @@ extension EditingSession {
                     return
                 }
                 let proposal = EditProposal.edit(edit, label: label, brush: true)
-                if !submit(proposal, immediately: immediate) || immediate { strokeOutline = nil }
+                if !submit(proposal, immediately: immediately) { strokeOutline = nil }
                 statusModel.message = "\(label) · \(result.summary)"
             } catch is CancellationError {
                 gestureQueue.cancel()

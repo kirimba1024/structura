@@ -194,7 +194,7 @@ import simd
         XCTAssertEqual(history.entries.count, 1)
         XCTAssertEqual(history.entries.first?.commandID, command)
         let final = try XCTUnwrap(renderer.resolvePreview(current))
-        let finalFrame = try await pixels(renderer, texture: texture, camera: camera, preview: final)
+        let finalFrame = try await pixels(renderer, texture: texture, camera: camera, preview: final, acceptedRevision: editing.documentRevision)
         XCTAssertGreaterThan(difference(finalFrame, exactFrame), 0)
         let captured = try structure.capture(await document.snapshot())
         indices[index(source)] = 0
@@ -371,8 +371,11 @@ import simd
         }
     }
 
-    private func pixels(_ renderer: MetalRenderer, texture: any MTLTexture, camera: CameraSnapshot, preview: RenderPreview? = nil) async throws -> [UInt8] {
+    private func pixels(
+        _ renderer: MetalRenderer, texture: any MTLTexture, camera: CameraSnapshot, preview: RenderPreview? = nil, acceptedRevision: UInt64? = nil
+    ) async throws -> [UInt8] {
         var frame = DrawableFrame(texture: texture, camera: camera, preview: preview)
+        frame.previewAcceptedRevision = acceptedRevision
         frame.time = 0
         frame.view.animatedTextures = false
         frame.view.weatherMode = .clear

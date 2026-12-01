@@ -17,7 +17,7 @@ import simd
         let shown = await fixture.pixels(preview: preview)
         await fixture.renderer.invalidate([point.column], documentRevision: 1)
         await fixture.renderer.commitPreview(preview, revision: 1, addresses: [point.column])
-        let overlapping = await fixture.pixels(preview: preview)
+        let overlapping = await fixture.pixels(preview: preview, acceptedRevision: 1)
         XCTAssertEqual(fixture.difference(shown, overlapping), 0)
 
         let next = fixture.body.placed(at: point + SIMD3(3, 0, 0))
@@ -41,6 +41,32 @@ import simd
         XCTAssertEqual(fixture.difference(accepted, installed), 0)
         let ready = await fixture.renderer.pendingPreviewBounds
         XCTAssertTrue(ready.isEmpty)
+        await fixture.renderer.finish()
+    }
+
+    func testMovingHoverCannotReplaceTheAcceptedBodyBeforeTerrainInstallation() async throws {
+        let fixture = try await HandoffRenderFixture(focus: SIMD3(3, 0, 0))
+        let accepted = BlockPosition.zero
+        let body = fixture.body.placed(at: accepted)
+        await fixture.renderer.commitPreview(body, revision: 1, addresses: [accepted.column])
+        let waiting = await fixture.pixels()
+        for x in [4, 6] {
+            let point = BlockPosition(x: x, y: 0, z: 0)
+            let next = await fixture.pixels(
+                preview: fixture.body.placed(at: point), stamps: [BlockSelection(point, point)], kind: .hover, translation: SIMD3(0, 1, 0))
+            XCTAssertEqual(fixture.difference(next, waiting), 0)
+        }
+        _ = try await fixture.renderer.install([fixture.packet([accepted])], documentRevision: 1)
+        let installed = await fixture.pixels()
+        XCTAssertEqual(fixture.difference(installed, waiting), 0)
+        let late = await fixture.pixels(preview: body, acceptedRevision: 1, translation: SIMD3(0, 1, 0))
+        XCTAssertEqual(fixture.difference(late, installed), 0)
+
+        let point = BlockPosition(x: 6, y: 0, z: 0)
+        let visible = await fixture.pixels(preview: fixture.body.placed(at: point), stamps: [BlockSelection(point, point)], kind: .hover)
+        let sameEdit = await fixture.pixels(preview: fixture.body.placed(at: point), stamps: [BlockSelection(point, point)])
+        XCTAssertGreaterThan(fixture.difference(visible, installed), 20)
+        XCTAssertEqual(fixture.difference(visible, sameEdit), 0)
         await fixture.renderer.finish()
     }
 
@@ -353,14 +379,20 @@ import simd
         return TerrainMesher.build(column, neighbors: [column.address: column], materials: materials)
     }
 
-    func pixels(preview: RenderPreview? = nil, pending: Bool = true, stamps: [BlockSelection] = []) async -> [UInt8] {
-        _ = await render(preview: preview, pending: pending, stamps: stamps)
+    func pixels(
+        preview: RenderPreview? = nil, pending: Bool = true, stamps: [BlockSelection] = [], kind: DrawableFrame.PreviewKind = .edit,
+        acceptedRevision: UInt64? = nil, translation: SIMD3<Double> = .zero
+    ) async -> [UInt8] {
+        _ = await render(preview: preview, pending: pending, stamps: stamps, kind: kind, acceptedRevision: acceptedRevision, translation: translation)
         var bytes = [UInt8](repeating: 0, count: target.width * target.height * 4)
         target.getBytes(&bytes, bytesPerRow: target.width * 4, from: MTLRegionMake2D(0, 0, target.width, target.height), mipmapLevel: 0)
         return bytes
     }
 
-    func render(preview: RenderPreview? = nil, pending: Bool = true, stamps: [BlockSelection] = []) async -> (wall: Double, gpu: Double) {
+    func render(
+        preview: RenderPreview? = nil, pending: Bool = true, stamps: [BlockSelection] = [], kind: DrawableFrame.PreviewKind = .edit,
+        acceptedRevision: UInt64? = nil, translation: SIMD3<Double> = .zero
+    ) async -> (wall: Double, gpu: Double) {
         let eye = focus + SIMD3(8, 9.5, 17.5)
         let camera = CameraSnapshot(position: eye, forward: simd_normalize(SIMD3<Float>(focus - eye)), aspect: 4 / 3, inputAt: nil)
         var frame = DrawableFrame(texture: target, camera: camera, preview: preview)
@@ -370,6 +402,9 @@ import simd
         frame.view.clouds = false
         frame.showsPendingEdits = pending
         frame.stampBounds = stamps
+        frame.previewKind = kind
+        frame.previewAcceptedRevision = acceptedRevision
+        frame.previewTranslation = translation
         let began = ProcessInfo.processInfo.systemUptime
         let gpu = await withCheckedContinuation { (done: CheckedContinuation<Double, Never>) in
             Task {

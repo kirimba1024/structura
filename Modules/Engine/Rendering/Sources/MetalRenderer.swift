@@ -18,6 +18,8 @@ package struct IsolatedTerrain: @unchecked Sendable {
 }
 
 package struct DrawableFrame: @unchecked Sendable {
+    package enum PreviewKind: Equatable, Sendable { case edit, brush, hover }
+
     package let texture: any MTLTexture
     package var drawable: (any CAMetalDrawable)? = nil
     package let camera: CameraSnapshot
@@ -27,7 +29,7 @@ package struct DrawableFrame: @unchecked Sendable {
     package var previewGeneration: UInt64?
     package var previewHasPreparedEdit = false
     package var previewAcceptedRevision: UInt64?
-    package var previewIsBrush = false
+    package var previewKind: PreviewKind = .edit
     package var previewRotation: PreviewRotation? = nil
     package var previewTranslation = SIMD3<Double>.zero
     package var bounds: BlockSelection? = nil
@@ -1754,7 +1756,8 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     private func drawSceneGuides(
-        _ submission: borrowing DrawableFrame, command: any MTLCommandBuffer, drawing: borrowing GeometryDrawing, sample: inout RuntimeFrame
+        _ submission: borrowing DrawableFrame, command: any MTLCommandBuffer, drawing: borrowing GeometryDrawing, acceptedRevision: UInt64?,
+        sample: inout RuntimeFrame
     ) throws {
         let slot = drawing.slot
         let entityMask = try entityOutlines.encodeMask(
@@ -1774,7 +1777,7 @@ package actor MetalRenderer: TerrainDestination {
         bindSceneEncoder(encoder, submission: submission, slot: slot)
         encoder.setCullMode(.none)
         drawGuideLines(submission, encoder: encoder, slot: slot)
-        drawSelectionBounds(submission, encoder: encoder, hasPreview: drawing.preview != nil)
+        drawSelectionBounds(submission, encoder: encoder, hasPreview: drawing.preview != nil, acceptedRevision: acceptedRevision)
         drawInteractionOutlines(submission, encoder: encoder, slot: slot)
         if let entityMask {
             let composited = entityOutlines.composite(entityMask, visibleArea: submission.visibleArea, encoder: encoder)
@@ -1827,7 +1830,8 @@ package actor MetalRenderer: TerrainDestination {
         if let start { metrics.cpu.append((CACurrentMediaTime() - start) * 1000) }
     }
 
-    package func draw(_ submission: DrawableFrame, completion: (@Sendable (Double, String?) -> Void)? = nil) {
+    package func draw(_ requested: DrawableFrame, completion: (@Sendable (Double, String?) -> Void)? = nil) {
+        var submission = requested
         defer { submission.encoded?() }
         if submission.presentationIsPrimary { primarySceneIsModel = false }
         let target = submission.texture
@@ -1892,16 +1896,23 @@ package actor MetalRenderer: TerrainDestination {
             self.installedIsolationRevision = revision
             retireCommittedPreview()
         }
-        let terrainContainsPreview =
-            if let terrain = submission.isolatedTerrainRevision, let accepted = submission.previewAcceptedRevision {
-                terrain >= accepted
-            } else { false }
-        let currentPreview = terrainContainsPreview ? nil : submission.preview
+        let previewRetired =
+            submission.previewAcceptedRevision.map { accepted in
+                if let terrain = submission.isolatedTerrainRevision { return terrain >= accepted }
+                return installedIsolationRevision == nil && accepted <= previewHandoffs.latestRevision && committedPreview?.revision != accepted
+            } ?? false
+        let currentPreview = previewRetired ? nil : submission.preview
         let pending =
-            submission.showsPendingEdits && (currentPreview == nil || installedIsolationRevision != nil && submission.previewIsBrush)
+            submission.showsPendingEdits
+                && (currentPreview == nil || submission.previewKind == .hover || installedIsolationRevision != nil && submission.previewKind == .brush)
             ? committedPreview : nil
         let preview = pending?.preview ?? currentPreview
         let acceptedRevision = pending?.revision ?? (currentPreview == nil ? nil : submission.previewAcceptedRevision)
+        if pending != nil {
+            submission.previewRotation = nil
+            submission.previewTranslation = .zero
+            if submission.previewKind == .hover { submission.stampBounds = [] }
+        }
         frame.acceptedPreview = acceptedRevision == nil ? 0 : 1
         if metrics.mode == .profile {
             sample.requestedDocumentRevision = submission.requestedDocumentRevision
@@ -1962,7 +1973,7 @@ package actor MetalRenderer: TerrainDestination {
                 sample.drawCalls += drawn.calls
                 sample.quads += drawn.quads
             }
-            try drawSceneGuides(submission, command: command, drawing: drawing, sample: &sample)
+            try drawSceneGuides(submission, command: command, drawing: drawing, acceptedRevision: acceptedRevision, sample: &sample)
         } catch {
             freeSlots.append(slot)
             completion?(0, error.localizedDescription)
@@ -1978,7 +1989,7 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     private func drawSelectionBounds(
-        _ submission: borrowing DrawableFrame, encoder: any MTLRenderCommandEncoder, hasPreview: Bool
+        _ submission: borrowing DrawableFrame, encoder: any MTLRenderCommandEncoder, hasPreview: Bool, acceptedRevision: UInt64?
     ) {
         let camera = submission.camera
         let auras = submission.auras
@@ -2017,21 +2028,11 @@ package actor MetalRenderer: TerrainDestination {
             drawOutline(SelectionUniforms(box: box, camera: camera.position, color: color))
         }
         if submission.showsPendingEdits {
-            let currentPreview = submission.preview
-            let isUnrotated = submission.previewRotation == nil
-            let excluded: UInt64? = committedPreview.flatMap { accepted in
-                guard let current = currentPreview else { return accepted.revision }
-                let body = accepted.preview
-                guard isUnrotated, current.origin == body.origin, current.mask.buffer === body.mask.buffer,
-                    current.mask.origin == body.mask.origin, current.mask.count == body.mask.count, current.sourceMaskOrigin == body.sourceMaskOrigin
-                else { return nil }
-                return accepted.revision
-            }
             let tones: [(PreviewHandoffs.Tone, SIMD4<Float>)] = [
                 (.change, SIMD4(0.1, 0.8, 1, 0.8)), (.removal, SIMD4(1, 0.2, 0.15, 0.8)), (.mixed, SIMD4(0.9, 0.9, 0.9, 0.8)),
             ]
             for (tone, color) in tones {
-                for bounds in previewHandoffs.bounds(excluding: excluded, tone: tone) {
+                for bounds in previewHandoffs.bounds(excluding: acceptedRevision, tone: tone) {
                     drawOutline(SelectionUniforms(box: OutlineBox(bounds), camera: camera.position, color: color))
                 }
             }

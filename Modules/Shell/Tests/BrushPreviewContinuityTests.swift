@@ -50,35 +50,15 @@ import simd
     }
 
     func testImmediateStrokeOfSeveralSlabsKeepsStoneUntilTheExpandedIsolationIsReady() async throws {
-        let materials = try TestResources.java1211Materials()
-        let gpu = try await HandoffRenderFixture(
-            focus: SIMD3(6, 1, 4), materials: materials, showsAcceptedChangeBounds: false, usesIsolatedTerrain: true)
-        let value = BlockClipboard(
-            dataVersion: 3955, size: SIMD3(16, 1, 8), palette: [try BlockCatalog.resolve("minecraft:stone")],
-            indices: Array(repeating: 0, count: 128), objects: [])
-        let source = try StructureSource(value: value, file: URL(fileURLWithPath: "/in-memory/slab-stroke.nbt"))
-        let backing = DocumentPersistence.structure(source)
-        let document = WorldDocument(world: source.file, bounds: source.bounds, persistence: backing) { try backing.source($0) }
-        let probe = BrushFrameProbe(renderer: gpu.renderer)
-        let editing = EditingSession(
-            document: document, structure: source, showPreview: { try await probe.show($0) },
-            showIsolation: { try await probe.isolate($0) },
-            acceptPreview: { await probe.accept($0, change: $1, erasing: $2) },
-            acceptBounds: { await probe.acceptBounds($0, change: $1, erasing: $2) }
-        ) { await probe.changed($0) }
-        probe.editing = editing
-        editing.exportMaterials = materials
-        editing.isolationTracksSelection = false
-        await editing.refreshStatus()
-        editing.isolation = source.bounds
-        await editing.isolationWork.wait()
+        let (gpu, editing, probe) = try await isolatedRoom(layers: 1)
+        let document = editing.document
         let initial = try XCTUnwrap(editing.isolationPresentation)
         let eye = gpu.focus + SIMD3(7, 7, 12)
         let camera = CameraSnapshot(position: eye, forward: simd_normalize(SIMD3<Float>(gpu.focus - eye)), aspect: 4 / 3, inputAt: nil)
         func pixels() async throws -> [UInt8] {
             let shown = try XCTUnwrap(editing.isolationPresentation)
             var frame = DrawableFrame(texture: gpu.target, camera: camera, preview: gpu.renderer.resolvePreview(editing.presentedPreview?.render))
-            frame.previewAcceptedRevision = editing.presentedPreviewAcceptedRevision
+            frame.previewAcceptedRevision = editing.presentedPreview?.acceptedRevision
             frame.isolation = editing.isolation
             frame.isolatedTerrain = try XCTUnwrap(gpu.renderer.resolveIsolation(shown.terrain))
             frame.isolatedTerrainRevision = shown.revision
@@ -119,8 +99,160 @@ import simd
         XCTAssertEqual(history.entries.count, 1)
         let row = try await document.readSelection(BlockSelection(.init(x: 4, y: 1, z: 4), .init(x: 8, y: 1, z: 4)))
         for x in 0..<5 { XCTAssertEqual(row.state(.init(x: x, y: 0, z: 0))?.name, "minecraft:oak_slab") }
+
+        let nextUpload = expectation(description: "Second isolation upload is held")
+        let nextGate = BrushFrameGate(nextUpload)
+        defer { Task { await nextGate.release() } }
+        probe.isolationGate = nextGate
+        editing.beginStroke(ray(10.5))
+        editing.releaseStroke(ray(11.5))
+        await editing.waitForAction()
+        await fulfillment(of: [nextUpload], timeout: 3)
+        let beforeQueuedStroke = try await pixels()
+        editing.beginStroke(ray(13.5))
+        editing.releaseStroke(ray(14.5))
+        XCTAssertEqual(editing.pendingBrushGestures, 1)
+        let stillWaiting = try await pixels()
+        XCTAssertEqual(gpu.difference(beforeQueuedStroke, stillWaiting), 0)
+        let during = await document.history()
+        XCTAssertEqual(during.entries.count, 2)
+        await nextGate.release()
+        await editing.waitForBrushGestures()
+        await editing.isolationWork.wait()
+        let finished = await document.history()
+        XCTAssertEqual(finished.entries.count, 3)
+        XCTAssertEqual(editing.isolationPresentation?.revision, editing.documentRevision)
+        for x in [10, 11, 13, 14] {
+            let point = BlockPosition(x: x, y: 1, z: 4)
+            let block = try await document.readSelection(BlockSelection(point, point))
+            XCTAssertEqual(block.state(.zero)?.name, "minecraft:oak_slab")
+        }
         await editing.finish()
         await gpu.renderer.finish()
+    }
+
+    func testImmediateTerrainKeepsTheReleasedFootprintUntilIsolationIsInstalled() async throws {
+        let (gpu, editing, probe) = try await isolatedRoom(layers: 2)
+        let initial = try XCTUnwrap(editing.isolationPresentation)
+        editing.choosePointerTool(.terrain)
+        editing.brushModel.terrainOperation = .lower
+        editing.brushModel.terrainAmount = 1
+        editing.brushModel.brushRadius = 0
+        editing.brushModel.moveWithTerrain = false
+        editing.setApplyImmediately(true)
+        var ray = BlockRay(origin: SIMD3(4.5, 5, 4.5), direction: SIMD3(0, -1, 0))
+        ray.terrain = true
+        editing.beginStroke(ray)
+        await editing.waitForStroke()
+        let outline = try XCTUnwrap(editing.strokeOutline)
+        let began = expectation(description: "Terrain isolation upload is held")
+        let gate = BrushFrameGate(began)
+        defer { Task { await gate.release() } }
+        probe.isolationGate = gate
+        editing.releaseStroke()
+        editing.brushModel.applyImmediately = false
+        await editing.waitForAction()
+        await fulfillment(of: [began], timeout: 3)
+        XCTAssertNil(editing.preview)
+        XCTAssertNil(editing.strokeOutline)
+        XCTAssertEqual(editing.isolatedStrokeFeedback?.outline?.id, outline.id)
+        XCTAssertTrue(editing.isolationPresentation?.terrain === initial.terrain)
+        probe.failNextIsolationUpload = true
+        await gate.release()
+        await editing.isolationWork.wait()
+        XCTAssertEqual(editing.isolatedStrokeFeedback?.outline?.id, outline.id)
+        XCTAssertTrue(editing.isolationPresentation?.terrain === initial.terrain)
+        XCTAssertTrue(editing.statusModel.message.contains("Controlled isolation upload failure"))
+        editing.updateIsolationGeometry()
+        await editing.isolationWork.wait()
+        XCTAssertNil(editing.isolatedStrokeFeedback)
+        XCTAssertEqual(editing.isolationPresentation?.revision, editing.documentRevision)
+        let history = await editing.document.history()
+        XCTAssertEqual(history.entries.count, 1)
+        let point = BlockPosition(x: 4, y: 1, z: 4)
+        let block = try await editing.document.readSelection(BlockSelection(point, point))
+        XCTAssertEqual(block.state(.zero)?.name, "minecraft:air")
+        await editing.finish()
+        await gpu.renderer.finish()
+    }
+
+    func testReadyStructureStampMovesItsBodyAndBoundsTogetherAndWaitsForExactAcceptance() async throws {
+        let fixture = try await BrushFrameFixture(tool: .paint, immediate: true)
+        let editing = fixture.editing
+        editing.retainClipboard(
+            BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [try BlockCatalog.resolve("minecraft:stone")], indices: [0], objects: []))
+        editing.paste(stamping: true)
+        editing.trackPlacement(fixture.ray(4))
+        await editing.placement.waitForTracking()
+        await editing.previewWork.wait()
+        let first = try XCTUnwrap(editing.presentedPreview)
+        XCTAssertEqual(editing.presentedStampBounds, first.proposal.extent)
+
+        let moved = expectation(description: "New stamp target upload is held")
+        let moveGate = BrushFrameGate(moved)
+        defer { Task { await moveGate.release() } }
+        fixture.probe.uploadGate = moveGate
+        editing.trackPlacement(fixture.ray(8))
+        await editing.placement.waitForTracking()
+        await fulfillment(of: [moved], timeout: 3)
+        XCTAssertEqual(editing.placement.hint?.extent.lower.x, 8)
+        XCTAssertEqual(editing.presentedStampBounds, first.proposal.extent)
+        XCTAssertEqual(editing.presentedPreview?.render?.identity, first.render?.identity)
+        await moveGate.release()
+        await editing.previewWork.wait()
+        let second = try XCTUnwrap(editing.presentedPreview)
+        XCTAssertEqual(editing.presentedStampBounds?.lower.x, 8)
+        let before = await fixture.pixels(preview: second.render)
+
+        let released = expectation(description: "Released stamp upload is held")
+        let releaseGate = BrushFrameGate(released)
+        defer { Task { await releaseGate.release() } }
+        fixture.probe.uploadGate = releaseGate
+        XCTAssertTrue(editing.beginStructureStroke(fixture.ray(8)))
+        editing.releaseStructureStroke(fixture.ray(8))
+        await editing.placement.waitForStamping()
+        await fulfillment(of: [released], timeout: 3)
+        XCTAssertTrue(editing.waitsToApplyBrushPreview)
+        XCTAssertEqual(editing.presentedPreview?.render?.identity, second.render?.identity)
+        let waiting = await fixture.pixels(preview: editing.presentedPreview?.render)
+        XCTAssertEqual(fixture.gpu.difference(waiting, before), 0)
+        let beforeAcceptance = await editing.document.history()
+        XCTAssertTrue(beforeAcceptance.entries.isEmpty)
+        await releaseGate.release()
+        await editing.waitForAction()
+        XCTAssertNil(editing.presentedStampBounds)
+        XCTAssertEqual(fixture.probe.acceptedCommands.count, 1)
+        let accepted = await fixture.pixels()
+        XCTAssertEqual(fixture.gpu.difference(accepted, before), 0)
+        let afterAcceptance = await editing.document.history()
+        XCTAssertEqual(afterAcceptance.entries.count, 1)
+        await fixture.finish()
+    }
+
+    private func isolatedRoom(layers: Int) async throws -> (HandoffRenderFixture, EditingSession, BrushFrameProbe) {
+        let materials = try TestResources.java1211Materials()
+        let gpu = try await HandoffRenderFixture(
+            focus: SIMD3(6, 1, 4), materials: materials, showsAcceptedChangeBounds: false, usesIsolatedTerrain: true)
+        let value = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(16, layers, 8), palette: [try BlockCatalog.resolve("minecraft:stone")],
+            indices: Array(repeating: 0, count: 128 * layers), objects: [])
+        let source = try StructureSource(value: value, file: URL(fileURLWithPath: "/in-memory/isolated-brush-room.nbt"))
+        let backing = DocumentPersistence.structure(source)
+        let document = WorldDocument(world: source.file, bounds: source.bounds, persistence: backing) { try backing.source($0) }
+        let probe = BrushFrameProbe(renderer: gpu.renderer)
+        let editing = EditingSession(
+            document: document, structure: source, showPreview: { try await probe.show($0) },
+            showIsolation: { try await probe.isolate($0) },
+            acceptPreview: { await probe.accept($0, change: $1, erasing: $2) },
+            acceptBounds: { await probe.acceptBounds($0, change: $1, erasing: $2) }
+        ) { await probe.changed($0) }
+        probe.editing = editing
+        editing.exportMaterials = materials
+        editing.isolationTracksSelection = false
+        await editing.refreshStatus()
+        editing.isolation = source.bounds
+        await editing.isolationWork.wait()
+        return (gpu, editing, probe)
     }
 
     func testReadyHoverSurvivesFirstAndRepeatedStrokesThroughBothApplyModes() async throws {
@@ -635,6 +767,7 @@ import simd
     var isolationGate: BrushFrameGate?
     var uploads = 0
     var failNextUpload = false
+    var failNextIsolationUpload = false
     var clears = 0
     var acceptedCommands: [UUID?] = []
     init(renderer: MetalRenderer) { self.renderer = renderer }
@@ -663,6 +796,10 @@ import simd
         let gate = isolationGate
         isolationGate = nil
         await gate?.wait()
+        if failNextIsolationUpload {
+            failNextIsolationUpload = false
+            throw WorldError.invalid("Controlled isolation upload failure")
+        }
         return try await renderer.prepareEditorIsolation(packets)
     }
     func acceptBounds(_ bounds: [BlockSelection], change: DocumentChange, erasing: Bool) async {

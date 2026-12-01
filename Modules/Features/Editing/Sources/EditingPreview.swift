@@ -62,7 +62,10 @@ extension EditingSession {
         }
         let generation = beginPreviewPreparation()
         let proposal = preview ?? placement.hint
-        let brushHover = preview == nil && proposal?.brush == true ? brushHoverKey : nil
+        let source: PreviewPresentation.Source =
+            if preview == nil, proposal?.brush == true, let brushHoverKey { .brushHover(brushHoverKey) } else if preview == nil, placement.isStamping {
+                .stampHover
+            } else { .edit }
         let document = document
         let materials = exportMaterials
         let show = showPreview
@@ -92,7 +95,7 @@ extension EditingSession {
         if proposal == nil {
             presentPreview(nil)
         } else if materials == nil, let proposal {
-            presentPreview(PreviewPresentation(proposal: proposal, shape: nil, render: nil, pivot: pivot))
+            presentPreview(PreviewPresentation(proposal: proposal, shape: nil, render: nil, pivot: pivot, source: source))
         }
         let coalescesEntities =
             switch proposal {
@@ -232,7 +235,7 @@ extension EditingSession {
                     guard
                         publishPreview(
                             PreviewPresentation(
-                                proposal: proposal, shape: nil, render: nil, pivot: pivot, edit: prepared.edit, generation: generation, brushHover: brushHover),
+                                proposal: proposal, shape: nil, render: nil, pivot: pivot, edit: prepared.edit, generation: generation, source: source),
                             detail: [prepared.edit.summary, grouped.1].compactMap { $0 }.joined(separator: " · "), request: request)
                     else { return }
                     projections.preparePreview(grouped.1 ?? "Preview textures are unavailable")
@@ -289,7 +292,7 @@ extension EditingSession {
                     publishPreview(
                         PreviewPresentation(
                             proposal: proposal, shape: shape, render: render, pivot: pivot, edit: prepared.edit, generation: generation, inspection: inspection,
-                            brushHover: brushHover),
+                            source: source),
                         detail: prepared.edit.summary + (proposal.showsRemovals ? " · red marks removal" : " · destination preview"), request: request)
                 else { return }
                 if inspection == nil, proposal.displayedEntity == nil { projections.preparePreview("Preview model is unavailable for this selection") }

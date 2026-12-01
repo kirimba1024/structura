@@ -64,7 +64,6 @@ package enum CopyIntent { case copy, move }
     package private(set) var previewDetail = ""
     package private(set) var previewFailure: String?
     package private(set) var presentedPreview: PreviewPresentation?
-    package private(set) var presentedPreviewAcceptedRevision: UInt64?
     var entityMotion: EntityMotion?
     package func replacePreview(_ proposal: EditProposal?, accepting draft: NBTEditInput.Snapshot?, keepingEntityMotion: Bool = false) {
         replacementContext = nil
@@ -97,7 +96,6 @@ package enum CopyIntent { case copy, move }
             previewFailure = nil
         }
         presentedPreview = presentation
-        presentedPreviewAcceptedRevision = nil
         if entityMotion != nil, presentation?.proposal.displayedEntity != entityMotion?.base { entityMotion = nil }
         if presentation?.render != nil { placement.clearStrokePreview() }
         clearResolvedStrokeOutline()
@@ -227,6 +225,7 @@ package enum CopyIntent { case copy, move }
         didSet {
             guard let isolation, isolationEntity != oldValue else { return }
             isolationPresentation = nil
+            acceptedIsolationStroke = nil
             isolationBaseline = nil
             isolationGeometry = nil
             isolationMask = IsolationMask(source: isolation, entity: isolationEntity)
@@ -236,7 +235,10 @@ package enum CopyIntent { case copy, move }
     package var isolation: BlockSelection? {
         didSet {
             if isolation != oldValue {
-                if isolationTracksSelection || oldValue == nil || isolation == nil { isolationPresentation = nil }
+                if isolationTracksSelection || oldValue == nil || isolation == nil {
+                    isolationPresentation = nil
+                    acceptedIsolationStroke = nil
+                }
                 if isolation == nil { isolationEntity = nil }
                 isolationBaseline = nil
                 isolationGeometry = nil
@@ -249,6 +251,8 @@ package enum CopyIntent { case copy, move }
     package var isolationMask: IsolationMask?
     package var isolationPresentation: (terrain: PreparedIsolation, revision: UInt64)?
     package var isolatedTerrain: PreparedIsolation? { isolationPresentation?.terrain }
+    var acceptedIsolationStroke: (feedback: BrushStrokeFeedback?, revision: UInt64)?
+    package var isolatedStrokeFeedback: BrushStrokeFeedback? { acceptedIsolationStroke?.feedback }
     package let isolationWork = LatestTask()
     @ObservationIgnored package var isolationChanged: (() -> Void)?
     package let showIsolation: @Sendable ([TerrainPacket]) async throws -> PreparedIsolation?
@@ -793,6 +797,9 @@ package enum CopyIntent { case copy, move }
     ) {
         let prepared = preparedEdit(generation: generation)
         let bounds = edits.filter { $0.changesBlocks && $0.clipboard?.isEntityOnly != true }.map(\.selection)
+        let brushFeedback =
+            isolation != nil && !isolationTracksSelection && proposal.brush
+            ? BrushStrokeFeedback(outline: strokeOutline, stampBounds: structureStrokeBounds, entities: entityStrokePreview) : nil
         let work: @Sendable (WorldDocument, UUID) async throws -> DocumentChange = { [weak self] document, id in
             if let prepared, let change = try await document.apply(prepared, id: id) { return change }
             if await self?.hasPlacementBody(generation: generation) == true {
@@ -829,13 +836,13 @@ package enum CopyIntent { case copy, move }
             perform(
                 label: proposal.label, retaining: retained, selecting: selection, showing: bounds, work)
         case .stamps:
-            perform(label: proposal.label, showing: bounds, work)
+            perform(label: proposal.label, showing: bounds, brushFeedback: brushFeedback, work)
         case .edit(let edit, _, _):
             let entity = !proposal.showsBlockBounds && !edit.removeEntities ? proposal.displayedEntity : nil
             let clearInside = replacementClearInside ?? (edit.clearInside ? true : nil)
             perform(
                 label: proposal.label, selecting: entity.map(SelectionAfterEdit.entity) ?? .unchanged, accepting: draft, showing: bounds,
-                erasing: proposal.erase, replacementClearInside: clearInside, work)
+                erasing: proposal.erase, replacementClearInside: clearInside, brushFeedback: brushFeedback, work)
         }
     }
 
@@ -861,6 +868,7 @@ package enum CopyIntent { case copy, move }
 
     package var canApplyPreview: Bool {
         guard entityMotion?.following != true, !brushModel.strokeActive || canApplyReleasedStroke, !waitsForMovedStructurePreview, replacementIsCurrent,
+            !waitsToApplyBrushPreview || !previewNeedsPreparation,
             !previewNeedsPreparation || previewWork.running
         else { return false }
         if hasGenerationPreview {
@@ -1422,6 +1430,7 @@ package enum CopyIntent { case copy, move }
     package func perform(
         label: String? = nil, retaining retained: EditProposal? = nil, selecting selectionAfterEdit: SelectionAfterEdit = .unchanged,
         accepting draft: NBTEditInput.Snapshot? = nil, showing bounds: [BlockSelection] = [], erasing: Bool = false, replacementClearInside: Bool? = nil,
+        brushFeedback: BrushStrokeFeedback? = nil,
         _ work: @escaping @Sendable (WorldDocument, UUID) async throws -> DocumentChange
     ) {
         guard !busy else { return }
@@ -1454,11 +1463,19 @@ package enum CopyIntent { case copy, move }
         ) { [self] result in
             switch result {
             case .success(let change):
-                if let command = change.commandID, let presentation = presentedPreview,
-                    presentation.edit?.identifier == command, let render = presentation.render
-                {
-                    presentedPreviewAcceptedRevision = change.revision
-                    await acceptPreview(render, change, erasing)
+                let acceptedRender = change.commandID.flatMap { command in
+                    presentedPreview?.edit?.identifier == command ? presentedPreview?.render : nil
+                }
+                let brushFeedback = change.affected.isEmpty ? nil : brushFeedback
+                if let brushFeedback {
+                    let feedback = acceptedRender == nil && !brushFeedback.isEmpty ? brushFeedback : nil
+                    acceptedIsolationStroke = (feedback, change.revision)
+                }
+                if let acceptedRender {
+                    presentedPreview?.acceptedRevision = change.revision
+                    await acceptPreview(acceptedRender, change, erasing)
+                } else if brushFeedback?.isEmpty == false {
+                    await acceptBounds([], change, erasing)
                 } else if !bounds.isEmpty {
                     await acceptBounds(bounds, change, erasing)
                 }
@@ -1534,6 +1551,7 @@ package enum CopyIntent { case copy, move }
     package func finish(drainRendering: Bool = true) async {
         retire()
         isolationPresentation = nil
+        acceptedIsolationStroke = nil
         await settleAcceptedChanges()
         statusModel.saveProgress?.finish(.cancelled)
         if drainRendering { await settleCurrentAction() }
@@ -1549,7 +1567,7 @@ package enum CopyIntent { case copy, move }
         await groupMoveWork.wait()
         await groupMoveFinish?.value
         await blockTransform.waitUntilIdle()
-        await operations.waitForAction()
+        await waitForOperationAndBrushPreview()
     }
 
     package func pauseBackgroundWork() {
