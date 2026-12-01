@@ -18,6 +18,23 @@ import WorldModel
         let revision: UInt64
         let materials: Data
         let document: ObjectIdentifier
+        var prepared: PreparedBlock?
+
+        func matches(_ next: Self) -> Bool {
+            request == next.request && revision == next.revision && materials == next.materials && document == next.document
+                && (next.prepared == nil || prepared == next.prepared)
+        }
+    }
+    private struct PreparedBlock: Equatable, Sendable {
+        let state: BlockState?
+        let dataVersion: Int
+        let objects: [BlockEntity]
+
+        init(_ clipboard: BlockClipboard) {
+            state = clipboard.state(.zero)
+            dataVersion = clipboard.dataVersion
+            objects = clipboard.objects
+        }
     }
     private enum ImageKey: Equatable, Sendable {
         case request(Key)
@@ -49,8 +66,9 @@ import WorldModel
     private let compute = WorkPool(name: "Cursor preview", count: 1, priority: .interactive)
 
     package func update(_ request: SelectionRequest, revision: UInt64, document: WorldDocument, materials: MaterialLibrary, prepared: BlockClipboard? = nil) {
-        let key = Key(request: request, revision: revision, materials: materials.fingerprint, document: ObjectIdentifier(document))
-        guard key != self.key else { return }
+        let content = prepared.map(PreparedBlock.init)
+        let key = Key(request: request, revision: revision, materials: materials.fingerprint, document: ObjectIdentifier(document), prepared: content)
+        guard self.key?.matches(key) != true else { return }
         work.cancel()
         self.key = key
         if !message.isEmpty { message = "" }
@@ -101,8 +119,11 @@ import WorldModel
                 } else {
                     let content = try await document.readSelection(request)
                     guard work.accepts(ticket) else { return }
-                    imageKey = Self.blockKey(content.value, request: key)
                     guard await document.matches(content.dependencies, in: request.selection), work.accepts(ticket) else { return }
+                    var resolved = key
+                    resolved.prepared = PreparedBlock(content.value)
+                    self.key = resolved
+                    imageKey = Self.blockKey(content.value, request: resolved)
                     if let cached = cached(imageKey) {
                         show(cached)
                         received = true

@@ -248,7 +248,7 @@ struct MapWorkspace: View {
             if session.atlasShown {
                 WorldAtlasWorkspace(session: session, controlsHeight: controlsFrame.height)
             } else if session.maps.mode == .isometric {
-                MapIsometricCanvas(session: session)
+                MapIsometricCanvas(session: session, inputExclusions: Array(controlFrames.values))
             } else {
                 MapCanvas(
                     session: session, frame: session.maps.contents[session.maps.projection]?.frame,

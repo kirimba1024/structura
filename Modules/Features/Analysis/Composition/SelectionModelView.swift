@@ -261,7 +261,7 @@ import WorldModel
         }
     }
     override func mouseDragged(with event: NSEvent) {
-        if acceptsInput, allowsRotation, presentation.mode == .model {
+        if dragging, acceptsInput, allowsRotation, presentation.mode == .model {
             surface.interact()
             orbit.drag(dx: event.deltaX, dy: event.deltaY)
         }

@@ -6,9 +6,11 @@ import Formats
 import Maps
 import MapsCore
 import Meshing
+import Observation
 import PixelUI
 import Streaming
 import SwiftUI
+import Synchronization
 import TestSupport
 import Voxel
 import WorldModel
@@ -18,6 +20,23 @@ import XCTest
 @testable import WorldModel
 
 @MainActor final class MapPresentationTests: XCTestCase {
+    func testMapCoordinateMotionDoesNotInvalidateTheMarkerPresentation() {
+        let pointer = MapCanvasPointer()
+        let updates = Mutex(0)
+        withObservationTracking {
+            _ = pointer.entity(in: [])
+        } onChange: {
+            updates.withLock { $0 += 1 }
+        }
+        for x in 0..<100 {
+            let point = CGPoint(x: x, y: 20)
+            pointer.readout(at: point)
+            pointer.moveMarker(to: point, target: nil)
+        }
+        XCTAssertEqual(pointer.coordinatePoint, CGPoint(x: 99, y: 20))
+        XCTAssertEqual(updates.withLock { $0 }, 0)
+    }
+
     func testCursorCoordinatesFollowReadyDepthAndRejectUnknownOrStaleFramesInEveryProjection() async throws {
         let session = DocumentSession(options: try LaunchOptions(["--diagnostics", "off", "--no-cache"]))
         session.maps.shown = true

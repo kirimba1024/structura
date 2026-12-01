@@ -53,14 +53,26 @@ package struct BlockRay: Sendable {
     }
 
     package func hit(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> Hit? {
+        try await hitWithColumn(read: read)?.hit
+    }
+
+    package func hitWithColumn(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> (hit: Hit, column: ChunkColumn?)? {
         let traced = try await trace(read: read)
-        guard terrain, let hit = traced.hit, let column = traced.columns[hit.position.column] else { return traced.hit }
+        guard let hit = traced.hit else { return nil }
+        let column = traced.columns[hit.position.column]
+        guard terrain, let column else { return (hit, column) }
         return try TerrainProfile.ground(in: column, at: hit.position, guide: terrainGuide, catalog: terrainCatalog?.get()).map {
-            Hit(position: $0, normal: SIMD3(0, 1, 0))
+            (Hit(position: $0, normal: SIMD3(0, 1, 0)), column)
         }
     }
 
     package func target(read: @Sendable (ColumnAddress) async throws -> ChunkColumn?) async throws -> Target? {
+        try await targetDetails(read: read)?.target
+    }
+
+    package func targetDetails(
+        read: @Sendable (ColumnAddress) async throws -> ChunkColumn?
+    ) async throws -> (target: Target, column: ChunkColumn?, shape: EntityShape?)? {
         let traced = try await trace(read: read, stopAtUnknown: true)
         var columns = traced.columns
         var visited = Set(columns.keys)
@@ -83,10 +95,10 @@ package struct BlockRay: Sendable {
         if let intersection = try await entityIntersection(in: candidates, limit: traced.distance),
             traced.failure == nil || intersection.distance < traced.distance
         {
-            return .entity(intersection.entity)
+            return (.entity(intersection.entity), nil, intersection.shape)
         }
         if let failure = traced.failure ?? ownerFailure { throw failure }
-        return traced.hit.map { .block($0) }
+        return traced.hit.map { (.block($0), columns[$0.position.column], nil) }
     }
 
     package func distance(to lower: SIMD3<Double>, _ upper: SIMD3<Double>) -> Double? {

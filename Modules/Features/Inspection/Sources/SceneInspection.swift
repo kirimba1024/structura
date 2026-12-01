@@ -33,6 +33,7 @@ import WorldModel
     private var materials: MaterialLibrary?
     private var document: WorldDocument?
     private var pendingRay: BlockRay?
+    private var displayedBlock: (revision: UInt64, content: BlockClipboard)?
     private var entities = true
     private var placing: Bool?
     private var planeY: Int?
@@ -79,80 +80,92 @@ import WorldModel
                 } catch WorldError.notGenerated {
                     guard work.accepts(ticket) else { return }
                     guard pendingRay == nil else { continue }
-                    clearTarget()
-                    label = "Minecraft has not finished generating this area"
+                    showUnavailable("Minecraft has not finished generating this area")
                 } catch is BlockRay.UnavailableColumn {
                     guard work.accepts(ticket) else { return }
                     guard pendingRay == nil else { continue }
-                    clearTarget()
-                    label = "Terrain is unavailable here"
+                    showUnavailable("Terrain is unavailable here")
                 } catch {
                     guard work.accepts(ticket) else { return }
                     guard pendingRay == nil else { continue }
-                    clearTarget()
-                    label = "Unable to inspect target: " + error.localizedDescription
-                    issues?.report(label, code: "inspection.read", operation: nil)
+                    showUnavailable("Unable to inspect target: " + error.localizedDescription, report: true)
                 }
                 try? await waitForUpdate()
             }
         }
     }
 
+    private func showUnavailable(_ message: String, report: Bool = false) {
+        guard label != message else { return }
+        clearTarget()
+        label = message
+        if report { issues?.report(message, code: "inspection.read", operation: nil) }
+    }
+
     private func show(_ result: InspectionTarget, document: WorldDocument) {
         let revision = result.revision
         switch result.target {
         case .entity(let entity):
-            if self.entity != entity { highlightedEffect = nil }
-            self.entity = entity
-            shape = result.shape
-            name = ObjectNames.label(entity)
-            entityStatus = EntityStatus(entity: entity, name: name, guide: materials?.guide)
-            state = nil
-            facts = ResourceKnowledge.entity(entity).facts
-            block = nil
-            outline = EntityBounds.box(entity).map { OutlineBox(lower: $0.lower, upper: $0.upper) }
+            displayedBlock = nil
+            if shape !== result.shape { shape = result.shape }
+            if self.entity != entity {
+                highlightedEffect = nil
+                self.entity = entity
+                name = ObjectNames.label(entity)
+                entityStatus = EntityStatus(entity: entity, name: name, guide: materials?.guide)
+                state = nil
+                facts = ResourceKnowledge.entity(entity).facts
+                block = nil
+                outline = EntityBounds.box(entity).map { OutlineBox(lower: $0.lower, upper: $0.upper) }
+                let point = entity.position
+                label = String(format: "Pointing at %@ · %.1f, %.1f, %.1f", name, point.x, point.y, point.z)
+            }
             if let materials, let p = try? EntityTree.block(entity.data) {
                 preview.update(SelectionRequest(selection: BlockSelection(p, p), entity: entity), revision: revision, document: document, materials: materials)
             }
-            let p = entity.position
-            let text = String(format: "Pointing at %@ · %.1f, %.1f, %.1f", ObjectNames.label(entity), p.x, p.y, p.z)
-            if label != text { label = text }
             targetChanged(.entity(entity))
         case .block(let hit):
+            guard let prepared = result.blockPreview, let state = prepared.state(.zero) else {
+                clearTarget()
+                return
+            }
+            let p = hit.position
+            if let displayedBlock, displayedBlock.revision == revision, block == p, displayedBlock.content.dataVersion == prepared.dataVersion,
+                self.state == state, displayedBlock.content.objects == prepared.objects
+            {
+                targetChanged(.block(hit))
+                return
+            }
+            displayedBlock = (revision, prepared)
             entity = nil
             shape = nil
             entityStatus = nil
             highlightedEffect = nil
-            let p = hit.position
-            if let column = result.column {
-                let state = column.sections[p.section]?.state(p.x & 15, p.y & 15, p.z & 15) ?? .air
-                self.state = state
-                facts = state.properties.keys.sorted().map { .init(title: $0.replacingOccurrences(of: "_", with: " "), text: state.properties[$0] ?? "") }
-                if let object = column.blockEntities.first(where: { $0.position == p })?.data {
-                    let items = object["Items"]?.items ?? object["items"]?.items
-                    if let items { facts.insert(.init(title: "Contents", text: "\(items.count) saved stacks"), at: 0) }
-                    if let name = object["LootTable"]?.text { facts.insert(.init(title: "Loot table", text: name), at: 0) }
-                }
-                block = p
-                outline = OutlineBox(BlockSelection(p, p))
-                name = ObjectNames.display(state.name)
-                if let materials {
-                    preview.update(
-                        SelectionRequest(selection: BlockSelection(p, p)), revision: revision, document: document, materials: materials,
-                        prepared: result.blockPreview)
-                }
-                let text = "Pointing at \(ObjectNames.display(state.name)) · \(p.x), \(p.y), \(p.z)"
-                if label != text { label = text }
-                targetChanged(.block(hit))
-            } else {
-                clearTarget()
+            self.state = state
+            var details = state.properties.keys.sorted().map {
+                ResourceKnowledge.Fact(title: $0.replacingOccurrences(of: "_", with: " "), text: state.properties[$0] ?? "")
             }
+            if let object = prepared.objects.first?.data {
+                let items = object["Items"]?.items ?? object["items"]?.items
+                if let items { details.insert(.init(title: "Contents", text: "\(items.count) saved stacks"), at: 0) }
+                if let name = object["LootTable"]?.text { details.insert(.init(title: "Loot table", text: name), at: 0) }
+            }
+            facts = details
+            block = p
+            outline = OutlineBox(BlockSelection(p, p))
+            name = ObjectNames.display(state.name)
+            if let materials {
+                preview.update(
+                    SelectionRequest(selection: BlockSelection(p, p)), revision: revision, document: document, materials: materials, prepared: prepared)
+            }
+            label = "Pointing at \(name) · \(p.x), \(p.y), \(p.z)"
+            targetChanged(.block(hit))
         case nil: clearTarget()
         }
     }
 
     package func clear() {
-        work.cancel()
+        if work.running { work.cancel() }
         pendingRay = nil
         clearTarget()
     }
@@ -163,6 +176,9 @@ import WorldModel
     }
 
     private func clearTarget() {
+        let hadTarget = block != nil || entity != nil
+        guard hadTarget || !label.isEmpty || highlightedEffect != nil || presentingDetails else { return }
+        displayedBlock = nil
         preview.clear()
         presentingDetails = false
         block = nil
@@ -174,7 +190,7 @@ import WorldModel
         highlightedEffect = nil
         shape = nil
         name = ""
-        targetChanged(nil)
+        if hadTarget { targetChanged(nil) }
         if !label.isEmpty { label = "" }
     }
 }

@@ -339,6 +339,41 @@ import XCTest
         XCTAssertEqual(clicks, 1)
     }
 
+    func testMapClickAndPanShareOwnershipAndPanCommitsTheReleasePoint() throws {
+        let input = MapScrollInput.Control(frame: CGRect(x: 0, y: 0, width: 200, height: 100))
+        input.exclusions = [CGRect(x: 160, y: 0, width: 40, height: 40)]
+        var clicks = 0
+        var updates: [CGSize] = []
+        var commits: [CGSize] = []
+        input.click = { _, _, _, _ in clicks += 1 }
+        input.pan = { drag in
+            switch drag {
+            case .changed(let offset): updates.append(offset)
+            case .ended(let offset): commits.append(offset)
+            case .cancelled: XCTFail("The captured map drag should finish")
+            }
+        }
+        func send(_ type: NSEvent.EventType, _ x: CGFloat) throws {
+            let event = try XCTUnwrap(
+                NSEvent.mouseEvent(
+                    with: type, location: .zero, modifierFlags: [], timestamp: 1, windowNumber: 0, context: nil, eventNumber: 0, clickCount: 1, pressure: 0))
+            input.mouseEvent(event, at: CGPoint(x: x, y: 20))
+        }
+        try send(.leftMouseDown, 180)
+        try send(.leftMouseDragged, 140)
+        try send(.leftMouseUp, 139)
+        XCTAssertTrue(updates.isEmpty)
+        XCTAssertTrue(commits.isEmpty)
+        XCTAssertEqual(clicks, 0)
+        try send(.leftMouseDown, 150)
+        try send(.leftMouseDragged, 152)
+        try send(.leftMouseDragged, 168)
+        try send(.leftMouseUp, 173)
+        XCTAssertEqual(updates, [CGSize(width: 18, height: 0)])
+        XCTAssertEqual(commits, [CGSize(width: 23, height: 0)])
+        XCTAssertEqual(clicks, 0)
+    }
+
     private func clickCanvas(mode: Int, teleport: Bool, point: CGPoint, size: CGSize, frame: MapFrame, session: DocumentSession) {
         var sample = frame
         if mode == 0 { sample.known?[0] = 0 }

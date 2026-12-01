@@ -11,6 +11,7 @@ import Editing
 import Formats
 import Inspection
 import Jigsaw
+import JigsawCore
 import Maps
 import MapsCore
 import Meshing
@@ -39,6 +40,7 @@ enum DocumentRole: Sendable {
         let revision: UInt64
         let origin: BlockPosition
         let connections: [JigsawScene.Connection]
+        let parts: [JigsawAssembly.PartBounds]
         let seed: Int64?
         let details: String
     }

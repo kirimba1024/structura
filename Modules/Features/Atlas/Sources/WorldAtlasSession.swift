@@ -392,12 +392,18 @@ import WorldModel
         requestImages()
     }
     package func pan(_ delta: SIMD2<Double>) {
-        viewport.pan(delta)
+        var next = viewport
+        next.pan(delta)
+        guard next != viewport else { return }
+        viewport = next
         updateDemand()
         requestImages()
     }
     package func zoom(_ factor: Double, at point: SIMD2<Double>? = nil) {
-        viewport.zoom(factor, at: point ?? size / 2, size: size)
+        var next = viewport
+        next.zoom(factor, at: point ?? size / 2, size: size)
+        guard next != viewport else { return }
+        viewport = next
         updateDemand()
         requestImages()
     }

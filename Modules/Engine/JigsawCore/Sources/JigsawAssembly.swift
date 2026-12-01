@@ -195,11 +195,24 @@ package struct JigsawAssembly: Codable, Equatable, Sendable {
             || b.pool != "minecraft:empty" && b.target == a.name && (b.joint == "rollable" || topMatches)
     }
 
+    package struct PartBounds: Sendable {
+        package let instance: Instance
+        package let bounds: BlockSelection
+    }
+
+    package func partBounds(in project: JigsawProject) -> [PartBounds] {
+        instances.compactMap { instance in bounds(of: instance, in: project).map { PartBounds(instance: instance, bounds: $0) } }
+    }
+
     package func pick(origin: SIMD3<Double>, direction: SIMD3<Double>, in project: JigsawProject) -> String? {
+        Self.pick(origin: origin, direction: direction, parts: partBounds(in: project))
+    }
+
+    package static func pick(origin: SIMD3<Double>, direction: SIMD3<Double>, parts: [PartBounds]) -> String? {
         var nearest = Double.infinity
         var picked: String?
-        for instance in instances {
-            guard let bounds = bounds(of: instance, in: project) else { continue }
+        for part in parts {
+            let bounds = part.bounds
             let low = SIMD3(Double(bounds.lower.x), Double(bounds.lower.y), Double(bounds.lower.z))
             let high = SIMD3(Double(bounds.upper.x + 1), Double(bounds.upper.y + 1), Double(bounds.upper.z + 1))
             var enter = 0.0
@@ -216,7 +229,7 @@ package struct JigsawAssembly: Codable, Equatable, Sendable {
             }
             if enter <= leave, enter < nearest {
                 nearest = enter
-                picked = instance.id
+                picked = part.instance.id
             }
         }
         return picked

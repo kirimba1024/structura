@@ -16,6 +16,7 @@ package struct JigsawScene: Sendable {
     package let blocks: BlockClipboard
     package let origin: BlockPosition
     package let connections: [Connection]
+    package let parts: [JigsawAssembly.PartBounds]
 
     private init(
         blocks: BlockClipboard, origin: BlockPosition, assembly: JigsawAssembly, project: JigsawProject,
@@ -23,6 +24,7 @@ package struct JigsawScene: Sendable {
     ) throws {
         self.blocks = blocks
         self.origin = origin
+        parts = assembly.partBounds(in: project)
         var connections: [Connection] = []
         connections.reserveCapacity(assembly.connections.count)
         for link in assembly.connections {

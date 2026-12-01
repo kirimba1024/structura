@@ -15,17 +15,32 @@ import Voxel
 import WorldModel
 
 struct HoverKey: Equatable {
+    enum Target: Equatable {
+        case inspect(PointerTool)
+        case stamp(UUID, blocks: Bool, creatures: Bool)
+        case placement(UUID, anchor: BlockPosition)
+        case assembly(UUID, revision: UInt64)
+
+        var tracksPlacement: Bool {
+            switch self {
+            case .stamp, .placement: true
+            case .inspect, .assembly: false
+            }
+        }
+    }
+
     var camera: CameraPresentation
-    var pointer: CGPoint?
+    var pointer: CGPoint
     let revision: UInt64
-    let selecting: Bool
+    let target: Target
     let option: Bool
-    let stamping: Bool
-    let following: Bool
-    let preview: UInt64
+    var inputRevision: UInt64 = 0
+    var materials: UUID? = nil
+    var playerRevision: UInt64 = 0
+    var clip = SIMD4<Float>.zero
+    var clip2 = SIMD4<Float>.zero
     var brushInput: BrushEditInput? = nil
     var brush: BrushSettings? = nil
-    var terrain = false
     var terrainInput: TerrainBrushInput? = nil
     var planeY: Int? = nil
     var showsCreatures = true
@@ -33,20 +48,22 @@ struct HoverKey: Equatable {
 }
 
 struct ViewportHoverCadence {
-    private var key: HoverKey?
+    enum Decision: Equatable { case unchanged, deferred, ready }
+
+    private(set) var key: HoverKey?
     private var nextUpdate: ContinuousClock.Instant?
 
-    mutating func accepts(_ next: HoverKey, at time: ContinuousClock.Instant, continuous: Bool = false) -> Bool {
-        guard next != key else { return false }
-        if !continuous, !next.following, !next.stamping, let key, let nextUpdate, time < nextUpdate {
+    mutating func update(_ next: HoverKey, at time: ContinuousClock.Instant) -> Decision {
+        guard next != key else { return .unchanged }
+        if !next.target.tracksPlacement, let key, let nextUpdate, time < nextUpdate {
             var settings = next
             settings.camera = key.camera
             settings.pointer = key.pointer
-            guard settings != key else { return false }
+            guard settings != key else { return .deferred }
         }
         key = next
         nextUpdate = time.advanced(by: SceneInspection.updateInterval)
-        return true
+        return .ready
     }
 
     mutating func reset() {
@@ -386,6 +403,9 @@ private struct SceneBackdropState: Equatable {
             _ = session.sceneOverlayExclusions
         }
         _ = session.scenePlayer.revision
+        _ = session.sceneInputRevision
+        _ = session.hoverBox
+        if session.isJigsawAssembly { _ = session.application.jigsaw.revision }
         _ = session.effectPlayback.revision
         _ = session.sceneEnvironment
         _ = session.environment.revision
@@ -699,8 +719,7 @@ private struct SceneBackdropState: Equatable {
     }
 
     func updateHover(at location: NSPoint) {
-        guard session.cursorMode, !session.entityDrag.isDragging, !gizmo.isDragging, session.editing?.busy != true,
-            !menuActive, let window, window.attachedSheet == nil
+        guard session.acceptsSceneInput, session.cursorMode, !menuActive, let window, window.attachedSheet == nil
         else {
             clearViewportHover()
             return
@@ -711,42 +730,87 @@ private struct SceneBackdropState: Equatable {
             return
         }
         let pointer = convert(location, from: nil)
-        guard bounds.contains(pointer) else {
+        guard bounds.contains(pointer), let target = hoverTarget else {
             clearViewportHover()
             return
         }
-        let key = HoverKey(
-            camera: session.cameraPresentation, pointer: pointer, revision: session.editing?.documentRevision ?? 0,
-            selecting: session.canPickScene, option: session.input.optionHeld,
-            stamping: session.editing?.isStamping == true, following: session.editing?.placement.followsCursor == true,
-            preview: session.editing?.previewTicket ?? 0,
-            brushInput: session.editing.map { $0.brushEditInput(for: $0.brushModel.pointerTool) },
-            brush: session.editing?.brushSettings, terrain: session.editing?.usesTerrainBrush == true,
-            terrainInput: session.editing?.terrainHoverInput, planeY: session.editing?.buildPlaneY,
-            showsCreatures: session.viewOptions.showsCreatures, viewportBounds: bounds)
-        guard hoverCadence.accepts(key, at: .now, continuous: session.editing?.brushModel.strokeActive == true) else { return }
-        guard pointsAtScene(location) else {
+        guard sceneHit(at: location) === self else {
             if session.inspection.presentingDetails || session.inspection.highlightedEffect != nil { return }
-            session.clearHover()
+            clearViewportHover()
             return
         }
-        let ray = ray(at: location)
-        if session.isJigsawAssembly { session.hoverJigsawAssembly(ray) } else if transforming { session.clearHover() } else { session.hover(ray) }
-        if let ray { session.editing?.trackPlacement(ray) }
+        let editing = session.editing
+        let planes = session.clipPlanes
+        var key = HoverKey(
+            camera: session.cameraPresentation, pointer: pointer, revision: editing?.documentRevision ?? 0, target: target,
+            option: session.input.optionHeld, inputRevision: session.sceneInputRevision, materials: editing?.exportMaterials?.identity,
+            clip: planes.0, clip2: planes.1, planeY: editing?.buildPlaneY, viewportBounds: bounds)
+        if case .inspect(let tool) = target {
+            key.showsCreatures = session.viewOptions.showsCreatures
+            key.playerRevision = session.scenePlayer.revision
+            if tool != .select {
+                key.brushInput = editing?.brushEditInput(for: tool)
+                key.brush = editing?.brushSettings
+                key.terrainInput = editing?.terrainHoverInput
+            }
+        }
+        let previous = hoverCadence.key?.target
+        switch hoverCadence.update(key, at: .now) {
+        case .unchanged: return
+        case .deferred:
+            surface.requestFrame()
+            return
+        case .ready: break
+        }
+        if previous?.tracksPlacement == true, !target.tracksPlacement { editing?.stopPlacementHover() }
+        switch target {
+        case .assembly:
+            session.hoverJigsawAssembly(ray(at: location, filteringScene: false))
+        case .inspect:
+            session.hover(ray(at: location, filteringScene: false))
+        case .stamp, .placement:
+            if previous?.tracksPlacement != true { session.clearHover() }
+            surface.interact()
+            editing?.trackPlacement(ray(at: location))
+        }
+    }
+
+    private var hoverTarget: HoverKey.Target? {
+        if session.isJigsawAssembly, let scene = session.jigsawScene, scene.revision == session.application.jigsaw.revision {
+            return .assembly(scene.projectID, revision: scene.revision)
+        }
+        guard let editing = session.editing, !editing.busy, !editing.brushModel.strokeActive, !editing.receivingStructureStroke,
+            !session.entityDrag.isDragging, !gizmo.isDragging, !selectionHandles.isDragging, !trackpadRotation.active
+        else { return nil }
+        if session.paintCatalogShown || session.canManipulateScene {
+            if editing.isStamping, editing.preview == nil {
+                return .stamp(editing.placement.contentID, blocks: editing.placement.blocks, creatures: editing.placement.creatures)
+            }
+            if editing.placement.followsCursor, let placement = editing.preview?.placement {
+                return .placement(placement.contentID, anchor: editing.placementAnchor)
+            }
+        }
+        guard !transforming, session.canPickScene || session.canBrushScene, let tool = session.selectedPointerTool else { return nil }
+        return .inspect(tool)
     }
 
     private func clearViewportHover() {
+        if hoverCadence.key?.target.tracksPlacement == true { session.editing?.stopPlacementHover() }
         hoverCadence.reset()
         if session.isJigsawAssembly { session.hoverJigsawAssembly(nil) }
         session.clearHover()
     }
 
     func pointsAtScene(_ location: NSPoint) -> Bool {
-        guard bounds.contains(convert(location, from: nil)) else { return false }
+        guard let hit = sceneHit(at: location) else { return false }
+        return hit === self || hit.isDescendant(of: self)
+    }
+
+    private func sceneHit(at location: NSPoint) -> NSView? {
+        guard bounds.contains(convert(location, from: nil)) else { return nil }
         let root = window?.contentView ?? self
         let point = root.superview?.convert(location, from: nil) ?? location
-        guard let hit = root.hitTest(point) else { return false }
-        return hit === self || hit.isDescendant(of: self)
+        return root.hitTest(point)
     }
 
     private func capturePointer(_ wanted: Bool) {
@@ -878,7 +942,7 @@ private struct SceneBackdropState: Equatable {
 
     override func updateTrackingAreas() {
         if let tracking { removeTrackingArea(tracking) }
-        let tracking = NSTrackingArea(rect: .zero, options: [.activeInKeyWindow, .mouseMoved, .inVisibleRect], owner: self)
+        let tracking = NSTrackingArea(rect: .zero, options: [.activeInKeyWindow, .mouseMoved, .mouseEnteredAndExited, .inVisibleRect], owner: self)
         addTrackingArea(tracking)
         self.tracking = tracking
         super.updateTrackingAreas()
@@ -1012,7 +1076,7 @@ private struct SceneBackdropState: Equatable {
             terrain: terrain)
     }
 
-    private func ray(at location: NSPoint?) -> BlockRay? {
+    private func ray(at location: NSPoint?, filteringScene: Bool = true) -> BlockRay? {
         guard bounds.width > 0, bounds.height > 0 else { return nil }
         let point = aiming ? CGPoint(x: bounds.midX, y: bounds.midY) : convert(location ?? .zero, from: nil)
         let camera = CameraSnapshot(
@@ -1034,7 +1098,7 @@ private struct SceneBackdropState: Equatable {
         if let tool = session.selectedPointerTool, tool != .select { ray.maximumDistance = Double(TerrainRange.blocks * 2) }
         ray.additionalEntities = session.scenePlayer.entity.map { [$0] } ?? []
         if let shapes = session.entityShapes { ray.entityShape = { try await shapes.shape($0, forward: camera.forward) } }
-        return session.sceneRay(ray)
+        return filteringScene ? session.sceneRay(ray) : ray
     }
     override func rightMouseDown(with event: NSEvent) {
         surface.interact()
@@ -1081,15 +1145,17 @@ private struct SceneBackdropState: Equatable {
         }
     }
     override func mouseMoved(with event: NSEvent) {
-        surface.interact()
-        guard session.input.active else { return }
-        if aiming, captured, pointerMotion.accept(event.timestamp, dx: event.deltaX, dy: event.deltaY) {
-            session.queueCameraTurn(dx: event.deltaX, dy: event.deltaY, time: event.timestamp)
-        }
-        if session.input.canSelect, session.paintCatalogShown || session.canManipulateScene {
-            session.editing?.trackPlacement(ray(at: event.locationInWindow))
+        if aiming {
+            if session.input.active, captured, pointerMotion.accept(event.timestamp, dx: event.deltaX, dy: event.deltaY) {
+                surface.interact()
+                session.queueCameraTurn(dx: event.deltaX, dy: event.deltaY, time: event.timestamp)
+            }
+        } else if session.cursorMode {
+            surface.requestFrame()
         }
     }
+    override func mouseEntered(with event: NSEvent) { if session.cursorMode { surface.requestFrame() } }
+    override func mouseExited(with event: NSEvent) { if session.cursorMode { clearViewportHover() } }
     override func rightMouseDragged(with event: NSEvent) {
         if let press = selectionContextPress {
             guard press.revision == session.sceneInputRevision, press.target == session.selectionActionsTarget else {

@@ -11,31 +11,30 @@ import XCTest
 @MainActor final class PointerLifetimeTests: XCTestCase {
     func testCreatureVisibilityInvalidatesAStationaryHover() {
         let visible = HoverKey(
-            camera: CameraPresentation(FlightCamera()), pointer: .zero, revision: 1, selecting: true, option: false, stamping: false, following: false,
-            preview: 1)
+            camera: CameraPresentation(FlightCamera()), pointer: .zero, revision: 1, target: .inspect(.select), option: false)
         var hidden = visible
         hidden.showsCreatures = false
         XCTAssertNotEqual(visible, hidden)
     }
 
-    func testMissingPointerDoesNotInvalidateTheSameHoverRequest() {
+    func testStationaryPointerDoesNotInvalidateTheSameHoverRequest() {
         let camera = CameraPresentation(FlightCamera())
-        let first = HoverKey(camera: camera, pointer: nil, revision: 1, selecting: true, option: false, stamping: false, following: false, preview: 1)
-        let second = HoverKey(camera: camera, pointer: nil, revision: 1, selecting: true, option: false, stamping: false, following: false, preview: 1)
+        let first = HoverKey(camera: camera, pointer: .zero, revision: 1, target: .inspect(.select), option: false)
+        let second = HoverKey(camera: camera, pointer: .zero, revision: 1, target: .inspect(.select), option: false)
         XCTAssertEqual(first, second)
     }
 
-    func testAdjacentLargeDocumentAndPreviewRevisionsKeepSeparateHoverRequests() {
+    func testAdjacentLargeDocumentAndInputRevisionsKeepSeparateHoverRequests() {
         let revision: UInt64 = 1 << 53
         let camera = CameraPresentation(FlightCamera())
         let first = HoverKey(
-            camera: camera, pointer: .zero, revision: revision, selecting: true, option: false, stamping: false, following: false, preview: revision)
+            camera: camera, pointer: .zero, revision: revision, target: .inspect(.select), option: false, inputRevision: revision)
         let document = HoverKey(
-            camera: camera, pointer: .zero, revision: revision + 1, selecting: true, option: false, stamping: false, following: false, preview: revision)
-        let preview = HoverKey(
-            camera: camera, pointer: .zero, revision: revision, selecting: true, option: false, stamping: false, following: false, preview: revision + 1)
+            camera: camera, pointer: .zero, revision: revision + 1, target: .inspect(.select), option: false, inputRevision: revision)
+        let input = HoverKey(
+            camera: camera, pointer: .zero, revision: revision, target: .inspect(.select), option: false, inputRevision: revision + 1)
         XCTAssertNotEqual(first, document)
-        XCTAssertNotEqual(first, preview)
+        XCTAssertNotEqual(first, input)
     }
 
     func testBrushTargetsAndExpressionsInvalidateAStationaryViewportHover() async throws {
@@ -45,8 +44,7 @@ import XCTest
         let editing = try XCTUnwrap(fixture.session.editing)
         func key() -> HoverKey {
             HoverKey(
-                camera: CameraPresentation(FlightCamera()), pointer: .zero, revision: 1, selecting: false,
-                option: false, stamping: false, following: false, preview: 1,
+                camera: CameraPresentation(FlightCamera()), pointer: .zero, revision: 1, target: .inspect(editing.brushModel.pointerTool), option: false,
                 brushInput: editing.brushEditInput(for: editing.brushModel.pointerTool))
         }
         let changes: [() -> Void] = [

@@ -182,10 +182,13 @@ import WorldModel
     package func trackStamp(_ ray: @autoclosure () -> BlockRay?, failed: @escaping @MainActor (Error) -> Void) {
         guard isStamping, structureStroke == nil, !operations.busy, let ray = ray() else { return }
         let content = stampID
+        let request = CursorRequest(ray, predicts: false)
+        cursorRequest = request
         tracking.send(ray) { [self] ray, _, ticket in
+            defer { if cursorRequest === request { cursorRequest = nil } }
             do {
                 let hit = try await hit(ray)
-                guard tracking.accepts(ticket), stampID == content, !operations.busy, let stamp else { return }
+                guard tracking.accepts(ticket), cursorRequest === request, stampID == content, !operations.busy, let stamp else { return }
                 guard let hit else {
                     stampSurface = nil
                     hintPoint = nil
@@ -199,13 +202,23 @@ import WorldModel
                 hint = .edit(try stampEdit(stamp, at: target), label: stamp.label)
             } catch is CancellationError {
             } catch {
-                if tracking.accepts(ticket), stampID == content {
+                if tracking.accepts(ticket), cursorRequest === request, stampID == content {
                     stampSurface = nil
                     hintPoint = nil
                     hint = nil
                     failed(error)
                 }
             }
+        }
+    }
+
+    func stopHover(clearingStamp: Bool) {
+        tracking.cancel()
+        if clearingStamp {
+            cursorRequest = nil
+            stampSurface = nil
+            hintPoint = nil
+            if hint != nil { hint = nil }
         }
     }
 

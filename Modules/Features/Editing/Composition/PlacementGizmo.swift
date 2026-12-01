@@ -301,12 +301,15 @@ import simd
         guard !isDragging else { return }
         let point = convert(event.locationInWindow, from: nil)
         if mirrorRect?.contains(point) == true {
+            if !hoveredMirror || hoveredTurn != nil || hoveredAxis != nil || lookHovered { needsDisplay = true }
             hoveredMirror = true
+            hoveredAxis = nil
             hoveredTurn = nil
             hoveredHandle = false
-            toolTip =
-                "Mirror " + (selectedAxis?.rawValue ?? "") + "\nReflect the selection. In Preview, choose Apply or Cancel."
-            needsDisplay = true
+            hoveredExpansion = false
+            lookHovered = false
+            let hint = "Mirror " + (selectedAxis?.rawValue ?? "") + "\nReflect the selection. In Preview, choose Apply or Cancel."
+            if toolTip != hint { toolTip = hint }
             return
         }
         if hoveredMirror {
@@ -328,7 +331,7 @@ import simd
                         + "\nDrag the arrow along its world axis. Click without dragging for Rotate and Mirror. Release for one undoable move."
                     : "Change facing\nDrag the disc to turn the creature. Shift uses 5° steps."
         }
-        toolTip =
+        let hint =
             turn.map {
                 let title = "Rotate " + $0.axis.rawValue.uppercased() + ($0.quarters > 0 ? " +90°" : " −90°")
                 let anchor: String
@@ -345,6 +348,7 @@ import simd
             ?? (look
                 ? "Head tilt\nDrag this control up or down to tilt the head. The body keeps its facing; use the disc at the feet to turn it."
                 : edge != nil ? "Rotate around this edge\nClick to choose the hinge axis without changing or applying the preview." : tip)
+        if toolTip != hint { toolTip = hint }
         let handle = movement != nil
         if next != hoveredAxis || handle != hoveredHandle || (expansion != nil) != hoveredExpansion || turn != hoveredTurn || look != lookHovered {
             hoveredAxis = next
@@ -357,10 +361,6 @@ import simd
     }
     package override func mouseExited(with event: NSEvent) {
         toolTip = nil
-        if hoveredMirror {
-            hoveredMirror = false
-            needsDisplay = true
-        }
         if hoveredMirror {
             hoveredMirror = false
             needsDisplay = true

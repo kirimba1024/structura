@@ -74,7 +74,7 @@ extension DocumentSession {
             options: root.options, application: application,
             role: .jigsaw(
                 .init(
-                    projectID: project, revision: revision, origin: prepared.origin, connections: prepared.connections,
+                    projectID: project, revision: revision, origin: prepared.origin, connections: prepared.connections, parts: prepared.parts,
                     seed: value.assembly?.customized == true ? nil : value.assembly?.seed,
                     details: details)))
         child.dialogs.window = root.dialogs.window
@@ -146,7 +146,7 @@ extension DocumentSession {
     func fitJigsawAssembly(part: String? = nil) {
         guard let scene = jigsawScene, scene.projectID == application.jigsaw.identifier, let project = application.jigsaw.project,
             let assembly = project.assembly,
-            let bounds = part.flatMap({ id in assembly.instances.first(where: { $0.id == id }).flatMap { assembly.bounds(of: $0, in: project) } })
+            let bounds = part.flatMap({ id in scene.parts.first(where: { $0.instance.id == id })?.bounds })
                 ?? (try? assembly.bounds(in: project))
         else { return }
         let local = BlockSelection(bounds.lower - scene.origin, bounds.upper - scene.origin)
@@ -163,18 +163,22 @@ extension DocumentSession {
 
     func hoverJigsawAssembly(_ ray: BlockRay?) {
         let workspace = application.jigsaw
-        guard let scene = jigsawScene, scene.projectID == workspace.identifier, scene.revision == workspace.revision,
-            let project = workspace.project, let assembly = project.assembly, let ray
-        else {
-            workspace.hoveredInstance = nil
-            return
-        }
-        workspace.hoveredInstance = assembly.pick(origin: ray.origin + scene.origin.vector, direction: ray.direction, in: project)
+        let target = jigsawPart(at: ray)
+        if workspace.hoveredInstance != target { workspace.hoveredInstance = target }
     }
 
     func pickJigsawAssembly(_ ray: BlockRay) {
-        hoverJigsawAssembly(ray)
-        application.jigsaw.selectedInstance = application.jigsaw.hoveredInstance
-        application.jigsaw.selectedConnection = nil
+        let workspace = application.jigsaw
+        let target = jigsawPart(at: ray)
+        workspace.hoveredInstance = target
+        workspace.selectedInstance = target
+        workspace.selectedConnection = nil
+    }
+
+    private func jigsawPart(at ray: BlockRay?) -> String? {
+        guard let ray, let scene = jigsawScene, scene.projectID == application.jigsaw.identifier, scene.revision == application.jigsaw.revision else {
+            return nil
+        }
+        return JigsawAssembly.pick(origin: ray.origin + scene.origin.vector, direction: ray.direction, parts: scene.parts)
     }
 }

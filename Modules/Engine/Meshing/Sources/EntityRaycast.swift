@@ -7,10 +7,12 @@ import WorldModel
 package final class EntityRayIntersection: Sendable {
     package let entity: WorldEntity
     package let distance: Double
+    let shape: EntityShape?
 
-    init(entity: WorldEntity, distance: Double) {
+    init(entity: WorldEntity, distance: Double, shape: EntityShape?) {
         self.entity = entity
         self.distance = distance
+        self.shape = shape
     }
 }
 
@@ -40,7 +42,7 @@ extension BlockRay {
                     guard try Self.precedes(entity, previous.entity) else { continue }
                 }
             }
-            nearest = EntityRayIntersection(entity: entity, distance: reach)
+            nearest = EntityRayIntersection(entity: entity, distance: reach, shape: shape)
         }
         return nearest
     }

@@ -820,3 +820,4 @@
 | 0840 | [Осмотр готовой вставки и зум в кадрированную цель](0840-camera-navigation-keeps-placement-and-framing.md) | — |
 | 0842 | [Показ кистей, доступ к Bounds и общие команды File](0842-brush-bounds-and-file-entrypoints.md) | — |
 | 0843 | [Согласованная публикация правки и сцены](0843-consistent-scene-publication.md) | — |
+| 0844 | [Владение вводом указателя и повторное использование попадания](0844-pointer-input-ownership.md) | — |

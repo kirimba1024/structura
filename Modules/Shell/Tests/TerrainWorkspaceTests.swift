@@ -12,6 +12,40 @@ import simd
 @testable import Shell
 
 @MainActor final class TerrainWorkspaceTests: XCTestCase {
+    func testStampHoverUsesTheSceneFrameAndStopsAtOverlayControls() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let mouse = TerrainViewportFixture(session: session)
+        defer { mouse.close() }
+        mouse.aim(at: SIMD3(8.5, 0, 3.5))
+        editing.retainClipboard(
+            BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.init(name: "minecraft:dirt", properties: [:])], indices: [0], objects: []))
+        editing.paste(stamping: true)
+        mouse.viewport.updateInput()
+        mouse.viewport.mouseMoved(with: try mouse.event(.mouseMoved))
+        await editing.placement.waitForTracking()
+        XCTAssertNil(editing.placement.hint)
+
+        let point = CGPoint(x: 100, y: 100)
+        mouse.viewport.updateHover(at: point)
+        await editing.placement.waitForTracking()
+        await editing.previewWork.wait()
+        XCTAssertEqual(editing.placement.hint?.extent.lower.x, 8)
+        let overlay = NSView(frame: CGRect(x: 80, y: 80, width: 40, height: 40))
+        mouse.viewport.addSubview(overlay)
+        mouse.viewport.updateHover(at: point)
+        mouse.viewport.mouseMoved(with: try mouse.event(.mouseMoved))
+        await editing.placement.waitForTracking()
+        XCTAssertNil(editing.placement.hint)
+        XCTAssertTrue(editing.isStamping)
+        let history = await editing.document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+        await session.shutdown()
+    }
+
     func testTerrainHoverUsesTheViewportRayAndDrawsTheChosenFootprintWithoutASelection() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

@@ -145,6 +145,10 @@ extension EditingSession {
         if tracked, placement.pendingCursor != nil, previewGeneration == generation { updatePreviewGeometry() }
     }
 
+    package func stopPlacementHover() {
+        placement.stopHover(clearingStamp: isStamping && preview == nil && !placement.drawingStructureStroke)
+    }
+
     @discardableResult package func moveEntityPreview(to point: SIMD3<Double>) -> Bool {
         guard !busy, let plan = preview?.placement, plan.isEntityOnly else { return false }
         do {

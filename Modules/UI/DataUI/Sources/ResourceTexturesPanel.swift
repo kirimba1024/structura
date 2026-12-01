@@ -174,9 +174,9 @@ private struct TextureInspector: View {
                         Color.clear.contentShape(Rectangle()).onContinuousHover { phase in
                             switch phase {
                             case .active(let point):
-                                guard !pinned else { return }
-                                copied = ""
-                                if let sample = TexturePixel.read(texture, at: point, in: geometry.size) { pixel = sample }
+                                guard !pinned, let sample = TexturePixel.read(texture, at: point, in: geometry.size), sample != pixel else { return }
+                                pixel = sample
+                                if !copied.isEmpty { copied = "" }
                             case .ended: break
                             }
                         }.gesture(

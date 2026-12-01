@@ -156,7 +156,8 @@ private struct WorldAtlasCanvas: View {
             }.background(WorldAtlasBackground()).overlay {
                 WorldAtlasInput(
                     pan: { atlas.pan($0) }, zoom: { factor, point in atlas.zoom(factor, at: SIMD2(Double(point.x), Double(point.y))) },
-                    navigate: { session.goToAtlasPoint(SIMD2(Double($0.x), Double($0.y))) }, hover: { pointer.point = $0 }, back: { session.closeAtlas() })
+                    navigate: { session.goToAtlasPoint(SIMD2(Double($0.x), Double($0.y))) },
+                    hover: { if pointer.point != $0 { pointer.point = $0 } }, back: { session.closeAtlas() })
             }
             .onChange(of: geometry.size, initial: true) { _, value in
                 canvasSize = value
@@ -334,11 +335,14 @@ final class WorldAtlasPointerView: NSView {
     override func mouseUp(with event: NSEvent) {
         let point = convert(event.locationInWindow, from: nil)
         let start = pressed
-        let dragged = dragPoint != nil
+        let lastDrag = dragPoint
         pressed = nil
         dragPoint = nil
-        hover?(point)
-        if event.clickCount == 2, let start, !dragged, bounds.contains(point), MapInteraction.isClick(from: start, to: point) {
+        hover?(bounds.contains(point) ? point : nil)
+        if let lastDrag, lastDrag != point {
+            pan?(SIMD2(Double(point.x - lastDrag.x), Double(point.y - lastDrag.y)))
+        }
+        if event.clickCount == 2, let start, lastDrag == nil, bounds.contains(point), MapInteraction.isClick(from: start, to: point) {
             navigate?(point)
         }
     }

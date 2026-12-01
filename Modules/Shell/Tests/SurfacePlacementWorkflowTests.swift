@@ -344,6 +344,10 @@ import XCTest
         defer { fixture.remove() }
         await fixture.open()
         let editing = try XCTUnwrap(fixture.session.editing)
+        let support = BlockPosition(x: 5, y: 1, z: 5)
+        _ = try await editing.document.fill(BlockSelection(support, support), with: BlockCatalog.resolve("stone"), id: UUID())
+        await editing.refreshStatus()
+        let before = await editing.document.history()
         editing.setApplyImmediately(true)
         editing.choosePointerTool(.paint)
         editing.brushModel.placeBlocks = true
@@ -359,6 +363,8 @@ import XCTest
         let address = ColumnAddress(x: 0, z: 0)
         let loaded = try await editing.document.column(address)
         let column = try XCTUnwrap(loaded)
+        let applied = await editing.document.history()
+        XCTAssertEqual(applied.entries.count, before.entries.count + 1, editing.statusModel.message)
         XCTAssertEqual(column.sections[0]?.state(6, 1, 5).properties["facing"], "east")
         XCTAssertEqual(column.sections[0]?.state(5, 1, 4).properties["facing"], "north")
         editing.undo()

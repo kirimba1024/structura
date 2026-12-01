@@ -249,17 +249,19 @@ import simd
             hovered = next
             needsDisplay = true
         }
+        let hint: String?
         if layout?.structure != nil, let next, let axis = next.axes.first {
             let face = (next.sides[axis] < 0 ? "−" : "+") + BlockAxis.allCases[axis].rawValue
-            toolTip = "Resize \(face) face\nDrag by whole blocks. Click, then use arrows. Red areas need Apply. Esc cancels."
+            hint = "Resize \(face) face\nDrag by whole blocks. Click, then use arrows. Red areas need Apply. Esc cancels."
         } else {
-            toolTip =
+            hint =
                 next == nil
                 ? nil
                 : next?.axes.count == 2
                     ? "Selection edge\nClick the line to choose a rotation axis. Drag to resize; the white square keeps resize and arrow-key control."
                     : "Resize selection only\nDrag by blocks. Click, then use arrow keys; Shift moves 10 blocks. Page Up/Down adjusts height. Esc cancels."
         }
+        if toolTip != hint { toolTip = hint }
     }
     package override func mouseExited(with event: NSEvent) {
         if hovered != nil {

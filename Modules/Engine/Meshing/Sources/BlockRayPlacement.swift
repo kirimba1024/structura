@@ -31,27 +31,35 @@ extension BlockRay {
     package func brushHit(placing: Bool, planeY: Int?, inside bounds: BlockSelection?, read: @Sendable (ColumnAddress) async throws -> ChunkColumn?)
         async throws -> Hit?
     {
+        try await brushHitWithColumn(placing: placing, planeY: planeY, inside: bounds, read: read)?.hit
+    }
+
+    package func brushHitWithColumn(
+        placing: Bool, planeY: Int?, inside bounds: BlockSelection?, read: @Sendable (ColumnAddress) async throws -> ChunkColumn?
+    ) async throws -> (hit: Hit, column: ChunkColumn?)? {
         var ray = self
         if let bounds {
             ray.bounds = bounds
             ray.stopsAtUnavailable = true
         }
-        if let hit = try await ray.hit(read: read) {
+        if let result = try await ray.hitWithColumn(read: read) {
+            let hit = result.hit
             let replaces: Bool
-            if placing, let column = try await read(hit.position.column) {
+            if placing, let column = result.column {
                 let p = hit.position
                 let state = column.sections[p.section]?.state(p.x & 15, p.y & 15, p.z & 15) ?? .air
                 replaces = try SurfacePlacement.canReplace(state, with: placementNames)
             } else {
                 replaces = false
             }
-            return Hit(
+            let target = Hit(
                 position: placing && !replaces ? hit.position + hit.normal : hit.position, normal: hit.normal,
                 placement: placementSurface(normal: hit.normal, upper: surfacePoint(hit).y - Double(hit.position.y) > 0.5))
+            return (target, target.position.column == hit.position.column ? result.column : nil)
         }
         guard let bounds, let point = planePoint(y: planeY ?? bounds.lower.y, inside: bounds) else { return nil }
-        guard try await read(point.column) != nil else { throw UnavailableColumn(column: point.column) }
-        return Hit(position: point, normal: SIMD3(0, 1, 0), placement: placementSurface(normal: SIMD3(0, 1, 0), upper: false))
+        guard let column = try await read(point.column) else { throw UnavailableColumn(column: point.column) }
+        return (Hit(position: point, normal: SIMD3(0, 1, 0), placement: placementSurface(normal: SIMD3(0, 1, 0), upper: false)), column)
     }
 
     private func placementSurface(normal: SIMD3<Int>, upper: Bool) -> SurfacePlacement.Surface? {

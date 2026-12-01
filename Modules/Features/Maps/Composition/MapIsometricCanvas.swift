@@ -12,7 +12,8 @@ import WorldModel
 
 struct MapIsometricCanvas: View {
     @Bindable var session: DocumentSession
-    @GestureState private var translation = CGSize.zero
+    var inputExclusions: [CGRect] = []
+    @State private var translation = CGSize.zero
     @State private var navigation = MapIsometricNavigation()
 
     var body: some View {
@@ -34,14 +35,20 @@ struct MapIsometricCanvas: View {
                     enabled: true, zoomOnly: false,
                     click: { point, size, count, _ in
                         navigation.click(point, size: size, in: session, count: count)
+                    },
+                    exclusions: inputExclusions,
+                    pan: { drag in
+                        switch drag {
+                        case .changed(let offset): translation = offset
+                        case .ended(let offset):
+                            session.maps.pan(offset, size: size)
+                            translation = .zero
+                        case .cancelled: translation = .zero
+                        }
                     }
                 ) { motion, point, size in
                     session.maps.scroll(motion, size: size, projection: .top, anchor: SIMD2(point.x / size.width, point.y / size.height))
                 }
-            )
-            .simultaneousGesture(
-                DragGesture(minimumDistance: MapInteraction.dragThreshold).updating($translation) { value, state, _ in state = value.translation }
-                    .onEnded { session.maps.pan($0.translation, size: size) }
             )
             .onChange(of: region) { navigation.cancel() }
             .onDisappear { navigation.cancel() }

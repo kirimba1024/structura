@@ -5,6 +5,7 @@ import Document
 import Maps
 import MapsCore
 import Meshing
+import Observation
 import PixelUI
 import RenderStyle
 import SwiftUI
@@ -20,10 +21,9 @@ struct MapCanvas: View {
     var labelExclusions: [CGRect] = []
     var navigationControls: ((MapViewRegion, MapFrame?) -> AnyView)? = nil
     @Environment(\.displayScale) private var displayScale
-    @GestureState private var translation = CGSize.zero
+    @State private var translation = CGSize.zero
     @State private var gpuFrame: (owner: ObjectIdentifier, frame: MapFrame)?
-    @State private var hoverPoint: CGPoint?
-    @State private var cursorPoint: CGPoint?
+    @State private var pointer = MapCanvasPointer()
     @State private var detailsTargets: Set<Bool> = []
     private var detailsActive: Bool { !detailsTargets.isEmpty }
 
@@ -48,8 +48,7 @@ struct MapCanvas: View {
             let background = Self.background(MapPresentation.backgroundShade(for: projection))
             let exclusions = labelExclusions
             let markers = presentedFrame.map { visibleMarkers($0, region: region, size: size) } ?? []
-            let hovered = hoverPoint.flatMap { MapMarkerLayout.hit($0, markers: markers)?.entity }
-            let readout = cursorReadout(size: size, region: region)
+            let hovered = pointer.entity(in: markers)
             let huds = statusCards(markers, hovered: hovered, size: size)
             let inputExclusions = exclusions + huds.map(\.rect)
             Canvas { context, _ in
@@ -73,7 +72,7 @@ struct MapCanvas: View {
                         .frame(width: hud.rect.width, height: hud.rect.height, alignment: .topLeading).position(x: hud.rect.midX, y: hud.rect.midY)
                         .zIndex(hud.selected ? 1 : 0)
                     }
-                    if let readout { MapCursorReadout(text: readout.text, rect: readout.rect) }
+                    OrthographicCursorReadout(pointer: pointer, size: size) { cursorCoordinates(at: $0, size: size, region: region) }
                 }.frame(width: size.width, height: size.height, alignment: .topLeading)
             }.background {
                 if gpu, let frame = sourceFrame {
@@ -92,49 +91,48 @@ struct MapCanvas: View {
                         enabled: true, zoomOnly: !session.maps.shown,
                         click: { point, size, count, modifiers in
                             click(point, size: size, region: region, teleport: count > 1, extending: modifiers.contains(.shift), excluding: exclusions)
-                        }, exclusions: inputExclusions, cursor: hovered == nil ? .crosshair : .pointingHand
+                        }, exclusions: inputExclusions, cursor: hovered == nil ? .crosshair : .pointingHand,
+                        pan: { drag in
+                            switch drag {
+                            case .changed(let offset): translation = offset
+                            case .ended(let offset):
+                                maps.pan(offset, size: size, frame: presentedFrame, projection: projection)
+                                translation = .zero
+                            case .cancelled: translation = .zero
+                            }
+                        }
                     ) { motion, point, size in
                         session.maps.scroll(
                             motion, size: size, projection: projection, anchor: SIMD2(point.x / size.width, point.y / size.height), frame: presentedFrame,
                             dragOffset: dragOffset)
                     }
                 )
-                .simultaneousGesture(
-                    DragGesture(minimumDistance: MapInteraction.dragThreshold).updating($translation) { value, state, _ in
-                        state = value.translation
-                    }.onEnded { value in session.maps.pan(value.translation, size: size, frame: presentedFrame, projection: projection) }
-                )
                 .onContinuousHover { phase in
                     switch phase {
                     case .active(let point):
-                        cursorPoint = inputExclusions.contains(where: { $0.contains(point) }) ? nil : point
+                        pointer.readout(at: inputExclusions.contains(where: { $0.contains(point) }) ? nil : point)
                         guard !detailsActive else { return }
                         if exclusions.contains(where: { $0.contains(point) }) {
-                            hoverPoint = nil
-                        } else if MapMarkerLayout.hit(point, markers: markers) != nil
-                            || !huds.contains(where: { $0.rect.insetBy(dx: -8, dy: -8).contains(point) })
-                        {
-                            hoverPoint = point
+                            pointer.clearMarker()
+                        } else {
+                            let target = MapMarkerLayout.hit(point, markers: markers)
+                            if target != nil || !huds.contains(where: { $0.rect.insetBy(dx: -8, dy: -8).contains(point) }) {
+                                pointer.moveMarker(to: point, target: target?.entity)
+                            }
                         }
                     case .ended:
-                        cursorPoint = nil
-                        if !detailsActive { hoverPoint = nil }
+                        pointer.readout(at: nil)
+                        if !detailsActive { pointer.clearMarker() }
                     }
                 }
-                .onChange(of: detailsActive) { _, value in if !value { hoverPoint = nil } }
-                .onChange(of: session.workspaceRevision) { _, _ in
-                    hoverPoint = nil
-                    cursorPoint = nil
-                }
+                .onChange(of: detailsActive) { _, value in if !value { pointer.clearMarker() } }
+                .onChange(of: markers) { _, values in pointer.retarget(in: values) }
+                .onChange(of: session.workspaceRevision) { _, _ in pointer.clear() }
                 .onChange(of: ObjectIdentifier(session.maps)) { _, _ in
                     gpuFrame = nil
-                    hoverPoint = nil
-                    cursorPoint = nil
+                    pointer.clear()
                 }
-                .onDisappear {
-                    hoverPoint = nil
-                    cursorPoint = nil
-                }
+                .onDisappear { pointer.clear() }
                 .overlay(alignment: .topLeading) {
                     if let navigationControls { navigationControls(region, presentedFrame).environment(\.pixelOverlayControls, true) }
                 }
@@ -152,12 +150,6 @@ struct MapCanvas: View {
             let unit = terrainCoordinates(at: point, size: size, region: region, frame: frame)
         else { return nil }
         return frame.exactPosition(x: unit.x, z: unit.y)
-    }
-
-    private func cursorReadout(size: CGSize, region: MapViewRegion) -> (text: String, rect: CGRect)? {
-        guard let cursorPoint, let position = cursorCoordinates(at: cursorPoint, size: size, region: region) else { return nil }
-        let text = "X \(position.x)  Y \(position.y)  Z \(position.z)"
-        return MapCursorReadout.rect(in: size).map { (text, $0) }
     }
 
     private func visibleRegion(_ size: CGSize, camera: CameraPresentation, dragOffset: SIMD2<Double>) -> MapViewRegion {
@@ -349,8 +341,55 @@ struct MapCanvas: View {
 
 }
 
+@Observable @MainActor final class MapCanvasPointer {
+    @ObservationIgnored private var markerPoint: CGPoint?
+    private(set) var coordinatePoint: CGPoint?
+    private var markerEntity: WorldEntity?
+
+    func entity(in markers: [MapMarkerLayout.Marker]) -> WorldEntity? {
+        let current = markerEntity
+        let resolved = markerPoint.flatMap { MapMarkerLayout.hit($0, markers: markers)?.entity }
+        return resolved == current ? current : resolved
+    }
+
+    func moveMarker(to point: CGPoint, target: WorldEntity?) {
+        markerPoint = point
+        if markerEntity != target { markerEntity = target }
+    }
+
+    func retarget(in markers: [MapMarkerLayout.Marker]) {
+        if let markerPoint { moveMarker(to: markerPoint, target: MapMarkerLayout.hit(markerPoint, markers: markers)?.entity) }
+    }
+
+    func readout(at point: CGPoint?) {
+        if coordinatePoint != point { coordinatePoint = point }
+    }
+
+    func clearMarker() {
+        markerPoint = nil
+        if markerEntity != nil { markerEntity = nil }
+    }
+
+    func clear() {
+        clearMarker()
+        readout(at: nil)
+    }
+}
+
+private struct OrthographicCursorReadout: View {
+    let pointer: MapCanvasPointer
+    let size: CGSize
+    let positionAt: (CGPoint) -> BlockPosition?
+
+    var body: some View {
+        if let point = pointer.coordinatePoint, let position = positionAt(point), let rect = MapCursorReadout.rect(in: size) {
+            MapCursorReadout(text: "X \(position.x)  Y \(position.y)  Z \(position.z)", rect: rect)
+        }
+    }
+}
+
 enum MapMarkerLayout {
-    struct Marker {
+    struct Marker: Equatable {
         let entity: MapEntity
         let point: CGPoint
         let image: CGImage?
@@ -370,6 +409,10 @@ enum MapMarkerLayout {
         }
 
         var hitRect: CGRect { image == nil ? rect.insetBy(dx: -4.5, dy: -4.5) : rect }
+
+        static func == (lhs: Self, rhs: Self) -> Bool {
+            lhs.point == rhs.point && lhs.hitRect == rhs.hitRect && lhs.entity.entity == rhs.entity.entity
+        }
     }
     @MainActor static func drawNames(
         _ markers: [Marker], all: Bool, selected: WorldEntity?, hovered: WorldEntity?, hiddenNames: [WorldEntity], width: CGFloat,
@@ -416,10 +459,18 @@ enum MapMarkerLayout {
         hit(point, markers: visible(entities, region: region, size: size, icons: icons, images: images, selected: selected))
     }
     static func hit(_ point: CGPoint, markers: [Marker]) -> MapEntity? {
-        return
-            markers
-            .filter { $0.hitRect.contains(point) }
-            .min { hypot($0.point.x - point.x, $0.point.y - point.y) < hypot($1.point.x - point.x, $1.point.y - point.y) }?.entity
+        var nearest: MapEntity?
+        var distance = CGFloat.infinity
+        for marker in markers where marker.hitRect.contains(point) {
+            let x = marker.point.x - point.x
+            let y = marker.point.y - point.y
+            let squared = x * x + y * y
+            if squared < distance {
+                nearest = marker.entity
+                distance = squared
+            }
+        }
+        return nearest
     }
     static func visible(
         _ entities: [MapEntity], region: MapViewRegion, size: CGSize, icons: Bool, images: [String: CGImage] = [:], selected: WorldEntity? = nil

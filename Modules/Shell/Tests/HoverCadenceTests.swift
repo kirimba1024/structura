@@ -2,6 +2,8 @@ import Document
 import Editing
 import Inspection
 import Meshing
+import Observation
+import Synchronization
 import Voxel
 import WorldModel
 import XCTest
@@ -10,12 +12,11 @@ import XCTest
 
 @MainActor final class HoverCadenceTests: XCTestCase {
     private func hoverKey(
-        pointer: CGPoint = .zero, revision: UInt64 = 1, preview: UInt64 = 1, option: Bool = false,
-        following: Bool = false, stamping: Bool = false
+        pointer: CGPoint = .zero, revision: UInt64 = 1, inputRevision: UInt64 = 1, option: Bool = false,
+        target: HoverKey.Target = .inspect(.select)
     ) -> HoverKey {
         HoverKey(
-            camera: CameraPresentation(FlightCamera()), pointer: pointer, revision: revision, selecting: true,
-            option: option, stamping: stamping, following: following, preview: preview)
+            camera: CameraPresentation(FlightCamera()), pointer: pointer, revision: revision, target: target, option: option, inputRevision: inputRevision)
     }
 
     func testViewportMotionPreparesThirtyHoverRequestsAtThirtySixtyAndOneHundredTwentyFramesPerSecond() {
@@ -29,27 +30,27 @@ import XCTest
                 camera.yaw = Double(frame)
                 key.camera = CameraPresentation(camera)
                 let time = start.advanced(by: .nanoseconds(Int64(frame) * 1_000_000_000 / Int64(rate)))
-                if cadence.accepts(key, at: time) { accepted.append(key) }
+                if cadence.update(key, at: time) == .ready { accepted.append(key) }
             }
             XCTAssertEqual(accepted.count, 30, "Display rate: \(rate)")
             XCTAssertEqual(accepted.first?.pointer, .zero)
             let latest = hoverKey(pointer: CGPoint(x: CGFloat(rate), y: 0))
-            XCTAssertTrue(cadence.accepts(latest, at: start.advanced(by: .seconds(1))))
-            XCTAssertFalse(cadence.accepts(latest, at: start.advanced(by: .seconds(2))))
+            XCTAssertEqual(cadence.update(latest, at: start.advanced(by: .seconds(1))), .ready)
+            XCTAssertEqual(cadence.update(latest, at: start.advanced(by: .seconds(2))), .unchanged)
         }
     }
 
     func testViewportHoverUsesTheLatestSettledPointerAndResetStartsImmediately() {
         let start = ContinuousClock.now
         var cadence = ViewportHoverCadence()
-        XCTAssertTrue(cadence.accepts(hoverKey(), at: start))
-        XCTAssertFalse(cadence.accepts(hoverKey(pointer: CGPoint(x: 1, y: 1)), at: start.advanced(by: .milliseconds(5))))
+        XCTAssertEqual(cadence.update(hoverKey(), at: start), .ready)
+        XCTAssertEqual(cadence.update(hoverKey(pointer: CGPoint(x: 1, y: 1)), at: start.advanced(by: .milliseconds(5))), .deferred)
         let latest = hoverKey(pointer: CGPoint(x: 2, y: 2))
-        XCTAssertFalse(cadence.accepts(latest, at: start.advanced(by: .milliseconds(10))))
-        XCTAssertTrue(cadence.accepts(latest, at: start.advanced(by: .milliseconds(34))))
-        XCTAssertFalse(cadence.accepts(latest, at: start.advanced(by: .milliseconds(68))))
+        XCTAssertEqual(cadence.update(latest, at: start.advanced(by: .milliseconds(10))), .deferred)
+        XCTAssertEqual(cadence.update(latest, at: start.advanced(by: .milliseconds(34))), .ready)
+        XCTAssertEqual(cadence.update(latest, at: start.advanced(by: .milliseconds(68))), .unchanged)
         cadence.reset()
-        XCTAssertTrue(cadence.accepts(latest, at: start.advanced(by: .milliseconds(69))))
+        XCTAssertEqual(cadence.update(latest, at: start.advanced(by: .milliseconds(69))), .ready)
     }
 
     func testViewportToolRevisionVisibilityAndSizeChangesDoNotWaitForMotionCooldown() {
@@ -58,37 +59,107 @@ import XCTest
         hidden.showsCreatures = false
         var resized = hoverKey()
         resized.viewportBounds = CGRect(x: 0, y: 0, width: 100, height: 200)
-        let changes = [hoverKey(option: true), hoverKey(revision: 2), hoverKey(preview: 2), hidden, resized]
+        var clipped = hoverKey()
+        clipped.clip = SIMD4(0, 1, 0, -16)
+        let changes = [
+            hoverKey(option: true), hoverKey(revision: 2), hoverKey(inputRevision: 2), hoverKey(target: .inspect(.terrain)), hidden, resized, clipped,
+        ]
         for changed in changes {
             var cadence = ViewportHoverCadence()
-            XCTAssertTrue(cadence.accepts(hoverKey(), at: start))
-            XCTAssertTrue(cadence.accepts(changed, at: start.advanced(by: .milliseconds(1))))
+            XCTAssertEqual(cadence.update(hoverKey(), at: start), .ready)
+            XCTAssertEqual(cadence.update(changed, at: start.advanced(by: .milliseconds(1))), .ready)
         }
     }
 
-    func testViewportStampPlacementAndBrushStrokeKeepTheirFrameCadence() {
+    func testViewportStampAndFollowingPlacementKeepTheirFrameCadence() {
         let start = ContinuousClock.now
-        for mode in 0..<3 {
+        for mode: HoverKey.Target in [.placement(UUID(), anchor: .zero), .stamp(UUID(), blocks: true, creatures: false)] {
             var cadence = ViewportHoverCadence()
             for frame in 0..<120 {
-                let key = hoverKey(pointer: CGPoint(x: CGFloat(frame), y: 0), following: mode == 0, stamping: mode == 1)
+                let key = hoverKey(pointer: CGPoint(x: CGFloat(frame), y: 0), target: mode)
                 let time = start.advanced(by: .nanoseconds(Int64(frame) * 1_000_000_000 / 120))
-                XCTAssertTrue(cadence.accepts(key, at: time, continuous: mode == 2))
+                XCTAssertEqual(cadence.update(key, at: time), .ready)
+                XCTAssertEqual(cadence.update(key, at: time), .unchanged)
             }
         }
     }
 
-    private func document() -> WorldDocument {
-        let address = ColumnAddress(x: 0, z: 0)
+    private nonisolated static func stoneColumn(_ address: ColumnAddress) -> DocumentSource {
         let stone = BlockState(name: "minecraft:stone", properties: [:])
-        let source = DocumentSource(
+        return DocumentSource(
             column: ChunkColumn(
                 address: address, dataVersion: 3955,
                 sections: [0: SectionPage(y: 0, palette: [stone], indices: [UInt16](repeating: 0, count: 4096))], sourceBytes: 0, fingerprint: 0),
             digest: Data([1]))
-        return WorldDocument(world: URL(fileURLWithPath: "/in-memory/hover-cadence")) { $0 == address ? source : nil }
+    }
+    private func document() -> WorldDocument {
+        WorldDocument(world: URL(fileURLWithPath: "/in-memory/hover-cadence")) { $0 == .init(x: 0, z: 0) ? Self.stoneColumn($0) : nil }
     }
     private func ray(_ x: Double) -> BlockRay { BlockRay(origin: SIMD3(x, 20, 1.5), direction: SIMD3(0, -1, 0)) }
+
+    func testRepeatedMotionWithinOneBlockReadsOneColumnPerRayAndKeepsItsPublishedDetails() async throws {
+        let reads = Mutex(0)
+        let inspection = SceneInspection(waitForUpdate: {})
+        inspection.connect(
+            WorldDocument(world: URL(fileURLWithPath: "/in-memory/hover-reads")) { address in
+                reads.withLock { $0 += 1 }
+                return Self.stoneColumn(address)
+            })
+        inspection.update(ray(1.1), entities: false)
+        await inspection.waitUntilIdle()
+        XCTAssertEqual(inspection.block?.x, 1)
+        XCTAssertEqual(reads.withLock { $0 }, 1)
+        let changes = Mutex(0)
+        withObservationTracking {
+            _ = inspection.outline
+            _ = inspection.facts
+        } onChange: {
+            changes.withLock { $0 += 1 }
+        }
+        inspection.update(ray(1.8), entities: false)
+        await inspection.waitUntilIdle()
+        XCTAssertEqual(reads.withLock { $0 }, 2)
+        XCTAssertEqual(changes.withLock { $0 }, 0)
+        inspection.update(ray(2.1), entities: false)
+        await inspection.waitUntilIdle()
+        XCTAssertEqual(inspection.block?.x, 2)
+        XCTAssertEqual(changes.withLock { $0 }, 1)
+        inspection.update(ray(2.4), entities: false, placing: true)
+        await inspection.waitUntilIdle()
+        XCTAssertEqual(inspection.block?.y, 16)
+        XCTAssertEqual(reads.withLock { $0 }, 4)
+    }
+
+    func testDelayedStampHitCannotPublishAfterThePointerMovesToAnotherColumn() async throws {
+        let firstRead = expectation(description: "Previous stamp ray is held")
+        let secondRead = expectation(description: "Latest stamp ray is held")
+        let first = HoverUpdateGate(began: firstRead)
+        let second = HoverUpdateGate(began: secondRead)
+        defer {
+            Task {
+                await first.release()
+                await second.release()
+            }
+        }
+        let document = WorldDocument(world: URL(fileURLWithPath: "/in-memory/stamp-rays")) { address in
+            if address.x == 0 { await first.wait() } else { await second.wait() }
+            return Self.stoneColumn(address)
+        }
+        let editing = EditingSession(document: document) { _ in }
+        editing.retainClipboard(
+            BlockClipboard(dataVersion: 3955, size: SIMD3(repeating: 1), palette: [.init(name: "minecraft:dirt", properties: [:])], indices: [0], objects: []))
+        editing.paste(stamping: true)
+        editing.trackPlacement(ray(1.5))
+        await fulfillment(of: [firstRead], timeout: 3)
+        editing.trackPlacement(ray(17.5))
+        await first.release()
+        await fulfillment(of: [secondRead], timeout: 3)
+        XCTAssertNil(editing.placement.hint)
+        await second.release()
+        await editing.placement.waitForTracking()
+        XCTAssertEqual(editing.placement.hint?.extent.lower.x, 17)
+        await editing.finish()
+    }
 
     func testReadFailureIsVisibleAndReportedWhileAnEmptyTargetRemainsAMiss() async throws {
         let issues = IssueLog(directory: nil)

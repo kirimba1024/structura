@@ -17,7 +17,7 @@ struct JigsawAssemblyOverlay: View {
                 let view = CameraSnapshot(
                     position: session.cameraPresentation.position, forward: session.cameraPresentation.forward,
                     aspect: Float(max(1, geometry.size.width) / max(1, geometry.size.height)), inputAt: nil)
-                let selected = assembly.instances.first { $0.id == workspace.selectedInstance }
+                let selected = scene.parts.first { $0.instance.id == workspace.selectedInstance }
                 let connections = Set([workspace.selectedConnection, workspace.hoveredConnection].compactMap { $0 })
                 let focus = Set([workspace.selectedInstance, workspace.hoveredInstance].compactMap { $0 })
                     .union(scene.connections.filter { connections.contains($0.id) }.flatMap { [$0.link.from, $0.link.to] })
@@ -26,9 +26,8 @@ struct JigsawAssemblyOverlay: View {
                 let highlighted = focus.union(links.flatMap { [$0.link.from, $0.link.to] })
                 ZStack(alignment: .topLeading) {
                     Canvas { context, size in
-                        for instance in assembly.instances where highlighted.contains(instance.id) {
-                            guard let bounds = assembly.bounds(of: instance, in: project) else { continue }
-                            drawBounds(bounds, view: view, size: size, selected: instance.id == workspace.selectedInstance, context: &context)
+                        for part in scene.parts where highlighted.contains(part.instance.id) {
+                            drawBounds(part.bounds, view: view, size: size, selected: part.instance.id == workspace.selectedInstance, context: &context)
                         }
                         for link in links {
                             guard let from = projectPoint(link.start.vector + SIMD3(repeating: 0.5), view: view, size: size),
@@ -54,7 +53,13 @@ struct JigsawAssemblyOverlay: View {
                                     .overlay(Circle().stroke(.white, lineWidth: 2)).frame(width: 14, height: 14)
                             }.buttonStyle(.plain).frame(width: 28, height: 28)
                                 .accessibilityLabel("Inspect connection").hoverHint("Inspect connection\nShow the two parts joined here.")
-                                .onHover { workspace.hoveredConnection = $0 ? link.id : nil }.position(point)
+                                .onHover { active in
+                                    if active {
+                                        workspace.hoveredConnection = link.id
+                                    } else if workspace.hoveredConnection == link.id {
+                                        workspace.hoveredConnection = nil
+                                    }
+                                }.position(point)
                         }
                     }
                     if let link = scene.connections.first(where: { $0.id == workspace.selectedConnection }) {
@@ -73,7 +78,9 @@ struct JigsawAssemblyOverlay: View {
                             }
                         }.padding(8).background(Appearance.paper).border(Appearance.muted).frame(width: 240)
                             .position(cardPoint((link.start.vector + link.end.vector) / 2, view: view, size: geometry.size))
-                    } else if let selected, let bounds = assembly.bounds(of: selected, in: project) {
+                    } else if let part = selected {
+                        let selected = part.instance
+                        let bounds = part.bounds
                         VStack(alignment: .leading, spacing: 6) {
                             Text(project.name(for: selected.part)).font(Appearance.body).lineLimit(2)
                             Text(selected.part).font(Appearance.note).foregroundStyle(Appearance.secondaryInk).lineLimit(2)
@@ -88,11 +95,9 @@ struct JigsawAssemblyOverlay: View {
                         }.padding(8).background(Appearance.paper).border(Appearance.muted).frame(width: 240)
                             .accessibilityIdentifier("jigsaw.part-details")
                             .position(cardPoint((bounds.lower.vector + bounds.upper.vector + 1) / 2, view: view, size: geometry.size))
-                    } else if let hovered = assembly.instances.first(where: { $0.id == workspace.hoveredInstance }),
-                        let bounds = assembly.bounds(of: hovered, in: project)
-                    {
-                        Text(project.name(for: hovered.part)).font(Appearance.note).padding(6).background(Appearance.paper)
-                            .position(cardPoint(bounds.upper.vector, view: view, size: geometry.size)).allowsHitTesting(false)
+                    } else if let hovered = scene.parts.first(where: { $0.instance.id == workspace.hoveredInstance }) {
+                        Text(project.name(for: hovered.instance.part)).font(Appearance.note).padding(6).background(Appearance.paper)
+                            .position(cardPoint(hovered.bounds.upper.vector, view: view, size: geometry.size)).allowsHitTesting(false)
                     }
                 }
             }
