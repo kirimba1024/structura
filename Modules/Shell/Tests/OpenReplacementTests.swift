@@ -571,8 +571,11 @@ import XCTest
         await editing.blockTransform.waitUntilIdle()
         let preview = try XCTUnwrap(editing.preview)
         let before = await snapshot(editing)
-        let chosen = await session.chooseFile(NSSavePanel())
-        XCTAssertNil(chosen)
+        let menus = ApplicationMenu(session: session)
+        let fileMenu = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu)
+        let open = try XCTUnwrap(fileMenu.item(withTitle: "Open…"))
+        withExtendedLifetime(menus) { fileMenu.performActionForItem(at: fileMenu.index(of: open)) }
+        try await wait { answer.panels == 1 }
         XCTAssertEqual(answer.panels, 1)
         XCTAssertEqual(editing.preview?.selection, preview.selection)
         let closing = await session.confirmClose(replacing: true)
@@ -581,6 +584,36 @@ import XCTest
         XCTAssertEqual(editing.preview?.selection, preview.selection)
         try await assertRetained(session, editing: editing, renderer: session.renderer, before: before)
         await session.shutdown()
+    }
+
+    func testUniversalOpenUsesTheSamePickerAndCanReopenTheCurrentStructure() async throws {
+        let fixture = try EditorFeedbackFixture(size: SIMD3(8, 4, 8))
+        defer { fixture.remove() }
+        let source = fixture.file
+        var panels = 0
+        let dialogs = WindowDialogs(fileSelection: { _ in source }) { sheet, reply in
+            guard let panel = sheet as? NSOpenPanel else {
+                reply(.alertThirdButtonReturn)
+                return
+            }
+            panels += 1
+            XCTAssertEqual(panel.title, "Open")
+            XCTAssertTrue(panel.canChooseDirectories)
+            XCTAssertTrue(panel.canChooseFiles)
+            XCTAssertEqual(panel.allowedContentTypes, FileDiscovery.openTypes)
+            reply(.OK)
+        }
+        let root = try await open(fixture, dialogs: dialogs)
+        try await root.workshop.openForEditing(source)
+        let previous = try XCTUnwrap(root.workshop.activeEditor)
+        let menus = ApplicationMenu(session: root)
+        let file = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu)
+        let open = try XCTUnwrap(file.item(withTitle: "Open…"))
+        withExtendedLifetime(menus) { file.performActionForItem(at: file.index(of: open)) }
+        try await wait { root.workshop.activeEditor !== previous && !root.workshop.busy }
+        XCTAssertEqual(panels, 1)
+        XCTAssertEqual(root.workshop.activeEditor?.editing?.structure?.file, source)
+        await root.shutdown()
     }
 
     func testChangedDocumentRejectsAStaleReplacementAnswer() async throws {

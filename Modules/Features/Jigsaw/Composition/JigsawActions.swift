@@ -2,7 +2,6 @@ import AppKit
 import Foundation
 import Jigsaw
 import JigsawCore
-import UniformTypeIdentifiers
 import WorldModel
 
 enum JigsawRuntimeFile { case java, server, eula }
@@ -53,17 +52,6 @@ extension DocumentSession {
                     && workspace.browsingMinecraftExamples
             }.value
             await self.finishJigsawReplacement(previous)
-        }
-    }
-
-    func openJigsawProject() {
-        runJigsawCommand {
-            let panel = NSOpenPanel()
-            panel.title = "Open Jigsaw"
-            panel.allowedContentTypes = [.zip, .data, .json]
-            panel.canChooseDirectories = true
-            guard let file = await self.chooseFile(panel) else { return }
-            try await self.openJigsawFileNow(file)
         }
     }
 

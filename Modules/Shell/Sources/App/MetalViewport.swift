@@ -140,6 +140,7 @@ private struct SceneBackdropState: Equatable {
         }
         selectionHandles.blocksHit = { [weak session] _ in session?.toolWorkspace != .bounds && session?.input.extending == true }
         selectionHandles.blocksEdgeHit = { [weak gizmo] point in gizmo?.hitTest(point) != nil }
+        selectionHandles.allowsStructureTrim = { [weak session] in session?.editing?.structureBoundsEditor.trimming == true }
         selectionHandles.started = { [weak self, weak session] in
             self?.surface.interact()
             self?.boundsInputRevision = session?.sceneInputRevision
@@ -364,15 +365,23 @@ private struct SceneBackdropState: Equatable {
         _ = editing?.previewTicket
         _ = editing?.entityMotionOffset
         _ = editing?.presentedPreview?.generation
+        _ = editing?.presentedPreviewAcceptedRevision
+        _ = editing?.isolationPresentation?.revision
         _ = editing?.roomVolumeOverlay?.id
         if editing?.usesTerrainBrush == true {
             _ = editing?.terrainHoverInput
-            _ = editing?.brushCursorTarget
             _ = editing?.terrainHoverOutline?.id
         }
         _ = editing?.selection
         _ = editing?.schematicExpansion
+        _ = editing?.strokeOutline?.id
+        _ = editing?.brushCursorTarget
         _ = editing?.structureBoundsEditor.draft
+        if session.toolWorkspace == .bounds {
+            _ = editing?.currentStructureBounds
+            _ = editing?.structureBoundsEditor.trimming
+            _ = session.sceneOverlayExclusions
+        }
         _ = session.scenePlayer.revision
         _ = session.effectPlayback.revision
         _ = session.sceneEnvironment
@@ -588,7 +597,8 @@ private struct SceneBackdropState: Equatable {
             texture: texture, drawable: drawable, camera: camera,
             selection: session.canPickScene && brush == nil && !selectionHandles.isDragging ? session.editing?.overlay : nil,
             preview: preview,
-            hover: !painting && session.editing?.isStamping != true && !transforming && brush == nil && session.cursorMode && session.inspection.shape == nil
+            hover: !painting && !session.canBrushScene && session.editing?.isStamping != true && !transforming && session.cursorMode
+                && session.inspection.shape == nil
                 ? session.hoverBox : nil, brush: brush, auras: brush == nil ? entityAuras(hasPreview: preview != nil) : [], pending: pendingSelection,
             guides: guides, view: options,
             clip: planes.0, clip2: planes.1,
@@ -602,6 +612,8 @@ private struct SceneBackdropState: Equatable {
         if frame.preview != nil, let presentation = session.editing?.presentedPreview {
             frame.previewGeneration = presentation.generation
             frame.previewHasPreparedEdit = presentation.edit != nil && !presentation.awaitingSurface
+            frame.previewAcceptedRevision = session.editing?.presentedPreviewAcceptedRevision
+            frame.previewIsBrush = presentation.proposal.brush
         }
         frame.volumeOverlay = session.editing?.roomVolumeOverlay
         frame.stampBounds = session.editing?.structureStrokeBounds ?? []
@@ -620,6 +632,8 @@ private struct SceneBackdropState: Equatable {
             frame.preview = session.renderer?.resolvePreview(history.render)
             frame.previewGeneration = nil
             frame.previewHasPreparedEdit = false
+            frame.previewAcceptedRevision = nil
+            frame.previewIsBrush = false
             frame.selection = nil
             frame.auras = []
             frame.bounds = structureBounds == nil ? history.bounds : nil
@@ -628,6 +642,8 @@ private struct SceneBackdropState: Equatable {
             frame.preview = session.renderer?.resolvePreview(preview)
             frame.previewGeneration = nil
             frame.previewHasPreparedEdit = false
+            frame.previewAcceptedRevision = nil
+            frame.previewIsBrush = false
             frame.previewRotation = rotation
             frame.selection = nil
         }
@@ -643,7 +659,12 @@ private struct SceneBackdropState: Equatable {
         frame.targetFPS = surface.targetFPS > 0 ? surface.targetFPS : nil
         frame.presentationIsPrimary = session.showsScene
         frame.isolatesSceneObjects = session.editing?.isolationEntity?.id == "minecraft:player"
-        frame.isolatedTerrain = session.renderer?.resolveIsolation(session.editing?.isolatedTerrain)
+        if let isolation = session.editing?.isolationPresentation,
+            let terrain = session.renderer?.resolveIsolation(isolation.terrain)
+        {
+            frame.isolatedTerrain = terrain
+            frame.isolatedTerrainRevision = isolation.revision
+        }
         frame.biome = session.environment.biome(at: camera.position)
         frame.effectTime = session.effectPlayback.time()
         if NSWorkspace.shared.accessibilityDisplayShouldReduceMotion {

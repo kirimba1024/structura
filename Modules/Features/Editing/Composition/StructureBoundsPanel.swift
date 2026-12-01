@@ -25,7 +25,7 @@ struct StructureBoundsPanel: View {
                     PanelNote(
                         editing.structureBoundsEditor.trimming
                             ? "Drag a face handle. Review red areas, then Apply to trim."
-                            : "Drag a face handle. Contents stay in place; the boundary stops at them.")
+                            : "Drag a handle or enter a size. Turn on Trim contents to cut through blocks or entities.")
                 }
                 if editing.structureBoundsEditor.draft != nil {
                     HStack(spacing: 4) {

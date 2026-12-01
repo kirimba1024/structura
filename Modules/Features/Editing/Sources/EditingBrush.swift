@@ -216,7 +216,7 @@ extension EditingSession {
                 let coverage = strokeOutline?.simplified == true ? " · bounds outline" : ""
                 statusModel.message =
                     "\(strokeState.tool == .erase ? "Erase" : "Paint") preview · \(edit?.cells?.count.formatted() ?? "0") blocks\(coverage) · Release to finish"
-                if strokeState.release == .immediate, presentedPreview?.render == nil {
+                if strokeState.release == .immediate, isolation == nil, presentedPreview?.render == nil {
                     finishPreparedStroke()
                 } else if strokeState.released {
                     finishStrokePreview()
@@ -304,6 +304,13 @@ extension EditingSession {
         finishPreparedStroke()
     }
 
+    func clearResolvedStrokeOutline() {
+        guard !brushModel.strokeActive, let presentation = presentedPreview,
+            presentation.render != nil || !presentation.proposal.brush || presentation.edit?.hasChanges != true || previewFailure != nil
+        else { return }
+        strokeOutline = nil
+    }
+
     func finishPreparedStroke() {
         guard strokeState.released, !strokeState.resolvingSamples, !strokeState.previewDirty else { return }
         let current = strokeState
@@ -313,6 +320,11 @@ extension EditingSession {
         if let settings = current.terrain, let stroke = current.brush {
             prepareTerrainStroke(stroke, settings: settings)
             return
+        }
+        if preview == nil {
+            strokeOutline = nil
+        } else if presentedPreview?.generation == previewGeneration {
+            clearResolvedStrokeOutline()
         }
         if previewHasNoChanges {
             replacePreview(nil, accepting: nil)

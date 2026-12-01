@@ -277,6 +277,7 @@ package struct PreviewGeometry: Sendable {
         var removedIndices = before.indices
         var count = 0
         var replaced: [BlockPosition] = []
+        var removed: [BlockPosition] = []
         let oldObjects = Dictionary(uniqueKeysWithValues: before.objects.map { ($0.position, $0) })
         let newObjects = Dictionary(uniqueKeysWithValues: after.objects.map { ($0.position, $0) })
         for i in before.indices.indices {
@@ -290,8 +291,14 @@ package struct PreviewGeometry: Sendable {
                 continue
             }
             count += 1
-            replaced.append(p + SIMD3(origin.x, origin.y, origin.z))
-            if new?.isAir != false { addedIndices[i] = BlockClipboard.omitted } else { removedIndices[i] = BlockClipboard.omitted }
+            let position = p + SIMD3(origin.x, origin.y, origin.z)
+            replaced.append(position)
+            if new?.isAir != false {
+                addedIndices[i] = BlockClipboard.omitted
+                if showsRemovals, sourceContext != nil, old?.isAir == false, old?.isOmitted == false { removed.append(position) }
+            } else {
+                removedIndices[i] = BlockClipboard.omitted
+            }
         }
         func index(_ p: BlockPosition) -> Int { p.x + p.z * before.size.x + p.y * before.size.x * before.size.z }
         let difference = try EntityTree.renderDifference(
@@ -321,7 +328,7 @@ package struct PreviewGeometry: Sendable {
                         vertices: part.vertices, origin: part.origin, changedCells: 0, faceOrigins: part.faceOrigins, replacedEntities: part.replacedEntities,
                         effects: part.effects, billboards: part.billboards))
             }
-            if erase && !showsRemovals { continue }
+            if erase && (!showsRemovals || sourceContext != nil) { continue }
             var displayed =
                 context != nil && !erase
                 ? BlockClipboard(
@@ -354,10 +361,16 @@ package struct PreviewGeometry: Sendable {
         let effects = try (context == nil ? difference.added : []).prefix(EntityEffect.frameLimit)
             .compactMap { try EntityEffect.read($0)?.translated(origin.vector) }
         let geometry = Self(vertices: vertices, origin: origin, changedCells: count, replacedBlocks: replaced, effects: effects, billboards: billboards)
-        guard !entityParts.isEmpty || repairNeighbors && context != nil && !replaced.isEmpty else { return geometry }
+        guard !removed.isEmpty || !entityParts.isEmpty || repairNeighbors && context != nil && !replaced.isEmpty else { return geometry }
         var builder = Builder(origin: origin)
         try builder.append(geometry, check: check)
         for part in entityParts { try builder.append(part, check: check) }
+        if let sourceContext, !removed.isEmpty {
+            try builder.append(
+                PreviewBlocks.build(
+                    changed: removed, columns: sourceContext, origin: origin, materials: materials, repairNeighbors: false, removing: true, check: check),
+                check: check)
+        }
         if repairNeighbors, let context, !replaced.isEmpty {
             try builder.append(PreviewBlocks.build(changed: replaced, columns: context, origin: origin, materials: materials, check: check), check: check)
         }

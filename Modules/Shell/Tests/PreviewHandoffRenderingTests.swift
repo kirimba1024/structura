@@ -156,6 +156,40 @@ import simd
         await fixture.renderer.finish()
     }
 
+    func testIsolateRetiresColdEraseFeedbackWhenItsOwnMeshArrives() async throws {
+        let fixture = try await HandoffRenderFixture(showsAcceptedChangeBounds: false, usesIsolatedTerrain: true)
+        let renderer = fixture.renderer
+        let cell = BlockPosition(x: 4, y: 0, z: 0)
+        let removal = BlockSelection(cell, cell)
+        let eye = fixture.focus + SIMD3(8, 9.5, 17.5)
+        let camera = CameraSnapshot(position: eye, forward: simd_normalize(SIMD3<Float>(fixture.focus - eye)), aspect: 4 / 3, inputAt: nil)
+        var frame = DrawableFrame(texture: fixture.target, camera: camera)
+        frame.isolation = removal
+        frame.isolatedTerrain = try await renderer.prepareIsolation([fixture.packet([cell])])
+        frame.isolatedTerrainRevision = 0
+        frame.time = 0
+        frame.view.clouds = false
+        frame.view.weatherMode = .clear
+        try await SceneCapture.draw(frame, using: renderer)
+        let before = SceneCapture.pixels(frame.texture)
+        await renderer.commitPreviewBounds([removal], revision: 1, addresses: [cell.column], erasing: true)
+        try await SceneCapture.draw(frame, using: renderer)
+        let pending = await renderer.pendingPreviewBounds
+        XCTAssertEqual(pending, [removal])
+        XCTAssertGreaterThan(fixture.difference(before, SceneCapture.pixels(frame.texture)), 0)
+
+        frame.isolatedTerrain = try await renderer.prepareIsolation([fixture.packet([])])
+        frame.isolatedTerrainRevision = 1
+        try await SceneCapture.draw(frame, using: renderer)
+        let ready = await renderer.pendingPreviewBounds
+        XCTAssertTrue(ready.isEmpty)
+        let installed = SceneCapture.pixels(frame.texture)
+        frame.showsPendingEdits = false
+        try await SceneCapture.draw(frame, using: renderer)
+        XCTAssertEqual(fixture.difference(installed, SceneCapture.pixels(frame.texture)), 0)
+        await renderer.finish()
+    }
+
     func testAcceptedBoundsWithoutAPreparedPreviewRemainUntilTheirRevisionIsInstalled() async throws {
         let fixture = try await HandoffRenderFixture()
         let a = BlockSelection(.zero, .init(x: 2, y: 2, z: 2))
@@ -282,6 +316,7 @@ import simd
         focus: SIMD3<Double> = SIMD3(4, 0.5, 0.5),
         materials supplied: MaterialLibrary? = nil,
         showsAcceptedChangeBounds: Bool = true,
+        usesIsolatedTerrain: Bool = false,
         geometryAllocator: (@Sendable (UnsafeRawBufferPointer) -> (any MTLBuffer)?)? = nil
     ) async throws {
         self.focus = focus
@@ -289,7 +324,7 @@ import simd
         let allocations = allocations
         materials = supplied ?? MaterialLibrary(textures: [TexturePixels(name: "stone", rgba: [UInt8](repeating: 255, count: 1024))], layers: ["stone": 0])
         let renderer = try MetalRenderer(
-            device: device, materials: materials, openedAt: 0, showsAcceptedChangeBounds: showsAcceptedChangeBounds,
+            device: device, materials: materials, openedAt: 0, showsAcceptedChangeBounds: showsAcceptedChangeBounds, usesIsolatedTerrain: usesIsolatedTerrain,
             geometryAllocator: { data in
                 allocations.allocate(data.count)
                 if let geometryAllocator { return geometryAllocator(data) }

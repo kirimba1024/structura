@@ -41,7 +41,7 @@ import XCTest
         XCTAssertEqual(after.revision, before.revision)
         XCTAssertEqual(try Data(contentsOf: fixture.file), bytes)
         menus.refresh(file)
-        XCTAssertNotNil(file.item(withTitle: "Open Jigsaw…"))
+        XCTAssertEqual(file.item(withTitle: "Open…")?.keyEquivalent, "o")
         XCTAssertNil(file.item(withTitle: "Save jigsaw project"))
         XCTAssertNil(file.item(withTitle: "New jigsaw project…"))
         XCTAssertNil(file.item(withTitle: "Export datapack…"))

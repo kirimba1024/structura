@@ -18,7 +18,7 @@ struct WorkspaceSheetContent: View {
             case .issues: IssuesSheet(log: session.issues, editing: session.editing, center: TerrainCoordinator.center(at: session.camera.position))
             case .exit: ExitSheet(session: session.applicationRoot)
             case .players: PlayersPanel(session: session, players: session.players)
-            case .findFiles: FileDiscoverySheet(session: session, kind: session.fileDiscoveryKind)
+            case .findFiles: FileDiscoverySheet(session: session)
             }
         }
         .font(Appearance.body).foregroundStyle(Appearance.ink)

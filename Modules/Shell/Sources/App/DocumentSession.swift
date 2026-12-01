@@ -341,7 +341,7 @@ struct TerrainRequestGate {
             if let room = applicationRoot.isolatedDocument, room.editing?.structure?.file.standardizedFileURL.path == path {
                 showIsolate()
             } else {
-                workshop.openRecentStructure(entry.url)
+                workshop.openStructureFile(entry.url)
             }
         case .jigsaw:
             if application.jigsaw.file?.standardizedFileURL.path == path {
@@ -1365,7 +1365,7 @@ struct TerrainRequestGate {
     }
 
     private var framingContext: CGRect? {
-        guard sidePanelsShown, toolControlsShown, toolControlsContext == activeToolControlsContext else { return nil }
+        guard sidePanelsShown, toolControlsShown, !hidesToolControlsInFly, toolControlsContext == activeToolControlsContext else { return nil }
         let rect = sceneOverlayFrames.filter { $0.key == "overlay.context" || $0.key.hasPrefix("overlay.context.") }
             .values.reduce(CGRect.null) { $0.union($1) }
         return rect.isNull ? nil : rect

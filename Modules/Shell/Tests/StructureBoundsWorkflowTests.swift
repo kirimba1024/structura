@@ -353,6 +353,61 @@ import simd
         await fixture.session.shutdown()
     }
 
+    func testFarFaceCanTrimFromAStraightViewAndUsesTheCurrentTrimSetting() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let room = try await openRoom(fixture)
+        let editing = try XCTUnwrap(room.editing)
+        let snapshot = try XCTUnwrap(editing.currentStructureBounds)
+        let bounds = snapshot.bounds
+        let center = (bounds.lower.vector + bounds.upper.vector + 1) / 2
+        let viewport = MetalViewport(session: room)
+        viewport.frame = CGRect(x: 0, y: 0, width: 800, height: 600)
+        viewport.layout()
+        let handles = viewport.selectionHandles
+        let directions: [SIMD3<Double>] = [SIMD3(0, 0, 1), simd_normalize(SIMD3(-1, -1, 1))]
+        for direction in directions {
+            viewport.updateGizmo(
+                camera: CameraSnapshot(position: center - direction * 45, forward: SIMD3<Float>(direction), aspect: 4 / 3, inputAt: nil))
+            XCTAssertEqual(handles.handles.count, 6)
+            for handle in handles.handles { XCTAssertEqual(handles.handle(at: handle.point)?.grip, handle.grip) }
+        }
+        viewport.updateGizmo(camera: CameraSnapshot(position: center - SIMD3(0, 0, 45), forward: SIMD3(0, 0, 1), aspect: 4 / 3, inputAt: nil))
+        let far = try XCTUnwrap(handles.handles.first { $0.grip == .init(0, 0, 1) })
+        let vector = try XCTUnwrap(far.vectors[2])
+        let end = CGPoint(x: far.point.x - 2 * vector.x, y: far.point.y - 2 * vector.y)
+        func drag() throws {
+            for (type, point) in [(NSEvent.EventType.leftMouseDown, far.point), (.leftMouseDragged, end), (.leftMouseUp, end)] {
+                let event = try XCTUnwrap(
+                    NSEvent.mouseEvent(
+                        with: type, location: point, modifierFlags: [], timestamp: 1, windowNumber: 0, context: nil, eventNumber: 0, clickCount: 1,
+                        pressure: 0))
+                switch type {
+                case .leftMouseDown:
+                    handles.mouseDown(with: event)
+                    XCTAssertTrue(handles.isDragging)
+                case .leftMouseDragged: handles.mouseDragged(with: event)
+                default: handles.mouseUp(with: event)
+                }
+            }
+        }
+        try drag()
+        XCTAssertNil(editing.structureBoundsEditor.draft)
+        editing.structureBoundsEditor.setTrimming(true)
+        try drag()
+        let cropped = BlockSelection(bounds.lower, bounds.upper.replacing(.z, with: bounds.upper.z - 2))
+        XCTAssertEqual(editing.structureBoundsEditor.draft, cropped)
+        XCTAssertFalse(editing.structureBoundsEditor.outside.isEmpty)
+        XCTAssertEqual(editing.documentBounds, bounds)
+        editing.applyStructureBounds()
+        await editing.waitForAction()
+        XCTAssertEqual(editing.documentBounds, cropped)
+        editing.undo()
+        await editing.waitForAction()
+        XCTAssertEqual(editing.documentBounds, bounds)
+        await fixture.session.shutdown()
+    }
+
     func testBoundsPanelFitsAndRendersOffscreenWithExactSizeAndTrimFeedback() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

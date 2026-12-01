@@ -42,6 +42,18 @@ extension View {
 }
 
 extension DocumentSession {
+    var usesPointerToolControls: Bool {
+        !replacementShown && !pasteOptionsShown && toolWorkspace == nil && dataEditor == nil && commandContext != .jigsaw
+    }
+
+    var hidesToolControlsInFly: Bool {
+        isFlying && usesPointerToolControls && editing?.preview?.isPlacement != true
+    }
+
+    var showsToolControls: Bool {
+        sidePanelsShown && toolControlsShown && !hidesToolControlsInFly && (!usesPointerToolControls || selectedPointerTool != .select)
+    }
+
     var activeToolControlsContext: String {
         if toolWorkspace == .history { return ToolSection.history.rawValue }
         if replacementShown { return "Replace" }
@@ -136,9 +148,7 @@ struct WorkspaceToolDock: View {
     private let top: CGFloat = 8
     private var jigsaw: Bool { session.commandContext == .jigsaw }
     private var showsReplacement: Bool { session.replacementShown && session.toolWorkspace != .history }
-    private var sceneTool: Bool {
-        !session.replacementShown && !session.pasteOptionsShown && session.toolWorkspace == nil && session.dataEditor == nil && !jigsaw
-    }
+    private var sceneTool: Bool { session.usesPointerToolControls }
     private var compactTool: Bool { sceneTool && (session.selectedPointerTool == .erase || editing.usesTerrainBrush) }
     private var key: String { session.activeToolControlsContext }
     private var anchor: String {
@@ -181,7 +191,7 @@ struct WorkspaceToolDock: View {
             let panelHeight = sceneTool && session.paintCatalogShown ? panelAvailable : min(440, panelAvailable)
             ZStack(alignment: .topLeading) {
                 if native == nil { fallbackToolbar.offset(x: 8, y: top) }
-                if session.sidePanelsShown && session.toolControlsShown && !(sceneTool && session.selectedPointerTool == .select) {
+                if session.showsToolControls {
                     if let floatingOrigin {
                         WorkspaceFloatingPanel(
                             title: title, frameName: "overlay.context", viewport: geometry.size, preferredWidth: panelWidth,

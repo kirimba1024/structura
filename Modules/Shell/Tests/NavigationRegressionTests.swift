@@ -46,6 +46,24 @@ final class NavigationRegressionTests: XCTestCase {
         XCTAssertEqual(focused, 3)
         session.toggleLook()
         XCTAssertFalse(session.input.prefersLook)
+        session.choosePointerTool(.terrain)
+        editing.brushModel.terrainOperation = .lower
+        XCTAssertTrue(session.showsToolControls)
+        let viewport = MetalViewport(session: session)
+        let tab = try XCTUnwrap(
+            NSEvent.keyEvent(
+                with: .keyDown, location: .zero, modifierFlags: [], timestamp: 1, windowNumber: 0, context: nil, characters: "\t",
+                charactersIgnoringModifiers: "\t", isARepeat: false, keyCode: ViewportKey.tab))
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: tab))
+        XCTAssertTrue(session.isFlying)
+        XCTAssertFalse(session.showsToolControls)
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: tab))
+        XCTAssertTrue(session.showsToolControls)
+        XCTAssertEqual(editing.brushModel.terrainOperation, .lower)
+        XCTAssertTrue(viewport.handleWorkspaceKey(with: tab))
+        session.choosePointerTool(.select)
+        XCTAssertFalse(session.isFlying)
+        XCTAssertFalse(session.showsToolControls)
         session.sheet = .issues
         session.chooseSceneLook(true)
         XCTAssertFalse(session.input.prefersLook)

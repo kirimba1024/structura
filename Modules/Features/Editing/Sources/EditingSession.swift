@@ -64,6 +64,7 @@ package enum CopyIntent { case copy, move }
     package private(set) var previewDetail = ""
     package private(set) var previewFailure: String?
     package private(set) var presentedPreview: PreviewPresentation?
+    package private(set) var presentedPreviewAcceptedRevision: UInt64?
     var entityMotion: EntityMotion?
     package func replacePreview(_ proposal: EditProposal?, accepting draft: NBTEditInput.Snapshot?, keepingEntityMotion: Bool = false) {
         replacementContext = nil
@@ -96,11 +97,10 @@ package enum CopyIntent { case copy, move }
             previewFailure = nil
         }
         presentedPreview = presentation
+        presentedPreviewAcceptedRevision = nil
         if entityMotion != nil, presentation?.proposal.displayedEntity != entityMotion?.base { entityMotion = nil }
         if presentation?.render != nil { placement.clearStrokePreview() }
-        if let presentation, presentation.render != nil || !presentation.proposal.brush || presentation.edit?.hasChanges != true || failure != nil {
-            strokeOutline = nil
-        }
+        clearResolvedStrokeOutline()
         if let entity = presentedPreview?.proposal.displayedEntity {
             projections.showEntity(entity)
         } else if let presentedPreview, let inspection = presentedPreview.inspection {
@@ -173,7 +173,7 @@ package enum CopyIntent { case copy, move }
             if exportMaterials?.identity != oldValue?.identity {
                 isolationGeometry = nil
                 if isolation != nil {
-                    isolatedTerrain = nil
+                    isolationPresentation = nil
                     updateIsolationGeometry()
                 }
             }
@@ -226,7 +226,7 @@ package enum CopyIntent { case copy, move }
     package var isolationEntity: WorldEntity? {
         didSet {
             guard let isolation, isolationEntity != oldValue else { return }
-            isolatedTerrain = nil
+            isolationPresentation = nil
             isolationBaseline = nil
             isolationGeometry = nil
             isolationMask = IsolationMask(source: isolation, entity: isolationEntity)
@@ -236,7 +236,7 @@ package enum CopyIntent { case copy, move }
     package var isolation: BlockSelection? {
         didSet {
             if isolation != oldValue {
-                isolatedTerrain = nil
+                if isolationTracksSelection || oldValue == nil || isolation == nil { isolationPresentation = nil }
                 if isolation == nil { isolationEntity = nil }
                 isolationBaseline = nil
                 isolationGeometry = nil
@@ -247,7 +247,8 @@ package enum CopyIntent { case copy, move }
         }
     }
     package var isolationMask: IsolationMask?
-    package var isolatedTerrain: PreparedIsolation?
+    package var isolationPresentation: (terrain: PreparedIsolation, revision: UInt64)?
+    package var isolatedTerrain: PreparedIsolation? { isolationPresentation?.terrain }
     package let isolationWork = LatestTask()
     @ObservationIgnored package var isolationChanged: (() -> Void)?
     package let showIsolation: @Sendable ([TerrainPacket]) async throws -> PreparedIsolation?
@@ -467,9 +468,10 @@ package enum CopyIntent { case copy, move }
         updateHistoryStatus()
         statusModel.isDirty = state.isDirty
         statusModel.savedFiles = presentation.savedFiles
+        let resizeIsolation = !isolationTracksSelection && isolation != nil && isolation != presentation.bounds && documentBounds != presentation.bounds
         if documentBounds != presentation.bounds {
             documentBounds = presentation.bounds
-            if !isolationTracksSelection, isolation != nil { isolation = presentation.bounds }
+            if resizeIsolation { isolation = presentation.bounds }
         }
         if structureBoundsEditor.snapshot?.revision != state.revision { structureBoundsEditor.cancel() }
         currentView = presentation.view
@@ -480,7 +482,7 @@ package enum CopyIntent { case copy, move }
             closeHistoryInspection()
             statusModel.clearSavedMessage()
             updateRotationAxes()
-            updateIsolationGeometry()
+            if !resizeIsolation { updateIsolationGeometry() }
         }
         return state.revision
     }
@@ -1455,6 +1457,7 @@ package enum CopyIntent { case copy, move }
                 if let command = change.commandID, let presentation = presentedPreview,
                     presentation.edit?.identifier == command, let render = presentation.render
                 {
+                    presentedPreviewAcceptedRevision = change.revision
                     await acceptPreview(render, change, erasing)
                 } else if !bounds.isEmpty {
                     await acceptBounds(bounds, change, erasing)
@@ -1530,7 +1533,7 @@ package enum CopyIntent { case copy, move }
 
     package func finish(drainRendering: Bool = true) async {
         retire()
-        isolatedTerrain = nil
+        isolationPresentation = nil
         await settleAcceptedChanges()
         statusModel.saveProgress?.finish(.cancelled)
         if drainRendering { await settleCurrentAction() }

@@ -3,6 +3,7 @@ import CryptoKit
 import Formats
 import Foundation
 import Meshing
+import RenderStyle
 import Synchronization
 import TestSupport
 import Voxel
@@ -10,6 +11,42 @@ import WorldModel
 import XCTest
 
 final class VisiblePreviewFacesTests: XCTestCase {
+    func testAnEraseStrokeKeepsNativeStoneUVWhenItsOriginChanges() throws {
+        let materials = try TestResources.java1211Materials()
+        let stone = try BlockCatalog.resolve("minecraft:stone")
+        let slab = try BlockCatalog.resolve("minecraft:oak_slab[type=bottom,waterlogged=false]")
+        let target = BlockPosition(x: -1, y: 15, z: 7)
+        let earlier = target + SIMD3(-5, 0, 0)
+        let support = target + SIMD3(0, -1, 0)
+        let before = MeshColumnsFixture.columns([target: stone, earlier: slab, support: stone], around: target)
+        let source = try XCTUnwrap(before[target.column])
+        let terrain = TerrainMesher.build(source, neighbors: before, materials: materials, cells: [target])
+        let native = try terrain.opaque.flatMap { quad in
+            let face = try SurfaceMesh.unpack(
+                quad, offset: SIMD3(Float(target.column.x * 16), 0, Float(target.column.z * 16)), models: materials.models?.quads ?? [])
+            return [0, 1, 2, 0, 2, 3].map { index in (SIMD3<Double>(face.points[index]), face.uv[index], face.texture) }
+        }
+        XCTAssertFalse(native.isEmpty)
+        for lower in [target, earlier] {
+            let remaining = lower == target ? [earlier: slab, support: stone] : [support: stone]
+            let after = MeshColumnsFixture.replacingBlocks(remaining, in: before)
+            let groups = try EditPreview.groups([RegionEdit(selection: BlockSelection(lower, target), state: .air)])
+            let preview = try EditPreview.geometry(groups, before: before, after: after, materials: materials)
+            let vertices = preview.vertices.indices.compactMap { index -> (SIMD3<Double>, SIMD2<Float>, Int)? in
+                let vertex = preview.vertices[index]
+                let point = preview.position(at: index)
+                guard RenderPreviewMode(UInt32(vertex.texture.w)) == RenderPreviewRemoved, point.x >= Double(target.x) else { return nil }
+                return (point, SIMD2(vertex.texture.x, vertex.texture.y), Int(vertex.texture.z))
+            }
+            XCTAssertEqual(vertices.count, native.count)
+            for (actual, expected) in zip(vertices, native) {
+                XCTAssertEqual(actual.0, expected.0)
+                XCTAssertEqual(actual.1, expected.1)
+                XCTAssertEqual(actual.2, expected.2)
+            }
+        }
+    }
+
     func testEraseKeepsItsDefaultRedFacesWhileHiddenRemovalsKeepTheSameCells() throws {
         let before = value(size: SIMD3(repeating: 1), indices: [1])
         let after = value(size: before.size, indices: [0])

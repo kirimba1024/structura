@@ -115,11 +115,11 @@ import WorldModel
         }
         _ = try materials.blockCatalog.get()
         progress(LoadingStep(title: "Preparing the view"))
-        let showsAcceptedChangeBounds = if case .isolate = role { false } else { true }
+        let usesIsolatedTerrain = if case .isolate = role { true } else { false }
         let renderer = try await setup.run {
             try MetalRenderer(
                 device: device, materials: materials, openedAt: openedAt, diagnostics: diagnostics, materialStore: materialStore,
-                showsAcceptedChangeBounds: showsAcceptedChangeBounds)
+                showsAcceptedChangeBounds: !usesIsolatedTerrain, usesIsolatedTerrain: usesIsolatedTerrain)
         }
         do {
             try Task.checkCancellation()

@@ -5,7 +5,9 @@ import Formats
 import Meshing
 import Metal
 import Rendering
+import TestSupport
 import Voxel
+import WorldFiles
 import WorldModel
 import XCTest
 import simd
@@ -13,6 +15,114 @@ import simd
 @testable import Shell
 
 @MainActor final class BrushPreviewContinuityTests: XCTestCase {
+    func testHeldPaintAndEraseKeepTheirOutlineAcrossExactUploads() async throws {
+        for tool in [PointerTool.paint, .erase] {
+            let fixture = try await BrushFrameFixture(tool: tool, immediate: false)
+            let editing = fixture.editing
+            editing.beginStroke(fixture.ray(4))
+            await editing.waitForStroke()
+            await editing.previewWork.wait()
+            let initial = try XCTUnwrap(editing.strokeOutline)
+            XCTAssertNotNil(editing.presentedPreview?.render)
+            let began = expectation(description: "Next exact stroke upload is held")
+            let gate = BrushFrameGate(began)
+            defer { Task { await gate.release() } }
+            fixture.probe.uploadGate = gate
+            editing.sampleStroke(fixture.ray(8))
+            await editing.waitForStroke()
+            await fulfillment(of: [began], timeout: 3)
+            let extended = try XCTUnwrap(editing.strokeOutline)
+            XCTAssertTrue(initial.footprint.isStrictSubset(of: extended.footprint))
+            XCTAssertEqual(extended.erase, tool == .erase)
+            await gate.release()
+            await editing.previewWork.wait()
+            XCTAssertEqual(editing.strokeOutline?.id, extended.id)
+            let body = try XCTUnwrap(editing.presentedPreview?.render)
+            let withOutline = await fixture.pixels(preview: body, outline: extended)
+            let bodyOnly = await fixture.pixels(preview: body)
+            XCTAssertGreaterThan(fixture.gpu.difference(withOutline, bodyOnly), 0)
+            editing.releaseStroke()
+            await editing.waitForStroke()
+            XCTAssertNil(editing.strokeOutline)
+            XCTAssertEqual(editing.presentedPreview?.render?.identity, body.identity)
+            await fixture.finish()
+        }
+    }
+
+    func testImmediateStrokeOfSeveralSlabsKeepsStoneUntilTheExpandedIsolationIsReady() async throws {
+        let materials = try TestResources.java1211Materials()
+        let gpu = try await HandoffRenderFixture(
+            focus: SIMD3(6, 1, 4), materials: materials, showsAcceptedChangeBounds: false, usesIsolatedTerrain: true)
+        let value = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(16, 1, 8), palette: [try BlockCatalog.resolve("minecraft:stone")],
+            indices: Array(repeating: 0, count: 128), objects: [])
+        let source = try StructureSource(value: value, file: URL(fileURLWithPath: "/in-memory/slab-stroke.nbt"))
+        let backing = DocumentPersistence.structure(source)
+        let document = WorldDocument(world: source.file, bounds: source.bounds, persistence: backing) { try backing.source($0) }
+        let probe = BrushFrameProbe(renderer: gpu.renderer)
+        let editing = EditingSession(
+            document: document, structure: source, showPreview: { try await probe.show($0) },
+            showIsolation: { try await probe.isolate($0) },
+            acceptPreview: { await probe.accept($0, change: $1, erasing: $2) },
+            acceptBounds: { await probe.acceptBounds($0, change: $1, erasing: $2) }
+        ) { await probe.changed($0) }
+        probe.editing = editing
+        editing.exportMaterials = materials
+        editing.isolationTracksSelection = false
+        await editing.refreshStatus()
+        editing.isolation = source.bounds
+        await editing.isolationWork.wait()
+        let initial = try XCTUnwrap(editing.isolationPresentation)
+        let eye = gpu.focus + SIMD3(7, 7, 12)
+        let camera = CameraSnapshot(position: eye, forward: simd_normalize(SIMD3<Float>(gpu.focus - eye)), aspect: 4 / 3, inputAt: nil)
+        func pixels() async throws -> [UInt8] {
+            let shown = try XCTUnwrap(editing.isolationPresentation)
+            var frame = DrawableFrame(texture: gpu.target, camera: camera, preview: gpu.renderer.resolvePreview(editing.presentedPreview?.render))
+            frame.previewAcceptedRevision = editing.presentedPreviewAcceptedRevision
+            frame.isolation = editing.isolation
+            frame.isolatedTerrain = try XCTUnwrap(gpu.renderer.resolveIsolation(shown.terrain))
+            frame.isolatedTerrainRevision = shown.revision
+            frame.time = 0
+            frame.view.savedLighting = false
+            frame.view.animatedTextures = false
+            frame.view.weatherMode = .clear
+            frame.view.clouds = false
+            try await SceneCapture.draw(frame, using: gpu.renderer)
+            return SceneCapture.pixels(gpu.target)
+        }
+        let stone = try await pixels()
+        func ray(_ x: Double) -> BlockRay { BlockRay(origin: SIMD3(x, 5, 4.5), direction: SIMD3(0, -1, 0)) }
+        editing.choosePointerTool(.paint)
+        editing.setApplyImmediately(true)
+        editing.chooseMaterial("minecraft:oak_slab[type=bottom,waterlogged=false]")
+        let began = expectation(description: "Expanded isolation upload is held")
+        let gate = BrushFrameGate(began)
+        defer { Task { await gate.release() } }
+        probe.isolationGate = gate
+        editing.beginStroke(ray(4.5))
+        editing.sampleStroke(ray(6.5))
+        editing.releaseStroke(ray(8.5))
+        await editing.waitForAction()
+        await fulfillment(of: [began], timeout: 3)
+        XCTAssertEqual(editing.documentBounds?.upper.y, 1)
+        XCTAssertTrue(editing.isolationPresentation?.terrain === initial.terrain)
+        XCTAssertNil(editing.presentedPreview)
+        XCTAssertEqual(probe.acceptedCommands.count, 1)
+        let pending = try await pixels()
+        XCTAssertGreaterThan(gpu.difference(stone, pending), 10)
+        await gate.release()
+        await editing.isolationWork.wait()
+        XCTAssertEqual(editing.isolationPresentation?.revision, editing.documentRevision)
+        let installed = try await pixels()
+        XCTAssertEqual(gpu.difference(pending, installed), 0)
+        let history = await document.history()
+        XCTAssertEqual(history.entries.count, 1)
+        let row = try await document.readSelection(BlockSelection(.init(x: 4, y: 1, z: 4), .init(x: 8, y: 1, z: 4)))
+        for x in 0..<5 { XCTAssertEqual(row.state(.init(x: x, y: 0, z: 0))?.name, "minecraft:oak_slab") }
+        await editing.finish()
+        await gpu.renderer.finish()
+    }
+
     func testReadyHoverSurvivesFirstAndRepeatedStrokesThroughBothApplyModes() async throws {
         for tool in [PointerTool.paint, .erase] {
             for immediate in [false, true] {
@@ -44,7 +154,7 @@ import simd
                     await editing.waitForStroke()
                     await fulfillment(of: [upload], timeout: 3)
                     XCTAssertTrue(editing.brushModel.strokeActive)
-                    XCTAssertFalse(editing.canApplyPreview)
+                    XCTAssertEqual(editing.canApplyPreview, !immediate)
                     XCTAssertNil(editing.brushCursorTarget)
                     XCTAssertEqual(editing.presentedPreview?.render?.identity, hoverBody.identity)
                     XCTAssertEqual(fixture.probe.clears, clears)
@@ -131,7 +241,7 @@ import simd
         await editing.waitForStroke()
         await fulfillment(of: [began], timeout: 3)
         XCTAssertNil(editing.presentedPreview)
-        XCTAssertFalse(editing.canApplyPreview)
+        XCTAssertTrue(editing.canApplyPreview)
         XCTAssertTrue(editing.strokeOutline?.footprint.contains(SIMD2(8, 4)) == true)
         let work = editing.previewWork.task
         editing.cancelActiveStroke()
@@ -491,10 +601,11 @@ import simd
         return false
     }
 
-    func pixels(preview: PreparedPreview? = nil, using destination: MetalRenderer? = nil) async -> [UInt8] {
+    func pixels(preview: PreparedPreview? = nil, using destination: MetalRenderer? = nil, outline: BrushStrokeOutline? = nil) async -> [UInt8] {
         let renderer = destination ?? gpu.renderer
         let camera = camera
         var frame = DrawableFrame(texture: gpu.target, camera: camera, preview: renderer.resolvePreview(preview))
+        frame.strokeOutline = outline
         frame.time = 0
         frame.effectTime = 0
         frame.view.animatedTextures = false
@@ -521,6 +632,7 @@ import simd
     weak var editing: EditingSession?
     var uploadGate: BrushFrameGate?
     var changeGate: BrushFrameGate?
+    var isolationGate: BrushFrameGate?
     var uploads = 0
     var failNextUpload = false
     var clears = 0
@@ -546,6 +658,12 @@ import simd
         guard let value = renderer.resolvePreview(preview) else { return XCTFail("Accepted body is unavailable") }
         await renderer.invalidate(change.affected, documentRevision: change.revision)
         await renderer.commitPreview(value, revision: change.revision, addresses: change.affected, erasing: erasing)
+    }
+    func isolate(_ packets: [TerrainPacket]) async throws -> PreparedIsolation? {
+        let gate = isolationGate
+        isolationGate = nil
+        await gate?.wait()
+        return try await renderer.prepareEditorIsolation(packets)
     }
     func acceptBounds(_ bounds: [BlockSelection], change: DocumentChange, erasing: Bool) async {
         await renderer.commitPreviewBounds(bounds, revision: change.revision, addresses: change.affected, erasing: erasing)

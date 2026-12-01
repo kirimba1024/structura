@@ -85,8 +85,10 @@ final class WorkbenchRegressionTests: XCTestCase {
         XCTAssertEqual(
             menus.root.items.map(\.title), ["Structura", "File", "Edit", "View", "Tools", "Selection", "World", "Resources", "Window", "Help"])
         let file = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu)
-        XCTAssertTrue(file.items.contains { $0.title == "Open world…" && $0.keyEquivalent == "o" })
-        for title in ["Open structure…", "Open Jigsaw…", "New structure"] { XCTAssertNotNil(file.item(withTitle: title)) }
+        XCTAssertEqual(file.items.filter { $0.title.hasPrefix("Open") }.map(\.title), ["Open…"])
+        XCTAssertEqual(file.item(withTitle: "Open…")?.keyEquivalent, "o")
+        XCTAssertEqual(file.items.filter { $0.title.hasPrefix("Find") }.map(\.title), ["Find…"])
+        XCTAssertNotNil(file.item(withTitle: "New structure"))
         XCTAssertTrue(file.items.contains { $0.title == "Save" && $0.keyEquivalent == "s" })
         let tools = try XCTUnwrap(menus.root.item(withTitle: "Tools")?.submenu)
         XCTAssertEqual(tools.items.map(\.title), ["Select", "Paint", "Erase", "Terrain"])

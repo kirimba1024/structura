@@ -149,7 +149,7 @@ import XCTest
             try key("\u{1b}", code: 53, in: settings)
             try await wait { !root.jigsawSettingsShown }
             let menus = ApplicationMenu(session: root)
-            let open = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu?.item(withTitle: "Open Jigsaw…"))
+            let open = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu?.item(withTitle: "Open…"))
             _ = open.target?.perform(try XCTUnwrap(open.action), with: open)
             try await wait { window.attachedSheet is NSOpenPanel }
             let picker = try XCTUnwrap(window.attachedSheet as? NSOpenPanel)

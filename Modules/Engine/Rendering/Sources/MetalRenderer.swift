@@ -26,11 +26,14 @@ package struct DrawableFrame: @unchecked Sendable {
     package var requestedDocumentRevision: UInt64?
     package var previewGeneration: UInt64?
     package var previewHasPreparedEdit = false
+    package var previewAcceptedRevision: UInt64?
+    package var previewIsBrush = false
     package var previewRotation: PreviewRotation? = nil
     package var previewTranslation = SIMD3<Double>.zero
     package var bounds: BlockSelection? = nil
     package var isolation: BlockSelection?
     package var isolatedTerrain: IsolatedTerrain?
+    package var isolatedTerrainRevision: UInt64?
     package var isolatesSceneObjects = false
     package var visibleEntityKeys: Set<Data>?
     package var hover: OutlineBox? = nil
@@ -241,6 +244,7 @@ package actor MetalRenderer: TerrainDestination {
     package var strokeOutlineBytes: Int { strokeGeometry?.buffer.length ?? 0 }
     private var maskedEntities = Set<Data>()
     private var committedPreview: (preview: RenderPreview, revision: UInt64, addresses: Set<ColumnAddress>)?
+    private var installedIsolationRevision: UInt64?
     private var previewHandoffs: PreviewHandoffs
     private nonisolated let editorScene = EditorSceneResources()
     private let modelOwner = UUID()
@@ -294,12 +298,14 @@ package actor MetalRenderer: TerrainDestination {
 
     package init(
         device: any MTLDevice, materials: MaterialLibrary, openedAt: Double, byteLimit: Int = 768 << 20, diagnostics: DiagnosticMode = .normal,
-        materialStore: RenderMaterialStore? = nil, showsAcceptedChangeBounds: Bool = true, commandQueue: (any MTLCommandQueue)? = nil,
+        materialStore: RenderMaterialStore? = nil, showsAcceptedChangeBounds: Bool = true, usesIsolatedTerrain: Bool = false,
+        commandQueue: (any MTLCommandQueue)? = nil,
         modelAllocator: (@Sendable ([PreviewVertex]) -> (any MTLBuffer)?)? = nil,
         geometryAllocator: (@Sendable (UnsafeRawBufferPointer) -> (any MTLBuffer)?)? = nil
     ) throws {
         self.device = device
         self.byteLimit = byteLimit
+        installedIsolationRevision = usesIsolatedTerrain ? 0 : nil
         previewHandoffs = PreviewHandoffs(showsChangeBounds: showsAcceptedChangeBounds)
         allocateModelBuffer =
             modelAllocator ?? { vertices in
@@ -1058,7 +1064,8 @@ package actor MetalRenderer: TerrainDestination {
     package func commitPreview(_ preview: RenderPreview, revision: UInt64, addresses: Set<ColumnAddress>, erasing: Bool = false) {
         guard !stopped,
             previewHandoffs.append(
-                preview.bounds, revision: revision, addresses: addresses, retained: retained, installed: installedRevision,
+                installedIsolationRevision == nil ? preview.bounds : [], revision: revision, addresses: addresses, retained: retained,
+                installed: installedRevision,
                 tone: erasing ? .removal : .change)
         else { return }
         committedPreview = (preview, revision, addresses)
@@ -1068,7 +1075,8 @@ package actor MetalRenderer: TerrainDestination {
     package func commitPreviewBounds(_ bounds: [BlockSelection], revision: UInt64, addresses: Set<ColumnAddress>, erasing: Bool = false) {
         guard !stopped,
             previewHandoffs.append(
-                bounds, revision: revision, addresses: addresses, retained: retained, installed: installedRevision, tone: erasing ? .removal : .change)
+                bounds, revision: revision, addresses: addresses, retained: installedIsolationRevision == nil ? retained : addresses,
+                installed: installedIsolationRevision == nil ? installedRevision : [:], tone: erasing ? .removal : .change)
         else {
             return
         }
@@ -1077,6 +1085,11 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     private func retireCommittedPreview() {
+        if let installedIsolationRevision {
+            previewHandoffs.retire(through: installedIsolationRevision)
+            if let committedPreview, committedPreview.revision <= installedIsolationRevision { self.committedPreview = nil }
+            return
+        }
         previewHandoffs.retire(retained: retained, installed: installedRevision)
         guard let committedPreview,
             committedPreview.addresses.intersection(retained).allSatisfy({ installedRevision[$0, default: 0] >= committedPreview.revision })
@@ -1875,19 +1888,32 @@ package actor MetalRenderer: TerrainDestination {
         let daylight = submission.view.dayTime.map(DaylightPreview.init)
         var frame = sceneCamera(for: submission, slot: slot, daylight: daylight)
         stage(.prepare, &sample)
-        let preview = submission.preview ?? (submission.showsPendingEdits ? committedPreview?.preview : nil)
-        frame.acceptedPreview = submission.showsPendingEdits && submission.preview == nil && committedPreview != nil ? 1 : 0
+        if let installedIsolationRevision, let revision = submission.isolatedTerrainRevision, revision > installedIsolationRevision {
+            self.installedIsolationRevision = revision
+            retireCommittedPreview()
+        }
+        let terrainContainsPreview =
+            if let terrain = submission.isolatedTerrainRevision, let accepted = submission.previewAcceptedRevision {
+                terrain >= accepted
+            } else { false }
+        let currentPreview = terrainContainsPreview ? nil : submission.preview
+        let pending =
+            submission.showsPendingEdits && (currentPreview == nil || installedIsolationRevision != nil && submission.previewIsBrush)
+            ? committedPreview : nil
+        let preview = pending?.preview ?? currentPreview
+        let acceptedRevision = pending?.revision ?? (currentPreview == nil ? nil : submission.previewAcceptedRevision)
+        frame.acceptedPreview = acceptedRevision == nil ? 0 : 1
         if metrics.mode == .profile {
             sample.requestedDocumentRevision = submission.requestedDocumentRevision
             sample.installedDocumentRevision = installedRevision.values.max()
             sample.pendingTerrainColumns = requiredRevision.reduce(0) {
                 $0 + (retained.contains($1.key) && installedRevision[$1.key, default: 0] < $1.value ? 1 : 0)
             }
-            if submission.preview != nil {
+            if currentPreview != nil, pending == nil {
                 sample.previewGeneration = submission.previewGeneration
                 sample.previewHasPreparedEdit = submission.previewHasPreparedEdit
             }
-            if frame.acceptedPreview == 1 { sample.acceptedPreviewRevision = committedPreview?.revision }
+            sample.acceptedPreviewRevision = acceptedRevision
         }
         maskEntities(preview?.entities ?? [])
         let sceneGeometry = submission.isolation == nil ? geometry : submission.isolatedTerrain?.geometry ?? [:]

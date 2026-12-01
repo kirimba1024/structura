@@ -302,7 +302,7 @@ import WorldModel
         }
     }
 
-    func openRecentStructure(_ file: URL) {
+    func openStructureFile(_ file: URL) {
         guard let source = documentForPresentation else { return }
         Task { await openFile(file, from: source) }
     }

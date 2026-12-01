@@ -4,17 +4,8 @@ import Formats
 import Foundation
 import PixelUI
 import SwiftUI
+import UniformTypeIdentifiers
 import WorldFiles
-
-extension RecentDocument.Kind {
-    var findTitle: String {
-        switch self {
-        case .world: "Find Worlds"
-        case .structure: "Find Structures"
-        case .jigsaw: "Find Jigsaw"
-        }
-    }
-}
 
 enum FileDiscovery {
     struct Match: Identifiable, Sendable {
@@ -32,6 +23,27 @@ enum FileDiscovery {
     private static let scanLimit = 5000
     private static let metadataName = NSMetadataItemFSNameKey
     private static let resourceKeys: Set<URLResourceKey> = [.isDirectoryKey, .isRegularFileKey, .isSymbolicLinkKey, .volumeIsLocalKey]
+
+    static var openTypes: [UTType] {
+        [.folder, .zip, .json] + (StructureFormat.extensions + ["dat", "structurajigsaw", "mcmeta"]).compactMap { UTType(filenameExtension: $0) }
+    }
+
+    static func openInput(_ url: URL) -> RecentDocument {
+        if WorldDirectory.isDirectory(url) {
+            let level = url.appendingPathComponent("level.dat")
+            let pack = url.appendingPathComponent("pack.mcmeta")
+            let isPack = (try? pack.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
+            let isWorld = (try? level.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true
+            return RecentDocument(url, kind: isPack && !isWorld ? .jigsaw : .world)
+        }
+        if url.lastPathComponent.lowercased() == "pack.mcmeta" {
+            return RecentDocument(url.deletingLastPathComponent(), kind: .jigsaw)
+        }
+        let ext = url.pathExtension.lowercased()
+        if StructureFormat.extensions.contains(ext) { return RecentDocument(url, kind: .structure) }
+        if ["structurajigsaw", "zip", "json"].contains(ext) { return RecentDocument(url, kind: .jigsaw) }
+        return RecentDocument(WorldDirectory.resolvingLevelFile(url), kind: .world)
+    }
 
     static func scope(_ url: URL) -> URL? {
         let root = url.resolvingSymlinksInPath().standardizedFileURL
@@ -158,8 +170,7 @@ enum FileDiscovery {
 }
 
 struct FileDiscoverySheet: View {
-    let session: DocumentSession
-    let kind: RecentDocument.Kind
+    @Bindable var session: DocumentSession
     @State private var folder: URL?
     @State private var scan = false
     @State private var running = true
@@ -171,22 +182,38 @@ struct FileDiscoverySheet: View {
     @FocusState private var searching: Bool
 
     private struct Query: Equatable {
+        let kind: RecentDocument.Kind
         let folder: URL?
         let scan: Bool
     }
 
     var body: some View {
-        let query = Query(folder: folder, scan: scan)
+        let kind = session.fileDiscoveryKind
+        let query = Query(kind: kind, folder: folder, scan: scan)
         let visible = filter.isEmpty ? matches : matches.filter { $0.url.path.localizedCaseInsensitiveContains(filter) }
         let page = ListPage(index: pageIndex, total: visible.count, size: 6)
         VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(kind.findTitle).font(Appearance.title)
+                Text("Find").font(Appearance.title)
                 Spacer()
                 IconActionButton(CommandIcon.cancel.symbol, title: "Close file search", detail: "Cancel the search and return to the workspace.") {
                     session.sheet = nil
                 }.keyboardShortcut(.cancelAction)
             }
+            Picker(
+                "Type",
+                selection: Binding(
+                    get: { session.fileDiscoveryKind },
+                    set: { kind in
+                        session.fileDiscoveryKind = kind
+                        matches = []
+                        message = ""
+                        running = true
+                        pageIndex = 0
+                    })
+            ) {
+                ForEach(RecentDocument.Kind.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            }.pickerStyle(.segmented)
             HStack(spacing: 4) {
                 TextField("Filter by name or path", text: $filter).modifier(PixelTextFieldAppearance()).focused($searching)
                     .hoverHint("Filter by name or path\nShow matching files from the current results.")
@@ -204,7 +231,7 @@ struct FileDiscoverySheet: View {
             if let folder { Text(folder.path).font(Appearance.note).lineLimit(1).truncationMode(.middle).hoverHint(folder.path) }
             ScrollView {
                 VStack(alignment: .leading, spacing: 4) {
-                    ForEach(visible[page.rows]) { row($0) }
+                    ForEach(visible[page.rows]) { row($0, kind: kind) }
                     if visible.isEmpty, !running { PanelNote("No matching files in the current results.") }
                 }.frame(maxWidth: .infinity, alignment: .leading)
             }.frame(height: 248)
@@ -222,7 +249,7 @@ struct FileDiscoverySheet: View {
         .onChange(of: page.index) { _, index in pageIndex = index }
     }
 
-    private func row(_ match: FileDiscovery.Match) -> some View {
+    private func row(_ match: FileDiscovery.Match, kind: RecentDocument.Kind) -> some View {
         HStack(spacing: 4) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(match.url.lastPathComponent).lineLimit(1)
@@ -244,7 +271,7 @@ struct FileDiscoverySheet: View {
         panel.title = "Choose search folder"
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
-        panel.directoryURL = folder ?? (kind == .world ? WorldLocations.minecraftSaves : session.preferences.structureCollection)
+        panel.directoryURL = folder ?? (session.fileDiscoveryKind == .world ? WorldLocations.minecraftSaves : session.preferences.structureCollection)
         guard let url = await session.chooseFile(panel, allowingAttachedSheet: true), session.sheet == .findFiles else { return }
         do {
             let scope = try await session.catalog.files.run { FileDiscovery.scope(url) }
@@ -264,7 +291,7 @@ struct FileDiscoverySheet: View {
     private func refresh(_ query: Query) async {
         running = true
         message = ""
-        let kind = kind
+        let kind = query.kind
         let recent = session.preferences.recentDocuments.filter { $0.kind == kind }.map(\.url)
         let shortcuts = kind == .world ? session.catalog.worldShortcuts.filter(\.available).map(\.url) : []
         let saves = kind == .world ? WorldLocations.minecraftSaves : nil
@@ -273,7 +300,7 @@ struct FileDiscoverySheet: View {
             + recent.map { $0.deletingLastPathComponent() }
         do {
             let known = try await session.catalog.files.run { FileDiscovery.known(recent + shortcuts) }
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, session.fileDiscoveryKind == kind else { return }
             matches = known.matches
             let scopes = try await session.catalog.files.run {
                 var seen = Set<URL>()
@@ -284,7 +311,7 @@ struct FileDiscoverySheet: View {
                 if let folder = query.folder, query.scan {
                     try await session.catalog.files.runCancellable { check in try FileDiscovery.scan(folder, kind: kind, check: check) }
                 } else { FileDiscovery.Results() }
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, session.fileDiscoveryKind == kind else { return }
             let combined = FileDiscovery.merge([known.matches, indexed.matches, scanned.matches])
             matches = combined.matches
             if combined.limited || known.limited || indexed.limited || scanned.limited {
@@ -293,14 +320,43 @@ struct FileDiscoverySheet: View {
                 message = query.folder != nil && !query.scan ? "Folder results use Spotlight. Scan folder can include unindexed files." : ""
             }
         } catch is CancellationError {} catch {
-            guard !Task.isCancelled else { return }
+            guard !Task.isCancelled, session.fileDiscoveryKind == kind else { return }
             message = "Unable to finish the search. " + error.localizedDescription
         }
-        if !Task.isCancelled { running = false }
+        if !Task.isCancelled, session.fileDiscoveryKind == kind { running = false }
     }
 }
 
 extension DocumentSession {
+    func chooseDocument() {
+        let panel = NSOpenPanel()
+        panel.title = "Open"
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = true
+        panel.allowedContentTypes = FileDiscovery.openTypes
+        panel.directoryURL = editing?.structure?.file.deletingLastPathComponent() ?? WorldLocations.minecraftSaves
+        panel.message = "Choose a Minecraft world, structure, or Jigsaw project or datapack."
+        let origin = workshop.documentForPresentation
+        let revision = workspaceRevision
+        Task {
+            guard let url = await chooseFile(panel), workshop.documentForPresentation === origin, workspaceRevision == revision else { return }
+            do {
+                let entry = try await catalog.files.run { FileDiscovery.openInput(url) }
+                guard !Task.isCancelled, !closing, sheet == nil, workshop.documentForPresentation === origin, workspaceRevision == revision,
+                    !exit.busy, !application.resourcesChanging, displayedOpeningStage == nil
+                else { return }
+                switch entry.kind {
+                case .world: await openWorld(entry.url)
+                case .structure: workshop.openStructureFile(entry.url)
+                case .jigsaw: runJigsawCommand { try await self.openJigsawFileNow(entry.url) }
+                }
+            } catch is CancellationError {
+            } catch {
+                issues.report("Open: " + error.localizedDescription, code: "open.file_type")
+            }
+        }
+    }
+
     @discardableResult func openDiscoveredFile(_ entry: RecentDocument) -> Task<Void, Never>? {
         guard sheet == .findFiles, fileDiscoveryKind == entry.kind, !closing, workshop.documentForPresentation === self else { return nil }
         let revision = workspaceRevision

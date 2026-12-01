@@ -124,13 +124,11 @@ import XCTest
         let session = fixture.session
         let menus = ApplicationMenu(session: session)
         let fileMenu = try XCTUnwrap(menus.root.item(withTitle: "File")?.submenu)
-        for kind in RecentDocument.Kind.allCases {
-            let command = try XCTUnwrap(fileMenu.item(withTitle: kind.findTitle + "…"))
-            fileMenu.performActionForItem(at: fileMenu.index(of: command))
-            XCTAssertEqual(session.sheet, .findFiles)
-            XCTAssertEqual(session.fileDiscoveryKind, kind)
-            session.sheet = nil
-        }
+        let command = try XCTUnwrap(fileMenu.item(withTitle: "Find…"))
+        fileMenu.performActionForItem(at: fileMenu.index(of: command))
+        XCTAssertEqual(session.sheet, .findFiles)
+        XCTAssertEqual(session.fileDiscoveryKind, .world)
+        session.sheet = nil
         let folder = fixture.root.appendingPathComponent("Search samples")
         let world = folder.appendingPathComponent("A world")
         let pack = folder.appendingPathComponent("Data pack")
@@ -150,6 +148,19 @@ import XCTest
         try Data([0]).write(to: pack.appendingPathComponent("pack.mcmeta"))
         try Data([0]).write(to: hidden.appendingPathComponent("Outside.nbt"))
         try manager.createSymbolicLink(at: folder.appendingPathComponent("Linked folder"), withDestinationURL: hidden)
+        XCTAssertEqual(FileDiscovery.openInput(world), RecentDocument(world, kind: .world))
+        XCTAssertEqual(FileDiscovery.openInput(world.appendingPathComponent("level.dat")), RecentDocument(world, kind: .world))
+        XCTAssertEqual(FileDiscovery.openInput(pack), RecentDocument(pack, kind: .jigsaw))
+        XCTAssertEqual(FileDiscovery.openInput(pack.appendingPathComponent("pack.mcmeta")), RecentDocument(pack, kind: .jigsaw))
+        for name in ["Possible pack.zip", "Ready layout.structurajigsaw"] {
+            let file = folder.appendingPathComponent(name)
+            XCTAssertEqual(FileDiscovery.openInput(file), RecentDocument(file, kind: .jigsaw))
+        }
+        for ext in StructureFormat.extensions {
+            let file = folder.appendingPathComponent("Tower." + ext)
+            XCTAssertEqual(FileDiscovery.openInput(file), RecentDocument(file, kind: .structure))
+        }
+        XCTAssertEqual(FileDiscovery.openInput(lookalikes.appendingPathComponent("Tower.nbt")).kind, .world)
         let worlds = try FileDiscovery.scan(folder, kind: .world, check: {})
         XCTAssertEqual(worlds.matches.map { $0.url.lastPathComponent }, ["A world"])
         let structures = try FileDiscovery.scan(folder, kind: .structure, check: {})

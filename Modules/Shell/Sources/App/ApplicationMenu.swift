@@ -147,25 +147,16 @@ import Voxel
         let openingAllowed =
             !session.workshop.preparingEditor && !session.workshop.busy && !session.application.jigsawCommandBusy
             && !session.application.jigsaw.busy && !session.application.resourcesChanging
-        add("Open world…", to: menu, key: isJigsaw ? "" : "o", icon: .open, allowInCollection: true, enabled: openingAllowed) {
-            session.chooseWorld()
-        }
-        add("Open structure…", to: menu, icon: .openStructure, allowInCollection: true, enabled: openingAllowed) {
-            rootSession.workshop.openFile()
-        }
-        add("Open Jigsaw…", to: menu, key: isJigsaw ? "o" : "", icon: .jigsaw, allowInCollection: true, enabled: openingAllowed) {
-            session.openJigsawProject()
+        add("Open…", to: menu, key: "o", icon: .open, allowInCollection: true, enabled: openingAllowed) {
+            session.chooseDocument()
         }
         add("New structure", to: menu, key: "n", icon: .newStructure, allowInCollection: true, enabled: openingAllowed) {
             rootSession.workshop.createEmpty()
         }
         recents(menu, enabled: openingAllowed)
-        for kind in RecentDocument.Kind.allCases {
-            add(kind.findTitle + "…", to: menu, enabled: openingAllowed) {
-                session.releaseInput(preservingPreview: true)
-                session.fileDiscoveryKind = kind
-                session.sheet = .findFiles
-            }
+        add("Find…", to: menu, icon: .search, enabled: openingAllowed) {
+            session.releaseInput(preservingPreview: true)
+            session.sheet = .findFiles
         }
         if isJigsaw {
             menu.addItem(.separator())

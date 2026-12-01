@@ -7,7 +7,8 @@ import simd
 package enum PreviewBlocks {
     package static func build(
         changed: [BlockPosition], columns: [ColumnAddress: ChunkColumn], origin: BlockPosition, materials: MaterialLibrary,
-        surfaceContext: [ColumnAddress: ChunkColumn]? = nil, repairNeighbors: Bool = true, relit: Set<BlockPosition> = [], check: @Sendable () throws -> Void
+        surfaceContext: [ColumnAddress: ChunkColumn]? = nil, repairNeighbors: Bool = true, relit: Set<BlockPosition> = [], removing: Bool = false,
+        check: @Sendable () throws -> Void
     ) throws -> PreviewGeometry {
         let changed = Set(changed)
         var cutout = columns
@@ -67,13 +68,13 @@ package enum PreviewBlocks {
                     }
                 }
             }
-            let mode = (changed.contains(owner) ? 0 : RenderPreviewCommitted) | (face.overlay ? RenderPreviewOverlay : 0)
+            let mode = if changed.contains(owner) { removing ? RenderPreviewRemoved : 0 } else { RenderPreviewCommitted }
             let flags = Float(RenderPackPreviewFlags(UInt32(face.previewFlags), light == nil ? 0 : 1, bilinear ? 1 : 0))
             faceOrigins.append(faceOrigin)
             for vertex in 0..<RenderPreviewVertexCount {
                 let i = Int(RenderPreviewCorner(vertex))
                 let sample = light.map { RenderPreviewVertexLight($0, surface, vertex, bilinear ? 1 : 0) } ?? 0
-                let reference = RenderPackPreviewReference(mode, 0, sample)
+                let reference = RenderPackPreviewReference(mode | (face.overlay ? RenderPreviewOverlay : 0), 0, sample)
                 vertices.append(
                     PreviewVertex(
                         position: SIMD4(face.points[i], flags), texture: SIMD4(face.uv[i].x, face.uv[i].y, Float(face.texture), Float(reference)),

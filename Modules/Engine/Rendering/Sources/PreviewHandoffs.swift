@@ -57,6 +57,10 @@ package struct PreviewHandoffs {
         entries.removeAll { $0.required.isEmpty }
     }
 
+    mutating func retire(through revision: UInt64) {
+        entries.removeAll { $0.newestRevision <= revision }
+    }
+
     package func bounds(excluding revision: UInt64? = nil, tone: Tone? = nil) -> [BlockSelection] {
         entries.filter { $0.newestRevision != revision && (tone == nil || $0.tone == tone) }.flatMap(\.bounds)
     }
