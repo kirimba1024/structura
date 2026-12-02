@@ -43,12 +43,13 @@ struct TargetModelView: NSViewRepresentable {
     required init?(coder: NSCoder) { fatalError("Use init()") }
 
     func update(session: DocumentSession, preview: CursorPreview, reduceMotion: Bool) {
-        if self.reduceMotion != reduceMotion { drawnSize = nil }
+        let motionChanged = self.reduceMotion != reduceMotion
+        if motionChanged { drawnSize = nil }
         self.reduceMotion = reduceMotion
         self.session = session
         self.preview = preview
-        defer { surface.invalidate() }
         if preview.running || preview.model == nil {
+            guard token != nil else { return }
             generation &+= 1
             preparation?.cancel()
             preparation = nil
@@ -56,9 +57,14 @@ struct TargetModelView: NSViewRepresentable {
             model = nil
             token = nil
             drawnSize = nil
+            surface.invalidate()
             return
         }
-        guard token != preview.modelID || renderer !== session.renderer else { return }
+        guard token != preview.modelID || renderer !== session.renderer else {
+            prepare()
+            if motionChanged { surface.invalidate() }
+            return
+        }
         generation &+= 1
         preparation?.cancel()
         preparation = nil
@@ -67,13 +73,14 @@ struct TargetModelView: NSViewRepresentable {
         token = preview.modelID
         model = preview.model
         renderer = session.renderer
-        metalLayer.device = session.device
+        if metalLayer.device !== session.device { metalLayer.device = session.device }
         started = CACurrentMediaTime()
         prepare()
+        surface.invalidate()
     }
 
     private var frameKey: ModelFrameKey? {
-        guard let renderer, let token, preview?.modelID == token else { return nil }
+        guard let renderer, renderer === session?.renderer, let token, preview?.modelID == token, preview?.running == false else { return nil }
         return ModelFrameKey(renderer: renderer, content: .target(token), generation: generation)
     }
 
@@ -81,9 +88,10 @@ struct TargetModelView: NSViewRepresentable {
 
     private func prepare() {
         guard window != nil, preparation == nil, ready == nil, let renderer, let model, let token else { return }
+        let generation = generation
         let key = ModelFrameKey(renderer: renderer, content: .target(token), generation: generation)
         preparation = Task { [weak self] in
-            defer { if self?.frameKey == key { self?.preparation = nil } }
+            defer { if self?.generation == generation { self?.preparation = nil } }
             do {
                 let ready = try await renderer.prepareModel(model)
                 guard let self, self.accepts(key) else { return }
@@ -137,32 +145,34 @@ struct TargetModelView: NSViewRepresentable {
     }
 
     var frameActivity: MetalFrameActivity {
-        guard preview?.modelID == token, preview?.running == false, preview?.message.isEmpty == true else { return .paused }
+        guard frameKey != nil, ready != nil, preview?.message.isEmpty == true else { return .paused }
         return reduceMotion ? .onDemand : .animation
     }
 
     private func displayFrame(_ update: CAMetalDisplayLink.Update) {
         guard let window, window.occlusionState.contains(.visible), !isHiddenOrHasHiddenAncestor, !submitted, let renderer, let model, let ready, let token,
-            preview?.modelID == token, preview?.running == false, !(reduceMotion && drawnSize == bounds.size)
+            let key = frameKey, preview?.message.isEmpty == true, !(reduceMotion && drawnSize == bounds.size)
         else { return }
         let size = bounds.size
+        let pixels = metalLayer.drawableSize
+        let still = reduceMotion
         let aspect = Float(max(1, size.width) / max(1, size.height))
         let now = CACurrentMediaTime()
-        let orbit = ModelOrbit(azimuth: 35 + (reduceMotion ? 0 : (now - started) * 96))
+        let orbit = ModelOrbit(azimuth: 35 + (still ? 0 : (now - started) * 96))
         var frame = ModelFrame(
             texture: update.drawable.texture, drawable: update.drawable,
             eye: orbit.eye(center: model.center, halfExtent: model.halfExtent, aspect: aspect, projectionTangent: CameraSnapshot.tangent),
-            center: model.center, aspect: aspect, animatedTextures: !reduceMotion && session?.viewOptions.animatedTextures == true,
-            time: reduceMotion ? 0 : now, transparentBackground: true)
+            center: model.center, aspect: aspect, animatedTextures: !still && session?.viewOptions.animatedTextures == true,
+            time: still ? 0 : now, transparentBackground: true)
         frame.presentationIsPrimary = false
         frame.presentationState = surface.presentationState
         frame.presentationActivity = surface.currentActivity.rawValue
         frame.targetFPS = surface.targetFPS > 0 ? surface.targetFPS : nil
         submitted = true
-        let key = ModelFrameKey(renderer: renderer, content: .target(token), generation: generation)
         Task { [weak self] in
-            guard self?.accepts(key) == true else {
+            guard self?.accepts(key) == true, self?.reduceMotion == still, self?.bounds.size == size, self?.metalLayer.drawableSize == pixels else {
                 self?.submitted = false
+                self?.surface.requestFrame()
                 return
             }
             let accepted = await renderer.drawModel(
@@ -175,12 +185,11 @@ struct TargetModelView: NSViewRepresentable {
                 })
             guard let self else { return }
             self.submitted = false
-            defer { self.surface.invalidate() }
-            if accepted, self.accepts(key), self.preview?.modelID == token,
-                self.preview?.running == false, self.preview?.model != nil, self.preview?.message.isEmpty == true
-            {
-                self.drawnSize = size
+            guard accepted, self.accepts(key), self.bounds.size == size, self.metalLayer.drawableSize == pixels, self.reduceMotion == still else {
+                self.surface.requestFrame()
+                return
             }
+            if still { self.drawnSize = size }
         }
     }
 }

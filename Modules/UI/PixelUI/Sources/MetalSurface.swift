@@ -2,7 +2,6 @@ import AppKit
 import MetalKit
 import Observation
 import QuartzCore
-import Synchronization
 
 package enum MetalFrameActivity: String, Equatable, Sendable {
     case paused = "Paused"
@@ -39,32 +38,32 @@ package struct MetalFrameClock {
     }
 }
 
-package final class MetalFrameGate: Sendable {
-    private struct State: Sendable {
-        var encoding = false
-        var retry = false
-    }
-    private let state = Mutex(State())
+package struct MetalFrameGate {
+    private var encoding = false
+    private var pending = 0
+    private var missed = 0
 
     package init() {}
 
-    package func begin() -> Bool {
-        state.withLock {
-            guard !$0.encoding else {
-                $0.retry = true
-                return false
-            }
-            $0.encoding = true
-            return true
+    package mutating func begin() -> Bool {
+        guard !encoding else {
+            pending += 1
+            return false
         }
+        encoding = true
+        return true
     }
 
-    package func finish() -> Bool {
-        state.withLock {
-            let retry = $0.retry
-            $0 = State()
-            return retry
-        }
+    package mutating func finish() -> Bool {
+        encoding = false
+        missed += pending
+        defer { pending = 0 }
+        return pending > 0
+    }
+
+    package mutating func takeMissedRequests() -> Int {
+        defer { missed = 0 }
+        return missed
     }
 }
 

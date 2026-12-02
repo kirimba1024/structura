@@ -1,6 +1,7 @@
 import Analysis
 import Assets
 import Concurrency
+import Document
 import Formats
 import Meshing
 import Metal
@@ -181,11 +182,53 @@ final class SelectionModelPreviewTests: XCTestCase {
         await session.shutdown()
     }
 
+    @MainActor func testCursorPortraitPausesWhilePreparingAndReusesTheReadyModel() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let preview = session.inspection.preview
+        let block = BlockPosition(x: 2, y: 0, z: 2)
+        preview.update(
+            SelectionRequest(selection: BlockSelection(block, block)), revision: editing.documentRevision, document: editing.document,
+            materials: try XCTUnwrap(editing.exportMaterials))
+        await preview.waitUntilIdle()
+        XCTAssertNotNil(preview.model)
+        let canvas = TargetModelCanvas()
+        canvas.update(session: session, preview: preview, reduceMotion: true)
+        XCTAssertEqual(canvas.frameActivity, .paused)
+        let window = NSWindow(contentRect: CGRect(x: 0, y: 0, width: 80, height: 80), styleMask: .borderless, backing: .buffered, defer: true)
+        window.isReleasedWhenClosed = false
+        window.contentView = canvas
+        defer {
+            window.contentView = nil
+            window.close()
+        }
+        let uploading = try XCTUnwrap(canvas.preparation)
+        for _ in 0..<60 { canvas.update(session: session, preview: preview, reduceMotion: true) }
+        XCTAssertEqual(canvas.frameActivity, .paused)
+        XCTAssertFalse(uploading.isCancelled)
+        await uploading.value
+        let ready = try XCTUnwrap(canvas.ready)
+        XCTAssertEqual(canvas.frameActivity, .onDemand)
+        for _ in 0..<60 { canvas.update(session: session, preview: preview, reduceMotion: true) }
+        XCTAssertNil(canvas.preparation)
+        XCTAssertEqual(canvas.ready?.byteCount, ready.byteCount)
+        canvas.update(session: session, preview: preview, reduceMotion: false)
+        XCTAssertEqual(canvas.frameActivity, .animation)
+        XCTAssertNil(canvas.preparation)
+        await session.shutdown()
+    }
+
     @MainActor func testReduceMotionKeepsThirtyPreviewFramesStillAndManualInputAvailable() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
         await fixture.open()
         let session = fixture.session
+        XCTAssertTrue(session.isFlying)
+        session.startSelecting()
+        XCTAssertFalse(session.isFlying)
         let editing = try XCTUnwrap(session.editing)
         let entity = try entity()
         let source = try Data(contentsOf: fixture.file)

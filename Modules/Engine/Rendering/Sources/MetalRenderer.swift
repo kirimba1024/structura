@@ -66,6 +66,7 @@ package struct DrawableFrame: @unchecked Sendable {
     package var displayDeadline: Double?
     package var targetPresentationAt: Double?
     package var viewportStages = SIMD4<Double>(repeating: 0)
+    package var missedRequests = 0
     package var referenceTerrain = false
     package var presentationState = "Offscreen"
     package var presentationActivity: String?
@@ -277,7 +278,6 @@ package actor MetalRenderer: TerrainDestination {
     private let texture: any MTLTexture
     private var depth: (any MTLTexture)?
     private var geometry: [ColumnAddress: Geometry] = [:]
-    package private(set) var hasVisibleEffects = false
     private var drawOrder = TerrainDrawOrder()
     private var demandRevision: UInt64 = 0
     private var requiredRevision: [ColumnAddress: UInt64] = [:]
@@ -1122,12 +1122,19 @@ package actor MetalRenderer: TerrainDestination {
         sceneObjects = (buffer, value.quads.count, value.origin, sort.order, sort.opaque, size)
     }
 
-    package func prepareBrush(_ settings: BrushSettings) async {
-        guard requestedBrush != settings else { return }
+    @discardableResult package func prepareBrush(_ settings: BrushSettings) async -> Bool {
+        if brushGeometry?.settings == settings {
+            requestedBrush = nil
+            return false
+        }
+        guard requestedBrush != settings else { return false }
         requestedBrush = settings
-        guard let lines = try? await brushWork.run({ BrushFootprint.lines(settings) }), !lines.isEmpty, requestedBrush == settings else { return }
-        let buffer = lines.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) }
-        if let buffer { brushGeometry = (settings, buffer, lines.count) }
+        defer { if requestedBrush == settings { requestedBrush = nil } }
+        guard let lines = try? await brushWork.run({ BrushFootprint.lines(settings) }), !lines.isEmpty, requestedBrush == settings,
+            let buffer = lines.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: .storageModeShared) })
+        else { return false }
+        brushGeometry = (settings, buffer, lines.count)
+        return true
     }
 
     private static func cameraFrame(for submission: borrowing DrawableFrame, parallel: Bool, daylight: DaylightPreview?) -> CameraFrame {
@@ -1831,31 +1838,36 @@ package actor MetalRenderer: TerrainDestination {
     }
 
     package func draw(_ requested: DrawableFrame, completion: (@Sendable (Double, String?) -> Void)? = nil) {
+        _ = drawReportingEffects(requested, completion: completion)
+    }
+
+    package func drawReportingEffects(_ requested: DrawableFrame, completion: (@Sendable (Double, String?) -> Void)? = nil) -> Bool? {
         var submission = requested
         defer { submission.encoded?() }
         if submission.presentationIsPrimary { primarySceneIsModel = false }
         let target = submission.texture
         let camera = submission.camera
         lastTransparencySortCPU = 0
+        if metrics.mode != .off, submission.missedRequests > 0 { runtime.missed(submission.missedRequests) }
         guard !stopped, let slot = freeSlots.popLast() else {
             if metrics.mode != .off { runtime.missed(gpu: true) }
             if !stopped { submission.retry?() }
             completion?(0, "Renderer unavailable")
-            return
+            return nil
         }
         let start = metrics.mode == .off ? nil : CACurrentMediaTime()
         let cpuStart = start.map { _ in clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID) }
         if let error = prepareInteractionGeometry(submission) {
             freeSlots.append(slot)
             completion?(0, error)
-            return
+            return nil
         }
         do {
             try volumes.prepare(submission.volumeOverlay)
         } catch {
             freeSlots.append(slot)
             completion?(0, error.localizedDescription)
-            return
+            return nil
         }
         let width = target.width
         let height = target.height
@@ -1887,7 +1899,7 @@ package actor MetalRenderer: TerrainDestination {
         guard let depth, let command = queue.makeCommandBuffer() else {
             freeSlots.append(slot)
             completion?(0, "Unable to allocate frame")
-            return
+            return nil
         }
         let daylight = submission.view.dayTime.map(DaylightPreview.init)
         var frame = sceneCamera(for: submission, slot: slot, daylight: daylight)
@@ -1936,7 +1948,7 @@ package actor MetalRenderer: TerrainDestination {
         guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else {
             freeSlots.append(slot)
             completion?(0, "Unable to encode frame")
-            return
+            return nil
         }
         encoder.setCullMode(.none)
         bindSceneEncoder(encoder, submission: submission, slot: slot)
@@ -1962,7 +1974,6 @@ package actor MetalRenderer: TerrainDestination {
         stage(.weather, &sample)
         sample.effectEmitters = drawEffectPreviews(
             submission, preview: preview, visible: ordered, encoder: encoder, slot: slot)
-        hasVisibleEffects = sample.effectEmitters > 0
         stage(.effects, &sample)
         encoder.endEncoding()
         do {
@@ -1979,7 +1990,7 @@ package actor MetalRenderer: TerrainDestination {
         } catch {
             freeSlots.append(slot)
             completion?(0, error.localizedDescription)
-            return
+            return nil
         }
         stage(.overlays, &sample)
         let capture = encodeCapture(target, command: command, hasTerrain: !ordered.isEmpty)
@@ -1988,6 +1999,7 @@ package actor MetalRenderer: TerrainDestination {
         stage(.submit, &sample)
         submitFrame(
             submission, command: command, slot: slot, capture: capture, hasTerrain: !ordered.isEmpty, sample: &sample, start: start, completion: completion)
+        return sample.effectEmitters > 0
     }
 
     private func drawSelectionBounds(
@@ -2143,7 +2155,6 @@ package actor MetalRenderer: TerrainDestination {
         metrics.presented(at: time, terrain: terrain, inputAt: inputAt)
         runtime.presented(at: time, context: context, presentationID: presentationID, frameID: frameID)
     }
-    package func missedFrameRequest() { if metrics.mode != .off { runtime.missed() } }
     package func recordedFrames(since time: Double) -> [RuntimeFrame] { runtime.recordedFrames(since: time) }
     package func liveMetrics(at time: Double = CACurrentMediaTime()) async -> [RuntimeProfile] {
         let snapshot = runtime

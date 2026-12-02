@@ -172,10 +172,10 @@ final class RuntimeMetricsTests: XCTestCase {
         XCTAssertEqual(cadence.intervalSamples, 0)
         XCTAssertEqual(cadence.presentationTargetsCompared, 0)
         XCTAssertEqual(latest.gpuP95, 3)
-        metrics.missed()
+        metrics.missed(20)
         metrics.missed(gpu: true)
         let counted = try XCTUnwrap(metrics.profiles(at: 1 + 9999.0 / 240).first)
-        XCTAssertEqual(counted.missedRequests, 2)
+        XCTAssertEqual(counted.missedRequests, 21)
         XCTAssertEqual(counted.busyGPU, 1)
     }
 

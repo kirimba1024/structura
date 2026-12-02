@@ -1,11 +1,9 @@
-import AppKit
 import Assets
 import Combine
 import Diagnostics
 import Formats
 import MapsCore
 import Meshing
-import Observation
 import Rendering
 import Streaming
 import Voxel
@@ -156,15 +154,6 @@ final class WorldTests: XCTestCase {
             })
     }
 
-    @MainActor func testLosingWindowFocusReleasesFlightInput() async throws {
-        let fixture = try FocusReleaseFixture()
-        let released = expectation(description: "Input released after focus notification")
-        fixture.observe(released)
-        fixture.release()
-        await fulfillment(of: [released], timeout: 1)
-        fixture.verify()
-    }
-
     func testCameraRotationDoesNotMovePosition() {
         var camera = FlightCamera()
         camera.position = SIMD3(-12, 120, 32)
@@ -203,36 +192,4 @@ final class WorldTests: XCTestCase {
             fingerprint: 1)
     }
 
-}
-
-@MainActor private final class FocusReleaseFixture {
-    let delegate: ApplicationDelegate
-    let position: SIMD3<Double>
-
-    init() throws {
-        delegate = ApplicationDelegate(session: DocumentSession(options: try LaunchOptions([])))
-        position = delegate.session.camera.position
-        delegate.session.camera.keys = [ViewportKey.w, ViewportKey.space]
-        delegate.session.input.active = true
-        delegate.session.camera.inputAt = 1
-    }
-
-    func observe(_ expectation: XCTestExpectation) {
-        withObservationTracking {
-            _ = delegate.session.input.active
-        } onChange: {
-            expectation.fulfill()
-        }
-    }
-
-    func release() { delegate.windowDidResignKey(Notification(name: NSWindow.didResignKeyNotification)) }
-
-    func verify() {
-        let session = delegate.session
-        XCTAssertTrue(session.camera.keys.isEmpty)
-        XCTAssertTrue(session.input.prefersLook)
-        XCTAssertFalse(session.lookMode)
-        XCTAssertNil(session.camera.inputAt)
-        XCTAssertEqual(session.camera.position, position)
-    }
 }

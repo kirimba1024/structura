@@ -45,8 +45,13 @@ import simd
             column.effects = [cloud]
             _ = await renderer.retain([column.address], revision: 1)
             _ = try await renderer.install(column)
-            _ = try await render(view.sceneFrame(texture: texture, camera: camera), with: renderer)
-            await view.updateEffectActivity(from: renderer)
+            let visible = try await submit(view.sceneFrame(texture: texture, camera: camera), to: renderer)
+            var sideFrame = view.sceneFrame(texture: texture, camera: camera)
+            sideFrame.presentationIsPrimary = false
+            sideFrame.view.effectPreviews = false
+            let sideVisible = try await submit(sideFrame, to: renderer)
+            XCTAssertFalse(sideVisible)
+            view.updateEffectActivity(visible, from: renderer)
             let animation: MetalFrameActivity = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? .onDemand : .animation
             XCTAssertEqual(view.frameActivity, animation)
             await observeActivity(view) { session.effectPlayback.toggle() }
@@ -59,29 +64,24 @@ import simd
             XCTAssertEqual(view.frameActivity, animation)
             session.viewOptions.effectPreviews = false
             XCTAssertEqual(view.frameActivity, .onDemand)
-            _ = try await render(view.sceneFrame(texture: texture, camera: camera), with: renderer)
-            await view.updateEffectActivity(from: renderer)
+            try await publishActivity(view, frame: view.sceneFrame(texture: texture, camera: camera), renderer: renderer)
             session.viewOptions.effectPreviews = true
             XCTAssertEqual(view.frameActivity, .onDemand)
-            _ = try await render(view.sceneFrame(texture: texture, camera: camera), with: renderer)
-            await view.updateEffectActivity(from: renderer)
+            try await publishActivity(view, frame: view.sceneFrame(texture: texture, camera: camera), renderer: renderer)
             XCTAssertEqual(view.frameActivity, animation)
             let away = CameraSnapshot(position: SIMD3(1000, 5, 1000), forward: SIMD3(0, 0, 1), aspect: 4 / 3, inputAt: nil)
-            _ = try await render(view.sceneFrame(texture: texture, camera: away), with: renderer)
-            await view.updateEffectActivity(from: renderer)
+            try await publishActivity(view, frame: view.sceneFrame(texture: texture, camera: away), renderer: renderer)
             XCTAssertEqual(view.frameActivity, .onDemand)
             _ = try await renderer.install(packet())
-            _ = try await render(view.sceneFrame(texture: texture, camera: camera), with: renderer)
-            await view.updateEffectActivity(from: renderer)
+            try await publishActivity(view, frame: view.sceneFrame(texture: texture, camera: camera), renderer: renderer)
             XCTAssertEqual(view.frameActivity, .onDemand)
             let preview = try await renderer.preparePreview(PreviewGeometry(vertices: [], origin: .zero, changedCells: 1, effects: [cloud]))
             var shown = view.sceneFrame(texture: texture, camera: camera)
             shown.preview = try XCTUnwrap(preview)
-            _ = try await render(shown, with: renderer)
-            await view.updateEffectActivity(from: renderer)
+            try await publishActivity(view, frame: shown, renderer: renderer)
             XCTAssertEqual(view.frameActivity, animation)
             let other = try MetalRenderer(device: renderer.device, materials: TestResources.materials(), openedAt: 0)
-            await view.updateEffectActivity(from: other)
+            view.updateEffectActivity(false, from: other)
             XCTAssertEqual(view.frameActivity, animation, "An old renderer changed the current effect cadence")
             await other.finish()
             let entity = try XCTUnwrap(WorldEntity.read(.list(type: 10, fixture.value.entities ?? [])).first)
@@ -252,11 +252,25 @@ import simd
         return try XCTUnwrap(device.makeTexture(descriptor: descriptor))
     }
 
-    private func render(_ frame: DrawableFrame, with renderer: MetalRenderer, count: Int? = nil) async throws -> [UInt8] {
-        let error = await withCheckedContinuation { (done: CheckedContinuation<String?, Never>) in
-            Task { await renderer.draw(frame) { _, error in done.resume(returning: error) } }
+    private func publishActivity(_ view: MetalViewport, frame: DrawableFrame, renderer: MetalRenderer) async throws {
+        let visible = try await submit(frame, to: renderer)
+        view.updateEffectActivity(visible, from: renderer)
+    }
+
+    private func submit(_ frame: DrawableFrame, to renderer: MetalRenderer) async throws -> Bool {
+        let (completion, callback) = AsyncStream.makeStream(of: String?.self, bufferingPolicy: .bufferingNewest(1))
+        let visible = await renderer.drawReportingEffects(frame) { _, error in
+            callback.yield(error)
+            callback.finish()
         }
-        if let error { throw WorldError.invalid(error) }
+        for await error in completion {
+            if let error { throw WorldError.invalid(error) }
+        }
+        return try XCTUnwrap(visible)
+    }
+
+    private func render(_ frame: DrawableFrame, with renderer: MetalRenderer, count: Int? = nil) async throws -> [UInt8] {
+        _ = try await submit(frame, to: renderer)
         if let count {
             let last = await renderer.recordedFrames(since: 0).last
             XCTAssertEqual(last?.effectEmitters, count)

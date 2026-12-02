@@ -78,13 +78,18 @@ package class MapMetalView: MTKView, MTKViewDelegate {
     package required init(coder: NSCoder) { fatalError("Map views are created programmatically") }
 
     package func update(_ frame: MapFrame, region: MapViewRegion, publish: @escaping @MainActor (MapFrame) -> Void) {
-        let changed = latestFrame?.renderID != frame.renderID || self.region != region
+        let displayedID = displayedFrame?.renderID
+        let moved = self.region != region
         latestFrame = frame
         self.region = region
         self.publish = publish
-        if changed { setNeedsDisplay(bounds) }
+        if moved || displayedID != displayedFrame?.renderID { setNeedsDisplay(bounds) }
         guard requestedID != frame.renderID, let mapRenderer else { return }
         requestedID = frame.renderID
+        if frameData?.renderID == frame.renderID {
+            preparation.cancel()
+            return
+        }
         let previous = mapRenderer.textureState
         let source = mapRenderer.uploadSource
         let compute = compute

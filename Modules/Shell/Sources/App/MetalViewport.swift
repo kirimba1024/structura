@@ -1,5 +1,6 @@
 import AppKit
 import Assets
+import Concurrency
 import Diagnostics
 import Document
 import Editing
@@ -101,7 +102,7 @@ private struct SceneBackdropState: Equatable {
     private var metalLayer: CAMetalLayer { surface.layer }
     private var backdropState: SceneBackdropState?
     private var presentationID: UUID?
-    private let submitting = MetalFrameGate()
+    private var submitting = MetalFrameGate()
     private var tracking: NSTrackingArea?
     let gizmo = PlacementGizmo()
     let selectionHandles = SelectionBoundsHandles()
@@ -112,9 +113,10 @@ private struct SceneBackdropState: Equatable {
     let trackpadRotation = TrackpadRotationSession()
     private var gizmoCamera: CameraSnapshot?
     private var hoverCadence = ViewportHoverCadence()
+    private let brushPreparation = LatestTask()
     private var preparedBrush: BrushSettings?
     private var preparedRenderer: ObjectIdentifier?
-    private var visibleEffects: (renderer: ObjectIdentifier, visible: Bool)?
+    private weak var effectsRenderer: MetalRenderer?
     private(set) var captured = false
     private var pointerMotion = PointerMotion()
     private var eventMonitor: Any?
@@ -404,7 +406,7 @@ private struct SceneBackdropState: Equatable {
         let options = session.sceneViewOptions
         let effectAnimation =
             !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion && options.effectPreviews != false && !session.effectPlayback.paused
-            && visibleEffects?.renderer == session.renderer.map(ObjectIdentifier.init) && visibleEffects?.visible == true
+            && effectsRenderer != nil && effectsRenderer === session.renderer
         let animated =
             options.animatedTextures || options.effectiveWeather != .clear || options.clouds != false
             || effectAnimation
@@ -422,11 +424,7 @@ private struct SceneBackdropState: Equatable {
             presentationID = nil
             return
         }
-        guard let renderer = session.renderer else { return }
-        guard submitting.begin() else {
-            Task { await renderer.missedFrameRequest() }
-            return
-        }
+        guard let renderer = session.renderer, submitting.begin() else { return }
         let camera = CameraSnapshot(
             position: session.camera.position, forward: session.camera.forward, aspect: Float(max(1, bounds.width) / max(1, bounds.height)),
             inputAt: session.camera.inputAt)
@@ -435,45 +433,47 @@ private struct SceneBackdropState: Equatable {
         let gizmoEnd = CACurrentMediaTime()
         updateHover()
         let hoverEnd = CACurrentMediaTime()
-        let brush = brushCursor
-        if preparedRenderer != ObjectIdentifier(renderer) {
-            preparedRenderer = ObjectIdentifier(renderer)
-            preparedBrush = nil
-        }
-        if let brush, preparedBrush != brush.settings {
-            preparedBrush = brush.settings
-            Task { await renderer.prepareBrush(brush.settings) }
-        }
         guard var submission = presentationFrame(texture: update.drawable.texture, drawable: update.drawable, camera: camera) else {
-            if submitting.finish() { surface.invalidate() }
+            if submitting.finish() { surface.requestFrame() }
             return
         }
+        if let brush = submission.brush { prepareBrush(brush.settings, with: renderer) }
         submission.requestedAt = CACurrentMediaTime()
         submission.callbackAt = time
         submission.requestInterval = surface.requestMilliseconds
         submission.displayDeadline = update.targetTimestamp
         submission.targetPresentationAt = update.targetPresentationTimestamp
         submission.viewportStages = SIMD4((inputEnd - time) * 1000, (tickEnd - inputEnd) * 1000, (gizmoEnd - tickEnd) * 1000, (hoverEnd - gizmoEnd) * 1000)
-        let submitting = submitting
-        submission.encoded = { [weak self] in
-            guard submitting.finish() else { return }
-            Task { @MainActor [weak self] in
-                guard let self, !self.session.closing else { return }
-                self.surface.invalidate()
-            }
-        }
         Task { [weak self] in
-            await renderer.draw(submission)
-            await self?.updateEffectActivity(from: renderer)
+            guard let self else { return }
+            defer {
+                if submitting.finish(), !session.closing { surface.requestFrame() }
+            }
+            guard !session.closing, session.renderer === renderer, !session.maps.shown, !session.atlasShown else { return }
+            submission.missedRequests = submitting.takeMissedRequests()
+            if let visibleEffects = await renderer.drawReportingEffects(submission) { updateEffectActivity(visibleEffects, from: renderer) }
         }
     }
 
-    func updateEffectActivity(from renderer: MetalRenderer) async {
-        let visible = await renderer.hasVisibleEffects
-        guard !session.closing, session.renderer === renderer else { return }
+    private func prepareBrush(_ settings: BrushSettings, with renderer: MetalRenderer) {
         let identity = ObjectIdentifier(renderer)
-        guard visibleEffects?.renderer != identity || visibleEffects?.visible != visible else { return }
-        visibleEffects = (identity, visible)
+        guard preparedRenderer != identity || preparedBrush != settings else { return }
+        preparedRenderer = identity
+        preparedBrush = settings
+        brushPreparation.start(coalescing: true) { [weak self] _ in
+            guard self?.session.renderer === renderer, self?.preparedBrush == settings else { return }
+            guard await renderer.prepareBrush(settings), let self, !session.closing, session.renderer === renderer,
+                preparedBrush == settings, brushCursor?.settings == settings
+            else { return }
+            surface.requestFrame()
+        }
+    }
+
+    func updateEffectActivity(_ visible: Bool, from renderer: MetalRenderer) {
+        guard !session.closing, session.renderer === renderer else { return }
+        let next = visible ? renderer : nil
+        guard effectsRenderer !== next else { return }
+        effectsRenderer = next
         surface.invalidate()
     }
 

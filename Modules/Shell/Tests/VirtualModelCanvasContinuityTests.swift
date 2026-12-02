@@ -53,11 +53,8 @@ import XCTest
             let renderer = try XCTUnwrap(session.renderer)
             let fence = try SceneCapture.texture(in: session, width: 4, height: 4)
             let frame = DrawableFrame(texture: fence, camera: CameraSnapshot(position: .zero, forward: SIMD3(0, 0, 1), aspect: 1, inputAt: nil))
-            let error = await withCheckedContinuation { (done: CheckedContinuation<String?, Never>) in
-                Task { await renderer.draw(frame) { _, error in done.resume(returning: error) } }
-            }
-            XCTAssertNil(error)
-            let expected = pixels(texture)
+            try await SceneCapture.draw(frame, using: renderer)
+            let expected = SceneCapture.pixels(texture)
             XCTAssertGreaterThan(Set(expected).count, 2)
             for origin in [BlockPosition(x: 6, y: 1, z: 2), .init(x: 8, y: 1, z: 2), .init(x: 9, y: 1, z: 2)] {
                 editing.movePreview(to: origin)
@@ -75,8 +72,22 @@ import XCTest
                 XCTAssertEqual(model.opaque.withUnsafeBufferPointer { $0.baseAddress }, initial.opaque.withUnsafeBufferPointer { $0.baseAddress })
                 canvas.render(texture: texture, at: 1)
                 XCTAssertNil(canvas.rendering, "The same local model scheduled another GPU preparation")
-                XCTAssertEqual(pixels(texture), expected)
+                XCTAssertEqual(SceneCapture.pixels(texture), expected)
             }
+
+            projections.orbit.zoom(20)
+            canvas.render(texture: texture, at: 1)
+            let oldFrame = try XCTUnwrap(canvas.rendering)
+            canvas.transparentBackground = true
+            await oldFrame.task.value
+            canvas.render(texture: texture, at: 1)
+            let replacement = try XCTUnwrap(canvas.rendering)
+            await replacement.task.value
+            try await SceneCapture.draw(frame, using: renderer)
+            XCTAssertEqual(SceneCapture.pixels(texture)[3], 0)
+            canvas.render(texture: texture, at: 1)
+            XCTAssertNil(canvas.rendering)
+
             editing.cancel()
             await editing.previewWork.wait()
             XCTAssertEqual(editing.documentRevision, 0)
@@ -91,9 +102,4 @@ import XCTest
         XCTAssertEqual(try Data(contentsOf: fixture.file), original)
     }
 
-    private func pixels(_ texture: any MTLTexture) -> [UInt8] {
-        var bytes = [UInt8](repeating: 0, count: texture.width * texture.height * 4)
-        texture.getBytes(&bytes, bytesPerRow: texture.width * 4, from: MTLRegionMake2D(0, 0, texture.width, texture.height), mipmapLevel: 0)
-        return bytes
-    }
 }

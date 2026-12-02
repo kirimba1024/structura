@@ -5,6 +5,7 @@ import Metal
 import PixelUI
 import Rendering
 import Synchronization
+import Voxel
 import WorldModel
 import XCTest
 
@@ -25,16 +26,32 @@ extension MetalRenderer {
 
 @MainActor final class FrameDeliveryContinuityTests: XCTestCase {
     func testBusyEncodingCoalescesRequestsAndCannotLoseTheNextFrame() {
-        let gate = MetalFrameGate()
+        var gate = MetalFrameGate()
         XCTAssertTrue(gate.begin())
         for _ in 0..<20 { XCTAssertFalse(gate.begin()) }
         XCTAssertTrue(gate.finish())
         XCTAssertTrue(gate.begin())
         XCTAssertFalse(gate.finish())
         XCTAssertTrue(gate.begin())
-        XCTAssertFalse(gate.finish())
+        XCTAssertEqual(gate.takeMissedRequests(), 20)
+        XCTAssertEqual(gate.takeMissedRequests(), 0)
+        XCTAssertFalse(gate.begin())
+        XCTAssertTrue(gate.finish())
         XCTAssertTrue(gate.begin())
+        XCTAssertEqual(gate.takeMissedRequests(), 1)
         XCTAssertFalse(gate.finish())
+    }
+
+    func testBrushOutlineReadinessIsReportedOnlyWhenTheBufferChanges() async throws {
+        let (renderer, _) = try fixture()
+        let first = BrushSettings(width: 5, shape: .sphere)
+        let second = BrushSettings(width: 2, shape: .box)
+        let results = [
+            await renderer.prepareBrush(first), await renderer.prepareBrush(first),
+            await renderer.prepareBrush(second), await renderer.prepareBrush(second), await renderer.prepareBrush(first),
+        ]
+        XCTAssertEqual(results, [true, false, true, false, true])
+        await renderer.finish()
     }
 
     func testRejectedBackdropRemainsRetryableAfterGPUSlotsBecomeFree() async throws {

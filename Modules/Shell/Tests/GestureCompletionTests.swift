@@ -199,6 +199,40 @@ import simd
         await session.shutdown()
     }
 
+    func testWindowFocusLossReleasesFlightOnceAndKeepsTheNextInput() async throws {
+        let session = DocumentSession(options: try LaunchOptions([]))
+        let mouse = GestureViewportFixture(session: session)
+        defer { mouse.close() }
+        let delegate = ApplicationDelegate(session: session)
+        mouse.window.delegate = delegate
+        session.input.prefersLook = true
+        session.input.active = true
+        session.camera.keys = [ViewportKey.w, ViewportKey.space]
+        session.camera.inputAt = 1
+        let position = session.camera.position
+        let revision = session.sceneInputRevision
+
+        NotificationCenter.default.post(name: NSWindow.didResignKeyNotification, object: mouse.window)
+        XCTAssertEqual(session.sceneInputRevision, revision + 1)
+        XCTAssertFalse(session.input.active)
+        XCTAssertTrue(session.input.prefersLook)
+        XCTAssertTrue(session.camera.keys.isEmpty)
+        XCTAssertNil(session.camera.inputAt)
+        XCTAssertEqual(session.camera.position, position)
+
+        session.input.active = true
+        session.camera.keys = [ViewportKey.w]
+        session.camera.inputAt = 2
+        await withCheckedContinuation { (done: CheckedContinuation<Void, Never>) in
+            Task { @MainActor in done.resume() }
+        }
+        XCTAssertEqual(session.sceneInputRevision, revision + 1)
+        XCTAssertTrue(session.input.active)
+        XCTAssertEqual(session.camera.keys, [ViewportKey.w])
+        XCTAssertEqual(session.camera.inputAt, 2)
+        withExtendedLifetime(delegate) {}
+    }
+
     func testShiftClickExtendsBlocksFromTheAnchorWithoutStartingAMove() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

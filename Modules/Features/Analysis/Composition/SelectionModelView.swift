@@ -11,6 +11,13 @@ import Voxel
 import WorldModel
 
 @MainActor final class SelectionModelCanvas: NSView {
+    private struct FrameConfiguration: Equatable {
+        let size: CGSize
+        let pixels: CGSize
+        let animatedTextures: Bool
+        let transparentBackground: Bool
+    }
+
     private let session: DocumentSession
     private let presentation: ModelPresentation
     private let surface = MetalSurface()
@@ -36,26 +43,29 @@ import WorldModel
     private var prepared: RenderModel?
     private weak var installedRenderer: MetalRenderer?
     private var generation: UInt64 = 0
-    private var drawn: (revision: Int, orbit: ModelOrbit, size: CGSize, textureTick: Int, mode: SelectionViewMode)?
+    private var drawn: (orbit: ModelOrbit, configuration: FrameConfiguration, textureTick: Int)?
     private(set) var rendering: (revision: Int, renderer: MetalRenderer, task: Task<Void, Never>)?
     var transparentBackground = false {
         didSet {
-            if transparentBackground != oldValue {
-                metalLayer.isOpaque = !transparentBackground
-                drawn = nil
-            }
+            guard transparentBackground != oldValue else { return }
+            metalLayer.isOpaque = !transparentBackground
+            surface.invalidate()
         }
     }
     var allowsRotation = true {
-        didSet { updateToolTip() }
+        didSet {
+            guard allowsRotation != oldValue else { return }
+            lastFrame = 0
+            updateToolTip()
+            surface.invalidate()
+        }
     }
     var reduceMotion = false {
         didSet {
-            if reduceMotion != oldValue {
-                drawn = nil
-                lastFrame = 0
-            }
+            guard reduceMotion != oldValue else { return }
+            lastFrame = 0
             updateToolTip()
+            surface.invalidate()
         }
     }
 
@@ -125,6 +135,7 @@ import WorldModel
     override func viewDidHide() {
         super.viewDidHide()
         cancelPointerGesture()
+        cancelObsoleteFrame()
         surface.invalidate()
     }
     override func viewDidUnhide() {
@@ -133,9 +144,8 @@ import WorldModel
     }
 
     var frameActivity: MetalFrameActivity {
-        _ = session.renderer
         _ = presentation.modelRevision
-        guard let model = presentation.model, presentation.mode == .model, presentation.failure == nil else { return .paused }
+        guard session.renderer != nil, let model = presentation.model, presentation.mode == .model, presentation.failure == nil else { return .paused }
         if dragRevision != nil { return .interactive }
         let rotating = allowsRotation && !presentation.rotationPaused
         let animated = model.hasAnimatedTextures && session.viewOptions.animatedTextures
@@ -148,17 +158,22 @@ import WorldModel
         render(texture: update.drawable.texture, drawable: update.drawable, at: CACurrentMediaTime())
     }
 
-    func invalidateSurface() { surface.invalidate() }
+    private var frameConfiguration: FrameConfiguration {
+        FrameConfiguration(
+            size: bounds.size, pixels: metalLayer.drawableSize, animatedTextures: !reduceMotion && session.viewOptions.animatedTextures,
+            transparentBackground: transparentBackground)
+    }
 
     private var frameKey: ModelFrameKey? {
-        session.renderer.map { ModelFrameKey(renderer: $0, content: .selection(presentation.modelRevision), generation: generation) }
+        guard !isHiddenOrHasHiddenAncestor, presentation.mode == .model, let renderer = session.renderer else { return nil }
+        return ModelFrameKey(renderer: renderer, content: .selection(presentation.modelRevision), generation: generation)
     }
 
     private func accepts(_ key: ModelFrameKey) -> Bool { !Task.isCancelled && frameKey == key }
 
     func cancelObsoleteFrame() {
         guard let rendering else { return }
-        if isHiddenOrHasHiddenAncestor || presentation.model == nil || rendering.revision != presentation.modelRevision
+        if isHiddenOrHasHiddenAncestor || presentation.mode != .model || presentation.model == nil || rendering.revision != presentation.modelRevision
             || rendering.renderer !== session.renderer
         {
             rendering.task.cancel()
@@ -167,7 +182,7 @@ import WorldModel
 
     func render(texture: any MTLTexture, drawable: (any CAMetalDrawable)? = nil, at time: Double) {
         cancelObsoleteFrame()
-        guard !isHiddenOrHasHiddenAncestor, let renderer = session.renderer, rendering == nil else { return }
+        guard !isHiddenOrHasHiddenAncestor, presentation.mode == .model, let renderer = session.renderer, rendering == nil else { return }
         let rotating = advanceMotion(at: time)
         let revision = presentation.modelRevision
         let install = revision != installed || installedRenderer !== renderer || prepared == nil
@@ -185,19 +200,20 @@ import WorldModel
             }
             return
         }
-        let size = bounds.size
-        let animatedTextures = !reduceMotion && session.viewOptions.animatedTextures
-        let animating = model.hasAnimatedTextures && animatedTextures
+        let configuration = frameConfiguration
+        let viewOrbit = orbit
+        let animating = model.hasAnimatedTextures && configuration.animatedTextures
         let textureTick = animating ? Int(time * 20) : 0
-        if !install, let drawn, drawn.orbit == orbit, drawn.size == size, drawn.textureTick == textureTick, drawn.mode == presentation.mode {
+        if !install, let drawn, drawn.orbit == viewOrbit, drawn.configuration == configuration, drawn.textureTick == textureTick {
             if !rotating && !animating { presentationID = nil }
             return
         }
-        let aspect = Float(max(1, size.width) / max(1, size.height))
+        let aspect = Float(max(1, configuration.size.width) / max(1, configuration.size.height))
         var frame = ModelFrame(
             texture: texture, drawable: drawable,
-            eye: orbit.eye(center: model.center, halfExtent: model.halfExtent, aspect: aspect, projectionTangent: CameraSnapshot.tangent), center: model.center,
-            aspect: aspect, animatedTextures: animatedTextures, time: reduceMotion ? 0 : time, transparentBackground: transparentBackground)
+            eye: viewOrbit.eye(center: model.center, halfExtent: model.halfExtent, aspect: aspect, projectionTangent: CameraSnapshot.tangent),
+            center: model.center, aspect: aspect, animatedTextures: configuration.animatedTextures, time: reduceMotion ? 0 : time,
+            transparentBackground: configuration.transparentBackground)
         if presentationID == nil { presentationID = UUID() }
         frame.presentationID = presentationID
         frame.presentationIsPrimary = !session.showsScene
@@ -205,31 +221,35 @@ import WorldModel
         frame.presentationActivity = surface.currentActivity.rawValue
         frame.targetFPS = surface.targetFPS > 0 ? surface.targetFPS : nil
         frame.requestedAt = time
-        let nextDrawn = (revision, orbit, size, textureTick, presentation.mode)
         let key = ModelFrameKey(renderer: renderer, content: .selection(revision), generation: generation)
         rendering = (
             revision, renderer,
             Task { [self] in
+                var requestNextFrame = true
                 defer {
                     rendering = nil
-                    surface.invalidate()
+                    if requestNextFrame { surface.requestFrame() }
                 }
                 do {
                     let ready = try await preparedModel(model, revision: revision, renderer: renderer, install: install, key: key)
-                    guard accepts(key) else { return }
+                    guard accepts(key), frameConfiguration == configuration else { return }
                     let accepted = await renderer.drawModel(
                         frame, model: ready,
                         onFailure: { [weak self] message in
                             Task { @MainActor [weak self] in
-                                guard let self, self.accepts(key) else { return }
+                                guard let self, self.accepts(key), self.frameConfiguration == configuration else { return }
                                 self.failedRevision = revision
                                 self.drawn = nil
                                 if self.presentation.modelFailed(WorldError.invalid(message), revision: revision) { self.session.issues.report(message) }
                             }
                         })
-                    if accepted, accepts(key) { drawn = nextDrawn }
+                    if accepted, accepts(key) {
+                        drawn = (viewOrbit, configuration, textureTick)
+                        requestNextFrame = frameConfiguration != configuration || orbit != viewOrbit
+                    }
                 } catch {
                     guard !(error is CancellationError), accepts(key) else { return }
+                    requestNextFrame = false
                     failedRevision = revision
                     drawn = nil
                     if presentation.modelFailed(error, revision: revision) {
@@ -292,9 +312,11 @@ import WorldModel
     }
     override func viewWillMove(toWindow newWindow: NSWindow?) {
         pointerLifetime.move(to: newWindow) { [weak self] in self?.cancelPointerGesture() }
-        if newWindow == nil {
+        if newWindow !== window {
             generation &+= 1
             rendering?.task.cancel()
+        }
+        if newWindow == nil {
             detachInput()
             surface.disconnect()
             prepared = nil
@@ -328,6 +350,5 @@ struct SelectionModelView: NSViewRepresentable {
         view.reduceMotion = reduceMotion
         view.allowsRotation = allowsRotation
         view.validatePointerGesture()
-        view.invalidateSurface()
     }
 }

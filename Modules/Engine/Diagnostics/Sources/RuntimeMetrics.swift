@@ -203,8 +203,8 @@ package struct RuntimeMetrics: Sendable {
         presentations.reserveCapacity(Self.capacity)
     }
 
-    package mutating func missed(gpu: Bool = false) {
-        missedRequests += 1
+    package mutating func missed(_ count: Int = 1, gpu: Bool = false) {
+        missedRequests += count
         if gpu { busyGPU += 1 }
     }
 

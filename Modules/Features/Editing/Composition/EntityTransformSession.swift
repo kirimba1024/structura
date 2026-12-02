@@ -21,6 +21,7 @@ import WorldModel
     var pickingLookTarget = false
     private var lookTask: Task<Void, Never>?
     private var lookTicket: UInt64 = 0
+    @ObservationIgnored private var cachedHeadPose: (entity: WorldEntity, materials: UUID?, pose: EntityHeadPose)?
     var hasPlayerPreview: Bool { player != nil && candidate != original }
     var running: Bool { finishing != nil }
     struct HistoryState: Equatable {
@@ -246,7 +247,11 @@ import WorldModel
 
     func headPose(in session: DocumentSession, entity: WorldEntity? = nil) -> EntityHeadPose? {
         guard pose(in: session) != nil, let entity = entity ?? selected(in: session) else { return nil }
-        return EntityHeadPose.read(entity, models: session.editing?.exportMaterials?.objects)
+        let materials = session.editing?.exportMaterials
+        if let cachedHeadPose, cachedHeadPose.entity == entity, cachedHeadPose.materials == materials?.identity { return cachedHeadPose.pose }
+        let result = EntityHeadPose.read(entity, models: materials?.objects)
+        cachedHeadPose = (entity, materials?.identity, result)
+        return result
     }
 
     func lookOrigin(in session: DocumentSession) -> SIMD3<Double>? { headPose(in: session)?.origin }

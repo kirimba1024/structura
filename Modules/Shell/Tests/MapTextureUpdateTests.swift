@@ -213,8 +213,16 @@ final class MapTextureUpdateTests: XCTestCase {
         let changed = frame(width: 32, height: 16)
         var published: UUID?
         view.update(changed, region: zoomed) { published = $0.renderID }
+        view.update(original, region: zoomed) { published = $0.renderID }
         await view.waitUntilIdle()
-        XCTAssertGreaterThan(view.invalidations, 0)
+        XCTAssertNil(published)
+        XCTAssertEqual(view.invalidations, 0)
+        view.update(changed, region: zoomed) { published = $0.renderID }
+        XCTAssertEqual(view.displayedFrame?.renderID, original.renderID)
+        XCTAssertEqual(view.invalidations, 0)
+        await view.waitUntilIdle()
+        XCTAssertEqual(view.invalidations, 1)
+        XCTAssertEqual(view.displayedFrame?.renderID, changed.renderID)
         XCTAssertEqual(published, changed.renderID)
     }
 

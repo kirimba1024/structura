@@ -66,7 +66,6 @@ import Voxel
         }
         return .terminateNow
     }
-    func windowDidResignKey(_ notification: Notification) { Task { session.releaseInput() } }
     func windowDidChangeScreen(_ notification: Notification) {
         guard let window, let screen = window.screen, !window.styleMask.contains(.fullScreen) else { return }
         window.minSize = NSSize(width: min(Appearance.minimumWorkspaceWidth, screen.visibleFrame.width - 16), height: min(480, screen.visibleFrame.height - 16))
