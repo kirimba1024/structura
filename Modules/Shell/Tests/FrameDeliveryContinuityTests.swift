@@ -13,13 +13,13 @@ import XCTest
 
 extension MetalRenderer {
     fileprivate func rejectFrameBehindSubmittedFrames(
-        _ frame: DrawableFrame, behind work: DrawableFrame, completed: @escaping @Sendable (String?) -> Void
+        _ frame: DrawableFrame, behind work: DrawableFrame, requests: Int = 1, completed: @escaping @Sendable (String?) -> Void
     ) -> String? {
         let rejected = Mutex<String?>(nil)
         for _ in 0..<RenderingResources.frameSlots {
             draw(work) { _, error in completed(error) }
         }
-        draw(frame) { _, error in rejected.withLock { $0 = error } }
+        for _ in 0..<requests { draw(frame) { _, error in rejected.withLock { $0 = error } } }
         return rejected.withLock { $0 }
     }
 }
@@ -114,17 +114,18 @@ extension MetalRenderer {
         XCTAssertNotNil(retry)
     }
 
-    func testBusyRendererRequestsOneRetryAndStillReleasesTheSubmission() async throws {
+    func testBusyRendererRequestsOneRetryAndStillReleasesEachSubmission() async throws {
         let (renderer, work) = try fixture()
         let retries = Mutex(0)
         let encoded = Mutex(0)
+        let requests = 20
         var pending = work
-        pending.retry = { retries.withLock { $0 += 1 } }
+        pending.retry = DrawableFrame.Retry(owner: ObjectIdentifier(self)) { retries.withLock { $0 += 1 } }
         pending.encoded = { encoded.withLock { $0 += 1 } }
         let finished = expectation(description: "GPU slots return")
         finished.expectedFulfillmentCount = RenderingResources.frameSlots
         let failure = Mutex<String?>(nil)
-        let refusal = await renderer.rejectFrameBehindSubmittedFrames(pending, behind: work) { error in
+        let refusal = await renderer.rejectFrameBehindSubmittedFrames(pending, behind: work, requests: requests) { error in
             if let error { failure.withLock { $0 = error } }
             finished.fulfill()
         }
@@ -132,12 +133,12 @@ extension MetalRenderer {
         XCTAssertNil(failure.withLock { $0 })
         XCTAssertEqual(refusal, "Renderer unavailable")
         XCTAssertEqual(retries.withLock { $0 }, 1)
-        XCTAssertEqual(encoded.withLock { $0 }, 1)
+        XCTAssertEqual(encoded.withLock { $0 }, requests)
         let error = await submit(pending, to: renderer)
         await renderer.finish()
         XCTAssertNil(error)
         XCTAssertEqual(retries.withLock { $0 }, 1)
-        XCTAssertEqual(encoded.withLock { $0 }, 2)
+        XCTAssertEqual(encoded.withLock { $0 }, requests + 1)
     }
 
     func testStoppedRendererReleasesTheSubmissionWithoutRequestingRetries() async throws {
@@ -146,7 +147,7 @@ extension MetalRenderer {
         let retries = Mutex(0)
         let encoded = Mutex(0)
         var pending = frame
-        pending.retry = { retries.withLock { $0 += 1 } }
+        pending.retry = DrawableFrame.Retry(owner: ObjectIdentifier(self)) { retries.withLock { $0 += 1 } }
         pending.encoded = { encoded.withLock { $0 += 1 } }
         let error = await submit(pending, to: renderer)
         XCTAssertNotNil(error)

@@ -56,6 +56,36 @@ import XCTest
         XCTAssertFalse(canvas.toolTip?.contains("expand") == true)
     }
 
+    func testIdenticalProjectionUpdatesAndClampedGesturesDoNotRedraw() throws {
+        let sheet = try SelectionProjections.render(
+            room(), origin: .zero, materials: TestResources.java1211Materials(), coloring: .blocks, layers: [], scope: .structure)
+        let projection = try XCTUnwrap(sheet.views.first)
+        let image = try XCTUnwrap(PixelImage.rgba(Data(projection.pixels), width: projection.pixelWidth, height: projection.pixelHeight))
+        let canvas = ProjectionDisplayProbe(frame: CGRect(x: 0, y: 0, width: 320, height: 240))
+        var published: [ProjectionViewport] = []
+        canvas.changed = { published.append($0) }
+        canvas.show(image, projection: projection, groundY: nil, viewport: ProjectionViewport())
+        canvas.invalidations = 0
+        for _ in 0..<120 { canvas.show(image, projection: projection, groundY: nil, viewport: ProjectionViewport()) }
+        func key(_ character: String) throws -> NSEvent {
+            try XCTUnwrap(
+                NSEvent.keyEvent(
+                    with: .keyDown, location: .zero, modifierFlags: [], timestamp: 1, windowNumber: 0, context: nil, characters: character,
+                    charactersIgnoringModifiers: character, isARepeat: false, keyCode: 0))
+        }
+        for _ in 0..<20 { canvas.keyDown(with: try key("-")) }
+        XCTAssertEqual(canvas.invalidations, 0)
+        XCTAssertTrue(published.isEmpty)
+        XCTAssertTrue(canvas.image === image)
+
+        canvas.keyDown(with: try key("+"))
+        XCTAssertEqual(canvas.invalidations, 1)
+        XCTAssertEqual(published.count, 1)
+        XCTAssertEqual(canvas.viewport.zoom, 2)
+        canvas.show(image, projection: projection, groundY: nil, viewport: canvas.viewport)
+        XCTAssertEqual(canvas.invalidations, 1)
+    }
+
     func testCapturedCreatureCanBecomeABlockStructureAndUndoWithoutUnknownHoles() async throws {
         let fixture = try EditorFeedbackFixture(entityID: "minecraft:pig")
         defer { fixture.remove() }
@@ -129,5 +159,14 @@ import XCTest
         return BlockClipboard(
             dataVersion: 3955, size: SIMD3(8, 6, 8), palette: [.air, .init(name: "minecraft:stone", properties: [:])],
             indices: indices, objects: [], entities: [entity])
+    }
+}
+
+@MainActor private final class ProjectionDisplayProbe: IsolateProjectionCanvas {
+    var invalidations = 0
+
+    override func setNeedsDisplay(_ invalidRect: NSRect) {
+        invalidations += 1
+        super.setNeedsDisplay(invalidRect)
     }
 }

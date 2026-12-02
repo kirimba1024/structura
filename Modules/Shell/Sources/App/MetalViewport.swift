@@ -508,7 +508,7 @@ private struct SceneBackdropState: Equatable {
         if presentationID == nil { presentationID = UUID() }
         var frame = sceneFrame(texture: texture, drawable: drawable, camera: camera)
         frame.presentationID = presentationID
-        frame.retry = { [weak self, weak renderer = session.renderer] in
+        frame.retry = DrawableFrame.Retry(owner: ObjectIdentifier(self)) { [weak self, weak renderer] in
             Task { @MainActor [weak self, weak renderer] in
                 guard let self, let renderer, !self.session.closing, self.session.renderer === renderer else { return }
                 self.backdropState = nil

@@ -27,7 +27,10 @@ struct MapIsometricCanvas: View {
             IsometricMetalLayer(
                 renderer: session.renderer, region: region, entityKeys: visibleEntityKeys, grid: session.maps.chunkGrid,
                 revision: session.editing?.documentRevision ?? 0, progress: session.progress, contentRevision: session.mapContentRevision,
-                didPresent: { navigation.presentedRegion = $0 },
+                didPresent: { region in
+                    if region == nil { navigation.cancel() }
+                    navigation.presentedRegion = region
+                },
                 reportIssue: { session.issues.report($0, code: "map.graphics") }
             )
             .contentShape(Rectangle())
@@ -56,7 +59,10 @@ struct MapIsometricCanvas: View {
                 navigation.cancel()
             }
             .onChange(of: region) { navigation.cancel() }
-            .onDisappear { navigation.cancel() }
+            .onDisappear {
+                navigation.cancel()
+                navigation.presentedRegion = nil
+            }
         }.clipped()
     }
 
@@ -75,7 +81,7 @@ private struct IsometricMetalLayer: NSViewRepresentable {
     let revision: UInt64
     let progress: Double
     let contentRevision: UInt64
-    let didPresent: @MainActor (IsometricMapRegion) -> Void
+    let didPresent: @MainActor (IsometricMapRegion?) -> Void
     let reportIssue: @MainActor (String) -> Void
 
     func makeNSView(context: Context) -> IsometricMetalView { IsometricMetalView(reportIssue: reportIssue) }
@@ -119,7 +125,7 @@ class IsometricMetalView: MTKView, MTKViewDelegate {
     private var lastFailure: String?
     private var lastPresentedAt = 0.0
     var reportIssue: @MainActor (String) -> Void
-    var didPresent: @MainActor (IsometricMapRegion) -> Void = { _ in }
+    var didPresent: @MainActor (IsometricMapRegion?) -> Void = { _ in }
     private(set) var terrainDraws = 0
     var textureAllocations: Int { presenter?.textureAllocations ?? 0 }
     var cachedRegion: IsometricMapRegion? { image?.layout.region }
@@ -164,6 +170,7 @@ class IsometricMetalView: MTKView, MTKViewDelegate {
             refresh()
         } else {
             renderEpoch &+= 1
+            didPresent(nil)
             imageTask?.cancel()
             if !rebuilding { imageTask = nil }
             needsImage = false
@@ -184,8 +191,14 @@ class IsometricMetalView: MTKView, MTKViewDelegate {
         let contentChanged =
             self.renderer !== renderer || self.entityKeys != entityKeys || self.grid != grid
             || self.revision != revision || self.progress != progress || self.contentRevision != contentRevision
-        let changed = contentChanged || self.region != region
-        if self.renderer !== renderer { image = nil }
+        let regionChanged = self.region != region
+        if self.renderer !== renderer {
+            image = nil
+            renderEpoch &+= 1
+            didPresent(nil)
+            imageTask?.cancel()
+            if !rebuilding { imageTask = nil }
+        }
         if contentChanged { generation &+= 1 }
         self.renderer = renderer
         self.region = region
@@ -194,14 +207,14 @@ class IsometricMetalView: MTKView, MTKViewDelegate {
         self.revision = revision
         self.progress = progress
         self.contentRevision = contentRevision
-        if changed { refresh() }
+        if contentChanged || regionChanged { refresh(redraw: regionChanged || image == nil) }
     }
 
-    func refresh() {
+    func refresh(redraw: Bool = true) {
         needsImage = true
-        dirty = true
+        if redraw { dirty = true }
         guard active else { return }
-        setNeedsDisplay(bounds)
+        if redraw { setNeedsDisplay(bounds) }
         scheduleImage()
     }
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) { refresh() }
@@ -221,14 +234,7 @@ class IsometricMetalView: MTKView, MTKViewDelegate {
         dirty = false
         command.addCompletedHandler { [weak self] completed in
             let error = completed.error?.localizedDescription
-            Task { @MainActor [weak self] in
-                guard let self else { return }
-                presenting = false
-                guard active else { return }
-                if let error, epoch == renderEpoch { fail("Unable to display the isometric map: " + error) }
-                if dirty { setNeedsDisplay(bounds) }
-                if needsImage, imageTask == nil { scheduleImage() }
-            }
+            Task { @MainActor [weak self] in self?.finishPresentation(epoch: epoch, error: error) }
         }
         observePresentation(drawable, region: region)
         command.present(drawable)
@@ -237,7 +243,7 @@ class IsometricMetalView: MTKView, MTKViewDelegate {
 
     private func drawDirectly() {
         guard let renderer, let region, let drawable = currentDrawable,
-            let frame = sceneFrame(texture: drawable.texture, drawable: drawable, region: region)
+            var frame = sceneFrame(texture: drawable.texture, drawable: drawable, region: region)
         else { return }
         let epoch = renderEpoch
         image = nil
@@ -245,18 +251,26 @@ class IsometricMetalView: MTKView, MTKViewDelegate {
         presenting = true
         dirty = false
         terrainDraws += 1
-        observePresentation(drawable, region: region)
-        Task { [weak self] in
-            await renderer.draw(frame) { [weak self] _, error in
-                Task { @MainActor [weak self] in
-                    guard let self else { return }
-                    presenting = false
-                    guard active else { return }
-                    if let error, epoch == renderEpoch { fail("Unable to display the isometric map: " + error) }
-                    if dirty { setNeedsDisplay(bounds) }
-                }
+        frame.retry = DrawableFrame.Retry(owner: ObjectIdentifier(self)) { [weak self] in
+            Task { @MainActor [weak self] in
+                guard let self, active, epoch == renderEpoch else { return }
+                dirty = true
+                if !presenting { setNeedsDisplay(bounds) }
             }
         }
+        observePresentation(drawable, region: region)
+        Task { [weak self] in
+            let error = await Self.renderTerrain(renderer, frame)
+            self?.finishPresentation(epoch: epoch, error: error)
+        }
+    }
+
+    private func finishPresentation(epoch: UInt64, error: String?) {
+        presenting = false
+        guard active else { return }
+        if let error, epoch == renderEpoch { fail("Unable to display the isometric map: " + error) }
+        if dirty { setNeedsDisplay(bounds) }
+        if needsImage, imageTask == nil { scheduleImage() }
     }
 
     private func observePresentation(_ drawable: any CAMetalDrawable, region: IsometricMapRegion) {
@@ -282,8 +296,11 @@ class IsometricMetalView: MTKView, MTKViewDelegate {
     }
 
     static func renderTerrain(_ renderer: MetalRenderer, _ frame: DrawableFrame) async -> String? {
-        await withCheckedContinuation { (done: CheckedContinuation<String?, Never>) in
-            Task { await renderer.draw(frame) { _, error in done.resume(returning: error) } }
+        do {
+            try await renderer.drawAndWait(frame)
+            return nil
+        } catch {
+            return error.localizedDescription
         }
     }
 
@@ -341,7 +358,7 @@ class IsometricMetalView: MTKView, MTKViewDelegate {
             guard let frame = sceneFrame(texture: target, region: layout.region) else { return }
             terrainDraws += 1
             let error = await renderTerrain(renderer, frame)
-            guard active, epoch == renderEpoch else {
+            guard active, epoch == renderEpoch, !Task.isCancelled else {
                 spare = target
                 return
             }

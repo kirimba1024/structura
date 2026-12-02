@@ -1,3 +1,4 @@
+import AppKit
 import Assets
 import Maps
 import MapsCore
@@ -10,7 +11,54 @@ import XCTest
 
 @testable import Shell
 
+extension MetalRenderer {
+    fileprivate func renderIsometricBehindBusySlots(_ frame: DrawableFrame, earlier: DrawableFrame) async -> String? {
+        for _ in 0..<RenderingResources.frameSlots { draw(earlier) }
+        do {
+            try await drawAndWait(frame)
+            return nil
+        } catch {
+            return error.localizedDescription
+        }
+    }
+}
+
 @MainActor final class IsometricImageCacheTests: XCTestCase {
+    func testAfterBusyGPUTheMapPublishesOneReplacementAndRetiresTheOldNavigationSource() async throws {
+        let fixture = try await scene()
+        let region = IsometricMapRegion(center: SIMD3(8, 8, 8), span: 40, aspect: 4 / 3)
+        let earlier = DrawableFrame(texture: try texture(fixture.device), camera: IsometricMetalView.camera(region))
+        var issues: [String] = []
+        let view = IsometricDisplayProbe(
+            reportIssue: { issues.append($0) },
+            renderTerrain: { renderer, frame in await renderer.renderIsometricBehindBusySlots(frame, earlier: earlier) })
+        view.drawableSize = CGSize(width: 128, height: 96)
+        view.update(renderer: fixture.renderer, region: region, entityKeys: nil, grid: false, revision: 0, progress: 1)
+        await view.waitUntilIdle()
+        let original = try await pixels(view, device: fixture.device)
+        XCTAssertGreaterThan(Set(original).count, 2)
+        XCTAssertEqual(view.terrainDraws, 1)
+        XCTAssertTrue(issues.isEmpty)
+
+        view.invalidations = 0
+        view.update(renderer: fixture.renderer, region: region, entityKeys: nil, grid: true, revision: 0, progress: 1)
+        XCTAssertEqual(view.invalidations, 0)
+        await view.waitUntilIdle()
+        XCTAssertEqual(view.terrainDraws, 2)
+        XCTAssertEqual(view.invalidations, 1)
+        XCTAssertTrue(issues.isEmpty)
+
+        let navigation = MapIsometricNavigation()
+        navigation.presentedRegion = region
+        view.didPresent = { navigation.presentedRegion = $0 }
+        let point = CGPoint(x: 64, y: 48)
+        XCTAssertNotNil(navigation.ray(at: point, size: view.drawableSize))
+        view.update(renderer: nil, region: region, entityKeys: nil, grid: true, revision: 0, progress: 1)
+        XCTAssertNil(navigation.ray(at: point, size: view.drawableSize))
+        XCTAssertNil(view.cachedRegion)
+        await fixture.renderer.finish()
+    }
+
     func testReturningToTheExactCachedViewAvoidsAnotherTerrainFrame() async throws {
         let fixture = try await scene()
         let view = IsometricMetalView()
@@ -314,6 +362,15 @@ import XCTest
         var result = [UInt8](repeating: 0, count: texture.width * texture.height * 4)
         texture.getBytes(&result, bytesPerRow: texture.width * 4, from: MTLRegionMake2D(0, 0, texture.width, texture.height), mipmapLevel: 0)
         return result
+    }
+}
+
+@MainActor private final class IsometricDisplayProbe: IsometricMetalView {
+    var invalidations = 0
+
+    override func setNeedsDisplay(_ invalidRect: NSRect) {
+        invalidations += 1
+        super.setNeedsDisplay(invalidRect)
     }
 }
 

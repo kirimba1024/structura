@@ -824,3 +824,4 @@
 | 0845 | [Срок жизни захвата указателя](0845-pointer-gesture-lifetime.md) | — |
 | 0846 | [Первый Fly, возврат с карты и захват сущности](0846-fly-map-and-entity-drag.md) | — |
 | 0847 | [Ввод и показ текущего кадра](0847-current-frame-and-input-continuity.md) | — |
+| 0848 | [Готовность кадра изометрии и проекций](0848-projection-presentation-continuity.md) | — |

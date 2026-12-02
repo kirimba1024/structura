@@ -20,6 +20,16 @@ package struct IsolatedTerrain: @unchecked Sendable {
 package struct DrawableFrame: @unchecked Sendable {
     package enum PreviewKind: Equatable, Sendable { case edit, brush, hover }
 
+    package struct Retry: Sendable {
+        let owner: ObjectIdentifier
+        let ready: @Sendable () -> Void
+
+        package init(owner: ObjectIdentifier, ready: @escaping @Sendable () -> Void) {
+            self.owner = owner
+            self.ready = ready
+        }
+    }
+
     package let texture: any MTLTexture
     package var drawable: (any CAMetalDrawable)? = nil
     package let camera: CameraSnapshot
@@ -74,7 +84,7 @@ package struct DrawableFrame: @unchecked Sendable {
     package var presentationID: UUID?
     package var presentationIsPrimary = true
     package var encoded: (@Sendable () -> Void)?
-    package var retry: (@Sendable () -> Void)?
+    package var retry: Retry?
     fileprivate var hasSceneGuides: Bool {
         guides != nil || selection?.showsBounds == true || bounds != nil || pending != nil || hover != nil || entityStroke != nil || strokeOutline != nil
             || brush != nil || !stampBounds.isEmpty || !trimmedBounds.isEmpty
@@ -284,6 +294,8 @@ package actor MetalRenderer: TerrainDestination {
     private var installedRevision: [ColumnAddress: UInt64] = [:]
     private var retained = Set<ColumnAddress>()
     private var freeSlots = Array(0..<Int(RenderFrameSlots))
+    private var sceneSlotWaiters: [CheckedContinuation<Void, Never>] = []
+    private var sceneRedraws: [ObjectIdentifier: @Sendable () -> Void] = [:]
     private var stopped = false
     private var finishWaiters: [CheckedContinuation<Void, Never>] = []
     private var runtime = RuntimeMetrics()
@@ -703,6 +715,8 @@ package actor MetalRenderer: TerrainDestination {
 
     package func finish() async {
         stopped = true
+        sceneRedraws.removeAll()
+        notifySceneSlotAvailable()
         if captureURL != nil {
             captureError = "Requested frame capture was not submitted"
             captureURL = nil
@@ -1841,6 +1855,39 @@ package actor MetalRenderer: TerrainDestination {
         _ = drawReportingEffects(requested, completion: completion)
     }
 
+    package func drawAndWait(_ frame: DrawableFrame) async throws {
+        if frame.drawable == nil {
+            while freeSlots.isEmpty, !stopped, !Task.isCancelled {
+                await withCheckedContinuation { sceneSlotWaiters.append($0) }
+            }
+        }
+        try Task.checkCancellation()
+        guard !stopped else { throw CancellationError() }
+        guard !freeSlots.isEmpty else {
+            deferSceneFrame(frame)
+            return
+        }
+        try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
+            draw(frame) { _, error in
+                if let error { done.resume(throwing: WorldError.invalid(error)) } else { done.resume() }
+            }
+        }
+    }
+
+    private func deferSceneFrame(_ frame: borrowing DrawableFrame) {
+        if metrics.mode != .off { runtime.missed(gpu: true) }
+        if let retry = frame.retry { sceneRedraws[retry.owner] = retry.ready }
+    }
+
+    private func notifySceneSlotAvailable() {
+        let waiters = sceneSlotWaiters
+        sceneSlotWaiters.removeAll(keepingCapacity: true)
+        for waiter in waiters { waiter.resume() }
+        let redraws = sceneRedraws
+        sceneRedraws.removeAll(keepingCapacity: true)
+        for redraw in redraws.values { redraw() }
+    }
+
     package func drawReportingEffects(_ requested: DrawableFrame, completion: (@Sendable (Double, String?) -> Void)? = nil) -> Bool? {
         var submission = requested
         defer { submission.encoded?() }
@@ -1850,8 +1897,7 @@ package actor MetalRenderer: TerrainDestination {
         lastTransparencySortCPU = 0
         if metrics.mode != .off, submission.missedRequests > 0 { runtime.missed(submission.missedRequests) }
         guard !stopped, let slot = freeSlots.popLast() else {
-            if metrics.mode != .off { runtime.missed(gpu: true) }
-            if !stopped { submission.retry?() }
+            if !stopped { deferSceneFrame(submission) }
             completion?(0, "Renderer unavailable")
             return nil
         }
@@ -2168,6 +2214,7 @@ package actor MetalRenderer: TerrainDestination {
             runtime.completed(frameID: frameID, gpuStartedAt: gpuStart, gpuFinishedAt: gpuEnd, callbackAt: callbackAt, recordedAt: CACurrentMediaTime())
         }
         freeSlots.append(slot)
+        if !sceneSlotWaiters.isEmpty || !sceneRedraws.isEmpty { notifySceneSlotAvailable() }
         if metrics.mode != .off, gpu > 0 { metrics.gpu.append(gpu * 1000) }
         if let error { captureError = error }
         if let capture {
