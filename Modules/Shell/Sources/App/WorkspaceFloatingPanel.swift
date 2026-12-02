@@ -84,9 +84,20 @@ private struct WorkspacePanelDragArea: NSViewRepresentable {
 final class WorkspacePanelDragHandle: NSView {
     fileprivate var origin: () -> CGPoint = { .zero }
     fileprivate var move: (CGPoint) -> Void = { _ in }
+    private let pointerLifetime = PointerGestureLifetime()
     private var start: (pointer: CGPoint, panel: CGPoint)?
 
     override func resetCursorRects() { addCursorRect(bounds, cursor: .openHand) }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        pointerLifetime.move(to: newWindow) { [weak self] in self?.start = nil }
+        super.viewWillMove(toWindow: newWindow)
+    }
+
+    override func viewDidHide() {
+        super.viewDidHide()
+        start = nil
+    }
 
     override func mouseDown(with event: NSEvent) { start = (event.locationInWindow, origin()) }
 

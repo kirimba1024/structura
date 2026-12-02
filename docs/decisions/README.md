@@ -821,3 +821,4 @@
 | 0842 | [Показ кистей, доступ к Bounds и общие команды File](0842-brush-bounds-and-file-entrypoints.md) | — |
 | 0843 | [Согласованная публикация правки и сцены](0843-consistent-scene-publication.md) | — |
 | 0844 | [Владение вводом указателя и повторное использование попадания](0844-pointer-input-ownership.md) | — |
+| 0845 | [Срок жизни захвата указателя](0845-pointer-gesture-lifetime.md) | — |

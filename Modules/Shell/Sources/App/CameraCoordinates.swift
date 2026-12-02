@@ -104,7 +104,8 @@ struct CameraValueField: View {
     @Binding var active: CameraValue?
     @State private var text = ""
     @State private var problem = ""
-    @State private var dragStart: Double?
+    @State private var dragStart: (angle: Double, revision: UInt64)?
+    @GestureState private var dragging = false
     private var title: String { (session.isLocalWorkspace ? "Local camera " : "Camera ") + target.name }
     @FocusState private var focused: Bool
     private var value: String { String(format: "%.1f", target.value(session.cameraPresentation)) + (target.isPosition ? "" : "°") }
@@ -145,15 +146,20 @@ struct CameraValueField: View {
         }.frame(height: 24, alignment: .trailing).contentShape(Rectangle())
             .onTapGesture { if !editing { begin() } }
             .gesture(
-                DragGesture(minimumDistance: 3, coordinateSpace: .global).onChanged { gesture in
-                    guard !target.isPosition, !editing else { return }
-                    if dragStart == nil {
-                        session.releaseInput()
-                        dragStart = target.value(session.cameraPresentation)
-                    }
-                    if let dragStart { target.drag(from: dragStart, translation: gesture.translation, in: session) }
-                }.onEnded { _ in dragStart = nil }, including: target.isPosition || editing ? .subviews : .all
+                DragGesture(minimumDistance: 3, coordinateSpace: .global)
+                    .updating($dragging) { _, value, _ in value = true }
+                    .onChanged { gesture in
+                        guard !target.isPosition, !editing, session.acceptsSceneInput else { return }
+                        if dragStart == nil {
+                            session.releaseInput()
+                            dragStart = (target.value(session.cameraPresentation), session.sceneInputRevision)
+                        }
+                        if let dragStart, dragStart.revision == session.sceneInputRevision {
+                            target.drag(from: dragStart.angle, translation: gesture.translation, in: session)
+                        }
+                    }.onEnded { _ in dragStart = nil }, including: target.isPosition || editing ? .subviews : .all
             )
+            .onChange(of: dragging) { _, value in if !value { dragStart = nil } }
             .hoverHint(title + " · " + value + "\n" + (problem.isEmpty ? detail : problem))
             .accessibilityLabel(title + ", " + value)
             .accessibilityAction { begin() }

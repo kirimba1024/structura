@@ -14,18 +14,20 @@ import WorldModel
     private let session: DocumentSession
     private let presentation: ModelPresentation
     private let surface = MetalSurface()
+    private let pointerLifetime = PointerGestureLifetime()
     private var metalLayer: CAMetalLayer { surface.layer }
     private var orbit: ModelOrbit {
         get { presentation.orbit }
         set { presentation.orbit = newValue }
     }
-    private var dragging = false {
+    private var dragRevision: Int? {
         didSet {
-            guard dragging != oldValue else { return }
-            if dragging { NSCursor.closedHand.push() } else { NSCursor.pop() }
+            guard (dragRevision == nil) != (oldValue == nil) else { return }
+            if dragRevision == nil { NSCursor.pop() } else { NSCursor.closedHand.push() }
         }
     }
     private var acceptsInput: Bool { !session.isFlying }
+    private var canDrag: Bool { acceptsInput && allowsRotation && presentation.mode == .model }
     private var gestureMonitor: Any?
     private var lastFrame = 0.0
     private var presentationID: UUID?
@@ -76,10 +78,10 @@ import WorldModel
     }
 
     func advanceMotion(at time: Double) -> Bool {
-        if !acceptsInput { dragging = false }
+        validatePointerGesture()
         let delta = lastFrame == 0 ? 0 : time - lastFrame
         lastFrame = time
-        let rotating = !reduceMotion && allowsRotation && !dragging && !presentation.rotationPaused && presentation.mode == .model
+        let rotating = !reduceMotion && allowsRotation && dragRevision == nil && !presentation.rotationPaused && presentation.mode == .model
         if rotating { orbit.advance(delta) }
         return rotating
     }
@@ -122,6 +124,7 @@ import WorldModel
 
     override func viewDidHide() {
         super.viewDidHide()
+        cancelPointerGesture()
         surface.invalidate()
     }
     override func viewDidUnhide() {
@@ -133,7 +136,7 @@ import WorldModel
         _ = session.renderer
         _ = presentation.modelRevision
         guard let model = presentation.model, presentation.mode == .model, presentation.failure == nil else { return .paused }
-        if dragging { return .interactive }
+        if dragRevision != nil { return .interactive }
         let rotating = allowsRotation && !presentation.rotationPaused
         let animated = model.hasAnimatedTextures && session.viewOptions.animatedTextures
         if !reduceMotion && (rotating || animated) { return .animation }
@@ -250,25 +253,31 @@ import WorldModel
     }
 
     override func mouseDown(with event: NSEvent) {
+        cancelPointerGesture()
         guard acceptsInput else { return }
         if event.clickCount == 2 {
             orbit = ModelOrbit()
             return
         }
-        if allowsRotation {
-            dragging = true
+        if canDrag {
+            dragRevision = presentation.modelRevision
             surface.interact()
         }
     }
     override func mouseDragged(with event: NSEvent) {
-        if dragging, acceptsInput, allowsRotation, presentation.mode == .model {
-            surface.interact()
-            orbit.drag(dx: event.deltaX, dy: event.deltaY)
-        }
+        validatePointerGesture()
+        guard dragRevision != nil else { return }
+        surface.interact()
+        orbit.drag(dx: event.deltaX, dy: event.deltaY)
     }
-    override func mouseUp(with event: NSEvent) {
-        dragging = false
+    override func mouseUp(with event: NSEvent) { cancelPointerGesture() }
+    private func cancelPointerGesture() {
+        guard dragRevision != nil else { return }
+        dragRevision = nil
         surface.invalidate()
+    }
+    func validatePointerGesture() {
+        if let dragRevision, dragRevision != presentation.modelRevision || !canDrag { cancelPointerGesture() }
     }
     override func magnify(with event: NSEvent) {
         if acceptsInput {
@@ -282,6 +291,7 @@ import WorldModel
         orbit.zoom(event.scrollingDeltaY * (event.hasPreciseScrollingDeltas ? 1 : 8))
     }
     override func viewWillMove(toWindow newWindow: NSWindow?) {
+        pointerLifetime.move(to: newWindow) { [weak self] in self?.cancelPointerGesture() }
         if newWindow == nil {
             generation &+= 1
             rendering?.task.cancel()
@@ -290,7 +300,6 @@ import WorldModel
             prepared = nil
             installedRenderer = nil
             installed = -1
-            dragging = false
         }
         super.viewWillMove(toWindow: newWindow)
     }
@@ -318,6 +327,7 @@ struct SelectionModelView: NSViewRepresentable {
         view.transparentBackground = transparentBackground
         view.reduceMotion = reduceMotion
         view.allowsRotation = allowsRotation
+        view.validatePointerGesture()
         view.invalidateSurface()
     }
 }

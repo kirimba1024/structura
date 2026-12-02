@@ -188,6 +188,8 @@ import simd
         XCTAssertEqual(session.editorMode, .jigsaw)
         XCTAssertTrue(session.application.jigsaw.shown)
         session.escapeWorkspace()
+        XCTAssertEqual(session.editorMode, .jigsaw)
+        session.showIsolate()
         XCTAssertTrue(session.workshop.activeEditor === child)
         XCTAssertEqual(session.application.jigsaw.identifier, project)
         await session.shutdown()

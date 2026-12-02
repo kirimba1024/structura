@@ -240,10 +240,20 @@ import simd
         let zoomed = canvas.viewport
         canvas.mouseDown(with: try mouse(.leftMouseDown, at: CGPoint(x: 100, y: 100), in: window))
         canvas.mouseDragged(with: try mouse(.leftMouseDragged, at: CGPoint(x: 130, y: 100), in: window))
-        canvas.mouseUp(with: try mouse(.leftMouseUp, at: CGPoint(x: 130, y: 100), in: window))
-        XCTAssertNotEqual(canvas.viewport, zoomed)
+        let dragged = canvas.viewport
+        canvas.mouseUp(with: try mouse(.leftMouseUp, at: CGPoint(x: 150, y: 100), in: window))
+        XCTAssertNotEqual(dragged, zoomed)
+        XCTAssertNotEqual(canvas.viewport, dragged)
         XCTAssertEqual(canvas.viewport.zoom, zoomed.zoom)
         XCTAssertEqual(published, canvas.viewport)
+
+        canvas.mouseDown(with: try mouse(.leftMouseDown, at: CGPoint(x: 130, y: 100), in: window))
+        canvas.mouseDragged(with: try mouse(.leftMouseDragged, at: CGPoint(x: 100, y: 100), in: window))
+        let interrupted = canvas.viewport
+        NotificationCenter.default.post(name: NSWindow.didResignKeyNotification, object: window)
+        canvas.mouseDragged(with: try mouse(.leftMouseDragged, at: CGPoint(x: 80, y: 100), in: window))
+        canvas.mouseUp(with: try mouse(.leftMouseUp, at: CGPoint(x: 70, y: 100), in: window))
+        XCTAssertEqual(canvas.viewport, interrupted)
         let reset = try XCTUnwrap(
             NSEvent.keyEvent(
                 with: .keyDown, location: .zero, modifierFlags: [], timestamp: 2, windowNumber: window.windowNumber, context: nil,

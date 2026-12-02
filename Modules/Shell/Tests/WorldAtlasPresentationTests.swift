@@ -67,6 +67,45 @@ import XCTest
         }
     }
 
+    func testAtlasFocusLossKeepsDeliveredPanAndDiscardsTheOldRelease() throws {
+        let view = WorldAtlasPointerView(frame: CGRect(x: 0, y: 0, width: 200, height: 100))
+        let window = NSWindow(contentRect: view.frame, styleMask: .borderless, backing: .buffered, defer: true)
+        window.contentView = view
+        defer { window.contentView = nil }
+        let other = NSWindow(contentRect: view.frame, styleMask: .borderless, backing: .buffered, defer: true)
+        var pan = SIMD2<Double>.zero
+        var hover: CGPoint?
+        var destinations: [CGPoint] = []
+        view.pan = { pan += $0 }
+        view.hover = { hover = $0 }
+        view.navigate = { destinations.append($0) }
+
+        func event(_ type: NSEvent.EventType, _ x: CGFloat) throws -> NSEvent {
+            try XCTUnwrap(
+                NSEvent.mouseEvent(
+                    with: type, location: view.convert(.init(x: x, y: 20), to: nil), modifierFlags: [], timestamp: 1, windowNumber: 0, context: nil,
+                    eventNumber: 1, clickCount: 2, pressure: 1))
+        }
+        view.mouseDown(with: try event(.leftMouseDown, 20))
+        NotificationCenter.default.post(name: NSWindow.didResignKeyNotification, object: other)
+        view.mouseDragged(with: try event(.leftMouseDragged, 40))
+        XCTAssertEqual(pan, .init(20, 0))
+        NotificationCenter.default.post(name: NSWindow.didResignKeyNotification, object: window)
+        XCTAssertNil(hover)
+        view.mouseDragged(with: try event(.leftMouseDragged, 50))
+        view.mouseUp(with: try event(.leftMouseUp, 60))
+        XCTAssertEqual(pan, .init(20, 0))
+        XCTAssertNil(hover)
+
+        view.mouseDown(with: try event(.leftMouseDown, 20))
+        NotificationCenter.default.post(name: NSWindow.willBeginSheetNotification, object: window)
+        view.mouseUp(with: try event(.leftMouseUp, 20))
+        XCTAssertTrue(destinations.isEmpty)
+        view.mouseDown(with: try event(.leftMouseDown, 20))
+        view.mouseUp(with: try event(.leftMouseUp, 20))
+        XCTAssertEqual(destinations, [.init(x: 20, y: 20)])
+    }
+
     func testPointerUpdatesDoNotInvalidateTheMapWorkspace() {
         let session = DocumentSession(options: try! LaunchOptions(["--no-cache", "--diagnostics", "off"]))
         let pointer = WorldAtlasPointer()

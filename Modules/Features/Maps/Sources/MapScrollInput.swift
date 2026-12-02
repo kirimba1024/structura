@@ -1,5 +1,6 @@
 import AppKit
 import Meshing
+import PixelUI
 import SwiftUI
 
 package struct MapScrollInput: NSViewRepresentable {
@@ -15,6 +16,7 @@ package struct MapScrollInput: NSViewRepresentable {
     package var cursor: NSCursor?
     package var click: (@MainActor (CGPoint, CGSize, Int, NSEvent.ModifierFlags) -> Void)? = nil
     package var pan: (@MainActor (Drag) -> Void)? = nil
+    private let isCurrent: @MainActor () -> Bool
     package let receive: @MainActor (MapScrollMotion, CGPoint, CGSize) -> Void
 
     package func makeNSView(context: Context) -> Control { Control() }
@@ -22,12 +24,13 @@ package struct MapScrollInput: NSViewRepresentable {
     package func updateNSView(_ view: Control, context: Context) {
         let selectedCursor = cursor ?? (click == nil ? .openHand : .crosshair)
         let changed = view.enabled != enabled || view.exclusions != exclusions || view.mapCursor !== selectedCursor
-        if !enabled { view.cancelPress() }
+        if !enabled { view.cancelPointerGesture() }
         view.enabled = enabled
         view.zoomOnly = zoomOnly
         view.exclusions = exclusions
         view.click = click
         view.pan = pan
+        view.isCurrent = isCurrent
         view.receive = receive
         view.mapCursor = selectedCursor
         if changed { view.window?.invalidateCursorRects(for: view) }
@@ -41,9 +44,11 @@ package struct MapScrollInput: NSViewRepresentable {
         package var exclusions: [CGRect] = []
         package var click: (@MainActor (CGPoint, CGSize, Int, NSEvent.ModifierFlags) -> Void)?
         package var pan: (@MainActor (Drag) -> Void)?
+        package var isCurrent: @MainActor () -> Bool = { true }
         package var receive: (@MainActor (MapScrollMotion, CGPoint, CGSize) -> Void)?
+        private let pointerLifetime = PointerGestureLifetime()
         private var monitor: Any?
-        private var pressed: CGPoint?
+        private var press: (point: CGPoint, isCurrent: @MainActor () -> Bool)?
         private var dragging = false
         package var mapCursor = NSCursor.crosshair
         package override var isFlipped: Bool { true }
@@ -70,6 +75,16 @@ package struct MapScrollInput: NSViewRepresentable {
             for rect in regions { addCursorRect(rect, cursor: dragging ? .closedHand : mapCursor) }
         }
 
+        package override func viewWillMove(toWindow newWindow: NSWindow?) {
+            pointerLifetime.move(to: newWindow) { [weak self] in self?.cancelPointerGesture() }
+            super.viewWillMove(toWindow: newWindow)
+        }
+
+        package override func viewDidHide() {
+            super.viewDidHide()
+            cancelPointerGesture()
+        }
+
         package override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             detach()
@@ -77,8 +92,8 @@ package struct MapScrollInput: NSViewRepresentable {
             monitor = NSEvent.addLocalMonitorForEvents(matching: [.scrollWheel, .magnify, .leftMouseDown, .leftMouseDragged, .leftMouseUp]) {
                 [weak self] event in
                 guard let self, let window, event.window === window else { return event }
-                guard enabled, !isHiddenOrHasHiddenAncestor, window.isKeyWindow, window.attachedSheet == nil else {
-                    cancelPress()
+                guard enabled, !isHiddenOrHasHiddenAncestor, window.isKeyWindow, window.attachedSheet == nil, isCurrent() else {
+                    cancelPointerGesture()
                     return event
                 }
                 let point = convert(event.locationInWindow, from: nil)
@@ -107,20 +122,24 @@ package struct MapScrollInput: NSViewRepresentable {
 
         package func mouseEvent(_ event: NSEvent, at point: CGPoint) {
             guard click != nil || pan != nil else { return }
+            if event.type == .leftMouseDown { cancelPointerGesture() }
+            guard isCurrent(), press?.isCurrent() != false else {
+                cancelPointerGesture()
+                return
+            }
             switch event.type {
             case .leftMouseDown:
-                cancelPress()
-                pressed = accepts(point) ? point : nil
+                if accepts(point) { press = (point, isCurrent) }
             case .leftMouseDragged:
-                guard let pressed, dragging || !MapInteraction.isClick(from: pressed, to: point) else { return }
+                guard let start = press?.point, dragging || !MapInteraction.isClick(from: start, to: point) else { return }
                 if !dragging {
                     dragging = true
                     NSCursor.closedHand.set()
                 }
-                pan?(.changed(CGSize(width: point.x - pressed.x, height: point.y - pressed.y)))
+                pan?(.changed(CGSize(width: point.x - start.x, height: point.y - start.y)))
             case .leftMouseUp:
-                guard let start = pressed else { return }
-                pressed = nil
+                guard let start = press?.point else { return }
+                press = nil
                 if dragging {
                     dragging = false
                     pan?(.ended(CGSize(width: point.x - start.x, height: point.y - start.y)))
@@ -142,11 +161,11 @@ package struct MapScrollInput: NSViewRepresentable {
         package func detach() {
             if let monitor { NSEvent.removeMonitor(monitor) }
             monitor = nil
-            cancelPress()
+            cancelPointerGesture()
         }
 
-        func cancelPress() {
-            pressed = nil
+        func cancelPointerGesture() {
+            press = nil
             guard dragging else { return }
             dragging = false
             pan?(.cancelled)
@@ -156,12 +175,14 @@ package struct MapScrollInput: NSViewRepresentable {
     }
     package init(
         enabled: Bool, zoomOnly: Bool = false, click: (@MainActor (CGPoint, CGSize, Int, NSEvent.ModifierFlags) -> Void)? = nil, exclusions: [CGRect] = [],
-        cursor: NSCursor? = nil, pan: (@MainActor (Drag) -> Void)? = nil, receive: @escaping @MainActor (MapScrollMotion, CGPoint, CGSize) -> Void
+        cursor: NSCursor? = nil, isCurrent: @escaping @MainActor () -> Bool = { true }, pan: (@MainActor (Drag) -> Void)? = nil,
+        receive: @escaping @MainActor (MapScrollMotion, CGPoint, CGSize) -> Void
     ) {
         self.enabled = enabled
         self.zoomOnly = zoomOnly
         self.click = click
         self.pan = pan
+        self.isCurrent = isCurrent
         self.exclusions = exclusions
         self.receive = receive
         self.cursor = cursor

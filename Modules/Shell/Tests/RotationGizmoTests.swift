@@ -252,7 +252,7 @@ import simd
             return try XCTUnwrap(camera.project(entity.position + SIMD3<Double>(placed))).y
         }
 
-        let views: [(SIMD3<Double>, Double)] = [(SIMD3(0, 1, 9), -1), (SIMD3(0, 10, -2), 1)]
+        let views: [(SIMD3<Double>, Double)] = [(SIMD3(0, 1, 9), -1), (SIMD3(0, 10, -2), -1), (SIMD3(0, 10, 2), 1)]
         for (offset, pitchSign) in views {
             let camera = CameraSnapshot(
                 position: pivot + offset, forward: simd_normalize(SIMD3<Float>(-offset)), aspect: 4 / 3, inputAt: nil, orthographicSpan: 14)

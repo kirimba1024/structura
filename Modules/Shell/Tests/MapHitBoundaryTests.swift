@@ -374,6 +374,59 @@ import XCTest
         XCTAssertEqual(clicks, 0)
     }
 
+    func testMapPressEndsWithItsWindowOrItsMapView() throws {
+        let input = MapScrollInput.Control(frame: CGRect(x: 0, y: 0, width: 200, height: 100))
+        let window = NSWindow(contentRect: input.frame, styleMask: .borderless, backing: .buffered, defer: true)
+        window.contentView = input
+        defer { window.contentView = nil }
+        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--diagnostics", "off"]))
+        var cancelled = 0
+        var commits: [CGSize] = []
+        var clicks = 0
+        input.click = { _, _, _, _ in clicks += 1 }
+        input.pan = { drag in
+            if case .cancelled = drag { cancelled += 1 }
+            if case .ended(let offset) = drag { commits.append(offset) }
+        }
+        func configure() {
+            let context = MapPointerContext(session)
+            input.isCurrent = { context == MapPointerContext(session) }
+        }
+        func send(_ type: NSEvent.EventType, _ x: CGFloat) throws {
+            let event = try XCTUnwrap(
+                NSEvent.mouseEvent(
+                    with: type, location: .zero, modifierFlags: [], timestamp: 1, windowNumber: 0, context: nil, eventNumber: 0, clickCount: 2, pressure: 0))
+            input.mouseEvent(event, at: CGPoint(x: x, y: 20))
+        }
+
+        configure()
+        try send(.leftMouseDown, 20)
+        try send(.leftMouseDragged, 40)
+        NotificationCenter.default.post(name: NSWindow.didResignKeyNotification, object: window)
+        XCTAssertEqual(cancelled, 1)
+        try send(.leftMouseDragged, 50)
+        try send(.leftMouseUp, 60)
+        XCTAssertTrue(commits.isEmpty)
+
+        try send(.leftMouseDown, 20)
+        session.maps.mode = .slice
+        configure()
+        try send(.leftMouseUp, 20)
+        XCTAssertEqual(clicks, 0)
+        try send(.leftMouseDown, 20)
+        try send(.leftMouseDragged, 40)
+        session.maps.projection = .east
+        configure()
+        try send(.leftMouseUp, 60)
+        XCTAssertEqual(cancelled, 2)
+        XCTAssertTrue(commits.isEmpty)
+
+        try send(.leftMouseDown, 20)
+        try send(.leftMouseDragged, 40)
+        try send(.leftMouseUp, 60)
+        XCTAssertEqual(commits, [CGSize(width: 40, height: 0)])
+    }
+
     private func clickCanvas(mode: Int, teleport: Bool, point: CGPoint, size: CGSize, frame: MapFrame, session: DocumentSession) {
         var sample = frame
         if mode == 0 { sample.known?[0] = 0 }

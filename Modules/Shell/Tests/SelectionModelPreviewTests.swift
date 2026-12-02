@@ -236,6 +236,11 @@ final class SelectionModelPreviewTests: XCTestCase {
         for index in 0..<30 { XCTAssertFalse(canvas.advanceMotion(at: 300 + Double(index) / 30)) }
         XCTAssertEqual(projections.orbit, stopped)
         XCTAssertEqual(projections.modelRevision, revision)
+        canvas.mouseDown(with: try XCTUnwrap(NSEvent(cgEvent: down)))
+        projections.presentation.publish(projections.model)
+        canvas.mouseDragged(with: try XCTUnwrap(NSEvent(cgEvent: drag)))
+        canvas.mouseUp(with: try XCTUnwrap(NSEvent(cgEvent: up)))
+        XCTAssertEqual(projections.orbit, stopped)
         XCTAssertEqual(entity.data["Custom"], .long(42))
         XCTAssertFalse(editing.statusModel.isDirty)
         XCTAssertEqual(try Data(contentsOf: fixture.file), source)

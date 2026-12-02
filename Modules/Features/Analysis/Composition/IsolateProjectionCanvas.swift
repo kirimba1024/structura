@@ -31,6 +31,7 @@ struct IsolateProjectionImage: NSViewRepresentable {
     var groundY: Int?
     var viewport = ProjectionViewport()
     var changed: (ProjectionViewport) -> Void = { _ in }
+    private let pointerLifetime = PointerGestureLifetime()
     private var previousPoint: CGPoint?
     private var pressedPoint: CGPoint?
     private var dragged = false
@@ -48,6 +49,20 @@ struct IsolateProjectionImage: NSViewRepresentable {
     }
 
     required init?(coder: NSCoder) { fatalError("Use init(frame:)") }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        pointerLifetime.move(to: newWindow) { [weak self] in self?.cancelPointerGesture() }
+        super.viewWillMove(toWindow: newWindow)
+    }
+    override func viewDidHide() {
+        super.viewDidHide()
+        cancelPointerGesture()
+    }
+    override func resignFirstResponder() -> Bool {
+        guard super.resignFirstResponder() else { return false }
+        cancelPointerGesture()
+        return true
+    }
 
     private var imageSize: SIMD2<Int> { projection.map { viewport.frameSize(for: $0) } ?? SIMD2(image?.width ?? 0, image?.height ?? 0) }
     private var viewportSize: SIMD2<Double> { SIMD2(Double(bounds.width), Double(bounds.height)) }
@@ -88,7 +103,7 @@ struct IsolateProjectionImage: NSViewRepresentable {
         guard let pressedPoint else { return }
         guard dragged || hypot(point.x - pressedPoint.x, point.y - pressedPoint.y) >= 4 else { return }
         dragged = true
-        if let previousPoint {
+        if let previousPoint, previousPoint != point {
             viewport.pan(by: SIMD2(Double(point.x - previousPoint.x), Double(point.y - previousPoint.y)), image: imageSize, in: viewportSize)
             publish()
         }
@@ -96,6 +111,11 @@ struct IsolateProjectionImage: NSViewRepresentable {
     }
 
     override func mouseUp(with event: NSEvent) {
+        if dragged { mouseDragged(with: event) }
+        cancelPointerGesture()
+    }
+
+    private func cancelPointerGesture() {
         previousPoint = nil
         pressedPoint = nil
         dragged = false

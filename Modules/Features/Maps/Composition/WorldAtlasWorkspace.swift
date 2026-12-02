@@ -304,6 +304,7 @@ final class WorldAtlasPointerView: NSView {
     var navigate: ((CGPoint) -> Void)?
     var hover: ((CGPoint?) -> Void)?
     var back: (() -> Void)?
+    private let pointerLifetime = PointerGestureLifetime()
     private var pressed: CGPoint?
     private var dragPoint: CGPoint?
     override var isFlipped: Bool { true }
@@ -311,6 +312,20 @@ final class WorldAtlasPointerView: NSView {
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     override func resetCursorRects() { addCursorRect(bounds, cursor: .crosshair) }
+
+    override func viewWillMove(toWindow newWindow: NSWindow?) {
+        pointerLifetime.move(to: newWindow) { [weak self] in self?.cancelPointerGesture() }
+        super.viewWillMove(toWindow: newWindow)
+    }
+    override func viewDidHide() {
+        super.viewDidHide()
+        cancelPointerGesture()
+    }
+    override func resignFirstResponder() -> Bool {
+        guard super.resignFirstResponder() else { return false }
+        cancelPointerGesture()
+        return true
+    }
 
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
@@ -325,16 +340,17 @@ final class WorldAtlasPointerView: NSView {
         hover?(point)
     }
     override func mouseDragged(with event: NSEvent) {
+        guard let pressed else { return }
         let point = convert(event.locationInWindow, from: nil)
         hover?(point)
-        guard let pressed, dragPoint != nil || !MapInteraction.isClick(from: pressed, to: point) else { return }
+        guard dragPoint != nil || !MapInteraction.isClick(from: pressed, to: point) else { return }
         let previous = dragPoint ?? pressed
         dragPoint = point
         pan?(SIMD2(Double(point.x - previous.x), Double(point.y - previous.y)))
     }
     override func mouseUp(with event: NSEvent) {
+        guard let start = pressed else { return }
         let point = convert(event.locationInWindow, from: nil)
-        let start = pressed
         let lastDrag = dragPoint
         pressed = nil
         dragPoint = nil
@@ -342,9 +358,14 @@ final class WorldAtlasPointerView: NSView {
         if let lastDrag, lastDrag != point {
             pan?(SIMD2(Double(point.x - lastDrag.x), Double(point.y - lastDrag.y)))
         }
-        if event.clickCount == 2, let start, lastDrag == nil, bounds.contains(point), MapInteraction.isClick(from: start, to: point) {
+        if event.clickCount == 2, lastDrag == nil, bounds.contains(point), MapInteraction.isClick(from: start, to: point) {
             navigate?(point)
         }
+    }
+    private func cancelPointerGesture() {
+        pressed = nil
+        dragPoint = nil
+        hover?(nil)
     }
     override func mouseEntered(with event: NSEvent) { hover?(convert(event.locationInWindow, from: nil)) }
     override func mouseMoved(with event: NSEvent) { hover?(convert(event.locationInWindow, from: nil)) }

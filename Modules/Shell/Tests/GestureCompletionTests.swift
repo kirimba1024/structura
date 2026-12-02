@@ -169,6 +169,36 @@ import simd
         await session.shutdown()
     }
 
+    func testSceneFocusLossCancelsPaintBeforeTheNextPointerEvent() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        session.choosePointerTool(.paint)
+        editing.brushModel.brushRadius = 0
+        editing.brushModel.placeBlocks = false
+        editing.brushModel.applyImmediately = true
+        editing.materialModel.blockIdentifier = "minecraft:glass"
+        let mouse = GestureViewportFixture(session: session)
+        defer { mouse.close() }
+
+        try mouse.press(at: SIMD3(8.5, 1, 2.5))
+        try mouse.drag(at: SIMD3(10.5, 1, 2.5))
+        XCTAssertTrue(editing.brushModel.strokeActive)
+        NotificationCenter.default.post(name: NSWindow.didResignKeyNotification, object: mouse.window)
+        XCTAssertFalse(editing.brushModel.strokeActive)
+        XCTAssertFalse(session.input.active)
+        try mouse.release(at: SIMD3(14.5, 1, 2.5))
+        await editing.waitForStroke()
+        await editing.waitForAction()
+        let history = await editing.document.history()
+        XCTAssertTrue(history.entries.isEmpty)
+        let column = try await editing.document.column(.init(x: 0, z: 0))
+        for x in 8...14 { XCTAssertEqual(column?.sections[0]?.state(x, 0, 2).name, "minecraft:stone") }
+        await session.shutdown()
+    }
+
     func testShiftClickExtendsBlocksFromTheAnchorWithoutStartingAMove() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

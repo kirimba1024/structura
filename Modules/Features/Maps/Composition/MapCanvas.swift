@@ -12,6 +12,27 @@ import SwiftUI
 import Voxel
 import WorldModel
 
+struct MapPointerContext: Equatable {
+    private let owner: ObjectIdentifier
+    private let workspace: UInt64
+    private let shown: Bool
+    private let mode: MapMode
+    private let projection: OrthographicProjection
+    private let slice: Int?
+    private let turn: Int
+
+    @MainActor init(_ session: DocumentSession) {
+        let maps = session.maps
+        owner = ObjectIdentifier(maps)
+        workspace = session.workspaceRevision
+        shown = maps.shown
+        mode = maps.mode
+        projection = maps.projection
+        slice = maps.slice
+        turn = maps.isometricTurn
+    }
+}
+
 struct MapCanvas: View {
     @Bindable var session: DocumentSession
     let frame: MapFrame?
@@ -40,6 +61,7 @@ struct MapCanvas: View {
         GeometryReader { geometry in
             let size = geometry.size
             let maps = session.maps
+            let input = MapPointerContext(session)
             let camera = session.cameraPresentation
             let dragOffset = SIMD2<Double>(translation.width / size.width, translation.height / size.height)
             let region = visibleRegion(size, camera: camera, dragOffset: dragOffset)
@@ -92,6 +114,7 @@ struct MapCanvas: View {
                         click: { point, size, count, modifiers in
                             click(point, size: size, region: region, teleport: count > 1, extending: modifiers.contains(.shift), excluding: exclusions)
                         }, exclusions: inputExclusions, cursor: hovered == nil ? .crosshair : .pointingHand,
+                        isCurrent: { MapPointerContext(session) == input },
                         pan: { drag in
                             switch drag {
                             case .changed(let offset): translation = offset
@@ -127,11 +150,11 @@ struct MapCanvas: View {
                 }
                 .onChange(of: detailsActive) { _, value in if !value { pointer.clearMarker() } }
                 .onChange(of: markers) { _, values in pointer.retarget(in: values) }
-                .onChange(of: session.workspaceRevision) { _, _ in pointer.clear() }
-                .onChange(of: ObjectIdentifier(session.maps)) { _, _ in
-                    gpuFrame = nil
+                .onChange(of: input) { _, _ in
+                    translation = .zero
                     pointer.clear()
                 }
+                .onChange(of: ObjectIdentifier(session.maps)) { _, _ in gpuFrame = nil }
                 .onDisappear { pointer.clear() }
                 .overlay(alignment: .topLeading) {
                     if let navigationControls { navigationControls(region, presentedFrame).environment(\.pixelOverlayControls, true) }

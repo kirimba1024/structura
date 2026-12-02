@@ -19,6 +19,7 @@ struct MapIsometricCanvas: View {
     var body: some View {
         GeometryReader { geometry in
             let size = geometry.size
+            let input = MapPointerContext(session)
             let base = session.maps.isometricRegion(size: size)
             let region = IsometricMapRegion(
                 center: base.panned(SIMD2(translation.width / max(1, size.width), translation.height / max(1, size.height))),
@@ -36,7 +37,7 @@ struct MapIsometricCanvas: View {
                     click: { point, size, count, _ in
                         navigation.click(point, size: size, in: session, count: count)
                     },
-                    exclusions: inputExclusions,
+                    exclusions: inputExclusions, isCurrent: { MapPointerContext(session) == input },
                     pan: { drag in
                         switch drag {
                         case .changed(let offset): translation = offset
@@ -50,6 +51,10 @@ struct MapIsometricCanvas: View {
                     session.maps.scroll(motion, size: size, projection: .top, anchor: SIMD2(point.x / size.width, point.y / size.height))
                 }
             )
+            .onChange(of: input) { _, _ in
+                translation = .zero
+                navigation.cancel()
+            }
             .onChange(of: region) { navigation.cancel() }
             .onDisappear { navigation.cancel() }
         }.clipped()

@@ -97,6 +97,7 @@ private struct SceneBackdropState: Equatable {
 @MainActor final class MetalViewport: NSView {
     let session: DocumentSession
     private let surface = MetalSurface()
+    private let pointerLifetime = PointerGestureLifetime()
     private var metalLayer: CAMetalLayer { surface.layer }
     private var backdropState: SceneBackdropState?
     private var presentationID: UUID?
@@ -288,7 +289,7 @@ private struct SceneBackdropState: Equatable {
         presentationID = nil
         surface.disconnect()
         guard let window else { return }
-        session.inputViewport?.capturePointer(false)
+        if let previous = session.inputViewport, previous !== self { previous.cancelPointerGesture() }
         session.inputViewport = self
         session.focusScene = { [weak self] in
             guard let self, let window = self.window else { return }
@@ -313,30 +314,14 @@ private struct SceneBackdropState: Equatable {
             let editingText = event.window?.firstResponder is NSTextView
             return self.handleWorkspaceKey(with: event, editingText: editingText) ? nil : event
         }
-        for name in [NSWindow.didResignKeyNotification, NSApplication.willResignActiveNotification, NSApplication.willTerminateNotification] {
-            notifications.append(
-                NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] notification in
-                    let applicationEvent = notification.name != NSWindow.didResignKeyNotification
-                    let source = notification.object as? NSWindow
-                    Task { @MainActor in
-                        guard let self, self.ownsInput, let window = self.window, applicationEvent || source === window else { return }
-                        self.clearViewportHover()
-                        self.session.releaseInput()
-                        self.trackpadRotation.cancel()
-                        self.gizmo.cancelGesture()
-                        self.selectionHandles.cancelGesture()
-                        self.capturePointer(false)
-                    }
-                })
-        }
         for name in [NSMenu.didBeginTrackingNotification, NSMenu.didEndTrackingNotification] {
             notifications.append(
                 NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] note in
                     let active = note.name == NSMenu.didBeginTrackingNotification
-                    Task { @MainActor in
+                    MainActor.assumeIsolated {
                         guard let self, self.ownsInput else { return }
                         self.menuActive = active
-                        if active { self.clearViewportHover() }
+                        if active { self.cancelPointerGesture() }
                         self.updateInput()
                     }
                 })
@@ -368,6 +353,7 @@ private struct SceneBackdropState: Equatable {
 
     override func viewDidHide() {
         super.viewDidHide()
+        cancelPointerGesture()
         surface.invalidate()
     }
     override func viewDidUnhide() {
@@ -711,14 +697,12 @@ private struct SceneBackdropState: Equatable {
     }
 
     private func updateHover() {
-        guard let window else {
-            clearViewportHover()
-            return
-        }
+        guard let window else { return }
         updateHover(at: window.mouseLocationOutsideOfEventStream)
     }
 
     func updateHover(at location: NSPoint) {
+        guard ownsInput else { return }
         guard session.acceptsSceneInput, session.cursorMode, !menuActive, let window, window.attachedSheet == nil
         else {
             clearViewportHover()
@@ -870,13 +854,9 @@ private struct SceneBackdropState: Equatable {
     }
 
     override func viewWillMove(toWindow newWindow: NSWindow?) {
+        pointerLifetime.move(to: newWindow) { [weak self] in self?.cancelPointerGesture() }
         if newWindow !== window {
-            clearViewportHover()
-            gizmo.cancelGesture()
-            selectionHandles.cancelGesture()
-            capturePointer(false)
             if ownsInput {
-                session.releaseInput(preservingPreview: true)
                 session.inputViewport = nil
                 session.focusScene = nil
                 session.cancelSceneGesture = nil
@@ -885,6 +865,7 @@ private struct SceneBackdropState: Equatable {
                 NSEvent.removeMonitor(eventMonitor)
                 self.eventMonitor = nil
             }
+            menuActive = false
             notifications.forEach(NotificationCenter.default.removeObserver)
             notifications.removeAll()
         }
@@ -1000,9 +981,9 @@ private struct SceneBackdropState: Equatable {
         }
     }
     override func mouseDragged(with event: NSEvent) {
-        surface.interact()
         if aiming { mouseMoved(with: event) }
         guard pointerPressRevision == session.sceneInputRevision else { return }
+        surface.interact()
         if let press = selectionPress, hypot(event.locationInWindow.x - press.point.x, event.locationInWindow.y - press.point.y) > 4 { selectionPress = nil }
         let location = event.locationInWindow
         if session.input.canSelect, !session.canBrushScene || pointsAtScene(location), let ray = ray(at: location) {
@@ -1016,12 +997,12 @@ private struct SceneBackdropState: Equatable {
         }
     }
     override func mouseUp(with event: NSEvent) {
-        surface.interact()
         defer {
             pointerPressRevision = nil
             selectionPress = nil
         }
         guard pointerPressRevision == session.sceneInputRevision else { return }
+        surface.interact()
         if let press = selectionPress, session.input.canSelect {
             if press.placement {
                 session.editing?.confirmPlacement(ray(at: event.locationInWindow))
@@ -1132,6 +1113,7 @@ private struct SceneBackdropState: Equatable {
         return cancelled
     }
     override func rightMouseUp(with event: NSEvent) {
+        guard ownsInput || window == nil, selectionContextPress != nil || session.input.rightButtonHeld else { return }
         surface.interact()
         let press = selectionContextPress
         selectionContextPress = nil
@@ -1145,6 +1127,7 @@ private struct SceneBackdropState: Equatable {
         }
     }
     override func mouseMoved(with event: NSEvent) {
+        guard ownsInput else { return }
         if aiming {
             if session.input.active, captured, pointerMotion.accept(event.timestamp, dx: event.deltaX, dy: event.deltaY) {
                 surface.interact()
@@ -1154,9 +1137,10 @@ private struct SceneBackdropState: Equatable {
             surface.requestFrame()
         }
     }
-    override func mouseEntered(with event: NSEvent) { if session.cursorMode { surface.requestFrame() } }
-    override func mouseExited(with event: NSEvent) { if session.cursorMode { clearViewportHover() } }
+    override func mouseEntered(with event: NSEvent) { if ownsInput, session.cursorMode { surface.requestFrame() } }
+    override func mouseExited(with event: NSEvent) { if ownsInput, session.cursorMode { clearViewportHover() } }
     override func rightMouseDragged(with event: NSEvent) {
+        guard ownsInput || window == nil else { return }
         if let press = selectionContextPress {
             guard press.revision == session.sceneInputRevision, press.target == session.selectionActionsTarget else {
                 selectionContextPress = nil
@@ -1265,15 +1249,24 @@ private struct SceneBackdropState: Equatable {
         return super.becomeFirstResponder()
     }
     override func resignFirstResponder() -> Bool {
+        guard super.resignFirstResponder() else { return false }
+        cancelPointerGesture()
+        return true
+    }
+    private func cancelPointerGesture() {
+        pointerPressRevision = nil
         selectionPress = nil
         selectionContextPress = nil
+        selectionClick = nil
+        if ownsInput { clearViewportHover() }
+        if ownsInput, session.input.active {
+            session.releaseInput()
+        } else {
+            trackpadRotation.cancel()
+            gizmo.cancelGesture()
+            selectionHandles.cancelGesture()
+        }
         capturePointer(false)
-        scheduleInputUpdate()
-        return super.resignFirstResponder()
-    }
-
-    private func scheduleInputUpdate() {
-        Task { @MainActor [weak self] in self?.updateInput() }
     }
 }
 
