@@ -85,7 +85,6 @@ import XCTest
         let session = fixture.session
         let editing = try XCTUnwrap(session.editing)
         let document = editing.document
-        session.openMap(.top)
         session.maps.creatures = .dots
         let column = try await document.column(.init(x: 0, z: 0))
         let original = try XCTUnwrap(column?.entities.first)
@@ -97,6 +96,7 @@ import XCTest
         let size = CGSize(width: 160, height: 160)
         var revision = await document.revision
         for undo in [false, true] {
+            session.openMap(.top)
             let before = undo ? moved : original
             let after = undo ? original : moved
             let change: DocumentChange
@@ -127,6 +127,7 @@ import XCTest
                 let expected = entity.position + SIMD3(0, 0.8, 0) - SIMD3<Double>(session.camera.forward) * 3
                 canvas.click(point, size: size, region: frame.region, teleport: true)
                 XCTAssertEqual(session.camera.position, fresh ? expected : previousCamera)
+                XCTAssertEqual(session.maps.shown, !fresh)
             }
             revision = change.revision
         }
@@ -168,7 +169,7 @@ import XCTest
         session.mapClick(point, size: size, teleport: true, frame: frame.value)
         await session.maps.waitForPicking()
         XCTAssertEqual(session.camera.position, SIMD3(0.5, 17, 0.5))
-        XCTAssertTrue(session.maps.shown)
+        XCTAssertTrue(session.showsScene)
         XCTAssertEqual(editing.selectionModel.snapshot, selection.value)
         await session.shutdown()
     }
@@ -281,7 +282,7 @@ import XCTest
         XCTAssertNotEqual(session.camera.position, near.vector + SIMD3(0.5, 0, -1.5))
         XCTAssertNotEqual(session.camera.position, next.vector + SIMD3(0.5, 0, -1.5))
         XCTAssertEqual(session.camera.position, visible.vector + SIMD3(0.5, 0, -1.5))
-        XCTAssertTrue(session.maps.shown)
+        XCTAssertTrue(session.showsScene)
         await session.shutdown()
     }
 

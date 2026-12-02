@@ -47,9 +47,9 @@ struct MapPanel: View {
 
 struct MapWorkspace: View {
     static let navigationHelp =
-        "Drag to pan. Scroll or pinch to zoom. Double-click saved terrain to move the camera and keep the map open. M or Esc returns to 3D."
+        "Drag to pan. Scroll or pinch to zoom. Double-click saved terrain or a visible entity to move there and return to 3D. M or Esc returns to 3D."
     static let atlasNavigationHelp =
-        "Drag to pan. Scroll or pinch to zoom. Double-click a saved area to move the scene camera and keep Atlas open. Visible areas get priority and gain detail as you zoom in. M or Esc returns to 3D. Returning to the globe keeps progress and position. Refresh checks for new saved terrain. A checkerboard marks unknown coverage."
+        "Drag to pan. Scroll or pinch to zoom. Double-click a saved area to move there and return to 3D. Visible areas get priority and gain detail as you zoom in. M or Esc returns to 3D. Reopening Atlas keeps progress and position. Refresh checks for new saved terrain. A checkerboard marks unknown coverage."
     @Bindable var session: DocumentSession
     var usesMetal = true
     @State private var statusFrame = CGRect.zero

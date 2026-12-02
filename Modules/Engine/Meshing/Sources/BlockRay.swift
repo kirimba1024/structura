@@ -72,7 +72,7 @@ package struct BlockRay: Sendable {
 
     package func targetDetails(
         read: @Sendable (ColumnAddress) async throws -> ChunkColumn?
-    ) async throws -> (target: Target, column: ChunkColumn?, shape: EntityShape?)? {
+    ) async throws -> (target: Target, column: ChunkColumn?, shape: EntityShape?, distance: Double)? {
         let traced = try await trace(read: read, stopAtUnknown: true)
         var columns = traced.columns
         var visited = Set(columns.keys)
@@ -95,10 +95,10 @@ package struct BlockRay: Sendable {
         if let intersection = try await entityIntersection(in: candidates, limit: traced.distance),
             traced.failure == nil || intersection.distance < traced.distance
         {
-            return (.entity(intersection.entity), nil, intersection.shape)
+            return (.entity(intersection.entity), nil, intersection.shape, intersection.distance)
         }
         if let failure = traced.failure ?? ownerFailure { throw failure }
-        return traced.hit.map { (.block($0), columns[$0.position.column], nil) }
+        return traced.hit.map { (.block($0), columns[$0.position.column], nil, traced.distance) }
     }
 
     package func distance(to lower: SIMD3<Double>, _ upper: SIMD3<Double>) -> Double? {

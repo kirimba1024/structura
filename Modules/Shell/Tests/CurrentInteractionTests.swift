@@ -155,7 +155,8 @@ import XCTest
         navigation.click(fixture.ray(2.1), in: session, count: 2)
         await navigation.waitUntilIdle()
         XCTAssertEqual(session.camera.position, SIMD3(2.5, 2, 2.5))
-        XCTAssertTrue(session.maps.shown)
+        XCTAssertFalse(session.maps.shown)
+        XCTAssertTrue(session.showsScene)
         XCTAssertEqual(editing.selectedEntity, cow)
         XCTAssertEqual(editing.selection, selection)
         let after = await editing.document.status()
@@ -186,7 +187,8 @@ import XCTest
         let marker = MapEntity(name: "Chest Minecart", position: .init(x: 5, y: -40, z: 5), entity: entity)
         session.teleportMapEntity(marker)
         XCTAssertLessThan(session.camera.position.y, -35)
-        XCTAssertTrue(session.maps.shown)
+        XCTAssertFalse(session.maps.shown)
+        XCTAssertTrue(session.showsScene)
         await session.shutdown()
     }
 

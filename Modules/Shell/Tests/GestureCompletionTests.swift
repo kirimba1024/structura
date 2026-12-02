@@ -263,7 +263,7 @@ import simd
         defer { mouse.close() }
         try mouse.press(at: SIMD3(2.1, 1, 2.5))
         try mouse.drag(at: SIMD3(8.5, 1, 2.5))
-        try mouse.release(at: SIMD3(20.375, 1, 2.5))
+        try mouse.release(at: SIMD3(20.375, 1, 2.5), preservingDirection: true)
         await session.entityDrag.waitUntilIdle()
         await editing.waitForAction()
         let column = try await editing.document.column(.init(x: 1, z: 0))
@@ -742,10 +742,14 @@ import simd
         viewport.mouseDragged(with: try event(.leftMouseDragged, x: 110))
     }
 
-    func release(at point: SIMD3<Double>, modifiers: NSEvent.ModifierFlags = []) throws {
-        session.camera.position = point + SIMD3(4 * tan(.pi / 180), 4, 0)
-        session.camera.yaw = 90
-        session.camera.pitch = 89
+    func release(at point: SIMD3<Double>, modifiers: NSEvent.ModifierFlags = [], preservingDirection: Bool = false) throws {
+        if preservingDirection {
+            session.camera.position = point + SIMD3(0, 4, 0)
+        } else {
+            session.camera.position = point + SIMD3(4 * tan(.pi / 180), 4, 0)
+            session.camera.yaw = 90
+            session.camera.pitch = 89
+        }
         viewport.mouseUp(with: try event(.leftMouseUp, modifiers: modifiers))
     }
 

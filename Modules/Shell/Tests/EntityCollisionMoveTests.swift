@@ -15,6 +15,69 @@ import XCTest
     private let originalColumn = ColumnAddress(x: 0, z: 0)
     private let nextColumn = ColumnAddress(x: 1, z: 0)
 
+    func testGrabKeepsTheZombiesDepthInFrontOfAWallInBothApplyModes() async throws {
+        let fixture = try EditorFeedbackFixture(entityID: "minecraft:zombie")
+        defer { fixture.remove() }
+        let structure = fixture.value
+        var indices = structure.indices
+        let width = structure.size.x
+        let layer = width * structure.size.z
+        for y in 1...4 {
+            let row = y * layer + 6 * width
+            for x in 1...4 { indices[row + x] = 1 }
+        }
+        let withWall = BlockClipboard(
+            dataVersion: structure.dataVersion, size: structure.size, palette: structure.palette, indices: indices, objects: structure.objects,
+            entities: structure.entities)
+        try StructureFormat.write(withWall, to: fixture.file)
+        let session = fixture.session
+        session.open(fixture.file, preparedMaterials: try TestResources.java1211Materials())
+        await session.waitForOpening()
+        let editing = try XCTUnwrap(session.editing)
+        let column = try await editing.document.column(originalColumn)
+        let source = try XCTUnwrap(column?.entities.min { $0.position.x < $1.position.x })
+        let drag = session.entityDrag
+
+        func ray(offset: Double = 0) -> BlockRay {
+            BlockRay(origin: SIMD3(source.position.x + offset, 2.25, 0.5), direction: SIMD3(0, 0, 1))
+        }
+
+        let behind = try await editing.placement.entitySupport(ray(), dataVersion: editing.worldDataVersion)
+        XCTAssertEqual(behind?.point.z, 6)
+        for immediately in [false, true] {
+            editing.setApplyImmediately(immediately)
+            drag.begin(ray(), editing: editing, session: session)
+            drag.move(ray())
+            await drag.waitUntilIdle()
+            XCTAssertEqual(editing.sceneEntity?.position, source.position)
+            XCTAssertNil(editing.preview)
+
+            drag.move(ray(offset: 0.125))
+            await drag.waitUntilIdle()
+            let visible = try XCTUnwrap(editing.sceneEntity)
+            XCTAssertEqual(visible.position, source.position + SIMD3(0.125, 0, 0))
+            let movingHistory = await editing.document.history()
+            XCTAssertTrue(movingHistory.entries.isEmpty)
+
+            drag.release(ray(offset: 0.25))
+            await drag.waitUntilIdle()
+            await editing.previewWork.wait()
+            await editing.waitForAction()
+            let destination = source.position + SIMD3(0.25, 0, 0)
+            let accepted = await editing.document.history()
+            XCTAssertEqual(editing.sceneEntity?.position, destination)
+            XCTAssertEqual(accepted.entries.count, immediately ? 1 : 0)
+            if immediately {
+                XCTAssertNil(editing.preview)
+            } else {
+                XCTAssertTrue(editing.canApplyPreview)
+                XCTAssertTrue(session.cancelGhost())
+                XCTAssertEqual(editing.sceneEntity?.position, source.position)
+            }
+        }
+        await session.shutdown()
+    }
+
     func testDragKeepsReadyGeometryAndExactSupportThroughCancelApplyHistoryAndReopen() async throws {
         let fixture = try EntityMoveWorldFixture()
         defer { fixture.remove() }

@@ -81,7 +81,7 @@ extension DocumentSession {
                     atlas.pointFailure = "No saved surface is available at this coordinate"
                     return
                 }
-                moveCamera(to: point.vector + SIMD3(0.5, 2, 0.5))
+                moveCameraFromMap(to: point.vector + SIMD3(0.5, 2, 0.5))
             case .failure(let error):
                 atlas.pointFailure = error.localizedDescription
                 issues.report(error.localizedDescription, code: "atlas.navigation")

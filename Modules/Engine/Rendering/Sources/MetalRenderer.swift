@@ -1757,13 +1757,13 @@ package actor MetalRenderer: TerrainDestination {
 
     private func drawSceneGuides(
         _ submission: borrowing DrawableFrame, command: any MTLCommandBuffer, drawing: borrowing GeometryDrawing, acceptedRevision: UInt64?,
-        sample: inout RuntimeFrame
+        previewInstalled: Bool, sample: inout RuntimeFrame
     ) throws {
         let slot = drawing.slot
         let entityMask = try entityOutlines.encodeMask(
             submission, command: command, materials: materialResources, sceneCamera: drawing.frame,
             previewCamera: drawing.preview == nil ? nil : drawing.previewCamera, previewYaw: drawing.previewYaw,
-            animation: animationBuffers[slot], slot: slot)
+            animation: animationBuffers[slot], slot: slot, previewInstalled: previewInstalled)
         let showsHandoffs = submission.showsPendingEdits && previewHandoffs.count > 0
         guard submission.hasSceneGuides || showsHandoffs || entityMask != nil else { return }
         let pass = MTLRenderPassDescriptor()
@@ -1973,7 +1973,9 @@ package actor MetalRenderer: TerrainDestination {
                 sample.drawCalls += drawn.calls
                 sample.quads += drawn.quads
             }
-            try drawSceneGuides(submission, command: command, drawing: drawing, acceptedRevision: acceptedRevision, sample: &sample)
+            try drawSceneGuides(
+                submission, command: command, drawing: drawing, acceptedRevision: acceptedRevision, previewInstalled: previewRetired && pending == nil,
+                sample: &sample)
         } catch {
             freeSlots.append(slot)
             completion?(0, error.localizedDescription)

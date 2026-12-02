@@ -5,6 +5,7 @@ import Formats
 import Foundation
 import MapsCore
 import Meshing
+import Minecraft
 import Rendering
 import Voxel
 import WorldModel
@@ -13,6 +14,23 @@ import simd
 @MainActor final class EntityDragSession {
     private enum MoveOutcome { case moved, missedSurface, rejected }
 
+    private struct EntityGrab {
+        let feet: SIMD3<Double>
+        let point: SIMD3<Double>
+        let facing: SIMD3<Double>
+
+        init?(entity: WorldEntity, ray: BlockRay, distance: Double) {
+            guard EntityAttachment.kind(for: entity.id) == nil else { return nil }
+            feet = entity.position
+            point = ray.origin + simd_normalize(ray.direction) * distance
+            facing = ray.placementLook ?? ray.direction
+        }
+
+        func position(along ray: BlockRay) -> SIMD3<Double>? {
+            ConstraintDrag.intersection(origin: ray.origin, direction: ray.direction, point: point, normal: facing).map { feet + ($0 - point) }
+        }
+    }
+
     private let work = LatestTask()
     private let input = InputQueue<BlockRay?>()
     private var plan: PlacementPlan?
@@ -20,6 +38,7 @@ import simd
     private var blockAnchor = BlockPosition.zero
     private var entitySource = false
     private var entityTarget: WorldEntity?
+    private var entityGrab: EntityGrab?
     private var previewSource = false
     private var pendingStart: BlockRay?
     private var moving = false
@@ -53,7 +72,9 @@ import simd
             }
             plan = placed
             previewSource = true
-            if !placed.isEntityOnly {
+            if placed.isEntityOnly {
+                grabPreviewEntity(ray, distance: distance, editing: editing)
+            } else {
                 let point = ray.origin + simd_normalize(ray.direction) * (distance + 0.00001)
                 let cell = BlockPosition(
                     x: min(bounds.upper.x, max(bounds.lower.x, Int(floor(point.x)))),
@@ -64,11 +85,12 @@ import simd
             return
         }
         if case .entity? = editing.preview, let session, session.entityTransform.pose(in: session) != nil {
-            guard let box = previewBox(editing), ray.distance(to: box.lower, box.upper) != nil else {
+            guard let box = previewBox(editing), let distance = ray.distance(to: box.lower, box.upper) else {
                 cancel()
                 return
             }
             entitySource = true
+            grabPreviewEntity(ray, distance: distance, editing: editing)
             session.entityTransform.freeze()
             return
         }
@@ -82,9 +104,9 @@ import simd
     private func prepareSource(_ ray: BlockRay, editing: EditingSession, session: DocumentSession?) {
         work.start { [self] ticket in
             do {
-                let target = try await ray.target { try await editing.document.buildingColumn($0) }
+                let hit = try await ray.targetDetails { try await editing.document.buildingColumn($0) }
                 guard work.accepts(ticket) else { return }
-                if case .block(let hit) = target, session != nil {
+                if case .block(let hit)? = hit?.target, session != nil {
                     if editing.playerPreview {
                         editing.statusModel.message = "Apply or cancel the current preview first"
                         cancel()
@@ -93,13 +115,14 @@ import simd
                     blockSource = hit.position
                     return
                 }
-                guard case .entity(let entity) = target else {
+                guard let hit, case .entity(let entity) = hit.target else {
                     cancel()
                     return
                 }
                 entitySource = true
                 if session != nil {
                     entityTarget = entity
+                    entityGrab = EntityGrab(entity: entity, ray: ray, distance: hit.distance)
                     return
                 }
                 guard entity.id != "minecraft:player" else {
@@ -123,9 +146,15 @@ import simd
     }
 
     private func previewBox(_ editing: EditingSession) -> OutlineBox? {
-        if let shape = editing.previewShape { return OutlineBox(lower: shape.lower, upper: shape.upper) }
+        if let shape = editing.sceneEntityShape { return OutlineBox(lower: shape.lower, upper: shape.upper) }
         guard let entity = editing.preview?.displayedEntity, let bounds = EntityBounds.box(entity) else { return nil }
         return OutlineBox(lower: bounds.lower, upper: bounds.upper)
+    }
+
+    private func grabPreviewEntity(_ ray: BlockRay, distance: Double, editing: EditingSession) {
+        guard let entity = editing.sceneEntity else { return }
+        let exact = editing.sceneEntityShape?.intersection(origin: ray.origin, direction: ray.direction)
+        entityGrab = EntityGrab(entity: entity, ray: ray, distance: exact ?? distance)
     }
 
     func move(_ ray: BlockRay) {
@@ -169,7 +198,7 @@ import simd
         guard let editing, editing.brushModel.pointerTool == .select, !editing.busy, !editing.retired else { return .rejected }
         do {
             if entitySource || plan?.isEntityOnly == true {
-                let support = try await editing.placement.entitySupport(ray, dataVersion: editing.worldDataVersion)
+                let support = try await entitySupport(along: ray, editing: editing)
                 guard acceptsMove(ticket, editing: editing) else { return .rejected }
                 guard let support else { return .missedSurface }
                 return try await updateEntity(at: support, editing: editing)
@@ -204,6 +233,21 @@ import simd
 
     private func acceptsMove(_ ticket: InputQueue<BlockRay?>.Ticket, editing: EditingSession) -> Bool {
         input.accepts(ticket) && editing.brushModel.pointerTool == .select && !editing.busy && !editing.retired
+    }
+
+    private func entitySupport(along ray: BlockRay, editing: EditingSession) async throws -> BlockRay.CollisionContact? {
+        guard let entityGrab else { return try await editing.placement.entitySupport(ray, dataVersion: editing.worldDataVersion) }
+        guard let feet = entityGrab.position(along: ray) else { return nil }
+        if simd_length_squared(feet - entityGrab.feet) <= 1e-12 {
+            return BlockRay.CollisionContact(point: entityGrab.feet, normal: SIMD3(0, 1, 0))
+        }
+        let clearance = max(1, entityGrab.point.y - entityGrab.feet.y) + 0.001
+        let height = min(Double(WorldLimits.height.upperBound) - 0.001, feet.y + clearance)
+        var downward = BlockRay(origin: SIMD3(feet.x, height, feet.z), direction: SIMD3(0, -1, 0))
+        downward.bounds = ray.bounds
+        downward.visible = ray.visible
+        downward.maximumDistance = ray.maximumDistance
+        return try await editing.placement.entitySupport(downward, dataVersion: editing.worldDataVersion)
     }
 
     private func updateEntity(at support: BlockRay.CollisionContact, editing: EditingSession) async throws -> MoveOutcome {
@@ -273,6 +317,7 @@ import simd
         blockSource = nil
         entitySource = false
         entityTarget = nil
+        entityGrab = nil
         previewSource = false
         pendingStart = nil
         blockAnchor = .zero

@@ -489,7 +489,7 @@ struct TerrainRequestGate {
                 self.workspace = workspace
                 documentGeneration = ticket
                 currentInput = input
-                self.input.prefersLook = true
+                self.input.prefersLook = !isJigsawWorkspace
                 prepared = nil
                 let source = workspace.source
                 let structure = source.structure
@@ -518,7 +518,6 @@ struct TerrainRequestGate {
                     if isIsolatedWorkspace { camera.speed = FlightCamera.isolateSpeed(for: structure.bounds) }
                     editing?.brushModel.placeBlocks = true
                     editing?.brushModel.planeY = structure.bounds.lower.y
-                    self.input.prefersLook = false
                     if let candidate = framingCandidates(for: structure.bounds).first {
                         let center = (structure.bounds.lower.vector + structure.bounds.upper.vector + 1) / 2
                         let forward = SIMD3<Double>(camera.forward)
@@ -533,20 +532,12 @@ struct TerrainRequestGate {
                     let structure, structure.clipboard.palette.allSatisfy(\.isAir), structure.clipboard.entities?.isEmpty != false,
                     structure.clipboard.objects.isEmpty
                 {
-                    if let editing {
-                        editing.clear()
-                        editing.chooseMaterial("minecraft:stone")
-                        editing.choosePointerTool(.paint)
-                        destination = .scene
-                        lastSceneTool = .paint
-                    }
                     camera.yaw = 135
                     camera.pitch = 35
                     var center = (structure.bounds.lower.vector + structure.bounds.upper.vector) / 2 + 0.5
                     center.y = Double(structure.bounds.lower.y)
                     let distance = simd_length(SIMD3<Double>(structure.bounds.dimensions)) * 0.9 + 4
                     camera.position = center - SIMD3<Double>(camera.forward) * distance
-                    self.input.prefersLook = false
                 }
                 editing?.savedStructure = { [weak self, weak editing] source in
                     guard let self, let editing, self.editing === editing, !self.closing else { return }
@@ -1191,12 +1182,22 @@ struct TerrainRequestGate {
     }
 
     private func goToMapPoint(_ point: BlockPosition, projection: OrthographicProjection) {
-        guard canNavigateWorkspace else { return }
         var destination = point.vector + SIMD3(0.5, 0, 0.5)
         destination[projection.depthAxis] += projection.reverseDepth ? 2 : -2
-        releaseInput()
-        moveCamera(to: destination)
-        maps.marker = point
+        moveCameraFromMap(to: destination, marker: point)
+    }
+
+    func moveCameraFromMap(to position: SIMD3<Double>, marker: BlockPosition? = nil) {
+        guard canNavigateWorkspace, sheet == nil else { return }
+        switch destination {
+        case .map, .atlas:
+            moveCamera(to: position, updatingMap: false)
+            showScene(preservingPreview: true)
+        default:
+            releaseInput()
+            moveCamera(to: position)
+        }
+        if let marker { maps.marker = marker }
     }
 
     func selectMapEntity(_ marker: MapEntity) {
@@ -1785,13 +1786,13 @@ struct TerrainRequestGate {
         camera = updated
     }
 
-    func moveCamera(to position: SIMD3<Double>) {
+    func moveCamera(to position: SIMD3<Double>, updatingMap: Bool = true) {
         pendingCameraTurn = nil
         maps.cancelPicking()
         camera.position = position
         let coordinator = coordinator
         if terrainActive, editing?.isolation == nil { Task { await coordinator?.update(position: position) } }
-        updateMap(force: true)
+        if updatingMap { updateMap(force: true) }
     }
 
     func stop() {

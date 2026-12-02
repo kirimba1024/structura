@@ -24,10 +24,11 @@ extension RenderSelectionUniforms {
 
 package struct EntityAura: Sendable {
     package let shape: EntityShape
+    package var outlineSource: EntityShape { shape.outlineSource }
     package let selected: Bool
     package let followsPreview: Bool
     package init(shape: EntityShape, selected: Bool, followsPreview: Bool = false) {
-        self.shape = shape.outlineSource
+        self.shape = shape
         self.selected = selected
         self.followsPreview = followsPreview
     }

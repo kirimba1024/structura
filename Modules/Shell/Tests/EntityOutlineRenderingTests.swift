@@ -170,6 +170,39 @@ final class EntityOutlineRenderingTests: XCTestCase {
         await fixture.renderer.finish()
     }
 
+    func testContinuousMoveDrawsTheCachedOutlineAtTheRenderedPosition() async throws {
+        let fixture = try Fixture()
+        let model = face(-0.5...0.5, -1...1)
+        let shape = try fixture.shape([model])
+        let translation = SIMD3<Double>(1.5, 0.25, 0)
+        let translated = shape.translated(by: translation)
+        let aura = EntityAura(shape: translated, selected: true, followsPreview: true)
+        XCTAssertTrue(aura.outlineSource === shape)
+        XCTAssertEqual(aura.shape.origin, shape.origin + translation)
+
+        var frame = try fixture.frame(scale: 2)
+        frame.preview = try await fixture.preview([model])
+        frame.previewTranslation = translation
+        frame.auras = [aura]
+        let moving = try await fixture.pixels(frame)
+
+        var baked = model
+        baked.points = Corners(model.points.map { $0 + SIMD3<Float>(translation) })
+        frame.preview = try await fixture.preview([baked])
+        frame.previewTranslation = .zero
+        frame.auras = [EntityAura(shape: try fixture.shape([baked]), selected: true, followsPreview: true)]
+        let exact = try await fixture.pixels(frame)
+        XCTAssertTrue(moving == exact, "The translated body and outline should match the exact frame")
+
+        frame.previewAcceptedRevision = 1
+        frame.isolatedTerrainRevision = 1
+        let handedOff = try await fixture.pixels(frame)
+        frame.auras = [EntityAura(shape: try fixture.shape([baked]), selected: true)]
+        let worldOutline = try await fixture.pixels(frame)
+        XCTAssertTrue(handedOff == worldOutline, "The installed scene should keep the published outline")
+        await fixture.renderer.finish()
+    }
+
     func testPreviewUsesItsPublishedClippingAndRotation() async throws {
         let fixture = try Fixture()
         let model = face(-1.5...1.5, -1...1)

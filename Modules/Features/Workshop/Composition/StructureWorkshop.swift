@@ -377,7 +377,6 @@ import WorldModel
                 copy.isolation = copy.documentBounds
                 copy.clear()
                 if application?.clipboard == nil { copy.retainClipboard(clipboard) }
-                child.startSelecting()
                 await copy.isolationWork.wait()
             } catch is CancellationError {} catch { if !source.closing { source.issues.report("Unable to create structure: " + error.localizedDescription) } }
         }
@@ -411,6 +410,7 @@ import WorldModel
                 copy.isolation = copy.documentBounds
                 child.paletteTab = .init(clipboard: value)
                 try copy.placeIndividual(value, stamping: true)
+                child.startSelecting()
                 try accepting()
             })
     }

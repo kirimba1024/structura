@@ -46,6 +46,8 @@ import simd
         await fixture.session.workshop.waitUntilReady()
         let session = try XCTUnwrap(fixture.session.workshop.editor)
         let editing = try XCTUnwrap(session.editing)
+        XCTAssertTrue(session.isFlying)
+        session.choosePointerTool(.paint)
         XCTAssertTrue(session.cursorMode)
         XCTAssertTrue(editing.brushModel.applyImmediately)
         XCTAssertEqual(editing.brushModel.pointerTool, .paint)
@@ -66,7 +68,7 @@ import simd
         session.open(file, preparedMaterials: editing.exportMaterials)
         await session.waitForOpening()
         XCTAssertTrue(session.editing?.brushModel.applyImmediately == true)
-        XCTAssertTrue(session.cursorMode)
+        XCTAssertTrue(session.isFlying)
         XCTAssertFalse(session.editing?.hasUnsavedChanges == true)
         await fixture.session.shutdown()
     }
@@ -80,6 +82,7 @@ import simd
         await fixture.session.workshop.waitUntilReady()
         let session = try XCTUnwrap(fixture.session.workshop.editor)
         let editing = try XCTUnwrap(session.editing)
+        session.choosePointerTool(.paint)
         let before = try XCTUnwrap(editing.documentBounds)
         let points = [BlockPosition(x: -33, y: 0, z: 4), .init(x: 48, y: 0, z: 4), .init(x: 4, y: 0, z: -33), .init(x: 4, y: 0, z: 48)]
         for point in points {
@@ -323,8 +326,7 @@ import simd
         let ray = BlockRay(origin: SIMD3(Double(point.x) + 0.5, Double(point.y) + 6, Double(point.z) + 0.5), direction: SIMD3(0, -1, 0))
         editing.beginStroke(ray)
         editing.releaseStroke(ray)
-        await editing.waitForStroke()
-        await editing.waitForAction()
+        await editing.waitForBrushGestures()
         XCTAssertNil(editing.preview, editing.statusModel.message)
     }
 }

@@ -135,15 +135,20 @@ final class EntityOutlines {
 
     func encodeMask(
         _ frame: borrowing DrawableFrame, command: any MTLCommandBuffer, materials: RenderMaterials,
-        sceneCamera: CameraFrame, previewCamera: CameraFrame?, previewYaw: Float, animation: any MTLBuffer, slot: Int
+        sceneCamera: CameraFrame, previewCamera: CameraFrame?, previewYaw: Float, animation: any MTLBuffer, slot: Int,
+        previewInstalled: Bool = false
     ) throws -> Mask? {
         let showsEntities = frame.view.showsCreatures
-        let auras = frame.auras.filter { !$0.shape.outlineFaces.isEmpty && ($0.followsPreview ? previewCamera != nil : showsEntities) }
+        let auras = frame.auras.filter { aura in
+            guard !aura.outlineSource.outlineFaces.isEmpty else { return false }
+            if aura.followsPreview, !previewInstalled { return previewCamera != nil }
+            return showsEntities
+        }
         guard !auras.isEmpty else {
             reset()
             return nil
         }
-        geometry.removeAll { ready in !auras.contains { $0.shape === ready.shape && $0.followsPreview == ready.followsPreview } }
+        geometry.removeAll { ready in !auras.contains { $0.outlineSource === ready.shape && $0.followsPreview == ready.followsPreview } }
         let viewport = SIMD2(frame.texture.width, frame.texture.height)
         let pixelScale = frame.pixelScale
         let scale = pixelScale.isFinite && pixelScale > 0 ? pixelScale : 1
@@ -152,16 +157,17 @@ final class EntityOutlines {
         var draws: [(geometry: Geometry, camera: CameraFrame, origin: SIMD3<Float>, style: SIMD4<Float>)] = []
         for aura in auras {
             let ready = try load(aura)
-            let camera = aura.followsPreview ? previewCamera ?? sceneCamera : sceneCamera
+            let preview = aura.followsPreview && !previewInstalled ? previewCamera : nil
+            let camera = preview ?? sceneCamera
             let origin = SIMD3<Float>(aura.shape.origin - frame.camera.position)
-            ready.billboards?.update(slot: slot, forward: frame.camera.forward, parentYaw: aura.followsPreview ? previewYaw : 0)
+            ready.billboards?.update(slot: slot, forward: frame.camera.forward, parentYaw: preview == nil ? 0 : previewYaw)
             let transforms = ready.billboards?.transforms(slot: slot)
             for (index, part) in ready.bounds.enumerated() {
                 guard let part else { continue }
                 let transform = index == 0 ? nil : transforms?[index - 1]
                 bounds.include(part.corners(origin: origin, billboard: transform, rotation: camera.previewRotation), camera: camera)
             }
-            let style = SIMD4<Float>(aura.selected ? 1 : 0, aura.selected ? 0 : 1, aura.followsPreview ? 1 : 0, 0)
+            let style = SIMD4<Float>(aura.selected ? 1 : 0, aura.selected ? 0 : 1, preview == nil ? 0 : 1, 0)
             if aura.selected {
                 radii.x = 2.5 * scale
             } else {
@@ -229,7 +235,7 @@ final class EntityOutlines {
     }
 
     private func load(_ aura: EntityAura) throws -> Geometry {
-        let shape = aura.shape
+        let shape = aura.outlineSource
         if let ready = geometry.first(where: { $0.shape === shape && $0.followsPreview == aura.followsPreview }) { return ready }
         let source = try EntityPreview.surfaceVertices(shape.outlineFaces)
         var bounds = [Bounds?](repeating: nil, count: source.billboards.count + 1)
