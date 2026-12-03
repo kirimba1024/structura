@@ -43,7 +43,7 @@ extension EditingSession {
                 try check()
                 let stamp = StampPlacement(
                     clipboard: value, anchor: record.anchor, predicate: .any, includeAir: true)
-                _ = try stamp.edit(at: .zero - record.anchor, blocks: !value.isEntityOnly, creatures: true)
+                try stamp.validateFootprint(blocks: !value.isEntityOnly, creatures: true)
                 return (record, stamp)
             }
             guard !self.retired, !Task.isCancelled else { throw CancellationError() }
@@ -64,8 +64,7 @@ extension EditingSession {
             guard !retired else { return }
             showVirtual(stamp.clipboard, name: record.name)
             clipboardAnchor = stamp.anchor
-            installStamp(stamp)
-            _ = placement.setContents(blocks: !stamp.clipboard.isEntityOnly, creatures: true)
+            installStamp(stamp, blocks: !stamp.clipboard.isEntityOnly, creatures: true)
             clipboardCopied?(stamp.clipboard, (record.name, record.tags))
             self.statusModel.fileMessage = "Structure ready · choose a position in the scene"
         }

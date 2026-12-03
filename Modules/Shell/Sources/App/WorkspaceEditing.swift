@@ -28,21 +28,29 @@ extension DocumentSession {
     func pasteClipboard(atOriginalPosition: Bool = false) {
         guard canChangeEditorMode, let editing, let clipboard = availableClipboard else { return }
         if atOriginalPosition, originalClipboardPasteUnavailable != nil { return }
-        adoptClipboard()
-        guard beginPaintPlacement(.init(clipboard: clipboard), showsCatalog: false) else { return }
-        if atOriginalPosition {
-            editing.pasteAtOriginalPosition()
-        } else {
-            editing.paste(stamping: editing.pasteOptions.copies == 1)
+        do {
+            let incoming = clipboardToAdopt.map { (value: $0.value, anchor: $0.anchor) }
+            guard let paste = try editing.prepareClipboardPaste(atOriginalPosition: atOriginalPosition, incoming: incoming),
+                beginPaintPlacement(.init(clipboard: clipboard), showsCatalog: false)
+            else { return }
+            adoptClipboard()
+            editing.installPaste(paste)
+        } catch {
+            editing.fail(error, "Paste")
         }
     }
 
     func placeCopy(_ value: BlockClipboard, blocks: Bool, creatures: Bool, anchor: BlockPosition = .zero) throws {
         if commandContext == .jigsaw { throw WorldError.invalid("Jigsaw is view only") }
-        guard let editing, beginPaintPlacement(.init(clipboard: value), showsCatalog: false) else {
+        let stamp = try StampPlacement.prepareCopy(value, blocks: blocks, creatures: creatures, anchor: anchor)
+        try placeCopy(stamp, blocks: blocks, creatures: creatures)
+    }
+
+    func placeCopy(_ stamp: StampPlacement, blocks: Bool, creatures: Bool) throws {
+        guard let editing, beginPaintPlacement(.init(clipboard: stamp.clipboard), showsCatalog: false) else {
             throw WorldError.invalid("Wait for the current edit or file operation to finish")
         }
-        try editing.placeCopy(value, blocks: blocks, creatures: creatures, anchor: anchor, stamping: true)
+        editing.installStamp(stamp, blocks: blocks, creatures: creatures)
     }
 
     func restoreCopiedSelection() {
@@ -57,12 +65,13 @@ extension DocumentSession {
         else { return }
         let navigation = workspaceRevision
         let input = sceneInputRevision
+        let clipboard = application.clipboard?.id
         editing.pasteStructure(from: file, saved: saved) { [weak self, weak editing] value in
             guard let self, let editing, self.editing === editing, self.workspaceRevision == navigation,
-                self.sceneInputRevision == input, !self.closing, accepting()
+                self.sceneInputRevision == input, self.application.clipboard?.id == clipboard,
+                self.editorModeUnavailable(closingStructureCollection: true) == nil, accepting()
             else { return false }
             self.workshop.collectionShown = false
-            guard self.canChangeEditorMode else { return false }
             self.palettePlacement.cancel()
             return self.beginPaintPlacement(.init(clipboard: value), showsCatalog: false)
         }

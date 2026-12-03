@@ -67,6 +67,10 @@ package enum CopyIntent { case copy, move }
     var entityMotion: EntityMotion?
     package func replacePreview(_ proposal: EditProposal?, accepting draft: NBTEditInput.Snapshot?, keepingEntityMotion: Bool = false) {
         replacementContext = nil
+        if proposal?.isPlacement != true, placement.awaitingTarget {
+            placement.awaitingTarget = false
+            placement.freezePlacement()
+        }
         if !keepingEntityMotion { entityMotion = nil }
         if !cursorPreview, proposal != nil || previewProposal != nil {
             previewHistoryID = UUID()
@@ -752,7 +756,7 @@ package enum CopyIntent { case copy, move }
             confirmPlacement(immediately: immediately)
             return true
         }
-        if preview.isPlacement, presentedPreview?.awaitingSurface == true { return false }
+        if preview.isPlacement, placement.awaitingTarget || presentedPreview?.awaitingSurface == true { return false }
         return submit(
             preview, immediately: immediately, preparation: previewGeneration, accepting: previewDataInput,
             replacementClearInside: isReplacementPreview ? replacementContext?.input.clearInside : nil)
@@ -881,7 +885,7 @@ package enum CopyIntent { case copy, move }
             guard objectModel.dataInput.matches(previewDataInput) else { return false }
         }
         if placement.pendingCursor != nil, preview.isPlacement { return true }
-        if presentedPreview?.awaitingSurface == true { return false }
+        if placement.awaitingTarget || presentedPreview?.awaitingSurface == true { return false }
         guard previewFailure == nil else { return false }
         if case .quarantineRemoval = preview { return preparedEdit(generation: previewGeneration) != nil }
         return !previewHasNoChanges
@@ -1158,59 +1162,97 @@ package enum CopyIntent { case copy, move }
     }
 
     func preparePlacement(
-        stamping: Bool, followCursor: Bool, options: PasteOptions = PasteOptions(), origin: BlockPosition? = nil, defaultContents: Bool = true,
-        label: String? = nil, source: BlockClipboard? = nil, anchor explicitAnchor: BlockPosition? = nil, rememberingOptions: Bool = true
+        stamping: Bool, followCursor: Bool, options: PasteOptions = PasteOptions(), origin: BlockPosition? = nil, label: String? = nil
     ) throws {
-        let prepared = source == nil ? preparedClipboardPaste : nil
-        guard let content = prepared?.content ?? (source ?? self.clipboard).map(PlacementContent.init) else { return }
-        let clipboard = content.clipboard
-        let point = cornerA ?? virtualStructure?.origin ?? BlockPosition.zero
-        let anchor = explicitAnchor ?? prepared?.anchor ?? clipboardAnchor
-        let origin = origin ?? point - anchor
-        let blocks = options.blocks ?? (defaultContents ? !content.isEntityOnly : placement.blocks)
-        let creatures = options.creatures ?? (defaultContents || placement.creatures)
+        let destination: PreparedPaste.Destination = stamping ? .brush : .position(followsCursor: followCursor, pinned: false)
+        if let paste = try stagedPaste(options, destination: destination, origin: origin, label: label) { installPaste(paste) }
+    }
+
+    package func prepareClipboardPaste(
+        atOriginalPosition: Bool, incoming: (value: BlockClipboard, anchor: BlockPosition)? = nil
+    ) throws -> PreparedPaste? {
+        if atOriginalPosition {
+            guard let origin = clipboardOrigin else { return nil }
+            return try stagedPaste(pasteOptions, destination: .position(followsCursor: false, pinned: true), origin: origin)
+        }
+        let options = incoming == nil ? pasteOptions : PasteOptions()
+        let destination: PreparedPaste.Destination = options.copies == 1 ? .brush : .cursor
+        return try stagedPaste(options, destination: destination, incoming: incoming)
+    }
+
+    private func stagedPaste(
+        _ options: PasteOptions, destination: PreparedPaste.Destination, origin: BlockPosition? = nil, label: String? = nil,
+        incoming: (value: BlockClipboard, anchor: BlockPosition)? = nil
+    ) throws -> PreparedPaste? {
+        let prepared = incoming == nil ? preparedClipboardPaste : nil
+        guard let content = prepared?.content ?? (incoming?.value ?? clipboard).map(PlacementContent.init) else { return nil }
+        let anchor = prepared?.anchor ?? incoming?.anchor ?? clipboardAnchor
+        let start = origin ?? (cornerA ?? virtualStructure?.origin ?? .zero) - anchor
+        let blocks = options.blocks ?? !content.isEntityOnly
+        let creatures = options.creatures ?? true
         var applied = options
-        if stamping {
+        if case .brush = destination {
             applied.copies = 1
             applied.step = .zero
         }
-        let plan = try applied.applying(to: PlacementPlan(content: content, origin: origin, blocks: blocks, creatures: creatures, label: label))
+        let validatesPosition: Bool = if case .position = destination { true } else { false }
+        let plan = try applied.applying(
+            to: PlacementPlan(content: content, origin: start, blocks: blocks, creatures: creatures, label: label), validatingPosition: validatesPosition)
         guard !plan.needsContents else { throw WorldError.invalid("Prepare the enabled placement contents first") }
         let stamp = StampPlacement(
             content: content, anchor: anchor, predicate: plan.predicate, includeAir: options.includeAir, label: label ?? "Paste")
-        if stamping {
-            _ = try stamp.edit(at: origin, blocks: blocks, creatures: creatures)
-            installStamp(stamp)
+        if !validatesPosition { try stamp.validateFootprint(blocks: blocks, creatures: creatures, copies: applied.copies) }
+        return PreparedPaste(
+            plan: plan, stamp: stamp, options: options, destination: destination,
+            spacing: prepared?.spacing ?? min(512, max(1, max(content.clipboard.size.x, content.clipboard.size.z))),
+            rotationAxis: prepared?.rotationAxis ?? .y, mirrorAxis: prepared?.mirrorAxis ?? .x)
+    }
+
+    package func installPaste(_ paste: PreparedPaste) {
+        let plan = paste.plan
+        if case .brush = paste.destination {
+            installStamp(paste.stamp, blocks: plan.blocks, creatures: plan.creatures)
         } else {
-            let proposal = EditProposal.placement(plan)
             placement.freezeStamping()
             placement.freezePlacement()
-            placement.stamp = stamp
-            replacePreview(proposal, accepting: previewDataInput)
-            placement.followsCursor = followCursor
+            placement.stamp = paste.stamp
+            placement.anchor = paste.stamp.anchor
+            switch paste.destination {
+            case .cursor:
+                placement.awaitingTarget = true
+                placement.followsCursor = true
+            case .position(let followsCursor, let pinned):
+                placement.awaitingTarget = false
+                placement.followsCursor = followsCursor
+                placement.pinnedCopy = pinned
+            case .brush: break
+            }
             blockTransform.cancel()
+            replacePreview(.placement(plan), accepting: nil)
             statusModel.message =
                 brushModel.applyImmediately
                 ? "Move the preview, then click to place · Undo reverses the placement" : "Move the preview, click to fix its position, then Apply"
         }
-        if rememberingOptions { pasteOptions = options }
-        placement.options = applied
-        if source == nil {
-            placement.spacing = prepared?.spacing ?? min(512, max(1, max(clipboard.size.x, clipboard.size.z)))
-            transformAxis = prepared?.rotationAxis ?? .y
-            mirrorAxis = prepared?.mirrorAxis ?? .x
+        pasteOptions = paste.options
+        placement.options = paste.options
+        if case .brush = paste.destination {
+            placement.options.copies = 1
+            placement.options.step = .zero
         }
-        placement.anchor = anchor
-        _ = placement.setContents(blocks: blocks, creatures: creatures)
+        placement.spacing = paste.spacing
+        transformAxis = paste.rotationAxis
+        mirrorAxis = paste.mirrorAxis
+        _ = placement.setContents(blocks: plan.blocks, creatures: plan.creatures)
     }
 
     @discardableResult package func movePreview(to point: BlockPosition) -> Bool {
         guard !busy, var plan = preview?.placement else { return false }
-        if plan.origin == point { return true }
+        if plan.origin == point, !placement.awaitingTarget { return true }
         do {
             plan.origin = point
             let moved = EditProposal.placement(plan)
             _ = try moved.validatedEdits()
+            placement.awaitingTarget = false
             replacePreview(.placement(blockTransform.relocate(plan)), accepting: previewDataInput)
             return true
         } catch {
@@ -1279,7 +1321,9 @@ package enum CopyIntent { case copy, move }
                 self.projections.showVirtual(result)
             }
             if self.placement.stamp == nil, proposal == nil {
-                self.installStamp(StampPlacement(content: transformed.content, anchor: anchor, predicate: original.predicate, includeAir: original.includeAir))
+                self.installStamp(
+                    StampPlacement(content: transformed.content, anchor: anchor, predicate: original.predicate, includeAir: original.includeAir),
+                    blocks: original.blocks, creatures: original.creatures)
             }
             self.placement.anchor = anchor
             if let proposal {

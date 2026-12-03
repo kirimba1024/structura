@@ -22,7 +22,7 @@ package struct PasteOptions: Equatable, Sendable {
         self.filter = filter
     }
 
-    func applying(to original: PlacementPlan) throws -> PlacementPlan {
+    func applying(to original: PlacementPlan, validatingPosition: Bool = true) throws -> PlacementPlan {
         guard (1...EditLimits.copies).contains(copies), [step.x, step.y, step.z].allSatisfy(CoordinateLimits.horizontal.contains) else {
             throw WorldError.invalid("Choose 1–\(EditLimits.copies) copies and a step inside the world border")
         }
@@ -31,9 +31,25 @@ package struct PasteOptions: Equatable, Sendable {
         if let creatures { plan.creatures = creatures }
         plan.predicate = try selectionBlockPredicate(filter)
         plan.includeAir = includeAir
-        if !plan.needsContents { _ = try EditProposal.placement(plan).validatedEdits() }
+        if validatingPosition, !plan.needsContents { _ = try EditProposal.placement(plan).validatedEdits() }
         return plan
     }
+}
+
+package struct PreparedPaste {
+    enum Destination {
+        case brush
+        case position(followsCursor: Bool, pinned: Bool)
+        case cursor
+    }
+
+    let plan: PlacementPlan
+    let stamp: StampPlacement
+    let options: PasteOptions
+    let destination: Destination
+    let spacing: Int
+    let rotationAxis: BlockAxis
+    let mirrorAxis: BlockAxis
 }
 
 extension EditingSession {
@@ -42,9 +58,12 @@ extension EditingSession {
         return presentedPreview.generation == previewGeneration && presentedPreview.edit != nil && !presentedPreview.awaitingSurface
     }
 
-    func installStamp(_ stamp: StampPlacement) {
+    package func installStamp(_ stamp: StampPlacement, blocks: Bool, creatures: Bool) {
+        placement.awaitingTarget = false
         placement.beginStamping(stamp)
         placement.options = PasteOptions(includeAir: stamp.includeAir)
+        placement.anchor = stamp.anchor
+        _ = placement.setContents(blocks: blocks, creatures: creatures)
         brushModel.pointerTool = .paint
         selectionModel.picking.cancel()
         replacePreview(nil, accepting: nil)
@@ -61,14 +80,13 @@ extension EditingSession {
     }
 
     package func pasteAtOriginalPosition() {
-        guard let origin = clipboardOrigin else {
+        guard clipboardOrigin != nil else {
             fail(WorldError.invalid(originalPasteUnavailable ?? "The source position is unknown"))
             return
         }
         guard originalPasteUnavailable == nil else { return }
         do {
-            try preparePlacement(stamping: false, followCursor: false, options: pasteOptions, origin: origin)
-            placement.pinnedCopy = true
+            if let paste = try prepareClipboardPaste(atOriginalPosition: true) { installPaste(paste) }
         } catch {
             fail(error)
         }
@@ -83,6 +101,14 @@ extension EditingSession {
                     blocks: placement.blocks, creatures: placement.creatures, label: stamp.label)
                 plan.predicate = stamp.predicate
                 plan.includeAir = stamp.includeAir
+                if plan.isEntityOnly {
+                    var point = plan.position
+                    point[axis.index] = value
+                    plan = try plan.movingEntity(to: point)
+                } else {
+                    guard value.rounded() == value else { return }
+                    plan.origin = plan.origin.replacing(axis, with: Int(value))
+                }
                 let proposal = EditProposal.placement(plan)
                 _ = try proposal.validatedEdits()
                 placement.freezeStamping()
@@ -91,8 +117,8 @@ extension EditingSession {
                 replacePreview(proposal, accepting: previewDataInput)
             } catch {
                 fail(error)
-                return
             }
+            return
         }
         guard let plan = preview?.placement else { return }
         let changed: Bool
@@ -134,10 +160,10 @@ extension EditingSession {
             cursorPreview = true
             defer { cursorPreview = false }
             if plan.isEntityOnly {
-                if preview?.placement?.position != target { moveEntityPreview(to: target) }
+                if placement.awaitingTarget || preview?.placement?.position != target { moveEntityPreview(to: target) }
             } else {
                 let point = BlockPosition(x: Int(target.x), y: Int(target.y), z: Int(target.z))
-                if preview?.selection.lower != point { movePreview(to: point) }
+                if placement.awaitingTarget || preview?.selection.lower != point { movePreview(to: point) }
             }
         } failed: { [self] error in
             placementTargetFailed(error)
@@ -154,6 +180,7 @@ extension EditingSession {
         do {
             let moved = EditProposal.placement(try plan.movingEntity(to: point))
             _ = try moved.validatedEdits()
+            placement.awaitingTarget = false
             replacePreview(moved, accepting: previewDataInput)
             return true
         } catch {

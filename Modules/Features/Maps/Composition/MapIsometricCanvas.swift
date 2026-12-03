@@ -21,9 +21,9 @@ struct MapIsometricCanvas: View {
             let size = geometry.size
             let input = MapPointerContext(session)
             let base = session.maps.isometricRegion(size: size)
+            let dragOffset = SIMD2(translation.width / max(1, size.width), translation.height / max(1, size.height))
             let region = IsometricMapRegion(
-                center: base.panned(SIMD2(translation.width / max(1, size.width), translation.height / max(1, size.height))),
-                span: base.span, turn: base.turn, aspect: base.aspect)
+                center: base.panned(dragOffset), span: base.span, turn: base.turn, aspect: base.aspect)
             IsometricMetalLayer(
                 renderer: session.renderer, region: region, entityKeys: visibleEntityKeys, grid: session.maps.chunkGrid,
                 revision: session.editing?.documentRevision ?? 0, progress: session.progress, contentRevision: session.mapContentRevision,
@@ -51,7 +51,8 @@ struct MapIsometricCanvas: View {
                         }
                     }
                 ) { motion, point, size in
-                    session.maps.scroll(motion, size: size, projection: .top, anchor: SIMD2(point.x / size.width, point.y / size.height))
+                    session.maps.scroll(
+                        motion, size: size, projection: .top, anchor: SIMD2(point.x / size.width, point.y / size.height), dragOffset: dragOffset)
                 }
             )
             .onChange(of: input) { _, _ in

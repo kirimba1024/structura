@@ -9,6 +9,7 @@ import WorldModel
 
 @Observable @MainActor package final class PlacementSession {
     package var followsCursor = false
+    var awaitingTarget = false
     package internal(set) var pinnedCopy = false
     package var hintChanged: (() -> Void)?
     package var targetRefined: ((SIMD3<Double>) -> Void)?
@@ -482,7 +483,7 @@ import WorldModel
 
     package func freezePlacement() {
         confirmation.cancel()
-        followsCursor = false
+        followsCursor = awaitingTarget
         tracking.cancel()
         resetCursor()
     }

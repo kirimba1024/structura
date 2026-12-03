@@ -33,7 +33,7 @@ extension EditingSession {
                 if hasPreparedOptions {
                     let result = try input.prepare(
                         PlacementPlan(clipboard: upgraded, origin: .zero - anchor), anchor: anchor, followsCursor: true,
-                        preservingEntityPosition: false, allowed: allowed, check: check)
+                        preservingEntityPosition: false, validatingPosition: false, allowed: allowed, check: check)
                     prepared = PreparedClipboardPaste(content: result.plan.content, anchor: result.anchor, input: input)
                 } else {
                     prepared = nil

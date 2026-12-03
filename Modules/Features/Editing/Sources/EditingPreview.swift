@@ -79,6 +79,14 @@ extension EditingSession {
             presentPreview(proposal.map { PreviewPresentation(proposal: $0, shape: nil, render: nil, generation: generation) }, detail: detail)
             return
         }
+        if placement.awaitingTarget, let proposal, proposal.isPlacement {
+            clearPlacementBody()
+            previewWork.cancel()
+            presentPreview(
+                PreviewPresentation(proposal: proposal, shape: nil, render: nil, generation: generation, awaitingSurface: true),
+                detail: "Point at a block to place the copies")
+            return
+        }
         let reusedBody = updatePlacementBody(proposal, materials: materials, generation: generation)
         if placement.pendingCursor != nil, let proposal, proposal.isPlacement {
             previewWork.cancel()

@@ -264,6 +264,8 @@ Preview/Immediate; Tools — Select/Paint/Erase/Terrain; Selection — обла�
 показ, Resources — ресурсы клиента; Wiki доступна в Help и верхней панели. Разделы
 Blocks/Objects/History заменены по [0561](../decisions/0561-selection-inventory-menus-and-brush-width.md).
 Fly, Select, Paint, Erase и Terrain образуют одну группу верхней панели.
+Tools и верхняя панель используют одни условия доступности. Возврат из Fly
+к текущему инструменту сохраняет его Preview.
 Search, Wiki, Bounds, Projections и History образуют соседнюю группу.
 Зазор внутри группы 4 pt. При узком окне группы доступны через системное меню
 переполнения вместе с другими скрывшимися командами.

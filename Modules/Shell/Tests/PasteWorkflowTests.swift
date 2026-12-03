@@ -14,6 +14,46 @@ import XCTest
 @testable import Shell
 
 @MainActor final class PasteWorkflowTests: XCTestCase {
+    func testRejectedPasteKeepsPreviewAndAlignedCopyCanBeArmed() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        let anchor = BlockPosition(x: 1, y: 0, z: 1)
+        let glass = BlockState(name: "minecraft:glass", properties: [:])
+        editing.select(BlockSelection(.zero, .zero))
+        editing.retainClipboard(fixture.value)
+        XCTAssertTrue(editing.submit(.edit(RegionEdit(selection: BlockSelection(anchor, anchor), state: glass), label: "Previous edit"), immediately: false))
+        await editing.waitForAction()
+        let priorPreview = editing.previewHistoryID
+        let priorTool = session.selectedPointerTool
+        func clipboard(side: Int) -> ClipboardSnapshot {
+            let value = BlockClipboard(
+                dataVersion: 3955, size: SIMD3(side, 1, side), palette: [glass], indices: Array(repeating: 0, count: side * side), objects: [])
+            return ClipboardSnapshot(value: value, anchor: anchor)
+        }
+        session.application.clipboard = clipboard(side: 129)
+        session.pasteClipboard()
+        XCTAssertEqual(editing.previewHistoryID, priorPreview)
+        XCTAssertNotNil(editing.preview)
+        XCTAssertEqual(session.selectedPointerTool, priorTool)
+        XCTAssertEqual(editing.clipboard?.size, fixture.value.size)
+        XCTAssertTrue(try XCTUnwrap(editing.statusModel.actionError).contains("81 chunk columns"))
+
+        session.application.clipboard = clipboard(side: 128)
+        session.pasteClipboard()
+        XCTAssertTrue(editing.isStamping)
+        XCTAssertEqual(session.selectedPointerTool, .paint)
+        XCTAssertNil(editing.preview)
+        let stamp = try XCTUnwrap(editing.placement.stamp)
+        XCTAssertEqual(stamp.anchor, anchor)
+        XCTAssertThrowsError(try stamp.edit(at: anchor, blocks: true, creatures: true))
+        XCTAssertNoThrow(try stamp.edit(at: BlockPosition.zero, blocks: true, creatures: true))
+        XCTAssertTrue(editing.isStamping)
+        await session.shutdown()
+    }
+
     func testChangingCopyCountKeepsTheCurrentBrushAndItsSeparateClipboard() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }
@@ -56,6 +96,12 @@ import XCTest
         XCTAssertFalse(plan.includeAir)
         XCTAssertEqual(editing.pasteOptions, options)
         XCTAssertFalse(editing.isStamping)
+        XCTAssertEqual(editing.presentedPreview?.awaitingSurface, true)
+        XCTAssertFalse(editing.canApplyPreview)
+        XCTAssertFalse(editing.submitPreview(immediately: true))
+        XCTAssertTrue(editing.movePreview(to: plan.origin))
+        await editing.previewWork.wait()
+        XCTAssertNotEqual(editing.presentedPreview?.awaitingSurface, true)
         editing.cancel()
         let defaults = editing.pasteOptionsInput(for: .clipboard, reset: true)
         try editing.preparePasteOptions(defaults, target: editing.pasteOptionsTarget(for: .clipboard))

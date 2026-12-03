@@ -826,3 +826,4 @@
 | 0847 | [Ввод и показ текущего кадра](0847-current-frame-and-input-continuity.md) | — |
 | 0848 | [Готовность кадра изометрии и проекций](0848-projection-presentation-continuity.md) | — |
 | 0849 | [Общие контракты сохранения, копирования и кадра](0849-shared-operation-contracts.md) | — |
+| 0852 | [Подготовка размещения, щелчки карты и поиск файлов](0852-prepared-placement-and-map-clicks.md) | — |

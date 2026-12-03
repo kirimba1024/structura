@@ -505,7 +505,7 @@ package enum CreatureMarkers: String, CaseIterable, Codable, Sendable {
                 pinnedCenter = region.panned(SIMD2(pixels.x / size.width, pixels.y / size.height))
             case .zoom(let scale):
                 guard scale.isFinite, scale > 0 else { return }
-                let next = zoomedIsometricRegion(size: size, by: scale, at: anchor)
+                let next = zoomedIsometricRegion(size: size, by: scale, at: anchor - dragOffset)
                 guard next.span != region.span else { return }
                 radius = (next.span / 16 - 1) / 2
                 pinnedCenter = next.center

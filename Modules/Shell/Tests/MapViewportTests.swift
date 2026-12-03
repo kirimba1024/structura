@@ -13,6 +13,29 @@ import XCTest
 @testable import Shell
 
 @MainActor final class MapViewportTests: XCTestCase {
+    func testIsometricZoomDuringDragKeepsTheWorldPointThroughRelease() {
+        let maps = MapSession()
+        maps.shown = true
+        maps.chooseMode(.isometric)
+        maps.radius = 4
+        maps.pinnedCenter = SIMD3(48, 64, 16)
+        let size = CGSize(width: 960, height: 320)
+        let motion = CGSize(width: 100, height: -40)
+        let drag = SIMD2(motion.width / size.width, motion.height / size.height)
+        let anchor = SIMD2(0.65, 0.4)
+        let original = maps.isometricRegion(size: size)
+        let point = original.position(anchor - drag)
+        maps.scroll(.zoom(2), size: size, projection: .top, anchor: anchor, dragOffset: drag)
+        let zoomed = maps.isometricRegion(size: size)
+        XCTAssertEqual(zoomed.span, original.span / 2)
+        maps.pan(motion, size: size)
+        let released = maps.isometricRegion(size: size)
+        let projected = released.coordinates(point)
+        XCTAssertEqual(projected.x, anchor.x, accuracy: 1e-10)
+        XCTAssertEqual(projected.y, anchor.y, accuracy: 1e-10)
+        XCTAssertEqual(released.center, zoomed.panned(drag))
+    }
+
     func testWideAndTallViewportsKeepSquareBlocksAndNavigationAnchorsInAllDirections() {
         let maps = MapSession()
         maps.shown = true

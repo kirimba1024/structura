@@ -129,7 +129,8 @@ struct ControlsSheet: View {
             [
                 ("M", "Open or close the full workspace map"),
                 ("F", "Frame the selection or structure; center the open map"),
-                ("Map click / double-click", "Select a block / go there and close the map"),
+                ("Click on a flat map", "Select terrain or a visible marker"),
+                ("Double-click on the map", "Go to the target in 3D"),
             ]
         ),
     ]

@@ -1,6 +1,7 @@
 import AppKit
 import Document
 import Formats
+import Voxel
 import WorldModel
 import XCTest
 
@@ -129,6 +130,33 @@ import XCTest
             XCTAssertFalse(validator.validateMenuItem(item))
             XCTAssertEqual(item.toolTip, "Open a world or structure first")
         }
+        await session.shutdown()
+    }
+
+    func testToolsMenuReturnsFromFlyToPaintWithItsPendingPreview() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        session.choosePointerTool(.paint)
+        let point = BlockPosition(x: 1, y: 0, z: 1)
+        let edit = RegionEdit(selection: BlockSelection(point, point), state: BlockState(name: "minecraft:glass", properties: [:]))
+        XCTAssertTrue(editing.submit(.edit(edit), immediately: false))
+        await editing.waitForAction()
+        let preview = editing.previewHistoryID
+        session.startLooking()
+        XCTAssertTrue(session.isFlying)
+        let menu = ApplicationMenu(session: session)
+        let tools = try XCTUnwrap(menu.root.item(withTitle: "Tools")?.submenu)
+        let paint = try XCTUnwrap(tools.item(withTitle: "Paint"))
+        XCTAssertNil(WorkspaceToolCommand.pointer(.paint).disabledReason(in: session))
+        XCTAssertTrue(try XCTUnwrap(paint.target as? NSMenuItemValidation).validateMenuItem(paint))
+        XCTAssertTrue(NSApplication.shared.sendAction(try XCTUnwrap(paint.action), to: paint.target, from: paint))
+        XCTAssertFalse(session.isFlying)
+        XCTAssertEqual(session.selectedPointerTool, .paint)
+        XCTAssertEqual(editing.previewHistoryID, preview)
+        XCTAssertNotNil(editing.preview)
         await session.shutdown()
     }
 

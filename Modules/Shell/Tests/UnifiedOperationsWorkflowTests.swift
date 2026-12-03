@@ -12,6 +12,29 @@ import XCTest
 @testable import Shell
 
 @MainActor final class UnifiedOperationsWorkflowTests: XCTestCase {
+    func testSavedAnchorCanArmPasteBeforeAnAlignedDestinationIsPicked() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let anchor = BlockPosition(x: 1, y: 0, z: 1)
+        let stone = try XCTUnwrap(fixture.value.state(.zero))
+        let value = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(128, 1, 128), palette: [stone], indices: Array(repeating: 0, count: 128 * 128), objects: [])
+        let record = FragmentRecord(name: "Wide bridge", tags: [], anchor: anchor, clipboard: value)
+        let file = try FragmentLibrary.save(record, to: fixture.root.appendingPathComponent("saved"))
+        let item = FragmentItem(file: file, name: record.name, legacy: false)
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        session.pasteStructure(from: file, saved: item)
+        await session.workshop.waitUntilReady()
+        XCTAssertTrue(editing.isStamping, editing.statusModel.fileMessage)
+        let stamp = try XCTUnwrap(editing.placement.stamp)
+        XCTAssertEqual(stamp.anchor, anchor)
+        XCTAssertNoThrow(try stamp.edit(at: BlockPosition.zero, blocks: true, creatures: true))
+        XCTAssertThrowsError(try stamp.edit(at: BlockPosition.zero - anchor, blocks: true, creatures: true))
+        await session.shutdown()
+    }
+
     func testFileAndCardPasteShareDefaultsAndKeepExplicitSavedAnchorsAndTypedData() async throws {
         let fixture = try EditorFeedbackFixture()
         defer { fixture.remove() }

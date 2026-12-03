@@ -113,6 +113,9 @@ struct MapCanvas: View {
                         enabled: true, zoomOnly: !session.maps.shown,
                         click: { point, size, count, modifiers in
                             click(point, size: size, region: region, teleport: count > 1, extending: modifiers.contains(.shift), excluding: exclusions)
+                        },
+                        selection: { point, size, modifiers in
+                            prepareClick(point, size: size, region: region, teleport: false, extending: modifiers.contains(.shift), excluding: exclusions)
                         }, exclusions: inputExclusions, cursor: hovered == nil ? .crosshair : .pointingHand,
                         isCurrent: { MapPointerContext(session) == input },
                         pan: { drag in
@@ -204,18 +207,33 @@ struct MapCanvas: View {
     }
 
     func click(_ point: CGPoint, size: CGSize, region: MapViewRegion, teleport: Bool, extending: Bool = false, excluding exclusions: [CGRect] = []) {
-        guard MapInteraction.contains(point, size: size), !exclusions.contains(where: { $0.contains(point) }) else { return }
+        prepareClick(point, size: size, region: region, teleport: teleport, extending: extending, excluding: exclusions)?()
+    }
+
+    func prepareClick(
+        _ point: CGPoint, size: CGSize, region: MapViewRegion, teleport: Bool, extending: Bool = false, excluding exclusions: [CGRect] = []
+    ) -> (@MainActor () -> Void)? {
+        guard MapInteraction.contains(point, size: size), !exclusions.contains(where: { $0.contains(point) }) else { return nil }
         if teleport { session.maps.cancelPicking() }
-        guard let frame = presentedFrame, acceptsPicking(frame) else { return }
+        guard let frame = presentedFrame, acceptsPicking(frame) else { return nil }
+        let action: @MainActor () -> Void
         if let hit = MapMarkerLayout.hit(point, markers: visibleMarkers(frame, region: region, size: size)) {
-            if teleport { session.teleportMapEntity(hit) } else { session.selectMapEntity(hit) }
-            return
+            action = { if teleport { session.teleportMapEntity(hit) } else { session.selectMapEntity(hit) } }
+        } else {
+            guard let unit = terrainCoordinates(at: point, size: size, region: region, frame: frame) else { return nil }
+            let exact = frame.exactPosition(x: unit.x, z: unit.y)
+            let world = region.position(SIMD2(point.x / size.width, point.y / size.height))
+            guard let position = exact ?? BlockPosition.containingIfValid(world) else { return nil }
+            action = {
+                session.mapClick(position, teleport: teleport, exact: exact != nil, projection: projection, extending: extending, geometry: frame.geometry)
+            }
         }
-        guard let unit = terrainCoordinates(at: point, size: size, region: region, frame: frame) else { return }
-        let exact = frame.exactPosition(x: unit.x, z: unit.y)
-        let world = region.position(SIMD2(point.x / size.width, point.y / size.height))
-        guard let position = exact ?? BlockPosition.containingIfValid(world) else { return }
-        session.mapClick(position, teleport: teleport, exact: exact != nil, projection: projection, extending: extending, geometry: frame.geometry)
+        if !teleport { session.maps.cancelPicking() }
+        let input = MapPointerContext(session)
+        return {
+            guard MapPointerContext(session) == input, session.canMoveCameraFromMap, acceptsPicking(frame) else { return }
+            action()
+        }
     }
 
     private func acceptsPicking(_ frame: MapFrame) -> Bool {

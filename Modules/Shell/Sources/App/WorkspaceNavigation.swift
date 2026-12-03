@@ -45,10 +45,7 @@ enum WorkspaceCommand: CaseIterable, Hashable {
             if session.isFlying { return "Return to Cursor to use selection actions" }
             return session.selectionActionsTarget == nil ? "Use Select to choose a block, region or entity in the scene first" : nil
         case .structure: return session.isolateWorkspaceUnavailable
-        case .findObjects:
-            if session.sheet != nil { return "Close the current dialog before changing editor mode" }
-            if editing.busy || editing.fileBusy { return "Wait for the current edit or file operation to finish" }
-            return nil
+        case .findObjects: return session.editorModeUnavailable()
         case .players: return session.players.world == nil ? "Saved player profiles are available in world documents" : nil
         case .editData:
             if editing.busy || editing.fileBusy { return "Wait for the current edit or file operation to finish" }
@@ -175,13 +172,20 @@ extension DocumentSession {
         canChangeEditorMode(from: nil)
     }
     func canChangeEditorMode(from expectedSheet: WorkspaceSheet?) -> Bool {
-        commandContext == .document && canNavigateWorkspace && workshop.documentCommandRestriction == nil && sheet == expectedSheet && editing?.busy == false
-            && editing?.fileBusy == false
+        editorModeUnavailable(from: expectedSheet) == nil
+    }
+
+    func editorModeUnavailable(from expectedSheet: WorkspaceSheet? = nil, closingStructureCollection: Bool = false) -> String? {
+        if application.resourcesChanging { return "Wait for textures and models to finish updating" }
+        if commandContext == .jigsaw { return "Jigsaw is view only" }
+        if !closingStructureCollection, let restriction = workshop.documentCommandRestriction { return restriction }
+        guard canNavigateWorkspace, let editing, !editing.retired else { return "Open an active world or structure first" }
+        if sheet != expectedSheet { return "Close the current dialog before changing editor mode" }
+        return editing.busy || editing.fileBusy ? "Wait for the current edit or file operation to finish" : nil
     }
 
     func choosePointerTool(_ tool: PointerTool) {
         guard canChangeEditorMode, let editing else { return }
-        if commandContext == .jigsaw { return }
         defer { toolControlsShown = true }
         revealSidePanels()
         if case .scene = destination, !workshop.capturingIsolation, selectedPointerTool == tool {

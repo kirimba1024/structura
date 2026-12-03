@@ -177,6 +177,39 @@ import XCTest
         XCTAssertThrowsError(try FileDiscovery.scan(folder, kind: .structure, check: { throw CancellationError() }))
     }
 
+    func testFileFindMatchesDisplayedNamesAndPathsBeforeTheLimitAndPrioritizesTheChosenFolder() throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        let root = try XCTUnwrap(FileDiscovery.scope(fixture.root))
+        let chosen = root.appendingPathComponent("Chosen")
+        let world = chosen.appendingPathComponent("Bridge World")
+        let marker = world.appendingPathComponent("level.dat")
+        try FileManager.default.createDirectory(at: world, withIntermediateDirectories: true)
+        try Data([0]).write(to: marker)
+        let other = try (0..<200).map { index in
+            let folder = root.appendingPathComponent("Other \(index)")
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            let level = folder.appendingPathComponent("level.dat")
+            try Data([0]).write(to: level)
+            return level
+        }
+        let paths = other + [marker]
+        let displayedPath = world.standardizedFileURL.path
+        let indexed = try FileDiscovery.indexedResults(paths, in: [root], kind: .world, text: "Bridge World", check: {})
+        XCTAssertEqual(indexed.matches.map(\.url.path), [displayedPath])
+        XCTAssertFalse(indexed.limited)
+        let direct = try FileDiscovery.scan(root, kind: .world, text: "Chosen/Bridge", check: {})
+        XCTAssertEqual(direct.matches.map(\.url.path), [displayedPath])
+        XCTAssertFalse(direct.limited)
+        XCTAssertEqual(FileDiscovery.merge([indexed.matches, direct.matches]).matches.map(\.url.path), [displayedPath])
+        let defaultResults = try FileDiscovery.indexedResults(other, in: [root], kind: .world, text: "", check: {})
+        XCTAssertEqual(defaultResults.matches.count, 200)
+        let merged = FileDiscovery.merge([defaultResults.matches, direct.matches], preferredFolder: chosen)
+        XCTAssertEqual(merged.matches.count, 200)
+        XCTAssertEqual(merged.matches.first?.url.path, displayedPath)
+        XCTAssertTrue(merged.limited)
+    }
+
     func testWorldCatalogKeepsShortcutsWhenSavesCannotBeReadAndRecoversOnRefresh() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("World catalog " + UUID().uuidString)
         let saves = root.appendingPathComponent("saves")

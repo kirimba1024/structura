@@ -1829,8 +1829,13 @@ struct TerrainRequestGate {
     }
 
     var availableClipboard: BlockClipboard? {
-        if let shared = application.clipboard, clipboardID != shared.id { return shared.value }
+        if let shared = clipboardToAdopt { return shared.value }
         return editing?.clipboard ?? application.clipboard?.value
+    }
+
+    var clipboardToAdopt: ClipboardSnapshot? {
+        guard let shared = application.clipboard, clipboardID != shared.id else { return nil }
+        return shared
     }
 
     var originalClipboardPasteUnavailable: String? {
@@ -1845,7 +1850,7 @@ struct TerrainRequestGate {
     }
 
     func adoptClipboard() {
-        guard let editing, let shared = application.clipboard, clipboardID != shared.id else { return }
+        guard let editing, let shared = clipboardToAdopt else { return }
         editing.retainClipboard(shared.value)
         editing.clipboardAnchor = shared.anchor
         clipboardID = shared.id

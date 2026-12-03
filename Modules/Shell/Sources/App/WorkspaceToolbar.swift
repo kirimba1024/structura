@@ -100,7 +100,8 @@ enum WorkspaceToolCommand: Hashable {
     @MainActor func disabledReason(in session: DocumentSession) -> String? {
         switch self {
         case .fly: session.flyUnavailable
-        case .pointer, .search: WorkspaceCommand.findObjects.disabledReason(in: session)
+        case .pointer: session.editorModeUnavailable()
+        case .search: WorkspaceCommand.findObjects.disabledReason(in: session)
         case .wiki: session.wikiUnavailable
         case .bounds:
             session.editing?.structureBoundsUnavailable ?? (session.editing?.preview != nil ? "Apply or cancel the current preview first" : nil)

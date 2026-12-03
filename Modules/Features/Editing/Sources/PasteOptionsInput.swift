@@ -28,9 +28,9 @@ package struct PasteOptionsInput: Equatable, Sendable {
 
     func prepare(
         _ original: PlacementPlan, anchor originalAnchor: BlockPosition, followsCursor: Bool, preservingEntityPosition: Bool,
-        allowed: [String: [String: Set<String>]], check: @Sendable () throws -> Void
+        validatingPosition: Bool, allowed: [String: [String: Set<String>]], check: @Sendable () throws -> Void
     ) throws -> (plan: PlacementPlan, stamp: StampPlacement, anchor: BlockPosition) {
-        var plan = try options.applying(to: original)
+        var plan = try options.applying(to: original, validatingPosition: false)
         var anchor = originalAnchor
         for step in transforms {
             try check()
@@ -42,10 +42,13 @@ package struct PasteOptionsInput: Equatable, Sendable {
         }
         if plan.needsContents { plan = try plan.transformed(allowed: allowed, check: check) }
         if preservingEntityPosition, plan.isEntityOnly { plan = try plan.movingEntity(to: original.position) }
-        _ = try EditProposal.placement(plan).validatedEdits()
         let stamp = StampPlacement(
             content: plan.content, anchor: anchor, predicate: plan.predicate, includeAir: plan.includeAir, label: plan.label)
-        _ = try stamp.edit(at: plan.origin, blocks: blocks, creatures: creatures)
+        if validatingPosition {
+            _ = try EditProposal.placement(plan).validatedEdits()
+        } else {
+            try stamp.validateFootprint(blocks: plan.blocks, creatures: plan.creatures, copies: plan.repeatCount)
+        }
         return (plan, stamp, anchor)
     }
 }
@@ -128,6 +131,7 @@ extension EditingSession {
         }
         let current = target.source == .placement ? preview?.placement : nil
         let hadPreview = current != nil
+        let validatingPosition = hadPreview && !placement.awaitingTarget
         let originalAnchor = target.source == .clipboard ? clipboardAnchor : placementAnchor
         let content = target.source == .placement ? placement.stamp?.content ?? PlacementContent(value) : PlacementContent(value)
         let original = current ?? PlacementPlan(content: content, origin: (cornerA ?? virtualStructure?.origin ?? .zero) - originalAnchor)
@@ -136,11 +140,12 @@ extension EditingSession {
         let virtual = virtualStructure?.id
         let allowed = allowedStates
         let files = files
-        _ = try input.options.applying(to: original)
+        _ = try input.options.applying(to: original, validatingPosition: false)
         prepareAction("Preparing paste options") { _, _ in
             try await files.runCancellable { check in
                 try input.prepare(
-                    original, anchor: originalAnchor, followsCursor: followsCursor, preservingEntityPosition: hadPreview, allowed: allowed, check: check)
+                    original, anchor: originalAnchor, followsCursor: followsCursor, preservingEntityPosition: hadPreview,
+                    validatingPosition: validatingPosition, allowed: allowed, check: check)
             }
         } receive: { [self] plan, stamp, anchor in
             guard !retired, accept(), pasteOptionsTarget(for: target.source) == target, documentRevision == revision, virtualStructure?.id == virtual else {
@@ -162,10 +167,12 @@ extension EditingSession {
             if hadPreview || input.options.copies > 1 {
                 placement.stamp = stamp
                 brushModel.pointerTool = .paint
-                replacePreview(.placement(plan), accepting: previewDataInput)
+                placement.anchor = anchor
+                placement.awaitingTarget = !validatingPosition
                 placement.followsCursor = followsCursor
+                replacePreview(.placement(plan), accepting: previewDataInput)
             } else {
-                installStamp(stamp)
+                installStamp(stamp, blocks: input.blocks, creatures: input.creatures)
             }
             placement.options = input.options
             placement.spacing = input.spacing

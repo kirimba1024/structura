@@ -340,6 +340,68 @@ import XCTest
         XCTAssertEqual(clicks, 1)
     }
 
+    func testNativeMapClickSelectsAfterTheIntervalAndDoubleClickKeepsTheSceneTool() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let editing = try XCTUnwrap(session.editing)
+        session.openMap(.top)
+        session.maps.creatures = .off
+        var frame = self.frame(documentRevision: await editing.document.revision)
+        frame.known?[1] = 0
+        let canvas = MapCanvas(session: session, frame: frame, image: nil, projection: .top, usesMetal: false)
+        let input = MapScrollInput.Control(frame: CGRect(x: 0, y: 0, width: 160, height: 160))
+        func configure() {
+            let context = MapPointerContext(session)
+            input.isCurrent = { context == MapPointerContext(session) }
+            input.selection = { point, size, modifiers in
+                canvas.prepareClick(point, size: size, region: frame.region, teleport: false, extending: modifiers.contains(.shift))
+            }
+            input.click = { point, size, count, modifiers in
+                canvas.click(point, size: size, region: frame.region, teleport: count > 1, extending: modifiers.contains(.shift))
+            }
+        }
+        let hit = CGPoint(x: 20, y: 20)
+        func click(_ count: Int, at point: CGPoint) throws {
+            for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
+                let event = try XCTUnwrap(
+                    NSEvent.mouseEvent(
+                        with: type, location: .zero, modifierFlags: [], timestamp: 1, windowNumber: 0, context: nil, eventNumber: count, clickCount: count,
+                        pressure: 0))
+                input.mouseEvent(event, at: point)
+            }
+        }
+        configure()
+        let original = editing.selectionModel.snapshot
+        try click(1, at: hit)
+        XCTAssertEqual(editing.selectionModel.snapshot, original)
+        await input.waitForSelection()
+        await editing.waitForSelection()
+        XCTAssertEqual(editing.cornerA, .init(x: 0, y: 15, z: 0))
+
+        session.choosePointerTool(.paint)
+        session.openMap(.top)
+        configure()
+        let before = editing.selectionModel.snapshot
+        let camera = session.camera.position
+        try click(1, at: hit)
+        try click(2, at: CGPoint(x: 60, y: 20))
+        await input.waitForSelection()
+        XCTAssertTrue(session.maps.shown)
+        XCTAssertEqual(editing.selectionModel.snapshot, before)
+        XCTAssertEqual(session.camera.position, camera)
+
+        try click(1, at: hit)
+        try click(2, at: hit)
+        await input.waitForSelection()
+        XCTAssertEqual(editing.selectionModel.snapshot, before)
+        XCTAssertEqual(session.camera.position, SIMD3(0.5, 17, 0.5))
+        XCTAssertTrue(session.showsScene)
+        XCTAssertEqual(session.selectedPointerTool, .paint)
+        await session.shutdown()
+    }
+
     func testMapClickAndPanShareOwnershipAndPanCommitsTheReleasePoint() throws {
         let input = MapScrollInput.Control(frame: CGRect(x: 0, y: 0, width: 200, height: 100))
         input.exclusions = [CGRect(x: 160, y: 0, width: 40, height: 40)]

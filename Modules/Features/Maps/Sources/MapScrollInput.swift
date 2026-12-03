@@ -1,9 +1,12 @@
 import AppKit
+import Concurrency
 import Meshing
 import PixelUI
 import SwiftUI
 
 package struct MapScrollInput: NSViewRepresentable {
+    package typealias Selection = @MainActor (CGPoint, CGSize, NSEvent.ModifierFlags) -> (@MainActor () -> Void)?
+
     package enum Drag {
         case changed(CGSize)
         case ended(CGSize)
@@ -15,6 +18,7 @@ package struct MapScrollInput: NSViewRepresentable {
     package var exclusions: [CGRect] = []
     package var cursor: NSCursor?
     package var click: (@MainActor (CGPoint, CGSize, Int, NSEvent.ModifierFlags) -> Void)? = nil
+    package var selection: Selection? = nil
     package var pan: (@MainActor (Drag) -> Void)? = nil
     private let isCurrent: @MainActor () -> Bool
     package let receive: @MainActor (MapScrollMotion, CGPoint, CGSize) -> Void
@@ -24,11 +28,12 @@ package struct MapScrollInput: NSViewRepresentable {
     package func updateNSView(_ view: Control, context: Context) {
         let selectedCursor = cursor ?? (click == nil ? .openHand : .crosshair)
         let changed = view.enabled != enabled || view.exclusions != exclusions || view.mapCursor !== selectedCursor
-        if !enabled { view.cancelPointerGesture() }
+        if !enabled || !view.isCurrent() { view.cancelPointerGesture() }
         view.enabled = enabled
         view.zoomOnly = zoomOnly
         view.exclusions = exclusions
         view.click = click
+        view.selection = selection
         view.pan = pan
         view.isCurrent = isCurrent
         view.receive = receive
@@ -43,10 +48,12 @@ package struct MapScrollInput: NSViewRepresentable {
         package var zoomOnly = false
         package var exclusions: [CGRect] = []
         package var click: (@MainActor (CGPoint, CGSize, Int, NSEvent.ModifierFlags) -> Void)?
+        package var selection: Selection?
         package var pan: (@MainActor (Drag) -> Void)?
         package var isCurrent: @MainActor () -> Bool = { true }
         package var receive: (@MainActor (MapScrollMotion, CGPoint, CGSize) -> Void)?
         private let pointerLifetime = PointerGestureLifetime()
+        private let pendingSelection = LatestTask()
         private var monitor: Any?
         private var press: (point: CGPoint, isCurrent: @MainActor () -> Bool)?
         private var dragging = false
@@ -121,7 +128,7 @@ package struct MapScrollInput: NSViewRepresentable {
         }
 
         package func mouseEvent(_ event: NSEvent, at point: CGPoint) {
-            guard click != nil || pan != nil else { return }
+            guard click != nil || selection != nil || pan != nil else { return }
             if event.type == .leftMouseDown { cancelPointerGesture() }
             guard isCurrent(), press?.isCurrent() != false else {
                 cancelPointerGesture()
@@ -146,11 +153,27 @@ package struct MapScrollInput: NSViewRepresentable {
                     window?.invalidateCursorRects(for: self)
                     (accepts(point) ? mapCursor : NSCursor.arrow).set()
                 } else if MapInteraction.isClick(from: start, to: point), accepts(point) {
-                    click?(point, bounds.size, event.clickCount, event.modifierFlags)
+                    if event.clickCount == 1, let selection {
+                        if let accept = selection(point, bounds.size, event.modifierFlags) { deferSelection(accept) }
+                    } else {
+                        click?(point, bounds.size, event.clickCount, event.modifierFlags)
+                    }
                 }
             default: break
             }
         }
+
+        private func deferSelection(_ accept: @escaping @MainActor () -> Void) {
+            let current = isCurrent
+            let deadline = ContinuousClock.now + .seconds(NSEvent.doubleClickInterval)
+            pendingSelection.start { [weak self] ticket in
+                do { try await Task.sleep(until: deadline, clock: .continuous) } catch { return }
+                guard let self, pendingSelection.accepts(ticket), current(), isCurrent() else { return }
+                accept()
+            }
+        }
+
+        package func waitForSelection() async { await pendingSelection.wait() }
 
         private func accepts(_ point: CGPoint) -> Bool {
             MapInteraction.contains(point, size: bounds.size)
@@ -165,6 +188,7 @@ package struct MapScrollInput: NSViewRepresentable {
         }
 
         func cancelPointerGesture() {
+            pendingSelection.cancel()
             press = nil
             guard dragging else { return }
             dragging = false
@@ -174,13 +198,15 @@ package struct MapScrollInput: NSViewRepresentable {
         }
     }
     package init(
-        enabled: Bool, zoomOnly: Bool = false, click: (@MainActor (CGPoint, CGSize, Int, NSEvent.ModifierFlags) -> Void)? = nil, exclusions: [CGRect] = [],
+        enabled: Bool, zoomOnly: Bool = false, click: (@MainActor (CGPoint, CGSize, Int, NSEvent.ModifierFlags) -> Void)? = nil, selection: Selection? = nil,
+        exclusions: [CGRect] = [],
         cursor: NSCursor? = nil, isCurrent: @escaping @MainActor () -> Bool = { true }, pan: (@MainActor (Drag) -> Void)? = nil,
         receive: @escaping @MainActor (MapScrollMotion, CGPoint, CGSize) -> Void
     ) {
         self.enabled = enabled
         self.zoomOnly = zoomOnly
         self.click = click
+        self.selection = selection
         self.pan = pan
         self.isCurrent = isCurrent
         self.exclusions = exclusions

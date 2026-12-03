@@ -644,40 +644,62 @@ import WorldModel
         return destination
     }
 
+    var placeInDocumentUnavailable: String? {
+        if busy { return "Wait for the structure operation to finish" }
+        guard let child = activeEditor, child.isIsolatedWorkspace, let destination = isolationReturnDocument else {
+            return "Open a structure in Isolate and a destination document first"
+        }
+        return placeRestriction(from: child, in: destination)
+    }
+
+    private func placeRestriction(from child: DocumentSession, in destination: DocumentSession) -> String? {
+        guard let source = child.editing, source.structure != nil, let target = destination.editing, destination !== child,
+            destination.commandContext == .document, !isolationReturnsToJigsaw
+        else { return "Open an editable destination before placing the structure" }
+        guard child.canChangeEditorMode, destination.canChangeEditorMode else {
+            return "Finish the current operation or close the dialog before placing the structure"
+        }
+        if source.preview != nil || source.brushModel.strokeActive || source.placement.drawingStructureStroke || source.pendingBrushGestures > 0
+            || source.objectModel.dataInput.isDirty
+        {
+            return "Apply or cancel the structure's current edit before placing it"
+        }
+        if target.preview != nil || target.brushModel.strokeActive || target.placement.drawingStructureStroke || target.pendingBrushGestures > 0
+            || target.objectModel.dataInput.isDirty || destination.entityTransform.hasPlayerPreview
+        {
+            return "Apply or cancel the destination's current edit before placing the structure"
+        }
+        return nil
+    }
+
     func placeInDocument() async throws {
-        guard !busy, let child = editor, child.isIsolatedWorkspace, let parent = isolationReturnDocument, let source = child.editing,
-            let target = parent.editing,
-            parent.canChangeEditorMode, child.canChangeEditorMode
-        else { return }
-        guard source.preview == nil, !source.brushModel.strokeActive, !source.objectModel.dataInput.isDirty else {
-            throw WorldError.invalid("Apply the structure's pending changes before placing it")
-        }
-        guard target.preview == nil, !target.brushModel.strokeActive, !parent.entityTransform.hasPlayerPreview else {
-            throw WorldError.invalid("Apply or cancel the destination preview before placing the structure")
-        }
-        let navigation = parent.workspaceRevision
+        if let reason = placeInDocumentUnavailable { throw WorldError.invalid(reason) }
+        guard let child = activeEditor, let destination = isolationReturnDocument, let source = child.editing, let structure = source.structure,
+            let target = destination.editing
+        else { throw CancellationError() }
+        let navigation = destination.workspaceRevision
         let sourceNavigation = child.workspaceRevision
-        let wasActive = active
         busy = true
         defer { busy = false }
-        guard let structure = source.structure else { return }
         let snapshot = await source.document.snapshot()
-        let captured = try await files.run { try structure.capture(snapshot) }
+        let stamp = try await files.runCancellable { check in
+            try check()
+            let captured = try structure.capture(snapshot)
+            let anchor = captured.isEntityOnly ? BlockPosition.zero : BlockPosition(x: captured.size.x / 2, y: 0, z: captured.size.z / 2)
+            try check()
+            return try StampPlacement.prepareCopy(captured, blocks: true, creatures: true, anchor: anchor)
+        }
         let revision = await source.document.revision
         try Task.checkCancellation()
-        guard parent.editing === target, editor === child, child.editing === source, parent.canNavigateWorkspace, child.canNavigateWorkspace,
-            parent.sheet == nil, child.sheet == nil,
-            parent.workspaceRevision == navigation, child.workspaceRevision == sourceNavigation, active == wasActive
+        guard destination.editing === target, activeEditor === child, child.editing === source, isolationReturnDocument === destination,
+            destination.workspaceRevision == navigation, child.workspaceRevision == sourceNavigation
         else { throw CancellationError() }
-        guard revision == snapshot.revision, !source.busy, !source.fileBusy, !source.objectModel.dataInput.isDirty, source.preview == nil,
-            !source.brushModel.strokeActive
-        else { throw WorldError.invalid("The structure changed while preparing placement. Try again with the current result.") }
-        guard !target.busy, !target.fileBusy, target.preview == nil, !target.brushModel.strokeActive, !parent.entityTransform.hasPlayerPreview else {
-            throw WorldError.invalid("Apply or cancel the destination preview before placing the structure")
+        guard revision == snapshot.revision else {
+            throw WorldError.invalid("The structure changed while preparing placement. Try again with the current result.")
         }
+        if let reason = placeRestriction(from: child, in: destination) { throw WorldError.invalid(reason) }
         returnToDocument()
-        let anchor = captured.isEntityOnly ? BlockPosition.zero : BlockPosition(x: captured.size.x / 2, y: 0, z: captured.size.z / 2)
-        try parent.placeCopy(captured, blocks: true, creatures: true, anchor: anchor)
+        try destination.placeCopy(stamp, blocks: true, creatures: true)
     }
 
     func close(_ document: DocumentSession? = nil) async {

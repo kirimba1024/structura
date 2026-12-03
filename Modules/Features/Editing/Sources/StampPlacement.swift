@@ -43,6 +43,20 @@ package struct StampPlacement: Sendable {
         try edit(clipboard, at: origin, blocks: blocks, creatures: creatures)
     }
 
+    func validateFootprint(blocks: Bool, creatures: Bool, copies: Int = 1) throws {
+        if copies > 1, blocks, !isEntityOnly, clipboard.indices.count > EditLimits.cells / copies {
+            throw WorldError.invalid("One action supports up to \(EditLimits.cells.formatted()) blocks")
+        }
+        let aligned = BlockPosition(x: 0, y: CoordinateLimits.height.lowerBound, z: 0)
+        _ = try edit(at: aligned, blocks: blocks, creatures: creatures)
+    }
+
+    package static func prepareCopy(_ value: BlockClipboard, blocks: Bool, creatures: Bool, anchor: BlockPosition) throws -> Self {
+        let stamp = Self(clipboard: value, anchor: anchor, predicate: .any, includeAir: true, label: "Place")
+        try stamp.validateFootprint(blocks: blocks, creatures: creatures)
+        return stamp
+    }
+
     private func edit(
         _ clipboard: BlockClipboard, at origin: BlockPosition, blocks: Bool, creatures: Bool, preserveEntityIDs: Bool = false
     ) throws -> RegionEdit {

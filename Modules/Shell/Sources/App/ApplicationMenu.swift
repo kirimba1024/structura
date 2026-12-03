@@ -284,12 +284,12 @@ import Voxel
                 let target = session.workshop.isolationReturnDocument?.editing
                 add(
                     target?.structure != nil ? "Place in source" : "Place in world", to: menu,
-                    enabled: session.canChangeEditorMode && !session.workshop.busy && target != nil && target?.preview == nil
-                        && target?.brushModel.strokeActive == false,
-                    disabledReason: "Finish pending edits in the structure and destination before placing a copy"
+                    enabled: session.workshop.placeInDocumentUnavailable == nil, disabledReason: session.workshop.placeInDocumentUnavailable
                 ) {
                     Task {
-                        do { try await session.workshop.placeInDocument() } catch { session.issues.report(error.localizedDescription) }
+                        do { try await session.workshop.placeInDocument() } catch is CancellationError {} catch {
+                            session.editing?.fail(error, "Place")
+                        }
                     }
                 }
             }
@@ -353,17 +353,13 @@ import Voxel
     private func tools(_ menu: NSMenu) {
         let session = session
         if session.commandContext == .jigsaw { return }
-        let editing = session.editing
         for tool in PointerTool.allCases {
+            let command = WorkspaceToolCommand.pointer(tool)
             add(
-                tool.rawValue, to: menu, enabled: editing != nil && editing?.preview == nil && editing?.busy == false,
-                checked: editing != nil && session.selectedPointerTool == tool
+                command.title, to: menu, enabled: command.disabledReason(in: session) == nil,
+                disabledReason: command.disabledReason(in: session), checked: command.selected(in: session)
             ) {
-                if session.isIsolatedWorkspace {
-                    session.chooseIsolateTool(tool)
-                } else {
-                    session.choosePointerTool(tool)
-                }
+                session.choosePointerTool(tool)
             }
         }
     }

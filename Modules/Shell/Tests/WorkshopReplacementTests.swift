@@ -12,6 +12,32 @@ import XCTest
 @testable import Shell
 
 @MainActor final class WorkshopReplacementTests: XCTestCase {
+    func testRejectedPlaceKeepsIsolateAndSourceTool() async throws {
+        let fixture = try EditorFeedbackFixture()
+        defer { fixture.remove() }
+        await fixture.open()
+        let session = fixture.session
+        let file = fixture.root.appendingPathComponent("wide.nbt")
+        let stone = try XCTUnwrap(fixture.value.state(.zero))
+        let value = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(129, 1, 129), palette: [stone], indices: Array(repeating: 0, count: 129 * 129), objects: [])
+        try StructureFormat.write(value, to: file)
+        try await session.workshop.openForEditing(file)
+        let child = try XCTUnwrap(session.workshop.activeEditor)
+        child.choosePointerTool(.erase)
+        XCTAssertNil(session.workshop.placeInDocumentUnavailable)
+        do {
+            try await session.workshop.placeInDocument()
+            XCTFail("The structure cannot fit within 64 chunk columns")
+        } catch {
+            XCTAssertTrue(error.localizedDescription.contains("81 chunk columns"), error.localizedDescription)
+        }
+        XCTAssertTrue(session.workshop.activeEditor === child)
+        XCTAssertEqual(child.selectedPointerTool, .erase)
+        XCTAssertFalse(try XCTUnwrap(session.editing).isStamping)
+        await session.shutdown()
+    }
+
     func testFailedOpeningKeepsTheExistingDraftWithoutAskingToDiscardIt() async throws {
         let fixture = try WorkshopReplacementFixture()
         defer { fixture.remove() }

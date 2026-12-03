@@ -39,17 +39,18 @@ extension EditingSession {
         guard !retired, !busy, !fileBusy, preview == nil, !brushModel.strokeActive else {
             throw WorldError.invalid("Apply or cancel the current action before placing an individual")
         }
+        if stamping {
+            let stamp = try StampPlacement.prepareCopy(value, blocks: blocks, creatures: creatures, anchor: anchor)
+            blockTransform.cancel()
+            installStamp(stamp, blocks: blocks, creatures: creatures)
+            return
+        }
         let origin = (cornerA ?? documentBounds?.lower ?? .zero) - anchor
         let proposal = EditProposal.placement(PlacementPlan(clipboard: value, origin: origin, blocks: blocks, creatures: creatures, label: "Place"))
         _ = try proposal.validatedEdits()
         placement.stopStamping()
         blockTransform.cancel()
         _ = placement.setContents(blocks: blocks, creatures: creatures)
-        if stamping {
-            try preparePlacement(
-                stamping: true, followCursor: true, defaultContents: false, label: "Place", source: value, anchor: anchor, rememberingOptions: false)
-            return
-        }
         placement.anchor = anchor
         replacePreview(proposal, accepting: previewDataInput)
         placement.followsCursor = true
