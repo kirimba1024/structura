@@ -15,6 +15,44 @@ package struct StructureGeneration: Sendable {
     package var size: SIMD3<Int> { bounds.dimensions }
     package var sourceOffset: BlockPosition { .zero - bounds.lower }
 
+    package struct ContextRead: Sendable {
+        package let profile: GenerationProfile
+        package let bounds: BlockSelection
+        let offset: BlockPosition
+        let exteriorIsAir: Bool
+
+        package func environment(_ capture: BlockClipboard, for layout: StructureGeneration, check: @Sendable () throws -> Void) throws -> GenerationEnvironment
+        {
+            try layout.environment(containing: capture, at: offset, exteriorIsAir: exteriorIsAir, check: check)
+        }
+    }
+
+    package static func contextRead(
+        for selection: BlockSelection, in structureBounds: BlockSelection?, generator: StructureGenerator, profile: GenerationProfile
+    ) throws -> ContextRead {
+        try selection.validateEdit()
+        let profile = try profile.applicable(to: generator)
+        let context = try contextBounds(for: selection.dimensions, profile: profile)
+        let region = BlockSelection(selection.lower + context.lower, selection.lower + context.upper)
+        let bounds: BlockSelection
+        if let structureBounds {
+            let lower = BlockPosition(
+                x: max(region.lower.x, structureBounds.lower.x), y: max(region.lower.y, structureBounds.lower.y),
+                z: max(region.lower.z, structureBounds.lower.z))
+            let upper = BlockPosition(
+                x: min(region.upper.x, structureBounds.upper.x), y: min(region.upper.y, structureBounds.upper.y),
+                z: min(region.upper.z, structureBounds.upper.z))
+            guard lower.x <= upper.x, lower.y <= upper.y, lower.z <= upper.z else {
+                throw WorldError.invalid("Select part of the structure to generate around it")
+            }
+            bounds = BlockSelection(lower, upper)
+        } else {
+            bounds = region
+        }
+        try bounds.validateEdit()
+        return ContextRead(profile: profile, bounds: bounds, offset: bounds.lower - region.lower, exteriorIsAir: structureBounds != nil)
+    }
+
     package static func contextBounds(for sourceSize: SIMD3<Int>, profile: GenerationProfile) throws -> BlockSelection {
         try profile.validate()
         let margin = profile.margin

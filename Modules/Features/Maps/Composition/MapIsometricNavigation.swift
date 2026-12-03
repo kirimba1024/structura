@@ -27,8 +27,8 @@ import WorldModel
 
     func click(_ ray: BlockRay?, in session: DocumentSession, count: Int) {
         guard count > 1 else { return }
-        guard let ray, session.canNavigateWorkspace, session.maps.shown, session.maps.mode == .isometric,
-            let editing = session.editing, !editing.busy, editing.preview == nil, !editing.brushModel.strokeActive,
+        guard let ray, session.canMoveCameraFromMap, session.maps.shown, session.maps.mode == .isometric,
+            let editing = session.editing,
             let bounds = session.maps.contents[.top]?.frame.geometry?.bounds,
             let distance = ray.distance(to: bounds.lower.vector, bounds.upper.vector + 1)
         else {
@@ -37,7 +37,8 @@ import WorldModel
         }
         let document = editing.document
         let maps = session.maps
-        let navigation = session.workspaceRevision
+        let input = MapPointerContext(session)
+        let region = presentedRegion
         let readColumn = readColumn
         var clipped = BlockRay(origin: ray.origin + ray.direction * (distance + 0.001), direction: ray.direction, bounds: bounds)
         clipped.includesFluids = true
@@ -53,9 +54,8 @@ import WorldModel
                 return await readColumn(maps, address).map { view.column($0) } ?? view.created[address].map { view.column($0) }
             }
             let revision = await document.revision
-            guard let point, let session, self.work.accepts(ticket), session.editing === editing, session.canNavigateWorkspace,
-                session.workspaceRevision == navigation, session.maps.shown, session.maps.mode == .isometric,
-                revision == view.revision, !editing.busy, editing.preview == nil, !editing.brushModel.strokeActive
+            guard let point, let session, self.work.accepts(ticket), session.editing === editing, session.canMoveCameraFromMap,
+                MapPointerContext(session) == input, self.presentedRegion == region, revision == view.revision
             else { return }
             session.mapClick(point, teleport: true, exact: true, projection: .top)
         }

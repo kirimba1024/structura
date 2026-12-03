@@ -1,0 +1,859 @@
+{
+  "date": "2026-12-03",
+  "baseCommit": "96435d5e0261e4ce718dfc797394fa5896c8f2a7",
+  "scope": "Stock headless Structura runner, fixture-only writes, Metal texture rendering and GPU completion. Physical presentation and peak memory are outside the measurements.",
+  "debug": {
+    "command": "test --package-build-system native OpenReplacementTests ApplicationExitTests PlayerCloseTests PlayerSupportWorkflowTests SearchWorkspaceTests WorkshopReplacementTests QueuedSaveTests SaveTests SaveResponsivenessTests CommandAvailabilityTests PreparedClipboardWorkflowTests CopyContentOwnershipTests MapNavigationTests MapIsometricTests IsometricImageCacheTests FrameDeliveryContinuityTests EffectSceneContinuityTests BlockRotationWorkflowTests PatternExpansionTests LoadingStatusBarTests BatchGenerationPreservationTests GenerationCaptureReuseTests GenerationPreviewContinuityTests LegacyOpeningTests ModernWorldTests",
+    "pid": 227,
+    "head": "96435d5e0261e4ce718dfc797394fa5896c8f2a7",
+    "source_sha256": "4b335b51951a3fd66a3419a30a515000d5ec4bbd45ced3262c2fb4bfe96aaf07",
+    "sources_unchanged": true,
+    "status": "passed",
+    "seconds": 187.551,
+    "report": "build/dev/runs/20261203T093626.505470Z-d82818/run.json",
+    "steps": [
+      {
+        "name": "package-tests",
+        "status": "passed",
+        "pid": 242,
+        "seconds": 33.081,
+        "log": "build/dev/runs/20261203T093626.505470Z-d82818/package-tests.log",
+        "tests": {
+          "passedTests": 31,
+          "failedTests": 0,
+          "skippedTests": 0
+        }
+      },
+      {
+        "name": "tests",
+        "status": "passed",
+        "pid": 422,
+        "seconds": 153.971,
+        "log": "build/dev/runs/20261203T093626.505470Z-d82818/tests.log",
+        "tests": {
+          "passedTests": 198,
+          "failedTests": 0,
+          "skippedTests": 3
+        }
+      }
+    ]
+  },
+  "sanitizers": {
+    "finalRendering": {
+      "command": "test --asan MapIsometricTests IsometricImageCacheTests FrameDeliveryContinuityTests EffectSceneContinuityTests",
+      "pid": 1376,
+      "head": "96435d5e0261e4ce718dfc797394fa5896c8f2a7",
+      "source_sha256": "4b335b51951a3fd66a3419a30a515000d5ec4bbd45ced3262c2fb4bfe96aaf07",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 83.047,
+      "report": "build/dev/runs/20261203T093934.250417Z-71d1f1/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 1394,
+          "seconds": 82.556,
+          "log": "build/dev/runs/20261203T093934.250417Z-71d1f1/tests.log",
+          "tests": {
+            "passedTests": 25,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    },
+    "earlierWholeBlock": {
+      "command": "test --asan OpenReplacementTests WorkshopReplacementTests QueuedSaveTests CommandAvailabilityTests PreparedClipboardWorkflowTests MapNavigationTests MapIsometricTests IsometricImageCacheTests FrameDeliveryContinuityTests EffectSceneContinuityTests GenerationPreviewContinuityTests PlayerSupportWorkflowTests/testGoToDeathOpensTheSavedDimensionWithoutChangingTheProfile",
+      "pid": 95414,
+      "head": "96435d5e0261e4ce718dfc797394fa5896c8f2a7",
+      "source_sha256": "01bf382c8d01b692f1a6e107100bd720e8b7ef4ce07d0df1355fcfd94b352e9d",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 351.845,
+      "report": "build/dev/runs/20261203T091149.105293Z-225807/run.json",
+      "steps": [
+        {
+          "name": "tests",
+          "status": "passed",
+          "pid": 95424,
+          "seconds": 351.152,
+          "log": "build/dev/runs/20261203T091149.105293Z-225807/tests.log",
+          "tests": {
+            "passedTests": 80,
+            "failedTests": 0,
+            "skippedTests": 0
+          }
+        }
+      ]
+    }
+  },
+  "repositoryChecks": {
+    "command": "check --quick",
+    "pid": 3421,
+    "source_sha256": "4b335b51951a3fd66a3419a30a515000d5ec4bbd45ced3262c2fb4bfe96aaf07",
+    "sources_unchanged": true,
+    "status": "passed",
+    "seconds": 38.281,
+    "report": "build/dev/runs/20261203T095004.023550Z-a97f74/run.json",
+    "steps": [
+      {
+        "name": "repository-policy",
+        "status": "passed",
+        "pid": 3496,
+        "seconds": 0.031,
+        "log": "build/dev/runs/20261203T095004.023550Z-a97f74/repository-policy.log"
+      },
+      {
+        "name": "source-format",
+        "status": "passed",
+        "pid": 3499,
+        "seconds": 1.528,
+        "log": "build/dev/runs/20261203T095004.023550Z-a97f74/source-format.log"
+      },
+      {
+        "name": "architecture",
+        "status": "passed",
+        "pid": 3539,
+        "seconds": 7.942,
+        "log": "build/dev/runs/20261203T095004.023550Z-a97f74/architecture.log"
+      },
+      {
+        "name": "module-map",
+        "status": "passed",
+        "pid": 3547,
+        "seconds": 0.33,
+        "log": "build/dev/runs/20261203T095004.023550Z-a97f74/module-map.log"
+      },
+      {
+        "name": "tool-tests",
+        "status": "passed",
+        "pid": 3549,
+        "seconds": 28.185,
+        "log": "build/dev/runs/20261203T095004.023550Z-a97f74/tool-tests.log"
+      }
+    ]
+  },
+  "releaseArtifacts": {
+    "reference": {
+      "format": 1,
+      "xcode": "Xcode 27.2\nBuild version 27B52",
+      "source_sha256": "28861a28622888b384ae713816edc2937e4f6e080ca5bec398841353fc7e56c9",
+      "head": "96435d5e0261e4ce718dfc797394fa5896c8f2a7",
+      "build_report": "build/runs/20261203T083340.146203Z-9b7c0a/run.json",
+      "xctestrun": "StructuraPerformance_macosx27.2-arm64.xctestrun",
+      "products_sha256": "d53ff12cb630dbaa75e7fcd2b529be382c8a3a6561016286796856f65be47530",
+      "binary_uuids": [
+        "local-id-f81ff2ffe279"
+      ],
+      "symbol_uuids": [
+        "local-id-f81ff2ffe279"
+      ],
+      "artifact": "build/dev/operation-boundaries/reference/artifact.json",
+      "report": "build/dev/operation-boundaries/reference/build/runs/20261203T083340.146203Z-9b7c0a/run.json",
+      "build_pid": 89499,
+      "build_seconds": 412.617
+    },
+    "rejected": {
+      "format": 1,
+      "xcode": "Xcode 27.2\nBuild version 27B52",
+      "source_sha256": "01bf382c8d01b692f1a6e107100bd720e8b7ef4ce07d0df1355fcfd94b352e9d",
+      "head": "96435d5e0261e4ce718dfc797394fa5896c8f2a7",
+      "build_report": "build/runs/20261203T091803.605259Z-a4a95a/run.json",
+      "xctestrun": "StructuraPerformance_macosx27.2-arm64.xctestrun",
+      "products_sha256": "e7d97ac9ce863366e51297fe80fe03c24b3d9c2e5d22d67f5d435edc713e667f",
+      "binary_uuids": [
+        "local-id-308490f7a701"
+      ],
+      "symbol_uuids": [
+        "local-id-308490f7a701"
+      ],
+      "artifact": "build/dev/operation-boundaries/candidate/artifact.json",
+      "report": "build/dev/operation-boundaries/candidate/build/runs/20261203T091803.605259Z-a4a95a/run.json",
+      "build_pid": 97216,
+      "build_seconds": 364.529
+    },
+    "final": {
+      "format": 1,
+      "xcode": "Xcode 27.2\nBuild version 27B52",
+      "source_sha256": "4b335b51951a3fd66a3419a30a515000d5ec4bbd45ced3262c2fb4bfe96aaf07",
+      "head": "96435d5e0261e4ce718dfc797394fa5896c8f2a7",
+      "build_report": "build/runs/20261203T094057.972174Z-1bd87e/run.json",
+      "xctestrun": "StructuraPerformance_macosx27.2-arm64.xctestrun",
+      "products_sha256": "8c0a830835fd30dbad4cbd81f023b7b910f3d6a608cdc9a4cb08aab83e7485a0",
+      "binary_uuids": [
+        "local-id-9bb179d1635c"
+      ],
+      "symbol_uuids": [
+        "local-id-9bb179d1635c"
+      ],
+      "artifact": "build/dev/operation-boundaries/candidate-map/artifact.json",
+      "report": "build/dev/operation-boundaries/candidate-map/build/runs/20261203T094057.972174Z-1bd87e/run.json",
+      "build_pid": 1685,
+      "build_seconds": 220.917
+    }
+  },
+  "renderComparisons": {
+    "initial": {
+      "command": "perf alternate build/dev/operation-boundaries/reference build/dev/operation-boundaries/candidate --output build/dev/operation-boundaries/rendering --suite rendering",
+      "pid": 97691,
+      "status": "inconclusive",
+      "seconds": 128.858,
+      "source_sha256": "01bf382c8d01b692f1a6e107100bd720e8b7ef4ce07d0df1355fcfd94b352e9d",
+      "report": "build/dev/runs/20261203T092433.617280Z-14771d/run.json",
+      "process": 97701,
+      "log": "build/dev/runs/20261203T092433.617280Z-14771d/performance.log",
+      "comparison": {
+        "format": 3,
+        "status": "inconclusive",
+        "comparison": "alternating Release builds",
+        "memory_sampling": "Raw RSS/footprint before/after snapshots; operation peak is not measured",
+        "sources": {
+          "reference": "28861a28622888b384ae713816edc2937e4f6e080ca5bec398841353fc7e56c9",
+          "candidate": "01bf382c8d01b692f1a6e107100bd720e8b7ef4ce07d0df1355fcfd94b352e9d"
+        },
+        "schedule": "pairs.json"
+      },
+      "aggregate_report": "build/dev/operation-boundaries/rendering/comparison.json"
+    },
+    "rejectedHotPath": {
+      "command": "perf alternate build/dev/operation-boundaries/reference build/dev/operation-boundaries/candidate --output build/dev/operation-boundaries/rendering-precision --suite rendering --pairs 40 --repetitions 9",
+      "pid": 98448,
+      "status": "failed",
+      "seconds": 265.751,
+      "source_sha256": "01bf382c8d01b692f1a6e107100bd720e8b7ef4ce07d0df1355fcfd94b352e9d",
+      "report": "build/dev/runs/20261203T092756.625177Z-fbb6d4/run.json",
+      "process": 98458,
+      "log": "build/dev/runs/20261203T092756.625177Z-fbb6d4/performance.log",
+      "comparison": {
+        "format": 3,
+        "status": "regression",
+        "comparison": "alternating Release builds",
+        "scenarios": {
+          "render-entities-256x160": {
+            "status": "regression",
+            "metrics": {
+              "milliseconds": {
+                "status": "inconclusive",
+                "metric": "milliseconds",
+                "runs": 40,
+                "before_median": 4.066416673595086,
+                "after_median": 4.0821250004228204,
+                "change_interval_95": [
+                  -0.0014190249834208357,
+                  0.011259716904109762
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown"
+              },
+              "cpuMilliseconds": {
+                "status": "regression",
+                "metric": "cpuMilliseconds",
+                "runs": 40,
+                "before_median": 2.010499999999979,
+                "after_median": 2.020999999999958,
+                "change_interval_95": [
+                  0.000744416873544429,
+                  0.010211706102045248
+                ],
+                "allowed_change": 0,
+                "reason": "Confirmed slowdown exceeds the allowance",
+                "absolute_allowance": 0
+              },
+              "residentAfter": {
+                "status": "inconclusive",
+                "metric": "residentAfter",
+                "runs": 40,
+                "before_median": 238657536,
+                "after_median": 238657536,
+                "change_interval_95": [
+                  -0.000549035755953553,
+                  0.0005839115202308509
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              },
+              "footprintAfter": {
+                "status": "inconclusive",
+                "metric": "footprintAfter",
+                "runs": 40,
+                "before_median": 298558424,
+                "after_median": 298583012,
+                "change_interval_95": [
+                  -0.0004936760667632045,
+                  0.0006588036052550539
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              }
+            }
+          }
+        },
+        "memory_sampling": "Raw RSS/footprint before/after snapshots; operation peak is not measured",
+        "sources": {
+          "reference": "28861a28622888b384ae713816edc2937e4f6e080ca5bec398841353fc7e56c9",
+          "candidate": "01bf382c8d01b692f1a6e107100bd720e8b7ef4ce07d0df1355fcfd94b352e9d"
+        },
+        "schedule": "pairs.json"
+      },
+      "aggregate_report": "build/dev/operation-boundaries/rendering-precision/comparison.json"
+    },
+    "final": {
+      "command": "perf alternate build/dev/operation-boundaries/reference build/dev/operation-boundaries/candidate-map --output build/dev/operation-boundaries/rendering-map --suite rendering --pairs 40 --repetitions 9",
+      "pid": 1841,
+      "status": "inconclusive",
+      "seconds": 268.749,
+      "source_sha256": "4b335b51951a3fd66a3419a30a515000d5ec4bbd45ced3262c2fb4bfe96aaf07",
+      "report": "build/dev/runs/20261203T094511.448067Z-1cb98c/run.json",
+      "process": 1851,
+      "log": "build/dev/runs/20261203T094511.448067Z-1cb98c/performance.log",
+      "comparison": {
+        "format": 3,
+        "status": "inconclusive",
+        "comparison": "alternating Release builds",
+        "scenarios": {
+          "render-entities-256x160": {
+            "status": "inconclusive",
+            "metrics": {
+              "milliseconds": {
+                "status": "inconclusive",
+                "metric": "milliseconds",
+                "runs": 40,
+                "before_median": 4.096999982721172,
+                "after_median": 4.103270839550532,
+                "change_interval_95": [
+                  -0.003820027784123381,
+                  0.00808476200810837
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown"
+              },
+              "cpuMilliseconds": {
+                "status": "inconclusive",
+                "metric": "cpuMilliseconds",
+                "runs": 40,
+                "before_median": 2.0219999999999345,
+                "after_median": 2.0214999999999463,
+                "change_interval_95": [
+                  -0.0066584463624700385,
+                  0.006972111553789739
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              },
+              "residentAfter": {
+                "status": "inconclusive",
+                "metric": "residentAfter",
+                "runs": 40,
+                "before_median": 238632960,
+                "after_median": 238583808,
+                "change_interval_95": [
+                  -0.0007548723579468009,
+                  0.0005494505494505475
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              },
+              "footprintAfter": {
+                "status": "inconclusive",
+                "metric": "footprintAfter",
+                "runs": 40,
+                "before_median": 298558448,
+                "after_median": 298656752,
+                "change_interval_95": [
+                  -0.0002468387092332547,
+                  0.0009610335744481002
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              }
+            }
+          },
+          "render-entities-960x600": {
+            "status": "inconclusive",
+            "metrics": {
+              "milliseconds": {
+                "status": "inconclusive",
+                "metric": "milliseconds",
+                "runs": 40,
+                "before_median": 3.5412916768109426,
+                "after_median": 3.534458330250345,
+                "change_interval_95": [
+                  -0.004410976740190309,
+                  0.001649164649651924
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown"
+              },
+              "cpuMilliseconds": {
+                "status": "inconclusive",
+                "metric": "cpuMilliseconds",
+                "runs": 40,
+                "before_median": 1.9154999999999518,
+                "after_median": 1.9100000000000819,
+                "change_interval_95": [
+                  -0.005726184279004176,
+                  0.0015669887699361063
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              },
+              "residentAfter": {
+                "status": "inconclusive",
+                "metric": "residentAfter",
+                "runs": 40,
+                "before_median": 238649344,
+                "after_median": 238608384,
+                "change_interval_95": [
+                  -0.0006865302759851977,
+                  0.000618089416935641
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              },
+              "footprintAfter": {
+                "status": "inconclusive",
+                "metric": "footprintAfter",
+                "runs": 40,
+                "before_median": 303072240,
+                "after_median": 303178736,
+                "change_interval_95": [
+                  -0.00021623755469546424,
+                  0.0010003481865421548
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              }
+            }
+          },
+          "render-mixed-256x160": {
+            "status": "inconclusive",
+            "metrics": {
+              "milliseconds": {
+                "status": "inconclusive",
+                "metric": "milliseconds",
+                "runs": 40,
+                "before_median": 3.7900208408245817,
+                "after_median": 3.786895831581205,
+                "change_interval_95": [
+                  -0.009287684750698522,
+                  0.011867999200429136
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown"
+              },
+              "cpuMilliseconds": {
+                "status": "inconclusive",
+                "metric": "cpuMilliseconds",
+                "runs": 40,
+                "before_median": 2.142500000000041,
+                "after_median": 2.1415000000000646,
+                "change_interval_95": [
+                  -0.004191895668486878,
+                  0.006327630653865324
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              },
+              "residentAfter": {
+                "status": "inconclusive",
+                "metric": "residentAfter",
+                "runs": 40,
+                "before_median": 234094592,
+                "after_median": 234151936,
+                "change_interval_95": [
+                  -0.0005596753882748384,
+                  0.0007353456124379321
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              },
+              "footprintAfter": {
+                "status": "inconclusive",
+                "metric": "footprintAfter",
+                "runs": 40,
+                "before_median": 294183920,
+                "after_median": 294339544,
+                "change_interval_95": [
+                  -0.0002225976611561764,
+                  0.0009191145346532092
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              }
+            }
+          },
+          "render-mixed-960x600": {
+            "status": "inconclusive",
+            "metrics": {
+              "milliseconds": {
+                "status": "inconclusive",
+                "metric": "milliseconds",
+                "runs": 40,
+                "before_median": 3.0397083319257945,
+                "after_median": 3.029999992577359,
+                "change_interval_95": [
+                  -0.006512339245295595,
+                  0.0018421613822923177
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown"
+              },
+              "cpuMilliseconds": {
+                "status": "inconclusive",
+                "metric": "cpuMilliseconds",
+                "runs": 40,
+                "before_median": 1.97950000000003,
+                "after_median": 1.9780000000000655,
+                "change_interval_95": [
+                  -0.002521432173414939,
+                  0.0017685699847989067
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              },
+              "residentAfter": {
+                "status": "inconclusive",
+                "metric": "residentAfter",
+                "runs": 40,
+                "before_median": 234143744,
+                "after_median": 234192896,
+                "change_interval_95": [
+                  -0.0005594796838940264,
+                  0.000700059505057915
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              },
+              "footprintAfter": {
+                "status": "inconclusive",
+                "metric": "footprintAfter",
+                "runs": 40,
+                "before_median": 296510448,
+                "after_median": 296649700,
+                "change_interval_95": [
+                  -0.0002208312619308428,
+                  0.0009119419504766135
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              }
+            }
+          },
+          "render-terrain-256x160": {
+            "status": "inconclusive",
+            "metrics": {
+              "milliseconds": {
+                "status": "inconclusive",
+                "metric": "milliseconds",
+                "runs": 40,
+                "before_median": 7.232437492348254,
+                "after_median": 7.23641665535979,
+                "change_interval_95": [
+                  -0.004580363779417951,
+                  0.008674166181420917
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown"
+              },
+              "cpuMilliseconds": {
+                "status": "inconclusive",
+                "metric": "cpuMilliseconds",
+                "runs": 40,
+                "before_median": 2.2650000000001,
+                "after_median": 2.2670000000000528,
+                "change_interval_95": [
+                  -0.004407227853675977,
+                  0.0075454948956674706
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              },
+              "residentAfter": {
+                "status": "inconclusive",
+                "metric": "residentAfter",
+                "runs": 40,
+                "before_median": 233857024,
+                "after_median": 233963520,
+                "change_interval_95": [
+                  -0.00042013864575307647,
+                  0.000770847932725971
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              },
+              "footprintAfter": {
+                "status": "inconclusive",
+                "metric": "footprintAfter",
+                "runs": 40,
+                "before_median": 295126000,
+                "after_median": 295330776,
+                "change_interval_95": [
+                  0,
+                  0.0009439458193154504
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              }
+            }
+          },
+          "render-terrain-960x600": {
+            "status": "inconclusive",
+            "metrics": {
+              "milliseconds": {
+                "status": "inconclusive",
+                "metric": "milliseconds",
+                "runs": 40,
+                "before_median": 5.765208334196359,
+                "after_median": 5.787687507108785,
+                "change_interval_95": [
+                  -0.0037540272754699178,
+                  0.013223029176734125
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown"
+              },
+              "cpuMilliseconds": {
+                "status": "inconclusive",
+                "metric": "cpuMilliseconds",
+                "runs": 40,
+                "before_median": 2.1829999999999927,
+                "after_median": 2.2034999999999627,
+                "change_interval_95": [
+                  -0.004092769440661281,
+                  0.01445617255618914
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              },
+              "residentAfter": {
+                "status": "inconclusive",
+                "metric": "residentAfter",
+                "runs": 40,
+                "before_median": 233971712,
+                "after_median": 234086400,
+                "change_interval_95": [
+                  -0.00045487945694389076,
+                  0.0007704430047277278
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              },
+              "footprintAfter": {
+                "status": "inconclusive",
+                "metric": "footprintAfter",
+                "runs": 40,
+                "before_median": 297870308,
+                "after_median": 298075096,
+                "change_interval_95": [
+                  0,
+                  0.0009627392783093658
+                ],
+                "allowed_change": 0,
+                "reason": "Noise overlaps the allowed slowdown",
+                "absolute_allowance": 0
+              }
+            }
+          }
+        },
+        "memory_sampling": "Raw RSS/footprint before/after snapshots; operation peak is not measured",
+        "sources": {
+          "reference": "28861a28622888b384ae713816edc2937e4f6e080ca5bec398841353fc7e56c9",
+          "candidate": "4b335b51951a3fd66a3419a30a515000d5ec4bbd45ced3262c2fb4bfe96aaf07"
+        },
+        "schedule": "pairs.json"
+      },
+      "pairs": 40,
+      "repetitions": 9,
+      "controls": {
+        "render-entities-256x160": "3c05812dd95bfb6052280a01d841cb07f331a40641592412730bffca1a71ce33",
+        "render-terrain-960x600": "64c945642ec6dfc102976fd3371bb2b89a9b9c1ea48d731affd3b85e6dc4018d",
+        "render-mixed-960x600": "ea3bbc4248ce52ac980c510741fd9d50823a3555f97e276f0e0c77305c7e489d",
+        "render-entities-960x600": "027cb462c6b747a8673b0cc7af8ea8b231a5d833244dd087a3223ec1dc7608f4",
+        "render-terrain-256x160": "2d4b905cbc36205fab0c46a876a9bf22a2424f33d6c74ada3f0ae1a7c4df10d2",
+        "render-mixed-256x160": "a0f7ac81e2b7f9f34bdcb45de87e8a553a39fd040192a4aa860b395268cecf24"
+      },
+      "aggregate_report": "build/dev/operation-boundaries/rendering-map/comparison.json"
+    }
+  },
+  "releaseBudgets": {
+    "reference": {
+      "command": "perf smoke build/dev/operation-boundaries/reference --output build/dev/operation-boundaries/reference-smoke",
+      "pid": 3422,
+      "source_sha256": "4b335b51951a3fd66a3419a30a515000d5ec4bbd45ced3262c2fb4bfe96aaf07",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 5.564,
+      "report": "build/dev/runs/20261203T094952.785713Z-9ed590/run.json",
+      "steps": [
+        {
+          "name": "performance",
+          "status": "passed",
+          "pid": 3432,
+          "seconds": 5.317,
+          "log": "build/dev/runs/20261203T094952.785713Z-9ed590/performance.log"
+        }
+      ],
+      "smoke_report": "build/dev/operation-boundaries/reference-smoke/smoke.json",
+      "measurements": {
+        "format": 1,
+        "comparison": "absolute Release check",
+        "status": "passed",
+        "duration_budget_seconds": 180,
+        "mode": "normal",
+        "scenarios": {
+          "entity-move": {
+            "status": "passed",
+            "milliseconds": 7.669416663702577,
+            "budget_ms": 1000
+          },
+          "map-cold-column": {
+            "status": "passed",
+            "milliseconds": 216.02858332335018,
+            "budget_ms": 1000
+          },
+          "open-first": {
+            "status": "passed",
+            "milliseconds": 907.2257083316799,
+            "budget_ms": 15000
+          },
+          "render-32": {
+            "status": "passed",
+            "milliseconds": 7.39416666328907,
+            "budget_ms": 1000
+          },
+          "save-recover": {
+            "status": "passed",
+            "milliseconds": 5.686666670953855,
+            "budget_ms": 1000
+          }
+        },
+        "artifact_source_sha256": "28861a28622888b384ae713816edc2937e4f6e080ca5bec398841353fc7e56c9",
+        "products_sha256": "d53ff12cb630dbaa75e7fcd2b529be382c8a3a6561016286796856f65be47530",
+        "invocation": "78ed7056c03646399401d0e1726745d0",
+        "process_id": 3445,
+        "process": "sample/process.json",
+        "duration_seconds": 4.844
+      }
+    },
+    "final": {
+      "command": "perf smoke build/dev/operation-boundaries/candidate-map --output build/dev/operation-boundaries/candidate-map-smoke",
+      "pid": 3456,
+      "source_sha256": "4b335b51951a3fd66a3419a30a515000d5ec4bbd45ced3262c2fb4bfe96aaf07",
+      "sources_unchanged": true,
+      "status": "passed",
+      "seconds": 5.585,
+      "report": "build/dev/runs/20261203T094958.396966Z-11ff80/run.json",
+      "steps": [
+        {
+          "name": "performance",
+          "status": "passed",
+          "pid": 3466,
+          "seconds": 5.33,
+          "log": "build/dev/runs/20261203T094958.396966Z-11ff80/performance.log"
+        }
+      ],
+      "smoke_report": "build/dev/operation-boundaries/candidate-map-smoke/smoke.json",
+      "measurements": {
+        "format": 1,
+        "comparison": "absolute Release check",
+        "status": "passed",
+        "duration_budget_seconds": 180,
+        "mode": "normal",
+        "scenarios": {
+          "entity-move": {
+            "status": "passed",
+            "milliseconds": 7.9996666754595935,
+            "budget_ms": 1000
+          },
+          "map-cold-column": {
+            "status": "passed",
+            "milliseconds": 216.02829167386517,
+            "budget_ms": 1000
+          },
+          "open-first": {
+            "status": "passed",
+            "milliseconds": 909.6832500072196,
+            "budget_ms": 15000
+          },
+          "render-32": {
+            "status": "passed",
+            "milliseconds": 7.3876250244211406,
+            "budget_ms": 1000
+          },
+          "save-recover": {
+            "status": "passed",
+            "milliseconds": 6.481958320364356,
+            "budget_ms": 1000
+          }
+        },
+        "artifact_source_sha256": "4b335b51951a3fd66a3419a30a515000d5ec4bbd45ced3262c2fb4bfe96aaf07",
+        "products_sha256": "8c0a830835fd30dbad4cbd81f023b7b910f3d6a608cdc9a4cb08aab83e7485a0",
+        "invocation": "55a0e652e8354ef3af83d6924a5e359a",
+        "process_id": 3479,
+        "process": "sample/process.json",
+        "duration_seconds": 4.867
+      }
+    }
+  },
+  "batchAlias": {
+    "command": "Structura --batch analyze --input <alias> --output <temporary file> --selection 496,64,0:497,65,1",
+    "fixture": "fixtures/vanilla-server/1.21.1-semantics",
+    "source_files_unchanged": true,
+    "source_files_sha256": {
+      "level.dat": "7e56a0c0926cd2772487deeeddfde102ea3c95772e85e06b92ac60d4b61517b3",
+      "provenance.json": "d1c07b4f1c0476707b514da0f82ce61954c96177d828b9f28902391eb6cea101",
+      "region/r.0.0.mca": "3312a40d1be7ff4607d7ed12a06d2d66c662b3ef2bb1f1d9155c39c2e37a9881",
+      "region/r.1.0.mca": "4a6c713da3b980924a38f4bf64a465033ecf084bdfc785ec97ab2e7be50aee28"
+    },
+    "results": {
+      "reference": [
+        {
+          "alias": "world",
+          "exit": 0,
+          "report_bytes": 2754,
+          "error": null
+        },
+        {
+          "alias": "world.nbt",
+          "exit": 1,
+          "report_bytes": 0,
+          "error": "Not a regular file: 1.21.1-semantics"
+        }
+      ],
+      "candidate-map": [
+        {
+          "alias": "world",
+          "exit": 0,
+          "report_bytes": 2754,
+          "error": null
+        },
+        {
+          "alias": "world.nbt",
+          "exit": 0,
+          "report_bytes": 2758,
+          "error": null
+        }
+      ]
+    }
+  }
+}

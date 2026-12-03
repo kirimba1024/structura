@@ -50,6 +50,25 @@ package struct PlacementContent: Sendable {
 }
 
 package struct PlacementPlan: Sendable {
+    package enum Action: Equatable, Sendable {
+        case paste, move, rotate, moveAndRotate, mirror, expand
+
+        package init(orientation: GridOrientation, moved: Bool = false) {
+            if orientation.reflected { self = .mirror } else if orientation == .identity { self = .move } else { self = moved ? .moveAndRotate : .rotate }
+        }
+
+        package var title: String {
+            switch self {
+            case .paste: "Paste"
+            case .move: "Move"
+            case .rotate: "Rotate"
+            case .moveAndRotate: "Move and rotate"
+            case .mirror: "Mirror"
+            case .expand: "Expand"
+            }
+        }
+    }
+
     package struct Tail: Sendable {
         fileprivate let content: PlacementContent
         package var clipboard: BlockClipboard { content.clipboard }
@@ -86,8 +105,9 @@ package struct PlacementPlan: Sendable {
     package var step: SIMD3<Int> = .zero
     package var blocks = true
     package var creatures = true
+    package var action: Action
     package var actionLabel: String?
-    package var isExpansion = false
+    package var isExpansion: Bool { action == .expand }
     package var tail: Tail?
 
     package var selection: BlockSelection {
@@ -124,8 +144,10 @@ package struct PlacementPlan: Sendable {
         var result = self
         if count != repeatCount || step != self.step {
             result.tail = nil
-            if isExpansion { result.actionLabel = nil }
-            result.isExpansion = false
+            if isExpansion {
+                result.action = source == nil ? .paste : .move
+                result.actionLabel = nil
+            }
         }
         result.repeatCount = count
         result.step = step
@@ -141,7 +163,7 @@ package struct PlacementPlan: Sendable {
         return placed
     }
 
-    package var label: String { actionLabel ?? (isExpansion ? "Expand" : source != nil ? "Move" : "Paste") }
+    package var label: String { actionLabel ?? action.title }
     package var extent: BlockSelection {
         let last = fragment(max(0, repeatCount - 1))
         let end = last.clipboard.selection(at: last.origin)
@@ -215,6 +237,7 @@ package struct PlacementPlan: Sendable {
         self.step = step
         self.blocks = blocks
         self.creatures = creatures
+        action = source == nil ? .paste : .move
         actionLabel = label
     }
 }

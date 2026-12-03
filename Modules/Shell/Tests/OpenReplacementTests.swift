@@ -150,7 +150,8 @@ import XCTest
         await session.players.reload()
         await session.players.choose(scenario.player.id)
         session.players.text = try SNBT.encode(scenario.updated)
-        XCTAssertTrue(session.players.hasUnsavedChanges)
+        XCTAssertTrue(session.players.hasUnacceptedInput)
+        XCTAssertFalse(session.players.hasUnsavedChanges)
         let playerText = session.players.text
         let playerRevision = session.players.revision
         let before = await snapshot(editing)
@@ -192,7 +193,8 @@ import XCTest
             try await assertRetained(session, editing: editing, renderer: renderer, before: before)
             XCTAssertEqual(session.players.text, playerText)
             XCTAssertEqual(session.players.revision, playerRevision)
-            XCTAssertTrue(session.players.hasUnsavedChanges)
+            XCTAssertTrue(session.players.hasUnacceptedInput)
+            XCTAssertFalse(session.players.hasUnsavedChanges)
             XCTAssertEqual(try Data(contentsOf: scenario.file), scenario.original)
             XCTAssertEqual(try Data(contentsOf: region), regionBytes)
         }
@@ -617,8 +619,16 @@ import XCTest
     }
 
     func testChangedDocumentRejectsAStaleReplacementAnswer() async throws {
+        let responses: [NSApplication.ModalResponse] = [.alertFirstButtonReturn, .alertSecondButtonReturn]
+        for response in responses {
+            try await assertStaleReplacementAnswer(response)
+        }
+    }
+
+    private func assertStaleReplacementAnswer(_ response: NSApplication.ModalResponse) async throws {
         let fixture = try EditorFeedbackFixture(size: SIMD3(8, 4, 8))
         defer { fixture.remove() }
+        let source = try Data(contentsOf: fixture.file)
         let shown = expectation(description: "Replacement confirmation is held")
         var reply: WindowDialogs.Completion?
         let dialogs = WindowDialogs { _, completion in
@@ -634,10 +644,55 @@ import XCTest
         let point = BlockPosition(x: 2, y: 0, z: 0)
         _ = try await editing.document.fill(BlockSelection(point, point), with: .air, id: UUID())
         let before = await snapshot(editing)
-        reply?(.alertSecondButtonReturn)
+        reply?(response)
         let accepted = await confirming.value
         XCTAssertFalse(accepted)
         try await assertRetained(session, editing: editing, renderer: session.renderer, before: before)
+        XCTAssertEqual(try Data(contentsOf: fixture.file), source)
+        await session.shutdown()
+    }
+
+    func testReplacementSaveWaitsForTheApplyAlreadyInProgress() async throws {
+        let fixture = try EditorFeedbackFixture(size: SIMD3(8, 4, 8))
+        defer { fixture.remove() }
+        let answer = Answer()
+        answer.value = .alertFirstButtonReturn
+        let session = try await open(fixture, dialogs: answer.dialogs)
+        defer { session.stop() }
+        let editing = try XCTUnwrap(session.editing)
+        try await makeDirty(editing, nbt: false)
+        let point = BlockPosition(x: 2, y: 0, z: 0)
+        let state = BlockState(name: "minecraft:gold_block", properties: [:])
+        let entered = expectation(description: "Apply is in progress")
+        let gate = BrushPathReadGate(entered)
+        editing.perform(label: "Apply block") { document, id in
+            await gate.wait()
+            try Task.checkCancellation()
+            return try await document.fill(BlockSelection(point, point), with: state, id: id)
+        }
+        await fulfillment(of: [entered], timeout: 3)
+        let checking = expectation(description: "Replacement is waiting for Apply")
+        var checked = false
+        let confirming = Task {
+            await session.confirmClose(replacing: true) {
+                if !checked {
+                    checked = true
+                    checking.fulfill()
+                }
+                return true
+            }
+        }
+        await fulfillment(of: [checking], timeout: 3)
+        XCTAssertEqual(answer.count, 0)
+        await gate.release()
+        let accepted = await confirming.value
+        XCTAssertTrue(accepted)
+        XCTAssertEqual(answer.count, 1)
+        let saved = try StructureFormat.read(fixture.file)
+        XCTAssertEqual(saved.state(point), state)
+        let clean = await editing.document.status()
+        XCTAssertFalse(clean.isDirty)
+        XCTAssertTrue(clean.canUndo)
         await session.shutdown()
     }
 

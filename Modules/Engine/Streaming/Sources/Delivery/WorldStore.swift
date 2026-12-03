@@ -389,7 +389,7 @@ package actor WorldStore {
             cartographySources.invalidate(nil)
             cartographyKnowledge.removeAll()
             mapVolumes.invalidate(nil)
-            if case .structure(let source)? = persistence as? DocumentPersistence { structure = source }
+            if let source = DocumentPersistence.installedStructure(in: persistence) { structure = source }
         }
         await cartography?.invalidateSurfaceSources(in: affected)
     }

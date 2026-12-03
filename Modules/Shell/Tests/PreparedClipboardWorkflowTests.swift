@@ -40,6 +40,7 @@ import XCTest
                 editing.selectionModel.shape = shape
                 editing.selectionModel.thickness = 2
                 editing.selectedCells = cells
+                let sourceSelection = try XCTUnwrap(editing.selectionRequest)
                 prepare(mode, in: editing)
                 await editing.waitForAction()
                 let copied = try XCTUnwrap(editing.clipboard, editing.statusModel.message)
@@ -55,6 +56,10 @@ import XCTest
                     XCTAssertEqual(copied.size, creatures == 2 ? SIMD3(4, 1, 4) : SIMD3(repeating: 1))
                 }
                 XCTAssertNil(editing.preview)
+                editing.select(BlockSelection(.zero, .zero))
+                XCTAssertTrue(fixture.session.canRestoreCopiedSelection)
+                fixture.session.restoreCopiedSelection()
+                XCTAssertEqual(editing.selectionRequest, sourceSelection)
                 let history = await editing.document.history()
                 let status = await editing.document.status()
                 XCTAssertTrue(history.entries.isEmpty)
@@ -95,6 +100,7 @@ import XCTest
                 XCTAssertEqual(editing.virtualStructure?.id, id)
                 XCTAssertEqual(editing.virtualStructure?.value.objects, fixture.value.objects)
                 XCTAssertNil(editing.preview)
+                XCTAssertFalse(editing.canRestoreCopiedSelection)
             }
         }
         let status = await editing.document.status()

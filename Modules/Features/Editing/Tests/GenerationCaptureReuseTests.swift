@@ -10,6 +10,34 @@ import WorldModel
 import XCTest
 
 @MainActor final class GenerationCaptureReuseTests: XCTestCase {
+    func testDomeNearTheCoordinateLimitUsesTheStructureContext() async throws {
+        let value = BlockClipboard(
+            dataVersion: 3955, size: SIMD3(repeating: 1), palette: [try BlockCatalog.resolve("stone")], indices: [0], objects: [])
+        let origin = BlockPosition(x: 0, y: 2030, z: 0)
+        guard case .compound(var root) = try StructureFormat.root(value, spongeVersion: nil) else { return XCTFail("Missing structure root") }
+        root["StructuraOrigin"] = .ints([0, 2030, 0])
+        let file = URL(fileURLWithPath: "/in-memory/high-generation.nbt")
+        let source = try StructureSource(file: file, data: StructureFormat.encodedRoot(.compound(root), format: .nbt))
+        let (editing, _) = generationEditor(source)
+        await editing.refreshStatus()
+        editing.select(BlockSelection(origin, origin))
+        await editing.waitForSelection()
+        editing.generateStructure(.dome)
+        await editing.waitForAction()
+        await editing.previewWork.wait()
+        XCTAssertTrue(editing.canApplyPreview, editing.statusModel.message)
+        editing.apply()
+        await editing.waitForAction()
+        let bounds = try XCTUnwrap(editing.documentBounds)
+        XCTAssertGreaterThan(bounds.volume, 1)
+        XCTAssertTrue(bounds.contains(origin))
+        XCTAssertNoThrow(try bounds.validateRange())
+        editing.undo()
+        await editing.waitForAction()
+        XCTAssertEqual(editing.documentBounds, source.bounds)
+        await editing.finish()
+    }
+
     func testOversizedGenerationDoesNotCaptureAndReducingDepthPreviewsTheSameSelection() async throws {
         let size = SIMD3(128, 32, 128)
         let support = BlockPosition(x: 64, y: 8, z: 64)
@@ -138,6 +166,10 @@ import XCTest
 
     private func generationEditor(_ value: BlockClipboard) throws -> (EditingSession, GenerationCaptureReader) {
         let source = try StructureSource(value: value, file: URL(fileURLWithPath: "/in-memory/sparse-generation.nbt"))
+        return generationEditor(source)
+    }
+
+    private func generationEditor(_ source: StructureSource) -> (EditingSession, GenerationCaptureReader) {
         let reader = GenerationCaptureReader(source.columns)
         let document = WorldDocument(world: source.file, bounds: source.bounds, context: DocumentPersistence.structure(source)) {
             await reader.read($0)

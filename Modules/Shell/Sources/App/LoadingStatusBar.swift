@@ -21,6 +21,7 @@ import SwiftUI
         let terrainActive = terrain != nil && terrain?.outcome == nil
         let resourceUpdate = session.application.resourceUpdate
         var messages: [String] = []
+        var sceneReady = false
         if let stage = opening.openingStage, opening.openingFailure == nil {
             progress = opening.loading?.snapshot
             title = progress?.step.title ?? stage
@@ -62,16 +63,17 @@ import SwiftUI
             failed = false
         } else {
             progress = terrain
+            sceneReady = terrain == nil && (session.isLocalWorkspace || session.editing?.structure != nil)
             title =
                 if terrain?.outcome == .cancelled { "Loading cancelled" } else if terrain != nil {
                     "Terrain ready"
-                } else if session.isLocalWorkspace || session.editing?.structure != nil { "Scene ready" } else { "Waiting for terrain" }
+                } else { sceneReady ? "Scene ready" : "Waiting for terrain" }
             messages = terrain == nil ? [] : [session.terrainDetails]
             active = false
             failed = false
         }
         canRetryTerrain = terrainFailed && !active
-        fraction = progress?.outcome == .completed ? 1 : progress?.step.fraction ?? (title == "Scene ready" ? 1 : nil)
+        fraction = progress?.outcome == .completed ? 1 : progress?.step.fraction ?? (sceneReady ? 1 : nil)
         self.messages = messages.reduce(into: []) {
             if !$1.isEmpty, !$0.contains($1) { $0.append($1) }
         }

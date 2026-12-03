@@ -543,11 +543,22 @@ import XCTest
         fields["LastDeathLocation"] = .compound(["pos": .ints([-14, 65, 9]), "dimension": .string("minecraft:the_nether")])
         let original = try Deflater.encode(NBTWriter.encode(.compound(fields)), gzip: true)
         try original.write(to: scenario.file)
-        let session = DocumentSession(options: try LaunchOptions(["--no-cache", "--logs", scenario.world.appendingPathComponent("logs").path]))
+        var confirmations = 0
+        let dialogs = WindowDialogs { _, reply in
+            confirmations += 1
+            reply(.alertSecondButtonReturn)
+        }
+        let session = DocumentSession(
+            options: try LaunchOptions(["--no-cache", "--logs", scenario.world.appendingPathComponent("logs").path]), dialogs: dialogs)
         session.open(scenario.world, preparedMaterials: try TestResources.java1211Materials())
         await session.waitForOpening()
         await session.players.loadIfNeeded()
+        let region = scenario.world.appendingPathComponent("region/r.0.0.mca")
+        let regionBytes = try Data(contentsOf: region)
+        let editing = try XCTUnwrap(session.editing)
+        _ = try await editing.document.fill(BlockSelection(.zero, .zero), with: .air, id: UUID())
         await session.goToLastDeath(id: scenario.player.id)
+        XCTAssertEqual(confirmations, 1)
         XCTAssertEqual(session.dimensionID, "minecraft:the_nether", session.details)
         XCTAssertTrue(session.showsScene)
         let target = session.camera.position + SIMD3<Double>(session.camera.forward) * 8
@@ -556,6 +567,7 @@ import XCTest
         XCTAssertEqual(target.z, 9, accuracy: 0.001)
         XCTAssertFalse(session.players.hasUnsavedChanges)
         XCTAssertEqual(try Data(contentsOf: scenario.file), original)
+        XCTAssertEqual(try Data(contentsOf: region), regionBytes)
         await session.shutdown()
     }
 

@@ -20,11 +20,11 @@ package struct DocumentOpening: Sendable {
     package let openingIssues: [FileReadIssue]
     package let writeNotice: WorldWriteNotice?
 
-    package static func storage(_ input: URL) throws -> URL {
-        isStructureFile(input) ? input : try WorldDirectory(input).dimension.storage
+    package static func storage(_ input: URL, kind: InputKind = .automatic) throws -> URL {
+        kind == .automatic && isStructureFile(input) ? input : try WorldDirectory(input).dimension.storage
     }
 
-    private static func isStructureFile(_ input: URL) -> Bool {
+    package static func isStructureFile(_ input: URL) -> Bool {
         StructureFileFormat(fileExtension: input.pathExtension) != nil && !WorldDirectory.isDirectory(input)
     }
 

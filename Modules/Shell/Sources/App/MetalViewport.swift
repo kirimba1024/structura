@@ -535,7 +535,7 @@ private struct SceneBackdropState: Equatable {
         let canTransformBlocks = blocks && editing?.selectionCaptureUnavailable == nil
         let placed = editing?.presentedPreview?.proposal.placement
         let source = placed.flatMap { value in
-            value.source?.entity == nil && value.label != "Rotate" && value.source?.selection != value.selection ? value.source?.selection : nil
+            value.source?.entity == nil && value.action != .rotate && value.source?.selection != value.selection ? value.source?.selection : nil
         }
         let box =
             hasPreview

@@ -47,7 +47,9 @@ extension EditingSession {
         }
     }
 
-    package func saveAccepted(refreshView: Bool = true, destination: URL? = nil, progress queuedProgress: LoadingProgress? = nil) async throws {
+    package func saveAccepted(
+        refreshView: Bool = true, destination: URL? = nil, expectedRevision: UInt64? = nil, progress queuedProgress: LoadingProgress? = nil
+    ) async throws {
         try validateSave()
         let target = try await firstSaveDestination(destination)
         try validateSave()
@@ -61,7 +63,7 @@ extension EditingSession {
             statusModel.saveProgress = progress
         }
         do {
-            let change = try await document.save(destination: target) { progress.update($0) }
+            let change = try await document.save(destination: target, expectedRevision: expectedRevision) { progress.update($0) }
             await adoptSavedStructure()
             await refreshStatus()
             statusModel.saveNotice = nil
@@ -87,7 +89,7 @@ extension EditingSession {
     }
 
     private func adoptSavedStructure() async {
-        guard case .structure(let source)? = await document.persistence as? DocumentPersistence, source.isStored else { return }
+        guard let source = await DocumentPersistence.installedStructure(in: document.persistence), source.isStored else { return }
         structure = source
         isNewStructure = false
         savedStructure?(source)
@@ -108,11 +110,6 @@ extension EditingSession {
     package func validateUnsavedChanges() async throws {
         let dirty = await needsSaving()
         if dirty || objectModel.dataInput.isDirty { try validateSave() }
-    }
-
-    package func saveUnsavedChanges(refreshView: Bool = true) async throws {
-        guard await needsSaving() else { return }
-        try await saveAccepted(refreshView: refreshView)
     }
 
     private func firstSaveDestination(_ destination: URL?) async throws -> (any DocumentBacking)? {

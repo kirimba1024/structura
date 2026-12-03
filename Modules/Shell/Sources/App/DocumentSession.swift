@@ -284,14 +284,14 @@ struct TerrainRequestGate {
     init(
         options: LaunchOptions, preferences: WorkspacePreferences = WorkspacePreferences(), issues: IssueLog? = nil,
         dialogs: WindowDialogs = WindowDialogs(), players: PlayerSession? = nil, application: AppSession? = nil, role: DocumentRole = .document,
-        setup: WorkPool = WorkPool(name: "World setup", count: 1)
+        setup: WorkPool? = nil
     ) {
         let application = application ?? AppSession(options: options, preferences: preferences, issues: issues)
         self.application = application
         self.role = role
         self.preferences = application.preferences
         self.dialogs = dialogs
-        self.setup = setup
+        self.setup = setup ?? WorkPool(name: "World setup", count: 1)
         maps = application.preferences.makeMapSession()
         self.players = players ?? PlayerSession(issues: application.issues)
         diagnostics = PerformanceDiagnostics(issues: application.issues)
@@ -445,7 +445,7 @@ struct TerrainRequestGate {
             guard ticket == generation, !Task.isCancelled else { return }
             do {
                 if let current = editing {
-                    await current.settleCurrentAction()
+                    try await WorkspaceSave.Target(editing: current, players: players).waitForEdits()
                     guard ticket == generation, !Task.isCancelled, self.editing === current else { return }
                 }
                 let opened = try await DocumentContent.open(
@@ -1187,8 +1187,10 @@ struct TerrainRequestGate {
         moveCameraFromMap(to: destination, marker: point)
     }
 
+    var canMoveCameraFromMap: Bool { canNavigateWorkspace && sheet == nil }
+
     func moveCameraFromMap(to position: SIMD3<Double>, marker: BlockPosition? = nil) {
-        guard canNavigateWorkspace, sheet == nil else { return }
+        guard canMoveCameraFromMap else { return }
         switch destination {
         case .map, .atlas:
             moveCamera(to: position, updatingMap: false)
@@ -1875,13 +1877,45 @@ struct TerrainRequestGate {
         if isJigsawWorkspace { return true }
         guard let editing else { return true }
         let ticket = generation
-        await editing.settleCurrentAction()
+        func requireCurrent() throws {
+            guard ticket == generation, !closing, !exit.busy, !Task.isCancelled, self.editing === editing, accepting() else {
+                throw CancellationError()
+            }
+        }
+        do {
+            let target = WorkspaceSave.Target(editing: editing, players: players)
+            await dataWork.waitForAcceptance()
+            try requireCurrent()
+            try await target.waitForEdits()
+            await players.waitForSaving()
+            try requireCurrent()
+        } catch is CancellationError {
+            return false
+        } catch {
+            if (try? requireCurrent()) != nil { issues.report(error.localizedDescription) }
+            return false
+        }
         let state = await editing.document.status()
         let playerRevision = players.revision
         let nbtRevision = editing.objectModel.dataInput.revision
-        guard ticket == generation, !closing, !exit.busy, !Task.isCancelled, accepting() else { return false }
+        guard (try? requireCurrent()) != nil, editing.documentRevision <= state.revision,
+            editing.currentChange?.isApplying != true, !dataWork.accepting
+        else { return false }
         guard state.isDirty || editing.objectModel.dataInput.isDirty || players.hasUnsavedChanges || players.hasUnacceptedInput else {
             return true
+        }
+        func requireConfirmedEdits() async throws {
+            let revision = await editing.document.revision
+            try requireCurrent()
+            guard revision == state.revision, editing.currentChange?.isApplying != true, !dataWork.accepting else {
+                throw WorldError.invalid("The document changed while the confirmation was open")
+            }
+            guard players.revision == playerRevision, !players.busy, !players.isSaving else {
+                throw WorldError.invalid("Player data changed while the confirmation was open")
+            }
+            guard editing.objectModel.dataInput.revision == nbtRevision else {
+                throw WorldError.invalid("The current data operation changed while the confirmation was open")
+            }
         }
         releaseInput()
         let alert = NSAlert()
@@ -1898,40 +1932,43 @@ struct TerrainRequestGate {
         alert.addButton(withTitle: "Don't Save")
         alert.addButton(withTitle: "Cancel")
         let response = await dialogs.response(to: alert)
-        guard ticket == generation, !closing, !exit.busy, !Task.isCancelled, self.editing === editing else { return false }
+        guard response == .alertFirstButtonReturn || response == .alertSecondButtonReturn else { return false }
+        do {
+            try await requireConfirmedEdits()
+        } catch is CancellationError {
+            return false
+        } catch {
+            issues.report(error.localizedDescription)
+            return false
+        }
         switch response {
         case .alertFirstButtonReturn:
             do {
-                try await editing.validateUnsavedChanges()
-                try await players.saveAll()
-                try await editing.saveUnsavedChanges()
-                let unsaved = await editing.needsSaving()
-                return ticket == generation && !closing && !exit.busy && !players.hasUnsavedChanges && !players.hasUnacceptedInput
-                    && !editing.objectModel.dataInput.isDirty && !unsaved
+                if editing.isNewStructure, state.isDirty, let window = dialogs.window {
+                    guard try await WindowDialogs.waitForDismissedSheets(in: [window]) else {
+                        throw WorldError.invalid("Close the current dialog before saving. Your changes are kept.")
+                    }
+                }
+                let target = WorkspaceSave.Target(editing: editing, players: players, confirmedRevision: state.revision)
+                try await WorkspaceSave.run([target], refreshView: true, beforeWriting: requireConfirmedEdits, checkCurrent: requireCurrent)
+                return true
             } catch is CancellationError {
                 return false
             } catch {
-                guard ticket == generation, !closing, !exit.busy, !Task.isCancelled else { return false }
+                guard (try? requireCurrent()) != nil else { return false }
                 issues.report(error.localizedDescription)
                 _ = await dialogs.response(to: NSAlert(error: error))
                 return false
             }
         case .alertSecondButtonReturn:
             do {
-                guard players.revision == playerRevision, !players.busy else { throw WorldError.invalid("Player data changed while the confirmation was open") }
-                guard editing.objectModel.dataInput.revision == nbtRevision else {
-                    throw WorldError.invalid("The current data operation changed while the confirmation was open")
-                }
-                if replacing {
-                    guard await editing.document.revision == state.revision else {
-                        throw WorldError.invalid("The document changed while the confirmation was open")
-                    }
-                } else {
+                if !replacing {
                     try await editing.document.discardUnsavedChanges(expectedRevision: state.revision)
+                    try requireCurrent()
                     try players.discardChanges(expectedRevision: playerRevision)
                     editing.objectModel.dataInput.discard()
                 }
-                return ticket == generation && !closing && !exit.busy
+                return true
             } catch is CancellationError {
                 return false
             } catch {

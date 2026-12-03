@@ -1122,9 +1122,8 @@ package enum CopyIntent { case copy, move }
 
     private func copyVirtualStructure(_ virtual: VirtualStructure) {
         clipboardWillCopy?()
-        retainClipboard(virtual.value, origin: virtual.origin)
+        publishCopy(virtual.value, origin: virtual.origin)
         statusModel.message = "Virtual structure copied · choose a destination, then Paste"
-        clipboardCopied?(virtual.value, nil)
     }
 
     private func receiveCopy(_ captured: CapturedSelection, copied: TrimmedClipboard, request: SelectionRequest, intent: CopyIntent) {
@@ -1132,17 +1131,12 @@ package enum CopyIntent { case copy, move }
         replacePreview(nil, accepting: nil)
         switch intent {
         case .copy:
-            clipboard = value
-            copiedSelection = request
-            clipboardOrigin = request.selection.lower + copied.offset
-            clipboardAnchor = .zero
-            pasteOptions = PasteOptions()
+            publishCopy(value, origin: request.selection.lower + copied.offset, sourceSelection: request)
             if request.entity == nil {
                 statusModel.message = "Copied blocks, block entities and creatures"
             } else {
                 statusModel.message = "Copied the selected entity"
             }
-            clipboardCopied?(value, nil)
         case .move:
             placement.anchor = .zero
             placement.followsCursor = true
@@ -1353,12 +1347,17 @@ package enum CopyIntent { case copy, move }
         statusModel.message = "Selected the whole structure"
     }
 
-    package func retainClipboard(_ value: BlockClipboard?, origin: BlockPosition? = nil) {
+    package func retainClipboard(_ value: BlockClipboard?, origin: BlockPosition? = nil, sourceSelection: SelectionRequest? = nil) {
         clipboard = value
         clipboardAnchor = BlockPosition.zero
-        copiedSelection = nil
+        copiedSelection = value == nil ? nil : sourceSelection
         clipboardOrigin = value == nil ? nil : origin
         pasteOptions = PasteOptions()
+    }
+
+    func publishCopy(_ value: BlockClipboard, origin: BlockPosition?, sourceSelection: SelectionRequest? = nil) {
+        retainClipboard(value, origin: origin, sourceSelection: sourceSelection)
+        clipboardCopied?(value, nil)
     }
 
     package func beginClipboardRead() -> UInt64 {

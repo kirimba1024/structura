@@ -4,8 +4,12 @@ import Voxel
 import WorldModel
 
 extension WorldDocument {
-    package func save(destination: (any DocumentBacking)? = nil, progress: @escaping @Sendable (LoadingStep) -> Void = { _ in }) async throws -> DocumentChange
-    {
+    package func save(
+        destination: (any DocumentBacking)? = nil, expectedRevision: UInt64? = nil, progress: @escaping @Sendable (LoadingStep) -> Void = { _ in }
+    ) async throws -> DocumentChange {
+        if let expectedRevision, view.revision != expectedRevision {
+            throw WorldError.invalid("The document changed after the confirmation was opened")
+        }
         guard operation == nil, !saving, let persistence = destination ?? persistence else {
             throw WorldError.invalid("Wait for the current operation before saving")
         }

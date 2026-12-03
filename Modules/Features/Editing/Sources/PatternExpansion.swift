@@ -53,7 +53,7 @@ package enum PatternExpansion {
         var tailOffset = SIMD3<Int>.zero
         if distance < 0, remainder > 0 { tailOffset[axis.index] = stride - remainder }
         result.tail = partial.map { PlacementPlan.Tail(clipboard: $0, offset: tailOffset) }
-        result.isExpansion = true
+        result.action = .expand
         result.actionLabel = nil
         _ = try EditProposal.placement(result).validatedEdits()
         return result

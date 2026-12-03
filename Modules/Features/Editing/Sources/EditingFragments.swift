@@ -18,6 +18,7 @@ extension EditingSession {
         clipboardWillCopy?()
         let ticket = clipboardTicket
         let origin = clipboardOrigin
+        let sourceSelection = copiedSelection
         let anchor = clipboardAnchor
         let options = pasteOptions
         let input = pasteOptionsInput(for: .clipboard)
@@ -47,7 +48,7 @@ extension EditingSession {
                 throw WorldError.invalid("Paste options changed while upgrading. Your newer settings were kept; use Upgrade again if needed.")
             }
             guard !hasPreparedOptions || self.exportMaterials?.identity == materials else { throw CancellationError() }
-            self.retainClipboard(upgraded, origin: origin)
+            self.retainClipboard(upgraded, origin: origin, sourceSelection: sourceSelection)
             self.clipboardAnchor = anchor
             self.pasteOptions = options
             self.preparedClipboardPaste = prepared

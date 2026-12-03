@@ -12,6 +12,11 @@ import XCTest
 @testable import Shell
 
 extension MetalRenderer {
+    fileprivate func renderWithOccupiedSlots(_ frame: DrawableFrame, behind work: DrawableFrame) async throws -> FrameRenderResult {
+        for _ in 0..<RenderingResources.frameSlots { draw(work) }
+        return try await renderIfSlotAvailable(frame)
+    }
+
     fileprivate func rejectFrameBehindSubmittedFrames(
         _ frame: DrawableFrame, behind work: DrawableFrame, requests: Int = 1, completed: @escaping @Sendable (String?) -> Void
     ) -> String? {
@@ -139,6 +144,23 @@ extension MetalRenderer {
         XCTAssertNil(error)
         XCTAssertEqual(retries.withLock { $0 }, 1)
         XCTAssertEqual(encoded.withLock { $0 }, requests + 1)
+    }
+
+    func testMapRenderReportsDeferralUntilAFreshFrameCompletes() async throws {
+        let (renderer, work) = try fixture()
+        let redraw = expectation(description: "A slot is ready for a fresh map frame")
+        let encoded = Mutex(0)
+        var pending = work
+        pending.retry = DrawableFrame.Retry(owner: ObjectIdentifier(self)) { redraw.fulfill() }
+        pending.encoded = { encoded.withLock { $0 += 1 } }
+        let deferred = try await renderer.renderWithOccupiedSlots(pending, behind: work)
+        XCTAssertEqual(deferred, .deferred)
+        XCTAssertEqual(encoded.withLock { $0 }, 1)
+        await fulfillment(of: [redraw], timeout: 5)
+        let completed = try await renderer.renderIfSlotAvailable(pending)
+        XCTAssertEqual(completed, .completed)
+        XCTAssertEqual(encoded.withLock { $0 }, 2)
+        await renderer.finish()
     }
 
     func testStoppedRendererReleasesTheSubmissionWithoutRequestingRetries() async throws {

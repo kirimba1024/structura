@@ -15,7 +15,7 @@ extension MetalRenderer {
     fileprivate func renderIsometricBehindBusySlots(_ frame: DrawableFrame, earlier: DrawableFrame) async -> String? {
         for _ in 0..<RenderingResources.frameSlots { draw(earlier) }
         do {
-            try await drawAndWait(frame)
+            try await renderTexture(frame)
             return nil
         } catch {
             return error.localizedDescription

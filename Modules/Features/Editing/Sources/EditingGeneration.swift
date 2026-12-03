@@ -95,33 +95,19 @@ extension EditingSession {
         let structureBounds = documentBounds
         let files = files
         prepareAction(generator.rawValue) { document, _ in
-            try request.selection.validateEdit()
-            let effectiveProfile = try profile.applicable(to: generator)
-            let bounds = try StructureGeneration.contextBounds(for: request.selection.dimensions, profile: effectiveProfile)
-            let region = BlockSelection(request.selection.lower + bounds.lower, request.selection.lower + bounds.upper)
-            try region.validateRange()
-            let contextRegion: BlockSelection
-            if let bounds = structureBounds {
-                contextRegion = BlockSelection(
-                    BlockPosition(x: max(region.lower.x, bounds.lower.x), y: max(region.lower.y, bounds.lower.y), z: max(region.lower.z, bounds.lower.z)),
-                    BlockPosition(x: min(region.upper.x, bounds.upper.x), y: min(region.upper.y, bounds.upper.y), z: min(region.upper.z, bounds.upper.z)))
-            } else {
-                contextRegion = region
-            }
-            try contextRegion.validateEdit()
+            let read = try StructureGeneration.contextRead(for: request.selection, in: structureBounds, generator: generator, profile: profile)
             let source = try await document.readSelection(request)
             let layout = try await files.runCancellable { check in
-                try StructureGeneration.prepare(source.value, profile: effectiveProfile, check: check)
+                try StructureGeneration.prepare(source.value, profile: read.profile, check: check)
             }
-            let contextRequest = SelectionRequest(selection: contextRegion)
+            let contextRequest = SelectionRequest(selection: read.bounds)
             let context = if request == contextRequest { source } else { try await document.readSelection(contextRequest) }
             let result = try await files.runCancellable { check in
-                let environment = try layout.environment(
-                    containing: context.value, at: contextRegion.lower - region.lower, exteriorIsAir: structureBounds != nil, check: check)
+                let environment = try read.environment(context.value, for: layout, check: check)
                 return try layout.build(generator, seed: seed, environment: environment, check: check)
             }
             guard await document.matches(source.dependencies, in: request.selection),
-                await document.matches(context.dependencies, in: contextRegion)
+                await document.matches(context.dependencies, in: read.bounds)
             else { throw CancellationError() }
             return result
         } receive: { [self] result in

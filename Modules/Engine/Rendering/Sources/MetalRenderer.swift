@@ -17,6 +17,10 @@ package struct IsolatedTerrain: @unchecked Sendable {
     package let byteCount: Int
 }
 
+package enum FrameRenderResult: Equatable, Sendable {
+    case completed, deferred
+}
+
 package struct DrawableFrame: @unchecked Sendable {
     package enum PreviewKind: Equatable, Sendable { case edit, brush, hover }
 
@@ -1855,18 +1859,29 @@ package actor MetalRenderer: TerrainDestination {
         _ = drawReportingEffects(requested, completion: completion)
     }
 
-    package func drawAndWait(_ frame: DrawableFrame) async throws {
-        if frame.drawable == nil {
-            while freeSlots.isEmpty, !stopped, !Task.isCancelled {
-                await withCheckedContinuation { sceneSlotWaiters.append($0) }
-            }
+    package func renderTexture(_ frame: DrawableFrame) async throws {
+        guard frame.drawable == nil else { throw WorldError.invalid("Offscreen rendering requires a texture without a drawable") }
+        while freeSlots.isEmpty, !stopped, !Task.isCancelled {
+            await withCheckedContinuation { sceneSlotWaiters.append($0) }
         }
+        try Task.checkCancellation()
+        guard !stopped else { throw CancellationError() }
+        try await renderToCompletion(frame)
+    }
+
+    package func renderIfSlotAvailable(_ frame: DrawableFrame) async throws -> FrameRenderResult {
         try Task.checkCancellation()
         guard !stopped else { throw CancellationError() }
         guard !freeSlots.isEmpty else {
             deferSceneFrame(frame)
-            return
+            frame.encoded?()
+            return .deferred
         }
+        try await renderToCompletion(frame)
+        return .completed
+    }
+
+    private func renderToCompletion(_ frame: DrawableFrame) async throws {
         try await withCheckedThrowingContinuation { (done: CheckedContinuation<Void, Error>) in
             draw(frame) { _, error in
                 if let error { done.resume(throwing: WorldError.invalid(error)) } else { done.resume() }

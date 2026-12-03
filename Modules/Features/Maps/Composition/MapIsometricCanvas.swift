@@ -250,7 +250,6 @@ class IsometricMetalView: MTKView, MTKViewDelegate {
         spare = nil
         presenting = true
         dirty = false
-        terrainDraws += 1
         frame.retry = DrawableFrame.Retry(owner: ObjectIdentifier(self)) { [weak self] in
             Task { @MainActor [weak self] in
                 guard let self, active, epoch == renderEpoch else { return }
@@ -260,8 +259,19 @@ class IsometricMetalView: MTKView, MTKViewDelegate {
         }
         observePresentation(drawable, region: region)
         Task { [weak self] in
-            let error = await Self.renderTerrain(renderer, frame)
-            self?.finishPresentation(epoch: epoch, error: error)
+            guard let self else { return }
+            guard active, epoch == renderEpoch else {
+                finishPresentation(epoch: epoch, error: nil)
+                return
+            }
+            do {
+                if try await renderer.renderIfSlotAvailable(frame) == .completed { terrainDraws += 1 }
+                finishPresentation(epoch: epoch, error: nil)
+            } catch is CancellationError {
+                finishPresentation(epoch: epoch, error: nil)
+            } catch {
+                finishPresentation(epoch: epoch, error: error.localizedDescription)
+            }
         }
     }
 
@@ -297,7 +307,7 @@ class IsometricMetalView: MTKView, MTKViewDelegate {
 
     static func renderTerrain(_ renderer: MetalRenderer, _ frame: DrawableFrame) async -> String? {
         do {
-            try await renderer.drawAndWait(frame)
+            try await renderer.renderTexture(frame)
             return nil
         } catch {
             return error.localizedDescription

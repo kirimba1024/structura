@@ -30,6 +30,11 @@ package enum DocumentPersistence: DocumentBacking {
         return false
     }
 
+    package static func installedStructure(in backing: (any DocumentBacking)?) -> StructureSource? {
+        guard case .structure(let source)? = backing as? Self else { return nil }
+        return source
+    }
+
     var pendingExternalRemovals: [URL: FileWrite] {
         if case .world(_, _, let removals) = self { return removals }
         return [:]

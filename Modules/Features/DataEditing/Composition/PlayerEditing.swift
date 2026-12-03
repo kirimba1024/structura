@@ -125,23 +125,23 @@ extension DocumentSession {
         let input = sceneInputRevision
         let context = activeDataContext?.id
         let initialCamera = cameraPresentation
-        let current: @MainActor () -> Bool = {
+        let currentTarget: @MainActor () -> Bool = {
             self.canNavigateWorkspace && self.editing === editing && self.players.scopeID == scope && self.players.chosen == id
                 && self.players.documentText(for: id)?.utf8.elementsEqual(text.utf8) == true
-                && self.workspaceRevision == navigation && self.sceneInputRevision == input && self.cameraPresentation == initialCamera
+                && self.workspaceRevision == navigation && self.cameraPresentation == initialCamera
                 && self.activeDataContext?.id == context
         }
         do {
             let location = try await players.worker.runCancellable { check in try PlayerSupport.deathLocation(SNBT.decode(text, check: check)) }
-            guard !Task.isCancelled, current() else { return }
+            guard !Task.isCancelled, sceneInputRevision == input, currentTarget() else { return }
             if location.dimension == dimensionID, activeDataContext?.target == .player {
                 look(at: location.position + SIMD3(0, 0.9, 0))
             } else {
-                await goToPlayerLocation(location, accepting: current)?.value
+                await goToPlayerLocation(location, accepting: currentTarget)?.value
             }
         } catch is CancellationError {
         } catch {
-            guard !Task.isCancelled, current() else { return }
+            guard !Task.isCancelled, sceneInputRevision == input, currentTarget() else { return }
             players.status = error.localizedDescription
             issues.report(error.localizedDescription)
         }

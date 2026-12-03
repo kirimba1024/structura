@@ -144,12 +144,16 @@ final class BatchGenerationPreservationTests: XCTestCase {
         let before = try Data(contentsOf: input)
         let level = world.appendingPathComponent("level.dat")
         let levelBytes = try Data(contentsOf: level)
-        let output = world.appendingPathComponent("result.nbt")
-        _ = try await NativeBatch.run(
-            BatchRequest(["fill", "--input", world.path, "--output", output.path, "--selection", "7,4,7:7,4,7", "--block", "dirt"]))
-        let saved = try StructureFormat.read(output)
-        XCTAssertEqual(saved.size, SIMD3(repeating: 1))
-        XCTAssertEqual(saved.state(.zero)?.name, "minecraft:dirt")
+        let alias = world.appendingPathComponent("world.nbt")
+        try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: world)
+        for (index, input) in [world, alias, level].enumerated() {
+            let output = world.appendingPathComponent("result-\(index).nbt")
+            _ = try await NativeBatch.run(
+                BatchRequest(["fill", "--input", input.path, "--output", output.path, "--selection", "7,4,7:7,4,7", "--block", "dirt"]))
+            let saved = try StructureFormat.read(output)
+            XCTAssertEqual(saved.size, SIMD3(repeating: 1))
+            XCTAssertEqual(saved.state(.zero)?.name, "minecraft:dirt")
+        }
         XCTAssertEqual(try Data(contentsOf: input), before)
         XCTAssertEqual(try Data(contentsOf: level), levelBytes)
     }

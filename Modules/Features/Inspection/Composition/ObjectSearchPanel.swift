@@ -381,9 +381,17 @@ struct ObjectSearchPanel: View {
     }
 
     func isCurrentResult(in session: DocumentSession, editing: EditingSession) -> Bool {
+        !editing.search.stale && isCurrentRequest(in: session, editing: editing)
+    }
+
+    func isCurrentTarget(in session: DocumentSession, editing: EditingSession) -> Bool {
+        isCurrentRequest(in: session, editing: editing) && editing.selectionModel.targetVersion == selectionVersion
+    }
+
+    private func isCurrentRequest(in session: DocumentSession, editing: EditingSession) -> Bool {
         !Task.isCancelled && session.searchNavigationID == id && session.editing === editing && session.canNavigateWorkspace && session.sheet == nil
             && session.workspaceRevision == workspaceRevision
-            && editing.search.generation == generation && !editing.search.stale
+            && editing.search.generation == generation
             && (chosenRevision == nil || chosenRevision == editing.search.chosenRevision)
             && session.workshop.documentCommandRestriction == nil
             && (session.workshop.activeEditor ?? session.applicationRoot) === session
@@ -494,7 +502,7 @@ extension DocumentSession {
         guard let player = await loadSearchPlayer(playerID, editing: editing, navigation: navigation),
             player.dimension == dimensionID || editing.preview == nil
         else { return }
-        await goToPlayer(player, searchNavigation: navigation, accepting: { navigation.isCurrentOrigin(in: self, editing: editing) })?.value
+        await goToPlayer(player, searchNavigation: navigation, accepting: { navigation.isCurrentTarget(in: self, editing: editing) })?.value
     }
 
     private func loadSearchPlayer(

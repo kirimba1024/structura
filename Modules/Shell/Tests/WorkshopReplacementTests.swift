@@ -1,6 +1,6 @@
 import AppKit
 import Assets
-import Darwin
+import Concurrency
 import Document
 import Editing
 import Formats
@@ -91,16 +91,16 @@ import XCTest
         let fixture = try WorkshopReplacementFixture()
         defer { fixture.remove() }
         try await fixture.open()
-        let gate = try fixture.gatedReplacement()
+        let gate = try await fixture.gatedReplacement()
         defer { gate.release() }
-        let replacement = Task { try await fixture.session.workshop.openForEditing(gate.file) }
+        let replacement = Task { try await fixture.session.workshop.openForEditing(gate.file, using: gate.setup) }
         defer { replacement.cancel() }
         let candidate = try await fixture.waitForCandidate()
         try await gate.waitForReader()
         XCTAssertTrue(fixture.session.workshop.editor === fixture.previous)
         candidate.cancelOpening()
         try await replacement.value
-        gate.release()
+        try await gate.finish()
         await candidate.waitForOpening()
         XCTAssertTrue(candidate.closing)
         XCTAssertEqual(fixture.confirmations, 0)
@@ -112,15 +112,15 @@ import XCTest
         let fixture = try WorkshopReplacementFixture()
         defer { fixture.remove() }
         try await fixture.open()
-        let gate = try fixture.gatedReplacement()
+        let gate = try await fixture.gatedReplacement()
         defer { gate.release() }
-        let replacement = Task { try await fixture.session.workshop.openForEditing(gate.file) }
+        let replacement = Task { try await fixture.session.workshop.openForEditing(gate.file, using: gate.setup) }
         defer { replacement.cancel() }
         let candidate = try await fixture.waitForCandidate()
         try await gate.waitForReader()
         await fixture.session.shutdown()
         try await replacement.value
-        gate.release()
+        try await gate.finish()
         XCTAssertTrue(fixture.session.workshop.editor === fixture.previous)
         XCTAssertTrue(fixture.previous.closing)
         XCTAssertTrue(candidate.closing)
@@ -132,15 +132,17 @@ import XCTest
         let fixture = try WorkshopReplacementFixture()
         defer { fixture.remove() }
         try await fixture.open()
-        let gate = try fixture.gatedReplacement()
+        let gate = try await fixture.gatedReplacement()
         defer { gate.release() }
-        let replacement = Task { try await fixture.session.workshop.openForEditing(gate.file) }
+        let replacement = Task { try await fixture.session.workshop.openForEditing(gate.file, using: gate.setup) }
         defer { replacement.cancel() }
         let candidate = try await fixture.waitForCandidate()
         try await gate.waitForReader()
-        XCTAssertTrue(fixture.session.returnToParentWorkspace())
+        fixture.previous.showWorld()
+        XCTAssertNil(fixture.session.workshop.opening)
+        guard fixture.session.workshop.opening == nil else { return }
         try await replacement.value
-        gate.release()
+        try await gate.finish()
         XCTAssertTrue(candidate.closing)
         XCTAssertEqual(fixture.confirmations, 0)
         try await fixture.assertRetained(active: false)
@@ -163,7 +165,10 @@ import XCTest
         let candidate = try XCTUnwrap(fixture.session.workshop.opening)
         XCTAssertNotNil(candidate.editing)
         XCTAssertNil(candidate.openingStage)
-        XCTAssertTrue(fixture.session.returnToParentWorkspace())
+        fixture.previous.showWorld()
+        XCTAssertNil(fixture.session.workshop.opening)
+        XCTAssertFalse(fixture.session.workshop.active)
+        guard fixture.session.workshop.opening == nil else { return }
         try await replacement.value
         completion?(.alertSecondButtonReturn)
         XCTAssertTrue(candidate.closing)
@@ -259,8 +264,8 @@ import XCTest
         XCTAssertEqual(previous.camera.position, SIMD3(20, 30, 40), file: file, line: line)
     }
 
-    func gatedReplacement() throws -> WorkshopReadGate {
-        try WorkshopReadGate(file: root.appendingPathComponent("pending.nbt"), data: Data(contentsOf: parentFile))
+    func gatedReplacement() async throws -> WorkshopReadGate {
+        try await WorkshopReadGate(file: root.appendingPathComponent("pending.nbt"), data: Data(contentsOf: parentFile))
     }
 
     func waitForCandidate() async throws -> DocumentSession {
@@ -277,34 +282,44 @@ import XCTest
 
 @MainActor private final class WorkshopReadGate {
     let file: URL
-    private let data: Data
-    private var descriptor: Int32?
+    let setup: WorkPool
+    private let held: DispatchSemaphore
+    private let blocking: Task<Void, Error>
+    private var released = false
 
-    init(file: URL, data: Data) throws {
+    init(file: URL, data: Data) async throws {
         self.file = file
-        self.data = data
-        guard mkfifo(file.path, 0o600) == 0 else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
+        try data.write(to: file)
+        let setup = WorkPool(name: "Workshop replacement setup", count: 1)
+        let held = DispatchSemaphore(value: 0)
+        self.setup = setup
+        self.held = held
+        blocking = Task { try await setup.run { held.wait() } }
+        do { try await waitForWork(1) } catch {
+            release()
+            try await blocking.value
+            throw error
+        }
     }
 
-    func waitForReader() async throws {
+    func waitForReader() async throws { try await waitForWork(2) }
+
+    private func waitForWork(_ count: Int) async throws {
         let deadline = ContinuousClock.now.advanced(by: .seconds(5))
-        while ContinuousClock.now < deadline {
-            let writer = Darwin.open(file.path, O_WRONLY | O_NONBLOCK)
-            if writer >= 0 {
-                descriptor = writer
-                return
-            }
-            guard errno == ENXIO else { throw NSError(domain: NSPOSIXErrorDomain, code: Int(errno)) }
+        while setup.outstanding < count {
+            guard ContinuousClock.now < deadline else { throw WorldError.invalid("The structure opening was not queued") }
             try await Task.sleep(for: .milliseconds(1))
         }
-        throw WorldError.invalid("The structure reader did not start")
     }
 
     func release() {
-        guard let descriptor else { return }
-        self.descriptor = nil
-        defer { Darwin.close(descriptor) }
-        let written = data.withUnsafeBytes { Darwin.write(descriptor, $0.baseAddress, $0.count) }
-        XCTAssertEqual(written, data.count)
+        guard !released else { return }
+        released = true
+        held.signal()
+    }
+
+    func finish() async throws {
+        release()
+        try await blocking.value
     }
 }

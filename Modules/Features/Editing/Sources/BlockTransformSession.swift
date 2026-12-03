@@ -249,7 +249,8 @@ import WorldModel
         if contents != nil {
             label = "Placement contents"
         } else {
-            label = expansion != nil ? "Expand" : value.orientation.reflected ? "Mirror" : value.orientation == .identity ? "Move" : "Rotate"
+            let action: PlacementPlan.Action = expansion != nil ? .expand : PlacementPlan.Action(orientation: value.orientation)
+            label = action.title
             editing.beginPreviewHistoryChange(label)
         }
         requested = value
@@ -311,7 +312,8 @@ import WorldModel
                     plan.origin = request.transform.origin(of: reference)
                     if original.source != nil {
                         let moved = plan.origin != original.origin + orientation.originOffset(size: original.clipboard.size)
-                        plan.actionLabel = orientation.reflected ? "Mirror" : orientation == .identity ? "Move" : moved ? "Move and rotate" : "Rotate"
+                        plan.action = PlacementPlan.Action(orientation: orientation, moved: moved)
+                        plan.actionLabel = nil
                     }
                     placed = plan
                 }

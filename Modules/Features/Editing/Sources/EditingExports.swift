@@ -97,8 +97,8 @@ extension EditingSession {
                 statusModel.message = "The clipboard changed; its newer contents were kept"
                 return
             }
-            retainClipboard(result.value, origin: target.origin.map { $0 + result.offset })
-            clipboardCopied?(result.value, nil)
+            let sourceSelection: SelectionRequest? = if case .selection(let request) = target { request } else { nil }
+            publishCopy(result.value, origin: target.origin.map { $0 + result.offset }, sourceSelection: sourceSelection)
             statusModel.message = message
         }
     }

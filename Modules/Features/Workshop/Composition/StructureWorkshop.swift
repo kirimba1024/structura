@@ -334,7 +334,7 @@ import WorldModel
         }
     }
 
-    func openForEditing(_ file: URL) async throws {
+    func openForEditing(_ file: URL, using setup: WorkPool? = nil) async throws {
         guard !busy else { return }
         busy = true
         defer { busy = false }
@@ -342,7 +342,7 @@ import WorldModel
         let origin = source?.isIsolatedWorkspace == true ? isolationReturnDocument : source
         let returningToJigsaw = source?.isIsolatedWorkspace == true ? isolationReturnsToJigsaw : isJigsawRoom
         let previous = parent?.isolatedDocument
-        try await replace(with: file, origin: origin, returnToJigsaw: returningToJigsaw)
+        try await replace(with: file, origin: origin, returnToJigsaw: returningToJigsaw, setup: setup)
         if let current = parent?.isolatedDocument, current !== previous, let storage = current.editing?.structure?.file {
             current.preferences.rememberOpened(storage, kind: .structure)
         }
@@ -523,6 +523,7 @@ import WorldModel
 
     private func replace(
         with file: URL, structure: StructureSource? = nil, origin: DocumentSession? = nil, returnToJigsaw: Bool = false,
+        setup: WorkPool? = nil,
         stillCurrent: (@MainActor () async -> Bool)? = nil, preparingPlacement: (@MainActor (DocumentSession) throws -> Void)? = nil
     ) async throws {
         guard let parent, !parent.closing, !parent.exit.busy else { return }
@@ -554,7 +555,7 @@ import WorldModel
                 guard await previous.confirmClose(replacing: true), await isCurrent() else { return }
             }
         }
-        let child = DocumentSession(options: parent.options, dialogs: parent.dialogs.child(), application: parent.application, role: .isolate)
+        let child = DocumentSession(options: parent.options, dialogs: parent.dialogs.child(), application: parent.application, role: .isolate, setup: setup)
         opening = child
         defer { opening = nil }
         child.open(file, preparedMaterials: parent.editing?.exportMaterials, newStructure: structure != nil, preparedStructure: structure)
