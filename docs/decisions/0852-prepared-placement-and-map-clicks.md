@@ -36,3 +36,14 @@ PID 20346 / 20356, 28 с. Отчёт и лог в
   StartupWorkflowTests/testFileFindMatchesDisplayedNamesAndPathsBeforeTheLimitAndPrioritizesTheChosenFolder \
   --configuration Debug
 ```
+
+### Запрос к системному Spotlight
+
+Внеэкранный вызов `FileDiscovery.indexed` на проиндексированных фикстурах Structura
+нашёл одну структуру по имени, 81 структуру по пути папки и один мир по имени его
+папки. Широкий запрос вернул 200 строк, обозначил неполную выдачу и поставил
+совпадение из выбранной папки первым. PID 27231, 1,33 с, код завершения 0.
+
+Код Find из `b4ac2252`, SHA-256 `eb7c6a9c70872bb08286b8f3e52df91327e45c66200737658192a6087c611e29`.
+Команда, хеши объекта Shell и исходника пробы, лог и результат сохранены в
+`/private/tmp/structura-find-spotlight.cbnum0eg/{SpotlightProbe.swift,run.json,result.log}`.
